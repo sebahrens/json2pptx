@@ -32,14 +32,14 @@ When operating through the MCP server, prefer these tools over shelling out to t
 | Expand a pattern (preview the shape_grid it produces) | `expand_pattern` | `json2pptx patterns expand` |
 | Table density reference (TDR) — font size + row-count guidance per template/style | `table_density_guide` | `json2pptx tables guide` |
 | Icon catalog | `list_icons` | `json2pptx icons list` |
-| Chart capability metadata (TBD values) | `get_chart_capabilities` | (CLI inlines in skill-info) |
-| Diagram capability metadata (TBD values) | `get_diagram_capabilities` | (CLI inlines in skill-info) |
+| Chart capability metadata (limits, density behavior, label strategy per type) | `get_chart_capabilities` | (CLI inlines in skill-info) |
+| Diagram capability metadata (max nodes, overflow behavior, required fields per type) | `get_diagram_capabilities` | (CLI inlines in skill-info) |
 
 **Capability negotiation.** On MCP initialize, advertise the `compact_responses` experimental capability to opt into terser response envelopes (saves tokens on long decks). The server responds with a matching capability if supported.
 
 **Digest protocol.** `list_templates` returns `data_format_hints_digest` instead of the inline hints payload. Reuse the digest across calls; fetch the full hints only when the digest changes via `get_data_format_hints{digest: "..."}`. The tool short-circuits on `not_modified`.
 
-**Capabilities TBD.** `list_templates` includes `chart_capabilities` and `diagram_capabilities` arrays alongside the existing `chart_types`/`diagram_types` string lists. Each capability entry has a `status: "tbd"` marker and null value fields (`max_series`, `max_points`, etc.) — the struct shape is stable but concrete limits are pending per-type design. `capabilities_tbd: true` at top level flags this. Use `get_chart_capabilities` / `get_diagram_capabilities` for the full arrays on demand.
+**Chart and diagram capabilities.** `list_templates` includes `chart_capabilities` and `diagram_capabilities` arrays alongside the existing `chart_types`/`diagram_types` string lists. Each entry includes concrete limits (`max_series`, `max_points`, `max_categories` for charts; `max_nodes`, `max_depth` for diagrams), density behavior, and label strategy. Use `get_chart_capabilities` / `get_diagram_capabilities` for the full arrays on demand. Some diagram types have `status: "stub"` indicating the renderer exists but is not yet production-hardened.
 
 ---
 
@@ -81,8 +81,22 @@ Generate the complete JSON in one pass. Use named patterns for shape grid slides
 
 Validation is NOT verification. `validate_input` checks JSON structure; it does not judge whether the deck looks right. Contrast auto-fix, sizing choices, overflowing text, and mis-chosen layouts are all visible in pixels and invisible in JSON. **Images are truth.**
 
-1. **Schema + fit check.** Call `validate_input` with `fit_report: true` (MCP) or run `json2pptx validate -fit-report` (CLI). Fix any errors — fix only failing slides, don't regenerate the deck. The fit-report surfaces diagnostics with `fix.kind` hints (e.g., `reduce_text`, `split_at_row`) that are directly actionable. Stable fields for programmatic matching: `code`, `severity` (error/warning/info), `fix.kind`, `fix.params`. Advisory (human-readable, may change): `message`.
-2. **Generate.** Call `generate_presentation` with `strict_fit: "warn"` (default) or `"strict"` for refuse-on-overflow (MCP), or `json2pptx generate -strict-fit warn|strict` (CLI). The strict-fit ladder: `off` (legacy, silent shrink+truncate); `warn` (shrink + emit fit-findings); `strict` (refuse on overflow with `fix.kind: split_at_row|reduce_text`). On refusal, MCP returns `{diagnostics: [{code, severity: "error", fix: {kind, params}}], summary}` with `IsError=true`.
+1. **Schema + fit check.** Call `validate_input` with `fit_report: true` (MCP) or run `json2pptx validate -fit-report` (CLI). Fix any errors — fix only failing slides, don't regenerate the deck. The fit-report surfaces diagnostics with `fix.kind` hints (e.g., `reduce_text`, `split_at_row`) that are directly actionable. Stable fields for programmatic matching: `code`, `severity` (error/warning/info), `fix.kind`, `fix.params`. Advisory (human-readable, may change): `message`. Input JSON is validated with `additionalProperties: false` — unknown fields produce warnings identifying the unexpected key and its location.
+2. **Generate.** Call `generate_presentation` with `strict_fit: "warn"` (default) or `"strict"` for refuse-on-overflow (MCP), or `json2pptx generate -strict-fit warn|strict` (CLI). The strict-fit ladder: `off` (legacy, silent shrink+truncate); `warn` (shrink + emit fit-findings); `strict` (refuse on overflow with `fix.kind: split_at_row|reduce_text`). Both native layout findings and chart findings participate in the ladder — see the chart finding codes below for which codes promote at which level. On refusal, MCP returns structured diagnostics with `IsError=true`:
+   ```json
+   {
+     "diagnostics": [
+       {
+         "path": "slides[2].content.body",
+         "code": "placeholder_overflow",
+         "severity": "error",
+         "message": "text overflows placeholder by 42%",
+         "fix": { "kind": "reduce_text" }
+       }
+     ],
+     "summary": "generation refused: 1 error-severity finding"
+   }
+   ```
 3. **Render to images.** Run `pptx2jpg -input <out.pptx> -output <dir>/ -density 150`. Requires LibreOffice + ImageMagick; if unavailable, **say so explicitly** and flag data-dense slides for manual inspection before declaring done.
 4. **Inspection checklist (per slide).** Before handing back to the user, confirm:
    - [ ] Text fits its shape or cell — no clipping, no visible overflow.
@@ -149,6 +163,54 @@ Non-negotiable. Violating these causes broken or incorrect slides.
 | 8 | `series[i].values` length must equal `len(categories)` | Mismatched arrays produce corrupted charts |
 | 9 | Chart types use underscores: `stacked_bar`, `grouped_bar` | Hyphens (`stacked-bar`) silently fail |
 | 10 | Don't mix data formats. Single: `{"Q1": 10}`; Multi: `{categories, series}`; Waterfall: `{points}` | Pick one format per chart |
+
+### Chart Finding Codes
+
+Charts and diagrams emit structured findings at render time, following the same `{path, code, message, fix}` envelope as native layout findings (see `docs/FIT_FINDINGS.md`). Codes use the `chart.*` prefix.
+
+**Data-integrity codes** — indicate bad input data:
+
+| Code | When emitted | Fix kind |
+|------|-------------|----------|
+| `chart.invalid_numeric` | NaN/Inf values clamped during render | `replace_value` |
+| `chart.zero_sum_pie` | Pie/donut with all-zero or all-negative values | `replace_value` |
+| `chart.negative_on_log` | Negative values on a log-scale chart | `explicit_scale` |
+| `chart.all_zero_series` | All series values are zero (flat chart) | `replace_value` |
+| `chart.capacity_exceeded` | Series/points/categories exceed renderer limits | `reduce_items` |
+| `chart.invalid_time_format` | Time-series string cannot be parsed | `replace_value` |
+
+**Advisory codes** — informational, represent successful graceful degradation:
+
+| Code | When emitted | Fix kind |
+|------|-------------|----------|
+| `chart.auto_log_scale_applied` | Auto-switched to log scale based on data range | `explicit_scale` |
+| `chart.tick_thinned` | Axis tick labels thinned to prevent overlap | `reduce_items` |
+| `chart.scatter_label_skipped` | Scatter label skipped due to collision | `increase_canvas` |
+| `chart.label_truncated` | Label truncated to fit available space | `increase_canvas` |
+| `chart.label_ellipsized` | Label shortened with ellipsis | `increase_canvas` |
+| `chart.label_clipped` | Label hard-clipped at container boundary | `increase_canvas` |
+| `chart.legend_overflow_dropped` | Legend entries dropped (area exceeded) | `reduce_items` |
+| `chart.overflow_suppressed` | Overflow content suppressed or truncated | `reduce_items` |
+
+**Strict-fit promotion ladder for chart codes:**
+
+| Level | Content-loss codes promoted to | Data-integrity codes promoted to | Advisory codes |
+|-------|-------------------------------|--------------------------------|----------------|
+| `off` | (no promotion) | (no promotion) | (no promotion) |
+| `warn` | `shrink_or_split` (`capacity_exceeded`, `legend_overflow_dropped`, `overflow_suppressed`) | (no promotion) | (no promotion) |
+| `strict` | `shrink_or_split` or `refuse` (`capacity_exceeded` → `refuse`) | `refuse` (all six) | (no promotion) |
+
+Example chart finding in a fit report:
+
+```json
+{
+  "path": "slides[1].content.chart_value",
+  "code": "chart.capacity_exceeded",
+  "message": "12 series exceeds max_series=50 — truncated to first 50",
+  "severity": "shrink_or_split",
+  "fix": { "kind": "reduce_items", "params": { "limit": 50 } }
+}
+```
 
 ### Content and Layout
 
@@ -236,6 +298,18 @@ Good — all semantic:
   ]
 }
 ```
+
+### Charts: Subtitle vs Footnote
+
+Charts accept both `subtitle` and `footnote` fields. Use `subtitle` for contextual text rendered below the chart title (e.g., "FY2024 Q1-Q4"). Use `footnote` for source attribution rendered at the chart bottom. These are separate fields routed to different render positions — do not use `footnote` when you mean `subtitle`.
+
+### Font Availability
+
+The SVG chart renderer (`svggen/`) requires at least one usable font at boot time. If the requested font, system fallbacks (Arial, Helvetica), and the embedded Liberation Sans font all fail to load, the renderer returns an error immediately rather than producing charts with missing text. This is a hard failure — no silent degradation.
+
+### JSON Schema Validation
+
+Input JSON is validated with `additionalProperties: false` at every object level. Unknown keys produce structured warnings identifying the unexpected field and its JSON path. This catches typos (e.g., `chart` instead of `chart_value`) and obsolete fields early, before generation.
 
 ---
 
