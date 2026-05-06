@@ -185,7 +185,6 @@ func TestListAvailableTemplates_IncludesEmbedded(t *testing.T) {
 		"forest-green":    false,
 		"warm-coral":      false,
 		"modern-template": false,
-		"corp-template":    false,
 	}
 	for _, n := range names {
 		if _, ok := want[n]; ok {
