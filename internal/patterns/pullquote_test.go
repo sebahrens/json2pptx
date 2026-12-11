@@ -88,10 +88,7 @@ func TestPullQuote(t *testing.T) {
 			Attribution: "Alan Kay",
 			Role:        "Computer Scientist",
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -149,10 +146,7 @@ func TestPullQuote(t *testing.T) {
 			Attribution: "Author",
 			AccentSide:  "none",
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if len(grid.Rows[0].Cells) != 1 {
 			t.Fatalf("accent_side=none must draw no rule column, got %d cells", len(grid.Rows[0].Cells))
 		}
@@ -164,10 +158,7 @@ func TestPullQuote(t *testing.T) {
 	t.Run("expand_accent_override", func(t *testing.T) {
 		v := &PullQuoteValues{Quote: "Test.", Attribution: "Author"}
 		ovr := &PullQuoteOverrides{Accent: "accent4"}
-		grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		rule := grid.Rows[0].Cells[0]
 		if rule.Shape == nil {
 			t.Fatal("expected an accent rule column")
@@ -183,10 +174,7 @@ func TestPullQuote(t *testing.T) {
 			Attribution: "Alan Kay",
 			Role:        "Computer Scientist",
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {
