@@ -171,7 +171,7 @@ func TestChartDryRenderFindingsMatchGenerateAcrossTemplates(t *testing.T) {
 		if len(validated) < 2 {
 			t.Fatalf("%s: validate predicts %v; the deck is meant to raise chart findings", name, validated)
 		}
-		renderFindings, evidence := repairMC(t).collectRenderFindings(context.Background(), &input, fx.path,
+		renderFindings, evidence := newTestMC(t, withLoopSessions()).collectRenderFindings(context.Background(), &input, fx.path,
 			fx.layouts, fx.w, fx.h, fx.synthetic, fx.metadata, fx.dataPalette)
 		if !evidence.Complete {
 			t.Fatalf("%s: render incomplete: stage=%q detail=%q", name, evidence.Stage, evidence.Detail)
