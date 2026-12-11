@@ -215,6 +215,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// trace used to be a server log line (go-slide-creator-puki).
 	findings = append(findings, collectDiagramIconFindings(input)...)
 	findings = append(findings, collectBackgroundFindings(input)...)
+	findings = append(findings, collectUnknownLayoutBackgroundFindings(input, layouts)...)
 	findings = append(findings, collectNativeImageContrastFindings(input, layouts)...)
 
 	// 9. Accessibility lint: alt text on images / icons sourced from
@@ -1986,14 +1987,16 @@ func collectContrastPreflightFindingsAt(input *PresentationInput, layouts []type
 			continue
 		}
 		inheritedBackground := ""
+		inheritedUnknown := false
 		if predictedLayouts[si] != nil {
+			inheritedUnknown = predictedLayouts[si].BackgroundUnknown
 			inheritedBackground = predictedLayouts[si].BackgroundHex
 			if predictedLayouts[si].BackgroundRef != "" {
 				inheritedBackground = template.ResolveBackgroundRefHexWithMods(
 					predictedLayouts[si].BackgroundRef, predictedLayouts[si].BackgroundMods, themeColors)
 			}
 		}
-		gridBackground := generator.EffectiveGridBackgroundHex(backgroundSpecFor(&slide), inheritedBackground, themeColors)
+		gridBackground := generator.EffectiveGridBackgroundHexKnown(backgroundSpecFor(&slide), inheritedBackground, inheritedUnknown, themeColors)
 		source := contrastGridSource(slide)
 		geom, contentBounds := patternExpansionGeometry(slide, layouts, slideWidth, slideHeight, rhythm)
 		grid, sources := predictedSlideGridShapes(slide.ShapeGrid, si, nestedExpansionGeometry{

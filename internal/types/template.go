@@ -174,6 +174,10 @@ type LayoutMetadata struct {
 	// BackgroundRef preserves its literal hex or mapped theme scheme slot so
 	// contrast preflight can re-resolve it after theme_override.
 	BackgroundRef string
+	// BackgroundUnknown reports a layout (or its master) whose background is a
+	// gradient, photo or other non-solid fill: no single canvas colour exists,
+	// so contrast is neither swapped nor assumed against a fallback.
+	BackgroundUnknown bool `json:"-"`
 	// BackgroundMods records OOXML color transforms on the inherited solid
 	// background so theme overrides can re-resolve its visible color.
 	BackgroundMods BackgroundColorModifiers `json:"-"`

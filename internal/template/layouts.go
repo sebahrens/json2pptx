@@ -107,8 +107,18 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		masterFonts = fontResolver.GetMasterFontsForLayout(layoutID)
 	}
 
+	// The slide master's clrMap is the base scheme-slot mapping a layout's
+	// clrMapOvr overrides (go-slide-creator-xuqbu).
+	var masterData []byte
+	if masterPath, _, relErr := resolveLayoutRelationships(reader, layoutID); relErr == nil && masterPath != "" {
+		if md, readErr := reader.ReadFile(masterPath); readErr == nil {
+			masterData = md
+		}
+	}
+	colorMap := EffectiveColorMap(data, masterData)
+
 	// Extract placeholders from shape tree with master position and font fallback
-	placeholders := extractPlaceholders(xmlLayout.CommonSlideData.ShapeTree.Shapes, name, masterPositions, masterFonts, fontResolver, parseLayoutColorMapOverride(data))
+	placeholders := extractPlaceholders(xmlLayout.CommonSlideData.ShapeTree.Shapes, name, masterPositions, masterFonts, fontResolver, colorMap)
 
 	// Calculate capacity estimate
 	capacity := estimateCapacity(placeholders)
@@ -121,11 +131,11 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		Capacity:             capacity,
 		Tags:                 []string{},
 		FooterRegions:        resolveFooterRegions(xmlLayout.CommonSlideData.ShapeTree.Shapes, masterPositions, name),
-		BackgroundRef:        ResolveLayoutBackgroundRef(data),
+		BackgroundRef:        ResolveBackgroundRefMapped(data, colorMap),
 		BackgroundMods:       ResolveLayoutBackgroundModifiers(data),
-		ChromeBackgroundRef:  ResolveLayoutBackgroundRef(data),
+		ChromeBackgroundRef:  ResolveBackgroundRefMapped(data, colorMap),
 		ChromeBackgroundMods: ResolveLayoutBackgroundModifiers(data),
-		ChromeTextRef:        applyColorMapOverride("tx1", parseLayoutColorMapOverride(data)),
+		ChromeTextRef:        applyColorMapOverride("tx1", colorMap),
 	}
 	layoutMeta.DecorRegions, err = parseDecorRegions(data, "layout")
 	if err != nil {
@@ -142,12 +152,19 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 			}
 		}
 	}
-	if layoutMeta.BackgroundRef == "" {
-		if masterPath, _, err := resolveLayoutRelationships(reader, layoutID); err == nil && masterPath != "" {
-			if masterData, readErr := reader.ReadFile(masterPath); readErr == nil {
-				layoutMeta.BackgroundRef = ResolveLayoutBackgroundRef(masterData)
-				layoutMeta.BackgroundMods = ResolveLayoutBackgroundModifiers(masterData)
-			}
+	// A layout that declares its own non-solid background (gradient, photo,
+	// bgRef into a non-solid style) has no measurable canvas and must not fall
+	// through to the master's colour (go-slide-creator-6td35).
+	switch LayoutBackgroundDeclaration(data) {
+	case BackgroundUnknown:
+		layoutMeta.BackgroundUnknown = true
+	case BackgroundNone:
+		switch LayoutBackgroundDeclaration(masterData) {
+		case BackgroundSolid:
+			layoutMeta.BackgroundRef = ResolveBackgroundRefMapped(masterData, colorMap)
+			layoutMeta.BackgroundMods = ResolveLayoutBackgroundModifiers(masterData)
+		case BackgroundUnknown:
+			layoutMeta.BackgroundUnknown = true
 		}
 	}
 	layoutMeta.BackgroundHex = ResolveBackgroundRefHexWithMods(layoutMeta.BackgroundRef, layoutMeta.BackgroundMods, themeColors)

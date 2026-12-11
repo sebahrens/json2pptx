@@ -463,6 +463,8 @@ The finding is advisory because only the author knows whether the photo is unifo
 }
 ```
 
+The same code (path `/slides/N/background`, fix `provide_value` of a solid `background.color`) is also emitted when the slide's **layout** paints a gradient, picture or other non-solid background (or a `<p:bgRef>` into a non-solid theme fill style) and the slide sets no background of its own. The layout then has no single canvas colour, so the contrast pass makes no swap against it and never falls back to the master's colour. Solid `<p:bgPr>` fills and `<p:bgRef idx="1001">` (the first, solid theme fill style) resolve normally, read through the slide master's `<p:clrMap>` and the layout's `<p:clrMapOvr>`.
+
 With an overlay present, the scrim decides the text's background: at `alpha` ≥ 0.35 the contrast pass judges the text against the scrim colour rather than falling back to the layout's fill.
 
 ### `IMAGE_ASSET_UNAVAILABLE`
