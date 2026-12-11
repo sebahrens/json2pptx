@@ -133,16 +133,13 @@ const (
 
 var processFlowStyles = []string{processFlowStyleChevrons, processFlowStyleTinted, processFlowStyleSolid}
 
-// ProcessFlowCellOverride is the shared per-cell override.
-type ProcessFlowCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (p *processFlow) NewValues() any       { return &ProcessFlowValues{} }
 func (p *processFlow) NewOverrides() any    { return &ProcessFlowOverrides{} }
-func (p *processFlow) NewCellOverride() any { return &ProcessFlowCellOverride{} }
+func (p *processFlow) NewCellOverride() any { return &CellOverride{} }
 
 // ProcessFlowLabelBudget returns the readable label length of a process-flow
 // step for a step count: the length PostExpandWarnings reports past. A finding

@@ -157,12 +157,9 @@ type MetricListOverrides struct {
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
 }
 
-// MetricListCellOverride is the shared per-cell override, indexed by item.
-type MetricListCellOverride = CellOverride
-
 func (m *metricList) NewValues() any       { return &MetricListValues{} }
 func (m *metricList) NewOverrides() any    { return &MetricListOverrides{} }
-func (m *metricList) NewCellOverride() any { return &MetricListCellOverride{} }
+func (m *metricList) NewCellOverride() any { return &CellOverride{} }
 
 func (m *metricList) Schema() *Schema {
 	itemSchema := ObjectSchema(
@@ -524,7 +521,7 @@ func (m *metricList) Expand(ctx ExpandContext, values, overrides any, cellOverri
 			itemRow = append(itemRow, false)
 		}
 		accent := ctx.ResolveCellAccent(baseAccent, i, ovr.CellAccentMode)
-		co, _ := cellOverrides[i].(*MetricListCellOverride)
+		co, _ := cellOverrides[i].(*CellOverride)
 
 		surface := fillTone{Color: "lt1"}
 		fill := noFill

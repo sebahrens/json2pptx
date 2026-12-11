@@ -116,12 +116,9 @@ type ExecSummaryOverrides struct {
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
 }
 
-// ExecSummaryCellOverride is the shared per-cell override, indexed by point.
-type ExecSummaryCellOverride = CellOverride
-
 func (e *execSummary) NewValues() any       { return &ExecSummaryValues{} }
 func (e *execSummary) NewOverrides() any    { return &ExecSummaryOverrides{} }
-func (e *execSummary) NewCellOverride() any { return &ExecSummaryCellOverride{} }
+func (e *execSummary) NewCellOverride() any { return &CellOverride{} }
 
 // execSummaryBudgets returns the per-point lead limit and the average support
 // budget, measured against the written size (no run stored below its role
@@ -342,7 +339,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			cells = append(cells, execSummaryNumberCell(i, numSize, inkOnLight(ctx, accent, 3.0), lay.padPt))
 		}
 		leadCell := execSummaryLeadCell(p.Lead, leadSize, tallest, leadInk, lay.padPt)
-		if co, ok := cellOverrides[i].(*ExecSummaryCellOverride); ok {
+		if co, ok := cellOverrides[i].(*CellOverride); ok {
 			applyCellTextOverride(leadCell, co)
 			if co.AccentBar {
 				leadCell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}

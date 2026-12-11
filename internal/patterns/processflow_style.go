@@ -192,7 +192,7 @@ func buildProcessFlowCells(ctx ExpandContext, steps []ProcessFlowStep, ovr *Proc
 		}
 
 		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*ProcessFlowCellOverride); ok2 {
+			if cellOvr, ok2 := co.(*CellOverride); ok2 {
 				applyCellTextOverride(cell, cellOvr)
 				if cellOvr.AccentBar {
 					cell.AccentBar = &jsonschema.AccentBarInput{

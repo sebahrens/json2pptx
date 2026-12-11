@@ -160,7 +160,7 @@ func TestSCQASummary_Validate_EmptyItem(t *testing.T) {
 
 func TestSCQASummary_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	overrides := map[int]any{99: &SCQASummaryCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	err := p.Validate(validSCQAValues(), nil, overrides)
 	if err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
@@ -446,8 +446,8 @@ func TestSCQASummary_Expand_AccentOverride(t *testing.T) {
 func TestSCQASummary_Expand_CellOverrideAccentBar(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
 	overrides := map[int]any{
-		0: &SCQASummaryCellOverride{AccentBar: true},
-		7: &SCQASummaryCellOverride{AccentBar: true},
+		0: &CellOverride{AccentBar: true},
+		7: &CellOverride{AccentBar: true},
 	}
 	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), nil, overrides)
 	if err != nil {

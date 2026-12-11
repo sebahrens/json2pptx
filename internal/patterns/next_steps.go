@@ -148,12 +148,9 @@ func (o *NextStepsOverrides) barBand() bool {
 	return o == nil || o.TakeawayEmphasis != TakeawayEmphasisBand
 }
 
-// NextStepsCellOverride is the shared per-cell override, indexed by action.
-type NextStepsCellOverride = CellOverride
-
 func (n *nextSteps) NewValues() any       { return &NextStepsValues{} }
 func (n *nextSteps) NewOverrides() any    { return &NextStepsOverrides{} }
-func (n *nextSteps) NewCellOverride() any { return &NextStepsCellOverride{} }
+func (n *nextSteps) NewCellOverride() any { return &CellOverride{} }
 
 func (n *nextSteps) Schema() *Schema {
 	actionSchema := ObjectSchema(
@@ -600,7 +597,7 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 			nextStepsActionCell(a.Action, lay.actionSize, lay.padPt),
 		}
 		cells[0].ColSpan = lead
-		if co, ok := cellOverrides[i].(*NextStepsCellOverride); ok && co != nil {
+		if co, ok := cellOverrides[i].(*CellOverride); ok && co != nil {
 			applyCellTextOverride(cells[1], co)
 			if co.AccentBar {
 				cells[1].AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}

@@ -180,18 +180,13 @@ type CapabilityHeatmapOverrides struct {
 	HeaderFill     string  `json:"header_fill,omitempty"`  // neutral (default) | accent
 }
 
-// CapabilityHeatmapCellOverride is the shared per-cell override. Indices are
-// the headers first (0..N-1), then each column's cells top to bottom, column
-// by column.
-type CapabilityHeatmapCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (p *capabilityHeatmap) NewValues() any       { return &CapabilityHeatmapValues{} }
 func (p *capabilityHeatmap) NewOverrides() any    { return &CapabilityHeatmapOverrides{} }
-func (p *capabilityHeatmap) NewCellOverride() any { return &CapabilityHeatmapCellOverride{} }
+func (p *capabilityHeatmap) NewCellOverride() any { return &CellOverride{} }
 
 func (p *capabilityHeatmap) Schema() *Schema {
 	tierSchema := ObjectSchema(map[string]*Schema{
@@ -616,7 +611,7 @@ func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cel
 		}
 		shape.Text = text.json()
 		headerCells[i] = &jsonschema.GridCellInput{Shape: shape}
-		chmApplyCellOverride(headerCells[i], cellOverrides, i, accent)
+		applyCellOverride(headerCells[i], cellOverrides, i, accent, "left", 4)
 	}
 
 	rows := []jsonschema.GridRowInput{{MinHeight: l.headerHPt, MaxHeight: l.headerHPt, Cells: headerCells}}
@@ -649,7 +644,7 @@ func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cel
 				Line:     chmTierLine(tier),
 				Text:     text.json(),
 			}}
-			chmApplyCellOverride(cells[i], cellOverrides, colStart[i]+r, accent)
+			applyCellOverride(cells[i], cellOverrides, colStart[i]+r, accent, "left", 4)
 		}
 		rows = append(rows, jsonschema.GridRowInput{MinHeight: l.cellRowHPt, MaxHeight: l.cellRowHPt, Cells: cells})
 	}
@@ -710,21 +705,6 @@ func chmLegendCell(ctx ExpandContext, v *CapabilityHeatmapValues, accent string,
 			// itself sits on the bottom edge.
 			VerticalAlign: "bottom",
 		},
-	}
-}
-
-func chmApplyCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, ok := co.(*CapabilityHeatmapCellOverride)
-	if !ok {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
 	}
 }
 

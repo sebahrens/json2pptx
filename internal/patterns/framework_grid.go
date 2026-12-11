@@ -199,17 +199,13 @@ const (
 	fgOpenColGapPt = 0.01
 )
 
-// FrameworkGridCellOverride is the shared per-cell override, indexed row by
-// row: each row's label, then its cards.
-type FrameworkGridCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (p *frameworkGrid) NewValues() any       { return &FrameworkGridValues{} }
 func (p *frameworkGrid) NewOverrides() any    { return &FrameworkGridOverrides{} }
-func (p *frameworkGrid) NewCellOverride() any { return &FrameworkGridCellOverride{} }
+func (p *frameworkGrid) NewCellOverride() any { return &CellOverride{} }
 
 func (p *frameworkGrid) Schema() *Schema {
 	cardSchema := ObjectSchema(map[string]*Schema{
@@ -559,7 +555,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 			label.Shape.Fill, label.Shape.Line = rowFill, rowLine
 			label.Shape.Text = fgOpenLabelTextJSON(row.Label, l.titlePt, readableTextOn(ctx, rowSurface, "dk2"), insetTop)
 		}
-		fgApplyCellOverride(label, cellOverrides, idx, base)
+		applyCellOverride(label, cellOverrides, idx, base, "left", 4)
 		cells := []*jsonschema.GridCellInput{label}
 		idx++
 
@@ -595,7 +591,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 			if open {
 				cell.Shape.Fill, cell.Shape.Line = rowFill, rowLine
 			}
-			fgApplyCellOverride(cell, cellOverrides, idx, accent)
+			applyCellOverride(cell, cellOverrides, idx, accent, "left", 4)
 			cells = append(cells, cell)
 			idx++
 		}
@@ -654,7 +650,7 @@ func fgExpandTabs(ctx ExpandContext, vals *FrameworkGridValues, ovr *FrameworkGr
 			Adjustments: map[string]int64{"adj": pointAdj(pentagonTabPointPt, l.labelW, l.rowHPt)},
 			Text:        fgTabTextJSON(row.Label, l.titlePt, ink),
 		}}
-		fgApplyCellOverride(tab, cellOverrides, idx, base)
+		applyCellOverride(tab, cellOverrides, idx, base, "left", 4)
 		cells := []*jsonschema.GridCellInput{tab, {}}
 		idx++
 
@@ -673,7 +669,7 @@ func fgExpandTabs(ctx ExpandContext, vals *FrameworkGridValues, ovr *FrameworkGr
 				Line:     bandLine,
 				Text:     fgCardTextJSON(card, l, fgTitleInk(ctx, accent, band, l.titlePt, body != ""), readableTextOn(ctx, band, "dk1"), insetTop),
 			}}
-			fgApplyCellOverride(cell, cellOverrides, idx, accent)
+			applyCellOverride(cell, cellOverrides, idx, accent, "left", 4)
 			cells = append(cells, cell)
 			idx++
 		}
@@ -699,22 +695,6 @@ func fgExpandTabs(ctx ExpandContext, vals *FrameworkGridValues, ovr *FrameworkGr
 // the point takes (labeledRowsTabInsetRight).
 func fgTabTextJSON(label string, sizePt float64, ink string) json.RawMessage {
 	return withTextInsetSides(fgLabelTextJSON(label, sizePt, ink), labeledRowsTabInsetRight, "inset_right")
-}
-
-// fgApplyCellOverride applies the D15 per-cell override (accent_bar).
-func fgApplyCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, ok := co.(*FrameworkGridCellOverride)
-	if !ok {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
-	}
 }
 
 // ---------------------------------------------------------------------------

@@ -104,16 +104,13 @@ func swimlaneOverridesSchema() *Schema {
 	return s
 }
 
-// SwimlaneCellOverride is the shared per-cell override.
-type SwimlaneCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (s *swimlane) NewValues() any       { return &SwimlaneValues{} }
 func (s *swimlane) NewOverrides() any    { return &SwimlaneOverrides{} }
-func (s *swimlane) NewCellOverride() any { return &SwimlaneCellOverride{} }
+func (s *swimlane) NewCellOverride() any { return &CellOverride{} }
 
 // Measured with TestSwimlaneBudgetProbe against the written size (no run
 // stored below its role floor) on every shipped template
@@ -423,7 +420,7 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 				Text:     actorText,
 			},
 		}
-		applySwimlaneOverride(cells[0], cellOverrides, cellIdx, accent)
+		applyCellOverride(cells[0], cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 
 		// Step cells
@@ -455,7 +452,7 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 					cells[j+1].Shape.Text = buildSwimlaneTextContent(pptx.ConvertMarkdownEmphasis(step), bodySize, true, ink, "ctr")
 				}
 			}
-			applySwimlaneOverride(cells[j+1], cellOverrides, cellIdx, accent)
+			applyCellOverride(cells[j+1], cellOverrides, cellIdx, accent, "left", 4)
 			cellIdx++
 		}
 
@@ -685,23 +682,4 @@ func buildSwimlaneTextContent(content string, size float64, bold bool, color, al
 
 	data, _ := json.Marshal(textObj)
 	return data
-}
-
-func applySwimlaneOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*SwimlaneCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
 }

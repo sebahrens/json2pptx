@@ -118,16 +118,13 @@ type RoadmapPhasedOverrides struct {
 // roadmapPhasedStyles are the accepted overrides.style values.
 var roadmapPhasedStyles = []string{"tinted", "solid"}
 
-// RoadmapPhasedCellOverride is the shared per-cell override.
-type RoadmapPhasedCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (r *roadmapPhased) NewValues() any       { return &RoadmapPhasedValues{} }
 func (r *roadmapPhased) NewOverrides() any    { return &RoadmapPhasedOverrides{} }
-func (r *roadmapPhased) NewCellOverride() any { return &RoadmapPhasedCellOverride{} }
+func (r *roadmapPhased) NewCellOverride() any { return &CellOverride{} }
 
 // Measured with TestRoadmapPhasedBudgetProbe against the written size (no run
 // stored below its role floor) on every shipped template
@@ -467,7 +464,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 				AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt},
 			}
 		}
-		applyRoadmapOverride(headerCells[i+1], cellOverrides, cellIdx, accent)
+		applyCellOverride(headerCells[i+1], cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 	}
 	rows = append(rows, jsonschema.GridRowInput{Height: 15, Cells: headerCells})
@@ -485,7 +482,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 				Text:     nameText,
 			},
 		}
-		applyRoadmapOverride(rowCells[0], cellOverrides, cellIdx, accent)
+		applyCellOverride(rowCells[0], cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 
 		// Phase items (pills)
@@ -508,7 +505,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 					},
 				}
 			}
-			applyRoadmapOverride(rowCells[j+1], cellOverrides, cellIdx, accent)
+			applyCellOverride(rowCells[j+1], cellOverrides, cellIdx, accent, "left", 4)
 			cellIdx++
 		}
 
@@ -548,23 +545,4 @@ func buildRoadmapTextContent(content string, size float64, bold bool, color, ali
 
 	data, _ := json.Marshal(textObj)
 	return data
-}
-
-func applyRoadmapOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*RoadmapPhasedCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
 }

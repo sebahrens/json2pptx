@@ -94,7 +94,7 @@ func TestLabeledRows_Validate(t *testing.T) {
 		{name: "bad label style", vals: &LabeledRowsValues{Rows: labeledRowItems(2)}, ovr: &LabeledRowsOverrides{LabelStyle: "outline"}, want: "label_style"},
 		{name: "bad accent mode", vals: &LabeledRowsValues{Rows: labeledRowItems(2)}, ovr: &LabeledRowsOverrides{CellAccentMode: "rainbow"}, want: "cell_accent_mode"},
 		{name: "label width out of range", vals: &LabeledRowsValues{Rows: labeledRowItems(2)}, ovr: &LabeledRowsOverrides{LabelWidthPct: 60}, want: "label_width_pct"},
-		{name: "cell override out of range", vals: &LabeledRowsValues{Rows: labeledRowItems(2)}, cellOvr: map[int]any{2: &LabeledRowsCellOverride{AccentBar: true}}, want: "cell_overrides"},
+		{name: "cell override out of range", vals: &LabeledRowsValues{Rows: labeledRowItems(2)}, cellOvr: map[int]any{2: &CellOverride{AccentBar: true}}, want: "cell_overrides"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -284,7 +284,7 @@ func TestLabeledRows_TextStyleAndOverrides(t *testing.T) {
 	p := labeledRowsPattern(t)
 	grid, err := p.Expand(fullThemeCtx(), &LabeledRowsValues{Rows: labeledRowItems(3)},
 		&LabeledRowsOverrides{LabelStyle: "text", LabelWidthPct: 30, LabelSize: 24, BodySize: 16},
-		map[int]any{1: &LabeledRowsCellOverride{AccentBar: true}})
+		map[int]any{1: &CellOverride{AccentBar: true}})
 	if err != nil {
 		t.Fatal(err)
 	}

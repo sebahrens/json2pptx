@@ -171,7 +171,7 @@ func TestDualOrgLadder_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(3)
 	// 3 body rows + 1 header = 4 valid keys (0..3). 99 is out of range.
-	overrides := map[int]any{99: &DualOrgLadderCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	if err := p.Validate(v, nil, overrides); err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
 	}
@@ -373,7 +373,7 @@ func TestDualOrgLadder_Expand_AppliesCellOverride(t *testing.T) {
 	v := validDualOrgLadderValues(3)
 	// Override body row index 2 (cell_overrides key 2 maps to v.Rows[1]).
 	co := map[int]any{
-		2: &DualOrgLadderCellOverride{AccentBar: true},
+		2: &CellOverride{AccentBar: true},
 	}
 	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, co)
 	if err != nil {

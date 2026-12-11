@@ -392,16 +392,13 @@ var validCardGridBorders = map[string]bool{
 	"accent": true,
 }
 
-// CardGridCellOverride is an alias for the shared CellOverride struct.
-type CardGridCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (c *cardGrid) NewValues() any       { return &CardGridValues{} }
 func (c *cardGrid) NewOverrides() any    { return &CardGridOverrides{} }
-func (c *cardGrid) NewCellOverride() any { return &CardGridCellOverride{} }
+func (c *cardGrid) NewCellOverride() any { return &CellOverride{} }
 
 func (c *cardGrid) Schema() *Schema {
 	cellSchema := OneOfSchema(
@@ -604,7 +601,7 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 
 			// Apply cell overrides
 			if co, ok := cellOverrides[cellIdx]; ok {
-				if cellOvr, coOk := co.(*CardGridCellOverride); coOk {
+				if cellOvr, coOk := co.(*CellOverride); coOk {
 					applyCellTextOverride(gc, cellOvr)
 					if cellOvr.AccentBar {
 						gc.AccentBar = &jsonschema.AccentBarInput{

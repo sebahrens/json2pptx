@@ -184,7 +184,7 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 				Geometry: "rect", Fill: none, Line: noLine,
 				Text: cardGridOpenText(pptx.ConvertMarkdownEmphasis(cell.Body), bodySize, false, "dk1", "t", cardGridOpenBodyTopPt, cardGridOpenBodyBottomPt),
 			}}
-			if co, ok := cellOverrides[idx].(*CardGridCellOverride); ok {
+			if co, ok := cellOverrides[idx].(*CellOverride); ok {
 				applyCellTextOverride(head, co)
 				applyCellTextOverride(body, co)
 				// The heading stays on its rule whatever anchor the body takes.

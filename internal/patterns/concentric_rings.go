@@ -98,13 +98,9 @@ type ConcentricRingsValues struct {
 // progressive paints every ring a solid accent instead of the tint ladder.
 type ConcentricRingsOverrides = TextOverrides
 
-// ConcentricRingsCellOverride is the shared per-cell override; index i
-// restyles the ladder text of layers[i].
-type ConcentricRingsCellOverride = CellOverride
-
 func (p *concentricRings) NewValues() any       { return &ConcentricRingsValues{} }
 func (p *concentricRings) NewOverrides() any    { return &ConcentricRingsOverrides{} }
-func (p *concentricRings) NewCellOverride() any { return &ConcentricRingsCellOverride{} }
+func (p *concentricRings) NewCellOverride() any { return &CellOverride{} }
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -458,7 +454,7 @@ func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellO
 				Text:     crLadderText(l, lay, labelInk),
 			},
 		}
-		if co, ok := cellOverrides[i].(*ConcentricRingsCellOverride); ok {
+		if co, ok := cellOverrides[i].(*CellOverride); ok {
 			applyCellTextOverride(cell, co)
 			if co.AccentBar {
 				cell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 3}

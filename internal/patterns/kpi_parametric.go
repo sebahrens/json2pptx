@@ -87,7 +87,7 @@ func (k *kpiNup) ExemplarValues() any {
 
 func (k *kpiNup) NewValues() any       { return &KPINupValues{} }
 func (k *kpiNup) NewOverrides() any    { return &KPIOverrides{} }
-func (k *kpiNup) NewCellOverride() any { return &KPICellOverride{} }
+func (k *kpiNup) NewCellOverride() any { return &CellOverride{} }
 
 func (k *kpiNup) Schema() *Schema {
 	n := k.cfg.Count
@@ -269,7 +269,7 @@ func (k *kpiNup) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 
 		// Apply cell overrides (D15)
 		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*KPICellOverride)
+			cellOvr, coOk := co.(*CellOverride)
 			if !coOk {
 				gridCells[i] = gc
 				continue

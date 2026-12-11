@@ -103,9 +103,6 @@ type HeroDetailOverrides struct {
 	Style          string  `json:"style,omitempty"`       // "minimal" (default) or "cards"
 }
 
-// HeroDetailCellOverride is an alias for the shared CellOverride struct.
-type HeroDetailCellOverride = CellOverride
-
 // validHeroDetailStyles enumerates the allowed style values.
 var validHeroDetailStyles = map[string]bool{
 	"":        true, // default = minimal
@@ -119,7 +116,7 @@ var validHeroDetailStyles = map[string]bool{
 
 func (hd *heroDetail) NewValues() any       { return &HeroDetailValues{} }
 func (hd *heroDetail) NewOverrides() any    { return &HeroDetailOverrides{} }
-func (hd *heroDetail) NewCellOverride() any { return &HeroDetailCellOverride{} }
+func (hd *heroDetail) NewCellOverride() any { return &CellOverride{} }
 
 // Measured against the written size (no run stored below its role floor) on
 // every shipped template with every shape keeping the uniform 0.5 cm text
@@ -428,7 +425,7 @@ func (hd *heroDetail) measure(ctx ExpandContext, v *HeroDetailValues, ovr *HeroD
 	heroCell := hd.buildHeroCell(v.Hero, accent, heroSize, labelSize)
 	heroCell.ColSpan = len(v.Details)
 	// Cell 0 is the hero; Validate accepts it, so honour it like the details.
-	applyHeroDetailCellOverride(heroCell, cellOverrides, 0, accent)
+	applyCellOverride(heroCell, cellOverrides, 0, accent, "top", 3)
 
 	font := ctx.Theme.BodyFont
 	contentW, contentH := contentAreaPt(ctx)
@@ -456,7 +453,7 @@ func (hd *heroDetail) measure(ctx ExpandContext, v *HeroDetailValues, ovr *HeroD
 			detailCells[i].Shape.Text, _ = json.Marshal(text)
 		}
 		// Apply cell overrides (detail cells are 1-indexed since cell 0 is the hero)
-		applyHeroDetailCellOverride(detailCells[i], cellOverrides, i+1, accent)
+		applyCellOverride(detailCells[i], cellOverrides, i+1, accent, "top", 3)
 	}
 
 	cardW := equalColumnWidthPt(contentW, len(v.Details), ctx.Gap(heroDetailGapPt))
@@ -649,23 +646,6 @@ type heroDetailText struct {
 	Paragraphs    []heroDetailParagraph `json:"paragraphs"`
 	Align         string                `json:"align"`
 	VerticalAlign string                `json:"vertical_align"`
-}
-
-// applyHeroDetailCellOverride applies cell_overrides[idx] (0 = hero, i+1 =
-// detail i): the D15 text keys and a top accent bar.
-func applyHeroDetailCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	cellOvr, ok := cellOverrides[idx].(*HeroDetailCellOverride)
-	if !ok || cell == nil {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "top",
-			Color:    accent,
-			Width:    3,
-		}
-	}
 }
 
 func validateHeroDetailTitleColor(color string) error {

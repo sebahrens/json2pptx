@@ -117,7 +117,7 @@ func TestTableHighlight_Validate(t *testing.T) {
 		{name: "legend labels count", raw: `{"legend_labels":["a"],"criteria":["A","B"],"options":[{"name":"x","scores":[1,2]},{"name":"y","scores":[2,3]}]}`, want: "legend_labels"},
 		{name: "bad rag colour key", raw: `{"criteria":["A","B"],"options":[{"name":"x","scores":[1,2]},{"name":"y","scores":[2,3]}]}`, ovr: &TableHighlightOverrides{RAGColors: map[string]string{"blue": "#0000FF"}}, want: "rag_colors"},
 		{name: "bad rag colour value", raw: `{"criteria":["A","B"],"options":[{"name":"x","scores":[1,2]},{"name":"y","scores":[2,3]}]}`, ovr: &TableHighlightOverrides{RAGColors: map[string]string{"red": "crimson-ish"}}, want: "rag_colors.red"},
-		{name: "cell override out of range", raw: `{"criteria":["A","B"],"options":[{"name":"x","scores":[1,2]},{"name":"y","scores":[2,3]}]}`, co: map[int]any{4: &TableHighlightCellOverride{AccentBar: true}}, want: "cell_overrides"},
+		{name: "cell override out of range", raw: `{"criteria":["A","B"],"options":[{"name":"x","scores":[1,2]},{"name":"y","scores":[2,3]}]}`, co: map[int]any{4: &CellOverride{AccentBar: true}}, want: "cell_overrides"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -327,7 +327,7 @@ func TestTableHighlight_DenseStaysAtTableTypeScale(t *testing.T) {
 func TestTableHighlight_CellOverrideAccentBar(t *testing.T) {
 	p := tableHighlightPattern(t)
 	v := decodeTableHighlight(t, `{"criteria":["A","B"],"options":[{"name":"x","scores":[1,2]},{"name":"y","scores":[2,3]}]}`)
-	grid, err := p.Expand(fullThemeCtx(), v, nil, map[int]any{0: &TableHighlightCellOverride{AccentBar: true}})
+	grid, err := p.Expand(fullThemeCtx(), v, nil, map[int]any{0: &CellOverride{AccentBar: true}})
 	if err != nil {
 		t.Fatal(err)
 	}

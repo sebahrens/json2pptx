@@ -195,8 +195,8 @@ func TestStrategyHouseCellOverrideIndices(t *testing.T) {
 		t.Fatalf("classic cells = %+v", c)
 	}
 	grid := expandHouse(t, houseSlideCtx, classic, map[int]any{
-		4: &StrategyHouseCellOverride{Color: "accent2"},
-		5: &StrategyHouseCellOverride{FontSize: 13},
+		4: &CellOverride{Color: "accent2"},
+		5: &CellOverride{FontSize: 13},
 	})
 	if !strings.Contains(string(grid.Rows[2].Cells[0].Shape.Text), "accent2") {
 		t.Errorf("override 4 did not reach the foundation: %s", grid.Rows[2].Cells[0].Shape.Text)
@@ -220,7 +220,7 @@ func TestStrategyHouseCellOverrideIndices(t *testing.T) {
 		t.Fatalf("layered cells = %+v", c)
 	}
 	p, _ := Default().Get("strategy-house")
-	if err := p.Validate(layered, nil, map[int]any{10: &StrategyHouseCellOverride{Color: "accent2"}}); err == nil {
+	if err := p.Validate(layered, nil, map[int]any{10: &CellOverride{Color: "accent2"}}); err == nil {
 		t.Error("cell_overrides[10] accepted on a 10-cell house")
 	}
 }

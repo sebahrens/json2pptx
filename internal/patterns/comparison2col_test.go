@@ -301,7 +301,7 @@ func TestComparison2col(t *testing.T) {
 				},
 			},
 			cellOvr: map[int]any{
-				99: &Comparison2colCellOverride{AccentBar: true},
+				99: &CellOverride{AccentBar: true},
 			},
 			wantErr: "out of range",
 		},
@@ -425,7 +425,7 @@ func TestComparison2col(t *testing.T) {
 			},
 		}
 		cellOvr := map[int]any{
-			0: &Comparison2colCellOverride{AccentBar: true},
+			0: &CellOverride{AccentBar: true},
 		}
 		grid, err := p.Expand(ExpandContext{}, &vals, nil, cellOvr)
 		if err != nil {

@@ -82,9 +82,6 @@ type TeamBiosOverrides struct {
 	PhotoLabelSize float64 `json:"photo_label_size,omitempty"` // Default 14 (initials prominent)
 }
 
-// TeamBiosCellOverride is the shared per-cell override, indexed by member.
-type TeamBiosCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -126,7 +123,7 @@ func (t *teamBios) ImageAssets(values any) []ImageAssetRef {
 
 func (t *teamBios) NewValues() any       { return &TeamBiosValues{} }
 func (t *teamBios) NewOverrides() any    { return &TeamBiosOverrides{} }
-func (t *teamBios) NewCellOverride() any { return &TeamBiosCellOverride{} }
+func (t *teamBios) NewCellOverride() any { return &CellOverride{} }
 
 // Measured with TestTeamBiosBudgetProbe against the written size on every shipped template at
 // default sizes, every shape keeping the uniform 0.5 cm text margin. A fifth
@@ -323,7 +320,7 @@ func (t *teamBios) Expand(ctx ExpandContext, values, overrides any, cellOverride
 
 				// Cell overrides apply to the text cell (where name/role/bio live).
 				if co, ok := cellOverrides[memberIdx]; ok {
-					if cellOvr, ok2 := co.(*TeamBiosCellOverride); ok2 {
+					if cellOvr, ok2 := co.(*CellOverride); ok2 {
 						applyCellTextOverride(textCells[col], cellOvr)
 						if cellOvr.AccentBar {
 							textCells[col].AccentBar = &jsonschema.AccentBarInput{

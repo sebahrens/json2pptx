@@ -92,9 +92,6 @@ type QuoteClusterOverrides struct {
 // quoteClusterStyles are the accepted overrides.style values.
 var quoteClusterStyles = []string{"open", "bubble", "tile"}
 
-// QuoteClusterCellOverride is the shared per-cell override, indexed by quote.
-type QuoteClusterCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -114,7 +111,7 @@ const (
 
 func (q *quoteCluster) NewValues() any       { return &QuoteClusterValues{} }
 func (q *quoteCluster) NewOverrides() any    { return &QuoteClusterOverrides{} }
-func (q *quoteCluster) NewCellOverride() any { return &QuoteClusterCellOverride{} }
+func (q *quoteCluster) NewCellOverride() any { return &CellOverride{} }
 
 func (q *quoteCluster) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
 	v, ok := values.(*QuoteClusterValues)
@@ -319,7 +316,7 @@ func (q *quoteCluster) Expand(ctx ExpandContext, values, overrides any, cellOver
 				cell = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Text: buildQuoteClusterBubbleQuote(qt, quoteSize, "dk1")}}
 			}
 			if co, coOk := cellOverrides[idx]; coOk {
-				if cellOvr, ok2 := co.(*QuoteClusterCellOverride); ok2 {
+				if cellOvr, ok2 := co.(*CellOverride); ok2 {
 					applyCellTextOverride(cell, cellOvr)
 					if cellOvr.AccentBar {
 						cell.AccentBar = &jsonschema.AccentBarInput{
@@ -507,7 +504,7 @@ func (q *quoteCluster) expandOpenAt(ctx ExpandContext, v *QuoteClusterValues, ce
 			if qt.Highlight {
 				attr.BleedTop = quoteClusterOpenPanelLapPt
 			}
-			if co, ok := cellOverrides[idx].(*QuoteClusterCellOverride); ok {
+			if co, ok := cellOverrides[idx].(*CellOverride); ok {
 				applyCellTextOverride(quote, co)
 				if co.AccentBar {
 					quote.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 3}

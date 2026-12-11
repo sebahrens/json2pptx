@@ -145,12 +145,9 @@ type LabeledRowsOverrides struct {
 	CellAccentMode string  `json:"cell_accent_mode,omitempty"`
 }
 
-// LabeledRowsCellOverride is the shared per-cell override, indexed by row.
-type LabeledRowsCellOverride = CellOverride
-
 func (l *labeledRows) NewValues() any       { return &LabeledRowsValues{} }
 func (l *labeledRows) NewOverrides() any    { return &LabeledRowsOverrides{} }
-func (l *labeledRows) NewCellOverride() any { return &LabeledRowsCellOverride{} }
+func (l *labeledRows) NewCellOverride() any { return &CellOverride{} }
 
 func (l *labeledRows) Schema() *Schema {
 	rowSchema := ObjectSchema(
@@ -388,7 +385,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			rows = append(rows, hairlineRuleRow(2))
 		}
 		accent := ctx.ResolveCellAccent(baseAccent, i, ovr.CellAccentMode)
-		co, _ := cellOverrides[i].(*LabeledRowsCellOverride)
+		co, _ := cellOverrides[i].(*CellOverride)
 
 		var labelCell *jsonschema.GridCellInput
 		if style == labeledRowsStyleTab {
@@ -481,7 +478,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 // rule was a web card beside a second system of row rules
 // (go-slide-creator-mot7a). The fill is the accent's content swatch and the
 // ink is measured on it.
-func labeledRowsTabCell(ctx ExpandContext, r LabeledRow, lay labeledRowsLayout, accent string, co *LabeledRowsCellOverride) *jsonschema.GridCellInput {
+func labeledRowsTabCell(ctx ExpandContext, r LabeledRow, lay labeledRowsLayout, accent string, co *CellOverride) *jsonschema.GridCellInput {
 	tone := tonalContent(ctx, accent)
 	ink := tonalInk(ctx, tone)
 	if co != nil && co.Color != "" {

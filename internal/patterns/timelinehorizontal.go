@@ -78,16 +78,13 @@ type TimelineHorizontalOverrides struct {
 	Style          string  `json:"style,omitempty"` // "dots" (default), "chevron", or "gantt"
 }
 
-// TimelineHorizontalCellOverride is an alias for the shared CellOverride struct.
-type TimelineHorizontalCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (th *timelineHorizontal) NewValues() any       { return &TimelineHorizontalValues{} }
 func (th *timelineHorizontal) NewOverrides() any    { return &TimelineHorizontalOverrides{} }
-func (th *timelineHorizontal) NewCellOverride() any { return &TimelineHorizontalCellOverride{} }
+func (th *timelineHorizontal) NewCellOverride() any { return &CellOverride{} }
 
 // Measured against the written size (no run stored below its role floor) on
 // every shipped template at default text sizes, every shape keeping the
@@ -647,7 +644,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 			Text:     buildTimelineDotsText(paras, "t", trim == timelineTrimAll, trim >= timelineTrimOuter),
 		}}
 		if co, ok := cellOverrides[i]; ok {
-			if cellOvr, coOk := co.(*TimelineHorizontalCellOverride); coOk {
+			if cellOvr, coOk := co.(*CellOverride); coOk {
 				applyCellTextOverride(cell, cellOvr)
 				if cellOvr.AccentBar {
 					cell.AccentBar = &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: 4}
@@ -771,7 +768,7 @@ func (th *timelineHorizontal) expandChevron(ctx ExpandContext, stops *TimelineHo
 
 		// Apply cell overrides
 		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*TimelineHorizontalCellOverride)
+			cellOvr, coOk := co.(*CellOverride)
 			if coOk {
 				applyCellTextOverride(gc, cellOvr)
 			}

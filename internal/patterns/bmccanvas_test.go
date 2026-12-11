@@ -145,7 +145,7 @@ func TestBMCCanvas(t *testing.T) {
 			name:   "cell_override_out_of_range",
 			values: defaultBMCValues(),
 			cellOvr: map[int]any{
-				99: &BMCCanvasCellOverride{AccentBar: true},
+				99: &CellOverride{AccentBar: true},
 			},
 			wantErr: "out of range",
 		},
@@ -298,7 +298,7 @@ func TestBMCCanvas(t *testing.T) {
 	t.Run("expand_accent_bar_override", func(t *testing.T) {
 		vals := defaultBMCValues()
 		cellOvr := map[int]any{
-			3: &BMCCanvasCellOverride{AccentBar: true}, // value_propositions
+			3: &CellOverride{AccentBar: true}, // value_propositions
 		}
 		grid, err := p.Expand(ExpandContext{}, &vals, nil, cellOvr)
 		if err != nil {

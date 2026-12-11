@@ -136,7 +136,7 @@ func TestValueChain_Validate_DescriptionTooLong(t *testing.T) {
 func TestValueChain_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(4)
-	overrides := map[int]any{99: &ValueChainCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	if err := p.Validate(v, nil, overrides); err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
 	}
@@ -279,7 +279,7 @@ func TestValueChain_Expand_AccentOverride(t *testing.T) {
 func TestValueChain_Expand_CellOverrideAccentBar(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(4)
-	cellOverrides := map[int]any{1: &ValueChainCellOverride{AccentBar: true}}
+	cellOverrides := map[int]any{1: &CellOverride{AccentBar: true}}
 	grid, err := p.Expand(ExpandContext{}, v, nil, cellOverrides)
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)

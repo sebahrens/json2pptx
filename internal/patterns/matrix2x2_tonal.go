@@ -189,7 +189,7 @@ func expandMatrix2x2Tonal(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x
 			}
 		}
 		cells[i] = &jsonschema.GridCellInput{ColSpan: 2, RowSpan: 2, Shape: shape}
-		applyMatrix2x2CellOverride(cells[i], cellOverrides, i, accent)
+		applyCellOverride(cells[i], cellOverrides, i, accent, "left", 4)
 	}
 	// The top quadrants also span the y bar's cap row.
 	cells[0].RowSpan, cells[1].RowSpan = 3, 3

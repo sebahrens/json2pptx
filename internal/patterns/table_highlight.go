@@ -269,13 +269,9 @@ type TableHighlightOverrides struct {
 	RAGColors      map[string]string `json:"rag_colors,omitempty"`
 }
 
-// TableHighlightCellOverride is the shared per-cell override, indexed by
-// option row (applied to the option-name cell).
-type TableHighlightCellOverride = CellOverride
-
 func (p *tableHighlight) NewValues() any       { return &TableHighlightValues{} }
 func (p *tableHighlight) NewOverrides() any    { return &TableHighlightOverrides{} }
-func (p *tableHighlight) NewCellOverride() any { return &TableHighlightCellOverride{} }
+func (p *tableHighlight) NewCellOverride() any { return &CellOverride{} }
 
 // The paired name/detail target was measured against the written size (no run
 // stored below its role floor) on every shipped template
@@ -1168,7 +1164,7 @@ func (l *thLayout) optionCells(i int, cellOverrides map[int]any) []*jsonschema.G
 	}
 	nameInk := readableTextOn(l.ctx, rowTone, "dk1")
 	nameCell := thTextCell(rowTone, nameInk, "l", l.padPt, l.nameParas(i, nameInk, rowTone))
-	co, hasCO := cellOverrides[i].(*TableHighlightCellOverride)
+	co, hasCO := cellOverrides[i].(*CellOverride)
 	// Index i is option row i; its name cell is the primary text (D15 text keys).
 	applyCellTextOverride(nameCell, co)
 	if l.hlRows[i] || (hasCO && co.AccentBar) {

@@ -123,7 +123,7 @@ func TestDriverTree_Validate_LabelTooLong(t *testing.T) {
 func TestDriverTree_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
-	overrides := map[int]any{99: &DriverTreeCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	if err := p.Validate(v, nil, overrides); err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
 	}
@@ -292,7 +292,7 @@ func TestDriverTree_Expand_CellOverrideAccentBar(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
 	// Cell index 1 is the first branch (root is 0).
-	co := map[int]any{1: &DriverTreeCellOverride{AccentBar: true}}
+	co := map[int]any{1: &CellOverride{AccentBar: true}}
 	grid, err := p.Expand(ExpandContext{}, v, nil, co)
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)

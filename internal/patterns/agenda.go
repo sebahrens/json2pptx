@@ -84,16 +84,13 @@ type AgendaOverrides struct {
 	TitleSize      float64 `json:"title_size,omitempty"`      // Font size for title in points
 }
 
-// AgendaCellOverride is an alias for the shared CellOverride struct.
-type AgendaCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (a *agenda) NewValues() any       { return &AgendaValues{} }
 func (a *agenda) NewOverrides() any    { return &AgendaOverrides{} }
-func (a *agenda) NewCellOverride() any { return &AgendaCellOverride{} }
+func (a *agenda) NewCellOverride() any { return &CellOverride{} }
 
 func (a *agenda) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
 	v := asPtr[AgendaValues](values)
@@ -488,7 +485,7 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 
 		// Apply cell overrides
 		if co, ok := cellOverrides[i]; ok {
-			if cellOvr, coOk := co.(*AgendaCellOverride); coOk {
+			if cellOvr, coOk := co.(*CellOverride); coOk {
 				applyCellTextOverride(titleCell, cellOvr)
 				if cellOvr.AccentBar {
 					titleCell.AccentBar = &jsonschema.AccentBarInput{

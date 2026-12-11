@@ -351,7 +351,7 @@ func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues,
 			cell.Shape.Fill, cell.Shape.Line, cell.AccentBar = accentFill, noLine, nil
 			cell.Shape.Text = buildRoadmapTextContent(phase, headerSize, true, readableTextOn(ctx, fillTone{Color: accent}, "lt1"), "ctr")
 		}
-		applyRoadmapOverride(cell, cellOverrides, i, accent)
+		applyCellOverride(cell, cellOverrides, i, accent, "left", 4)
 		header = append(header, cell)
 	}
 	rows := []jsonschema.GridRowInput{{Cells: header, MinHeight: lay.headerH, MaxHeight: lay.headerH}}
@@ -380,7 +380,7 @@ func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues,
 				Text:     buildRoadmapTextContent(vals.Workstreams[i].Name, headerSize, true, "dk1", "l"),
 			},
 		}
-		applyRoadmapOverride(label, cellOverrides, st.cell, accent)
+		applyCellOverride(label, cellOverrides, st.cell, accent, "left", 4)
 		for lane := 0; lane < st.lanes; lane++ {
 			var cells []*jsonschema.GridCellInput
 			if lane == 0 {
@@ -404,7 +404,7 @@ func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues,
 				if b.milestone {
 					cell.Shape.Geometry, cell.Shape.Fill, cell.Shape.Line = "rect", noFill, nil
 				}
-				applyRoadmapOverride(cell, cellOverrides, b.cell, accent)
+				applyCellOverride(cell, cellOverrides, b.cell, accent, "left", 4)
 				cells = append(cells, cell)
 				next = b.to + 1
 			}

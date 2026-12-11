@@ -186,16 +186,13 @@ func matrix2x2Open(ovr *Matrix2x2Overrides) bool { return matrix2x2Style(ovr) ==
 // matrix2x2Tonal reports whether the matrix renders in the tonal style.
 func matrix2x2Tonal(ovr *Matrix2x2Overrides) bool { return matrix2x2Style(ovr) == matrix2x2StyleTonal }
 
-// Matrix2x2CellOverride is an alias for the shared CellOverride struct.
-type Matrix2x2CellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (m *matrix2x2) NewValues() any       { return &Matrix2x2Values{} }
 func (m *matrix2x2) NewOverrides() any    { return &Matrix2x2Overrides{} }
-func (m *matrix2x2) NewCellOverride() any { return &Matrix2x2CellOverride{} }
+func (m *matrix2x2) NewCellOverride() any { return &CellOverride{} }
 
 // matrixBodyRunBudget is the unbroken body run a quadrant holds beside header.
 // matrixHeaderRunBudget is the header unbroken run past which the body keeps
@@ -483,7 +480,7 @@ func (m *matrix2x2) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		quadrantCells[i] = &jsonschema.GridCellInput{
 			Shape: shape,
 		}
-		applyMatrix2x2CellOverride(quadrantCells[i], cellOverrides, i, accent)
+		applyCellOverride(quadrantCells[i], cellOverrides, i, accent, "left", 4)
 	}
 
 	rows := []jsonschema.GridRowInput{
@@ -596,7 +593,7 @@ func expandMatrix2x2Open(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x2
 			}
 		}
 		cells[i] = &jsonschema.GridCellInput{Shape: shape}
-		applyMatrix2x2CellOverride(cells[i], cellOverrides, i, accent)
+		applyCellOverride(cells[i], cellOverrides, i, accent, "left", 4)
 	}
 
 	line := func() *jsonschema.GridCellInput {
@@ -793,26 +790,6 @@ func buildMatrix2x2QuadrantContent(q Matrix2x2Quadrant, headerSize, bodySize flo
 	}
 	data, _ := json.Marshal(textObj)
 	return data
-}
-
-// applyMatrix2x2CellOverride applies cell_overrides for a given quadrant cell index.
-func applyMatrix2x2CellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*Matrix2x2CellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
 }
 
 // matrix2x2XAxisMax fits even unbroken wide copy in the horizontal title box

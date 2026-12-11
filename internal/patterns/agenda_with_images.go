@@ -91,16 +91,13 @@ type AgendaWithImagesOverrides struct {
 // agendaWithImagesStyles are the accepted overrides.style values.
 var agendaWithImagesStyles = []string{"numeral", "solid"}
 
-// AgendaWithImagesCellOverride is the shared per-cell override, indexed by item.
-type AgendaWithImagesCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (a *agendaWithImages) NewValues() any       { return &AgendaWithImagesValues{} }
 func (a *agendaWithImages) NewOverrides() any    { return &AgendaWithImagesOverrides{} }
-func (a *agendaWithImages) NewCellOverride() any { return &AgendaWithImagesCellOverride{} }
+func (a *agendaWithImages) NewCellOverride() any { return &CellOverride{} }
 
 // The title and subtitle share one text cell. The budget was measured at
 // default text sizes against the written size on every shipped template with
@@ -348,7 +345,7 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 
 		// Apply per-cell override (text keys and accent bar on the title cell).
 		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*AgendaWithImagesCellOverride); ok2 {
+			if cellOvr, ok2 := co.(*CellOverride); ok2 {
 				applyCellTextOverride(titleCell, cellOvr)
 				if cellOvr.AccentBar {
 					titleCell.AccentBar = &jsonschema.AccentBarInput{

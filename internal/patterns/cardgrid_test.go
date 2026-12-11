@@ -348,7 +348,7 @@ func TestCardGrid(t *testing.T) {
 				Cells:   []CardGridCell{{Header: "A", Body: "B"}},
 			},
 			cellOvr: map[int]any{
-				99: &CardGridCellOverride{AccentBar: true},
+				99: &CellOverride{AccentBar: true},
 			},
 			wantErr: "out of range",
 		},
@@ -595,7 +595,7 @@ func TestCardGrid(t *testing.T) {
 			t.Errorf("open default: plain card text takes the accent: %s / %s", open.Rows[0].Cells[0].Shape.Text, open.Rows[2].Cells[0].Shape.Text)
 		}
 		emph, err := p.Expand(ExpandContext{}, &vals, &CardGridOverrides{TextOverrides: TextOverrides{Accent: "accent5"}},
-			map[int]any{0: &CardGridCellOverride{AccentBar: true}})
+			map[int]any{0: &CellOverride{AccentBar: true}})
 		if err != nil {
 			t.Fatalf("Expand (open, accent_bar): %v", err)
 		}
@@ -614,7 +614,7 @@ func TestCardGrid(t *testing.T) {
 			},
 		}
 		cellOvr := map[int]any{
-			0: &CardGridCellOverride{AccentBar: true},
+			0: &CellOverride{AccentBar: true},
 		}
 		// On the open default accent_bar is the card's rule: the accent, 1pt
 		// heavier (bled upwards), and no AccentBar on any cell.

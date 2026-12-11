@@ -84,16 +84,13 @@ type ArchStackValues struct {
 // ArchStackOverrides is the standard text overrides.
 type ArchStackOverrides = TextOverrides
 
-// ArchStackCellOverride is the shared per-cell override.
-type ArchStackCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (a *archStack) NewValues() any       { return &ArchStackValues{} }
 func (a *archStack) NewOverrides() any    { return &ArchStackOverrides{} }
-func (a *archStack) NewCellOverride() any { return &ArchStackCellOverride{} }
+func (a *archStack) NewCellOverride() any { return &CellOverride{} }
 
 // archStackDescriptionBudgets returns the worded and unbroken-word budgets
 // for every tier description, measured against the written size (no run
@@ -314,7 +311,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 			},
 			AccentBar: &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: archStackTierBarPt},
 		}
-		applyArchStackOverride(cells[0], cellOverrides, cellIdx, accent)
+		applyCellOverride(cells[0], cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 
 		// Side rail cells: span all rows for visual continuity (we fill them on each row)
@@ -323,7 +320,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 				// First row: render the side rail label
 				cells[j+1] = archStackRailCell(ctx, vals.SideRails[j], archStackRailLabelSize)
 				cells[j+1].RowSpan = len(vals.Tiers)
-				applyArchStackOverride(cells[j+1], cellOverrides, len(vals.Tiers)+j, accent)
+				applyCellOverride(cells[j+1], cellOverrides, len(vals.Tiers)+j, accent, "left", 4)
 			} else {
 				// Subsequent rows: nil cell (covered by rowspan)
 				cells[j+1] = nil
@@ -464,26 +461,4 @@ func buildArchStackSimpleContent(content string, size float64) json.RawMessage {
 
 	data, _ := json.Marshal(textObj)
 	return data
-}
-
-func applyArchStackOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	if cell == nil {
-		return
-	}
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*ArchStackCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
 }

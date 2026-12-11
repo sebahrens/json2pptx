@@ -172,9 +172,6 @@ func kpiDefaultOpen(cells []KPICell, ovr *KPIOverrides) bool {
 	return true
 }
 
-// KPICellOverride is an alias for the shared CellOverride struct.
-type KPICellOverride = CellOverride
-
 // resolveKPIAccent returns the accent color, honoring the deck-level accent strategy.
 func resolveKPIAccent(ovr *KPIOverrides, ctx ExpandContext) string {
 	if ovr == nil {

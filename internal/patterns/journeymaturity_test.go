@@ -138,7 +138,7 @@ func TestJourneyMaturity_Validate_DescriptionTooLong(t *testing.T) {
 func TestJourneyMaturity_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("journey-maturity-model")
 	v := validJourneyMaturityValues(4)
-	overrides := map[int]any{99: &JourneyMaturityCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	if err := p.Validate(v, nil, overrides); err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
 	}
@@ -357,7 +357,7 @@ func TestJourneyMaturity_PostExpandWarnings_SingleCurrent(t *testing.T) {
 func TestJourneyMaturity_Expand_CellOverrideAccentBar(t *testing.T) {
 	p, _ := Default().Get("journey-maturity-model")
 	v := validJourneyMaturityValues(4)
-	cellOverrides := map[int]any{1: &JourneyMaturityCellOverride{AccentBar: true}}
+	cellOverrides := map[int]any{1: &CellOverride{AccentBar: true}}
 	grid, err := p.Expand(ExpandContext{}, v, journeyFlat, cellOverrides)
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)

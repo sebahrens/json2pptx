@@ -118,16 +118,13 @@ type SCQASummaryOverrides struct {
 	BodySize       float64 `json:"body_size,omitempty"`
 }
 
-// SCQASummaryCellOverride is the shared per-cell override.
-type SCQASummaryCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (s *scqaSummary) NewValues() any       { return &SCQASummaryValues{} }
 func (s *scqaSummary) NewOverrides() any    { return &SCQASummaryOverrides{} }
-func (s *scqaSummary) NewCellOverride() any { return &SCQASummaryCellOverride{} }
+func (s *scqaSummary) NewCellOverride() any { return &CellOverride{} }
 
 // scqaItemBudgets returns the longest single bullet (beside short ones) and the
 // average bullet a row holds, by bullet count, measured against the written
@@ -332,7 +329,7 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 				Text:     buildSCQALabelText(spec.label, headerSize, ink),
 			},
 		}
-		applySCQACellOverride(labelCell, cellOverrides, cellIdx, accent)
+		applyCellOverride(labelCell, cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 
 		contentCell := &jsonschema.GridCellInput{
@@ -343,7 +340,7 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 				Text:     buildSCQAContentText(spec.body, bodySize),
 			},
 		}
-		applySCQACellOverride(contentCell, cellOverrides, cellIdx, accent)
+		applyCellOverride(contentCell, cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 
 		rows[i] = jsonschema.GridRowInput{
@@ -510,26 +507,4 @@ func buildSCQAContentText(items []string, size float64) json.RawMessage {
 	}
 	data, _ := json.Marshal(textObj)
 	return data
-}
-
-func applySCQACellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	if cell == nil {
-		return
-	}
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*SCQASummaryCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
 }

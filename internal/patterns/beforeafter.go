@@ -132,16 +132,13 @@ func validateBeforeAfterOverrides(name string, overrides any) []error {
 	return errs
 }
 
-// BeforeAfterCellOverride is the shared per-cell override.
-type BeforeAfterCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (b *beforeAfter) NewValues() any       { return &BeforeAfterValues{} }
 func (b *beforeAfter) NewOverrides() any    { return &BeforeAfterOverrides{} }
-func (b *beforeAfter) NewCellOverride() any { return &BeforeAfterCellOverride{} }
+func (b *beforeAfter) NewCellOverride() any { return &CellOverride{} }
 
 // PostExpandWarnings measures the headers and bullets against the template's
 // content area when it is known (go-slide-creator-n1muf).
@@ -509,7 +506,7 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 	}
 
 	c.chevron = beforeAfterChevronCell(baseAccent)
-	applyBeforeAfterCellOverride(c.chevron, cellOverrides, 1, baseAccent)
+	applyCellOverride(c.chevron, cellOverrides, 1, baseAccent, "left", 4)
 
 	c.afterHeader = &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
@@ -540,10 +537,10 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 	if beforeAfterOpen(ovr) {
 		openBeforeAfterCells(ctx, &c, vals, ovr, headerSize, beforeAccent, afterAccent)
 	}
-	applyBeforeAfterCellOverride(c.beforeHeader, cellOverrides, 0, beforeAccent)
-	applyBeforeAfterCellOverride(c.afterHeader, cellOverrides, 2, afterAccent)
-	applyBeforeAfterCellOverride(c.beforeBody, cellOverrides, 3, beforeAccent)
-	applyBeforeAfterCellOverride(c.afterBody, cellOverrides, 4, afterAccent)
+	applyCellOverride(c.beforeHeader, cellOverrides, 0, beforeAccent, "left", 4)
+	applyCellOverride(c.afterHeader, cellOverrides, 2, afterAccent, "left", 4)
+	applyCellOverride(c.beforeBody, cellOverrides, 3, beforeAccent, "left", 4)
+	applyCellOverride(c.afterBody, cellOverrides, 4, afterAccent, "left", 4)
 	return c
 }
 
@@ -683,23 +680,4 @@ func buildBeforeAfterBulletContent(items []string, size float64) json.RawMessage
 
 	data, _ := json.Marshal(textObj)
 	return data
-}
-
-func applyBeforeAfterCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*BeforeAfterCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
 }

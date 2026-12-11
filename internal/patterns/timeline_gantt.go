@@ -291,7 +291,7 @@ func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineSto
 
 		// Apply cell overrides
 		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*TimelineHorizontalCellOverride)
+			cellOvr, coOk := co.(*CellOverride)
 			if coOk {
 				applyCellTextOverride(barCell, cellOvr)
 			}

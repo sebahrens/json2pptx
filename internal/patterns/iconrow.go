@@ -121,16 +121,13 @@ var iconRowStyles = []string{"open", "tile"}
 // caption on a five-item row is about this many characters.
 const iconRowDescriptionMax = 80
 
-// IconRowCellOverride is an alias for the shared CellOverride struct.
-type IconRowCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (ir *iconRow) NewValues() any       { return &IconRowValues{} }
 func (ir *iconRow) NewOverrides() any    { return &IconRowOverrides{} }
-func (ir *iconRow) NewCellOverride() any { return &IconRowCellOverride{} }
+func (ir *iconRow) NewCellOverride() any { return &CellOverride{} }
 
 func (ir *iconRow) Schema() *Schema {
 	itemSchema := OneOfSchema(
@@ -261,7 +258,7 @@ func (ir *iconRow) Expand(ctx ExpandContext, values, overrides any, cellOverride
 
 		// Apply cell overrides
 		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*IconRowCellOverride)
+			cellOvr, coOk := co.(*CellOverride)
 			if !coOk {
 				continue
 			}
@@ -377,7 +374,7 @@ func expandIconRowOpen(ctx ExpandContext, items IconRowValues, ovr *IconRowOverr
 			Line:     noLine,
 			Text:     buildIconRowOpenText(item, captionSize),
 		}}
-		if co, ok := cellOverrides[i].(*IconRowCellOverride); ok {
+		if co, ok := cellOverrides[i].(*CellOverride); ok {
 			applyCellTextOverride(captionCells[i], co)
 			if co.AccentBar {
 				captionCells[i].AccentBar = &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt}

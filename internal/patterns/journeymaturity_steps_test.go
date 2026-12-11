@@ -257,7 +257,7 @@ func TestJourneyMaturityStepsOverrides(t *testing.T) {
 	vals.Stages[0].Number = 7
 
 	ovr := &JourneyMaturityOverrides{TextOverrides: TextOverrides{Accent: "accent2", HeaderSize: 16, BodySize: 13}}
-	cellOvr := map[int]any{1: &JourneyMaturityCellOverride{AccentBar: true, Emphasis: "italic"}}
+	cellOvr := map[int]any{1: &CellOverride{AccentBar: true, Emphasis: "italic"}}
 	grid, err := p.Expand(testThemeCtx(), vals, ovr, cellOvr)
 	if err != nil {
 		t.Fatal(err)

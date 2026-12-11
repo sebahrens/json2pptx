@@ -271,7 +271,7 @@ func TestWaterfallBridge_Validate_LabelTooLong(t *testing.T) {
 func TestWaterfallBridge_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	v := validWaterfallBridgeValues()
-	overrides := map[int]any{99: &WaterfallBridgeCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	if err := p.Validate(v, nil, overrides); err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
 	}
@@ -476,7 +476,7 @@ func TestWaterfallBridge_Expand_NegativeAccentOverride(t *testing.T) {
 func TestWaterfallBridge_Expand_CellOverrideAccentBar(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	v := validWaterfallBridgeValues()
-	cellOverrides := map[int]any{1: &WaterfallBridgeCellOverride{AccentBar: true}}
+	cellOverrides := map[int]any{1: &CellOverride{AccentBar: true}}
 	grid, err := p.Expand(ExpandContext{}, v, nil, cellOverrides)
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)

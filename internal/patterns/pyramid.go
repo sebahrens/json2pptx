@@ -60,16 +60,13 @@ type PyramidValues struct {
 // supported (tier labels are body text); cell_accent_mode colours each tier.
 type PyramidOverrides = TextOverrides
 
-// PyramidCellOverride is the shared per-cell override.
-type PyramidCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (p *pyramid) NewValues() any       { return &PyramidValues{} }
 func (p *pyramid) NewOverrides() any    { return &PyramidOverrides{} }
-func (p *pyramid) NewCellOverride() any { return &PyramidCellOverride{} }
+func (p *pyramid) NewCellOverride() any { return &CellOverride{} }
 
 // pyramidFiveTierBudget is the readable copy per tier of a five-tier pyramid.
 const pyramidFiveTierBudget = 81
@@ -220,7 +217,7 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 
 		// Apply cell overrides
 		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*PyramidCellOverride); ok2 {
+			if cellOvr, ok2 := co.(*CellOverride); ok2 {
 				applyCellTextOverride(cell, cellOvr)
 				if cellOvr.AccentBar {
 					cell.AccentBar = &jsonschema.AccentBarInput{

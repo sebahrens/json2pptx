@@ -230,7 +230,7 @@ func (s *swimlane) expandBands(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 				Text:     actorText,
 			},
 		}
-		applySwimlaneOverride(tab, cellOverrides, cellIdx, accent)
+		applyCellOverride(tab, cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 		cells = append(cells, tab)
 
@@ -256,7 +256,7 @@ func (s *swimlane) expandBands(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 					},
 				}
 			}
-			applySwimlaneOverride(cell, cellOverrides, cellIdx, accent)
+			applyCellOverride(cell, cellOverrides, cellIdx, accent, "left", 4)
 			cellIdx++
 			cells = append(cells, cell)
 		}

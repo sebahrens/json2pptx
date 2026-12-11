@@ -270,7 +270,7 @@ func TestAgendaWithImages_Expand_AppliesCellOverride(t *testing.T) {
 	p, _ := Default().Get("agenda-with-images")
 	v := validAgendaWithImagesValues(3)
 	co := map[int]any{
-		1: &AgendaWithImagesCellOverride{AccentBar: true},
+		1: &CellOverride{AccentBar: true},
 	}
 	grid, err := p.Expand(ExpandContext{}, v, nil, co)
 	if err != nil {

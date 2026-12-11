@@ -113,7 +113,7 @@ func TestMetricList_Validate(t *testing.T) {
 		{name: "two highlights", vals: &MetricListValues{Items: twoHighlights}, want: "items[2].highlight"},
 		{name: "bad accent mode", vals: &MetricListValues{Items: metricItems(3)}, ovr: &MetricListOverrides{CellAccentMode: "rainbow"}, want: "cell_accent_mode"},
 		{name: "value width out of range", vals: &MetricListValues{Items: metricItems(3)}, ovr: &MetricListOverrides{ValueWidthPct: 80}, want: "value_width_pct"},
-		{name: "cell override out of range", vals: &MetricListValues{Items: metricItems(3)}, cellOvr: map[int]any{3: &MetricListCellOverride{AccentBar: true}}, want: "cell_overrides"},
+		{name: "cell override out of range", vals: &MetricListValues{Items: metricItems(3)}, cellOvr: map[int]any{3: &CellOverride{AccentBar: true}}, want: "cell_overrides"},
 		{name: "cell override unknown key", vals: &MetricListValues{Items: metricItems(3)}, cellOvr: map[int]any{0: map[string]any{"geometry": "ellipse"}}, want: "geometry"},
 	}
 	for _, tc := range cases {
@@ -232,7 +232,7 @@ func TestMetricList_AccentModesAndOverrides(t *testing.T) {
 	}
 
 	rows := expandMetricRows(t, p, fullThemeCtx(), &MetricListValues{Items: metricItems(3)},
-		&MetricListOverrides{ValueSize: 20, LabelSize: 22}, map[int]any{2: &MetricListCellOverride{AccentBar: true, Color: "accent2"}})
+		&MetricListOverrides{ValueSize: 20, LabelSize: 22}, map[int]any{2: &CellOverride{AccentBar: true, Color: "accent2"}})
 	if rows[0].value.Paragraphs[0].Size != 20 || rows[0].text.Paragraphs[0].Size != 22 {
 		t.Errorf("size overrides not applied: value=%v label=%v", rows[0].value.Paragraphs[0].Size, rows[0].text.Paragraphs[0].Size)
 	}

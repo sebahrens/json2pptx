@@ -177,7 +177,7 @@ func TestMatrix2x2(t *testing.T) {
 				BottomRight: Matrix2x2Quadrant{Header: "D"},
 			},
 			cellOvr: map[int]any{
-				5: &Matrix2x2CellOverride{AccentBar: true},
+				5: &CellOverride{AccentBar: true},
 			},
 			wantErr: "out of range",
 		},
@@ -387,7 +387,7 @@ func TestMatrix2x2(t *testing.T) {
 			BottomRight: Matrix2x2Quadrant{Header: "D"},
 		}
 		cellOvr := map[int]any{
-			0: &Matrix2x2CellOverride{AccentBar: true},
+			0: &CellOverride{AccentBar: true},
 		}
 		grid, err := p.Expand(ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"}, cellOvr)
 		if err != nil {

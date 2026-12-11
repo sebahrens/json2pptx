@@ -159,7 +159,7 @@ func TestPhaseRoadmap_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("phase-roadmap")
 	v := validPhaseRoadmapValues()
 	// 4 phases, no milestones: 1 + 3*4 = 13 cells (indices 0..12).
-	overrides := map[int]any{99: &PhaseRoadmapCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	err := p.Validate(v, nil, overrides)
 	if err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
@@ -436,7 +436,7 @@ func TestPhaseRoadmap_Expand_CellOverrideAccentBar(t *testing.T) {
 	// Indexes for 4 phases without milestones:
 	//   0..3   phases, 4 timeline, 5..8 dates, 9..12 descriptions.
 	cellOverrides := map[int]any{
-		0: &PhaseRoadmapCellOverride{AccentBar: true},
+		0: &CellOverride{AccentBar: true},
 	}
 	grid, err := p.Expand(ExpandContext{}, validPhaseRoadmapValues(), nil, cellOverrides)
 	if err != nil {
@@ -542,7 +542,7 @@ func TestPhaseRoadmap_ParallelTracks_Validate(t *testing.T) {
 	// Label + 2 bars extend the addressable cell range.
 	v = phaseRoadmapWithTracks(2)
 	last := phaseRoadmapCellCount(v) - 1
-	if err := p.Validate(v, nil, map[int]any{last: &PhaseRoadmapCellOverride{AccentBar: true}}); err != nil {
+	if err := p.Validate(v, nil, map[int]any{last: &CellOverride{AccentBar: true}}); err != nil {
 		t.Fatalf("cell override on last track bar: %v", err)
 	}
 	if got, want := phaseRoadmapCellCount(v), phaseRoadmapCellCount(validPhaseRoadmapValues())+3; got != want {

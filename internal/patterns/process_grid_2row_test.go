@@ -117,7 +117,7 @@ func TestProcessGrid2Row_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("process-grid-2row")
 	v := validProcessGrid2RowValues(4)
 	// Total cells: 2 labels + 4 + 4 = 10. Index 42 is out of range.
-	overrides := map[int]any{42: &ProcessGrid2RowCellOverride{AccentBar: true}}
+	overrides := map[int]any{42: &CellOverride{AccentBar: true}}
 	if err := p.Validate(v, nil, overrides); err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
 	}
@@ -236,7 +236,7 @@ func TestProcessGrid2Row_Lanes_HeadersAndOutcomes(t *testing.T) {
 	v := validProcessGrid2RowValues(4)
 	v.ColumnHeaders = []string{"Segment", "Prospect", "Meet", "Retain"}
 	v.Outcomes = []string{"+5% wallet", "+5% win", "+15% coverage", "-3% attrition"}
-	cellOverrides := map[int]any{0: &ProcessGrid2RowCellOverride{AccentBar: true}}
+	cellOverrides := map[int]any{0: &CellOverride{AccentBar: true}}
 	grid, err := p.Expand(fullThemeCtx(), v, nil, cellOverrides)
 	if err != nil {
 		t.Fatal(err)
@@ -380,7 +380,7 @@ func TestProcessGrid2Row_Expand_CellOverrideAccentBar(t *testing.T) {
 	p, _ := Default().Get("process-grid-2row")
 	v := validProcessGrid2RowValues(3)
 	// Cell index 1 = first phase of row 1.
-	cellOverrides := map[int]any{1: &ProcessGrid2RowCellOverride{AccentBar: true}}
+	cellOverrides := map[int]any{1: &CellOverride{AccentBar: true}}
 	grid, err := p.Expand(ExpandContext{}, v, nil, cellOverrides)
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
@@ -422,7 +422,7 @@ func TestProcessGrid2Row_HeadersAndOutcomes_Validate(t *testing.T) {
 	}
 	// Addressable cells extend by N headers + N outcomes.
 	last := 2 + 4 + 4 + 4 + 4 - 1
-	if err := p.Validate(v, nil, map[int]any{last: &ProcessGrid2RowCellOverride{AccentBar: true}}); err != nil {
+	if err := p.Validate(v, nil, map[int]any{last: &CellOverride{AccentBar: true}}); err != nil {
 		t.Errorf("cell override on the last outcome: %v", err)
 	}
 
@@ -458,7 +458,7 @@ func TestProcessGrid2Row_HeadersAndOutcomes_Expand(t *testing.T) {
 	v := validProcessGrid2RowValues(4)
 	v.ColumnHeaders = []string{"Segment", "Prospect", "Meet", "Retain"}
 	v.Outcomes = []string{"+5% wallet", "+5% win", "+15% coverage", "-3% attrition"}
-	cellOverrides := map[int]any{0: &ProcessGrid2RowCellOverride{AccentBar: true}}
+	cellOverrides := map[int]any{0: &CellOverride{AccentBar: true}}
 	grid, err := p.Expand(fullThemeCtx(), v, &ProcessGrid2RowOverrides{Style: "tinted"}, cellOverrides)
 	if err != nil {
 		t.Fatal(err)

@@ -124,16 +124,13 @@ const stylishPanelsRulePt = 1.5
 // stylishPanelsRibbons are the accepted overrides.ribbon values.
 var stylishPanelsRibbons = []string{"dark", "accent"}
 
-// StylishPanelsCellOverride is an alias for the shared CellOverride struct.
-type StylishPanelsCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (sp *stylishPanels) NewValues() any       { return &StylishPanelsValues{} }
 func (sp *stylishPanels) NewOverrides() any    { return &StylishPanelsOverrides{} }
-func (sp *stylishPanels) NewCellOverride() any { return &StylishPanelsCellOverride{} }
+func (sp *stylishPanels) NewCellOverride() any { return &CellOverride{} }
 
 // Average readable characters per bullet by panel count, longest ribbon title,
 // and bullets in a panel, measured against the written size (no run stored
@@ -403,7 +400,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 
 		// Apply cell overrides
 		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*StylishPanelsCellOverride)
+			cellOvr, coOk := co.(*CellOverride)
 			if coOk {
 				applyCellTextOverride(bodyCells[i], cellOvr)
 			}

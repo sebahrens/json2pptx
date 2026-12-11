@@ -243,7 +243,7 @@ func TestIconRow(t *testing.T) {
 				{Icon: &IconRef{Name: "currency-dollar"}, Caption: "Revenue"},
 			},
 			cellOvr: map[int]any{
-				5: &IconRowCellOverride{AccentBar: true},
+				5: &CellOverride{AccentBar: true},
 			},
 			wantErr: "out of range",
 		},
@@ -377,7 +377,7 @@ func TestIconRow(t *testing.T) {
 			{Icon: &IconRef{Name: "currency-dollar"}, Caption: "Revenue"},
 		}
 		cellOvr := map[int]any{
-			1: &IconRowCellOverride{AccentBar: true},
+			1: &CellOverride{AccentBar: true},
 		}
 		grid, err := p.Expand(ExpandContext{}, &vals, &IconRowOverrides{Style: "tile"}, cellOvr)
 		if err != nil {

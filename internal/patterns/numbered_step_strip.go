@@ -160,16 +160,13 @@ func numberedStepStripOverridesSchema() *Schema {
 	return s
 }
 
-// NumberedStepStripCellOverride is the shared per-cell override; indexed by step.
-type NumberedStepStripCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (n *numberedStepStrip) NewValues() any       { return &NumberedStepStripValues{} }
 func (n *numberedStepStrip) NewOverrides() any    { return &NumberedStepStripOverrides{} }
-func (n *numberedStepStrip) NewCellOverride() any { return &NumberedStepStripCellOverride{} }
+func (n *numberedStepStrip) NewCellOverride() any { return &CellOverride{} }
 
 func (n *numberedStepStrip) Schema() *Schema {
 	stepSchema := ObjectSchema(
@@ -492,7 +489,7 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 				Adjustments: map[string]int64{"adj": fit.adj},
 			},
 		}
-		applyNumberedStepOverride(cell, cellOverrides, i, baseAccent)
+		applyCellOverride(cell, cellOverrides, i, baseAccent, "left", 4)
 		chevronCells[i] = cell
 
 		body := strings.TrimSpace(step.Body)
@@ -923,7 +920,7 @@ func (n *numberedStepStrip) stackedBoxRows(ctx ExpandContext, vals *NumberedStep
 				pptx.ConvertMarkdownEmphasis(step.Label), labelSize,
 				pptx.ConvertMarkdownEmphasis(strings.TrimSpace(step.Body)), bodySize, ink)
 		}
-		applyNumberedStepOverride(bodyCell, cellOverrides, i, baseAccent)
+		applyCellOverride(bodyCell, cellOverrides, i, baseAccent, "left", 4)
 
 		cells := []*jsonschema.GridCellInput{numberCell}
 		if withIcons {
@@ -1080,7 +1077,7 @@ func numberedStepDetailCell(labelCell *jsonschema.GridCellInput, step NumberedSt
 		VerticalAlign: "ctr",
 	})
 	cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: text}}
-	if co, ok := cellOverrides[idx].(*NumberedStepStripCellOverride); ok {
+	if co, ok := cellOverrides[idx].(*CellOverride); ok {
 		applyCellTextOverride(cell, co)
 	}
 	return cell
@@ -1408,7 +1405,7 @@ func (n *numberedStepStrip) tocRows(ctx ExpandContext, vals *NumberedStepStripVa
 					pptx.ConvertMarkdownEmphasis(strings.TrimSpace(step.Body)), bodySize),
 			},
 		}
-		applyNumberedStepOverride(titleCell, cellOverrides, i, baseAccent)
+		applyCellOverride(titleCell, cellOverrides, i, baseAccent, "left", 4)
 
 		cells := []*jsonschema.GridCellInput{numberCell}
 		if withIcons {
@@ -1507,24 +1504,4 @@ func buildNumberedStepRecommendedBody(label string, labelSize float64, body stri
 	}
 	data, _ := json.Marshal(numberedStepTextObj{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"})
 	return data
-}
-
-// applyNumberedStepOverride applies the shared per-cell accent-bar override.
-func applyNumberedStepOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*NumberedStepStripCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
 }

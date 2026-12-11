@@ -157,7 +157,7 @@ func TestTimelineHorizontal(t *testing.T) {
 				{Label: "Phase 3"},
 			},
 			cellOvr: map[int]any{
-				7: &TimelineHorizontalCellOverride{AccentBar: true},
+				7: &CellOverride{AccentBar: true},
 			},
 			wantErr: "out of range",
 		},
@@ -314,7 +314,7 @@ func TestTimelineHorizontal(t *testing.T) {
 			{Label: "Phase 3"},
 		}
 		cellOvr := map[int]any{
-			1: &TimelineHorizontalCellOverride{AccentBar: true},
+			1: &CellOverride{AccentBar: true},
 		}
 		grid, err := p.Expand(ExpandContext{}, &vals, nil, cellOvr)
 		if err != nil {

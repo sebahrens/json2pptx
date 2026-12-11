@@ -104,16 +104,13 @@ func valueChainOverridesSchema() *Schema {
 	return s
 }
 
-// ValueChainCellOverride is the shared per-cell override; indexed by step.
-type ValueChainCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (vc *valueChain) NewValues() any       { return &ValueChainValues{} }
 func (vc *valueChain) NewOverrides() any    { return &ValueChainOverrides{} }
-func (vc *valueChain) NewCellOverride() any { return &ValueChainCellOverride{} }
+func (vc *valueChain) NewCellOverride() any { return &CellOverride{} }
 
 func (vc *valueChain) Schema() *Schema {
 	stepSchema := ObjectSchema(
@@ -258,7 +255,7 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		descCell := &jsonschema.GridCellInput{Shape: descShape}
 
 		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*ValueChainCellOverride); ok2 {
+			if cellOvr, ok2 := co.(*CellOverride); ok2 {
 				applyCellTextOverride(labelCell, cellOvr)
 				if cellOvr.AccentBar {
 					labelCell.AccentBar = &jsonschema.AccentBarInput{

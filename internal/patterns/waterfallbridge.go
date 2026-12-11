@@ -133,16 +133,13 @@ type WaterfallBridgeOverrides struct {
 	LabelSize      float64 `json:"label_size,omitempty"`      // default 9
 }
 
-// WaterfallBridgeCellOverride is the shared per-cell override; indexed by column.
-type WaterfallBridgeCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (w *waterfallBridge) NewValues() any       { return &WaterfallBridgeValues{} }
 func (w *waterfallBridge) NewOverrides() any    { return &WaterfallBridgeOverrides{} }
-func (w *waterfallBridge) NewCellOverride() any { return &WaterfallBridgeCellOverride{} }
+func (w *waterfallBridge) NewCellOverride() any { return &CellOverride{} }
 
 // wbLabelBudget is the readable column-label length for a column count.
 func wbLabelBudget(columns int) int {
@@ -484,7 +481,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 			},
 		}
 		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*WaterfallBridgeCellOverride); ok2 {
+			if cellOvr, ok2 := co.(*CellOverride); ok2 {
 				applyCellTextOverride(labelCell, cellOvr)
 				if cellOvr.AccentBar {
 					labelCell.AccentBar = &jsonschema.AccentBarInput{

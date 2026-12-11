@@ -161,7 +161,7 @@ func TestStrategyHouse_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
 	v := validStrategyHouseValues()
 	// 3 pillars + banner + foundation = 5 cells (indices 0..4)
-	overrides := map[int]any{99: &StrategyHouseCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	if err := p.Validate(v, nil, overrides); err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
 	}
@@ -235,7 +235,7 @@ func TestStrategyHouse_Expand_AccentOverride(t *testing.T) {
 func TestStrategyHouse_Expand_CellOverrideAccentBar(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
 	// Override index 1 = first pillar (banner=0, pillars 1..N)
-	cellOverrides := map[int]any{1: &StrategyHouseCellOverride{AccentBar: true}}
+	cellOverrides := map[int]any{1: &CellOverride{AccentBar: true}}
 	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validStrategyHouseValues(), nil, cellOverrides)
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)

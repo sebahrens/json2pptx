@@ -176,10 +176,6 @@ const (
 	dualOrgOpenColGapPt = 0.01
 )
 
-// DualOrgLadderCellOverride is the shared per-cell override, indexed by row
-// (the header row is index 0; body rows are indices 1..N).
-type DualOrgLadderCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -198,7 +194,7 @@ const (
 
 func (d *dualOrgLadder) NewValues() any       { return &DualOrgLadderValues{} }
 func (d *dualOrgLadder) NewOverrides() any    { return &DualOrgLadderOverrides{} }
-func (d *dualOrgLadder) NewCellOverride() any { return &DualOrgLadderCellOverride{} }
+func (d *dualOrgLadder) NewCellOverride() any { return &CellOverride{} }
 
 func (d *dualOrgLadder) PostExpandWarnings(_ ExpandContext, values, overrides any) []string {
 	v, ok := values.(*DualOrgLadderValues)
@@ -354,7 +350,7 @@ func (d *dualOrgLadder) Expand(ctx ExpandContext, values, overrides any, cellOve
 		},
 	}
 	if co, ok := cellOverrides[0]; ok {
-		if cellOvr, ok2 := co.(*DualOrgLadderCellOverride); ok2 {
+		if cellOvr, ok2 := co.(*CellOverride); ok2 {
 			// Index 0 is the header row: the text keys restyle both org
 			// headers; the accent bar marks the left one.
 			applyCellTextOverride(headerRow.Cells[0], cellOvr)
@@ -404,7 +400,7 @@ func (d *dualOrgLadder) Expand(ctx ExpandContext, values, overrides any, cellOve
 		}
 		// Cell override key i+1 (header is index 0).
 		if co, ok := cellOverrides[i+1]; ok {
-			if cellOvr, ok2 := co.(*DualOrgLadderCellOverride); ok2 {
+			if cellOvr, ok2 := co.(*CellOverride); ok2 {
 				applyCellTextOverride(cells[0], cellOvr)
 				applyCellTextOverride(cells[1], cellOvr)
 				if cellOvr.AccentBar {
@@ -466,7 +462,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 	}
 
 	headingA, headingB := buildDualOrgHeadingCell(v.OrgA, orgSize), buildDualOrgHeadingCell(v.OrgB, orgSize)
-	if cellOvr, ok := cellOverrides[0].(*DualOrgLadderCellOverride); ok {
+	if cellOvr, ok := cellOverrides[0].(*CellOverride); ok {
 		applyCellTextOverride(headingA, cellOvr)
 		applyCellTextOverride(headingB, cellOvr)
 		if cellOvr.AccentBar {
@@ -497,7 +493,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 	for _, padPt := range dualOrgBandPadStepsPt {
 		pairs, fitPt = make([][2]*jsonschema.GridCellInput, len(v.Rows)), 0
 		for i, row := range v.Rows {
-			cellOvr, _ := cellOverrides[i+1].(*DualOrgLadderCellOverride)
+			cellOvr, _ := cellOverrides[i+1].(*CellOverride)
 			pairs[i] = dualOrgBandPair(ctx, row, band, [2]string{accentA, accentB}, [2]float64{nameSize, titleSize}, padPt, colW, cellOvr)
 			for _, c := range pairs[i] {
 				fitPt = math.Max(fitPt, writtenFitHeightPt(fonts, c.Shape.Text, colW, 0))
@@ -544,7 +540,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 // band, or the accent tint with an accent edge for the highlighted pair.
 // accents are [accent_a, accent_b], sizes [name, title]; padPt is the text's
 // top / bottom margin.
-func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, accents [2]string, sizes [2]float64, padPt, colW float64, cellOvr *DualOrgLadderCellOverride) [2]*jsonschema.GridCellInput {
+func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, accents [2]string, sizes [2]float64, padPt, colW float64, cellOvr *CellOverride) [2]*jsonschema.GridCellInput {
 	tone := band
 	if row.Highlight {
 		tone = inactiveTintTone(accents[0])

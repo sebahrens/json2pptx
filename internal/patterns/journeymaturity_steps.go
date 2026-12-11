@@ -239,7 +239,7 @@ func journeyMaturitySteps(ctx ExpandContext, vals *JourneyMaturityValues, ovr *J
 			number = i + 1
 		}
 		stepTexts[i] = buildJourneyMaturityStepText(number, pptx.ConvertMarkdownEmphasis(stage.Label), numeralSize, nameSize, inks[i])
-		if co, ok := cellOverrides[i].(*JourneyMaturityCellOverride); ok && co != nil {
+		if co, ok := cellOverrides[i].(*CellOverride); ok && co != nil {
 			stepTexts[i] = applyCellTextOverrideToText(stepTexts[i], co)
 			accentBars[i] = co.AccentBar
 		}

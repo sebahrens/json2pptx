@@ -147,16 +147,13 @@ func (v *PhaseRoadmapValues) parallelLabel() string {
 // PhaseRoadmapOverrides is the standard text overrides.
 type PhaseRoadmapOverrides = TextOverrides
 
-// PhaseRoadmapCellOverride is the shared per-cell override.
-type PhaseRoadmapCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (pr *phaseRoadmap) NewValues() any       { return &PhaseRoadmapValues{} }
 func (pr *phaseRoadmap) NewOverrides() any    { return &PhaseRoadmapOverrides{} }
-func (pr *phaseRoadmap) NewCellOverride() any { return &PhaseRoadmapCellOverride{} }
+func (pr *phaseRoadmap) NewCellOverride() any { return &CellOverride{} }
 
 // Readable targets were measured by TestPhaseRoadmapBudgetProbe against the
 // written size on every shipped template at the pattern's default text sizes,
@@ -494,7 +491,7 @@ func (b phaseRoadmapBuild) bandRow(fit phaseRoadmapFit) jsonschema.GridRowInput 
 				Text:      withTextInsets(buildPhaseRoadmapHeaderText(pptx.ConvertMarkdownEmphasis(p.Name), chev.labelPt, ink), valueChainArrowInsetPt),
 			},
 		}
-		applyPhaseRoadmapOverride(cells[i], b.cellOverrides, b.phaseIdx0+i, accent)
+		applyCellOverride(cells[i], b.cellOverrides, b.phaseIdx0+i, accent, "top", 4)
 	}
 	h := chev.rowHeightPt(ctx.themeFonts(), cells)
 	for i, c := range cells {
@@ -597,7 +594,7 @@ func (b phaseRoadmapBuild) panelRow(fit phaseRoadmapFit, descSize float64) (json
 // overridden applies the cell override at idx to one part of a panel's text
 // (its date range or its description), so each keeps its own index.
 func (b phaseRoadmapBuild) overridden(paras []map[string]any, idx int) []map[string]any {
-	co, ok := b.cellOverrides[idx].(*PhaseRoadmapCellOverride)
+	co, ok := b.cellOverrides[idx].(*CellOverride)
 	if !ok || co == nil || len(paras) == 0 {
 		return paras
 	}
@@ -614,7 +611,7 @@ func (b phaseRoadmapBuild) overridden(paras []map[string]any, idx int) []map[str
 // override of its date range or its description asks for one.
 func (b phaseRoadmapBuild) panelAccentBar(cell *jsonschema.GridCellInput, i int) {
 	for _, idx := range []int{b.dateIdx0 + i, b.descIdx0 + i} {
-		if co, ok := b.cellOverrides[idx].(*PhaseRoadmapCellOverride); ok && co != nil && co.AccentBar {
+		if co, ok := b.cellOverrides[idx].(*CellOverride); ok && co != nil && co.AccentBar {
 			cell.AccentBar = &jsonschema.AccentBarInput{Position: "top", Color: b.accent, Width: 4}
 		}
 	}
@@ -687,7 +684,7 @@ func (b phaseRoadmapBuild) milestoneRow(fit phaseRoadmapFit, milestoneSize float
 		default:
 			milestoneCells[i] = phaseRoadmapMilestoneCell(colW, label, milestoneSize, accent, ink)
 		}
-		applyPhaseRoadmapOverride(milestoneCells[i], cellOverrides, milestoneIdx0+i, accent)
+		applyCellOverride(milestoneCells[i], cellOverrides, milestoneIdx0+i, accent, "top", 4)
 	}
 	return jsonschema.GridRowInput{MinHeight: msH, MaxHeight: msH, Cells: milestoneCells}
 }
@@ -1090,9 +1087,9 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 	if n := len(b.vals.Phases); len(b.vals.ParallelTracks) > 0 {
 		tracks := buildPhaseRoadmapTracks(ctx, b.vals, b.accent, b.lightInk(), b.bodySize, b.headerSize, fit)
 		trackIdx0 := b.descIdx0 + n
-		applyPhaseRoadmapOverride(tracks.label, b.cellOverrides, trackIdx0, b.accent)
+		applyCellOverride(tracks.label, b.cellOverrides, trackIdx0, b.accent, "top", 4)
 		for i, bar := range tracks.bars {
-			applyPhaseRoadmapOverride(bar, b.cellOverrides, trackIdx0+1+i, b.accent)
+			applyCellOverride(bar, b.cellOverrides, trackIdx0+1+i, b.accent, "top", 4)
 		}
 		t.barPt = tracks.barPt
 		rows = append(rows, jsonschema.GridRowInput{
@@ -1237,26 +1234,4 @@ func withRowPad(text json.RawMessage, padPt float64) json.RawMessage {
 		return text
 	}
 	return out
-}
-
-func applyPhaseRoadmapOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	if cell == nil {
-		return
-	}
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*PhaseRoadmapCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "top",
-			Color:    accent,
-			Width:    4,
-		}
-	}
 }

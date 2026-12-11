@@ -106,16 +106,13 @@ func journeyMaturityOverridesSchema() *Schema {
 	return s
 }
 
-// JourneyMaturityCellOverride is the shared per-cell override; indexed by stage.
-type JourneyMaturityCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (jm *journeyMaturity) NewValues() any       { return &JourneyMaturityValues{} }
 func (jm *journeyMaturity) NewOverrides() any    { return &JourneyMaturityOverrides{} }
-func (jm *journeyMaturity) NewCellOverride() any { return &JourneyMaturityCellOverride{} }
+func (jm *journeyMaturity) NewCellOverride() any { return &CellOverride{} }
 
 func (jm *journeyMaturity) Schema() *Schema {
 	stageSchema := ObjectSchema(
@@ -339,7 +336,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 		markerCells[i] = &jsonschema.GridCellInput{Shape: markerShape}
 
 		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*JourneyMaturityCellOverride); ok2 {
+			if cellOvr, ok2 := co.(*CellOverride); ok2 {
 				applyCellTextOverride(headerCell, cellOvr)
 				if cellOvr.AccentBar {
 					headerCell.AccentBar = &jsonschema.AccentBarInput{
