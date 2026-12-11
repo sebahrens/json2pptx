@@ -45,7 +45,7 @@ func TestGenerateHonorsAllowedImagePaths(t *testing.T) {
 		t.Helper()
 		cfg := config.DefaultConfig()
 		cfg.Images.AllowedBasePaths = allowed
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		mc.cfg = cfg
 		result, err := mc.handleGenerate(t.Context(), byoRequest(map[string]any{
 			"presentation":    deck,
