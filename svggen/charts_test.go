@@ -531,43 +531,27 @@ func TestLineChartDraw(t *testing.T) {
 	requireNonEmptySVG(t, b)
 }
 
-func TestLineChartSmooth(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultLineChartConfig(400, 300)
-	config.Smooth = true
-	config.Tension = 0.5
-	chart := NewLineChart(b, config)
-
-	data := ChartData{
-		Categories: []string{"A", "B", "C", "D", "E"},
-		Series: []ChartSeries{
-			{Name: "S", Values: []float64{10, 30, 20, 40, 25}},
-		},
+func TestLineChartStyles(t *testing.T) {
+	tests := []struct {
+		name  string
+		apply func(*LineChartConfig)
+		cats  []string
+		vals  []float64
+	}{
+		{"Smooth", func(c *LineChartConfig) { c.Smooth = true; c.Tension = 0.5 }, []string{"A", "B", "C", "D", "E"}, []float64{10, 30, 20, 40, 25}},
+		{"WithFill", func(c *LineChartConfig) { c.FillArea = true; c.FillOpacity = 0.3 }, []string{"A", "B", "C"}, []float64{20, 40, 30}},
 	}
-
-	err := chart.Draw(data)
-	if err != nil {
-		t.Fatalf("Failed to draw smooth line chart: %v", err)
-	}
-}
-
-func TestLineChartWithFill(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultLineChartConfig(400, 300)
-	config.FillArea = true
-	config.FillOpacity = 0.3
-	chart := NewLineChart(b, config)
-
-	data := ChartData{
-		Categories: []string{"A", "B", "C"},
-		Series: []ChartSeries{
-			{Name: "S", Values: []float64{20, 40, 30}},
-		},
-	}
-
-	err := chart.Draw(data)
-	if err != nil {
-		t.Fatalf("Failed to draw filled line chart: %v", err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := NewSVGBuilder(400, 300)
+			config := DefaultLineChartConfig(400, 300)
+			tt.apply(&config)
+			chart := NewLineChart(b, config)
+			data := ChartData{Categories: tt.cats, Series: []ChartSeries{{Name: "S", Values: tt.vals}}}
+			if err := chart.Draw(data); err != nil {
+				t.Fatalf("Failed to draw line chart: %v", err)
+			}
+		})
 	}
 }
 
@@ -877,40 +861,29 @@ func TestRadarChartDraw(t *testing.T) {
 	requireNonEmptySVG(t, b)
 }
 
-func TestRadarChartSingleSeries(t *testing.T) {
-	b := NewSVGBuilder(400, 400)
-	config := DefaultRadarChartConfig(400, 400)
-	chart := NewRadarChart(b, config)
-
-	data := ChartData{
-		Categories: []string{"A", "B", "C", "D"},
-		Series: []ChartSeries{
-			{Name: "Data", Values: []float64{50, 70, 60, 80}},
-		},
+func TestRadarChartDrawVariants(t *testing.T) {
+	tests := []struct {
+		name     string
+		maxValue float64
+		cats     []string
+		vals     []float64
+	}{
+		{"SingleSeries", 0, []string{"A", "B", "C", "D"}, []float64{50, 70, 60, 80}},
+		{"WithMaxValue", 100, []string{"A", "B", "C"}, []float64{80, 60, 70}},
 	}
-
-	err := chart.Draw(data)
-	if err != nil {
-		t.Fatalf("Failed to draw radar chart: %v", err)
-	}
-}
-
-func TestRadarChartWithMaxValue(t *testing.T) {
-	b := NewSVGBuilder(400, 400)
-	config := DefaultRadarChartConfig(400, 400)
-	config.MaxValue = 100
-	chart := NewRadarChart(b, config)
-
-	data := ChartData{
-		Categories: []string{"A", "B", "C"},
-		Series: []ChartSeries{
-			{Name: "Data", Values: []float64{80, 60, 70}},
-		},
-	}
-
-	err := chart.Draw(data)
-	if err != nil {
-		t.Fatalf("Failed to draw radar chart with max value: %v", err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := NewSVGBuilder(400, 400)
+			config := DefaultRadarChartConfig(400, 400)
+			if tt.maxValue != 0 {
+				config.MaxValue = tt.maxValue
+			}
+			chart := NewRadarChart(b, config)
+			data := ChartData{Categories: tt.cats, Series: []ChartSeries{{Name: "Data", Values: tt.vals}}}
+			if err := chart.Draw(data); err != nil {
+				t.Fatalf("Failed to draw radar chart: %v", err)
+			}
+		})
 	}
 }
 
