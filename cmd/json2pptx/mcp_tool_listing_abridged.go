@@ -56,10 +56,18 @@ var abridgedListings = map[string]abridgedListing{
 		Description: `Explain one finding or error code: summary, severity, whether it blocks, when it is emitted, remediation steps and a before/after example. Call it for any code you do not recognize (fit and pattern codes, chart.*, SEMANTIC_*, input / template / render errors). An unknown code returns the closest known one.`,
 	},
 	"examine_template": {
-		Description: `Examine a PPTX template and return its capability report inline (writes no files): theme fonts and colours, canonical layout coverage (title-slide, section-divider, one-content, qa-closing), derivable layouts, each layout's placeholders with capacities, the grid, and findings such as TPL.LAYOUT.MISSING_ROLE. Use it before authoring on a user-provided template. Supply EXACTLY ONE of template_name or template_path.`,
+		Description: `Examine a PPTX template and return its capability report inline (writes no files): theme fonts and colours, canonical layout coverage (title-slide, section-divider, one-content, qa-closing), derivable layouts, each layout's placeholders with capacities, the grid, and findings such as TPL.LAYOUT.MISSING_ROLE. Run it on a user-provided template before authoring. Supply EXACTLY ONE of template_name or template_path.`,
 		Args: map[string]string{
 			"template_name": "Registered template name. This OR template_path.",
 			"template_path": "Local .pptx inside base_dir (else the server CWD). This OR template_name.",
+			"base_dir":      "Root for template_path.",
+			"cursor":        "Previous layout_page.next_cursor.",
+			"fields":        "full (default) or index (layout_index rows only).",
+			"layouts":       "Only these layout ids or names.",
+			"name_contains": "Only layouts whose name contains this.",
+			"page_size":     "Layouts per page (1-200).",
+			"strict":        "true: metadata warnings fail validation.",
+			"tags":          "Only layouts with any of these tags.",
 		},
 	},
 	"get_started": {
@@ -77,28 +85,32 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 		Description: `Discover DeckSpec slide kinds. Without arguments: one line per kind (use, required_fields). kinds:[…]: each kind's summary, typical fields and copy-ready example. fields selects detail instead: brief (one-line field signatures with text budgets), item_schema (fields with descriptions and aliases), budgets (text budgets, measured on template), compositions (pattern / layout overrides), example, item_schema_full (closed JSON Schema). kinds:["raw_json2pptx"] also returns a composed example (several views under one title).`,
 		Args: map[string]string{
 			"base_dir": "Root for template_path.",
-			"preview":  "true: also return an image of each named kind's example (1-4 kinds), rendered on template.",
+			"preview":  "true: also return an image of each named kind's example (1-4 kinds).",
 		},
 	},
 	"list_templates": {
-		Description: `List presentation templates. fields="names": one small row per template (name, aspect ratio, layout count, fonts, primary fill), enough to pick one. The default (compact) adds table styles, canonical layout IDs, colour roles (contrast-safe accents, the ink each accent carries) and body font sizes; fields="full" adds theme colours, grid, layout summaries with placeholders and the supported chart / diagram types. Paginated: cursor + page_size, next_cursor when more remain.`,
+		Description: `List presentation templates. fields="names": one small row per template (name, aspect ratio, layout count, fonts, primary fill), enough to pick one. The default (compact) adds table styles, canonical layout IDs, colour roles (contrast-safe accents and their ink) and body font sizes; fields="full" adds theme colours, grid, layout summaries with placeholders and the supported chart / diagram types. Paginated: cursor + page_size, next_cursor when more remain.`,
 		Args: map[string]string{
-			"cursor":        "next_cursor of the previous page.",
+			"cursor":        "Previous next_cursor.",
 			"fields":        "names, compact (default) or full.",
-			"filter":        "Case-insensitive substring of the template name.",
+			"filter":        "Substring of the template name.",
 			"mode":          "Legacy; prefer fields.",
-			"page_size":     "Templates per page (default 50, 1-200).",
-			"read_only":     "true: write no layout-preview PNGs to the cache.",
+			"base_dir":      "Root for template_path.",
+			"layouts":       "With template: only these layouts.",
+			"name_contains": "With template: layout name filter.",
+			"tags":          "With template: layouts with any of these tags.",
+			"page_size":     "Per page (default 50, 1-200).",
+			"read_only":     "true: write no preview PNGs.",
 			"template":      "Return this one template.",
-			"template_path": "Unregistered local .pptx, inside base_dir (else the server CWD). Not with template.",
+			"template_path": "Unregistered local .pptx inside base_dir. Not with template.",
 		},
 	},
 	"plan_deck": {
-		Description: `Plan a deck from a brief: an ordered slide outline with a narrative role, layout, pattern and content seeds per slide. format:"deckspec" (recommended) returns deck_spec, a DeckSpec draft whose kinds follow the brief, plus slots[] (path, guidance, facts): fill it using list_slide_kinds, then validate_deck_spec → render_deck_spec. A brief that lists slides gets one per item, in order; deck instructions ("8 slides", "with an agenda") return as constraints[]; every other clause is routed to a slide or listed in unplaced_facts. With format "raw", slides[] are advisory records, not slide inputs.`,
+		Description: `Plan a deck from a brief: an ordered slide outline (narrative role, layout, pattern, content seeds per slide). format:"deckspec" (recommended) returns deck_spec, a DeckSpec draft whose kinds follow the brief, plus slots[] (path, guidance, facts): fill it using list_slide_kinds, then validate_deck_spec → render_deck_spec. A brief that lists slides gets one per item, in order; deck instructions ("8 slides", "with an agenda") return as constraints[]; every other clause is routed to a slide or listed in unplaced_facts. With format "raw", slides[] are advisory records, not slide inputs.`,
 		Args: map[string]string{
 			"audience":     `Target audience, e.g. "board of directors"; influences pattern choice.`,
 			"brief":        "What the deck is for and what it must say, in natural language.",
-			"format":       `"deckspec": a DeckSpec draft for validate_deck_spec / render_deck_spec. "raw" (default): a pattern outline with raw slide skeletons.`,
+			"format":       `"deckspec": a DeckSpec draft. "raw" (default): a pattern outline with raw skeletons.`,
 			"must_include": `Pattern names the plan must use, e.g. ["kpi-3up"].`,
 			"slide_budget": "Target slide count (3-30). Default: the count the brief states, else 10.",
 			"template":     "Template name: slides carry template_support; patterns it cannot host are replaced.",
@@ -106,7 +118,7 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 		},
 	},
 	"recommend_visual": {
-		Description: `Rank visuals for a slide intent across layouts, named patterns, charts, diagrams, raw shape_grid and the regions kind. Every candidate carries data_contract (keys, limits) and a runnable next_tool_call (render_deck_spec with a complete DeckSpec: the kind that compiles to it, else a raw_json2pptx slide); also_as names other forms of it, differs_by what separates near ties. Compose candidates put several views on a slide. A Sankey returns unsupported_visual. With candidates, ONLY those names are scored and all are returned.`,
+		Description: `Rank visuals for a slide intent: layouts, named patterns, charts, diagrams, raw shape_grid, regions kind. Every candidate carries data_contract (keys, limits) and a runnable next_tool_call (render_deck_spec with a complete DeckSpec: the kind that compiles to it, else a raw_json2pptx slide); also_as names other forms of it, differs_by what separates near ties. Compose candidates put several views on a slide. A Sankey returns unsupported_visual. With candidates, ONLY those names are scored and all are returned.`,
 		Args: map[string]string{
 			"candidates":      "Shortlist to rank instead: layout, pattern, chart or diagram names, raw_shape_grid, or a compose:<a>+<b> name this tool returned.",
 			"content_hints":   "Optional hints that refine ranking.",
@@ -119,20 +131,25 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 		},
 	},
 	"render_deck_spec": {
-		Description: `Compile a DeckSpec and render it to a .pptx: the one-call path for a NEW deck. Returns pptx_path, deck_id, diagnostics[] (validate_deck_spec's findings, at JSON Pointer paths), deterministic_ready, publishable and blocking_reasons[]. success means the file was WRITTEN; deterministic_ready means no blocking diagnostic remains; publishable also needs an approved all-slide visual verdict and is false on a fresh render: render every slide with render_deck_thumbnails, inspect the images, then record the verdict with submit_visual_review. quality_summary is an input heuristic, not a visual verdict.`,
+		Description: `Render a DeckSpec to a .pptx: the one-call path for a NEW deck. Returns pptx_path, deck_id, diagnostics[] (validate_deck_spec's findings, at JSON Pointer paths), deterministic_ready, publishable and blocking_reasons[]. success means the file was WRITTEN; deterministic_ready means no blocking diagnostic remains; publishable also needs an approved all-slide visual verdict, so it is false on a fresh render: render_deck_thumbnails, inspect every slide, then submit_visual_review. quality_summary is an input heuristic, not a verdict.`,
 		Args: map[string]string{
-			"base_dir":        "Absolute directory that relative asset paths in the spec and template_path resolve against and must stay inside. Default: the deck_id's last render root, else the server CWD.",
-			"deck_id":         "Handle a validate_deck_spec or render_deck_spec response returned, sent INSTEAD of spec; add patch to edit. The stored spec after patches: validate_deck_spec {deck_id, read:\"spec\"}. Per-process, expires after 1 hour: then send the spec again.",
-			"output_filename": "Name of the .pptx inside the server's output directory. Default: derived from meta.title and a digest of the spec.",
-			"patch":           `Edits to deck_id's spec, applied first: [{op, path, value | from}]. path is a JSON Pointer; a slide is named by index or id (/slides/3/title, /slides/s4/title); add at /slides/6 inserts, "-" appends. All ops apply or none; the response lists changed_slides.`,
-			"restore":         "Revision of deck_id to start from; patch applies on top.",
-			"spec":            "The DeckSpec to render: a JSON object ({meta:{title, template}, slides:[{kind, …}]}) or a YAML/JSON string. Send this OR deck_id; sent again with the same title, template and slide ids it is the next revision of its deck_id.",
-			"template":        "Template for this call; overrides meta.template. list_templates lists names.",
-			"template_path":   "Local .pptx to render with; must stay inside base_dir. Not with template. Check it with examine_template first.",
+			"base_dir":          "Root that asset paths in the spec and template_path resolve against and must stay inside. Default: the deck_id's last render root, else the server CWD.",
+			"deck_id":           "Handle a validate_deck_spec or render_deck_spec response returned, sent INSTEAD of spec; add patch to edit. Expires after 1 hour: then send the spec again.",
+			"output_filename":   "Name of the .pptx inside the server's output directory. Default: derived from meta.title and a digest of the spec.",
+			"patch":             `Edits to deck_id's spec, applied first. path is a JSON Pointer; a slide is named by index or id (/slides/3/title, /slides/s4/title); add at /slides/6 inserts, "-" appends. All ops apply or none; the response lists changed_slides.`,
+			"output_validation": "strict (default) refuses a deck with text overflow; warn; off.",
+			"strict":            "Advisory strictness: off, warn (default), strict.",
+			"verbose":           "true: full summaries on a patch render, not just changed slides.",
+			"fork":              "true: store under a NEW deck_id.",
+			"dry_run":           "true: store nothing.",
+			"restore":           "Revision of deck_id to start from; patch applies on top.",
+			"spec":              "The DeckSpec to render: a JSON object ({meta:{title, template}, slides:[{kind, …}]}) or a YAML/JSON string. Send this OR deck_id; sent again with the same title, template and slide ids it is the next revision of its deck_id.",
+			"template":          "Template for this call; overrides meta.template. list_templates lists names.",
+			"template_path":     "Local .pptx to render with; must stay inside base_dir. Not with template. Check it with examine_template first.",
 		},
 	},
 	"render_deck_thumbnails": {
-		Description: `Render a PPTX's slides as MCP image blocks (one JPEG per slide, in order) you can look at, plus slides[].index, path (the PNG submit_visual_review verifies) and content_hash. Needs LibreOffice and ImageMagick. 15 slides are ~600KB at density 50; after a repair, pass only render_deck_spec's changed_slides as slide_indices.`,
+		Description: `Render a PPTX's slides as MCP image blocks (one JPEG per slide, in order), plus slides[].index, path (the PNG submit_visual_review verifies) and content_hash. Needs LibreOffice and ImageMagick. 15 slides are ~600KB at density 50; after a repair, pass only changed_slides as slide_indices.`,
 		Args: map[string]string{
 			"density":             "DPI, 25-150 (default 50).",
 			"include_base64_json": "Legacy: base64 in the JSON instead of image blocks.",
@@ -144,9 +161,10 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 	"score_deck": {
 		Description: `Score a deck's STRUCTURAL quality with deterministic rules: overall_score (0-100, basis="structural"), per-slide scores and findings with fix suggestions. It generates the deck into a temporary directory and scores the generated structure; it never looks at rendered pixels, so it cannot visually approve a deck (use render_deck_thumbnails and look). Send a DeckSpec deck_id, or a raw presentation.`,
 		Args: map[string]string{
-			"allow_degraded_scoring": "true: score on static analysis when the render pass fails. Default: a render failure is a blocking RENDER_EVIDENCE_INCOMPLETE finding.",
+			"allow_degraded_scoring": "true: score on static analysis when the render fails (default: blocking RENDER_EVIDENCE_INCOMPLETE).",
+			"base_dir":               "Root for relative asset paths. Default: the server CWD.",
 			"deck_id":                "Stored deck handle from validate_deck_spec / render_deck_spec. This OR presentation.",
-			"mode":                   "Only 'deterministic' (default) is implemented.",
+			"mode":                   "Only deterministic is implemented.",
 			"presentation":           "A raw json2pptx presentation ({template, slides[]}). Not a DeckSpec: send its deck_id instead.",
 			"presentation/slides":    "",
 			"presentation/template":  "",
@@ -155,7 +173,7 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 		},
 	},
 	"submit_visual_review": {
-		Description: `Record the visual review verdict for a rendered PPTX: the completion step once you (or a human) have inspected the rendered slides. slides[] must cover EVERY slide exactly once, each with the image render_deck_thumbnails returned for it (path or content_hash); partial coverage, a stale pptx_revision or any other image is rejected and nothing is recorded. status is "visually_reviewed_current_revision" only when every slide is approved with no P0/P1 finding and the render's deterministic gate passed.`,
+		Description: `Record the visual review verdict for a rendered PPTX: the completion step after you inspected the rendered slides. slides[] must cover EVERY slide once, each with the image render_deck_thumbnails returned for it (path or content_hash); partial coverage, a stale pptx_revision or another image is rejected and nothing is recorded. status is "visually_reviewed_current_revision" only when every slide is approved with no P0/P1 finding and the render's deterministic gate passed.`,
 		Args: map[string]string{
 			"pptx_revision":            "sha256 (content_hash) of the reviewed PPTX, as the render returned it.",
 			"slides/findings/category": "",
@@ -164,7 +182,12 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 	},
 	"validate_deck_spec": {
 		Args: map[string]string{
-			"spec": `The DeckSpec to validate: a JSON object ({meta:{title, template, …}, slides:[{kind, …}]}; structure:{sections[]} instead of slides generates agenda and dividers) or a YAML/JSON string. Send this OR deck_id. list_slide_kinds lists the kinds (kinds:[chosen] returns examples, fields:[brief] or [item_schema] a kind's fields); get_started tool:"validate_deck_spec" returns the meta and structure outline. Unknown fields report SEMANTIC_UNKNOWN_FIELD.`,
+			"spec":      `The DeckSpec to validate: a JSON object ({meta:{title, template, …}, slides:[{kind, …}]}; structure:{sections[]} instead of slides generates agenda and dividers) or a YAML/JSON string. Send this OR deck_id. list_slide_kinds lists the kinds ([chosen] examples, fields:[item_schema]); get_started tool:"validate_deck_spec" returns the meta and structure outline. Unknown fields report SEMANTIC_UNKNOWN_FIELD.`,
+			"patch":     "Edits to deck_id's spec, stored when the result parses; see render_deck_spec.",
+			"read":      `Return the stored deck instead of validating: "spec", "history", "diff:2..5" (between revisions), or a slide id / index.`,
+			"strict":    "Advisory strictness (default warn).",
+			"templates": `Also measure on these, or ["all"]: template_results[].`,
+			"find":      "Text or number to locate in the spec; alone it returns hits[{path, slide_id, index, excerpt}].",
 		},
 		Edit: func(schema map[string]any) {
 			// The meta / structure outline and the kind enum: list_slide_kinds

@@ -304,7 +304,7 @@ func stencilSelectionFinding(pack *stencil.Pack, in *deckinput.StencilInput, si 
 	}
 	st, ok := pack.Get(in.ID)
 	if !ok {
-		return refuse(base+"/id", fmt.Sprintf("stencil %q is not in the template's pack (available: %s); show_stencil lists them", in.ID, strings.Join(pack.IDs(), ", ")))
+		return refuse(base+"/id", fmt.Sprintf("stencil %q is not in the template's pack (available: %s); %s", in.ID, strings.Join(pack.IDs(), ", "), stencilListingHint()))
 	}
 	_, err := st.Render(in.Values)
 	var re *stencil.RenderError
@@ -320,4 +320,13 @@ func stencilSelectionFinding(pack *stencil.Pack, in *deckinput.StencilInput, si 
 		msg += fmt.Sprintf(" (and %d more)", len(re.Problems)-1)
 	}
 	return refuse(path, "stencil "+in.ID+": "+msg)
+}
+
+// stencilListingHint names the call that lists a template's stencils with
+// their slots: show_stencil where the profile lists it, else list_slide_kinds.
+func stencilListingHint() string {
+	if toolIsAdvertised("show_stencil") {
+		return "show_stencil lists them"
+	}
+	return `list_slide_kinds kinds:["stencil"] with template lists them`
 }
