@@ -3,7 +3,9 @@ package semantic
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
+	"slices"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -31,10 +33,10 @@ func validateChartValueFormat(path string, chart map[string]any, s *semDiags) {
 		return
 	}
 	props, _ := chartValueFormatSchema()["properties"].(map[string]any)
-	for _, key := range sortedKeys(obj) {
+	for _, key := range slices.Sorted(maps.Keys(obj)) {
 		field, known := props[key]
 		if !known {
-			s.unknownField(path+"."+key, key, sortedKeys(props), "chart number format")
+			s.unknownField(path+"."+key, key, slices.Sorted(maps.Keys(props)), "chart number format")
 			continue
 		}
 		schema, _ := field.(map[string]any)
@@ -44,7 +46,7 @@ func validateChartValueFormat(path string, chart map[string]any, s *semDiags) {
 			value, isString := obj[key].(string)
 			valid = isString
 			if values, enum := schema["enum"].([]string); enum {
-				valid = isString && containsKey(values, value)
+				valid = isString && slices.Contains(values, value)
 			}
 		case "boolean":
 			_, valid = obj[key].(bool)

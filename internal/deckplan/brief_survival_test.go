@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -351,7 +352,7 @@ func TestDeckSpecPlanJourneyFindings(t *testing.T) {
 		t.Fatalf("A5: no option slot: %v", storylineKinds(board))
 	}
 	for _, opt := range []string{"renegotiate cloud contract (saves €1.2m/yr, 2 months)", "re-platform storage tier (saves €2.0m/yr, 6 months, €0.8m one-off)", "raise SMB prices 5% (adds €0.9m/yr, churn risk)"} {
-		if !containsStr(options.Facts, opt) {
+		if !slices.Contains(options.Facts, opt) {
 			t.Errorf("A5: option %q is not on the option slide: %q", opt, options.Facts)
 		}
 	}
@@ -517,7 +518,7 @@ func TestSplitClausesKeepsALabelWithItsNumbers(t *testing.T) {
 		raw := BuildDeckPlan(patterns.Default(), Params{Brief: brief, SlideBudget: 6}, nil)
 		home := ""
 		for _, s := range raw.Slides {
-			if containsStr(s.Facts, series) {
+			if slices.Contains(s.Facts, series) {
 				home = s.RecommendedPattern
 			}
 		}

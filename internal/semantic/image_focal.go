@@ -2,7 +2,9 @@ package semantic
 
 import (
 	"encoding/json"
+	"maps"
 	"math"
+	"slices"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 )
@@ -24,7 +26,7 @@ func validateImageFocalPoint(path string, image map[string]any, s *semDiags) {
 		s.hard(path, diagnostics.CodeSemanticFieldType, "focal_point must be {x,y} in source-image fractions")
 		return
 	}
-	for _, key := range sortedKeys(point) {
+	for _, key := range slices.Sorted(maps.Keys(point)) {
 		if key != "x" && key != "y" {
 			s.unknownField(path+"."+key, key, []string{"x", "y"}, "image focal point")
 		}

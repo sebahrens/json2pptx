@@ -119,9 +119,7 @@ func compileAgendaList(in Input, sections []agendaSection, current int) (*deckin
 		return nil, nil, fmt.Errorf("marshal agenda values: %w", err)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "agenda", Values: encoded}
+	slide, links := patternSlide(in, "agenda", encoded)
 	// The pattern's own type (28pt serif numerals, 14pt items) is the
 	// design-review agenda (go-slide-creator-r3gsw); only the current-section
 	// highlight is carried.
@@ -159,9 +157,7 @@ func compileAgendaWithImages(in Input, sections []agendaSection) (*deckinput.Sli
 		return nil, nil, fmt.Errorf("marshal agenda-with-images values: %w", err)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "agenda-with-images", Values: encoded}
+	slide, links := patternSlide(in, "agenda-with-images", encoded)
 	slide.Pattern.Overrides, err = json.Marshal(patterns.AgendaWithImagesOverrides{TitleSize: 16, SubtitleSize: 12})
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal agenda-with-images design defaults: %w", err)
@@ -192,15 +188,7 @@ func compileAgendaFallback(in Input, sections []agendaSection, current int) (*de
 		return CompileFallback(in)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
-	links := titleLink(slide, in)
-	idx := appendContent(slide, bulletsContent("body", bullets))
-	links = append(links, SourceLink{
-		RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
-		SemanticPath: in.semSlide() + "." + agendaSectionsField(in.Body),
-	})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return bulletFallback(in, agendaSectionsField(in.Body), bullets)
 }
 
 // agendaCurrentMarker marks the section the deck is at.

@@ -2,6 +2,7 @@ package deckplan
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -903,7 +904,7 @@ func assignBriefFacts(slides []Slide, brief string) []string {
 	var order []int
 	for _, tier := range [][]string{{"evidence", "comparison"}, {"framework", "emphasis"}} {
 		for i := range slides {
-			if factEligible(slides[i]) && containsStr(tier, slides[i].NarrativeRole) {
+			if factEligible(slides[i]) && slices.Contains(tier, slides[i].NarrativeRole) {
 				order = append(order, i)
 			}
 		}
@@ -1084,7 +1085,7 @@ func placePercentSplitFacts(slides []Slide, facts []briefFact, group []string) m
 		indices := make([]int, 0, len(group))
 		for _, text := range group {
 			for fi, fact := range facts {
-				if !containsInt(indices, fi) && strings.EqualFold(fact.text, text) {
+				if !slices.Contains(indices, fi) && strings.EqualFold(fact.text, text) {
 					indices = append(indices, fi)
 					break
 				}
@@ -1100,13 +1101,4 @@ func placePercentSplitFacts(slides []Slide, facts []briefFact, group []string) m
 		break
 	}
 	return placed
-}
-
-func containsInt(values []int, needle int) bool {
-	for _, value := range values {
-		if value == needle {
-			return true
-		}
-	}
-	return false
 }

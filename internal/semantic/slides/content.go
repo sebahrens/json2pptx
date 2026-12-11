@@ -3,6 +3,8 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -187,36 +189,17 @@ func execSummaryPointsField(body map[string]any) string {
 // source note by the generator). It is the shape every executive summary used
 // to get, and still the shape for a point count the pattern cannot hold.
 func compileExecutiveSummaryFallback(in Input) (*deckinput.SlideInput, []SourceLink, error) {
-	slide := &deckinput.SlideInput{SlideType: "content"}
-	var links []SourceLink
-
-	if in.Title != "" {
-		idx := appendContent(slide, textContent("title", in.Title))
-		links = append(links, SourceLink{
-			RawPath:      fmt.Sprintf("%s.content[%d].text_value", in.rawSlide(), idx),
-			SemanticPath: in.semSlide() + ".title",
-		})
-	}
-
 	// Body bullets may be authored as "points" or, more commonly in the field,
 	// as "takeaways" (the plural array, distinct from the singular "takeaway"
 	// one-liner that becomes the slide footer). Prefer "points" for back-compat;
 	// fall back to "takeaways" so the body content is never silently dropped.
-	if bulletField, bullets := executiveSummaryBullets(in.Body); len(bullets) > 0 {
-		// A bottom_line is the deck's ask. In the pattern it is a tinted bar; in
-		// the fallback it rides as the last bullet rather than vanishing.
-		if bottom := firstNonEmpty(strField(in.Body, "bottom_line"), strField(in.Body, "recommendation")); bottom != "" {
-			bullets = append(append([]string(nil), bullets...), bottom)
-		}
-		idx := appendContent(slide, bulletsContent("body", bullets))
-		links = append(links, SourceLink{
-			RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
-			SemanticPath: in.semSlide() + "." + bulletField,
-		})
+	bulletField, bullets := executiveSummaryBullets(in.Body)
+	// A bottom_line is the deck's ask. In the pattern it is a tinted bar; in
+	// the fallback it rides as the last bullet rather than vanishing.
+	if bottom := firstNonEmpty(strField(in.Body, "bottom_line"), strField(in.Body, "recommendation")); bottom != "" && len(bullets) > 0 {
+		bullets = append(append([]string(nil), bullets...), bottom)
 	}
-
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return contentFallback(in, bulletField, bullets)
 }
 
 // executiveSummaryBullets selects the body-bullets source for an executive
@@ -251,27 +234,8 @@ func executiveSummaryBullets(body map[string]any) (string, []string) {
 // emits a content slide with the title, any list-shaped payload as bullets, and
 // the takeaway, so the deck still compiles and validates.
 func CompileFallback(in Input) (*deckinput.SlideInput, []SourceLink, error) {
-	slide := &deckinput.SlideInput{SlideType: "content"}
-	var links []SourceLink
-
-	if in.Title != "" {
-		idx := appendContent(slide, textContent("title", in.Title))
-		links = append(links, SourceLink{
-			RawPath:      fmt.Sprintf("%s.content[%d].text_value", in.rawSlide(), idx),
-			SemanticPath: in.semSlide() + ".title",
-		})
-	}
-
-	if field, bullets := firstListField(in.Body); len(bullets) > 0 {
-		idx := appendContent(slide, bulletsContent("body", bullets))
-		links = append(links, SourceLink{
-			RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
-			SemanticPath: in.semSlide() + "." + field,
-		})
-	}
-
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	field, bullets := firstListField(in.Body)
+	return contentFallback(in, field, bullets)
 }
 
 // applyTakeaway sets the slide's Takeaway field when present and returns the
@@ -297,7 +261,7 @@ func applyTakeaway(slide *deckinput.SlideInput, in Input) []SourceLink {
 // order for determinism) and its entries, skipping known scalar/structural
 // fields. It backs the generic fallback compiler.
 func firstListField(body map[string]any) (string, []string) {
-	for _, k := range sortedKeys(body) {
+	for _, k := range slices.Sorted(maps.Keys(body)) {
 		switch k {
 		case "title", "subtitle", "takeaway", "insight", "eyebrow":
 			continue

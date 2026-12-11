@@ -235,9 +235,7 @@ func compileComparisonCards(in Input) (*deckinput.SlideInput, []SourceLink, erro
 // pattern: the title placeholder, the pattern, one source link from the
 // pattern's values back to the authored columns, and the takeaway.
 func comparisonPatternSlide(in Input, pattern string, values []byte, valuesPath string) (*deckinput.SlideInput, []SourceLink, error) {
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: pattern, Values: values}
+	slide, links := patternSlide(in, pattern, values)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + valuesPath,
 		SemanticPath: in.semSlide() + ".columns",
@@ -594,9 +592,7 @@ func processFlowSparse(flow []processFlowStep) bool {
 
 // processPatternSlide assembles a process pattern slide.
 func processPatternSlide(in Input, pattern string, values json.RawMessage) (*deckinput.SlideInput, []SourceLink, error) {
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: pattern, Values: values}
+	slide, links := patternSlide(in, pattern, values)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + ".pattern.values.steps",
 		SemanticPath: in.semSlide() + ".steps",
@@ -1150,6 +1146,31 @@ func titleLink(slide *deckinput.SlideInput, in Input) []SourceLink {
 		RawPath:      fmt.Sprintf("%s.content[%d].text_value", in.rawSlide(), idx),
 		SemanticPath: in.semSlide() + ".title",
 	}}
+}
+
+// patternSlide starts a pattern slide: a content slide on the title canvas
+// carrying the named pattern's encoded values, with its title content and link.
+// Callers add their own source links, overrides and takeaway.
+func patternSlide(in Input, name string, values json.RawMessage) (*deckinput.SlideInput, []SourceLink) {
+	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
+	links := titleLink(slide, in)
+	slide.Pattern = &deckinput.PatternInput{Name: name, Values: values}
+	return slide, links
+}
+
+// bulletFallback is the bullet degradation of a visual kind: a content slide on
+// the template's content layout with a title, the bullets bound to semField
+// (the payload key they came from) and the takeaway.
+func bulletFallback(in Input, semField string, bullets []string) (*deckinput.SlideInput, []SourceLink, error) {
+	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
+	links := titleLink(slide, in)
+	idx := appendContent(slide, bulletsContent("body", bullets))
+	links = append(links, SourceLink{
+		RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
+		SemanticPath: in.semSlide() + "." + semField,
+	})
+	links = append(links, applyTakeaway(slide, in)...)
+	return slide, links, nil
 }
 
 // contentFallback builds the safe content-slide degradation shared by the

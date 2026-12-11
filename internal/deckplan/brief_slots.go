@@ -2,6 +2,7 @@ package deckplan
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -80,7 +81,7 @@ func gateBriefRoles(brief string, order []string, counts map[string]int) []strin
 	if moved == 0 {
 		return order
 	}
-	if !containsStr(order, "evidence") {
+	if !slices.Contains(order, "evidence") {
 		order = append(order, "evidence")
 	}
 	counts["evidence"] += moved

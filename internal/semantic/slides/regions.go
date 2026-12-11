@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -450,7 +451,7 @@ func CompileRegions(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	arrangement := RegionArrangementOf(in.Body)
 	regions := RegionList(in.Body)
 	lo, hi := RegionCountBounds(arrangement)
-	if !containsStr(RegionArrangements, arrangement) {
+	if !slices.Contains(RegionArrangements, arrangement) {
 		return nil, nil, fmt.Errorf("unknown arrangement %q", arrangement)
 	}
 	if len(regions) < lo || len(regions) > hi {
@@ -1139,15 +1140,6 @@ func RegionHasImage(r map[string]any) bool { return imageCaseImageFrom(r) != nil
 func RegionTextCounts(r map[string]any) (bodyRunes, bullets int) {
 	list, _ := stringList(r, "bullets")
 	return runeLen(strField(r, "body")), len(list)
-}
-
-func containsStr(list []string, v string) bool {
-	for _, s := range list {
-		if s == v {
-			return true
-		}
-	}
-	return false
 }
 
 // RegionTimelineIssue validates orientation before compilation; regions never degrade.

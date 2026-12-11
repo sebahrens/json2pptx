@@ -49,9 +49,7 @@ func CompileNextSteps(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal next-steps values: %w", err)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "next-steps", Values: encoded}
+	slide, links := patternSlide(in, "next-steps", encoded)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + ".pattern.values.actions",
 		SemanticPath: in.semSlide() + "." + NextStepsActionsField(in.Body),

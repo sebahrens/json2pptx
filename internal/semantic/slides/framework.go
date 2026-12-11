@@ -124,9 +124,7 @@ func compileBMC(in Input, sections map[string][]string) (*deckinput.SlideInput, 
 		return nil, nil, fmt.Errorf("marshal bmc-canvas values: %w", err)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "bmc-canvas", Values: encoded}
+	slide, links := patternSlide(in, "bmc-canvas", encoded)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + ".pattern.values",
 		SemanticPath: in.semSlide() + ".sections",

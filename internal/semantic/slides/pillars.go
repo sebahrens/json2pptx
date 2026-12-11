@@ -336,9 +336,7 @@ func CompilePillars(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal %s values: %w", r.pattern, err)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: r.pattern, Values: encoded}
+	slide, links := patternSlide(in, r.pattern, encoded)
 	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.pillars", SemanticPath: in.semSlide() + ".pillars"})
 	if r.pattern == "stylish-panels" {
 		links[len(links)-1].RawPath = in.rawSlide() + ".pattern.values"
@@ -401,12 +399,7 @@ func compilePillarsFallback(in Input) (*deckinput.SlideInput, []SourceLink, erro
 	if len(bullets) == 0 {
 		return CompileFallback(in)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
-	links := titleLink(slide, in)
-	idx := appendContent(slide, bulletsContent("body", bullets))
-	links = append(links, SourceLink{RawPath: fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx), SemanticPath: in.semSlide() + ".pillars"})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return bulletFallback(in, "pillars", bullets)
 }
 
 // foundationBullets writes the foundation as bullets, one per level, so a

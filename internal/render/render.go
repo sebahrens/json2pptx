@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -1066,7 +1067,7 @@ func CachedSlideHashes(sourceHash string) map[int][]string {
 				continue
 			}
 			hash := pixelhash.Sum(data)
-			if !containsString(out[idx], hash) {
+			if !slices.Contains(out[idx], hash) {
 				out[idx] = append(out[idx], hash)
 			}
 		}
@@ -1086,13 +1087,4 @@ func isHexHash(s string) bool {
 		}
 	}
 	return true
-}
-
-func containsString(haystack []string, needle string) bool {
-	for _, s := range haystack {
-		if s == needle {
-			return true
-		}
-	}
-	return false
 }

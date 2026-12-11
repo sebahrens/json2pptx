@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 
@@ -820,7 +821,7 @@ func placeRemainingMustInclude(slides []Slide, mustInclude []string, mustInclude
 		if bestIdx == -1 {
 			// Use any middle slot.
 			for i := 1; i < len(slides)-1; i++ {
-				if !containsStr(mustInclude, slides[i].RecommendedPattern) || mustIncludeUsed[slides[i].RecommendedPattern] {
+				if !slices.Contains(mustInclude, slides[i].RecommendedPattern) || mustIncludeUsed[slides[i].RecommendedPattern] {
 					bestIdx = i
 					break
 				}
@@ -917,7 +918,7 @@ func planningPatternCompatible(name, role, intent string) bool {
 		// patterns cannot hold a three-vendor comparison without dropping one.
 		return name == "table-highlight"
 	}
-	if role == "comparison" && !containsStr(comparisonFamily, patternFamily(name)) {
+	if role == "comparison" && !slices.Contains(comparisonFamily, patternFamily(name)) {
 		return false
 	}
 	if name == "team-bios" || name == "contact-directory" {
@@ -947,7 +948,7 @@ func substantiveCandidates(rec patterns.RecommendResult) []patterns.Candidate {
 func patternSupportsNarrativeRole(patternList []patInfo, name, role string) bool {
 	for _, pattern := range patternList {
 		if pattern.name == name {
-			return containsStr(pattern.taxonomy.NarrativeRole, role)
+			return slices.Contains(pattern.taxonomy.NarrativeRole, role)
 		}
 	}
 	return false
@@ -1285,7 +1286,7 @@ func findRepeatReplacement(reg *patterns.Registry, slides []Slide, idx int, seen
 		if role != "comparison" {
 			return true
 		}
-		return containsStr(comparisonFamily, name)
+		return slices.Contains(comparisonFamily, name)
 	}
 	usable := func(name string) bool {
 		return inRole(name) && (emphasisRoom || !emphasisPatterns[name])
@@ -1581,15 +1582,6 @@ func normalizeBriefForSeed(brief string) string {
 		}
 	}
 	return strings.Join(strings.Fields(strings.Join(parts, " ")), " ")
-}
-
-func containsStr(slice []string, s string) bool {
-	for _, v := range slice {
-		if v == s {
-			return true
-		}
-	}
-	return false
 }
 
 // --- Prediction (cell budgets, fit findings, alternatives) ---
