@@ -161,11 +161,7 @@ func handleAuditPalette(ctx context.Context, request mcp.CallToolRequest) (*mcp.
 		}, diagnosticsFromAuditReport(report)),
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // diagnosticsFromAuditReport flattens every (pic, shape) pair whose ΔE exceeds

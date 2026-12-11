@@ -143,11 +143,7 @@ func (mc *mcpConfig) handlePreviewIcon(ctx context.Context, request mcp.CallTool
 		resp.Height = h
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError(diagnostics.CodeInternal, fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 // parsePreviewIconInput unmarshals the raw `icon` argument into an IconInput.

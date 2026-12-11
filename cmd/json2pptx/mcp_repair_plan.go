@@ -250,11 +250,7 @@ func (mc *mcpConfig) handleProposeRepairs(ctx context.Context, request mcp.CallT
 	}
 	output := proposeRepairsWithGeometry(&input, findings, geom)
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // --- Core logic ---

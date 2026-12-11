@@ -5,14 +5,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"reflect"
 	"sort"
 	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
-	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -57,22 +55,14 @@ func handleGetInputSchema(ctx context.Context, request mcp.CallToolRequest) (*mc
 			Digest:      digest,
 			NotModified: true,
 		}
-		mcpResult, err := api.MCPSuccessResult(ctx, resp)
-		if err != nil {
-			return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-		}
-		return mcpResult, nil
+		return mcpOK(ctx, resp)
 	}
 
 	resp := inputSchemaResponse{
 		Digest: digest,
 		Schema: schema,
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 // computeInputSchemaDigest returns a short hex digest of the serialized schema.

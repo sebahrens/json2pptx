@@ -645,11 +645,7 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 		}
 		return api.MCPSimpleError("INTERNAL", err.Error()), nil
 	}
-	res, merr := api.MCPSuccessResult(ctx, out)
-	if merr != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", merr)), nil
-	}
-	return res, nil
+	return mcpOK(ctx, out)
 }
 
 // visualReviewRejectionResult reports a rejection at the argument it names,

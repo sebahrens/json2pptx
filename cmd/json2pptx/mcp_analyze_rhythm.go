@@ -8,7 +8,6 @@ import (
 
 	"github.com/mark3labs/mcp-go/mcp"
 
-	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/rhythm"
@@ -77,11 +76,7 @@ func analyzeDeckRhythmCall(ctx context.Context, request mcp.CallToolRequest, sec
 	}
 	result := analyzeDeckRhythmWith(input.Slides, input.AccentStrategy, rhythm.Options{SectionsDeclined: sectionsDeclined})
 
-	mcpResult, err := api.MCPSuccessResult(ctx, result)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, result)
 }
 
 func (mc *mcpConfig) handleAnalyzeDeckRhythm(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {

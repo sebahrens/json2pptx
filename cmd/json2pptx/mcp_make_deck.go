@@ -423,11 +423,7 @@ func (mc *mcpConfig) respondMakeDeck(ctx context.Context, out *makeDeckOutput, l
 
 	mc.idempotency.Set("make_deck", idemKey, idemFingerprint, out)
 
-	mcpResult, err := api.MCPSuccessResult(ctx, out)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, out)
 }
 
 // --- Parameter extraction ---

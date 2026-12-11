@@ -68,8 +68,7 @@ func kindSlideForPattern(pattern string) map[string]any {
 		// One kind draws the circular family; the style picks the pattern.
 		return semantic.CycleStyleExample(style)
 	}
-	switch pattern {
-	case "kpi-2up", "kpi-3up", "kpi-4up", "kpi-5up", "kpi-6up":
+	if patterns.IsKPINupPattern(pattern) {
 		n := int(pattern[4] - '0')
 		all := []any{
 			map[string]any{"value": "$48M", "label": "Annual revenue", "delta": "+41%"},
@@ -80,6 +79,9 @@ func kindSlideForPattern(pattern string) map[string]any {
 			map[string]any{"value": "3.1%", "label": "Monthly churn"},
 		}
 		ex["kpis"] = all[:n]
+		return ex
+	}
+	switch pattern {
 	case "card-grid":
 		ex["pattern"] = "card-grid"
 		ex["title"] = "Four options cover the range from build to buy"
