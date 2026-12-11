@@ -9,10 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // Tests for --strict-unknown-keys parity between CLI generate/validate/preview
@@ -125,11 +123,7 @@ func TestParseJSONInput_UnknownKey_StrictError(t *testing.T) {
 // --- handlePreviewPlan (MCP) ------------------------------------------------
 
 func TestHandlePreviewPlan_UnknownKey_StrictError(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	var pres any
 	if err := json.Unmarshal([]byte(inputWithTypo), &pres); err != nil {
@@ -151,11 +145,7 @@ func TestHandlePreviewPlan_UnknownKey_StrictError(t *testing.T) {
 }
 
 func TestHandlePreviewPlan_UnknownKey_DefaultWarning(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	var pres any
 	if err := json.Unmarshal([]byte(inputWithTypo), &pres); err != nil {
