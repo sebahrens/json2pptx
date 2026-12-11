@@ -8,6 +8,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
@@ -285,10 +286,7 @@ func isLikelyTitle(placeholderID string) bool {
 }
 
 // isLikelySubtitle returns true if a placeholder ID looks like a subtitle placeholder.
-func isLikelySubtitle(placeholderID string) bool {
-	lower := strings.ToLower(placeholderID)
-	return strings.Contains(lower, "subtitle") || strings.Contains(lower, "subheading")
-}
+var isLikelySubtitle = slideinfer.IsLikelySubtitle
 
 // droppedPlaceholdersBySlide indexes hard content drops — content targeting a
 // placeholder the resolved layout does not declare — by 0-based slide index.

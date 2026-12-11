@@ -1,13 +1,13 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"sort"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -227,36 +227,4 @@ func contentDiagramValidationDiagnostics(item ContentInput, slideIdx, contentIdx
 
 // contentDiagramSpec returns the diagram spec a chart or diagram content item
 // draws, from the typed field or the legacy value, or nil.
-func contentDiagramSpec(item ContentInput) *types.DiagramSpec {
-	if item.Type != "diagram" && item.Type != "chart" {
-		return nil
-	}
-	resolved, err := item.ResolveValue()
-	if err != nil {
-		return nil // parse errors are reported elsewhere
-	}
-	switch v := resolved.(type) {
-	case *types.DiagramSpec:
-		return v
-	case *types.ChartSpec: //nolint:staticcheck // backward compat
-		if v != nil {
-			return v.ToDiagramSpec()
-		}
-		return nil
-	}
-	if len(item.Value) == 0 {
-		return nil
-	}
-	if item.Type == "chart" {
-		var chart types.ChartSpec //nolint:staticcheck // backward compat
-		if json.Unmarshal(item.Value, &chart) != nil || chart.Type == "" {
-			return nil
-		}
-		return chart.ToDiagramSpec()
-	}
-	var diagram types.DiagramSpec
-	if json.Unmarshal(item.Value, &diagram) != nil || diagram.Type == "" {
-		return nil
-	}
-	return &diagram
-}
+var contentDiagramSpec = slideinfer.ContentDiagramSpec
