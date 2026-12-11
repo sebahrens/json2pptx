@@ -234,8 +234,24 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	}
 
 	top := edgeMargin
-	if tb, ok := titleBottom(layout, h); ok {
+	if tb, ok := titleBottom(layout, w, h); ok {
 		top = tb + gap
+	}
+	// A side-column title reserves its column horizontally (the body column
+	// never overlaps it); a bottom-band title is reserved below the content
+	// further down (go-slide-creator-73zsf).
+	titleBox, titleEdge, hasTitle := LayoutTitle(layout, w, h)
+	if hasTitle {
+		switch titleEdge {
+		case TitleEdgeLeft:
+			if l := titleBox.X + titleBox.Width + gap; l > left && l < right {
+				left = l
+			}
+		case TitleEdgeRight:
+			if r := titleBox.X - gap; r < right && r > left {
+				right = r
+			}
+		}
 	}
 
 	footerLayout := layout
@@ -254,6 +270,9 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 		frame.FooterTop = h - edgeMargin
 	}
 
+	if hasTitle && titleEdge == TitleEdgeBottom {
+		bottom = min(bottom, titleBox.Y-gap)
+	}
 	top, bottom = reserveDisclosureChromeBand(layout, h, gap, top, bottom)
 	// The takeaway band keeps at least 12pt to the source line / footer below
 	// it and 16pt of air above it (go-slide-creator-7b5o6); the 0.7%-of-height
@@ -348,8 +367,11 @@ func excludeSideDecor(layout *types.LayoutMetadata, left, right, top, bottom, sl
 	padding := min(slideWidth, slideHeight) * 26 / 1000 // about 0.2 in on 16:9
 	origLeft, origRight := left, right
 	for _, decor := range layout.DecorRegions {
-		if decor.Width <= 0 || decor.Height <= 0 || decor.Width*5 >= slideWidth*2 {
-			continue // no-fill/invalid or broad background panel
+		if decor.Width <= 0 || decor.Height <= 0 {
+			continue // no-fill/invalid
+		}
+		if decor.Width*5 >= slideWidth*2 && !isSidePanel(layout, decor, slideWidth) {
+			continue // broad background panel
 		}
 		overlap := min(bottom, decor.Y+decor.Height) - max(top, decor.Y)
 		if overlap*2 < bottom-top {
@@ -367,6 +389,43 @@ func excludeSideDecor(layout *types.LayoutMetadata, left, right, top, bottom, sl
 		return left, right
 	}
 	return excludeEdgeArt(layout, left, right, top, bottom, slideWidth, padding)
+}
+
+// isSidePanel reports whether a decor region at least 40% of the slide wide
+// is a panel covering one side of the slide (a half-slide photo, a colour
+// block) rather than a background: it is flush with one edge, leaves the other
+// side of the slide free, and no title, body, content, picture, chart or table
+// placeholder sits a quarter or more on it (the layout was designed to draw on
+// it: a card or watermark behind the text) (go-slide-creator-nxv5l).
+func isSidePanel(layout *types.LayoutMetadata, decor types.DecorRegion, slideWidth int64) bool {
+	if decor.Width*100 >= slideWidth*85 {
+		return false
+	}
+	edge := slideWidth / 20
+	flushLeft := decor.X <= edge
+	flushRight := decor.X+decor.Width >= slideWidth-edge
+	if flushLeft == flushRight {
+		return false
+	}
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		switch ph.Type {
+		case types.PlaceholderTitle, types.PlaceholderSubtitle, types.PlaceholderBody, types.PlaceholderContent,
+			types.PlaceholderImage, types.PlaceholderChart, types.PlaceholderTable:
+		default:
+			continue
+		}
+		b := ph.Bounds
+		if b.Width <= 0 || b.Height <= 0 {
+			continue
+		}
+		ox := min(b.X+b.Width, decor.X+decor.Width) - max(b.X, decor.X)
+		oy := min(b.Y+b.Height, decor.Y+decor.Height) - max(b.Y, decor.Y)
+		if ox > 0 && oy > 0 && ox*oy*4 >= b.Width*b.Height {
+			return false
+		}
+	}
+	return true
 }
 
 // excludeEdgeArt clears decorative edge art that sits wholly inside a side
@@ -484,7 +543,7 @@ func titleColumnSpan(layout *types.LayoutMetadata, slideWidth, slideHeight int64
 	}
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
-		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 || ph.Bounds.Y >= slideHeight/2 {
+		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 || ClassifyTitle(ph.Bounds, slideWidth, slideHeight) != TitleEdgeTop {
 			continue
 		}
 		left := max(ph.Bounds.X, 0)
@@ -495,15 +554,59 @@ func titleColumnSpan(layout *types.LayoutMetadata, slideWidth, slideHeight int64
 	return 0, 0, false
 }
 
+// TitleEdge is where a layout's title placeholder sits relative to the body:
+// a band across the top (the common case), a band along the bottom, or a
+// column at the left or right side (go-slide-creator-73zsf).
+type TitleEdge int
+
+const (
+	TitleEdgeTop TitleEdge = iota
+	TitleEdgeBottom
+	TitleEdgeLeft
+	TitleEdgeRight
+)
+
+// ClassifyTitle classifies a title placeholder by its bounds. A title at
+// least half the slide tall and at most 60% as wide is a side column (left
+// or right of the slide centre); otherwise one starting in the lower half is
+// a bottom band, and everything else a top band.
+func ClassifyTitle(b types.BoundingBox, slideWidth, slideHeight int64) TitleEdge {
+	if b.Height*2 >= slideHeight && b.Width*100 <= slideWidth*60 {
+		if b.X+b.Width/2 < slideWidth/2 {
+			return TitleEdgeLeft
+		}
+		return TitleEdgeRight
+	}
+	if b.Y >= slideHeight/2 {
+		return TitleEdgeBottom
+	}
+	return TitleEdgeTop
+}
+
+// LayoutTitle returns the bounds and edge of the layout's first title
+// placeholder with a usable box.
+func LayoutTitle(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (types.BoundingBox, TitleEdge, bool) {
+	if layout == nil {
+		return types.BoundingBox{}, TitleEdgeTop, false
+	}
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ph.Bounds.Width > 0 {
+			return ph.Bounds, ClassifyTitle(ph.Bounds, slideWidth, slideHeight), true
+		}
+	}
+	return types.BoundingBox{}, TitleEdgeTop, false
+}
+
 // titleBottom returns the bottom edge of the layout's title placeholder when
-// the title lives in the upper half of the slide.
-func titleBottom(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
+// the title is a band across the top of the slide.
+func titleBottom(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (int64, bool) {
 	if layout == nil {
 		return 0, false
 	}
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
-		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ph.Bounds.Y < slideHeight/2 {
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ClassifyTitle(ph.Bounds, slideWidth, slideHeight) == TitleEdgeTop {
 			return ph.Bounds.Y + ph.Bounds.Height, true
 		}
 	}

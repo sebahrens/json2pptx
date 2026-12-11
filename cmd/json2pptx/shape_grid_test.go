@@ -3695,3 +3695,52 @@ func TestDiagramCellInserts_InjectsTemplateBodyFont(t *testing.T) {
 		t.Errorf("explicit font_family set; injected context font Roboto must not appear")
 	}
 }
+
+// TestContentZoneFromLayout_BottomAndSideTitle pins go-slide-creator-73zsf:
+// a title that is not a band across the top never becomes the zone's top
+// edge. A bottom title lowers the footer line to its top; a side column title
+// narrows the zone to the other side of it.
+func TestContentZoneFromLayout_BottomAndSideTitle(t *testing.T) {
+	const w, h = shapegrid.DefaultSlideWidthEMU, shapegrid.DefaultSlideHeightEMU
+	cases := []struct {
+		name  string
+		title types.BoundingBox
+		check func(t *testing.T, z *shapegrid.ContentZone)
+	}{
+		{"bottom", types.BoundingBox{X: 600000, Y: 5200000, Width: 7000000, Height: 700000}, func(t *testing.T, z *shapegrid.ContentZone) {
+			if z.FooterTop > 5200000 {
+				t.Errorf("FooterTop = %d, must stop at the title top 5200000", z.FooterTop)
+			}
+			if z.TitleBottom >= z.FooterTop/2 {
+				t.Errorf("TitleBottom = %d: a bottom title must not set the top edge", z.TitleBottom)
+			}
+		}},
+		{"left", types.BoundingBox{X: 400000, Y: 400000, Width: 3000000, Height: 5000000}, func(t *testing.T, z *shapegrid.ContentZone) {
+			if z.LeftMargin < 3400000 {
+				t.Errorf("LeftMargin = %d, must clear the side title (3400000)", z.LeftMargin)
+			}
+			if z.TitleBottom > 1000000 {
+				t.Errorf("TitleBottom = %d: a side title must not push the top edge down", z.TitleBottom)
+			}
+		}},
+		{"right", types.BoundingBox{X: w - 3400000, Y: 400000, Width: 3000000, Height: 5000000}, func(t *testing.T, z *shapegrid.ContentZone) {
+			if z.RightEdge > w-3400000 {
+				t.Errorf("RightEdge = %d, must stop before the side title", z.RightEdge)
+			}
+			if z.RightEdge-z.LeftMargin < w/2 {
+				t.Errorf("zone width %d too narrow", z.RightEdge-z.LeftMargin)
+			}
+		}},
+	}
+	for _, tc := range cases {
+		layout := &types.LayoutMetadata{ID: tc.name, Placeholders: []types.PlaceholderInfo{{Type: types.PlaceholderTitle, Bounds: tc.title}}}
+		z := contentZoneFromLayout(layout, w, h)
+		if z == nil {
+			t.Fatalf("%s: nil zone", tc.name)
+		}
+		tc.check(t, z)
+		if z.FooterTop-z.TitleBottom < h/3 || z.RightEdge-z.LeftMargin < w/3 {
+			t.Errorf("%s: degenerate zone %+v", tc.name, *z)
+		}
+	}
+}
