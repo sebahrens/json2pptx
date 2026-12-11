@@ -31,10 +31,7 @@ func TestProposeRepairsConsumesRealValidateFindings(t *testing.T) {
 		t.Fatal(err)
 	}
 	var wire map[string]json.RawMessage
-	data, err := json.Marshal(validated.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := structuredBytes(t, validated)
 	if err := json.Unmarshal(data, &wire); err != nil {
 		t.Fatal(err)
 	}
@@ -137,10 +134,7 @@ func TestProposeRepairsConsumesValidateRefusalEnvelope(t *testing.T) {
 	var envelope struct {
 		Findings []any `json:"findings"`
 	}
-	data, err := json.Marshal(validated.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := structuredBytes(t, validated)
 	if err := json.Unmarshal(data, &envelope); err != nil {
 		t.Fatal(err)
 	}
