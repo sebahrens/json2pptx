@@ -192,10 +192,7 @@ func TestStatHero(t *testing.T) {
 
 	t.Run("expand_minimal", func(t *testing.T) {
 		v := &StatHeroValues{Value: "$2.4B", Label: "Addressable market"}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -221,10 +218,7 @@ func TestStatHero(t *testing.T) {
 
 	t.Run("expand_with_unit", func(t *testing.T) {
 		v := &StatHeroValues{Value: "$2.4B", Unit: "TAM", Label: "By FY27"}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		// The unit is a smaller trailing run on the value's baseline, not
 		// part of the display-size figure (go-slide-creator-yn2pw).
 		tb, err := shapegrid.ResolveTextInput(grid.Rows[0].Cells[0].Shape.Text)
@@ -247,10 +241,7 @@ func TestStatHero(t *testing.T) {
 	t.Run("expand_accent_override", func(t *testing.T) {
 		v := &StatHeroValues{Value: "42%", Label: "Growth"}
 		ovr := &StatHeroOverrides{Accent: "accent3"}
-		grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		textStr := string(grid.Rows[0].Cells[0].Shape.Text)
 		if !strings.Contains(textStr, "accent3") {
 			t.Errorf("text should use accent3 color: %s", textStr)
@@ -259,10 +250,7 @@ func TestStatHero(t *testing.T) {
 
 	t.Run("golden_default", func(t *testing.T) {
 		v := &StatHeroValues{Value: "$2.4B", Label: "Addressable AI consulting market by FY27"}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {
