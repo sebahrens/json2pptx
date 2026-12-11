@@ -90,8 +90,8 @@ func TestCardGridShortCardsStayContentSized(t *testing.T) {
 	vals := &CardGridValues{Columns: 2, Rows: 1, Cells: []CardGridCell{
 		{Header: "Growth", Body: "12%"}, {Header: "Margin", Body: "42%"},
 	}}
-	grid := mustExpand(t, pat, fullThemeCtx(), vals, nil)
-	_, zoneH := sizingAreaPt(fullThemeCtx())
+	grid := mustExpand(t, pat, themeCtx(), vals, nil)
+	_, zoneH := sizingAreaPt(themeCtx())
 	// An open card is a heading row, a rule row and a body row; the card is
 	// the three together.
 	if len(grid.Rows) != 3 {
@@ -1119,7 +1119,7 @@ func TestCardGridSoftCardAndSurfaceOverrides(t *testing.T) {
 
 func TestCardGridRecommendedSoftCard(t *testing.T) {
 	p := &cardGrid{}
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	for i := range ctx.Theme.Colors {
 		if ctx.Theme.Colors[i].Name == "accent1" {
 			ctx.Theme.Colors[i].RGB = "#FD5108"
