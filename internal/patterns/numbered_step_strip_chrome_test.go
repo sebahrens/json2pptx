@@ -65,10 +65,7 @@ func TestNumberedStepRowsReadableOrReportedUnderChromeBands(t *testing.T) {
 						warned = msg
 					}
 				}
-				grid, err := p.Expand(ctx, vals, nil, nil)
-				if err != nil {
-					t.Fatal(err)
-				}
+				grid := mustExpand(t, p, ctx, vals, nil)
 				ApplyGridDefaults(grid)
 				shrunk := writtenBelowFloor(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 				if len(shrunk) > 0 && warned == "" {
