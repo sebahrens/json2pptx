@@ -70,7 +70,7 @@ func overfullStatusBoardSpec() map[string]any {
 }
 
 func TestOptionMatrixRemediesKeepTheVisualAndTheTakeaway(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": overfullStatusBoardSpec(), "template": "blue-corporate"}))
 	if err != nil {
 		t.Fatal(err)
@@ -169,7 +169,7 @@ func appetiteBoardSpec() map[string]any {
 // that refused them by the most, and on modern, the shortest content area; the
 // integration corpus job measures every template (go-slide-creator-efhg2).
 func TestStatusBoardWithDetailsIsReadableOnEveryTemplate(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	templates := testutil.AllTestTemplateNames()
 	if testing.Short() {
 		templates = []string{"modern-template", "modern"}
