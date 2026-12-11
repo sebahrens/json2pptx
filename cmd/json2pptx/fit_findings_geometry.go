@@ -61,7 +61,6 @@ const (
 	// textExceedsTolerance absorbs rounding/kerning noise before flagging.
 	textExceedsTolerance = 1.02
 
-	emuPerPt           = 12700.0
 	shapeDefaultTextPt = 14.0 // shapegrid defaultTextSizeHPt
 	geometryLineHeight = tokens.LineHeight
 	mmToPt             = 72.0 / 25.4
@@ -550,7 +549,7 @@ func (a *geomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 	if txt.rotated() {
 		availW = cell.Bounds.CY - in[1] - in[3]
 	}
-	availPt := math.Max(float64(availW)/emuPerPt, 0)
+	availPt := math.Max(float64(availW)/types.EMUPerPoint, 0)
 	// A word the writer shrinks onto one line (pptx.WordShrinkRescues) is
 	// written whole, not broken (go-slide-creator-v74wv).
 	if word, wordPt, minGlyphPt := a.m.widestWord(txt); word != "" && wordPt > availPt*textExceedsTolerance &&
@@ -597,7 +596,7 @@ func (a *geomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 	if a.slideArea <= 0 || shapeArea <= float64(a.slideArea)*sparseFillMinShapeSlideFrac {
 		return
 	}
-	if frac := blockW * blockH / (shapeArea / (emuPerPt * emuPerPt)); frac < sparseFillMaxTextFrac {
+	if frac := blockW * blockH / (shapeArea / (types.EMUPerPoint * types.EMUPerPoint)); frac < sparseFillMaxTextFrac {
 		a.sparse = append(a.sparse, sparseFillHit{path: cellPath + "/shape", textFrac: frac, areaFrac: shapeArea / float64(a.slideArea)})
 	}
 }
@@ -812,8 +811,8 @@ func (a *geomAccumulator) findings(patternName string, explicitPatternBounds boo
 				},
 			},
 			Action:        action,
-			Measured:      &patterns.Extent{WidthEMU: int64(worst.wordPt * emuPerPt)},
-			Allowed:       &patterns.Extent{WidthEMU: int64(worst.availPt * emuPerPt)},
+			Measured:      &patterns.Extent{WidthEMU: int64(worst.wordPt * types.EMUPerPoint)},
+			Allowed:       &patterns.Extent{WidthEMU: int64(worst.availPt * types.EMUPerPoint)},
 			OverflowRatio: ratio,
 		})
 	}
@@ -1075,11 +1074,11 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 			Pattern: patternName,
 			Path:    slidepath.Slide(si),
 			Code:    patterns.ErrCodeSlideUnderused,
-			Message: fmt.Sprintf("%s leaves the lower %.0f%% of the content area empty (%.1fin; limit %.0f%%) — the slide reads as a strip over a blank band", subject, 100*bandFrac, float64(band)/914400, 100*slideLowerBandMaxFrac),
+			Message: fmt.Sprintf("%s leaves the lower %.0f%% of the content area empty (%.1fin; limit %.0f%%) — the slide reads as a strip over a blank band", subject, 100*bandFrac, float64(band)/types.EMUPerInch, 100*slideLowerBandMaxFrac),
 			Fix: &patterns.FixSuggestion{
 				Kind: "add_detail_or_resize",
 				Params: map[string]any{
-					"empty_band_in":   round1(float64(band) / 914400),
+					"empty_band_in":   round1(float64(band) / types.EMUPerInch),
 					"empty_band_pct":  math.Round(100 * bandFrac),
 					"empty_band_side": "below",
 					"threshold_pct":   math.Round(100 * slideLowerBandMaxFrac),
@@ -1425,8 +1424,8 @@ func (m *geomMeasurer) textBlockPt(t geomText, availPt float64) (float64, float6
 // placeTextBlock positions an estimated text block inside a cell according
 // to the text's alignment (shape_grid defaults: centered both ways).
 func placeTextBlock(b pptx.RectEmu, t geomText, wPt, hPt float64) pptx.RectEmu {
-	w := int64(wPt * emuPerPt)
-	h := int64(hPt*emuPerPt) + t.insetTB()
+	w := int64(wPt * types.EMUPerPoint)
+	h := int64(hPt*types.EMUPerPoint) + t.insetTB()
 	w = min(w+t.insetLR(), b.CX)
 	h = min(h, b.CY)
 	x := b.X + (b.CX-w)/2

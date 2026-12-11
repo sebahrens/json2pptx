@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Composition faults measured on the resolved grid (go-slide-creator-wwmod):
@@ -75,9 +76,9 @@ func rowBoxesOf(cells []shapegrid.ResolvedCell, cell shapegrid.ResolvedCell) row
 		widths += c.Bounds.CX
 		n++
 	}
-	rb := rowBoxes{n: n, spanPt: float64(right-left) / emuPerPt}
+	rb := rowBoxes{n: n, spanPt: float64(right-left) / types.EMUPerPoint}
 	if n > 1 {
-		rb.gapPt = math.Max(float64(right-left-widths)/emuPerPt/float64(n-1), 0)
+		rb.gapPt = math.Max(float64(right-left-widths)/types.EMUPerPoint/float64(n-1), 0)
 	}
 	return rb
 }
@@ -166,7 +167,7 @@ func (a *geomAccumulator) noteNarrowWrap(path string, txt geomText, availPt floa
 		a.narrow = append(a.narrow, narrowWrapHit{
 			path: path, lines: lines, words: words, availPt: availPt, text: p.text,
 			maxWords: a.m.wordsFittingLines(p, availPt, narrowWrapFitLines),
-			maxBoxes: a.m.maxBoxesFor(p, availPt, float64(cell.Bounds.CX)/emuPerPt, rowBoxesOf(a.gridCells, cell)),
+			maxBoxes: a.m.maxBoxesFor(p, availPt, float64(cell.Bounds.CX)/types.EMUPerPoint, rowBoxesOf(a.gridCells, cell)),
 		})
 		return
 	}
@@ -408,8 +409,8 @@ func siblingRenderedSize(m *geomMeasurer, cell shapegrid.ResolvedCell, path stri
 	}
 	tw, th := pptx.PresetTextRect(cell.ShapeSpec.Geometry, cell.ShapeSpec.Adjustments, cell.Bounds)
 	in := txt.writtenInsets(pptx.RectEmu{CX: tw, CY: th}, cell.TextInsets)
-	availW := float64(geometryTextWidthEMU(cell.ShapeSpec, cell.Bounds)-in[0]-in[2]) / emuPerPt
-	availH := float64(th-in[1]-in[3]) / emuPerPt
+	availW := float64(geometryTextWidthEMU(cell.ShapeSpec, cell.Bounds)-in[0]-in[2]) / types.EMUPerPoint
+	availH := float64(th-in[1]-in[3]) / types.EMUPerPoint
 	if availW <= 0 || availH <= 0 {
 		return sc, true
 	}

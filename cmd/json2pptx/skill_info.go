@@ -1581,7 +1581,7 @@ func emuToInches(emu int64) float64 {
 	if emu <= 0 {
 		return 0
 	}
-	return math.Round(float64(emu)/914400*1000) / 1000
+	return math.Round(types.EMU(emu).Inches()*1000) / 1000
 }
 
 // ptrTo returns a pointer to v. SupportedTypes is a pointer so the compact

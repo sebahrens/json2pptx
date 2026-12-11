@@ -245,7 +245,7 @@ func measureTable(table *jsonschema.TableInput, pathPrefix, tablePath string, bo
 		return colWidthEMU
 	}
 	lineHeightPt := fontPt * defaultLineSpacing
-	maxLines := int(float64(defaultRowHeightEMU) / (lineHeightPt * 12700)) // 12700 EMU per pt
+	maxLines := int(float64(defaultRowHeightEMU) / (lineHeightPt * types.EMUPerPoint))
 	if maxLines < 1 {
 		maxLines = 1
 	}
@@ -265,8 +265,8 @@ func measureTable(table *jsonschema.TableInput, pathPrefix, tablePath string, bo
 				Message:          fmt.Sprintf("header %q needs %d lines @ %.0fpt; cell allows %d", header, m.Lines, fontPt, maxLines),
 				Fix:              &patterns.FixSuggestion{Kind: "reduce_text"},
 				BindingDimension: "height",
-				RequiredPt:       float64(m.RequiredEMU) / 12700.0,
-				AllocatedPt:      float64(defaultRowHeightEMU) / 12700.0,
+				RequiredPt:       float64(m.RequiredEMU) / types.EMUPerPoint,
+				AllocatedPt:      float64(defaultRowHeightEMU) / types.EMUPerPoint,
 				WrapLines:        m.Lines,
 				Action:           "refuse",
 			})
@@ -290,8 +290,8 @@ func measureTable(table *jsonschema.TableInput, pathPrefix, tablePath string, bo
 					Message:          fmt.Sprintf("text needs %d lines @ %.0fpt; cell allows %d", m.Lines, fontPt, maxLines),
 					Fix:              &patterns.FixSuggestion{Kind: "split_at_row", Params: map[string]any{"row": ri + numRows/2}},
 					BindingDimension: "height",
-					RequiredPt:       float64(m.RequiredEMU) / 12700.0,
-					AllocatedPt:      float64(defaultRowHeightEMU) / 12700.0,
+					RequiredPt:       float64(m.RequiredEMU) / types.EMUPerPoint,
+					AllocatedPt:      float64(defaultRowHeightEMU) / types.EMUPerPoint,
 					WrapLines:        m.Lines,
 					Action:           "refuse",
 				})

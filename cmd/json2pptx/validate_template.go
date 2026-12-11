@@ -303,11 +303,10 @@ func buildLayoutsOutput(layouts []types.LayoutMetadata, verbose bool, shapeNames
 					if names := shapeNames[l.ID]; len(names) == len(l.Placeholders) {
 						phs[j].ShapeName = names[j]
 					}
-					const emuPerPt = 12700.0
-					phs[j].XPt = float64(ph.Bounds.X) / emuPerPt
-					phs[j].YPt = float64(ph.Bounds.Y) / emuPerPt
-					phs[j].WidthPt = float64(ph.Bounds.Width) / emuPerPt
-					phs[j].HeightPt = float64(ph.Bounds.Height) / emuPerPt
+					phs[j].XPt = float64(ph.Bounds.X) / types.EMUPerPoint
+					phs[j].YPt = float64(ph.Bounds.Y) / types.EMUPerPoint
+					phs[j].WidthPt = float64(ph.Bounds.Width) / types.EMUPerPoint
+					phs[j].HeightPt = float64(ph.Bounds.Height) / types.EMUPerPoint
 				}
 			}
 			vl.Placeholders = phs

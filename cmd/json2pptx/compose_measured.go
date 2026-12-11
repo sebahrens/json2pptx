@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Positive in the DTO, zero after conversion to EMU: distinguish an explicit
@@ -56,7 +57,7 @@ func composeContentContext(c *ComposeInput, ctx patterns.ExpandContext) (pattern
 	rows := append(append([]jsonschema.GridRowInput(nil), before...), after...)
 	used := 0.0
 	for _, r := range rows {
-		h, err := composeRowNeed(r, float64(b.Width)/12700, ctx)
+		h, err := composeRowNeed(r, float64(b.Width)/types.EMUPerPoint, ctx)
 		if err != nil {
 			return ctx, err
 		}
@@ -68,10 +69,10 @@ func composeContentContext(c *ComposeInput, ctx patterns.ExpandContext) (pattern
 	if len(after) > 0 {
 		used += float64(len(after)) * composeGapPt(c, ctx)
 	}
-	ctx.LayoutBounds.Height -= int64(math.Ceil(used) * 12700)
-	ctx.LayoutBounds.Y += int64(composeRowsHeight(before, float64(b.Width)/12700, ctx) * 12700)
+	ctx.LayoutBounds.Height -= int64(math.Ceil(used) * types.EMUPerPoint)
+	ctx.LayoutBounds.Y += int64(composeRowsHeight(before, float64(b.Width)/types.EMUPerPoint, ctx) * types.EMUPerPoint)
 	if len(before) > 0 {
-		ctx.LayoutBounds.Y += int64(float64(len(before)) * composeGapPt(c, ctx) * 12700)
+		ctx.LayoutBounds.Y += int64(float64(len(before)) * composeGapPt(c, ctx) * types.EMUPerPoint)
 	}
 	if ctx.LayoutBounds.Height <= 0 {
 		return ctx, fmt.Errorf("FIT_OVERFLOW: compose banner/callout consume the whole content area")
@@ -108,7 +109,7 @@ func expandMeasuredCompose(c *ComposeInput, ctx patterns.ExpandContext, reg *pat
 		return body, warnings, nil
 	}
 	before, after := composeBandRows(c, ctx)
-	width := float64(composeBaseBounds(ctx).Width) / 12700
+	width := float64(composeBaseBounds(ctx).Width) / types.EMUPerPoint
 	for i := range before {
 		h, e := composeRowNeed(before[i], width, ctx)
 		if e != nil {
@@ -124,7 +125,7 @@ func expandMeasuredCompose(c *ComposeInput, ctx patterns.ExpandContext, reg *pat
 		after[i].MinHeight, after[i].MaxHeight = h, h
 	}
 	// The body is a nested frame; reserve its inset during segment measurement.
-	row := jsonschema.GridRowInput{MinHeight: float64(bodyCtx.LayoutBounds.Height) / 12700, MaxHeight: float64(bodyCtx.LayoutBounds.Height) / 12700, Cells: []*jsonschema.GridCellInput{{Grid: body}}}
+	row := jsonschema.GridRowInput{MinHeight: float64(bodyCtx.LayoutBounds.Height) / types.EMUPerPoint, MaxHeight: float64(bodyCtx.LayoutBounds.Height) / types.EMUPerPoint, Cells: []*jsonschema.GridCellInput{{Grid: body}}}
 	rows := append(before, row)
 	rows = append(rows, after...)
 	return &jsonschema.ShapeGridInput{Columns: json.RawMessage(`1`), Rows: rows, RowGap: math.Max(composeGapPt(c, ctx), composeZeroGapPt), VerticalAlign: "top"}, warnings, nil
@@ -165,12 +166,12 @@ func measuredComposeSegments(c *ComposeInput, ctx patterns.ExpandContext, reg *p
 	leafBounds := composeLeafBounds(c, bounds, ctx)
 	for i, g := range grids {
 		if composeHasNativeLeaf(c.Segments[i]) || c.Segments[i].HasDiagram() {
-			need, e := composeNaturalHeight(g, float64(leafBounds[i].Width)/12700, ctx)
+			need, e := composeNaturalHeight(g, float64(leafBounds[i].Width)/types.EMUPerPoint, ctx)
 			if e != nil {
 				return nil, nil, warnings, e
 			}
-			if float64(leafBounds[i].Height)/12700+0.5 < need {
-				return nil, nil, warnings, fmt.Errorf("FIT_OVERFLOW: compose segment[%d] needs%.0fpt at readable size but its pane after headings/captions holds%.0fpt", i, need, float64(leafBounds[i].Height)/12700)
+			if float64(leafBounds[i].Height)/types.EMUPerPoint+0.5 < need {
+				return nil, nil, warnings, fmt.Errorf("FIT_OVERFLOW: compose segment[%d] needs%.0fpt at readable size but its pane after headings/captions holds%.0fpt", i, need, float64(leafBounds[i].Height)/types.EMUPerPoint)
 			}
 		}
 		grids[i], err = decorateComposePane(c.Segments[i], g, bounds[i], ctx)
@@ -198,7 +199,7 @@ func measuredPaneBounds(c *ComposeInput, ctx patterns.ExpandContext, sizes []flo
 	}
 	seams := composeSeams(c, ctx)
 	for _, g := range seams {
-		axis -= int64(math.Round(g * 12700))
+		axis -= int64(math.Round(g * types.EMUPerPoint))
 	}
 	out := make([]patterns.LayoutBounds, len(sizes))
 	for i, share := range sizes {
@@ -216,7 +217,7 @@ func measuredPaneBounds(c *ComposeInput, ctx patterns.ExpandContext, sizes []flo
 		out[i] = slot
 		pos += length
 		if i < len(seams) {
-			pos += int64(math.Round(seams[i] * 12700))
+			pos += int64(math.Round(seams[i] * types.EMUPerPoint))
 		}
 	}
 	return out
@@ -226,18 +227,18 @@ func composeLeafBounds(c *ComposeInput, bounds []patterns.LayoutBounds, ctx patt
 	maxHead := 0.0
 	if c.Direction == "horizontal" {
 		for i, s := range c.Segments {
-			maxHead = math.Max(maxHead, composePaneTextHeight(s.Heading, 18, true, float64(bounds[i].Width)/12700, ctx))
+			maxHead = math.Max(maxHead, composePaneTextHeight(s.Heading, 18, true, float64(bounds[i].Width)/types.EMUPerPoint, ctx))
 		}
 	}
 	for i, s := range c.Segments {
 		if s.Heading == "" && s.Caption == "" {
 			continue
 		}
-		head := composePaneTextHeight(s.Heading, 18, true, float64(bounds[i].Width)/12700, ctx)
+		head := composePaneTextHeight(s.Heading, 18, true, float64(bounds[i].Width)/types.EMUPerPoint, ctx)
 		if c.Direction == "horizontal" {
 			head = maxHead
 		}
-		caption := composePaneTextHeight(s.Caption, 10, false, float64(bounds[i].Width)/12700, ctx)
+		caption := composePaneTextHeight(s.Caption, 10, false, float64(bounds[i].Width)/types.EMUPerPoint, ctx)
 		gap := 0.0
 		if head > 0 {
 			gap += ctx.Gap(4)
@@ -245,21 +246,21 @@ func composeLeafBounds(c *ComposeInput, bounds []patterns.LayoutBounds, ctx patt
 		if caption > 0 {
 			gap += ctx.Gap(4)
 		}
-		out[i].Height -= int64((head+caption+gap)*12700) + 2*subGridInsetEMU
+		out[i].Height -= int64((head+caption+gap)*types.EMUPerPoint) + 2*subGridInsetEMU
 		out[i].Width -= 2 * subGridInsetEMU
 		topGap := 0.0
 		if head > 0 {
 			topGap = ctx.Gap(4)
 		}
-		out[i].Y += int64((head+topGap)*12700) + subGridInsetEMU
+		out[i].Y += int64((head+topGap)*types.EMUPerPoint) + subGridInsetEMU
 		out[i].X += subGridInsetEMU
 	}
 	return out
 }
 func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []*jsonschema.ShapeGridInput, bounds []patterns.LayoutBounds) ([]float64, error) {
-	axis := float64(ctx.LayoutBounds.Height) / 12700
+	axis := float64(ctx.LayoutBounds.Height) / types.EMUPerPoint
 	if c.Direction == "horizontal" {
-		axis = float64(ctx.LayoutBounds.Width) / 12700
+		axis = float64(ctx.LayoutBounds.Width) / types.EMUPerPoint
 	}
 	for _, g := range composeSeams(c, ctx) {
 		axis -= g
@@ -273,9 +274,9 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 	weight := 0.0
 	implicit := 0
 	for i, s := range c.Segments {
-		need, err := composeNaturalHeight(grids[i], float64(bounds[i].Width)/12700, ctx)
+		need, err := composeNaturalHeight(grids[i], float64(bounds[i].Width)/types.EMUPerPoint, ctx)
 		if s.Heading != "" || s.Caption != "" {
-			need += composePaneTextHeight(s.Heading, 18, true, float64(bounds[i].Width)/12700, ctx) + composePaneTextHeight(s.Caption, 10, false, float64(bounds[i].Width)/12700, ctx) + 2*float64(subGridInsetEMU)/12700
+			need += composePaneTextHeight(s.Heading, 18, true, float64(bounds[i].Width)/types.EMUPerPoint, ctx) + composePaneTextHeight(s.Caption, 10, false, float64(bounds[i].Width)/types.EMUPerPoint, ctx) + 2*float64(subGridInsetEMU)/types.EMUPerPoint
 			if s.Heading != "" {
 				need += ctx.Gap(4)
 			}
@@ -291,7 +292,7 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 			sizes[i] = s.SizePct
 			remaining -= sizes[i]
 		case s.Size == "content":
-			sizes[i] = (need + 2*float64(subGridInsetEMU)/12700) / axis * 100
+			sizes[i] = (need + 2*float64(subGridInsetEMU)/types.EMUPerPoint) / axis * 100
 			remaining -= sizes[i]
 		default:
 			weights[i] = math.Max(need, 1)
@@ -341,7 +342,7 @@ func decorateComposePane(seg SegmentInput, g *jsonschema.ShapeGridInput, b patte
 	if seg.Heading == "" && seg.Caption == "" {
 		return g, nil
 	}
-	width, height := float64(b.Width)/12700, float64(b.Height)/12700
+	width, height := float64(b.Width)/types.EMUPerPoint, float64(b.Height)/types.EMUPerPoint
 	head := composePaneTextHeight(seg.Heading, 18, true, width, ctx)
 	caption := composePaneTextHeight(seg.Caption, 10, false, width, ctx)
 	gap := ctx.Gap(4)
@@ -353,7 +354,7 @@ func decorateComposePane(seg SegmentInput, g *jsonschema.ShapeGridInput, b patte
 		gaps += gap
 	}
 	available := height - head - caption - gaps
-	if available <= 2*float64(subGridInsetEMU)/12700 {
+	if available <= 2*float64(subGridInsetEMU)/types.EMUPerPoint {
 		return nil, fmt.Errorf("FIT_OVERFLOW: pane heading/caption leave no readable content area")
 	}
 	var rows []jsonschema.GridRowInput
@@ -432,8 +433,8 @@ func composeCellNeed(cell *jsonschema.GridCellInput, width float64, ctx patterns
 		return 0, nil
 	}
 	if cell.Grid != nil {
-		h, err := composeNaturalHeight(cell.Grid, width-2*float64(subGridInsetEMU)/12700, ctx)
-		return h + 2*float64(subGridInsetEMU)/12700, err
+		h, err := composeNaturalHeight(cell.Grid, width-2*float64(subGridInsetEMU)/types.EMUPerPoint, ctx)
+		return h + 2*float64(subGridInsetEMU)/types.EMUPerPoint, err
 	}
 	if cell.Shape != nil && len(cell.Shape.Text) > 0 {
 		tb, err := shapegrid.ResolveTextInput(cell.Shape.Text)
@@ -453,7 +454,7 @@ func composeCellNeed(cell *jsonschema.GridCellInput, width float64, ctx patterns
 		lo := math.Ceil(2*pptx.ShapeTextInsetPt + largest*1.25)
 		hi := math.Max(lo, 2000)
 		fits := func(h float64) bool {
-			return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(width * 12700), CY: int64(h * 12700)})
+			return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(width * types.EMUPerPoint), CY: int64(h * types.EMUPerPoint)})
 		}
 		if !fits(hi) {
 			return 0, fmt.Errorf("FIT_OVERFLOW: pane text cannot fit at readable size in %.0fpt width", width)
@@ -469,7 +470,7 @@ func composeCellNeed(cell *jsonschema.GridCellInput, width float64, ctx patterns
 		return hi, nil
 	}
 	if cell.Table != nil {
-		return float64(generator.MeasureTableHeight(cell.Table.ToTableSpec(), int64(width*12700), 0)) / 12700, nil
+		return float64(generator.MeasureTableHeight(cell.Table.ToTableSpec(), int64(width*types.EMUPerPoint), 0)) / types.EMUPerPoint, nil
 	}
 	if cell.Image != nil || cell.Diagram != nil {
 		return 72, nil
@@ -485,9 +486,9 @@ func composeCellNeed(cell *jsonschema.GridCellInput, width float64, ctx patterns
 func mergeMeasuredPanes(c *ComposeInput, grids []*jsonschema.ShapeGridInput, sizes []float64, ctx patterns.ExpandContext) *jsonschema.ShapeGridInput {
 	b := composeBaseBounds(ctx)
 	seams := composeSeams(c, ctx)
-	axis := float64(b.Height) / 12700
+	axis := float64(b.Height) / types.EMUPerPoint
 	if c.Direction == "horizontal" {
-		axis = float64(b.Width) / 12700
+		axis = float64(b.Width) / types.EMUPerPoint
 	}
 	available := axis
 	for _, g := range seams {
@@ -545,11 +546,11 @@ func validateContentPaneMinimums(c *ComposeInput, ctx patterns.ExpandContext, gr
 	}
 
 	for i, g := range grids {
-		need, e := composeNaturalHeight(g, float64(bounds[i].Width)/12700, ctx)
+		need, e := composeNaturalHeight(g, float64(bounds[i].Width)/types.EMUPerPoint, ctx)
 		if e != nil {
 			return e
 		}
-		if sizes[i]*axis/100+0.5 < need+2*float64(subGridInsetEMU)/12700 {
+		if sizes[i]*axis/100+0.5 < need+2*float64(subGridInsetEMU)/types.EMUPerPoint {
 			return fmt.Errorf("FIT_OVERFLOW: content-sized compose leaves segment[%d] %.0fpt but its readable minimum is%.0fpt; split the slide", i, sizes[i]*axis/100, need)
 		}
 	}

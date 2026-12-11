@@ -93,8 +93,8 @@ type contentFrame struct {
 // ~11pt above it by design, see bodyStartTop); left edges must agree within
 // 6pt.
 const (
-	templateFrameTopToleranceEMU  int64 = 12 * 12700
-	templateFrameLeftToleranceEMU int64 = 6 * 12700
+	templateFrameTopToleranceEMU  int64 = 12 * types.EMUPerPoint
+	templateFrameLeftToleranceEMU int64 = 6 * types.EMUPerPoint
 )
 
 // templateContentFrame is the template's content frame
@@ -350,7 +350,7 @@ func frameDeviation(frame contentFrame, path, field string, current, target, ref
 			Code: "grid_violation",
 			Path: path,
 			Message: fmt.Sprintf("%s (%.1f%%) deviates from %s %s (%.1f%%) by %.2f%% (%.1fpt)",
-				labels[0], emuToPct(current, ref), frameName, labels[1], emuToPct(target, ref), emuToPct(deviation, ref), float64(deviation)/12700),
+				labels[0], emuToPct(current, ref), frameName, labels[1], emuToPct(target, ref), emuToPct(deviation, ref), float64(deviation)/types.EMUPerPoint),
 			Fix: &patterns.FixSuggestion{
 				Kind: "reposition_shape",
 				Params: map[string]any{

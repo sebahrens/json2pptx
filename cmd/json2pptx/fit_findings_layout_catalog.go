@@ -61,7 +61,7 @@ func collectLayoutCatalogFindings(input *PresentationInput, layouts []types.Layo
 		if h*100 >= z.SlideHeight*layoutZoneMinHeightPct && w*100 >= z.SlideWidth*layoutZoneMinWidthPct {
 			continue
 		}
-		areaIn := func(v int64) float64 { return math.Round(float64(max(v, 0))/914400.0*10) / 10 }
+		areaIn := func(v int64) float64 { return math.Round(float64(max(v, 0))/types.EMUPerInch*10) / 10 }
 		findings = append(findings, patterns.FitFinding{
 			ValidationError: patterns.ValidationError{
 				Path:    path,
