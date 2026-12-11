@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/deckplan"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 )
@@ -22,7 +20,7 @@ func callPlanDeck(t *testing.T, mc *mcpConfig, args map[string]any) deckplan.Res
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var plan deckplan.Result
 	if err := json.Unmarshal([]byte(text), &plan); err != nil {
 		t.Fatalf("failed to parse plan_deck result: %v\n%s", err, text)
