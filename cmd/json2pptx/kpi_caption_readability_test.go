@@ -24,7 +24,7 @@ const kpiCaptionSpec = `{"meta": {"title": "Northstar operations review", "arche
   "regions": [
    {"kind": "chart", "heading": "FY26 quarterly revenue", "unit": "$m", "size_pct": 55,
     "chart": {"type": "line_chart", "data": {"categories": ["Q1", "Q2", "Q3", "Q4"],
-     "series": [{"name": "Revenue", "values": [22, 24, 26, 28]}], "data_labels": {"show_on": "all"}}}},
+     "series": [{"name": "Revenue", "values": [22, 24, 26, 28]}], "data_labels": true}}},
    {"kind": "stat", "value": "17%", "label": "FY26 EBIT margin", "size_pct": 40},
    {"kind": "timeline", "heading": "FY27 pilot, Oct–Dec",
     "milestones": [{"label": "Oct pilot"}, {"label": "Nov audit"}, {"label": "Dec scale"}], "size_pct": 60}],

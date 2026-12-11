@@ -1202,9 +1202,6 @@ func extractDataLabels(data map[string]any) *DataLabelConfig {
 	if format, ok := m["format"].(string); ok {
 		dlc.Format = format
 	}
-	if showOn, ok := m["show_on"].(string); ok {
-		dlc.ShowOn = showOn
-	}
 	return dlc
 }
 
