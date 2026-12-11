@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -33,12 +34,10 @@ import (
 //     type, title and ctrTitle being one type.
 
 var (
-	resLayoutShapeRe = regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`)
-	resPhAttrsRe     = regexp.MustCompile(`<p:ph\s*([^/>]*)/?>`)
-	resLstStyleRe    = regexp.MustCompile(`(?s)<a:lstStyle>(.*?)</a:lstStyle>`)
-	resListLevelRe   = regexp.MustCompile(`(?s)<a:lvl([1-9])pPr\b(?:[^>]*/>|[^>]*>.*?</a:lvl[1-9]pPr>)`)
-	resTypeAttrRe    = regexp.MustCompile(`\btype="([^"]*)"`)
-	resIdxAttrRe     = regexp.MustCompile(`\bidx="([^"]*)"`)
+	resPhAttrsRe   = regexp.MustCompile(`<p:ph\s*([^/>]*)/?>`)
+	resListLevelRe = regexp.MustCompile(`(?s)<a:lvl([1-9])pPr\b(?:[^>]*/>|[^>]*>.*?</a:lvl[1-9]pPr>)`)
+	resTypeAttrRe  = regexp.MustCompile(`\btype="([^"]*)"`)
+	resIdxAttrRe   = regexp.MustCompile(`\bidx="([^"]*)"`)
 
 	resFillSchemeRe = regexp.MustCompile(`<a:solidFill>\s*<a:schemeClr val="([^"]+)"`)
 	resFillSRGBRe   = regexp.MustCompile(`<a:solidFill>\s*<a:srgbClr val="([0-9A-Fa-f]{6})"`)
@@ -105,13 +104,13 @@ type InheritedTextStyles struct {
 // master answers alone; a missing master leaves only the layout's own styling.
 func ParseInheritedTextStyles(layoutXML, masterXML []byte) *InheritedTextStyles {
 	s := &InheritedTextStyles{}
-	for _, sp := range resLayoutShapeRe.FindAllString(string(layoutXML), -1) {
+	for _, sp := range pptx.ShapeElementRE.FindAllString(string(layoutXML), -1) {
 		m := resPhAttrsRe.FindStringSubmatch(sp)
 		if m == nil {
 			continue
 		}
 		ph := layoutPlaceholderStyle{typ: attrText(resTypeAttrRe, m[1]), idx: attrText(resIdxAttrRe, m[1]), xml: sp}
-		if body := resLstStyleRe.FindStringSubmatch(sp); body != nil {
+		if body := pptx.ListStyleRE.FindStringSubmatch(sp); body != nil {
 			for level := 1; level <= 9; level++ {
 				ph.levels[level-1] = parseFragment(layoutLevelFragment(body[1], level))
 			}

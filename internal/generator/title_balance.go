@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 )
@@ -81,9 +82,7 @@ func arialMetric(font string) bool {
 	return false
 }
 
-var layoutTitleSpRegexp = regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`)
 var layoutTitlePhRegexp = regexp.MustCompile(`<p:ph\b[^>]*\btype="(?:title|ctrTitle)"`)
-var layoutLstStyleRegexp = regexp.MustCompile(`(?s)<a:lstStyle>(.*?)</a:lstStyle>`)
 
 // layoutTitleAlign returns the level-1 alignment the layout's title
 // placeholder declares in its own lstStyle, or "" when it declares none.
@@ -92,11 +91,11 @@ func (ctx *singlePassContext) layoutTitleAlign(layoutID string) string {
 	if err != nil {
 		return ""
 	}
-	for _, sp := range layoutTitleSpRegexp.FindAllString(string(data), -1) {
+	for _, sp := range pptx.ShapeElementRE.FindAllString(string(data), -1) {
 		if !layoutTitlePhRegexp.MatchString(sp) {
 			continue
 		}
-		if m := layoutLstStyleRegexp.FindStringSubmatch(sp); m != nil {
+		if m := pptx.ListStyleRE.FindStringSubmatch(sp); m != nil {
 			return template.ListStyleLvl1Align(m[1])
 		}
 		return ""
