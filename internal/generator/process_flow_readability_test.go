@@ -45,7 +45,7 @@ func TestProcessFlowLongTextStaysInFrameAndReportsCapacity(t *testing.T) {
 func TestProcessFlowKeepsTextRolesAndAuthoredWords(t *testing.T) {
 	for _, count := range []int{1, 7, 12} {
 		step := processFlowStep{label: "Partner auswählen・販売協力先を選定", description: "First line\nSecond line", stepType: pfStepType}
-		shape := pfGenerateStepShape(step, pfStepLayout{cx: 2000000, cy: 2000000}, 2, count)
+		shape := pfGenerateStepShape(step, pfStepLayout{cx: 2000000, cy: 2000000}, 2)
 		label := shape.Text.Paragraphs[0].Runs[0]
 		body := shape.Text.Paragraphs[1].Runs[0]
 		if label.Text != step.label || body.Text != step.description {

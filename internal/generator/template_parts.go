@@ -108,7 +108,28 @@ func (ctx *singlePassContext) planTemplateParts() {
 		return
 	}
 
-	// Edges that are cut: slide parts, thumbnail, reviewer authors.
+	cut, rootRels := ctx.cutTemplateEdges()
+	reachable := ctx.reachableTemplateParts(cut, rootRels)
+
+	drop := make(map[string]bool)
+	for name := range ctx.templateIndex {
+		subject := name
+		if owner, isRels := relsOwner(name); isRels {
+			subject = owner
+		}
+		if cut[subject] || (isPrunablePart(subject) && !reachable[subject]) {
+			drop[name] = true
+		}
+	}
+	for name := range macros {
+		drop[name] = true
+	}
+	ctx.dropParts = drop
+}
+
+// cutTemplateEdges returns the parts whose incoming edges are cut (slide
+// parts, thumbnail, reviewer authors) and the package's root relationships.
+func (ctx *singlePassContext) cutTemplateEdges() (map[string]bool, []pptx.RelationshipXML) {
 	cut := make(map[string]bool)
 	for _, rel := range ctx.readTemplateRels(PathPresentationXML) {
 		switch rel.Type {
@@ -127,6 +148,12 @@ func (ctx *singlePassContext) planTemplateParts() {
 		}
 	}
 
+	return cut, rootRels
+}
+
+// reachableTemplateParts walks the relationships from the package root,
+// skipping cut parts, and returns every part still reachable.
+func (ctx *singlePassContext) reachableTemplateParts(cut map[string]bool, rootRels []pptx.RelationshipXML) map[string]bool {
 	reachable := map[string]bool{"": true}
 	var queue []string
 	visit := func(part string) {
@@ -163,21 +190,7 @@ func (ctx *singlePassContext) planTemplateParts() {
 			visit(resolvePartTarget(part, rel))
 		}
 	}
-
-	drop := make(map[string]bool)
-	for name := range ctx.templateIndex {
-		subject := name
-		if owner, isRels := relsOwner(name); isRels {
-			subject = owner
-		}
-		if cut[subject] || (isPrunablePart(subject) && !reachable[subject]) {
-			drop[name] = true
-		}
-	}
-	for name := range macros {
-		drop[name] = true
-	}
-	ctx.dropParts = drop
+	return reachable
 }
 
 // macroTemplateParts returns the macro project of a macro-enabled template

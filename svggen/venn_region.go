@@ -8,12 +8,12 @@ import (
 
 // Region-aware Venn captions (go-slide-creator-b7qqg.27).
 //
-// Intersection captions used to be wrapped against a rectangular slot
-// (a fixed fraction of the radius) that was wider than the lens it sat in, and
-// the fitter floor could sit below the placement floor that DrawText enforces,
-// so a caption was wrapped for one size and drawn at a larger one. A short
-// caption such as "Focused value proposition" then crossed both circle
-// outlines. The fitter below measures the region itself: every line of a
+// Intersection captions are not wrapped against a rectangular slot (a fixed
+// fraction of the radius) wider than the lens, and the fitter floor must not
+// sit below the placement floor that DrawText enforces, or a caption is
+// wrapped for one size and drawn at a larger one, so a short caption such as
+// "Focused value proposition" crosses both circle outlines. The fitter below
+// measures the region itself: every line of a
 // caption must lie inside all the circles of its region and outside the
 // others, over the full height of the line, at a font no smaller than the
 // builder's floor. When no size and line break fits, the two-circle diagram

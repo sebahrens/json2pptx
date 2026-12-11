@@ -50,7 +50,7 @@ printf '%%PDF-1.4 stub' > "$outdir/$base.pdf"
 	body += "exit 0\n"
 
 	script := filepath.Join(dir, "soffice")
-	if err := os.WriteFile(script, []byte(body), 0o755); err != nil { //nolint:gosec // test stub must be executable
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	// PATH is the stub dir alone so officeCommand cannot resolve a real
@@ -218,7 +218,7 @@ func TestConcurrentConversion(t *testing.T) {
 				failures[i] = err.Error()
 				return
 			}
-			cmd := exec.Command(exe, "-test.run", "^TestConcurrentConversion$", "-test.v") //nolint:gosec // re-exec of this test binary
+			cmd := exec.Command(exe, "-test.run", "^TestConcurrentConversion$", "-test.v")
 			cmd.Env = append(os.Environ(),
 				"RENDER_CONVERT_CHILD=1",
 				"RENDER_CONVERT_PPTX="+pptxPath,

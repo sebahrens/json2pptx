@@ -42,16 +42,16 @@ type gridTextGroup struct {
 	fillSafe bool
 }
 
-// worstFill returns the member fill with the least contrast against c, and its
-// hex. It is what a group-wide colour has to clear.
-func (g gridTextGroup) worstFill(c svggen.Color) (svggen.Color, string, float64) {
-	worst, worstHex, worstRatio := g.fills[0], g.fillHex[0], c.ContrastWith(g.fills[0])
+// worstFill returns the hex of the member fill with the least contrast against
+// c, and that contrast. It is what a group-wide colour has to clear.
+func (g gridTextGroup) worstFill(c svggen.Color) (string, float64) {
+	worstHex, worstRatio := g.fillHex[0], c.ContrastWith(g.fills[0])
 	for i := 1; i < len(g.fills); i++ {
 		if r := c.ContrastWith(g.fills[i]); r < worstRatio {
-			worst, worstHex, worstRatio = g.fills[i], g.fillHex[i], r
+			worstHex, worstRatio = g.fillHex[i], r
 		}
 	}
-	return worst, worstHex, worstRatio
+	return worstHex, worstRatio
 }
 
 // maxFillSpread is how far apart two fills may be and still count as one
@@ -184,7 +184,7 @@ func groupTextColor(g gridTextGroup, themeColors []types.ThemeColor) (svggen.Col
 	if g.fillSafe && isWhiteOrLt1(g.origHex) {
 		return svggen.Color{}, "", false
 	}
-	if _, _, worst := g.worstFill(orig); worst >= g.threshold {
+	if _, worst := g.worstFill(orig); worst >= g.threshold {
 		return svggen.Color{}, "", false
 	}
 	if !g.fillsAreAlike() {
@@ -192,7 +192,7 @@ func groupTextColor(g gridTextGroup, themeColors []types.ThemeColor) (svggen.Col
 	}
 
 	clearsAll := func(c svggen.Color) bool {
-		_, _, r := g.worstFill(c)
+		_, r := g.worstFill(c)
 		return r >= g.threshold
 	}
 
@@ -230,10 +230,10 @@ func groupTextColor(g gridTextGroup, themeColors []types.ThemeColor) (svggen.Col
 		candidate{svggen.MustParseColor("#FFFFFF"), ""},
 	)
 
-	_, _, before := g.worstFill(orig)
+	_, before := g.worstFill(orig)
 	for _, c := range candidates {
 		if clearsAll(c.color) {
-			if _, _, after := g.worstFill(c.color); !contrastSwapWorthwhile(before, after) {
+			if _, after := g.worstFill(c.color); !contrastSwapWorthwhile(before, after) {
 				// The best readable colour barely beats the authored one; keep
 				// the authored colour (go-slide-creator-z668n).
 				return svggen.Color{}, "", false
@@ -278,8 +278,8 @@ func applyGroupTextColor(shapes [][]byte, g gridTextGroup, replacement svggen.Co
 	if err != nil {
 		return ContrastSwap{}, false
 	}
-	_, worstHex, before := g.worstFill(orig)
-	_, _, after := g.worstFill(replacement)
+	worstHex, before := g.worstFill(orig)
+	_, after := g.worstFill(replacement)
 	return ContrastSwap{
 		OriginalColor:   strings.ToUpper(g.origHex),
 		ReplacedColor:   toHex,

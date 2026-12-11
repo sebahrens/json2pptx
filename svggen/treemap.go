@@ -213,7 +213,7 @@ func (tc *TreemapChart) squarifyLayout(nodes []*TreemapNode, bounds Rect, totalV
 // squarify implements the recursive squarified algorithm.
 func (tc *TreemapChart) squarify(nodes []*TreemapNode, values []float64, row []int, bounds Rect, width float64) {
 	if len(values) == 0 {
-		tc.layoutRow(nodes, values, row, bounds, width)
+		tc.layoutRow(nodes, values, row, bounds)
 		return
 	}
 
@@ -226,11 +226,11 @@ func (tc *TreemapChart) squarify(nodes []*TreemapNode, values []float64, row []i
 		if len(newRow) < len(values) {
 			tc.squarify(nodes, values, newRow, bounds, width)
 		} else {
-			tc.layoutRow(nodes, values, newRow, bounds, width)
+			tc.layoutRow(nodes, values, newRow, bounds)
 		}
 	} else {
 		// Adding makes it worse - layout current row and start new one
-		remainingBounds := tc.layoutRow(nodes, values, row, bounds, width)
+		remainingBounds := tc.layoutRow(nodes, values, row, bounds)
 		remainingValues := values[len(row):]
 		remainingNodes := nodes[len(row):]
 		tc.squarify(remainingNodes, remainingValues, []int{}, remainingBounds, tc.shortestSide(remainingBounds))
@@ -286,7 +286,7 @@ func (tc *TreemapChart) shortestSide(bounds Rect) float64 {
 }
 
 // layoutRow positions nodes in a row and returns the remaining bounds.
-func (tc *TreemapChart) layoutRow(nodes []*TreemapNode, values []float64, row []int, bounds Rect, width float64) Rect {
+func (tc *TreemapChart) layoutRow(nodes []*TreemapNode, values []float64, row []int, bounds Rect) Rect {
 	if len(row) == 0 {
 		return bounds
 	}
@@ -461,7 +461,7 @@ func treemapValueFont(style *StyleGuide, labelFont float64) float64 {
 }
 
 // leaf, and for a parent too short to give the band without squeezing its
-// children — there the old behaviour (children over the label) is still better
+// children — there children over the label is still better
 // than a band with no room left under it.
 func treemapHeaderHeight(node *TreemapNode, bounds Rect, style *StyleGuide) float64 {
 	if len(node.Children) == 0 {
@@ -856,7 +856,7 @@ func parseTreemapNodes(raw []any) []*TreemapNode {
 
 			opt(m, "label", &node.Label)
 			optNum(m, "value", &node.Value)
-			optColorPtr(m, "color", &node.Color)
+			optColorPtr(m, &node.Color)
 
 			// Parse children recursively
 			if children, ok := m["children"].([]any); ok {

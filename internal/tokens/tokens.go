@@ -1,6 +1,5 @@
 // Package tokens is the single source of truth for cross-cutting design
-// constants that previously lived scattered across textfit, patterns, and
-// template metadata.
+// constants shared by textfit, patterns, and template metadata.
 //
 // Anything here is part of the project's design system and is referenced
 // from documentation (skills/generate-deck/RULES.md typography table),
@@ -15,10 +14,8 @@
 //     *Pt mirrors in typography.go serve pattern code, which sizes in points.
 //
 // The type scale (typography.go: TypeScale*) is the one authoring scale;
-// RULES.md publishes it as the typography table. The role ladders that used
-// to live here (grid header, card body 9-11pt, step number, 7-8pt footnote,
-// cell insets, grid gaps) were read by no renderer and contradicted the 12pt
-// readable floor, so they were removed (go-slide-creator-vmdfm).
+// RULES.md publishes it as the typography table. No role ladders below the 12pt readable floor (grid header, card body
+// 9-11pt, step number, 7-8pt footnote) live here (go-slide-creator-vmdfm).
 package tokens
 
 // Dense-report ("read" viewing mode) readability floors. These are policy

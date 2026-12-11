@@ -659,7 +659,7 @@ func (p *riskHeatmap) Expand(ctx ExpandContext, values, overrides any, _ map[int
 		if r == 0 {
 			// The impact title reads bottom-to-top beside the rows it names;
 			// only the text is turned, never the shape (J2P-MATRIX-005).
-			title := open(buildMatrix2x2LabelContent(l.yTitle, scaleSubheadPt, "dk1", "ctr", "vert270"))
+			title := open(buildMatrix2x2LabelContent(l.yTitle, scaleSubheadPt, "vert270"))
 			title.RowSpan = n
 			cells = append(cells, title)
 		}
@@ -767,7 +767,7 @@ func (p *riskHeatmap) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	if len(l.unfitNames) > 0 {
 		out = append(out, fmt.Sprintf(
 			"%s: risk-heatmap name %s has a word too wide for its cell on a %d × %d grid even at %.0fpt — the renderer breaks it mid-word; shorten or hyphenate the name",
-			ErrCodeTextExceedsShape, listFirstN(l.unfitNames, 3), l.size, l.size, l.itemPt))
+			ErrCodeTextExceedsShape, listFirstN(l.unfitNames), l.size, l.size, l.itemPt))
 	}
 	total := 0.0
 	for _, need := range l.rowNeeds {

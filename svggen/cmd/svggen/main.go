@@ -89,7 +89,7 @@ type renderFlags struct {
 	theme  string
 }
 
-//nolint:gocognit,gocyclo // complex chart rendering logic
+//nolint:gocognit // complex chart rendering logic
 func parseRenderFlags(args []string) (*renderFlags, error) {
 	f := &renderFlags{}
 	for i := 0; i < len(args); i++ {
@@ -374,7 +374,7 @@ Flags:
 func cmdValidate(args []string, stdin io.Reader, stderr io.Writer) int {
 	var input string
 	for i := 0; i < len(args); i++ {
-		arg := args[i] //nolint:gosec // G602: i is bounded by loop condition
+		arg := args[i]
 		switch arg {
 		case "-i", "--input":
 			i++
@@ -453,7 +453,7 @@ Exit codes: 0=valid, 2=invalid`)
 func cmdBatch(args []string, stderr io.Writer) int {
 	var inputPath, outputPath, format string
 	for i := 0; i < len(args); i++ {
-		arg := args[i] //nolint:gosec // G602: i is bounded by loop condition
+		arg := args[i]
 		switch arg {
 		case "-i", "--input":
 			i++

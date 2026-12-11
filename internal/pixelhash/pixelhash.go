@@ -53,8 +53,8 @@ func SumImage(img image.Image) string {
 	h := sha256.New()
 	_, _ = h.Write([]byte(domain))
 	var dims [8]byte
-	binary.BigEndian.PutUint32(dims[0:4], uint32(b.Dx())) //nolint:gosec // image dimensions are non-negative and far below 2^32
-	binary.BigEndian.PutUint32(dims[4:8], uint32(b.Dy())) //nolint:gosec // image dimensions are non-negative and far below 2^32
+	binary.BigEndian.PutUint32(dims[0:4], uint32(b.Dx()))
+	binary.BigEndian.PutUint32(dims[4:8], uint32(b.Dy()))
 	_, _ = h.Write(dims[:])
 	_, _ = h.Write(rgba.Pix[:4*b.Dx()*b.Dy()])
 	return hex.EncodeToString(h.Sum(nil))

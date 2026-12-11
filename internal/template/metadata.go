@@ -168,7 +168,7 @@ func ApplyMetadataHints(layouts []types.LayoutMetadata, metadata *types.Template
 	}
 
 	for i := range layouts {
-		_, hint, ok := lookupLayoutHint(metadata.LayoutHints, layouts[i])
+		hint, ok := lookupLayoutHint(metadata.LayoutHints, layouts[i])
 		if !ok {
 			continue
 		}
@@ -208,16 +208,16 @@ func normalizeHintName(name string) string {
 
 // lookupLayoutHint finds the layout_hints entry for a layout: its slideLayoutN
 // ID, then its exact display name, then the display name ignoring case and
-// whitespace. It returns the matching key.
-func lookupLayoutHint(hints map[string]types.LayoutHint, l types.LayoutMetadata) (string, types.LayoutHint, bool) {
+// whitespace.
+func lookupLayoutHint(hints map[string]types.LayoutHint, l types.LayoutMetadata) (types.LayoutHint, bool) {
 	if h, ok := hints[l.ID]; ok {
-		return l.ID, h, true
+		return h, true
 	}
 	if l.Name == "" {
-		return "", types.LayoutHint{}, false
+		return types.LayoutHint{}, false
 	}
 	if h, ok := hints[l.Name]; ok {
-		return l.Name, h, true
+		return h, true
 	}
 	want := normalizeHintName(l.Name)
 	keys := make([]string, 0, len(hints))
@@ -227,10 +227,10 @@ func lookupLayoutHint(hints map[string]types.LayoutHint, l types.LayoutMetadata)
 	slices.Sort(keys)
 	for _, k := range keys {
 		if normalizeHintName(k) == want {
-			return k, hints[k], true
+			return hints[k], true
 		}
 	}
-	return "", types.LayoutHint{}, false
+	return types.LayoutHint{}, false
 }
 
 // applyMaxChars applies the max_chars hint: the layout-level value is the body

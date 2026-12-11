@@ -94,12 +94,11 @@ type Budget struct {
 // Density extends Budget with actual usage and density classification.
 //
 // For a shape_grid cell, DensityPct is a HEIGHT ratio: the wrapped block's
-// height over the height the cell offers. It used to be a character ratio
-// against a single font size — the largest of the cell's paragraphs — which made
-// every mixed-size cell nonsense in both directions: a stat-hero cell with a
-// 120pt number plus three small support lines reported 911% "overflow" while
-// rendering with room to spare, and 33 of 45 patterns reported most of their
-// cells "underfilled" (go-slide-creator-yj77, go-slide-creator-lmpu).
+// height over the height the cell offers. A character ratio against one font
+// size misreads mixed-size cells in both directions: a stat-hero cell with a
+// 120pt number plus three small support lines would report 911% "overflow"
+// while rendering with room to spare (go-slide-creator-yj77,
+// go-slide-creator-lmpu).
 type Density struct {
 	Budget
 	ActualChars int    // post-markdown character count of actual content
@@ -290,9 +289,8 @@ func buildDensity(b Budget, actualChars int) Density {
 // defaultCellFontPt is the size an unsized shape_grid text cell is MEASURED at.
 // It mirrors the renderer's own default (shapegrid.DefaultTextSizePt, 14pt).
 //
-// It used to sit at a legacy 11pt budget default, deliberately independent of
-// the renderer. That is defensible for a character budget but wrong for a height
-// measurement: every unsized cell was measured 27% smaller than it renders
+// A height measurement needs the renderer's size: a smaller budget default
+// would measure every unsized cell 27% smaller than it renders
 // (go-slide-creator-lmpu).
 const defaultCellFontPt = shapegrid.DefaultTextSizePt
 

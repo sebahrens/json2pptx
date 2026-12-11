@@ -142,14 +142,14 @@ func parityClone(t *testing.T, v any) map[string]any {
 // no longer fits the typed structs (the leaf is then not comparable).
 func parityValidate(p Pattern, values, overrides map[string]any) (err error, decoded bool) {
 	vp := p.NewValues()
-	vraw, _ := json.Marshal(values) //nolint:errcheck // generic maps always marshal
+	vraw, _ := json.Marshal(values)
 	if json.Unmarshal(vraw, vp) != nil {
 		return nil, false
 	}
 	var op any
 	if p.NewOverrides() != nil {
 		op = p.NewOverrides()
-		oraw, _ := json.Marshal(overrides) //nolint:errcheck // generic maps always marshal
+		oraw, _ := json.Marshal(overrides)
 		if json.Unmarshal(oraw, op) != nil {
 			return nil, false
 		}

@@ -1,7 +1,7 @@
 package patterns
 
 // Storyline and density findings: the consulting rules the skill states but
-// the deterministic loop used to leave unenforced (go-slide-creator-kuurd,
+// the deterministic loop would otherwise leave unenforced (go-slide-creator-kuurd,
 // go-slide-creator-fle6s). All are review-level: they cost score points and
 // feed the score_deck quality gate's storyline criteria, but never block a
 // render.

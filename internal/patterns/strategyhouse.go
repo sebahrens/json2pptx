@@ -446,7 +446,7 @@ func (sh *strategyHouse) Schema() *Schema {
 	}).WithDescription("Strategy House: gabled roof with the objective above 3-5 pillars above a foundation of 1-3 levels, with an optional beam and roof badges")
 }
 
-func (sh *strategyHouse) Validate(values, overrides any, cellOverrides map[int]any) error { //nolint:gocognit,gocyclo // one block per field
+func (sh *strategyHouse) Validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[StrategyHouseValues]("strategy-house", values)
 	if err != nil {
 		return err
@@ -569,8 +569,8 @@ func (v *StrategyHouseValues) style(ctx ExpandContext, ovr *StrategyHouseOverrid
 		PillarAccent: func(i int) string {
 			return ctx.ResolveCellAccent(baseAccent, i, ovr.CellAccentMode)
 		},
-		// The pillar surface used to be lt1 — white on a white slide — so a
-		// column was invisible below its last bullet (go-slide-creator-pr3g).
+		// The pillar surface is never lt1 — white on a white slide leaves a
+		// column invisible below its last bullet (go-slide-creator-pr3g).
 		// Generic light roles become the neutral 4% step (go-slide-creator-8xsj3).
 		PillarSurface: tonalPanel(ctx, baseAccent).fillJSON(),
 		HeaderPt:      ResolveSize(ovr.HeaderSize, sizeHeaderPt),

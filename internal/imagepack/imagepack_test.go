@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-func writePack(t *testing.T, root, pack, manifest string, files ...string) {
+func writePack(t *testing.T, root, manifest string, files ...string) {
 	t.Helper()
-	dir := filepath.Join(root, pack)
+	dir := filepath.Join(root, "demo")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +48,7 @@ func TestIsRef(t *testing.T) {
 
 func TestResolve(t *testing.T) {
 	root := t.TempDir()
-	writePack(t, root, "demo", demoManifest, "photos/meeting.jpg", "harbour.png")
+	writePack(t, root, demoManifest, "photos/meeting.jpg", "harbour.png")
 	roots := []string{root}
 
 	r, err := Resolve("demo:office-meeting", roots)
@@ -65,7 +65,7 @@ func TestResolve(t *testing.T) {
 
 func TestResolveDidYouMean(t *testing.T) {
 	root := t.TempDir()
-	writePack(t, root, "demo", demoManifest, "photos/meeting.jpg", "harbour.png")
+	writePack(t, root, demoManifest, "photos/meeting.jpg", "harbour.png")
 	roots := []string{root}
 
 	_, err := Resolve("demo:office-meting", roots)
@@ -89,7 +89,7 @@ func TestResolveTraversal(t *testing.T) {
  {"name":"up","file":"../secret.png"},
  {"name":"abs","file":"` + filepath.ToSlash(outside) + `"},
  {"name":"link","file":"link.png"}]}`
-	writePack(t, packs, "demo", manifest)
+	writePack(t, packs, manifest)
 	if err := os.Symlink(outside, filepath.Join(packs, "demo", "link.png")); err != nil {
 		t.Skip("symlinks unavailable")
 	}
@@ -108,7 +108,7 @@ func TestResolveTraversal(t *testing.T) {
 
 func TestListByTag(t *testing.T) {
 	root := t.TempDir()
-	writePack(t, root, "demo", demoManifest)
+	writePack(t, root, demoManifest)
 	got, err := List("demo", []string{"OFFICE"}, []string{root})
 	if err != nil || len(got) != 1 || got[0].Name != "office-meeting" {
 		t.Fatalf("List = %v, %v", got, err)

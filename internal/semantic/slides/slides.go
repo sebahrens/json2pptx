@@ -75,10 +75,10 @@ const blankTitleCellPath = ".shape_grid.rows[0].cells[0]"
 
 // blankTitleCellSlide hosts one native visual (a table or a diagram) in a
 // one-cell shape grid on the blank-title layout. Every pattern kind renders on
-// blank-title; a native table or diagram used to need the template's body
-// placeholder instead, so the layout matcher picked a different layout for it
-// (on abstract, "One Content" with its own smaller, lower title) and the title
-// jumped position mid-deck (go-slide-creator-ngbnf). Hosting the visual in the
+// blank-title; a native table or diagram in the template's body
+// placeholder would make the layout matcher pick a different layout (on
+// abstract, "One Content" with its own smaller, lower title) and the title
+// would jump position mid-deck (go-slide-creator-ngbnf). Hosting the visual in the
 // grid keeps one title treatment across every DeckSpec content kind.
 func blankTitleCellSlide(cell *deckinput.GridCellInput) *deckinput.SlideInput {
 	return &deckinput.SlideInput{

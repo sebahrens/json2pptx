@@ -175,20 +175,13 @@ func applyLinearMix(c svggen.Color, keep float64, target svggen.Color) svggen.Co
 		return c
 	}
 	mix := func(a, b uint8) uint8 {
-		return linearToSRGB(srgbToLinear(a)*keep + srgbToLinear(b)*(1-keep))
+		return linearToSRGB(svggen.SRGBToLinear(a)*keep + svggen.SRGBToLinear(b)*(1-keep))
 	}
 	return svggen.Color{R: mix(c.R, target.R), G: mix(c.G, target.G), B: mix(c.B, target.B), A: 1}
 }
 
-// srgbToLinear / linearToSRGB convert one channel between sRGB and linear light.
-func srgbToLinear(v uint8) float64 {
-	f := float64(v) / 255
-	if f <= 0.04045 {
-		return f / 12.92
-	}
-	return math.Pow((f+0.055)/1.055, 2.4)
-}
-
+// linearToSRGB converts one linear-light channel back to 8-bit sRGB; the
+// forward direction is svggen.SRGBToLinear.
 func linearToSRGB(v float64) uint8 {
 	switch {
 	case v <= 0:
@@ -235,7 +228,7 @@ func paleAccentTone(accent string) fillTone {
 
 // readableInkOn returns the first theme ink that clears minContrast against the
 // fill, in the fixer's order. When none clears it, the highest-contrast of the
-// candidates wins, so the answer is never worse than the old one.
+// candidates wins, so the answer is never worse than the fixer's own.
 func readableInkOn(ctx ExpandContext, tone fillTone, fallback string, minContrast float64) string {
 	fill, ok := effectiveFillColor(ctx, tone)
 	if !ok {

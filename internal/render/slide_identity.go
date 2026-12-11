@@ -261,7 +261,7 @@ func stabilizeSlidePNGs(pptxPath string, pngs []string, density int, force bool)
 	for i, png := range pngs {
 		stored := visibleSlideStorePath(keys[i], density)
 		if !force && trustedCacheFile(stored) {
-			if data, err := os.ReadFile(stored); err == nil && len(data) > 0 { //nolint:gosec // path is internal (cache dir + digest)
+			if data, err := os.ReadFile(stored); err == nil && len(data) > 0 {
 				if os.WriteFile(png, data, 0600) == nil { //nolint:gosec // png is the renderer's own temp file
 					// Still in use: keep it from ageing out of the cache.
 					_ = os.Chtimes(stored, now, now)
@@ -269,7 +269,7 @@ func stabilizeSlidePNGs(pptxPath string, pngs []string, density int, force bool)
 				continue
 			}
 		}
-		data, err := os.ReadFile(png) //nolint:gosec // png is the renderer's own temp file
+		data, err := os.ReadFile(png)
 		if err != nil || len(data) == 0 {
 			continue
 		}

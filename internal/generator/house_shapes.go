@@ -68,7 +68,7 @@ func isHouseDiagram(spec *types.DiagramSpec) bool {
 // parseHouseDiagramNativeData extracts house diagram data from the diagram data map.
 // Returns panels encoded as: [roof, floor1_sec1, floor1_sec2, ..., floorN_secM, foundation]
 // and metadata describing the floor structure.
-func parseHouseDiagramNativeData(data map[string]any) ([]nativePanelData, houseDiagramMeta, error) {
+func parseHouseDiagramNativeData(data map[string]any) ([]nativePanelData, houseDiagramMeta) {
 	var meta houseDiagramMeta
 	meta.roofLabel = parseHouseRoofLabel(data)
 	meta.foundationLabel = parseHouseFoundationLabel(data)
@@ -90,7 +90,7 @@ func parseHouseDiagramNativeData(data map[string]any) ([]nativePanelData, houseD
 		}
 	}
 	panels = append(panels, nativePanelData{title: meta.foundationLabel})
-	return panels, meta, nil
+	return panels, meta
 }
 
 // houseModel maps the parsed panels onto the shared house model: the roof,

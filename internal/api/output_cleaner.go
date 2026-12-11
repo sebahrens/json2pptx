@@ -49,8 +49,8 @@ func NewOutputCleaner(cfg OutputCleanerConfig) *OutputCleaner {
 		interval = 5 * time.Minute
 	}
 
-	// A non-positive retention used to put the cutoff at (or after) "now",
-	// deleting every download immediately while convert still advertised a
+	// A non-positive retention would put the cutoff at (or after) "now",
+	// deleting every download immediately while convert still advertises a
 	// DefaultFileRetention expiry (go-slide-creator-s1uvj.22).
 	retention := cfg.Retention
 	if retention <= 0 {

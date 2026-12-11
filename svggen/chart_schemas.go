@@ -5,7 +5,7 @@ package svggen
 // unknown keys are rejected at validate-time with UNKNOWN_FIELD errors.
 //
 // Schemas are added incrementally — diagram types without a DataSchema()
-// method continue to accept any keys (the old behavior).
+// method continue to accept any keys.
 
 // seriesItemSchema is the shared schema for a single series object
 // used by bar_chart, line_chart, area_chart, etc.

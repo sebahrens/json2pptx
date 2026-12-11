@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // resolveRowConnectors generates the auto-connectors for rows that carry a
@@ -19,9 +20,9 @@ import (
 //   - A row's connector chain runs through every visible cell that OCCUPIES the
 //     row, in left-to-right order — including cells that start in an earlier
 //     row and span into this one (e.g. a driver-tree branch spanning its leaf
-//     rows). Previously only cells originating in the row were chained, so a
-//     spanning parent connected to its first child only and later rows chained
-//     children to each other or to the far column.
+//     rows). Chaining only cells originating in the row would connect a
+//     spanning parent to its first child only and chain later rows' children
+//     to each other or to the far column.
 //   - Spacer cells are skipped: shapes with no visible fill and no outline
 //     (empty placeholders, text-only labels). A connector ending on an
 //     invisible box edge floats in space.
@@ -183,7 +184,7 @@ func connectorEnd(c ResolvedCell) pptx.ShapeOptions {
 
 // elbowThresholdEMU is the vertical offset (1pt) above which a side-to-side
 // connector is drawn as an elbow rather than a straight line.
-const elbowThresholdEMU = 12700
+const elbowThresholdEMU = types.EMUPerPoint
 
 func elbowNeeded(r pptx.ConnectorRoute) bool {
 	dy := r.EndY - r.StartY

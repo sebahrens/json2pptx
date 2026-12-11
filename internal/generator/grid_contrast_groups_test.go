@@ -22,12 +22,12 @@ func tintTheme() []types.ThemeColor {
 }
 
 // tintedCell builds one shape-grid cell: a solid fill with a white label.
-func tintedCell(fillHex, textHex string) []byte {
+func tintedCell(fillHex string) []byte {
 	return []byte(fmt.Sprintf(
 		`<p:sp><p:spPr><a:solidFill><a:srgbClr val="%s"/></a:solidFill></p:spPr>`+
 			`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="1400" b="1">`+
 			`<a:solidFill><a:srgbClr val="%s"/></a:solidFill></a:rPr><a:t>Tier</a:t></a:r></a:p></p:txBody></p:sp>`,
-		strings.TrimPrefix(fillHex, "#"), strings.TrimPrefix(textHex, "#")))
+		strings.TrimPrefix(fillHex, "#"), "FFFFFF"))
 }
 
 // textColorsOf returns the text colours a shape carries, uppercased.
@@ -42,10 +42,10 @@ func textColorsOf(t *testing.T, shape []byte, theme []types.ThemeColor) []string
 func TestGridSiblingsShareOneTextColor(t *testing.T) {
 	theme := tintTheme()
 	shapes := [][]byte{
-		tintedCell("#AD84C6", "#FFFFFF"),
-		tintedCell("#B590CC", "#FFFFFF"),
-		tintedCell("#BD9DD1", "#FFFFFF"),
-		tintedCell("#C6A9D7", "#FFFFFF"),
+		tintedCell("#AD84C6"),
+		tintedCell("#B590CC"),
+		tintedCell("#BD9DD1"),
+		tintedCell("#C6A9D7"),
 	}
 
 	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 4, slideCanvas{})
@@ -139,10 +139,10 @@ func TestKPIGroupContrastUsesRegularCaptionThreshold(t *testing.T) {
 func TestGroupPrefersATonalShadeOverPureBlack(t *testing.T) {
 	theme := tintTheme()
 	shapes := [][]byte{
-		tintedCell("#AD84C6", "#FFFFFF"),
-		tintedCell("#B590CC", "#FFFFFF"),
-		tintedCell("#BD9DD1", "#FFFFFF"),
-		tintedCell("#C6A9D7", "#FFFFFF"),
+		tintedCell("#AD84C6"),
+		tintedCell("#B590CC"),
+		tintedCell("#BD9DD1"),
+		tintedCell("#C6A9D7"),
 	}
 	_, swaps := enforceShapeGridContrast(shapes, theme, nil, 0, slideCanvas{})
 	if len(swaps) != 1 {
@@ -172,8 +172,8 @@ func TestGroupPrefersATonalShadeOverPureBlack(t *testing.T) {
 func TestGroupLeavesMixedFillsToThePerShapePass(t *testing.T) {
 	theme := tintTheme()
 	shapes := [][]byte{
-		tintedCell("#1B2A4A", "#FFFFFF"), // white reads fine here
-		tintedCell("#F2EFF6", "#FFFFFF"), // and not at all here
+		tintedCell("#1B2A4A"), // white reads fine here
+		tintedCell("#F2EFF6"), // and not at all here
 	}
 	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 0, slideCanvas{})
 
@@ -196,8 +196,8 @@ func TestGroupLeavesMixedFillsToThePerShapePass(t *testing.T) {
 func TestGroupLeavesReadableSiblingsAlone(t *testing.T) {
 	theme := tintTheme()
 	shapes := [][]byte{
-		tintedCell("#1B2A4A", "#FFFFFF"),
-		tintedCell("#22335C", "#FFFFFF"),
+		tintedCell("#1B2A4A"),
+		tintedCell("#22335C"),
 	}
 	before := []string{string(shapes[0]), string(shapes[1])}
 	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 0, slideCanvas{})
@@ -219,7 +219,7 @@ func TestGroupHandlesSchemeSpelledText(t *testing.T) {
 	schemeCell := []byte(`<p:sp><p:spPr><a:solidFill><a:srgbClr val="C6A9D7"/></a:solidFill></p:spPr>` +
 		`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="1400" b="1">` +
 		`<a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>Tier</a:t></a:r></a:p></p:txBody></p:sp>`)
-	shapes := [][]byte{tintedCell("#AD84C6", "#FFFFFF"), schemeCell}
+	shapes := [][]byte{tintedCell("#AD84C6"), schemeCell}
 
 	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 0, slideCanvas{})
 	if len(swaps) != 1 || swaps[0].Cells != 2 {

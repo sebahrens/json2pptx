@@ -160,7 +160,6 @@ func getCapabilitiesTool() mcp.Tool {
 
 // --- Tool handlers ---
 
-//nolint:gocyclo // structured error envelopes per parameter inflate branch count
 func handleRenderDiagram(_ context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	diagramType, err := request.RequireString("type")
 	if err != nil {

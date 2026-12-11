@@ -14,9 +14,8 @@ import (
 // This is the title-side mirror of FooterCollisionInput: it detects shape_grid
 // content that intrudes upward into the title placeholder band. The class of
 // overlap it surfaces — a grid whose resolved bounds start above the layout's
-// title bottom edge — previously slipped through preflight because the
-// validator resolved grid geometry differently than generation
-// (go-slide-creator-s1rd).
+// title bottom edge — slips through preflight unless the validator resolves
+// grid geometry exactly as generation does (go-slide-creator-s1rd).
 type TitleCollisionInput struct {
 	// SlideIndex is the zero-based slide index.
 	SlideIndex int

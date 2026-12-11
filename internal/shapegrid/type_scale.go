@@ -8,6 +8,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/tokens"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // minGrowScale is the smallest growth worth writing: under 2% the text keeps
@@ -51,7 +52,7 @@ func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode
 	if maxScale <= 1.01 {
 		return 1, nil
 	}
-	availablePt := float64(height) / 12700
+	availablePt := float64(height) / types.EMUPerPoint
 	if !scaleBlockFits(paras, width, availablePt*target, 1) {
 		return 1, nil
 	}

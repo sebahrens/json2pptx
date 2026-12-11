@@ -206,9 +206,8 @@ func kpiValueCharLimit(n int) int {
 }
 
 // validateKPICells validates a slice of KPI cells for a pattern with the given
-// name and expected count. siblingHint is the name of the sibling pattern to
-// suggest when the count is off by one (e.g. "kpi-4up" when validating kpi-3up).
-func validateKPICells(patternName string, cells []KPICell, expectedCount int, siblingHint string, cellOverrides map[int]any) error {
+// name and expected count.
+func validateKPICells(patternName string, cells []KPICell, expectedCount int, cellOverrides map[int]any) error {
 	var errs []error
 
 	// D4: exact count with swap suggestion
@@ -773,10 +772,10 @@ func errKPIRowTooTall(patternName string, n int, lay kpiRowLayout) *ValidationEr
 
 // iconPosition is the default overlay icon position: "top" for every
 // kpi-Nup card, so the icon and value stack on one centred axis and the whole
-// family shares one anatomy. Landscape kpi-2up / kpi-3up cards used to pin
-// the icon at the left inset and centre the value in the remaining width, so
-// the number sat right of centre and the anatomy flipped per template
-// (go-slide-creator-ux1le). An authored icon.position still wins.
+// family shares one anatomy. Pinning the icon at the left inset of landscape
+// kpi-2up / kpi-3up cards would put the number right of centre and flip the
+// anatomy per template (go-slide-creator-ux1le). An authored icon.position
+// still wins.
 func (g kpiCardGeometry) iconPosition() string {
 	return "top"
 }
@@ -856,7 +855,7 @@ func kpiFitBigSize(ctx ExpandContext, cells []KPICell, bigSize float64, geo kpiC
 		if c.Big == "" {
 			continue
 		}
-		s := fitSingleLineSize(c.Big, font, true, bigSize, kpiMinBigSize, geo.valueWidthPt(c.Icon, iconPos)*kpiValueLineFrac)
+		s := fitSingleLineSize(c.Big, font, bigSize, kpiMinBigSize, geo.valueWidthPt(c.Icon, iconPos)*kpiValueLineFrac)
 		size = math.Min(size, s)
 	}
 	return size

@@ -913,7 +913,7 @@ func TestGenerateBorderXML(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.style, func(t *testing.T) {
-			result := generateBorderXMLWithOverrides(tc.style, false, nil)
+			result := generateBorderXMLWithOverrides(tc.style, nil)
 
 			checkSolidBorder := func(side string, expectSolid bool) {
 				solidMarker := fmt.Sprintf(`<a:ln%s w="%d"`, side, borderWidth)

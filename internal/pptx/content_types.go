@@ -43,22 +43,6 @@ func IsTemplateMainContentType(contentType string) bool {
 // ContentTypesPath is the fixed path for the [Content_Types].xml file.
 const ContentTypesPath = "[Content_Types].xml"
 
-// extensionContentTypes maps file extensions to their default content types.
-var extensionContentTypes = map[string]string{
-	"png":  ContentTypePNG,
-	"jpg":  ContentTypeJPEG,
-	"jpeg": ContentTypeJPEG,
-	"gif":  ContentTypeGIF,
-	"bmp":  ContentTypeBMP,
-	"tiff": ContentTypeTIFF,
-	"tif":  ContentTypeTIFF,
-	"webp": ContentTypeWEBP,
-	"svg":  ContentTypeSVG,
-	"emf":  ContentTypeEMF,
-	"xml":  "application/xml",
-	"rels": ContentTypeRelationships,
-}
-
 // ContentTypes manages the [Content_Types].xml file.
 // It tracks extension-based defaults and part-specific overrides.
 type ContentTypes struct {

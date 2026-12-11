@@ -53,7 +53,7 @@ func TestPreviewsShipForAllBundledTemplates(t *testing.T) {
 		for _, l := range layouts {
 			want[l.ID+".png"] = true
 			rel := RelPath(name, l.ID)
-			f, err := os.Open(filepath.Join(templatesDir, rel)) //nolint:gosec // test path
+			f, err := os.Open(filepath.Join(templatesDir, rel))
 			if err != nil {
 				t.Errorf("%s/%s: missing preview (run make template-previews): %v", name, l.ID, err)
 				continue
@@ -87,7 +87,7 @@ func TestDownscalePNG(t *testing.T) {
 	dir := t.TempDir()
 	src := filepath.Join(dir, "src.png")
 	img := image.NewRGBA(image.Rect(0, 0, 1280, 720))
-	f, err := os.Create(src) //nolint:gosec // test path
+	f, err := os.Create(src)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestDownscalePNG(t *testing.T) {
 	if err := downscalePNG(src, dst, 320); err != nil {
 		t.Fatal(err)
 	}
-	out, err := os.Open(dst) //nolint:gosec // test path
+	out, err := os.Open(dst)
 	if err != nil {
 		t.Fatal(err)
 	}

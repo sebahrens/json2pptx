@@ -10,14 +10,15 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/tokens"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Composition of a sparse content-sized block (go-slide-creator-yhzxt).
 //
 // A pattern that sizes its rows to its content (rows capped by max_height)
-// used to hang from the top of the content area whatever it held: a strip of
+// would hang from the top of the content area whatever it held: a strip of
 // KPIs or a row of icons over a blank lower half, the way a web page flows
-// from the top. One policy now places every such block, applied by Resolve to
+// from the top. One policy places every such block, applied by Resolve to
 // a slide's own grid (Grid.Compose) whose vertical_align is "auto":
 //
 //  1. A block that needs ComposeSparseFill of the area or more is dense: it
@@ -432,7 +433,7 @@ func grownLoneRow(grid *Grid, plan *composePlan) *Grid {
 	if row.MaxHeight < composeHairlinePt || row.Height > 0 || row.AutoHeight {
 		return grid
 	}
-	target := math.Min(row.MaxHeight*composeGrowMax, composeGrowFill*float64(grid.Bounds.CY)/12700.0)
+	target := math.Min(row.MaxHeight*composeGrowMax, composeGrowFill*float64(grid.Bounds.CY)/types.EMUPerPoint)
 	extra := math.Floor(target - row.MaxHeight)
 	if extra < 2 {
 		return grid
@@ -486,7 +487,7 @@ func loneRowTextSlackPt(grid *Grid, plan *composePlan) float64 {
 		if math.IsInf(block, 1) {
 			continue
 		}
-		s := float64(cell.Bounds.CY-insets[1]-insets[3])/12700.0 - block + float64(insets[3]-insets[1])/12700.0
+		s := float64(cell.Bounds.CY-insets[1]-insets[3])/types.EMUPerPoint - block + float64(insets[3]-insets[1])/types.EMUPerPoint
 		if !found || s < slack {
 			slack, found = s, true
 		}
@@ -810,7 +811,7 @@ func stepFit(plan *composePlan, before, after *ShapeSpec, bounds pptx.RectEmu, o
 			}
 		}
 	}
-	plan.worst = math.Max(plan.worst, steppedHeightNeed(parasBefore, parasAfter, width, float64(height)/12700, plan.rowScale))
+	plan.worst = math.Max(plan.worst, steppedHeightNeed(parasBefore, parasAfter, width, float64(height)/types.EMUPerPoint, plan.rowScale))
 }
 
 // steppedHeightNeed is the share of a text rectangle availPt tall that

@@ -9,6 +9,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/textcapacity"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func TestMatrixAxisEndBudgetFitsMeasuredNarrowBox(t *testing.T) {
@@ -16,10 +17,8 @@ func TestMatrixAxisEndBudgetFitsMeasuredNarrowBox(t *testing.T) {
 	// which rendered at 8.4pt after autofit in the observed 1.25×0.28in
 	// vertical-axis end box. A 12%-tall end row gives about 1.25×0.42in
 	// without taking space away from the quadrant text.
-	const emuPerInch = 914400
-	const emuPerPoint = 12700
-	width := int64(1.25*emuPerInch) - 4*emuPerPoint // 2pt left/right inset
-	height := int64(0.42 * emuPerInch)
+	width := int64(1.25*types.EMUPerInch) - 4*types.EMUPerPoint // 2pt left/right inset
+	height := int64(0.42 * types.EMUPerInch)
 	for _, label := range []string{"Underserved", "High effort"} {
 		scale, fits := textcapacity.AutofitScaleFor([]textcapacity.ParagraphSpec{{Text: label, FontPt: 12}}, width, height)
 		if !fits || scale < 1 {

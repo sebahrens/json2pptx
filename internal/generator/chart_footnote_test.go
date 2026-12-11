@@ -25,7 +25,7 @@ func TestChartValueSubtitleAndFootnoteRender(t *testing.T) {
 	}
 	for name, raw := range cases {
 		t.Run(name, func(t *testing.T) {
-			var chart types.ChartSpec //nolint:staticcheck // chart_value surface
+			var chart types.ChartSpec
 			if err := json.Unmarshal([]byte(raw), &chart); err != nil {
 				t.Fatal(err)
 			}

@@ -493,8 +493,8 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		Rows:    rows,
 		// A short agenda is a sparse block like any other: the placement
 		// policy steps its type up and sets it at the optical centre
-		// (go-slide-creator-yhzxt). It used to pin "center" itself, which
-		// kept four 14pt items on a full slide.
+		// (go-slide-creator-yhzxt); pinning "center" here would keep four
+		// 14pt items on a full slide.
 		VerticalAlign: GridVerticalAlignDefault,
 	}
 

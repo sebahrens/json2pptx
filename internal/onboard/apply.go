@@ -18,7 +18,7 @@ import (
 // ReadSidecar loads a draft sidecar written by an earlier run. A missing file
 // is not an error: it returns nil.
 func ReadSidecar(path string) (*Draft, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // caller-chosen sidecar path
+	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
 		return nil, nil
 	}
@@ -38,7 +38,7 @@ func WriteSidecar(path string, d *Draft) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, append(data, '\n'), 0o644) //nolint:gosec // review artefact
+	return os.WriteFile(path, append(data, '\n'), 0o644)
 }
 
 // CheckResult says which layouts a template's embedded catalog does not

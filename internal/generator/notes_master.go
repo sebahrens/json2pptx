@@ -16,8 +16,8 @@ import (
 // Notes-master support (go-slide-creator-s1uvj.28).
 //
 // ECMA-376 requires every notesSlide part to carry an implicit relationship to
-// a notesMaster part. Notes slides used to be written with only the back
-// reference to their slide. prepareNotesMaster resolves the template's notes
+// a notesMaster part, not only the back reference to their slide.
+// prepareNotesMaster resolves the template's notes
 // master when it has one; otherwise it synthesizes a minimal notes master with
 // its own theme part, content-type overrides, a presentation relationship and
 // a p:notesMasterIdLst entry.

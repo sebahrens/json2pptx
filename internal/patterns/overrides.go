@@ -73,13 +73,13 @@ func AccentForStrategy(strategy AccentStrategy, slideIndex, sectionIndex int) st
 // template's negative semantic hue. Explicit accent and semantic_accent
 // overrides are resolved before this path.
 //
-// It used to start at slot index%6 and walk forward to the next safe accent,
-// which piled every unsafe slot onto the same neighbour: on midnight-blue
-// eight rotating slides landed on two accents, each with its own
-// substitution finding (go-slide-creator-kspkr). Indexing into the safe set
-// spreads slides evenly over it; with all six accents safe it is the old
-// slot, so templates without unsafe accents are unchanged.
-func (c ExpandContext) rotatedAccent() (chosen, requested, reason string) {
+// Walking forward from slot index%6 to the next safe accent would pile every
+// unsafe slot onto the same neighbour (on midnight-blue eight rotating slides
+// landed on two accents, each with its own substitution finding,
+// go-slide-creator-kspkr). Indexing into the safe set spreads slides evenly
+// over it; with all six accents safe it is slot index%6, so templates without
+// unsafe accents are unaffected.
+func (c ExpandContext) rotatedAccent() (chosen, reason string) {
 	var key uint64
 	if c.RotationKey != "" {
 		h := fnv.New64a()
@@ -92,9 +92,9 @@ func (c ExpandContext) rotatedAccent() (chosen, requested, reason string) {
 		}
 		key = uint64(index)
 	}
-	requested = fmt.Sprintf("accent%d", key%NumAccentSlots+1)
+	requested := fmt.Sprintf("accent%d", key%NumAccentSlots+1)
 	if len(c.Theme.Colors) == 0 {
-		return requested, requested, ""
+		return requested, ""
 	}
 	ink, ok := resolveThemeColor(c, "lt1")
 	if !ok {
@@ -115,14 +115,14 @@ func (c ExpandContext) rotatedAccent() (chosen, requested, reason string) {
 			reason = fmt.Sprintf("rotation cycles through this template's safe accents %s; excluded: %s (unreadable under lt1 body text, or reserved as the negative semantic accent)",
 				strings.Join(safe, ", "), strings.Join(unsafe, ", "))
 		}
-		return chosen, requested, reason
+		return chosen, reason
 	}
 	// If no theme accent qualifies, prefer the template's own dark brand colour
 	// (dk2, a.k.a. tx2) over a literal: pastel-accent templates such as
 	// blue-corporate otherwise paint every accent fill jet black
 	// (go-slide-creator-csclk.93).
 	if dk2, ok := resolveThemeColor(c, "dk2"); ok && dk2.ContrastWith(ink) >= svggen.WCAGAANormal {
-		return "dk2", requested, "no theme accent is safe for lt1 body text; selected dk2"
+		return "dk2", "no theme accent is safe for lt1 body text; selected dk2"
 	}
 	// Otherwise a literal contrast-safe fill preserves readability.
 	// ResolveCellAccent keeps non-accent fallback colours uniform.
@@ -132,7 +132,7 @@ func (c ExpandContext) rotatedAccent() (chosen, requested, reason string) {
 	if white.ContrastWith(ink) > black.ContrastWith(ink) {
 		fallback = "#FFFFFF"
 	}
-	return fallback, requested, fmt.Sprintf("no theme accent is safe for lt1 body text; selected %s", fallback)
+	return fallback, fmt.Sprintf("no theme accent is safe for lt1 body text; selected %s", fallback)
 }
 
 // minVisibleAccentContrast is the minimum fill-vs-lt1 contrast for a light
@@ -223,7 +223,7 @@ func (c ExpandContext) RotationWarning() string {
 	if c.AccentStrategy != AccentStrategyRotate {
 		return ""
 	}
-	_, _, reason := c.rotatedAccent()
+	_, reason := c.rotatedAccent()
 	if reason == "" {
 		return ""
 	}

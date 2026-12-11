@@ -64,7 +64,7 @@ func previewToolIdentityWithVersion(binary string, probe func(string) ([]byte, e
 }
 
 func previewRendererVersion(ctx context.Context, path string) ([]byte, error) {
-	command := exec.CommandContext(ctx, path, "--version") //nolint:gosec // resolved rendering binary
+	command := exec.CommandContext(ctx, path, "--version")
 	// A wrapper's descendants must not keep stdout open indefinitely after the
 	// version probe deadline kills the wrapper.
 	command.WaitDelay = time.Second
@@ -97,7 +97,7 @@ func previewCacheIdentity(templateHash, engineHash, officeHash, rasterHash strin
 	return hex.EncodeToString(sum[:]), nil
 }
 
-func currentPreviewCacheIdentityContext(ctx context.Context, templatePath string, analysis *types.TemplateAnalysis, opts *Options) (string, error) {
+func currentPreviewCacheIdentityContext(templatePath string, analysis *types.TemplateAnalysis, opts *Options) (string, error) {
 	templateHash, err := fileHash(templatePath)
 	if err != nil {
 		return "", fmt.Errorf("hash template: %w", err)

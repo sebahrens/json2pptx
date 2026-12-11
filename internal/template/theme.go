@@ -27,7 +27,7 @@ func ParseTheme(reader *Reader) types.ThemeInfo {
 
 	// The theme is the one the primary slide master's relationship names, not
 	// whichever theme part the zip lists first (a notes-master theme stored
-	// before theme1.xml used to win). Without a resolvable relationship fall
+	// before theme1.xml must not win). Without a resolvable relationship fall
 	// back to theme1.xml, then the lowest-sorted theme part.
 	themeFile := primaryThemePath(readerParts{reader})
 	if themeFile == "" {
@@ -42,9 +42,9 @@ func ParseTheme(reader *Reader) types.ThemeInfo {
 }
 
 // withTemplateMetadata attaches the template's metadata to its theme. Pattern
-// expansion reads both, and a caller that parsed only the theme (validate,
-// repair, preview) used to expand without the metadata generation expands
-// with (go-slide-creator-sw78d). Unreadable metadata is left out, as
+// expansion reads both, and so a caller that parsed only the theme (validate,
+// repair, preview) expands with the same metadata generation does
+// (go-slide-creator-sw78d). Unreadable metadata is left out, as
 // generation leaves it out.
 func withTemplateMetadata(theme types.ThemeInfo, reader *Reader) types.ThemeInfo {
 	theme.ColorMap = primaryMasterColorMap(reader)

@@ -528,8 +528,8 @@ func ProcessCompositionProblem(body map[string]any, pattern string) string {
 }
 
 // compileProcessStrip emits the numbered rows, each a bold label over its own
-// detail line. The label and the description used to be concatenated into one
-// string and centred in a process-flow box at ~9pt reversed out of solid accent
+// detail line. The label and the description stay separate: concatenated into one
+// centred process-flow box they would set at ~9pt reversed out of solid accent
 // (go-slide-creator-61up).
 func compileProcessStrip(in Input, steps []processStepDetail) (*deckinput.SlideInput, []SourceLink, error) {
 	strip := make([]numberedStep, 0, len(steps))

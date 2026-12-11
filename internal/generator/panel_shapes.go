@@ -459,7 +459,7 @@ func panelBodyText(body string, fontSizeHundredths int) *pptx.TextBody {
 
 // generatePanelBodyXML produces a p:sp element for a panel body rectangle:
 // the neutral card surface, no outline, and bulleted text content.
-func generatePanelBodyXML(body string, x, y, cx, cy int64, shapeID uint32, fontSizeHundredths int) string {
+func generatePanelBodyXML(body string, x, y, cx, cy int64, shapeID uint32) string {
 	return nativeShapeXML("generatePanelBodyXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "Panel Body",
@@ -467,7 +467,7 @@ func generatePanelBodyXML(body string, x, y, cx, cy int64, shapeID uint32, fontS
 		Geometry: nativeSurfaceGeometry,
 		Fill:     nativeNeutralFill(panelBodyTint),
 		Line:     pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()},
-		Text:     panelBodyText(body, fontSizeHundredths),
+		Text:     panelBodyText(body, panelBodyFontSize),
 	})
 }
 
@@ -518,7 +518,6 @@ func generatePanelGroupXML(panels []nativePanelData, bounds types.BoundingBox, s
 			panel.body,
 			panelX, bodyY, panelWidth, bodyCY,
 			bodyID,
-			panelBodyFontSize,
 		)
 		children = append(children, []byte(bodyXML))
 	}
@@ -597,7 +596,6 @@ func generatePanelRowsGroupXML(panels []nativePanelData, bounds types.BoundingBo
 			panel.body,
 			rowX+headerCX+rowHeaderBodyGap, rowY, bodyCX, rowHeight,
 			bodyID,
-			panelBodyFontSize,
 		)
 		children = append(children, []byte(bodyXML))
 	}

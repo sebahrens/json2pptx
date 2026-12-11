@@ -35,7 +35,7 @@ func (m *mockDiagram) Validate(_ *svggen.RequestEnvelope) error {
 }
 
 // newTestServer creates a server with a mock registry for testing.
-func newTestServer() (*Server, *svggen.Registry) {
+func newTestServer() *Server {
 	registry := svggen.NewRegistry()
 	registry.Register(&mockDiagram{typeID: "test_chart"})
 	registry.Register(&mockDiagram{typeID: "bar_chart"})
@@ -43,7 +43,7 @@ func newTestServer() (*Server, *svggen.Registry) {
 	cfg := DefaultConfig()
 	server := NewServer(cfg, registry)
 
-	return server, registry
+	return server
 }
 
 func TestDefaultConfig(t *testing.T) {
@@ -97,7 +97,7 @@ func TestNewServer(t *testing.T) {
 }
 
 func TestHandleHealth(t *testing.T) {
-	server, _ := newTestServer()
+	server := newTestServer()
 
 	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	rec := httptest.NewRecorder()
@@ -160,7 +160,7 @@ func TestCORSPreflightAndHTTPIconPolicy(t *testing.T) {
 }
 
 func TestHandleTypes(t *testing.T) {
-	server, _ := newTestServer()
+	server := newTestServer()
 
 	req := httptest.NewRequest(http.MethodGet, "/types", nil)
 	rec := httptest.NewRecorder()
@@ -191,7 +191,7 @@ func TestHandleTypes(t *testing.T) {
 }
 
 func TestHandleRender(t *testing.T) {
-	server, _ := newTestServer()
+	server := newTestServer()
 
 	tests := []struct {
 		name           string
@@ -313,7 +313,7 @@ func TestHandleRender(t *testing.T) {
 }
 
 func TestHandleRenderBatch(t *testing.T) {
-	server, _ := newTestServer()
+	server := newTestServer()
 
 	tests := []struct {
 		name        string
@@ -534,7 +534,7 @@ func TestServerRun(t *testing.T) {
 }
 
 func TestRequestLogging(t *testing.T) {
-	server, _ := newTestServer()
+	server := newTestServer()
 
 	// Make a request and verify logging doesn't break
 	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
@@ -570,10 +570,10 @@ func TestLoggingResponseWriter(t *testing.T) {
 }
 
 func TestWriteError(t *testing.T) {
-	server, _ := newTestServer()
+	server := newTestServer()
 
 	rec := httptest.NewRecorder()
-	server.writeError(rec, http.StatusBadRequest, CodeInvalidRequest, "test error message")
+	server.writeError(rec, CodeInvalidRequest, "test error message")
 
 	if rec.Code != http.StatusBadRequest {
 		t.Errorf("status = %d, want %d", rec.Code, http.StatusBadRequest)
@@ -601,7 +601,7 @@ func TestWriteError(t *testing.T) {
 }
 
 func TestMethodNotAllowed(t *testing.T) {
-	server, _ := newTestServer()
+	server := newTestServer()
 
 	tests := []struct {
 		method string
@@ -656,7 +656,7 @@ func TestMaxRequestSize(t *testing.T) {
 }
 
 func TestContentNegotiation(t *testing.T) {
-	server, _ := newTestServer()
+	server := newTestServer()
 
 	tests := []struct {
 		name        string
@@ -923,7 +923,7 @@ func TestPNGOutput(t *testing.T) {
 // TestRenderRejectsUnboundedOutput pins go-slide-creator-csclk.78: output
 // dimensions, scale and PNG pixel count are bounded before any render.
 func TestRenderRejectsUnboundedOutput(t *testing.T) {
-	server, _ := newTestServer()
+	server := newTestServer()
 	for name, output := range map[string]string{
 		"scale out of range": `{"format":"png","width":800,"height":600,"scale":40}`,
 		"width too large":    `{"format":"svg","width":200000,"height":600}`,

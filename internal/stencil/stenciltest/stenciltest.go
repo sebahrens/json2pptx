@@ -85,9 +85,9 @@ func Build(slides []Slide) []byte {
 	var sldIDs, presRels strings.Builder
 	for i, s := range slides {
 		n := i + 1
-		sldIDs.WriteString(fmt.Sprintf(`<p:sldId id="%d" r:id="rId%d"/>`, 255+n, n))
-		presRels.WriteString(fmt.Sprintf(`<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide%d.xml"/>`, n, n))
-		ct.WriteString(fmt.Sprintf(`<Override PartName="/ppt/slides/slide%d.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`, n))
+		fmt.Fprintf(&sldIDs, `<p:sldId id="%d" r:id="rId%d"/>`, 255+n, n)
+		fmt.Fprintf(&presRels, `<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide%d.xml"/>`, n, n)
+		fmt.Fprintf(&ct, `<Override PartName="/ppt/slides/slide%d.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`, n)
 
 		extra := ""
 		for k, v := range s.ExtraNS {
@@ -114,7 +114,7 @@ func Build(slides []Slide) []byte {
 			if r.Type == HyperlinkRel {
 				mode = ` TargetMode="External"`
 			}
-			rb.WriteString(fmt.Sprintf(`<Relationship Id="%s" Type="%s" Target="%s"%s/>`, r.ID, r.Type, r.Target, mode))
+			fmt.Fprintf(&rb, `<Relationship Id="%s" Type="%s" Target="%s"%s/>`, r.ID, r.Type, r.Target, mode)
 		}
 		put(fmt.Sprintf("ppt/slides/_rels/slide%d.xml.rels", n), xmlHeader+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`+rb.String()+`</Relationships>`)
 		for name, data := range s.Media {

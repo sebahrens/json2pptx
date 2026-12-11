@@ -117,8 +117,8 @@ type TimelineData struct {
 }
 
 // syntheticTimelineEpoch anchors placeholder dates for a timeline whose items
-// carry none. It used to be the current month, so the same input rendered
-// differently every month and the axis printed invented dates.
+// carry none. It is a fixed date, not the current month, so the same input renders the
+// same every month.
 var syntheticTimelineEpoch = time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
 
 // TimelineConfig holds configuration for timeline diagrams.
@@ -363,8 +363,8 @@ func (tc *TimelineChart) calculateDateRange(data TimelineData) timelineRange {
 }
 
 // reportInvalidDates emits FindingInvalidTimeFormat for authored date strings
-// that did not parse. Such items used to be placed on dates derived from the
-// current month with nothing reported (go-slide-creator-7w2ed).
+// that did not parse. Such items are placed on placeholder dates, so the
+// finding is what tells the author (go-slide-creator-7w2ed).
 func (tc *TimelineChart) reportInvalidDates(data TimelineData) {
 	if len(data.InvalidDates) == 0 {
 		return

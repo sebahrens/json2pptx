@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // defaultTextSizeHPt is the default font size for shape_grid text cells in
@@ -292,7 +293,7 @@ func ResolveLineInput(raw json.RawMessage) (pptx.Line, error) {
 	if err := json.Unmarshal(raw, &s); err == nil {
 		fill := ResolveFillString(s)
 		return pptx.Line{
-			Width: 12700, // 1pt default
+			Width: types.EMUPerPoint, // 1pt default
 			Fill:  fill,
 		}, nil
 	}
@@ -308,9 +309,9 @@ func ResolveLineInput(raw json.RawMessage) (pptx.Line, error) {
 		return pptx.Line{}, err
 	}
 
-	width := int64(12700) // 1pt default
+	width := int64(types.EMUPerPoint) // 1pt default
 	if obj.Width > 0 {
-		width = int64(obj.Width * 12700) // points to EMU
+		width = int64(obj.Width * types.EMUPerPoint) // points to EMU
 	}
 
 	var mods []pptx.ColorMod
@@ -382,7 +383,7 @@ type paragraphDef struct {
 // (pptx.BulletMarginLeft) used by placeholder bullets, so small grid text does
 // not lose a disproportionate share of a narrow cell.
 func BulletHangPt(sizePt float64) float64 {
-	maxPt := float64(pptx.BulletMarginLeft) / 12700
+	maxPt := float64(pptx.BulletMarginLeft) / types.EMUPerPoint
 	return math.Min(0.65*sizePt, maxPt)
 }
 
@@ -472,7 +473,7 @@ func shapeTextInsets(l, t, r, b *float64) [4]int64 {
 	insets := pptx.ShapeTextInsets()
 	for i, v := range [4]*float64{l, t, r, b} {
 		if v != nil && *v >= 0 {
-			insets[i] = int64(*v * 12700)
+			insets[i] = int64(*v * types.EMUPerPoint)
 		}
 	}
 	return insets
@@ -617,7 +618,7 @@ func buildParagraphsTextBody(defs []paragraphDef, defaultAlign, vAlign, defaultF
 			paragraphs[i].SpaceAfter = int(d.SpaceAfter * 100)
 		}
 		if d.Bullet != "" {
-			hang := int64(BulletHangPt(float64(fontSize)/100) * 12700)
+			hang := int64(BulletHangPt(float64(fontSize)/100) * types.EMUPerPoint)
 			paragraphs[i].Bullet = &pptx.BulletDef{Char: string(d.Bullet), Font: pptx.DefaultBulletFont}
 			paragraphs[i].MarginL = hang
 			paragraphs[i].Indent = -hang
@@ -722,7 +723,7 @@ func GenerateImageTextXML(spec *ImageText, id uint32, bounds pptx.RectEmu) ([]by
 
 	// An image caption is a label laid over a picture, not a shape: it keeps
 	// its tight 4pt inset.
-	const captionInsetEMU = 4 * 12700
+	const captionInsetEMU = 4 * types.EMUPerPoint
 	tb := buildTextBody(content, size, spec.Bold, false, align, vAlign, color, font,
 		[4]int64{captionInsetEMU, captionInsetEMU, captionInsetEMU, captionInsetEMU})
 

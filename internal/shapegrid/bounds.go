@@ -1,6 +1,9 @@
 package shapegrid
 
-import "github.com/sebahrens/json2pptx/internal/pptx"
+import (
+	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
 
 // Standard 16:9 slide dimensions in EMU.
 const (
@@ -50,7 +53,7 @@ type ContentZone struct {
 // DefaultBoundsFromZone derives grid bounds from a ContentZone, applying a gap (in points)
 // between the title/footer edges and the content area.
 func DefaultBoundsFromZone(zone ContentZone, gapPt float64) pptx.RectEmu {
-	gapEMU := int64(gapPt * 12700)
+	gapEMU := int64(gapPt * types.EMUPerPoint)
 	top := zone.TitleBottom + gapEMU
 	if zone.ContentTop > top {
 		top = zone.ContentTop

@@ -222,11 +222,10 @@ const maxTickPrecision = 6
 //
 // A degenerate domain (every value identical — an all-zero series, a single
 // data point, a null coerced to 0) makes tickStep return 0. log10(0) is -Inf,
-// so the old precision computation produced math.MaxInt and the format string
-// became "%.9223372036854775807f", which fmt rejects: the literal Go error
-// "%!(NOVERB)%!(EXTRA float64=0)" was drawn onto the slide as the axis label
-// (go-slide-creator-m7ga). Precision is now derived only from a finite,
-// non-zero step and is clamped.
+// so a precision computed from it would be math.MaxInt and the format string
+// "%.9223372036854775807f", which fmt rejects, drawing the literal Go error
+// "%!(NOVERB)%!(EXTRA float64=0)" as the axis label (go-slide-creator-m7ga).
+// Precision is derived only from a finite, non-zero step and is clamped.
 func (s *LinearScale) TickFormat(count int) string {
 	span := math.Abs(s.domainMax - s.domainMin)
 	step := math.Abs(tickStep(s.domainMin, s.domainMax, count))

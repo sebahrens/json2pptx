@@ -265,7 +265,7 @@ func (d *Timeline) DataSchema() *DataSchema {
 
 // parseTimelineActivity parses a single activity from map data.
 //
-//nolint:gocognit,gocyclo // complex chart rendering logic
+//nolint:gocognit // complex chart rendering logic
 func parseTimelineActivity(raw any, index int) TimelineActivity {
 	activity := TimelineActivity{
 		ID:   fmt.Sprintf("activity_%d", index),
@@ -286,7 +286,7 @@ func parseTimelineActivity(raw any, index int) TimelineActivity {
 		if typ, ok := a["type"].(string); ok {
 			activity.Type = TimelineActivityType(typ)
 		}
-		optColorPtr(a, "color", &activity.Color)
+		optColorPtr(a, &activity.Color)
 		if row, ok := a["row"].(float64); ok {
 			activity.Row = int(row)
 		}

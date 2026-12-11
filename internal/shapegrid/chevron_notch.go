@@ -1,6 +1,9 @@
 package shapegrid
 
-import "github.com/sebahrens/json2pptx/internal/pptx"
+import (
+	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
 
 // DefaultChevronAdj returns the "adj" value a chevron of the given size gets
 // when the author set none: the preset 50000, reduced for stubby chevrons so
@@ -16,7 +19,7 @@ func DefaultChevronAdj(geometry string, cx, cy int64) (adj int64, ok bool) {
 // chevronBleedTolEMU is how far a chevron's bleed may exceed its notch before
 // chevronBleedEMU holds it to the notch: a quarter point, the rounding of an
 // "adj" computed from a notch in points.
-const chevronBleedTolEMU = 12700 / 4
+const chevronBleedTolEMU = types.EMUPerPoint / 4
 
 // chevronBleedEMU is the left bleed of a cell whose shape is spec, w wide
 // and h tall before the bleed. An interlocking chevron bleeds by the depth of

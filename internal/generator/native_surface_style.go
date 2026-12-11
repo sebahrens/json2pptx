@@ -10,12 +10,11 @@ import (
 // (go-slide-creator-amtkg).
 //
 // swot, business_model_canvas, pestel, nine_box_talent, porters_five_forces,
-// value_chain, kpi_dashboard and the panel family used to choose their own
-// corner radius, tint ladder and header treatment: rounded cards in accent
-// pastels with centred tab headers, beside patterns that draw square neutral
-// surfaces with one accent. A deck mixing the two looked assembled from two
-// tools. Every one of those builders now takes its surface from here, and
-// this file takes it from internal/patterns:
+// value_chain, kpi_dashboard and the panel family must not choose their own
+// corner radius, tint ladder and header treatment (rounded accent-pastel cards
+// beside patterns that draw square neutral surfaces with one accent): a deck
+// mixing the two looks assembled from two tools. Every one of those builders
+// takes its surface from here, and this file takes it from internal/patterns:
 //
 //   - corner radius: none (patterns.SurfaceGeometry);
 //   - surface: the dk1 neutral ladder (patterns.NeutralTint4 for a card,

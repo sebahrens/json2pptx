@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -427,7 +428,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 
 	n := len(resolved)
 	barAreaPt := waterfallBarAreaPt(ctx)
-	// Headroom (go-slide-creator-h1smy): the tallest bar used to start flush
+	// Headroom (go-slide-creator-h1smy): the tallest bar must not start flush
 	// under the title. Reserve a band above it that holds an outside value
 	// label and is never thinner than the 0.5 cm content inset.
 	if headPt := waterfallHeadroomPt(valueSize); barAreaPt > 2*headPt {
@@ -580,7 +581,7 @@ func waterfallBarAreaPt(ctx ExpandContext) float64 {
 	if h <= 0 {
 		h = shapegrid.DefaultBounds(12192000, 6858000).CY
 	}
-	return float64(h) / 12700 * 0.85
+	return float64(h) / types.EMUPerPoint * 0.85
 }
 
 // waterfallColumnWidthPt is one column's width in points, or 0 when the
@@ -590,7 +591,7 @@ func waterfallColumnWidthPt(ctx ExpandContext, n int) float64 {
 	if w <= 0 || n <= 0 {
 		return 0
 	}
-	return float64(w) / 12700 / float64(n)
+	return float64(w) / types.EMUPerPoint / float64(n)
 }
 
 // wbLabelBandPt is the height one line of value text needs at size.

@@ -847,12 +847,10 @@ const (
 // chevronGradientTone produces the nominal fill tone for one link of a
 // gradient chain: the first link is the darkest (shade 70000), the midpoint is
 // the plain accent and the last link is the lightest (tint 40000), with every
-// link between interpolated so the chain gets lighter at each step. The
-// modifiers used to be interpolated toward zero at the midpoint, which made
-// the third of seven links the darkest and the fifth nearly white
-// (go-slide-creator-c22bn). It returns the tone rather than the JSON so the
-// caller can ask which text colour reads on it: the text used to be hardcoded
-// lt1, which on the lightest bar measured 1.5:1 (go-slide-creator-5qotm).
+// link between interpolated so the chain gets lighter at each step, never
+// folding back at the midpoint (go-slide-creator-c22bn). It returns the tone
+// rather than the JSON so the caller can ask which text colour reads on it;
+// lt1 on the lightest bar measures 1.5:1 (go-slide-creator-5qotm).
 func chevronGradientTone(accent string, index, total int) fillTone {
 	tone := fillTone{Color: accent}
 	if total <= 1 {

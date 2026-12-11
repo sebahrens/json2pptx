@@ -48,10 +48,10 @@ func optColor(m map[string]any, key string, dst *Color) {
 	}
 }
 
-// optColorPtr is optColor for an optional colour field: *dst is pointed at the
-// parsed colour only when m[key] is a string that parses.
-func optColorPtr(m map[string]any, key string, dst **Color) {
-	s, ok := m[key].(string)
+// optColorPtr is optColor for an optional "color" field: *dst is pointed at the
+// parsed colour only when m["color"] is a string that parses.
+func optColorPtr(m map[string]any, dst **Color) {
+	s, ok := m["color"].(string)
 	if !ok {
 		return
 	}

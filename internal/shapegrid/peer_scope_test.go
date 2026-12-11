@@ -17,7 +17,7 @@ func TestPeerScopeSharesGrowthAcrossSiblingGrids(t *testing.T) {
 	siblings := func(texts ...string) []*Grid {
 		grids := make([]*Grid, len(texts))
 		for i, text := range texts {
-			g := peerTestGrid("presentation", text)
+			g := peerTestGrid(text)
 			g.Bounds = pptx.RectEmu{X: 0, Y: int64(i) * 100 * 12700, CX: 200 * 12700, CY: 90 * 12700}
 			grids[i] = g
 		}
@@ -69,17 +69,17 @@ func TestPeerScopeSharesGrowthAcrossSiblingGrids(t *testing.T) {
 	}
 
 	// A frame that is no peer (another size, no shared edge) is not held.
-	other := peerTestGrid("presentation", "Vendor Z")
+	other := peerTestGrid("Vendor Z")
 	other.Bounds = pptx.RectEmu{X: 400 * 12700, Y: 37 * 12700, CX: 260 * 12700, CY: 140 * 12700}
 	alone, _ := resolveAll([]*Grid{other}, true, nil)
 	withOther := NewPeerScope(append(measured, alone...)...)
 	_, held := resolveAll([]*Grid{func() *Grid {
-		g := peerTestGrid("presentation", "Vendor Z")
+		g := peerTestGrid("Vendor Z")
 		g.Bounds = other.Bounds
 		return g
 	}()}, false, withOther)
 	_, free := resolveAll([]*Grid{func() *Grid {
-		g := peerTestGrid("presentation", "Vendor Z")
+		g := peerTestGrid("Vendor Z")
 		g.Bounds = other.Bounds
 		return g
 	}()}, false, nil)

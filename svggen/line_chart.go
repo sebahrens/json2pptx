@@ -202,7 +202,7 @@ func (lc *LineChart) Draw(data ChartData) error {
 
 	// Draw axes
 	if lc.config.ShowAxes {
-		lc.drawAxes(plotArea, xScale, yScale, x.categories, x.layout)
+		lc.drawAxes(plotArea, xScale, yScale, x.layout)
 	}
 
 	// Emit tick-thinned finding if time scale ticks were decimated.
@@ -693,7 +693,7 @@ func (lc *LineChart) calculateTimeDomain(data ChartData) (min, max int64) {
 }
 
 // drawAxes draws the chart axes.
-func (lc *LineChart) drawAxes(plotArea Rect, xScale Scale, yScale *LinearScale, categories []string, xLayout XLabelLayout) {
+func (lc *LineChart) drawAxes(plotArea Rect, xScale Scale, yScale *LinearScale, xLayout XLabelLayout) {
 	b := lc.builder
 
 	// X axis

@@ -302,8 +302,6 @@ func (sc *ScatterChart) drawAxes(plotArea Rect, xScale, yScale *LinearScale) {
 }
 
 // drawPoints draws the scatter points.
-//
-//nolint:gocognit,gocyclo // complex chart rendering logic
 func (sc *ScatterChart) drawPoints(data ChartData, xScale, yScale *LinearScale, colors []Color) {
 	b := sc.builder
 

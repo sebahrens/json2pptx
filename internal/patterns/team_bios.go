@@ -470,9 +470,9 @@ func floorTeamBiosTextRows(grid *jsonschema.ShapeGridInput, fit teamBiosFitResul
 
 // capTeamBiosTextRows sizes each card-row's text row to its tallest member
 // text instead of 60% of the card height, and centres the block. Short bios
-// used to sit at the top of a tall empty text band, so the slide read
-// top-heavy with ~2in of blank space below the cards (VERTICAL_IMBALANCE,
-// go-slide-creator-u9xfy). The photo row keeps its nominal share.
+// in a tall text band would leave the slide top-heavy with ~2in of blank
+// space below the cards (VERTICAL_IMBALANCE, go-slide-creator-u9xfy). The
+// photo row keeps its nominal share.
 func capTeamBiosTextRows(ctx ExpandContext, grid *jsonschema.ShapeGridInput, columns int) {
 	const (
 		padPt      = 6.0

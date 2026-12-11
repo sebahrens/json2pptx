@@ -47,13 +47,13 @@ func (s Sheet) layout(id string) *types.LayoutMetadata {
 	return nil
 }
 
-func (s Sheet) entry(id string) (Entry, bool) {
+func (s Sheet) entry(id string) Entry {
 	for _, e := range s.Draft.Entries {
 		if e.LayoutID == id {
-			return e, true
+			return e
 		}
 	}
-	return Entry{}, false
+	return Entry{}
 }
 
 // groups orders the layouts: one group per family, then the layouts without
@@ -112,7 +112,7 @@ func (s Sheet) groups() []sheetGroup {
 // slotLabels names a layout's slots: the catalog's slot name by idx.
 func (s Sheet) slotLabels(l *types.LayoutMetadata) map[int]string {
 	out := map[int]string{}
-	e, _ := s.entry(l.ID)
+	e := s.entry(l.ID)
 	for name, sl := range s.Draft.LayoutHints[e.Key].Slots {
 		out[sl.Idx] = name
 	}
@@ -165,7 +165,7 @@ func (s Sheet) LayoutSVG(id string) string {
 }
 
 func (s Sheet) caption(id string) (title, meta string) {
-	e, _ := s.entry(id)
+	e := s.entry(id)
 	title = e.Name
 	if title == "" {
 		title = id
@@ -277,7 +277,7 @@ func (s Sheet) Markdown() string {
 		fmt.Fprintf(&b, "## %s\n\n| Layout | Id | Confidence | Slots | Notes |\n|---|---|---|---|---|\n", g.title)
 		for _, id := range g.ids {
 			title, _ := s.caption(id)
-			e, _ := s.entry(id)
+			e := s.entry(id)
 			var slots []string
 			if l := s.layout(id); l != nil {
 				labels := s.slotLabels(l)

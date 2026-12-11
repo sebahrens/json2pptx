@@ -246,7 +246,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 	descSize := ResolveSize(ovr.BodySize, sizeDenseCaptionPt)
 	cellAccentMode := ovr.CellAccentMode
 
-	bodyFill := surfaceFillJSON(ctx, "subtle", NeutralTint4)
+	bodyFill := surfaceFillJSON(ctx)
 	uniform := cellAccentMode == "" || cellAccentMode == CellAccentUniform
 
 	n := len(vals.Stages)
@@ -296,8 +296,8 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 		// Marker row: only the current stage renders a "We are here" callout
 		// in the resolved base accent — an up-arrow callout whose arrow
 		// points at the current stage column. The shape is never rotated:
-		// a rotated shape rotates its text too (the old rot=180 triangle
-		// rendered the label upside down). Other cells render an empty rect
+		// a rotated shape rotates its text too, which would turn the label
+		// upside down. Other cells render an empty rect
 		// so the grid stays well-formed.
 		//
 		// The callout is outlined in the base accent so the accent-filled

@@ -195,7 +195,7 @@ func GenerateContext(ctx context.Context, templatePath string, analysis *types.T
 
 	// Reuse only previews from the same template, generator, recipe, renderer
 	// and effective resolution. Legacy template-only caches are left untouched.
-	hash, err := currentPreviewCacheIdentityContext(ctx, templatePath, analysis, opts)
+	hash, err := currentPreviewCacheIdentityContext(templatePath, analysis, opts)
 	if err != nil {
 		return nil, fmt.Errorf("identify preview cache: %w", err)
 	}

@@ -193,7 +193,7 @@ func applyTableRenderDefaults(table *types.TableSpec, config *TableRenderConfig,
 // is only capped at that budget (see columnScaledFontSize).
 func scaleTableFontForColumns(config *TableRenderConfig, minimumFontSize, numCols int, findings []patterns.FitFinding) []patterns.FitFinding {
 	originalFontSize := config.DefaultSize
-	scaled, _ := columnScaledFontSize(config.DefaultSize, numCols, config.compactTypography)
+	scaled := columnScaledFontSize(config.DefaultSize, numCols, config.compactTypography)
 	scaled = max(scaled, minimumFontSize)
 	if scaled == config.DefaultSize {
 		return findings
@@ -214,8 +214,8 @@ func scaleTableFontForColumns(config *TableRenderConfig, minimumFontSize, numCol
 // more rows than can fit at the current font size, appending a finding when it does.
 // Capacity is counted at the compact pitch — the tightest rows
 // planTableRows will set before truncating — so this estimate and the
-// row plan agree (they used to differ, so a 12pt table was never scaled
-// and then lost rows at the 0.4in floor).
+// row plan agree (if they differed, a 12pt table would never be scaled
+// and then lose rows at the 0.4in floor).
 func scaleTableFontForRows(config *TableRenderConfig, minimumFontSize, numRows int, findings []patterns.FitFinding) []patterns.FitFinding {
 	if config.Bounds.Height <= 0 {
 		return findings
@@ -1199,8 +1199,8 @@ func tableRunPropertiesXML(fontSize int, bold, color string, inheritBold bool) s
 // cellRunsXML renders cell text as runs. An explicit newline in the cell
 // content becomes an <a:br/> line break carrying the same run properties, so
 // "In Progress\n65% complete" renders as two left-aligned lines instead of a
-// raw LF inside <a:t> (which renderers treat inconsistently and which the
-// spTree re-indenter used to pad with leading spaces).
+// raw LF inside <a:t> (which renderers treat inconsistently and which an
+// spTree re-indenter would pad with leading spaces).
 func cellRunsXML(rPr, text string) string {
 	text = strings.ReplaceAll(text, "\r\n", "\n")
 	lines := strings.Split(text, "\n")
@@ -1242,10 +1242,9 @@ func tableSemanticColor(role, fallback string, themes ...*types.ThemeInfo) strin
 // resolveConditionalFill returns an OOXML solidFill element for a conditional
 // format rule that the cell's content satisfies, and "" when it does not.
 //
-// The rule used to be decorative: it picked a default fill and was never
-// evaluated, so a cell tagged rule:"negative" was tinted whatever it said
-// (go-slide-creator-6hlu). Now a rule that does not match leaves the cell with
-// the table's normal fill, which is what "conditional" means.
+// The rule is evaluated, not decorative: a rule that does not match leaves the
+// cell with the table's normal fill, which is what "conditional" means
+// (go-slide-creator-6hlu).
 func resolveConditionalFill(cond *types.ConditionalFormat, content string, themes ...*types.ThemeInfo) string {
 	if cond == nil || !conditionalMatches(cond, content) {
 		return ""
@@ -1400,9 +1399,9 @@ type cellBorderOverrides struct {
 }
 
 // highlightColumnFillXML is the fill of a highlight_column body cell: the
-// template's primary fill at a 20% tint. It used to be accent3 whatever the
-// template, and accent3 is an unrelated hue on most themes — blue (#1565C0) on
-// forest-green (go-slide-creator-290o9). The slot is the one patterns default
+// template's primary fill at a 20% tint, not a fixed accent3, which is an
+// unrelated hue on most themes — blue (#1565C0) on forest-green
+// (go-slide-creator-290o9). The slot is the one patterns default
 // to and list_templates reports as color_roles.primary_fill. The renderer that
 // knows the template sets it on Style.HighlightAccent; a config carrying a
 // theme resolves it here; accent1 when the theme is unknown.
@@ -1477,7 +1476,7 @@ func tableCellBordersXML(config TableRenderConfig, isHeader bool, rowIdx int, ov
 		return engineDefaultBordersXML(isHeader, rowIdx, rowIdx == config.renderRows-1, overrides)
 	}
 	if !config.templateStyle || config.Style.Borders != "" {
-		return generateBorderXMLWithOverrides(config.Style.Borders, isHeader, overrides)
+		return generateBorderXMLWithOverrides(config.Style.Borders, overrides)
 	}
 	if isTotalsRow && (overrides == nil || !overrides.suppressTop) {
 		// An authored totals row adds only its top rule to the style.
@@ -1488,7 +1487,7 @@ func tableCellBordersXML(config TableRenderConfig, isHeader bool, rowIdx int, ov
 
 // generateBorderXMLWithOverrides generates border elements based on style,
 // with optional overrides for merged cells.
-func generateBorderXMLWithOverrides(borderStyle string, isHeader bool, overrides *cellBorderOverrides) string {
+func generateBorderXMLWithOverrides(borderStyle string, overrides *cellBorderOverrides) string {
 	solidLine := func(side string) string {
 		return fmt.Sprintf(`<a:ln%s w="%d" cap="flat" cmpd="sng">`+
 			`<a:solidFill><a:schemeClr val="tx1"/></a:solidFill>`+

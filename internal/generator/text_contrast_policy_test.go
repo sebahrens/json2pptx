@@ -8,12 +8,9 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func gridTextCell(fill, color string, hundredths int, bold bool) []byte {
-	b := ""
-	if bold {
-		b = ` b="1"`
-	}
-	return []byte(`<p:sp><p:spPr><a:solidFill><a:srgbClr val="` + fill + `"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="` + strconv.Itoa(hundredths) + `"` + b + `><a:solidFill><a:srgbClr val="` + color + `"/></a:solidFill></a:rPr><a:t>Label</a:t></a:r></a:p></p:txBody></p:sp>`)
+func gridTextCell(fill string, hundredths int) []byte {
+	b := ` b="1"`
+	return []byte(`<p:sp><p:spPr><a:solidFill><a:srgbClr val="` + fill + `"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="` + strconv.Itoa(hundredths) + `"` + b + `><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>Label</a:t></a:r></a:p></p:txBody></p:sp>`)
 }
 
 // White on midnight-blue's accent2 reads 4.43; black would read 4.74. The swap
@@ -21,7 +18,7 @@ func gridTextCell(fill, color string, hundredths int, bold bool) []byte {
 // (go-slide-creator-z668n).
 func TestShapeGridContrast_MarginalGainKeepsAuthoredColor(t *testing.T) {
 	theme := []types.ThemeColor{{Name: "dk1", RGB: "#000000"}, {Name: "lt1", RGB: "#FFFFFF"}, {Name: "dk2", RGB: "#1B2A4A"}}
-	cell := gridTextCell("D4463A", "FFFFFF", 1300, true)
+	cell := gridTextCell("D4463A", 1300)
 	fixed, swaps := enforceShapeGridContrast([][]byte{cell}, theme, nil, 0, canvasOf("#FFFFFF"))
 	if len(swaps) != 0 || string(fixed[0]) != string(cell) {
 		t.Errorf("marginal swap applied: %+v", swaps)
@@ -37,9 +34,9 @@ func TestShapeGridContrast_MarginalGainKeepsAuthoredColor(t *testing.T) {
 // would pass 3:1 alone) flips with it (go-slide-creator-z668n).
 func TestShapeGridContrast_OneTextColorPerFill(t *testing.T) {
 	theme := []types.ThemeColor{{Name: "dk1", RGB: "#000000"}, {Name: "lt1", RGB: "#FFFFFF"}, {Name: "dk2", RGB: "#000000"}}
-	small := gridTextCell("FD5108", "FFFFFF", 1300, true)
-	large := gridTextCell("FD5108", "FFFFFF", 2400, true)
-	other := gridTextCell("2E5090", "FFFFFF", 1300, true)
+	small := gridTextCell("FD5108", 1300)
+	large := gridTextCell("FD5108", 2400)
+	other := gridTextCell("2E5090", 1300)
 	fixed, swaps := enforceShapeGridContrast([][]byte{small, large, other}, theme, nil, 0, canvasOf("#FFFFFF"))
 	for i := 0; i < 2; i++ {
 		if !strings.Contains(string(fixed[i]), `val="000000"`) {

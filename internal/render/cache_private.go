@@ -34,7 +34,7 @@ func privateCacheDirectory(path string, create bool) error {
 			return err
 		}
 	}
-	info, err := os.Lstat(path) //nolint:gosec // Lstat validates cache ownership/type without following links; content is read only after this check.
+	info, err := os.Lstat(path)
 	if err != nil {
 		return err
 	}

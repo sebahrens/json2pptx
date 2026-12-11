@@ -7,6 +7,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // go-slide-creator-cuq95: the default process flow was a row of equal grey
@@ -61,7 +62,7 @@ func TestProcessFlowChevronLook(t *testing.T) {
 		// The notch is the same depth on every step, each later step bleeds
 		// by it, and the text the row is sized for fits the preset's own
 		// text rectangle unshrunk.
-		bounds := pptx.RectEmu{CX: int64((colW + cell.BleedLeft) * sizingEMUPerPt), CY: int64(row.MaxHeight * sizingEMUPerPt)}
+		bounds := pptx.RectEmu{CX: int64((colW + cell.BleedLeft) * types.EMUPerPoint), CY: int64(row.MaxHeight * types.EMUPerPoint)}
 		notch := float64(cell.Shape.Adjustments["adj"]) / 100000 * math.Min(colW+cell.BleedLeft, row.MaxHeight)
 		if notch < processFlowMinNotchPt-0.5 || notch > processFlowMaxNotchPt+0.5 {
 			t.Errorf("cell %d notch = %.1fpt, want within %.0f–%.0fpt", i, notch, processFlowMinNotchPt, processFlowMaxNotchPt)
@@ -75,7 +76,7 @@ func TestProcessFlowChevronLook(t *testing.T) {
 		}
 		w, h := pptx.PresetTextRect(cell.Shape.Geometry, cell.Shape.Adjustments, bounds)
 		if !pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: w, CY: h}) {
-			t.Errorf("cell %d: %q does not fit its %.0f×%.0fpt text rectangle unshrunk", i, steps[i].Label, float64(w)/sizingEMUPerPt, float64(h)/sizingEMUPerPt)
+			t.Errorf("cell %d: %q does not fit its %.0f×%.0fpt text rectangle unshrunk", i, steps[i].Label, float64(w)/types.EMUPerPoint, float64(h)/types.EMUPerPoint)
 		}
 	}
 

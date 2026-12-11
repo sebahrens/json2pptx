@@ -16,10 +16,9 @@ import (
 //
 // Generation scans every written shape for a stored autofit shrink that takes
 // its text below the 7pt floor no role survives (reportUnreadableAutofit) and
-// refuses the deck. validate --fit-report used to measure native diagrams with
-// a template-agnostic estimate (NativeDiagramPreflight), so a business model
-// canvas that generate refused on eight templates validated clean on all of
-// them. This preflight runs the generator's own builders into the placeholder
+// refuses the deck. A template-agnostic estimate (NativeDiagramPreflight) would
+// let a business model canvas that generate refuses on eight templates
+// validate clean on all of them. This preflight runs the generator's own builders into the placeholder
 // the template gives the diagram and the same scan over their XML, so validate
 // reports the refusal generation will raise.
 

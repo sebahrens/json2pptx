@@ -228,7 +228,7 @@ func TestPortabilityRenderedIntegration(t *testing.T) {
 		rows = append(rows, r)
 	}
 	data, _ := json.MarshalIndent(rows, "", "  ")
-	if err := os.WriteFile(filepath.Join(outDir, "matrix.json"), append(data, '\n'), 0o644); err != nil { //nolint:gosec // CI evidence artifact
+	if err := os.WriteFile(filepath.Join(outDir, "matrix.json"), append(data, '\n'), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }

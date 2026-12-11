@@ -784,10 +784,10 @@ func newTHLayout(ctx ExpandContext, v *TableHighlightValues, ovr *TableHighlight
 const thHeaderRenderSlack = shapegrid.RenderFaceSlack
 
 // thHeaderLineWidthPt is the column width a header label's line count is
-// taken at (go-slide-creator-4fz04). The header row used to be as tall as its
-// labels needed in the measured face: "Commercial traction" was one line in
-// the stand-in for a wide template face, the renderer wrapped it in a box one
-// line tall and shrank that label alone, and the header read at two sizes
+// taken at (go-slide-creator-4fz04). Sizing the header row to its labels in
+// the measured face goes wrong: "Commercial traction" is one line in the
+// stand-in for a wide template face, the renderer wraps it in a box one line
+// tall and shrinks that label alone, so the header reads at two sizes
 // (modern-yellow, abstract, blue-corporate). Measured at the width the
 // renderer may leave, such a label counts as two lines and the row holds
 // them: every header keeps the one header size.

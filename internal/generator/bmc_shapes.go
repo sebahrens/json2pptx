@@ -134,8 +134,8 @@ var bmcDefaultTitles = map[bmcSectionKey]string{
 // Agents are told the nine required keys by capabilities / skill_info / the
 // bmc-canvas pattern (customer_relations, value_propositions), while older
 // decks and the examples use customer_relationships / value_proposition; the
-// native canvas reads both spellings, because a documented key used to render
-// an empty cell with no warning (go-slide-creator-b7qqg.17). The synonyms also
+// native canvas reads both spellings, because a documented key that rendered
+// an empty cell with no warning would be a silent loss (go-slide-creator-b7qqg.17). The synonyms also
 // cover the semantic framework compiler's list, so one vocabulary works on
 // every path.
 var bmcSectionAliases = map[string]bmcSectionKey{
@@ -550,7 +550,7 @@ type bmcCellRect struct {
 // below — but the two row boundaries follow the measured text: the top row
 // keeps its default 60% unless a row needs more, and the split inside the
 // stacked columns follows what the upper and lower cells need. A dense canvas
-// on a short content area used to keep 60/40 and 50/50 and store a 20%
+// on a short content area must not keep 60/40 and 50/50, which stores a 20%
 // autofit into its half-height cells (go-slide-creator-zbo58).
 func bmcCellRects(panels []nativePanelData, bounds types.BoundingBox, fontName string) map[bmcSectionKey]bmcCellRect {
 	return bmcLayoutCells(panels, bounds, fontName).cells

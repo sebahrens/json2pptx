@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 type linkPoint struct{ x, y int64 }
@@ -54,7 +55,7 @@ func linkRouteBlocked(route pptx.ConnectorRoute, elbow bool, cells []ResolvedCel
 // every occupied cell and the actual grid frame, including its short stubs.
 // Three native straight segments render consistently in Office and LibreOffice.
 func routeLinkDetour(grid *Grid, cells []ResolvedCell, a, b int, spec *ConnectorSpec, alloc *pptx.ShapeIDAllocator) ([]ResolvedConnector, bool) {
-	const pad = 6 * 12700
+	const pad = 6 * types.EMUPerPoint
 	frame := grid.Bounds
 	xs := []int64{frame.X + pad, frame.X + frame.CX - pad}
 	ys := []int64{frame.Y + pad, frame.Y + frame.CY - pad}

@@ -1315,10 +1315,7 @@ func TestSinglePassContext_AllocateNativeSVGRelIDs(t *testing.T) {
 		{imagePath: "/path/to/image.png", mediaFileName: "image1.png"},
 	}
 
-	err = ctx.allocateNativeSVGRelIDs()
-	if err != nil {
-		t.Fatalf("allocateNativeSVGRelIDs failed: %v", err)
-	}
+	ctx.allocateNativeSVGRelIDs()
 
 	// Verify IDs were allocated
 	for i, svg := range ctx.nativeSVGInserts[3] {
@@ -2698,15 +2695,15 @@ func TestRenderFindingPathsResolveAgainstAuthoredContent(t *testing.T) {
 		if finding.Path != "/slides/0/content/1" {
 			t.Errorf("render finding path = %q, want authored content index", finding.Path)
 		}
-		if _, err := resolveTestJSONPointer(authored, finding.Path); err != nil {
+		if err := resolveTestJSONPointer(authored, finding.Path); err != nil {
 			t.Errorf("render finding path %q does not resolve: %v", finding.Path, err)
 		}
 	}
 }
 
-func resolveTestJSONPointer(document any, pointer string) (any, error) {
+func resolveTestJSONPointer(document any, pointer string) error {
 	if !strings.HasPrefix(pointer, "/") {
-		return nil, fmt.Errorf("not a JSON Pointer: %q", pointer)
+		return fmt.Errorf("not a JSON Pointer: %q", pointer)
 	}
 	current := document
 	for _, token := range strings.Split(pointer[1:], "/") {
@@ -2715,20 +2712,20 @@ func resolveTestJSONPointer(document any, pointer string) (any, error) {
 		case map[string]any:
 			value, ok := node[token]
 			if !ok {
-				return nil, fmt.Errorf("object key %q missing", token)
+				return fmt.Errorf("object key %q missing", token)
 			}
 			current = value
 		case []any:
 			index, err := strconv.Atoi(token)
 			if err != nil || index < 0 || index >= len(node) {
-				return nil, fmt.Errorf("array index %q missing", token)
+				return fmt.Errorf("array index %q missing", token)
 			}
 			current = node[index]
 		default:
-			return nil, fmt.Errorf("cannot descend into %T", current)
+			return fmt.Errorf("cannot descend into %T", current)
 		}
 	}
-	return current, nil
+	return nil
 }
 
 // TestWriteByteBasedMedia_Deduplication tests that duplicate media files are not written twice

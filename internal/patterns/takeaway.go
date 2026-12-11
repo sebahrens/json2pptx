@@ -326,7 +326,7 @@ func TakeawayBandTone(ctx ExpandContext) (fill json.RawMessage, ink string) {
 }
 
 func takeawayBandTone(ctx ExpandContext) fillTone {
-	if isNearBlack(ctx, "dk2") {
+	if isNearBlack(ctx) {
 		return neutralTone(takeawayBandInkPct)
 	}
 	return fillTone{Color: "dk2"}

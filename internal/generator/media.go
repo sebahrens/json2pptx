@@ -84,7 +84,7 @@ const (
 // space.
 //
 // Semantics for partial author intent (deliberately defined here so single-axis
-// sizing is no longer silently discarded):
+// sizing is never silently discarded):
 //   - both Width and Height set -> preserved verbatim (DiagramDimsExplicit)
 //   - Width only  -> Width preserved, Height = round(Width / targetAspect) (DiagramDimsWidthOnly)
 //   - Height only -> Height preserved, Width = round(Height * targetAspect) (DiagramDimsHeightOnly)
@@ -1408,8 +1408,8 @@ func (ctx *singlePassContext) insertDiagramPlaceholder(slideNum int, placeholder
 	ctx.insertDiagramPlaceholderSVG(slideNum, placeholderBounds, shapeIdx, diagramType)
 }
 
-// insertDiagramPlaceholderSVG inserts native themed text for failed diagrams;
-// the legacy name no longer implies an SVG dependency.
+// insertDiagramPlaceholderSVG inserts native themed text for failed diagrams
+// (the name is historical; no SVG is involved).
 func (ctx *singlePassContext) insertDiagramPlaceholderSVG(slideNum int, placeholderBounds types.BoundingBox, shapeIdx int, diagramType string) {
 	ctx.insertNativeMediaPlaceholder(slideNum, placeholderBounds, shapeIdx, formatDiagramType(diagramType)+"\nData unavailable")
 }

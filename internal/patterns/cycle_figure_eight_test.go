@@ -11,6 +11,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func cfeValues(n, left int) *CycleFigureEightValues {
@@ -390,17 +391,16 @@ func TestFigureEightLobesMeetAtTheCrossing(t *testing.T) {
 			if l.X > r.X {
 				l, r = r, l
 			}
-			const ptEMU = 12700
 			if d := l.CX - l.CY; d < -1 || d > 1 || l.CX != r.CX || l.CY != r.CY || l.Y != r.Y {
 				t.Errorf("%s n=%d: lobes resolve to %dx%d and %dx%d EMU, want equal squares on one line", body.name, n, l.CX, l.CY, r.CX, r.CY)
 			}
 			// Each lobe is the square of its spine cell's height about the
 			// spine, so the two meet within the lattice's edge rounding.
-			if gap := r.X - (l.X + l.CX); gap < -ptEMU || gap > ptEMU {
-				t.Errorf("%s n=%d: %.2fpt between the lobes, want them touching (under 1pt)", body.name, n, float64(gap)/ptEMU)
+			if gap := r.X - (l.X + l.CX); gap < -types.EMUPerPoint || gap > types.EMUPerPoint {
+				t.Errorf("%s n=%d: %.2fpt between the lobes, want them touching (under 1pt)", body.name, n, float64(gap)/types.EMUPerPoint)
 			}
-			if float64(l.CX)/ptEMU < cfeMinSidePt-1 {
-				t.Errorf("%s n=%d: lobe side %.0fpt is under the %.0fpt minimum", body.name, n, float64(l.CX)/ptEMU, cfeMinSidePt)
+			if float64(l.CX)/types.EMUPerPoint < cfeMinSidePt-1 {
+				t.Errorf("%s n=%d: lobe side %.0fpt is under the %.0fpt minimum", body.name, n, float64(l.CX)/types.EMUPerPoint, cfeMinSidePt)
 			}
 		}
 	}

@@ -282,7 +282,7 @@ func (bs *BarSeries) DrawCategorical(points []DataPoint, xScale *CategoricalScal
 			if len(bs.config.LabelOffsets) == len(points) {
 				labelY += bs.config.LabelOffsets[i]
 			}
-			bs.drawValueLabel(x, labelY, point.LabelValue(), barWidth, baseY)
+			bs.drawValueLabel(x, labelY, point.LabelValue(), baseY)
 			if bold {
 				b.SetFontWeight(style.Typography.WeightNormal)
 			}
@@ -362,7 +362,7 @@ func (bs *BarSeries) drawBarColored(x, y, width, baseY float64, fill Color) {
 }
 
 // drawValueLabel draws a value label for a bar.
-func (bs *BarSeries) drawValueLabel(x, y, value, width, baseY float64) {
+func (bs *BarSeries) drawValueLabel(x, y, value, baseY float64) {
 	b := bs.builder
 	style := b.StyleGuide()
 
@@ -1159,7 +1159,7 @@ func (as *ArcSeries) Draw(slices []ArcSlice) *ArcSeries {
 	}
 
 	// Outside labels are placed together so neighbours on one side never
-	// overprint: a run of thin slices (2% next to 1%) used to print "2%1%"
+	// overprint: a run of thin slices (2% next to 1%) must not print "2%1%"
 	// on top of each other (go-slide-creator-ihlsr).
 	as.drawOutsideLabels(outside)
 

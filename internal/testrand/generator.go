@@ -161,7 +161,7 @@ var diagramTypes = []string{
 	"porters_five_forces", "house_diagram", "funnel_chart", "panel_layout",
 }
 
-// panelLayoutAliases used to occasionally test alias resolution.
+// panelLayoutAliases occasionally exercises alias resolution.
 var panelLayoutAliases = []string{
 	"panel_layout", "icon_columns", "icon_rows", "stat_cards",
 	"panel", "icon_panel", "number_tiles", "callout_cards",

@@ -299,8 +299,7 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 	// to the row's own height, centring the remainder.
 	badgeWidthPct := agendaBadgeWidthPct(ctx, len(v.Items))
 	_, areaH := sizingAreaPt(ctx)
-	// A three-row semantic agenda used to occupy only 144pt of a roughly
-	// 389pt content zone. Give the rows a substantial shared footprint while
+	// Give the rows a substantial shared footprint of the content zone while
 	// retaining the 48pt readability floor for denser six-row agendas.
 	rowCount := float64(len(v.Items))
 	minRowPt := (areaH*agendaWithImagesMinFillFrac - (rowCount-1)*agendaRulePt - (2*rowCount-2)*ctx.Gap(agendaRowGapPt)) / rowCount

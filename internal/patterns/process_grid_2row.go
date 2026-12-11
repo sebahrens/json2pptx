@@ -534,7 +534,7 @@ func (p *processGrid2Row) PostExpandWarnings(ctx ExpandContext, values, override
 	if fit := lay.label; len(fit.unfit) > 0 {
 		warnings = append(warnings, fmt.Sprintf(
 			"%s: process-grid-2row row label word(s) %s cannot fit one line of the label column (even widened to %.0f%%) at %.0fpt — the renderer breaks them mid-word; shorten or abbreviate row1_label / row2_label",
-			ErrCodeTextExceedsShape, listFirstN(fit.unfit, 3), processGrid2RowLabelColMaxPct, fit.sizePt))
+			ErrCodeTextExceedsShape, listFirstN(fit.unfit), processGrid2RowLabelColMaxPct, fit.sizePt))
 	}
 	if ctx.LayoutBounds.Width > 0 && ctx.LayoutBounds.Height > 0 {
 		if need := lay.trackNeeds[0] + lay.trackNeeds[1]; need > lay.trackAvailPt+1 {

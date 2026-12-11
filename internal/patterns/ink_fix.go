@@ -11,9 +11,9 @@ import (
 // ApplyReadableInk keeps a pattern on the template's own accents. Patterns
 // write light (lt1) text on accent fills; on templates whose accents are
 // mid-tone (p-style's orange, abstract's taupe, warm-coral's E64A19) that text
-// misses WCAG AA. The old answers were to swap the FILL for dk2 / black
-// (every card black) or the text for dk1 (bold black type on a saturated
-// box). Instead the accent fill is first deepened by the smallest a:shade at
+// misses WCAG AA. Swapping the FILL for dk2 / black would make every card
+// black, and swapping the text for dk1 puts bold black type on a saturated
+// box. Instead the accent fill is first deepened by the smallest a:shade at
 // which the light text reads — same hue, white type (go-slide-creator-v9tup) —
 // and only a fill no shade can rescue (a pale accent, a tint) keeps its
 // surface and has the pattern-authored light text swapped for the first

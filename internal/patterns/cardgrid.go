@@ -104,7 +104,7 @@ func CardGridBodyBudgets(ctx ExpandContext, v *CardGridValues, o *CardGridOverri
 			continue
 		}
 		budget := textcapacity.ForPlaceholder(types.PlaceholderInfo{
-			Bounds:   types.BoundingBox{Width: int64(cellWidths[i] * 12700), Height: int64(bodyH * 12700)},
+			Bounds:   types.BoundingBox{Width: int64(cellWidths[i] * types.EMUPerPoint), Height: int64(bodyH * types.EMUPerPoint)},
 			FontSize: int(bodySize * 100),
 		}, "").MaxChars
 		if budget > 300 {
@@ -850,7 +850,7 @@ func (c *cardGrid) expandTinted(ctx ExpandContext, cell CardGridCell, idx int, a
 // with the recommended card (go-slide-creator-8xsj3). card_fill still
 // overrides it.
 func (c *cardGrid) expandSoftCard(ctx ExpandContext, cell CardGridCell, accent string, headerSize, bodySize float64) *jsonschema.GridCellInput {
-	fillJSON := surfaceFillJSON(ctx, "subtle", NeutralTint4)
+	fillJSON := surfaceFillJSON(ctx)
 	textContent := buildCardGridDarkTextContent(cell.Header, headerSize, cell.Body, bodySize, accent)
 	if cell.Recommended {
 		tone, ink := accentFillAndInk(ctx, fillTone{Color: accent}, 4.5)

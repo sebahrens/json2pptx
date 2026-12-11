@@ -132,10 +132,9 @@ const (
 type porterForceData struct {
 	forceType porterForceType
 	label     string
-	// intensity is nil when the payload did not state one. It used to default
-	// to 0.5, so every unscored force printed "Medium (50%)" and took the same
-	// accent3 tint: a chart that looked like an assessment and was a default
-	// (go-slide-creator-ceodq).
+	// intensity is nil when the payload did not state one; defaulting it to 0.5
+	// would print "Medium (50%)" on every unscored force, a chart that looks
+	// like an assessment and is a default (go-slide-creator-ceodq).
 	intensity *float64
 	factors   []string
 }

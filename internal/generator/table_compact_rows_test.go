@@ -38,9 +38,9 @@ func compactFindingCodes(findings []patterns.FitFinding) []string {
 	return codes
 }
 
-func findingWithCode(findings []patterns.FitFinding, code string) *patterns.FitFinding {
+func findingWithCode(findings []patterns.FitFinding) *patterns.FitFinding {
 	for i := range findings {
-		if findings[i].Code == code {
+		if findings[i].Code == patterns.ErrCodeTableRowsTruncated {
 			return &findings[i]
 		}
 	}
@@ -77,7 +77,7 @@ func TestGenerateTableXML_CompactsRowsBeforeTruncating(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if f := findingWithCode(result.Findings, patterns.ErrCodeTableRowsTruncated); f != nil {
+	if f := findingWithCode(result.Findings); f != nil {
 		t.Fatalf("table that fits at the compact pitch was truncated: %s (findings %v)", f.Message, compactFindingCodes(result.Findings))
 	}
 	if strings.Contains(result.XML, "more rows") {
@@ -133,7 +133,7 @@ func TestGenerateTableXML_TruncatesAfterCompaction(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	trunc := findingWithCode(result.Findings, patterns.ErrCodeTableRowsTruncated)
+	trunc := findingWithCode(result.Findings)
 	if trunc == nil {
 		t.Fatalf("expected truncation in a 2in frame, got %v", compactFindingCodes(result.Findings))
 	}
@@ -159,7 +159,7 @@ func TestDetectTablePreflight_PredictsCompaction(t *testing.T) {
 		Style:   table.Style,
 		Bounds:  types.BoundingBox{X: 457200, Y: 914400, Width: 8229600, Height: 2743200},
 	})
-	if f := findingWithCode(findings, patterns.ErrCodeTableRowsTruncated); f != nil {
+	if f := findingWithCode(findings); f != nil {
 		t.Fatalf("preflight predicted truncation for a table generation compacts: %s", f.Message)
 	}
 }

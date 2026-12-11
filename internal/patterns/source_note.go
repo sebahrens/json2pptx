@@ -9,13 +9,10 @@ import (
 
 // One source convention for the whole engine (go-slide-creator-7eib).
 //
-// slide.source used to render as "Source: <text>" at 8pt in a raw #888888,
-// right-aligned in the chrome band, while chart-insights-split drew its own
-// values.source verbatim at 9pt dk1 italic on the left, and stat-hero at 10pt
-// centred. One deck therefore showed sources in three sizes, two alignments
-// and two corners depending on which pattern happened to own the slide — and
-// an agent that wrote "Source: …" into the slide-level field got
-// "Source: Source: …" on a pattern slide.
+// Sources drawn per pattern would show in different sizes, alignments and
+// corners depending on which pattern owns the slide, and a "Source: …" typed
+// into the slide-level field would print "Source: Source: …" on a pattern
+// slide. One convention avoids both.
 
 const (
 	// SourceNoteSizePt is the one size a source line is set in: 9pt, the

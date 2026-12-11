@@ -34,12 +34,12 @@ func MCPSuccessResult(ctx context.Context, data any) (*mcp.CallToolResult, error
 // failure (a top-level "ok": false or "success": false) the result is marked
 // IsError, because nothing was produced.
 //
-// isError is the only protocol-level failure signal, and it used to be absent
-// on every DOMAIN failure of the semantic tools (template not found, an
-// unparseable spec, an unknown diagram type) while argument-level failures on
-// the same tools set it. An agent or harness branching on isError read "a deck
-// that was never written" as done, then called render_deck_thumbnails on a path
-// that did not exist (go-slide-creator-swak).
+// isError is the only protocol-level failure signal, so it must be set on
+// every DOMAIN failure of the semantic tools (template not found, an
+// unparseable spec, an unknown diagram type) as well as argument-level ones.
+// An agent or harness branching on isError would read "a deck that was never
+// written" as done and call render_deck_thumbnails on a path that does not
+// exist (go-slide-creator-swak).
 //
 // Tools that ASSESS rather than produce — validate_input, validate_pattern,
 // validate_deck_spec — keep reporting an invalid deck as a successful call with

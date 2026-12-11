@@ -9,13 +9,12 @@ import (
 // Brief-gated slots for the raw plan (go-slide-creator-tu35a,
 // go-slide-creator-kod2i).
 //
-// The narrative arc used to allot a fixed share of every plan to a
-// "framework" slot seeded "Structure or methodology overview", to emphasis
-// slots seeded "Standout metric or memorable takeaway", and to evidence and
-// comparison slots seeded with placeholder prose — whatever the brief said.
-// make_deck turned those seeds into slide titles verbatim, and an agent copying
-// the plan built a pyramid of exemplar tiers and a pull-quote from nobody into
-// a QBR. A slot now exists only when the brief carries what it shows: a named
+// The narrative arc must not allot a fixed share of every plan to a
+// "framework" slot, emphasis slots or placeholder-prose evidence and
+// comparison slots whatever the brief said: make_deck turns seeds into slide
+// titles verbatim, and an agent copying the plan would build a pyramid of
+// exemplar tiers and a pull-quote from nobody into a QBR. A slot exists only
+// when the brief carries what it shows: a named
 // framework, a headline number or a quote, a fact to prove, an option to
 // compare.
 

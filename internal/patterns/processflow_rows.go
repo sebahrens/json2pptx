@@ -19,9 +19,9 @@ import (
 // right).
 //
 // A flow that mixes pointed and plain steps bends like a plain one
-// (go-slide-creator-r0csi): it used to wrap left to right with row connectors
-// only, so nothing joined the end of row one to the start of row two and the
-// reading order was not drawn. The chevrons and arrows of its returning row
+// (go-slide-creator-r0csi): wrapping left to right with row connectors only
+// would leave nothing joining the end of row one to the start of row two, and
+// the reading order undrawn. The chevrons and arrows of its returning row
 // are mirrored (shape flip_h) so they point the way the flow runs, and the
 // connectors meet every pointed step on its outline — the tip, the notch, the
 // middle of its top or bottom edge (go-slide-creator-yniru). Until grid shapes

@@ -19,9 +19,9 @@ import (
 //	anchor    a small dark mark that ties a label to a shape (a numbered
 //	          badge): the neutral dark, tonalBadge.
 //
-// The mid grey (dk1 at 16%, NeutralTint16) that used to be the structural
-// fill is no longer a default: a row of equal mid-grey rectangles groups
-// nothing and leads nowhere. It survives in three deliberate places — as the
+// The mid grey (dk1 at 16%, NeutralTint16) is not a structural default: a row
+// of equal mid-grey rectangles groups nothing and leads nowhere. It appears in
+// three deliberate places only — as the
 // fallback of tonalContent on a template whose accent tint cannot be told
 // from its paper or from its own solid (a yellow accent), in the data ladders
 // of the heat maps (neutral = "low", a value, not a structure) and in the
@@ -149,7 +149,7 @@ const tonalBadgeInkPct = 65
 // black). A badge is an anchor, not an emphasis, so it never takes the accent.
 func tonalBadge(ctx ExpandContext) (fillTone, string) {
 	tone := fillTone{Color: "dk2"}
-	if isNearBlack(ctx, "dk2") {
+	if isNearBlack(ctx) {
 		tone = neutralTone(tonalBadgeInkPct)
 	}
 	return tone, readableTextOn(ctx, tone, "lt1")

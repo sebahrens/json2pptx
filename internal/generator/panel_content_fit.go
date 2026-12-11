@@ -201,7 +201,7 @@ func statCardBoxHeight(panel nativePanelData, fontName string, cardW, iconBandCY
 // statCardsLayout returns the card height and the y-offset that centres the
 // grid in its bounds. Every card in the grid gets the tallest card's height, so
 // the row keeps one baseline; a grid whose content needs the full box (or
-// cannot be measured) keeps the old full-height geometry.
+// cannot be measured) keeps the full-height geometry.
 func statCardsLayout(bounds types.BoundingBox, panels []nativePanelData, rows int, cardW int64, fontName string) (offsetY, cardH int64) {
 	vGapTotal := int64(rows-1) * statCardGap
 	cardH = (bounds.Height - vGapTotal) / int64(rows)

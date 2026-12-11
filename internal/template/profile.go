@@ -244,11 +244,9 @@ var namedAspectRatios = []struct {
 // ("4:3", "16:10", "16:9", "21:9") when the dimensions land within tolerance of
 // one, otherwise a decimal "W.WWW:1" form.
 //
-// Callers used to hardcode "16:9" and only override it from template metadata,
-// so a 10x7.5in template was reported as widescreen — and list_templates
-// fields=compact exposes nothing but the ratio, so an agent sizing columns and
-// text for a 4:3 corporate deck was told it had 16:9 to work with
-// (go-slide-creator-r9nn).
+// list_templates fields=compact exposes nothing but the ratio, so it must
+// follow the real dimensions: an agent sizing columns and text for a 4:3
+// corporate deck must not be told it has 16:9 to work with (go-slide-creator-r9nn).
 func AspectRatio(width, height int64) string {
 	if width <= 0 || height <= 0 {
 		return "unknown"

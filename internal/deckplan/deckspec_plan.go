@@ -1273,8 +1273,7 @@ func routeDeckSpecFacts(defs []deckSpecSlotDef, slots []DeckSpecSlot, facts []br
 	// ask (go-slide-creator-fu6uy).
 	place(func(f briefFact) bool { return f.recommend && !f.numeric }, "ask", "options", "answer")
 	// The options the brief lists stay together on the option slide, however
-	// many there are: two of three used to land in unplaced_facts
-	// (go-slide-creator-hf8tf).
+	// many there are; none may land in unplaced_facts (go-slide-creator-hf8tf).
 	fill(true, func(f briefFact) bool { return f.group == groupOption }, "options")
 	fill(true, func(f briefFact) bool { return f.source }, "cover")
 	// A list the brief itemises under a header stays on one slide: the phases

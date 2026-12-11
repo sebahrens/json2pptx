@@ -548,10 +548,7 @@ func TestExtractPieChartData(t *testing.T) {
 				"footnote":   "PieFoot",
 			},
 		}
-		data, err := extractPieChartData(req)
-		if err != nil {
-			t.Fatalf("extractPieChartData() error = %v", err)
-		}
+		data := extractPieChartData(req)
 		if data.Subtitle != "PieSub" {
 			t.Errorf("Subtitle = %q, want PieSub", data.Subtitle)
 		}
@@ -569,10 +566,7 @@ func TestExtractPieChartData(t *testing.T) {
 			},
 		}
 
-		data, err := extractPieChartData(req)
-		if err != nil {
-			t.Fatalf("extractPieChartData() error = %v", err)
-		}
+		data := extractPieChartData(req)
 		if data.Title != "Pie Chart" {
 			t.Errorf("Title = %q, want Pie Chart", data.Title)
 		}

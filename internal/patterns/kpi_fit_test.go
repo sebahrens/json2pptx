@@ -187,20 +187,20 @@ func TestKPI_ExplicitIconPositionWins(t *testing.T) {
 }
 
 func TestFitSingleLineSize(t *testing.T) {
-	if got := fitSingleLineSize("$4.2M", "", true, 36, 16, 400); got != 36 {
+	if got := fitSingleLineSize("$4.2M", "", 36, 16, 400); got != 36 {
 		t.Errorf("wide box should keep 36pt, got %g", got)
 	}
-	got := fitSingleLineSize("$4.2M", "", true, 36, 16, 60)
+	got := fitSingleLineSize("$4.2M", "", 36, 16, 60)
 	if got >= 36 || got < 16 {
 		t.Errorf("narrow box should shrink into [16,36), got %g", got)
 	}
 	if lines := measuredLines("$4.2M", "", true, got, 60); got > 16 && lines != 1 {
 		t.Errorf("shrunk size %g still wraps (%d lines)", got, lines)
 	}
-	if got := fitSingleLineSize("", "", true, 36, 16, 10); got != 36 {
+	if got := fitSingleLineSize("", "", 36, 16, 10); got != 36 {
 		t.Errorf("empty text keeps size, got %g", got)
 	}
-	if got := fitSingleLineSize("WWWWWWWWWWWWWW", "", true, 36, 16, 5); got != 16 {
+	if got := fitSingleLineSize("WWWWWWWWWWWWWW", "", 36, 16, 5); got != 16 {
 		t.Errorf("impossible fit floors at min, got %g", got)
 	}
 }

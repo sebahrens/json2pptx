@@ -437,9 +437,7 @@ func TestTimelineChart_RowAssignment(t *testing.T) {
 		},
 	}
 
-	dateRange := chart.calculateDateRange(TimelineData{Activities: activities})
-	plotArea := chart.config.PlotArea()
-	rows := chart.assignRows(activities, dateRange, plotArea)
+	rows := chart.assignRows(activities)
 
 	// Task 1 and 2 should be on different rows (they overlap)
 	if rows[0] == rows[1] {

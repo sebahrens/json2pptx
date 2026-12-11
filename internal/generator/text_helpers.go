@@ -429,14 +429,15 @@ func estimateWordWrapLines(text string, charsPerLine int) int {
 	return lines
 }
 
-// truncateTextToMaxLines truncates text to fit within maxLines at the given
+// truncateTextToMaxLines truncates text to fit within maxSubtitleLines at the given
 // font size and placeholder width, appending an ellipsis if truncation occurs.
 // Uses textfit.MeasureRun for font-metric-aware measurement when fontName is
 // available; falls back to the legacy avgCharRatio heuristic when font metrics
 // cannot be resolved (e.g. missing font cache).
 // Returns the original text unchanged if it already fits.
-func truncateTextToMaxLines(text string, widthEMU int64, fontSizeHPt int, maxLines int, fontName string) string {
-	if text == "" || widthEMU <= 0 || fontSizeHPt <= 0 || maxLines <= 0 {
+func truncateTextToMaxLines(text string, widthEMU int64, fontSizeHPt int, fontName string) string {
+	const maxLines = maxSubtitleLines
+	if text == "" || widthEMU <= 0 || fontSizeHPt <= 0 {
 		return text
 	}
 
@@ -518,27 +519,6 @@ func capLstStyleFontSize(shape *shapeXML, maxSizeHPt int) {
 	// Replace the font size in lstStyle with the capped value
 	replacement := fmt.Sprintf(`sz="%d"`, maxSizeHPt)
 	shape.TextBody.ListStyle.Inner = szRegexp.ReplaceAllString(lstInner, replacement)
-}
-
-// capLstStyleFontSizeIfUnset caps the lstStyle font size only when the layout
-// does NOT explicitly declare one. If the lstStyle already has an explicit sz
-// attribute, the layout designer intentionally chose that size — trust it and
-// let normAutofit handle overflow.
-func capLstStyleFontSizeIfUnset(shape *shapeXML, maxSizeHPt int) {
-	if shape.TextBody == nil || shape.TextBody.ListStyle == nil {
-		return
-	}
-	lstInner := shape.TextBody.ListStyle.Inner
-	if lstInner == "" {
-		return
-	}
-	sz := parseSzAttr(lstInner)
-	if sz > 0 {
-		// Layout explicitly declares a font size — trust it.
-		// normAutofit will handle overflow at the declared size.
-		return
-	}
-	// No explicit sz: nothing to cap (inherited from master at render time).
 }
 
 // minSectionTitleFontForHeight returns the minimum font size (in hundredths of a

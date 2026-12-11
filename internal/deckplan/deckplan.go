@@ -486,7 +486,7 @@ func outlineSlides(reg *patterns.Registry, o *briefOutline, brief string, budget
 	slides := []Slide{{
 		NarrativeRole: "opening",
 		Layout:        LayoutTitle,
-		ContentSeed:   contentSeedForRole("opening", o.rest, 0, 0),
+		ContentSeed:   contentSeedForRole("opening", o.rest),
 		Rationale:     fmt.Sprintf("opening slide: use the template's %q layout with no pattern", LayoutTitle),
 	}}
 	for i, it := range o.items {
@@ -509,7 +509,7 @@ func outlineSlides(reg *patterns.Registry, o *briefOutline, brief string, budget
 		slides = append(slides, Slide{
 			NarrativeRole: "closing",
 			Layout:        LayoutClosing,
-			ContentSeed:   contentSeedForRole("closing", brief, 0, 0),
+			ContentSeed:   contentSeedForRole("closing", brief),
 			Rationale:     fmt.Sprintf("closing slide: use the template's %q layout with no pattern", LayoutClosing),
 		})
 	default:
@@ -773,7 +773,7 @@ func assignPatterns(reg *patterns.Registry, brief, audience string, roleSlots []
 		slides[i].SlideIndex = i
 		slides[i].NarrativeRole = role
 		slides[i].Layout = layoutForRole(role)
-		slides[i].ContentSeed = contentSeedForRole(role, brief, i, len(roleSlots))
+		slides[i].ContentSeed = contentSeedForRole(role, brief)
 
 		// Title and closing slides use the template's structural layouts;
 		// a pattern there fights the layout's own title/subtitle treatment.
@@ -1088,7 +1088,7 @@ func buildIntent(role, brief string) string {
 }
 
 // contentSeedForRole generates a content hint based on the role and position.
-func contentSeedForRole(role, brief string, idx, total int) string {
+func contentSeedForRole(role, brief string) string {
 	switch role {
 	case "opening":
 		return "Title and context: " + truncateSeed(normalizeBriefForSeed(brief), 80)
@@ -1112,7 +1112,7 @@ func contentSeedForRole(role, brief string, idx, total int) string {
 
 // genericFallbackBonus ranks the patterns that can set any statement ahead of
 // the ones whose shape says something (tiers, phases, a process): with nothing
-// in the brief matching a pattern, equal taxonomy scores used to hand a plain
+// in the brief matching a pattern, equal taxonomy scores would hand a plain
 // statement such as "Attrition fell" to arch-stack, the first name in registry
 // order.
 var genericFallbackBonus = map[string]float64{"card-grid": 0.2, "labeled-rows": 0.1}
@@ -1182,10 +1182,9 @@ func fallbackPattern(role string, patternList []patInfo, used []string, brief st
 // enforceRhythm applies rhythm rules: break runs of 3+, cap emphasis and cap
 // pattern-family repeats.
 //
-// There is no emphasis quota. The planner used to rewrite every ~5th slide to
-// stat-hero or pull-quote seeded "Standout metric or memorable takeaway"
-// whatever the brief said, which put a pull-quote from nobody into a QBR
-// (go-slide-creator-kod2i). An emphasis slide is now planned only when the
+// There is no emphasis quota: rewriting every ~5th slide to stat-hero or
+// pull-quote whatever the brief said would put a pull-quote from nobody into a
+// QBR (go-slide-creator-kod2i). An emphasis slide is planned only when the
 // brief carries its number or quote (see gateBriefRoles).
 func enforceRhythm(reg *patterns.Registry, slides []Slide, brief string) []Slide {
 	// Pass 1: Break pattern runs of 3+.
@@ -1394,7 +1393,7 @@ func capEmphasis(reg *patterns.Registry, slides []Slide, brief string) []Slide {
 		old := slides[i].RecommendedPattern
 		if slides[i].NarrativeRole == "emphasis" {
 			slides[i].NarrativeRole = "evidence"
-			slides[i].ContentSeed = contentSeedForRole("evidence", brief, i, len(slides))
+			slides[i].ContentSeed = contentSeedForRole("evidence", brief)
 		}
 		slides[i].RecommendedPattern = nonEmphasisReplacement(reg, slides, i)
 		slides[i].Rationale = fmt.Sprintf("emphasis cap: %q demoted — at most %d emphasis slides (stat-hero / pull-quote / kpi-inline) per %d-slide deck", old, limit, len(slides))

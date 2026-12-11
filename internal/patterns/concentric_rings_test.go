@@ -26,9 +26,9 @@ func crValues(n int) *ConcentricRingsValues {
 }
 
 // crThemeCtx is a midnight-blue-like theme with the accents the styling
-// tests address, in the given content area (points; 0 = the default area).
-func crThemeCtx(w, h float64) ExpandContext {
-	ctx := areaCtx(w, h)
+// tests address, in the default content area.
+func crThemeCtx() ExpandContext {
+	ctx := areaCtx(0, 0)
 	ctx.Theme = types.ThemeInfo{Colors: []types.ThemeColor{
 		{Name: "dk1", RGB: "#000000"},
 		{Name: "lt1", RGB: "#FFFFFF"},
@@ -414,7 +414,7 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 		t.Errorf("tint ladder = %v, want Lighter 90 / 80 / 68 / 56 / 44%%", crTintLadder)
 	}
 	for m := crMinLayers; m <= crMaxLayers; m++ {
-		ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(0, 0), crValues(m), nil))
+		ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(), crValues(m), nil))
 		rings := layersNamed(ring, "ring-")
 		solid, prev := 0, 0
 		for i, l := range rings { // outermost first
@@ -445,7 +445,7 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 	// the accent ink and every other label stays dk1.
 	v := crValues(4)
 	v.Highlight = 3
-	grid := mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(0, 0), v, &ConcentricRingsOverrides{Accent: "accent3"})
+	grid := mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(), v, &ConcentricRingsOverrides{Accent: "accent3"})
 	ring, ladder := crParts(t, grid)
 	for _, l := range layersNamed(ring, "ring-") {
 		tone := crFillOf(t, l)
@@ -470,7 +470,7 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 	// alternate and progressive paint every ring the accent of its index.
 	for _, base := range []string{"accent1", "accent3"} {
 		for _, mode := range []string{CellAccentUniform, CellAccentAlternate, CellAccentProgressive} {
-			ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(0, 0), crValues(4), &ConcentricRingsOverrides{Accent: base, CellAccentMode: mode}))
+			ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(), crValues(4), &ConcentricRingsOverrides{Accent: base, CellAccentMode: mode}))
 			for _, l := range layersNamed(ring, "ring-") {
 				var k int
 				if _, err := fmt.Sscanf(l.Name, "ring-%d", &k); err != nil {
@@ -499,7 +499,7 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 
 	// Without an override the accent is the context's default; sizes follow
 	// header_size / body_size; semantic_accent resolves through the theme.
-	ctx := crThemeCtx(0, 0)
+	ctx := crThemeCtx()
 	ctx.Theme.SemanticAccents = map[string]string{"positive": "accent6"}
 	grid = mustExpandTypedRaw(t, &concentricRings{}, ctx, crValues(3), &ConcentricRingsOverrides{SemanticAccent: "positive", HeaderSize: 16, BodySize: 13})
 	raw, _ = json.Marshal(grid)
@@ -531,8 +531,8 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 // A leader crosses every ring outside its own; each piece and each dot takes
 // the ink that reads on the fill under it, on any template.
 func TestConcentricRingsInkMeasuredPerTint(t *testing.T) {
-	themes := map[string]ExpandContext{"navy accent": crThemeCtx(0, 0)}
-	pale := crThemeCtx(0, 0)
+	themes := map[string]ExpandContext{"navy accent": crThemeCtx()}
+	pale := crThemeCtx()
 	pale.Theme.Colors = append([]types.ThemeColor(nil), pale.Theme.Colors...)
 	for i, c := range pale.Theme.Colors {
 		if c.Name == "accent1" {

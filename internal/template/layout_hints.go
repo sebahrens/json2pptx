@@ -27,6 +27,20 @@ func validateLayoutHintsAgainstLayouts(metadata *types.TemplateMetadata, layouts
 		result.addError(diagnostics.CodeTemplateLayoutHintInvalid, fmt.Sprintf(format, args...))
 	}
 
+	targets := resolveHintTargets(keys, layouts, fail)
+	aliasOwner := validateHintAliases(metadata, keys, targets, fail)
+
+	for _, key := range keys {
+		hint := metadata.LayoutHints[key]
+		validateHintSlots(key, hint, targets[key], layouts, fail)
+		validateHintSelectionAndVariant(key, hint, fail)
+	}
+
+	validateHintFamilies(metadata, keys, targets, layouts, aliasOwner, fail)
+}
+
+// resolveHintTargets maps each hint key to the layout indexes it addresses.
+func resolveHintTargets(keys []string, layouts []types.LayoutMetadata, fail func(string, ...any)) map[string][]int {
 	// Resolve each key to the layouts it addresses, independently of the other
 	// keys. Two keys addressing one layout (an ID and its display name) are
 	// ambiguous: ApplyMetadataHints would take only one of them.
@@ -49,8 +63,12 @@ func validateLayoutHintsAgainstLayouts(metadata *types.TemplateMetadata, layouts
 				key, layout.FormatLayoutNames(layouts))
 		}
 	}
+	return targets
+}
 
-	// Aliases: unique, and never a canonical id, slideLayoutN id or portable alias.
+// validateHintAliases checks that aliases are unique and never a canonical id,
+// and returns the alias -> owning key map.
+func validateHintAliases(metadata *types.TemplateMetadata, keys []string, targets map[string][]int, fail func(string, ...any)) map[string]string {
 	aliasOwner := make(map[string]string)
 	for _, key := range keys {
 		hint := metadata.LayoutHints[key]
@@ -74,33 +92,30 @@ func validateLayoutHintsAgainstLayouts(metadata *types.TemplateMetadata, layouts
 			}
 		}
 	}
+	return aliasOwner
+}
 
-	for _, key := range keys {
-		hint := metadata.LayoutHints[key]
-		validateHintSlots(key, hint, targets[key], layouts, fail)
-		switch hint.Selection {
-		case "", types.LayoutSelectionAuto, types.LayoutSelectionExplicitOnly, types.LayoutSelectionNever:
+func validateHintSelectionAndVariant(key string, hint types.LayoutHint, fail func(string, ...any)) {
+	switch hint.Selection {
+	case "", types.LayoutSelectionAuto, types.LayoutSelectionExplicitOnly, types.LayoutSelectionNever:
+	default:
+		fail("layout %q has invalid selection %q (use auto, explicit-only or never)", key, hint.Selection)
+	}
+	if v := hint.Variant; v != nil {
+		switch v.Tone {
+		case "", "light", "dark":
 		default:
-			fail("layout %q has invalid selection %q (use auto, explicit-only or never)", key, hint.Selection)
+			fail("layout %q has invalid variant.tone %q (use light or dark)", key, v.Tone)
 		}
-		if v := hint.Variant; v != nil {
-			switch v.Tone {
-			case "", "light", "dark":
-			default:
-				fail("layout %q has invalid variant.tone %q (use light or dark)", key, v.Tone)
-			}
-			switch v.Image {
-			case "", "none", "left", "right", "full":
-			default:
-				fail("layout %q has invalid variant.image %q (use none, left, right or full)", key, v.Image)
-			}
-			if v.Count < 0 {
-				fail("layout %q has invalid variant.count: %d (must be non-negative)", key, v.Count)
-			}
+		switch v.Image {
+		case "", "none", "left", "right", "full":
+		default:
+			fail("layout %q has invalid variant.image %q (use none, left, right or full)", key, v.Image)
+		}
+		if v.Count < 0 {
+			fail("layout %q has invalid variant.count: %d (must be non-negative)", key, v.Count)
 		}
 	}
-
-	validateHintFamilies(metadata, keys, targets, layouts, aliasOwner, fail)
 }
 
 func validateHintSlots(key string, hint types.LayoutHint, target []int, layouts []types.LayoutMetadata, fail func(string, ...any)) {
@@ -164,6 +179,14 @@ func validateHintFamilies(metadata *types.TemplateMetadata, keys []string, targe
 		return "", false
 	}
 
+	parent := variantParents(metadata, keys, resolve, fail)
+	checkVariantCycles(keys, parent, fail)
+	checkFamilyBases(metadata, keys, fail)
+}
+
+// variantParents resolves every variant_of to its base key, reporting
+// unresolved, self-referential and cross-family references.
+func variantParents(metadata *types.TemplateMetadata, keys []string, resolve func(string) (string, bool), fail func(string, ...any)) map[string]string {
 	parent := make(map[string]string)
 	for _, key := range keys {
 		hint := metadata.LayoutHints[key]
@@ -184,6 +207,11 @@ func validateHintFamilies(metadata *types.TemplateMetadata, keys []string, targe
 			fail("layout %q (family %q) is a variant of %q in family %q", key, hint.Family, base, bh.Family)
 		}
 	}
+	return parent
+}
+
+// checkVariantCycles reports every key whose variant_of chain loops.
+func checkVariantCycles(keys []string, parent map[string]string, fail func(string, ...any)) {
 	for _, key := range keys {
 		seen := map[string]bool{key: true}
 		for cur := parent[key]; cur != ""; cur = parent[cur] {
@@ -194,7 +222,10 @@ func validateHintFamilies(metadata *types.TemplateMetadata, keys []string, targe
 			seen[cur] = true
 		}
 	}
+}
 
+// checkFamilyBases reports families whose members all declare variant_of.
+func checkFamilyBases(metadata *types.TemplateMetadata, keys []string, fail func(string, ...any)) {
 	// A family needs at least one base: a member that is not a variant.
 	families := make(map[string]bool) // family -> has a base
 	for _, key := range keys {

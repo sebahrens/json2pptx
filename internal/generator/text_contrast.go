@@ -504,11 +504,10 @@ const defaultBodyTextPt = 12.0
 // contrastThresholdFor returns the WCAG AA contrast ratio a run of the given
 // size must meet: 3:1 only for genuinely large text, 4.5:1 otherwise.
 //
-// The contrast pass used to fix every foreground to 3:1 on the stated
-// assumption that "presentation text is almost always >= 18pt or >= 14pt
-// bold". That is false for the 11pt supporting line a card carries, so swaps
-// landed at exactly ratio 3.0 and the rendered text was barely visible
-// grey-on-grey (go-slide-creator-9ux4).
+// Fixing every foreground to 3:1 on the assumption that "presentation text is
+// almost always >= 18pt or >= 14pt bold" is false for the 11pt supporting line
+// a card carries: swaps land at exactly ratio 3.0 and the rendered text is
+// barely visible grey-on-grey (go-slide-creator-9ux4).
 func contrastThresholdFor(textPt float64, bold bool) float64 {
 	if textPt <= 0 {
 		textPt = defaultBodyTextPt

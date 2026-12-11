@@ -143,11 +143,11 @@ type TableStyleInput struct {
 
 // ConditionalFormatInput represents a conditional formatting rule for a cell.
 //
-// Threshold is deliberately untyped. It used to be a float64, so the natural
-// RAG rule {"rule":"equals","threshold":"On track"} aborted the WHOLE deck at
-// parse time with a Go type error that named the wrong struct and pointed at
-// no path (go-slide-creator-6hlu). Whatever JSON the author wrote is kept here
-// and interpreted per rule.
+// Threshold is deliberately untyped: a float64 would abort the WHOLE deck at
+// parse time on the natural RAG rule {"rule":"equals","threshold":"On track"},
+// with a Go type error that names the wrong struct and no path
+// (go-slide-creator-6hlu). Whatever JSON the author wrote is kept here and
+// interpreted per rule.
 type ConditionalFormatInput struct {
 	Rule      string          `json:"rule"`
 	Threshold json.RawMessage `json:"threshold,omitempty"`
@@ -198,7 +198,7 @@ func (t *TableInput) LogicalRowCount() int {
 
 // commaListWrapChars is the cell length from which a comma-separated list
 // is counted as one logical row per item: a shorter list ("size, growth,
-// segments") sits on one line of a 12pt column and used to be refused as
+// segments") sits on one line of a 12pt column and is not refused as
 // three rows (go-slide-creator-plg7r). Longer lists wrap item by item.
 const commaListWrapChars = 48
 

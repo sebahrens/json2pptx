@@ -16,7 +16,7 @@ func testImage(w, h int, seed uint8) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
 	for y := 0; y < h; y++ {
 		for x := 0; x < w; x++ {
-			img.Set(x, y, color.RGBA{R: uint8(x) + seed, G: uint8(y), B: seed, A: 255}) //nolint:gosec // test pattern
+			img.Set(x, y, color.RGBA{R: uint8(x) + seed, G: uint8(y), B: seed, A: 255})
 		}
 	}
 	return img
@@ -43,7 +43,7 @@ func withChunks(t *testing.T, data []byte, chunks ...[2]string) []byte {
 	out.Write(data[:ihdrEnd])
 	for _, c := range chunks {
 		var hdr [4]byte
-		binary.BigEndian.PutUint32(hdr[:], uint32(len(c[1]))) //nolint:gosec // test data
+		binary.BigEndian.PutUint32(hdr[:], uint32(len(c[1])))
 		out.Write(hdr[:])
 		body := append([]byte(c[0]), c[1]...)
 		out.Write(body)
@@ -93,7 +93,7 @@ func TestSum_IgnoresEncoding(t *testing.T) {
 	rgba := image.NewRGBA(p.Rect)
 	for y := 0; y < 5; y++ {
 		for x := 0; x < 9; x++ {
-			i := uint8((x + y) % 3) //nolint:gosec // test pattern
+			i := uint8((x + y) % 3)
 			p.SetColorIndex(x, y, i)
 			rgba.Set(x, y, p.At(x, y))
 		}

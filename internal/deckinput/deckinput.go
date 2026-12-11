@@ -436,7 +436,7 @@ func (c *ContentInput) UsesLegacyValue() bool {
 // Priority: typed field > legacy Value json.RawMessage.
 // Returns (value, error). A nil value with nil error signals
 // that the caller should use the legacy decode path.
-func (c *ContentInput) ResolveValue() (any, error) { //nolint:gocognit,gocyclo
+func (c *ContentInput) ResolveValue() (any, error) { //nolint:gocognit,gocyclo // one flat case per content type, each decoding its own shape
 	switch c.Type {
 	case "text":
 		if c.TextValue != nil {

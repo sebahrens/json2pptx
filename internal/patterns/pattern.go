@@ -189,7 +189,7 @@ func (c ExpandContext) ResolveAccent(accent, semanticAccent string) string {
 	}
 	switch c.AccentStrategy {
 	case AccentStrategyRotate:
-		chosen, _, _ := c.rotatedAccent()
+		chosen, _ := c.rotatedAccent()
 		return chosen
 	case AccentStrategySectionKeyed:
 		return AccentForStrategy(c.AccentStrategy, c.SlideIndex, c.SectionIndex)

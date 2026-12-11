@@ -238,13 +238,6 @@ const ptToMM = 0.3528
 // mmToPt converts millimeters to points
 const mmToPt = 2.8346
 
-// fontSizePxRe matches font-size values with px units in CSS font declarations.
-// The canvas library outputs font sizes in mm but labels them as "px". We replace
-// "px" with "mm" so font sizes are in the same coordinate space as the viewBox
-// (which uses mm). This ensures correct rendering when SVGs are opened standalone
-// or used for PNG rasterization via the canvas library.
-var fontSizePxRe = regexp.MustCompile(`(\d+\.?\d*)px(\s)`)
-
 // svgViewportMMRe matches mm-based viewport dimensions in the SVG root element.
 // Used by scaleSVGToPixelCoordsSafe to convert to pixel-based viewport.
 var svgViewportMMRe = regexp.MustCompile(`width="[0-9.]+mm" height="[0-9.]+mm"`)
@@ -897,7 +890,7 @@ func (b *SVGBuilder) DrawPolyline(points []Point) *SVGBuilder {
 	p.MoveTo(first.X*ptToMM, (b.height-first.Y)*ptToMM)
 
 	for i := 1; i < len(points); i++ {
-		pt := points[i] //nolint:gosec // G602: i is bounded by len(points)
+		pt := points[i]
 		p.LineTo(pt.X*ptToMM, (b.height-pt.Y)*ptToMM)
 	}
 

@@ -245,7 +245,6 @@ type OutputContext struct {
 }
 
 // singlePassContext holds all state needed for single-pass ZIP generation.
-// This consolidates what was previously done in 3 separate passes.
 //
 // The struct embeds focused sub-contexts to maintain single responsibility:
 //   - ZipContext: ZIP I/O operations

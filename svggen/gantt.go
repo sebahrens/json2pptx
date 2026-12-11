@@ -262,7 +262,7 @@ func (gc *GanttChart) Draw(data GanttData) error {
 
 	// Draw swimlane backgrounds
 	if len(swimlanes) > 0 {
-		gc.drawSwimlaneBackgrounds(rows, swimlanes, plotArea, chartArea)
+		gc.drawSwimlaneBackgrounds(rows, swimlanes, plotArea)
 	}
 
 	// Draw grid
@@ -1042,7 +1042,7 @@ func (gc *GanttChart) autoSizeLabelWidth(rows []ganttRow, plotArea Rect, style *
 }
 
 // drawSwimlaneBackgrounds draws alternating background bands for swimlanes.
-func (gc *GanttChart) drawSwimlaneBackgrounds(rows []ganttRow, swimlanes []string, plotArea, chartArea Rect) {
+func (gc *GanttChart) drawSwimlaneBackgrounds(rows []ganttRow, swimlanes []string, plotArea Rect) {
 	b := gc.builder
 
 	for si, swimlane := range swimlanes {
@@ -1532,7 +1532,7 @@ func parseGanttTask(raw any, index int) GanttTask {
 	if progress, ok := toFloat64(m["progress"]); ok {
 		task.Progress = progress
 	}
-	optColorPtr(m, "color", &task.Color)
+	optColorPtr(m, &task.Color)
 
 	// Parse dates
 	task.StartDate = mapDateField(m, "start", "start_date")
@@ -1596,7 +1596,7 @@ func parseGanttMilestone(raw any, index int) GanttMilestone {
 			ms.Date = t
 		}
 	}
-	optColorPtr(m, "color", &ms.Color)
+	optColorPtr(m, &ms.Color)
 	optFirstStr(m, &ms.Swimlane, "swimlane", "team")
 
 	return ms

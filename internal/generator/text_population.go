@@ -211,10 +211,6 @@ func setTextParagraph(shape *shapeXML, placeholderID string, value interface{}, 
 	stripLstStyleBold(shape)
 	stripLstStyleCaps(shape)
 
-	// Cap ordinary text only when the layout doesn't explicitly declare a size.
-	if maxFontSizeHPt > 0 {
-		capLstStyleFontSizeIfUnset(shape, maxFontSizeHPt)
-	}
 	if classifyShapeRole(shape) != RoleDisclosure {
 		floorLstStyleFontSize(shape, 1200) // 12pt min for ordinary text
 	}
@@ -338,7 +334,7 @@ func setTitleSlideTitle(shape *shapeXML, placeholderID string, value interface{}
 		if fontSizeHPt == 0 {
 			fontSizeHPt = 2400 // 24pt typical subtitle default
 		}
-		truncated := truncateTextToMaxLines(text, widthEMU, fontSizeHPt, maxSubtitleLines, themeFontName)
+		truncated := truncateTextToMaxLines(text, widthEMU, fontSizeHPt, themeFontName)
 		if truncated != text {
 			slog.Info("truncated long title-slide subtitle to fit max lines",
 				slog.String("placeholder", placeholderID),
@@ -504,11 +500,6 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 	stripLstStyleBold(shape)
 	stripLstStyleCaps(shape)
 
-	// Cap font sizes only when the layout doesn't explicitly declare one.
-	// If lstStyle has an explicit sz, the layout designer intentionally chose that size;
-	// normAutofit handles overflow.
-	capLstStyleFontSizeIfUnset(shape, 2400) // 24pt max for body text
-
 	// Set a minimum base font size so normAutofit scaling doesn't produce
 	// illegibly small text. Dense lists (12+) use 10pt floor instead of 12pt
 	// to give the autofit algorithm more room, while keeping the effective
@@ -643,9 +634,6 @@ func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value in
 	stripLstStyleBold(shape)
 	stripLstStyleCaps(shape)
 
-	// Cap font sizes only when the layout doesn't explicitly declare one.
-	capLstStyleFontSizeIfUnset(shape, 2400) // 24pt max for body text
-
 	// Set a minimum base font size for dense lists (see setBulletParagraphs).
 	totalBullets := len(content.Bullets)
 	if totalBullets >= 12 {
@@ -742,8 +730,7 @@ func setBodyAndLeadParagraphs(shape *shapeXML, placeholderID string, value inter
 	stripLstStyleBold(shape)
 	stripLstStyleCaps(shape)
 
-	// Cap to 24pt max and 12pt floor
-	capLstStyleFontSizeIfUnset(shape, 2400)
+	// 12pt floor
 	floorLstStyleFontSize(shape, 1200)
 
 	// Replace spAutoFit with normAutofit
@@ -844,9 +831,7 @@ func setBulletGroupsParagraphs(shape *shapeXML, placeholderID string, value inte
 	stripLstStyleBold(shape)
 	stripLstStyleCaps(shape)
 
-	// Cap font sizes only when the layout doesn't explicitly declare one.
-	capLstStyleFontSizeIfUnset(shape, 2400) // 24pt max for body text
-	floorLstStyleFontSize(shape, 1200)      // 12pt min
+	floorLstStyleFontSize(shape, 1200) // 12pt min
 
 	// Replace spAutoFit (grow-box-to-fit-text) with nothing so normAutofit can be applied.
 	replaceSpAutoFitWithNorm(shape)

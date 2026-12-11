@@ -29,7 +29,7 @@ func imageAssetProblem(path string, allowedPaths []string) string {
 	if info.IsDir() {
 		return "path is a directory, not an image file"
 	}
-	f, err := os.Open(path) //nolint:gosec // path validated above
+	f, err := os.Open(path)
 	if err != nil {
 		return "file is not readable"
 	}

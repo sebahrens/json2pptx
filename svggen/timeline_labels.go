@@ -11,10 +11,9 @@ import (
 
 // Event-label layout for the timeline (go-slide-creator-ze6qs).
 //
-// Labels drawn above or below their marker used to be fitted one at a time
-// against half the distance to the neighbouring marker, shrunk to one shared
-// size and then cut with an ellipsis — "Frontend D…" beside an empty canvas.
-// The plan here places whole labels instead: on one line above the markers,
+// Labels are not fitted one at a time against half the distance to the
+// neighbouring marker and cut with an ellipsis ("Frontend D…" beside an empty
+// canvas). The plan here places whole labels: on one line above the markers,
 // then staggered above / below, then wrapped onto two lines, then at a smaller
 // shared size, and only when every one of those fails is a label shortened,
 // which is reported at a severity that blocks a clean render.

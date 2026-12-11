@@ -47,10 +47,7 @@ func houseBoxes(xml string) map[string][4]int64 {
 // accent with neutral pillar surfaces, and takes the placeholder's height
 // instead of its top third.
 func TestHouseRoofIsAReadableGable(t *testing.T) {
-	panels, meta, err := parseHouseDiagramNativeData(houseTestData())
-	if err != nil {
-		t.Fatal(err)
-	}
+	panels, meta := parseHouseDiagramNativeData(houseTestData())
 	placeholder := types.BoundingBox{X: 838200, Y: 1825625, Width: 10515600, Height: 4351338}
 	bounds, _ := fitNativeFrameworkAt("house_diagram", placeholder, panels, meta, "Arial", nativeDiagramSite{})
 	xml := generateHouseDiagramGroupXML(panels, bounds, 100, meta, nativeDiagramEnv{fontName: "Arial"})
@@ -105,10 +102,7 @@ func TestHouseRoofIsAReadableGable(t *testing.T) {
 // pattern draw the same content through one builder — same rows, geometry,
 // fills and text.
 func TestHouseDiagramMatchesTheStrategyHousePattern(t *testing.T) {
-	panels, meta, err := parseHouseDiagramNativeData(houseTestData())
-	if err != nil {
-		t.Fatal(err)
-	}
+	panels, meta := parseHouseDiagramNativeData(houseTestData())
 	bounds := types.BoundingBox{Width: 10515600, Height: 4351338}
 	native, err := layoutHouse(panels, meta, bounds, nativeDiagramEnv{})
 	if err != nil {

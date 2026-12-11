@@ -833,7 +833,7 @@ func TestOrgChart_NodesWithinSVGBounds(t *testing.T) {
 			plotArea.H -= headerHeight
 
 			chart.scaleToFit(root, plotArea)
-			chart.positionNodes(root, plotArea.X+plotArea.W/2, plotArea.Y+chart.config.NodeHeight/2, plotArea)
+			chart.positionNodes(root, plotArea.X+plotArea.W/2, plotArea.Y+chart.config.NodeHeight/2)
 			chart.clampToPlotArea(root, plotArea)
 
 			// Verify all nodes are within bounds.
@@ -891,7 +891,7 @@ func TestOrgChart_TextCollision10Plus(t *testing.T) {
 	plotArea.H -= headerHeight
 
 	chart.scaleToFit(root, plotArea)
-	chart.positionNodes(root, plotArea.X+plotArea.W/2, plotArea.Y+chart.config.NodeHeight/2, plotArea)
+	chart.positionNodes(root, plotArea.X+plotArea.W/2, plotArea.Y+chart.config.NodeHeight/2)
 	chart.clampToPlotArea(root, plotArea)
 
 	// Collect all nodes at each depth level.

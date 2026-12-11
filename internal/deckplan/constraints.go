@@ -11,10 +11,9 @@ import (
 //
 // A brief mixes what the deck must say with how the deck must be built:
 // "Board deck on our Q3 results, 9-10 slides", "use the warm-coral template",
-// "audience: investors". The fact extractor used to read the second kind as
-// content, so "9-10 slides" landed on a KPI card as a fact. Instructions about
-// the deck itself are now lifted out of the brief before any fact is read and
-// reported as constraints; the planner acts on the ones it can (the slide
+// "audience: investors". Read as content, "9-10 slides" would land on a KPI
+// card as a fact, so instructions about the deck itself are lifted out of the
+// brief before any fact is read and reported as constraints; the planner acts on the ones it can (the slide
 // count sets the budget when the caller passed none, the audience fills
 // meta.audience, a request for an agenda or dividers permits them in a short
 // deck).

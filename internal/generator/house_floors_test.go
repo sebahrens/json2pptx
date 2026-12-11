@@ -46,7 +46,7 @@ func TestHouseFloorsDocumentedShapeRendersEverything(t *testing.T) {
 	if !(pillars[1] < band[1] && band[1] < cells[1] && cells[1] < foundation[1]) {
 		t.Errorf("levels out of order: pillars y=%d, band y=%d, cells y=%d, foundation y=%d", pillars[1], band[1], cells[1], foundation[1])
 	}
-	bandW, cellW := band[2], cells[2] //nolint:gosec // G602 false positive: [4]int64 indexed by a constant
+	bandW, cellW := band[2], cells[2]
 	if bandW != 10515600 || cellW >= bandW/2 {
 		t.Errorf("band is %d wide and a cell %d: want a full-width band over a row of three cells", bandW, cellW)
 	}

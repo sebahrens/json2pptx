@@ -50,10 +50,7 @@ func TestParseHouseDiagramNativeData_ClassicSections(t *testing.T) {
 		"foundation": "Core Values",
 	}
 
-	panels, meta, err := parseHouseDiagramNativeData(data)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
+	panels, meta := parseHouseDiagramNativeData(data)
 
 	// roof + 3 pillars + foundation = 5 panels
 	if len(panels) != 5 {
@@ -104,10 +101,7 @@ func TestParseHouseDiagramNativeData_MultiFloor(t *testing.T) {
 		"foundation": "Values",
 	}
 
-	panels, meta, err := parseHouseDiagramNativeData(data)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
+	panels, meta := parseHouseDiagramNativeData(data)
 
 	// roof + 1 single + 2 parallel + 1 single + foundation = 6
 	if len(panels) != 6 {
@@ -136,10 +130,7 @@ func TestParseHouseDiagramNativeData_RoofMapFormat(t *testing.T) {
 		"foundation": map[string]any{"label": "Found Label"},
 	}
 
-	panels, meta, err := parseHouseDiagramNativeData(data)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
+	panels, meta := parseHouseDiagramNativeData(data)
 
 	if meta.roofLabel != "Roof Label" {
 		t.Errorf("roof label = %q, want %q", meta.roofLabel, "Roof Label")
@@ -159,10 +150,7 @@ func TestParseHouseDiagramNativeData_OuterElements(t *testing.T) {
 		"foundation":     "Base",
 	}
 
-	panels, meta, err := parseHouseDiagramNativeData(data)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
+	panels, meta := parseHouseDiagramNativeData(data)
 
 	if meta.roofLabel != "Center" {
 		t.Errorf("roof label = %q, want %q", meta.roofLabel, "Center")
@@ -174,10 +162,7 @@ func TestParseHouseDiagramNativeData_OuterElements(t *testing.T) {
 
 func TestParseHouseDiagramNativeData_EmptyData(t *testing.T) {
 	data := map[string]any{}
-	panels, _, err := parseHouseDiagramNativeData(data)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
+	panels, _ := parseHouseDiagramNativeData(data)
 	// Should still have roof + foundation (both empty labels)
 	if len(panels) != 2 {
 		t.Errorf("got %d panels, want 2 (empty roof + foundation)", len(panels))

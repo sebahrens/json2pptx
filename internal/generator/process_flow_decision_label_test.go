@@ -38,7 +38,7 @@ func TestProcessFlowDecisionLabelNeverBreaksInsideAWord(t *testing.T) {
 		{Width: 7315200, Height: 3200400},  // narrow frame
 	} {
 		layout := computeProcessFlowLayout(steps, conns, bounds, "horizontal", "Arial")
-		shape := pfGenerateStepShape(steps[2], layout.steps[2], 3, len(steps), "Arial")
+		shape := pfGenerateStepShape(steps[2], layout.steps[2], 3, "Arial")
 		if shape.Text.Wrap != "none" {
 			t.Errorf("%v: decision wrap = %q, want none", bounds, shape.Text.Wrap)
 		}
@@ -111,7 +111,7 @@ func TestProcessFlowEdgeLabelSitsAboveTheConnector(t *testing.T) {
 		t.Errorf("label %+v touches a step (src %+v tgt %+v)", label, srcRect, tgtRect)
 	}
 
-	shape := pfGenerateStepShape(steps[2], src, 3, len(steps), "Arial")
+	shape := pfGenerateStepShape(steps[2], src, 3, "Arial")
 	xml := string(pfGenerateConnLabel(9, shape, pptx.ShapeOptions{Bounds: tgtRect}, "Yes", "horizontal", "Arial"))
 	if !strings.Contains(xml, `<a:schemeClr val="bg1"/>`) {
 		t.Error("edge label has no background knock-out fill")

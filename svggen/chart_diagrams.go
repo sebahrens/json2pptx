@@ -48,11 +48,9 @@ func applyCartesianBase(cfg *ChartConfig, req *RequestEnvelope, builder *SVGBuil
 // internal/tokens.Chart* via DefaultChartConfig and the legend gates in chart
 // Draw methods, so a nil override never changes behaviour.
 //
-// style.show_legend: true used to disable direct labels and nothing else, so on
-// a single-series chart — where the legend is suppressed by default — it did
-// nothing at all, and the only working knob was the differently-named
-// chart_style.show_single_series_legend (go-slide-creator-z72f). An explicit
-// show_legend now means what it says on every chart.
+// An explicit show_legend means what it says on every chart, including a
+// single-series chart where the legend is suppressed by default, rather than
+// only disabling direct labels (go-slide-creator-z72f).
 func applyChartStyleOverrides(cfg *ChartConfig, style StyleSpec) {
 	if cfg == nil {
 		return
@@ -349,10 +347,7 @@ func (d *PieChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, 
 // drawPieVariant draws a pie or donut chart from a request; the two differ
 // only in their default config and the name in the error.
 func drawPieVariant(builder *SVGBuilder, req *RequestEnvelope, defaults func(width, height float64) PieChartConfig, name string) error {
-	chartData, err := extractPieChartData(req)
-	if err != nil {
-		return err
-	}
+	chartData := extractPieChartData(req)
 	if err := preparePieData(req, &chartData); err != nil {
 		return err
 	}
@@ -605,7 +600,7 @@ func (d *ScatterChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuild
 // Format 2 is produced by ChartSpec.ToDiagramSpec() when converting
 // map[string]float64 data into scatter chart format.
 //
-//nolint:gocognit,gocyclo // complex chart rendering logic
+//nolint:gocognit // complex chart rendering logic
 func extractScatterChartData(req *RequestEnvelope) (ChartData, error) {
 	data := req.Data
 	chartData := ChartData{
@@ -796,9 +791,8 @@ func applyStyleToBuilder(builder *SVGBuilder, style StyleSpec) {
 	// Apply the full StyleSpec → StyleGuide conversion which handles
 	// ThemeColors (template palette), named palettes, custom color arrays,
 	// font family, background, and surface colors.
-	// Previously this only handled explicit Palette arrays and missed ThemeColors
-	// entirely, causing all charts to render with the default Tableau 10 palette
-	// regardless of the template's theme.
+	// Handling only explicit Palette arrays would miss ThemeColors and render
+	// every chart in the default Tableau 10 palette regardless of the theme.
 	guide := StyleGuideFromSpec(style)
 	builder.SetStyleGuide(guide)
 
@@ -1022,7 +1016,7 @@ func extractAnnotations(data map[string]any) []Annotation {
 		}
 		opt(m, "label", &ann.Label)
 		opt(m, "style", &ann.Style)
-		optColorPtr(m, "color", &ann.Color)
+		optColorPtr(m, &ann.Color)
 		opt(m, "series", &ann.Series)
 		opt(m, "method", &ann.Method)
 		if x, ok := toFloat64(m["x"]); ok {
@@ -1046,7 +1040,7 @@ func extractDataLabels(data map[string]any) *DataLabelConfig {
 		return nil
 	}
 	// data_labels: true turns labels on with defaults; false leaves them off
-	// (go-slide-creator-csclk.10 — a bool used to be silently ignored).
+	// (go-slide-creator-csclk.10: a bool is honoured, not ignored).
 	if on, isBool := raw.(bool); isBool {
 		if on {
 			return &DataLabelConfig{}
@@ -1100,7 +1094,7 @@ func toInt64Slice(v any) ([]int64, bool) {
 }
 
 // extractPieChartData extracts ChartData for pie/donut charts.
-func extractPieChartData(req *RequestEnvelope) (ChartData, error) {
+func extractPieChartData(req *RequestEnvelope) ChartData {
 	data := req.Data
 	chartData := ChartData{
 		Title:    req.Title,
@@ -1133,7 +1127,7 @@ func extractPieChartData(req *RequestEnvelope) (ChartData, error) {
 		}
 	}
 
-	return chartData, nil
+	return chartData
 }
 
 // toStringSlice attempts to convert an interface{} to []string.
@@ -1642,7 +1636,7 @@ func (d *BubbleChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilde
 
 // extractBubbleChartData extracts ChartData for bubble charts with bubble_values.
 //
-//nolint:gocognit,gocyclo // complex chart rendering logic
+//nolint:gocognit // complex chart rendering logic
 func extractBubbleChartData(req *RequestEnvelope) (ChartData, error) {
 	data := req.Data
 	chartData := ChartData{

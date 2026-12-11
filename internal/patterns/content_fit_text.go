@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // inlineMarkupRe strips inline emphasis tags (<b>…</b>) before measuring.
@@ -165,13 +166,11 @@ func contentCardHeightPt(textHPt, cardWPt float64, hasTopIcon bool) float64 {
 // availPt holds its needs[i] (the written fit of its tallest cell); otherwise
 // it floors each row at its need and shares the slack in proportion, so a
 // crowded row takes height from sparse ones instead of being written shrunk
-// below the readability floor (go-slide-creator-k3eb3). It reports whether the
-// needs fit availPt at all.
-func floorFlexRowsAtNeeds(rows []jsonschema.GridRowInput, needs []float64, availPt float64) bool {
-	total, share := 0.0, availPt/float64(max(len(needs), 1))
+// below the readability floor (go-slide-creator-k3eb3).
+func floorFlexRowsAtNeeds(rows []jsonschema.GridRowInput, needs []float64, availPt float64) {
+	share := availPt / float64(max(len(needs), 1))
 	equalFits := true
 	for _, n := range needs {
-		total += n
 		equalFits = equalFits && n <= share
 	}
 	if !equalFits {
@@ -180,7 +179,6 @@ func floorFlexRowsAtNeeds(rows []jsonschema.GridRowInput, needs []float64, avail
 			rows[i].Flex = math.Ceil(needs[i])
 		}
 	}
-	return total <= availPt+1
 }
 
 // writtenFitHeightPt returns the smallest whole-point shape height, not below
@@ -214,7 +212,7 @@ func writtenFitHeightPt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt, mi
 	}
 	// Measure in the face the writer measures the generated shape in.
 	tb.ThemeFonts = fonts
-	w := int64(widthPt * sizingEMUPerPt)
+	w := int64(widthPt * types.EMUPerPoint)
 	// Start at one line plus the full vertical margin. Below that the writer
 	// clamps the margin of a degenerate shape so one line always "fits"
 	// (pptx.EffectiveTextInsets) — a floor for pills and badges, not a height
@@ -222,11 +220,11 @@ func writtenFitHeightPt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt, mi
 	// area at all.
 	insetsPt := 2 * defaultShapeInsetTBPt
 	if tb.Insets != [4]int64{} {
-		insetsPt = float64(tb.Insets[1]+tb.Insets[3]) / sizingEMUPerPt
+		insetsPt = float64(tb.Insets[1]+tb.Insets[3]) / types.EMUPerPoint
 	}
 	insetsPt += largestRunPt(tb) * contentLineHeight
 	fits := func(h float64) bool {
-		return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: w, CY: int64(h * sizingEMUPerPt)})
+		return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: w, CY: int64(h * types.EMUPerPoint)})
 	}
 	// The fit is monotonic in height: binary-search whole points.
 	lo := math.Ceil(math.Max(minPt, insetsPt))
@@ -273,7 +271,7 @@ func writtenFitsAt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt, heightP
 		return true
 	}
 	tb.ThemeFonts = fonts
-	return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(widthPt * sizingEMUPerPt), CY: int64(heightPt * sizingEMUPerPt)})
+	return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(widthPt * types.EMUPerPoint), CY: int64(heightPt * types.EMUPerPoint)})
 }
 
 // withTextInsets sets all four text insets of a {paragraphs} payload.

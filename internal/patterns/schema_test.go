@@ -437,7 +437,7 @@ func BenchmarkSchemaJSONDirect(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		for _, p := range all {
-			json.Marshal(discoverySchema(p)) //nolint:errcheck
+			json.Marshal(discoverySchema(p))
 		}
 	}
 }

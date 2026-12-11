@@ -57,9 +57,11 @@ var RenderingPackageDirs = []string{
 	"internal/render",
 	"internal/shapegrid",
 	"internal/slidepath",
+	"internal/stencil",
 	"internal/template",
 	"internal/templatepreview",
 	"internal/textcapacity",
+	"internal/textdist",
 	"internal/textfit",
 	"internal/tokens",
 	"internal/types",
@@ -69,6 +71,7 @@ var RenderingPackageDirs = []string{
 	"svggen/fontcache",
 	"svggen/fonts",
 	"svggen/icons",
+	"svggen/internal/textdist",
 	"svggen/raster",
 	"svggen/safeyaml",
 	"templates",
@@ -102,7 +105,7 @@ func RenderingSourceHash(root string) (string, error) {
 	sort.Strings(paths)
 	h := sha256.New()
 	for _, path := range paths {
-		data, err := os.ReadFile(path) //nolint:gosec // scoped repository source inventory
+		data, err := os.ReadFile(path)
 		if err != nil {
 			return "", err
 		}
@@ -125,11 +128,11 @@ func validManifest(data, png []byte, templateHash, layoutID string) bool {
 }
 
 func diskPreviewIsCurrent(templatePath, path, layoutID string, templateHash string) bool {
-	metadata, err := os.ReadFile(filepath.Join(filepath.Dir(path), manifestName)) //nolint:gosec // adjacent preview metadata
+	metadata, err := os.ReadFile(filepath.Join(filepath.Dir(path), manifestName))
 	if err != nil {
 		return false
 	}
-	data, err := os.ReadFile(path) //nolint:gosec // adjacent preview PNG
+	data, err := os.ReadFile(path)
 	if err != nil || !validManifest(metadata, data, templateHash, layoutID) {
 		return false
 	}

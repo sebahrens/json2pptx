@@ -80,7 +80,7 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 	tc.milestoneBand = timelineHasBandMilestones(data.Activities)
 
 	// Assign rows to activities
-	rowAssignments := tc.assignRows(data.Activities, dateRange, plotArea)
+	rowAssignments := tc.assignRows(data.Activities)
 
 	// Label budgets and above/below staggering depend only on x positions,
 	// so they are settled before the vertical layout, which needs to know
@@ -451,7 +451,7 @@ func (tc *TimelineChart) drawHeaderFooter(data TimelineData, headerHeight, foote
 }
 
 // assignRows assigns row numbers to activities, avoiding overlap.
-func (tc *TimelineChart) assignRows(activities []TimelineActivity, dateRange timelineRange, plotArea Rect) []int {
+func (tc *TimelineChart) assignRows(activities []TimelineActivity) []int {
 	rows := make([]int, len(activities))
 	rowEndTimes := make([]time.Time, 0) // tracks when each row becomes free
 
@@ -587,7 +587,7 @@ func (tc *TimelineChart) drawActivityBar(activity TimelineActivity, index, row i
 
 	// Draw icon inside the bar (left side) if present.
 	if activity.Icon != "" {
-		tc.drawTimelineIcon(activity.Icon, activity.Label, fillColor,
+		tc.drawTimelineIcon(activity.Icon,
 			startX+tc.config.BarHeight/2, barY+tc.config.BarHeight/2,
 			tc.config.BarHeight*0.4)
 	}
@@ -598,7 +598,7 @@ func (tc *TimelineChart) drawActivityBar(activity TimelineActivity, index, row i
 		tc.drawPlannedLabel(p, rect.Y, rect.Y+rect.H)
 		labelBelowHeight = tc.rowLabelBelow[row]
 	} else if tc.config.ShowLabels && activity.Label != "" {
-		labelBelowHeight = tc.drawActivityLabel(activity.Label, rect, row, plotArea, fillColor, labelBudget, labelBelow)
+		labelBelowHeight = tc.drawActivityLabel(activity.Label, rect, plotArea, labelBudget, labelBelow)
 	}
 
 	// Draw description below the bar (if present and space permits).
@@ -619,7 +619,7 @@ func (tc *TimelineChart) drawActivityBar(activity TimelineActivity, index, row i
 // labelBudget is the horizontal space allocated per activity for label sizing.
 // labelBelow overrides the label position to "below" when staggering is needed
 // to prevent horizontal overlap with adjacent activities on the same row.
-func (tc *TimelineChart) drawActivityLabel(label string, barRect Rect, row int, plotArea Rect, bgColor Color, labelBudget float64, labelBelow bool) float64 {
+func (tc *TimelineChart) drawActivityLabel(label string, barRect Rect, plotArea Rect, labelBudget float64, labelBelow bool) float64 {
 	b := tc.builder
 	style := b.StyleGuide()
 
@@ -918,7 +918,7 @@ func (tc *TimelineChart) drawMilestone(activity TimelineActivity, index, row int
 
 	// Draw icon centered on the diamond if present.
 	if activity.Icon != "" {
-		tc.drawTimelineIcon(activity.Icon, activity.Label, fillColor,
+		tc.drawTimelineIcon(activity.Icon,
 			x, y, halfSize*0.7)
 	}
 
@@ -1095,7 +1095,7 @@ func (tc *TimelineChart) applyUniformLabelSize(fit *LabelFitResult, label string
 // Loadable icons (URL, data URI, inline SVG, file path, bundled name) are
 // rasterized. If the icon string is empty or not loadable, no fallback is
 // drawn — the underlying bar/diamond shape serves as the visual marker.
-func (tc *TimelineChart) drawTimelineIcon(icon, label string, accent Color, cx, cy, size float64) {
+func (tc *TimelineChart) drawTimelineIcon(icon string, cx, cy, size float64) {
 	b := tc.builder
 	if size < 6 {
 		return // too small to be legible

@@ -16,11 +16,11 @@ func rhythmCodes(ws []RhythmWarning) map[string]bool {
 	return out
 }
 
-// kpiSlide builds a kpi_snapshot spec slide with n KPIs so it normalizes to the
-// FamilyKPI / DensityMedium plan.
-func kpiSlide(n int) SlideSpec {
-	kpis := make([]any, 0, n)
-	for i := 0; i < n; i++ {
+// kpiSlide builds a kpi_snapshot spec slide with three KPIs so it normalizes to
+// the FamilyKPI / DensityMedium plan.
+func kpiSlide() SlideSpec {
+	kpis := make([]any, 0, 3)
+	for i := 0; i < 3; i++ {
 		kpis = append(kpis, map[string]any{"label": "L", "value": "1"})
 	}
 	return SlideSpec{Kind: KindKPISnapshot, Body: map[string]any{"title": "Metrics", "kpis": kpis, "takeaway": "x"}}
@@ -29,7 +29,7 @@ func kpiSlide(n int) SlideSpec {
 func TestRhythmMonotonyFlagsLongRun(t *testing.T) {
 	spec := &DeckSpec{
 		Meta:   DeckMeta{Title: "Deck"},
-		Slides: []SlideSpec{kpiSlide(3), kpiSlide(3), kpiSlide(3)},
+		Slides: []SlideSpec{kpiSlide(), kpiSlide(), kpiSlide()},
 	}
 	ws := Normalize(spec).RhythmWarnings()
 	if !rhythmCodes(ws)[string(diagnostics.CodeSemanticRhythmMonotony)] {
@@ -46,7 +46,7 @@ func TestRhythmMonotonyFlagsLongRun(t *testing.T) {
 func TestRhythmMonotonyAllowsTwoInARow(t *testing.T) {
 	spec := &DeckSpec{
 		Meta:   DeckMeta{Title: "Deck"},
-		Slides: []SlideSpec{kpiSlide(3), kpiSlide(3)},
+		Slides: []SlideSpec{kpiSlide(), kpiSlide()},
 	}
 	if ws := Normalize(spec).RhythmWarnings(); rhythmCodes(ws)[string(diagnostics.CodeSemanticRhythmMonotony)] {
 		t.Errorf("two consecutive KPI slides must not trip monotony, got %+v", ws)
@@ -69,16 +69,16 @@ func TestRhythmMonotonySkipsAppendix(t *testing.T) {
 		spec *DeckSpec
 		want bool
 	}{
-		{"flat appendix: true", &DeckSpec{Slides: []SlideSpec{divider("Detailed data", true), kpiSlide(3), kpiSlide(3), kpiSlide(3)}}, false},
-		{"flat Appendix title", &DeckSpec{Slides: []SlideSpec{divider("Appendix", false), kpiSlide(3), kpiSlide(3), kpiSlide(3)}}, false},
-		{"flat ordinary chapter", &DeckSpec{Slides: []SlideSpec{divider("Market", false), kpiSlide(3), kpiSlide(3), kpiSlide(3)}}, true},
+		{"flat appendix: true", &DeckSpec{Slides: []SlideSpec{divider("Detailed data", true), kpiSlide(), kpiSlide(), kpiSlide()}}, false},
+		{"flat Appendix title", &DeckSpec{Slides: []SlideSpec{divider("Appendix", false), kpiSlide(), kpiSlide(), kpiSlide()}}, false},
+		{"flat ordinary chapter", &DeckSpec{Slides: []SlideSpec{divider("Market", false), kpiSlide(), kpiSlide(), kpiSlide()}}, true},
 		{"structure appendix section", &DeckSpec{Structure: &DeckStructure{Sections: []DeckSection{
-			{Title: "Body", Slides: []SlideSpec{kpiSlide(3)}},
-			{Title: "Supporting data", Appendix: true, Slides: []SlideSpec{kpiSlide(3), kpiSlide(3), kpiSlide(3)}},
+			{Title: "Body", Slides: []SlideSpec{kpiSlide()}},
+			{Title: "Supporting data", Appendix: true, Slides: []SlideSpec{kpiSlide(), kpiSlide(), kpiSlide()}},
 		}}}, false},
 		{"structure chapter section", &DeckSpec{Structure: &DeckStructure{Sections: []DeckSection{
-			{Title: "Body", Slides: []SlideSpec{kpiSlide(3)}},
-			{Title: "Supporting data", Slides: []SlideSpec{kpiSlide(3), kpiSlide(3), kpiSlide(3)}},
+			{Title: "Body", Slides: []SlideSpec{kpiSlide()}},
+			{Title: "Supporting data", Slides: []SlideSpec{kpiSlide(), kpiSlide(), kpiSlide()}},
 		}}}, true},
 	}
 	for _, tc := range cases {
@@ -100,8 +100,8 @@ func TestRhythmMonotonyAllowsStructuredOpening(t *testing.T) {
 	spec := &DeckSpec{
 		Meta: DeckMeta{Title: "Deck"},
 		Structure: &DeckStructure{Cover: &cover, AutoAgenda: true, Sections: []DeckSection{
-			{Title: "One", Slides: []SlideSpec{kpiSlide(3)}},
-			{Title: "Two", Slides: []SlideSpec{kpiSlide(3)}},
+			{Title: "One", Slides: []SlideSpec{kpiSlide()}},
+			{Title: "Two", Slides: []SlideSpec{kpiSlide()}},
 		}},
 	}
 	if ws := Normalize(spec).RhythmWarnings(); rhythmCodes(ws)[string(diagnostics.CodeSemanticRhythmMonotony)] {
@@ -114,7 +114,7 @@ func bodySlides(n int) []SlideSpec {
 	slides := make([]SlideSpec, 0, n)
 	for i := 0; i < n; i++ {
 		if i%2 == 0 {
-			slides = append(slides, kpiSlide(3))
+			slides = append(slides, kpiSlide())
 		} else {
 			slides = append(slides, SlideSpec{Kind: KindExecutiveSummary, Body: map[string]any{
 				"title": "Summary", "points": []any{"a", "b", "c"}, "takeaway": "t",
@@ -137,7 +137,7 @@ func TestRhythmTableCardsAndNextStepsAreNotText(t *testing.T) {
 		{Kind: KindTeam, Body: map[string]any{"title": "The team"}},
 		{Kind: KindNextSteps, Body: map[string]any{"title": "Next steps"}},
 	}
-	spec := &DeckSpec{Meta: DeckMeta{Title: "Deck"}, Slides: append([]SlideSpec{kpiSlide(3)}, tail...)}
+	spec := &DeckSpec{Meta: DeckMeta{Title: "Deck"}, Slides: append([]SlideSpec{kpiSlide()}, tail...)}
 	ir := Normalize(spec)
 	if ws := ir.RhythmWarnings(); rhythmCodes(ws)[monotony] {
 		t.Errorf("two tables, a team grid and next steps are not one run, got %+v", ws)
@@ -154,7 +154,7 @@ func TestRhythmTableCardsAndNextStepsAreNotText(t *testing.T) {
 	}
 
 	// Three tables in a row are still a run, and the message says of what.
-	spec.Slides = []SlideSpec{kpiSlide(3), table("A"), table("B"), table("C")}
+	spec.Slides = []SlideSpec{kpiSlide(), table("A"), table("B"), table("C")}
 	found := false
 	for _, w := range Normalize(spec).RhythmWarnings() {
 		if w.Code == monotony {
@@ -236,7 +236,7 @@ func TestRhythmDensityNamesTheRunAndWhereToBreakIt(t *testing.T) {
 		return SlideSpec{Kind: KindFramework, Body: map[string]any{"title": title}}
 	}
 	spec := &DeckSpec{Meta: DeckMeta{Title: "Deck"}, Slides: []SlideSpec{
-		kpiSlide(3), heavy("Board"), {Kind: KindTable, Body: map[string]any{"title": "Register"}}, framework("Trend"), heavy("Options"), kpiSlide(3),
+		kpiSlide(), heavy("Board"), {Kind: KindTable, Body: map[string]any{"title": "Register"}}, framework("Trend"), heavy("Options"), kpiSlide(),
 	}}
 	ir := Normalize(spec)
 	var got *RhythmWarning
@@ -274,7 +274,7 @@ func TestRhythmSectioningFlagsLongUnbrokenDeck(t *testing.T) {
 	for i := 0; i < 13; i++ {
 		// Alternate kinds so monotony does not also fire; none are sections.
 		if i%2 == 0 {
-			slides = append(slides, kpiSlide(3))
+			slides = append(slides, kpiSlide())
 		} else {
 			slides = append(slides, SlideSpec{Kind: KindExecutiveSummary, Body: map[string]any{
 				"title": "Summary", "points": []any{"a", "b", "c"}, "takeaway": "t",
@@ -294,7 +294,7 @@ func TestRhythmSectioningIgnoresChromeAtDefaultBudget(t *testing.T) {
 	slides := []SlideSpec{{Kind: KindTitle, Body: map[string]any{"title": "Deck"}}}
 	for i := 0; i < 10; i++ {
 		if i%2 == 0 {
-			slides = append(slides, kpiSlide(3))
+			slides = append(slides, kpiSlide())
 		} else {
 			slides = append(slides, SlideSpec{Kind: KindExecutiveSummary, Body: map[string]any{
 				"title": "Summary", "points": []any{"a", "b", "c"}, "takeaway": "t",
@@ -327,7 +327,7 @@ func TestRhythmSynthesisFlagsExecutiveDeckWithoutSynthesis(t *testing.T) {
 		Meta: DeckMeta{Title: "Board", Archetype: ArchetypeBoardUpdate},
 		Slides: []SlideSpec{
 			{Kind: KindTitle, Body: map[string]any{"title": "Board"}},
-			kpiSlide(3),
+			kpiSlide(),
 			{Kind: KindClosing, Body: map[string]any{"title": "Questions?"}},
 		},
 	}
@@ -342,7 +342,7 @@ func TestRhythmSynthesisSatisfiedByExecutiveSummary(t *testing.T) {
 		Meta: DeckMeta{Title: "Board", Archetype: ArchetypeBoardUpdate},
 		Slides: []SlideSpec{
 			{Kind: KindExecutiveSummary, Body: map[string]any{"title": "Summary", "points": []any{"a", "b", "c"}, "takeaway": "t"}},
-			kpiSlide(3),
+			kpiSlide(),
 		},
 	}
 	if ws := Normalize(spec).RhythmWarnings(); rhythmCodes(ws)[string(diagnostics.CodeSemanticRhythmSynthesis)] {
@@ -355,7 +355,7 @@ func TestRhythmSynthesisSkippedForNonExecutiveArchetype(t *testing.T) {
 		Meta: DeckMeta{Title: "Pitch", Archetype: ArchetypeSalesPitch},
 		Slides: []SlideSpec{
 			{Kind: KindTitle, Body: map[string]any{"title": "Pitch"}},
-			kpiSlide(3),
+			kpiSlide(),
 		},
 	}
 	if ws := Normalize(spec).RhythmWarnings(); rhythmCodes(ws)[string(diagnostics.CodeSemanticRhythmSynthesis)] {
@@ -366,7 +366,7 @@ func TestRhythmSynthesisSkippedForNonExecutiveArchetype(t *testing.T) {
 func TestRhythmDiagnosticsStrictness(t *testing.T) {
 	ir := Normalize(&DeckSpec{
 		Meta:   DeckMeta{Title: "Deck"},
-		Slides: []SlideSpec{kpiSlide(3), kpiSlide(3), kpiSlide(3)},
+		Slides: []SlideSpec{kpiSlide(), kpiSlide(), kpiSlide()},
 	})
 
 	if ds := rhythmDiagnostics(ir, StrictnessOff); len(ds) != 0 {
@@ -429,7 +429,7 @@ func TestMarketAnalysisEvidenceAndBreadthClearWarnings(t *testing.T) {
 			{Kind: KindTitle, Body: map[string]any{"title": "Market"}},
 			{Kind: KindExecutiveSummary, Body: map[string]any{"title": "Summary", "points": []any{"a", "b", "c"}}},
 			{Kind: KindComparison, Body: map[string]any{"title": "Choices", "columns": []any{map[string]any{"title": "A"}, map[string]any{"title": "B"}}}},
-			kpiSlide(3),
+			kpiSlide(),
 			{Kind: KindProcess, Body: map[string]any{"title": "Method", "steps": []any{"a", "b", "c"}}},
 			{Kind: KindTimeline, Body: map[string]any{"title": "History", "milestones": []any{"a", "b", "c"}}},
 			{Kind: KindClosing, Body: map[string]any{"title": "Close"}},

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 var rhTestLabels = []string{"Marketing", "Sales", "Service", "Finance", "Risk and compliance", "Product", "Partners", "Data science"}
@@ -29,7 +30,7 @@ func rhValues(n int, descriptions bool) *RadialHubValues {
 // rhCtx is the themed test context with a content area of w x h points.
 func rhCtx(w, h float64) ExpandContext {
 	ctx := themeCtx()
-	ctx.LayoutBounds = LayoutBounds{Width: int64(w * sizingEMUPerPt), Height: int64(h * sizingEMUPerPt)}
+	ctx.LayoutBounds = LayoutBounds{Width: int64(w * types.EMUPerPoint), Height: int64(h * types.EMUPerPoint)}
 	return ctx
 }
 

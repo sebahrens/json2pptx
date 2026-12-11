@@ -73,7 +73,7 @@ func swotDefaultTint(int) taxonomyTint { return nativeSurface{}.cardTint(swotHea
 // column (Strengths, Opportunities) takes the accent's tint and the harmful
 // column (Weaknesses, Threats) the neutral surface; the internal row is the
 // deeper step of each, the external row the paler one. One accent, no
-// second hue, and four tiles that are no longer interchangeable.
+// second hue, and four tiles that are not interchangeable.
 func swotTonalTints(surface nativeSurface) func(int) taxonomyTint {
 	tones := [4]nativeTone{
 		surface.content(patterns.TonalLighterContent), // Strengths: internal, helpful

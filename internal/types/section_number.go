@@ -29,8 +29,7 @@ func AppendixSectionLabel(title string) string {
 // IsUnnumberedSectionTitle reports whether a section divider with this title
 // is back matter that must not receive (or consume) an automatic chapter
 // number (go-slide-creator-7ldh9). An "Appendix" divider at the end of a
-// three-chapter deck used to render as "04" — or "Appendix 01" in the
-// template's numeral slot.
+// three-chapter deck is not chapter "04" or "Appendix 01".
 func IsUnnumberedSectionTitle(title string) bool {
 	t := strings.ToLower(strings.TrimSpace(title))
 	if t == "" {

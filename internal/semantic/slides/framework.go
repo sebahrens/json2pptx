@@ -156,8 +156,8 @@ func compileFrameworkDiagram(in Input, name string, sections map[string][]string
 
 	// The native SWOT / five-forces shapes ride in a one-cell grid on
 	// blank-title, the layout every other content kind uses, so the title keeps
-	// one position and treatment across the deck. They used to need a body
-	// placeholder, which pinned them to the content layout — on abstract a
+	// one position and treatment across the deck. A body
+	// placeholder would pin them to the content layout — on abstract a
 	// smaller, letter-spaced title (go-slide-creator-ngbnf).
 	slide := blankTitleCellSlide(&deckinput.GridCellInput{Diagram: &types.DiagramSpec{
 		Type: name, Data: data, Alt: visualAltText(in),

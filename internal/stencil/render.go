@@ -62,72 +62,9 @@ func (s *Stencil) Render(values map[string]any) (*Rendered, error) {
 		return nil, &RenderError{Stencil: s.ID, Problems: []string{"stencil is invalid (run json2pptx validate-stencils): " + strings.Join(first, " | ")}}
 	}
 	var problems []string
-	keep := map[string]int{}
-	for _, c := range s.Collections {
-		n := c.Count
-		raw, ok := values[c.Name]
-		if !ok {
-			problems = append(problems, fmt.Sprintf("values.%s is required (%d items)", c.Name, c.Count))
-			keep[c.Name] = c.Count
-			continue
-		}
-		arr, ok := raw.([]any)
-		if !ok {
-			problems = append(problems, fmt.Sprintf("values.%s must be an array of %d items", c.Name, c.Count))
-			keep[c.Name] = c.Count
-			continue
-		}
-		n = len(arr)
-		switch {
-		case n > c.Count:
-			problems = append(problems, fmt.Sprintf("values.%s has %d items but the stencil holds at most %d", c.Name, n, c.Count))
-			n = c.Count
-		case n < c.Count && !c.Droppable:
-			problems = append(problems, fmt.Sprintf("values.%s has %d items; the stencil needs exactly %d (it is not droppable)", c.Name, n, c.Count))
-		case n == 0:
-			problems = append(problems, fmt.Sprintf("values.%s needs at least one item", c.Name))
-		}
-		keep[c.Name] = n
-	}
-
-	texts := map[string]string{}
-	slotPaths := map[string]bool{}
-	for _, sl := range s.Slots {
-		slotPaths[sl.Path] = true
-		if coll, idx, ok := itemOf(sl.segs); ok && idx >= keep[coll] {
-			continue // item dropped
-		}
-		v, ok := lookup(values, sl.segs)
-		if !ok {
-			problems = append(problems, fmt.Sprintf("values.%s is required (slot %s)", sl.Path, sl.Shape))
-			continue
-		}
-		t, err := slotText(v)
-		if err != nil {
-			problems = append(problems, fmt.Sprintf("values.%s: %v", sl.Path, err))
-			continue
-		}
-		texts[sl.Path] = t
-	}
-
-	collNames := map[string]bool{}
-	for _, c := range s.Collections {
-		collNames[c.Name] = true
-	}
-	var leaves []string
-	flatten("", map[string]any(values), func(p string) bool { return slotPaths[p] }, &leaves)
-	sort.Strings(leaves)
-	for _, leaf := range leaves {
-		if slotPaths[leaf] || collNames[leaf] {
-			continue
-		}
-		if segs, err := parsePath(leaf); err == nil {
-			if coll, idx, ok := itemOf(segs); ok && collNames[coll] && idx >= keep[coll] {
-				continue // already reported as too many items
-			}
-		}
-		problems = append(problems, fmt.Sprintf("values.%s matches no slot of the stencil", leaf))
-	}
+	keep := s.itemsToKeep(values, &problems)
+	texts, slotPaths := s.slotTexts(values, keep, &problems)
+	s.reportUnmatchedValues(values, keep, slotPaths, &problems)
 	if len(problems) > 0 {
 		return nil, &RenderError{Stencil: s.ID, Problems: problems}
 	}
@@ -157,6 +94,85 @@ func (s *Stencil) Render(values map[string]any) (*Rendered, error) {
 		return nil, &RenderError{Stencil: s.ID, Problems: []string{err.Error()}}
 	}
 	return r, nil
+}
+
+// itemsToKeep returns, per collection, how many items the values supply
+// (capped at the stencil's count), recording count problems.
+func (s *Stencil) itemsToKeep(values map[string]any, problems *[]string) map[string]int {
+	keep := map[string]int{}
+	for _, c := range s.Collections {
+		raw, ok := values[c.Name]
+		if !ok {
+			*problems = append(*problems, fmt.Sprintf("values.%s is required (%d items)", c.Name, c.Count))
+			keep[c.Name] = c.Count
+			continue
+		}
+		arr, ok := raw.([]any)
+		if !ok {
+			*problems = append(*problems, fmt.Sprintf("values.%s must be an array of %d items", c.Name, c.Count))
+			keep[c.Name] = c.Count
+			continue
+		}
+		n := len(arr)
+		switch {
+		case n > c.Count:
+			*problems = append(*problems, fmt.Sprintf("values.%s has %d items but the stencil holds at most %d", c.Name, n, c.Count))
+			n = c.Count
+		case n < c.Count && !c.Droppable:
+			*problems = append(*problems, fmt.Sprintf("values.%s has %d items; the stencil needs exactly %d (it is not droppable)", c.Name, n, c.Count))
+		case n == 0:
+			*problems = append(*problems, fmt.Sprintf("values.%s needs at least one item", c.Name))
+		}
+		keep[c.Name] = n
+	}
+	return keep
+}
+
+// slotTexts resolves the text of every slot whose item is kept and returns it
+// with the set of all slot paths.
+func (s *Stencil) slotTexts(values map[string]any, keep map[string]int, problems *[]string) (map[string]string, map[string]bool) {
+	texts := map[string]string{}
+	slotPaths := map[string]bool{}
+	for _, sl := range s.Slots {
+		slotPaths[sl.Path] = true
+		if coll, idx, ok := itemOf(sl.segs); ok && idx >= keep[coll] {
+			continue // item dropped
+		}
+		v, ok := lookup(values, sl.segs)
+		if !ok {
+			*problems = append(*problems, fmt.Sprintf("values.%s is required (slot %s)", sl.Path, sl.Shape))
+			continue
+		}
+		t, err := slotText(v)
+		if err != nil {
+			*problems = append(*problems, fmt.Sprintf("values.%s: %v", sl.Path, err))
+			continue
+		}
+		texts[sl.Path] = t
+	}
+	return texts, slotPaths
+}
+
+// reportUnmatchedValues records every supplied leaf that matches no slot.
+func (s *Stencil) reportUnmatchedValues(values map[string]any, keep map[string]int, slotPaths map[string]bool, problems *[]string) {
+	collNames := map[string]bool{}
+	for _, c := range s.Collections {
+		collNames[c.Name] = true
+	}
+	var leaves []string
+	flatten("", map[string]any(values), func(p string) bool { return slotPaths[p] }, &leaves)
+	sort.Strings(leaves)
+	for _, leaf := range leaves {
+		if slotPaths[leaf] || collNames[leaf] {
+			continue
+		}
+		if segs, err := parsePath(leaf); err == nil {
+			if coll, idx, ok := itemOf(segs); ok && collNames[coll] && idx >= keep[coll] {
+				continue // already reported as too many items
+			}
+		}
+		*problems = append(*problems, fmt.Sprintf("values.%s matches no slot of the stencil", leaf))
+	}
 }
 
 type renderCtx struct {

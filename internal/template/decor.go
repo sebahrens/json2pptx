@@ -94,7 +94,7 @@ func parseDecorRegions(data []byte, source string) ([]types.DecorRegion, error) 
 		return nil, fmt.Errorf("parse %s decorative shapes: %w", source, err)
 	}
 	regions := make([]types.DecorRegion, 0, len(doc.Shapes))
-	collectDecorRegions(decorTree{Shapes: doc.Shapes, Pictures: doc.Pictures, Groups: doc.Groups}, nil, source, &regions)
+	collectDecorRegions(decorTree(doc), nil, source, &regions)
 	return regions, nil
 }
 

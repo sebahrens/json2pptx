@@ -195,6 +195,8 @@ func ringCentreLabelLayer(frame ringFrame, text json.RawMessage) jsonschema.Laye
 // set bold in the body face, keeps every word on one line and fits within
 // maxLines lines inside the text square of a circle diaPt across with insetPt
 // of margin; fits is false when not even the last size does (it is returned).
+//
+//nolint:unparam // insetPt is the text margin the caller also draws the label with; the callers share one margin today
 func ringFitCircleLabel(ctx ExpandContext, label string, sizes []float64, diaPt, insetPt float64, maxLines int) (size float64, fits bool) {
 	inner := diaPt*ringCircleTextShare - 2*insetPt
 	for _, s := range sizes {

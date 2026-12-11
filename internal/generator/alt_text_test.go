@@ -67,12 +67,12 @@ func TestTableAltText(t *testing.T) {
 func TestDiagramAltTextForConvertedChart(t *testing.T) {
 	tests := []struct {
 		name  string
-		chart *types.ChartSpec //nolint:staticcheck // ChartSpec is the surface being converted
+		chart *types.ChartSpec
 		want  string
 	}{
 		{
 			name: "flat bar data",
-			chart: &types.ChartSpec{ //nolint:staticcheck // see above
+			chart: &types.ChartSpec{
 				Type:      "bar",
 				Title:     "Revenue by Quarter ($M)",
 				Data:      map[string]any{"Q1": 12.0, "Q2": 14.5, "Q3": 18.0},
@@ -82,7 +82,7 @@ func TestDiagramAltTextForConvertedChart(t *testing.T) {
 		},
 		{
 			name: "pie data has no series objects",
-			chart: &types.ChartSpec{ //nolint:staticcheck // see above
+			chart: &types.ChartSpec{
 				Type:      "pie",
 				Title:     "Market Share",
 				Data:      map[string]any{"Us": 35.0, "Them": 65.0},
@@ -92,7 +92,7 @@ func TestDiagramAltTextForConvertedChart(t *testing.T) {
 		},
 		{
 			name: "funnel data is a labelled point list",
-			chart: &types.ChartSpec{ //nolint:staticcheck // see above
+			chart: &types.ChartSpec{
 				Type:      "funnel",
 				Title:     "Pipeline",
 				Data:      map[string]any{"Leads": 10000.0, "Closed": 350.0},
@@ -102,7 +102,7 @@ func TestDiagramAltTextForConvertedChart(t *testing.T) {
 		},
 		{
 			name: "gauge data is one reading against its scale",
-			chart: &types.ChartSpec{ //nolint:staticcheck // see above
+			chart: &types.ChartSpec{
 				Type:  "gauge",
 				Title: "NPS Score",
 				Data:  map[string]any{"score": 72.0},
@@ -111,7 +111,7 @@ func TestDiagramAltTextForConvertedChart(t *testing.T) {
 		},
 		{
 			name: "alt survives the conversion",
-			chart: &types.ChartSpec{ //nolint:staticcheck // see above
+			chart: &types.ChartSpec{
 				Type:  "bar",
 				Title: "Revenue by Quarter ($M)",
 				Data:  map[string]any{"Q1": 12.0},

@@ -41,7 +41,7 @@ func CoverCrop(imgW, imgH int, boxW, boxH int64) CropRect {
 // its cover crop for a boxW × boxH frame. ok is false when the image cannot
 // be decoded (the caller then keeps the plain stretch).
 func CoverCropForFile(imagePath string, boxW, boxH int64) (CropRect, bool) {
-	f, err := os.Open(imagePath) //nolint:gosec // path validated by the caller
+	f, err := os.Open(imagePath)
 	if err != nil {
 		return CropRect{}, false
 	}

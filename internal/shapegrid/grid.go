@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Resolve converts a Grid into a ResolveResult containing resolved cells and
@@ -250,7 +251,7 @@ func detectRowOverflows(rows []Row) []RowOverflow {
 			continue
 		}
 		contentEMU := estimateRowTextHeightEMU(row)
-		contentPt := float64(contentEMU) / 12700.0
+		contentPt := float64(contentEMU) / types.EMUPerPoint
 		if contentPt > row.MaxHeight {
 			overflows = append(overflows, RowOverflow{
 				RowIndex:    i,
@@ -665,7 +666,7 @@ func ResolveColumns(columns interface{}, rowCellCounts []int) ([]float64, error)
 //
 // MinHeight and MaxHeight (in points) are applied after initial allocation.
 // availHeightEMU is the available grid height in EMU (after gaps).
-func resolveRowHeights(rows []Row, availHeightEMU int64) []float64 { //nolint:gocognit
+func resolveRowHeights(rows []Row, availHeightEMU int64) []float64 {
 	n := len(rows)
 	heights := make([]float64, n)
 	if n == 0 || availHeightEMU <= 0 {
@@ -844,7 +845,7 @@ func ptToPct(pt float64, availHeightEMU int64) float64 {
 	if pt <= 0 || availHeightEMU <= 0 {
 		return 0
 	}
-	return (pt * 12700) / float64(availHeightEMU) * 100.0
+	return (pt * types.EMUPerPoint) / float64(availHeightEMU) * 100.0
 }
 
 // estimateRowTextHeightEMU returns the maximum text height across all cells
@@ -936,7 +937,7 @@ func estimateRowHeightPct(row Row, availHeightEMU int64) float64 {
 	}
 
 	if maxHeightEMU == 0 {
-		maxHeightEMU = int64(20 * 12700) // 20pt fallback
+		maxHeightEMU = int64(20 * types.EMUPerPoint) // 20pt fallback
 	}
 
 	pct := float64(maxHeightEMU) / float64(availHeightEMU) * 100.0
@@ -970,7 +971,7 @@ func cellTextEstimateEMU(cell Cell) (heightEMU int64, lines int, padEMU int64) {
 	var s string
 	if err := json.Unmarshal(cell.Shape.Text, &s); err == nil {
 		n := strings.Count(s, "\n") + 1
-		return textHeightEMU(n, 11, 0, 0), n, int64(textShapePaddingPt * 12700)
+		return textHeightEMU(n, 11, 0, 0), n, int64(textShapePaddingPt * types.EMUPerPoint)
 	}
 
 	// Object form, in either the single-content or the paragraphs variant.
@@ -1000,12 +1001,12 @@ func cellTextEstimateEMU(cell Cell) (heightEMU int64, lines int, padEMU int64) {
 		}
 	}
 
-	// A paragraphs-form cell used to fall through to the empty-content default
-	// (one line at 11pt), so every such row was measured as ~27pt whatever it
-	// actually held: patterns that size a row to its own 12pt line reported a
-	// phantom overflow, and a genuinely tall stack of paragraphs reported none
+	// A paragraphs-form cell must not fall through to the empty-content default
+	// (one line at 11pt): every such row would measure ~27pt whatever it held,
+	// so patterns sizing a row to its own 12pt line would report a phantom
+	// overflow and a genuinely tall stack of paragraphs none
 	// (go-slide-creator-wrsb).
-	padEMU = int64(padPt * 12700)
+	padEMU = int64(padPt * types.EMUPerPoint)
 	if len(obj.Paragraphs) > 0 {
 		var totalPt float64
 		for _, para := range obj.Paragraphs {
@@ -1024,7 +1025,7 @@ func cellTextEstimateEMU(cell Cell) (heightEMU int64, lines int, padEMU int64) {
 		if totalPt == 0 {
 			return 0, 0, 0
 		}
-		return int64((totalPt + padPt) * 12700), lines, padEMU
+		return int64((totalPt + padPt) * types.EMUPerPoint), lines, padEMU
 	}
 
 	fontSize := obj.Size
@@ -1032,16 +1033,15 @@ func cellTextEstimateEMU(cell Cell) (heightEMU int64, lines int, padEMU int64) {
 		fontSize = 11
 	}
 	lines = strings.Count(obj.Content, "\n") + 1
-	return int64((float64(lines)*fontSize*textLineHeightFactor + padPt) * 12700), lines, padEMU
+	return int64((float64(lines)*fontSize*textLineHeightFactor + padPt) * types.EMUPerPoint), lines, padEMU
 }
 
 const (
 	// textLineHeightFactor is the line-spacing factor this estimate assumes. It
 	// matches the factor the pattern expanders size their rows with
-	// (patterns.contentLineHeight): the two used to disagree (1.4 here, 1.2
-	// there), so a row sized to hold exactly its own text was reported as
-	// overflowing by the same ~17% on every pattern that measures its rows
-	// (go-slide-creator-wrsb).
+	// (patterns.contentLineHeight): if the two disagreed (1.4 vs 1.2), a row
+	// sized to hold exactly its own text would be reported as overflowing by
+	// ~17% on every pattern that measures its rows (go-slide-creator-wrsb).
 	textLineHeightFactor = tokens.LineHeight
 	// textShapePaddingPt is the shape's own top+bottom text inset: the uniform
 	// shape margin (pptx.ShapeTextInsetPt, 0.5 cm) on each side.
@@ -1052,7 +1052,7 @@ const (
 func textHeightEMU(lines int, fontSizePt, insetTopPt, insetBottomPt float64) int64 {
 	textPt := float64(lines) * fontSizePt * textLineHeightFactor
 	totalPt := textPt + insetTopPt + insetBottomPt + textShapePaddingPt
-	return int64(totalPt * 12700) // points to EMU
+	return int64(totalPt * types.EMUPerPoint) // points to EMU
 }
 
 // effectiveVAlign returns the grid's alignment. Slack is only kept when at
@@ -1219,24 +1219,24 @@ func PctToEMU(pct float64, refEMU int64) int64 {
 
 // PtToEMU converts typographic points to EMU (1pt = 12700 EMU).
 func PtToEMU(pt float64) int64 {
-	return int64(pt * 12700)
+	return int64(pt * types.EMUPerPoint)
 }
 
 // accentBarBounds computes the position and size of a decorative accent bar
 // relative to the cell bounds. Left / right / bottom bars sit just outside the
 // cell edge (2pt gap). A top bar is the card's top rule: it lies flush on the
 // cell's top edge, inside the cell, so it never floats above the card and never
-// reaches up into the row gap above it (where it used to read as the card's
+// reaches up into the row gap above it (where it would read as the card's
 // neighbour — a banner or roof — notched by the column gutters).
 func accentBarBounds(cellBounds pptx.RectEmu, spec *AccentBarSpec) pptx.RectEmu {
 	width := spec.Width
 	if width <= 0 {
 		width = 4.0 // default 4pt
 	}
-	widthEMU := int64(width * 12700) // points to EMU
+	widthEMU := int64(width * types.EMUPerPoint) // points to EMU
 
 	// Small gap between bar and cell (2pt)
-	const gapEMU = 2 * 12700
+	const gapEMU = 2 * types.EMUPerPoint
 
 	pos := spec.Position
 	if pos == "" {
@@ -1289,7 +1289,7 @@ func accentBarBounds(cellBounds pptx.RectEmu, spec *AccentBarSpec) pptx.RectEmu 
 func splitCompositeBounds(cell pptx.RectEmu, spec *CompositeSpec) (pptx.RectEmu, pptx.RectEmu) {
 	// Reserve a small inset between the two halves so the text shape and the
 	// sub-diagram don't visually collide. 2pt matches the accent-bar gap.
-	const interInsetEMU = 2 * 12700
+	const interInsetEMU = 2 * types.EMUPerPoint
 
 	ratio := spec.Ratio
 	if ratio <= 0 || ratio >= 1 {
@@ -1390,7 +1390,7 @@ type iconOverlayLayout struct {
 }
 
 // iconOverlayGapEMU is the gap between icon and text (3pt).
-const iconOverlayGapEMU = 3 * 12700
+const iconOverlayGapEMU = 3 * types.EMUPerPoint
 
 // leftIconMaxWidthFrac caps a "left" overlay icon at this share of the shape
 // width, bounding the text's extra left inset to icon size + padding.

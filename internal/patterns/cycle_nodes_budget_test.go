@@ -236,7 +236,7 @@ func TestRingNodeDraw_Layers(t *testing.T) {
 // TestRingNodeDraw_LinkHeadGivesWay: on a dense ring the arrowhead shrinks in
 // proportion so the link keeps a shaft; on a sparse ring it keeps its size.
 func TestRingNodeDraw_LinkHeadGivesWay(t *testing.T) {
-	head := func(n int) (headDeg, half float64) {
+	head := func(n int) float64 {
 		dia := ringNodeDiameter(n)
 		s := newRingNodeSpec(n, dia, true)
 		nodes, err := s.nodes(dia, ringNodeClearDeg)
@@ -248,14 +248,14 @@ func TestRingNodeDraw_LinkHeadGivesWay(t *testing.T) {
 			t.Fatal("no link")
 		}
 		travel := ringTravelDeg(nodes[0].LinkFromDeg, nodes[0].LinkToDeg, true)
-		headDeg = float64(a.Adjustments["adj2"]) / ooxmlAngleUnits
+		headDeg := float64(a.Adjustments["adj2"]) / ooxmlAngleUnits
 		if headDeg > travel*ringLinkHeadShare+1e-3 {
 			t.Errorf("n=%d: head %.2f° of a %.2f° link", n, headDeg, travel)
 		}
-		return headDeg, float64(a.Adjustments["adj5"]) / ooxmlFracUnits * a.Frame.W
+		return float64(a.Adjustments["adj5"]) / ooxmlFracUnits * a.Frame.W
 	}
-	_, sparse := head(3)
-	_, dense := head(8)
+	sparse := head(3)
+	dense := head(8)
 	if math.Abs(sparse-ringLinkHeadHalf) > 1e-4 {
 		t.Errorf("sparse head half width %.4f, want %.4f", sparse, ringLinkHeadHalf)
 	}

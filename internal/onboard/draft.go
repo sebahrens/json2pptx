@@ -426,44 +426,65 @@ func addresses(key string, f *info) bool {
 func matchExisting(infos []*info, in Input, existing map[string]types.LayoutHint) Drift {
 	var drift Drift
 	hasHistory := in.Previous != nil && len(in.Previous.Entries) > 0
-	used := map[*info]bool{}
 	consumed := map[string]bool{}
-	label := func(name, id string) string { return fmt.Sprintf("%s (%s)", name, id) }
 
-	// Pass 1: the previous sidecar's records, most exact match first so that a
-	// fallback never steals a layout another record matches exactly.
 	if hasHistory {
-		recs := in.Previous.Entries
-		matched := make([]*info, len(recs))
-		exactly := make([]bool, len(recs))
-		for level := 0; level < 3; level++ {
-			for i, rec := range recs {
-				if matched[i] != nil {
-					continue
-				}
-				if f := matchRecord(rec, infos, used, level); f != nil {
-					matched[i], exactly[i] = f, level == 0
-					used[f] = true
-				}
-			}
-		}
-		for i, rec := range recs {
-			consumed[rec.Key] = true
-			f := matched[i]
-			if f == nil {
-				drift.Removed = append(drift.Removed, label(rec.Name, rec.LayoutID))
-				continue
-			}
-			if h, ok := existing[rec.Key]; ok {
-				hc := h
-				f.existing, f.prevKey, f.reviewed = &hc, rec.Key, h.Reviewed
-			}
-			if !exactly[i] {
-				drift.Changed = append(drift.Changed, label(f.l.Name, f.l.ID))
+		matchPreviousRecords(infos, in.Previous.Entries, existing, consumed, &drift)
+	}
+	matchAddressedHints(infos, in, existing, consumed, hasHistory, &drift)
+	if hasHistory || len(existing) > 0 {
+		for _, f := range infos {
+			if f.existing == nil {
+				drift.Added = append(drift.Added, driftLabel(f.l.Name, f.l.ID))
 			}
 		}
 	}
-	// Pass 2: hints that address a layout by id or display name.
+	sort.Strings(drift.Added)
+	sort.Strings(drift.Removed)
+	sort.Strings(drift.Changed)
+	return drift
+}
+
+func driftLabel(name, id string) string { return fmt.Sprintf("%s (%s)", name, id) }
+
+// matchPreviousRecords is pass 1 of matchExisting: the previous sidecar's
+// records, most exact match first so that a fallback never steals a layout
+// another record matches exactly.
+func matchPreviousRecords(infos []*info, recs []Entry, existing map[string]types.LayoutHint, consumed map[string]bool, drift *Drift) {
+	used := map[*info]bool{}
+	matched := make([]*info, len(recs))
+	exactly := make([]bool, len(recs))
+	for level := 0; level < 3; level++ {
+		for i, rec := range recs {
+			if matched[i] != nil {
+				continue
+			}
+			if f := matchRecord(rec, infos, used, level); f != nil {
+				matched[i], exactly[i] = f, level == 0
+				used[f] = true
+			}
+		}
+	}
+	for i, rec := range recs {
+		consumed[rec.Key] = true
+		f := matched[i]
+		if f == nil {
+			drift.Removed = append(drift.Removed, driftLabel(rec.Name, rec.LayoutID))
+			continue
+		}
+		if h, ok := existing[rec.Key]; ok {
+			hc := h
+			f.existing, f.prevKey, f.reviewed = &hc, rec.Key, h.Reviewed
+		}
+		if !exactly[i] {
+			drift.Changed = append(drift.Changed, driftLabel(f.l.Name, f.l.ID))
+		}
+	}
+}
+
+// matchAddressedHints is pass 2 of matchExisting: hints that address a layout
+// by id or display name.
+func matchAddressedHints(infos []*info, in Input, existing map[string]types.LayoutHint, consumed map[string]bool, hasHistory bool, drift *Drift) {
 	keys := make([]string, 0, len(existing))
 	for k := range existing {
 		keys = append(keys, k)
@@ -489,17 +510,6 @@ func matchExisting(infos []*info, in Input, existing map[string]types.LayoutHint
 		h := existing[k]
 		hit.existing, hit.prevKey, hit.reviewed = &h, k, h.Reviewed
 	}
-	if hasHistory || len(existing) > 0 {
-		for _, f := range infos {
-			if f.existing == nil {
-				drift.Added = append(drift.Added, label(f.l.Name, f.l.ID))
-			}
-		}
-	}
-	sort.Strings(drift.Added)
-	sort.Strings(drift.Removed)
-	sort.Strings(drift.Changed)
-	return drift
 }
 
 // matchRecord finds the current layout for a previous record at one level of

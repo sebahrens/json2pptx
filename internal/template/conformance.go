@@ -640,7 +640,7 @@ func withoutDeclaredVariants(reader *Reader, layouts []types.LayoutMetadata) []t
 	}
 	out := make([]types.LayoutMetadata, 0, len(layouts))
 	for _, l := range layouts {
-		if _, hint, ok := lookupLayoutHint(metadata.LayoutHints, l); ok && hint.VariantOf != "" {
+		if hint, ok := lookupLayoutHint(metadata.LayoutHints, l); ok && hint.VariantOf != "" {
 			continue
 		}
 		out = append(out, l)

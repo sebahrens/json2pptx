@@ -212,8 +212,7 @@ func ResolveShares(shares, weights []float64) ([]float64, error) {
 // context line), a three-stop timeline 45%, a table 15% per line including
 // the header, a chart what its decoration leaves room for
 // (regionChartMinPct), and a heading row another 10%. A stat weighted under a
-// timeline or table used to fall below these on modern, and drafted regions
-// slides were refused.
+// timeline or table must still clear these on modern.
 //
 // With chartFloor a chart asks only the 30% floor it had before its
 // decoration was counted: shares are raised to the floors first, and a chart
@@ -821,8 +820,8 @@ func regionStat(r map[string]any) (regionBuild, error) {
 		return regionBuild{}, fmt.Errorf("marshal stat-hero values: %w", err)
 	}
 	// No size overrides: stat-hero sizes its figure, label and context to
-	// the region's cell (go-slide-creator-hidji). The fixed 36/16/14pt set
-	// it used to carry was shrunk below the 12pt floor in a short region.
+	// the region's cell (go-slide-creator-hidji). A fixed 36/16/14pt set
+	// would be shrunk below the 12pt floor in a short region.
 	return regionBuild{
 		cell: patternCell(deckinput.PatternInput{Name: "stat-hero", Values: encoded}),
 		links: []SourceLink{

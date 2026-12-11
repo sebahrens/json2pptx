@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // go-slide-creator-r684y: a max_height_pct / bounds cap stretches the rows of
@@ -22,14 +23,14 @@ func TestTimelineDotsKeepTheirSizeInAStretchedRow(t *testing.T) {
 	// rows stretched to fill them.
 	gridInput.VerticalAlign = "stretch"
 	contentW, contentH := contentAreaPt(ctx)
-	res := resolveWrittenGrid(t, gridInput, pptx.RectEmu{CX: int64(contentW * sizingEMUPerPt), CY: int64(contentH * 0.6 * sizingEMUPerPt)})
+	res := resolveWrittenGrid(t, gridInput, pptx.RectEmu{CX: int64(contentW * types.EMUPerPoint), CY: int64(contentH * 0.6 * types.EMUPerPoint)})
 	dots := 0
 	for _, c := range res.Cells {
 		if c.ShapeSpec == nil || c.ShapeSpec.Geometry != "ellipse" {
 			continue
 		}
 		dots++
-		if got := float64(c.Bounds.CY) / sizingEMUPerPt; got > timelineDotSizePt+0.5 {
+		if got := float64(c.Bounds.CY) / types.EMUPerPoint; got > timelineDotSizePt+0.5 {
 			t.Errorf("dot is %.1fpt tall in a stretched row, want the %vpt it is designed at", got, float64(timelineDotSizePt))
 		}
 	}

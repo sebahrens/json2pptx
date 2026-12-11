@@ -205,7 +205,7 @@ func visualArray(item *Schema, min, max int) *Schema { return ArraySchema(item, 
 
 func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	c.table.MinimumFontSize = 1200
-	widths := types.ResolveTableColumnWidths(c.table.ColumnWidths, len(c.table.Headers), int64(c.w*12700))
+	widths := types.ResolveTableColumnWidths(c.table.ColumnWidths, len(c.table.Headers), int64(c.w*types.EMUPerPoint))
 	if widths == nil {
 		return nil, c.refuse("matrix column weights are invalid")
 	}
@@ -225,7 +225,7 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 			if err != nil {
 				return nil, err
 			}
-			rowHeight = max(rowHeight, float64(m.RequiredEMU)/12700+3.6)
+			rowHeight = max(rowHeight, float64(m.RequiredEMU)/types.EMUPerPoint+3.6)
 		}
 		need += rowHeight
 	}

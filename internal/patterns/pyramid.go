@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -272,7 +273,7 @@ func pyramidTrapezoidAdj(ctx ExpandContext, n int, sidePct float64) int64 {
 	if w <= 0 || h <= 0 || n <= 1 {
 		return 0
 	}
-	rowGapEMU := int64(ctx.Gap(pyramidRowGapPt) * 12700)
+	rowGapEMU := int64(ctx.Gap(pyramidRowGapPt) * types.EMUPerPoint)
 	rowH := float64(h-int64(n-1)*rowGapEMU) / float64(n)
 	if rowH <= 0 {
 		return 0

@@ -230,7 +230,7 @@ func (c *SVGConverter) RasterizeBytesToPNG(ctx context.Context, svgData []byte, 
 			continue
 		}
 		callCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-		cmd := exec.CommandContext(callCtx, converter.path, converter.args...) //nolint:gosec // converter path is discovered from PATH; args are fixed except bounded integer size
+		cmd := exec.CommandContext(callCtx, converter.path, converter.args...)
 		cmd.Stdin = bytes.NewReader(svgData)
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &stdout, &stderr

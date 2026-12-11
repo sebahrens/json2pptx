@@ -11,11 +11,9 @@ import (
 
 // Interlocking-arrow look (go-slide-creator-cuq95).
 //
-// A process flow used to be a row of equal mid-grey boxes joined by thin
-// accent arrows: every step its own box, the sequence drawn by hairlines, and
-// the emphasis one orange box among grey ones — the look of a generated
-// flowchart. In the default "chevrons" style the shapes carry the order
-// instead. A plain step is an arrow: the flow opens with a pentagon and every
+// A row of equal mid-grey boxes joined by thin accent arrows is the look of a
+// generated flowchart. In the default "chevrons" style the shapes carry the
+// order instead. A plain step is an arrow: the flow opens with a pentagon and every
 // later step is a chevron whose notch tucks round the point before it, so the
 // row reads as one band with no connector between its parts. The steps take a
 // light tint of the accent, the one emphasised step the solid accent, and a

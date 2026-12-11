@@ -85,7 +85,7 @@ func SynthesizeIfNeeded(reader *Reader, analysis *types.TemplateAnalysis) []patt
 	baseLayoutID := analysis.Layouts[bestSliceIdx].ID
 
 	if slices.Contains(missing, "blank-title") {
-		nextLayoutNum = synthesizeBlankTitle(analysis, manifest, nextLayoutNum, baseTitlePH, baseFooterPHs, bestSliceIdx, masterTarget)
+		nextLayoutNum = synthesizeBlankTitle(analysis, manifest, nextLayoutNum, baseTitlePH, baseFooterPHs, masterTarget)
 	}
 	if slices.Contains(missing, "two-column") {
 		synthesizeTwoColumn(reader, analysis, manifest, nextLayoutNum, baseTitlePH, bestSliceIdx, masterTarget)
@@ -111,7 +111,6 @@ func synthesizeBlankTitle(
 	nextLayoutNum int,
 	baseTitlePH *types.PlaceholderInfo,
 	baseFooterPHs []types.PlaceholderInfo,
-	baseSliceIdx int,
 	masterTarget string,
 ) int {
 	if baseTitlePH == nil {
@@ -626,9 +625,8 @@ func appendLstStyle(buf []byte, style *PlaceholderStyle) []byte {
 		buf = fmt.Appendf(buf, `<a:buChar char="%s"/>`, xmlEscapeAttr(style.BulletChar))
 	}
 	// When BulletChar is empty, omit the bullet element entirely so the slot
-	// inherits bullet styling from the master. Previously <a:buNone/> was
-	// emitted here which suppressed bullet markers even when users placed
-	// bullet content in the slot.
+	// inherits bullet styling from the master; <a:buNone/> would suppress
+	// bullet markers even when users place bullet content in the slot.
 
 	buf = appendDefRPr(buf, style)
 	buf = append(buf, `</a:lvl1pPr></a:lstStyle>`...)

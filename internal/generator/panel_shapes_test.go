@@ -202,7 +202,6 @@ func TestGeneratePanelBodyXML(t *testing.T) {
 		"- Item 1\n- Item 2",
 		100000, 900000, 3000000, 3000000,
 		43,
-		panelBodyFontSize,
 	)
 
 	// Should be a p:sp element
@@ -253,7 +252,6 @@ func TestGeneratePanelBodyXML_EmptyBody(t *testing.T) {
 		"",
 		0, 0, 1000000, 2000000,
 		5,
-		panelBodyFontSize,
 	)
 
 	// Should still produce a valid shape

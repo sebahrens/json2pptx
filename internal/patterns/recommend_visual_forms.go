@@ -273,25 +273,25 @@ func candidateTrait(reg *Registry, c VisualCandidate) string {
 	case VisualCategoryPattern:
 		if reg != nil {
 			if p, ok := reg.Get(c.Name); ok {
-				return clip(lowerFirst(firstClause(p.UseWhen())), differsTraitMax)
+				return clip(lowerFirst(firstClause(p.UseWhen())))
 			}
 		}
 	case VisualCategoryChart:
 		for _, r := range chartRules {
 			if r.chartType == c.Name {
-				return clip(lowerFirst(r.rationale), differsTraitMax)
+				return clip(lowerFirst(r.rationale))
 			}
 		}
 	case VisualCategoryDiagram:
 		for _, r := range diagramRules {
 			if r.diagramType == c.Name {
-				return clip(lowerFirst(r.rationale), differsTraitMax)
+				return clip(lowerFirst(r.rationale))
 			}
 		}
 	case VisualCategoryPlaceholder:
 		for _, r := range placeholderRules {
 			if r.slideType == c.Name {
-				return clip(lowerFirst(firstClause(r.rationale)), differsTraitMax)
+				return clip(lowerFirst(firstClause(r.rationale)))
 			}
 		}
 	case VisualCategoryCompose:
@@ -336,7 +336,8 @@ func lowerFirst(s string) string {
 	return strings.ToLower(string(r[0])) + string(r[1:])
 }
 
-func clip(s string, n int) string {
+func clip(s string) string {
+	const n = differsTraitMax
 	r := []rune(s)
 	if len(r) <= n {
 		return s

@@ -366,7 +366,7 @@ func (bc *BarChart) drawLinearBody(data, displayData ChartData, p barPlan, xScal
 
 	// Draw bars
 	if bc.config.Stacked {
-		bc.drawStackedBars(displayData, plotArea, xScale, yScale, p.colors)
+		bc.drawStackedBars(displayData, plotArea, yScale, p.colors)
 	} else {
 		bc.drawBars(displayData, plotArea, xScale, yScale, p.colors)
 	}
@@ -1133,7 +1133,7 @@ func (bc *BarChart) highlightFills(data ChartData, colors []Color) ([]Color, []b
 // drawStackedBars draws stacked bar segments where each series is stacked on top
 // of the previous one. Each category gets a single full-width bar composed of
 // colored segments, one per series.
-func (bc *BarChart) drawStackedBars(data ChartData, plotArea Rect, xScale *CategoricalScale, yScale *LinearScale, colors []Color) {
+func (bc *BarChart) drawStackedBars(data ChartData, plotArea Rect, yScale *LinearScale, colors []Color) {
 	b := bc.builder
 	style := b.StyleGuide()
 

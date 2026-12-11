@@ -360,7 +360,7 @@ func nativeDiagramTexts(spec *types.DiagramSpec) []string {
 		}
 		return texts
 	case isHouseDiagram(spec):
-		panels, _, _ := parseHouseDiagramNativeData(spec.Data)
+		panels, _ := parseHouseDiagramNativeData(spec.Data)
 		return nativePanelTexts(panels)
 	case isValueChainDiagram(spec):
 		panels, _ := parseValueChainData(spec.Data)

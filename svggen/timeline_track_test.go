@@ -28,7 +28,7 @@ func trackTestItems(t *testing.T, width, height float64, acts []TimelineActivity
 	return items, tt, plot
 }
 
-func day(y int, m time.Month, d int) time.Time { return time.Date(y, m, d, 0, 0, 0, 0, time.UTC) }
+func day(m time.Month, d int) time.Time { return time.Date(2025, m, d, 0, 0, 0, 0, time.UTC) }
 
 // The example deck's shape: six dated events, each {date, title,
 // description}. Every one is a moment on the axis (the old layout drew them
@@ -70,12 +70,12 @@ func TestTimelineTrack_DatedEventsAreMomentsWithTheirDates(t *testing.T) {
 // lane, and the block nearer the axis slides aside so no leader crosses it.
 func TestTimelineTrack_CloseDatesAreBothLabelledWithoutCrossings(t *testing.T) {
 	acts := []TimelineActivity{
-		{Label: "Kick-off", Type: TimelineActivityTypeMilestone, Date: day(2025, 1, 6)},
-		{Label: "Steering committee", Type: TimelineActivityTypeMilestone, Date: day(2025, 2, 1)},
-		{Label: "Vendor shortlist agreed", Type: TimelineActivityTypeMilestone, Date: day(2025, 2, 8)},
-		{Label: "Pilot site live", Type: TimelineActivityTypeMilestone, Date: day(2025, 6, 20)},
-		{Label: "Pilot review", Type: TimelineActivityTypeMilestone, Date: day(2025, 6, 27)},
-		{Label: "Go-live", Type: TimelineActivityTypeMilestone, Date: day(2025, 12, 1)},
+		{Label: "Kick-off", Type: TimelineActivityTypeMilestone, Date: day(1, 6)},
+		{Label: "Steering committee", Type: TimelineActivityTypeMilestone, Date: day(2, 1)},
+		{Label: "Vendor shortlist agreed", Type: TimelineActivityTypeMilestone, Date: day(2, 8)},
+		{Label: "Pilot site live", Type: TimelineActivityTypeMilestone, Date: day(6, 20)},
+		{Label: "Pilot review", Type: TimelineActivityTypeMilestone, Date: day(6, 27)},
+		{Label: "Go-live", Type: TimelineActivityTypeMilestone, Date: day(12, 1)},
 	}
 	items, tt, plot := trackTestItems(t, 899, 315, acts)
 	gap := tt.body * trackBlockGap
@@ -107,9 +107,9 @@ func TestTimelineTrack_CloseDatesAreBothLabelledWithoutCrossings(t *testing.T) {
 // same timeline is labelled above the axis, the bar below it.
 func TestTimelineTrack_DurationsAreBarsToScale(t *testing.T) {
 	acts := []TimelineActivity{
-		{Label: "Discovery", StartDate: day(2025, 1, 1), EndDate: day(2025, 4, 1)},
-		{Label: "Build", StartDate: day(2025, 4, 1), EndDate: day(2025, 10, 1)},
-		{Label: "Board approval", Type: TimelineActivityTypeMilestone, Date: day(2025, 7, 1)},
+		{Label: "Discovery", StartDate: day(1, 1), EndDate: day(4, 1)},
+		{Label: "Build", StartDate: day(4, 1), EndDate: day(10, 1)},
+		{Label: "Board approval", Type: TimelineActivityTypeMilestone, Date: day(7, 1)},
 	}
 	items, _, _ := trackTestItems(t, 899, 315, acts)
 	var discovery, build, board trackItem

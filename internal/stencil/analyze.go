@@ -180,17 +180,34 @@ func (s *Stencil) addSlot(c *node, name string, seen map[string]bool, add addFn)
 	s.Slots = append(s.Slots, slot)
 }
 
+// collAcc accumulates what the slots and item groups say about one collection.
+type collAcc struct {
+	slotIdx  map[int]map[string]bool // item index -> field names
+	groupIdx map[int]bool
+}
+
 // buildCollections derives the item collections and checks their consistency.
 func (s *Stencil) buildCollections(droppable map[string]bool, add addFn) {
-	type coll struct {
-		slotIdx  map[int]map[string]bool // item index -> field names
-		groupIdx map[int]bool
+	colls := s.gatherCollections(add)
+	for _, name := range sortedKeys(colls) {
+		s.checkCollection(name, colls[name], droppable, add)
 	}
-	colls := map[string]*coll{}
-	get := func(name string) *coll {
+	for _, name := range sortedKeys(droppable) {
+		c, ok := colls[name]
+		if !ok || len(c.groupIdx) == 0 {
+			add(SeverityError, CodeDroppableUnknown, "", fmt.Sprintf("droppable collection %q has no item:%s[i] groups", name, name))
+		}
+	}
+}
+
+// gatherCollections groups the slots and item groups by collection name and
+// flags slots that sit outside their item group.
+func (s *Stencil) gatherCollections(add addFn) map[string]*collAcc {
+	colls := map[string]*collAcc{}
+	get := func(name string) *collAcc {
 		c := colls[name]
 		if c == nil {
-			c = &coll{slotIdx: map[int]map[string]bool{}, groupIdx: map[int]bool{}}
+			c = &collAcc{slotIdx: map[int]map[string]bool{}, groupIdx: map[int]bool{}}
 			colls[name] = c
 		}
 		return c
@@ -217,53 +234,48 @@ func (s *Stencil) buildCollections(droppable map[string]bool, add addFn) {
 		idx, _ := strconv.Atoi(m[2])
 		get(m[1]).groupIdx[idx] = true
 	}
+	return colls
+}
 
-	for _, name := range sortedKeys(colls) {
-		c := colls[name]
-		max := -1
-		for i := range c.slotIdx {
-			if i > max {
-				max = i
-			}
-		}
-		for i := range c.groupIdx {
-			if i > max {
-				max = i
-			}
-		}
-		grouped := len(c.groupIdx) > 0
-		for i := 0; i <= max; i++ {
-			_, hasSlots := c.slotIdx[i]
-			if !hasSlots && !c.groupIdx[i] {
-				add(SeverityError, CodeItemGap, "", fmt.Sprintf("collection %q has item %d missing between 0 and %d; indices must be contiguous from 0", name, i, max))
-			} else if grouped && !c.groupIdx[i] {
-				add(SeverityError, CodeItemInvalid, "", fmt.Sprintf("collection %q: item %d has slots but no item:%s group while other items do", name, i, itemKey(name, i)))
-			}
-		}
-		fields := map[string]bool{}
-		for _, fs := range c.slotIdx {
-			for f := range fs {
-				fields[f] = true
-			}
-		}
-		for i := 0; i <= max; i++ {
-			for f := range fields {
-				if fs, ok := c.slotIdx[i]; ok && !fs[f] {
-					add(SeverityWarning, CodeItemFieldsDiffer, "", fmt.Sprintf("collection %q: item %d has no %q slot while other items do", name, i, f))
-				}
-			}
-		}
-		fl := sortedKeys(fields)
-		s.Collections = append(s.Collections, Collection{
-			Name: name, Count: max + 1, Droppable: droppable[name] && grouped, Fields: fl, Grouped: grouped,
-		})
-	}
-	for _, name := range sortedKeys(droppable) {
-		c, ok := colls[name]
-		if !ok || len(c.groupIdx) == 0 {
-			add(SeverityError, CodeDroppableUnknown, "", fmt.Sprintf("droppable collection %q has no item:%s[i] groups", name, name))
+// checkCollection checks one collection's indices and fields and records it.
+func (s *Stencil) checkCollection(name string, c *collAcc, droppable map[string]bool, add addFn) {
+	max := -1
+	for i := range c.slotIdx {
+		if i > max {
+			max = i
 		}
 	}
+	for i := range c.groupIdx {
+		if i > max {
+			max = i
+		}
+	}
+	grouped := len(c.groupIdx) > 0
+	for i := 0; i <= max; i++ {
+		_, hasSlots := c.slotIdx[i]
+		if !hasSlots && !c.groupIdx[i] {
+			add(SeverityError, CodeItemGap, "", fmt.Sprintf("collection %q has item %d missing between 0 and %d; indices must be contiguous from 0", name, i, max))
+		} else if grouped && !c.groupIdx[i] {
+			add(SeverityError, CodeItemInvalid, "", fmt.Sprintf("collection %q: item %d has slots but no item:%s group while other items do", name, i, itemKey(name, i)))
+		}
+	}
+	fields := map[string]bool{}
+	for _, fs := range c.slotIdx {
+		for f := range fs {
+			fields[f] = true
+		}
+	}
+	for i := 0; i <= max; i++ {
+		for f := range fields {
+			if fs, ok := c.slotIdx[i]; ok && !fs[f] {
+				add(SeverityWarning, CodeItemFieldsDiffer, "", fmt.Sprintf("collection %q: item %d has no %q slot while other items do", name, i, f))
+			}
+		}
+	}
+	fl := sortedKeys(fields)
+	s.Collections = append(s.Collections, Collection{
+		Name: name, Count: max + 1, Droppable: droppable[name] && grouped, Fields: fl, Grouped: grouped,
+	})
 }
 
 // fieldPath is the slot path without the collection index: steps[2].heading -> heading.

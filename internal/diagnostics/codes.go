@@ -151,7 +151,7 @@ const (
 	// CodeChartSeriesLengthMismatch flags a chart series carrying a different
 	// number of values than the chart has categories. The renderer draws the
 	// values it has and leaves the remaining categories empty, so a truncated
-	// array — the most likely hand-authoring slip — used to ship as a
+	// array — the most likely hand-authoring slip — would otherwise ship as a
 	// confidently wrong chart (go-slide-creator-pcrp).
 	CodeChartSeriesLengthMismatch Code = "CHART_SERIES_LENGTH_MISMATCH"
 	// CodeChartValueNotNumeric flags a chart value that is not a number: a

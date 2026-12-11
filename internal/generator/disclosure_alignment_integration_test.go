@@ -73,7 +73,7 @@ func TestDisclosureNativeAlignmentInGeneratedPPTX(t *testing.T) {
 							} `xml:"cSld>spTree>sp"`
 						}
 						data := testutil.ReadZipEntryString(t, outputPath, "ppt/slides/slide1.xml")
-						if err := xml.Unmarshal([]byte(data), &slide); err != nil {
+						if err := xml.Unmarshal([]byte(data), &slide); err != nil { //nolint:gosec // G709: XML of the deck this test just generated, not untrusted
 							t.Fatal(err)
 						}
 						matched := 0
