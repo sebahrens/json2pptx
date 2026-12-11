@@ -125,9 +125,6 @@ func renderDiagramSpecFull(spec *types.DiagramSpec, themeColors []types.ThemeCol
 	return renderResult, nil
 }
 
-// diagramSpecToSVGGen converts a types.DiagramSpec to an svggen.RequestEnvelope.
-// maxPNGWidth caps the PNG output width (0 = no cap).
-// strictFit is threaded to OutputSpec.StrictFit for future severity promotion.
 // DiagramRenderRequest is the svggen request generation renders spec with on
 // a template whose theme is themeColors: the theme-derived palette (text,
 // background and surface inks, the tonal chart series ladder or the spec's
@@ -141,7 +138,10 @@ func DiagramRenderRequest(spec *types.DiagramSpec, themeColors []types.ThemeColo
 	return diagramSpecToSVGGen(spec, themeColors, 0, strictFit)
 }
 
-func diagramSpecToSVGGen(spec *types.DiagramSpec, themeColors []types.ThemeColor, maxPNGWidth int, strictFit string) *svggen.RequestEnvelope { //nolint:gocognit,gocyclo
+// diagramSpecToSVGGen converts a types.DiagramSpec to an svggen.RequestEnvelope.
+// maxPNGWidth caps the PNG output width (0 = no cap).
+// strictFit is threaded to OutputSpec.StrictFit for future severity promotion.
+func diagramSpecToSVGGen(spec *types.DiagramSpec, themeColors []types.ThemeColor, maxPNGWidth int, strictFit string) *svggen.RequestEnvelope {
 	// Build style spec
 	style := svggen.StyleSpec{}
 	effectiveTheme := themeColors
@@ -149,6 +149,78 @@ func diagramSpecToSVGGen(spec *types.DiagramSpec, themeColors []types.ThemeColor
 		effectiveTheme = spec.Style.ThemeColors
 	}
 
+	applyDiagramThemeColors(&style, spec, themeColors, effectiveTheme)
+
+	// Embedded PPTX diagrams must render their theme accents with the exact
+	// <a:schemeClr> hex that native shape_grid fills emit for the same accent
+	// on the same slide. svggen's default StyleGuideFromSpec path runs
+	// EnforceAccentContrast, which mutates low-contrast or near-duplicate
+	// accents for chart legibility and so drifts away from the native palette.
+	// Scope raw-theme parity to this embedded generator bridge only (it is
+	// reached exclusively from PPTX render paths); standalone svggen CLI/MCP
+	// keeps its readability-enforcement default. Explicit user colors arrive
+	// via spec.Style.Colors / DataPalette above and are likewise preserved
+	// verbatim, which is the desired behaviour. See go-slide-creator-gmv5.
+	if len(style.ThemeColors) > 0 {
+		style.DisablePaletteEnforcement = true
+	}
+
+	// Forward lt1 and lt2 from the effective theme for contrast calculations.
+	// For charts, lt1 must not also paint an opaque rectangle over a tinted
+	// slide/card: ThemeColors supplies the contrast reference, while an explicit
+	// transparent background prevents PNG's white default from painting it.
+	// Per-spec ThemeColors take priority over caller-supplied themeColors.
+	bg, surface := lookupBackgroundAndSurface(effectiveTheme)
+	contrastBackground := bg
+	if surface != "" {
+		style.Surface = surface
+	}
+	// org_chart draws translucent node fills and thin connectors like a chart,
+	// so an lt1 canvas paints an opaque slab over tinted slides
+	// (go-slide-creator-csclk.91).
+	if isSVGChartType(spec.Type) || spec.Type == "org_chart" {
+		style.Background = "transparent"
+	} else if bg != "" {
+		style.Background = bg
+	}
+
+	if spec.Style != nil {
+		contrastBackground = applyDiagramStyleSpec(&style, spec.Style, effectiveTheme, contrastBackground)
+	}
+
+	applyChartPalette(&style, spec, contrastBackground)
+
+	// Forward per-slide chart_style token overrides (vertical gridlines,
+	// single-series legend, etc.) into the svggen StyleSpec. The two structs
+	// are field-for-field copies — see internal/types.ChartStyleOverrides
+	// and svggen/core.ChartStyleOverrides.
+	if spec.ChartStyle != nil {
+		style.ChartStyle = &svggen.ChartStyleOverrides{
+			ShowVerticalGridlines:  spec.ChartStyle.ShowVerticalGridlines,
+			ShowSingleSeriesLegend: spec.ChartStyle.ShowSingleSeriesLegend,
+		}
+	}
+
+	output := diagramOutputSpec(spec, maxPNGWidth, strictFit)
+
+	title := spec.Title
+	if spec.TitleOnSlide {
+		title = ""
+	}
+
+	return &svggen.RequestEnvelope{
+		Type:     spec.Type,
+		Title:    title,
+		Subtitle: spec.Subtitle,
+		Data:     resolveDiagramDataColors(spec.Data, effectiveTheme),
+		Output:   output,
+		Style:    style,
+	}
+}
+
+// applyDiagramThemeColors fills style.ThemeColors (and DataPalette for a long
+// authored palette) from the spec's own colors or theme, else the template's.
+func applyDiagramThemeColors(style *svggen.StyleSpec, spec *types.DiagramSpec, themeColors, effectiveTheme []types.ThemeColor) {
 	// Apply explicit style colors if available.
 	//
 	// When the caller supplies spec.Style.Colors (an accent-only palette), we
@@ -218,83 +290,55 @@ func diagramSpecToSVGGen(spec *types.DiagramSpec, themeColors []types.ThemeColor
 		}
 		style.ThemeColors = themeInputs
 	}
+}
 
-	// Embedded PPTX diagrams must render their theme accents with the exact
-	// <a:schemeClr> hex that native shape_grid fills emit for the same accent
-	// on the same slide. svggen's default StyleGuideFromSpec path runs
-	// EnforceAccentContrast, which mutates low-contrast or near-duplicate
-	// accents for chart legibility and so drifts away from the native palette.
-	// Scope raw-theme parity to this embedded generator bridge only (it is
-	// reached exclusively from PPTX render paths); standalone svggen CLI/MCP
-	// keeps its readability-enforcement default. Explicit user colors arrive
-	// via spec.Style.Colors / DataPalette above and are likewise preserved
-	// verbatim, which is the desired behaviour. See go-slide-creator-gmv5.
-	if len(style.ThemeColors) > 0 {
-		style.DisablePaletteEnforcement = true
+// applyDiagramStyleSpec copies the per-spec style settings into style and
+// returns the background the chart contrast is measured against.
+func applyDiagramStyleSpec(style *svggen.StyleSpec, specStyle *types.DiagramStyle, effectiveTheme []types.ThemeColor, contrastBackground string) string {
+	style.SemanticAccents = svggen.SemanticAccentSpec{
+		Positive: specStyle.SemanticAccents["positive"],
+		Negative: specStyle.SemanticAccents["negative"],
+		Neutral:  specStyle.SemanticAccents["neutral"],
 	}
-
-	// Forward lt1 and lt2 from the effective theme for contrast calculations.
-	// For charts, lt1 must not also paint an opaque rectangle over a tinted
-	// slide/card: ThemeColors supplies the contrast reference, while an explicit
-	// transparent background prevents PNG's white default from painting it.
-	// Per-spec ThemeColors take priority over caller-supplied themeColors.
-	bg, surface := lookupBackgroundAndSurface(effectiveTheme)
-	contrastBackground := bg
-	if surface != "" {
-		style.Surface = surface
+	style.ShowLegend = specStyle.ShowLegend
+	// nil leaves the renderer's labelled default (bar / short line
+	// charts show their values); an explicit false opts out
+	// (go-slide-creator-oocqj).
+	if specStyle.ShowValues != nil {
+		style.ShowValues = *specStyle.ShowValues
+		style.ShowValuesSet = true
 	}
-	// org_chart draws translucent node fills and thin connectors like a chart,
-	// so an lt1 canvas paints an opaque slab over tinted slides
-	// (go-slide-creator-csclk.91).
-	if isSVGChartType(spec.Type) || spec.Type == "org_chart" {
-		style.Background = "transparent"
-	} else if bg != "" {
-		style.Background = bg
+	style.Scale = specStyle.Scale
+	if specStyle.FontFamily != "" {
+		style.FontFamily = specStyle.FontFamily
 	}
-
-	// Apply other style settings
-	if spec.Style != nil {
-		style.SemanticAccents = svggen.SemanticAccentSpec{
-			Positive: spec.Style.SemanticAccents["positive"],
-			Negative: spec.Style.SemanticAccents["negative"],
-			Neutral:  spec.Style.SemanticAccents["neutral"],
-		}
-		style.ShowLegend = spec.Style.ShowLegend
-		// nil leaves the renderer's labelled default (bar / short line
-		// charts show their values); an explicit false opts out
-		// (go-slide-creator-oocqj).
-		if spec.Style.ShowValues != nil {
-			style.ShowValues = *spec.Style.ShowValues
-			style.ShowValuesSet = true
-		}
-		style.Scale = spec.Style.Scale
-		if spec.Style.FontFamily != "" {
-			style.FontFamily = spec.Style.FontFamily
-		}
-		if spec.Style.Background != "" {
-			// An explicit per-spec background wins over transparency/theme lt1.
-			if color, ok := ResolveDiagramStyleColor(spec.Style.Background, effectiveTheme); ok {
-				style.Background = color
-				contrastBackground = color
-			}
-		}
-		if len(spec.Style.DataPalette) > 0 && len(spec.Style.Colors) == 0 {
-			style.DataPalette = spec.Style.DataPalette
-		}
-		// One number format for the whole chart: the value axis, the data labels
-		// and any in-mark label (go-slide-creator-e2ck9).
-		if vf := spec.Style.ValueFormat; vf != nil {
-			style.ValueFormat = &svggen.ValueFormatSpec{
-				Style:        vf.Style,
-				Decimals:     vf.Decimals,
-				Prefix:       vf.Prefix,
-				Suffix:       vf.Suffix,
-				ThousandsSep: vf.ThousandsSep,
-				InputScale:   vf.InputScale,
-			}
+	if specStyle.Background != "" {
+		// An explicit per-spec background wins over transparency/theme lt1.
+		if color, ok := ResolveDiagramStyleColor(specStyle.Background, effectiveTheme); ok {
+			style.Background = color
+			contrastBackground = color
 		}
 	}
+	if len(specStyle.DataPalette) > 0 && len(specStyle.Colors) == 0 {
+		style.DataPalette = specStyle.DataPalette
+	}
+	// One number format for the whole chart: the value axis, the data labels
+	// and any in-mark label (go-slide-creator-e2ck9).
+	if vf := specStyle.ValueFormat; vf != nil {
+		style.ValueFormat = &svggen.ValueFormatSpec{
+			Style:        vf.Style,
+			Decimals:     vf.Decimals,
+			Prefix:       vf.Prefix,
+			Suffix:       vf.Suffix,
+			ThousandsSep: vf.ThousandsSep,
+			InputScale:   vf.InputScale,
+		}
+	}
+	return contrastBackground
+}
 
+// applyChartPalette picks the series palette of a chart.
+func applyChartPalette(style *svggen.StyleSpec, spec *types.DiagramSpec, contrastBackground string) {
 	// A chart's first series must not disappear merely because a template's
 	// accent1 is nearly the canvas color. Preserve explicit author colors, but
 	// filter automatic theme/data-palette choices below 2:1 on the effective
@@ -314,18 +358,10 @@ func diagramSpecToSVGGen(spec *types.DiagramSpec, themeColors []types.ThemeColor
 			style.DataPalette = visibleChartPalette(style.ThemeColors, style.DataPalette, contrastBackground)
 		}
 	}
+}
 
-	// Forward per-slide chart_style token overrides (vertical gridlines,
-	// single-series legend, etc.) into the svggen StyleSpec. The two structs
-	// are field-for-field copies — see internal/types.ChartStyleOverrides
-	// and svggen/core.ChartStyleOverrides.
-	if spec.ChartStyle != nil {
-		style.ChartStyle = &svggen.ChartStyleOverrides{
-			ShowVerticalGridlines:  spec.ChartStyle.ShowVerticalGridlines,
-			ShowSingleSeriesLegend: spec.ChartStyle.ShowSingleSeriesLegend,
-		}
-	}
-
+// diagramOutputSpec builds the svggen output spec: size, fit mode and scale.
+func diagramOutputSpec(spec *types.DiagramSpec, maxPNGWidth int, strictFit string) svggen.OutputSpec {
 	// Build output spec
 	output := svggen.OutputSpec{
 		Format:      "png",
@@ -352,20 +388,7 @@ func diagramSpecToSVGGen(spec *types.DiagramSpec, themeColors []types.ThemeColor
 	} else {
 		output.Scale = types.DefaultMinScale
 	}
-
-	title := spec.Title
-	if spec.TitleOnSlide {
-		title = ""
-	}
-
-	return &svggen.RequestEnvelope{
-		Type:     spec.Type,
-		Title:    title,
-		Subtitle: spec.Subtitle,
-		Data:     resolveDiagramDataColors(spec.Data, effectiveTheme),
-		Output:   output,
-		Style:    style,
-	}
+	return output
 }
 
 // resolveDiagramDataColors makes data.colors accept the same scheme names as
