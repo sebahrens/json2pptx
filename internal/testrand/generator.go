@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/policy/emoji"
 )
 
@@ -23,35 +24,16 @@ type PresentationInput struct {
 	Slides         []SlideInput `json:"slides"`
 }
 
-// Footer mirrors JSONFooter.
-type Footer struct {
-	Enabled  bool   `json:"enabled"`
-	LeftText string `json:"left_text,omitempty"`
-}
-
-// Chrome mirrors ChromeInput.
-type Chrome struct {
-	Confidentiality string       `json:"confidentiality,omitempty"`
-	ClientName      string       `json:"client_name,omitempty"`
-	ProjectCode     string       `json:"project_code,omitempty"`
-	FooterDate      string       `json:"footer_date,omitempty"`
-	PageNumbers     *PageNumbers `json:"page_numbers,omitempty"`
-	SectionCrumb    bool         `json:"section_crumb,omitempty"`
-}
-
-// PageNumbers mirrors PageNumbersInput.
-type PageNumbers struct {
-	Enabled *bool    `json:"enabled,omitempty"`
-	Format  string   `json:"format,omitempty"`
-	Skip    []string `json:"skip,omitempty"`
-}
-
-// ThemeInput mirrors ThemeInput.
-type ThemeInput struct {
-	Colors    map[string]string `json:"colors,omitempty"`
-	TitleFont string            `json:"title_font,omitempty"`
-	BodyFont  string            `json:"body_font,omitempty"`
-}
+// The deck-level and bullet-content shapes below are the real deckinput
+// types, so the generator cannot drift from the schema it targets. Only the
+// pieces whose generator-side value types differ (ContentInput, TableInput,
+// ChartInput, DiagramInput) stay local.
+type (
+	Footer      = deckinput.JSONFooter
+	Chrome      = deckinput.ChromeInput
+	PageNumbers = deckinput.PageNumbersInput
+	ThemeInput  = deckinput.ThemeInput
+)
 
 // SlideInput mirrors SlideInput.
 type SlideInput struct {
@@ -76,26 +58,12 @@ type ContentInput struct {
 	ImageValue    *ImageInput   `json:"image_value,omitempty"`
 }
 
-// BABInput = body_and_bullets.
-type BABInput struct {
-	Body         string   `json:"body"`
-	Bullets      []string `json:"bullets"`
-	TrailingBody string   `json:"trailing_body,omitempty"`
-}
-
-// BGInput = bullet_groups.
-type BGInput struct {
-	Body         string       `json:"body,omitempty"`
-	Groups       []GroupInput `json:"groups"`
-	TrailingBody string       `json:"trailing_body,omitempty"`
-}
-
-// GroupInput is a single bullet group.
-type GroupInput struct {
-	Header  string   `json:"header,omitempty"`
-	Body    string   `json:"body,omitempty"`
-	Bullets []string `json:"bullets"`
-}
+// Bullet-content value shapes (body_and_bullets, bullet_groups).
+type (
+	BABInput   = deckinput.BodyAndBulletsInput
+	BGInput    = deckinput.BulletGroupsInput
+	GroupInput = deckinput.BulletGroupInput
+)
 
 // TableInput mirrors TableInput.
 type TableInput struct {
