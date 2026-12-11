@@ -195,7 +195,7 @@ func (a *agenda) Validate(values, overrides any, cellOverrides map[int]any) erro
 	if overrides != nil {
 		ovr, ovrOk := overrides.(*AgendaOverrides)
 		if !ovrOk {
-			errs = append(errs, fmt.Errorf("agenda: overrides must be *AgendaOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[AgendaOverrides]("agenda", "overrides", overrides))
 		} else if ovr.Highlight > len(v.Items) {
 			errs = append(errs, fmt.Errorf("agenda: overrides.highlight (%d) exceeds item count (%d)", ovr.Highlight, len(v.Items)))
 		}

@@ -270,7 +270,7 @@ func (e *execSummary) Validate(values, overrides any, cellOverrides map[int]any)
 	if overrides != nil {
 		ovr, ok := overrides.(*ExecSummaryOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("exec-summary: overrides must be *ExecSummaryOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[ExecSummaryOverrides]("exec-summary", "overrides", overrides))
 		} else {
 			if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
 				errs = append(errs, err)

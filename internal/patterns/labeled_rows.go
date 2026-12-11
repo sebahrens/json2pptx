@@ -202,7 +202,7 @@ func (l *labeledRows) Validate(values, overrides any, cellOverrides map[int]any)
 	if overrides != nil {
 		ovr, ok := overrides.(*LabeledRowsOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("labeled-rows: overrides must be *LabeledRowsOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[LabeledRowsOverrides]("labeled-rows", "overrides", overrides))
 		} else {
 			if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
 				errs = append(errs, err)

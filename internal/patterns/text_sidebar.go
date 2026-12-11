@@ -162,7 +162,7 @@ func (t *textSidebar) Validate(values, overrides any, cellOverrides map[int]any)
 	if overrides != nil {
 		ovr, ok := overrides.(*TextSidebarOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("text-sidebar: overrides must be *TextSidebarOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[TextSidebarOverrides]("text-sidebar", "overrides", overrides))
 		} else {
 			errs = append(errs, tsValidateOverrides(ovr)...)
 		}

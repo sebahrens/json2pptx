@@ -240,7 +240,7 @@ func validateMetricListOverrides(overrides any) []error {
 	const name = "metric-list"
 	ovr, ok := overrides.(*MetricListOverrides)
 	if !ok {
-		return []error{fmt.Errorf("metric-list: overrides must be *MetricListOverrides, got %T", overrides)}
+		return []error{errWrongType[MetricListOverrides]("metric-list", "overrides", overrides)}
 	}
 	var errs []error
 	if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {

@@ -219,7 +219,7 @@ func (p *imageTextSplit) Validate(values, overrides any, cellOverrides map[int]a
 	if overrides != nil {
 		ovr, ok := overrides.(*ImageTextSplitOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("image-text-split: overrides must be *ImageTextSplitOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[ImageTextSplitOverrides]("image-text-split", "overrides", overrides))
 		} else {
 			errs = append(errs, itsValidateOverrides(ovr)...)
 		}

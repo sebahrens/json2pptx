@@ -221,7 +221,7 @@ func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int
 	if overrides != nil {
 		ovr, ok := overrides.(*ContactDirectoryOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("contact-directory: overrides must be *ContactDirectoryOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[ContactDirectoryOverrides]("contact-directory", "overrides", overrides))
 		} else {
 			checkNonZeroRange(&errs, name, "overrides.columns", ovr.Columns, cdMinColumns, cdMaxColumns)
 		}

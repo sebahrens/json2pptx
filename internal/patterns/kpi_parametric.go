@@ -213,7 +213,7 @@ func (k *kpiNup) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 	}
 	ovr, ovrOk := nupOverrides(overrides)
 	if !ovrOk {
-		return nil, fmt.Errorf("%s: overrides must be *KPIOverrides, got %T", name, overrides)
+		return nil, errWrongType[KPIOverrides](name, "overrides", overrides)
 	}
 
 	baseAccent := resolveKPIAccent(ovr, ctx)

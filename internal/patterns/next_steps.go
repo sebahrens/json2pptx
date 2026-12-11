@@ -203,7 +203,7 @@ func (n *nextSteps) Validate(values, overrides any, cellOverrides map[int]any) e
 	if overrides != nil {
 		ovr, ok := overrides.(*NextStepsOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("next-steps: overrides must be *NextStepsOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[NextStepsOverrides]("next-steps", "overrides", overrides))
 		} else {
 			checkNonZeroRange(&errs, name, "overrides.action_size", ovr.ActionSize, 12, 24)
 			if e := ovr.TakeawayEmphasis; e != TakeawayEmphasisNone && e != TakeawayEmphasisBar && e != TakeawayEmphasisBand {

@@ -515,7 +515,7 @@ func (p *tableHighlight) Validate(values, overrides any, cellOverrides map[int]a
 	if overrides != nil {
 		ovr, ok := overrides.(*TableHighlightOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("table-highlight: overrides must be *TableHighlightOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[TableHighlightOverrides]("table-highlight", "overrides", overrides))
 		} else {
 			errs = append(errs, thValidateRAGColors(ovr.RAGColors)...)
 		}
