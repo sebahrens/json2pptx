@@ -20,7 +20,7 @@ func structuredJSON(t *testing.T, res *mcpgo.CallToolResult, v any) {
 	if res == nil || res.IsError {
 		t.Fatalf("unexpected tool error: %+v", res)
 	}
-	text := res.Content[0].(mcpgo.TextContent).Text
+	text := firstText(res)
 	if err := json.Unmarshal([]byte(text), v); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
 	}
@@ -59,7 +59,7 @@ func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.Content[0].(mcpgo.TextContent).Text != explicit.Content[0].(mcpgo.TextContent).Text {
+	if firstText(res) != firstText(explicit) {
 		t.Error("the default and fields=\"compact\" produced different payloads")
 	}
 
@@ -78,8 +78,8 @@ func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	}
 
 	// The whole point: the default is dramatically smaller.
-	defSize := len(res.Content[0].(mcpgo.TextContent).Text)
-	fullSize := len(fullRes.Content[0].(mcpgo.TextContent).Text)
+	defSize := len(firstText(res))
+	fullSize := len(firstText(fullRes))
 	if defSize >= fullSize/4 {
 		t.Errorf("default %d B is not meaningfully smaller than full %d B", defSize, fullSize)
 	}
@@ -140,8 +140,8 @@ func TestListPatternsDefaultIsCompact(t *testing.T) {
 		t.Error("fields=\"full\" lost the taxonomy payload")
 	}
 
-	defSize := len(res.Content[0].(mcpgo.TextContent).Text)
-	fullSize := len(fullRes.Content[0].(mcpgo.TextContent).Text)
+	defSize := len(firstText(res))
+	fullSize := len(firstText(fullRes))
 	if defSize >= fullSize {
 		t.Errorf("default %d B is not smaller than full %d B", defSize, fullSize)
 	}
