@@ -78,10 +78,7 @@ func TestAgendaWithImages_Validate_NegativeNumber(t *testing.T) {
 func TestAgendaWithImages_Expand_FiveItems_ProducesRows(t *testing.T) {
 	p, _ := Default().Get("agenda-with-images")
 	v := validAgendaWithImagesValues(5)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// 5 content rows + 4 divider rows = 9
 	if len(grid.Rows) != 9 {
 		t.Fatalf("expected 9 rows (5 content + 4 dividers), got %d", len(grid.Rows))
@@ -131,10 +128,7 @@ func TestAgendaWithImages_Expand_MixedImageLabelsKeepEveryPlaceholder(t *testing
 			{Title: "Third"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Content rows are at 0, 2, 4 (dividers at 1 and 3).
 	for _, rowIdx := range []int{0, 2, 4} {
 		row := grid.Rows[rowIdx]
@@ -169,10 +163,7 @@ func TestAgendaWithImages_Expand_CollapsesRightZoneWhenNoImageLabelAnywhere(t *t
 			{Title: "How"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	for _, rowIdx := range []int{0, 2, 4} {
 		row := grid.Rows[rowIdx]
 		if len(row.Cells) != 2 {
@@ -188,10 +179,7 @@ func TestAgendaWithImages_Expand_AutoAssignsNumbers(t *testing.T) {
 	p, _ := Default().Get("agenda-with-images")
 	v := validAgendaWithImagesValues(3)
 	// All numbers default to 0 → should auto-assign 01, 02, 03
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	expected := []string{"01", "02", "03"}
 	contentRows := []int{0, 2, 4} // skip divider rows
 	for i, rowIdx := range contentRows {
@@ -219,10 +207,7 @@ func TestAgendaWithImages_Expand_HonorsExplicitNumber(t *testing.T) {
 			{Number: 9, Title: "India"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	expected := []string{"01", "05", "09"}
 	contentRows := []int{0, 2, 4}
 	for i, rowIdx := range contentRows {
@@ -262,10 +247,7 @@ func TestAgendaWithImages_Expand_AppliesCellOverride(t *testing.T) {
 func TestAgendaWithImages_Expand_DividerRowsHaveFill(t *testing.T) {
 	p, _ := Default().Get("agenda-with-images")
 	v := validAgendaWithImagesValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Rules at rows 1, 3, 5: one weight, the plain agenda's hairline in a
 	// neutral ink (go-slide-creator-ja6oy; they were 1%-of-the-area lt2 bands).
 	for _, dividerIdx := range []int{1, 3, 5} {
@@ -293,10 +275,7 @@ func TestAgendaWithImages_Expand_DividerRowsHaveFill(t *testing.T) {
 func TestAgendaWithImages_RuleSpansTheGridWithoutImages(t *testing.T) {
 	p, _ := Default().Get("agenda-with-images")
 	v := &AgendaWithImagesValues{Items: []AgendaWithImagesItem{{Title: "First"}, {Title: "Second"}, {Title: "Third"}}}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if row := grid.Rows[1]; len(row.Cells) != 1 || row.Cells[0].ColSpan != 3 {
 		t.Errorf("rule row = %+v, want one cell spanning 3 columns", row)
 	}
@@ -306,10 +285,7 @@ func TestAgendaWithImages_RuleSpansTheGridWithoutImages(t *testing.T) {
 // over titles a step above the subhead when the rows hold them.
 func TestAgendaWithImages_TypeScale(t *testing.T) {
 	p, _ := Default().Get("agenda-with-images")
-	grid, err := p.Expand(testThemeCtx(), validAgendaWithImagesValues(4), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), validAgendaWithImagesValues(4), nil)
 	var text struct {
 		Paragraphs []struct {
 			Size  float64 `json:"size"`
@@ -458,10 +434,7 @@ func TestAgendaBadgeCellIsFlatWhenItFills(t *testing.T) {
 func TestAgendaWithImages_NumeralDefault(t *testing.T) {
 	p, _ := Default().Get("agenda-with-images")
 	v := validAgendaWithImagesValues(3)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	num := grid.Rows[0].Cells[0].Shape
 	if num == nil || string(num.Fill) != `"none"` || !strings.Contains(string(num.Text), `"accent1"`) {
 		t.Fatalf("default number cell = %+v, want an unfilled accent1 numeral", num)
