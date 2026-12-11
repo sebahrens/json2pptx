@@ -507,6 +507,10 @@ type ThemeInfo struct {
 	// generation hands it: semantic accents, surface tints and the template
 	// grid. It is not an OOXML theme slot (go-slide-creator-sw78d).
 	Metadata *TemplateMetadata `json:"-" yaml:"-"`
+	// ColorMap is the slide master's <p:clrMap> renaming of bg1/tx1/bg2/tx2
+	// (nil = identity: bg1=lt1, tx1=dk1). Pattern ink resolves its scheme
+	// names through it (go-slide-creator-xuqbu); it is not an OOXML theme slot.
+	ColorMap map[string]string `json:"-" yaml:"-"`
 }
 
 // ThemeColor represents a single color in the theme.
@@ -542,6 +546,7 @@ func (t ThemeInfo) ApplyOverride(o *ThemeOverride) (ThemeInfo, []string) {
 		SemanticAccents: t.SemanticAccents,
 		SurfaceTints:    t.SurfaceTints,
 		Metadata:        t.Metadata,
+		ColorMap:        t.ColorMap,
 	}
 	copy(result.Colors, t.Colors)
 

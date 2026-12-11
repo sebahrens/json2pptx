@@ -122,42 +122,12 @@ func extractLayoutBackgroundColor(layoutXML []byte, themeColors []types.ThemeCol
 // Scheme Color Resolution
 // =============================================================================
 
-// schemeToThemeName maps OOXML scheme color names to theme color names.
-var schemeToThemeName = map[string]string{
-	"tx1":     "dk1",
-	"tx2":     "dk2",
-	"bg1":     "lt1",
-	"bg2":     "lt2",
-	"dk1":     "dk1",
-	"dk2":     "dk2",
-	"lt1":     "lt1",
-	"lt2":     "lt2",
-	"accent1": "accent1",
-	"accent2": "accent2",
-	"accent3": "accent3",
-	"accent4": "accent4",
-	"accent5": "accent5",
-	"accent6": "accent6",
-}
-
 // resolveSchemeColorToHex resolves a scheme color name (e.g., "accent1") to a
-// hex color string (e.g., "#FD5108") using the provided theme colors.
+// hex color string (e.g., "#FD5108") using the provided theme colors, through
+// the identity colour map.
 func resolveSchemeColorToHex(schemeName string, themeColors []types.ThemeColor) string {
-	themeName, ok := schemeToThemeName[schemeName]
-	if !ok {
-		return ""
-	}
-
-	for _, tc := range themeColors {
-		if tc.Name == themeName {
-			hex := tc.RGB
-			if !strings.HasPrefix(hex, "#") {
-				hex = "#" + hex
-			}
-			return hex
-		}
-	}
-	return ""
+	hex, _ := types.ThemeColorHex(schemeName, themeColors, nil)
+	return hex
 }
 
 // =============================================================================
@@ -515,7 +485,7 @@ func isNeutralForeground(value string) bool {
 	if v == "" {
 		return false
 	}
-	if strings.HasPrefix(v, "#") || (len(v) == 6 && isHex(v)) {
+	if strings.HasPrefix(v, "#") || types.IsHex6(v) {
 		return isNeutralExtremeHex(v)
 	}
 	return isNeutralExtremeScheme(v)
