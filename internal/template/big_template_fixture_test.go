@@ -480,6 +480,29 @@ func TestBigTemplateLayoutsResolveTheirMasterTheme(t *testing.T) {
 	}
 }
 
+// A layout's own clrMapOvr reaches the theme its consumers read
+// (go-slide-creator-m6wue): the inverted Title Only layout maps bg1 to dk1 and
+// tx1 to lt1, every layout that inherits the master's identity map keeps the
+// template theme's (nil) map.
+func TestBigTemplateLayoutThemeCarriesEffectiveColorMap(t *testing.T) {
+	b := sharedBig(t)
+	primary := b.analysis.Theme
+	inverted := b.byID[b.fx.ByKey("title-only-clrmap").ID]
+	got := primary.ForLayout(&inverted)
+	if got.ColorMap["bg1"] != "dk1" || got.ColorMap["tx1"] != "lt1" {
+		t.Errorf("inverted layout colour map = %v, want bg1=dk1 tx1=lt1", got.ColorMap)
+	}
+	if primary.ColorMap != nil {
+		t.Errorf("template-level colour map = %v, want identity", primary.ColorMap)
+	}
+	for _, key := range []string{"one-content", "one-content-m2"} {
+		l := b.byID[b.fx.ByKey(key).ID]
+		if l.HasColorMap || primary.ForLayout(&l).ColorMap != nil {
+			t.Errorf("%s inherits the master's identity map but carries %v", key, l.ColorMap)
+		}
+	}
+}
+
 // The package-level view the generator uses names exactly the second master's
 // layouts, and the profile agrees with analysis.
 func TestBigTemplateLayoutThemesFromPackage(t *testing.T) {

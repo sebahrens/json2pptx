@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"log/slog"
+	"maps"
 	"strconv"
 	"strings"
 
@@ -40,12 +41,12 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 
 	var layouts []types.LayoutMetadata
 	for i, layoutFile := range layoutFiles {
-		layoutColors := theme.Colors
+		layoutColors, baseColorMap := theme.Colors, theme.ColorMap
 		master, themePath, own, differs := themes.forLayout(extractLayoutID(layoutFile))
 		if differs {
-			layoutColors = own.Colors
+			layoutColors, baseColorMap = own.Colors, own.ColorMap
 		}
-		layout, err := parseLayoutFile(reader, layoutFile, i, masterResolver, fontResolver, layoutColors)
+		layout, err := parseLayoutFile(reader, layoutFile, i, masterResolver, fontResolver, layoutColors, baseColorMap)
 		if err != nil {
 			// Log warning but continue - lenient parsing
 			slog.Debug("failed to parse layout file",
@@ -88,16 +89,15 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 // parseLayoutFile parses a single slideLayout XML file.
 // masterResolver is used to resolve placeholder transforms inherited from slide masters.
 // fontResolver is used to resolve placeholder fonts inherited from slide masters.
-func parseLayoutFile(reader *Reader, filename string, index int, masterResolver *MasterPositionResolver, fontResolver *MasterFontResolver, themeColors []types.ThemeColor) (types.LayoutMetadata, error) {
-	data, err := reader.ReadFile(filename)
-	if err != nil {
-		return types.LayoutMetadata{}, fmt.Errorf("failed to read %s: %w", filename, err)
+func parseLayoutFile(reader *Reader, filename string, index int, masterResolver *MasterPositionResolver, fontResolver *MasterFontResolver, themeColors []types.ThemeColor, baseColorMap map[string]string) (types.LayoutMetadata, error) {
+	parsed := reader.parsedLayoutPart(filename)
+	if parsed.readErr != nil {
+		return types.LayoutMetadata{}, fmt.Errorf("failed to read %s: %w", filename, parsed.readErr)
 	}
-
-	var xmlLayout slideLayoutXML
-	if err := xml.Unmarshal(data, &xmlLayout); err != nil {
-		return types.LayoutMetadata{}, fmt.Errorf("failed to parse %s: %w", filename, err)
+	if parsed.parseErr != nil {
+		return types.LayoutMetadata{}, fmt.Errorf("failed to parse %s: %w", filename, parsed.parseErr)
 	}
+	data, xmlLayout := parsed.data, parsed.layout
 
 	// Extract layout name from cSld
 	name := "Unknown"
@@ -151,8 +151,11 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		ChromeBackgroundMods: ResolveLayoutBackgroundModifiers(data),
 		ChromeTextRef:        ApplyColorMapOverride("tx1", colorMap),
 	}
-	layoutMeta.DecorRegions, err = parseDecorRegions(data, "layout")
-	if err != nil {
+	if !maps.Equal(colorMap, baseColorMap) {
+		layoutMeta.ColorMap, layoutMeta.HasColorMap = colorMap, true
+	}
+	var err error
+	if layoutMeta.DecorRegions, err = parseDecorRegions(data, "layout"); err != nil {
 		return types.LayoutMetadata{}, err
 	}
 	if masterPath, _, relErr := resolveLayoutRelationships(reader, layoutID); relErr == nil && masterPath != "" && xmlLayout.ShowMasterShapes != "0" && !strings.EqualFold(xmlLayout.ShowMasterShapes, "false") {

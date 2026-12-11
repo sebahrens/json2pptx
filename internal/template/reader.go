@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/xml"
 	"fmt"
 	"io"
 	"io/fs"
@@ -11,6 +12,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
@@ -23,6 +25,9 @@ type Reader struct {
 	borrowed  bool // caller owns the ZIP; Close must not close it
 	closed    bool
 	tblStyles *tableStyleIndex // lazy; created on first ResolveTableStyleID call
+
+	layoutMu  sync.Mutex
+	layoutXML map[string]*parsedLayout // slide layout parts parsed once, by path
 }
 
 // BorrowOpenZIP provides template lookups against an already-open PPTX ZIP.
@@ -238,4 +243,34 @@ func calculateFileHash(path string) (string, error) {
 	}
 
 	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// parsedLayout is one slide layout part read and unmarshalled once.
+type parsedLayout struct {
+	data     []byte
+	layout   slideLayoutXML
+	readErr  error
+	parseErr error
+}
+
+// parsedLayoutPart returns the layout part at name, read and unmarshalled on
+// first use and shared afterwards, so ParseLayouts and ExtractPlaceholderStyle
+// parse each layout once per Reader. The result is read-only: callers that
+// rewrite shapes (the normalizer renames and injects placeholder types) parse
+// their own copy.
+func (r *Reader) parsedLayoutPart(name string) *parsedLayout {
+	r.layoutMu.Lock()
+	defer r.layoutMu.Unlock()
+	if p, ok := r.layoutXML[name]; ok {
+		return p
+	}
+	p := &parsedLayout{}
+	if p.data, p.readErr = r.ReadFile(name); p.readErr == nil {
+		p.parseErr = xml.Unmarshal(p.data, &p.layout)
+	}
+	if r.layoutXML == nil {
+		r.layoutXML = map[string]*parsedLayout{}
+	}
+	r.layoutXML[name] = p
+	return p
 }

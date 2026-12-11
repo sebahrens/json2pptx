@@ -33,7 +33,11 @@ type SelectionRequest struct {
 	Slide   types.SlideDefinition  // From parser
 	Layouts []types.LayoutMetadata // From template analyzer
 	Context SelectionContext       // Presentation context
-	Theme   *types.ThemeInfo       // Template theme info (optional)
+	// Theme is the template-level (primary master) theme. Ranking reads no
+	// theme value today; a per-layout decision that needs colours or fonts
+	// must use Theme.ForLayout(&candidate), not this theme, because a layout on
+	// a second master resolves through its own theme (go-slide-creator-m6wue).
+	Theme *types.ThemeInfo
 }
 
 // SelectionContext provides presentation-level context for selection.

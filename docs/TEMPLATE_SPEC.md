@@ -10,7 +10,9 @@ for a layout whose chain cannot be resolved) come from the primary slide master
 (first in `presentation.xml` `sldMasterIdLst`); a layout on a master with a
 different theme carries its own (`LayoutMetadata.Theme`, `ThemeInfo.ForLayout`),
 which generation, contrast, chart palettes and slide-level pattern expansion
-use. Masters on different themes are still reported by `template-check`
+use. The layout's effective scheme-slot map (its own `<p:clrMapOvr>`
+`overrideClrMapping`, else its master's `<p:clrMap>`) rides with it
+(`LayoutMetadata.ColorMap`) and is `ThemeInfo.ColorMap` of `ForLayout`. Masters on different themes are still reported by `template-check`
 (check 19). Layout order and file
 names are not role bindings. The reusable profile is keyed by the template's
 content SHA-256 plus the profile parser version and records effective slide
@@ -416,7 +418,7 @@ The checker reports the checks below, one table row per check name in the report
 | `Theme: accent1 visible on lt1 (contrast >= 2:1)` | WARN | `accent1` has at least 2:1 contrast against `lt1`; it can still be intentional on a dark surface, but should not lead charts on the light canvas |
 | `Metadata: surface_tints and data_palette colors valid` | FAIL | `surface_tints` values are scheme names or hex; `data_palette` entries are theme slot names (see Template Conformance Check above) |
 | `Metadata: surface_tints defines all four roles` | WARN | `surface_tints`, when present, defines `subtle`, `paper`, `elevated`, `inverse` |
-| `Theme: all slide masters share one theme` | WARN | Two slide masters reference themes with different colours or fonts (identical copies are fine); layouts on a non-primary master are resolved against the primary master's theme |
+| `Theme: all slide masters share one theme` | WARN | Two slide masters reference themes with different colours or fonts (identical copies are fine); each layout resolves against its own master's theme |
 | `Master color map is the identity (tx1=dk1, bg1=lt1)` | WARN | A slide master's `<p:clrMap>` remaps `tx1` / `bg1` / `tx2` / `bg2` (a dark master with `bg1="dk1" tx1="lt1"`); the remapped attributes are named so the author can confirm the dark master is intended |
 
 Exit codes:

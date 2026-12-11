@@ -70,16 +70,15 @@ func ExtractPlaceholderStyle(reader *Reader, layoutIdx int, placeholderType type
 
 	layoutFile := layoutFiles[layoutIdx]
 
-	// Read and parse the layout XML
-	data, err := reader.ReadFile(layoutFile)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read layout file %s: %w", layoutFile, err)
+	// The layout was parsed once for ParseLayouts; read-only here.
+	parsed := reader.parsedLayoutPart(layoutFile)
+	if parsed.readErr != nil {
+		return nil, fmt.Errorf("failed to read layout file %s: %w", layoutFile, parsed.readErr)
 	}
-
-	var layout slideLayoutXML
-	if err := xml.Unmarshal(data, &layout); err != nil {
-		return nil, fmt.Errorf("failed to parse layout XML: %w", err)
+	if parsed.parseErr != nil {
+		return nil, fmt.Errorf("failed to parse layout XML: %w", parsed.parseErr)
 	}
+	layout := parsed.layout
 
 	// Find the placeholder by type
 	for _, shape := range layout.CommonSlideData.ShapeTree.Shapes {

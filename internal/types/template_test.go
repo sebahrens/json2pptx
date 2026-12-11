@@ -790,3 +790,44 @@ func TestApplyOverride_InvalidColorIgnored(t *testing.T) {
 		t.Errorf("warnings = %v, want one invalid-colour warning for accent1", warnings)
 	}
 }
+
+func TestThemeInfoForLayoutColorMap(t *testing.T) {
+	base := ThemeInfo{Name: "base", BodyFont: "A", Colors: []ThemeColor{{Name: "dk1", RGB: "#000000"}}}
+	dark := map[string]string{"bg1": "dk1", "tx1": "lt1"}
+
+	if got := base.ForLayout(&LayoutMetadata{ColorMap: dark, HasColorMap: true}); got.ColorMap["bg1"] != "dk1" || got.Name != "base" {
+		t.Errorf("override on the primary theme = %+v", got)
+	}
+	// An explicit identity (HasColorMap, nil map) clears an inherited dark map;
+	// a layout without one keeps the template's.
+	darkBase := base
+	darkBase.ColorMap = dark
+	if got := darkBase.ForLayout(&LayoutMetadata{HasColorMap: true}); got.ColorMap != nil {
+		t.Errorf("identity override kept the primary's map: %v", got.ColorMap)
+	}
+	if got := darkBase.ForLayout(&LayoutMetadata{}); got.ColorMap["bg1"] != "dk1" {
+		t.Errorf("layout without an override lost the template map: %v", got.ColorMap)
+	}
+	// Own theme and own map compose.
+	own := ThemeInfo{Name: "own", BodyFont: "B", Colors: []ThemeColor{{Name: "dk1", RGB: "#111111"}}, ColorMap: dark}
+	got := base.ForLayout(&LayoutMetadata{Theme: own, ColorMap: nil, HasColorMap: true})
+	if got.Name != "own" || got.ColorMap != nil {
+		t.Errorf("own theme with identity override = %+v", got)
+	}
+}
+
+func TestThemeInfoForLayoutRefAndSameRenderSlots(t *testing.T) {
+	base := ThemeInfo{Name: "base", BodyFont: "A", Colors: []ThemeColor{{Name: "dk1", RGB: "#000000"}}}
+	layouts := []LayoutMetadata{{ID: "slideLayout2", Name: "Dark", ColorMap: map[string]string{"bg1": "dk1"}, HasColorMap: true}, {ID: "slideLayout3", Name: "Plain"}}
+	for _, ref := range []string{"slideLayout2", "Dark"} {
+		got := base.ForLayoutRef(layouts, ref)
+		if got.ColorMap["bg1"] != "dk1" || base.SameRenderSlots(got) {
+			t.Errorf("ref %q: map %v same=%v", ref, got.ColorMap, base.SameRenderSlots(got))
+		}
+	}
+	for _, ref := range []string{"", "missing", "Plain"} {
+		if got := base.ForLayoutRef(layouts, ref); !base.SameRenderSlots(got) {
+			t.Errorf("ref %q should keep the template theme, got %+v", ref, got)
+		}
+	}
+}
