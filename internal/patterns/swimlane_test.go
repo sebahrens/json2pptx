@@ -228,10 +228,7 @@ func TestSwimlaneHighlightAndStyleValidation(t *testing.T) {
 		}
 	}
 	// The tiles style honours the highlight too: one solid accent tile.
-	grid, err := p.Expand(testThemeCtx(), &SwimlaneValues{Lanes: lanes, Highlight: []int{1, 1}}, swimlaneTiles, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), &SwimlaneValues{Lanes: lanes, Highlight: []int{1, 1}}, swimlaneTiles)
 	if got, want := string(grid.Rows[1].Cells[2].Shape.Fill), string(fillTone{Color: testThemeCtx().ResolveAccent("", "")}.fillJSON()); got != want {
 		t.Errorf("tiles highlight fill = %s, want %s", got, want)
 	}
@@ -305,10 +302,7 @@ func TestSwimlaneFlowOrder(t *testing.T) {
 	if w := warner.PostExpandWarnings(ExpandContext{}, vals, nil); len(w) != 0 {
 		t.Errorf("a stated flow must not be reported: %v", w)
 	}
-	grid, err := p.Expand(ExpandContext{}, vals, swimlaneTiles, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, swimlaneTiles)
 	// Grid row = lane; grid column = step + 1.
 	want := [][2][2]int{
 		{{0, 1}, {1, 1}}, // Submit request -> Triage
@@ -358,10 +352,7 @@ func TestSwimlane_EmptyStepIsUnfilledNotOutlined(t *testing.T) {
 		{Actor: "B", Steps: []string{"Done"}},
 	}}
 	for _, ovr := range []any{nil, swimlaneTiles} {
-		grid, err := p.Expand(ExpandContext{}, vals, ovr, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, ovr)
 		checkSwimlaneEmptyStep(t, grid)
 	}
 }
@@ -389,10 +380,7 @@ func TestSwimlane_LinksFollowReadingOrder(t *testing.T) {
 		{Actor: "Engineering", Steps: []string{"", "Diagnose root cause", "Deploy fix", ""}},
 	}}
 	ctx := ExpandContext{}
-	grid, err := p.Expand(ctx, vals, swimlaneTiles, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, vals, swimlaneTiles)
 	want := [][2][2]int{
 		{{0, 1}, {1, 1}}, // Report incident -> Log and classify
 		{{1, 1}, {1, 2}}, // -> Assign to resolver
