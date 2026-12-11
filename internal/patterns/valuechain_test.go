@@ -313,10 +313,7 @@ func TestValueChain_DescriptionRowIsContentSized(t *testing.T) {
 		{Label: "Manufacturing", Description: "Converting inputs into finished goods."},
 		{Label: "Distribution", Description: "Moving product through wholesale channels."},
 	}}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 	if grid.VerticalAlign != GridVerticalAlignDefault {
 		t.Errorf("vertical_align = %q, want %q", grid.VerticalAlign, GridVerticalAlignDefault)
 	}
