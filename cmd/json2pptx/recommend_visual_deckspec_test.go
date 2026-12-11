@@ -652,7 +652,7 @@ func TestRecommendVisualResponseSizeStaysInCheck(t *testing.T) {
 		if err != nil || res.IsError {
 			t.Fatalf("%q: %v %s", tc.Intent, err, resultText(res))
 		}
-		raw, _ := json.Marshal(res.StructuredContent)
+		raw := structuredBytes(t, res)
 		for _, root := range roots {
 			raw = bytes.ReplaceAll(raw, []byte(root), nil)
 		}
