@@ -243,6 +243,10 @@ func (p *frameworkGrid) Schema() *Schema {
 }
 
 func (p *frameworkGrid) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *frameworkGrid) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[FrameworkGridValues](fgName, values)
 	if err != nil {
 		return err
@@ -404,13 +408,13 @@ func fgMeasureAt(ctx ExpandContext, v *FrameworkGridValues, ovr *FrameworkGridOv
 	l.cardTextW = math.Max(cardW-2*defaultShapeInsetLRPt, 1)
 
 	for i, row := range v.Rows {
-		h := textBlockHeightPt(font, l.labelTextW, textParagraph{text: inlineMarkupRe.ReplaceAllString(row.Label, ""), size: l.titlePt, bold: true})
+		h := sizedTextHeightPt(font, l.labelTextW, textParagraph{text: inlineMarkupRe.ReplaceAllString(row.Label, ""), size: l.titlePt, bold: true})
 		// A label or title word wider than its column breaks mid-word: the
 		// larger type step is not taken over it.
 		l.brokenWord = l.brokenWord || !wordFits(row.Label, l.labelTextW)
 		for _, card := range row.Cards {
 			l.brokenWord = l.brokenWord || !wordFits(card.Title, l.cardTextW)
-			h = math.Max(h, textBlockHeightPt(font, l.cardTextW,
+			h = math.Max(h, sizedTextHeightPt(font, l.cardTextW,
 				textParagraph{text: inlineMarkupRe.ReplaceAllString(card.Title, ""), size: l.titlePt, bold: true},
 				textParagraph{text: inlineMarkupRe.ReplaceAllString(card.Body, ""), size: l.bodyPt}))
 		}

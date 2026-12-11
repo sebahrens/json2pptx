@@ -226,6 +226,10 @@ func (q *quoteCluster) Schema() *Schema {
 }
 
 func (q *quoteCluster) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(q, overrides, q.validate(values, overrides, cellOverrides))
+}
+
+func (q *quoteCluster) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[QuoteClusterValues]("quote-cluster", values)
 	if err != nil {
 		return err
@@ -324,7 +328,7 @@ func (q *quoteCluster) Expand(ctx ExpandContext, values, overrides any, cellOver
 			// this the rows stretch to fill the content area and every quote is as
 			// tall as the longest one in its row, so "It just works." sat in the
 			// top fifth of a tall tinted box (go-slide-creator-pr3g).
-			rows = append(rows, contentSizedRow(ctx, cells, columns))
+			rows = append(rows, contentSizedRow(ctx, cells, columns, shapeTextHeightPt))
 		default:
 			rows = append(rows, quoteClusterBubbleRow(ctx, cells, quotes, r, columns, sizes, accent))
 		}

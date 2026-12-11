@@ -287,6 +287,10 @@ func validateRoadmapOverrides(name string, overrides any) (gridLayout bool, errs
 }
 
 func (r *roadmapPhased) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(r, overrides, r.validate(values, overrides, cellOverrides))
+}
+
+func (r *roadmapPhased) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[RoadmapPhasedValues]("roadmap-phased", values)
 	if err != nil {
 		return err

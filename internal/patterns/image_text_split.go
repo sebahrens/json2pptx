@@ -209,6 +209,10 @@ func (p *imageTextSplit) Schema() *Schema {
 }
 
 func (p *imageTextSplit) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *imageTextSplit) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[ImageTextSplitValues]("image-text-split", values)
 	if err != nil {
 		return err

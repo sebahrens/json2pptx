@@ -139,8 +139,8 @@ const (
 // Conventional RAG status colours (see statusPalette); overrides.rag_colors
 // swaps any of them for scheme names or other hex values.
 var thDefaultRAG = map[string]string{
-	"red":   statusPalette.RedFill,
-	"amber": statusPalette.AmberFill,
+	"red":   statusPalette.Red,
+	"amber": statusPalette.Amber,
 	"green": statusPalette.Green,
 }
 
@@ -506,6 +506,10 @@ func validScale(s string) bool {
 }
 
 func (p *tableHighlight) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *tableHighlight) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[TableHighlightValues]("table-highlight", values)
 	if err != nil {
 		return err

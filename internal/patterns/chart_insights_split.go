@@ -238,6 +238,10 @@ func (cis *chartInsightsSplit) Schema() *Schema {
 }
 
 func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(cis, overrides, cis.validate(values, overrides, cellOverrides))
+}
+
+func (cis *chartInsightsSplit) validate(values, overrides any, _ map[int]any) error {
 	v, err := valuesAs[ChartInsightsSplitValues]("chart-insights-split", values)
 	if err != nil {
 		return err
@@ -281,6 +285,8 @@ func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map
 		if len(v.Chart.Data) == 0 {
 			errs = append(errs, errRequired(name, "values.chart.data"))
 		}
+		checkText(&errs, name, "values.chart.type", v.Chart.Type, 60, textOptional)
+		checkText(&errs, name, "values.chart.title", v.Chart.Title, 120, textOptional)
 	}
 
 	return errors.Join(errs...)

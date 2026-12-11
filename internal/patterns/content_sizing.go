@@ -44,6 +44,12 @@ var sizingTagRe = regexp.MustCompile(`<[^>]+>`)
 // paragraphLines returns how many lines p wraps to in a text frame widthPt
 // wide (the frame width including the shape's left/right insets).
 func paragraphLines(ctx ExpandContext, p sizedPara, widthPt float64) int {
+	return paragraphLinesIn(ctx.Theme.BodyFont, p, widthPt)
+}
+
+// paragraphLinesIn is paragraphLines for a caller that holds the theme body
+// font rather than the expand context.
+func paragraphLinesIn(bodyFont string, p sizedPara, widthPt float64) int {
 	text := strings.TrimSpace(sizingTagRe.ReplaceAllString(p.text, ""))
 	if text == "" {
 		return 0
@@ -57,7 +63,7 @@ func paragraphLines(ctx ExpandContext, p sizedPara, widthPt float64) int {
 	}
 	// MeasureRun removes its own 7.2pt sides from the width it is handed.
 	w := textW + 2*measureRunInsetPt
-	font := strings.TrimSpace(ctx.Theme.BodyFont)
+	font := strings.TrimSpace(bodyFont)
 	if font == "" {
 		font = "Arial"
 	}
@@ -94,9 +100,15 @@ const (
 // text frame widthPt wide, including the default top/bottom insets and a small
 // safety margin.
 func sizedBlockHeightPt(ctx ExpandContext, paras []sizedPara, widthPt float64) float64 {
+	return sizedBlockHeightIn(ctx.Theme.BodyFont, paras, widthPt)
+}
+
+// sizedBlockHeightIn is sizedBlockHeightPt for a caller that holds the theme
+// body font rather than the expand context.
+func sizedBlockHeightIn(bodyFont string, paras []sizedPara, widthPt float64) float64 {
 	total := 0.0
 	for i, p := range paras {
-		lines := paragraphLines(ctx, p, widthPt)
+		lines := paragraphLinesIn(bodyFont, p, widthPt)
 		if lines == 0 {
 			continue
 		}
@@ -106,6 +118,19 @@ func sizedBlockHeightPt(ctx ExpandContext, paras []sizedPara, widthPt float64) f
 		}
 	}
 	return total + 2*defaultShapeInsetTBPt + sizingSafetyPt
+}
+
+// sizedTextHeightPt is the text-only counterpart of sizedBlockHeightPt for
+// callers that hold the width inside the shape insets (textW) and add the
+// insets and padding themselves: the height of paras stacked in textW, without
+// the top / bottom insets and the safety slack. It sizes with the same line
+// model as every other row-sizing caller (bold width, capacity-model lines).
+func sizedTextHeightPt(bodyFont string, textW float64, paras ...textParagraph) float64 {
+	sized := make([]sizedPara, 0, len(paras))
+	for _, p := range paras {
+		sized = append(sized, sizedPara{text: p.text, sizePt: shapegrid.EffectiveTextSizePt(p.size), bold: p.bold})
+	}
+	return sizedBlockHeightIn(bodyFont, sized, textW+2*defaultShapeInsetLRPt) - 2*defaultShapeInsetTBPt - sizingSafetyPt
 }
 
 // Generation expands patterns before the layout's content zone is resolved,

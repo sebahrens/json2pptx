@@ -254,12 +254,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"image-text-split","path":"overrides.body_size","code":"out_of_range","message":"image-text-split: overrides.body_size must be 12–24, got -1","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"image-text-split","path":"overrides.body_size","code":"out_of_range","message":"image-text-split: overrides.body_size must be 12–24, got 1","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"image-text-split","path":"overrides.body_size","code":"out_of_range","message":"image-text-split: overrides.body_size must be 12–24, got 2","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"image-text-split","path":"overrides.body_size","code":"out_of_range","message":"image-text-split: overrides.body_size must be 12–24, got 99999","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"image-text-split","path":"overrides.body_size","code":"out_of_range","message":"image-text-split: overrides.body_size must be 12–24, got 0.5","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.body_size of type float64
@@ -267,12 +267,12 @@ overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go s
 overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.body_size of type float64
 overrides.heading_size/bogus	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.heading_size of type float64
 overrides.heading_size/long-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.heading_size of type float64
-overrides.heading_size/num-neg	validate=ok
+overrides.heading_size/num-neg	validate=VE {"pattern":"image-text-split","path":"overrides.heading_size","code":"out_of_range","message":"image-text-split: overrides.heading_size must be 14–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.heading_size"}}} src="" authored=false
 overrides.heading_size/num-zero	validate=ok
-overrides.heading_size/num-one	validate=ok
-overrides.heading_size/num-two	validate=ok
-overrides.heading_size/num-big	validate=ok
-overrides.heading_size/num-frac	validate=ok
+overrides.heading_size/num-one	validate=VE {"pattern":"image-text-split","path":"overrides.heading_size","code":"out_of_range","message":"image-text-split: overrides.heading_size must be 14–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.heading_size"}}} src="" authored=false
+overrides.heading_size/num-two	validate=VE {"pattern":"image-text-split","path":"overrides.heading_size","code":"out_of_range","message":"image-text-split: overrides.heading_size must be 14–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.heading_size"}}} src="" authored=false
+overrides.heading_size/num-big	validate=VE {"pattern":"image-text-split","path":"overrides.heading_size","code":"out_of_range","message":"image-text-split: overrides.heading_size must be 14–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.heading_size"}}} src="" authored=false
+overrides.heading_size/num-frac	validate=VE {"pattern":"image-text-split","path":"overrides.heading_size","code":"out_of_range","message":"image-text-split: overrides.heading_size must be 14–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.heading_size"}}} src="" authored=false
 overrides.heading_size/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.heading_size of type float64
 overrides.heading_size/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.heading_size of type float64
 overrides.heading_size/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.heading_size of type float64
@@ -329,13 +329,13 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid e0c2a06859a29aff
-overrides-expand.body_size/num-two	validate=ok expand=grid 19fa2331f895ed5d
+overrides-expand.body_size/num-one	validate=VE {"pattern":"image-text-split","path":"overrides.body_size","code":"out_of_range","message":"image-text-split: overrides.body_size must be 12–24, got 1","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"image-text-split","path":"overrides.body_size","code":"out_of_range","message":"image-text-split: overrides.body_size must be 12–24, got 2","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.body_size of type float64
 overrides-expand.heading_size/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.heading_size of type float64
 overrides-expand.heading_size/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.heading_size of type float64
-overrides-expand.heading_size/num-one	validate=ok expand=grid 37ef35139b2fd6b7
-overrides-expand.heading_size/num-two	validate=ok expand=grid 2811f992be1e325d
+overrides-expand.heading_size/num-one	validate=VE {"pattern":"image-text-split","path":"overrides.heading_size","code":"out_of_range","message":"image-text-split: overrides.heading_size must be 14–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.heading_size"}}} src="" authored=false
+overrides-expand.heading_size/num-two	validate=VE {"pattern":"image-text-split","path":"overrides.heading_size","code":"out_of_range","message":"image-text-split: overrides.heading_size must be 14–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.heading_size"}}} src="" authored=false
 overrides-expand.heading_size/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.heading_size of type float64
 overrides-expand.image_side/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_side of type string
 overrides-expand.image_side/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_side of type string

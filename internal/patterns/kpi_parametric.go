@@ -114,6 +114,10 @@ func (k *kpiNup) Schema() *Schema {
 }
 
 func (k *kpiNup) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(k, overrides, k.validate(values, overrides, cellOverrides))
+}
+
+func (k *kpiNup) validate(values, overrides any, cellOverrides map[int]any) error {
 	name := k.Name()
 	cells := asPtr[KPINupValues](values)
 	if cells == nil {

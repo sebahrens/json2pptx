@@ -230,6 +230,10 @@ func (p *capabilityHeatmap) Schema() *Schema {
 }
 
 func (p *capabilityHeatmap) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *capabilityHeatmap) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[CapabilityHeatmapValues](chmName, values)
 	if err != nil {
 		return err
@@ -373,7 +377,7 @@ func chmMeasure(ctx ExpandContext, v *CapabilityHeatmapValues, ovr *CapabilityHe
 
 	headerH := 0.0
 	for _, col := range v.Columns {
-		h := textBlockHeightPt(font, l.headerTextW,
+		h := sizedTextHeightPt(font, l.headerTextW,
 			textParagraph{text: col.Header, size: l.headerPt, bold: true},
 			textParagraph{text: col.Sublabel, size: l.sublabelPt})
 		headerH = math.Max(headerH, h)
@@ -385,7 +389,7 @@ func chmMeasure(ctx ExpandContext, v *CapabilityHeatmapValues, ovr *CapabilityHe
 	for _, col := range v.Columns {
 		l.maxCells = max(l.maxCells, len(col.Cells))
 		for _, cell := range col.Cells {
-			cellH = math.Max(cellH, textBlockHeightPt(font, l.cellTextW, textParagraph{text: inlineMarkupRe.ReplaceAllString(cell.Text, ""), size: l.cellPt}))
+			cellH = math.Max(cellH, sizedTextHeightPt(font, l.cellTextW, textParagraph{text: inlineMarkupRe.ReplaceAllString(cell.Text, ""), size: l.cellPt}))
 		}
 	}
 	l.cellContentH = math.Round(math.Max(cellH+2*defaultShapeInsetTBPt+chmCellPadPt, chmMinCellPt))
@@ -450,7 +454,7 @@ func chmLegendTextPt(ctx ExpandContext, v *CapabilityHeatmapValues, contentW flo
 	_, textPct, textW := chmLegendColumns(v.Tiers, contentW)
 	h := 0.0
 	for i, t := range v.Tiers {
-		h = math.Max(h, textBlockHeightPt(ctx.Theme.BodyFont, textW[i], textParagraph{text: inlineMarkupRe.ReplaceAllString(chmLegendText(t), ""), size: shapegrid.MinTextSizePt}))
+		h = math.Max(h, sizedTextHeightPt(ctx.Theme.BodyFont, textW[i], textParagraph{text: inlineMarkupRe.ReplaceAllString(chmLegendText(t), ""), size: shapegrid.MinTextSizePt}))
 	}
 	h = math.Round(math.Max(h, chmLegendSwatchPt) + 2*defaultShapeInsetTBPt)
 	// The legend labels must also fit by the writer's measure: sized by the

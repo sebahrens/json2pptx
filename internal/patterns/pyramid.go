@@ -123,6 +123,10 @@ func (p *pyramid) Schema() *Schema {
 }
 
 func (p *pyramid) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *pyramid) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[PyramidValues]("pyramid", values)
 	if err != nil {
 		return err

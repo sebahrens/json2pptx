@@ -279,6 +279,10 @@ func (d *dualOrgLadder) Schema() *Schema {
 }
 
 func (d *dualOrgLadder) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(d, overrides, d.validate(values, overrides, cellOverrides))
+}
+
+func (d *dualOrgLadder) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[DualOrgLadderValues]("dual-org-ladder", values)
 	if err != nil {
 		return err

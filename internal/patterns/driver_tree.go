@@ -321,6 +321,10 @@ func validateDriverTreeOverrides(name string, overrides any) []error {
 }
 
 func (dt *driverTree) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(dt, overrides, dt.validate(values, overrides, cellOverrides))
+}
+
+func (dt *driverTree) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[DriverTreeValues]("driver-tree", values)
 	if err != nil {
 		return err

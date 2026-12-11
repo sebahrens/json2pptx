@@ -184,6 +184,10 @@ func (a *archStack) Schema() *Schema {
 }
 
 func (a *archStack) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(a, overrides, a.validate(values, overrides, cellOverrides))
+}
+
+func (a *archStack) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[ArchStackValues]("arch-stack", values)
 	if err != nil {
 		return err

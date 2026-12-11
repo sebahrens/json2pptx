@@ -711,7 +711,7 @@ func measureKPIRow(ctx ExpandContext, cells []KPICell, gapPt, bigSize, smallSize
 		// cell's text width (a left icon narrows it).
 		textPt[i] = writtenFitHeightPt(ctx.themeFonts(), t.json(), widthOf(i)+2*defaultShapeInsetLRPt, 0)
 		if textPt[i] <= 0 {
-			textPt[i] = 2*insetPt + textBlockHeightPt(font, widthOf(i),
+			textPt[i] = 2*insetPt + sizedTextHeightPt(font, widthOf(i),
 				textParagraph{text: c.Big, size: lay.valueSize, bold: true},
 				textParagraph{text: c.Small, size: smallSize})
 		}

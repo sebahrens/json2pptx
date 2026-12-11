@@ -237,6 +237,10 @@ func (b *bmcCanvas) Schema() *Schema {
 }
 
 func (b *bmcCanvas) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(b, overrides, b.validate(values, overrides, cellOverrides))
+}
+
+func (b *bmcCanvas) validate(values, _ any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[BMCCanvasValues]("bmc-canvas", values)
 	if err != nil {
 		return err

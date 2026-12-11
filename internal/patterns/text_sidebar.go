@@ -153,6 +153,10 @@ func (t *textSidebar) Schema() *Schema {
 }
 
 func (t *textSidebar) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(t, overrides, t.validate(values, overrides, cellOverrides))
+}
+
+func (t *textSidebar) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[TextSidebarValues]("text-sidebar", values)
 	if err != nil {
 		return err

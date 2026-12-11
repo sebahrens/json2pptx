@@ -151,7 +151,7 @@ func cardGridHeaderHeight(font string, textW, headerSize float64, style, header 
 	if style == "numbered-badge" {
 		_, header = extractNumberPrefix(header, cellIndex+1)
 	}
-	height := textBlockHeightPt(font, math.Max(textW, 1),
+	height := legacyTextBlockHeightPt(font, math.Max(textW, 1),
 		textParagraph{text: header, size: headerSize, bold: true})
 	if style == "numbered-badge" {
 		badgeSize := math.Min(headerSize*1.5, sizeBadgeNumeralMaxPt)
@@ -455,6 +455,10 @@ func (c *cardGrid) Schema() *Schema {
 }
 
 func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(c, overrides, c.validate(values, overrides, cellOverrides))
+}
+
+func (c *cardGrid) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[CardGridValues]("card-grid", values)
 	if err != nil {
 		return err
@@ -673,7 +677,7 @@ func cardGridContentRow(ctx ExpandContext, cells []*jsonschema.GridCellInput, co
 	cardW := equalColumnWidthPt(contentW, cols, ctx.Gap(contentSizedRowGapPt))
 	alignCardHeaderLines(cells, ctx.Theme.BodyFont, cardW-2*defaultShapeInsetLRPt)
 
-	return contentSizedRow(ctx, cells, cols)
+	return contentSizedRow(ctx, cells, cols, legacyShapeTextHeightPt)
 }
 
 // alignCardHeaderLines pads the shorter headers in a row so every card's body

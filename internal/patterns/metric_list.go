@@ -206,6 +206,10 @@ func (m *metricList) Schema() *Schema {
 }
 
 func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(m, overrides, m.validate(values, overrides, cellOverrides))
+}
+
+func (m *metricList) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[MetricListValues]("metric-list", values)
 	if err != nil {
 		return err

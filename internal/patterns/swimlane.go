@@ -235,6 +235,10 @@ func (s *swimlane) Schema() *Schema {
 }
 
 func (s *swimlane) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(s, overrides, s.validate(values, overrides, cellOverrides))
+}
+
+func (s *swimlane) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[SwimlaneValues]("swimlane", values)
 	if err != nil {
 		return err

@@ -284,12 +284,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"roadmap-phased","path":"overrides.body_size","code":"out_of_range","message":"roadmap-phased: overrides.body_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"roadmap-phased","path":"overrides.body_size","code":"out_of_range","message":"roadmap-phased: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"roadmap-phased","path":"overrides.body_size","code":"out_of_range","message":"roadmap-phased: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"roadmap-phased","path":"overrides.body_size","code":"out_of_range","message":"roadmap-phased: overrides.body_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"roadmap-phased","path":"overrides.body_size","code":"out_of_range","message":"roadmap-phased: overrides.body_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
@@ -313,12 +313,12 @@ overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid b53f4b7fae321e
 overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid b53f4b7fae321eba warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
-overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-neg	validate=VE {"pattern":"roadmap-phased","path":"overrides.header_size","code":"out_of_range","message":"roadmap-phased: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/num-zero	validate=ok
-overrides.header_size/num-one	validate=ok
-overrides.header_size/num-two	validate=ok
-overrides.header_size/num-big	validate=ok
-overrides.header_size/num-frac	validate=ok
+overrides.header_size/num-one	validate=VE {"pattern":"roadmap-phased","path":"overrides.header_size","code":"out_of_range","message":"roadmap-phased: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-two	validate=VE {"pattern":"roadmap-phased","path":"overrides.header_size","code":"out_of_range","message":"roadmap-phased: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-big	validate=VE {"pattern":"roadmap-phased","path":"overrides.header_size","code":"out_of_range","message":"roadmap-phased: overrides.header_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-frac	validate=VE {"pattern":"roadmap-phased","path":"overrides.header_size","code":"out_of_range","message":"roadmap-phased: overrides.header_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
 overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
 overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
@@ -419,8 +419,8 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid d9cc7387e128e600 warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid 40892c47057f6ad0 warnings=[]
+overrides-expand.body_size/num-one	validate=VE {"pattern":"roadmap-phased","path":"overrides.body_size","code":"out_of_range","message":"roadmap-phased: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"roadmap-phased","path":"overrides.body_size","code":"out_of_range","message":"roadmap-phased: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
 overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.cell_accent_mode of type string
@@ -429,8 +429,8 @@ overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number 
 overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
-overrides-expand.header_size/num-one	validate=ok expand=grid 0fad8083ccec23e9 warnings=[]
-overrides-expand.header_size/num-two	validate=ok expand=grid 33f318c239c8c608 warnings=[]
+overrides-expand.header_size/num-one	validate=VE {"pattern":"roadmap-phased","path":"overrides.header_size","code":"out_of_range","message":"roadmap-phased: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/num-two	validate=VE {"pattern":"roadmap-phased","path":"overrides.header_size","code":"out_of_range","message":"roadmap-phased: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
 overrides-expand.layout/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.layout of type string
 overrides-expand.layout/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.layout of type string

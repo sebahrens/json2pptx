@@ -239,6 +239,10 @@ func (c *cycleNodes) Schema() *Schema {
 }
 
 func (c *cycleNodes) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(c, overrides, c.validate(values, overrides, cellOverrides))
+}
+
+func (c *cycleNodes) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[CycleNodesValues]("cycle-nodes", values)
 	if err != nil {
 		return err

@@ -211,6 +211,10 @@ func (c *contactDirectory) Schema() *Schema {
 }
 
 func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(c, overrides, c.validate(values, overrides, cellOverrides))
+}
+
+func (c *contactDirectory) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[ContactDirectoryValues]("contact-directory", values)
 	if err != nil {
 		return err

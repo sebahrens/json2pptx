@@ -240,6 +240,10 @@ func (p *processFlow) Schema() *Schema {
 }
 
 func (p *processFlow) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *processFlow) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[ProcessFlowValues]("process-flow", values)
 	if err != nil {
 		return err

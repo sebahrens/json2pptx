@@ -122,6 +122,14 @@ type Comparison2colValues struct {
 // UnmarshalJSON supports both "headers" array and legacy "header_left"/"header_right".
 // If "headers" is present, it takes precedence and populates HeaderLeft/HeaderRight.
 func (v *Comparison2colValues) UnmarshalJSON(data []byte) error {
+	// headers is [left, right]: a different length used to be accepted
+	// silently (extra entries dropped, a missing one left blank).
+	var shape struct {
+		Headers []json.RawMessage `json:"headers"`
+	}
+	if err := json.Unmarshal(data, &shape); err == nil && shape.Headers != nil && len(shape.Headers) != 2 {
+		return fmt.Errorf("comparison-2col: headers must hold exactly 2 entries [left, right], got %d", len(shape.Headers))
+	}
 	// Use an alias to avoid recursion.
 	type alias Comparison2colValues
 	var a alias
@@ -323,6 +331,10 @@ func (c *comparison2col) Schema() *Schema {
 }
 
 func (c *comparison2col) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(c, overrides, c.validate(values, overrides, cellOverrides))
+}
+
+func (c *comparison2col) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[Comparison2colValues]("comparison-2col", values)
 	if err != nil {
 		return err

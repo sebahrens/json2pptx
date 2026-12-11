@@ -233,12 +233,12 @@ overrides.columns/empty-object	decode: json: cannot unmarshal object into Go str
 overrides.columns/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.columns of type int
 overrides.name_size/bogus	decode: json: cannot unmarshal string into Go struct field ContactDirectoryOverrides.name_size of type float64
 overrides.name_size/long-string	decode: json: cannot unmarshal string into Go struct field ContactDirectoryOverrides.name_size of type float64
-overrides.name_size/num-neg	validate=ok
+overrides.name_size/num-neg	validate=VE {"pattern":"contact-directory","path":"overrides.name_size","code":"out_of_range","message":"contact-directory: overrides.name_size must be 12–28, got -1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.name_size"}}} src="" authored=false
 overrides.name_size/num-zero	validate=ok
-overrides.name_size/num-one	validate=ok
-overrides.name_size/num-two	validate=ok
-overrides.name_size/num-big	validate=ok
-overrides.name_size/num-frac	validate=ok
+overrides.name_size/num-one	validate=VE {"pattern":"contact-directory","path":"overrides.name_size","code":"out_of_range","message":"contact-directory: overrides.name_size must be 12–28, got 1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.name_size"}}} src="" authored=false
+overrides.name_size/num-two	validate=VE {"pattern":"contact-directory","path":"overrides.name_size","code":"out_of_range","message":"contact-directory: overrides.name_size must be 12–28, got 2","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.name_size"}}} src="" authored=false
+overrides.name_size/num-big	validate=VE {"pattern":"contact-directory","path":"overrides.name_size","code":"out_of_range","message":"contact-directory: overrides.name_size must be 12–28, got 99999","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.name_size"}}} src="" authored=false
+overrides.name_size/num-frac	validate=VE {"pattern":"contact-directory","path":"overrides.name_size","code":"out_of_range","message":"contact-directory: overrides.name_size must be 12–28, got 0.5","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.name_size"}}} src="" authored=false
 overrides.name_size/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.name_size of type float64
 overrides.name_size/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.name_size of type float64
 overrides.name_size/empty-array	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.name_size of type float64
@@ -262,12 +262,12 @@ overrides.semantic_accent/enum-negative	validate=ok expand=grid 78d8ffc6cef7bbdf
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 78d8ffc6cef7bbdf warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field ContactDirectoryOverrides.title_size of type float64
 overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field ContactDirectoryOverrides.title_size of type float64
-overrides.title_size/num-neg	validate=ok
+overrides.title_size/num-neg	validate=VE {"pattern":"contact-directory","path":"overrides.title_size","code":"out_of_range","message":"contact-directory: overrides.title_size must be 12–20, got -1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.title_size"}}} src="" authored=false
 overrides.title_size/num-zero	validate=ok
-overrides.title_size/num-one	validate=ok
-overrides.title_size/num-two	validate=ok
-overrides.title_size/num-big	validate=ok
-overrides.title_size/num-frac	validate=ok
+overrides.title_size/num-one	validate=VE {"pattern":"contact-directory","path":"overrides.title_size","code":"out_of_range","message":"contact-directory: overrides.title_size must be 12–20, got 1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-two	validate=VE {"pattern":"contact-directory","path":"overrides.title_size","code":"out_of_range","message":"contact-directory: overrides.title_size must be 12–20, got 2","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-big	validate=VE {"pattern":"contact-directory","path":"overrides.title_size","code":"out_of_range","message":"contact-directory: overrides.title_size must be 12–20, got 99999","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-frac	validate=VE {"pattern":"contact-directory","path":"overrides.title_size","code":"out_of_range","message":"contact-directory: overrides.title_size must be 12–20, got 0.5","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.title_size"}}} src="" authored=false
 overrides.title_size/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.title_size of type float64
 overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.title_size of type float64
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.title_size of type float64
@@ -285,8 +285,8 @@ overrides-expand.columns/num-two	validate=VE {"pattern":"contact-directory","pat
 overrides-expand.columns/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.columns of type int
 overrides-expand.name_size/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.name_size of type float64
 overrides-expand.name_size/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.name_size of type float64
-overrides-expand.name_size/num-one	validate=ok expand=grid fd17abf91ef9f8ac warnings=["BODY_TOO_LONG: contact-directory groups need 392pt at the smallest type and headshot but the content area holds about 370pt — raise overrides.columns, merge groups, shorten titles, or split the directory across slides"]
-overrides-expand.name_size/num-two	validate=ok expand=grid 973ef5e8744323e9 warnings=[]
+overrides-expand.name_size/num-one	validate=VE {"pattern":"contact-directory","path":"overrides.name_size","code":"out_of_range","message":"contact-directory: overrides.name_size must be 12–28, got 1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.name_size"}}} src="" authored=false
+overrides-expand.name_size/num-two	validate=VE {"pattern":"contact-directory","path":"overrides.name_size","code":"out_of_range","message":"contact-directory: overrides.name_size must be 12–28, got 2","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.name_size"}}} src="" authored=false
 overrides-expand.name_size/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.name_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.semantic_accent of type string
@@ -295,6 +295,6 @@ overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number i
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.semantic_accent of type string
 overrides-expand.title_size/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.title_size of type float64
 overrides-expand.title_size/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.title_size of type float64
-overrides-expand.title_size/num-one	validate=ok expand=grid 01776cd6d4b7d4ca warnings=[]
-overrides-expand.title_size/num-two	validate=ok expand=grid 2667419125cd82c9 warnings=[]
+overrides-expand.title_size/num-one	validate=VE {"pattern":"contact-directory","path":"overrides.title_size","code":"out_of_range","message":"contact-directory: overrides.title_size must be 12–20, got 1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides-expand.title_size/num-two	validate=VE {"pattern":"contact-directory","path":"overrides.title_size","code":"out_of_range","message":"contact-directory: overrides.title_size must be 12–20, got 2","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.title_size"}}} src="" authored=false
 overrides-expand.title_size/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.title_size of type float64

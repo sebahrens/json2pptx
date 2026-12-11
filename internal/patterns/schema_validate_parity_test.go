@@ -129,7 +129,14 @@ func parityClone(t *testing.T, v any) map[string]any {
 	}
 	var out map[string]any
 	if err := json.Unmarshal(raw, &out); err != nil {
-		return nil // not an object payload; the caller skips the pattern
+		// A pattern whose values are a top-level array (icon-row, the
+		// kpi-Nup family, stylish-panels, timeline-horizontal) is held under
+		// parityRootKey so the same path walker reaches it.
+		var arr []any
+		if json.Unmarshal(raw, &arr) != nil || arr == nil {
+			return nil // neither object nor array; the caller skips the pattern
+		}
+		return map[string]any{parityRootKey: arr}
 	}
 	if out == nil {
 		out = map[string]any{}
@@ -137,12 +144,19 @@ func parityClone(t *testing.T, v any) map[string]any {
 	return out
 }
 
+// parityRootKey holds an array-shaped values payload inside the map tree.
+const parityRootKey = "$root"
+
 // parityValidate decodes the generic values / overrides into the pattern's
 // typed structs and runs Validate. decoded is false when the mutated payload
 // no longer fits the typed structs (the leaf is then not comparable).
 func parityValidate(p Pattern, values, overrides map[string]any) (err error, decoded bool) {
 	vp := p.NewValues()
-	vraw, _ := json.Marshal(values)
+	var rawValues any = values
+	if root, ok := values[parityRootKey]; ok && len(values) == 1 {
+		rawValues = root
+	}
+	vraw, _ := json.Marshal(rawValues)
 	if json.Unmarshal(vraw, vp) != nil {
 		return nil, false
 	}
@@ -155,6 +169,24 @@ func parityValidate(p Pattern, values, overrides map[string]any) (err error, dec
 		}
 	}
 	return p.Validate(vp, op, nil), true
+}
+
+// parityWithoutHighlight returns a deep copy of a list element with its
+// "highlight" flag dropped, so growing a list past the exemplar does not trip
+// the at-most-one-highlight rule instead of the list-size rule under test.
+func parityWithoutHighlight(el any) any {
+	raw, err := json.Marshal(el)
+	if err != nil {
+		return el
+	}
+	var out any
+	if json.Unmarshal(raw, &out) != nil {
+		return el
+	}
+	if m, ok := out.(map[string]any); ok {
+		delete(m, "highlight")
+	}
+	return out
 }
 
 // parityLimitValues returns a value just past the limit and one exactly at it.
@@ -171,7 +203,12 @@ func parityLimitValues(l parityLeaf, cur any) (over, at any, ok bool) {
 		grow := func(n int) []any {
 			out := make([]any, 0, n)
 			for len(out) < n {
-				out = append(out, arr[len(out)%len(arr)])
+				el := arr[len(out)%len(arr)]
+				if len(out) >= len(arr) {
+					// A copy must not repeat the single-highlight emphasis.
+					el = parityWithoutHighlight(el)
+				}
+				out = append(out, el)
 			}
 			return out
 		}
@@ -203,6 +240,26 @@ const (
 	parityRejectsAt = "validate rejects a value at the schema limit"
 )
 
+// Reasons an allow-listed mismatch is left in place. Each names a rule JSON
+// Schema cannot state per field (cross-field rules, zero-as-unset decoding) or
+// a limit of the mutation harness (it changes one field and leaves the rest of
+// the exemplar alone).
+const (
+	parityZeroUnset     = "0 decodes as unset (Go zero value); the schema cannot tell an explicit 0 from an absent field"
+	parityHeadersWin    = "legacy alias: the exemplar's headers array takes precedence over header_left / header_right"
+	parityParentRef     = "cross-field: a node's id / parent must name an earlier node, so a long free-text one fails the reference rule"
+	parityPeriodNames   = "cross-field: bars and current_phase must name periods on the axis; the length bound is only a ceiling"
+	parityColorValue    = "the value must be a theme reference or hex colour; a length bound cannot say that"
+	parityImageSource   = "an image needs a path or url; the harness sets only this field of it"
+	parityTierExclusive = "cross-field: a tier carries components or a description, not both"
+	parityIndexesList   = "cross-field: the value indexes the tiers list, so its ceiling is the list length"
+	parityGridCapacity  = "cross-field: bounded by columns x rows (or the room the grid has), not by the field alone"
+	parityTotalPeople   = "cross-field: the 24-person ceiling is the total across all groups on the slide"
+	parityEqualLength   = "cross-field: sibling lists (rows, lanes, scores, columns) must have equal length"
+	parityGanttOnly     = "cross-field: end_date is only valid with overrides.style gantt"
+	parityIndexBound    = "cross-field: an index into the rows, columns, lanes or items actually present"
+)
+
 // parityKnownMismatches is the explicit allow-list of schema limits that
 // Validate does not enforce as stated. The key is
 // "<pattern> <section>.<path> <kind>=<schema limit>" and the value says what
@@ -210,268 +267,55 @@ const (
 // agreeing also fails, so the list cannot rot. Tracked by the follow-up bead
 // named in the commit that introduced this test.
 var parityKnownMismatches = map[string]string{
-	"agenda overrides.highlight maximum=10":                                      parityRejectsAt,
-	"agenda overrides.highlight minimum=0":                                       parityAcceptsPast,
-	"agenda overrides.number_size maximum=120":                                   parityAcceptsPast,
-	"agenda overrides.number_size minimum=6":                                     parityAcceptsPast,
-	"agenda overrides.title_size maximum=120":                                    parityAcceptsPast,
-	"agenda overrides.title_size minimum=6":                                      parityAcceptsPast,
-	"agenda-with-images overrides.image_label_size maximum=40":                   parityAcceptsPast,
-	"agenda-with-images overrides.image_label_size minimum=6":                    parityAcceptsPast,
-	"agenda-with-images overrides.number_size maximum=60":                        parityAcceptsPast,
-	"agenda-with-images overrides.number_size minimum=6":                         parityAcceptsPast,
-	"agenda-with-images overrides.subtitle_size maximum=40":                      parityAcceptsPast,
-	"agenda-with-images overrides.subtitle_size minimum=6":                       parityAcceptsPast,
-	"agenda-with-images overrides.title_size maximum=60":                         parityAcceptsPast,
-	"agenda-with-images overrides.title_size minimum=6":                          parityAcceptsPast,
-	"agenda-with-images values.items.[].number maximum=999":                      parityAcceptsPast,
-	"arch-stack overrides.body_size maximum=120":                                 parityAcceptsPast,
-	"arch-stack overrides.body_size minimum=6":                                   parityAcceptsPast,
-	"arch-stack overrides.header_size maximum=120":                               parityAcceptsPast,
-	"arch-stack overrides.header_size minimum=6":                                 parityAcceptsPast,
-	"arch-stack values.tiers.[].description maxLength=120":                       parityRejectsAt,
-	"before-after overrides.body_size maximum=120":                               parityAcceptsPast,
-	"before-after overrides.body_size minimum=6":                                 parityAcceptsPast,
-	"before-after overrides.header_size maximum=120":                             parityAcceptsPast,
-	"before-after overrides.header_size minimum=6":                               parityAcceptsPast,
-	"before-after-compact overrides.body_size maximum=120":                       parityAcceptsPast,
-	"before-after-compact overrides.body_size minimum=6":                         parityAcceptsPast,
-	"before-after-compact overrides.header_size maximum=120":                     parityAcceptsPast,
-	"before-after-compact overrides.header_size minimum=6":                       parityAcceptsPast,
-	"bmc-canvas overrides.bullet_size maximum=120":                               parityAcceptsPast,
-	"bmc-canvas overrides.bullet_size minimum=6":                                 parityAcceptsPast,
-	"bmc-canvas overrides.header_size maximum=120":                               parityAcceptsPast,
-	"bmc-canvas overrides.header_size minimum=6":                                 parityAcceptsPast,
-	"capability-heatmap values.columns.[].cells.[].tier maximum=3":               parityRejectsAt,
-	"card-grid overrides.body_size maximum=120":                                  parityAcceptsPast,
-	"card-grid overrides.body_size minimum=6":                                    parityAcceptsPast,
-	"card-grid overrides.header_size maximum=120":                                parityAcceptsPast,
-	"card-grid overrides.header_size minimum=6":                                  parityAcceptsPast,
-	"card-grid values.cells maxItems=25":                                         parityRejectsAt,
-	"card-grid values.columns minimum=1":                                         parityAcceptsPast,
-	"card-grid values.rows minimum=1":                                            parityAcceptsPast,
-	"chart-insights-split overrides.bullet_size maximum=40":                      parityAcceptsPast,
-	"chart-insights-split overrides.bullet_size minimum=6":                       parityAcceptsPast,
-	"chart-insights-split overrides.chart_width_pct maximum=80":                  parityAcceptsPast,
-	"chart-insights-split overrides.chart_width_pct minimum=40":                  parityAcceptsPast,
-	"chart-insights-split overrides.headline_size maximum=60":                    parityAcceptsPast,
-	"chart-insights-split overrides.headline_size minimum=18":                    parityAcceptsPast,
-	"chart-insights-split overrides.source_size maximum=24":                      parityAcceptsPast,
-	"chart-insights-split overrides.source_size minimum=6":                       parityAcceptsPast,
-	"chart-insights-split overrides.title_size maximum=40":                       parityAcceptsPast,
-	"chart-insights-split overrides.title_size minimum=6":                        parityAcceptsPast,
-	"chart-insights-split values.chart.title maxLength=120":                      parityAcceptsPast,
-	"chart-insights-split values.chart.type maxLength=60":                        parityAcceptsPast,
-	"comparison-2col overrides.body_size maximum=120":                            parityAcceptsPast,
-	"comparison-2col overrides.body_size minimum=6":                              parityAcceptsPast,
-	"comparison-2col overrides.header_size maximum=120":                          parityAcceptsPast,
-	"comparison-2col overrides.header_size minimum=6":                            parityAcceptsPast,
-	"comparison-2col values.header_left maxLength=60":                            parityAcceptsPast,
-	"comparison-2col values.header_right maxLength=60":                           parityAcceptsPast,
-	"comparison-2col values.headers maxItems=2":                                  parityAcceptsPast,
-	"comparison-2col values.headers minItems=2":                                  parityAcceptsPast,
-	"concentric-rings overrides.body_size maximum=120":                           parityAcceptsPast,
-	"concentric-rings overrides.body_size minimum=6":                             parityAcceptsPast,
-	"concentric-rings overrides.header_size maximum=120":                         parityAcceptsPast,
-	"concentric-rings overrides.header_size minimum=6":                           parityAcceptsPast,
-	"concentric-rings values.highlight maximum=5":                                parityRejectsAt,
-	"concentric-rings values.highlight minimum=1":                                parityAcceptsPast,
-	"contact-directory overrides.name_size maximum=28":                           parityAcceptsPast,
-	"contact-directory overrides.name_size minimum=12":                           parityAcceptsPast,
-	"contact-directory overrides.title_size maximum=20":                          parityAcceptsPast,
-	"contact-directory overrides.title_size minimum=12":                          parityAcceptsPast,
-	"contact-directory values.groups.[].people maxItems=24":                      parityRejectsAt,
-	"contact-directory values.groups.[].people.[].photo.focal_point.y maximum=1": parityRejectsAt,
-	"contact-directory values.groups.[].people.[].photo.focal_point.y minimum=0": parityRejectsAt,
-	"cycle-figure-eight overrides.body_size maximum=20":                          parityAcceptsPast,
-	"cycle-figure-eight overrides.body_size minimum=12":                          parityAcceptsPast,
-	"cycle-figure-eight overrides.header_size maximum=28":                        parityAcceptsPast,
-	"cycle-figure-eight overrides.header_size minimum=12":                        parityAcceptsPast,
-	"cycle-intake overrides.body_size maximum=20":                                parityAcceptsPast,
-	"cycle-intake overrides.body_size minimum=12":                                parityAcceptsPast,
-	"cycle-intake overrides.header_size maximum=24":                              parityAcceptsPast,
-	"cycle-intake overrides.header_size minimum=12":                              parityAcceptsPast,
-	"cycle-intake values.loop maxItems=8":                                        parityRejectsAt,
-	"cycle-nodes overrides.body_size maximum=20":                                 parityAcceptsPast,
-	"cycle-nodes overrides.body_size minimum=12":                                 parityAcceptsPast,
-	"cycle-nodes overrides.header_size maximum=28":                               parityAcceptsPast,
-	"cycle-nodes overrides.header_size minimum=12":                               parityAcceptsPast,
-	"cycle-nodes values.highlight maximum=8":                                     parityRejectsAt,
-	"cycle-ring overrides.body_size maximum=20":                                  parityAcceptsPast,
-	"cycle-ring overrides.body_size minimum=12":                                  parityAcceptsPast,
-	"cycle-ring overrides.header_size maximum=28":                                parityAcceptsPast,
-	"cycle-ring overrides.header_size minimum=12":                                parityAcceptsPast,
-	"decision-tree values.nodes.[].id maxLength=24":                              parityRejectsAt,
-	"decision-tree values.nodes.[].parent maxLength=24":                          parityRejectsAt,
-	"driver-tree overrides.body_size maximum=120":                                parityAcceptsPast,
-	"driver-tree overrides.body_size minimum=6":                                  parityAcceptsPast,
-	"driver-tree overrides.header_size maximum=120":                              parityAcceptsPast,
-	"driver-tree overrides.header_size minimum=6":                                parityAcceptsPast,
-	"dual-org-ladder overrides.name_size maximum=40":                             parityAcceptsPast,
-	"dual-org-ladder overrides.name_size minimum=6":                              parityAcceptsPast,
-	"dual-org-ladder overrides.org_size maximum=40":                              parityAcceptsPast,
-	"dual-org-ladder overrides.org_size minimum=6":                               parityAcceptsPast,
-	"dual-org-ladder overrides.title_size maximum=40":                            parityAcceptsPast,
-	"dual-org-ladder overrides.title_size minimum=6":                             parityAcceptsPast,
-	"exec-summary overrides.body_size maximum=40":                                parityAcceptsPast,
-	"exec-summary overrides.body_size minimum=12":                                parityAcceptsPast,
-	"exec-summary overrides.header_size maximum=40":                              parityAcceptsPast,
-	"exec-summary overrides.header_size minimum=12":                              parityAcceptsPast,
-	"hero-detail overrides.detail_size maximum=40":                               parityAcceptsPast,
-	"hero-detail overrides.detail_size minimum=6":                                parityAcceptsPast,
-	"hero-detail overrides.header_size maximum=60":                               parityAcceptsPast,
-	"hero-detail overrides.header_size minimum=6":                                parityAcceptsPast,
-	"hero-detail overrides.hero_size maximum=200":                                parityAcceptsPast,
-	"hero-detail overrides.hero_size minimum=40":                                 parityAcceptsPast,
-	"hero-detail overrides.label_size maximum=60":                                parityAcceptsPast,
-	"hero-detail overrides.label_size minimum=6":                                 parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.body_size maximum=40":                parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.body_size minimum=6":                 parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.callout_size maximum=40":             parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.callout_size minimum=6":              parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.header_size maximum=40":              parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.header_size minimum=6":               parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.label_size maximum=40":               parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.label_size minimum=6":                parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.value_size maximum=40":               parityAcceptsPast,
-	"horizontal-bar-with-callouts overrides.value_size minimum=6":                parityAcceptsPast,
-	"horizontal-bar-with-callouts values.bars.[].value maximum=1e+12":            parityAcceptsPast,
-	"horizontal-bar-with-callouts values.max_value maximum=1e+12":                parityAcceptsPast,
-	"image-hero values.image.url maxLength=1000":                                 parityRejectsAt,
-	"image-text-split overrides.body_size maximum=24":                            parityAcceptsPast,
-	"image-text-split overrides.body_size minimum=12":                            parityAcceptsPast,
-	"image-text-split overrides.heading_size maximum=40":                         parityAcceptsPast,
-	"image-text-split overrides.heading_size minimum=14":                         parityAcceptsPast,
-	"image-text-split values.image.focal_point.x maximum=1":                      parityRejectsAt,
-	"image-text-split values.image.focal_point.x minimum=0":                      parityRejectsAt,
-	"issue-tree values.nodes.[].id maxLength=24":                                 parityRejectsAt,
-	"issue-tree values.nodes.[].parent maxLength=24":                             parityRejectsAt,
-	"journey-maturity-model overrides.body_size maximum=120":                     parityAcceptsPast,
-	"journey-maturity-model overrides.body_size minimum=6":                       parityAcceptsPast,
-	"journey-maturity-model overrides.header_size maximum=120":                   parityAcceptsPast,
-	"journey-maturity-model overrides.header_size minimum=6":                     parityAcceptsPast,
-	"journey-maturity-model values.stages.[].number maximum=9":                   parityAcceptsPast,
-	"journey-maturity-model values.stages.[].number minimum=1":                   parityAcceptsPast,
-	"matrix-2x2 overrides.body_size maximum=120":                                 parityAcceptsPast,
-	"matrix-2x2 overrides.body_size minimum=6":                                   parityAcceptsPast,
-	"matrix-2x2 overrides.header_size maximum=120":                               parityAcceptsPast,
-	"matrix-2x2 overrides.header_size minimum=6":                                 parityAcceptsPast,
-	"matrix-2x2 overrides.label_size maximum=120":                                parityAcceptsPast,
-	"matrix-2x2 overrides.label_size minimum=6":                                  parityAcceptsPast,
-	"metric-list values.items maxItems=7":                                        parityRejectsAt,
-	"numbered-step-strip overrides.body_size maximum=120":                        parityAcceptsPast,
-	"numbered-step-strip overrides.body_size minimum=6":                          parityAcceptsPast,
-	"numbered-step-strip overrides.header_size maximum=120":                      parityAcceptsPast,
-	"numbered-step-strip overrides.header_size minimum=6":                        parityAcceptsPast,
-	"phase-roadmap overrides.body_size maximum=120":                              parityAcceptsPast,
-	"phase-roadmap overrides.body_size minimum=6":                                parityAcceptsPast,
-	"phase-roadmap overrides.header_size maximum=120":                            parityAcceptsPast,
-	"phase-roadmap overrides.header_size minimum=6":                              parityAcceptsPast,
-	"process-flow overrides.body_size maximum=120":                               parityAcceptsPast,
-	"process-flow overrides.body_size minimum=6":                                 parityAcceptsPast,
-	"process-flow overrides.rows minimum=1":                                      parityAcceptsPast,
-	"process-flow values.steps maxItems=8":                                       parityRejectsAt,
-	"process-flow-compact overrides.body_size maximum=120":                       parityAcceptsPast,
-	"process-flow-compact overrides.body_size minimum=6":                         parityAcceptsPast,
-	"process-grid-2row overrides.body_size maximum=120":                          parityAcceptsPast,
-	"process-grid-2row overrides.body_size minimum=6":                            parityAcceptsPast,
-	"process-grid-2row overrides.header_size maximum=120":                        parityAcceptsPast,
-	"process-grid-2row overrides.header_size minimum=6":                          parityAcceptsPast,
-	"process-grid-2row values.row1_phases maxItems=6":                            parityRejectsAt,
-	"process-grid-2row values.row1_phases minItems=3":                            parityRejectsAt,
-	"process-grid-2row values.row2_phases maxItems=6":                            parityRejectsAt,
-	"process-grid-2row values.row2_phases minItems=3":                            parityRejectsAt,
-	"pull-quote overrides.attr_size maximum=40":                                  parityAcceptsPast,
-	"pull-quote overrides.attr_size minimum=6":                                   parityAcceptsPast,
-	"pull-quote overrides.quote_size maximum=80":                                 parityAcceptsPast,
-	"pull-quote overrides.quote_size minimum=20":                                 parityAcceptsPast,
-	"pyramid overrides.body_size maximum=120":                                    parityAcceptsPast,
-	"pyramid overrides.body_size minimum=6":                                      parityAcceptsPast,
-	"quote-cluster overrides.name_size maximum=40":                               parityAcceptsPast,
-	"quote-cluster overrides.name_size minimum=6":                                parityAcceptsPast,
-	"quote-cluster overrides.quote_size maximum=40":                              parityAcceptsPast,
-	"quote-cluster overrides.quote_size minimum=6":                               parityAcceptsPast,
-	"quote-cluster overrides.title_size maximum=40":                              parityAcceptsPast,
-	"quote-cluster overrides.title_size minimum=6":                               parityAcceptsPast,
-	"raci-matrix values.activities.[].scores maxItems=6":                         parityRejectsAt,
-	"raci-matrix values.activities.[].scores minItems=2":                         parityRejectsAt,
-	"radial-hub overrides.body_size maximum=20":                                  parityAcceptsPast,
-	"radial-hub overrides.body_size minimum=12":                                  parityAcceptsPast,
-	"radial-hub overrides.header_size maximum=24":                                parityAcceptsPast,
-	"radial-hub overrides.header_size minimum=12":                                parityAcceptsPast,
-	"radial-hub values.highlight maximum=8":                                      parityRejectsAt,
-	"roadmap-phased overrides.body_size maximum=120":                             parityAcceptsPast,
-	"roadmap-phased overrides.body_size minimum=6":                               parityAcceptsPast,
-	"roadmap-phased overrides.header_size maximum=120":                           parityAcceptsPast,
-	"roadmap-phased overrides.header_size minimum=6":                             parityAcceptsPast,
-	"roadmap-phased values.current_phase maxLength=20":                           parityRejectsAt,
-	"roadmap-phased values.workstreams.[].bars.[].end maxLength=20":              parityRejectsAt,
-	"roadmap-phased values.workstreams.[].bars.[].span maximum=8":                parityRejectsAt,
-	"roadmap-phased values.workstreams.[].bars.[].span minimum=1":                parityAcceptsPast,
-	"roadmap-phased values.workstreams.[].bars.[].start maxLength=20":            parityRejectsAt,
-	"scqa-summary overrides.body_size maximum=120":                               parityAcceptsPast,
-	"scqa-summary overrides.body_size minimum=6":                                 parityAcceptsPast,
-	"scqa-summary overrides.header_size maximum=120":                             parityAcceptsPast,
-	"scqa-summary overrides.header_size minimum=6":                               parityAcceptsPast,
-	"stat-hero overrides.context_size maximum=40":                                parityAcceptsPast,
-	"stat-hero overrides.context_size minimum=6":                                 parityAcceptsPast,
-	"stat-hero overrides.label_size maximum=60":                                  parityAcceptsPast,
-	"stat-hero overrides.label_size minimum=6":                                   parityAcceptsPast,
-	"stat-hero overrides.value_size maximum=200":                                 parityAcceptsPast,
-	"stat-hero overrides.value_size minimum=40":                                  parityAcceptsPast,
-	"state-shift-hub overrides.body_size maximum=20":                             parityAcceptsPast,
-	"state-shift-hub overrides.body_size minimum=12":                             parityAcceptsPast,
-	"state-shift-hub overrides.hub_size maximum=36":                              parityAcceptsPast,
-	"state-shift-hub overrides.hub_size minimum=12":                              parityAcceptsPast,
-	"state-shift-hub overrides.title_size maximum=28":                            parityAcceptsPast,
-	"state-shift-hub overrides.title_size minimum=12":                            parityAcceptsPast,
-	"status-board values.rag_colors.amber maxLength=16":                          parityRejectsAt,
-	"status-board values.rag_colors.green maxLength=16":                          parityRejectsAt,
-	"status-board values.rag_colors.red maxLength=16":                            parityRejectsAt,
-	"status-board values.rows.[].statuses maxItems=5":                            parityRejectsAt,
-	"status-board values.rows.[].statuses minItems=2":                            parityRejectsAt,
-	"strategy-house overrides.body_size maximum=120":                             parityAcceptsPast,
-	"strategy-house overrides.body_size minimum=6":                               parityAcceptsPast,
-	"strategy-house overrides.header_size maximum=120":                           parityAcceptsPast,
-	"strategy-house overrides.header_size minimum=6":                             parityAcceptsPast,
-	"swimlane overrides.body_size maximum=120":                                   parityAcceptsPast,
-	"swimlane overrides.body_size minimum=6":                                     parityAcceptsPast,
-	"swimlane overrides.header_size maximum=120":                                 parityAcceptsPast,
-	"swimlane overrides.header_size minimum=6":                                   parityAcceptsPast,
-	"swimlane values.highlight.[] maximum=7":                                     parityRejectsAt,
-	"swimlane values.highlight.[] minimum=0":                                     parityRejectsAt,
-	"swimlane values.lanes.[].steps maxItems=8":                                  parityRejectsAt,
-	"swimlane values.lanes.[].steps minItems=2":                                  parityRejectsAt,
-	"table-highlight overrides.body_size maximum=28":                             parityAcceptsPast,
-	"table-highlight overrides.body_size minimum=12":                             parityAcceptsPast,
-	"table-highlight overrides.header_size maximum=28":                           parityAcceptsPast,
-	"table-highlight overrides.header_size minimum=11":                           parityAcceptsPast,
-	"table-highlight values.highlight_col maximum=5":                             parityRejectsAt,
-	"table-highlight values.highlight_row maximum=5":                             parityRejectsAt,
-	"table-highlight values.options.[].scores maxItems=6":                        parityRejectsAt,
-	"table-highlight values.options.[].scores minItems=2":                        parityRejectsAt,
-	"team-bios overrides.bio_size maximum=40":                                    parityAcceptsPast,
-	"team-bios overrides.bio_size minimum=6":                                     parityAcceptsPast,
-	"team-bios overrides.name_size maximum=40":                                   parityAcceptsPast,
-	"team-bios overrides.name_size minimum=6":                                    parityAcceptsPast,
-	"team-bios overrides.photo_label_size maximum=60":                            parityAcceptsPast,
-	"team-bios overrides.photo_label_size minimum=6":                             parityAcceptsPast,
-	"team-bios overrides.role_size maximum=40":                                   parityAcceptsPast,
-	"team-bios overrides.role_size minimum=6":                                    parityAcceptsPast,
-	"value-chain overrides.body_size maximum=120":                                parityAcceptsPast,
-	"value-chain overrides.body_size minimum=6":                                  parityAcceptsPast,
-	"value-chain overrides.header_size maximum=120":                              parityAcceptsPast,
-	"value-chain overrides.header_size minimum=6":                                parityAcceptsPast,
-	"waterfall-bridge overrides.body_size maximum=40":                            parityAcceptsPast,
-	"waterfall-bridge overrides.body_size minimum=6":                             parityAcceptsPast,
-	"waterfall-bridge overrides.header_size maximum=40":                          parityAcceptsPast,
-	"waterfall-bridge overrides.header_size minimum=6":                           parityAcceptsPast,
-	"waterfall-bridge overrides.label_size maximum=40":                           parityAcceptsPast,
-	"waterfall-bridge overrides.label_size minimum=6":                            parityAcceptsPast,
-	"waterfall-bridge overrides.value_size maximum=40":                           parityAcceptsPast,
-	"waterfall-bridge overrides.value_size minimum=6":                            parityAcceptsPast,
-	"waterfall-bridge values.columns.[].value maximum=1e+12":                     parityAcceptsPast,
-	"waterfall-bridge values.columns.[].value minimum=-1e+12":                    parityAcceptsPast,
+	"agenda overrides.highlight maximum=10":                                      parityIndexBound,
+	"arch-stack values.tiers.[].description maxLength=120":                       parityTierExclusive,
+	"capability-heatmap values.columns.[].cells.[].tier maximum=3":               parityIndexesList,
+	"card-grid values.cells maxItems=25":                                         parityGridCapacity,
+	"card-grid values.columns minimum=1":                                         parityZeroUnset,
+	"card-grid values.rows minimum=1":                                            parityZeroUnset,
+	"comparison-2col values.header_left maxLength=60":                            parityHeadersWin,
+	"comparison-2col values.header_right maxLength=60":                           parityHeadersWin,
+	"concentric-rings values.highlight maximum=5":                                parityIndexBound,
+	"concentric-rings values.highlight minimum=1":                                parityZeroUnset,
+	"contact-directory values.groups.[].people maxItems=24":                      parityTotalPeople,
+	"contact-directory values.groups.[].people.[].photo.focal_point.y maximum=1": parityImageSource,
+	"contact-directory values.groups.[].people.[].photo.focal_point.y minimum=0": parityImageSource,
+	"cycle-nodes values.highlight maximum=8":                                     parityIndexBound,
+	"decision-tree values.nodes.[].id maxLength=24":                              parityParentRef,
+	"decision-tree values.nodes.[].parent maxLength=24":                          parityParentRef,
+	"image-hero values.image.url maxLength=1000":                                 parityImageSource,
+	"image-text-split values.image.focal_point.x maximum=1":                      parityImageSource,
+	"image-text-split values.image.focal_point.x minimum=0":                      parityImageSource,
+	"issue-tree values.nodes.[].id maxLength=24":                                 parityParentRef,
+	"issue-tree values.nodes.[].parent maxLength=24":                             parityParentRef,
+	"journey-maturity-model values.stages.[].number minimum=1":                   parityZeroUnset,
+	"process-flow overrides.rows minimum=1":                                      parityZeroUnset,
+	"process-grid-2row values.row1_phases maxItems=6":                            parityEqualLength,
+	"process-grid-2row values.row1_phases minItems=3":                            parityEqualLength,
+	"process-grid-2row values.row2_phases maxItems=6":                            parityEqualLength,
+	"process-grid-2row values.row2_phases minItems=3":                            parityEqualLength,
+	"raci-matrix values.activities.[].scores maxItems=6":                         parityEqualLength,
+	"raci-matrix values.activities.[].scores minItems=2":                         parityEqualLength,
+	"radial-hub values.highlight maximum=8":                                      parityIndexBound,
+	"roadmap-phased values.current_phase maxLength=20":                           parityPeriodNames,
+	"roadmap-phased values.workstreams.[].bars.[].end maxLength=20":              parityPeriodNames,
+	"roadmap-phased values.workstreams.[].bars.[].span maximum=8":                parityPeriodNames,
+	"roadmap-phased values.workstreams.[].bars.[].span minimum=1":                parityZeroUnset,
+	"roadmap-phased values.workstreams.[].bars.[].start maxLength=20":            parityPeriodNames,
+	"status-board values.rag_colors.amber maxLength=16":                          parityColorValue,
+	"status-board values.rag_colors.green maxLength=16":                          parityColorValue,
+	"status-board values.rag_colors.red maxLength=16":                            parityColorValue,
+	"status-board values.rows.[].statuses maxItems=5":                            parityEqualLength,
+	"status-board values.rows.[].statuses minItems=2":                            parityEqualLength,
+	"timeline-horizontal values.$root.[].end_date maxLength=30":                  parityGanttOnly,
+	"swimlane values.highlight.[] maximum=7":                                     parityIndexBound,
+	"swimlane values.highlight.[] minimum=0":                                     parityIndexBound,
+	"swimlane values.lanes.[].steps maxItems=8":                                  parityEqualLength,
+	"swimlane values.lanes.[].steps minItems=2":                                  parityEqualLength,
+	"table-highlight values.highlight_col maximum=5":                             parityIndexBound,
+	"table-highlight values.highlight_row maximum=5":                             parityIndexBound,
+	"table-highlight values.options.[].scores maxItems=6":                        parityEqualLength,
+	"table-highlight values.options.[].scores minItems=2":                        parityEqualLength,
 }
 
 func TestSchemaLimitsMatchValidate(t *testing.T) {
@@ -489,11 +333,14 @@ func TestSchemaLimitsMatchValidate(t *testing.T) {
 		defs, _ := doc["$defs"].(map[string]any)
 		props, _ := doc["properties"].(map[string]any)
 		var leaves []parityLeaf
-		for _, section := range []string{"values", "overrides"} {
-			parityWalk(props[section], defs, section, nil, &leaves)
+		var rootPath []string
+		if _, wrapped := parityClone(t, ex.ExemplarValues())[parityRootKey]; wrapped {
+			rootPath = []string{parityRootKey}
 		}
+		parityWalk(props["values"], defs, "values", rootPath, &leaves)
+		parityWalk(props["overrides"], defs, "overrides", nil, &leaves)
 		if parityClone(t, ex.ExemplarValues()) == nil {
-			t.Logf("%s: exemplar is not a JSON object; skipped", pat.Name())
+			t.Logf("%s: exemplar is neither a JSON object nor array; skipped", pat.Name())
 			continue
 		}
 		if baseErr, decoded := parityValidate(pat, parityClone(t, ex.ExemplarValues()), map[string]any{}); !decoded || baseErr != nil {

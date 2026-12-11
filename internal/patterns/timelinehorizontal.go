@@ -294,6 +294,10 @@ func (th *timelineHorizontal) Schema() *Schema {
 }
 
 func (th *timelineHorizontal) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(th, overrides, th.validate(values, overrides, cellOverrides))
+}
+
+func (th *timelineHorizontal) validate(values, overrides any, cellOverrides map[int]any) error {
 	stops := asPtr[TimelineHorizontalValues](values)
 	if stops == nil {
 		return fmt.Errorf("timeline-horizontal: values must be []TimelineStop, got %T", values)
@@ -612,7 +616,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 			Fill:     noFill,
 			Text:     text,
 		}}
-		dateH = math.Max(dateH, textBlockHeightPt(font, textW, textParagraph{text: stop.Date, size: dateSize, bold: true}))
+		dateH = math.Max(dateH, legacyTextBlockHeightPt(font, textW, textParagraph{text: stop.Date, size: dateSize, bold: true}))
 		if stop.Date != "" {
 			dateNeed = math.Max(dateNeed, writtenFitHeightPt(ctx.themeFonts(), text, colW, 0))
 		}
@@ -641,7 +645,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 		}}
 		applyCellOverride(cell, cellOverrides, i, accent, "top", 4)
 		fit.stopCells[i] = cell
-		labelH = math.Max(labelH, textBlockHeightPt(font, textW,
+		labelH = math.Max(labelH, legacyTextBlockHeightPt(font, textW,
 			textParagraph{text: stop.Label, size: labelSize, bold: true},
 			textParagraph{text: stop.Body, size: bodySize}))
 		fit.stopNeedPt = math.Max(fit.stopNeedPt, writtenFitHeightPt(ctx.themeFonts(), cell.Shape.Text, colW, 0))

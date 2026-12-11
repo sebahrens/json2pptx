@@ -144,6 +144,10 @@ func (vc *valueChain) Schema() *Schema {
 }
 
 func (vc *valueChain) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(vc, overrides, vc.validate(values, overrides, cellOverrides))
+}
+
+func (vc *valueChain) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[ValueChainValues]("value-chain", values)
 	if err != nil {
 		return err
@@ -667,7 +671,7 @@ func valueChainDescRowHeightPt(ctx ExpandContext, cells []*jsonschema.GridCellIn
 		if c == nil || c.Shape == nil {
 			continue
 		}
-		h = math.Max(h, shapeTextHeightPt(font, c.Shape.Text, math.Max(colW(i)-2*defaultShapeInsetLRPt, 1)))
+		h = math.Max(h, legacyShapeTextHeightPt(font, c.Shape.Text, math.Max(colW(i)-2*defaultShapeInsetLRPt, 1)))
 	}
 	if h == 0 {
 		return 0

@@ -176,12 +176,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.accent of type string
 overrides.bio_size/bogus	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.bio_size of type float64
 overrides.bio_size/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.bio_size of type float64
-overrides.bio_size/num-neg	validate=ok
+overrides.bio_size/num-neg	validate=VE {"pattern":"team-bios","path":"overrides.bio_size","code":"out_of_range","message":"team-bios: overrides.bio_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.bio_size"}}} src="" authored=false
 overrides.bio_size/num-zero	validate=ok
-overrides.bio_size/num-one	validate=ok
-overrides.bio_size/num-two	validate=ok
-overrides.bio_size/num-big	validate=ok
-overrides.bio_size/num-frac	validate=ok
+overrides.bio_size/num-one	validate=VE {"pattern":"team-bios","path":"overrides.bio_size","code":"out_of_range","message":"team-bios: overrides.bio_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.bio_size"}}} src="" authored=false
+overrides.bio_size/num-two	validate=VE {"pattern":"team-bios","path":"overrides.bio_size","code":"out_of_range","message":"team-bios: overrides.bio_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.bio_size"}}} src="" authored=false
+overrides.bio_size/num-big	validate=VE {"pattern":"team-bios","path":"overrides.bio_size","code":"out_of_range","message":"team-bios: overrides.bio_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.bio_size"}}} src="" authored=false
+overrides.bio_size/num-frac	validate=VE {"pattern":"team-bios","path":"overrides.bio_size","code":"out_of_range","message":"team-bios: overrides.bio_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.bio_size"}}} src="" authored=false
 overrides.bio_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.bio_size of type float64
 overrides.bio_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.bio_size of type float64
 overrides.bio_size/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.bio_size of type float64
@@ -189,12 +189,12 @@ overrides.bio_size/empty-object	decode: json: cannot unmarshal object into Go st
 overrides.bio_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.bio_size of type float64
 overrides.name_size/bogus	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.name_size of type float64
 overrides.name_size/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.name_size of type float64
-overrides.name_size/num-neg	validate=ok
+overrides.name_size/num-neg	validate=VE {"pattern":"team-bios","path":"overrides.name_size","code":"out_of_range","message":"team-bios: overrides.name_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
 overrides.name_size/num-zero	validate=ok
-overrides.name_size/num-one	validate=ok
-overrides.name_size/num-two	validate=ok
-overrides.name_size/num-big	validate=ok
-overrides.name_size/num-frac	validate=ok
+overrides.name_size/num-one	validate=VE {"pattern":"team-bios","path":"overrides.name_size","code":"out_of_range","message":"team-bios: overrides.name_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
+overrides.name_size/num-two	validate=VE {"pattern":"team-bios","path":"overrides.name_size","code":"out_of_range","message":"team-bios: overrides.name_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
+overrides.name_size/num-big	validate=VE {"pattern":"team-bios","path":"overrides.name_size","code":"out_of_range","message":"team-bios: overrides.name_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
+overrides.name_size/num-frac	validate=VE {"pattern":"team-bios","path":"overrides.name_size","code":"out_of_range","message":"team-bios: overrides.name_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
 overrides.name_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.name_size of type float64
 overrides.name_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.name_size of type float64
 overrides.name_size/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.name_size of type float64
@@ -202,12 +202,12 @@ overrides.name_size/empty-object	decode: json: cannot unmarshal object into Go s
 overrides.name_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.name_size of type float64
 overrides.photo_label_size/bogus	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.photo_label_size of type float64
 overrides.photo_label_size/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.photo_label_size of type float64
-overrides.photo_label_size/num-neg	validate=ok
+overrides.photo_label_size/num-neg	validate=VE {"pattern":"team-bios","path":"overrides.photo_label_size","code":"out_of_range","message":"team-bios: overrides.photo_label_size must be 6–60, got -1","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.photo_label_size"}}} src="" authored=false
 overrides.photo_label_size/num-zero	validate=ok
-overrides.photo_label_size/num-one	validate=ok
-overrides.photo_label_size/num-two	validate=ok
-overrides.photo_label_size/num-big	validate=ok
-overrides.photo_label_size/num-frac	validate=ok
+overrides.photo_label_size/num-one	validate=VE {"pattern":"team-bios","path":"overrides.photo_label_size","code":"out_of_range","message":"team-bios: overrides.photo_label_size must be 6–60, got 1","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.photo_label_size"}}} src="" authored=false
+overrides.photo_label_size/num-two	validate=VE {"pattern":"team-bios","path":"overrides.photo_label_size","code":"out_of_range","message":"team-bios: overrides.photo_label_size must be 6–60, got 2","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.photo_label_size"}}} src="" authored=false
+overrides.photo_label_size/num-big	validate=VE {"pattern":"team-bios","path":"overrides.photo_label_size","code":"out_of_range","message":"team-bios: overrides.photo_label_size must be 6–60, got 99999","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.photo_label_size"}}} src="" authored=false
+overrides.photo_label_size/num-frac	validate=VE {"pattern":"team-bios","path":"overrides.photo_label_size","code":"out_of_range","message":"team-bios: overrides.photo_label_size must be 6–60, got 0.5","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.photo_label_size"}}} src="" authored=false
 overrides.photo_label_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.photo_label_size of type float64
 overrides.photo_label_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.photo_label_size of type float64
 overrides.photo_label_size/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.photo_label_size of type float64
@@ -215,12 +215,12 @@ overrides.photo_label_size/empty-object	decode: json: cannot unmarshal object in
 overrides.photo_label_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.photo_label_size of type float64
 overrides.role_size/bogus	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.role_size of type float64
 overrides.role_size/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.role_size of type float64
-overrides.role_size/num-neg	validate=ok
+overrides.role_size/num-neg	validate=VE {"pattern":"team-bios","path":"overrides.role_size","code":"out_of_range","message":"team-bios: overrides.role_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.role_size"}}} src="" authored=false
 overrides.role_size/num-zero	validate=ok
-overrides.role_size/num-one	validate=ok
-overrides.role_size/num-two	validate=ok
-overrides.role_size/num-big	validate=ok
-overrides.role_size/num-frac	validate=ok
+overrides.role_size/num-one	validate=VE {"pattern":"team-bios","path":"overrides.role_size","code":"out_of_range","message":"team-bios: overrides.role_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.role_size"}}} src="" authored=false
+overrides.role_size/num-two	validate=VE {"pattern":"team-bios","path":"overrides.role_size","code":"out_of_range","message":"team-bios: overrides.role_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.role_size"}}} src="" authored=false
+overrides.role_size/num-big	validate=VE {"pattern":"team-bios","path":"overrides.role_size","code":"out_of_range","message":"team-bios: overrides.role_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.role_size"}}} src="" authored=false
+overrides.role_size/num-frac	validate=VE {"pattern":"team-bios","path":"overrides.role_size","code":"out_of_range","message":"team-bios: overrides.role_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.role_size"}}} src="" authored=false
 overrides.role_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.role_size of type float64
 overrides.role_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.role_size of type float64
 overrides.role_size/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.role_size of type float64
@@ -242,7 +242,7 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid bbd59ea155fe509a warnings=[]
 overrides.semantic_accent/enum-negative	validate=ok expand=grid bbd59ea155fe509a warnings=[]
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid bbd59ea155fe509a warnings=[]
-cell-expand.all[0]	validate=ok expand=grid a5137865cbd9b26b warnings=[]
+cell-expand.all[0]	validate=ok expand=grid f010e267d4f9efb2 warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 2bd2d05a0b3bf2c5 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid 8f4e620a2823597d warnings=[]
 cell-expand.all[3]	validate=ok expand=grid 91c2d0488ee47014 warnings=[]
@@ -291,23 +291,23 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.accent of type string
 overrides-expand.bio_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.bio_size of type float64
 overrides-expand.bio_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.bio_size of type float64
-overrides-expand.bio_size/num-one	validate=ok expand=grid 1f39e2b484969c94 warnings=[]
-overrides-expand.bio_size/num-two	validate=ok expand=grid 61ca1f2802783d2a warnings=[]
+overrides-expand.bio_size/num-one	validate=VE {"pattern":"team-bios","path":"overrides.bio_size","code":"out_of_range","message":"team-bios: overrides.bio_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.bio_size"}}} src="" authored=false
+overrides-expand.bio_size/num-two	validate=VE {"pattern":"team-bios","path":"overrides.bio_size","code":"out_of_range","message":"team-bios: overrides.bio_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.bio_size"}}} src="" authored=false
 overrides-expand.bio_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.bio_size of type float64
 overrides-expand.name_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.name_size of type float64
 overrides-expand.name_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.name_size of type float64
-overrides-expand.name_size/num-one	validate=ok expand=grid bbb840bbdc01f70a warnings=[]
-overrides-expand.name_size/num-two	validate=ok expand=grid 2caae3cd2f5534e9 warnings=[]
+overrides-expand.name_size/num-one	validate=VE {"pattern":"team-bios","path":"overrides.name_size","code":"out_of_range","message":"team-bios: overrides.name_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
+overrides-expand.name_size/num-two	validate=VE {"pattern":"team-bios","path":"overrides.name_size","code":"out_of_range","message":"team-bios: overrides.name_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
 overrides-expand.name_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.name_size of type float64
 overrides-expand.photo_label_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.photo_label_size of type float64
 overrides-expand.photo_label_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.photo_label_size of type float64
-overrides-expand.photo_label_size/num-one	validate=ok expand=grid 73447373e228c69b warnings=[]
-overrides-expand.photo_label_size/num-two	validate=ok expand=grid 684e23403deec14d warnings=[]
+overrides-expand.photo_label_size/num-one	validate=VE {"pattern":"team-bios","path":"overrides.photo_label_size","code":"out_of_range","message":"team-bios: overrides.photo_label_size must be 6–60, got 1","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.photo_label_size"}}} src="" authored=false
+overrides-expand.photo_label_size/num-two	validate=VE {"pattern":"team-bios","path":"overrides.photo_label_size","code":"out_of_range","message":"team-bios: overrides.photo_label_size must be 6–60, got 2","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.photo_label_size"}}} src="" authored=false
 overrides-expand.photo_label_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.photo_label_size of type float64
 overrides-expand.role_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.role_size of type float64
 overrides-expand.role_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.role_size of type float64
-overrides-expand.role_size/num-one	validate=ok expand=grid f01851a1c3d6e3b8 warnings=[]
-overrides-expand.role_size/num-two	validate=ok expand=grid 5bab91bf5d6d7e54 warnings=[]
+overrides-expand.role_size/num-one	validate=VE {"pattern":"team-bios","path":"overrides.role_size","code":"out_of_range","message":"team-bios: overrides.role_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.role_size"}}} src="" authored=false
+overrides-expand.role_size/num-two	validate=VE {"pattern":"team-bios","path":"overrides.role_size","code":"out_of_range","message":"team-bios: overrides.role_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.role_size"}}} src="" authored=false
 overrides-expand.role_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.role_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.semantic_accent of type string

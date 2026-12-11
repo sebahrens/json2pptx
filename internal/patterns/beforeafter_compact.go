@@ -110,6 +110,10 @@ func (b *beforeAfterCompact) PostExpandWarnings(ctx ExpandContext, values, overr
 func (b *beforeAfterCompact) Schema() *Schema { return beforeAfterSchema(beforeAfterCompactVariant) }
 
 func (b *beforeAfterCompact) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(b, overrides, b.validate(values, overrides, cellOverrides))
+}
+
+func (b *beforeAfterCompact) validate(values, overrides any, cellOverrides map[int]any) error {
 	return beforeAfterValidate(beforeAfterCompactVariant, values, overrides, cellOverrides)
 }
 

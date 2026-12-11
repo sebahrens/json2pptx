@@ -218,12 +218,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"state-shift-hub","path":"overrides.body_size","code":"out_of_range","message":"state-shift-hub: overrides.body_size must be 12–20, got -1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"state-shift-hub","path":"overrides.body_size","code":"out_of_range","message":"state-shift-hub: overrides.body_size must be 12–20, got 1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"state-shift-hub","path":"overrides.body_size","code":"out_of_range","message":"state-shift-hub: overrides.body_size must be 12–20, got 2","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"state-shift-hub","path":"overrides.body_size","code":"out_of_range","message":"state-shift-hub: overrides.body_size must be 12–20, got 99999","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"state-shift-hub","path":"overrides.body_size","code":"out_of_range","message":"state-shift-hub: overrides.body_size must be 12–20, got 0.5","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.body_size of type float64
@@ -231,12 +231,12 @@ overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go s
 overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.body_size of type float64
 overrides.hub_size/bogus	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.hub_size of type float64
 overrides.hub_size/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.hub_size of type float64
-overrides.hub_size/num-neg	validate=ok
+overrides.hub_size/num-neg	validate=VE {"pattern":"state-shift-hub","path":"overrides.hub_size","code":"out_of_range","message":"state-shift-hub: overrides.hub_size must be 12–36, got -1","fix":{"kind":"replace_value","params":{"max":36,"min":12,"path":"overrides.hub_size"}}} src="" authored=false
 overrides.hub_size/num-zero	validate=ok
-overrides.hub_size/num-one	validate=ok
-overrides.hub_size/num-two	validate=ok
-overrides.hub_size/num-big	validate=ok
-overrides.hub_size/num-frac	validate=ok
+overrides.hub_size/num-one	validate=VE {"pattern":"state-shift-hub","path":"overrides.hub_size","code":"out_of_range","message":"state-shift-hub: overrides.hub_size must be 12–36, got 1","fix":{"kind":"replace_value","params":{"max":36,"min":12,"path":"overrides.hub_size"}}} src="" authored=false
+overrides.hub_size/num-two	validate=VE {"pattern":"state-shift-hub","path":"overrides.hub_size","code":"out_of_range","message":"state-shift-hub: overrides.hub_size must be 12–36, got 2","fix":{"kind":"replace_value","params":{"max":36,"min":12,"path":"overrides.hub_size"}}} src="" authored=false
+overrides.hub_size/num-big	validate=VE {"pattern":"state-shift-hub","path":"overrides.hub_size","code":"out_of_range","message":"state-shift-hub: overrides.hub_size must be 12–36, got 99999","fix":{"kind":"replace_value","params":{"max":36,"min":12,"path":"overrides.hub_size"}}} src="" authored=false
+overrides.hub_size/num-frac	validate=VE {"pattern":"state-shift-hub","path":"overrides.hub_size","code":"out_of_range","message":"state-shift-hub: overrides.hub_size must be 12–36, got 0.5","fix":{"kind":"replace_value","params":{"max":36,"min":12,"path":"overrides.hub_size"}}} src="" authored=false
 overrides.hub_size/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.hub_size of type float64
 overrides.hub_size/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.hub_size of type float64
 overrides.hub_size/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.hub_size of type float64
@@ -260,12 +260,12 @@ overrides.semantic_accent/enum-negative	validate=ok expand=grid ae98621030c0ad70
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid ae98621030c0ad70 warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.title_size of type float64
 overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.title_size of type float64
-overrides.title_size/num-neg	validate=ok
+overrides.title_size/num-neg	validate=VE {"pattern":"state-shift-hub","path":"overrides.title_size","code":"out_of_range","message":"state-shift-hub: overrides.title_size must be 12–28, got -1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.title_size"}}} src="" authored=false
 overrides.title_size/num-zero	validate=ok
-overrides.title_size/num-one	validate=ok
-overrides.title_size/num-two	validate=ok
-overrides.title_size/num-big	validate=ok
-overrides.title_size/num-frac	validate=ok
+overrides.title_size/num-one	validate=VE {"pattern":"state-shift-hub","path":"overrides.title_size","code":"out_of_range","message":"state-shift-hub: overrides.title_size must be 12–28, got 1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-two	validate=VE {"pattern":"state-shift-hub","path":"overrides.title_size","code":"out_of_range","message":"state-shift-hub: overrides.title_size must be 12–28, got 2","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-big	validate=VE {"pattern":"state-shift-hub","path":"overrides.title_size","code":"out_of_range","message":"state-shift-hub: overrides.title_size must be 12–28, got 99999","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-frac	validate=VE {"pattern":"state-shift-hub","path":"overrides.title_size","code":"out_of_range","message":"state-shift-hub: overrides.title_size must be 12–28, got 0.5","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.title_size"}}} src="" authored=false
 overrides.title_size/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.title_size of type float64
 overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.title_size of type float64
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.title_size of type float64
@@ -278,13 +278,13 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid ae98621030c0ad70 warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+overrides-expand.body_size/num-one	validate=VE {"pattern":"state-shift-hub","path":"overrides.body_size","code":"out_of_range","message":"state-shift-hub: overrides.body_size must be 12–20, got 1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"state-shift-hub","path":"overrides.body_size","code":"out_of_range","message":"state-shift-hub: overrides.body_size must be 12–20, got 2","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.body_size of type float64
 overrides-expand.hub_size/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.hub_size of type float64
 overrides-expand.hub_size/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.hub_size of type float64
-overrides-expand.hub_size/num-one	validate=ok expand=grid cf650b804f2da851 warnings=[]
-overrides-expand.hub_size/num-two	validate=ok expand=grid cf650b804f2da851 warnings=[]
+overrides-expand.hub_size/num-one	validate=VE {"pattern":"state-shift-hub","path":"overrides.hub_size","code":"out_of_range","message":"state-shift-hub: overrides.hub_size must be 12–36, got 1","fix":{"kind":"replace_value","params":{"max":36,"min":12,"path":"overrides.hub_size"}}} src="" authored=false
+overrides-expand.hub_size/num-two	validate=VE {"pattern":"state-shift-hub","path":"overrides.hub_size","code":"out_of_range","message":"state-shift-hub: overrides.hub_size must be 12–36, got 2","fix":{"kind":"replace_value","params":{"max":36,"min":12,"path":"overrides.hub_size"}}} src="" authored=false
 overrides-expand.hub_size/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.hub_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.semantic_accent of type string
@@ -293,6 +293,6 @@ overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number i
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.semantic_accent of type string
 overrides-expand.title_size/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.title_size of type float64
 overrides-expand.title_size/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.title_size of type float64
-overrides-expand.title_size/num-one	validate=ok expand=grid 8462a9491ff3677b warnings=[]
-overrides-expand.title_size/num-two	validate=ok expand=grid 8462a9491ff3677b warnings=[]
+overrides-expand.title_size/num-one	validate=VE {"pattern":"state-shift-hub","path":"overrides.title_size","code":"out_of_range","message":"state-shift-hub: overrides.title_size must be 12–28, got 1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides-expand.title_size/num-two	validate=VE {"pattern":"state-shift-hub","path":"overrides.title_size","code":"out_of_range","message":"state-shift-hub: overrides.title_size must be 12–28, got 2","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.title_size"}}} src="" authored=false
 overrides-expand.title_size/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.title_size of type float64

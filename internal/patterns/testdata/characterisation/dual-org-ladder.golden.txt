@@ -245,12 +245,12 @@ overrides.accent_b/empty-object	decode: json: cannot unmarshal object into Go st
 overrides.accent_b/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.accent_b of type string
 overrides.name_size/bogus	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.name_size of type float64
 overrides.name_size/long-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.name_size of type float64
-overrides.name_size/num-neg	validate=ok
+overrides.name_size/num-neg	validate=VE {"pattern":"dual-org-ladder","path":"overrides.name_size","code":"out_of_range","message":"dual-org-ladder: overrides.name_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
 overrides.name_size/num-zero	validate=ok
-overrides.name_size/num-one	validate=ok
-overrides.name_size/num-two	validate=ok
-overrides.name_size/num-big	validate=ok
-overrides.name_size/num-frac	validate=ok
+overrides.name_size/num-one	validate=VE {"pattern":"dual-org-ladder","path":"overrides.name_size","code":"out_of_range","message":"dual-org-ladder: overrides.name_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
+overrides.name_size/num-two	validate=VE {"pattern":"dual-org-ladder","path":"overrides.name_size","code":"out_of_range","message":"dual-org-ladder: overrides.name_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
+overrides.name_size/num-big	validate=VE {"pattern":"dual-org-ladder","path":"overrides.name_size","code":"out_of_range","message":"dual-org-ladder: overrides.name_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
+overrides.name_size/num-frac	validate=VE {"pattern":"dual-org-ladder","path":"overrides.name_size","code":"out_of_range","message":"dual-org-ladder: overrides.name_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
 overrides.name_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
 overrides.name_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
 overrides.name_size/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.name_size of type float64
@@ -258,12 +258,12 @@ overrides.name_size/empty-object	decode: json: cannot unmarshal object into Go s
 overrides.name_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.name_size of type float64
 overrides.org_size/bogus	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.org_size of type float64
 overrides.org_size/long-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.org_size of type float64
-overrides.org_size/num-neg	validate=ok
+overrides.org_size/num-neg	validate=VE {"pattern":"dual-org-ladder","path":"overrides.org_size","code":"out_of_range","message":"dual-org-ladder: overrides.org_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.org_size"}}} src="" authored=false
 overrides.org_size/num-zero	validate=ok
-overrides.org_size/num-one	validate=ok
-overrides.org_size/num-two	validate=ok
-overrides.org_size/num-big	validate=ok
-overrides.org_size/num-frac	validate=ok
+overrides.org_size/num-one	validate=VE {"pattern":"dual-org-ladder","path":"overrides.org_size","code":"out_of_range","message":"dual-org-ladder: overrides.org_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.org_size"}}} src="" authored=false
+overrides.org_size/num-two	validate=VE {"pattern":"dual-org-ladder","path":"overrides.org_size","code":"out_of_range","message":"dual-org-ladder: overrides.org_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.org_size"}}} src="" authored=false
+overrides.org_size/num-big	validate=VE {"pattern":"dual-org-ladder","path":"overrides.org_size","code":"out_of_range","message":"dual-org-ladder: overrides.org_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.org_size"}}} src="" authored=false
+overrides.org_size/num-frac	validate=VE {"pattern":"dual-org-ladder","path":"overrides.org_size","code":"out_of_range","message":"dual-org-ladder: overrides.org_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.org_size"}}} src="" authored=false
 overrides.org_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
 overrides.org_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
 overrides.org_size/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.org_size of type float64
@@ -287,12 +287,12 @@ overrides.style/enum-lines	validate=ok expand=grid f07dc07be5740843 warnings=[]
 overrides.style/enum-tiles	validate=ok expand=grid b1f020bc07f4d8e2 warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.title_size of type float64
 overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.title_size of type float64
-overrides.title_size/num-neg	validate=ok
+overrides.title_size/num-neg	validate=VE {"pattern":"dual-org-ladder","path":"overrides.title_size","code":"out_of_range","message":"dual-org-ladder: overrides.title_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.title_size"}}} src="" authored=false
 overrides.title_size/num-zero	validate=ok
-overrides.title_size/num-one	validate=ok
-overrides.title_size/num-two	validate=ok
-overrides.title_size/num-big	validate=ok
-overrides.title_size/num-frac	validate=ok
+overrides.title_size/num-one	validate=VE {"pattern":"dual-org-ladder","path":"overrides.title_size","code":"out_of_range","message":"dual-org-ladder: overrides.title_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-two	validate=VE {"pattern":"dual-org-ladder","path":"overrides.title_size","code":"out_of_range","message":"dual-org-ladder: overrides.title_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-big	validate=VE {"pattern":"dual-org-ladder","path":"overrides.title_size","code":"out_of_range","message":"dual-org-ladder: overrides.title_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-frac	validate=VE {"pattern":"dual-org-ladder","path":"overrides.title_size","code":"out_of_range","message":"dual-org-ladder: overrides.title_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.title_size"}}} src="" authored=false
 overrides.title_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
 overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.title_size of type float64
@@ -352,13 +352,13 @@ overrides-expand.accent_b/num-two	decode: json: cannot unmarshal number into Go 
 overrides-expand.accent_b/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.accent_b of type string
 overrides-expand.name_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
 overrides-expand.name_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
-overrides-expand.name_size/num-one	validate=ok expand=grid 18e3d363a68c1a46 warnings=[]
-overrides-expand.name_size/num-two	validate=ok expand=grid dab87e6d44258f1c warnings=[]
+overrides-expand.name_size/num-one	validate=VE {"pattern":"dual-org-ladder","path":"overrides.name_size","code":"out_of_range","message":"dual-org-ladder: overrides.name_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
+overrides-expand.name_size/num-two	validate=VE {"pattern":"dual-org-ladder","path":"overrides.name_size","code":"out_of_range","message":"dual-org-ladder: overrides.name_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.name_size"}}} src="" authored=false
 overrides-expand.name_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.name_size of type float64
 overrides-expand.org_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
 overrides-expand.org_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
-overrides-expand.org_size/num-one	validate=ok expand=grid 1f673cabcb283189 warnings=[]
-overrides-expand.org_size/num-two	validate=ok expand=grid 5272ab4f37f3b99f warnings=[]
+overrides-expand.org_size/num-one	validate=VE {"pattern":"dual-org-ladder","path":"overrides.org_size","code":"out_of_range","message":"dual-org-ladder: overrides.org_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.org_size"}}} src="" authored=false
+overrides-expand.org_size/num-two	validate=VE {"pattern":"dual-org-ladder","path":"overrides.org_size","code":"out_of_range","message":"dual-org-ladder: overrides.org_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.org_size"}}} src="" authored=false
 overrides-expand.org_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.org_size of type float64
 overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.style of type string
 overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.style of type string
@@ -367,6 +367,6 @@ overrides-expand.style/num-two	decode: json: cannot unmarshal number into Go str
 overrides-expand.style/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.style of type string
 overrides-expand.title_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
 overrides-expand.title_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
-overrides-expand.title_size/num-one	validate=ok expand=grid 57c0f296d52f8742 warnings=[]
-overrides-expand.title_size/num-two	validate=ok expand=grid 04fe8922cb311fbe warnings=[]
+overrides-expand.title_size/num-one	validate=VE {"pattern":"dual-org-ladder","path":"overrides.title_size","code":"out_of_range","message":"dual-org-ladder: overrides.title_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.title_size"}}} src="" authored=false
+overrides-expand.title_size/num-two	validate=VE {"pattern":"dual-org-ladder","path":"overrides.title_size","code":"out_of_range","message":"dual-org-ladder: overrides.title_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.title_size"}}} src="" authored=false
 overrides-expand.title_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.title_size of type float64

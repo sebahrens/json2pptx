@@ -206,6 +206,10 @@ func (n *numberedStepStrip) Schema() *Schema {
 }
 
 func (n *numberedStepStrip) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(n, overrides, n.validate(values, overrides, cellOverrides))
+}
+
+func (n *numberedStepStrip) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[NumberedStepStripValues]("numbered-step-strip", values)
 	if err != nil {
 		return err

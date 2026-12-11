@@ -176,12 +176,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"card-grid","path":"overrides.body_size","code":"out_of_range","message":"card-grid: overrides.body_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"card-grid","path":"overrides.body_size","code":"out_of_range","message":"card-grid: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"card-grid","path":"overrides.body_size","code":"out_of_range","message":"card-grid: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"card-grid","path":"overrides.body_size","code":"out_of_range","message":"card-grid: overrides.body_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"card-grid","path":"overrides.body_size","code":"out_of_range","message":"card-grid: overrides.body_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
@@ -234,12 +234,12 @@ overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid aad094674be661
 overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid aad094674be6612e warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
-overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-neg	validate=VE {"pattern":"card-grid","path":"overrides.header_size","code":"out_of_range","message":"card-grid: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/num-zero	validate=ok
-overrides.header_size/num-one	validate=ok
-overrides.header_size/num-two	validate=ok
-overrides.header_size/num-big	validate=ok
-overrides.header_size/num-frac	validate=ok
+overrides.header_size/num-one	validate=VE {"pattern":"card-grid","path":"overrides.header_size","code":"out_of_range","message":"card-grid: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-two	validate=VE {"pattern":"card-grid","path":"overrides.header_size","code":"out_of_range","message":"card-grid: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-big	validate=VE {"pattern":"card-grid","path":"overrides.header_size","code":"out_of_range","message":"card-grid: overrides.header_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-frac	validate=VE {"pattern":"card-grid","path":"overrides.header_size","code":"out_of_range","message":"card-grid: overrides.header_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
 overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
 overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
@@ -371,8 +371,8 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid 03782883d9e3e120 warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid 5bb90b05b2cc8b03 warnings=[]
+overrides-expand.body_size/num-one	validate=VE {"pattern":"card-grid","path":"overrides.body_size","code":"out_of_range","message":"card-grid: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"card-grid","path":"overrides.body_size","code":"out_of_range","message":"card-grid: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
 overrides-expand.border/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.border of type string
 overrides-expand.border/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.border of type string
@@ -391,8 +391,8 @@ overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number 
 overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
-overrides-expand.header_size/num-one	validate=ok expand=grid 71ed3f02fc4ba859 warnings=[]
-overrides-expand.header_size/num-two	validate=ok expand=grid bb1979d7cafc253b warnings=[]
+overrides-expand.header_size/num-one	validate=VE {"pattern":"card-grid","path":"overrides.header_size","code":"out_of_range","message":"card-grid: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/num-two	validate=VE {"pattern":"card-grid","path":"overrides.header_size","code":"out_of_range","message":"card-grid: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
 overrides-expand.last_row/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.last_row of type string
 overrides-expand.last_row/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.last_row of type string
