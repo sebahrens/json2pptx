@@ -46,7 +46,7 @@ func resolveDesign(grid *Grid, alloc *pptx.ShapeIDAllocator) (*ResolveResult, er
 // resolveGrid is Resolve for one grid as given. plan, when set, is the
 // composition policy's decision for a sparse block (compose.go): where the
 // block goes and which type step its text takes.
-func resolveGrid(grid *Grid, alloc *pptx.ShapeIDAllocator, plan *composePlan) (*ResolveResult, error) { //nolint:gocognit,gocyclo
+func resolveGrid(grid *Grid, alloc *pptx.ShapeIDAllocator, plan *composePlan) (*ResolveResult, error) {
 
 	numCols := len(grid.Columns)
 	numRows := len(grid.Rows)
@@ -110,22 +110,7 @@ func resolveGrid(grid *Grid, alloc *pptx.ShapeIDAllocator, plan *composePlan) (*
 	// Resolve row heights
 	rowHeights := resolveRowHeights(grid.Rows, availH)
 
-	// Detect rows whose content exceeds max_height.
-	var rowOverflows []RowOverflow
-	for i, row := range grid.Rows {
-		if row.MaxHeight <= 0 {
-			continue
-		}
-		contentEMU := estimateRowTextHeightEMU(row)
-		contentPt := float64(contentEMU) / 12700.0
-		if contentPt > row.MaxHeight {
-			rowOverflows = append(rowOverflows, RowOverflow{
-				RowIndex:    i,
-				ContentPt:   contentPt,
-				MaxHeightPt: row.MaxHeight,
-			})
-		}
-	}
+	rowOverflows := detectRowOverflows(grid.Rows)
 
 	// Compute absolute row positions and heights (truncation-safe). With a
 	// non-stretch VAlign, slack left by capped rows is kept and the block is
@@ -148,25 +133,161 @@ func resolveGrid(grid *Grid, alloc *pptx.ShapeIDAllocator, plan *composePlan) (*
 		y += rowHeightsEMU[r] + rowGapEMU
 	}
 
-	// Track which cells are occupied by spans
-	occupied := make([][]bool, numRows)
-	for r := range occupied {
-		occupied[r] = make([]bool, numCols)
+	fill := &gridFill{
+		grid: grid, alloc: alloc,
+		numCols: numCols, numRows: numRows,
+		colXOffsets: colXOffsets, colWidthsEMU: colWidthsEMU,
+		rowYOffsets: rowYOffsets, rowHeightsEMU: rowHeightsEMU,
+		// Track which cells are occupied by spans
+		occupied: make([][]bool, numRows),
+		// rowCellIDs tracks resolved cell IDs per row for connector generation
+		rowCellIDs: make([][]int, numRows), // index into cells slice
 	}
+	for r := range fill.occupied {
+		fill.occupied[r] = make([]bool, numCols)
+	}
+	fill.placeRows()
+	cells, accentBars, rowCellIDs := fill.cells, fill.accentBars, fill.rowCellIDs
 
-	var cells []ResolvedCell
-	var accentBars []ResolvedAccentBar
-	// rowCellIDs tracks resolved cell IDs per row for connector generation
-	rowCellIDs := make([][]int, numRows) // index into cells slice
+	accentBars = append(accentBars, resolveColumnRules(grid, cells, colXOffsets, colWidthsEMU, colGapEMU, rowYOffsets, rowHeightsEMU, rowGapEMU, alloc)...)
+	bands := resolveRowBands(grid, rowYOffsets, rowHeightsEMU, alloc)
+	accentBars = append(accentBars, resolveRowRules(grid, rowYOffsets, rowHeightsEMU, rowGapEMU, alloc)...)
+	connectors := resolveRowConnectors(grid, cells, rowCellIDs, rowYOffsets, rowHeightsEMU, alloc)
+	links, linkErr := resolveLinks(grid, cells, rowCellIDs, alloc)
+	if linkErr != nil {
+		return nil, linkErr
+	}
+	connectors = append(connectors, links...)
+	alignFirstColumnText(cells, gridX, grid.TextLeft)
+	growPeerText(grid, cells, plan)
 
-	for r, row := range grid.Rows {
+	return &ResolveResult{
+		Cells:        cells,
+		Connectors:   connectors,
+		AccentBars:   accentBars,
+		Bands:        bands,
+		RowOverflows: writtenRowOverflows(rowOverflows, grid, cells),
+		Composed:     plan != nil && plan.place,
+	}, nil
+}
+
+// appendComposite appends the two halves of a composite cell: the text shape
+// and the sub-diagram, which share the cell's row and column so downstream
+// consumers can group them.
+func appendComposite(cells []ResolvedCell, cell Cell, cellRect pptx.RectEmu, r, col int, alloc *pptx.ShapeIDAllocator) []ResolvedCell {
+	textRect, diagRect := splitCompositeBounds(cellRect, cell.Composite)
+	textRC := ResolvedCell{
+		Kind:       CellKindShape,
+		Bounds:     textRect,
+		CellBounds: textRect,
+		ID:         alloc.Alloc(),
+		RowIdx:     r,
+		ColIdx:     col,
+		Group:      cell.Group,
+		ShapeSpec:  cell.Composite.Text,
+	}
+	diagRC := ResolvedCell{
+		Kind:        CellKindDiagram,
+		Bounds:      diagRect,
+		CellBounds:  diagRect,
+		ID:          alloc.Alloc(),
+		RowIdx:      r,
+		ColIdx:      col,
+		Group:       cell.Group,
+		DiagramSpec: cell.Composite.SubDiagram,
+	}
+	return append(cells, textRC, diagRC)
+}
+
+// newAccentBar is the resolved accent bar of a cell occupying cellRect.
+func newAccentBar(cellRect pptx.RectEmu, spec *AccentBarSpec, alloc *pptx.ShapeIDAllocator) ResolvedAccentBar {
+	return ResolvedAccentBar{
+		Bounds: accentBarBounds(cellRect, spec),
+		ID:     alloc.Alloc(),
+		Spec:   spec,
+	}
+}
+
+// setCellKind gives rc the kind and spec of what cell holds.
+func setCellKind(rc *ResolvedCell, cell Cell, hasShapeWithIcon bool) {
+	if cell.Placeholder {
+		// Bounds-only placeholder for a caller-managed sub-grid.
+		// Emit a ResolvedCell with no spec; renderer skips XML emission.
+		rc.Kind = CellKindSubGrid
+	} else if cell.Image != nil {
+		rc.Kind = CellKindImage
+		rc.ImageSpec = cell.Image
+	} else if cell.DiagramSpec != nil {
+		rc.Kind = CellKindDiagram
+		rc.DiagramSpec = cell.DiagramSpec
+	} else if hasShapeWithIcon {
+		// Shape with icon overlay: shape stretches to fill the cell,
+		// icon is contained (square) within the shape bounds, scaled down.
+		rc.Kind = CellKindShape
+		rc.ShapeSpec = cell.Shape
+		rc.IconSpec = cell.Icon
+		hasText := cell.Shape != nil && hasNonEmptyText(cell.Shape.Text)
+		layout := iconOverlayBounds(cell.Icon, rc.Bounds, hasText)
+		rc.IconBounds = layout.Bounds
+		rc.TextInsets = layout.TextInsets
+	} else if cell.Icon != nil {
+		rc.Kind = CellKindIcon
+		rc.IconSpec = cell.Icon
+	} else if cell.TableSpec != nil {
+		rc.Kind = CellKindTable
+		rc.TableSpec = cell.TableSpec
+	} else {
+		rc.Kind = CellKindShape
+		rc.ShapeSpec = cell.Shape
+	}
+}
+
+// detectRowOverflows reports the rows whose content exceeds max_height.
+func detectRowOverflows(rows []Row) []RowOverflow {
+	var overflows []RowOverflow
+	for i, row := range rows {
+		if row.MaxHeight <= 0 {
+			continue
+		}
+		contentEMU := estimateRowTextHeightEMU(row)
+		contentPt := float64(contentEMU) / 12700.0
+		if contentPt > row.MaxHeight {
+			overflows = append(overflows, RowOverflow{
+				RowIndex:    i,
+				ContentPt:   contentPt,
+				MaxHeightPt: row.MaxHeight,
+			})
+		}
+	}
+	return overflows
+}
+
+// gridFill is the state of placing a grid's cells on its resolved column and
+// row positions: which positions spans have taken, and the cells, accent bars
+// and per-row cell indices placed so far.
+type gridFill struct {
+	grid                       *Grid
+	alloc                      *pptx.ShapeIDAllocator
+	numCols, numRows           int
+	colXOffsets, colWidthsEMU  []int64
+	rowYOffsets, rowHeightsEMU []int64
+	occupied                   [][]bool
+	cells                      []ResolvedCell
+	accentBars                 []ResolvedAccentBar
+	rowCellIDs                 [][]int
+}
+
+// placeRows walks the rows and places each cell at the next column no span
+// has taken.
+func (f *gridFill) placeRows() {
+	for r, row := range f.grid.Rows {
 		col := 0
 		for _, cell := range row.Cells {
 			// Skip occupied cells (from previous row_span)
-			for col < numCols && occupied[r][col] {
+			for col < f.numCols && f.occupied[r][col] {
 				col++
 			}
-			if col >= numCols {
+			if col >= f.numCols {
 				break
 			}
 
@@ -180,198 +301,141 @@ func resolveGrid(grid *Grid, alloc *pptx.ShapeIDAllocator, plan *composePlan) (*
 			}
 
 			// Mark spanned cells as occupied
-			for dr := 0; dr < rowSpan && r+dr < numRows; dr++ {
-				for dc := 0; dc < colSpan && col+dc < numCols; dc++ {
-					occupied[r+dr][col+dc] = true
+			for dr := 0; dr < rowSpan && r+dr < f.numRows; dr++ {
+				for dc := 0; dc < colSpan && col+dc < f.numCols; dc++ {
+					f.occupied[r+dr][col+dc] = true
 				}
 			}
 
 			// An empty spacer cell renders nothing but still claims its
 			// col_span × row_span footprint, so later cells land where the
 			// author placed them (go-slide-creator-s1uvj.38).
-			if !cell.hasContent() {
-				col += colSpan
-				continue
+			if cell.hasContent() {
+				f.placeCell(r, col, cell, colSpan, rowSpan)
 			}
-
-			// Compute cell bounds
-			cellX := colXOffsets[col]
-			cellY := rowYOffsets[r]
-
-			// Width: sum of spanned columns + gaps between them
-			endCol := col + colSpan - 1
-			if endCol >= numCols {
-				endCol = numCols - 1
-			}
-			cellW := (colXOffsets[endCol] + colWidthsEMU[endCol]) - cellX
-
-			// Height: sum of spanned rows + gaps between them
-			endRow := r + rowSpan - 1
-			if endRow >= numRows {
-				endRow = numRows - 1
-			}
-			cellH := (rowYOffsets[endRow] + rowHeightsEMU[endRow]) - cellY
-
-			cellRect := pptx.RectEmu{
-				X: cellX, Y: cellY, CX: cellW, CY: cellH,
-			}
-			if cell.MaxHeight > 0 {
-				maxH := PtToEMU(cell.MaxHeight)
-				if maxH < cellRect.CY {
-					cellRect.Y += (cellRect.CY - maxH) / 2
-					cellRect.CY = maxH
-				}
-			}
-
-			// Icons and images default to contain mode to preserve aspect ratio.
-			// Shapes and tables keep the default stretch behavior.
-			// Exception: shape+icon combos keep shape at stretch and contain the icon separately.
-			fitMode := cell.Fit
-			hasShapeWithIcon := cell.Shape != nil && cell.Icon != nil
-			if fitMode == FitStretch && !hasShapeWithIcon && (cell.Icon != nil || cell.Image != nil) {
-				fitMode = FitContain
-			}
-
-			if cell.Composite != nil {
-				// Composite cell: split the cell rectangle into a text portion
-				// and a sub-diagram portion. Emit two ResolvedCells sharing the
-				// same RowIdx/ColIdx so downstream consumers can group them.
-				textRect, diagRect := splitCompositeBounds(cellRect, cell.Composite)
-				textRC := ResolvedCell{
-					Kind:       CellKindShape,
-					Bounds:     textRect,
-					CellBounds: textRect,
-					ID:         alloc.Alloc(),
-					RowIdx:     r,
-					ColIdx:     col,
-					Group:      cell.Group,
-					ShapeSpec:  cell.Composite.Text,
-				}
-				diagRC := ResolvedCell{
-					Kind:        CellKindDiagram,
-					Bounds:      diagRect,
-					CellBounds:  diagRect,
-					ID:          alloc.Alloc(),
-					RowIdx:      r,
-					ColIdx:      col,
-					Group:       cell.Group,
-					DiagramSpec: cell.Composite.SubDiagram,
-				}
-				rowCellIDs[r] = append(rowCellIDs[r], len(cells))
-				cells = append(cells, textRC)
-				// The diagram half is appended separately but is not registered
-				// as a separate connector anchor — connector targeting uses the
-				// outer cell index of the composite's text shape.
-				cells = append(cells, diagRC)
-
-				// Generate accent bar relative to the outer cell rect (single bar spans both halves).
-				if cell.AccentBar != nil {
-					accentBars = append(accentBars, ResolvedAccentBar{
-						Bounds: accentBarBounds(cellRect, cell.AccentBar),
-						ID:     alloc.Alloc(),
-						Spec:   cell.AccentBar,
-					})
-				}
-
-				col += colSpan
-				continue
-			}
-
-			shapeRect := ApplyFitMode(fitMode, cellRect)
-			if bleed := PtToEMU(cell.BleedTop); bleed > 0 {
-				shapeRect.Y -= bleed
-				shapeRect.CY += bleed
-			}
-			if top, bottom := PtToEMU(cell.InsetTop), PtToEMU(cell.InsetBottom); (top > 0 || bottom > 0) && top >= 0 && bottom >= 0 && top+bottom < shapeRect.CY {
-				shapeRect.Y += top
-				shapeRect.CY -= top + bottom
-			}
-			if bleed := chevronBleedEMU(cell.Shape, PtToEMU(cell.BleedLeft), shapeRect.CX, shapeRect.CY); bleed > 0 {
-				shapeRect.X -= bleed
-				shapeRect.CX += bleed
-			}
-			if cell.Shape == nil && cell.TableSpec == nil && cell.Icon == nil && cell.Image == nil && cell.DiagramSpec == nil && !cell.Placeholder {
-				// A cell of layers only: a transparent canvas, and so not a
-				// connector or link endpoint.
-				cells = appendLayers(cells, cell, shapeRect, cellRect, r, col, alloc)
-				if cell.AccentBar != nil {
-					accentBars = append(accentBars, ResolvedAccentBar{
-						Bounds: accentBarBounds(cellRect, cell.AccentBar),
-						ID:     alloc.Alloc(),
-						Spec:   cell.AccentBar,
-					})
-				}
-				col += colSpan
-				continue
-			}
-			rc := ResolvedCell{
-				Bounds:     shapeRect,
-				CellBounds: cellRect,
-				ID:         alloc.Alloc(),
-				RowIdx:     r,
-				ColIdx:     col,
-				Group:      cell.Group,
-			}
-			if cell.Placeholder {
-				// Bounds-only placeholder for a caller-managed sub-grid.
-				// Emit a ResolvedCell with no spec; renderer skips XML emission.
-				rc.Kind = CellKindSubGrid
-			} else if cell.Image != nil {
-				rc.Kind = CellKindImage
-				rc.ImageSpec = cell.Image
-			} else if cell.DiagramSpec != nil {
-				rc.Kind = CellKindDiagram
-				rc.DiagramSpec = cell.DiagramSpec
-			} else if hasShapeWithIcon {
-				// Shape with icon overlay: shape stretches to fill the cell,
-				// icon is contained (square) within the shape bounds, scaled down.
-				rc.Kind = CellKindShape
-				rc.ShapeSpec = cell.Shape
-				rc.IconSpec = cell.Icon
-				hasText := cell.Shape != nil && hasNonEmptyText(cell.Shape.Text)
-				layout := iconOverlayBounds(cell.Icon, rc.Bounds, hasText)
-				rc.IconBounds = layout.Bounds
-				rc.TextInsets = layout.TextInsets
-			} else if cell.Icon != nil {
-				rc.Kind = CellKindIcon
-				rc.IconSpec = cell.Icon
-			} else if cell.TableSpec != nil {
-				rc.Kind = CellKindTable
-				rc.TableSpec = cell.TableSpec
-			} else {
-				rc.Kind = CellKindShape
-				rc.ShapeSpec = cell.Shape
-			}
-			rowCellIDs[r] = append(rowCellIDs[r], len(cells))
-			cells = append(cells, rc)
-			cells = appendLayers(cells, cell, shapeRect, cellRect, r, col, alloc)
-
-			// Generate accent bar if specified
-			if cell.AccentBar != nil {
-				accentBars = append(accentBars, ResolvedAccentBar{
-					Bounds: accentBarBounds(cellRect, cell.AccentBar),
-					ID:     alloc.Alloc(),
-					Spec:   cell.AccentBar,
-				})
-			}
-
 			col += colSpan
 		}
 	}
+}
 
-	accentBars = append(accentBars, resolveColumnRules(grid, cells, colXOffsets, colWidthsEMU, colGapEMU, rowYOffsets, rowHeightsEMU, rowGapEMU, alloc)...)
-	bands := resolveRowBands(grid, rowYOffsets, rowHeightsEMU, alloc)
-	accentBars = append(accentBars, resolveRowRules(grid, rowYOffsets, rowHeightsEMU, rowGapEMU, alloc)...)
-	connectors := resolveRowConnectors(grid, cells, rowCellIDs, rowYOffsets, rowHeightsEMU, alloc)
-	links, linkErr := resolveLinks(grid, cells, rowCellIDs, alloc)
-	if linkErr != nil {
-		return nil, linkErr
+// cellShapeRect is the rectangle the cell's own shape takes inside cellRect:
+// fitted, then grown by its top and left bleed and shrunk by its insets.
+func cellShapeRect(cell Cell, cellRect pptx.RectEmu, fitMode FitMode) pptx.RectEmu {
+	shapeRect := ApplyFitMode(fitMode, cellRect)
+	if bleed := PtToEMU(cell.BleedTop); bleed > 0 {
+		shapeRect.Y -= bleed
+		shapeRect.CY += bleed
 	}
-	connectors = append(connectors, links...)
-	alignFirstColumnText(cells, gridX, grid.TextLeft)
-	// Text grows per peer group, not per cell (go-slide-creator-riyh7): each
-	// shape measures how far its own text may grow, peers take the smallest
-	// of those answers, and only then are the sizes written.
+	if top, bottom := PtToEMU(cell.InsetTop), PtToEMU(cell.InsetBottom); (top > 0 || bottom > 0) && top >= 0 && bottom >= 0 && top+bottom < shapeRect.CY {
+		shapeRect.Y += top
+		shapeRect.CY -= top + bottom
+	}
+	if bleed := chevronBleedEMU(cell.Shape, PtToEMU(cell.BleedLeft), shapeRect.CX, shapeRect.CY); bleed > 0 {
+		shapeRect.X -= bleed
+		shapeRect.CX += bleed
+	}
+	return shapeRect
+}
+
+// cellRect is the rectangle of the cell at row r, column col spanning colSpan
+// columns and rowSpan rows, centred in its row when it is capped in height.
+func (f *gridFill) cellRect(r, col int, cell Cell, colSpan, rowSpan int) pptx.RectEmu {
+	// Compute cell bounds
+	cellX := f.colXOffsets[col]
+	cellY := f.rowYOffsets[r]
+
+	// Width: sum of spanned columns + gaps between them
+	endCol := col + colSpan - 1
+	if endCol >= f.numCols {
+		endCol = f.numCols - 1
+	}
+	cellW := (f.colXOffsets[endCol] + f.colWidthsEMU[endCol]) - cellX
+
+	// Height: sum of spanned rows + gaps between them
+	endRow := r + rowSpan - 1
+	if endRow >= f.numRows {
+		endRow = f.numRows - 1
+	}
+	cellH := (f.rowYOffsets[endRow] + f.rowHeightsEMU[endRow]) - cellY
+
+	cellRect := pptx.RectEmu{
+		X: cellX, Y: cellY, CX: cellW, CY: cellH,
+	}
+	if cell.MaxHeight > 0 {
+		maxH := PtToEMU(cell.MaxHeight)
+		if maxH < cellRect.CY {
+			cellRect.Y += (cellRect.CY - maxH) / 2
+			cellRect.CY = maxH
+		}
+	}
+	return cellRect
+}
+
+// placeCell resolves one cell that holds content at row r, column col.
+func (f *gridFill) placeCell(r, col int, cell Cell, colSpan, rowSpan int) {
+	cellRect := f.cellRect(r, col, cell, colSpan, rowSpan)
+
+	// Icons and images default to contain mode to preserve aspect ratio.
+	// Shapes and tables keep the default stretch behavior.
+	// Exception: shape+icon combos keep shape at stretch and contain the icon separately.
+	fitMode := cell.Fit
+	hasShapeWithIcon := cell.Shape != nil && cell.Icon != nil
+	if fitMode == FitStretch && !hasShapeWithIcon && (cell.Icon != nil || cell.Image != nil) {
+		fitMode = FitContain
+	}
+
+	if cell.Composite != nil {
+		// Composite cell: split the cell rectangle into a text portion
+		// and a sub-diagram portion. Emit two ResolvedCells sharing the
+		// same RowIdx/ColIdx so downstream consumers can group them.
+		f.rowCellIDs[r] = append(f.rowCellIDs[r], len(f.cells))
+		// The diagram half is appended separately but is not registered
+		// as a separate connector anchor — connector targeting uses the
+		// outer cell index of the composite's text shape.
+		f.cells = appendComposite(f.cells, cell, cellRect, r, col, f.alloc)
+
+		// Generate accent bar relative to the outer cell rect (single bar spans both halves).
+		if cell.AccentBar != nil {
+			f.accentBars = append(f.accentBars, newAccentBar(cellRect, cell.AccentBar, f.alloc))
+		}
+		return
+	}
+
+	shapeRect := cellShapeRect(cell, cellRect, fitMode)
+	if cell.Shape == nil && cell.TableSpec == nil && cell.Icon == nil && cell.Image == nil && cell.DiagramSpec == nil && !cell.Placeholder {
+		// A cell of layers only: a transparent canvas, and so not a
+		// connector or link endpoint.
+		f.cells = appendLayers(f.cells, cell, shapeRect, cellRect, r, col, f.alloc)
+		if cell.AccentBar != nil {
+			f.accentBars = append(f.accentBars, newAccentBar(cellRect, cell.AccentBar, f.alloc))
+		}
+		return
+	}
+	rc := ResolvedCell{
+		Bounds:     shapeRect,
+		CellBounds: cellRect,
+		ID:         f.alloc.Alloc(),
+		RowIdx:     r,
+		ColIdx:     col,
+		Group:      cell.Group,
+	}
+	setCellKind(&rc, cell, hasShapeWithIcon)
+	f.rowCellIDs[r] = append(f.rowCellIDs[r], len(f.cells))
+	f.cells = append(f.cells, rc)
+	f.cells = appendLayers(f.cells, cell, shapeRect, cellRect, r, col, f.alloc)
+
+	// Generate accent bar if specified
+	if cell.AccentBar != nil {
+		f.accentBars = append(f.accentBars, newAccentBar(cellRect, cell.AccentBar, f.alloc))
+	}
+}
+
+// growPeerText sets the text of the resolved cells at the type step the grid's
+// scale mode and composition plan give it. Text grows per peer group, not per
+// cell (go-slide-creator-riyh7): each shape measures how far its own text may
+// grow, peers take the smallest of those answers, and only then are the sizes
+// written.
+func growPeerText(grid *Grid, cells []ResolvedCell, plan *composePlan) {
 	growth := make([]peerGrowth, len(cells))
 	for i := range cells {
 		cell := &cells[i]
@@ -410,15 +474,6 @@ func resolveGrid(grid *Grid, alloc *pptx.ShapeIDAllocator, plan *composePlan) (*
 	}
 	grid.Peers.shareBodySizes(cells)
 	shareRowAutofitScale(cells)
-
-	return &ResolveResult{
-		Cells:        cells,
-		Connectors:   connectors,
-		AccentBars:   accentBars,
-		Bands:        bands,
-		RowOverflows: writtenRowOverflows(rowOverflows, grid, cells),
-		Composed:     plan != nil && plan.place,
-	}, nil
 }
 
 // appendLayers resolves cell's layers into fitted, the rectangle the cell's own

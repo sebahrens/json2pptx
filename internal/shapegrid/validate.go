@@ -9,7 +9,7 @@ import (
 
 // Validate checks a Grid for structural errors. It returns a multi-error
 // (via errors.Join) containing all problems found, or nil if the grid is valid.
-func Validate(grid *Grid) error { //nolint:gocognit,gocyclo
+func Validate(grid *Grid) error {
 	if grid == nil {
 		return nil
 	}
@@ -43,86 +43,12 @@ func Validate(grid *Grid) error { //nolint:gocognit,gocyclo
 				col++
 			}
 
-			// Enforce payload exclusivity: at most one of {shape, table, icon,
-			// image, diagram, composite} may be set per cell. Legacy carve-out:
-			// a cell with exactly {shape, icon} is permitted (icon-overlay
-			// rendering). Composite cells must not be combined with any of the
-			// legacy payload keys.
-			var present []string
-			if cell.Shape != nil {
-				present = append(present, "shape")
-			}
-			if cell.TableSpec != nil {
-				present = append(present, "table")
-			}
-			if cell.Icon != nil {
-				present = append(present, "icon")
-			}
-			if cell.Image != nil {
-				present = append(present, "image")
-			}
-			if cell.DiagramSpec != nil {
-				present = append(present, "diagram")
-			}
-			if cell.Composite != nil {
-				present = append(present, "composite")
-			}
-			isShapeIconOverlay := len(present) == 2 && cell.Shape != nil && cell.Icon != nil
-			if len(present) > 1 && !isShapeIconOverlay {
-				if len(present) == 2 && cell.Shape != nil && cell.TableSpec != nil {
-					// Preserve the historical phrasing for the shape+table case
-					// so existing error consumers and tests keep working.
-					errs = append(errs, fmt.Errorf("row %d col %d: cell has both shape and table (only one allowed); remove either the \"shape\" or \"table\" key from this cell", r, ci))
-				} else if cell.Composite != nil {
-					// Highlight composite conflicts explicitly so agents fix the
-					// composite-vs-legacy collision rather than the cosmetic key set.
-					var others []string
-					for _, p := range present {
-						if p != "composite" {
-							others = append(others, p)
-						}
-					}
-					errs = append(errs, fmt.Errorf("row %d col %d: cell has \"composite\" alongside legacy payload keys (%s); composite bundles text + sub_diagram and must not be combined with \"shape\", \"table\", \"icon\", \"image\", or \"diagram\"", r, ci, strings.Join(others, ", ")))
-				} else {
-					errs = append(errs, fmt.Errorf("row %d col %d: cell has conflicting payload keys (%s); only one of \"shape\", \"table\", \"icon\", \"image\", \"diagram\", \"composite\" may be set per cell (the shape+icon overlay is the sole exception)", r, ci, strings.Join(present, ", ")))
-				}
-			}
-
-			if cell.Composite != nil {
-				if cell.Composite.Text == nil {
-					errs = append(errs, fmt.Errorf("row %d col %d: composite cell missing \"text\" — composite requires both \"text\" (native text shape) and \"sub_diagram\"", r, ci))
-				}
-				if cell.Composite.SubDiagram == nil {
-					errs = append(errs, fmt.Errorf("row %d col %d: composite cell missing \"sub_diagram\" — composite requires both \"text\" (native text shape) and \"sub_diagram\"", r, ci))
-				}
-				switch cell.Composite.Split {
-				case CompositeSplitDefault, CompositeSplitTop, CompositeSplitBottom:
-					// valid
-				default:
-					errs = append(errs, fmt.Errorf("row %d col %d: composite split %q invalid; valid values are \"top\" (default — text on top) or \"bottom\"", r, ci, cell.Composite.Split))
-				}
-				if cell.Composite.Ratio != 0 {
-					if cell.Composite.Ratio <= 0 || cell.Composite.Ratio >= 1 {
-						errs = append(errs, fmt.Errorf("row %d col %d: composite ratio %g outside (0,1); set ratio between 0 and 1 (e.g. 0.4 = text portion gets 40%% of cell height) or omit for default 0.5", r, ci, cell.Composite.Ratio))
-					}
-				}
-			}
+			errs = append(errs, validateCellPayloads(cell, r, ci)...)
+			errs = append(errs, validateComposite(cell, r, ci)...)
 
 			errs = append(errs, validateLayers(cell, r, ci)...)
 
-			if cell.Fit != "" && cell.Fit != FitContain && cell.Fit != FitWidth && cell.Fit != FitHeight {
-				errs = append(errs, fmt.Errorf("row %d col %d: invalid fit mode %q; valid values are \"contain\", \"fit-width\", or \"fit-height\" (omit for default stretch behavior)", r, ci, cell.Fit))
-			}
-
-			if cell.Image != nil && cell.Image.Geometry != "" && cell.Image.Geometry != "rect" && cell.Image.Geometry != "ellipse" {
-				errs = append(errs, fmt.Errorf("row %d col %d: invalid image geometry %q; valid values are \"rect\" or \"ellipse\" (omit for rect)", r, ci, cell.Image.Geometry))
-			}
-			if cell.Image != nil && cell.Image.Fit != "" && cell.Image.Fit != "cover" && cell.Image.Fit != "contain" {
-				errs = append(errs, fmt.Errorf("row %d col %d: invalid image fit %q; valid values are \"cover\" or \"contain\" (omit for cover)", r, ci, cell.Image.Fit))
-			}
-			if cell.Image != nil && !cell.Image.FocalPoint.Valid() {
-				errs = append(errs, fmt.Errorf("row %d col %d: image focal_point x and y must be finite fractions in [0,1]", r, ci))
-			}
+			errs = append(errs, validateCellFit(cell, r, ci)...)
 
 			// Empty spacer cells are not skipped: they claim their
 			// col_span × row_span footprint exactly as Resolve does, so span
@@ -145,31 +71,140 @@ func Validate(grid *Grid) error { //nolint:gocognit,gocyclo
 				rowSpan = 1
 			}
 
-			// Check col_span exceeds grid
-			if col+colSpan > numCols {
-				errs = append(errs, fmt.Errorf("row %d col %d: col_span %d exceeds grid width %d; reduce col_span to at most %d, or add more columns", r, ci, colSpan, numCols, numCols-col))
-			}
-
-			// Check row_span exceeds grid
-			if r+rowSpan > numRows {
-				errs = append(errs, fmt.Errorf("row %d col %d: row_span %d exceeds grid height %d; reduce row_span to at most %d, or add more rows", r, ci, rowSpan, numRows, numRows-r))
-			}
-
-			// Mark cells as occupied, detecting overlaps
-			for dr := 0; dr < rowSpan && r+dr < numRows; dr++ {
-				for dc := 0; dc < colSpan && col+dc < numCols; dc++ {
-					if occupied[r+dr][col+dc] {
-						errs = append(errs, fmt.Errorf("row %d col %d: cell overlap at row %d col %d; another cell's col_span or row_span already covers this position — reduce spans or rearrange cells", r, ci, r+dr, col+dc))
-					}
-					occupied[r+dr][col+dc] = true
-				}
-			}
+			errs = append(errs, claimSpan(occupied, r, ci, col, colSpan, rowSpan)...)
 
 			col += colSpan
 		}
 	}
 
 	return errors.Join(errs...)
+}
+
+// claimSpan checks that a cell at row r, column col (the ci-th cell of its
+// row) fits the grid with its spans, then marks the positions it covers as
+// occupied, reporting each one another cell already covers.
+func claimSpan(occupied [][]bool, r, ci, col, colSpan, rowSpan int) []error {
+	var errs []error
+	numRows := len(occupied)
+	numCols := 0
+	if numRows > 0 {
+		numCols = len(occupied[0])
+	}
+
+	// Check col_span exceeds grid
+	if col+colSpan > numCols {
+		errs = append(errs, fmt.Errorf("row %d col %d: col_span %d exceeds grid width %d; reduce col_span to at most %d, or add more columns", r, ci, colSpan, numCols, numCols-col))
+	}
+
+	// Check row_span exceeds grid
+	if r+rowSpan > numRows {
+		errs = append(errs, fmt.Errorf("row %d col %d: row_span %d exceeds grid height %d; reduce row_span to at most %d, or add more rows", r, ci, rowSpan, numRows, numRows-r))
+	}
+
+	// Mark cells as occupied, detecting overlaps
+	for dr := 0; dr < rowSpan && r+dr < numRows; dr++ {
+		for dc := 0; dc < colSpan && col+dc < numCols; dc++ {
+			if occupied[r+dr][col+dc] {
+				errs = append(errs, fmt.Errorf("row %d col %d: cell overlap at row %d col %d; another cell's col_span or row_span already covers this position — reduce spans or rearrange cells", r, ci, r+dr, col+dc))
+			}
+			occupied[r+dr][col+dc] = true
+		}
+	}
+	return errs
+}
+
+// validateCellPayloads enforces payload exclusivity of one cell.
+func validateCellPayloads(cell Cell, r, ci int) []error {
+	var errs []error
+	// Enforce payload exclusivity: at most one of {shape, table, icon,
+	// image, diagram, composite} may be set per cell. Legacy carve-out:
+	// a cell with exactly {shape, icon} is permitted (icon-overlay
+	// rendering). Composite cells must not be combined with any of the
+	// legacy payload keys.
+	var present []string
+	if cell.Shape != nil {
+		present = append(present, "shape")
+	}
+	if cell.TableSpec != nil {
+		present = append(present, "table")
+	}
+	if cell.Icon != nil {
+		present = append(present, "icon")
+	}
+	if cell.Image != nil {
+		present = append(present, "image")
+	}
+	if cell.DiagramSpec != nil {
+		present = append(present, "diagram")
+	}
+	if cell.Composite != nil {
+		present = append(present, "composite")
+	}
+	isShapeIconOverlay := len(present) == 2 && cell.Shape != nil && cell.Icon != nil
+	if len(present) > 1 && !isShapeIconOverlay {
+		if len(present) == 2 && cell.Shape != nil && cell.TableSpec != nil {
+			// Preserve the historical phrasing for the shape+table case
+			// so existing error consumers and tests keep working.
+			errs = append(errs, fmt.Errorf("row %d col %d: cell has both shape and table (only one allowed); remove either the \"shape\" or \"table\" key from this cell", r, ci))
+		} else if cell.Composite != nil {
+			// Highlight composite conflicts explicitly so agents fix the
+			// composite-vs-legacy collision rather than the cosmetic key set.
+			var others []string
+			for _, p := range present {
+				if p != "composite" {
+					others = append(others, p)
+				}
+			}
+			errs = append(errs, fmt.Errorf("row %d col %d: cell has \"composite\" alongside legacy payload keys (%s); composite bundles text + sub_diagram and must not be combined with \"shape\", \"table\", \"icon\", \"image\", or \"diagram\"", r, ci, strings.Join(others, ", ")))
+		} else {
+			errs = append(errs, fmt.Errorf("row %d col %d: cell has conflicting payload keys (%s); only one of \"shape\", \"table\", \"icon\", \"image\", \"diagram\", \"composite\" may be set per cell (the shape+icon overlay is the sole exception)", r, ci, strings.Join(present, ", ")))
+		}
+	}
+	return errs
+}
+
+// validateComposite checks the text, sub-diagram, split and ratio of a composite cell.
+func validateComposite(cell Cell, r, ci int) []error {
+	var errs []error
+	if cell.Composite != nil {
+		if cell.Composite.Text == nil {
+			errs = append(errs, fmt.Errorf("row %d col %d: composite cell missing \"text\" — composite requires both \"text\" (native text shape) and \"sub_diagram\"", r, ci))
+		}
+		if cell.Composite.SubDiagram == nil {
+			errs = append(errs, fmt.Errorf("row %d col %d: composite cell missing \"sub_diagram\" — composite requires both \"text\" (native text shape) and \"sub_diagram\"", r, ci))
+		}
+		switch cell.Composite.Split {
+		case CompositeSplitDefault, CompositeSplitTop, CompositeSplitBottom:
+			// valid
+		default:
+			errs = append(errs, fmt.Errorf("row %d col %d: composite split %q invalid; valid values are \"top\" (default — text on top) or \"bottom\"", r, ci, cell.Composite.Split))
+		}
+		if cell.Composite.Ratio != 0 {
+			if cell.Composite.Ratio <= 0 || cell.Composite.Ratio >= 1 {
+				errs = append(errs, fmt.Errorf("row %d col %d: composite ratio %g outside (0,1); set ratio between 0 and 1 (e.g. 0.4 = text portion gets 40%% of cell height) or omit for default 0.5", r, ci, cell.Composite.Ratio))
+			}
+		}
+	}
+	return errs
+}
+
+// validateCellFit checks the fit mode of a cell and the geometry, fit and focal point of its image.
+func validateCellFit(cell Cell, r, ci int) []error {
+	var errs []error
+	if cell.Fit != "" && cell.Fit != FitContain && cell.Fit != FitWidth && cell.Fit != FitHeight {
+		errs = append(errs, fmt.Errorf("row %d col %d: invalid fit mode %q; valid values are \"contain\", \"fit-width\", or \"fit-height\" (omit for default stretch behavior)", r, ci, cell.Fit))
+	}
+
+	if cell.Image != nil && cell.Image.Geometry != "" && cell.Image.Geometry != "rect" && cell.Image.Geometry != "ellipse" {
+		errs = append(errs, fmt.Errorf("row %d col %d: invalid image geometry %q; valid values are \"rect\" or \"ellipse\" (omit for rect)", r, ci, cell.Image.Geometry))
+	}
+	if cell.Image != nil && cell.Image.Fit != "" && cell.Image.Fit != "cover" && cell.Image.Fit != "contain" {
+		errs = append(errs, fmt.Errorf("row %d col %d: invalid image fit %q; valid values are \"cover\" or \"contain\" (omit for cover)", r, ci, cell.Image.Fit))
+	}
+	if cell.Image != nil && !cell.Image.FocalPoint.Valid() {
+		errs = append(errs, fmt.Errorf("row %d col %d: image focal_point x and y must be finite fractions in [0,1]", r, ci))
+	}
+	return errs
 }
 
 // validateLayers checks a cell's layers: each needs a shape and a frame that
