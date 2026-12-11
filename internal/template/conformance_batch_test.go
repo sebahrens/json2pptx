@@ -58,7 +58,7 @@ func TestIdxLessBodyPlaceholderIsRenumbered(t *testing.T) {
 		{NonVisualProperties: nonVisualPropertiesXML{ConnectionNonVisual: connectionNonVisualXML{Name: "body"}, Placeholder: &placeholderXML{Type: "body", Index: &one}}},
 		{NonVisualProperties: nonVisualPropertiesXML{ConnectionNonVisual: connectionNonVisualXML{Name: "body_2"}, Placeholder: &placeholderXML{Type: "body"}}},
 	}
-	phs := extractPlaceholders(shapes, "Two Content", nil, nil, nil, nil)
+	phs := extractPlaceholders(shapes, "Two Content", nil, nil, nil, nil, nil)
 	if len(phs) != 3 || phs[2].ID != "body_2" || phs[2].Index <= phs[1].Index {
 		t.Fatalf("placeholders = %+v, want body_2 renumbered after body", phs)
 	}

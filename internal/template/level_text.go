@@ -17,9 +17,6 @@ import (
 // validate-time preflight needs the same per-level colour or it stays silent
 // about a swap generate goes on to make.
 
-// maxListLevel is the deepest a:pPr lvl value OOXML defines (lvl9pPr).
-const maxListLevel = 8
-
 var (
 	masterBodyStyleRe = regexp.MustCompile(`(?s)<p:bodyStyle>(.*?)</p:bodyStyle>`)
 	listLevelElemRe   = regexp.MustCompile(`(?s)<a:lvl([1-9])pPr\b(?:[^>]*/>|[^>]*>(.*?)</a:lvl[1-9]pPr>)`)
@@ -48,78 +45,28 @@ func FirstBulletLevel(masterXML []byte) int {
 	return first
 }
 
-// masterLevelStyle returns the master text style a placeholder's list level
-// inherits from, chosen by the placeholder's XML type exactly as the
-// render-time inherited-colour pass chooses it: titleStyle for a title,
-// bodyStyle for a body / subtitle / untyped placeholder, otherStyle for the
-// rest. The title style is parsed at its first level only.
-func masterLevelStyle(xmlType string, level int, masterFonts *MasterFontStyles) *FontStyle {
-	if masterFonts == nil {
-		return nil
-	}
-	switch xmlType {
-	case "title", "ctrTitle":
-		return nil
-	case "body", "subTitle", "":
-		return masterFonts.BodyStyle[level]
-	default:
-		return masterFonts.OtherStyle[level]
-	}
-}
-
-// placeholderLevelText resolves the text colour of every list level below the
-// first that the layout placeholder or its master states a colour for.
+// placeholderLevelText derives the text colour of every list level below the
+// first that the layout placeholder or its master states a colour for, from the
+// resolved per-level styles (levels 1-9, 1-based).
 //
 // The size and weight recorded with a colour are the ones the render-time
 // pass reads its WCAG threshold from: the layout's own level element when the
 // layout defines that level (whether or not it states a size), else the
 // master's.
-func placeholderLevelText(shape *shapeXML, xmlType string, masterFonts *MasterFontStyles, clrMapOvr map[string]string) []types.PlaceholderLevelText {
-	var layoutList *listStyleXML
-	if shape != nil && shape.TextBody != nil {
-		layoutList = shape.TextBody.ListStyle
-	}
+func placeholderLevelText(levels []types.ResolvedLevelStyle, clrMapOvr map[string]string) []types.PlaceholderLevelText {
 	var out []types.PlaceholderLevelText
-	for level := 1; level <= maxListLevel; level++ {
-		layout := layoutList.level(level)
-		master := masterLevelStyle(xmlType, level, masterFonts)
-
-		entry := types.PlaceholderLevelText{Level: level}
-		if layout != nil && layout.DefRPr != nil {
-			entry.FontSize = layout.DefRPr.Size
-			entry.Bold = layout.DefRPr.Bold == "1"
-			entry.Color = solidFillColorRef(layout.DefRPr.SolidFill)
-			entry.ColorMods = colorModifiersFromSolidFill(layout.DefRPr.SolidFill)
-		}
-		if entry.Color == "" && master != nil {
-			entry.FromMaster = true
-			entry.Color = master.FontColor
-			entry.ColorMods = master.ColorMods
-			if layout == nil {
-				entry.FontSize = master.FontSize
-				entry.Bold = master.Bold
-			}
-		}
-		if entry.Color == "" {
+	for _, st := range levels {
+		if st.Level < 2 || st.ColorRef == "" {
 			continue
 		}
-		entry.Color = inheritedPlaceholderColor(entry.Color, clrMapOvr)
-		out = append(out, entry)
+		out = append(out, types.PlaceholderLevelText{
+			Level:      st.Level - 1,
+			Color:      inheritedPlaceholderColor(st.ColorRef, clrMapOvr),
+			ColorMods:  st.ColorMods,
+			FontSize:   st.SizeHundredthsPt,
+			Bold:       st.Bold,
+			FromMaster: st.ColorSource == types.StyleSourceMaster,
+		})
 	}
 	return out
-}
-
-// solidFillColorRef returns the colour a solid fill names: "#RRGGBB" for a
-// literal, the scheme name for a scheme reference, "" for neither.
-func solidFillColorRef(fill *solidFillXML) string {
-	if fill == nil {
-		return ""
-	}
-	if fill.SRGBColor != nil && fill.SRGBColor.Val != "" {
-		return normalizeColorHex(fill.SRGBColor.Val)
-	}
-	if fill.SchemeColor != nil && fill.SchemeColor.Val != "" {
-		return fill.SchemeColor.Val
-	}
-	return ""
 }

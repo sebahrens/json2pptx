@@ -248,8 +248,8 @@ type OutputContext struct {
 //   - ChartContext: Chart rendering
 //   - OutputContext: Output files and warnings
 type singlePassContext struct {
-	masterStyleCache map[string]map[string]string
-	ctx              context.Context // propagated from Generate() for cancellation and timeouts
+	inheritedStyleCache map[string]*template.InheritedTextStyles
+	ctx                 context.Context // propagated from Generate() for cancellation and timeouts
 	ZipContext
 	SlideContext
 	MediaContext

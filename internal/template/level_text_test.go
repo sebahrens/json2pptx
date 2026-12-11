@@ -1,7 +1,6 @@
 package template
 
 import (
-	"encoding/xml"
 	"testing"
 )
 
@@ -31,21 +30,20 @@ func TestFirstBulletLevel(t *testing.T) {
 // colour map; the size recorded is the one the render-time pass reads its
 // threshold from.
 func TestPlaceholderLevelText(t *testing.T) {
-	var shape shapeXML
-	layout := `<p:sp xmlns:p="p" xmlns:a="a"><p:txBody><a:lstStyle>` +
+	layout := `<p:sp><p:nvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:txBody><a:lstStyle>` +
 		`<a:lvl2pPr><a:defRPr sz="1600" b="1"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:defRPr></a:lvl2pPr>` +
 		`<a:lvl3pPr><a:defRPr sz="1100"/></a:lvl3pPr>` +
 		`</a:lstStyle></p:txBody></p:sp>`
-	if err := xml.Unmarshal([]byte(layout), &shape); err != nil {
-		t.Fatal(err)
-	}
-	master := &MasterFontStyles{BodyStyle: map[int]*FontStyle{
-		1: {FontColor: "accent1", FontSize: 1800},
-		2: {FontColor: "accent2", FontSize: 1400},
-		3: {FontColor: "#112233", FontSize: 2400, Bold: true},
-		4: {FontSize: 1200},
-	}}
-	got := placeholderLevelText(&shape, "body", master, map[string]string{"tx1": "lt1"})
+	master := `<p:txStyles><p:bodyStyle>` +
+		`<a:lvl1pPr><a:defRPr sz="2000"/></a:lvl1pPr>` +
+		`<a:lvl2pPr><a:defRPr sz="1800"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:defRPr></a:lvl2pPr>` +
+		`<a:lvl3pPr><a:defRPr sz="1400"><a:solidFill><a:schemeClr val="accent2"/></a:solidFill></a:defRPr></a:lvl3pPr>` +
+		`<a:lvl4pPr><a:defRPr sz="2400" b="1"><a:solidFill><a:srgbClr val="112233"/></a:solidFill></a:defRPr></a:lvl4pPr>` +
+		`<a:lvl5pPr><a:defRPr sz="1200"/></a:lvl5pPr>` +
+		`</p:bodyStyle></p:txStyles>`
+	one := 1
+	styles := ParseInheritedTextStyles([]byte(layout), []byte(master))
+	got := placeholderLevelText(styles.OwnLevels("body", &one, 0), map[string]string{"tx1": "lt1"})
 	want := map[int]struct {
 		color      string
 		size       int
@@ -70,8 +68,8 @@ func TestPlaceholderLevelText(t *testing.T) {
 		}
 	}
 
-	// A title placeholder has no deeper master levels to inherit from.
-	if levels := placeholderLevelText(&shapeXML{}, "title", master, nil); len(levels) != 0 {
+	// A title placeholder inherits titleStyle, which states nothing here.
+	if levels := placeholderLevelText(styles.OwnLevels("title", nil, 0), nil); len(levels) != 0 {
 		t.Errorf("title placeholder resolved deeper levels: %+v", levels)
 	}
 }

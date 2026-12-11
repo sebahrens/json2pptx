@@ -188,7 +188,8 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		// The layout's color map override applies to the slide's own scheme
 		// colors too, not just its background (go-slide-creator-hln7).
 		override := template.EffectiveColorMap(layoutData, masterData)
-		swaps := enforceTextContrastInSlideExcept(slide, bgHex, ctx.themeColors, input.slideIndex, override, authorBackground, imageExclusions, layoutData)
+		textStyles := ctx.inheritedTextStylesForLayout(input.slideSpec.LayoutID, layoutData)
+		swaps := enforceTextContrastInSlideExcept(slide, bgHex, ctx.themeColors, input.slideIndex, override, authorBackground, imageExclusions, textStyles)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, swaps...)
 
 		// Text that names no color at all was invisible to the pass above:
@@ -196,9 +197,8 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		// section divider drew no fix and no finding. Resolve what the
 		// placeholder INHERITS and fix that too (go-slide-creator-ucmgr).
 		ctx.contrastSwaps = append(ctx.contrastSwaps, enforceInheritedTextContrastExcept(
-			slide, layoutData, masterData,
-			bgHex, ctx.themeColors, input.slideIndex, override,
-			imageExclusions, ctx.masterStylesForLayout(input.slideSpec.LayoutID),
+			slide, textStyles, contrastEnv{bgHex: bgHex, theme: ctx.themeColors, override: override},
+			input.slideIndex, imageExclusions,
 		)...)
 	}
 

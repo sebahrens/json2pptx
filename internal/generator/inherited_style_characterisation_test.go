@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -171,12 +172,12 @@ func styleDumpPlaceholders(layoutXML []byte) []*placeholderXML {
 			out = append(out, p)
 		}
 	}
-	for _, sp := range layoutShapeRegexp.FindAllString(string(layoutXML), -1) {
-		m := phAttrsRegexp.FindStringSubmatch(sp)
+	for _, sp := range regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`).FindAllString(string(layoutXML), -1) {
+		m := regexp.MustCompile(`<p:ph\s*([^/>]*)/?>`).FindStringSubmatch(sp)
 		if m == nil {
 			continue
 		}
-		typ, idxText := attrValue(m[1], "type"), attrValue(m[1], "idx")
+		typ, idxText := dumpAttr(m[1], "type"), dumpAttr(m[1], "idx")
 		var idx *int
 		if idxText != "" {
 			if v, err := strconv.Atoi(idxText); err == nil {
@@ -192,6 +193,13 @@ func styleDumpPlaceholders(layoutXML []byte) []*placeholderXML {
 		}
 	}
 	return out
+}
+
+func dumpAttr(attrs, name string) string {
+	if m := regexp.MustCompile(`\b` + name + `="([^"]*)"`).FindStringSubmatch(attrs); m != nil {
+		return m[1]
+	}
+	return ""
 }
 
 func describeStylePH(p *placeholderXML) string {
@@ -223,30 +231,26 @@ type dumpedLevel struct {
 	bold      string
 }
 
-// resolveInheritedLevel replicates the resolution half of inheritedLevelSwap.
+// resolveInheritedLevel resolves one level the way the render pass does before
+// it looks at the background.
 func resolveInheritedLevel(layoutXML, masterXML []byte, ph *placeholderXML, level int, override map[string]string, theme []types.ThemeColor) dumpedLevel {
-	fragment, source := inheritedTextStyleFragment(layoutXML, masterXML, ph, level, nil)
-	if fragment == "" {
-		return dumpedLevel{}
-	}
-	hex, scheme := inheritedColorFromFragment(fragment, override, theme)
-	if hex == "" && source == inheritedSourceLayout {
-		masterFragment := masterTextStyleLevel(masterXML, masterStyleForPlaceholder(ph.Type), level, nil)
-		hex, scheme = inheritedColorFromFragment(masterFragment, override, theme)
-		if hex != "" {
-			source = inheritedSourceMaster
-		}
-	}
+	st := template.ParseInheritedTextStyles(layoutXML, masterXML).Level(ph.Type, ph.Index, level)
+	hex, source := resolvedInheritedColor(st, override, theme)
 	if hex == "" {
 		return dumpedLevel{}
 	}
-	d := dumpedLevel{found: true, source: source, hex: hex, scheme: scheme, threshold: inheritedTextThreshold(fragment)}
-	if m := inheritedSizeRegexp.FindStringSubmatch(fragment); m != nil {
-		if v, err := strconv.Atoi(m[1]); err == nil && v > 0 {
-			d.size = m[1]
-		}
+	ref := st.ColorRef
+	if source != st.ColorSource {
+		ref = st.MasterColorRef
 	}
-	if m := inheritedBoldRegexp.FindStringSubmatch(fragment); m != nil && m[1] == "1" {
+	d := dumpedLevel{found: true, source: source, hex: hex, threshold: inheritedTextThreshold(st)}
+	if !strings.HasPrefix(ref, "#") {
+		d.scheme = ref
+	}
+	if st.SizeHundredthsPt > 0 {
+		d.size = strconv.Itoa(st.SizeHundredthsPt)
+	}
+	if st.Bold {
 		d.bold = "1"
 	}
 	return d

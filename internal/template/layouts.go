@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -118,7 +119,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	colorMap := EffectiveColorMap(data, masterData)
 
 	// Extract placeholders from shape tree with master position and font fallback
-	placeholders := extractPlaceholders(xmlLayout.CommonSlideData.ShapeTree.Shapes, name, masterPositions, masterFonts, fontResolver, colorMap)
+	placeholders := extractPlaceholders(xmlLayout.CommonSlideData.ShapeTree.Shapes, name, masterPositions, masterFonts, fontResolver, ParseInheritedTextStyles(data, masterData), colorMap)
 
 	// Calculate capacity estimate
 	capacity := estimateCapacity(placeholders)
@@ -235,7 +236,7 @@ func extractLayoutID(filename string) string {
 // masterPositions provides fallback transforms for placeholders that inherit from the master.
 // masterFonts provides fallback font styles from the master's txStyles.
 // fontResolver is used to resolve fonts from shapes and master.
-func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions map[string]*MasterTransform, masterFonts *MasterFontStyles, fontResolver *MasterFontResolver, clrMapOvr map[string]string) []types.PlaceholderInfo {
+func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions map[string]*MasterTransform, masterFonts *MasterFontStyles, fontResolver *MasterFontResolver, styles *InheritedTextStyles, clrMapOvr map[string]string) []types.PlaceholderInfo {
 	var placeholders []types.PlaceholderInfo
 	// Body/content placeholders written without an idx attribute default to
 	// idx 0, colliding with the title and sorting ahead of the real first body.
@@ -243,6 +244,9 @@ func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions m
 	// made "body_2" resolve onto "body" and silently overwrite the left column
 	// (go-slide-creator-csclk.38). They are renumbered past the highest idx.
 	var idxLess []int
+	// Layout placeholders that repeat a type and idx, counted so each gets its
+	// own inherited text style.
+	seen := map[string]int{}
 
 	for i, shape := range shapes {
 		// Skip shapes without placeholder properties
@@ -308,18 +312,12 @@ func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions m
 		switch phType {
 		case types.PlaceholderTitle:
 			applyInheritedTitleText(&info, &shape, masterFonts)
-			info.InheritedFontColor = inheritedTitleColor(&shape, masterFonts, clrMapOvr)
-			info.InheritedFontColorMods = inheritedTitleColorMods(&shape, masterFonts)
 		case types.PlaceholderBody, types.PlaceholderContent:
 			applyInheritedBodyText(&info, &shape, masterFonts)
-			info.InheritedFontColor = inheritedBodyColor(&shape, masterFonts, clrMapOvr)
-			info.InheritedFontColorMods = inheritedBodyColorMods(&shape, masterFonts)
-		case types.PlaceholderSubtitle:
-			info.InheritedFontColor = inheritedBodyColor(&shape, masterFonts, clrMapOvr)
-			info.InheritedFontColorMods = inheritedBodyColorMods(&shape, masterFonts)
 		}
-		info.InheritedFontColorFromMaster = info.InheritedFontColor != "" && layoutLevel1Color(&shape) == ""
-		info.LevelText = placeholderLevelText(&shape, ph.Type, masterFonts, clrMapOvr)
+		key := ph.Type + "|" + strconv.Itoa(idx) + "|" + strconv.FormatBool(ph.Index != nil)
+		applyInheritedLevelStyles(&info, ph, seen[key], styles, clrMapOvr)
+		seen[key]++
 		if masterFonts != nil {
 			info.BulletBaseLevel = masterFonts.FirstBulletLevel
 		}

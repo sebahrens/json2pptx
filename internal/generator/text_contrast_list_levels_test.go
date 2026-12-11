@@ -156,7 +156,7 @@ func TestInheritedTextContrastSeesPastUnusedLevelColours(t *testing.T) {
 	if !levelNamesNoColor(shape, 1) {
 		t.Fatal("a colour on an unused level made the shape count as naming its text colour")
 	}
-	if swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), bgHex, theme, 1, override, nil, nil); len(swaps) != 1 {
+	if swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), bgHex, theme, 1, override, nil); len(swaps) != 1 {
 		t.Errorf("white-on-white level-1 text behind an unused lvl2 colour drew %d swaps, want 1", len(swaps))
 	}
 
@@ -201,7 +201,7 @@ func TestInheritedTextContrastResolvesEachUsedLevel(t *testing.T) {
 	slide := bodySlide("Revenue grew", "driven by renewals")
 	shape := &slide.CommonSlideData.ShapeTree.Shapes[0]
 	shape.TextBody.Paragraphs[1].Properties = &paragraphPropertiesXML{Level: &level}
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithLightSecondLevel), bgHex, theme, 3, override, nil, nil)
+	swaps := enforceInheritedForTest(slide, layout, []byte(masterWithLightSecondLevel), bgHex, theme, 3, override, nil)
 	if len(swaps) != 1 {
 		t.Fatalf("got %d swaps, want 1 (the second level): %+v", len(swaps), swaps)
 	}
@@ -218,7 +218,7 @@ func TestInheritedTextContrastResolvesEachUsedLevel(t *testing.T) {
 	// The same deck with no second-level paragraph: nothing uses the failing
 	// level, so nothing is changed or reported.
 	flat := bodySlide("Revenue grew", "driven by renewals")
-	if swaps := enforceInheritedTextContrastExcept(flat, layout, []byte(masterWithLightSecondLevel), bgHex, theme, 3, override, nil, nil); len(swaps) != 0 {
+	if swaps := enforceInheritedForTest(flat, layout, []byte(masterWithLightSecondLevel), bgHex, theme, 3, override, nil); len(swaps) != 0 {
 		t.Errorf("an unused failing level drew swaps: %+v", swaps)
 	}
 }
@@ -237,7 +237,7 @@ func TestInheritedTextContrastFixesLevelsTheListStyleLeavesAlone(t *testing.T) {
 	shape := &slide.CommonSlideData.ShapeTree.Shapes[0]
 	shape.TextBody.ListStyle.Inner = `<a:lvl2pPr><a:defRPr sz="1600"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:defRPr></a:lvl2pPr>`
 	shape.TextBody.Paragraphs[1].Properties = &paragraphPropertiesXML{Level: &level}
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), bgHex, theme, 1, override, nil, nil)
+	swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), bgHex, theme, 1, override, nil)
 	if len(swaps) != 1 {
 		t.Fatalf("white-on-white first-level text beside a coloured second level drew %d swaps, want 1: %+v", len(swaps), swaps)
 	}
@@ -254,15 +254,13 @@ func TestLayoutLevelStyleDoesNotLendDeeperLevelsToTheFirst(t *testing.T) {
 		`<p:txBody><a:lstStyle><a:lvl2pPr><a:defRPr sz="1600"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:defRPr></a:lvl2pPr></a:lstStyle></p:txBody></p:sp>`, 1))
 	idx := 1
 	ph := &placeholderXML{Type: "body", Index: &idx}
-	if got := layoutPlaceholderLevelStyle(layout, ph, 1); got != "" {
-		t.Errorf("level 1 fragment = %q, want none", got)
+	styles := template.ParseInheritedTextStyles(layout, []byte(masterWithTx1Body))
+	if st := styles.Level(ph.Type, ph.Index, 2); st.ColorRef != "accent1" || st.ColorSource != types.StyleSourceLayout {
+		t.Errorf("level 2 = %+v, want the layout's lvl2pPr colour", st)
 	}
-	if got := layoutPlaceholderLevelStyle(layout, ph, 2); !strings.Contains(got, `val="accent1"`) {
-		t.Errorf("level 2 fragment = %q, want the layout's lvl2pPr", got)
-	}
-	fragment, source := inheritedTextStyleFragment(layout, []byte(masterWithTx1Body), ph, 1, nil)
-	if source != inheritedSourceMaster || !strings.Contains(fragment, `val="tx1"`) {
-		t.Errorf("level 1 resolved from %q (%s), want the master's first level", source, fragment)
+	st := styles.Level(ph.Type, ph.Index, 1)
+	if st.ColorSource != inheritedSourceMaster || st.ColorRef != "tx1" || st.SizeSource != inheritedSourceMaster {
+		t.Errorf("level 1 = %+v, want the master's first level", st)
 	}
 }
 

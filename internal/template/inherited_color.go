@@ -72,78 +72,29 @@ func inheritedPlaceholderColor(masterColor string, override map[string]string) s
 	return ApplyColorMapOverride(masterColor, override)
 }
 
-// inheritedTitleColor is the colour a title placeholder renders at when it
-// declares none: the layout's own lstStyle level 1 if it states one, else the
-// master's titleStyle, mapped through the layout's colour map.
-func inheritedTitleColor(shape *shapeXML, masterFonts *MasterFontStyles, clrMapOvr map[string]string) string {
-	if c := layoutLevel1Color(shape); c != "" {
-		return inheritedPlaceholderColor(c, clrMapOvr)
+// applyInheritedLevelStyles fills a placeholder's inherited text colour from
+// the resolved per-level style (resolved_level_style.go), the one resolution
+// the render pass reads too.
+//
+// InheritedFontColor describes list level 1 of a title, body, content or
+// subtitle placeholder: the layout's own lstStyle colour if it states one, else
+// the master's titleStyle (title) or bodyStyle (everything else), mapped
+// through the layout's colour map. LevelText carries the deeper levels.
+func applyInheritedLevelStyles(info *types.PlaceholderInfo, ph *placeholderXML, nth int, styles *InheritedTextStyles, clrMapOvr map[string]string) {
+	if styles == nil {
+		return
 	}
-	if masterFonts != nil && masterFonts.TitleStyle != nil {
-		return inheritedPlaceholderColor(masterFonts.TitleStyle.FontColor, clrMapOvr)
-	}
-	return ""
-}
-
-// inheritedBodyColor is inheritedTitleColor for a body / content placeholder,
-// reading the master's bodyStyle level 1.
-func inheritedBodyColor(shape *shapeXML, masterFonts *MasterFontStyles, clrMapOvr map[string]string) string {
-	if c := layoutLevel1Color(shape); c != "" {
-		return inheritedPlaceholderColor(c, clrMapOvr)
-	}
-	if masterFonts != nil {
-		if st := masterFonts.BodyStyle[0]; st != nil {
-			return inheritedPlaceholderColor(st.FontColor, clrMapOvr)
+	info.LevelStyles = styles.OwnLevels(ph.Type, ph.Index, nth)
+	switch info.Type {
+	case types.PlaceholderTitle, types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderSubtitle:
+		master := masterBodyStyle
+		if info.Type == types.PlaceholderTitle {
+			master = masterTitleStyle
 		}
+		first := styles.ownLevelWithMaster(ph.Type, ph.Index, nth, 1, master)
+		info.InheritedFontColor = inheritedPlaceholderColor(first.ColorRef, clrMapOvr)
+		info.InheritedFontColorMods = first.ColorMods
+		info.InheritedFontColorFromMaster = info.InheritedFontColor != "" && first.ColorSource != types.StyleSourceLayout
 	}
-	return ""
-}
-
-func inheritedTitleColorMods(shape *shapeXML, masterFonts *MasterFontStyles) types.BackgroundColorModifiers {
-	if layoutLevel1Color(shape) != "" {
-		return layoutLevel1ColorMods(shape)
-	}
-	if masterFonts != nil && masterFonts.TitleStyle != nil {
-		return masterFonts.TitleStyle.ColorMods
-	}
-	return types.BackgroundColorModifiers{}
-}
-
-func inheritedBodyColorMods(shape *shapeXML, masterFonts *MasterFontStyles) types.BackgroundColorModifiers {
-	if layoutLevel1Color(shape) != "" {
-		return layoutLevel1ColorMods(shape)
-	}
-	if masterFonts != nil {
-		if style := masterFonts.BodyStyle[0]; style != nil {
-			return style.ColorMods
-		}
-	}
-	return types.BackgroundColorModifiers{}
-}
-
-func layoutLevel1ColorMods(shape *shapeXML) types.BackgroundColorModifiers {
-	if shape == nil || shape.TextBody == nil || shape.TextBody.ListStyle == nil || shape.TextBody.ListStyle.Lvl1pPr == nil || shape.TextBody.ListStyle.Lvl1pPr.DefRPr == nil {
-		return types.BackgroundColorModifiers{}
-	}
-	return colorModifiersFromSolidFill(shape.TextBody.ListStyle.Lvl1pPr.DefRPr.SolidFill)
-}
-
-// layoutLevel1Color reads a colour the layout placeholder states in its own
-// lstStyle level 1, which overrides the master for that placeholder.
-func layoutLevel1Color(shape *shapeXML) string {
-	if shape == nil || shape.TextBody == nil || shape.TextBody.ListStyle == nil {
-		return ""
-	}
-	lvl := shape.TextBody.ListStyle.Lvl1pPr
-	if lvl == nil || lvl.DefRPr == nil || lvl.DefRPr.SolidFill == nil {
-		return ""
-	}
-	fill := lvl.DefRPr.SolidFill
-	if fill.SRGBColor != nil && fill.SRGBColor.Val != "" {
-		return normalizeColorHex(fill.SRGBColor.Val)
-	}
-	if fill.SchemeColor != nil && fill.SchemeColor.Val != "" {
-		return fill.SchemeColor.Val
-	}
-	return ""
+	info.LevelText = placeholderLevelText(info.LevelStyles, clrMapOvr)
 }
