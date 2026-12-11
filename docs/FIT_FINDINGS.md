@@ -1753,6 +1753,25 @@ Contrast between two scheme slots is template-dependent, which is what made this
 }
 ```
 
+### `STENCIL_LOW_CONTRAST`
+
+**Action:** `review`
+**Pattern:** *(none — stencil slide, see `docs/STENCILS.md`)*
+**Fix kind:** *(none — pick another stencil or restyle the slot in the pack)*
+
+Emitted at `/slides/{i}/stencil/values/{slot path}` when a filled slot's text colour (its first run's `solidFill`, else the shape style's font colour, else `tx1`) fails WCAG AA for its size against the fill behind it: the slot's own fill, else the topmost earlier stencil shape that contains it, else the slide background. Stencil shapes are cloned as drawn, so unlike `shape_grid` text the renderer never recolours them (no `contrast_predicted` / `contrast_autofixed` counterpart). Gradient, picture and translucent colours are not measured; `contrast_check: false` on the slide skips it.
+
+Stencil slots also use existing codes at the same value path, measured with the shape grid's font metrics against the slot's text frame (shape size minus insets) at the authored size: `fit_overflow` (`shrink_or_split`, `fix.params.max_chars`) when the text needs more height than the slot has and the slot has no `normAutofit` (or not even the 25% shrink floor fits); `TEXT_BELOW_READABLE_MIN` when the authored size, or the size `normAutofit` is predicted to shrink to, is under the viewing-mode floor. `spAutoFit` slots grow and are not reported.
+
+```json
+{
+  "path": "/slides/2/stencil/values/steps/1/heading",
+  "code": "STENCIL_LOW_CONTRAST",
+  "message": "slot \"steps[1].heading\" text #0D1B2A on the slot's fill (#0D1B2A) has contrast 1.0:1, below the 4.5:1 WCAG AA minimum; the renderer does not recolour stencil shapes — pick another stencil or restyle the slot in the pack",
+  "action": "review"
+}
+```
+
 ### `SWIMLANE_FLOW_AMBIGUOUS`
 
 **Action:** `review`
@@ -3307,6 +3326,14 @@ A table has invalid OOXML structure.
 - **Severity:** refuse
 - **When emitted:** OOXML validation finds a malformed table grid, row, or cell.
 - **Action:** Correct table dimensions or regenerate the table.
+
+### `LAYOUT.MISSING_ROLE`
+
+The template has no layout for one of the four canonical content families (title slide, section divider, one-content, Q&A / closing).
+
+- **Severity:** review
+- **When emitted:** examine_template reports TPL.LAYOUT.MISSING_ROLE once per absent family, with details.family and details.expected_layout_type; the finding is a warning, not a refusal.
+- **Action:** Slide kinds that need the missing family cannot resolve a native layout: title, section and closing slides fall back to synthesis where supported, otherwise pick another kind. Add a layout of that family to the template (see docs/TEMPLATE_SPEC.md) and re-run examine_template.
 
 ### `LAYOUT_DERIVED`
 

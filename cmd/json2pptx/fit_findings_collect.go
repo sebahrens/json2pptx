@@ -74,6 +74,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	findings = append(findings, collectStorylineFindings(input)...)
 	findings = append(findings, collectNumberFormatFindings(input)...)
 	findings = append(findings, collectStatusColorFindings(input, theme)...)
+	findings = append(findings, collectStencilFindings(input, layouts, theme)...)
 	var geometryErrors []patterns.FitFinding
 	input, layouts, geometryErrors = withDerivedFitLayouts(input, layouts, slideWidth, slideHeight, nativeHeadingFont(theme))
 	findings = append(findings, geometryErrors...)
