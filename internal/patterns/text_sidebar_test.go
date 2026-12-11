@@ -89,10 +89,7 @@ func TestTextSidebar_Validate(t *testing.T) {
 func TestTextSidebar_ExpandDefault(t *testing.T) {
 	p := textSidebarPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*TextSidebarValues)
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 2 || cols[1] != tsDefaultSidePct {
 		t.Fatalf("sidebar should sit right at %v%%, got %s", tsDefaultSidePct, grid.Columns)
@@ -134,10 +131,7 @@ func TestTextSidebar_ExpandDefault(t *testing.T) {
 func TestTextSidebar_FilledLeft(t *testing.T) {
 	p := textSidebarPattern(t)
 	vals := &TextSidebarValues{Paragraphs: []string{"Short paragraph."}, Sidebar: "One key message"}
-	grid, err := p.Expand(fullThemeCtx(), vals, &TextSidebarOverrides{SidebarSide: "left", SidebarStyle: "filled", SidebarWidthPct: 36, Accent: "accent1"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, &TextSidebarOverrides{SidebarSide: "left", SidebarStyle: "filled", SidebarWidthPct: 36, Accent: "accent1"})
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || cols[0] != 36 {
 		t.Fatalf("sidebar should be the left 36%% column, got %s", grid.Columns)
@@ -175,10 +169,7 @@ func TestTextSidebar_WarnsWhenTooLong(t *testing.T) {
 
 func TestTextSidebar_Golden(t *testing.T) {
 	p := textSidebarPattern(t)
-	grid, err := p.Expand(fullThemeCtx(), p.(Exemplar).ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), p.(Exemplar).ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "text-sidebar", "default.golden.json"))
 }
 
