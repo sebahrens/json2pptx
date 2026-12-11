@@ -128,7 +128,7 @@ func TestDeckSpecContentKindsShareTitleGeometry(t *testing.T) {
 	}
 	for _, name := range templates {
 		t.Run(name, func(t *testing.T) {
-			mc := semanticTestConfig(t)
+			mc := newTestMC(t)
 			out := renderDeckSpecCall(t, mc, map[string]any{"spec": titleGeometryDeckSpec(name)})
 			if out.PptxPath == "" {
 				t.Fatalf("render produced no deck: %s %+v", out.Error, out.Diagnostics)
