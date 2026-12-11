@@ -42,7 +42,7 @@ func TestSubmitVisualReview_RejectionNamesField(t *testing.T) {
 	}}
 	res, _ := handleSubmitVisualReview(context.Background(), req)
 	var env diagnostics.FindingEnvelope
-	raw, _ := json.Marshal(res.StructuredContent)
+	raw := structuredBytes(t, res)
 	if err := json.Unmarshal(raw, &env); err != nil || !res.IsError || len(env.Findings) != 1 {
 		t.Fatalf("expected one error finding: %s", raw)
 	}
@@ -70,7 +70,7 @@ func TestGenerateReportsCompletionState(t *testing.T) {
 		t.Fatalf("generate failed: %v %+v", err, res)
 	}
 	var out JSONOutput
-	raw, _ := json.Marshal(res.StructuredContent)
+	raw := structuredBytes(t, res)
 	if err := json.Unmarshal(raw, &out); err != nil {
 		t.Fatal(err)
 	}
