@@ -38,7 +38,7 @@ var writtenFitAreas = []struct {
 // shrink, i.e. whose row is below the written fit of its text.
 func writtenFitShrinks(t *testing.T, p Pattern, font string, w, h float64, values, overrides any) (warnings, shrinks []string) {
 	t.Helper()
-	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(w * 12700), Height: int64(h * 12700)}}
+	ctx := areaCtx(w, h)
 	ctx.Theme.BodyFont = font
 	if pw, ok := p.(PostExpandWarner); ok {
 		warnings = pw.PostExpandWarnings(ctx, values, overrides)
