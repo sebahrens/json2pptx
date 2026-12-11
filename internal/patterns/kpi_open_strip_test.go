@@ -40,7 +40,7 @@ func plainKPIs(n int) *KPINupValues {
 }
 
 func kpiThemeCtx() ExpandContext {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = kpiTestCtx().LayoutBounds
 	return ctx
 }
