@@ -10,7 +10,7 @@ import (
 )
 
 func TestOpenCardAdviceAndAutoShapeUseWrittenFit(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{Width: 800 * 12700, Height: 180 * 12700}
 	vals := &CardGridValues{Cells: make([]CardGridCell, 4)}
 	for i := range vals.Cells {
@@ -61,7 +61,7 @@ func TestOpenCardAdviceAndAutoShapeUseWrittenFit(t *testing.T) {
 func TestPairedQuotesUseTwoCompleteEditableColumns(t *testing.T) {
 	for _, style := range quoteClusterStyles {
 		pat := &quoteCluster{}
-		grid := mustExpand(t, pat, fullThemeCtx(), validQuoteClusterValues(2), &QuoteClusterOverrides{Style: style})
+		grid := mustExpand(t, pat, themeCtx(), validQuoteClusterValues(2), &QuoteClusterOverrides{Style: style})
 		if string(grid.Columns) != "2" {
 			t.Fatalf("%s pair: columns=%s", style, grid.Columns)
 		}
@@ -81,7 +81,7 @@ func TestCardGridFitAcrossAspectFontsAndDecoration(t *testing.T) {
 	for _, font := range []string{"Liberation Sans", "Segoe UI"} {
 		for _, style := range []string{"open", "filled"} {
 			t.Run(font+"/"+style, func(t *testing.T) {
-				ctx := fullThemeCtx()
+				ctx := themeCtx()
 				ctx.Theme.BodyFont = font
 				ctx.LayoutBounds = LayoutBounds{Width: 200 * 12700, Height: 800 * 12700}
 				vals := &CardGridValues{Cells: make([]CardGridCell, 4)}
