@@ -96,7 +96,7 @@ func TestMCPValidateFitReport(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp dryRunOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -118,7 +118,7 @@ func TestMCPValidateFitReport(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp dryRunOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -144,7 +144,7 @@ func TestMCPValidateFitReport(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp dryRunOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -184,7 +184,7 @@ func TestMCPValidateIconBundledNameUnknown(t *testing.T) {
 		t.Fatalf("expected IsError=true for invalid icon name, got success: %v", result.Content)
 	}
 
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	diags := legacyDiagsFromWire(t, text)
 
 	var found map[string]any
@@ -237,7 +237,7 @@ func TestMCPValidateIconBundledNameValid(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if result.IsError {
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		t.Fatalf("expected validation to succeed for valid bundled name, got error: %s", text)
 	}
 }
@@ -286,7 +286,7 @@ func TestMCPValidateAssetPathsAllSurfaces(t *testing.T) {
 		t.Fatalf("expected IsError=true for missing asset paths, got success: %v", result.Content)
 	}
 
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	diags := legacyDiagsFromWire(t, text)
 
 	// Expect exactly one diagnostic per surface, keyed by json_path.
@@ -352,7 +352,7 @@ func TestMCPValidateIconPathCodes(t *testing.T) {
 				t.Fatalf("expected IsError=true for %s, got success: %v", tc.name, result.Content)
 			}
 
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			diags := legacyDiagsFromWire(t, text)
 
 			var found map[string]any
@@ -429,7 +429,7 @@ func TestMCPGenerateAssetPathsAbsoluteSuccess(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if result.IsError {
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		t.Fatalf("expected validate_input to succeed for valid absolute paths, got error: %s", text)
 	}
 }
@@ -464,7 +464,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp JSONOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -486,7 +486,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp JSONOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -508,7 +508,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp JSONOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -529,7 +529,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp JSONOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -552,7 +552,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		// layout_synthesized findings are always emitted (template-level concern),
 		// but content-level findings (fit_overflow, density_exceeded) must not appear.
 		if strings.Contains(text, "fit_overflow") || strings.Contains(text, "density_exceeded") {
@@ -573,7 +573,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp JSONOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -596,7 +596,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		// layout_synthesized findings are always emitted (template-level concern),
 		// but content-level findings must not appear without fit_report.
 		if strings.Contains(text, "fit_overflow") || strings.Contains(text, "density_exceeded") {
@@ -742,7 +742,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp skillInfo
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -763,7 +763,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			t.Fatalf("compact call failed: err=%v result=%+v", err, compact)
 		}
 		var compactResp skillInfo
-		if err := json.Unmarshal([]byte(compact.Content[0].(mcp.TextContent).Text), &compactResp); err != nil {
+		if err := json.Unmarshal([]byte(firstText(compact)), &compactResp); err != nil {
 			t.Fatalf("failed to parse compact response: %v", err)
 		}
 		if compactResp.SupportedTypes != nil {
@@ -875,7 +875,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 		}
 		// Should be a tool error (refused generation).
 		if !result.IsError {
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			// A strict-fit refusal that stops happening is the regression this
 			// test guards; it must fail, not skip (go-slide-creator-gdi5r).
 			t.Fatalf("expected tool error for strict-fit overflow, got success: %s", text)
@@ -898,7 +898,7 @@ func TestMCPGetDataFormatHints(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp dataFormatHintsResponse
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -930,7 +930,7 @@ func TestMCPGetDataFormatHints(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp dataFormatHintsResponse
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -954,7 +954,7 @@ func TestMCPGetDataFormatHints(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp dataFormatHintsResponse
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -982,14 +982,14 @@ func TestMCPGetDataFormatHints(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		ltText := ltResult.Content[0].(mcp.TextContent).Text
+		ltText := firstText(ltResult)
 		var ltResp skillInfo
 		if err := json.Unmarshal([]byte(ltText), &ltResp); err != nil {
 			t.Fatalf("failed to parse list_templates response: %v", err)
 		}
 
 		hResult, _ := handleGetDataFormatHints(context.Background(), makeRequest(map[string]any{}))
-		hText := hResult.Content[0].(mcp.TextContent).Text
+		hText := firstText(hResult)
 		var hResp dataFormatHintsResponse
 		if err := json.Unmarshal([]byte(hText), &hResp); err != nil {
 			t.Fatalf("failed to parse get_data_format_hints response: %v", err)
@@ -1061,10 +1061,10 @@ func TestMCPStructureExpansionParity(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if result.IsError {
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			t.Fatalf("expected success for structure-only payload, got error: %s", text)
 		}
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp JSONOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -1083,7 +1083,7 @@ func TestMCPStructureExpansionParity(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if result.IsError {
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			t.Fatalf("expected success for structure-only payload, got error: %s", text)
 		}
 	})
@@ -1097,11 +1097,11 @@ func TestMCPStructureExpansionParity(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if result.IsError {
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			t.Fatalf("expected success for structure-only payload, got error: %s", text)
 		}
 		// Preview should expose the expanded slides: cover + agenda + 2 dividers + 2 content + closing = 7.
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp previewPlanOutput
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse preview response: %v", err)
@@ -1121,7 +1121,7 @@ func TestMCPStructureExpansionParity(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if result.IsError {
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			t.Fatalf("expected success for structure-only payload, got error: %s", text)
 		}
 	})
@@ -1214,7 +1214,7 @@ func TestMCPStructureSlidesMutuallyExclusive(t *testing.T) {
 			if !result.IsError {
 				t.Fatalf("expected IsError=true for structure+slides conflict, got success: %v", result.Content)
 			}
-			expectMutualExclusivity(t, result.Content[0].(mcp.TextContent).Text)
+			expectMutualExclusivity(t, firstText(result))
 		})
 	}
 }
@@ -1297,10 +1297,10 @@ func TestMCPURLResolutionParity(t *testing.T) {
 			t.Fatalf("validate_input: unexpected error: %v", err)
 		}
 		if result.IsError {
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			t.Fatalf("validate_input: expected success, got error: %s", text)
 		}
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		if strings.Contains(text, "URL_FETCH_FAILED") {
 			t.Errorf("validate_input emitted URL_FETCH_FAILED for reachable URLs: %s", text)
 		}
@@ -1313,10 +1313,10 @@ func TestMCPURLResolutionParity(t *testing.T) {
 			t.Fatalf("generate_presentation: unexpected error: %v", err)
 		}
 		if genResult.IsError {
-			genText := genResult.Content[0].(mcp.TextContent).Text
+			genText := firstText(genResult)
 			t.Fatalf("generate_presentation: expected success, got error: %s", genText)
 		}
-		genText := genResult.Content[0].(mcp.TextContent).Text
+		genText := firstText(genResult)
 		var genResp JSONOutput
 		if err := json.Unmarshal([]byte(genText), &genResp); err != nil {
 			t.Fatalf("generate_presentation: failed to parse response: %v", err)
@@ -1346,11 +1346,11 @@ func TestMCPURLResolutionParity(t *testing.T) {
 			t.Fatalf("validate_input: unexpected error: %v", err)
 		}
 		if !result.IsError {
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			t.Fatalf("validate_input: expected IsError=true for unreachable URLs, got success: %s", text)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		diags := legacyDiagsFromWire(t, text)
 
 		// One URL_FETCH_FAILED per surface, keyed by JSON Pointer.
@@ -1554,12 +1554,12 @@ func TestMCPRelativeAssetParity(t *testing.T) {
 					t.Fatalf("unexpected error: %v", err)
 				}
 				if result.IsError {
-					text := result.Content[0].(mcp.TextContent).Text
+					text := firstText(result)
 					t.Fatalf("expected success for relative paths under base_dir, got error: %s", text)
 				}
 				// Asset findings must not appear when every relative path
 				// resolves cleanly under base_dir.
-				text := result.Content[0].(mcp.TextContent).Text
+				text := firstText(result)
 				for _, code := range []string{"BACKGROUND_IMAGE_PATH", "IMAGE_PATH", "ICON_NOT_FOUND"} {
 					if strings.Contains(text, code) {
 						t.Errorf("unexpected %s diagnostic in success response: %s", code, text)
@@ -1605,11 +1605,11 @@ func TestMCPRelativeAssetParity(t *testing.T) {
 					t.Fatalf("unexpected error: %v", err)
 				}
 				if !result.IsError {
-					text := result.Content[0].(mcp.TextContent).Text
+					text := firstText(result)
 					t.Fatalf("expected IsError=true for missing relative assets, got success: %s", text)
 				}
 
-				text := result.Content[0].(mcp.TextContent).Text
+				text := firstText(result)
 				diags := legacyDiagsFromWire(t, text)
 
 				got := make(map[string]map[string]string, len(want))
