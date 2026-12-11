@@ -96,7 +96,7 @@ func (sc *ScatterChart) Draw(data ChartData) error {
 
 	b := sc.builder
 	style := b.StyleGuide()
-	colors := sc.getColors(style, len(data.Series))
+	colors := resolveColors(sc.config.Colors, style, len(data.Series))
 
 	// Check capacity: for scatter charts, total points = sum of all series values.
 	totalPoints := 0
@@ -171,7 +171,7 @@ func (sc *ScatterChart) Draw(data ChartData) error {
 
 		legendBounds := Rect{
 			X: plotArea.X,
-			Y: plotArea.Y + plotArea.H + XAxisFooterHeight(style, sc.resolvedXAxisConfig()),
+			Y: plotArea.Y + plotArea.H + XAxisFooterHeight(style, resolvedXAxis(sc.xAxisCfg, sc.config.XAxisTitle)),
 			W: plotArea.W,
 			H: legendHeight,
 		}
@@ -197,56 +197,28 @@ func (sc *ScatterChart) Draw(data ChartData) error {
 // calculateXDomain calculates the x-axis domain.
 // Returns tight bounds; Nice() on the scale provides clean tick-aligned rounding.
 func (sc *ScatterChart) calculateXDomain(data ChartData) (min, max float64) {
-	if len(data.Series) == 0 || len(data.Series[0].XValues) == 0 {
-		return 0, 1
-	}
-
-	min = data.Series[0].XValues[0]
-	max = data.Series[0].XValues[0]
-
-	for _, series := range data.Series {
-		for _, v := range series.XValues {
-			if v < min {
-				min = v
-			}
-			if v > max {
-				max = v
-			}
-		}
-	}
-
-	// Handle degenerate case.
-	if min == max {
-		if min == 0 {
-			return 0, 1
-		}
-		offset := math.Abs(min) * 0.1
-		if offset == 0 {
-			offset = 1
-		}
-		return min - offset, max + offset
-	}
-
-	// Add small padding (~5%) so extreme points don't touch axis edges.
-	span := max - min
-	min -= span * 0.05
-	max += span * 0.05
-
-	return min, max
+	return paddedDomain(data.Series, func(s ChartSeries) []float64 { return s.XValues })
 }
 
 // calculateYDomain calculates the y-axis domain.
 // Returns tight bounds; Nice() on the scale provides clean tick-aligned rounding.
 func (sc *ScatterChart) calculateYDomain(data ChartData) (min, max float64) {
-	if len(data.Series) == 0 || len(data.Series[0].Values) == 0 {
+	return paddedDomain(data.Series, func(s ChartSeries) []float64 { return s.Values })
+}
+
+// paddedDomain is the tight min/max of the selected values over all series,
+// widened by about 5% so extreme points do not touch the axis edges. An empty
+// first series gives 0..1 and a single repeated value a +/-10% window.
+func paddedDomain(series []ChartSeries, sel func(ChartSeries) []float64) (min, max float64) {
+	if len(series) == 0 || len(sel(series[0])) == 0 {
 		return 0, 1
 	}
 
-	min = data.Series[0].Values[0]
-	max = data.Series[0].Values[0]
+	min = sel(series[0])[0]
+	max = min
 
-	for _, series := range data.Series {
-		for _, v := range series.Values {
+	for _, s := range series {
+		for _, v := range sel(s) {
 			if v < min {
 				min = v
 			}
@@ -681,20 +653,4 @@ func (p *scatterLabelPlacer) placeBeside(self int, lab scatterLabel, text string
 	p.b.DrawText(short, side.x, side.y, side.align, TextBaselineBottom)
 	p.placed = append(p.placed, r)
 	return true
-}
-
-// getColors returns colors for the series.
-func (sc *ScatterChart) getColors(style *StyleGuide, count int) []Color {
-	return resolveColors(sc.config.Colors, style, count)
-}
-
-// resolvedXAxisConfig returns the x-axis configuration drawAxes drew with,
-// falling back to the bottom-axis default when the axes were suppressed.
-func (sc *ScatterChart) resolvedXAxisConfig() AxisConfig {
-	if sc.xAxisCfg.TickCount == 0 {
-		cfg := DefaultAxisConfig(AxisPositionBottom)
-		cfg.Title = sc.config.XAxisTitle
-		return cfg
-	}
-	return sc.xAxisCfg
 }

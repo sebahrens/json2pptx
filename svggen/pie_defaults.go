@@ -60,7 +60,7 @@ func preparePieData(req *RequestEnvelope, chart *ChartData) error {
 
 	threshold := PieGroupSmallBelowPct
 	if raw, ok := req.Data["group_small_below_pct"]; ok {
-		v, isNum := toFloat64Value(raw)
+		v, isNum := toFloat64(raw)
 		if !isNum || v < 0 || v > 50 {
 			return &ValidationError{Field: "data.group_small_below_pct", Code: ErrCodeInvalidValue,
 				Message: fmt.Sprintf("data.group_small_below_pct must be a number from 0 (never group) to 50, got %v", raw), Value: raw}

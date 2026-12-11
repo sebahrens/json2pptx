@@ -73,7 +73,7 @@ func (rc *RadarChart) Draw(data ChartData) error {
 
 	b := rc.builder
 	style := b.StyleGuide()
-	colors := rc.getColors(style, len(data.Series))
+	colors := resolveColors(rc.config.Colors, style, len(data.Series))
 
 	// Calculate plot area
 	plotArea := rc.config.PlotArea()
@@ -772,9 +772,4 @@ func (rc *RadarChart) drawLegend(data ChartData, colors []Color, reference []boo
 			x += k.widths[i] + k.itemGap
 		}
 	}
-}
-
-// getColors returns colors for the series.
-func (rc *RadarChart) getColors(style *StyleGuide, count int) []Color {
-	return resolveColors(rc.config.Colors, style, count)
 }

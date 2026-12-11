@@ -1143,7 +1143,7 @@ func extractAnnotations(data map[string]any) []Annotation {
 		if axis, ok := m["axis"].(string); ok {
 			ann.Axis = axis
 		}
-		if v, ok := toFloat64Value(m["value"]); ok {
+		if v, ok := toFloat64(m["value"]); ok {
 			ann.Value = v
 		}
 		if label, ok := m["label"].(string); ok {
@@ -1163,10 +1163,10 @@ func extractAnnotations(data map[string]any) []Annotation {
 		if method, ok := m["method"].(string); ok {
 			ann.Method = method
 		}
-		if x, ok := toFloat64Value(m["x"]); ok {
+		if x, ok := toFloat64(m["x"]); ok {
 			ann.X = x
 		}
-		if y, ok := toFloat64Value(m["y"]); ok {
+		if y, ok := toFloat64(m["y"]); ok {
 			ann.Y = y
 		}
 		if text, ok := m["text"].(string); ok {
@@ -1203,20 +1203,6 @@ func extractDataLabels(data map[string]any) *DataLabelConfig {
 		dlc.Format = format
 	}
 	return dlc
-}
-
-// toFloat64Value converts a single interface value to float64.
-func toFloat64Value(v any) (float64, bool) {
-	switch n := v.(type) {
-	case float64:
-		return n, true
-	case int:
-		return float64(n), true
-	case int64:
-		return float64(n), true
-	default:
-		return 0, false
-	}
 }
 
 // toInt64Slice attempts to convert an interface{} to []int64.

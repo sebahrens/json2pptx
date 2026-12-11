@@ -81,7 +81,7 @@ func (lc *LineChart) Draw(data ChartData) error {
 
 	b := lc.builder
 	style := b.StyleGuide()
-	colors := lc.getColors(style, len(data.Series))
+	colors := resolveColors(lc.config.Colors, style, len(data.Series))
 	colors = seriesHighlightColors(style.Palette, colors, data)
 
 	b.CheckChartCapacity(len(data.Series), len(data.Categories))
@@ -330,7 +330,7 @@ func (lc *LineChart) drawLegendOrDirectLabels(directLabels bool, style *StyleGui
 
 	legendBounds := Rect{
 		X: plotArea.X,
-		Y: plotArea.Y + plotArea.H + XAxisFooterHeight(style, lc.resolvedXAxisConfig()),
+		Y: plotArea.Y + plotArea.H + XAxisFooterHeight(style, resolvedXAxis(lc.xAxisCfg, lc.config.XAxisTitle)),
 		W: plotArea.W,
 		H: legendHeight,
 	}
@@ -868,22 +868,6 @@ func areaDrawOrder(data ChartData) []int {
 	}
 	sort.SliceStable(order, func(a, b int) bool { return peak[order[a]] > peak[order[b]] })
 	return order
-}
-
-// getColors returns colors for the series.
-func (lc *LineChart) getColors(style *StyleGuide, count int) []Color {
-	return resolveColors(lc.config.Colors, style, count)
-}
-
-// resolvedXAxisConfig returns the x-axis configuration drawAxes drew with,
-// falling back to the bottom-axis default when the axes were suppressed.
-func (lc *LineChart) resolvedXAxisConfig() AxisConfig {
-	if lc.xAxisCfg.TickCount == 0 {
-		cfg := DefaultAxisConfig(AxisPositionBottom)
-		cfg.Title = lc.config.XAxisTitle
-		return cfg
-	}
-	return lc.xAxisCfg
 }
 
 func (lc *LineChart) reportFlatRange(data ChartData, scale *LinearScale) {

@@ -193,7 +193,7 @@ func (bc *BarChart) Draw(data ChartData) error {
 
 	b := bc.builder
 	style := b.StyleGuide()
-	colors := seriesHighlightColors(style.Palette, bc.getColors(style, len(data.Series)), data)
+	colors := seriesHighlightColors(style.Palette, resolveColors(bc.config.Colors, style, len(data.Series)), data)
 
 	b.CheckChartCapacity(len(data.Series), len(data.Categories))
 
@@ -438,7 +438,7 @@ func (bc *BarChart) drawLegendOrDirectLabels(directLabels bool, style *StyleGuid
 	// the same helper Axis.drawTitle uses, so they cannot overprint.
 	legendBounds := Rect{
 		X: plotArea.X,
-		Y: plotArea.Y + plotArea.H + XAxisFooterHeight(style, bc.resolvedXAxisConfig()),
+		Y: plotArea.Y + plotArea.H + XAxisFooterHeight(style, resolvedXAxis(bc.xAxisCfg, bc.config.XAxisTitle)),
 		W: plotArea.W,
 		H: legendHeight,
 	}
@@ -1265,20 +1265,15 @@ func drawStackSegmentLabel(b *SVGBuilder, style *StyleGuide, cfg ChartConfig, v 
 	b.DrawText(label, seg.X+seg.W/2, seg.Y+seg.H/2, TextAlignCenter, TextBaselineMiddle)
 }
 
-// getColors returns colors for the series.
-func (bc *BarChart) getColors(style *StyleGuide, count int) []Color {
-	return resolveColors(bc.config.Colors, style, count)
-}
-
-// resolvedXAxisConfig returns the x-axis configuration drawAxes drew with,
-// falling back to the bottom-axis default when the axes were suppressed.
-func (bc *BarChart) resolvedXAxisConfig() AxisConfig {
+// resolvedXAxis returns the x-axis configuration drawAxes drew with, falling
+// back to the bottom-axis default when the axes were suppressed.
+func resolvedXAxis(drawn AxisConfig, title string) AxisConfig {
 	// TickCount 0 means drawAxes never ran (AxisPosition's zero value is a
 	// legitimate position, so it cannot signal "unset").
-	if bc.xAxisCfg.TickCount == 0 {
+	if drawn.TickCount == 0 {
 		cfg := DefaultAxisConfig(AxisPositionBottom)
-		cfg.Title = bc.config.XAxisTitle
+		cfg.Title = title
 		return cfg
 	}
-	return bc.xAxisCfg
+	return drawn
 }

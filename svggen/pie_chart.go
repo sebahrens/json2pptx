@@ -110,7 +110,7 @@ func (pc *PieChart) Draw(data ChartData) error {
 	// summed past 100% (go-slide-creator-s1uvj.30). Exclude them — together
 	// with their labels, colors and explode flags — before anything is
 	// totalled, measured or drawn, and report what was dropped.
-	colors := pc.getColors(style, len(values))
+	colors := resolveColors(pc.config.Colors, style, len(values))
 	if data.HighlightSet {
 		colors = pieHighlightColors(style.Palette, colors[0], len(values), data.Highlight)
 	}
@@ -415,7 +415,7 @@ func (pc *PieChart) landscapeLegendLayout(values []float64, labels []string, plo
 	legendConfig.Layout = LegendLayoutVertical
 	legendConfig.HorizontalAlign = "left"
 	legend := NewLegend(b, legendConfig)
-	legend.SetItems(pieLegendItems(values, labels, pc.getColors(style, len(values))))
+	legend.SetItems(pieLegendItems(values, labels, resolveColors(pc.config.Colors, style, len(values))))
 	measuredLegendH := legend.Height(legendW)
 
 	// Centre the legend in the plot area, but never above it: the plot
@@ -578,7 +578,7 @@ func (pc *PieChart) measureLegendHeight(values []float64, labels []string, avail
 
 	legendConfig := PresentationPieLegendConfig(style)
 	legend := NewLegend(b, legendConfig)
-	legend.SetItems(pieLegendItems(values, labels, pc.getColors(style, len(values))))
+	legend.SetItems(pieLegendItems(values, labels, resolveColors(pc.config.Colors, style, len(values))))
 
 	return legend.Height(availableWidth) + style.Spacing.MD
 }
@@ -619,9 +619,4 @@ func (pc *PieChart) drawLegendInBounds(values []float64, labels []string, colors
 	legend := NewLegend(b, legendConfig)
 	legend.SetItems(pieLegendItems(values, labels, colors))
 	legend.Draw(bounds)
-}
-
-// getColors returns colors for the slices.
-func (pc *PieChart) getColors(style *StyleGuide, count int) []Color {
-	return resolveColors(pc.config.Colors, style, count)
 }

@@ -41,7 +41,7 @@ func TestBarDirectLabels_NoLabelIntersectsBar(t *testing.T) {
 			continue // fell back to legend: nothing inline to collide
 		}
 		layout := ComputeCartesianLayout(bc.config.ChartConfig, b.StyleGuide(), "Decision-analytics spend ($B)", "", "", 2)
-		colors := bc.getColors(b.StyleGuide(), 2)
+		colors := resolveColors(bc.config.Colors, b.StyleGuide(), 2)
 		labels, bars := barDirectLabelGeometry(b, b.StyleGuide(), salesPitchGroupedBars(), layout.PlotArea, colors, bc.config)
 		for _, l := range labels {
 			for _, r := range bars {
