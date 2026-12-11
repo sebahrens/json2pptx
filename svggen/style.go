@@ -554,12 +554,12 @@ func (t *Typography) ScaleForDimensions(width, height float64) *Typography {
 		maxSmall    = ChartLabelMaxPt
 		maxCaption  = ChartCaptionMaxPt
 	)
-	cp.SizeTitle = math.Max(minTitle, math.Min(maxTitle, cp.SizeTitle))
-	cp.SizeSubtitle = math.Max(minSubtitle, math.Min(maxSubtitle, cp.SizeSubtitle))
-	cp.SizeHeading = math.Max(minHeading, math.Min(maxHeading, cp.SizeHeading))
-	cp.SizeBody = math.Max(minBody, math.Min(maxBody, cp.SizeBody))
-	cp.SizeSmall = math.Max(minSmall, math.Min(maxSmall, cp.SizeSmall))
-	cp.SizeCaption = math.Max(minCaption, math.Min(maxCaption, cp.SizeCaption))
+	cp.SizeTitle = clampF(cp.SizeTitle, minTitle, maxTitle)
+	cp.SizeSubtitle = clampF(cp.SizeSubtitle, minSubtitle, maxSubtitle)
+	cp.SizeHeading = clampF(cp.SizeHeading, minHeading, maxHeading)
+	cp.SizeBody = clampF(cp.SizeBody, minBody, maxBody)
+	cp.SizeSmall = clampF(cp.SizeSmall, minSmall, maxSmall)
+	cp.SizeCaption = clampF(cp.SizeCaption, minCaption, maxCaption)
 
 	return cp
 }

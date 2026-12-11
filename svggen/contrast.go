@@ -104,7 +104,7 @@ func EnsureContrast(fg, bg Color, minRatio float64) Color {
 // lerpColors linearly interpolates between a and b by factor t (0..1).
 // At t=0 returns a, at t=1 returns b.
 func lerpColors(a, b Color, t float64) Color {
-	t = math.Max(0, math.Min(1, t))
+	t = clampF(t, 0, 1)
 	return Color{
 		R: uint8(math.Round(float64(a.R)*(1-t) + float64(b.R)*t)),
 		G: uint8(math.Round(float64(a.G)*(1-t) + float64(b.G)*t)),

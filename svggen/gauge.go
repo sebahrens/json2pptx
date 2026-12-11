@@ -356,7 +356,7 @@ func (gc *GaugeChart) bulletBands(unset []bool) []gaugeBand {
 	var bands []gaugeBand
 	prev := lo
 	for i, t := range ths {
-		to := math.Max(lo, math.Min(hi, t.Value))
+		to := clampF(t.Value, lo, hi)
 		if to <= prev {
 			continue
 		}
@@ -405,7 +405,7 @@ func (gc *GaugeChart) drawBullet(data GaugeData, plotArea Rect, unset []bool) {
 	trackW := math.Min(plotArea.W, plotArea.H*gaugeBulletMaxAspect)
 	trackX := plotArea.X + (plotArea.W-trackW)/2
 	xOf := func(v float64) float64 {
-		v = math.Max(lo, math.Min(hi, v))
+		v = clampF(v, lo, hi)
 		return trackX + trackW*(v-lo)/(hi-lo)
 	}
 	// Band labels: each under its band, moved aside rather than cut short

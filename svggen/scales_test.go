@@ -732,9 +732,9 @@ func TestClamp01(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		result := clamp01(tt.input)
+		result := clampF(tt.input, 0, 1)
 		if result != tt.expected {
-			t.Errorf("clamp01(%v) = %v, want %v", tt.input, result, tt.expected)
+			t.Errorf("clampF(%v, 0, 1) = %v, want %v", tt.input, result, tt.expected)
 		}
 	}
 }

@@ -158,7 +158,7 @@ func (s *LinearScale) Scale(value float64) float64 {
 
 	// Apply clamping if enabled
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	// Interpolate to range
@@ -177,7 +177,7 @@ func (s *LinearScale) Invert(value float64) float64 {
 
 	// Apply clamping if enabled
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	// Interpolate to domain
@@ -321,22 +321,22 @@ func (s *CategoricalScale) SetRangeCategorical(min, max float64) *CategoricalSca
 
 // PaddingInner sets the inner padding between bands (0-1).
 func (s *CategoricalScale) PaddingInner(padding float64) *CategoricalScale {
-	s.paddingInner = clamp01(padding)
+	s.paddingInner = clampF(padding, 0, 1)
 	s.recalculate()
 	return s
 }
 
 // PaddingOuter sets the outer padding at range edges (0-1).
 func (s *CategoricalScale) PaddingOuter(padding float64) *CategoricalScale {
-	s.paddingOuter = clamp01(padding)
+	s.paddingOuter = clampF(padding, 0, 1)
 	s.recalculate()
 	return s
 }
 
 // Padding sets both inner and outer padding.
 func (s *CategoricalScale) Padding(inner, outer float64) *CategoricalScale {
-	s.paddingInner = clamp01(inner)
-	s.paddingOuter = clamp01(outer)
+	s.paddingInner = clampF(inner, 0, 1)
+	s.paddingOuter = clampF(outer, 0, 1)
 	s.recalculate()
 	return s
 }
@@ -507,17 +507,6 @@ func niceStep(step float64) float64 {
 	return result
 }
 
-// clamp01 clamps a value to the range [0, 1].
-func clamp01(v float64) float64 {
-	if v < 0 {
-		return 0
-	}
-	if v > 1 {
-		return 1
-	}
-	return v
-}
-
 // =============================================================================
 // Log Scale
 // =============================================================================
@@ -608,7 +597,7 @@ func (s *LogScale) Scale(value float64) float64 {
 	t := (math.Log10(value) - logMin) / (logMax - logMin)
 
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	return s.rangeMin + t*(s.rangeMax-s.rangeMin)
@@ -625,7 +614,7 @@ func (s *LogScale) Invert(value float64) float64 {
 
 	t := (value - s.rangeMin) / (s.rangeMax - s.rangeMin)
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	logVal := logMin + t*(logMax-logMin)
@@ -925,7 +914,7 @@ func (s *TimeScale) Scale(timestamp int64) float64 {
 
 	// Apply clamping if enabled
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	// Interpolate to range
@@ -944,7 +933,7 @@ func (s *TimeScale) Invert(value float64) int64 {
 
 	// Apply clamping if enabled
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	// Interpolate to domain

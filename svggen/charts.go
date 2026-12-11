@@ -3,6 +3,7 @@ package svggen
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 
@@ -124,7 +125,7 @@ func ScaledMargins(width, height float64) (top, right, bottom, left float64) {
 	scale := math.Sqrt((width * height) / (refWidth * refHeight))
 
 	// Clamp scale to reasonable bounds (0.5x to 2.0x)
-	scale = math.Max(0.5, math.Min(2.0, scale))
+	scale = clampF(scale, 0.5, 2.0)
 
 	top = refTop * scale
 	right = refRight * scale
@@ -1362,7 +1363,7 @@ func (bc *BarChart) highlightFills(data ChartData, colors []Color) ([]Color, []b
 	if len(data.Series) > 1 && data.HighlightSet && !bc.config.Stacked && len(colors) > 0 {
 		bold := make([]bool, len(data.Categories))
 		for i := range bold {
-			bold[i] = containsHighlight(data.Highlight, i)
+			bold[i] = slices.Contains(data.Highlight, i)
 		}
 		return nil, bold
 	}
@@ -3112,8 +3113,8 @@ func (p *scatterLabelPlacer) onMarker(r scatterLabelRect, self int) bool {
 		if i == self || other.radius <= 0 {
 			continue
 		}
-		nx := math.Max(r.x1, math.Min(other.x, r.x2))
-		ny := math.Max(r.y1, math.Min(other.y, r.y2))
+		nx := clampF(other.x, r.x1, r.x2)
+		ny := clampF(other.y, r.y1, r.y2)
 		if math.Hypot(nx-other.x, ny-other.y) < other.radius-1 {
 			return true
 		}
@@ -4404,7 +4405,7 @@ func radarSeriesColors(style *StyleGuide, series []ChartSeries, colors []Color, 
 func radarPoints(centerX, centerY, radius, maxValue float64, values []float64, angleStep float64) []Point {
 	points := make([]Point, len(values))
 	for i, v := range values {
-		n := math.Max(0, math.Min(1, v/maxValue))
+		n := clampF(v/maxValue, 0, 1)
 		angle := -math.Pi/2 + float64(i)*angleStep
 		points[i] = Point{X: centerX + radius*n*math.Cos(angle), Y: centerY + radius*n*math.Sin(angle)}
 	}

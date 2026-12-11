@@ -100,7 +100,7 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 	cScale.PaddingInner(pad)
 	cScale.PaddingOuter(pad / 2)
 
-	zeroX := plot.X + vScale.Scale(math.Max(lo, math.Min(0, hi)))
+	zeroX := plot.X + vScale.Scale(clampF(0, lo, hi))
 	if !labelled {
 		bc.drawHorizontalValueAxis(plot, vScale)
 	}

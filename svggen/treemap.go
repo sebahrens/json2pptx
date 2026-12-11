@@ -457,7 +457,7 @@ func (tc *TreemapChart) drawNodes(nodes []*TreemapNode, colors []Color, depth in
 // below the label, but never under the viewing floor a presented slide sets
 // (nor above the label itself, which a small cell has already shrunk).
 func treemapValueFont(style *StyleGuide, labelFont float64) float64 {
-	return math.Max(labelFont*0.8, math.Min(labelFont, style.Typography.ReadableFloor))
+	return clampF(style.Typography.ReadableFloor, labelFont*0.8, labelFont)
 }
 
 // leaf, and for a parent too short to give the band without squeezing its

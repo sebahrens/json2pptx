@@ -240,7 +240,7 @@ type fishboneEffect struct {
 func (fc *FishboneChart) layoutEffect(text string, plot Rect, spineY float64, fit fishboneFit) fishboneEffect {
 	b := fc.builder
 	style := b.StyleGuide()
-	font := math.Max(fit.font, math.Min(style.Typography.SizeBody, fit.font*1.2))
+	font := clampF(style.Typography.SizeBody, fit.font, fit.font*1.2)
 	lineH := font * fishboneLineFactor
 	pad := font * fishboneTabPadX
 	minW, maxW := plot.W*fishboneEffectMinFrac, plot.W*fishboneEffectMaxFrac
