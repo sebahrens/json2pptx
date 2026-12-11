@@ -10,8 +10,6 @@ import (
 )
 
 // Draw renders the timeline diagram.
-//
-//nolint:gocognit,gocyclo // complex chart rendering logic
 func (tc *TimelineChart) Draw(data TimelineData) error {
 	if len(data.Activities) == 0 {
 		return fmt.Errorf("timeline has no activities to render")
@@ -29,19 +27,7 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 	b := tc.builder
 	style := b.StyleGuide()
 
-	// Override hardcoded config colors with theme palette so diagrams
-	// respect the active template's color scheme.
-	tc.config.ProgressColor = style.Palette.Success
-	tc.config.TodayLineColor = style.Palette.Error
-	tc.config.TimeGridColor = style.Palette.Border
-	// One hue for the whole roadmap: every bar and phase band in accent1 and
-	// every milestone in a deeper shade of it. Cycling the accents by event
-	// index painted a four-event programme blue / red / yellow / green, which
-	// implies categories the data does not have (go-slide-creator-a6sux). An
-	// item's own color still wins.
-	tc.config.PhaseFillColor = style.Palette.Accent1.WithAlpha(0.15)
-	tc.config.ActivityFillColor = style.Palette.Accent1
-	tc.config.MilestoneFillColor = style.Palette.Accent1.Darken(0.35)
+	tc.applyThemeColors(style)
 
 	// Calculate plot area
 	plotArea := tc.config.PlotArea()
@@ -67,13 +53,7 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 	// Check if any activities have descriptions — if so, reserve
 	// extra vertical space above the time axis so description text
 	// below centered bars doesn't collide with the axis labels.
-	hasDescriptions := false
-	for _, act := range data.Activities {
-		if act.Description != "" && act.Type != TimelineActivityTypePhase {
-			hasDescriptions = true
-			break
-		}
-	}
+	hasDescriptions := timelineHasDescriptions(data.Activities)
 	descBuffer := 0.0
 	if hasDescriptions {
 		// The description rect is positioned below the centered bar and
@@ -97,19 +77,7 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 	}
 	timeUnit = coarsenTimeUnit(tc.builder, dateRange, timeUnit)
 
-	// Milestones move to a marker band of their own when there are bars to
-	// collide with; a milestone-only timeline keeps them on the rows.
-	hasBars, hasMilestones := false, false
-	for _, act := range data.Activities {
-		switch act.Type {
-		case TimelineActivityTypeMilestone:
-			hasMilestones = true
-		case TimelineActivityTypePhase:
-		default:
-			hasBars = true
-		}
-	}
-	tc.milestoneBand = hasBars && hasMilestones
+	tc.milestoneBand = timelineHasBandMilestones(data.Activities)
 
 	// Assign rows to activities
 	rowAssignments := tc.assignRows(data.Activities, dateRange, plotArea)
@@ -131,49 +99,7 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 		tc.labelFontSize = tc.uniformLabelSize(data.Activities, activityBudgets, dateRange, plotArea)
 	}
 
-	bandH := 0.0
-	if tc.milestoneBand {
-		labelSize := style.Typography.SizeBody
-		if tc.labelFontSize > 0 {
-			labelSize = tc.labelFontSize
-		}
-		tc.bandDiamond = tc.config.MilestoneSize
-		b.Push()
-		b.SetFontSize(labelSize)
-		b.SetFontWeight(style.Typography.WeightMedium)
-		_, lineH := b.MeasureText("Hg")
-		b.Pop()
-		tc.bandLabelLine = math.Max(lineH, labelSize) * style.Typography.LineHeight
-		lines := 1.0
-		for i, act := range data.Activities {
-			if act.Type == TimelineActivityTypeMilestone && labelBelow[i] {
-				lines = 2
-				break
-			}
-		}
-		if planned {
-			// Each band lane is as tall as its tallest label.
-			tc.bandLines = 1
-			second := 0
-			for i, act := range data.Activities {
-				p, ok := tc.labelPlans[i]
-				if !ok || act.Type != TimelineActivityTypeMilestone {
-					continue
-				}
-				if p.below {
-					second = max(second, len(p.lines))
-				} else {
-					tc.bandLines = max(tc.bandLines, len(p.lines))
-				}
-			}
-			lines = float64(tc.bandLines + second)
-		}
-		// A top-anchored label's glyphs reach ~1.8 em below its anchor once
-		// the renderer's baseline offset and descenders are counted, so the
-		// band keeps 0.4 em beyond the line box clear of the axis rule.
-		bandH = style.Spacing.SM + tc.bandDiamond + style.Spacing.XS + lines*tc.bandLabelLine + 0.4*labelSize + style.Spacing.SM
-		plotArea.H -= bandH
-	}
+	bandH := tc.layoutMilestoneBand(data, labelBelow, planned, &plotArea)
 
 	// Count non-phase activities to determine space requirements.
 	numNonPhase := 0
@@ -202,6 +128,122 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 		tc.bandRect = Rect{X: plotArea.X, Y: timeAxisY - bandH, W: plotArea.W, H: bandH}
 	}
 
+	numRows, overflowCount := tc.sizeTimelineRows(rowAssignments, hasDescriptions, &plotArea)
+
+	// With the rows sized, a wrapped label is checked against the room its
+	// row really has; labels are re-planned on one line where it has none.
+	if planned {
+		tc.fitPlannedLabels(data, rowAssignments, dateRange, plotArea, plotTop, timeAxisY, bandH, numRows)
+	}
+
+	// Grid lines span from content top to time axis
+	gridArea := Rect{X: plotArea.X, Y: plotArea.Y, W: plotArea.W, H: timeAxisY - plotArea.Y}
+	if tc.config.ShowTimeGrid && !data.SyntheticDates {
+		tc.drawTimeGrid(dateRange, timeUnit, gridArea)
+	}
+	tc.reportInvalidDates(data)
+
+	tc.drawActivities(data, rowAssignments, activityBudgets, labelBelow, dateRange, plotArea, numRows)
+
+	// Draw overflow indicator when events were capped
+	if overflowCount > 0 {
+		tc.drawOverflowIndicator(overflowCount, plotArea)
+	}
+
+	// Collect activity dates so the axis can prioritise labelling months
+	// where milestones/activities actually occur.
+	activityDates := timelineActivityDates(data.Activities)
+
+	// Draw time axis at original bottom position. Placeholder dates are not
+	// data, so a dateless timeline gets no date axis.
+	if !data.SyntheticDates {
+		tc.drawTimeAxis(dateRange, timeUnit, Rect{
+			X: plotArea.X,
+			Y: timeAxisY,
+			W: plotArea.W,
+			H: timeAxisHeight,
+		}, activityDates)
+	}
+
+	tc.drawHeaderFooter(data, headerHeight, footerHeight)
+
+	return nil
+}
+
+// applyThemeColors overrides the hardcoded config colors with the theme
+// palette so diagrams respect the active template's color scheme.
+func (tc *TimelineChart) applyThemeColors(style *StyleGuide) {
+	// Override hardcoded config colors with theme palette so diagrams
+	// respect the active template's color scheme.
+	tc.config.ProgressColor = style.Palette.Success
+	tc.config.TodayLineColor = style.Palette.Error
+	tc.config.TimeGridColor = style.Palette.Border
+	// One hue for the whole roadmap: every bar and phase band in accent1 and
+	// every milestone in a deeper shade of it. Cycling the accents by event
+	// index painted a four-event programme blue / red / yellow / green, which
+	// implies categories the data does not have (go-slide-creator-a6sux). An
+	// item's own color still wins.
+	tc.config.PhaseFillColor = style.Palette.Accent1.WithAlpha(0.15)
+	tc.config.ActivityFillColor = style.Palette.Accent1
+	tc.config.MilestoneFillColor = style.Palette.Accent1.Darken(0.35)
+}
+
+// layoutMilestoneBand reserves the marker band for milestones when there are
+// bars to collide with, shrinks plotArea by the band height and returns it.
+func (tc *TimelineChart) layoutMilestoneBand(data TimelineData, labelBelow map[int]bool, planned bool, plotArea *Rect) float64 {
+	if !tc.milestoneBand {
+		return 0
+	}
+	b := tc.builder
+	style := b.StyleGuide()
+	labelSize := style.Typography.SizeBody
+	if tc.labelFontSize > 0 {
+		labelSize = tc.labelFontSize
+	}
+	tc.bandDiamond = tc.config.MilestoneSize
+	b.Push()
+	b.SetFontSize(labelSize)
+	b.SetFontWeight(style.Typography.WeightMedium)
+	_, lineH := b.MeasureText("Hg")
+	b.Pop()
+	tc.bandLabelLine = math.Max(lineH, labelSize) * style.Typography.LineHeight
+	lines := 1.0
+	for i, act := range data.Activities {
+		if act.Type == TimelineActivityTypeMilestone && labelBelow[i] {
+			lines = 2
+			break
+		}
+	}
+	if planned {
+		// Each band lane is as tall as its tallest label.
+		tc.bandLines = 1
+		second := 0
+		for i, act := range data.Activities {
+			p, ok := tc.labelPlans[i]
+			if !ok || act.Type != TimelineActivityTypeMilestone {
+				continue
+			}
+			if p.below {
+				second = max(second, len(p.lines))
+			} else {
+				tc.bandLines = max(tc.bandLines, len(p.lines))
+			}
+		}
+		lines = float64(tc.bandLines + second)
+	}
+	// A top-anchored label's glyphs reach ~1.8 em below its anchor once
+	// the renderer's baseline offset and descenders are counted, so the
+	// band keeps 0.4 em beyond the line box clear of the axis rule.
+	bandH := style.Spacing.SM + tc.bandDiamond + style.Spacing.XS + lines*tc.bandLabelLine + 0.4*labelSize + style.Spacing.SM
+	plotArea.H -= bandH
+	return bandH
+}
+
+// sizeTimelineRows scales the row dimensions to fill plotArea vertically,
+// caps the rows that do not fit and centres the content in plotArea. It
+// returns the visible row count and the number of rows hidden.
+func (tc *TimelineChart) sizeTimelineRows(rowAssignments []int, hasDescriptions bool, plotArea *Rect) (numRows, overflowCount int) {
+	style := tc.builder.StyleGuide()
 	// Scale row dimensions to fill the plot area vertically
 	maxRow := 0
 	for _, r := range rowAssignments {
@@ -209,7 +251,7 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 			maxRow = r
 		}
 	}
-	numRows := maxRow + 1
+	numRows = maxRow + 1
 
 	// --- Adaptive row sizing (proportional scaling like gantt charts) ---
 	// Minimum bar height below which bars become unreadable.
@@ -229,7 +271,6 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 	}
 
 	// Cap visible events when there are too many rows to fit.
-	overflowCount := 0
 	if numRows > maxVisibleRows {
 		overflowCount = numRows - maxVisibleRows
 		numRows = maxVisibleRows
@@ -295,150 +336,97 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 		plotArea.Y += verticalOffset
 		plotArea.H = totalContentHeight
 	}
+	return numRows, overflowCount
+}
 
-	// With the rows sized, a wrapped label is checked against the room its
-	// row really has; labels are re-planned on one line where it has none.
-	if planned {
-		lineH := tc.labelLineHeight(tc.labelFontSize)
-		barTop := func(row int) float64 {
-			return plotArea.Y + float64(row)*(tc.config.RowHeight+tc.config.RowSpacing) + (tc.config.RowHeight-tc.config.BarHeight)/2
-		}
-		descH := 0.0
-		if tc.showDescriptions {
-			descH = style.Typography.SizeBody*4*style.Typography.LineHeight + style.Spacing.XS
-		}
-		rowHasBelow := map[int]bool{}
-		for i, p := range tc.labelPlans {
-			if p.below {
-				rowHasBelow[rowAssignments[i]] = true
-			}
-		}
-		room := func(row int, below bool) int {
-			if row < 0 {
-				return 2 // the marker band reserves its own label lines
-			}
-			var free float64
-			switch {
-			case !below && row == 0:
-				free = barTop(0) - plotTop
-			case !below:
-				free = barTop(row) - (barTop(row-1) + tc.config.BarHeight) - descH
-				if rowHasBelow[row-1] {
-					free /= 2
-				}
-			case row >= numRows-1:
-				free = (timeAxisY - bandH) - (barTop(row) + tc.config.BarHeight) - descH
-			default:
-				free = (barTop(row+1) - (barTop(row) + tc.config.BarHeight) - descH) / 2
-			}
-			return int((free - style.Spacing.XS) / lineH)
-		}
-		for i, p := range tc.labelPlans {
-			if row := rowAssignments[i]; len(p.lines) > max(room(row, p.below), 1) {
-				tc.labelPlans, tc.labelFontSize = tc.planEventLabels(data.Activities, rowAssignments, dateRange, plotArea, room)
-				break
-			}
-		}
-		tc.reportShortenedLabels(data.Activities, tc.labelPlans, tc.labelFontSize)
-		// A staggered label shares the strip under the bars with the
-		// descriptions, so every description of a row starts below the
-		// row's tallest staggered label.
-		tc.rowLabelBelow = map[int]float64{}
-		lineH = tc.labelLineHeight(tc.labelFontSize)
-		for i, p := range tc.labelPlans {
-			if row := rowAssignments[i]; p.below && row >= 0 {
-				tc.rowLabelBelow[row] = math.Max(tc.rowLabelBelow[row], float64(len(p.lines))*lineH+style.Spacing.XS)
-			}
+// fitPlannedLabels checks each wrapped label against the room its row really
+// has and re-plans labels on one line where it has none.
+func (tc *TimelineChart) fitPlannedLabels(data TimelineData, rowAssignments []int, dateRange timelineRange, plotArea Rect, plotTop, timeAxisY, bandH float64, numRows int) {
+	style := tc.builder.StyleGuide()
+	lineH := tc.labelLineHeight(tc.labelFontSize)
+	barTop := func(row int) float64 {
+		return plotArea.Y + float64(row)*(tc.config.RowHeight+tc.config.RowSpacing) + (tc.config.RowHeight-tc.config.BarHeight)/2
+	}
+	descH := 0.0
+	if tc.showDescriptions {
+		descH = style.Typography.SizeBody*4*style.Typography.LineHeight + style.Spacing.XS
+	}
+	rowHasBelow := map[int]bool{}
+	for i, p := range tc.labelPlans {
+		if p.below {
+			rowHasBelow[rowAssignments[i]] = true
 		}
 	}
-
-	// Grid lines span from content top to time axis
-	gridArea := Rect{X: plotArea.X, Y: plotArea.Y, W: plotArea.W, H: timeAxisY - plotArea.Y}
-	if tc.config.ShowTimeGrid && !data.SyntheticDates {
-		tc.drawTimeGrid(dateRange, timeUnit, gridArea)
-	}
-	tc.reportInvalidDates(data)
-
-	// Draw phases first (background)
-	for _, activity := range data.Activities {
-		if activity.Type == TimelineActivityTypePhase {
-			tc.drawPhase(activity, dateRange, plotArea)
+	room := func(row int, below bool) int {
+		if row < 0 {
+			return 2 // the marker band reserves its own label lines
 		}
-	}
-
-	// Draw today line if enabled (meaningless against placeholder dates)
-	if data.ShowToday && !data.SyntheticDates {
-		tc.drawTodayLine(data.TodayLabel, dateRange, plotArea)
-	}
-
-	// Draw activities (skip overflow rows)
-	for i, activity := range data.Activities {
-		if activity.Type != TimelineActivityTypePhase {
-			row := rowAssignments[i]
-			if row >= numRows {
-				continue // skip activities in overflow rows
+		var free float64
+		switch {
+		case !below && row == 0:
+			free = barTop(0) - plotTop
+		case !below:
+			free = barTop(row) - (barTop(row-1) + tc.config.BarHeight) - descH
+			if rowHasBelow[row-1] {
+				free /= 2
 			}
-			labelBudget := activityBudgets[i]
-			if labelBudget <= 0 {
-				labelBudget = plotArea.W
-			}
-			if activity.Type == TimelineActivityTypeMilestone {
-				tc.drawMilestone(activity, i, row, dateRange, plotArea, labelBudget, labelBelow[i])
-			} else {
-				tc.drawActivityBar(activity, i, row, dateRange, plotArea, labelBudget, labelBelow[i])
-			}
+		case row >= numRows-1:
+			free = (timeAxisY - bandH) - (barTop(row) + tc.config.BarHeight) - descH
+		default:
+			free = (barTop(row+1) - (barTop(row) + tc.config.BarHeight) - descH) / 2
+		}
+		return int((free - style.Spacing.XS) / lineH)
+	}
+	for i, p := range tc.labelPlans {
+		if row := rowAssignments[i]; len(p.lines) > max(room(row, p.below), 1) {
+			tc.labelPlans, tc.labelFontSize = tc.planEventLabels(data.Activities, rowAssignments, dateRange, plotArea, room)
+			break
 		}
 	}
-
-	// Draw overflow indicator when events were capped
-	if overflowCount > 0 {
-		overflowText := fmt.Sprintf("+%d more event", overflowCount)
-		if overflowCount > 1 {
-			overflowText += "s"
-		}
-		b.Push()
-		b.SetFontSize(style.Typography.SizeSmall)
-		b.SetFontWeight(style.Typography.WeightMedium)
-		b.SetTextColor(style.Palette.TextSecondary)
-		// Place the overflow indicator just below the last visible row.
-		overflowY := plotArea.Y + plotArea.H + style.Spacing.XS
-		b.DrawText(overflowText, plotArea.X+plotArea.W/2, overflowY, TextAlignCenter, TextBaselineTop)
-		b.Pop()
-
-		b.AddFinding(Finding{
-			Code:     FindingOverflowSuppressed,
-			Message:  fmt.Sprintf("timeline: %d events hidden — canvas too small to display all activities", overflowCount),
-			Severity: "warning",
-			Fix: &FixSuggestion{
-				Kind:   FixKindReduceItems,
-				Params: map[string]any{"hidden_count": overflowCount, "diagram_type": "timeline"},
-			},
-		})
-	}
-
-	// Collect activity dates so the axis can prioritise labelling months
-	// where milestones/activities actually occur.
-	var activityDates []time.Time
-	for _, activity := range data.Activities {
-		if !activity.Date.IsZero() {
-			activityDates = append(activityDates, activity.Date)
-		}
-		if !activity.StartDate.IsZero() {
-			activityDates = append(activityDates, activity.StartDate)
+	tc.reportShortenedLabels(data.Activities, tc.labelPlans, tc.labelFontSize)
+	// A staggered label shares the strip under the bars with the
+	// descriptions, so every description of a row starts below the
+	// row's tallest staggered label.
+	tc.rowLabelBelow = map[int]float64{}
+	lineH = tc.labelLineHeight(tc.labelFontSize)
+	for i, p := range tc.labelPlans {
+		if row := rowAssignments[i]; p.below && row >= 0 {
+			tc.rowLabelBelow[row] = math.Max(tc.rowLabelBelow[row], float64(len(p.lines))*lineH+style.Spacing.XS)
 		}
 	}
+}
 
-	// Draw time axis at original bottom position. Placeholder dates are not
-	// data, so a dateless timeline gets no date axis.
-	if !data.SyntheticDates {
-		tc.drawTimeAxis(dateRange, timeUnit, Rect{
-			X: plotArea.X,
-			Y: timeAxisY,
-			W: plotArea.W,
-			H: timeAxisHeight,
-		}, activityDates)
+// drawOverflowIndicator notes how many events were capped for lack of room.
+func (tc *TimelineChart) drawOverflowIndicator(overflowCount int, plotArea Rect) {
+	b := tc.builder
+	style := b.StyleGuide()
+	overflowText := fmt.Sprintf("+%d more event", overflowCount)
+	if overflowCount > 1 {
+		overflowText += "s"
 	}
+	b.Push()
+	b.SetFontSize(style.Typography.SizeSmall)
+	b.SetFontWeight(style.Typography.WeightMedium)
+	b.SetTextColor(style.Palette.TextSecondary)
+	// Place the overflow indicator just below the last visible row.
+	overflowY := plotArea.Y + plotArea.H + style.Spacing.XS
+	b.DrawText(overflowText, plotArea.X+plotArea.W/2, overflowY, TextAlignCenter, TextBaselineTop)
+	b.Pop()
 
+	b.AddFinding(Finding{
+		Code:     FindingOverflowSuppressed,
+		Message:  fmt.Sprintf("timeline: %d events hidden — canvas too small to display all activities", overflowCount),
+		Severity: "warning",
+		Fix: &FixSuggestion{
+			Kind:   FixKindReduceItems,
+			Params: map[string]any{"hidden_count": overflowCount, "diagram_type": "timeline"},
+		},
+	})
+}
+
+// drawHeaderFooter draws the title block and the footnote.
+func (tc *TimelineChart) drawHeaderFooter(data TimelineData, headerHeight, footerHeight float64) {
+	b := tc.builder
 	// Draw title
 	if tc.config.ShowTitle && data.Title != "" {
 		titleConfig := DefaultTitleConfig()
@@ -460,8 +448,6 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 			H: footerHeight,
 		})
 	}
-
-	return nil
 }
 
 // assignRows assigns row numbers to activities, avoiding overlap.
@@ -1208,6 +1194,83 @@ func (tc *TimelineChart) drawPhase(activity TimelineActivity, dateRange timeline
 			}
 			b.DrawWrappedText(activity.Label, labelRect, AlignTopCenter)
 			b.Pop()
+		}
+	}
+}
+
+// timelineHasDescriptions reports whether any non-phase activity carries a
+// description.
+func timelineHasDescriptions(activities []TimelineActivity) bool {
+	for _, act := range activities {
+		if act.Description != "" && act.Type != TimelineActivityTypePhase {
+			return true
+		}
+	}
+	return false
+}
+
+// timelineHasBandMilestones reports whether milestones move to a marker band
+// of their own: when there are bars to collide with. A milestone-only timeline
+// keeps them on the rows.
+func timelineHasBandMilestones(activities []TimelineActivity) bool {
+	hasBars, hasMilestones := false, false
+	for _, act := range activities {
+		switch act.Type {
+		case TimelineActivityTypeMilestone:
+			hasMilestones = true
+		case TimelineActivityTypePhase:
+		default:
+			hasBars = true
+		}
+	}
+	return hasBars && hasMilestones
+}
+
+// timelineActivityDates collects the dates of the activities.
+func timelineActivityDates(activities []TimelineActivity) []time.Time {
+	var dates []time.Time
+	for _, activity := range activities {
+		if !activity.Date.IsZero() {
+			dates = append(dates, activity.Date)
+		}
+		if !activity.StartDate.IsZero() {
+			dates = append(dates, activity.StartDate)
+		}
+	}
+	return dates
+}
+
+// drawActivities draws the phases (background), the today line and then the
+// activities, skipping the rows that overflowed.
+func (tc *TimelineChart) drawActivities(data TimelineData, rowAssignments []int, activityBudgets map[int]float64, labelBelow map[int]bool, dateRange timelineRange, plotArea Rect, numRows int) {
+	// Draw phases first (background)
+	for _, activity := range data.Activities {
+		if activity.Type == TimelineActivityTypePhase {
+			tc.drawPhase(activity, dateRange, plotArea)
+		}
+	}
+
+	// Draw today line if enabled (meaningless against placeholder dates)
+	if data.ShowToday && !data.SyntheticDates {
+		tc.drawTodayLine(data.TodayLabel, dateRange, plotArea)
+	}
+
+	// Draw activities (skip overflow rows)
+	for i, activity := range data.Activities {
+		if activity.Type != TimelineActivityTypePhase {
+			row := rowAssignments[i]
+			if row >= numRows {
+				continue // skip activities in overflow rows
+			}
+			labelBudget := activityBudgets[i]
+			if labelBudget <= 0 {
+				labelBudget = plotArea.W
+			}
+			if activity.Type == TimelineActivityTypeMilestone {
+				tc.drawMilestone(activity, i, row, dateRange, plotArea, labelBudget, labelBelow[i])
+			} else {
+				tc.drawActivityBar(activity, i, row, dateRange, plotArea, labelBudget, labelBelow[i])
+			}
 		}
 	}
 }
