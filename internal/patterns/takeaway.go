@@ -128,14 +128,14 @@ func (s TakeawaySpec) textWidthPt(bandWidthPt float64) float64 {
 func TakeawayLines(ctx ExpandContext, s TakeawaySpec, bandWidthPt float64) int {
 	// paragraphLines subtracts the uniform side insets from the width it is
 	// handed; add them back so it wraps at the band's real text width.
-	return paragraphLines(ctx, sizedPara{text: s.Text, sizePt: s.size(), bold: true}, s.textWidthPt(bandWidthPt)+2*sizingInsetLRPt)
+	return paragraphLines(ctx, sizedPara{text: s.Text, sizePt: s.size(), bold: true}, s.textWidthPt(bandWidthPt)+2*defaultShapeInsetLRPt)
 }
 
 // TakeawayBandHeightPt is the band's height (without the air above it) for
 // text wrapped in a band bandWidthPt wide.
 func TakeawayBandHeightPt(ctx ExpandContext, s TakeawaySpec, bandWidthPt float64) float64 {
 	lines := max(TakeawayLines(ctx, s, bandWidthPt), 1)
-	return math.Ceil(float64(lines)*s.size()*sizingLineSpacing + 2*s.pad() + takeawaySafetyPt)
+	return math.Ceil(float64(lines)*s.size()*contentLineHeight + 2*s.pad() + takeawaySafetyPt)
 }
 
 // SubGridInsetPt is the inset the renderer applies on every side of a nested

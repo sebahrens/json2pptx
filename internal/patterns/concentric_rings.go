@@ -350,7 +350,7 @@ func crRowNeedPt(ctx ExpandContext, l ConcentricRingsLayer, lay crLayout) float6
 	if measuredLines(strings.TrimSpace(l.Label), ctx.Theme.BodyFont, true, lay.labelSize, textW) > 1 {
 		return need
 	}
-	return math.Min(need, math.Ceil(lay.labelSize*sizingLineSpacing+2*crTightPadPt))
+	return math.Min(need, math.Ceil(lay.labelSize*contentLineHeight+2*crTightPadPt))
 }
 
 // PostExpandWarnings reports, by measurement, every layer whose label and
@@ -383,11 +383,11 @@ func (p *concentricRings) PostExpandWarnings(ctx ExpandContext, values, override
 // under its label (0 when the label alone fills the row).
 func crDescBudget(ctx ExpandContext, l ConcentricRingsLayer, lay crLayout) int {
 	labelOnly := rowTextNeedPt(ctx.themeFonts(), crLadderText(ConcentricRingsLayer{Label: l.Label}, lay, "dk1"), lay.ladderW)
-	lines := math.Floor((lay.rowPt() - labelOnly) / (lay.descSize * sizingLineSpacing))
+	lines := math.Floor((lay.rowPt() - labelOnly) / (lay.descSize * contentLineHeight))
 	if lines < 1 {
 		return 0
 	}
-	cpl := math.Floor((lay.ladderW - 2*sizingInsetLRPt) / (sizingCapacityEm * lay.descSize))
+	cpl := math.Floor((lay.ladderW - 2*defaultShapeInsetLRPt) / (sizingCapacityEm * lay.descSize))
 	return int(lines * cpl)
 }
 

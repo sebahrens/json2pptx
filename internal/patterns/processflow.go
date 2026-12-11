@@ -314,7 +314,7 @@ func (p *processFlow) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	// two sizes.
 	// A quarter over the line: a face whose own line height is above the
 	// measured 1.2 (Calibri's is 1.22) still has the four lines in the box.
-	spare := shapegrid.EffectiveTextSizePt(bodySize) * sizingLineSpacing * 1.25
+	spare := shapegrid.EffectiveTextSizePt(bodySize) * contentLineHeight * 1.25
 	if slices.ContainsFunc(vals.Steps, func(s ProcessFlowStep) bool { return s.Type == "arrow" }) {
 		// An arrow's shaft takes only its share of the height the row gains.
 		spare = spare * 100000 / processFlowArrowShaftAdj

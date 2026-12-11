@@ -621,7 +621,7 @@ func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float
 			written = math.Max(written, writtenFitHeightPt(ctx.themeFonts(), execSummarySupportCell(p.Support, supportSize, tallest, padPt).Shape.Text, colW(supportCol), 0))
 		}
 		if numbered {
-			h = math.Max(h, lay.numSize*sizingLineSpacing+2*sizingInsetTBPt-trim)
+			h = math.Max(h, lay.numSize*contentLineHeight+2*defaultShapeInsetTBPt-trim)
 			written = math.Max(written, writtenFitHeightPt(ctx.themeFonts(), execSummaryNumberCell(i, lay.numSize, "dk1", padPt).Shape.Text, colW(0), 0))
 		}
 		lay.writtenPt[i] = written

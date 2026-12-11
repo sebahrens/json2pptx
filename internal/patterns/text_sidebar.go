@@ -255,7 +255,7 @@ func tsMainParas(v *TextSidebarValues, headingSize, bodySize float64) []sizedPar
 func tsSidebarHeightPt(ctx ExpandContext, text string, size, widthPt float64) float64 {
 	// paragraphLines takes the panel's frame width and removes its margins.
 	lines := paragraphLines(ctx, sizedPara{text: text, sizePt: size, bold: true}, widthPt)
-	return float64(lines)*size*sizingLineSpacing + 2*tsSidebarInsetPt + tsSidebarBarPt + sizingSafetyPt
+	return float64(lines)*size*contentLineHeight + 2*tsSidebarInsetPt + tsSidebarBarPt + sizingSafetyPt
 }
 
 func tsMeasure(ctx ExpandContext, v *TextSidebarValues, ovr *TextSidebarOverrides) tsLayout {

@@ -19,17 +19,17 @@ var rowPadStepsPt = []float64{10, 7, 5}
 // rowPadTrimPt is how much shorter a text block is at a top / bottom margin of
 // padPt than at the uniform margin; padPt 0 means the uniform margin.
 func rowPadTrimPt(padPt float64) float64 {
-	if padPt <= 0 || padPt >= sizingInsetTBPt {
+	if padPt <= 0 || padPt >= defaultShapeInsetTBPt {
 		return 0
 	}
-	return 2 * (sizingInsetTBPt - padPt)
+	return 2 * (defaultShapeInsetTBPt - padPt)
 }
 
 // rowPadInsets returns the inset_top / inset_bottom values a row cell is
 // written with at padPt, the top one pushed down by nudgePt: nil (the uniform
 // margin) when padPt is 0.
 func rowPadInsets(padPt, nudgePt float64) (top, bottom *float64) {
-	if padPt <= 0 || padPt >= sizingInsetTBPt {
+	if padPt <= 0 || padPt >= defaultShapeInsetTBPt {
 		return nil, nil
 	}
 	t, b := padPt+nudgePt, padPt

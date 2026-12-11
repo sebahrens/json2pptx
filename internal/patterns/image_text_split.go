@@ -349,7 +349,7 @@ func itsMeasureAt(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSpli
 	lay.imgW = (areaW - ctx.Gap(itsColGapPt)) * lay.imgPct / 100
 	lay.textW = (areaW - ctx.Gap(itsColGapPt)) * lay.textPct / 100
 	if len(v.Metrics) > 0 {
-		lay.metricsPt = itsMetricValuePt*sizingLineSpacing + 2*itsMetricLabelPt*sizingLineSpacing + 2*sizingInsetTBPt + sizingSafetyPt
+		lay.metricsPt = itsMetricValuePt*contentLineHeight + 2*itsMetricLabelPt*contentLineHeight + 2*defaultShapeInsetTBPt + sizingSafetyPt
 	}
 	if strings.TrimSpace(v.Caption) != "" {
 		lay.captionPt = sizedBlockHeightPt(ctx, []sizedPara{{text: v.Caption, sizePt: scaleBodyPt}}, lay.imgW)

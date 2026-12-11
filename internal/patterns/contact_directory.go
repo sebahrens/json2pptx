@@ -314,10 +314,10 @@ func cdTextHeightPt(ctx ExpandContext, p ContactDirectoryPerson, nameSize, title
 	// paragraphLines removes the default LR insets; measure against ~88% of
 	// the real width, because the renderer's own autofit measures with its
 	// font, not the theme's, and a name that just fits there may not here.
-	w := (textW-cdTextInsetLPt-cdTextInsetRPt)*cdMeasureWidthFrac + 2*sizingInsetLRPt
-	h := float64(paragraphLines(ctx, sizedPara{text: p.Name, sizePt: nameSize, bold: true}, w)) * nameSize * sizingLineSpacing
+	w := (textW-cdTextInsetLPt-cdTextInsetRPt)*cdMeasureWidthFrac + 2*defaultShapeInsetLRPt
+	h := float64(paragraphLines(ctx, sizedPara{text: p.Name, sizePt: nameSize, bold: true}, w)) * nameSize * contentLineHeight
 	if strings.TrimSpace(p.Title) != "" {
-		h += float64(paragraphLines(ctx, sizedPara{text: p.Title, sizePt: titleSize}, w)) * titleSize * sizingLineSpacing
+		h += float64(paragraphLines(ctx, sizedPara{text: p.Title, sizePt: titleSize}, w)) * titleSize * contentLineHeight
 	}
 	return h + cdTextPadPt + cdSafetyPt
 }
@@ -485,7 +485,7 @@ func cdMeasureAt(ctx ExpandContext, v *ContactDirectoryValues, n int, nameSize, 
 	}
 	rows := 0
 	for g, grp := range v.Groups {
-		head := math.Ceil(lay.headSize*sizingLineSpacing + cdTextPadPt + cdSafetyPt)
+		head := math.Ceil(lay.headSize*contentLineHeight + cdTextPadPt + cdSafetyPt)
 		if g > 0 {
 			head += ctx.Gap(opt.groupGapPt())
 		}
@@ -526,7 +526,7 @@ func cdMeasureStacked(ctx ExpandContext, v *ContactDirectoryValues, n int, nameS
 	}
 	rows := 0
 	for g, grp := range v.Groups {
-		head := math.Ceil(lay.headSize*sizingLineSpacing + cdTextPadPt + cdSafetyPt)
+		head := math.Ceil(lay.headSize*contentLineHeight + cdTextPadPt + cdSafetyPt)
 		if g > 0 {
 			head += ctx.Gap(opt.groupGapPt())
 		}
@@ -621,7 +621,7 @@ func (c *contactDirectory) PostExpandWarnings(ctx ExpandContext, values, overrid
 	ovr := asPtr[ContactDirectoryOverrides](overrides)
 	lay := cdMeasure(ctx, v, ovr)
 	var warnings []string
-	w := lay.textW - cdTextInsetLPt - cdTextInsetRPt + 2*sizingInsetLRPt
+	w := lay.textW - cdTextInsetLPt - cdTextInsetRPt + 2*defaultShapeInsetLRPt
 	for g, grp := range v.Groups {
 		for p, person := range grp.People {
 			if lines := paragraphLines(ctx, sizedPara{text: person.Name, sizePt: lay.nameSize, bold: true}, w); lines > cdNameMaxLines {

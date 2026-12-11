@@ -297,7 +297,7 @@ func measureLabeledRows(ctx ExpandContext, vals *LabeledRowsValues, cols []float
 	// The keyword may wrap between words ("More / Resilient") but never inside
 	// one: shrink one shared size until every word of every label fits.
 	font := ctx.Theme.BodyFont
-	inset := sizingInsetLRPt
+	inset := defaultShapeInsetLRPt
 	if filled {
 		inset = labeledRowsBlockInset
 	}
@@ -326,7 +326,7 @@ func measureLabeledRows(ctx ExpandContext, vals *LabeledRowsValues, cols []float
 
 	// sizedBlockHeightPt takes the frame width including the side insets; convert the real text width
 	// back into the frame width it expects.
-	labelFrameW := lay.labelTextW + 2*sizingInsetLRPt
+	labelFrameW := lay.labelTextW + 2*defaultShapeInsetLRPt
 	lay.bodyFrameW = bodyColW
 	for i, r := range vals.Rows {
 		paras := []sizedPara{{text: r.Label, sizePt: size, bold: true, spaceAfterPt: 2}}
@@ -336,7 +336,7 @@ func measureLabeledRows(ctx ExpandContext, vals *LabeledRowsValues, cols []float
 		label := sizedBlockHeightPt(ctx, paras, labelFrameW)
 		if filled {
 			// The block's own inset replaces the default top/bottom inset.
-			label += 2 * (labeledRowsBlockInset - sizingInsetTBPt)
+			label += 2 * (labeledRowsBlockInset - defaultShapeInsetTBPt)
 		}
 		body := sizedBlockHeightPt(ctx, []sizedPara{{text: r.Body, sizePt: bodySize}}, bodyColW)
 		// Never below the written fit of the cells Expand writes: the

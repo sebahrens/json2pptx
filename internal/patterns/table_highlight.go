@@ -840,7 +840,7 @@ func (l *thLayout) measure(headerSize, bodySize, detailSize float64) {
 		}
 		h := l.optionHeight(o, bodySize, detailSize)
 		if l.hlRows[i] && v.HighlightLabel != "" {
-			hlPt = math.Max(hlPt, h+detailSize*sizingLineSpacing)
+			hlPt = math.Max(hlPt, h+detailSize*contentLineHeight)
 			continue
 		}
 		rowPt = math.Max(rowPt, h)

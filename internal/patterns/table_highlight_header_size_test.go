@@ -128,7 +128,7 @@ func TestTableHighlight_HeaderRowHoldsARendererWrap(t *testing.T) {
 				textW := float64(c.Bounds.CX-insets[0]-insets[2]) / 12700
 				textH := float64(c.Bounds.CY-insets[1]-insets[3]) / 12700
 				lines := measuredLines(run.Text, area.font, true, sizePt, textW/thHeaderRenderSlack)
-				if need := float64(lines) * sizePt * sizingLineSpacing; need > textH+0.5 {
+				if need := float64(lines) * sizePt * contentLineHeight; need > textH+0.5 {
 					t.Errorf("%s, %d criteria: %q needs %d line(s) (%.0fpt) at the width a renderer may leave it, the header row holds %.0fpt", area.name, nCrit, run.Text, lines, need, textH)
 				}
 			}
