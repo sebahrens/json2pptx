@@ -128,7 +128,7 @@ func verdictSurfaces(t *testing.T, mc *mcpConfig, deckPath string, generate bool
 
 	// generate (CLI).
 	report := filepath.Join(t.TempDir(), "report.json")
-	_, genErr := runJSONModeDeck(deckPath, report, mc.templatesDir, t.TempDir(), "", false, false, "", "warn", false, "strict", "", false)
+	_, genErr := runJSONModeDeck(jsonModeRun{JSONPath: deckPath, JSONOutputPath: report, TemplatesDir: mc.templatesDir, OutputDir: t.TempDir(), StrictFit: "warn", OutputValidation: "strict"})
 	reportData, err := os.ReadFile(report)
 	if err != nil {
 		t.Fatalf("generate wrote no report (error %v): %v", genErr, err)
@@ -822,7 +822,7 @@ func TestCLIValidateResolvesTemplatePathAsGenerate(t *testing.T) {
 		t.Errorf("generate --dry-run rejects it: %v", dryErr)
 	}
 	report := filepath.Join(t.TempDir(), "report.json")
-	if _, err := runJSONModeDeck(path, report, "../../templates", t.TempDir(), "", false, false, "", "warn", false, "strict", "", false); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: path, JSONOutputPath: report, TemplatesDir: "../../templates", OutputDir: t.TempDir(), StrictFit: "warn", OutputValidation: "strict"}); err != nil {
 		t.Errorf("generate refuses it: %v", err)
 	}
 }

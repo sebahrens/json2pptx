@@ -244,7 +244,7 @@ func TestLegacyValueSlides_MetadataFields(t *testing.T) {
 		},
 	}
 
-	specs, _, _, err := convertPresentationSlides(slides, nil, 0, 0, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides(slides, slideConversion{})
 	if err != nil {
 		t.Fatalf("convertPresentationSlides error: %v", err)
 	}
@@ -1320,7 +1320,7 @@ func TestConvertPresentationSlides_AutoLayout(t *testing.T) {
 				},
 			},
 		}
-		specs, _, _, err := convertPresentationSlides(slides, layouts, 0, 0, nil, nil, "", nil, false)
+		specs, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: layouts})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -1341,7 +1341,7 @@ func TestConvertPresentationSlides_AutoLayout(t *testing.T) {
 				},
 			},
 		}
-		specs, _, _, err := convertPresentationSlides(slides, layouts, 0, 0, nil, nil, "", nil, false)
+		specs, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: layouts})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -1359,7 +1359,7 @@ func TestConvertPresentationSlides_AutoLayout(t *testing.T) {
 				},
 			},
 		}
-		specs, _, _, err := convertPresentationSlides(slides, layouts, 0, 0, nil, nil, "", nil, false)
+		specs, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: layouts})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -1375,7 +1375,7 @@ func TestConvertPresentationSlides_AutoLayout(t *testing.T) {
 			Content:   []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: strPtr("Quarterly Highlights")}},
 			Pattern:   &PatternInput{Name: "kpi-2up", Values: values},
 		}}
-		specs, _, _, err := convertPresentationSlides(slides, layouts, 12192000, 6858000, nil, nil, "", nil, false)
+		specs, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: layouts, SlideWidth: 12192000, SlideHeight: 6858000})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -1390,7 +1390,7 @@ func TestConvertPresentationSlides_AutoLayout(t *testing.T) {
 			Content:   []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: strPtr("Metrics")}},
 			ShapeGrid: &ShapeGridInput{},
 		}}
-		specs, _, _, err := convertPresentationSlides(slides, layouts, 12192000, 6858000, nil, nil, "", nil, false)
+		specs, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: layouts, SlideWidth: 12192000, SlideHeight: 6858000})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -1406,7 +1406,7 @@ func TestConvertPresentationSlides_AutoLayout(t *testing.T) {
 			Content:   []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: strPtr("Metrics")}},
 			ShapeGrid: &ShapeGridInput{},
 		}}
-		_, _, _, err := convertPresentationSlides(slides, layouts, 12192000, 6858000, nil, nil, "", nil, false)
+		_, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: layouts, SlideWidth: 12192000, SlideHeight: 6858000})
 		if err == nil || !strings.Contains(err.Error(), "incompatible") {
 			t.Fatalf("error = %v, want incompatible layout error", err)
 		}
@@ -1416,7 +1416,7 @@ func TestConvertPresentationSlides_AutoLayout(t *testing.T) {
 		slides := []SlideInput{
 			{Content: []ContentInput{{Type: "text", TextValue: strPtr("Hi")}}},
 		}
-		_, _, _, err := convertPresentationSlides(slides, nil, 0, 0, nil, nil, "", nil, false)
+		_, _, _, err := convertPresentationSlides(slides, slideConversion{})
 		if err == nil {
 			t.Error("expected error when layout_id missing and no layouts, got nil")
 		}
@@ -1431,7 +1431,7 @@ func TestConvertPresentationSlides_AutoLayout(t *testing.T) {
 			// Slide 3: valid
 			{LayoutID: "slideLayout1", Content: []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: strPtr("Also OK")}}},
 		}
-		specs, warnings, findings, err := convertPresentationSlides(slides, nil, 0, 0, nil, nil, "", nil, true)
+		specs, warnings, findings, err := convertPresentationSlides(slides, slideConversion{Partial: true})
 		if err != nil {
 			t.Fatalf("partial mode should not return error, got: %v", err)
 		}
@@ -1474,7 +1474,7 @@ func TestConvertPresentationSlides_AutoLayout(t *testing.T) {
 			{LayoutID: "slideLayout1", Content: []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: strPtr("OK")}}},
 			{Content: []ContentInput{{Type: "text", TextValue: strPtr("Fail")}}},
 		}
-		_, _, _, err := convertPresentationSlides(slides, nil, 0, 0, nil, nil, "", nil, false)
+		_, _, _, err := convertPresentationSlides(slides, slideConversion{})
 		if err == nil {
 			t.Error("expected error when partial=false and slide fails, got nil")
 		}
@@ -1504,7 +1504,7 @@ func TestSectionSlideContentType(t *testing.T) {
 		},
 	}
 
-	specs, _, _, err := convertPresentationSlides(slides, []types.LayoutMetadata{sectionLayout}, 0, 0, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: []types.LayoutMetadata{sectionLayout}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -1550,7 +1550,7 @@ func TestSectionSlideSharedPlaceholderMerge(t *testing.T) {
 		},
 	}
 
-	specs, _, _, err := convertPresentationSlides(slides, []types.LayoutMetadata{sectionLayout}, 0, 0, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: []types.LayoutMetadata{sectionLayout}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -1667,7 +1667,7 @@ func TestSectionNumberRoutedThroughConversion(t *testing.T) {
 		},
 	}
 
-	specs, _, _, err := convertPresentationSlides(slides, []types.LayoutMetadata{sectionLayout}, 0, 0, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: []types.LayoutMetadata{sectionLayout}})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

@@ -68,14 +68,13 @@ func gridShapesBothWays(t *testing.T, input *PresentationInput, templateName str
 		rhythmGrid = resolveGrid(input.Grid, layouts, width, height)
 	}
 	authored, _ := json.Marshal(input)
-	specs, _, _, err := convertPresentationSlides(input.Slides, layouts, width, height, metadata, rhythmGrid,
-		patterns.AccentStrategy(input.AccentStrategy), &GridDiagramContext{
-			ThemeColors: theme.Colors,
-			DataPalette: resolveDataPalette(metadata, theme.Colors),
-			FontFamily:  theme.BodyFont,
-			TitleFont:   theme.TitleFont,
-			ViewingMode: tokens.ParseViewingMode(input.ViewingMode),
-		}, false)
+	specs, _, _, err := convertPresentationSlides(input.Slides, slideConversion{Layouts: layouts, SlideWidth: width, SlideHeight: height, Metadata: metadata, RhythmGrid: rhythmGrid, AccentStrategy: patterns.AccentStrategy(input.AccentStrategy), DiagCtx: &GridDiagramContext{
+		ThemeColors: theme.Colors,
+		DataPalette: resolveDataPalette(metadata, theme.Colors),
+		FontFamily:  theme.BodyFont,
+		TitleFont:   theme.TitleFont,
+		ViewingMode: tokens.ParseViewingMode(input.ViewingMode),
+	}})
 	if err != nil {
 		t.Logf("generation refuses the deck on %s: %v", templateName, err)
 		return nil, nil, false

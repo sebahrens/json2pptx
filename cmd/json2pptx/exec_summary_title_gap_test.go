@@ -84,7 +84,7 @@ func TestExecutiveSummaryMeasuredTitleClearanceAndGenerationParity(t *testing.T)
 				if top < geom.Zone.TitleBottom {
 					t.Fatalf("%d-line title overlap: first point%d title bottom%d", lines, top, geom.Zone.TitleBottom)
 				}
-				specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, ctx.layouts, ctx.slideWidth, ctx.slideHeight, nil, nil, "", nil, false)
+				specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{Layouts: ctx.layouts, SlideWidth: ctx.slideWidth, SlideHeight: ctx.slideHeight})
 				if err != nil {
 					t.Fatal(err)
 				}

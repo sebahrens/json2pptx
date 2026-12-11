@@ -82,7 +82,7 @@ func TestTemplateGuideExamplesUseTypedFieldsAndRender(t *testing.T) {
 				t.Fatal(wErr)
 			}
 			tpl, _ := deck["template"].(string)
-			if _, rErr := runJSONModeDeck(inputPath, filepath.Join(dir, "result.json"), templatesDir, dir, "", false, false, tpl, "off", false, "off", "", false); rErr != nil {
+			if _, rErr := runJSONModeDeck(jsonModeRun{JSONPath: inputPath, JSONOutputPath: filepath.Join(dir, "result.json"), TemplatesDir: templatesDir, OutputDir: dir, TemplateOverride: tpl, StrictFit: "off", OutputValidation: "off"}); rErr != nil {
 				t.Fatalf("generate: %v", rErr)
 			}
 			slideText := guideDeckSlideText(t, filepath.Join(dir, "guide.pptx"))

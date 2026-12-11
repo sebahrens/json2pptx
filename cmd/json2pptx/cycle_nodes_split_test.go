@@ -58,7 +58,7 @@ type cycleNodesExt struct{ cx, cy int64 }
 // writes, in EMU.
 func cycleNodesWrittenEllipses(t *testing.T, input *PresentationInput, geom schemaMaximaGeometry) []cycleNodesExt {
 	t.Helper()
-	specs, _, _, err := convertPresentationSlides(input.Slides, geom.layouts, geom.width, geom.height, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides(input.Slides, slideConversion{Layouts: geom.layouts, SlideWidth: geom.width, SlideHeight: geom.height})
 	if err != nil {
 		t.Fatalf("convert: %v", err)
 	}

@@ -99,7 +99,7 @@ func TestAdvertisedNativeRegionPlacementsGenerate(t *testing.T) {
 			if err := os.WriteFile(in, data, 0o600); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := runJSONModeDeck(in, filepath.Join(dir, "result.json"), "../../templates", dir, "", false, false, tpl, "off", false, "off", "", false); err != nil {
+			if _, err := runJSONModeDeck(jsonModeRun{JSONPath: in, JSONOutputPath: filepath.Join(dir, "result.json"), TemplatesDir: "../../templates", OutputDir: dir, TemplateOverride: tpl, StrictFit: "off", OutputValidation: "off"}); err != nil {
 				t.Fatalf("generate: %v", err)
 			}
 			parts := readPPTXSlides(t, filepath.Join(dir, "native.pptx"))

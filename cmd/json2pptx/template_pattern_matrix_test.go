@@ -156,21 +156,13 @@ func TestTemplatePatternMatrix(t *testing.T) {
 				}
 
 				resultPath := filepath.Join(caseDir, "result.json")
-				_, runErr := runJSONModeDeck(
-					inputPath,    // jsonPath
-					resultPath,   // jsonOutputPath
-					templatesDir, // templatesDir
-					caseDir,      // outputDir
-					"",           // configPath
-					false,        // verbose
-					false,        // chartPNG
-					tplName,      // templateOverride
-					"off",        // strictFit — we inspect findings explicitly below
-					false,        // partial
-					"strict",     // outputValidation — gate cell on blocking findings
-					"free",       // designModeOverride — tolerate template artefacts
-					false,        // strictUnknownKeys
-				)
+				_, runErr := runJSONModeDeck(jsonModeRun{
+					JSONPath: inputPath, JSONOutputPath: resultPath, TemplatesDir: templatesDir, OutputDir: caseDir,
+					TemplateOverride:   tplName,
+					StrictFit:          "off",    // inspect findings explicitly below
+					OutputValidation:   "strict", // gate cell on blocking findings
+					DesignModeOverride: "free",   // tolerate template artefacts
+				})
 				if runErr != nil {
 					results[pat.Name()][tplName] = matrixCell{ok: false, reason: shortReason(runErr.Error())}
 					t.Errorf("runJSONMode failed: %v", runErr)

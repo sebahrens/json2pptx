@@ -250,12 +250,12 @@ func assertCircularCell(t *testing.T, mc *mcpConfig, tpl *circularTemplate, deck
 	input := circularDeck(t, deckJSON)
 
 	// What generation writes, without the file.
-	specs, _, _, convertErr := convertPresentationSlides(circularDeck(t, deckJSON).Slides, tpl.layouts, tpl.width, tpl.height, nil, nil, "", &GridDiagramContext{
+	specs, _, _, convertErr := convertPresentationSlides(circularDeck(t, deckJSON).Slides, slideConversion{Layouts: tpl.layouts, SlideWidth: tpl.width, SlideHeight: tpl.height, DiagCtx: &GridDiagramContext{
 		ThemeColors: tpl.theme.Colors,
 		FontFamily:  tpl.theme.BodyFont,
 		TitleFont:   tpl.theme.TitleFont,
 		ViewingMode: tokens.ParseViewingMode(input.ViewingMode),
-	}, false)
+	}})
 	// The wide-only figure refuses an area under 580pt wide: every half-width
 	// placement on every template, and a 60% share on all but the widest
 	// content areas. Where it is not refused it is held to the same checks as

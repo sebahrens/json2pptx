@@ -67,7 +67,7 @@ func TestNativeDiagramReadabilityValidateGenerateParity(t *testing.T) {
 		for _, template := range templates {
 			t.Run(filepath.Base(deck)+"/"+template, func(t *testing.T) {
 				validateRefuses := validateRefusesReadability(t, deck, template)
-				_, err := runJSONModeDeck(deck, "", testTemplatesDir, t.TempDir(), "", false, false, template, "warn", false, "strict", "", false)
+				_, err := runJSONModeDeck(jsonModeRun{JSONPath: deck, TemplatesDir: testTemplatesDir, OutputDir: t.TempDir(), TemplateOverride: template, StrictFit: "warn", OutputValidation: "strict"})
 				generateRefuses := err != nil && strings.Contains(err.Error(), "unreadable generated text")
 				if err != nil && !generateRefuses {
 					t.Fatalf("generate failed for another reason: %v", err)
@@ -100,7 +100,7 @@ func TestReadabilityRefusalNamesSlideAndPartialSkipsIt(t *testing.T) {
 	dir := t.TempDir()
 
 	report := filepath.Join(dir, "refused.json")
-	_, err := runJSONModeDeck(deck, report, testTemplatesDir, filepath.Join(dir, "refused"), "", false, false, "modern", "warn", false, "strict", "", false)
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: deck, JSONOutputPath: report, TemplatesDir: testTemplatesDir, OutputDir: filepath.Join(dir, "refused"), TemplateOverride: "modern", StrictFit: "warn", OutputValidation: "strict"})
 	if err == nil {
 		t.Fatal("dense canvas generated on modern")
 	}
@@ -117,7 +117,7 @@ func TestReadabilityRefusalNamesSlideAndPartialSkipsIt(t *testing.T) {
 	}
 
 	report = filepath.Join(dir, "partial.json")
-	if _, err := runJSONModeDeck(deck, report, testTemplatesDir, filepath.Join(dir, "partial"), "", false, false, "modern", "warn", true, "strict", "", false); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: deck, JSONOutputPath: report, TemplatesDir: testTemplatesDir, OutputDir: filepath.Join(dir, "partial"), TemplateOverride: "modern", StrictFit: "warn", Partial: true, OutputValidation: "strict"}); err != nil {
 		t.Fatalf("partial generation failed: %v", err)
 	}
 	var partial JSONOutput

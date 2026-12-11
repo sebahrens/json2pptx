@@ -253,7 +253,7 @@ func TestLayerIconDeckGeneratesWithTheIconEmbedded(t *testing.T) {
 	}
 
 	outDir := t.TempDir()
-	if _, err := runJSONModeDeck(path, "", testutil.TemplatesDir(), outDir, "", false, false, "", "warn", false, "strict", "", false); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: path, TemplatesDir: testutil.TemplatesDir(), OutputDir: outDir, StrictFit: "warn", OutputValidation: "strict"}); err != nil {
 		t.Fatalf("generate: %v", err)
 	}
 	matches, _ := filepath.Glob(filepath.Join(outDir, "*.pptx"))

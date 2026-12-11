@@ -123,7 +123,7 @@ func TestShapeGridCrossTemplate(t *testing.T) {
 
 				// Run through JSON mode (no JSON output file needed)
 				jsonResultPath := filepath.Join(outputDir, fixtureName+"_"+tmpl+".result.json")
-				_, err = runJSONModeDeck(tmpJSON, jsonResultPath, templatesDir, outputDir, "", false, false, "", "off", false, "off", "", false)
+				_, err = runJSONModeDeck(jsonModeRun{JSONPath: tmpJSON, JSONOutputPath: jsonResultPath, TemplatesDir: templatesDir, OutputDir: outputDir, StrictFit: "off", OutputValidation: "off"})
 				if err != nil {
 					t.Fatalf("runJSONMode failed: %v", err)
 				}

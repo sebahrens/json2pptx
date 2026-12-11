@@ -42,7 +42,7 @@ func TestComposePreflightMatchesGeneratedGeometry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, layouts, sw, sh, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{Layouts: layouts, SlideWidth: sw, SlideHeight: sh})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestGeneratePatternUsesTemplateContentHeight(t *testing.T) {
 	if content.CY <= 0 || content.CY >= shapegrid.DefaultBounds(sw, sh).CY {
 		t.Fatalf("unexpected midnight-blue content height: %d EMU", content.CY)
 	}
-	specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, layouts, sw, sh, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{Layouts: layouts, SlideWidth: sw, SlideHeight: sh})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func TestGeneratePatternUsesTemplateContentHeight(t *testing.T) {
 	if tight.CY != 3913340 {
 		t.Fatalf("rhythm content height = %d, want 3913340", tight.CY)
 	}
-	tightSpecs, _, _, err := convertPresentationSlides([]SlideInput{slide}, layouts, sw, sh, nil, rhythm, "", nil, false)
+	tightSpecs, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{Layouts: layouts, SlideWidth: sw, SlideHeight: sh, RhythmGrid: rhythm})
 	if err != nil {
 		t.Fatal(err)
 	}

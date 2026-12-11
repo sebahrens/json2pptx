@@ -183,7 +183,7 @@ func TestChromeTruncatedPreflightMatchesRender(t *testing.T) {
 				t.Fatal(err)
 			}
 			resultPath := filepath.Join(dir, "result.json")
-			if _, err := runJSONModeDeck(inputPath, resultPath, filepath.Join("..", "..", "templates"), dir, "", false, false, tpl, "off", false, "off", "", false); err != nil {
+			if _, err := runJSONModeDeck(jsonModeRun{JSONPath: inputPath, JSONOutputPath: resultPath, TemplatesDir: filepath.Join("..", "..", "templates"), OutputDir: dir, TemplateOverride: tpl, StrictFit: "off", OutputValidation: "off"}); err != nil {
 				t.Fatalf("generate: %v", err)
 			}
 			raw, err := os.ReadFile(resultPath)

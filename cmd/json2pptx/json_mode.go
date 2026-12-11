@@ -264,14 +264,28 @@ func analyzeTemplateLayouts(templatePath string) (*types.TemplateAnalysis, error
 // runJSONModeDeck is runJSONMode returning the decoded deck beside the error
 // (nil when the input did not decode): the caller that reports the failure
 // itself addresses its findings to that deck (authoredPaths).
-func runJSONModeDeck(jsonPath, jsonOutputPath, templatesDir, outputDir, configPath string, verbose bool, chartPNG bool, templateOverride string, strictFit string, partial bool, outputValidation string, designModeOverride string, strictUnknownKeys bool, options ...generationOptions) (*PresentationInput, error) {
+func runJSONModeDeck(run jsonModeRun) (*PresentationInput, error) {
 	var deck *PresentationInput
-	err := runJSONModeInto(&deck, jsonPath, jsonOutputPath, templatesDir, outputDir, configPath, verbose, chartPNG, templateOverride, strictFit, partial, outputValidation, designModeOverride, strictUnknownKeys, options...)
+	err := runJSONModeInto(&deck, run)
 	return deck, err
 }
 
-func runJSONModeInto(deck **PresentationInput, jsonPath, jsonOutputPath, templatesDir, outputDir, configPath string, verbose bool, chartPNG bool, templateOverride string, strictFit string, partial bool, outputValidation string, designModeOverride string, strictUnknownKeys bool, options ...generationOptions) error { //nolint:gocognit,gocyclo
-	opts := effectiveGenerationOptions(options)
+// jsonModeRun is the full set of inputs to one JSON-mode generation run.
+type jsonModeRun struct {
+	JSONPath, JSONOutputPath, TemplatesDir, OutputDir, ConfigPath string
+	Verbose, ChartPNG                                             bool
+	TemplateOverride, StrictFit                                   string
+	Partial                                                       bool
+	OutputValidation, DesignModeOverride                          string
+	StrictUnknownKeys                                             bool
+	Options                                                       generationOptions
+}
+
+func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint:gocognit,gocyclo
+	jsonPath, jsonOutputPath, templatesDir, outputDir, configPath := run.JSONPath, run.JSONOutputPath, run.TemplatesDir, run.OutputDir, run.ConfigPath
+	chartPNG, templateOverride, strictFit, partial := run.ChartPNG, run.TemplateOverride, run.StrictFit, run.Partial
+	outputValidation, designModeOverride, strictUnknownKeys := run.OutputValidation, run.DesignModeOverride, run.StrictUnknownKeys
+	opts := effectiveGenerationOptions([]generationOptions{run.Options})
 	if jsonOutputPath == "" && (opts.FitReport || opts.VerboseFit) {
 		jsonOutputPath = "-"
 	}
@@ -622,18 +636,30 @@ func printGenerateSummary(summary any) error {
 // This is the primary conversion path that supports both typed fields (text_value,
 // bullets_value, etc.) and legacy json.RawMessage Value field.
 // When layouts is non-empty and a slide omits layout_id, auto-layout selection is used.
-func convertPresentationSlides(slides []SlideInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, metadata *types.TemplateMetadata, rhythmGrid *resolvedGrid, accentStrategy patterns.AccentStrategy, diagCtx *GridDiagramContext, partial bool) ([]generator.SlideSpec, []string, []patterns.FitFinding, error) {
-	return convertPresentationSlidesEach(slides, layouts, slideWidth, slideHeight, metadata, rhythmGrid, accentStrategy, diagCtx, partial, nil)
+// slideConversion carries the template context of one convertPresentationSlides
+// call. Refused gives the caller a say in what a refused slide does to the
+// run: it is called with each slide the conversion refuses and the error it
+// refused it with; returning true skips the slide and carries on, as partial
+// mode does. Validation passes one that records every refusal, so the slides
+// it reports as unrenderable are the ones this function — the one generation
+// runs — refuses (go-slide-creator-9k5fh). nil keeps generation's behaviour:
+// stop at the first refusal unless Partial.
+type slideConversion struct {
+	Layouts     []types.LayoutMetadata
+	SlideWidth  int64
+	SlideHeight int64
+	Metadata    *types.TemplateMetadata
+	RhythmGrid  *resolvedGrid
+	// AccentStrategy rotates diagram accents per slide.
+	AccentStrategy patterns.AccentStrategy
+	DiagCtx        *GridDiagramContext
+	Partial        bool
+	Refused        func(slideIdx int, err error) bool
 }
 
-// convertPresentationSlidesEach is convertPresentationSlides with a say in
-// what a refused slide does to the run. refused is called with each slide the
-// conversion refuses and the error it refused it with; returning true skips
-// the slide and carries on, as partial mode does. Validation passes one that
-// records every refusal, so the slides it reports as unrenderable are the ones
-// this function — the one generation runs — refuses (go-slide-creator-9k5fh).
-// nil keeps generation's behaviour: stop at the first refusal unless partial.
-func convertPresentationSlidesEach(slides []SlideInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, metadata *types.TemplateMetadata, rhythmGrid *resolvedGrid, accentStrategy patterns.AccentStrategy, diagCtx *GridDiagramContext, partial bool, refused func(slideIdx int, err error) bool) ([]generator.SlideSpec, []string, []patterns.FitFinding, error) { //nolint:gocognit,gocyclo
+func convertPresentationSlides(slides []SlideInput, conv slideConversion) ([]generator.SlideSpec, []string, []patterns.FitFinding, error) { //nolint:gocognit,gocyclo
+	layouts, slideWidth, slideHeight, metadata := conv.Layouts, conv.SlideWidth, conv.SlideHeight, conv.Metadata
+	rhythmGrid, accentStrategy, diagCtx, partial, refused := conv.RhythmGrid, conv.AccentStrategy, conv.DiagCtx, conv.Partial, conv.Refused
 	specs := make([]generator.SlideSpec, 0, len(slides))
 	var gridWarnings []string
 	var gridFitFindings []patterns.FitFinding

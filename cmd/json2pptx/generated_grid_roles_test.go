@@ -19,7 +19,7 @@ func TestCLIGridBodyBelowRoleFloorCannotPublish(t *testing.T) {
 	if err := os.WriteFile(input, source, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runJSONModeDeck(input, report, testutil.TemplatesDir(), dir, "", false, false, "", "off", false, "strict", "", false); err == nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: input, JSONOutputPath: report, TemplatesDir: testutil.TemplatesDir(), OutputDir: dir, StrictFit: "off", OutputValidation: "strict"}); err == nil {
 		t.Fatal("undersized panel published body text below the present-mode 12pt floor")
 	}
 	data, err := os.ReadFile(report)
@@ -78,7 +78,7 @@ func TestCLIGridAxisMarkerIsNotKPIButLoneFigureIs(t *testing.T) {
 		if err := os.WriteFile(input, source, 0600); err != nil {
 			t.Fatal(err)
 		}
-		_, runErr := runJSONModeDeck(input, report, testutil.TemplatesDir(), dir, "", false, false, "", "off", false, "strict", "", false)
+		_, runErr := runJSONModeDeck(jsonModeRun{JSONPath: input, JSONOutputPath: report, TemplatesDir: testutil.TemplatesDir(), OutputDir: dir, StrictFit: "off", OutputValidation: "strict"})
 		var result JSONOutput
 		out, err := os.ReadFile(report)
 		if err != nil {

@@ -49,7 +49,7 @@ func TestConvertGridPreservesRoleMetadataOnNestedCells(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, nil, 12192000, 6858000, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{SlideWidth: 12192000, SlideHeight: 6858000})
 	if err != nil {
 		t.Fatal(err)
 	}

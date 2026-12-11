@@ -136,7 +136,7 @@ func runGenerate() error {
 	if *dryRun {
 		return runJSONDryRunWithOptions(*jsonInput, *templateName, effTemplatesDir, *configPath, *designMode, *strictUnknownKeys, generationOptions{FitReport: *fitReport, VerboseFit: *verboseFit, PlaceholderPolicy: *placeholderPolicy, BaseDir: *baseDir}, os.Stdout)
 	}
-	deck, runErr := runJSONModeDeck(*jsonInput, resolvedJSONOutput, effTemplatesDir, effOutputDir, *configPath, *verbose, *chartPNG, *templateName, *strictFit, *partial, *outputValidation, *designMode, *strictUnknownKeys, generationOptions{FitReport: *fitReport, VerboseFit: *verboseFit, PlaceholderPolicy: *placeholderPolicy, BaseDir: *baseDir})
+	deck, runErr := runJSONModeDeck(jsonModeRun{JSONPath: *jsonInput, JSONOutputPath: resolvedJSONOutput, TemplatesDir: effTemplatesDir, OutputDir: effOutputDir, ConfigPath: *configPath, Verbose: *verbose, ChartPNG: *chartPNG, TemplateOverride: *templateName, StrictFit: *strictFit, Partial: *partial, OutputValidation: *outputValidation, DesignModeOverride: *designMode, StrictUnknownKeys: *strictUnknownKeys, Options: generationOptions{FitReport: *fitReport, VerboseFit: *verboseFit, PlaceholderPolicy: *placeholderPolicy, BaseDir: *baseDir}})
 	if runErr != nil && resolvedJSONOutput == "" {
 		// Without a report destination the failure used to be a stderr line
 		// only; the result shape is the same on stdout either way.

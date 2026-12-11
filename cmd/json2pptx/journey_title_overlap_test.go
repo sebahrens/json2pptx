@@ -57,7 +57,7 @@ func TestJourneyMaturityModelTitleNoOverlap(t *testing.T) {
 			}
 
 			resultPath := filepath.Join(outputDir, "result.json")
-			if _, err := runJSONModeDeck(tmpJSON, resultPath, templatesDir, outputDir, "", false, false, "", "off", false, "off", "", false); err != nil {
+			if _, err := runJSONModeDeck(jsonModeRun{JSONPath: tmpJSON, JSONOutputPath: resultPath, TemplatesDir: templatesDir, OutputDir: outputDir, StrictFit: "off", OutputValidation: "off"}); err != nil {
 				t.Fatalf("runJSONMode failed: %v", err)
 			}
 
