@@ -54,10 +54,7 @@ func TestExtremePayloadsWriteAboveFloorOrWarn(t *testing.T) {
 						}
 					}
 				}
-				grid, err := p.Expand(ctx, values, nil, nil)
-				if err != nil {
-					t.Fatal(err)
-				}
+				grid := mustExpand(t, p, ctx, values, nil)
 				ApplyGridDefaults(grid)
 				bounds := pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height}
 				shrunk := writtenBelowFloor(t, grid, bounds)
