@@ -48,7 +48,7 @@ func TestRepairSplitBulletsInvalidAndNoopAreAtomic(t *testing.T) {
 
 func TestRepairSlideSplitBulletsMCPRoundTrip(t *testing.T) {
 	deck := minimalDeck(map[string]any{"placeholder_id": "title", "type": "text", "value": "Source title"}, map[string]any{"placeholder_id": "body", "type": "bullets", "value": []string{"A", "\tA child", "B", "C", "D"}})
-	result, err := repairMC(t).handleRepairSlide(context.Background(), makeRequest(map[string]any{"presentation": mustParseJSON(deck), "slide_index": float64(0), "fixes": []any{map[string]any{"kind": "split_bullets", "params": map[string]any{"max_items": float64(2)}}}}))
+	result, err := newTestMC(t, withLoopSessions()).handleRepairSlide(context.Background(), makeRequest(map[string]any{"presentation": mustParseJSON(deck), "slide_index": float64(0), "fixes": []any{map[string]any{"kind": "split_bullets", "params": map[string]any{"max_items": float64(2)}}}}))
 	if err != nil || result.IsError {
 		t.Fatalf("MCP result=%+v err=%v", result, err)
 	}
@@ -117,7 +117,7 @@ func TestRepairSlideReturnsUnsafeLaterBulletPageFindings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := repairMC(t).handleRepairSlide(context.Background(), makeRequest(map[string]any{"presentation": mustParseJSON(string(raw)), "slide_index": float64(0), "fixes": []any{map[string]any{"kind": "split_bullets", "params": map[string]any{"max_items": float64(1)}}}}))
+	result, err := newTestMC(t, withLoopSessions()).handleRepairSlide(context.Background(), makeRequest(map[string]any{"presentation": mustParseJSON(string(raw)), "slide_index": float64(0), "fixes": []any{map[string]any{"kind": "split_bullets", "params": map[string]any{"max_items": float64(1)}}}}))
 	if err != nil || result.IsError {
 		t.Fatalf("result=%+v err=%v", result, err)
 	}
