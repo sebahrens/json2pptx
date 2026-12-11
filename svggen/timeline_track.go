@@ -161,16 +161,32 @@ func (tt trackType) height(it trackItem, descLines int) float64 {
 	return h + float64(min(len(it.descLines), descLines))*tt.bodyLine
 }
 
-// drawTrack renders the milestone track.
-func (tc *TimelineChart) drawTrack(data TimelineData) error { //nolint:gocognit,gocyclo // one pass per layer of the drawing
-	b := tc.builder
-	style := b.StyleGuide()
+// trackFrame is what the drawing passes of the milestone track share: the
+// canvas, the type model and layout the vertical budget settled on, and the
+// axis position.
+type trackFrame struct {
+	plot                       Rect
+	headerHeight, footerHeight float64
+	tt                         trackType
+	items                      []trackItem
+	barLanes                   int
+	barH, barsH                float64
+	descLines                  int
+	laneH                      map[[2]int]float64
+	axisY                      float64
+}
+
+// trackPlaced is a label block with the vertical extent it was given.
+type trackPlaced struct {
+	it       trackItem
+	top, bot float64 // text block extent
+}
+
+// trackCanvas is the plot area of the track: the drawing runs to the edges;
+// title and footnote keep theirs. It also returns the header and footer heights.
+func (tc *TimelineChart) trackCanvas(data TimelineData) (plot Rect, headerHeight, footerHeight float64) {
+	style := tc.builder.StyleGuide()
 	typ := style.Typography
-
-	floor := math.Max(typ.SizeSmall, b.MinFontSize())
-
-	// Canvas: the drawing runs to the edges; title and footnote keep theirs.
-	headerHeight := 0.0
 	top := trackEdgePad
 	if tc.config.ShowTitle && data.Title != "" {
 		headerHeight = typ.SizeTitle + style.Spacing.MD
@@ -179,21 +195,18 @@ func (tc *TimelineChart) drawTrack(data TimelineData) error { //nolint:gocognit,
 		}
 		top = tc.config.MarginTop + headerHeight
 	}
-	footerHeight := 0.0
 	if data.Footnote != "" {
 		footerHeight = FootnoteReservedHeight(style)
 	}
-	plot := Rect{X: trackEdgePad, Y: top, W: math.Max(0, tc.config.Width-2*trackEdgePad), H: math.Max(0, tc.config.Height-top-trackEdgePad-footerHeight)}
+	plot = Rect{X: trackEdgePad, Y: top, W: math.Max(0, tc.config.Width-2*trackEdgePad), H: math.Max(0, tc.config.Height-top-trackEdgePad-footerHeight)}
+	return plot, headerHeight, footerHeight
+}
 
-	// A sparse timeline is set larger: the biggest step of the type scale at
-	// which every label still stands whole in the lane nearest the axis and
-	// the drawing keeps to trackZoomMaxShare of the height. A crowded one
-	// stays at the floor.
-	var (
-		tt       trackType
-		items    []trackItem
-		barLanes int
-	)
+// trackZoom lays the track out at the biggest step of the type scale at which
+// every label still stands whole in the lane nearest the axis and the drawing
+// keeps to trackZoomMaxShare of the height. A crowded timeline stays at the
+// floor.
+func (tc *TimelineChart) trackZoom(data TimelineData, plot Rect, floor float64) (tt trackType, items []trackItem, barLanes int) {
 	for _, zoom := range trackZoomSteps {
 		body := floor * zoom
 		title := body
@@ -214,86 +227,83 @@ func (tc *TimelineChart) drawTrack(data TimelineData) error { //nolint:gocognit,
 			break
 		}
 	}
-	body := tt.body
+	return tt, items, barLanes
+}
 
-	// A box too short for the track even without descriptions gives up air,
-	// then lanes (trackFitHeight).
-	tt, items, barLanes = tc.trackFitHeight(data, plot, tt, items, barLanes)
-
-	// Vertical budget: descriptions give way first, a line at a time.
-	barH := body * tt.barHeight
-	barsH := tt.barsHeight(barLanes)
-	descLines := trackMaxDescLines
+// trackBudget settles the vertical budget: descriptions give way first, a line
+// at a time. It fills in the frame's description lines, lane heights and axis.
+func (tc *TimelineChart) trackBudget(f *trackFrame) {
+	f.barH = f.tt.body * f.tt.barHeight
+	f.barsH = f.tt.barsHeight(f.barLanes)
+	f.descLines = trackMaxDescLines
 	var aboveH, belowH float64
-	var laneH map[[2]int]float64
-	for ; ; descLines-- {
-		laneH, aboveH, belowH = trackSideHeights(items, tt, descLines, barsH)
-		if aboveH+belowH+trackAxisWidth <= plot.H || descLines == 0 {
+	for ; ; f.descLines-- {
+		f.laneH, aboveH, belowH = trackSideHeights(f.items, f.tt, f.descLines, f.barsH)
+		if aboveH+belowH+trackAxisWidth <= f.plot.H || f.descLines == 0 {
 			break
 		}
 	}
-	if descLines < trackMaxDescLines {
-		tc.reportTrackDescriptions(items, descLines)
+	if f.descLines < trackMaxDescLines {
+		tc.reportTrackDescriptions(f.items, f.descLines)
 	}
-	tc.showDescriptions = descLines > 0
+	tc.showDescriptions = f.descLines > 0
 
-	axisY := plot.Y + aboveH + trackAxisWidth/2
-	if spare := plot.H - (aboveH + belowH + trackAxisWidth); spare > 0 {
-		axisY += spare / 2
+	f.axisY = f.plot.Y + aboveH + trackAxisWidth/2
+	if spare := f.plot.H - (aboveH + belowH + trackAxisWidth); spare > 0 {
+		f.axisY += spare / 2
 	}
+}
 
-	neutral := NeutralInk(style.Palette, tonalRuleShare)
-	accent := diagramAccent(style)
+// laneOffset is the distance from the axis (or the bars' lower edge) to the
+// near edge of a label lane.
+func (f *trackFrame) laneOffset(above bool, lane int) float64 {
+	side := 0
+	if above {
+		side = 1
+	}
+	d := f.tt.body * f.tt.leader
+	for l := 0; l < lane; l++ {
+		d += f.laneH[[2]int{side, l}] + f.tt.body*f.tt.laneGap
+	}
+	return d
+}
 
-	// Leaders first, so marks and text sit on top of them.
-	laneOffset := func(above bool, lane int) float64 {
-		// Distance from the axis (or the bars' lower edge) to the lane's
-		// near edge.
-		side := 0
-		if above {
-			side = 1
-		}
-		d := body * tt.leader
-		for l := 0; l < lane; l++ {
-			d += laneH[[2]int{side, l}] + body*tt.laneGap
-		}
-		return d
-	}
-	type placed struct {
-		it       trackItem
-		top, bot float64 // text block extent
-	}
-	blocks := make([]placed, 0, len(items))
-	var undrawn []trackItem
+// drawTrackLeaders draws the leader from each mark to its label block, first,
+// so marks and text sit on top of them. It returns the blocks it drew and the
+// items whose block would have left the canvas.
+func (tc *TimelineChart) drawTrackLeaders(f *trackFrame) (blocks []trackPlaced, undrawn []trackItem) {
+	b := tc.builder
+	body := f.tt.body
+	blocks = make([]trackPlaced, 0, len(f.items))
 	b.Push()
-	b.SetStrokeColor(neutral)
+	b.SetStrokeColor(NeutralInk(b.StyleGuide().Palette, tonalRuleShare))
 	b.SetStrokeWidth(trackLeaderWidth)
-	for _, it := range items {
-		h := tt.height(it, descLines)
+	for _, it := range f.items {
+		h := f.tt.height(it, f.descLines)
 		var from, to float64
-		p := placed{it: it}
+		p := trackPlaced{it: it}
 		if it.above {
-			from = axisY - trackAxisWidth/2
+			from = f.axisY - trackAxisWidth/2
 			if !it.isBar {
-				from = axisY - body*trackDiscRadius
+				from = f.axisY - body*trackDiscRadius
 			}
-			p.bot = axisY - trackAxisWidth/2 - laneOffset(true, it.lane)
+			p.bot = f.axisY - trackAxisWidth/2 - f.laneOffset(true, it.lane)
 			p.top = p.bot - h
 			to = p.bot + body*trackLeaderGap
 		} else {
-			from = axisY + body*trackDiscRadius
-			base := axisY + trackAxisWidth/2
+			from = f.axisY + body*trackDiscRadius
+			base := f.axisY + trackAxisWidth/2
 			if it.isBar {
-				from = base + float64(it.barLane+1)*barH + float64(it.barLane)*body*trackBarGap
+				from = base + float64(it.barLane+1)*f.barH + float64(it.barLane)*body*trackBarGap
 			}
-			p.top = base + barsH + laneOffset(false, it.lane)
+			p.top = base + f.barsH + f.laneOffset(false, it.lane)
 			p.bot = p.top + h
 			to = p.top - body*trackLeaderGap
 		}
 		// A block that would leave the canvas is not drawn, and neither is
 		// its leader: a leader that ends at nothing is worse than no label,
 		// and the label is reported (reportTrackUndrawn).
-		if p.top < plot.Y-trackFitSlack || p.bot > plot.Y+plot.H+trackFitSlack {
+		if p.top < f.plot.Y-trackFitSlack || p.bot > f.plot.Y+f.plot.H+trackFitSlack {
 			undrawn = append(undrawn, it)
 			continue
 		}
@@ -302,24 +312,34 @@ func (tc *TimelineChart) drawTrack(data TimelineData) error { //nolint:gocognit,
 		blocks = append(blocks, p)
 	}
 	b.Pop()
+	return blocks, undrawn
+}
 
-	// The axis.
+// drawTrackAxis draws the axis line.
+func (tc *TimelineChart) drawTrackAxis(f *trackFrame) {
+	b := tc.builder
 	b.Push()
-	b.SetStrokeColor(NeutralInk(style.Palette, tonalSpineShare))
+	b.SetStrokeColor(NeutralInk(b.StyleGuide().Palette, tonalSpineShare))
 	b.SetStrokeWidth(trackAxisWidth)
-	b.DrawLine(plot.X, axisY, plot.X+plot.W, axisY)
+	b.DrawLine(f.plot.X, f.axisY, f.plot.X+f.plot.W, f.axisY)
 	b.Pop()
+}
 
-	// Marks.
-	// Bars first: a disc that falls on a bar's end stays whole on top of it.
+// drawTrackMarks draws the duration bars and the moment discs. Bars come
+// first: a disc that falls on a bar's end stays whole on top of it.
+func (tc *TimelineChart) drawTrackMarks(f *trackFrame) {
+	b := tc.builder
+	style := b.StyleGuide()
+	body := f.tt.body
+	accent := diagramAccent(style)
 	barFill := diagramContentFill(style)
-	marks := make([]trackItem, 0, len(items))
-	for _, it := range items {
+	marks := make([]trackItem, 0, len(f.items))
+	for _, it := range f.items {
 		if it.isBar {
 			marks = append(marks, it)
 		}
 	}
-	for _, it := range items {
+	for _, it := range f.items {
 		if !it.isBar {
 			marks = append(marks, it)
 		}
@@ -336,29 +356,30 @@ func (tc *TimelineChart) drawTrack(data TimelineData) error { //nolint:gocognit,
 			if it.act.Color != nil {
 				bf = fill
 			}
-			y := axisY + trackAxisWidth/2 + float64(it.barLane)*(barH+body*trackBarGap)
+			y := f.axisY + trackAxisWidth/2 + float64(it.barLane)*(f.barH+body*trackBarGap)
 			b.SetFillColor(bf)
 			w := it.x1 - it.x0
 			if it.abutted {
 				w--
 			}
-			b.DrawRect(Rect{X: it.x0, Y: y, W: math.Max(w, 2), H: barH})
+			b.DrawRect(Rect{X: it.x0, Y: y, W: math.Max(w, 2), H: f.barH})
 		} else {
 			r := body * trackDiscRadius
 			b.SetFillColor(style.Palette.Background.Opaque())
-			b.DrawCircle(it.x0, axisY, r+trackDiscRing)
+			b.DrawCircle(it.x0, f.axisY, r+trackDiscRing)
 			b.SetFillColor(fill)
-			b.DrawCircle(it.x0, axisY, r)
+			b.DrawCircle(it.x0, f.axisY, r)
 		}
 		b.Pop()
 	}
+}
 
-	// Today.
-	if data.ShowToday && !data.SyntheticDates {
-		tc.drawTodayLine(data.TodayLabel, tc.trackRange(data), tc.trackMarkArea(plot))
-	}
-
-	// Label blocks: name, date, description.
+// drawTrackBlocks draws the label blocks: name, date, description.
+func (tc *TimelineChart) drawTrackBlocks(f *trackFrame, blocks []trackPlaced) {
+	b := tc.builder
+	style := b.StyleGuide()
+	typ := style.Typography
+	tt := f.tt
 	ink := style.Palette.TextPrimary
 	muted := diagramMutedInk(style)
 	for _, p := range blocks {
@@ -381,10 +402,10 @@ func (tc *TimelineChart) drawTrack(data TimelineData) error { //nolint:gocognit,
 		}
 		b.SetFillColor(ink)
 		for i, line := range it.descLines {
-			if i >= descLines {
+			if i >= f.descLines {
 				break
 			}
-			if i == descLines-1 && len(it.descLines) > descLines {
+			if i == f.descLines-1 && len(it.descLines) > f.descLines {
 				line = b.TruncateToWidth(line+"…", it.width)
 			}
 			b.DrawText(line, it.cx, y+tt.bodyLine/2, TextAlignCenter, TextBaselineMiddle)
@@ -392,21 +413,45 @@ func (tc *TimelineChart) drawTrack(data TimelineData) error { //nolint:gocognit,
 		}
 		b.Pop()
 	}
+}
+
+// drawTrack renders the milestone track.
+func (tc *TimelineChart) drawTrack(data TimelineData) error {
+	b := tc.builder
+	style := b.StyleGuide()
+	floor := math.Max(style.Typography.SizeSmall, b.MinFontSize())
+
+	f := &trackFrame{}
+	f.plot, f.headerHeight, f.footerHeight = tc.trackCanvas(data)
+	f.tt, f.items, f.barLanes = tc.trackZoom(data, f.plot, floor)
+
+	// A box too short for the track even without descriptions gives up air,
+	// then lanes (trackFitHeight).
+	f.tt, f.items, f.barLanes = tc.trackFitHeight(data, f.plot, f.tt, f.items, f.barLanes)
+	tc.trackBudget(f)
+
+	blocks, undrawn := tc.drawTrackLeaders(f)
+	tc.drawTrackAxis(f)
+	tc.drawTrackMarks(f)
+	if data.ShowToday && !data.SyntheticDates {
+		tc.drawTodayLine(data.TodayLabel, tc.trackRange(data), tc.trackMarkArea(f.plot))
+	}
+	tc.drawTrackBlocks(f, blocks)
 
 	tc.reportInvalidDates(data)
-	tc.reportTrackLabels(items, tt)
+	tc.reportTrackLabels(f.items, f.tt)
 	tc.reportTrackUndrawn(undrawn)
 
 	if tc.config.ShowTitle && data.Title != "" {
 		titleConfig := DefaultTitleConfig()
 		titleConfig.Text = data.Title
 		titleConfig.Subtitle = data.Subtitle
-		NewTitle(b, titleConfig).Draw(Rect{X: 0, Y: 0, W: tc.config.Width, H: headerHeight + tc.config.MarginTop})
+		NewTitle(b, titleConfig).Draw(Rect{X: 0, Y: 0, W: tc.config.Width, H: f.headerHeight + tc.config.MarginTop})
 	}
 	if data.Footnote != "" {
 		footnoteConfig := DefaultFootnoteConfig()
 		footnoteConfig.Text = data.Footnote
-		NewFootnote(b, footnoteConfig).Draw(Rect{X: 0, Y: tc.config.Height - footerHeight, W: tc.config.Width, H: footerHeight})
+		NewFootnote(b, footnoteConfig).Draw(Rect{X: 0, Y: tc.config.Height - f.footerHeight, W: tc.config.Width, H: f.footerHeight})
 	}
 	return nil
 }

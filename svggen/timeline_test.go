@@ -1143,97 +1143,74 @@ func TestTimelineRange_DateToX(t *testing.T) {
 	}
 }
 
-func TestTimeline_BareQuarterDates(t *testing.T) {
-	// Test that bare "Q1", "Q2" etc. dates (no year) produce a valid timeline
-	// spanning the current year instead of collapsing to zero-width.
-	d := &Timeline{NewBaseDiagram("timeline")}
-
-	req := &RequestEnvelope{
-		Type:  "timeline",
-		Title: "FY Product Roadmap",
-		Data: map[string]any{
-			"items": []any{
-				map[string]any{"date": "Q1", "title": "Platform 2.0"},
-				map[string]any{"date": "Q2", "title": "Enterprise Suite"},
-				map[string]any{"date": "Q3", "title": "Partner APIs"},
-				map[string]any{"date": "Q4", "title": "AI Features"},
-			},
-		},
-		Output: OutputSpec{Width: 800, Height: 400},
-	}
-
-	svg, err := d.Render(req)
-	if err != nil {
-		t.Fatalf("Render() error = %v", err)
-	}
-
-	content := svg.String()
-	for _, check := range []string{"Platform 2.0", "Enterprise Suite", "Partner APIs", "AI Features"} {
-		if !strings.Contains(content, check) {
-			t.Errorf("Output missing %q — bare quarter dates may not be parsed", check)
+// TestTimeline_PartialDateFormats checks that dates written as a bare quarter,
+// a half year or a month and year all render every item. A bare "Q1" spans the
+// current year instead of collapsing to zero width.
+func TestTimeline_PartialDateFormats(t *testing.T) {
+	item := func(date, title, description string) any {
+		m := map[string]any{"date": date, "title": title}
+		if description != "" {
+			m["description"] = description
 		}
+		return m
 	}
-}
-
-func TestTimeline_HalfYearDates(t *testing.T) {
-	// Test that half-year dates like "2026 H1" render correctly
-	d := &Timeline{NewBaseDiagram("timeline")}
-
-	req := &RequestEnvelope{
-		Type:  "timeline",
-		Title: "Three-Year Transformation Plan",
-		Data: map[string]any{
-			"items": []any{
-				map[string]any{"date": "2026 H1", "title": "Foundation", "description": "Cloud migration"},
-				map[string]any{"date": "2026 H2", "title": "Modernization", "description": "Legacy retirement"},
-				map[string]any{"date": "2027 H1", "title": "Intelligence", "description": "ML pipelines"},
-				map[string]any{"date": "2027 H2", "title": "Scale", "description": "Multi-region"},
+	tests := []struct {
+		name   string
+		title  string
+		items  []any
+		titles []string
+		kind   string // what the failure message names
+	}{
+		{
+			name: "bare quarters", title: "FY Product Roadmap", kind: "bare quarter",
+			items: []any{
+				item("Q1", "Platform 2.0", ""),
+				item("Q2", "Enterprise Suite", ""),
+				item("Q3", "Partner APIs", ""),
+				item("Q4", "AI Features", ""),
 			},
+			titles: []string{"Platform 2.0", "Enterprise Suite", "Partner APIs", "AI Features"},
 		},
-		Output: OutputSpec{Width: 800, Height: 400},
-	}
-
-	svg, err := d.Render(req)
-	if err != nil {
-		t.Fatalf("Render() error = %v", err)
-	}
-
-	content := svg.String()
-	for _, check := range []string{"Foundation", "Modernization", "Intelligence", "Scale"} {
-		if !strings.Contains(content, check) {
-			t.Errorf("Output missing %q — half-year dates may not be parsed", check)
-		}
-	}
-}
-
-func TestTimeline_MonthYearDates(t *testing.T) {
-	// Test that month-year dates like "Mar 2026" render correctly
-	d := &Timeline{NewBaseDiagram("timeline")}
-
-	req := &RequestEnvelope{
-		Type:  "timeline",
-		Title: "Key Milestones",
-		Data: map[string]any{
-			"items": []any{
-				map[string]any{"date": "Mar 2026", "title": "M1: Foundation", "description": "Core platform live"},
-				map[string]any{"date": "Jun 2026", "title": "M2: Migration", "description": "First workloads moved"},
-				map[string]any{"date": "Oct 2026", "title": "M3: Retirement", "description": "Legacy decommissioned"},
-				map[string]any{"date": "Dec 2026", "title": "M4: Operational", "description": "Full platform ready"},
+		{
+			name: "half years", title: "Three-Year Transformation Plan", kind: "half-year",
+			items: []any{
+				item("2026 H1", "Foundation", "Cloud migration"),
+				item("2026 H2", "Modernization", "Legacy retirement"),
+				item("2027 H1", "Intelligence", "ML pipelines"),
+				item("2027 H2", "Scale", "Multi-region"),
 			},
+			titles: []string{"Foundation", "Modernization", "Intelligence", "Scale"},
 		},
-		Output: OutputSpec{Width: 800, Height: 400},
+		{
+			name: "month years", title: "Key Milestones", kind: "month-year",
+			items: []any{
+				item("Mar 2026", "M1: Foundation", "Core platform live"),
+				item("Jun 2026", "M2: Migration", "First workloads moved"),
+				item("Oct 2026", "M3: Retirement", "Legacy decommissioned"),
+				item("Dec 2026", "M4: Operational", "Full platform ready"),
+			},
+			titles: []string{"M1: Foundation", "M2: Migration", "M3: Retirement", "M4: Operational"},
+		},
 	}
-
-	svg, err := d.Render(req)
-	if err != nil {
-		t.Fatalf("Render() error = %v", err)
-	}
-
-	content := svg.String()
-	for _, check := range []string{"M1: Foundation", "M2: Migration", "M3: Retirement", "M4: Operational"} {
-		if !strings.Contains(content, check) {
-			t.Errorf("Output missing %q — month-year dates may not be parsed", check)
-		}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d := &Timeline{NewBaseDiagram("timeline")}
+			svg, err := d.Render(&RequestEnvelope{
+				Type:   "timeline",
+				Title:  tt.title,
+				Data:   map[string]any{"items": tt.items},
+				Output: OutputSpec{Width: 800, Height: 400},
+			})
+			if err != nil {
+				t.Fatalf("Render() error = %v", err)
+			}
+			content := svg.String()
+			for _, check := range tt.titles {
+				if !strings.Contains(content, check) {
+					t.Errorf("Output missing %q — %s dates may not be parsed", check, tt.kind)
+				}
+			}
+		})
 	}
 }
 

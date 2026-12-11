@@ -2,8 +2,6 @@ package svggen
 
 import (
 	"fmt"
-	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -22,28 +20,14 @@ type svgTextLine struct {
 	text string
 }
 
-var svgTextRe = regexp.MustCompile(`(?s)<text\b([^>]*)>(.*?)</text>`)
-var svgTextYRe = regexp.MustCompile(`\by="([-\d.]+)"`)
-var svgTextSizeRe = regexp.MustCompile(`font:\s*(?:\d+\s+)?([\d.]+)px`)
-var svgTagRe = regexp.MustCompile(`<[^>]+>`)
-
-// parseSVGTextLines extracts every text element in document order.
+// parseSVGTextLines extracts every sized text element in document order.
 func parseSVGTextLines(t *testing.T, svg string) []svgTextLine {
 	t.Helper()
 	var out []svgTextLine
-	for _, m := range svgTextRe.FindAllStringSubmatch(svg, -1) {
-		attrs, body := m[1], m[2]
-		y := svgTextYRe.FindStringSubmatch(attrs)
-		size := svgTextSizeRe.FindStringSubmatch(attrs)
-		if y == nil || size == nil {
-			continue
+	for _, el := range ParseSVGTexts(t, svg) {
+		if el.HasY && el.FontSize() > 0 {
+			out = append(out, svgTextLine{y: el.Y, size: el.FontSize(), text: el.Content})
 		}
-		yv, err1 := strconv.ParseFloat(y[1], 64)
-		sv, err2 := strconv.ParseFloat(size[1], 64)
-		if err1 != nil || err2 != nil {
-			continue
-		}
-		out = append(out, svgTextLine{y: yv, size: sv, text: strings.TrimSpace(svgTagRe.ReplaceAllString(body, ""))})
 	}
 	return out
 }

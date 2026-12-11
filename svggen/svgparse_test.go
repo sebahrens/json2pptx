@@ -52,7 +52,66 @@ type SVGTextElement struct {
 	TranslateY float64
 	Rotation   float64
 	HasRotate  bool
+
+	// Tspans is every <tspan> of the element, in document order; Content and
+	// the Tspan fields above describe the last one.
+	Tspans []SVGTspan
+
+	// Attrs is every attribute on the <text> element, style included.
+	Attrs []xml.Attr
 }
+
+// SVGTspan is one <tspan> of a text element.
+type SVGTspan struct {
+	Content    string
+	X, Y       float64
+	HasX, HasY bool
+}
+
+func parseOptionalFloat(s string) (float64, bool) {
+	if s == "" {
+		return 0, false
+	}
+	v, err := strconv.ParseFloat(s, 64)
+	return v, err == nil
+}
+
+// Attr returns the value of the named attribute of the <text> element, or of
+// the named declaration in its style attribute when it has no such attribute.
+func (t SVGTextElement) Attr(name string) (string, bool) {
+	style := ""
+	for _, a := range t.Attrs {
+		if a.Name.Local == name {
+			return a.Value, true
+		}
+		if a.Name.Local == "style" {
+			style = a.Value
+		}
+	}
+	for _, decl := range strings.Split(style, ";") {
+		if k, v, ok := strings.Cut(decl, ":"); ok && strings.TrimSpace(k) == name {
+			return strings.TrimSpace(v), true
+		}
+	}
+	return "", false
+}
+
+// FontSize is the font size in px set in the element's style, or 0.
+func (t SVGTextElement) FontSize() float64 {
+	if v, ok := t.Attr("font-size"); ok {
+		size, _ := strconv.ParseFloat(strings.TrimSuffix(v, "px"), 64)
+		return size
+	}
+	if v, ok := t.Attr("font"); ok { // shorthand: [weight] size family
+		if m := fontShorthandSizeRe.FindStringSubmatch(v); m != nil {
+			size, _ := strconv.ParseFloat(m[1], 64)
+			return size
+		}
+	}
+	return 0
+}
+
+var fontShorthandSizeRe = regexp.MustCompile(`(?:\d+\s+)?([\d.]+)px`)
 
 // TransformPoint maps a local (lx, ly) coordinate inside the text element's
 // rotated frame to on-screen (sx, sy). For an unrotated element it returns
@@ -130,18 +189,23 @@ func (t SVGTextElement) PostTransformBBox(width, ascent float64) BBox {
 // indexing into the result slice.
 func ParseSVGTexts(t *testing.T, svgStr string) []SVGTextElement {
 	t.Helper()
+	return parseSVGTexts(svgStr)
+}
+
+// parseSVGTexts is ParseSVGTexts for helpers that have no *testing.T.
+func parseSVGTexts(svgStr string) []SVGTextElement {
 	type tspanXML struct {
 		Content string `xml:",chardata"`
 		X       string `xml:"x,attr"`
 		Y       string `xml:"y,attr"`
 	}
 	type textXML struct {
-		Anchor    string   `xml:"text-anchor,attr"`
-		Baseline  string   `xml:"dominant-baseline,attr"`
-		X         string   `xml:"x,attr"`
-		Y         string   `xml:"y,attr"`
-		Transform string   `xml:"transform,attr"`
-		Tspan     tspanXML `xml:"tspan"`
+		Anchor    string     `xml:"text-anchor,attr"`
+		Baseline  string     `xml:"dominant-baseline,attr"`
+		X         string     `xml:"x,attr"`
+		Y         string     `xml:"y,attr"`
+		Transform string     `xml:"transform,attr"`
+		Tspans    []tspanXML `xml:"tspan"`
 	}
 	transformRe := regexp.MustCompile(
 		`translate\(\s*([0-9.\-]+)\s*,\s*([0-9.\-]+)\s*\)(?:\s*rotate\(\s*([0-9.\-]+)\s*\))?`,
@@ -162,7 +226,12 @@ func ParseSVGTexts(t *testing.T, svgStr string) []SVGTextElement {
 		if err := dec.DecodeElement(&raw, &se); err != nil {
 			continue
 		}
-		content := strings.TrimSpace(raw.Tspan.Content)
+		// The element's own fields describe its last tspan.
+		var last tspanXML
+		if n := len(raw.Tspans); n > 0 {
+			last = raw.Tspans[n-1]
+		}
+		content := strings.TrimSpace(last.Content)
 		if content == "" {
 			continue
 		}
@@ -170,6 +239,13 @@ func ParseSVGTexts(t *testing.T, svgStr string) []SVGTextElement {
 			Content:  content,
 			Anchor:   raw.Anchor,
 			Baseline: raw.Baseline,
+			Attrs:    se.Attr,
+		}
+		for _, ts := range raw.Tspans {
+			span := SVGTspan{Content: strings.TrimSpace(ts.Content)}
+			span.X, span.HasX = parseOptionalFloat(ts.X)
+			span.Y, span.HasY = parseOptionalFloat(ts.Y)
+			el.Tspans = append(el.Tspans, span)
 		}
 		if raw.X != "" {
 			if v, err := strconv.ParseFloat(raw.X, 64); err == nil {
@@ -183,14 +259,14 @@ func ParseSVGTexts(t *testing.T, svgStr string) []SVGTextElement {
 				el.HasY = true
 			}
 		}
-		if raw.Tspan.X != "" {
-			if v, err := strconv.ParseFloat(raw.Tspan.X, 64); err == nil {
+		if last.X != "" {
+			if v, err := strconv.ParseFloat(last.X, 64); err == nil {
 				el.TspanX = v
 				el.HasTspanX = true
 			}
 		}
-		if raw.Tspan.Y != "" {
-			if v, err := strconv.ParseFloat(raw.Tspan.Y, 64); err == nil {
+		if last.Y != "" {
+			if v, err := strconv.ParseFloat(last.Y, 64); err == nil {
 				el.TspanY = v
 				el.HasTspanY = true
 			}
@@ -212,6 +288,18 @@ func ParseSVGTexts(t *testing.T, svgStr string) []SVGTextElement {
 		out = append(out, el)
 	}
 	return out
+}
+
+// hasBoldText reports whether the SVG draws a single-tspan text element with
+// the given content at font-weight 700.
+func hasBoldText(t *testing.T, svg, content string) bool {
+	t.Helper()
+	for _, el := range ParseSVGTexts(t, svg) {
+		if w, _ := el.Attr("font-weight"); w == "700" && len(el.Tspans) == 1 && el.Content == content {
+			return true
+		}
+	}
+	return false
 }
 
 // FindByContent returns the first SVGTextElement whose Content equals

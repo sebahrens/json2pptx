@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -61,8 +60,7 @@ func TestGroupedBarHighlightedLabelsBold(t *testing.T) {
 				req.Type = "grouped_bar_chart"
 				req.Data["series"] = []any{map[string]any{"name": "North", "values": []any{3.3, 0.7}}, map[string]any{"name": "South", "values": []any{3.2, 0.6}}}
 				doc := mustRender(t, req)
-				boldValue := regexp.MustCompile(`<text[^>]*font-weight:700[^>]*><tspan[^>]*>3\.3</tspan></text>`)
-				if !boldValue.Match(doc.Content) {
+				if !hasBoldText(t, string(doc.Content), "3.3") {
 					t.Fatal("highlighted value 3.3 must be bold")
 				}
 			})
@@ -151,8 +149,7 @@ func TestGroupedBarCategoryHighlightPreservesSeriesPalette(t *testing.T) {
 	}
 	doc := mustRender(t, req)
 	for _, value := range []string{"0.7", "0.6"} {
-		re := regexp.MustCompile(`<text[^>]*font-weight:700[^>]*><tspan[^>]*>` + regexp.QuoteMeta(value) + `</tspan></text>`)
-		if !re.Match(doc.Content) {
+		if !hasBoldText(t, string(doc.Content), value) {
 			t.Errorf("highlighted category value %s is not bold", value)
 		}
 	}

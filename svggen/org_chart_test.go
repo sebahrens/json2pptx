@@ -274,11 +274,10 @@ func TestOrgChartDiagram_Render(t *testing.T) {
 	}
 }
 
-// TestOrgChartDeepTree_NamesNotOverTruncated verifies that a large org chart
-// (3+ levels, 15+ nodes) renders names with at least 4 characters each,
-// preventing the severe 2-3 character abbreviation bug.
-func TestOrgChartDeepTree_NamesNotOverTruncated(t *testing.T) {
-	data := OrgChartData{
+// largeCorporationOrgChart is a three-level, 15-node org chart shared by the
+// truncation and collision tests.
+func largeCorporationOrgChart() OrgChartData {
+	return OrgChartData{
 		Title: "Large Corporation",
 		Root: OrgNode{
 			Name:  "Sarah Chen",
@@ -321,6 +320,13 @@ func TestOrgChartDeepTree_NamesNotOverTruncated(t *testing.T) {
 			},
 		},
 	}
+}
+
+// TestOrgChartDeepTree_NamesNotOverTruncated verifies that a large org chart
+// (3+ levels, 15+ nodes) renders names with at least 4 characters each,
+// preventing the severe 2-3 character abbreviation bug.
+func TestOrgChartDeepTree_NamesNotOverTruncated(t *testing.T) {
+	data := largeCorporationOrgChart()
 
 	// Use standard 800x600 canvas
 	builder := NewSVGBuilder(800, 600)
@@ -869,49 +875,7 @@ func TestOrgChart_NodesWithinSVGBounds(t *testing.T) {
 // TestOrgChart_TextCollision10Plus verifies that nodes in a 10+ node org chart
 // don't overlap horizontally, preventing the text collision bug (go-slide-creator-c1ni).
 func TestOrgChart_TextCollision10Plus(t *testing.T) {
-	data := OrgChartData{
-		Title: "Large Corporation",
-		Root: OrgNode{
-			Name:  "Sarah Chen",
-			Title: "CEO",
-			Children: []OrgNode{
-				{
-					Name:  "Christopher Park",
-					Title: "CTO",
-					Children: []OrgNode{
-						{Name: "Darren Wilson", Title: "Backend Lead"},
-						{Name: "Emily Zhang", Title: "Frontend Lead"},
-						{Name: "Franklin Moore", Title: "Data Lead"},
-					},
-				},
-				{
-					Name:  "Jennifer Adams",
-					Title: "CFO",
-					Children: []OrgNode{
-						{Name: "Gregory Hill", Title: "Controller"},
-						{Name: "Hannah Scott", Title: "FP&A Manager"},
-					},
-				},
-				{
-					Name:  "Michael Torres",
-					Title: "COO",
-					Children: []OrgNode{
-						{Name: "Isabella Brown", Title: "Operations Mgr"},
-						{Name: "Kevin Wright", Title: "Supply Chain"},
-						{Name: "Laura Phillips", Title: "Quality Dir"},
-					},
-				},
-				{
-					Name:  "Nathan Roberts",
-					Title: "CMO",
-					Children: []OrgNode{
-						{Name: "Olivia Martinez", Title: "Brand Director"},
-						{Name: "Patrick Sullivan", Title: "Digital Mktg"},
-					},
-				},
-			},
-		},
-	}
+	data := largeCorporationOrgChart()
 
 	builder := NewSVGBuilder(800, 600)
 	config := DefaultOrgChartConfig(800, 600)

@@ -36,14 +36,7 @@ func TestTitleDraw(t *testing.T) {
 	bounds := Rect{X: 0, Y: 0, W: 400, H: 50}
 	title.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestTitleWithSubtitle(t *testing.T) {
@@ -56,14 +49,7 @@ func TestTitleWithSubtitle(t *testing.T) {
 	bounds := Rect{X: 0, Y: 0, W: 400, H: 80}
 	title.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestTitleHeight(t *testing.T) {
@@ -175,14 +161,7 @@ func TestTitleWithCustomStyle(t *testing.T) {
 	bounds := Rect{X: 0, Y: 0, W: 400, H: 80}
 	title.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestTitleEmpty(t *testing.T) {
@@ -225,14 +204,7 @@ func TestFootnoteDraw(t *testing.T) {
 	bounds := Rect{X: 0, Y: 280, W: 400, H: 20}
 	footnote.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestFootnoteAlignment(t *testing.T) {
@@ -294,14 +266,7 @@ func TestFootnoteWithCustomStyle(t *testing.T) {
 	bounds := Rect{X: 0, Y: 280, W: 400, H: 20}
 	footnote.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 // =============================================================================
@@ -340,14 +305,7 @@ func TestLegendDrawHorizontal(t *testing.T) {
 	bounds := Rect{X: 0, Y: 260, W: 400, H: 40}
 	legend.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLegendDrawVertical(t *testing.T) {
@@ -366,14 +324,7 @@ func TestLegendDrawVertical(t *testing.T) {
 	bounds := Rect{X: 320, Y: 50, W: 80, H: 150}
 	legend.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLegendDrawGrid(t *testing.T) {
@@ -395,14 +346,7 @@ func TestLegendDrawGrid(t *testing.T) {
 	bounds := Rect{X: 50, Y: 200, W: 300, H: 80}
 	legend.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLegendMarkerShapes(t *testing.T) {
@@ -452,14 +396,7 @@ func TestLegendInactiveItems(t *testing.T) {
 	bounds := Rect{X: 0, Y: 260, W: 400, H: 40}
 	legend.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLegendWithValues(t *testing.T) {
@@ -475,14 +412,7 @@ func TestLegendWithValues(t *testing.T) {
 	bounds := Rect{X: 0, Y: 260, W: 400, H: 40}
 	legend.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLegendWithBorder(t *testing.T) {
@@ -502,14 +432,7 @@ func TestLegendWithBorder(t *testing.T) {
 	bounds := Rect{X: 100, Y: 200, W: 200, H: 50}
 	legend.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLegendHeight(t *testing.T) {
@@ -569,14 +492,7 @@ func TestLegendWrapping(t *testing.T) {
 	bounds := Rect{X: 0, Y: 200, W: 300, H: 80}
 	legend.Draw(bounds)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLegendAlignment(t *testing.T) {

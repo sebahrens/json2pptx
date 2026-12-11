@@ -9,28 +9,42 @@ import (
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
-// stripBase64Data removes base64-encoded data from SVG content to avoid
-// false positives when searching for NaN/Inf.
-func stripBase64Data(svg string) string {
-	re := regexp.MustCompile(`base64,[A-Za-z0-9+/=]+`)
-	return re.ReplaceAllString(svg, "base64,STRIPPED")
+// requestFromInput marshals input to JSON and parses it into a request, the
+// way a caller of the library does, failing the test on error.
+func requestFromInput(t *testing.T, input map[string]any) *svggen.RequestEnvelope {
+	t.Helper()
+	data, err := json.Marshal(input)
+	if err != nil {
+		t.Fatalf("failed to marshal input: %v", err)
+	}
+	req, err := svggen.ParseRequest(data)
+	if err != nil {
+		t.Fatalf("failed to parse request: %v", err)
+	}
+	return req
 }
 
-// stripTextContent removes text content between <tspan>...</tspan> and
-// <text>...</text> tags to avoid matching user-provided strings.
-func stripTextContent(svg string) string {
-	re := regexp.MustCompile(`<tspan[^>]*>[^<]*</tspan>`)
-	svg = re.ReplaceAllString(svg, "<tspan/>")
-	re2 := regexp.MustCompile(`<text[^>]*>[^<]*</text>`)
-	svg = re2.ReplaceAllString(svg, "<text/>")
-	return svg
+// renderWithoutNaNOrInf renders the request described by input and fails the
+// test when rendering errors or the SVG carries a NaN or Inf coordinate.
+func renderWithoutNaNOrInf(t *testing.T, input map[string]any) {
+	t.Helper()
+	doc, err := svggen.Render(requestFromInput(t, input))
+	if err != nil {
+		t.Fatalf("render failed: %v", err)
+	}
+	hasNaN, hasInf := svgHasNaNOrInf(doc.String())
+	if hasNaN {
+		t.Error("SVG output contains NaN coordinates")
+	}
+	if hasInf {
+		t.Error("SVG output contains Inf coordinates")
+	}
 }
 
 // svgHasNaNOrInf checks SVG content for NaN or Inf coordinate values,
 // excluding false positives from base64-encoded font data and user text content.
 func svgHasNaNOrInf(svg string) (hasNaN, hasInf bool) {
-	cleaned := stripBase64Data(svg)
-	cleaned = stripTextContent(cleaned)
+	cleaned := svggen.StripTextContent(svggen.StripBase64Data(svg))
 
 	// No word boundaries: in a path the token is glued to command letters and
 	// other numbers ("MNaNNaN", "L+Inf 3"), where \bNaN\b never matches
@@ -100,29 +114,7 @@ func TestExtremeValues_WaterfallMaxFloat64(t *testing.T) {
 		},
 	}
 
-	data, err := json.Marshal(input)
-	if err != nil {
-		t.Fatalf("failed to marshal input: %v", err)
-	}
-
-	req, err := svggen.ParseRequest(data)
-	if err != nil {
-		t.Fatalf("failed to parse request: %v", err)
-	}
-
-	doc, err := svggen.Render(req)
-	if err != nil {
-		t.Fatalf("render failed: %v", err)
-	}
-
-	svg := doc.String()
-	hasNaN, hasInf := svgHasNaNOrInf(svg)
-	if hasNaN {
-		t.Error("SVG output contains NaN coordinates")
-	}
-	if hasInf {
-		t.Error("SVG output contains Inf coordinates")
-	}
+	renderWithoutNaNOrInf(t, input)
 }
 
 // TestExtremeValues_BarChartNegativeMaxFloat64 verifies that a bar chart with
@@ -146,29 +138,7 @@ func TestExtremeValues_BarChartNegativeMaxFloat64(t *testing.T) {
 		},
 	}
 
-	data, err := json.Marshal(input)
-	if err != nil {
-		t.Fatalf("failed to marshal input: %v", err)
-	}
-
-	req, err := svggen.ParseRequest(data)
-	if err != nil {
-		t.Fatalf("failed to parse request: %v", err)
-	}
-
-	doc, err := svggen.Render(req)
-	if err != nil {
-		t.Fatalf("render failed: %v", err)
-	}
-
-	svg := doc.String()
-	hasNaN, hasInf := svgHasNaNOrInf(svg)
-	if hasNaN {
-		t.Error("SVG output contains NaN coordinates")
-	}
-	if hasInf {
-		t.Error("SVG output contains Inf coordinates")
-	}
+	renderWithoutNaNOrInf(t, input)
 }
 
 // TestExtremeValues_Matrix2x2MaxFloat64 verifies that a matrix_2x2 with
@@ -197,15 +167,7 @@ func TestExtremeValues_Matrix2x2MaxFloat64(t *testing.T) {
 		},
 	}
 
-	data, err := json.Marshal(input)
-	if err != nil {
-		t.Fatalf("failed to marshal input: %v", err)
-	}
-
-	req, err := svggen.ParseRequest(data)
-	if err != nil {
-		t.Fatalf("failed to parse request: %v", err)
-	}
+	req := requestFromInput(t, input)
 
 	doc, err := svggen.Render(req)
 	if err != nil {
@@ -242,15 +204,7 @@ func TestExtremeValues_PNGRenderRecovery(t *testing.T) {
 		},
 	}
 
-	data, err := json.Marshal(input)
-	if err != nil {
-		t.Fatalf("failed to marshal input: %v", err)
-	}
-
-	req, err := svggen.ParseRequest(data)
-	if err != nil {
-		t.Fatalf("failed to parse request: %v", err)
-	}
+	req := requestFromInput(t, input)
 
 	// This should not panic -- it should either succeed or return an error.
 	result, err := svggen.RenderMultiFormat(req, "png")

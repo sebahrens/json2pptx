@@ -33,11 +33,7 @@ var (
 
 func renderMatrix(t *testing.T, req *RequestEnvelope) string {
 	t.Helper()
-	doc, err := (&Matrix2x2Diagram{NewBaseDiagram("matrix_2x2")}).Render(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return doc.String()
+	return mustRender(t, req).String()
 }
 
 // TestMatrix2x2_NeutralQuadrantsOneInk pins go-slide-creator-njdno and

@@ -168,53 +168,58 @@ func (gc *GaugeChart) Draw(data GaugeData) error {
 	// the same format (go-slide-creator-e2ck9).
 	gc.config.ResolveValueFormatter([]float64{data.Value, gc.config.MinValue, gc.config.MaxValue}, false)
 
-	// The value bar (the dial's needle and arc) is clamped to the range; say
-	// so, because the printed value and the mark then disagree (value 500 on a 0-100 dial
-	// pinned the needle at 100 with nothing reported — go-slide-creator-7w2ed).
-	if data.Value < gc.config.MinValue || data.Value > gc.config.MaxValue {
-		b.AddFinding(Finding{
-			Field:    "value",
-			Code:     FindingPointOutOfRange,
-			Message:  fmt.Sprintf("gauge: value %g is outside the range %g–%g; the value bar is pinned at the nearest end while the label shows %g", data.Value, gc.config.MinValue, gc.config.MaxValue, data.Value),
-			Severity: "warning",
-			Fix: &FixSuggestion{
-				Kind:   FixKindExplicitScale,
-				Params: map[string]any{"value": data.Value, "min": gc.config.MinValue, "max": gc.config.MaxValue, "diagram_type": "gauge_chart"},
-			},
-		})
-	}
+	gc.reportValueOutOfRange(data.Value)
 
-	// Calculate plot area
+	// Calculate plot area, adjusted for the title.
 	plotArea := gc.config.PlotArea()
-
-	// Adjust for title
 	headerHeight := chartHeaderHeight(style, gc.config.ShowTitle, data.Title, data.Subtitle)
+	plotArea.Y += headerHeight
+	plotArea.H -= headerHeight
 	if gc.config.Style != GaugeStyleDial {
-		plotArea.Y += headerHeight
-		plotArea.H -= headerHeight
 		if data.Footnote != "" {
 			plotArea.H -= math.Max(0, FootnoteReservedHeight(style)-gc.config.MarginBottom)
 		}
 		gc.drawBullet(data, plotArea, unsetThresholds)
-		gc.drawHeaderAndFootnote(data)
-		return nil
+	} else {
+		gc.drawDial(data, plotArea)
 	}
 
-	plotArea.Y += headerHeight
-	plotArea.H -= headerHeight
+	gc.drawHeaderAndFootnote(data)
+	return nil
+}
 
-	// Calculate center and radius based on actual arc geometry.
-	// For a 270° gauge (135°→405°), the arc is asymmetric:
-	//   - Top extent from center: radius (arc passes straight up at 270°)
-	//   - Bottom extent from center: radius*sin(45°) ≈ radius*0.707
-	// Plus tick labels extend (radius + tickLabelPad) beyond the arc.
-	// We solve for the largest radius that fits within the plot area.
+// reportValueOutOfRange says so when the value bar (the dial's needle and arc)
+// is clamped to the range, because the printed value and the mark then
+// disagree (value 500 on a 0-100 dial pinned the needle at 100 with nothing
+// reported — go-slide-creator-7w2ed).
+func (gc *GaugeChart) reportValueOutOfRange(value float64) {
+	if value >= gc.config.MinValue && value <= gc.config.MaxValue {
+		return
+	}
+	gc.builder.AddFinding(Finding{
+		Field:    "value",
+		Code:     FindingPointOutOfRange,
+		Message:  fmt.Sprintf("gauge: value %g is outside the range %g–%g; the value bar is pinned at the nearest end while the label shows %g", value, gc.config.MinValue, gc.config.MaxValue, value),
+		Severity: "warning",
+		Fix: &FixSuggestion{
+			Kind:   FixKindExplicitScale,
+			Params: map[string]any{"value": value, "min": gc.config.MinValue, "max": gc.config.MaxValue, "diagram_type": "gauge_chart"},
+		},
+	})
+}
 
-	centerX := plotArea.X + plotArea.W/2
-
-	// Convert angles to radians (used for both extent calc and drawing).
-	startAngleRad := gc.config.StartAngle * math.Pi / 180
-	endAngleRad := gc.config.EndAngle * math.Pi / 180
+// dialGeometry is the centre and outer radius of the dial in plotArea.
+//
+// Centre and radius come from the actual arc geometry. For a 270° gauge
+// (135°→405°), the arc is asymmetric:
+//   - Top extent from center: radius (arc passes straight up at 270°)
+//   - Bottom extent from center: radius*sin(45°) ≈ radius*0.707
+//
+// Plus tick labels extend (radius + tickLabelPad) beyond the arc. We solve for
+// the largest radius that fits within the plot area.
+func (gc *GaugeChart) dialGeometry(plotArea Rect, startAngleRad, endAngleRad float64) (centerX, centerY, radius float64) {
+	style := gc.builder.StyleGuide()
+	centerX = plotArea.X + plotArea.W/2
 
 	// Find the max vertical extent above and below the center.
 	// Sample key angles: start, end, and cardinal directions within sweep.
@@ -255,10 +260,10 @@ func (gc *GaugeChart) Draw(data GaugeData) error {
 	availH := plotArea.H - tickLabelPad*1.2 // reserve space for tick labels below
 	maxRadiusH := availH / totalExtent
 
-	radius := math.Min(maxRadiusW, maxRadiusH) * 0.92
+	radius = math.Min(maxRadiusW, maxRadiusH) * 0.92
 
 	// Position center so topExtent*radius from top edge, allowing tick labels.
-	centerY := plotArea.Y + topExtent*radius + tickLabelPad*0.5
+	centerY = plotArea.Y + topExtent*radius + tickLabelPad*0.5
 	// Also ensure the center label fits at the bottom.
 	bottomNeeded := centerY + botExtent*radius + tickLabelPad
 	plotBottom := plotArea.Y + plotArea.H
@@ -270,7 +275,16 @@ func (gc *GaugeChart) Draw(data GaugeData) error {
 	if centerY+centerLabelPad > plotBottom {
 		centerY = plotBottom - centerLabelPad
 	}
+	return centerX, centerY, radius
+}
 
+// drawDial draws the dial gauge: zones or value arc, ticks, needle and the
+// centre label.
+func (gc *GaugeChart) drawDial(data GaugeData, plotArea Rect) {
+	// Convert angles to radians (used for both extent calc and drawing).
+	startAngleRad := gc.config.StartAngle * math.Pi / 180
+	endAngleRad := gc.config.EndAngle * math.Pi / 180
+	centerX, centerY, radius := gc.dialGeometry(plotArea, startAngleRad, endAngleRad)
 	innerRadius := radius * gc.config.InnerRadius
 
 	// Draw threshold zones or themed value arc
@@ -282,36 +296,20 @@ func (gc *GaugeChart) Draw(data GaugeData) error {
 		gc.drawValueArc(centerX, centerY, radius, innerRadius, startAngleRad, endAngleRad, data.Value)
 	}
 
-	// Draw ticks
 	gc.drawTicks(centerX, centerY, radius, innerRadius, startAngleRad, endAngleRad)
-
-	// Draw needle
 	gc.drawNeedle(centerX, centerY, radius, startAngleRad, endAngleRad, data.Value)
 
 	// Draw center label positioned inside the donut hole, below the pivot.
 	// Pass innerRadius so the label can be placed proportionally.
 	gc.drawCenterLabel(centerX, centerY, innerRadius, data)
-
-	gc.drawHeaderAndFootnote(data)
-	return nil
 }
 
 // drawHeaderAndFootnote draws the exhibit heading and the footnote.
 func (gc *GaugeChart) drawHeaderAndFootnote(data GaugeData) {
 	b := gc.builder
-	style := b.StyleGuide()
 	drawChartHeader(b, gc.config.Width, gc.config.ShowTitle, data.Title, data.Subtitle)
 	if data.Footnote != "" {
-		fh := FootnoteReservedHeight(style)
-		footnoteConfig := DefaultFootnoteConfig()
-		footnoteConfig.Text = data.Footnote
-		footnote := NewFootnote(b, footnoteConfig)
-		footnote.Draw(Rect{
-			X: 0,
-			Y: gc.config.Height - fh,
-			W: gc.config.Width,
-			H: fh,
-		})
+		drawChartFootnote(b, gc.config.Width, gc.config.Height, data.Footnote, FootnoteReservedHeight(b.StyleGuide()))
 	}
 }
 
@@ -1077,10 +1075,8 @@ func (d *GaugeDiagram) Validate(req *RequestEnvelope) error {
 	// An empty or inverted range has no geometry: every value-to-angle ratio
 	// divides by max-min, which wrote NaN coordinates into the needle, tick
 	// and threshold paths (go-slide-creator-s1uvj.31).
-	value, _ := req.Data["value"].(float64)
-	if v, ok := req.Data["value"].(int); ok {
-		value = float64(v)
-	}
+	var value float64
+	optNum(req.Data, "value", &value)
 	minValue, maxValue := resolveGaugeRange(req.Data, value, DefaultGaugeChartConfig(0, 0))
 	if err := validateGaugeRange(minValue, maxValue); err != nil {
 		return err
@@ -1169,11 +1165,7 @@ func parseGaugeData(req *RequestEnvelope) (GaugeData, error) {
 	}
 
 	// Parse value
-	if value, ok := req.Data["value"].(float64); ok {
-		data.Value = value
-	} else if value, ok := req.Data["value"].(int); ok {
-		data.Value = float64(value)
-	} else {
+	if !optNum(req.Data, "value", &data.Value) {
 		return data, fmt.Errorf("invalid value format")
 	}
 
@@ -1215,11 +1207,7 @@ func parseThresholds(raw []any) []GaugeThreshold {
 
 			optNum(m, "value", &t.Value)
 
-			if colorStr, ok := m["color"].(string); ok {
-				if c, err := ParseColor(colorStr); err == nil {
-					t.Color = c
-				}
-			}
+			optColor(m, "color", &t.Color)
 
 			opt(m, "label", &t.Label)
 

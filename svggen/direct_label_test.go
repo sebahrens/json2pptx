@@ -120,14 +120,7 @@ func renderChartSVG(t *testing.T, chartType string, seriesCount int, forceLegend
 	if forceLegend {
 		req.Style.ShowLegend = true
 	}
-	out, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("render %s svg: %v", chartType, err)
-	}
-	if out == nil || out.SVG == nil {
-		t.Fatalf("render %s svg: no SVG document", chartType)
-	}
-	return string(out.SVG.Content)
+	return mustRenderSVG(t, req)
 }
 
 // directLabelTestSeriesName produces a stable, substring-unique series label

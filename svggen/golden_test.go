@@ -219,6 +219,31 @@ func showDiff(t *testing.T, expected, actual []byte) {
 	}
 }
 
+// goldenGanttDenseData is the ten-task gantt shared by the dense width
+// variants.
+func goldenGanttDenseData() map[string]any {
+	tasks := []struct {
+		name, start, end string
+		progress         int
+	}{
+		{"Research", "2026-01-01", "2026-01-31", 100},
+		{"Design", "2026-01-15", "2026-02-28", 80},
+		{"Backend", "2026-02-01", "2026-04-15", 60},
+		{"Frontend", "2026-02-15", "2026-04-30", 40},
+		{"Testing", "2026-03-15", "2026-05-15", 20},
+		{"Security", "2026-04-01", "2026-05-30", 10},
+		{"Docs", "2026-04-15", "2026-05-31", 0},
+		{"Training", "2026-05-01", "2026-06-15", 0},
+		{"Deploy", "2026-05-15", "2026-06-15", 0},
+		{"Launch", "2026-06-01", "2026-06-30", 0},
+	}
+	out := make([]any, len(tasks))
+	for i, t := range tasks {
+		out[i] = map[string]any{"name": t.name, "start": t.start, "end": t.end, "progress": t.progress}
+	}
+	return map[string]any{"tasks": out}
+}
+
 // TestGolden_AllDiagramTypes runs golden tests for all registered diagram types.
 func TestGolden_AllDiagramTypes(t *testing.T) {
 	testCases := []struct {
@@ -884,44 +909,18 @@ func TestGolden_MultiColumnLayouts(t *testing.T) {
 		{
 			name: "gantt_halfwidth_dense",
 			req: &RequestEnvelope{
-				Type:  "gantt",
-				Title: "Project Timeline",
-				Data: map[string]any{
-					"tasks": []any{
-						map[string]any{"name": "Research", "start": "2026-01-01", "end": "2026-01-31", "progress": 100},
-						map[string]any{"name": "Design", "start": "2026-01-15", "end": "2026-02-28", "progress": 80},
-						map[string]any{"name": "Backend", "start": "2026-02-01", "end": "2026-04-15", "progress": 60},
-						map[string]any{"name": "Frontend", "start": "2026-02-15", "end": "2026-04-30", "progress": 40},
-						map[string]any{"name": "Testing", "start": "2026-03-15", "end": "2026-05-15", "progress": 20},
-						map[string]any{"name": "Security", "start": "2026-04-01", "end": "2026-05-30", "progress": 10},
-						map[string]any{"name": "Docs", "start": "2026-04-15", "end": "2026-05-31", "progress": 0},
-						map[string]any{"name": "Training", "start": "2026-05-01", "end": "2026-06-15", "progress": 0},
-						map[string]any{"name": "Deploy", "start": "2026-05-15", "end": "2026-06-15", "progress": 0},
-						map[string]any{"name": "Launch", "start": "2026-06-01", "end": "2026-06-30", "progress": 0},
-					},
-				},
+				Type:   "gantt",
+				Title:  "Project Timeline",
+				Data:   goldenGanttDenseData(),
 				Output: OutputSpec{Preset: "half_16x9"},
 			},
 		},
 		{
 			name: "gantt_thirdwidth_dense",
 			req: &RequestEnvelope{
-				Type:  "gantt",
-				Title: "Project Timeline",
-				Data: map[string]any{
-					"tasks": []any{
-						map[string]any{"name": "Research", "start": "2026-01-01", "end": "2026-01-31", "progress": 100},
-						map[string]any{"name": "Design", "start": "2026-01-15", "end": "2026-02-28", "progress": 80},
-						map[string]any{"name": "Backend", "start": "2026-02-01", "end": "2026-04-15", "progress": 60},
-						map[string]any{"name": "Frontend", "start": "2026-02-15", "end": "2026-04-30", "progress": 40},
-						map[string]any{"name": "Testing", "start": "2026-03-15", "end": "2026-05-15", "progress": 20},
-						map[string]any{"name": "Security", "start": "2026-04-01", "end": "2026-05-30", "progress": 10},
-						map[string]any{"name": "Docs", "start": "2026-04-15", "end": "2026-05-31", "progress": 0},
-						map[string]any{"name": "Training", "start": "2026-05-01", "end": "2026-06-15", "progress": 0},
-						map[string]any{"name": "Deploy", "start": "2026-05-15", "end": "2026-06-15", "progress": 0},
-						map[string]any{"name": "Launch", "start": "2026-06-01", "end": "2026-06-30", "progress": 0},
-					},
-				},
+				Type:   "gantt",
+				Title:  "Project Timeline",
+				Data:   goldenGanttDenseData(),
 				Output: OutputSpec{Preset: "third_16x9"},
 			},
 		},

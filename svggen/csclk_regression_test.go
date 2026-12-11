@@ -10,15 +10,18 @@ import (
 
 // Regression tests for the go-slide-creator-csclk svggen batch.
 
-var csclkTextYRe = regexp.MustCompile(`<t(?:ext|span)[^>]*? y="([0-9.]+)"[^>]*>([^<]*)`)
 var csclkViewBoxRe = regexp.MustCompile(`viewBox="0 0 ([0-9.]+) ([0-9.]+)"`)
 
 func maxTextBaseline(t *testing.T, svg string) (maxY, vbH float64) {
 	t.Helper()
-	for _, m := range csclkTextYRe.FindAllStringSubmatch(svg, -1) {
-		y, _ := strconv.ParseFloat(m[1], 64)
-		if y > maxY {
-			maxY = y
+	for _, el := range ParseSVGTexts(t, svg) {
+		if el.HasY {
+			maxY = max(maxY, el.Y)
+		}
+		for _, span := range el.Tspans {
+			if span.HasY {
+				maxY = max(maxY, span.Y)
+			}
 		}
 	}
 	vb := csclkViewBoxRe.FindStringSubmatch(svg)

@@ -1,20 +1,18 @@
 package svggen
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 )
 
-// polishTextTag returns the opening <text> tag of the element that prints s.
-func polishTextTag(t *testing.T, svg, s string) string {
+// polishText returns the <text> element that prints s.
+func polishText(t *testing.T, svg, s string) SVGTextElement {
 	t.Helper()
-	re := regexp.MustCompile(`<text[^>]*>(?:<tspan[^>]*>)?` + regexp.QuoteMeta(s) + `<`)
-	m := re.FindString(svg)
-	if m == "" {
+	el := FindByContent(ParseSVGTexts(t, svg), s)
+	if el == nil {
 		t.Fatalf("no text element prints %q", s)
 	}
-	return m[:strings.Index(m, ">")+1]
+	return *el
 }
 
 // go-slide-creator-9nk6a: a chart title is an exhibit heading at the left
@@ -40,8 +38,8 @@ func TestChartTitleIsALeftAlignedExhibitHeading(t *testing.T) {
 		}
 		svg := mustRenderSVG(t, req)
 		for _, line := range []string{"Exhibit heading", "Unit line"} {
-			if tag := polishTextTag(t, svg, line); strings.Contains(tag, "text-anchor") {
-				t.Errorf("%s: %q is not left-aligned: %s", typ, line, tag)
+			if el := polishText(t, svg, line); el.Anchor != "" {
+				t.Errorf("%s: %q is not left-aligned: text-anchor=%q", typ, line, el.Anchor)
 			}
 		}
 	}

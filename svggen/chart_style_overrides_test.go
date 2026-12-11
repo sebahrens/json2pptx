@@ -21,14 +21,7 @@ func renderSingleSeriesBar(t *testing.T, overrides *ChartStyleOverrides) string 
 		Output: OutputSpec{Width: 800, Height: 600, Format: "svg"},
 		Style:  StyleSpec{ChartStyle: overrides, ShowValuesSet: true},
 	}
-	out, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
-	if out == nil || out.SVG == nil {
-		t.Fatal("nil SVG")
-	}
-	return string(out.SVG.Content)
+	return mustRenderSVG(t, req)
 }
 
 // TestChartStyleOverrides_SingleSeriesLegend_Default asserts the default

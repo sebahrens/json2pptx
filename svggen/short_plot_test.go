@@ -1,8 +1,6 @@
 package svggen
 
 import (
-	"regexp"
-	"strconv"
 	"testing"
 )
 
@@ -34,7 +32,6 @@ var (
 		map[string]any{"name": "Branch", "values": []any{10.0, 9.0, 8.0, 7.0}},
 		map[string]any{"name": "Other", "values": []any{5.0, 5.0, 4.0, 4.0}},
 	}
-	svgTextRE = regexp.MustCompile(`<text[^>]* y="([-0-9.]+)"[^>]*font-size:([0-9.]+)px`)
 )
 
 func hasCollapsed(findings []Finding) *Finding {
@@ -63,9 +60,11 @@ func TestShortChartKeepsLabelsAndReportsCollapse(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, m := range svgTextRE.FindAllStringSubmatch(string(out.SVG.Content), -1) {
-				y, _ := strconv.ParseFloat(m[1], 64)
-				size, _ := strconv.ParseFloat(m[2], 64)
+			for _, el := range ParseSVGTexts(t, string(out.SVG.Content)) {
+				if !el.HasY || el.FontSize() == 0 {
+					continue
+				}
+				y, size := el.Y, el.FontSize()
 				// A baseline at y draws glyphs up to ~0.75em above it.
 				if top := y - 0.75*size; top < -0.5 {
 					t.Errorf("text at y=%.1f (font %.1f) reaches %.1f above the canvas: clipped", y, size, -top)

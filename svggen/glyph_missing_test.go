@@ -2,7 +2,6 @@ package svggen
 
 import (
 	"math"
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -70,17 +69,20 @@ func TestGlyphMissing_LatinOnlyEmitsNothing(t *testing.T) {
 // first. It must be one tspan holding the whole logical string.
 func TestCJKLabelIsOneTspan(t *testing.T) {
 	doc := mustRender(t, unicodeBarRequest("日本語テキスト", "한국어 텍스트", "中文 mixed Latin"))
-	svg := string(doc.Content)
+	texts := ParseSVGTexts(t, string(doc.Content))
 	for _, label := range []string{"日本語テキスト", "한국어 텍스트", "中文 mixed Latin"} {
-		re := regexp.MustCompile(`<text[^>]*>((?:<tspan[^>]*>[^<]*</tspan>)+)</text>`)
 		found := false
-		for _, m := range re.FindAllStringSubmatch(svg, -1) {
-			if !strings.Contains(stripTags(m[1]), label) {
+		for _, el := range texts {
+			var joined string
+			for _, span := range el.Tspans {
+				joined += span.Content
+			}
+			if !strings.Contains(joined, label) {
 				continue
 			}
 			found = true
-			if n := strings.Count(m[1], "<tspan"); n != 1 {
-				t.Errorf("label %q emitted as %d tspans: %s", label, n, m[1])
+			if n := len(el.Tspans); n != 1 {
+				t.Errorf("label %q emitted as %d tspans: %+v", label, n, el.Tspans)
 			}
 		}
 		if !found {
@@ -128,8 +130,4 @@ func TestMeasureTextEstimatesMissingWideGlyphs(t *testing.T) {
 	if math.Abs(wMixed-(wLatin+2*20)) > 0.5 {
 		t.Errorf("MeasureText(mixed) = %.2f, want %.2f", wMixed, wLatin+40)
 	}
-}
-
-func stripTags(s string) string {
-	return regexp.MustCompile(`<[^>]*>`).ReplaceAllString(s, "")
 }

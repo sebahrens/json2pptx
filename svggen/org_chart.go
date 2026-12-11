@@ -344,15 +344,38 @@ func (oc *OrgChartRenderer) maxBreadthAtDepth(root *layoutNode) int {
 // When the tree is too deep or wide to render legibly even after scaling,
 // scaleToFit prunes leaf-level children to keep nodes at a readable size.
 func (oc *OrgChartRenderer) scaleToFit(root *layoutNode, plotArea Rect) {
-	// Minimum node dimensions below which text becomes illegible. When
-	// projected node sizes fall below these thresholds, the deepest level is
-	// pruned to keep remaining nodes at a readable size.
+	oc.pruneToReadable(root, plotArea)
+	maxDepth := oc.fitSizesToPlot(root, plotArea)
+
+	// Compute adaptive font floors based on tree complexity.
+	maxBreadth := oc.maxBreadthAtDepth(root)
+	oc.setFontFloors(maxDepth * maxBreadth) // depth x breadth: proxy for visual density
+	oc.setLevelFontScales(maxDepth)
+
+	// Breadth-aware gap compression: when a level is very wide, compress
+	// horizontal gaps to give more space to node content. This is applied
+	// as a post-pass after the main scale-to-fit above.
+	if maxBreadth >= 6 {
+		// Compress gaps more aggressively for wider trees.
+		gapScale := math.Max(0.40, 1.0-float64(maxBreadth-5)*0.06)
+		oc.config.HorizontalGap *= gapScale
+		oc.computeSubtreeWidths(root)
+	}
+
+	oc.squeezeToPlot(root, plotArea)
+}
+
+// pruneToReadable removes the deepest level of a deep or wide tree until the
+// boxes it leaves would be drawn at a readable size. Minimum node dimensions
+// below which text becomes illegible: when projected node sizes fall below
+// them, the deepest level is pruned.
+func (oc *OrgChartRenderer) pruneToReadable(root *layoutNode, plotArea Rect) {
 	const pruneMinNodeWidth = 80.0  // threshold for pruning decisions
 	const pruneMinNodeHeight = 40.0 // threshold for pruning decisions
 
-	// Prune deep/wide trees to keep nodes at a readable size. For trees with
-	// 15+ nodes, allow pruning at depth > 1 (i.e., 3-level trees can be pruned).
-	// For smaller trees, only prune at depth > 2 to keep the full structure.
+	// For trees with 18+ nodes, allow pruning at depth > 1 (i.e., 3-level trees
+	// can be pruned). For smaller trees, only prune at depth > 2 to keep the
+	// full structure.
 	totalNodes := oc.countDescendants(root)
 	for {
 		oc.computeSubtreeWidths(root)
@@ -411,7 +434,11 @@ func (oc *OrgChartRenderer) scaleToFit(root *layoutNode, plotArea Rect) {
 		}
 		totalNodes = oc.countDescendants(root)
 	}
+}
 
+// fitSizesToPlot scales node and gap sizes down until the tree fits the plot
+// horizontally and vertically, and returns the depth of the (pruned) tree.
+func (oc *OrgChartRenderer) fitSizesToPlot(root *layoutNode, plotArea Rect) int {
 	// Check horizontal fit. Enforce a minimum node width so text remains
 	// legible (~8 chars at the smallest font size).
 	const absMinNodeWidth = 80.0
@@ -431,13 +458,13 @@ func (oc *OrgChartRenderer) scaleToFit(root *layoutNode, plotArea Rect) {
 		oc.config.NodeHeight *= scale
 		oc.config.VerticalGap *= scale
 	}
+	return maxDepth
+}
 
-	// Compute adaptive font floors based on tree complexity.
-	// For deep/wide trees with small nodes, lower the minimum font size
-	// so text can shrink instead of being severely truncated.
-	maxBreadth := oc.maxBreadthAtDepth(root)
-	complexity := maxDepth * maxBreadth // proxy for visual density
-
+// setFontFloors sets the smallest name and title sizes by tree complexity. For
+// deep or wide trees with small nodes the floors drop toward the builder's
+// minimum so text can shrink instead of being severely truncated.
+func (oc *OrgChartRenderer) setFontFloors(complexity int) {
 	// Default floors use the builder's minimum font size (7pt) for both
 	// name and title text. For complex trees, floors stay at the minimum
 	// rather than dropping below the legibility threshold.
@@ -454,12 +481,14 @@ func (oc *OrgChartRenderer) scaleToFit(root *layoutNode, plotArea Rect) {
 		oc.config.nameFontFloor = math.Max(minNameFloor, floor+2.0-t*2.0)
 		oc.config.titleFontFloor = math.Max(minTitleFloor, floor+1.0-t*1.0)
 	}
+}
 
-	// Compute level-aware font scale factors. Deeper levels get progressively
-	// smaller text. The decay rate adapts to tree depth: shallow trees (2-3
-	// levels) use a gentle decay; deep trees (4+) use a steeper decay so
-	// the deepest nodes have noticeably smaller text and the upper levels
-	// remain prominent.
+// setLevelFontScales computes the level-aware font scale factors. Deeper
+// levels get progressively smaller text. The decay rate adapts to tree depth:
+// shallow trees (2-3 levels) use a gentle decay; deep trees (4+) use a steeper
+// decay so the deepest nodes have noticeably smaller text and the upper levels
+// remain prominent.
+func (oc *OrgChartRenderer) setLevelFontScales(maxDepth int) {
 	oc.config.levelFontScales = make([]float64, maxDepth+1)
 	// decayPerLevel: for 2-level trees use 0.06 (barely noticeable), for 5+
 	// level trees use up to 0.12 for clear visual hierarchy.
@@ -472,40 +501,33 @@ func (oc *OrgChartRenderer) scaleToFit(root *layoutNode, plotArea Rect) {
 		// with a floor at 0.60 to keep text minimally readable.
 		oc.config.levelFontScales[d] = math.Max(0.60, 1.0-float64(d)*decayPerLevel)
 	}
+}
 
-	// Breadth-aware gap compression: when a level is very wide, compress
-	// horizontal gaps to give more space to node content. This is applied
-	// as a post-pass after the main scale-to-fit above.
-	if maxBreadth >= 6 {
-		// Compress gaps more aggressively for wider trees.
-		gapScale := math.Max(0.40, 1.0-float64(maxBreadth-5)*0.06)
-		oc.config.HorizontalGap *= gapScale
-		oc.computeSubtreeWidths(root)
-	}
-
-	// Final safety pass: if subtree still overflows plotArea after all
-	// scaling and gap compression, squeeze gaps further (down to 2pt min)
-	// and reduce node width toward absMinNodeWidth. This prevents nodes
-	// from being positioned outside the SVG boundaries.
+// squeezeToPlot is the final safety pass: if the subtree still overflows the
+// plot after all scaling and gap compression, squeeze gaps further (down to
+// 2pt min) and reduce node width. This prevents nodes from being positioned
+// outside the SVG boundaries.
+func (oc *OrgChartRenderer) squeezeToPlot(root *layoutNode, plotArea Rect) {
 	oc.computeSubtreeWidths(root)
-	if root.subtreeWidth > plotArea.W {
-		const absMinGap = 2.0
-		// First try compressing gaps further.
-		if oc.config.HorizontalGap > absMinGap {
-			ratio := (plotArea.W - oc.leafNodeTotalWidth(root)) /
-				math.Max(1, root.subtreeWidth-oc.leafNodeTotalWidth(root))
-			if ratio > 0 && ratio < 1 {
-				oc.config.HorizontalGap = math.Max(absMinGap, oc.config.HorizontalGap*ratio)
-				oc.computeSubtreeWidths(root)
-			}
-		}
-		// If still overflowing, scale everything proportionally.
-		if root.subtreeWidth > plotArea.W {
-			finalScale := plotArea.W / root.subtreeWidth
-			oc.config.NodeWidth *= finalScale
-			oc.config.HorizontalGap = math.Max(absMinGap, oc.config.HorizontalGap*finalScale)
+	if root.subtreeWidth <= plotArea.W {
+		return
+	}
+	const absMinGap = 2.0
+	// First try compressing gaps further.
+	if oc.config.HorizontalGap > absMinGap {
+		ratio := (plotArea.W - oc.leafNodeTotalWidth(root)) /
+			math.Max(1, root.subtreeWidth-oc.leafNodeTotalWidth(root))
+		if ratio > 0 && ratio < 1 {
+			oc.config.HorizontalGap = math.Max(absMinGap, oc.config.HorizontalGap*ratio)
 			oc.computeSubtreeWidths(root)
 		}
+	}
+	// If still overflowing, scale everything proportionally.
+	if root.subtreeWidth > plotArea.W {
+		finalScale := plotArea.W / root.subtreeWidth
+		oc.config.NodeWidth *= finalScale
+		oc.config.HorizontalGap = math.Max(absMinGap, oc.config.HorizontalGap*finalScale)
+		oc.computeSubtreeWidths(root)
 	}
 }
 
@@ -779,6 +801,17 @@ func (oc *OrgChartRenderer) drawNodes(node *layoutNode) {
 	}
 }
 
+// orgNodeLabel is a node's label after fitting: font sizes and the lines to
+// draw.
+type orgNodeLabel struct {
+	nameFontSize, titleFontSize float64
+	nameText                    string
+	wrapName                    bool
+	nameLines                   [2]string
+	titleText                   string
+	titleLines                  []string
+}
+
 // drawNode draws a single org chart node (box with name and title).
 func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 	b := oc.builder
@@ -807,23 +840,8 @@ func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 		}
 	}
 
-	// Overflow placeholder: a dashed neutral outline, no fill.
 	if node.isOverflow {
-		b.Push()
-		b.SetFillColor(Color{A: 0})
-		b.SetStrokeColor(NeutralInk(style.Palette, tonalRuleShare))
-		b.SetStrokeWidth(1)
-		b.SetDashes(4, 3)
-		oc.drawNodeBox(rect)
-		b.Pop()
-
-		fontSize := math.Max(oc.config.nameFontFloor, math.Min(style.Typography.SizeSmall, nodeW*0.10))
-		b.Push()
-		b.SetFontSize(fontSize)
-		b.SetFontWeight(style.Typography.WeightNormal)
-		b.SetTextColor(diagramMutedInk(style))
-		b.DrawText(node.name, node.x, node.y, TextAlignCenter, TextBaselineMiddle)
-		b.Pop()
+		oc.drawOverflowNode(node, rect)
 		return
 	}
 
@@ -833,6 +851,37 @@ func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 	b.SetStrokeColor(Color{A: 0})
 	oc.drawNodeBox(rect)
 	b.Pop()
+
+	oc.drawNodeLabel(node, oc.fitNodeLabel(node), ink, muted)
+}
+
+// drawOverflowNode draws the placeholder for hidden siblings: a dashed neutral
+// outline, no fill.
+func (oc *OrgChartRenderer) drawOverflowNode(node *layoutNode, rect Rect) {
+	b := oc.builder
+	style := b.StyleGuide()
+	b.Push()
+	b.SetFillColor(Color{A: 0})
+	b.SetStrokeColor(NeutralInk(style.Palette, tonalRuleShare))
+	b.SetStrokeWidth(1)
+	b.SetDashes(4, 3)
+	oc.drawNodeBox(rect)
+	b.Pop()
+
+	fontSize := math.Max(oc.config.nameFontFloor, math.Min(style.Typography.SizeSmall, oc.config.NodeWidth*0.10))
+	b.Push()
+	b.SetFontSize(fontSize)
+	b.SetFontWeight(style.Typography.WeightNormal)
+	b.SetTextColor(diagramMutedInk(style))
+	b.DrawText(node.name, node.x, node.y, TextAlignCenter, TextBaselineMiddle)
+	b.Pop()
+}
+
+// fitNodeLabel fits a node's name and title to its box.
+func (oc *OrgChartRenderer) fitNodeLabel(node *layoutNode) orgNodeLabel {
+	b := oc.builder
+	style := b.StyleGuide()
+	nodeW := oc.config.NodeWidth
 
 	// Tier-depth font scaling: use the pre-computed level font scales from
 	// scaleToFit for adaptive per-level sizing. Falls back to the legacy
@@ -860,41 +909,49 @@ func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 	b.SetFontWeight(style.Typography.WeightBold)
 	nameResult := nameFit.Fit(b, node.name, textMaxW, 0)
 	b.Pop()
-	nameFontSize := nameResult.FontSize
 
-	titleFontSize := titlePreset
-	titleText := ""
-	// A title too long for one line at the floor takes a second line when
-	// the box has the height for it: "Chief Financial Officer" cut to
-	// "Chief Financ…" lost the one word that says what the person does.
-	var titleLines []string
-	if node.title != "" {
-		b.Push()
-		b.SetFontWeight(style.Typography.WeightNormal)
-		b.SetFontSize(oc.config.titleFontFloor)
-		if w, _ := b.MeasureText(node.title); w > textMaxW {
-			lines := fishboneWrap(b, node.title, textMaxW)
-			fits := len(lines) <= orgChartMaxTitleLines &&
-				namePreset*orgLabelLeadingFactor+float64(len(lines))*oc.config.titleFontFloor*orgLabelLeadingFactor <= nodeH*0.92
-			for _, line := range lines {
-				if lw, _ := b.MeasureText(line); lw > textMaxW {
-					fits = false
-				}
-			}
-			if fits {
-				titleLines = lines
-				titleFontSize = oc.config.titleFontFloor
-				titleText = lines[0]
-			}
-		}
-		if titleLines == nil {
-			titleFit := LabelFitStrategy{PreferredSize: titlePreset, MinSize: oc.config.titleFontFloor, MinCharWidth: 5.5}
-			titleResult := titleFit.Fit(b, node.title, textMaxW, 0)
-			titleFontSize = titleResult.FontSize
-			titleText = titleResult.DisplayText
-		}
-		b.Pop()
+	label := orgNodeLabel{nameFontSize: nameResult.FontSize}
+	label.titleFontSize, label.titleText, label.titleLines = oc.fitNodeTitle(node, textMaxW, namePreset, titlePreset)
+	label.nameText, label.wrapName, label.nameLines = oc.fitNodeName(node, textMaxW, label.nameFontSize)
+	return label
+}
+
+// fitNodeTitle fits a node's title. A title too long for one line at the floor
+// takes a second line when the box has the height for it: "Chief Financial
+// Officer" cut to "Chief Financ…" lost the one word that says what the
+// person does.
+func (oc *OrgChartRenderer) fitNodeTitle(node *layoutNode, textMaxW, namePreset, titlePreset float64) (fontSize float64, text string, lines []string) {
+	fontSize = titlePreset
+	if node.title == "" {
+		return fontSize, "", nil
 	}
+	b := oc.builder
+	b.Push()
+	defer b.Pop()
+	b.SetFontWeight(b.StyleGuide().Typography.WeightNormal)
+	b.SetFontSize(oc.config.titleFontFloor)
+	if w, _ := b.MeasureText(node.title); w > textMaxW {
+		wrapped := fishboneWrap(b, node.title, textMaxW)
+		fits := len(wrapped) <= orgChartMaxTitleLines &&
+			namePreset*orgLabelLeadingFactor+float64(len(wrapped))*oc.config.titleFontFloor*orgLabelLeadingFactor <= oc.config.NodeHeight*0.92
+		for _, line := range wrapped {
+			if lw, _ := b.MeasureText(line); lw > textMaxW {
+				fits = false
+			}
+		}
+		if fits {
+			return oc.config.titleFontFloor, wrapped[0], wrapped
+		}
+	}
+	titleFit := LabelFitStrategy{PreferredSize: titlePreset, MinSize: oc.config.titleFontFloor, MinCharWidth: 5.5}
+	titleResult := titleFit.Fit(b, node.title, textMaxW, 0)
+	return titleResult.FontSize, titleResult.DisplayText, nil
+}
+
+// fitNodeName fits a node's name at nameFontSize.
+func (oc *OrgChartRenderer) fitNodeName(node *layoutNode, textMaxW, nameFontSize float64) (nameText string, wrapName bool, nameLines [2]string) {
+	b := oc.builder
+	bold := b.StyleGuide().Typography.WeightBold
 
 	// Smart-abbreviate the name before falling back to hard truncation.
 	// orgFitText tries "Christopher Smith" → "C. Smith" → "C.S." before
@@ -905,20 +962,18 @@ func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 	// fall back to Fit for a pixel-accurate trim.
 	nameLabelFit := LabelFitStrategy{PreferredSize: nameFontSize, MinSize: nameFontSize, MinCharWidth: 5.5}
 	b.Push()
-	b.SetFontWeight(style.Typography.WeightBold)
+	b.SetFontWeight(bold)
 	fittedResult := nameLabelFit.Fit(b, fittedName, textMaxW, 0)
 	b.Pop()
-	nameText := fittedResult.DisplayText
+	nameText = fittedResult.DisplayText
 
 	// Check if wrapping the name into two lines would preserve more text.
 	// We wrap when the name has multiple words and truncation still lost chars.
-	wrapName := false
-	var nameLines [2]string
 	if nameText != node.name && strings.Contains(node.name, " ") {
 		parts := strings.SplitN(node.name, " ", 2)
 		lineFit := LabelFitStrategy{PreferredSize: nameFontSize, MinSize: nameFontSize, MinCharWidth: 5.5}
 		b.Push()
-		b.SetFontWeight(style.Typography.WeightBold)
+		b.SetFontWeight(bold)
 		lineResult1 := lineFit.Fit(b, parts[0], textMaxW, 0)
 		lineResult2 := lineFit.Fit(b, parts[1], textMaxW, 0)
 		b.Pop()
@@ -930,10 +985,18 @@ func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 			nameLines = [2]string{line1, line2}
 		}
 	}
+	return nameText, wrapName, nameLines
+}
+
+// drawNodeLabel draws a fitted label: the name, then the title and the pruned
+// reports line beneath it, the block centred on the node.
+func (oc *OrgChartRenderer) drawNodeLabel(node *layoutNode, l orgNodeLabel, ink, muted Color) {
+	b := oc.builder
+	style := b.StyleGuide()
 
 	// Draw name (primary label)
 	b.Push()
-	b.SetFontSize(nameFontSize)
+	b.SetFontSize(l.nameFontSize)
 	b.SetFontWeight(style.Typography.WeightBold)
 	b.SetTextColor(ink)
 
@@ -943,8 +1006,8 @@ func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 	// The old arithmetic (titleY = nameY + nameFontSize*0.9) left 10.3px between
 	// a 12.1px name and a 10.4px title, whose half-heights sum to 11.3 — so the
 	// glyphs touched in every node (go-slide-creator-s5ur).
-	leading := orgLabelLeading(nameFontSize, titleFontSize)
-	hasTitle := titleText != ""
+	leading := orgLabelLeading(l.nameFontSize, l.titleFontSize)
+	hasTitle := l.titleText != ""
 	// Pruned reports get their own line rather than displacing the real title.
 	reportsText := ""
 	if node.prunedReports > 0 {
@@ -955,10 +1018,10 @@ func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 	// the whole stack stays centred in the node box.
 	secondary := make([]string, 0, 2)
 	switch {
-	case len(titleLines) > 0:
-		secondary = append(secondary, titleLines...)
+	case len(l.titleLines) > 0:
+		secondary = append(secondary, l.titleLines...)
 	case hasTitle:
-		secondary = append(secondary, titleText)
+		secondary = append(secondary, l.titleText)
 	}
 	if reportsText != "" {
 		secondary = append(secondary, reportsText)
@@ -966,17 +1029,17 @@ func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 
 	blockH := float64(len(secondary)) * leading
 	nameLineSpacing := 0.0
-	if wrapName {
-		nameLineSpacing = orgLabelLeading(nameFontSize, nameFontSize)
+	if l.wrapName {
+		nameLineSpacing = orgLabelLeading(l.nameFontSize, l.nameFontSize)
 		blockH += nameLineSpacing
 	}
 	baseY := node.y - blockH/2
 
-	if wrapName {
-		b.DrawText(nameLines[0], node.x, baseY, TextAlignCenter, TextBaselineMiddle)
-		b.DrawText(nameLines[1], node.x, baseY+nameLineSpacing, TextAlignCenter, TextBaselineMiddle)
+	if l.wrapName {
+		b.DrawText(l.nameLines[0], node.x, baseY, TextAlignCenter, TextBaselineMiddle)
+		b.DrawText(l.nameLines[1], node.x, baseY+nameLineSpacing, TextAlignCenter, TextBaselineMiddle)
 	} else {
-		b.DrawText(nameText, node.x, baseY, TextAlignCenter, TextBaselineMiddle)
+		b.DrawText(l.nameText, node.x, baseY, TextAlignCenter, TextBaselineMiddle)
 	}
 	b.Pop()
 
@@ -984,7 +1047,7 @@ func (oc *OrgChartRenderer) drawNode(node *layoutNode) {
 		return
 	}
 	b.Push()
-	b.SetFontSize(titleFontSize)
+	b.SetFontSize(l.titleFontSize)
 	b.SetFontWeight(style.Typography.WeightNormal)
 	b.SetTextColor(muted)
 	y := baseY + nameLineSpacing

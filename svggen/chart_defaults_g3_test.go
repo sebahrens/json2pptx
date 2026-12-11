@@ -15,24 +15,10 @@ type svgTextRun struct {
 	anchor string
 }
 
-var (
-	g3TextRe      = regexp.MustCompile(`(?s)<text([^>]*)>(.*?)</text>`)
-	svgFontSizeRe = regexp.MustCompile(`font-size:([0-9.]+)px`)
-	svgAnchorRe   = regexp.MustCompile(`text-anchor="([a-z]+)"`)
-	g3TagRe       = regexp.MustCompile(`<[^>]+>`)
-)
-
 func g3TextRuns(svg string) []svgTextRun {
 	var out []svgTextRun
-	for _, m := range g3TextRe.FindAllStringSubmatch(svg, -1) {
-		run := svgTextRun{text: strings.TrimSpace(g3TagRe.ReplaceAllString(m[2], ""))}
-		if s := svgFontSizeRe.FindStringSubmatch(m[1]); s != nil {
-			run.sizePx, _ = strconv.ParseFloat(s[1], 64)
-		}
-		if a := svgAnchorRe.FindStringSubmatch(m[1]); a != nil {
-			run.anchor = a[1]
-		}
-		out = append(out, run)
+	for _, el := range parseSVGTexts(svg) {
+		out = append(out, svgTextRun{text: el.Content, sizePx: el.FontSize(), anchor: el.Anchor})
 	}
 	return out
 }

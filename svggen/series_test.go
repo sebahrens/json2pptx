@@ -128,14 +128,7 @@ func TestBarSeriesWithValues(t *testing.T) {
 
 	bs.DrawCategorical(points, xScale, yScale, 250)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestBarSeriesHorizontal(t *testing.T) {
@@ -190,14 +183,7 @@ func TestBarSeriesWithRoundedCorners(t *testing.T) {
 
 	bs.DrawCategorical(points, xScale, yScale, 250)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestBarSeriesEmptyPoints(t *testing.T) {
@@ -266,14 +252,7 @@ func TestLineSeriesDrawCategorical(t *testing.T) {
 
 	ls.DrawCategorical(points, xScale, yScale, 250)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLineSeriesDrawLinear(t *testing.T) {
@@ -299,14 +278,7 @@ func TestLineSeriesDrawLinear(t *testing.T) {
 
 	ls.DrawLinear(points, xScale, yScale, 250)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLineSeriesWithAreaFill(t *testing.T) {
@@ -335,14 +307,7 @@ func TestLineSeriesWithAreaFill(t *testing.T) {
 
 	ls.DrawLinear(points, xScale, yScale, 250)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 // TestLineSeriesAreaFillNoBaselineStroke verifies that the area fill path does
@@ -421,14 +386,7 @@ func TestLineSeriesSmooth(t *testing.T) {
 
 	ls.DrawLinear(points, xScale, yScale, 250)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLineSeriesMarkerShapes(t *testing.T) {
@@ -499,14 +457,7 @@ func TestLineSeriesDashed(t *testing.T) {
 
 	ls.DrawLinear(points, xScale, yScale, 250)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLineSeriesSinglePoint(t *testing.T) {
@@ -529,14 +480,7 @@ func TestLineSeriesSinglePoint(t *testing.T) {
 
 	ls.DrawLinear(points, xScale, yScale, 250)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLineSeriesDensePointsSuppressMarkerHalos(t *testing.T) {
@@ -597,14 +541,7 @@ func TestLineSeriesWithValueLabels(t *testing.T) {
 
 	ls.DrawLinear(points, xScale, yScale, 250)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 // =============================================================================
@@ -625,9 +562,15 @@ func TestDefaultPointSeriesConfig(t *testing.T) {
 	}
 }
 
-func TestPointSeriesDrawLinear(t *testing.T) {
+// drawPointSeries draws points with a PointSeries configured by configure over
+// the 400x300 test frame and fails the test unless it renders non-empty SVG.
+func drawPointSeries(t *testing.T, configure func(*PointSeriesConfig), points []DataPoint) {
+	t.Helper()
 	b := NewSVGBuilder(400, 300)
 	config := DefaultPointSeriesConfig()
+	if configure != nil {
+		configure(&config)
+	}
 
 	ps := NewPointSeries(b, config)
 
@@ -637,127 +580,56 @@ func TestPointSeriesDrawLinear(t *testing.T) {
 	yScale := NewLinearScale(0, 100)
 	yScale.SetRangeLinear(250, 50)
 
-	points := []DataPoint{
+	ps.DrawLinear(points, xScale, yScale)
+
+	requireNonEmptySVG(t, b)
+}
+
+func TestPointSeriesDrawLinear(t *testing.T) {
+	drawPointSeries(t, nil, []DataPoint{
 		{X: 10, Y: 20},
 		{X: 25, Y: 45},
 		{X: 40, Y: 35},
 		{X: 55, Y: 60},
 		{X: 70, Y: 50},
 		{X: 85, Y: 75},
-	}
-
-	ps.DrawLinear(points, xScale, yScale)
-
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	})
 }
 
 func TestPointSeriesWithLabels(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultPointSeriesConfig()
-	config.ShowLabels = true
-	config.LabelOffset = 10
-
-	ps := NewPointSeries(b, config)
-
-	xScale := NewLinearScale(0, 100)
-	xScale.SetRangeLinear(50, 350)
-
-	yScale := NewLinearScale(0, 100)
-	yScale.SetRangeLinear(250, 50)
-
-	points := []DataPoint{
+	drawPointSeries(t, func(c *PointSeriesConfig) {
+		c.ShowLabels = true
+		c.LabelOffset = 10
+	}, []DataPoint{
 		{X: 20, Y: 30, Label: "Point A"},
 		{X: 50, Y: 60, Label: "Point B"},
 		{X: 80, Y: 45, Label: "Point C"},
-	}
+	})
+}
 
-	ps.DrawLinear(points, xScale, yScale)
-
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
+// valuedPoints are three points whose Value drives a size or colour scale.
+func valuedPoints() []DataPoint {
+	return []DataPoint{
+		{X: 20, Y: 30, Value: 10},
+		{X: 50, Y: 60, Value: 50},
+		{X: 80, Y: 45, Value: 90},
 	}
 }
 
 func TestPointSeriesVariableSize(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultPointSeriesConfig()
-
-	// Create a size scale
-	sizeScale := NewLinearScale(0, 100)
-	sizeScale.SetRangeLinear(0, 1)
-	config.SizeScale = sizeScale
-
-	ps := NewPointSeries(b, config)
-
-	xScale := NewLinearScale(0, 100)
-	xScale.SetRangeLinear(50, 350)
-
-	yScale := NewLinearScale(0, 100)
-	yScale.SetRangeLinear(250, 50)
-
-	points := []DataPoint{
-		{X: 20, Y: 30, Value: 10},
-		{X: 50, Y: 60, Value: 50},
-		{X: 80, Y: 45, Value: 90},
-	}
-
-	ps.DrawLinear(points, xScale, yScale)
-
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	drawPointSeries(t, func(c *PointSeriesConfig) {
+		sizeScale := NewLinearScale(0, 100)
+		sizeScale.SetRangeLinear(0, 1)
+		c.SizeScale = sizeScale
+	}, valuedPoints())
 }
 
 func TestPointSeriesVariableColor(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultPointSeriesConfig()
-
-	// Create a color scale
-	colorScale := NewLinearScale(0, 100)
-	colorScale.SetRangeLinear(0, 1)
-	config.ColorScale = colorScale
-
-	ps := NewPointSeries(b, config)
-
-	xScale := NewLinearScale(0, 100)
-	xScale.SetRangeLinear(50, 350)
-
-	yScale := NewLinearScale(0, 100)
-	yScale.SetRangeLinear(250, 50)
-
-	points := []DataPoint{
-		{X: 20, Y: 30, Value: 10},
-		{X: 50, Y: 60, Value: 50},
-		{X: 80, Y: 45, Value: 90},
-	}
-
-	ps.DrawLinear(points, xScale, yScale)
-
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	drawPointSeries(t, func(c *PointSeriesConfig) {
+		colorScale := NewLinearScale(0, 100)
+		colorScale.SetRangeLinear(0, 1)
+		c.ColorScale = colorScale
+	}, valuedPoints())
 }
 
 func TestPointSeriesMarkerShapes(t *testing.T) {
@@ -771,33 +643,10 @@ func TestPointSeriesMarkerShapes(t *testing.T) {
 
 	for _, shape := range shapes {
 		t.Run(markerShapeName(shape), func(t *testing.T) {
-			b := NewSVGBuilder(400, 300)
-			config := DefaultPointSeriesConfig()
-			config.Shape = shape
-
-			ps := NewPointSeries(b, config)
-
-			xScale := NewLinearScale(0, 100)
-			xScale.SetRangeLinear(50, 350)
-
-			yScale := NewLinearScale(0, 100)
-			yScale.SetRangeLinear(250, 50)
-
-			points := []DataPoint{
+			drawPointSeries(t, func(c *PointSeriesConfig) { c.Shape = shape }, []DataPoint{
 				{X: 30, Y: 40},
 				{X: 60, Y: 70},
-			}
-
-			ps.DrawLinear(points, xScale, yScale)
-
-			doc, err := b.Render()
-			if err != nil {
-				t.Fatalf("Failed to render SVG: %v", err)
-			}
-
-			if len(doc.Content) == 0 {
-				t.Error("Expected non-empty SVG content")
-			}
+			})
 		})
 	}
 }
@@ -890,14 +739,7 @@ func TestArcSeriesDonutChart(t *testing.T) {
 
 	as.Draw(slices)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestArcSeriesExploded(t *testing.T) {
@@ -917,14 +759,7 @@ func TestArcSeriesExploded(t *testing.T) {
 
 	as.Draw(slices)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestArcSeriesWithCustomColors(t *testing.T) {
@@ -948,14 +783,7 @@ func TestArcSeriesWithCustomColors(t *testing.T) {
 
 	as.Draw(slices)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestArcSeriesWithSliceColors(t *testing.T) {
@@ -972,14 +800,7 @@ func TestArcSeriesWithSliceColors(t *testing.T) {
 
 	as.Draw(slices)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestArcSeriesLabelPositions(t *testing.T) {
@@ -1066,14 +887,7 @@ func TestArcSeriesSmallSlices(t *testing.T) {
 
 	as.Draw(slices)
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 // =============================================================================

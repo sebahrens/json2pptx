@@ -86,24 +86,7 @@ func TestTreemapChart_Draw(t *testing.T) {
 			config.ShowValueLabels = true
 
 			chart := NewTreemapChart(builder, config)
-			err := chart.Draw(tt.data)
-
-			if (err != nil) != tt.wantErr {
-				t.Errorf("TreemapChart.Draw() error = %v, wantErr %v", err, tt.wantErr)
-				return
-			}
-
-			if !tt.wantErr {
-				doc, err := builder.Render()
-				if err != nil {
-					t.Errorf("Failed to render SVG: %v", err)
-					return
-				}
-
-				if doc == nil || len(doc.Content) == 0 {
-					t.Error("Expected non-empty SVG document")
-				}
-			}
+			checkDrawRenders(t, builder, func() error { return chart.Draw(tt.data) }, tt.wantErr)
 		})
 	}
 }
@@ -163,11 +146,7 @@ func TestTreemapNode_TotalValue(t *testing.T) {
 func TestTreemapDiagram_Validate(t *testing.T) {
 	diagram := &TreemapDiagram{NewBaseDiagram("treemap_chart")}
 
-	tests := []struct {
-		name    string
-		req     *RequestEnvelope
-		wantErr bool
-	}{
+	tests := []validateCase{
 		{
 			name: "valid with nodes",
 			req: &RequestEnvelope{
@@ -212,14 +191,7 @@ func TestTreemapDiagram_Validate(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := diagram.Validate(tt.req)
-			if (err != nil) != tt.wantErr {
-				t.Errorf("TreemapDiagram.Validate() error = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
-	}
+	runValidateCases(t, diagram, tests)
 }
 
 func TestTreemapDiagram_Render(t *testing.T) {
@@ -240,18 +212,8 @@ func TestTreemapDiagram_Render(t *testing.T) {
 		Style:  StyleSpec{ShowValues: true},
 	}
 
-	doc, err := diagram.Render(req)
-	if err != nil {
-		t.Fatalf("TreemapDiagram.Render() error = %v", err)
-	}
-
-	if doc == nil {
-		t.Fatal("Expected non-nil SVG document")
-	}
-
-	if doc.Width != 1067 || doc.Height != 800 {
-		t.Errorf("Expected dimensions 1067x800 (800x600pt in CSS pixels), got %vx%v", doc.Width, doc.Height)
-	}
+	// 800x600pt in CSS pixels.
+	checkRenderedSize(t, diagram, req, 1067, 800)
 }
 
 func TestTreemapDiagram_Render_LabelValuePoints(t *testing.T) {
