@@ -1323,7 +1323,7 @@ func TestCardGrid_OpenHeadingsShareARule(t *testing.T) {
 		}
 		lines := measuredLines(para.Content, ctx.Theme.BodyFont, para.Bold, para.Size, textW)
 		maxLines, minLines = max(maxLines, lines), min(minLines, lines)
-		if h := shapeTextHeightPt(ctx.Theme.BodyFont, cell.Shape.Text, textW); h > tallest {
+		if h := legacyShapeTextHeightPt(ctx.Theme.BodyFont, cell.Shape.Text, textW); h > tallest {
 			tallest = h
 		}
 	}

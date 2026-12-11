@@ -437,7 +437,7 @@ func (hd *heroDetail) measure(ctx ExpandContext, v *HeroDetailValues, ovr *HeroD
 	// The fit is judged against the conservative sizing area (the layout's
 	// own area when known).
 	_, availH := sizingAreaPt(ctx)
-	heroH := shapeTextHeightPt(font, heroCell.Shape.Text, contentW-2*defaultShapeInsetLRPt)
+	heroH := legacyShapeTextHeightPt(font, heroCell.Shape.Text, contentW-2*defaultShapeInsetLRPt)
 	plan := heroDetailPlan{hero: heroCell, rowGap: rowGap, avail: availH}
 	plan.heroNeed = rowTextNeedPt(ctx.themeFonts(), heroCell.Shape.Text, contentW)
 	plan.heroMax = math.Max(math.Round(math.Min(heroH+2*defaultShapeInsetTBPt+cardPadPt, contentH*heroDetailHeroSharePct/100)), plan.heroNeed)
@@ -466,7 +466,7 @@ func (hd *heroDetail) measure(ctx ExpandContext, v *HeroDetailValues, ovr *HeroD
 	textHs := make([]float64, len(detailCells))
 	cardH := 0.0
 	for i, dc := range detailCells {
-		textHs[i] = shapeTextHeightPt(font, dc.Shape.Text, textW)
+		textHs[i] = legacyShapeTextHeightPt(font, dc.Shape.Text, textW)
 		cardH = math.Max(cardH, contentCardHeightPt(textHs[i], cardW, dc.Shape.Icon != nil))
 		need := rowTextNeedPt(ctx.themeFonts(), dc.Shape.Text, cardW)
 		if dc.Shape.Icon != nil {

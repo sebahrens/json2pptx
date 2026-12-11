@@ -242,7 +242,7 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid bbd59ea155fe509a warnings=[]
 overrides.semantic_accent/enum-negative	validate=ok expand=grid bbd59ea155fe509a warnings=[]
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid bbd59ea155fe509a warnings=[]
-cell-expand.all[0]	validate=ok expand=grid a5137865cbd9b26b warnings=[]
+cell-expand.all[0]	validate=ok expand=grid f010e267d4f9efb2 warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 2bd2d05a0b3bf2c5 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid 8f4e620a2823597d warnings=[]
 cell-expand.all[3]	validate=ok expand=grid 91c2d0488ee47014 warnings=[]

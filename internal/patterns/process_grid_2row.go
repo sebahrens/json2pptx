@@ -559,7 +559,7 @@ func buildProcessGrid2RowHeaderRow(ctx ExpandContext, headers []string, accent s
 	// Leading empty cell over the row-label column, then one per header.
 	cells := []*jsonschema.GridCellInput{{}}
 	for _, header := range headers {
-		h = math.Max(h, textBlockHeightPt(ctx.Theme.BodyFont, textW*processGrid2RowMeasureSafety, textParagraph{text: header, size: size, bold: true}))
+		h = math.Max(h, sizedTextHeightPt(ctx.Theme.BodyFont, textW*processGrid2RowMeasureSafety, textParagraph{text: header, size: size, bold: true}))
 		cells = append(cells, &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
@@ -584,7 +584,7 @@ func buildProcessGrid2RowOutcomeRow(ctx ExpandContext, outcomes []string, accent
 	// Leading empty cell under the row-label column, then one per outcome.
 	cells := []*jsonschema.GridCellInput{{}}
 	for _, outcome := range outcomes {
-		h = math.Max(h, textBlockHeightPt(ctx.Theme.BodyFont, (textW-8)*processGrid2RowMeasureSafety, textParagraph{text: outcome, size: size, bold: true}))
+		h = math.Max(h, sizedTextHeightPt(ctx.Theme.BodyFont, (textW-8)*processGrid2RowMeasureSafety, textParagraph{text: outcome, size: size, bold: true}))
 		cells = append(cells, &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry:    "roundRect",

@@ -160,7 +160,7 @@ func (c *consultingCanvas) shape(x, y, w, h float64, geometry, fill string, text
 }
 func (c *consultingCanvas) text(x, y, w, h float64, lines []textPara) error {
 	raw := textOf("l", "ctr", lines...)
-	need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
+	need := legacyShapeTextHeightPt(c.ctx.Theme.BodyFont, raw, w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
 	if need > h+.1 {
 		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
 	}
