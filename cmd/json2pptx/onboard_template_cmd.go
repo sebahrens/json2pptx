@@ -1,0 +1,275 @@
+package main
+
+import (
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/layoutpreview"
+	"github.com/sebahrens/json2pptx/internal/onboard"
+	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
+
+// onboardSidecarName is the reviewable draft written under --out.
+const onboardSidecarName = "layout_hints.draft.json"
+
+// onboardOptions configures one onboard-template run.
+type onboardOptions struct {
+	TemplatePath string
+	OutDir       string
+	Apply        bool
+	Check        bool
+	NoPreview    bool
+	DPI          int
+	JSON         bool
+}
+
+// onboardResult is the JSON shape of a run.
+type onboardResult struct {
+	Template     string               `json:"template"`
+	Layouts      int                  `json:"layouts"`
+	Proposed     int                  `json:"proposed"`
+	Merged       int                  `json:"merged"`
+	KeptReviewed int                  `json:"kept_reviewed"`
+	NeedsReview  int                  `json:"needs_review"`
+	Unclassified []onboard.ReviewItem `json:"unclassified,omitempty"`
+	Review       []onboard.ReviewItem `json:"review,omitempty"`
+	Drift        onboard.Drift        `json:"drift"`
+	Sidecar      string               `json:"sidecar,omitempty"`
+	ContactSheet string               `json:"contact_sheet,omitempty"`
+	Previews     int                  `json:"previews_rendered"`
+	PreviewNote  string               `json:"preview_note,omitempty"`
+	Applied      bool                 `json:"applied"`
+	Check        *onboard.CheckResult `json:"check,omitempty"`
+}
+
+func runOnboardTemplate() error {
+	fs := flag.NewFlagSet("onboard-template", flag.ContinueOnError)
+	var o onboardOptions
+	fs.StringVar(&o.OutDir, "out", "./onboarding", "Output directory for the draft sidecar and the contact sheet")
+	fs.BoolVar(&o.Apply, "apply", false, "Embed the reviewed draft into the template's metadata part (ppt/go-slide-creator-metadata.json), in place")
+	apply2 := fs.Bool("write", false, "Alias of --apply")
+	fs.BoolVar(&o.Check, "check", false, "Write nothing; exit non-zero when the template has layouts its embedded catalog does not describe")
+	fs.BoolVar(&o.NoPreview, "no-preview", false, "Skip the LibreOffice render; the contact sheet is wireframes only")
+	fs.IntVar(&o.DPI, "dpi", 72, "DPI of the preview render")
+	fs.BoolVar(&o.JSON, "json", false, "Output the run summary as JSON")
+	fs.Usage = cliDefaultUsage(fs, "onboard-template [options] <template.pptx>",
+		"Draft the layout_hints catalog of a template (aliases, families, variants, slot labels, selection) and render a labelled contact sheet for review. "+
+			"Nothing in the template changes unless --apply is given; entries marked \"reviewed\": true in <out>/"+onboardSidecarName+" are kept on every re-run.")
+	if err := cliParse(fs, os.Args[1:]); err != nil {
+		return err
+	}
+	if fs.NArg() != 1 {
+		fs.Usage()
+		return cliMissingArg("onboard-template: exactly one <template.pptx> argument is required")
+	}
+	o.TemplatePath = fs.Arg(0)
+	o.Apply = o.Apply || *apply2
+	if o.Check && o.Apply {
+		return cliInvalidArg("onboard-template: --check writes nothing and cannot be combined with --apply")
+	}
+	return runOnboard(o, os.Stdout)
+}
+
+// runOnboard is the testable core of the command.
+func runOnboard(o onboardOptions, stdout io.Writer) error {
+	reader, err := template.OpenTemplate(o.TemplatePath)
+	if err != nil {
+		return fmt.Errorf("failed to open template: %w", err)
+	}
+	defer func() { _ = reader.Close() }()
+	layouts, err := template.ParseLayouts(reader)
+	if err != nil {
+		return fmt.Errorf("parse template layouts: %w", err)
+	}
+	// The authored shape names label the slots; the normalizer then renames
+	// the layouts' placeholders to their canonical ids in place.
+	authored := map[string][]string{}
+	for _, l := range layouts {
+		for _, p := range l.Placeholders {
+			authored[l.ID] = append(authored[l.ID], p.ID)
+		}
+	}
+	if _, err := template.NormalizeLayoutFiles(reader, layouts); err != nil {
+		return fmt.Errorf("normalize layouts: %w", err)
+	}
+	md, mdErr := template.ParseMetadata(reader)
+	if mdErr != nil {
+		fmt.Fprintf(os.Stderr, "warning: existing metadata is unreadable and ignored: %v\n", mdErr)
+		md = nil
+	}
+
+	res := onboardResult{Template: o.TemplatePath, Layouts: len(layouts)}
+	if o.Check {
+		c := onboard.Check(layouts, md)
+		res.Check = &c
+		if err := printOnboard(stdout, o, &res, nil); err != nil {
+			return err
+		}
+		if !c.OK() {
+			return fmt.Errorf("onboard-template --check: the catalog describes %d of %d layouts (%d undescribed, %d stale keys); run onboard-template and review the draft",
+				len(layouts)-len(c.Undescribed), len(layouts), len(c.Undescribed), len(c.StaleKeys))
+		}
+		return nil
+	}
+
+	if err := os.MkdirAll(o.OutDir, 0o755); err != nil { //nolint:gosec // review artefacts
+		return fmt.Errorf("create %s: %w", o.OutDir, err)
+	}
+	sidecar := filepath.Join(o.OutDir, onboardSidecarName)
+	prev, err := onboard.ReadSidecar(sidecar)
+	if err != nil {
+		return err
+	}
+	draft := onboard.Build(onboard.Input{
+		Template: filepath.Base(o.TemplatePath), Layouts: layouts, AuthoredNames: authored, Embedded: md, Previous: prev,
+	})
+	if err := onboard.WriteSidecar(sidecar, draft); err != nil {
+		return fmt.Errorf("write %s: %w", sidecar, err)
+	}
+	res.Sidecar = sidecar
+	for _, e := range draft.Entries {
+		switch e.Status {
+		case onboard.StatusKept:
+			res.KeptReviewed++
+		case onboard.StatusMerged:
+			res.Merged++
+		default:
+			res.Proposed++
+		}
+	}
+	res.Drift, res.Unclassified, res.Review = draft.Drift, draft.Unclassified, draft.Review
+	res.NeedsReview = len(draft.Review) + len(draft.Unclassified)
+
+	w, h := template.ParseSlideDimensions(reader)
+	sheet := onboard.Sheet{Draft: draft, Layouts: layouts, SlideW: w, SlideH: h, Previews: map[string]string{}, PreviewFailed: map[string]string{}}
+	sheetDir := filepath.Join(o.OutDir, "contact-sheet")
+	if err := os.MkdirAll(filepath.Join(sheetDir, "previews"), 0o755); err != nil { //nolint:gosec // review artefacts
+		return err
+	}
+	res.Previews, res.PreviewNote = renderOnboardPreviews(reader, o, w, h, sheetDir, &sheet)
+	sheet.Note = res.PreviewNote
+	for _, f := range []struct{ name, body string }{{"index.html", sheet.HTML()}, {"index.md", sheet.Markdown()}} {
+		if err := os.WriteFile(filepath.Join(sheetDir, f.name), []byte(f.body), 0o644); err != nil { //nolint:gosec // review artefact
+			return err
+		}
+	}
+	res.ContactSheet = filepath.Join(sheetDir, "index.html")
+
+	if o.Apply {
+		if err := onboard.EmbedHints(o.TemplatePath, o.TemplatePath, draft.LayoutHints); err != nil {
+			return fmt.Errorf("apply: %w", err)
+		}
+		rr, err := template.OpenTemplate(o.TemplatePath)
+		if err != nil {
+			return fmt.Errorf("apply: reopen template: %w", err)
+		}
+		v := template.ValidateTemplateMetadata(rr, false)
+		_ = rr.Close()
+		if !v.Valid {
+			return fmt.Errorf("apply: the embedded catalog fails metadata validation: %s", strings.Join(v.AllIssues(), "; "))
+		}
+		res.Applied = true
+	}
+	return printOnboard(stdout, o, &res, draft)
+}
+
+// renderOnboardPreviews renders every layout through the layout preview
+// renderer and copies the PNGs next to the sheet. It never fails the run: a
+// missing renderer or a layout that cannot render only changes the sheet.
+func renderOnboardPreviews(reader *template.Reader, o onboardOptions, w, h int64, sheetDir string, sheet *onboard.Sheet) (int, string) {
+	if o.NoPreview {
+		return 0, "Previews were skipped (--no-preview): the sheet shows slot wireframes only."
+	}
+	layouts, err := template.ParseLayouts(reader)
+	if err != nil {
+		return 0, "Previews skipped: " + err.Error()
+	}
+	analysis := &types.TemplateAnalysis{
+		TemplatePath: o.TemplatePath, Hash: reader.Hash(), Layouts: layouts, Theme: template.ParseTheme(reader),
+		SlideWidth: w, SlideHeight: h, AspectRatio: template.AspectRatio(w, h),
+	}
+	res, err := layoutpreview.Generate(o.TemplatePath, analysis, &layoutpreview.Options{DPI: o.DPI})
+	switch {
+	case err != nil:
+		return 0, "Previews could not be rendered (" + err.Error() + "): the sheet shows slot wireframes only."
+	case res == nil:
+		return 0, "LibreOffice and ImageMagick are required for rendered previews and were not found: the sheet shows slot wireframes only."
+	}
+	n := 0
+	for id, src := range res.Paths {
+		data, rerr := os.ReadFile(src) //nolint:gosec // path from the layoutpreview cache
+		if rerr != nil {
+			continue
+		}
+		rel := filepath.Join("previews", id+".png")
+		if werr := os.WriteFile(filepath.Join(sheetDir, rel), data, 0o644); werr == nil { //nolint:gosec // review artefact
+			sheet.Previews[id] = filepath.ToSlash(rel)
+			n++
+		}
+	}
+	for _, f := range res.Failed {
+		sheet.PreviewFailed[f.LayoutID] = f.Reason
+	}
+	note := ""
+	if len(res.Failed) > 0 {
+		note = fmt.Sprintf("%d layout(s) could not be rendered; they show slot wireframes only.", len(res.Failed))
+	}
+	return n, note
+}
+
+func printOnboard(w io.Writer, o onboardOptions, res *onboardResult, _ *onboard.Draft) error {
+	if o.JSON {
+		return fprintJSONIndent(w, res)
+	}
+	var b strings.Builder
+	if res.Check != nil {
+		fmt.Fprintf(&b, "%s: %d layouts, %d undescribed, %d stale catalog keys\n", res.Template, res.Layouts, len(res.Check.Undescribed), len(res.Check.StaleKeys))
+		for _, u := range res.Check.Undescribed {
+			fmt.Fprintf(&b, "  undescribed: %s\n", u)
+		}
+		for _, k := range res.Check.StaleKeys {
+			fmt.Fprintf(&b, "  stale key: %s\n", k)
+		}
+		_, err := io.WriteString(w, b.String())
+		return err
+	}
+	fmt.Fprintf(&b, "%s: %d layouts drafted (%d proposed, %d merged, %d kept as reviewed)\n", res.Template, res.Layouts, res.Proposed, res.Merged, res.KeptReviewed)
+	fmt.Fprintf(&b, "  draft:         %s\n  contact sheet: %s (%d previews rendered)\n", res.Sidecar, res.ContactSheet, res.Previews)
+	if res.PreviewNote != "" {
+		fmt.Fprintf(&b, "  note: %s\n", res.PreviewNote)
+	}
+	if !res.Drift.Empty() {
+		fmt.Fprintf(&b, "  drift since the last run: %d added, %d removed, %d changed\n", len(res.Drift.Added), len(res.Drift.Removed), len(res.Drift.Changed))
+		for _, kv := range []struct {
+			n string
+			v []string
+		}{{"added", res.Drift.Added}, {"removed", res.Drift.Removed}, {"changed", res.Drift.Changed}} {
+			sort.Strings(kv.v)
+			for _, v := range kv.v {
+				fmt.Fprintf(&b, "    %s: %s\n", kv.n, v)
+			}
+		}
+	}
+	if len(res.Unclassified) > 0 {
+		fmt.Fprintf(&b, "  unclassified (%d):\n", len(res.Unclassified))
+		for _, u := range res.Unclassified {
+			fmt.Fprintf(&b, "    %s %q\n", u.LayoutID, u.Name)
+		}
+	}
+	if len(res.Review) > 0 {
+		fmt.Fprintf(&b, "  to review (%d); see the sheet and %s\n", len(res.Review), onboardSidecarName)
+	}
+	if res.Applied {
+		fmt.Fprintf(&b, "  applied: layout_hints embedded in %s and validated\n", res.Template)
+	} else {
+		fmt.Fprintf(&b, "  review the sheet, mark entries \"reviewed\": true, then re-run with --apply\n")
+	}
+	_, err := io.WriteString(w, b.String())
+	return err
+}

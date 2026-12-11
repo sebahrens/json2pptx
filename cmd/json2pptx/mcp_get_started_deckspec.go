@@ -168,6 +168,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 			"CONTAINMENT: template_path is resolved against base_dir (the server's CWD when omitted) and must stay inside it after ~/$ENV expansion and symlink evaluation; a path outside it is refused with INVALID_PATH.",
 			"PERMANENT INSTALL: copying the .pptx into runtime.templates_dir (in this response) registers it live, addressable by file name without .pptx.",
 			"A template missing a canonical family still renders — those slides take the layout their slide type selects — but the deck loses that family's design.",
+			"MANY LAYOUTS (about 20 or more): do not hand-write layout_hints. Run `json2pptx onboard-template <template.pptx> --out onboarding` (CLI, needs filesystem access): it drafts aliases, families, variants, slot labels and a selection policy per layout into onboarding/layout_hints.draft.json and renders a labelled contact sheet (onboarding/contact-sheet/index.html). Review it, set \"reviewed\": true on the entries you checked (re-runs keep them), then re-run with --apply to embed the catalog; `--check` exits non-zero when the template has layouts the catalog does not describe.",
 		}
 		return nil, seq, notes, nil, true
 	}

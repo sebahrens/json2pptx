@@ -75,6 +75,7 @@ func cliConventions() map[string]cliConvention {
 		"validate-stencils": {Positional: true, JSONFlag: "json"},
 		"template-check":    {Positional: true, JSONFlag: "json"},
 		"examine-template":  {Positional: true},
+		"onboard-template":  {Positional: true, JSONFlag: "json"},
 		"validate-output":   {Positional: true, JSONFlag: "json"},
 		"patterns list":     {JSONFlag: "json"},
 		"patterns show":     {Positional: true, JSONFlag: "json"},

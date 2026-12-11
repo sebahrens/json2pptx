@@ -319,8 +319,22 @@ Without grid metadata — every bundled template today — the scale is exactly 
 | `slots` | `{name: {idx, role?, max_chars?}}`: names the placeholder with that OOXML `idx`. The name works as `placeholder_id` on the layout (validate and generate); `idx` must exist on the layout and names and idx values are unique. |
 | `family`, `variant_of`, `variant` | Groups layouts that are colour / photo / count variants of one base. `variant_of` takes an alias, a `slideLayoutN` id or a display name of the base (no cycles, no family without a base). `variant` is descriptive: `tone` light / dark, `image` none / left / right / full, `count`. |
 | `selection` | `auto`, `explicit-only` or `never`. Default `auto` for a base layout and `explicit-only` for a layout with `variant_of`. Anything but `auto` keeps the layout out of auto selection and canonical resolution; it is used only when addressed by `layout_id`. A variant that sets `selection: "auto"` competes in auto selection but a canonical id and equal scores still prefer the base, then the lowest layout number. |
+| `reviewed` | `true` marks an entry a person checked: `onboard-template` keeps it verbatim on every re-run. No effect on layout resolution. |
 
 Equal selection scores and equal canonical candidates resolve to the lowest `slideLayoutN`, never to archive order.
+
+#### Onboarding a template
+
+Nobody hand-writes `layout_hints` for 50-90 layouts; `json2pptx onboard-template <template.pptx> --out onboarding` drafts them and renders a contact sheet to review. It never modifies the template unless `--apply` is given.
+
+| Output | Content |
+|--------|---------|
+| `onboarding/layout_hints.draft.json` | The sidecar: `layout_hints` (one entry per layout), `entries` (per layout: key, name, structural `signature`, canonical `role`, `confidence` 0-1, `status`), `families`, `review` (low confidence, base/variant doubts, alias collisions), `unclassified` (no canonical role and no structural tag: described by nobody, never guessed) and `drift`. |
+| `onboarding/contact-sheet/index.html`, `index.md` | Every layout grouped by family and role: the rendered preview (LibreOffice + ImageMagick, via the layout preview renderer) with each slot outlined and labelled `slot name · idx N · placeholder id`, confidence, alias, variant and selection. Layouts that fail to render and a missing renderer are reported on the sheet; the run never aborts for one layout, and without a renderer the sheet shows slot wireframes only. |
+
+What is drafted per layout: an `aliases` slug of the display name (omitted when it would collide with a canonical id, a role name, a generated id or another alias), a `kind` only from non-canonical words (a kind equal to a canonical id would outrank every other candidate, so the draft never changes selection by itself), a one-line `intended_use`, `slots` named from the authored shape names with their `idx`, role and measured `max_chars`, and `family` / `variant_of` / `variant` / `selection` for layouts whose display names share a stem once tone, colour, version and trailing-number words are removed ("Content", "Content Dark", "Content Photo 2"): the plainest member is the base, the others are `explicit-only` variants. A layout whose name stem is unique gets no family, so a template with one layout per role is drafted without any selection change.
+
+Workflow: run the command, open the sheet, fix the entries in the sidecar and set `"reviewed": true` on each one you checked. A re-run never overwrites a reviewed entry (it is copied verbatim and reported `kept-reviewed`), merges an unreviewed hand-written entry with the proposal (declared fields win) and matches layouts by display name and signature, so reordering or renumbering the layouts keeps every entry and reports no drift; `drift` lists layouts added, removed or changed since the last run. `--apply` (alias `--write`) embeds `layout_hints` in `ppt/go-slide-creator-metadata.json` (every other metadata key is kept) and re-validates it. `--check` writes nothing and exits non-zero when the embedded catalog does not describe every layout (or names a layout that is gone), for template build pipelines. `reviewed` is a `layout_hints` field the engine ignores at generation time.
 
 ### Template Conformance Check
 

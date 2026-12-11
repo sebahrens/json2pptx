@@ -123,6 +123,10 @@ type LayoutHint struct {
 	// Selection is the auto-selection policy: auto, explicit-only or never.
 	// Empty means auto for a base layout and explicit-only for a variant.
 	Selection string `json:"selection,omitempty"`
+
+	// Reviewed marks a catalog entry a person has checked: onboard-template
+	// keeps a reviewed entry verbatim when it re-drafts the catalog.
+	Reviewed bool `json:"reviewed,omitempty"`
 }
 
 // Layout selection policies for LayoutHint.Selection.

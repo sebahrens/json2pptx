@@ -306,6 +306,7 @@ func buildGetStartedResponseOpts(task string, rt getStartedRuntime, verbose bool
 			"CONTAINMENT: template_path is resolved against base_dir (the server's CWD when you omit it) and must stay inside it after ~/$ENV expansion and symlink evaluation. Pass base_dir as the directory holding the .pptx; a path outside it is refused with INVALID_PATH.",
 			"PERMANENT INSTALL: copying the .pptx into the server's templates directory (get_capabilities(sections:[\"runtime\"]).runtime.templates_dir) registers it live, with no restart — it is then addressable by file name without .pptx as a normal `template`. That needs filesystem access to that directory; template_path does not.",
 			"A template missing a canonical family still renders — those slides take the layout their slide type selects — but the deck loses the family's design. Fix the template rather than working around it if you will reuse it.",
+			"MANY LAYOUTS (about 20 or more): do not hand-write layout_hints. Run `json2pptx onboard-template <template.pptx> --out onboarding` (CLI, needs filesystem access): it drafts aliases, families, variants, slot labels and a selection policy per layout into onboarding/layout_hints.draft.json and renders a labelled contact sheet (onboarding/contact-sheet/index.html). Review it, set \"reviewed\": true on the entries you checked (re-runs keep them), then re-run with --apply to embed the catalog; `--check` exits non-zero when the template has layouts the catalog does not describe.",
 		}
 	case "validate-only":
 		seq = []getStartedStep{

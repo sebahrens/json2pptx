@@ -102,6 +102,8 @@ func dispatch() error { //nolint:gocyclo
 		return runTemplateCheck()
 	case "examine-template":
 		return runExamineTemplate()
+	case "onboard-template":
+		return runOnboardTemplate()
 	case "validate-output":
 		return runValidateOutput()
 	case "patterns":
@@ -199,6 +201,7 @@ Commands:
   validate-stencils   Check a stencil pack (reusable native-shape slides with named slots)
   template-check      Check template conformance against spec
   examine-template    Emit a full template capability report (visual + XML + canonical roles)
+  onboard-template    Draft a template's layout_hints catalog and render a labelled contact sheet for review
   patterns            Discover, validate, and expand named patterns
   templates           List template names, one line each (under 2 KB)
   icons               List or search icon names (icons search <term>)
