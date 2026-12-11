@@ -33,7 +33,7 @@ func TestTableHighlight_HeadersShareOneSize(t *testing.T) {
 						}
 						v.Options = append(v.Options, o)
 					}
-					ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(area.w * 12700), Height: int64(area.h * 12700)}}
+					ctx := areaCtx(area.w, area.h)
 					ctx.Theme.BodyFont = area.font
 					grid := mustExpand(t, pat, ctx, v, nil)
 					ApplyGridDefaults(grid)
@@ -103,7 +103,7 @@ func TestTableHighlight_HeaderRowHoldsARendererWrap(t *testing.T) {
 				}
 				v.Options = append(v.Options, o)
 			}
-			ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(area.w * 12700), Height: int64(area.h * 12700)}}
+			ctx := areaCtx(area.w, area.h)
 			ctx.Theme.BodyFont = area.font
 			grid := mustExpand(t, pat, ctx, v, nil)
 			ApplyGridDefaults(grid)
