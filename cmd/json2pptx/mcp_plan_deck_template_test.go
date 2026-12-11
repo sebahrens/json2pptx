@@ -34,7 +34,7 @@ func callPlanDeck(t *testing.T, mc *mcpConfig, args map[string]any) deckplan.Res
 // no slide (or alternative) carries template_support and template is empty —
 // the plan is template-agnostic and backward compatible.
 func TestMCPPlanDeck_NoTemplate_NoSupport(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	plan := callPlanDeck(t, mc, map[string]any{
 		"brief":        "quarterly business review for the leadership team",
 		"slide_budget": 8.0,
@@ -61,7 +61,7 @@ func TestMCPPlanDeck_NoTemplate_NoSupport(t *testing.T) {
 // template annotates every slide (and alternative) with a valid template_support
 // and echoes the template name.
 func TestMCPPlanDeck_WithTemplate_AnnotatesSupport(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	plan := callPlanDeck(t, mc, map[string]any{
 		"brief":        "investor pitch for an AI infrastructure company",
 		"slide_budget": 10.0,
@@ -106,7 +106,7 @@ func TestMCPPlanDeck_WithTemplate_AnnotatesSupport(t *testing.T) {
 // swap guarantee). On bundled templates every named pattern is hostable, so
 // this also documents the common-case expectation.
 func TestMCPPlanDeck_WithTemplate_NoUnsupportedRecommendation(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	for _, tmpl := range []string{"midnight-blue", "forest-green", "warm-coral", "modern-template"} {
 		plan := callPlanDeck(t, mc, map[string]any{
 			"brief":        "product strategy update with metrics and roadmap",
@@ -129,7 +129,7 @@ func TestMCPPlanDeck_WithTemplate_NoUnsupportedRecommendation(t *testing.T) {
 // pattern must match the status recommend_visual reports for that same pattern
 // (both go through the shared generator.TemplateSupportContext helper).
 func TestMCPPlanDeck_AgreesWithRecommendVisual(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	const tmpl = "midnight-blue"
 
 	plan := callPlanDeck(t, mc, map[string]any{
@@ -172,7 +172,7 @@ func TestMCPPlanDeck_AgreesWithRecommendVisual(t *testing.T) {
 // TestMCPPlanDeck_UnknownTemplate errors with a tool error rather than producing
 // a plan, matching recommend_visual's contract.
 func TestMCPPlanDeck_UnknownTemplate(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	result, err := mc.handlePlanDeck(context.Background(), makeRequest(map[string]any{
 		"brief":    "some deck",
 		"template": "no-such-template-xyz",
