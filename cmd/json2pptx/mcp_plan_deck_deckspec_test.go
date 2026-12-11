@@ -13,7 +13,7 @@ import (
 // go-slide-creator-waft9: plan_deck format:"deckspec" drafts the DeckSpec the
 // default path authors — kinds per narrative slot, not raw pattern skeletons.
 func TestPlanDeckDeckSpecFormat(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	brief := "Board update on SMB churn. Churn rose to 4.2% in Q2, NRR fell to 108%, and the EU expansion slipped a quarter. We propose a dedicated success pod."
 	res, err := mc.handlePlanDeck(context.Background(), makeRequest(map[string]any{
 		"brief": brief, "slide_budget": float64(9), "format": "deckspec",
@@ -136,7 +136,7 @@ func TestPlanDeckDeckSpecAppendixDraftParses(t *testing.T) {
 }
 
 func TestPlanDeckRejectsUnknownFormat(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	res, err := mc.handlePlanDeck(context.Background(), makeRequest(map[string]any{"brief": "x", "format": "pptx"}))
 	if err != nil || res == nil || !res.IsError || !strings.Contains(textContent(res), "format") {
 		t.Fatalf("unknown format should be an INVALID_PARAMETER on format: %v %s", err, textContent(res))
@@ -148,7 +148,7 @@ func TestPlanDeckRejectsUnknownFormat(t *testing.T) {
 // (tests/quality/results/agent-journey-20261003/*/log-calls.jsonl):
 // go-slide-creator-hf8tf, go-slide-creator-58qda.
 func TestPlanDeckJourneyBriefs(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	cases := []struct {
 		name string
 		args map[string]any
@@ -284,7 +284,7 @@ func TestPlanDeckJourneyBriefs(t *testing.T) {
 // Without slide_budget the plan takes the slide count the brief states; the
 // raw format follows an enumerated outline too.
 func TestPlanDeckBudgetFromBriefAndRawOutline(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	brief := "7-slide investor pitch deck for a fictional climate-tech startup: problem, solution, market size chart, traction KPIs, business model, team of 4, the ask"
 	res, err := mc.handlePlanDeck(context.Background(), makeRequest(map[string]any{"brief": brief}))
 	if err != nil || res == nil || res.IsError {
