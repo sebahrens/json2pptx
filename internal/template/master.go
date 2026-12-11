@@ -172,15 +172,14 @@ func ParseSlideMasterPositions(masterData []byte) (map[string]*MasterTransform, 
 			continue
 		}
 		// Register all possible keys for this placeholder
-		keys := getMasterPlaceholderKeys(shape)
-		transform := &MasterTransform{
-			OffsetX:  shape.ShapeProperties.Transform.Offset.X,
-			OffsetY:  shape.ShapeProperties.Transform.Offset.Y,
-			ExtentCX: shape.ShapeProperties.Transform.Extents.CX,
-			ExtentCY: shape.ShapeProperties.Transform.Extents.CY,
-			Rot:      shape.ShapeProperties.Transform.Rot,
-			FlipH:    shape.ShapeProperties.Transform.FlipH,
-			FlipV:    shape.ShapeProperties.Transform.FlipV,
+		xfrm := shape.ShapeProperties.Transform
+		keys := getLayoutPlaceholderKeys(shape.NonVisualProperties.Placeholder)
+		transform := &MasterTransform{Rot: xfrm.Rot, FlipH: xfrm.FlipH, FlipV: xfrm.FlipV}
+		if xfrm.Offset != nil {
+			transform.OffsetX, transform.OffsetY = xfrm.Offset.X, xfrm.Offset.Y
+		}
+		if xfrm.Extents != nil {
+			transform.ExtentCX, transform.ExtentCY = xfrm.Extents.CX, xfrm.Extents.CY
 		}
 		for _, key := range keys {
 			positions[key] = transform
@@ -189,37 +188,8 @@ func ParseSlideMasterPositions(masterData []byte) (map[string]*MasterTransform, 
 	return positions, nil
 }
 
-// getMasterPlaceholderKeys generates all possible lookup keys for a shape's placeholder.
-// Returns keys in priority order: type, type+idx, idx
-// This handles the OOXML inheritance where layouts may have only idx but masters have type+idx.
-func getMasterPlaceholderKeys(shape *slideMasterShapeXML) []string {
-	ph := shape.NonVisualProperties.Placeholder
-	if ph == nil {
-		return nil
-	}
-
-	var keys []string
-
-	// Type-based key (highest priority)
-	if ph.Type != "" {
-		keys = append(keys, "type:"+ph.Type)
-	}
-
-	// Combined type+index key (for exact matching)
-	if ph.Type != "" && ph.Index != nil {
-		keys = append(keys, fmt.Sprintf("type:%s:idx:%d", ph.Type, *ph.Index))
-	}
-
-	// Index-based key (lowest priority)
-	if ph.Index != nil {
-		keys = append(keys, fmt.Sprintf("idx:%d", *ph.Index))
-	}
-
-	return keys
-}
-
 // getLayoutPlaceholderKeys generates lookup keys for a layout placeholder.
-// This mirrors the generator's getPlaceholderKeys function.
+// Masters use it too: the keys are the same for both.
 func getLayoutPlaceholderKeys(ph *placeholderXML) []string {
 	if ph == nil {
 		return nil
@@ -313,50 +283,11 @@ const minMasterBodyHeight int64 = 1828800
 
 // XML structure definitions for parsing slide masters
 
-// slideMasterXML represents a slide master file for parsing placeholder positions.
+// slideMasterXML represents a slide master file for parsing placeholder
+// positions; it shares the layout shape tree.
 type slideMasterXML struct {
-	XMLName         xml.Name               `xml:"sldMaster"`
-	CommonSlideData slideMasterCommonSlide `xml:"cSld"`
-}
-
-type slideMasterCommonSlide struct {
-	Name      string               `xml:"name,attr"`
-	ShapeTree slideMasterShapeTree `xml:"spTree"`
-}
-
-type slideMasterShapeTree struct {
-	Shapes []slideMasterShapeXML `xml:"sp"`
-}
-
-type slideMasterShapeXML struct {
-	NonVisualProperties slideMasterNvSpPr        `xml:"nvSpPr"`
-	ShapeProperties     slideMasterShapePropsXML `xml:"spPr"`
-}
-
-type slideMasterNvSpPr struct {
-	Placeholder *placeholderXML `xml:"nvPr>ph"`
-}
-
-type slideMasterShapePropsXML struct {
-	Transform *slideMasterTransformXML `xml:"xfrm"`
-}
-
-type slideMasterTransformXML struct {
-	Rot     int64                 `xml:"rot,attr"`
-	FlipH   bool                  `xml:"flipH,attr"`
-	FlipV   bool                  `xml:"flipV,attr"`
-	Offset  slideMasterOffsetXML  `xml:"off"`
-	Extents slideMasterExtentsXML `xml:"ext"`
-}
-
-type slideMasterOffsetXML struct {
-	X int64 `xml:"x,attr"`
-	Y int64 `xml:"y,attr"`
-}
-
-type slideMasterExtentsXML struct {
-	CX int64 `xml:"cx,attr"`
-	CY int64 `xml:"cy,attr"`
+	XMLName         xml.Name           `xml:"sldMaster"`
+	CommonSlideData commonSlideDataXML `xml:"cSld"`
 }
 
 // ResolvePlaceholderBounds attempts to resolve bounds for a placeholder,

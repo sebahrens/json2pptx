@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"log/slog"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -494,13 +495,22 @@ type shapeXML struct {
 	TextBody            *textBodyXML           `xml:"txBody"`
 }
 
-// textBodyXML represents the text body of a shape with list styles for font extraction.
+// textBodyXML represents the text body of a shape: body properties and the
+// list styles used for font and paragraph extraction.
 type textBodyXML struct {
-	BodyPr *struct {
-		Anchor string `xml:"anchor,attr"`
-		LIns   string `xml:"lIns,attr"`
-	} `xml:"bodyPr"`
+	BodyPr    *bodyPrXML    `xml:"bodyPr"`
 	ListStyle *listStyleXML `xml:"lstStyle"`
+}
+
+// bodyPrXML carries the text-body attributes the template analysis reads. The
+// insets stay strings (see xmlInt64Attr) so a malformed value never fails a
+// whole layout parse.
+type bodyPrXML struct {
+	Anchor string `xml:"anchor,attr"`
+	LIns   string `xml:"lIns,attr"`
+	TIns   string `xml:"tIns,attr"`
+	RIns   string `xml:"rIns,attr"`
+	BIns   string `xml:"bIns,attr"`
 }
 
 // listStyleXML represents list style with level paragraph properties.
@@ -532,10 +542,28 @@ func (l *listStyleXML) level(level int) *levelParagraphPropsXML {
 }
 
 // levelParagraphPropsXML represents level paragraph properties with default run properties.
-// Defined here for use by both layouts.go and font_resolver.go.
+// Shared by layout parsing, style extraction and master font resolution.
 type levelParagraphPropsXML struct {
-	LnSpc  *spacingXML         `xml:"lnSpc"`
-	DefRPr *defaultRunPropsXML `xml:"defRPr"`
+	MarL    string              `xml:"marL,attr"`
+	Indent  string              `xml:"indent,attr"`
+	LnSpc   *spacingXML         `xml:"lnSpc"`
+	SpcBef  *spacingXML         `xml:"spcBef"`
+	SpcAft  *spacingXML         `xml:"spcAft"`
+	BuNone  *struct{}           `xml:"buNone"`
+	BuChar  *buCharXML          `xml:"buChar"`
+	BuClr   *solidFillXML       `xml:"buClr"`
+	BuSzPct *percentValXML      `xml:"buSzPct"`
+	DefRPr  *defaultRunPropsXML `xml:"defRPr"`
+}
+
+// buCharXML is a bullet character.
+type buCharXML struct {
+	Char string `xml:"char,attr"`
+}
+
+// percentValXML is an element carrying one thousandths-of-a-percent val.
+type percentValXML struct {
+	Val int `xml:"val,attr"`
 }
 
 // defaultRunPropsXML represents default run properties with font attributes.
@@ -543,6 +571,7 @@ type defaultRunPropsXML struct {
 	Size      int           `xml:"sz,attr"`
 	Cap       string        `xml:"cap,attr"`
 	Bold      string        `xml:"b,attr"`
+	Italic    string        `xml:"i,attr"`
 	Spc       string        `xml:"spc,attr"`
 	Latin     *latinFontXML `xml:"latin"`
 	SolidFill *solidFillXML `xml:"solidFill"`
@@ -602,6 +631,10 @@ type gradientStopXML struct {
 }
 
 type transformXML struct {
+	// Rot (60000ths of a degree), FlipH and FlipV are read from slide masters.
+	Rot     int64       `xml:"rot,attr"`
+	FlipH   bool        `xml:"flipH,attr"`
+	FlipV   bool        `xml:"flipV,attr"`
 	Offset  *offsetXML  `xml:"off"`
 	Extents *extentsXML `xml:"ext"`
 }
@@ -614,4 +647,13 @@ type offsetXML struct {
 type extentsXML struct {
 	CX int64 `xml:"cx,attr"`
 	CY int64 `xml:"cy,attr"`
+}
+
+// xmlInt64Attr parses an integer attribute, reading a malformed or empty one as 0.
+func xmlInt64Attr(v string) int64 {
+	n, err := strconv.ParseInt(strings.TrimSpace(v), 10, 64)
+	if err != nil {
+		return 0
+	}
+	return n
 }
