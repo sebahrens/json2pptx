@@ -88,7 +88,7 @@ func TestDeckSpecToolsAcceptTemplatePath(t *testing.T) {
 // customer template by template_path, and refuse it together with template.
 func TestDensityAndScoreToolsAcceptTemplatePath(t *testing.T) {
 	repoRoot, _ := filepath.Abs("../..")
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 
 	dres := mustCall(t, mc.handleTableDensityGuide, map[string]any{"template_path": byoFixture, "base_dir": repoRoot})
 	if dres.IsError {

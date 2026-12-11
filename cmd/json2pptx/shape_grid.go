@@ -308,8 +308,8 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 // title's left edge and mirror it; a right-side column mirrors its right edge.
 func titleEdgeHorizontal(title types.BoundingBox, edge template.TitleEdge, sw int64) (left, right int64) {
 	if edge == template.TitleEdgeRight {
-		left = maxI64(sw-(title.X+title.Width), 0)
-		return left, min64(maxI64(title.X, left), sw)
+		left = max(sw-(title.X+title.Width), 0)
+		return left, min64(max(title.X, left), sw)
 	}
 	left = title.X
 	right = sw - title.X // symmetric margin
