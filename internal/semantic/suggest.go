@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
@@ -130,13 +131,11 @@ func hostedTypeSuggestion(name string) (KindSuggestion, bool) {
 // nearestKind returns the registered kind closest in spelling, the one kind
 // the name is a word of ("snapshot" → kpi_snapshot), or "".
 func nearestKind(name string) SlideKind {
-	best, bestDist := SlideKind(""), -1
 	var wordOf []SlideKind
-	for _, k := range AllSlideKinds() {
-		d := editDistance(name, string(k))
-		if bestDist < 0 || d < bestDist {
-			best, bestDist = k, d
-		}
+	kinds := AllSlideKinds()
+	names := make([]string, len(kinds))
+	for i, k := range kinds {
+		names[i] = string(k)
 		for _, word := range strings.Split(string(k), "_") {
 			if word == name && len(name) >= 4 {
 				wordOf = append(wordOf, k)
@@ -147,8 +146,8 @@ func nearestKind(name string) SlideKind {
 	if len(name) >= 8 {
 		limit = 3
 	}
-	if bestDist >= 0 && bestDist <= limit {
-		return best
+	if best, d := textdist.Within(name, names, limit); d >= 0 {
+		return SlideKind(best)
 	}
 	if len(wordOf) == 1 {
 		return wordOf[0]
@@ -213,7 +212,7 @@ func suggestKey(key string, known []string) string {
 // in a word of six letters or more ("bulets" for bullets).
 func inFamily(key string, family []string) bool {
 	for _, word := range family {
-		if word == key || (len(word) >= 6 && editDistance(key, word) <= 1) {
+		if word == key || (len(word) >= 6 && textdist.Distance(key, word) <= 1) {
 			return true
 		}
 	}

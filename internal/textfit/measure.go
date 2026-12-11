@@ -2,6 +2,7 @@ package textfit
 
 import (
 	"github.com/sebahrens/json2pptx/internal/tokens"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"math"
 	"strings"
 	"sync"
@@ -53,7 +54,7 @@ func MeasureStyledRuns(p StyledMeasureParams) (RunMeasurement, error) {
 	if ff == nil {
 		return RunMeasurement{}, ErrNoFontCache
 	}
-	widthMM := (float64(p.WidthEMU)/float64(emuPerPoint) - p.InsetsPt[0] - p.InsetsPt[2]) * ptToMM
+	widthMM := (float64(p.WidthEMU)/types.EMUPerPoint - p.InsetsPt[0] - p.InsetsPt[2]) * ptToMM
 	if widthMM <= 0 {
 		return RunMeasurement{Lines: 1, Fits: false}, nil
 	}
@@ -107,7 +108,7 @@ func MeasureStyledRuns(p StyledMeasureParams) (RunMeasurement, error) {
 			overflow += len([]rune(run.Text))
 		}
 	}
-	return RunMeasurement{Lines: lines, RequiredEMU: int64(math.Ceil(requiredPt * float64(emuPerPoint))), OverflowChars: overflow, Fits: overflow == 0, FontFamily: resolvedFont, FontSubstituted: substituted}, nil
+	return RunMeasurement{Lines: lines, RequiredEMU: int64(math.Ceil(requiredPt * types.EMUPerPoint)), OverflowChars: overflow, Fits: overflow == 0, FontFamily: resolvedFont, FontSubstituted: substituted}, nil
 }
 
 // MeasureRun measures text rendered at fontPt within widthEMU using resolved
@@ -198,7 +199,7 @@ func (c *boundedMemo[K, V]) put(k K, v V) {
 // measureRunUncached is MeasureRun after font resolution, without the memo.
 func measureRunUncached(ff *canvas.FontFamily, resolvedFont string, substituted bool, text string, fontPt float64, widthEMU int64, maxLines int) RunMeasurement {
 	// Convert EMU to points, subtract default OOXML margins (7.2pt each side).
-	widthPt := float64(widthEMU)/float64(emuPerPoint) - 2*7.2
+	widthPt := float64(widthEMU)/types.EMUPerPoint - 2*7.2
 	if widthPt <= 0 {
 		return RunMeasurement{Lines: 1, Fits: false, OverflowChars: len([]rune(text))}
 	}
@@ -208,7 +209,7 @@ func measureRunUncached(ff *canvas.FontFamily, resolvedFont string, substituted 
 
 	lineHeightPt := fontPt * tokens.LineHeight
 	totalHeightPt := float64(lines) * lineHeightPt
-	requiredEMU := int64(math.Ceil(totalHeightPt * float64(emuPerPoint)))
+	requiredEMU := int64(math.Ceil(totalHeightPt * types.EMUPerPoint))
 
 	overflowChars := 0
 	if maxLines > 0 && lines > maxLines {
@@ -275,7 +276,7 @@ func measureLineWidthUncached(ff *canvas.FontFamily, text string, fontPt float64
 			widest = width
 		}
 	}
-	return int64(math.Ceil(widest / ptToMM * float64(emuPerPoint)))
+	return int64(math.Ceil(widest / ptToMM * types.EMUPerPoint))
 }
 
 // estimateOverflowChars approximates how many characters don't fit within

@@ -210,7 +210,7 @@ func TestGeneratedFiveBulletsUsePortableBodySize(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer z.Close()
-			slideXML := string(zipSlideXML(t, &z.Reader, 1))
+			slideXML := string(testutil.SlideXMLFrom(t, &z.Reader, 1))
 			pos := strings.Index(slideXML, ">Manual handoffs<")
 			if pos < 0 {
 				t.Fatal("rendered slide missing first bullet")

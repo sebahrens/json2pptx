@@ -70,7 +70,7 @@ func checkContentTitleGeometry(layouts []types.LayoutMetadata) []ConformanceChec
 // titleGeometryDiff describes how b's title differs from a's, or "" when the
 // two agree within tolerance.
 func titleGeometryDiff(a, b types.PlaceholderInfo) string {
-	in := func(emu int64) float64 { return float64(emu) / 914400 }
+	in := func(emu int64) float64 { return float64(emu) / types.EMUPerInch }
 	abs := func(v int64) int64 {
 		if v < 0 {
 			return -v

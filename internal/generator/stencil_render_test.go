@@ -1,10 +1,7 @@
 package generator
 
 import (
-	"archive/zip"
-	"bytes"
 	"context"
-	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -15,6 +12,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/stencil"
 	"github.com/sebahrens/json2pptx/internal/stencil/stenciltest"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // stencilTemplate copies midnight-blue into a temp dir and, when withPack,
@@ -38,25 +36,6 @@ func stencilTemplate(t *testing.T, withPack bool) string {
 	return tpl
 }
 
-func readParts(t *testing.T, data []byte) map[string]string {
-	t.Helper()
-	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	parts := map[string]string{}
-	for _, f := range zr.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		b, _ := io.ReadAll(rc)
-		_ = rc.Close()
-		parts[f.Name] = string(b)
-	}
-	return parts
-}
-
 func generateStencilDeck(t *testing.T, tpl string, slides []SlideSpec) (map[string]string, []byte, error) {
 	t.Helper()
 	outPath := filepath.Join(t.TempDir(), "out.pptx")
@@ -70,7 +49,7 @@ func generateStencilDeck(t *testing.T, tpl string, slides []SlideSpec) (map[stri
 	if err != nil {
 		t.Fatal(err)
 	}
-	return readParts(t, data), data, nil
+	return testutil.ReadZipBytesParts(t, data), data, nil
 }
 
 func stencilSteps(n int) []any {

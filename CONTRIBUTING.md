@@ -167,6 +167,14 @@ bd close <id>         # Complete work
 - Keep functions focused and concise
 - Prefer clarity over cleverness
 
+### Comments
+
+Comments state the invariant or the reason the code is the way it is, not how
+it used to behave. Do not retell past changes ("previously...", "used to...",
+"after the X refactor..."); that story belongs in the commit message or the
+bead. A bead id is welcome where it marks a regression test's origin or points
+to the reasoning behind a non-obvious rule.
+
 ### Error Handling
 
 Return `error` as the last return value and wrap errors with context:

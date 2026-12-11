@@ -3,6 +3,7 @@ package generator
 import (
 	"context"
 	"encoding/xml"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -29,7 +30,7 @@ func TestBusinessTwoContentPreservesReadableNativeLeading(t *testing.T) {
 				Second level `xml:"txBody>lstStyle>lvl2pPr"`
 			} `xml:"cSld>spTree>sp"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/slideLayouts/slideLayout5.xml")), &layout); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/slideLayouts/slideLayout5.xml")), &layout); err != nil {
 			t.Fatal(err)
 		}
 		seen := map[string]bool{}
@@ -48,7 +49,7 @@ func TestBusinessTwoContentPreservesReadableNativeLeading(t *testing.T) {
 		if !seen["body"] || !seen["body_2"] {
 			t.Fatal("native editable bullet columns missing")
 		}
-		master := readZipFileString(t, path, "ppt/slideMasters/slideMaster1.xml")
+		master := testutil.ReadZipEntryString(t, path, "ppt/slideMasters/slideMaster1.xml")
 		if strings.Count(master, "Confidential 2024") != 1 {
 			t.Fatal("native master legal text must remain exactly once")
 		}
@@ -67,7 +68,7 @@ func TestBusinessTwoContentPreservesReadableNativeLeading(t *testing.T) {
 		t.Fatal(err)
 	}
 	check(output)
-	slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+	slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 	for _, text := range []string{"Required title", "Left complete parent", "Left complete child", "Right complete parent", "Right complete child"} {
 		if strings.Count(slide, "<a:t>"+text+"</a:t>") != 1 {
 			t.Errorf("required complete text %q must remain exactly once", text)

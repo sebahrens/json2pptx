@@ -14,15 +14,13 @@ import (
 // Process flow detours — connections that are not step-to-next-step
 // =============================================================================
 //
-// A horizontal flowchart sets its steps in one row and used to draw every
-// connection as a straight line between its two boxes. That is right for a
-// step and the step after it and wrong for everything else: a decision's
-// "No" branch to the step after next ran through the text of the step
-// between them, a loop back to the decision ran along the same line the
-// other way, and the two branch labels sat on top of each other at the
-// diamond (go-slide-creator-40xtt).
+// A horizontal flowchart sets its steps in one row. A straight line is right
+// for a step and the step after it and wrong for everything else (a "No" branch
+// to the step after next would run through the step between them, a loop back
+// would retrace the forward line, and the two branch labels would sit on top of
+// each other at the diamond; go-slide-creator-40xtt).
 //
-// A connection between two steps that are not neighbours in a row now takes
+// A connection between two steps that are not neighbours in a row takes
 // a detour outside the rows: it leaves its source vertically, runs along a
 // lane clear of every step and enters its target vertically. Within a row,
 // skips forward run under the row and loops back over it; a connection to the
@@ -45,10 +43,10 @@ const (
 
 	// pfDetourMinLaneGap is the least a lane gap is squeezed to in a short
 	// region (EMU, 10pt): room for an arrowhead.
-	pfDetourMinLaneGap int64 = 10 * 12700
+	pfDetourMinLaneGap int64 = 10 * types.EMUPerPoint
 
 	// pfDetourLabelPad separates a detour's label from its stub (EMU, 3pt).
-	pfDetourLabelPad int64 = 3 * 12700
+	pfDetourLabelPad int64 = 3 * types.EMUPerPoint
 )
 
 // pfDetour is one connection's route outside the rows.
@@ -237,7 +235,7 @@ func pfLayoutDetouredRows(layouts []pfStepLayout, steps []processFlowStep, conne
 	}
 	gap := pfDetourLaneGap
 	for gap > pfDetourMinLaneGap && total(gap) > bounds.Height {
-		gap -= 12700
+		gap -= types.EMUPerPoint
 	}
 	gap = max(gap, pfDetourMinLaneGap)
 	if total(gap) > bounds.Height {

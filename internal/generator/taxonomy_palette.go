@@ -8,19 +8,13 @@ import (
 
 // Taxonomy framework palettes (go-slide-creator-w0kj).
 //
-// business_model_canvas, pestel and swot used to colour every cell with a
-// different theme accent — BMC accent1–6 plus repeats, PESTEL accent1–6, SWOT
-// accent1–4. Templates define accent3–6 as unrelated hues, so a forest-green
-// deck rendered a nine-colour rainbow with a cyan "Customer Relationships"
-// box, and warm-coral got a cyan "Threats" quadrant.
-//
-// Colour carries no information in these frameworks: the cells are named, laid
-// out in a fixed grid, and separated by gaps. Rotating hue was therefore pure
-// noise, and it overrode whatever accent the deck had chosen. The cells are
-// now the shared neutral card with the accent as title ink
-// (native_surface_style.go, go-slide-creator-amtkg); accent tints — one hue,
-// SWOT's two-tone polarity, or the old rotation — are what style.colors asks
-// for.
+// business_model_canvas, pestel and swot carry no information in cell colour:
+// the cells are named, laid out in a fixed grid and separated by gaps, and
+// templates define accent3–6 as unrelated hues, so rotating the theme accents
+// per cell is noise that overrides the deck's chosen accent. The cells are the
+// shared neutral card with the accent as title ink (native_surface_style.go,
+// go-slide-creator-amtkg); accent tints — one hue, SWOT's two-tone polarity, or
+// a per-cell rotation — are what style.colors asks for.
 
 // taxonomyTint is one cell's fill: a theme color plus its lumMod / lumOff
 // lightness modifiers, written by diagramTintFill as the patterns write them.
@@ -45,9 +39,8 @@ var (
 
 // taxonomyPalette returns the n cell tints for a taxonomy diagram.
 //
-// An author who wants the old rainbow — or any other per-cell colouring — sets
-// style.colors, which these diagram types previously ignored entirely. Entries
-// are used in cell order; a short list repeats, so style.colors of one colour
+// An author who wants a per-cell colouring (a rainbow, say) sets style.colors.
+// Entries are used in cell order; a short list repeats, so style.colors of one colour
 // recolours the whole framework. Otherwise the caller's own defaults apply.
 func taxonomyPalette(spec *types.DiagramSpec, n int, defaults func(i int) taxonomyTint) []taxonomyTint {
 	out := make([]taxonomyTint, n)

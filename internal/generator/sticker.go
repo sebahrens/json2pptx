@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // placeSticker uses a separate top-right chrome band. Tracker text is kept to
@@ -29,13 +30,13 @@ func (ctx *singlePassContext) placeSticker(slide *slideXML, label, layoutID stri
 		return fmt.Errorf("sticker requires a title placeholder with resolved bounds")
 	}
 	title := (*shapes)[titleIndex].ShapeProperties.Transform
-	const h int64 = 14 * 12700
-	const gap int64 = 4 * 12700
+	const h int64 = 14 * types.EMUPerPoint
+	const gap int64 = 4 * types.EMUPerPoint
 	width, err := textfit.MeasureStyledLineWidth(label, ctx.themeForLayout(layoutID).bodyFont, 9, true)
 	if err != nil {
 		return fmt.Errorf("measure sticker: %w", err)
 	}
-	width += 12 * 12700
+	width += 12 * types.EMUPerPoint
 	right := title.Offset.X + title.Extent.CX
 	frame := ctx.chromeFrameForLayout(layoutID, "", false)
 	if frame.Content.CX > 0 {
@@ -49,7 +50,7 @@ func (ctx *singlePassContext) placeSticker(slide *slideXML, label, layoutID stri
 		title.Extent.CY -= reserve
 		y = 0
 	}
-	if title.Extent.CY < 14*12700 || x < title.Offset.X {
+	if title.Extent.CY < 14*types.EMUPerPoint || x < title.Offset.X {
 		return fmt.Errorf("sticker does not fit above the title in the template safe area")
 	}
 	var id uint32 = 1

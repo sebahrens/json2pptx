@@ -6,15 +6,13 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // The slide takeaway is the shared takeaway component (patterns.Takeaway*,
 // go-slide-creator-7b5o6): a flush 3pt accent1 bar the full height of the
 // band, and 14pt bold text in the theme's dk1 ink 12pt from the bar,
-// top-anchored. No fill and no stroke. It used to be an accent1 "Lighter 80%"
-// wash framed by a 1pt accent rule carrying hard-coded #1F1F1F text — a
-// peach box on warm templates, and one of four different boxes the engine
-// drew for the same job.
+// top-anchored. No fill and no stroke.
 //
 // Its band rectangle comes from the chrome frame
 // (template.ResolveChromeFrameForTakeaway), which reserves the band the text
@@ -24,8 +22,6 @@ import (
 
 // takeawayFontSize is the takeaway font size in hundredths of a point.
 var takeawayFontSize = int(patterns.TakeawaySizePt * 100)
-
-const emuPerPt = 12700
 
 // takeawayStyle carries the per-slide inputs the band cannot know on its own.
 type takeawayStyle struct {
@@ -50,7 +46,7 @@ func takeawayBandHeight(text string, bounds pptx.RectEmu, style takeawayStyle) i
 func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds pptx.RectEmu, style takeawayStyle) string {
 	band := bounds
 	band.CY = takeawayBandHeight(takeawayText, bounds, style)
-	barW := int64(patterns.TakeawayBarPt * emuPerPt)
+	barW := int64(patterns.TakeawayBarPt * types.EMUPerPoint)
 
 	bar, err := pptx.GenerateShape(pptx.ShapeOptions{
 		ID:       firstID,
@@ -68,7 +64,7 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 	if style.InkHex != "" {
 		ink = pptx.SolidFill(strings.TrimPrefix(style.InkHex, "#"))
 	}
-	pad := int64(patterns.TakeawayPadPt * emuPerPt)
+	pad := int64(patterns.TakeawayPadPt * types.EMUPerPoint)
 	text, err := pptx.GenerateShape(pptx.ShapeOptions{
 		ID:   firstID + 1,
 		Name: "Takeaway",
@@ -83,7 +79,7 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 		Text: &pptx.TextBody{
 			Wrap:   "square",
 			Anchor: "t",
-			Insets: [4]int64{barW + int64(patterns.TakeawayTextInsetPt*emuPerPt), pad, 0, pad},
+			Insets: [4]int64{barW + int64(patterns.TakeawayTextInsetPt*types.EMUPerPoint), pad, 0, pad},
 			Paragraphs: []pptx.Paragraph{{
 				Align: "l",
 				Runs: []pptx.Run{{

@@ -98,7 +98,7 @@ func TestBulletGroupsGroupByProximityOnShippedTemplates(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer z.Close()
-			slideXML := string(zipSlideXML(t, &z.Reader, 1))
+			slideXML := string(testutil.SlideXMLFrom(t, &z.Reader, 1))
 			var paras []bgPara
 			for _, p := range parseBGParas(t, slideXML) {
 				if p.text != "" && (headers[p.text] || strings.Contains("Retrain 40 agents|Appoint one owner|Hold headcount flat|Single intake form|Weekly scorecard|Skill-based routing|One ITSM platform|Automate two requests|Retire legacy tools", p.text)) {

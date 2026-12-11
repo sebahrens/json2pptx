@@ -67,7 +67,7 @@ const (
 
 	// porterBandMinWidthEMU is the narrowest band whose two columns each hold
 	// a line of text (290pt): a narrower region stacks factors under headers.
-	porterBandMinWidthEMU int64 = 290 * 12700
+	porterBandMinWidthEMU int64 = 290 * types.EMUPerPoint
 
 	// porterBandGutterEMU is the factor column's left inset in a band.
 	porterBandGutterEMU = pptx.ShapeTextInsetEMU / 2
@@ -77,7 +77,7 @@ const (
 	// below it; porterMinConnectorGapEMU (10pt) is its floor, the room an
 	// arrowhead needs to read as one.
 	porterMinConnectorGapRatio       = 0.05
-	porterMinConnectorGapEMU   int64 = 14 * 12700
+	porterMinConnectorGapEMU   int64 = 14 * types.EMUPerPoint
 
 	// porterHeaderFontSize is the force header font size (hundredths of a
 	// point): 14pt bold, one step above the factors under it; rivalry's is
@@ -104,7 +104,7 @@ const (
 
 	// porterTipGapEMU is the space between a force's point and the rivalry
 	// block it aims at (4pt): close enough to read as pointing at it.
-	porterTipGapEMU int64 = 4 * 12700
+	porterTipGapEMU int64 = 4 * types.EMUPerPoint
 
 	// porterTipMaxDepthEMU caps the depth of a force's point (0.5"), and
 	// porterTipMaxAspect its depth against the side it sits on: a point is
@@ -114,7 +114,7 @@ const (
 
 	// porterTipOverlapEMU is how far a point's shape reaches under its force
 	// box, so no renderer shows a seam between the two same-coloured shapes.
-	porterTipOverlapEMU int64 = 12700
+	porterTipOverlapEMU int64 = types.EMUPerPoint
 )
 
 // porterForceType identifies which force position a force occupies.
@@ -555,7 +555,7 @@ func porterTipRect(box porterBox, center pptx.RectEmu) (rect pptx.RectEmu, ok bo
 	depth := func(gap, side int64) int64 {
 		return min(gap-porterTipGapEMU, porterTipMaxDepthEMU, int64(float64(side)*porterTipMaxAspect))
 	}
-	const minDepth = 6 * 12700
+	const minDepth = 6 * types.EMUPerPoint
 	switch box.force.forceType {
 	case porterNewEntrant:
 		d := depth(center.Y-(r.Y+r.CY), r.CX)
@@ -636,9 +636,8 @@ func porterForceWithDefault(forceMap map[porterForceType]porterForceData, ft por
 // in. The column of new entrants, rivalry and substitutes is what a landscape
 // content area is short of: three boxes of header, intensity and three factors
 // at 12pt are 300pt of text and margin, and the shortest shipped content area
-// is 273pt high. The boxes used to be written at 10pt and 9pt and shrunk from
-// there. They are now sized in this order, and the type is the last thing to
-// give:
+// is 273pt high. The boxes are sized in this order, and the type is the last
+// thing to give:
 //
 //  1. Width before height. The boxes above and below rivalry have their rows
 //     to themselves, so on a region wide enough they become bands — header and
@@ -855,10 +854,9 @@ func porterFitBudget(forceMap map[porterForceType]porterForceData, bounds types.
 // one, its intensity line.
 func porterHeaderParagraphs(f porterForceData, isCenter bool, themeColors []types.ThemeColor) []pptx.Paragraph {
 	scheme, lumMod, lumOff := porterForceTint(f, themeColors)
-	// The intensity line used to be painted in the box's own scheme colour on
-	// the box's own tint of it: "Medium (50%)" measured 1.55:1 on the old accent3
-	// tile. Pick it against the fill the reader actually sees, the same way the
-	// heatmap picks its value colour (go-slide-creator-ceodq).
+	// The intensity line is picked against the fill the reader actually sees
+	// (not the box's own scheme colour, which can fall to 1.55:1), the same way
+	// the heatmap picks its value colour (go-slide-creator-ceodq).
 	intensityColor := porterIntensityTextColor(scheme, lumMod, lumOff, themeColors)
 
 	// Header paragraph — bold, left-aligned like every native card title

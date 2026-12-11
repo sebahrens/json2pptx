@@ -73,12 +73,12 @@ const (
 
 	// nineBoxAxisLineOffset is the distance of an axis line from the grid and
 	// nineBoxAxisLineClear the room between the line and its labels (EMU).
-	nineBoxAxisLineOffset int64 = 5 * 12700
-	nineBoxAxisLineClear  int64 = 2 * 12700
+	nineBoxAxisLineOffset int64 = 5 * types.EMUPerPoint
+	nineBoxAxisLineClear  int64 = 2 * types.EMUPerPoint
 
 	// nineBoxAxisStrip is the thickness of one line of axis text — a title or
 	// a row of tick labels (20pt).
-	nineBoxAxisStrip int64 = 20 * 12700
+	nineBoxAxisStrip int64 = 20 * types.EMUPerPoint
 
 	// nineBoxAxisLineWidth is the axis line width (0.75pt).
 	nineBoxAxisLineWidth int64 = 9525
@@ -100,10 +100,9 @@ const (
 // shares one meaning and the grid has five bands. The lowest is the neutral
 // surface and the four above it are the accent's Lighter 90 / 80 / 65 / 50%
 // swatches, each darker than the one before: the eye is led from the grey
-// corner to the accent one. The bands used to resolve through the
-// template's negative / neutral / positive semantic accents, which on a
-// one-accent template were three tints of the same hue with the lowest band
-// as dark as the highest.
+// corner to the accent one. (The template's negative / neutral / positive
+// semantic accents are not used: on a one-accent template they are three tints
+// of the same hue with the lowest band as dark as the highest.)
 func nineBoxLadderTints(surface nativeSurface) []taxonomyTint {
 	// The two upper bands step past the tonal system's content swatch so the
 	// five bands stay apart; Lighter 50% still carries dark text.
@@ -419,8 +418,7 @@ func nineBoxColumnsFit(names []string, c int, body pptx.RectEmu, pad int64, tint
 // which a long name wraps. A wrapped name in a column reads worse than a
 // one-line list, and better than the whole cell set smaller — "Christopher
 // Anderson" over two lines beside two short names, not four names at 11pt
-// (go-slide-creator-vn35f: the measure used to pass that name as one line in
-// a column it does not fit). It sets the layout and reports whether every
+// (go-slide-creator-vn35f). It sets the layout and reports whether every
 // cell is then written unshrunk.
 func nineBoxWrappedColumnsFit(l *nineBoxLayout, names [9][]string, tints []taxonomyTint, env nativeDiagramEnv) bool {
 	for _, pad := range nativeVerticalPadSteps {

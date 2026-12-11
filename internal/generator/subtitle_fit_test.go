@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func TestKeepDatesTogether(t *testing.T) {
@@ -47,7 +48,7 @@ func generateTitleSlide(t *testing.T, templateName, layoutID, subtitle string) (
 		t.Fatal(err)
 	}
 	defer z.Close()
-	return result, zipSlideXML(t, &z.Reader, 1)
+	return result, testutil.SlideXMLFrom(t, &z.Reader, 1)
 }
 
 // TestClosingSubtitleWidenedToTitleSpan pins go-slide-creator-9bmaz on

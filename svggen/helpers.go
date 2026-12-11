@@ -132,6 +132,23 @@ func hslToRGB(h, s, l float64) (uint8, uint8, uint8) {
 	return uint8(math.Round(r * 255)), uint8(math.Round(g * 255)), uint8(math.Round(b * 255))
 }
 
+// HSL returns the colour as hue (0-360), saturation (0-1) and lightness (0-1).
+func (c Color) HSL() (h, s, l float64) {
+	return rgbToHSL(c.R, c.G, c.B)
+}
+
+// ColorFromHSL builds an opaque colour from hue (0-360), saturation (0-1) and
+// lightness (0-1).
+func ColorFromHSL(h, s, l float64) Color {
+	r, g, b := hslToRGB(h, s, l)
+	return Color{R: r, G: g, B: b, A: 1}
+}
+
+// SRGBToLinear converts one 8-bit sRGB channel to linear light.
+func SRGBToLinear(v uint8) float64 {
+	return toLinear(float64(v) / 255)
+}
+
 // hueToRGB is a helper for the HSL-to-RGB conversion.
 func hueToRGB(p, q, t float64) float64 {
 	if t < 0 {

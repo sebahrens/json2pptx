@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/xml"
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -20,7 +21,7 @@ func TestModernContentTypographySourceAndGeneration(t *testing.T) {
 			Caps string `xml:"cap,attr"`
 		} `xml:"txStyles>titleStyle>lvl1pPr>defRPr"`
 	}
-	if err := xml.Unmarshal([]byte(readZipFileString(t, source, "ppt/slideMasters/slideMaster1.xml")), &master); err != nil {
+	if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, source, "ppt/slideMasters/slideMaster1.xml")), &master); err != nil {
 		t.Fatal(err)
 	}
 	if master.TitleRun.Size != 4500 || master.TitleRun.Caps != "all" {
@@ -31,7 +32,7 @@ func TestModernContentTypographySourceAndGeneration(t *testing.T) {
 		var document struct {
 			Shapes []shapeXML `xml:"cSld>spTree>sp"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, part)), &document); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, part)), &document); err != nil {
 			t.Fatal(err)
 		}
 		shapes := make(map[string]shapeXML, len(document.Shapes))

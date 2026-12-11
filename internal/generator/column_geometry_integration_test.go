@@ -58,7 +58,7 @@ func TestDerivedTwoColumnSlidesAcrossTemplateCorpus(t *testing.T) {
 			var leftEdges, rightEdges [3]int64
 			for slideNum, wantPercent := range []int{65, 35, 0} {
 				var slide slideXML
-				if err := xml.Unmarshal(zipSlideXML(t, &z.Reader, slideNum+1), &slide); err != nil {
+				if err := xml.Unmarshal(testutil.SlideXMLFrom(t, &z.Reader, slideNum+1), &slide); err != nil {
 					t.Fatal(err)
 				}
 				shapes := slide.CommonSlideData.ShapeTree.Shapes

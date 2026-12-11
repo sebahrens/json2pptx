@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // The title's own placeholder may inherit letter spacing, size and color from
 // its layout. A separate textbox lets the eyebrow retain a distinct visual
 // role even in heavily customized templates.
-const eyebrowGapEMU int64 = 6 * 12700
+const eyebrowGapEMU int64 = 6 * types.EMUPerPoint
 
 var eyebrowListAlignmentRE = regexp.MustCompile(`<(?:(?:a:)?lvl1pPr)\b[^>]*\balgn="(l|ctr|r|just)"`)
 

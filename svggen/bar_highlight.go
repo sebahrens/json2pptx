@@ -67,7 +67,7 @@ func NeutralInk(p *Palette, share float64) Color {
 // itself that grey.
 func waterfallTotalInk(p *Palette) Color {
 	for _, share := range []float64{WaterfallTotalInk, 0.60, 0.80, 0.22} {
-		if c := NeutralInk(p, share); deltaE76(c, p.Accent1) >= MinSeriesDeltaE {
+		if c := NeutralInk(p, share); DeltaE76(c, p.Accent1) >= MinSeriesDeltaE {
 			return c
 		}
 	}
@@ -89,12 +89,12 @@ func waterfallDecreaseInk(p *Palette, total Color) Color {
 		return c.BlendOver(bg)
 	}
 	visible := func(c Color) bool {
-		return c.ContrastWith(bg) >= waterfallDecreaseMinContrast && deltaE76(c, p.Accent1) >= MinSeriesDeltaE
+		return c.ContrastWith(bg) >= waterfallDecreaseMinContrast && DeltaE76(c, p.Accent1) >= MinSeriesDeltaE
 	}
 	tints := []Color{tint(WaterfallDecreaseShare), tint(0.38), tint(0.64)}
 	// A tint that is also clear of the total grey ...
 	for _, c := range tints {
-		if visible(c) && deltaE76(c, total) >= MinSeriesDeltaE {
+		if visible(c) && DeltaE76(c, total) >= MinSeriesDeltaE {
 			return c
 		}
 	}

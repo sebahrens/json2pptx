@@ -6,39 +6,18 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // createTestPPTX creates a minimal PPTX for testing.
 func createTestPPTX(t *testing.T, presentationXML, presentationRels string) *Package {
 	t.Helper()
 
-	// Create in-memory ZIP
-	buf := new(bytes.Buffer)
-	zw := zip.NewWriter(buf)
-
-	// Add presentation.xml
-	presWriter, err := zw.Create("ppt/presentation.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := presWriter.Write([]byte(presentationXML)); err != nil {
-		t.Fatal(err)
-	}
-
-	// Add presentation.xml.rels
-	relsWriter, err := zw.Create("ppt/_rels/presentation.xml.rels")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := relsWriter.Write([]byte(presentationRels)); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := zw.Close(); err != nil {
-		t.Fatal(err)
-	}
-
-	pkg, err := OpenFromBytes(buf.Bytes())
+	pkg, err := OpenFromBytes(testutil.ZipBytes(t, map[string]string{
+		"ppt/presentation.xml":            presentationXML,
+		"ppt/_rels/presentation.xml.rels": presentationRels,
+	}))
 	if err != nil {
 		t.Fatal(err)
 	}

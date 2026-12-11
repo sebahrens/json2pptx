@@ -3,6 +3,7 @@ package generator
 import (
 	"context"
 	"encoding/xml"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"io"
 	"path/filepath"
 	"strings"
@@ -25,7 +26,7 @@ func TestNativeStyleNamespacesInGeneratedPPTX(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+			slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 			if !strings.Contains(slide, "Required disclosure") {
 				t.Fatal("missing authored source")
 			}

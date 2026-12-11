@@ -67,7 +67,7 @@ const (
 	// in hundredths of a point (10pt). Used by the fit-report walker.
 	MinTableFontSize = minFontSizeForTable
 	// Border width in EMUs (1 point = 12700 EMUs)
-	borderWidth = 12700
+	borderWidth = types.EMUPerPoint
 	// Default font family
 	defaultFontFamily = "Calibri"
 	// Cell internal margin in EMUs (approximately 0.05 inch).
@@ -849,8 +849,8 @@ func financialTableWidths(numCols int, availableWidth int64, headers []string, r
 	}
 	equalShare := availableWidth / int64(numCols)
 	numericFloor := equalShare * 8 / 10
-	if numericFloor > 14*914400/10 {
-		numericFloor = 14 * 914400 / 10
+	if numericFloor > 14*types.EMUPerInch/10 {
+		numericFloor = 14 * types.EMUPerInch / 10
 	}
 	if numericWidth > numericFloor {
 		numericFloor = numericWidth
@@ -1613,8 +1613,7 @@ func measureTableCellsFit(table *types.TableSpec, config TableRenderConfig) erro
 
 	const defaultLineSpacing = 1.2
 	lineHeightPt := fontPt * defaultLineSpacing
-	emuPerPt := int64(12700)
-	maxLines := int(float64(rowHeightEMU) / (lineHeightPt * float64(emuPerPt)))
+	maxLines := int(float64(rowHeightEMU) / (lineHeightPt * float64(types.EMUPerPoint)))
 	if maxLines < 1 {
 		maxLines = 1
 	}

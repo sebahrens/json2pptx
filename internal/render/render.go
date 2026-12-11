@@ -76,9 +76,8 @@ var loSlots = make(chan struct{}, 1)
 // produced no PDF and logged nothing at all (go-slide-creator-0ixs).
 //
 // So every conversion runs against a profile only this process uses. It is
-// created once and reused: a cold profile costs LibreOffice ~0.55s to bootstrap
-// (1.34s vs 0.80s per conversion, measured) and loSlots already means no two
-// conversions here share it in time.
+// created once and reused (a cold profile costs LibreOffice ~0.55s to
+// bootstrap); loSlots means no two conversions here share it in time.
 var (
 	loProfileOnce sync.Once
 	loProfileDir  string
@@ -850,11 +849,10 @@ func RenderDeckOptsContext(ctx context.Context, pptxPath string, density, maxSli
 	return result, nil
 }
 
-// RenderDeckIndices renders only the named 0-based slides. It exists for the
-// repair loop: re-inspecting one changed slide out of fifteen used to mean
-// pulling all fifteen thumbnails back, because the only narrowing knob was a
-// prefix cap (go-slide-creator-2018). The deck is converted once either way —
-// the saving is in what crosses the wire, which is where the cost is.
+// RenderDeckIndices renders only the named 0-based slides, for the repair loop
+// (go-slide-creator-2018): re-inspecting one changed slide must not pull every
+// thumbnail back. The deck is converted once either way — the saving is in what
+// crosses the wire.
 //
 // Indices are de-duplicated and returned in ascending order regardless of the
 // order asked for, so the images line up with Selected. An index outside the

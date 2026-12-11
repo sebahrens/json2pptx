@@ -47,7 +47,7 @@ const (
 	// use a presentation-readable 12pt value label.
 	heatmapCellFontSize      int   = 1000
 	heatmapCellFontSizeLarge int   = 1200
-	heatmapLargeCellDim      int64 = 60 * 12700
+	heatmapLargeCellDim      int64 = 60 * types.EMUPerPoint
 	heatmapLegendHeight      int64 = 320040
 
 	// heatmapHeaderFontSize is the row/column header font size (hundredths of a point).
@@ -365,14 +365,12 @@ func (t heatmapTone) fill() pptx.Fill {
 // heatmapValueColor names the scheme colour of the value printed ON the cell:
 // light text on a saturated tile, dark text on a pale one.
 //
-// Every cell's value used to be dk1, so "92" on the darkest tile of a
-// sequential scale was near-black on dark green (forest-green) or dark blue
-// (midnight-blue) — invisible, on an engine that advertises WCAG AA contrast
-// enforcement everywhere else. The diagram's own text never passed through the
-// contrast pass, which only sees placeholder and shape-grid text.
+// A fixed dk1 would be near-black on the darkest tile of a sequential scale
+// (dark green on forest-green, dark blue on midnight-blue), and the diagram's
+// own text never passes through the contrast pass, which only sees placeholder
+// and shape-grid text.
 //
-// Without theme colours to resolve there is nothing to measure and the
-// historical dk1 stands.
+// Without theme colours to resolve there is nothing to measure and dk1 stands.
 func heatmapValueColor(tone heatmapTone, themeColors []types.ThemeColor) string {
 	baseHex := tone.scheme
 	if len(baseHex) == 0 || baseHex[0] != '#' {

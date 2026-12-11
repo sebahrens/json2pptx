@@ -103,7 +103,7 @@ func TestTonalSeriesLadder(t *testing.T) {
 					if !chromatic {
 						minDist = 4
 					}
-					if d := deltaE76(c, ladder[j]); d < minDist {
+					if d := DeltaE76(c, ladder[j]); d < minDist {
 						t.Errorf("slots %d and %d (%s, %s) are %.1f apart, one colour to the eye", j+1, i+1, ladder[j].Hex(), c.Hex(), d)
 					}
 				}

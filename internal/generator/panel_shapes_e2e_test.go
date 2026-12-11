@@ -87,7 +87,7 @@ func TestPanelNativeShapes_E2E(t *testing.T) {
 	}
 	defer func() { _ = r.Close() }()
 
-	slideXML := readZipEntry(t, r, "ppt/slides/slide1.xml")
+	slideXML := testutil.EntryBytes(t, &r.Reader, "ppt/slides/slide1.xml")
 
 	// 1. Should contain <p:grpSp> element (native panel group)
 	if !bytes.Contains(slideXML, []byte("<p:grpSp>")) {
@@ -145,7 +145,7 @@ func TestPanelNativeShapes_E2E(t *testing.T) {
 	}
 
 	// 8. Slide rels should exist
-	slideRels := readZipEntry(t, r, "ppt/slides/_rels/slide1.xml.rels")
+	slideRels := testutil.EntryBytes(t, &r.Reader, "ppt/slides/_rels/slide1.xml.rels")
 	if len(slideRels) == 0 {
 		t.Error("slide1.xml.rels should exist")
 	}
@@ -207,7 +207,7 @@ func TestPanelNativeShapes_E2E_SinglePanel(t *testing.T) {
 	}
 	defer func() { _ = r.Close() }()
 
-	slideXML := readZipEntry(t, r, "ppt/slides/slide1.xml")
+	slideXML := testutil.EntryBytes(t, &r.Reader, "ppt/slides/slide1.xml")
 	slideStr := string(slideXML)
 
 	// Single panel: 1 group containing 2 child shapes (header + body)
@@ -285,7 +285,7 @@ func TestPanelNativeShapes_E2E_DefaultLayout(t *testing.T) {
 	}
 	defer func() { _ = r.Close() }()
 
-	slideXML := readZipEntry(t, r, "ppt/slides/slide1.xml")
+	slideXML := testutil.EntryBytes(t, &r.Reader, "ppt/slides/slide1.xml")
 
 	// Should use native shapes (grpSp), not SVG fallback
 	if !bytes.Contains(slideXML, []byte("<p:grpSp>")) {
@@ -361,25 +361,4 @@ func TestPanelNativeShapes_Golden(t *testing.T) {
 	if err := xml.Unmarshal(golden, &parsed); err != nil {
 		t.Errorf("golden file should be well-formed XML: %v", err)
 	}
-}
-
-// readZipEntry reads a file from a zip.ReadCloser by path name.
-func readZipEntry(t *testing.T, r *zip.ReadCloser, name string) []byte {
-	t.Helper()
-	for _, f := range r.File {
-		if f.Name == name {
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatalf("failed to open %s: %v", name, err)
-			}
-			defer func() { _ = rc.Close() }()
-			var buf bytes.Buffer
-			if _, err := buf.ReadFrom(rc); err != nil {
-				t.Fatalf("failed to read %s: %v", name, err)
-			}
-			return buf.Bytes()
-		}
-	}
-	t.Fatalf("zip entry %q not found", name)
-	return nil
 }

@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"testing"
 )
@@ -42,7 +43,7 @@ func TestGridPicturesUsePhotoFooterProtection(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer z.Close()
-			slide := zipSlideXML(t, &z.Reader, 1)
+			slide := testutil.SlideXMLFrom(t, &z.Reader, 1)
 			if present := bytes.Contains(slide, []byte("Picture chrome sentinel")); present == tc.suppress {
 				t.Fatalf("footer present=%v suppress=%v", present, tc.suppress)
 			}

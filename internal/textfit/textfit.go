@@ -98,8 +98,6 @@ type Params struct {
 }
 
 const (
-	// emuPerPoint converts points to EMU.
-	emuPerPoint = int64(types.EMUPerPoint)
 	// DefaultMinFontScalePct is the font scale floor Calculate uses when
 	// Params.MinFontScalePct is zero.
 	DefaultMinFontScalePct = minFontScalePct
@@ -147,8 +145,8 @@ func Calculate(p Params) (FitResult, error) {
 	}
 
 	// Convert placeholder bounds from EMU to points
-	widthPt := float64(p.WidthEMU) / float64(emuPerPoint)
-	heightPt := float64(p.HeightEMU) / float64(emuPerPoint)
+	widthPt := float64(p.WidthEMU) / types.EMUPerPoint
+	heightPt := float64(p.HeightEMU) / types.EMUPerPoint
 
 	// Account for OOXML default margins (91440 EMU = 0.1 inch = 7.2pt on each side)
 	const marginPt = 7.2
@@ -315,7 +313,7 @@ func MeasureHeight(p Params) (int64, error) {
 		p.LineSpacing = tokens.LineHeight
 	}
 
-	widthPt := float64(p.WidthEMU) / float64(emuPerPoint)
+	widthPt := float64(p.WidthEMU) / types.EMUPerPoint
 	usableWidthPt := widthPt - 2*7.2 // OOXML default margins
 	if usableWidthPt <= 0 {
 		return 0, nil
@@ -334,11 +332,11 @@ func MeasureHeight(p Params) (int64, error) {
 			style = canvas.FontBold
 		}
 		heightPt := estimateStyledTextHeight(newFace(ff, fontSizePt, style), p, fontSizePt, usableWidthPt)
-		return int64(math.Ceil(heightPt * float64(emuPerPoint))), nil
+		return int64(math.Ceil(heightPt * types.EMUPerPoint)), nil
 	}
 
 	heightPt, _ := estimateTextHeightUpTo(ff, p.Paragraphs, fontSizePt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, p.ExtraSpacingsPt, p.LeftMarginsPt, math.Inf(1))
-	return int64(math.Ceil(heightPt * float64(emuPerPoint))), nil
+	return int64(math.Ceil(heightPt * types.EMUPerPoint)), nil
 }
 
 // estimateStyledTextHeight is estimateTextHeight for a pre-built face with

@@ -182,10 +182,10 @@ func NativeDiagramRegionPreflight(spec *types.DiagramSpec, region NativeDiagramR
 		params["min_width_emu"], params["min_height_emu"] = w, h
 		f.Allowed = &patterns.Extent{WidthEMU: w, HeightEMU: h}
 		f.OverflowRatio = float64(w) / float64(b.Width)
-		need = fmt.Sprintf("it needs about %.1f×%.1fin", emuToInches(w), emuToInches(h))
+		need = fmt.Sprintf("it needs about %.1f×%.1fin", types.EMU(w).Inches(), types.EMU(h).Inches())
 	}
 	f.Message = fmt.Sprintf("native %s in a %.1f×%.1fin region renders %d shape(s) at %.1fpt, below the %.0fpt floor generation publishes; %s — enlarge the region, place the diagram in a body placeholder, or remove items",
-		spec.Type, emuToInches(b.Width), emuToInches(b.Height), shapes, actualPt, minPt, need)
+		spec.Type, types.EMU(b.Width).Inches(), types.EMU(b.Height).Inches(), shapes, actualPt, minPt, need)
 	return f
 }
 
@@ -237,8 +237,6 @@ func (r NativeDiagramRegion) env() nativeDiagramEnv {
 func (r NativeDiagramRegion) site() nativeDiagramSite {
 	return nativeDiagramSite{slideIndex: r.SlideIndex, path: r.Path}
 }
-
-func emuToInches(emu int64) float64 { return float64(emu) / 914400 }
 
 func diagramTypeName(spec *types.DiagramSpec) string {
 	if spec == nil {

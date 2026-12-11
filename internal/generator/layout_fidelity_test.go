@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // templateWithLayout copies midnight-blue and rewrites one layout part (and
@@ -71,19 +73,7 @@ func generateSynthetic(t *testing.T, tpl, layoutID string, content []ContentItem
 	}); err != nil {
 		t.Fatalf("Generate: %v", err)
 	}
-	zr, err := zip.OpenReader(outPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	parts := map[string]string{}
-	for _, zf := range zr.File {
-		rc, _ := zf.Open()
-		b, _ := io.ReadAll(rc)
-		_ = rc.Close()
-		parts[zf.Name] = string(b)
-	}
-	return parts
+	return testutil.ReadZipPartsString(t, outPath)
 }
 
 func insertBeforeSpTreeEnd(add string) func(string) string {

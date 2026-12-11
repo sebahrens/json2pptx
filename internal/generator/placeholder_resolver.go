@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/placeholderrole"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 )
 
 // placeholderResolver provides flexible placeholder lookup by canonical name or
@@ -465,7 +466,7 @@ func (r *placeholderResolver) resolveByFuzzyName(placeholderID string) (int, boo
 			continue
 		}
 		normName := normalizePlaceholderName(name)
-		dist := levenshteinDistance(normalized, normName)
+		dist := textdist.Distance(normalized, normName)
 
 		// Threshold: max(len/3, 2) — generous enough for "Content Placeholder 1"
 		// → "body" type matches, but tight enough to avoid false positives.

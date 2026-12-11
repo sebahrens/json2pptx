@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	nativePreflightWidthEMU  = int64(10 * 914400)
-	nativePreflightHeightEMU = int64(5.4 * 914400)
+	nativePreflightWidthEMU  = int64(10 * types.EMUPerInch)
+	nativePreflightHeightEMU = int64(5.4 * types.EMUPerInch)
 )
 
 // NativeDiagramPreflight measures text against the same fixed-font boxes used
@@ -26,10 +26,10 @@ func NativeDiagramPreflight(spec *types.DiagramSpec, fontName, path string) []pa
 	}
 	width, height := nativePreflightWidthEMU, nativePreflightHeightEMU
 	if spec.Width > 0 {
-		width = int64(float64(spec.Width) / 72 * 914400)
+		width = int64(float64(spec.Width) / 72 * types.EMUPerInch)
 	}
 	if spec.Height > 0 {
-		height = int64(float64(spec.Height) / 72 * 914400)
+		height = int64(float64(spec.Height) / 72 * types.EMUPerInch)
 	}
 	if fontName == "" {
 		fontName = "Arial"
@@ -201,7 +201,7 @@ func nativeTextCollisionFinding(diagramType, path, title, body string, required,
 			Pattern: diagramType,
 			Path:    path,
 			Code:    "diagram.text_overlap",
-			Message: fmt.Sprintf("native diagram text %q and %q need %.0fpt but their box provides %.0fpt; shorten the copy, reduce items, or enlarge the diagram", title, body, float64(required)/12700, float64(available)/12700),
+			Message: fmt.Sprintf("native diagram text %q and %q need %.0fpt but their box provides %.0fpt; shorten the copy, reduce items, or enlarge the diagram", title, body, float64(required)/types.EMUPerPoint, float64(available)/types.EMUPerPoint),
 			Fix:     &patterns.FixSuggestion{Kind: "reduce_items"},
 		},
 		Action: "review",

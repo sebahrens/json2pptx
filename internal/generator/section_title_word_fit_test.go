@@ -13,6 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // Abstract's divider titles split ordinary words — BOTTLENEC / K AND,
@@ -55,7 +56,7 @@ func TestAbstractDividerKeepsLongestWordWhole(t *testing.T) {
 					t.Fatalf("divider title refused, want it to fit at >= 28pt: %+v", f)
 				}
 			}
-			slide := readZipFileString(t, out, "ppt/slides/slide1.xml")
+			slide := testutil.ReadZipEntryString(t, out, "ppt/slides/slide1.xml")
 			titleXML := slide[:strings.Index(slide, `name="Section Number"`)]
 			m := sizeRE.FindStringSubmatch(titleXML)
 			if m == nil {

@@ -3,11 +3,13 @@ package types
 // EMU represents English Metric Units (914400 per inch)
 type EMU int64
 
+// The unit constants are untyped so they serve int64, float64 and EMU
+// arithmetic alike without conversions.
 const (
-	EMUPerInch  EMU = 914400
-	EMUPerPoint EMU = 12700
-	EMUPerCM    EMU = 360000
-	EMUPerPixel EMU = 9525 // at 96 DPI
+	EMUPerInch  = 914400
+	EMUPerPoint = 12700
+	EMUPerCM    = 360000
+	EMUPerPixel = 9525 // at 96 DPI
 )
 
 // FromInches converts inches to EMU

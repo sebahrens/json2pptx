@@ -13,11 +13,8 @@ import (
 // Process flow band — a linear flow as interlocking arrows
 // =============================================================================
 //
-// A process_flow whose steps simply follow one another used to be a row of
-// equal boxes joined by thin accent arrows: every step its own box and the
-// sequence carried by hairlines — the look the process-flow pattern gave up
-// (go-slide-creator-cuq95). The diagram now draws that flow the way the
-// pattern does (go-slide-creator-av25u): the first step is a pentagon and
+// A process_flow whose steps simply follow one another is drawn the way the
+// process-flow pattern draws it (go-slide-creator-av25u): the first step is a pentagon and
 // every later one a chevron whose notch tucks round the point before it, so
 // the row is one band and needs no connector. Steps take the accent's light
 // tint and carry a large numeral over the label; a decision stays a diamond,
@@ -31,18 +28,18 @@ import (
 const (
 	// pfBandGap is the slanted gap between one step's point and the next
 	// step's notch (EMU, 4pt): the process-flow pattern's.
-	pfBandGap int64 = 4 * 12700
+	pfBandGap int64 = 4 * types.EMUPerPoint
 
 	// pfBandRowGap is the gap between the rows of a bent band (EMU, 12pt).
-	pfBandRowGap int64 = 12 * 12700
+	pfBandRowGap int64 = 12 * types.EMUPerPoint
 
 	// The point (and notch) is pfBandNotchFrac of the column width, between
 	// pfBandMinNotch and pfBandMaxNotch: a step that holds a sentence is a
 	// card with a point, not a dart.
 	pfBandNotchFrac        = 0.09
-	pfBandMinNotch   int64 = 8 * 12700
-	pfBandMaxNotch   int64 = 18 * 12700
-	pfBandSideInset  int64 = 8 * 12700
+	pfBandMinNotch   int64 = 8 * types.EMUPerPoint
+	pfBandMaxNotch   int64 = 18 * types.EMUPerPoint
+	pfBandSideInset  int64 = 8 * types.EMUPerPoint
 	pfBandNumeralGap       = 200 // hundredths of a point after the numeral
 
 	// pfBandMinDescWidth is the narrowest text column that carries a
@@ -352,7 +349,7 @@ func pfBandTonesFor(steps []processFlowStep, surface nativeSurface) pfBandTones 
 		return t
 	}
 	t.decision = t.step
-	t.outline = pptx.Line{Width: int64(patterns.ProcessFlowDecisionLinePt * 12700), Fill: pptx.SchemeFill(surface.accent())}
+	t.outline = pptx.Line{Width: int64(patterns.ProcessFlowDecisionLinePt * types.EMUPerPoint), Fill: pptx.SchemeFill(surface.accent())}
 	return t
 }
 

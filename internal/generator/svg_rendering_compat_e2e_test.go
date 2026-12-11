@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // SVG rendering compatibility E2E tests.
@@ -50,9 +51,6 @@ const (
 // This allows testing compatibility detection logic.
 func createCompatTestPPTXWithVersion(t *testing.T, version string, appName string) []byte {
 	t.Helper()
-
-	var buf bytes.Buffer
-	w := zip.NewWriter(&buf)
 
 	files := map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8"?>
@@ -113,21 +111,7 @@ func createCompatTestPPTXWithVersion(t *testing.T, version string, appName strin
 </Properties>`, appName, version)
 	}
 
-	for name, content := range files {
-		f, err := w.Create(name)
-		if err != nil {
-			t.Fatalf("failed to create zip entry %s: %v", name, err)
-		}
-		if _, err := f.Write([]byte(content)); err != nil {
-			t.Fatalf("failed to write zip entry %s: %v", name, err)
-		}
-	}
-
-	if err := w.Close(); err != nil {
-		t.Fatalf("failed to close zip writer: %v", err)
-	}
-
-	return buf.Bytes()
+	return testutil.ZipBytes(t, files)
 }
 
 // CompatibilityError provides detailed diagnostic information for test failures.

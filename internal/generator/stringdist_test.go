@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/textdist"
 )
 
 func TestLevenshteinDistance(t *testing.T) {
@@ -28,9 +30,9 @@ func TestLevenshteinDistance(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		got := levenshteinDistance(tt.a, tt.b)
+		got := textdist.Distance(tt.a, tt.b)
 		if got != tt.want {
-			t.Errorf("levenshteinDistance(%q, %q) = %d, want %d", tt.a, tt.b, got, tt.want)
+			t.Errorf("textdist.Distance(%q, %q) = %d, want %d", tt.a, tt.b, got, tt.want)
 		}
 	}
 }
@@ -42,10 +44,10 @@ func TestLevenshteinDistance_Symmetry(t *testing.T) {
 		{"abc", ""},
 	}
 	for _, p := range pairs {
-		d1 := levenshteinDistance(p[0], p[1])
-		d2 := levenshteinDistance(p[1], p[0])
+		d1 := textdist.Distance(p[0], p[1])
+		d2 := textdist.Distance(p[1], p[0])
 		if d1 != d2 {
-			t.Errorf("levenshteinDistance(%q, %q) = %d, but reverse = %d; should be symmetric", p[0], p[1], d1, d2)
+			t.Errorf("textdist.Distance(%q, %q) = %d, but reverse = %d; should be symmetric", p[0], p[1], d1, d2)
 		}
 	}
 }

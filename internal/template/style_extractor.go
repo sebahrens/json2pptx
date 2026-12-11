@@ -196,10 +196,10 @@ func extractListStyle(lstStyle *listStyleXML, style *PlaceholderStyle) {
 
 	// Extract spacing
 	if lvl1.SpcBef != nil && lvl1.SpcBef.SpcPts != nil {
-		style.SpaceBefore = int64(lvl1.SpcBef.SpcPts.Val) * 12700 // centipoints to EMU
+		style.SpaceBefore = int64(lvl1.SpcBef.SpcPts.Val) * types.EMUPerPoint // centipoints to EMU
 	}
 	if lvl1.SpcAft != nil && lvl1.SpcAft.SpcPts != nil {
-		style.SpaceAfter = int64(lvl1.SpcAft.SpcPts.Val) * 12700
+		style.SpaceAfter = int64(lvl1.SpcAft.SpcPts.Val) * types.EMUPerPoint
 	}
 	if lvl1.LnSpc != nil && lvl1.LnSpc.SpcPct != nil {
 		style.LineSpacing = lvl1.LnSpc.SpcPct.Val / 1000 // convert from thousandths

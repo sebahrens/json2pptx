@@ -24,8 +24,8 @@ const (
 
 // Engine-default rule weights in EMU.
 const (
-	engineDefaultHeaderRuleW = 12700 // 1pt under the header (and over a total)
-	engineDefaultRowRuleW    = 6350  // 0.5pt between data rows
+	engineDefaultHeaderRuleW = types.EMUPerPoint // 1pt under the header (and over a total)
+	engineDefaultRowRuleW    = 6350              // 0.5pt between data rows
 )
 
 // IsEngineDefaultTableStyle reports whether an (unresolved) authored table
@@ -321,5 +321,5 @@ func contentRowHeight(fontSizeHPt int) int64 {
 // list or risk register. planTableRows tries it before truncating a row
 // (go-slide-creator-plg7r); rows whose text wraps still grow past it.
 func compactRowHeight(fontSizeHPt int) int64 {
-	return int64(float64(fontSizeHPt)/100.0*1.2*12700) + cellMargin*2
+	return int64(float64(fontSizeHPt)/100.0*1.2*types.EMUPerPoint) + cellMargin*2
 }

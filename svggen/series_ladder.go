@@ -156,7 +156,7 @@ func (l *seriesLadder) valid(s ladderStep, strict bool) bool {
 			return false
 		}
 		// A neutral beside a greyish accent is the same colour to the eye.
-		dist := deltaE76(s.c, o.c)
+		dist := DeltaE76(s.c, o.c)
 		if dist < MinSeriesDeltaE/2 {
 			return false
 		}
@@ -165,7 +165,7 @@ func (l *seriesLadder) valid(s ladderStep, strict bool) bool {
 		}
 	}
 	// A neutral that lands on the text ink reads as text.
-	return !s.neutral || deltaE76(s.c, l.ink) >= MinSeriesDeltaE
+	return !s.neutral || DeltaE76(s.c, l.ink) >= MinSeriesDeltaE
 }
 
 // furthestFrom returns the step of a fine contrast grid, of either family,
@@ -176,9 +176,9 @@ func (l *seriesLadder) furthestFrom(chosen []Color) Color {
 	for target := seriesLadderGrid[0]; target <= 10; target *= 1.12 {
 		for _, neutral := range []bool{true, false} {
 			c := l.at(neutral, target)
-			dist := deltaE76(c, l.ink)
+			dist := DeltaE76(c, l.ink)
 			for _, o := range chosen {
-				dist = math.Min(dist, deltaE76(c, o))
+				dist = math.Min(dist, DeltaE76(c, o))
 			}
 			if dist > bestDist {
 				best, bestDist = c, dist

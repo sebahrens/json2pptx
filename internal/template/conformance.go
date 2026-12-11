@@ -802,7 +802,7 @@ func checkSectionNumber(layouts []types.LayoutMetadata) []ConformanceCheck {
 		if frame.Bounds.Width > 0 {
 			measured = true
 			if frame.Bounds.Width < minWidthEMU {
-				narrow = append(narrow, fmt.Sprintf("%q (%.1f in)", l.Name, float64(frame.Bounds.Width)/914400.0))
+				narrow = append(narrow, fmt.Sprintf("%q (%.1f in)", l.Name, float64(frame.Bounds.Width)/types.EMUPerInch))
 			}
 		}
 	}
@@ -834,7 +834,7 @@ func checkSectionNumber(layouts []types.LayoutMetadata) []ConformanceCheck {
 
 // OOXML ST_SlideSizeCoordinate bounds for p:sldSz cx/cy.
 const (
-	minSlideSizeEMU int64 = 914400
+	minSlideSizeEMU int64 = types.EMUPerInch
 	maxSlideSizeEMU int64 = 51206400
 )
 
@@ -854,7 +854,7 @@ func checkSlideSize(reader *Reader) (int64, int64, []ConformanceCheck) {
 			Detail: fmt.Sprintf("sldSz cx=%d cy=%d; each must be %d..%d EMU", w, h, minSlideSizeEMU, maxSlideSizeEMU)}}
 	}
 	return w, h, []ConformanceCheck{{Category: "slide", Check: name, Status: ConformanceStatusPass,
-		Detail: fmt.Sprintf("%.2fin x %.2fin", float64(w)/914400, float64(h)/914400)}}
+		Detail: fmt.Sprintf("%.2fin x %.2fin", float64(w)/types.EMUPerInch, float64(h)/types.EMUPerInch)}}
 }
 
 // checkPlaceholdersOnCanvas warns when layout placeholders extend past the
@@ -883,7 +883,7 @@ func checkPlaceholdersOnCanvas(layouts []types.LayoutMetadata, slideW, slideH in
 	}
 	return []ConformanceCheck{{Category: "slide", Check: name, Status: ConformanceStatusWarn,
 		Detail: fmt.Sprintf("%d placeholder(s) extend past the %.2fin x %.2fin slide: %s",
-			len(off), float64(slideW)/914400, float64(slideH)/914400, strings.Join(off, ", "))}}
+			len(off), float64(slideW)/types.EMUPerInch, float64(slideH)/types.EMUPerInch, strings.Join(off, ", "))}}
 }
 
 // checkThemeSource validates the theme part itself: the slide master's theme

@@ -23,6 +23,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/policy/placeholder"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
@@ -1804,7 +1805,7 @@ func attachParsedSuggestion(d *diagnostics.Diagnostic) {
 		key = key[i+1:]
 	}
 	kind := "move_field"
-	if editDistance(strings.ToLower(key), m[1]) <= 2 {
+	if textdist.Distance(strings.ToLower(key), m[1]) <= 2 {
 		kind = "rename_field"
 	}
 	d.Fix = &diagnostics.Fix{Kind: kind, Params: map[string]any{"from": key, "to": m[1], "did_you_mean": m[1]}}

@@ -10,15 +10,15 @@ import "math"
 // (go-slide-creator-iry0p).
 const MinSeriesDeltaE = 25.0
 
-// deltaE76 returns the CIE76 colour difference between two opaque colours.
-func deltaE76(a, b Color) float64 {
-	l1, a1, b1 := a.lab()
-	l2, a2, b2 := b.lab()
+// DeltaE76 returns the CIE76 colour difference between two opaque colours.
+func DeltaE76(a, b Color) float64 {
+	l1, a1, b1 := a.Lab()
+	l2, a2, b2 := b.Lab()
 	return math.Sqrt((l1-l2)*(l1-l2) + (a1-a2)*(a1-a2) + (b1-b2)*(b1-b2))
 }
 
-// lab converts the colour to CIE L*a*b* (D65 white point).
-func (c Color) lab() (l, a, b float64) {
+// Lab converts the colour to CIE L*a*b* (D65 white point).
+func (c Color) Lab() (l, a, b float64) {
 	r, g, bl := toLinear(float64(c.R)/255), toLinear(float64(c.G)/255), toLinear(float64(c.B)/255)
 	x := (r*0.4124 + g*0.3576 + bl*0.1805) / 0.95047
 	y := r*0.2126 + g*0.7152 + bl*0.0722
@@ -62,14 +62,14 @@ func distinctSeriesPalette(p *Palette, count int) []Color {
 	var deferred, avoided []Color
 	farEnough := func(c Color) bool {
 		for _, other := range chosen {
-			if deltaE76(c, other) < MinSeriesDeltaE {
+			if DeltaE76(c, other) < MinSeriesDeltaE {
 				return false
 			}
 		}
 		return true
 	}
 	usable := func(c Color) bool {
-		if deltaE76(c, p.TextPrimary) < MinSeriesDeltaE {
+		if DeltaE76(c, p.TextPrimary) < MinSeriesDeltaE {
 			return false
 		}
 		for _, avoid := range p.SeriesAvoid {

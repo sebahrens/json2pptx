@@ -35,10 +35,10 @@ func TestWaterfallIncreaseInk_LegibleOnEveryTemplate(t *testing.T) {
 		if c := dec.ContrastWith(bg); c < waterfallDecreaseMinContrast {
 			t.Errorf("%s: decrease %s has %.2f:1 against %s, want >= %.1f", name, dec.Hex(), c, bg.Hex(), waterfallDecreaseMinContrast)
 		}
-		if d := deltaE76(inc, dec); d < MinSeriesDeltaE {
+		if d := DeltaE76(inc, dec); d < MinSeriesDeltaE {
 			t.Errorf("%s: increase %s vs decrease %s ΔE %.1f", name, inc.Hex(), dec.Hex(), d)
 		}
-		if d := deltaE76(inc, total); d < MinSeriesDeltaE {
+		if d := DeltaE76(inc, total); d < MinSeriesDeltaE {
 			t.Errorf("%s: increase %s vs total %s ΔE %.1f", name, inc.Hex(), total.Hex(), d)
 		}
 	}

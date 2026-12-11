@@ -2,16 +2,15 @@ package generator
 
 import (
 	"archive/zip"
-	"bytes"
 	"context"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // largeTemplateFixture derives a "designer template" from midnight-blue: a
@@ -21,27 +20,7 @@ import (
 func largeTemplateFixture(t *testing.T) string {
 	t.Helper()
 	src := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
-	zr, err := zip.OpenReader(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-
-	files := map[string][]byte{}
-	var order []string
-	for _, f := range zr.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		b, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		files[f.Name] = b
-		order = append(order, f.Name)
-	}
+	files, order := testutil.ReadZipOrdered(t, src)
 	edit := func(name string, fn func(string) string) {
 		t.Helper()
 		b, ok := files[name]
@@ -171,23 +150,7 @@ func generateFromFixture(t *testing.T, tpl string, slideCount int) (map[string]s
 	if err != nil {
 		t.Fatal(err)
 	}
-	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	parts := map[string]string{}
-	for _, f := range zr.File {
-		if _, dup := parts[f.Name]; dup {
-			t.Errorf("duplicate zip entry %s", f.Name)
-		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		b, _ := io.ReadAll(rc)
-		_ = rc.Close()
-		parts[f.Name] = string(b)
-	}
+	parts := testutil.ReadZipBytesParts(t, data)
 	if v, err := pptx.NewValidator(data); err != nil {
 		t.Fatal(err)
 	} else if err := v.Validate(); err != nil {

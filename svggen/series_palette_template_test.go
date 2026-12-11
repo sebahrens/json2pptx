@@ -82,7 +82,7 @@ func TestSeriesPalette_PerTemplateRestrained(t *testing.T) {
 				if c == p.TextPrimary || c == p.TextSecondary {
 					t.Errorf("%s n=%d series %d is a text ink %s", name, n, i, c.Hex())
 				}
-				if d := deltaE76(c, p.TextPrimary); d < MinSeriesDeltaE {
+				if d := DeltaE76(c, p.TextPrimary); d < MinSeriesDeltaE {
 					t.Errorf("%s n=%d series %d %s is within ΔE %.1f of dk1", name, n, i, c.Hex(), d)
 				}
 				if n <= 3 && i > 0 && alert[strings.ToUpper(c.Hex())] {

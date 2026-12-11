@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func TestAuthoredTextDoesNotInheritNativePromptLinks(t *testing.T) {
@@ -41,7 +42,7 @@ func TestAuthoredTextDoesNotInheritNativePromptLinks(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+					slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 					if strings.Contains(slide, "rIdNativePrompt") || strings.Contains(slide, "hlinkMouseOver") {
 						t.Error("replacement text inherited the native prompt interaction")
 					}
@@ -51,7 +52,7 @@ func TestAuthoredTextDoesNotInheritNativePromptLinks(t *testing.T) {
 						}
 					}
 					var rels pptx.RelationshipsXML
-					if err := xml.Unmarshal([]byte(readZipFileString(t, output, "ppt/slides/_rels/slide1.xml.rels")), &rels); err != nil {
+					if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, output, "ppt/slides/_rels/slide1.xml.rels")), &rels); err != nil {
 						t.Fatal(err)
 					}
 					links := 0

@@ -603,10 +603,10 @@ func appendLstStyle(buf []byte, style *PlaceholderStyle) []byte {
 		buf = fmt.Appendf(buf, `<a:lnSpc><a:spcPct val="%d"/></a:lnSpc>`, style.LineSpacing*1000)
 	}
 	if style.SpaceBefore != 0 {
-		buf = fmt.Appendf(buf, `<a:spcBef><a:spcPts val="%d"/></a:spcBef>`, style.SpaceBefore/12700)
+		buf = fmt.Appendf(buf, `<a:spcBef><a:spcPts val="%d"/></a:spcBef>`, style.SpaceBefore/types.EMUPerPoint)
 	}
 	if style.SpaceAfter != 0 {
-		buf = fmt.Appendf(buf, `<a:spcAft><a:spcPts val="%d"/></a:spcAft>`, style.SpaceAfter/12700)
+		buf = fmt.Appendf(buf, `<a:spcAft><a:spcPts val="%d"/></a:spcAft>`, style.SpaceAfter/types.EMUPerPoint)
 	}
 
 	if style.BulletChar != "" {

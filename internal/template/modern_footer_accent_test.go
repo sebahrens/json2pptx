@@ -1,37 +1,16 @@
 package template_test
 
 import (
-	"archive/zip"
 	"encoding/xml"
-	"io"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func TestModernContentFooterAccentIsContainedThinBand(t *testing.T) {
-	z, err := zip.OpenReader("../../templates/modern.pptx")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer z.Close()
 	read := func(name string) []byte {
 		t.Helper()
-		for _, part := range z.File {
-			if part.Name != name {
-				continue
-			}
-			f, err := part.Open()
-			if err != nil {
-				t.Fatal(err)
-			}
-			data, err := io.ReadAll(f)
-			_ = f.Close()
-			if err != nil {
-				t.Fatal(err)
-			}
-			return data
-		}
-		t.Fatalf("missing part %s", name)
-		return nil
+		return testutil.ReadZipEntry(t, "../../templates/modern.pptx", name)
 	}
 	var canvas struct {
 		Size struct {

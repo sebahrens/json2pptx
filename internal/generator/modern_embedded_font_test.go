@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"encoding/xml"
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -22,7 +23,7 @@ func TestModernOriginalEmbeddedFontsPreserved(t *testing.T) {
 			{"Poppins-Light", "650ba57fa99d12ec40c31ccfb680be656be4497fbe14164617d67e32ffe9cd46"},
 			{"Poppins-LightItalic", "b8f9c5be59723fadf8e5447fa1245c2c53b60a3464a24d6ece9ee3c283d8917b"},
 		} {
-			font := []byte(readZipFileString(t, path, "ppt/fonts/"+face.style+".fntdata"))
+			font := []byte(testutil.ReadZipEntryString(t, path, "ppt/fonts/"+face.style+".fntdata"))
 			if len(font) < 80 {
 				t.Fatalf("missing or truncated embedded %s", face.style)
 			}
@@ -55,7 +56,7 @@ func TestModernOriginalEmbeddedFontsPreserved(t *testing.T) {
 				} `xml:"italic"`
 			} `xml:"embeddedFontLst>embeddedFont"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/presentation.xml")), &presentation); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/presentation.xml")), &presentation); err != nil {
 			t.Fatal(err)
 		}
 		if presentation.Embed != "1" || presentation.Subset != "0" {
@@ -94,7 +95,7 @@ func TestModernOriginalEmbeddedFontsPreserved(t *testing.T) {
 				Target string `xml:"Target,attr"`
 			} `xml:"Relationship"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/_rels/presentation.xml.rels")), &relationships); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/_rels/presentation.xml.rels")), &relationships); err != nil {
 			t.Fatal(err)
 		}
 		for _, face := range []struct{ id, target string }{
@@ -123,7 +124,7 @@ func TestModernOriginalEmbeddedFontsPreserved(t *testing.T) {
 				Type      string `xml:"ContentType,attr"`
 			} `xml:"Default"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "[Content_Types].xml")), &contentTypes); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "[Content_Types].xml")), &contentTypes); err != nil {
 			t.Fatal(err)
 		}
 		found = 0
@@ -164,7 +165,7 @@ func TestModernOriginalEmbeddedFontsPreserved(t *testing.T) {
 			found := false
 			for _, part := range z.File {
 				if strings.HasPrefix(part.Name, "ppt/slides/slide") && strings.HasSuffix(part.Name, ".xml") {
-					slide := readZipFileString(t, output, part.Name)
+					slide := testutil.ReadZipEntryString(t, output, part.Name)
 					if strings.Contains(slide, title) {
 						found = true
 						for _, wording := range []string{"Original native typography", "07"} {

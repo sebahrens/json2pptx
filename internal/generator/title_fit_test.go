@@ -1,9 +1,7 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -13,6 +11,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 )
 
@@ -42,7 +41,7 @@ func TestModernDividerSeparatedRolesFitOrRefuse(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			slide := readZipFileString(t, out, "ppt/slides/slide1.xml")
+			slide := testutil.ReadZipEntryString(t, out, "ppt/slides/slide1.xml")
 			for _, line := range strings.Split(tc.title, "\n") {
 				if !strings.Contains(slide, line) {
 					t.Fatal("authored title lost text")
@@ -127,7 +126,7 @@ func TestBusinessDividerPreservesTitleAndFontFloor(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			xml := readZipFileString(t, out, "ppt/slides/slide1.xml")
+			xml := testutil.ReadZipEntryString(t, out, "ppt/slides/slide1.xml")
 			if !strings.Contains(xml, tc.title) || strings.Contains(xml, "…") {
 				t.Errorf("authored title was shortened in slide XML")
 			}
@@ -159,37 +158,12 @@ func TestBusinessDividerPreservesTitleAndFontFloor(t *testing.T) {
 	}
 }
 
-func readZipFileString(t *testing.T, path, name string) string {
-	t.Helper()
-	r, err := zip.OpenReader(path)
-	if err != nil {
-		t.Fatalf("open %s: %v", path, err)
-	}
-	defer func() { _ = r.Close() }()
-	for _, f := range r.File {
-		if f.Name == name {
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer func() { _ = rc.Close() }()
-			b, err := io.ReadAll(rc)
-			if err != nil {
-				t.Fatal(err)
-			}
-			return string(b)
-		}
-	}
-	t.Fatalf("%s not found in %s", name, path)
-	return ""
-}
-
 func TestParseMasterTitleStyle_ModernTemplate(t *testing.T) {
 	tpl := "../../templates/modern-template.pptx"
 	if _, err := os.Stat(tpl); err != nil {
 		t.Skip("modern-template not found")
 	}
-	st := template.ParseMasterTitleStyle([]byte(readZipFileString(t, tpl, "ppt/slideMasters/slideMaster1.xml")))
+	st := template.ParseMasterTitleStyle([]byte(testutil.ReadZipEntryString(t, tpl, "ppt/slideMasters/slideMaster1.xml")))
 	if st.SizeHPt != 4500 || st.CapsAll || st.LineSpacingPct != 80 {
 		t.Errorf("modern-template title style = %+v, want 45pt, caps not measured (authored case), 80%% line spacing", st)
 	}
@@ -224,7 +198,7 @@ func TestTitleInheritedStyle_LongTitleMeasured(t *testing.T) {
 	if err != nil {
 		t.Fatalf("generate: %v", err)
 	}
-	slide := readZipFileString(t, out, "ppt/slides/slide1.xml")
+	slide := testutil.ReadZipEntryString(t, out, "ppt/slides/slide1.xml")
 	titleSp := slide[:strings.Index(slide, `name="body"`)]
 
 	var overflow bool
@@ -274,7 +248,7 @@ func TestTitleShortStaysAtTemplateSize(t *testing.T) {
 			t.Errorf("short title flagged TITLE_OVERFLOW: %s", f.Message)
 		}
 	}
-	slide := readZipFileString(t, out, "ppt/slides/slide1.xml")
+	slide := testutil.ReadZipEntryString(t, out, "ppt/slides/slide1.xml")
 	if regexp.MustCompile(`<a:rPr[^>]*\bsz="`).MatchString(slide[:strings.Index(slide, "</p:sp>")]) {
 		t.Errorf("short title should keep the inherited template size (no explicit sz)")
 	}

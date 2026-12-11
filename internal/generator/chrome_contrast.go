@@ -27,18 +27,12 @@ func chromeSwapPath(slideIndex int) string {
 // Chrome contrast (go-slide-creator-hln7).
 //
 // Deck chrome — the footer line and the page number — is injected as literal
-// <a:schemeClr val="tx1"/>, which is right for almost every layout and exactly
-// wrong for a layout that inverts its color map. modern-template's section
-// divider paints its background with schemeClr tx1 under
-// <a:overrideClrMapping tx1="lt1" .../>, so both the background and the chrome
-// resolve to lt1: white text on a white slide, with no finding emitted anywhere
-// because contrast enforcement only ever looked at placeholders and shape grids.
-//
-// Two things were wrong. The color map override was ignored, so the background
-// was read as dk1 (dark) when it renders lt1 (white); and chrome never went
-// through contrast enforcement at all. Both are fixed here: the layout's
-// override is parsed and applied wherever a scheme color is resolved, and the
-// chrome color is chosen against the background the slide will actually show.
+// <a:schemeClr val="tx1"/>, which is wrong for a layout that inverts its color
+// map: modern-template's section divider paints its background with tx1 under
+// <a:overrideClrMapping tx1="lt1" .../>, so background and chrome would both
+// resolve to lt1. The layout's override is therefore applied wherever a scheme
+// color is resolved, and the chrome color is chosen (and contrast-checked)
+// against the background the slide will actually show.
 
 // resolveSchemeColorMapped resolves a scheme color to hex the way the renderer
 // will: through the layout's color map override first, then the theme.

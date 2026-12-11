@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/xml"
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -53,7 +54,7 @@ func TestNativeBodyAnchorPreservedInGeneratedPackage(t *testing.T) {
 						} `xml:"txBody"`
 					} `xml:"cSld>spTree>sp"`
 				}
-				if err := xml.Unmarshal([]byte(readZipFileString(t, output, "ppt/slides/slide1.xml")), &slide); err != nil {
+				if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")), &slide); err != nil {
 					t.Fatal(err)
 				}
 				matched := 0

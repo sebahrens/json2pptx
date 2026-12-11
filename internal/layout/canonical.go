@@ -38,12 +38,11 @@ type canonicalRule struct {
 //     placeholder and nothing else) — a title canvas used to host a shape_grid or
 //     pattern below a slide title.
 //
-// "blank" is a LEGACY alias retained for backward compatibility. Historically it
-// resolved to a title-bearing canvas (Blank + Title preferred via the "title"
-// nameHint, falling back to the true Blank when no Blank + Title exists), and the
-// bundled skeletons/skill examples still pass layout_id:"blank" for shape_grid
-// slides that need a title. Its blank-title-preferred semantics are kept stable;
-// author new decks with the unambiguous "blank-title" / "blank-canvas" IDs.
+// "blank" is a legacy alias that resolves to a title-bearing canvas (Blank +
+// Title preferred via the "title" nameHint, the true Blank when no Blank + Title
+// exists); the bundled skeletons and skill examples pass layout_id:"blank" for
+// shape_grid slides that need a title. Author new decks with the unambiguous
+// "blank-title" / "blank-canvas" IDs.
 var canonicalNames = map[string]canonicalRule{
 	"title":                  {requireTags: []string{"title-slide"}, excludeTags: []string{"blank-title", "closing"}},
 	"content":                {requireTags: []string{"content"}, excludeTags: []string{"two-column", "section-header"}},

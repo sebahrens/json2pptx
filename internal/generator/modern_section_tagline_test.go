@@ -3,6 +3,7 @@ package generator
 import (
 	"context"
 	"encoding/xml"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -31,7 +32,7 @@ func TestModernSectionTaglineAlignedNativeSourceAndOutput(t *testing.T) {
 				} `xml:"spPr>xfrm"`
 			} `xml:"cSld>spTree>sp"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/slideLayouts/slideLayout2.xml")), &layout); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/slideLayouts/slideLayout2.xml")), &layout); err != nil {
 			t.Fatal(err)
 		}
 		found := map[string]bool{}
@@ -81,7 +82,7 @@ func TestModernSectionTaglineAlignedNativeSourceAndOutput(t *testing.T) {
 				t.Fatal(err)
 			}
 			check(output)
-			slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+			slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 			for _, text := range []string{tc.title, tc.tagline, "07"} {
 				if !strings.Contains(slide, text) {
 					t.Errorf("required content lost: %s", text)

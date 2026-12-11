@@ -1,13 +1,13 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
-	"io"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // footerSlide generates a one-slide deck with chrome from tpl on layoutID and
@@ -27,21 +27,7 @@ func footerSlide(t *testing.T, tpl, layoutID string) (string, []string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	zr, err := zip.OpenReader(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	for _, f := range zr.File {
-		if f.Name == "ppt/slides/slide1.xml" {
-			rc, _ := f.Open()
-			b, _ := io.ReadAll(rc)
-			_ = rc.Close()
-			return string(b), res.Warnings
-		}
-	}
-	t.Fatal("no slide1.xml")
-	return "", nil
+	return testutil.SlideXML(t, out, 1), res.Warnings
 }
 
 func withHF(attrs string) func(string) string {

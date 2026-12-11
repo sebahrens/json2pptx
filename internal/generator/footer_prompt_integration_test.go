@@ -3,6 +3,7 @@ package generator
 import (
 	"context"
 	"encoding/xml"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"os"
 	"path/filepath"
 	"strings"
@@ -37,7 +38,7 @@ func TestTemplateFooterPromptsDoNotLeakIntoGeneratedSlides(t *testing.T) {
 				var slide struct {
 					Texts []string `xml:"cSld>spTree>sp>txBody>p>r>t"`
 				}
-				if err := xml.Unmarshal([]byte(readZipFileString(t, output, "ppt/slides/slide1.xml")), &slide); err != nil {
+				if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")), &slide); err != nil {
 					t.Fatal(err)
 				}
 				joined := strings.Join(slide.Texts, "\n")

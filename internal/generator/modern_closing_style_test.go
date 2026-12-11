@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/xml"
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"io"
 	"path/filepath"
 	"strings"
@@ -15,7 +16,7 @@ func TestModernClosingPreservesNativeStylesAndGroupedText(t *testing.T) {
 	const source = "../../templates/modern-template.pptx"
 	check := func(path string) {
 		t.Helper()
-		decoder := xml.NewDecoder(strings.NewReader(readZipFileString(t, path, "ppt/slideLayouts/slideLayout5.xml")))
+		decoder := xml.NewDecoder(strings.NewReader(testutil.ReadZipEntryString(t, path, "ppt/slideLayouts/slideLayout5.xml")))
 		shape, found := "", map[string]bool{}
 		checked := map[string]bool{}
 		var parents []string
@@ -106,11 +107,11 @@ func TestModernClosingPreservesNativeStylesAndGroupedText(t *testing.T) {
 		if !found["title"] || !found["subtitle"] {
 			t.Fatal("Closing lost a required editable placeholder")
 		}
-		master := readZipFileString(t, path, "ppt/slideMasters/slideMaster1.xml")
+		master := testutil.ReadZipEntryString(t, path, "ppt/slideMasters/slideMaster1.xml")
 		if !strings.Contains(master, `cap="all"`) || !strings.Contains(master, `typeface="+mj-lt"`) {
 			t.Fatal("native master capitalization/font must be preserved")
 		}
-		art := []byte(readZipFileString(t, path, "ppt/media/image4.png"))
+		art := []byte(testutil.ReadZipEntryString(t, path, "ppt/media/image4.png"))
 		if fmt.Sprintf("%x", sha256.Sum256(art)) != "342e7a398e3e74a36f1d2c29cc98c440e7bcaef676f95afd641e589dcfcc132f" {
 			t.Fatal("Closing artwork differs from the visually reviewed revision")
 		}
@@ -130,7 +131,7 @@ func TestModernClosingPreservesNativeStylesAndGroupedText(t *testing.T) {
 				t.Fatal(err)
 			}
 			check(output)
-			slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+			slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 			if !strings.Contains(slide, title) {
 				t.Fatal("required title was lost or mutated")
 			}

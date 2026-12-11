@@ -7,6 +7,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // overflowThreshold is the measured/allowed height ratio above which
@@ -96,7 +97,7 @@ func DetectPlaceholderOverflow(input PlaceholderOverflowInput) *patterns.FitFind
 			Message: fmt.Sprintf(
 				"text overflows placeholder by %.0f%% (%.0fpt frame, autofit=%s); overflow persists at minimum font scale",
 				(ratio-1)*100,
-				float64(input.HeightEMU)/12700.0,
+				float64(input.HeightEMU)/types.EMUPerPoint,
 				autofitLabel(input.AutofitMode),
 			),
 			Fix: &patterns.FixSuggestion{Kind: "reduce_text"},
@@ -181,7 +182,7 @@ func DetectTitleWraps(input TitleWrapsInput) *patterns.FitFinding {
 	// it made an exactly-one-line title (731520) read as wrapping — "Product
 	// Launch Strategy" on one line was reported as title_wraps
 	// (go-slide-creator-fabz4).
-	singleLineEMU := int64(math.Round(fontSizePt * 1.2 * 12700)) // 12700 EMU per point
+	singleLineEMU := int64(math.Round(fontSizePt * 1.2 * types.EMUPerPoint))
 
 	if measuredEMU <= singleLineEMU {
 		return nil
@@ -207,14 +208,14 @@ func DetectTitleWraps(input TitleWrapsInput) *patterns.FitFinding {
 	msg := fmt.Sprintf(
 		"title wraps to multiple lines (%.0fpt font, %.1f\" wide placeholder)",
 		fontSizePt,
-		float64(input.WidthEMU)/914400.0,
+		float64(input.WidthEMU)/types.EMUPerInch,
 	)
 	if mErr == nil && m.Lines > maxLines {
 		msg = fmt.Sprintf(
 			"title wraps to %d lines at the template font (%.0fpt, %.1f\" wide placeholder); full text is preserved",
 			m.Lines,
 			fontSizePt,
-			float64(input.WidthEMU)/914400.0,
+			float64(input.WidthEMU)/types.EMUPerInch,
 		)
 	}
 
@@ -245,7 +246,7 @@ func borderlineSubstitutedTitle(input TitleWrapsInput, m textfit.RunMeasurement,
 		return false
 	}
 	lineWidth, err := textfit.MeasureLineWidth(input.Title, input.FontName, fontSizePt)
-	usableWidth := input.WidthEMU - int64(2*7.2*12700)
+	usableWidth := input.WidthEMU - int64(2*7.2*types.EMUPerPoint)
 	return err == nil && usableWidth > 0 && float64(lineWidth) <= float64(usableWidth)*1.03
 }
 

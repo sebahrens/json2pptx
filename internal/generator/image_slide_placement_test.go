@@ -42,7 +42,7 @@ func generateImageDeck(t *testing.T, templateName string, footer *FooterConfig, 
 		t.Fatal(err)
 	}
 	defer z.Close()
-	return result, zipSlideXML(t, &z.Reader, 1)
+	return result, testutil.SlideXMLFrom(t, &z.Reader, 1)
 }
 
 func hasFinding(findings []patterns.FitFinding, code, path string) bool {

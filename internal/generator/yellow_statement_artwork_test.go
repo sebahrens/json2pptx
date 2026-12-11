@@ -3,6 +3,7 @@ package generator
 import (
 	"context"
 	"encoding/xml"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -31,7 +32,7 @@ func TestYellowStatementArtworkIsQuietInGeneratedPackage(t *testing.T) {
 				} `xml:"spPr>effectLst>outerShdw>schemeClr>alpha"`
 			} `xml:"cSld>spTree>sp"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/slideLayouts/slideLayout4.xml")), &layout); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/slideLayouts/slideLayout4.xml")), &layout); err != nil {
 			t.Fatal(err)
 		}
 		found := 0
@@ -57,11 +58,11 @@ func TestYellowStatementArtworkIsQuietInGeneratedPackage(t *testing.T) {
 	}
 	check(output)
 	for _, part := range []string{"ppt/theme/theme1.xml", "ppt/slideMasters/slideMaster1.xml", "ppt/slideLayouts/slideLayout4.xml", "ppt/slideLayouts/_rels/slideLayout4.xml.rels"} {
-		if readZipFileString(t, templatePath, part) != readZipFileString(t, output, part) {
+		if testutil.ReadZipEntryString(t, templatePath, part) != testutil.ReadZipEntryString(t, output, part) {
 			t.Fatalf("native payload changed: %s", part)
 		}
 	}
-	slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+	slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 	for _, text := range required {
 		if strings.Count(slide, "<a:t>"+strings.TrimPrefix(text, "\t")+"</a:t>") != 1 {
 			t.Fatalf("required source text missing or duplicated: %q", text)

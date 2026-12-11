@@ -225,7 +225,7 @@ func splitByNeed(total, needA, needB int64, minShare float64) (int64, int64) {
 // further column is an unfilled text box over the body.
 
 // nativeColumnGutter keeps an item clear of the column beside it.
-const nativeColumnGutter int64 = 6 * 12700
+const nativeColumnGutter int64 = 6 * types.EMUPerPoint
 
 // nativeSplitColumns sets items in c columns, filled column by column and as
 // evenly as the count allows.

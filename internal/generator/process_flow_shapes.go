@@ -74,7 +74,7 @@ const (
 	pfMaxRows = 3
 
 	// pfMinStepWidth is the minimum step width (EMU). ~1.0"
-	pfMinStepWidth int64 = 914400
+	pfMinStepWidth int64 = types.EMUPerInch
 
 	// pfMinStepHeight is the minimum step height (EMU). ~0.5"
 	pfMinStepHeight int64 = 457200
@@ -98,8 +98,8 @@ const (
 
 	// Approximate text widths used only to choose a sensible native-shape width.
 	// PowerPoint still performs the authoritative normAutofit inside the box.
-	pfLabelGlyphWidthEMU int64 = 7 * 12700
-	pfBodyGlyphWidthEMU  int64 = 5 * 12700
+	pfLabelGlyphWidthEMU int64 = 7 * types.EMUPerPoint
+	pfBodyGlyphWidthEMU  int64 = 5 * types.EMUPerPoint
 )
 
 // processFlowStepType identifies the type of a process step.
@@ -455,12 +455,11 @@ func pfMinimumTextHeight(layout pfStepLayout, step processFlowStep, font string)
 
 // pfStepHeight is the height of one process step, scaled to the space it has.
 //
-// The step height used to be the 0.5" minimum whatever the placeholder was, so
-// a five-step flow drew a 0.5" strip of boxes in the middle of a 4.75" body and
-// read as an unfinished slide (go-slide-creator-rkq0). It scales with the
-// available height now, capped at twice the minimum: a flow is a strip, and a
-// 3"-tall box would be worse than a short one, so the box grows to a readable
-// size and stops.
+// A fixed 0.5" minimum would draw a strip of boxes in the middle of a 4.75"
+// body and read as an unfinished slide (go-slide-creator-rkq0), so the height
+// scales with the available height, capped at twice the minimum: a flow is a
+// strip, and a 3"-tall box would be worse than a short one, so the box grows to
+// a readable size and stops.
 func pfStepHeight(bounds types.BoundingBox) int64 {
 	if bounds.Height <= 0 {
 		return pfMinStepHeight
@@ -1274,8 +1273,7 @@ func pfGeometryForStepType(st processFlowStepType) pptx.PresetGeometry {
 // system's fill of a shape that IS the content) and the preset shape says
 // what kind of step it is. A decision is outlined in the accent, a subprocess
 // keeps a hairline so its side bars draw, and plain steps and terminators
-// have no outline. The steps used to be equal neutral-grey boxes
-// (go-slide-creator-6shxx, go-slide-creator-av25u).
+// have no outline (go-slide-creator-6shxx, go-slide-creator-av25u).
 func pfColorsForStepType(st processFlowStepType, surfaces ...nativeSurface) (fill pptx.Fill, line pptx.Line) {
 	var surface nativeSurface
 	if len(surfaces) > 0 {
@@ -1284,7 +1282,7 @@ func pfColorsForStepType(st processFlowStepType, surfaces ...nativeSurface) (fil
 	fill = surface.content(patterns.TonalLighterContent).fill()
 	switch st {
 	case pfDecisionType:
-		return fill, pptx.Line{Width: int64(patterns.ProcessFlowDecisionLinePt * 12700), Fill: pptx.SchemeFill(surface.accent())}
+		return fill, pptx.Line{Width: int64(patterns.ProcessFlowDecisionLinePt * types.EMUPerPoint), Fill: pptx.SchemeFill(surface.accent())}
 	case pfSubprocessType:
 		return fill, pptx.Line{Width: panelBorderWidth, Fill: pptx.SchemeFill("dk1", pptx.LumMod(50000), pptx.LumOff(50000))}
 	default:

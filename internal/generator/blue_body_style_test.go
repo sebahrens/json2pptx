@@ -3,6 +3,7 @@ package generator
 import (
 	"context"
 	"encoding/xml"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -32,7 +33,7 @@ func TestBlueNativeBodyPreservesQuietArtworkAndChildLeading(t *testing.T) {
 				Second paragraphStyle `xml:"txBody>lstStyle>lvl2pPr"`
 			} `xml:"cSld>spTree>sp"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/slideLayouts/slideLayout2.xml")), &layout); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/slideLayouts/slideLayout2.xml")), &layout); err != nil {
 			t.Fatal(err)
 		}
 		found := 0
@@ -54,7 +55,7 @@ func TestBlueNativeBodyPreservesQuietArtworkAndChildLeading(t *testing.T) {
 			t.Fatalf("native body count=%d, want 1", found)
 		}
 		for part, count := range map[string]int{"ppt/media/image3.svg": 24, "ppt/media/image4.svg": 4} {
-			asset := readZipFileString(t, path, part)
+			asset := testutil.ReadZipEntryString(t, path, part)
 			if strings.Count(asset, `fill-opacity="0.12"`) != count || strings.Contains(asset, `fill-opacity="0.45"`) || strings.Contains(asset, `fill-opacity="0.5"`) {
 				t.Errorf("quiet native artwork opacity drifted in %s", part)
 			}
@@ -73,7 +74,7 @@ func TestBlueNativeBodyPreservesQuietArtworkAndChildLeading(t *testing.T) {
 		t.Fatal(err)
 	}
 	check(output)
-	slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+	slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 	for _, text := range []string{"Required title", "Required parent wording", "Required child wording", "Required final wording"} {
 		if strings.Count(slide, "<a:t>"+text+"</a:t>") != 1 {
 			t.Errorf("complete required text %q must remain exactly once", text)

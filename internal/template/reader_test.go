@@ -1,10 +1,11 @@
 package template
 
 import (
-	"archive/zip"
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func TestOpenTemplate(t *testing.T) {
@@ -337,34 +338,9 @@ func createTestPPTX(t *testing.T, files []string) string {
 func createTestPPTXWithContent(t *testing.T, content map[string][]byte) string {
 	t.Helper()
 
-	tmpfile, err := os.CreateTemp("", "test-*.pptx")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = tmpfile.Close() }()
-
-	zipWriter := zip.NewWriter(tmpfile)
-	if zipWriter == nil {
-		t.Fatal("failed to create zip writer")
-	}
-
+	files := make(map[string]string, len(content))
 	for name, data := range content {
-		writer, err := zipWriter.Create(name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := writer.Write(data); err != nil {
-			t.Fatal(err)
-		}
+		files[name] = string(data)
 	}
-
-	if err := zipWriter.Close(); err != nil {
-		t.Fatal(err)
-	}
-
-	t.Cleanup(func() {
-		_ = os.Remove(tmpfile.Name())
-	})
-
-	return tmpfile.Name()
+	return testutil.WriteZip(t, "test.pptx", files)
 }
