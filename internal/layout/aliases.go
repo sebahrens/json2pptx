@@ -76,17 +76,49 @@ func NativeColumnLayout(name string, layouts []types.LayoutMetadata) (string, bo
 		return "", false
 	}
 	tag := fmt.Sprintf("columns-%d", n)
+	role := columnAliasRole(n)
+	// Rank deterministically, independent of archive (zip) order, the way
+	// findBestMatch does: a plain N-column host before a stat/team/picture
+	// layout that merely carries the tag, then metadata role, base before
+	// variant, fewest content slots, lowest slideLayoutN.
+	if id, ok := bestColumnLayout(layouts, role, n, func(l types.LayoutMetadata) bool {
+		return slices.Contains(l.Tags, tag)
+	}); ok {
+		return id, true
+	}
+	return bestColumnLayout(layouts, role, n, func(l types.LayoutMetadata) bool {
+		return isNativeColumnHost(l, n)
+	})
+}
+
+// columnAliasRole is the canonical role a layout's metadata names for an
+// N-column alias (preferred_for / kind).
+func columnAliasRole(n int) string {
+	switch n {
+	case 3:
+		return "three-column"
+	case 4:
+		return "four-column"
+	}
+	return "five-column"
+}
+
+// bestColumnLayout picks the best auto-selectable layout accepted by match.
+func bestColumnLayout(layouts []types.LayoutMetadata, role string, n int, match func(types.LayoutMetadata) bool) (string, bool) {
+	var bestID string
+	var bestKey rankKey
+	var bestPlain, found bool
 	for _, l := range layouts {
-		if slices.Contains(l.Tags, tag) {
-			return l.ID, true
+		if !match(l) || !l.AutoSelectable() {
+			continue
+		}
+		plain := isNativeColumnHost(l, n)
+		key := candidateRank(l, "", role)
+		if !found || (plain && !bestPlain) || (plain == bestPlain && key.less(bestKey)) {
+			bestID, bestKey, bestPlain, found = l.ID, key, plain, true
 		}
 	}
-	for _, l := range layouts {
-		if isNativeColumnHost(l, n) {
-			return l.ID, true
-		}
-	}
-	return "", false
+	return bestID, found
 }
 
 func isNativeColumnHost(l types.LayoutMetadata, n int) bool {

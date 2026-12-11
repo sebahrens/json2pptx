@@ -169,9 +169,9 @@ func TestBigTemplateCatalog(t *testing.T) {
 		}
 		t.Run("full-bleed dark shape behind the placeholders", func(t *testing.T) {
 			l := b.layout(t, "title-only-bleed")
-			ok := l.BackgroundHex != "#FFFFFF" || l.BackgroundUnknown
-			bigtemplate.KnownDefect(t, "va9e0", ok,
-				"a full-slide dk2 rectangle covers the white canvas but the layout is judged against %q", l.BackgroundHex)
+			if l.BackgroundHex == "#FFFFFF" && !l.BackgroundUnknown {
+				t.Errorf("a full-slide dk2 rectangle covers the white canvas but the layout is judged against %q", l.BackgroundHex)
+			}
 		})
 	})
 }
@@ -296,23 +296,23 @@ func TestBigTemplateResolutionIgnoresZipOrder(t *testing.T) {
 				runs[i] = analyzeBig(t, o)
 			}
 			names := append(layout.CanonicalNames(), "image-left", "three-column", "four-column", "agenda", "2-col", "sidebar-right")
-			var columnDiffs []string
 			for _, name := range names {
 				a, aok := layout.ResolveCanonicalLayoutID(name, runs[0].analysis.Layouts)
 				c, cok := layout.ResolveCanonicalLayoutID(name, runs[1].analysis.Layouts)
-				if a == c && aok == cok {
-					continue
+				if a != c || aok != cok {
+					t.Errorf("resolution depends on archive order: %s: %s (%q) vs %s (%q)", name, a, runs[0].byID[a].Name, c, runs[1].byID[c].Name)
 				}
-				diff := fmt.Sprintf("%s: %s (%q) vs %s (%q)", name, a, runs[0].byID[a].Name, c, runs[1].byID[c].Name)
-				if name == "three-column" || name == "four-column" {
-					columnDiffs = append(columnDiffs, diff)
-					continue
-				}
-				t.Errorf("resolution depends on archive order: %s", diff)
 			}
-			// three-column / four-column go through NativeColumnLayout, which
-			// returns the first tagged layout in archive order.
-			bigtemplate.KnownDefect(t, "kylqp", len(columnDiffs) == 0, "resolution depends on archive order: %s", strings.Join(columnDiffs, "; "))
+			// The plain N-column layout wins over stat / team layouts that
+			// carry the same columns-N tag (go-slide-creator-kylqp).
+			for name, want := range map[string]string{"three-column": "3 Columns", "four-column": "4 Columns"} {
+				for _, r := range runs {
+					id, ok := layout.ResolveCanonicalLayoutID(name, r.analysis.Layouts)
+					if got := r.byID[id].Name; !ok || got != want {
+						t.Errorf("%s resolves to %q (%s), want the plain %q layout", name, got, id, want)
+					}
+				}
+			}
 		})
 	}
 }
