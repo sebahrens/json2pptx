@@ -42,7 +42,7 @@ func TestResolveTheme_AllColors(t *testing.T) {
 			}
 
 			var resp resolveThemeResponse
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			if err := json.Unmarshal([]byte(text), &resp); err != nil {
 				t.Fatalf("failed to parse response: %v", err)
 			}
@@ -103,7 +103,7 @@ func TestResolveTheme_DistinctPalettes(t *testing.T) {
 			t.Fatalf("%s: unexpected error: %v", tmpl, err)
 		}
 		var resp resolveThemeResponse
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("%s: parse error: %v", tmpl, err)
 		}
@@ -132,7 +132,7 @@ func TestResolveTheme_FilteredColors(t *testing.T) {
 	}
 
 	var resp resolveThemeResponse
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("parse error: %v", err)
 	}
@@ -166,7 +166,7 @@ func TestResolveTheme_UnknownColor(t *testing.T) {
 	}
 
 	var resp resolveThemeResponse
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("parse error: %v", err)
 	}
@@ -218,7 +218,7 @@ func TestResolveTheme_ThemeOverride_AppliedColors(t *testing.T) {
 		t.Fatalf("baseline failed: err=%v isError=%v", err, baseline.IsError)
 	}
 	var baseResp resolveThemeResponse
-	if err := json.Unmarshal([]byte(baseline.Content[0].(mcp.TextContent).Text), &baseResp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(baseline)), &baseResp); err != nil {
 		t.Fatalf("baseline parse: %v", err)
 	}
 	const newAccent1 = "#336699"
@@ -243,7 +243,7 @@ func TestResolveTheme_ThemeOverride_AppliedColors(t *testing.T) {
 		t.Fatalf("expected success, got error: %v", result.Content)
 	}
 	var resp resolveThemeResponse
-	if err := json.Unmarshal([]byte(result.Content[0].(mcp.TextContent).Text), &resp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(result)), &resp); err != nil {
 		t.Fatalf("parse error: %v", err)
 	}
 
@@ -278,7 +278,7 @@ func TestResolveTheme_ThemeOverride_UnknownColorWarns(t *testing.T) {
 		t.Fatalf("unexpected error: err=%v isError=%v", err, result.IsError)
 	}
 	var resp resolveThemeResponse
-	if err := json.Unmarshal([]byte(result.Content[0].(mcp.TextContent).Text), &resp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(result)), &resp); err != nil {
 		t.Fatalf("parse error: %v", err)
 	}
 	if len(resp.Warnings) == 0 {
@@ -311,7 +311,7 @@ func TestResolveTheme_ThemeOverride_FontOverride(t *testing.T) {
 		t.Fatalf("unexpected error: err=%v isError=%v", err, result.IsError)
 	}
 	var resp resolveThemeResponse
-	if err := json.Unmarshal([]byte(result.Content[0].(mcp.TextContent).Text), &resp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(result)), &resp); err != nil {
 		t.Fatalf("parse error: %v", err)
 	}
 	if resp.Fonts.Major.Latin != "Helvetica Neue" {
@@ -349,7 +349,7 @@ func TestResolveTheme_ThemeColorsArrayShape(t *testing.T) {
 		t.Fatalf("unexpected error: err=%v isError=%v", err, result.IsError)
 	}
 	var resp resolveThemeResponse
-	if err := json.Unmarshal([]byte(result.Content[0].(mcp.TextContent).Text), &resp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(result)), &resp); err != nil {
 		t.Fatalf("parse error: %v", err)
 	}
 
@@ -396,7 +396,7 @@ func TestResolveTheme_ThemeColorsFiltered(t *testing.T) {
 		t.Fatalf("unexpected error: err=%v isError=%v", err, result.IsError)
 	}
 	var resp resolveThemeResponse
-	if err := json.Unmarshal([]byte(result.Content[0].(mcp.TextContent).Text), &resp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(result)), &resp); err != nil {
 		t.Fatalf("parse error: %v", err)
 	}
 
