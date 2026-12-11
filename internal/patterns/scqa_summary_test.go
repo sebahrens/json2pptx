@@ -469,10 +469,7 @@ func TestSCQASummary_Schema(t *testing.T) {
 
 func TestSCQASummary_Golden_Default(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validSCQAValues(), nil)
 
 	assertPatternGolden(t, grid, filepath.Join("testdata", "scqa-summary", "default.golden.json"))
 }
