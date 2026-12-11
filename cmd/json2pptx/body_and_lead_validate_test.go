@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // bodyAndLeadDeck is a deck whose content slide uses the documented
@@ -33,7 +31,7 @@ const bodyAndLeadDeck = `{
 func TestValidateAcceptsBodyAndLead(t *testing.T) {
 	deck := strings.Replace(bodyAndLeadDeck, "%s", "", 1)
 
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withCacheTTL(0))
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": mustParseJSON(deck)}))
 	if err != nil || result == nil {
 		t.Fatalf("validate_input failed: %v %v", err, result)
@@ -54,7 +52,7 @@ func TestValidateAcceptsBodyAndLead(t *testing.T) {
 
 func TestValidateBodyAndLeadUnknownKeys(t *testing.T) {
 	deck := strings.Replace(bodyAndLeadDeck, "%s", `, "trailing": "x"`, 1)
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withCacheTTL(0))
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": mustParseJSON(deck)}))
 	if err != nil || result == nil {
 		t.Fatalf("validate_input failed: %v %v", err, result)
@@ -66,7 +64,7 @@ func TestValidateBodyAndLeadUnknownKeys(t *testing.T) {
 
 func TestUnknownContentTypeMessageListsBodyAndLead(t *testing.T) {
 	deck := strings.Replace(strings.Replace(bodyAndLeadDeck, "%s", "", 1), `"type": "body_and_lead"`, `"type": "body_and_leed"`, 1)
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withCacheTTL(0))
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": mustParseJSON(deck)}))
 	if err != nil || result == nil {
 		t.Fatalf("validate_input failed: %v %v", err, result)
