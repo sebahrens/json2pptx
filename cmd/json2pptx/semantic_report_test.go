@@ -570,10 +570,7 @@ func TestFindingsDownstreamOfADroppedField(t *testing.T) {
 func twelveFlawFirstResponse(t *testing.T, mc *mcpConfig) (deckSpecEnvelopeResponse, int) {
 	t.Helper()
 	res := mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": twelveFlawDraft(t), "strict": "warn"})
-	structured, err := json.Marshal(res.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	structured := structuredBytes(t, res)
 	return deckSpecEnvelope(t, res), len(structured)
 }
 
