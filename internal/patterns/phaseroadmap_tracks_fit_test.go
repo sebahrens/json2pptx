@@ -68,7 +68,7 @@ func TestPhaseRoadmapTracksFitTakeawayAreas(t *testing.T) {
 func TestPhaseRoadmapTrackedRowsArePinnedInsideTheArea(t *testing.T) {
 	p, _ := Default().Get("phase-roadmap")
 	for _, a := range phaseRoadmapTakeawayAreas {
-		ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+		ctx := areaCtx(a.w, a.h)
 		ctx.Theme.BodyFont = a.font
 		grid := mustExpand(t, p, ctx, x1124Roadmap(true), nil)
 		total := float64(len(grid.Rows)-1) * grid.RowGap
