@@ -1659,14 +1659,25 @@ func validateDiagramSpec(spec *types.DiagramSpec, slideNum, contentNum int) stri
 	if spec == nil || spec.Type == "" {
 		return ""
 	}
+	kind, err := diagramSpecDataError(spec)
+	if err == nil {
+		return ""
+	}
+	return fmt.Sprintf("slide %d, content %d: %s data validation: %v", slideNum, contentNum, kind, err)
+}
+
+// diagramSpecDataError runs the heatmap checks and the svggen registry's
+// Validate() on a spec's data. kind names what failed ("heatmap" or the spec
+// type); err is nil when the data passes or the type is unknown here.
+func diagramSpecDataError(spec *types.DiagramSpec) (kind string, err error) {
 	if spec.Type == "heatmap" {
 		if scale, present := spec.Data["color_scale"]; present {
 			if err := generator.ValidateHeatmapColorScale(scale); err != nil {
-				return fmt.Sprintf("slide %d, content %d: heatmap data validation: %v", slideNum, contentNum, err)
+				return "heatmap", err
 			}
 		}
 		if err := generator.ValidateHeatmapData(spec.Data); err != nil {
-			return fmt.Sprintf("slide %d, content %d: heatmap data validation: %v", slideNum, contentNum, err)
+			return "heatmap", err
 		}
 	}
 
@@ -1677,14 +1688,12 @@ func validateDiagramSpec(spec *types.DiagramSpec, slideNum, contentNum int) stri
 
 	d := svggen.DefaultRegistry().Get(req.Type)
 	if d == nil {
-		return "" // unknown types are caught elsewhere
+		return "", nil // unknown types are caught elsewhere
 	}
-
 	if err := d.Validate(req); err != nil {
-		return fmt.Sprintf("slide %d, content %d: %s data validation: %v",
-			slideNum, contentNum, spec.Type, err)
+		return spec.Type, err
 	}
-	return ""
+	return "", nil
 }
 
 // checkDiagramData refuses a diagram or chart whose data its renderer would
@@ -2115,59 +2124,24 @@ func scoreDiagramData(item ContentInput) []string {
 	return checkDiagramDataStructure(spec.Type, spec.Data)
 }
 
-// checkDiagramDataStructure validates that a diagram's data map contains
-// the required keys for its type. Returns issue descriptions for any
-// structural problems found.
+// checkDiagramDataStructure scores a diagram's data map with the svggen
+// validators (the same ones validateDiagramSpec uses) and returns issue
+// descriptions for any structural problems found.
 func checkDiagramDataStructure(diagramType string, data map[string]any) []string {
 	if data == nil {
 		return []string{fmt.Sprintf("%s has no data", diagramType)}
 	}
-
-	// Normalize type name: handle both canonical and alias forms.
-	normalized := strings.ToLower(diagramType)
-
-	var issues []string
-	switch normalized {
-	case "waterfall":
-		_, hasPoints := data["points"]
-		_, hasLabels := data["labels"]
-		_, hasValues := data["values"]
-		if !hasPoints && !(hasLabels && hasValues) {
-			issues = append(issues, "waterfall chart missing 'points' array (or 'labels'+'values')")
-		}
-	case "funnel", "funnel_chart":
-		_, hasStages := data["stages"]
-		_, hasValues := data["values"]
-		_, hasPoints := data["points"]
-		if !hasStages && !hasValues && !hasPoints {
-			issues = append(issues, "funnel chart missing 'stages' (or 'values'/'points') array")
-		}
-	case "gauge", "gauge_chart":
-		if _, ok := data["value"]; !ok {
-			issues = append(issues, "gauge chart missing 'value' field")
-		}
-		_, hasMin := data["min"]
-		_, hasMax := data["max"]
-		if !hasMin && !hasMax {
-			issues = append(issues, "gauge chart missing 'min'/'max' range")
-		}
-	case "porters_five_forces", "porter", "porters":
-		if _, ok := data["forces"]; !ok {
-			// Check if force keys are embedded directly (e.g. data.rivalry)
-			directForceKeys := []string{"rivalry", "new_entrants", "substitutes", "suppliers", "buyers"}
-			hasAny := false
-			for _, k := range directForceKeys {
-				if _, ok := data[k]; ok {
-					hasAny = true
-					break
-				}
-			}
-			if !hasAny {
-				issues = append(issues, "porter's five forces missing 'forces' array")
-			}
-		}
+	// Validate normalises aliases in place; run it on a copy so the authored
+	// data stays untouched.
+	copied := make(map[string]any, len(data))
+	for k, v := range data {
+		copied[k] = v
 	}
-	return issues
+	spec := &types.DiagramSpec{Type: diagramType, Data: copied}
+	if kind, err := diagramSpecDataError(spec); err != nil {
+		return []string{fmt.Sprintf("%s data validation: %v", kind, err)}
+	}
+	return nil
 }
 
 // convertMediaFailures converts generator.MediaFailure records into

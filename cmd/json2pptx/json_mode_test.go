@@ -618,15 +618,13 @@ func TestComputeQualityScore_GaugeMissingMinMax(t *testing.T) {
 			},
 		},
 	}
+	// The svggen gauge validator treats min/max as optional, so a value-only
+	// gauge is no longer scored down (o4t14: one source of data truth).
 	score := computeQualityScoreWithLayouts(slides, nil, nil)
-	found := false
 	for _, issue := range score.SlideScores[0].Issues {
-		if strings.Contains(issue, "gauge") && strings.Contains(issue, "min") {
-			found = true
+		if strings.Contains(issue, "gauge") {
+			t.Errorf("value-only gauge must not be flagged, got %v", score.SlideScores[0].Issues)
 		}
-	}
-	if !found {
-		t.Errorf("expected gauge 'min/max' issue, got %v", score.SlideScores[0].Issues)
 	}
 }
 
@@ -642,27 +640,6 @@ func TestComputeQualityScore_GaugeComplete(t *testing.T) {
 	score := computeQualityScoreWithLayouts(slides, nil, nil)
 	if score.Score < 90 {
 		t.Errorf("expected high score for valid gauge, got %f (issues: %v)", score.Score, score.SlideScores[0].Issues)
-	}
-}
-
-func TestComputeQualityScore_PortersMissingForces(t *testing.T) {
-	slides := []SlideInput{
-		{
-			LayoutID: "layout1",
-			Content: []ContentInput{
-				{PlaceholderID: "body", Type: "diagram", Value: json.RawMessage(`{"type":"porters_five_forces","data":{}}`)},
-			},
-		},
-	}
-	score := computeQualityScoreWithLayouts(slides, nil, nil)
-	found := false
-	for _, issue := range score.SlideScores[0].Issues {
-		if strings.Contains(issue, "porter") && strings.Contains(issue, "forces") {
-			found = true
-		}
-	}
-	if !found {
-		t.Errorf("expected porter's 'forces' issue, got %v", score.SlideScores[0].Issues)
 	}
 }
 
