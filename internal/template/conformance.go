@@ -167,6 +167,8 @@ func CheckConformanceReader(reader *Reader, name string) (*ConformanceReport, er
 	}
 	checks = append(checks, checkMetadataColors(reader)...)
 
+	checks = aggregateConformanceWarnings(checks)
+
 	pass := true
 	for _, c := range checks {
 		if c.Status == ConformanceStatusFail {
@@ -540,11 +542,20 @@ func matchesPlaceholderRequirement(ph types.PlaceholderInfo, req string) bool {
 	}
 }
 
-// checkLayoutNameMismatches walks every layout and emits a WARN when the
-// layout is structurally a canonical role but is named something else.
+// checkLayoutNameMismatches emits a WARN when a canonical role is covered only
+// by layouts named something else. A catalog template carries many variants of
+// one role; only the layout chosen for the role (highest confidence, first in
+// file order) is suggested for renaming, and a role that already has a
+// canonically named layout asks for nothing.
 func checkLayoutNameMismatches(layouts []types.LayoutMetadata) []ConformanceCheck {
-	var checks []ConformanceCheck
-
+	type candidate struct {
+		idx  int
+		sig  string
+		conf float64
+	}
+	named := map[string]bool{}
+	best := map[string]candidate{}
+	var roles []string
 	for i := range layouts {
 		l := &layouts[i]
 		role, sig, conf := ClassifyCanonicalRole(l)
@@ -552,26 +563,55 @@ func checkLayoutNameMismatches(layouts []types.LayoutMetadata) []ConformanceChec
 			continue
 		}
 		if IsCanonicalLayoutName(role, l.Name) {
+			named[role] = true
 			continue
 		}
+		cur, ok := best[role]
+		if !ok {
+			roles = append(roles, role)
+		}
+		if !ok || conf > cur.conf {
+			best[role] = candidate{idx: i, sig: sig, conf: conf}
+		}
+	}
 
-		canonical := CanonicalNameFor(role)
+	var checks []ConformanceCheck
+	for _, role := range roles {
+		if named[role] {
+			continue
+		}
+		c := best[role]
 		checks = append(checks, ConformanceCheck{
 			Category: "layout",
 			Check:    fmt.Sprintf("Layout name matches canonical role: %s", role),
 			Status:   ConformanceStatusWarn,
 			Detail: fmt.Sprintf(
 				"rename suggested: %q → %q (structurally a %s; signature=%s, confidence=%.2f)",
-				l.Name, canonical, role, sig, conf,
+				layouts[c.idx].Name, CanonicalNameFor(role), role, c.sig, c.conf,
 			),
 		})
 	}
-
 	return checks
 }
 
-// checkDuplicateLayoutSignatures flags layouts that share both canonical role
-// AND structural signature.
+// layoutNameFamily reduces a layout name to its family: lower-cased, digits
+// and punctuation removed, so "Title and Content 01" and "Title and Content 02"
+// share a family while "Dark Content" does not.
+func layoutNameFamily(name string) string {
+	var sb strings.Builder
+	for _, r := range strings.ToLower(name) {
+		if r >= 'a' && r <= 'z' {
+			sb.WriteRune(r)
+		} else if r == ' ' || r == '-' || r == '_' {
+			sb.WriteRune(' ')
+		}
+	}
+	return strings.Join(strings.Fields(sb.String()), " ")
+}
+
+// checkDuplicateLayoutSignatures flags layouts that share canonical role,
+// structural signature AND name family. Layouts that differ in name (colour,
+// photo and dark variants of one role) are deliberate and not flagged.
 func checkDuplicateLayoutSignatures(layouts []types.LayoutMetadata) []ConformanceCheck {
 	var checks []ConformanceCheck
 
@@ -591,7 +631,7 @@ func checkDuplicateLayoutSignatures(layouts []types.LayoutMetadata) []Conformanc
 		if sig == "" || sig == "blank" {
 			continue
 		}
-		key := role + "|" + sig
+		key := role + "|" + sig + "|" + layoutNameFamily(l.Name)
 		b, ok := buckets[key]
 		if !ok {
 			b = &bucket{role: role, sig: sig}
@@ -618,6 +658,49 @@ func checkDuplicateLayoutSignatures(layouts []types.LayoutMetadata) []Conformanc
 	}
 
 	return checks
+}
+
+// aggregateConformanceWarnings merges the WARN results of one check into a
+// single WARN listing every affected layout, so a catalog template yields one
+// warning per check instead of one per layout. A lone WARN, every PASS and
+// every FAIL pass through unchanged.
+func aggregateConformanceWarnings(checks []ConformanceCheck) []ConformanceCheck {
+	const listed = 5
+	type key struct{ category, check string }
+	count := map[key]int{}
+	for _, c := range checks {
+		if c.Status == ConformanceStatusWarn {
+			count[key{c.Category, c.Check}]++
+		}
+	}
+	first := map[key]int{}
+	details := map[key][]string{}
+	var out []ConformanceCheck
+	for _, c := range checks {
+		k := key{c.Category, c.Check}
+		if c.Status != ConformanceStatusWarn || count[k] < 2 {
+			out = append(out, c)
+			continue
+		}
+		if _, ok := first[k]; !ok {
+			first[k] = len(out)
+			out = append(out, c)
+		}
+		details[k] = append(details[k], c.Detail)
+	}
+	for k, i := range first {
+		ds := details[k]
+		shown := ds
+		if len(shown) > listed {
+			shown = shown[:listed]
+		}
+		detail := fmt.Sprintf("%d findings: %s", len(ds), strings.Join(shown, "; "))
+		if len(ds) > listed {
+			detail += fmt.Sprintf("; ... and %d more", len(ds)-listed)
+		}
+		out[i].Detail = detail
+	}
+	return out
 }
 
 // sectionNumberFrame returns the placeholder the engine writes a section
