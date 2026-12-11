@@ -23,10 +23,7 @@ func TestProcessFlowChevronLook(t *testing.T) {
 		{Label: "Change board approves a release window"},
 	}
 	p, _ := Default().Get("process-flow")
-	grid, err := p.Expand(ctx, &ProcessFlowValues{Steps: steps}, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, &ProcessFlowValues{Steps: steps}, nil)
 	row := grid.Rows[0]
 	if row.Connector != nil || len(grid.Links) != 0 || grid.Gap != processFlowChevronGapPt {
 		t.Errorf("connector %+v, %d links, gap %.0fpt; want interlocking steps over the %.0fpt hairline", row.Connector, len(grid.Links), grid.Gap, processFlowChevronGapPt)
@@ -102,10 +99,7 @@ func TestProcessFlowChevronLook(t *testing.T) {
 	// A flow that names a chevron or an arrow keeps those shapes and is not
 	// numbered: a numeral on some steps only would count nothing.
 	mixed := []ProcessFlowStep{{Label: "Intake"}, {Label: "Assess", Type: "chevron"}, {Label: "Approve", Type: "arrow"}, {Label: "Pay out"}}
-	grid, err = p.Expand(ctx, &ProcessFlowValues{Steps: mixed}, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid = mustExpand(t, p, ctx, &ProcessFlowValues{Steps: mixed}, nil)
 	for i, cell := range grid.Rows[0].Cells {
 		if paras := cellText(t, cell.Shape.Text).Paragraphs; len(paras) != 1 {
 			t.Errorf("mixed flow cell %d has %d paragraphs, want no numeral", i, len(paras))
