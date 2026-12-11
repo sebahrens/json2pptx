@@ -37,10 +37,7 @@ func callTool(t *testing.T, h func(context.Context, mcp.CallToolRequest) (*mcp.C
 
 func payloadFlag(t *testing.T, res *mcp.CallToolResult, key string) (bool, bool) {
 	t.Helper()
-	b, err := json.Marshal(res.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal structured content: %v", err)
-	}
+	b := structuredBytes(t, res)
 	var top map[string]json.RawMessage
 	if err := json.Unmarshal(b, &top); err != nil {
 		t.Fatalf("structured content is not an object: %v", err)
