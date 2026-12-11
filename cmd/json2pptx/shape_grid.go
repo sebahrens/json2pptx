@@ -1684,7 +1684,7 @@ func generateGridCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocator,
 	var out gridCellOutput
 	switch cell.Kind {
 	case shapegrid.CellKindShape:
-		s, icons, err := generateShapeCellXML(cell, diagCtx.shapesOnly(), overlayThemeColors(diagCtx))
+		s, icons, err := generateShapeCellXML(cell, diagCtx.shapesOnly(), overlayThemeColors(diagCtx), overlayColorMap(diagCtx))
 		if err != nil {
 			return out, err
 		}
@@ -1704,7 +1704,7 @@ func generateGridCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocator,
 		if diagCtx.shapesOnly() {
 			return out, nil
 		}
-		svgData, err := resolveIconSVGThemed(cell.IconSpec, overlayThemeColors(diagCtx))
+		svgData, err := resolveIconSVGThemed(cell.IconSpec, overlayThemeColors(diagCtx), overlayColorMap(diagCtx))
 		if err != nil {
 			return out, fmt.Errorf("icon in grid: %w", err)
 		}
@@ -1876,7 +1876,7 @@ func unionRectEMU(a, b pptx.RectEmu) pptx.RectEmu {
 // generateShapeCellXML produces XML and icon inserts for a shape cell.
 // shapeOnly leaves the cell's icon unresolved: it is a picture placed beside
 // the shape, and the shape's XML does not depend on it.
-func generateShapeCellXML(cell shapegrid.ResolvedCell, shapeOnly bool, themeColors []types.ThemeColor) ([][]byte, []generator.IconInsert, error) {
+func generateShapeCellXML(cell shapegrid.ResolvedCell, shapeOnly bool, themeColors []types.ThemeColor, clrMap map[string]string) ([][]byte, []generator.IconInsert, error) {
 	xml, err := shapegrid.GenerateCellShapeXML(cell)
 	if err != nil {
 		return nil, nil, fmt.Errorf("shape id %d: %w", cell.ID, err)
@@ -1884,7 +1884,7 @@ func generateShapeCellXML(cell shapegrid.ResolvedCell, shapeOnly bool, themeColo
 	shapes := [][]byte{xml}
 	var icons []generator.IconInsert
 	if cell.IconSpec != nil && !shapeOnly {
-		svgData, err := resolveIconSVGThemed(cell.IconSpec, themeColors)
+		svgData, err := resolveIconSVGThemed(cell.IconSpec, themeColors, clrMap)
 		if err != nil {
 			return nil, nil, fmt.Errorf("icon overlay on shape id %d: %w", cell.ID, err)
 		}
@@ -3045,7 +3045,7 @@ func iconFindingsToError(findings []diagnostics.Diagnostic) error {
 // For custom icons (Path set), it reads the SVG file from disk.
 // Fill color override is applied to both bundled and custom SVG icons.
 func resolveIconSVG(spec *shapegrid.IconSpec) ([]byte, error) {
-	return resolveIconSVGThemed(spec, nil)
+	return resolveIconSVGThemed(spec, nil, nil)
 }
 
 // resolveIconSVGThemed is resolveIconSVG with template theme colors available,
@@ -3055,10 +3055,10 @@ func resolveIconSVG(spec *shapegrid.IconSpec) ([]byte, error) {
 // value and every viewer renders the icon as nothing. Fills that cannot be
 // resolved to hex (unknown name, or a scheme name with no theme available)
 // leave the icon's own currentColor paint untouched instead of corrupting it.
-func resolveIconSVGThemed(spec *shapegrid.IconSpec, themeColors []types.ThemeColor) ([]byte, error) {
+func resolveIconSVGThemed(spec *shapegrid.IconSpec, themeColors []types.ThemeColor, clrMap map[string]string) ([]byte, error) {
 	if spec.Fill != "" && spec.SVGData == "" {
 		resolved := *spec
-		resolved.Fill = resolveIconFillHex(spec.Fill, themeColors)
+		resolved.Fill = resolveIconFillHex(spec.Fill, themeColors, clrMap)
 		spec = &resolved
 	}
 	limits := svgSizeLimits()
@@ -3164,8 +3164,8 @@ func generateConnectorXML(conn shapegrid.ResolvedConnector) ([]byte, error) {
 // as "accent1"/"lt1"/"tx1", "#RRGGBB", "#RGB", or bare "RRGGBB") to a
 // "#RRGGBB" string suitable for an SVG paint attribute. Returns "" when the
 // reference cannot be resolved to a valid hex color.
-func resolveIconFillHex(fill string, themeColors []types.ThemeColor) string {
-	return normalizeSVGHexColor(resolveColorRefToHex(fill, themeColors))
+func resolveIconFillHex(fill string, themeColors []types.ThemeColor, clrMap map[string]string) string {
+	return normalizeSVGHexColor(resolveColorRefToHexMapped(fill, themeColors, clrMap))
 }
 
 // normalizeSVGHexColor validates a "#RGB" / "#RRGGBB" / "#RRGGBBAA" string (or

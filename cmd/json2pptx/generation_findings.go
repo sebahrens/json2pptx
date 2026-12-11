@@ -16,7 +16,7 @@ func assembleGenerationFindings(input *PresentationInput, run RenderResult, full
 	findings = append(findings, run.SynthesisFindings...)
 	if run.GenResult != nil {
 		findings = append(findings, run.GenResult.FitFindings...)
-		findings = append(findings, contrastSwapsToFindings(run.GenResult.ContrastSwaps, input, run.TemplateTheme.Colors)...)
+		findings = append(findings, contrastSwapsToFindings(run.GenResult.ContrastSwaps, input, run.TemplateTheme.Colors, run.TemplateTheme.ColorMap)...)
 	}
 	findings = append(findings, validateSlidesChartDiagnostics(input.Slides)...)
 	findings = append(findings, run.GridVisualFindings...)

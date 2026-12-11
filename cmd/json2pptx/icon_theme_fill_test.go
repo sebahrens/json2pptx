@@ -39,12 +39,12 @@ func TestResolveIconFillHex(t *testing.T) {
 		{"", ""},
 	}
 	for _, tt := range tests {
-		if got := resolveIconFillHex(tt.fill, testIconTheme); got != tt.want {
+		if got := resolveIconFillHex(tt.fill, testIconTheme, nil); got != tt.want {
 			t.Errorf("resolveIconFillHex(%q) = %q, want %q", tt.fill, got, tt.want)
 		}
 	}
 	// Without a theme a scheme name cannot be resolved.
-	if got := resolveIconFillHex("accent1", nil); got != "" {
+	if got := resolveIconFillHex("accent1", nil, nil); got != "" {
 		t.Errorf("resolveIconFillHex(accent1, nil) = %q, want empty", got)
 	}
 }
@@ -64,7 +64,7 @@ func TestApplyIconFill_RejectsNonHex(t *testing.T) {
 // with fill "accent1" must come out with a concrete hex stroke, never the raw
 // scheme name (which is an invalid SVG paint and renders as nothing).
 func TestResolveIconSVGThemed_SchemeFill(t *testing.T) {
-	data, err := resolveIconSVGThemed(&shapegrid.IconSpec{Name: "rocket", Fill: "accent1"}, testIconTheme)
+	data, err := resolveIconSVGThemed(&shapegrid.IconSpec{Name: "rocket", Fill: "accent1"}, testIconTheme, nil)
 	if err != nil {
 		t.Fatalf("resolve: %v", err)
 	}

@@ -93,8 +93,9 @@ func patternStatusColorFindings(p map[string]any, path string, theme *types.Them
 		colors[key] = color
 	}
 	var themeColors []types.ThemeColor
+	var clrMap map[string]string
 	if theme != nil {
-		themeColors = theme.Colors
+		themeColors, clrMap = theme.Colors, theme.ColorMap
 	}
 	var selected []string
 	for _, name := range []string{"red", "amber", "green"} {
@@ -104,8 +105,8 @@ func patternStatusColorFindings(p map[string]any, path string, theme *types.Them
 	}
 	for i, left := range selected {
 		for _, right := range selected[i+1:] {
-			a, e1 := svggen.ParseColor(resolveColorRefToHex(colors[left], themeColors))
-			b, e2 := svggen.ParseColor(resolveColorRefToHex(colors[right], themeColors))
+			a, e1 := svggen.ParseColor(resolveColorRefToHexMapped(colors[left], themeColors, clrMap))
+			b, e2 := svggen.ParseColor(resolveColorRefToHexMapped(colors[right], themeColors, clrMap))
 			if e1 != nil || e2 != nil {
 				continue
 			}

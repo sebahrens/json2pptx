@@ -7,14 +7,9 @@ import (
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
-// themeHex resolves a scheme name or hex literal against the theme colours
-// through the identity colour map.
-func themeHex(name string, themeColors []types.ThemeColor) (svggen.Color, bool) {
-	return themeHexMapped(name, themeColors, nil)
-}
-
-// themeHexMapped is themeHex with the master's <p:clrMap> applied to scheme
-// names (go-slide-creator-xuqbu).
+// themeHexMapped resolves a scheme name or hex literal against the theme
+// colours, applying the master's <p:clrMap> to scheme names (nil = identity;
+// go-slide-creator-xuqbu).
 func themeHexMapped(name string, themeColors []types.ThemeColor, clrMap map[string]string) (svggen.Color, bool) {
 	name = strings.TrimSpace(name)
 	if hex, ok := types.ThemeColorHex(name, themeColors, clrMap); ok {

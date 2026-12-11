@@ -14,7 +14,7 @@ func TestOverlayColourRefsHonourMasterColorMap(t *testing.T) {
 	if got := resolveColorRefToHexMapped("tx1", colors, dark); got != "#FFFFFF" {
 		t.Errorf("dark tx1 = %q want #FFFFFF", got)
 	}
-	if got := resolveColorRefToHex("tx1", colors); got != "#000000" {
+	if got := resolveColorRefToHexMapped("tx1", colors, nil); got != "#000000" {
 		t.Errorf("identity tx1 = %q want #000000", got)
 	}
 	if c, ok := themeHexMapped("bg1", colors, dark); !ok || c.Hex() != "#000000" {
