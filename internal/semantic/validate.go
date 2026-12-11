@@ -696,77 +696,9 @@ func validateFieldShapes(path string, slide SlideSpec, s *semDiags) {
 
 // validateKindRules applies the density and richness rules that are specific to
 // individual slide kinds.
-func validateKindRules(path string, slide SlideSpec, s *semDiags) { //nolint:gocyclo // one flat case per slide kind
-	switch slide.Kind {
-	case KindExecutiveSummary:
-		validateExecutiveSummary(path, slide, s)
-	case KindKPISnapshot:
-		validateKPISnapshot(path, slide, s)
-	case KindChartInsight:
-		validateChartInsight(path, slide, s)
-	case KindComparison:
-		validateComparison(path, slide, s)
-	case KindOptionMatrix:
-		validateOptionMatrix(path, slide, s)
-	case KindTable:
-		validateTable(path, slide, s)
-	case KindAgenda:
-		validateAgenda(path, slide, s)
-	case KindQuote:
-		validateQuote(path, slide, s)
-	case KindBridge:
-		validateBridge(path, slide, s)
-	case KindPillars:
-		validatePillars(path, slide, s)
-	case KindOrg:
-		validateOrg(path, slide, s)
-	case KindTeam:
-		validateTeam(path, slide, s)
-	case KindStat:
-		validateStat(path, slide, s)
-	case KindArchitecture:
-		validateArchitecture(path, slide, s)
-	case KindTimeline:
-		validateTimeline(path, slide, s)
-	case KindMatrix2x2:
-		validateMatrix(path, slide, s)
-	case KindRiskHeatmap:
-		validateRiskHeatmap(path, slide, s)
-	case KindDecision:
-		validateDecision(path, slide, s)
-	case KindNextSteps:
-		validateNextSteps(path, slide, s)
-	case KindFramework:
-		validateFramework(path, slide, s)
-	case KindImageCase:
-		validateImageCase(path, slide, s)
-	case KindClosing:
-		validateClosing(path, slide, s)
-	case KindProcess:
-		validateProcess(path, slide, s)
-	case KindRoadmap:
-		validateRoadmap(path, slide, s)
-	case KindRawJSON2pptx:
-		// The escape hatch carries a verbatim raw slide; validate it structurally
-		// so an invalid payload fails fast here instead of compiling to an empty
-		// slide. See validateRawEscapeHatch.
-		validateRawEscapeHatch(path, slide.Body, s)
-	default:
-		validateOtherKind(path, slide, s)
-	}
-}
-
-// validateOtherKind applies the rules of kinds validateKindRules' switch
-// leaves out.
-func validateOtherKind(path string, slide SlideSpec, s *semDiags) {
-	if validateConsultingVisual(path, slide, s) {
-		return
-	}
-	switch slide.Kind {
-	case KindRegions:
-		validateRegions(path, slide, s)
-	case KindCycle:
-		validateCycle(path, slide, s)
+func validateKindRules(path string, slide SlideSpec, s *semDiags) {
+	if spec := kindSpecs[slide.Kind]; spec.validate != nil {
+		spec.validate(path, slide, s)
 	}
 }
 
