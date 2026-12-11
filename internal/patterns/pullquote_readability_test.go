@@ -43,10 +43,7 @@ func TestPullQuoteRowsHoldWrittenFit(t *testing.T) {
 								t.Errorf("written below the floor without BODY_TOO_LONG: %v", below)
 							}
 							ctx.LayoutBounds = LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}
-							grid, err := p.Expand(ctx, v, ovr, nil)
-							if err != nil {
-								t.Fatal(err)
-							}
+							grid := mustExpand(t, p, ctx, v, ovr)
 							ApplyGridDefaults(grid)
 							res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 							for _, c := range res.Cells {
