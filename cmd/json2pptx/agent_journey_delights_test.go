@@ -128,7 +128,7 @@ func TestAgentJourneyDelights(t *testing.T) {
 
 	// The cold-start deck validated and rendered once, for the checks that
 	// read that response or its file.
-	coldStart.mc = refusalTestConfig(t)
+	coldStart.mc = newTestMC(t, withDeckHandles())
 	coldStart.validate = deckSpecEnvelope(t, mustCall(t, coldStart.mc.handleValidateDeckSpec, map[string]any{"spec": coldStartSpec(t), "template": delightTemplate}))
 	coldStart.render = renderDeckSpecCall(t, coldStart.mc, map[string]any{"deck_id": coldStart.validate.DeckID})
 	if !coldStart.render.Success {
@@ -260,7 +260,7 @@ var coldStart struct {
 // A repair is the deck_id and one op; the response says which slide changed
 // and hands back the thumbnail call for that slide alone.
 func delightDeckIDPatch(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": coldStartSpec(t), "template": delightTemplate}))
 	if env.DeckID == "" || !env.Stored {
 		t.Fatalf("validate returned no stored deck_id: %+v", env)
@@ -290,7 +290,7 @@ func delightDeckIDPatch(t *testing.T) {
 // Every missing field of every slide comes back in one response, each at its
 // slide with the field named.
 func delightExactErrors(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := map[string]any{"meta": map[string]any{"title": "T", "source": "S"}, "slides": []any{
 		map[string]any{"kind": "title", "title": "Margin plan lifts EBITDA by two points", "subtitle": "Board"},
 		map[string]any{"kind": "kpi_snapshot", "title": "Three KPIs beat plan in Q3"},
@@ -308,7 +308,7 @@ func delightExactErrors(t *testing.T) {
 // A deck of every kind's catalogue example has no field the compiler does not
 // know or lacks, and renders to a file.
 func delightExamplesFirstTry(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	slides := []any{}
 	for _, k := range semantic.AllSlideKinds() {
 		example := semantic.KindExample(k)
@@ -381,7 +381,7 @@ func delightRefusesUnreadable(t *testing.T) {
 
 // The template listing an agent picks a name from is one small row each.
 func delightTemplateNames(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	mc.templatesDir = shippedTemplatesDir(t)
 	res := mustCall(t, mc.handleListTemplates, map[string]any{"fields": "names"})
 	var listing struct {
@@ -408,7 +408,7 @@ func delightTemplateNames(t *testing.T) {
 // recommend_visual's first candidate for a funnel says what data it takes and
 // carries a call that renders as given.
 func delightCandidateRunsVerbatim(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res := mustCall(t, mc.handleRecommendVisual, map[string]any{"intent": "sales funnel with conversion rates", "template": delightTemplate})
 	var rec struct {
 		Candidates []struct {
@@ -442,7 +442,7 @@ func delightCandidateRunsVerbatim(t *testing.T) {
 
 // The kinds the discovery persona authored from their examples alone.
 func delightKindsValidFirstTry(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	for _, kind := range []semantic.SlideKind{"org", "quote", "option_matrix", "chart_insight", "regions"} {
 		env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": twoSlideDeck(semantic.KindExample(kind)), "template": delightTemplate}))
 		if under := errorsUnder(env, "/slides/1"); len(under) > 0 {
@@ -453,7 +453,7 @@ func delightKindsValidFirstTry(t *testing.T) {
 
 // Three views under one title from a short slide.
 func delightRegions(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	slide := semantic.KindExample("regions")
 	regions, _ := slide["regions"].([]any)
 	if len(regions) < 2 {
@@ -478,7 +478,7 @@ func unknownKeySpec() map[string]any {
 // Render names the unknown key, says its content is dropped and lists the
 // keys the kind takes.
 func delightUnknownKey(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	render := renderDeckSpecCall(t, mc, map[string]any{"spec": unknownKeySpec(), "template": delightTemplate})
 	var messages []string
 	for _, d := range render.Diagnostics {
@@ -493,7 +493,7 @@ func delightUnknownKey(t *testing.T) {
 // Every finding of the twelve-flaw draft points into the spec, and a dropped
 // key is called DROPPED.
 func delightPathsAndDropped(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first, _ := twelveFlawFirstResponse(t, mc)
 	for _, f := range first.Findings {
 		if f.Path == nil || !strings.HasPrefix(*f.Path, "/") {
@@ -517,7 +517,7 @@ func delightShowPattern(t *testing.T) {
 // A misspelled key of a pattern gets the key it meant and the tool that shows
 // the contract.
 func delightValidatePattern(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res, err := mc.handleValidatePattern(context.Background(), makeRequest(map[string]any{"name": "card-grid", "values": map[string]any{"cardz": []any{map[string]any{"title": "A", "body": "b"}}}}))
 	if err != nil {
 		t.Fatal(err)
@@ -527,7 +527,7 @@ func delightValidatePattern(t *testing.T) {
 
 // How many items a visual takes is known before it is authored.
 func delightCapacity(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res := mustCall(t, mc.handleRecommendVisual, map[string]any{"intent": "eight customer quotes", "template": delightTemplate})
 	wantAll(t, "recommend_visual", structuredText(t, res), `"name":"quote-cluster"`, `"capacity":"2-8"`)
 	var catalogue struct {
@@ -551,7 +551,7 @@ func delightCapacity(t *testing.T) {
 
 // A series one value short is an error at the series, with both counts.
 func delightChartMismatch(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	slide := map[string]any{"kind": "chart_insight", "title": "Revenue grew 12% in a year", "takeaway": "Growth held.",
 		"chart": map[string]any{"type": "bar", "data": map[string]any{"categories": []any{"Q1", "Q2", "Q3", "Q4"}, "series": []any{map[string]any{"name": "Revenue", "values": []any{1, 2, 3}}}}}}
 	res := mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": twoSlideDeck(slide), "template": delightTemplate})
@@ -563,7 +563,7 @@ func delightChartMismatch(t *testing.T) {
 
 // One op on meta.source answers every slide that cites no source.
 func delightMetaSource(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := coldStartSpec(t)
 	delete(spec["meta"].(map[string]any), "source")
 	unsourced := func(env deckSpecEnvelopeResponse) (n int) {
@@ -589,7 +589,7 @@ func delightMetaSource(t *testing.T) {
 // it also looks right on each is the harness's to see; p-style is local and
 // not in the repository.)
 func delightSameSpecAcrossTemplates(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	if !coldStart.validate.OK {
 		t.Errorf("%s: %s", delightTemplate, coldStart.validate.Summary)
 	}
@@ -625,7 +625,7 @@ func delightFirstSpecValid(t *testing.T) {
 // A kind's description states its count and what it degrades to, its brief
 // the text budgets; a render says which pattern and layout each slide got.
 func delightKindDescriptions(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res := mustCall(t, mc.handleListSlideKinds, map[string]any{"kinds": []any{"executive_summary"}, "fields": []any{"brief"}})
 	wantAll(t, "list_slide_kinds executive_summary", structuredText(t, res), "3–5 points", "degrades to a bullet list", `"budgets"`)
 
@@ -664,7 +664,7 @@ func delightTemplatesEmbedded(t *testing.T) {
 // stdout needs the built binary; the d-cli persona audits it.)
 func delightDeterministic(t *testing.T) {
 	first := coldStart.render
-	second := renderDeckSpecCall(t, refusalTestConfig(t), map[string]any{"spec": coldStartSpec(t), "template": delightTemplate})
+	second := renderDeckSpecCall(t, newTestMC(t, withDeckHandles()), map[string]any{"spec": coldStartSpec(t), "template": delightTemplate})
 	if !first.Success || first.ContentHash == "" || first.ContentHash != second.ContentHash {
 		t.Errorf("two renders of one spec: %q and %q", first.ContentHash, second.ContentHash)
 	}
@@ -673,7 +673,7 @@ func delightDeterministic(t *testing.T) {
 // Placeholder copy blocks, and capabilities says which CLI command stands in
 // for each MCP tool.
 func delightWeakContent(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := twoSlideDeck(map[string]any{"kind": "next_steps", "title": "__FILL__",
 		"actions": []any{map[string]any{"action": "Hire the team", "owner": "COO", "date": "Q4"}, map[string]any{"action": "Run the pilot", "owner": "COO", "date": "Q1"}}})
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": delightTemplate}))
@@ -693,7 +693,7 @@ func delightWeakContent(t *testing.T) {
 // Moving the whole deck to another template is one small op on the stored
 // deck.
 func delightTemplateSwitch(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := coldStartSpec(t)
 	spec["meta"].(map[string]any)["template"] = delightTemplate
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec}))
@@ -712,7 +712,7 @@ func delightTemplateSwitch(t *testing.T) {
 
 // A patch with one bad op says which op and why, and stores none of it.
 func delightPatchAtomic(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": coldStartSpec(t), "template": delightTemplate}))
 	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"deck_id": env.DeckID, "patch": []any{
 		map[string]any{"op": "replace", "path": "/slides/2/kpis/0/value", "value": "CHANGED"},
@@ -734,7 +734,7 @@ func delightPatchAtomic(t *testing.T) {
 // An argument the tool does not take is refused with the ones it does.
 func delightUnknownArgument(t *testing.T) {
 	withToolProfile(t, toolProfileDeckSpec)
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileDeckSpec)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileDeckSpec)
 	ctx := context.Background()
 	s.HandleMessage(ctx, json.RawMessage(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}`))
 	resp := s.HandleMessage(ctx, json.RawMessage(`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"render_deck_spec","arguments":{"deck_id":"deck_x","slide_indexes":[1]}}}`))
@@ -748,7 +748,7 @@ func delightUnknownArgument(t *testing.T) {
 // An appendix divider is unnumbered and the slide after it is paged A1; notes
 // reach the notes pages.
 func delightAppendixAndNotes(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := map[string]any{"meta": map[string]any{"title": "Appendix check", "source": "Illustrative"}, "slides": []any{
 		map[string]any{"kind": "title", "title": "Margin plan lifts EBITDA by two points", "subtitle": "Board, October 2026"},
 		map[string]any{"kind": "stat", "title": "Margin is up two points on plan", "value": "14.1%", "label": "EBITDA margin", "notes": "Say why the margin moved."},
