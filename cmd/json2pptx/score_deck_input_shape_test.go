@@ -51,7 +51,7 @@ func TestScoreDeckRefusesADeckSpec(t *testing.T) {
 			map[string]any{"kind": "closing", "title": "Questions?"},
 		},
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	res, err := mc.handleScoreDeck(context.Background(), makeRequest(map[string]any{"presentation": spec}))
 	if err != nil {
 		t.Fatalf("handler returned go error: %v", err)
@@ -81,7 +81,7 @@ func TestScoreDeckStillGradesARawDeck(t *testing.T) {
 			}},
 		},
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	res, err := mc.handleScoreDeck(context.Background(), makeRequest(map[string]any{"presentation": deck}))
 	if err != nil {
 		t.Fatalf("handler returned go error: %v", err)
