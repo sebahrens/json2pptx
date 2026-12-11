@@ -52,6 +52,7 @@ AGENT_SURFACE_PATTERNS=(
   "cmd/json2pptx/skill_info\\.go"
   # Fit-report finding emission
   "cmd/json2pptx/fit_report\\.go"
+  "internal/fitfindings/.*\\.go"
   "internal/textfit/.*\\.go"
   # Pattern overrides and schemas
   "internal/patterns/.*\\.go"
