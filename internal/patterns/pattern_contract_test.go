@@ -31,6 +31,36 @@ func assertRecommended(t *testing.T, pattern string, cases []recommendCase) {
 	}
 }
 
+// topCase is one intent whose first Recommend candidate must be the wanted
+// pattern.
+type topCase struct {
+	intent string
+	hints  *ContentHints
+	want   string
+}
+
+// assertTopRecommended asserts that for every case the wanted pattern is the
+// first Recommend candidate of the default registry.
+func assertTopRecommended(t *testing.T, cases []topCase) {
+	t.Helper()
+	for _, tc := range cases {
+		res := Recommend(Default(), tc.intent, tc.hints, 5)
+		if len(res.Candidates) == 0 || res.Candidates[0].PatternName != tc.want {
+			t.Errorf("intent %q: top = %v, want %s", tc.intent, res.Candidates, tc.want)
+		}
+	}
+}
+
+// topCases turns intents that share one wanted pattern and no hints into
+// topCase values.
+func topCases(want string, intents ...string) []topCase {
+	cases := make([]topCase, len(intents))
+	for i, intent := range intents {
+		cases[i] = topCase{intent: intent, want: want}
+	}
+	return cases
+}
+
 // assertValidateResult is the shared tail of the table-driven Validate tests:
 // either no error, or an error containing wantErr.
 func assertValidateResult(t *testing.T, err error, wantNoErr bool, wantErr string) {
@@ -54,18 +84,34 @@ func assertValidateResult(t *testing.T, err error, wantNoErr bool, wantErr strin
 // its entry on purpose.
 var pinnedPatternVersions = map[string]int{
 	"agenda-with-images":           1,
+	"capability-heatmap":           1,
+	"concentric-rings":             1,
+	"contact-directory":            1,
+	"cycle-figure-eight":           1,
+	"cycle-intake":                 1,
+	"cycle-nodes":                  1,
+	"cycle-ring":                   1,
 	"driver-tree":                  1,
 	"dual-org-ladder":              1,
+	"exec-summary":                 1,
+	"framework-grid":               1,
 	"horizontal-bar-with-callouts": 1,
+	"image-text-split":             1,
 	"journey-maturity-model":       1,
+	"labeled-rows":                 1,
+	"metric-list":                  1,
 	"numbered-step-strip":          1,
 	"phase-roadmap":                1,
 	"process-grid-2row":            1,
 	"quote-cluster":                1,
+	"radial-hub":                   1,
 	"scqa-summary":                 1,
+	"state-shift-hub":              1,
 	"strategy-house":               1,
 	"stylish-panels":               1,
+	"table-highlight":              1,
 	"team-bios":                    2,
+	"text-sidebar":                 1,
 	"value-chain":                  1,
 	"waterfall-bridge":             1,
 }
@@ -87,8 +133,8 @@ func TestPatternContract(t *testing.T) {
 				if got.Name() != p.Name() {
 					t.Errorf("Name() = %q, want %q", got.Name(), p.Name())
 				}
-				if p.UseWhen() == "" || p.NotWhen() == "" {
-					t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
+				if p.UseWhen() == "" || p.NotWhen() == "" || p.Description() == "" || p.CellsHint() == "" {
+					t.Errorf("UseWhen()/NotWhen()/Description()/CellsHint() must be non-empty (D6)")
 				}
 			})
 
@@ -123,6 +169,12 @@ func TestPatternContract(t *testing.T) {
 				}
 				if len(tx.PairsWith) == 0 {
 					t.Errorf("PairsWith must have at least one sibling")
+				}
+				for _, sib := range tx.PairsWith {
+					// "chart" is a content type hero-detail pairs with, not a pattern.
+					if _, ok := reg.Get(sib); !ok && sib != "chart" {
+						t.Errorf("PairsWith names unregistered pattern %q", sib)
+					}
 				}
 			})
 		})

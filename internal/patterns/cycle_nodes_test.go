@@ -139,13 +139,12 @@ func cycleNodesRectsOverlap(a, b pptx.RectEmu) bool {
 
 // ---------------------------------------------------------------------------
 
+// TestCycleNodes_Metadata keeps what is specific to cycle-nodes; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestCycleNodes_Metadata(t *testing.T) {
 	p, ok := Default().Get("cycle-nodes")
 	if !ok {
 		t.Fatal("cycle-nodes is not registered")
-	}
-	if p.Name() != "cycle-nodes" || p.Version() != 1 || p.Description() == "" || p.CellsHint() == "" {
-		t.Errorf("metadata: %q v%d %q %q", p.Name(), p.Version(), p.Description(), p.CellsHint())
 	}
 	for _, sibling := range []string{"cycle-ring", "cycle-intake", "cycle-figure-eight", "radial-hub", "concentric-rings", "numbered-step-strip", "process-flow"} {
 		if !strings.Contains(p.NotWhen(), sibling) {
@@ -155,9 +154,8 @@ func TestCycleNodes_Metadata(t *testing.T) {
 	if !strings.Contains(p.UseWhen(), "prefer") {
 		t.Error("UseWhen is not contrastive")
 	}
-	tax := p.Taxonomy()
-	if tax.Category == "" || tax.DensityClass == "" || tax.AccentWeight == "" || len(tax.NarrativeRole) == 0 || len(tax.PairsWith) == 0 || tax.DataVisual {
-		t.Errorf("taxonomy: %+v", tax)
+	if p.Taxonomy().DataVisual {
+		t.Errorf("taxonomy: %+v", p.Taxonomy())
 	}
 	if p.NewCellOverride() != nil {
 		t.Error("cycle-nodes takes no cell overrides")

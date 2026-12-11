@@ -94,29 +94,16 @@ func cycleIntakeTextOf(t *testing.T, raw json.RawMessage) (align string, paras [
 
 // ---------------------------------------------------------------------------
 
+// TestCycleIntake_Metadata keeps what is specific to cycle-intake; the registry-wide
+// metadata checks live in TestPatternContract.
 func TestCycleIntake_Metadata(t *testing.T) {
 	p, ok := Default().Get("cycle-intake")
 	if !ok {
 		t.Fatal("cycle-intake not registered")
 	}
-	if p.Name() != "cycle-intake" || p.Version() != 1 {
-		t.Errorf("name/version = %q/%d", p.Name(), p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" || p.Description() == "" || p.CellsHint() == "" {
-		t.Error("UseWhen/NotWhen/Description/CellsHint must be non-empty")
-	}
 	for _, sibling := range []string{"cycle-ring", "cycle-nodes", "process-flow", "swimlane", "value-chain", "cycle-figure-eight"} {
 		if !strings.Contains(p.UseWhen(), sibling) || !strings.Contains(p.NotWhen(), sibling) {
 			t.Errorf("UseWhen/NotWhen should contrast with %s", sibling)
-		}
-	}
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" || len(tx.NarrativeRole) == 0 || len(tx.PairsWith) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tx)
-	}
-	for _, sib := range tx.PairsWith {
-		if _, ok := Default().Get(sib); !ok {
-			t.Errorf("PairsWith names unregistered pattern %q", sib)
 		}
 	}
 	if PatternMotif("cycle-intake") != MotifDiagram {
@@ -814,11 +801,7 @@ func TestCycleIntake_ExemplarIsClean(t *testing.T) {
 }
 
 func TestCycleIntake_RecommendIntents(t *testing.T) {
-	cases := []struct {
-		intent string
-		hints  *ContentHints
-		want   string
-	}{
+	assertTopRecommended(t, []topCase{
 		{"onboarding then recurring service cycle", &ContentHints{ItemCount: 5}, "cycle-intake"},
 		{"intake into the cycle", nil, "cycle-intake"},
 		{"pipeline feeding the loop", &ContentHints{ItemCount: 6}, "cycle-intake"},
@@ -826,11 +809,5 @@ func TestCycleIntake_RecommendIntents(t *testing.T) {
 		// A loop that nothing feeds stays with the plain cycles.
 		{"PDCA", nil, "cycle-ring"},
 		{"approval workflow with a decision point", nil, "process-flow"},
-	}
-	for _, tc := range cases {
-		res := Recommend(Default(), tc.intent, tc.hints, 5)
-		if len(res.Candidates) == 0 || res.Candidates[0].PatternName != tc.want {
-			t.Errorf("intent %q: top = %v, want %s", tc.intent, res.Candidates, tc.want)
-		}
-	}
+	})
 }

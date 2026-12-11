@@ -78,13 +78,12 @@ func rhErrCodes(err error) map[string]string {
 	return codes
 }
 
+// TestRadialHub_Metadata keeps what is specific to radial-hub; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestRadialHub_Metadata(t *testing.T) {
 	p, ok := Default().Get("radial-hub")
 	if !ok {
 		t.Fatal("radial-hub not registered")
-	}
-	if p.Version() != 1 || p.CellsHint() == "" || p.Description() == "" {
-		t.Errorf("metadata incomplete: version %d, cells %q", p.Version(), p.CellsHint())
 	}
 	for _, sibling := range []string{"cycle-ring", "cycle-nodes", "state-shift-hub", "driver-tree", "card-grid", "icon-row", "concentric-rings"} {
 		if !strings.Contains(p.NotWhen(), sibling) {
@@ -822,11 +821,7 @@ func TestRadialHub_Golden(t *testing.T) {
 }
 
 func TestRadialHub_RecommendIntents(t *testing.T) {
-	cases := []struct {
-		intent string
-		hints  *ContentHints
-		want   string
-	}{
+	assertTopRecommended(t, []topCase{
 		{"hub and spoke view of the operating model", &ContentHints{ItemCount: 6}, "radial-hub"},
 		{"ecosystem around the platform", &ContentHints{ItemCount: 5}, "radial-hub"},
 		{"capabilities around the core", &ContentHints{ItemCount: 6}, "radial-hub"},
@@ -835,13 +830,7 @@ func TestRadialHub_RecommendIntents(t *testing.T) {
 		// The today/future hub keeps its own intents.
 		{"today vs future state across the workflow", &ContentHints{ItemCount: 4}, "state-shift-hub"},
 		{"driver tree decomposing margin into its drivers", nil, "driver-tree"},
-	}
-	for _, tc := range cases {
-		res := Recommend(Default(), tc.intent, tc.hints, 5)
-		if len(res.Candidates) == 0 || res.Candidates[0].PatternName != tc.want {
-			t.Errorf("intent %q: top = %v, want %s", tc.intent, res.Candidates, tc.want)
-		}
-	}
+	})
 }
 
 // TestRadialHubLabelsKeepOneGapFromTheirDisc: in the outside layout every side

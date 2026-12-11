@@ -33,29 +33,16 @@ func cycleRingValues(n int) *CycleRingValues {
 // typical one and the local p-style, in points.
 var cycleRingBodies = shippedAreas
 
+// TestCycleRing_Metadata keeps what is specific to cycle-ring; the registry-wide
+// metadata checks live in TestPatternContract.
 func TestCycleRing_Metadata(t *testing.T) {
 	p, ok := Default().Get("cycle-ring")
 	if !ok {
 		t.Fatal("cycle-ring not registered")
 	}
-	if p.Name() != "cycle-ring" || p.Version() != 1 {
-		t.Errorf("name/version = %q/%d", p.Name(), p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" || p.Description() == "" || p.CellsHint() == "" {
-		t.Error("UseWhen/NotWhen/Description/CellsHint must be non-empty")
-	}
 	for _, sibling := range []string{"cycle-nodes", "cycle-intake", "cycle-figure-eight", "radial-hub", "process-flow"} {
 		if !strings.Contains(p.UseWhen(), sibling) || !strings.Contains(p.NotWhen(), sibling) {
 			t.Errorf("UseWhen/NotWhen should contrast with %s", sibling)
-		}
-	}
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" || len(tx.NarrativeRole) == 0 || len(tx.PairsWith) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tx)
-	}
-	for _, sib := range tx.PairsWith {
-		if _, ok := Default().Get(sib); !ok {
-			t.Errorf("PairsWith names unregistered pattern %q", sib)
 		}
 	}
 	if PatternMotif("cycle-ring") != MotifDiagram {
@@ -666,11 +653,7 @@ func TestCycleRing_ExemplarIsClean(t *testing.T) {
 }
 
 func TestCycleRing_RecommendIntents(t *testing.T) {
-	cases := []struct {
-		intent string
-		hints  *ContentHints
-		want   string
-	}{
+	assertTopRecommended(t, []topCase{
 		{"continuous improvement cycle", &ContentHints{ItemCount: 4}, "cycle-ring"},
 		{"PDCA", nil, "cycle-ring"},
 		{"customer lifecycle", &ContentHints{ItemCount: 6}, "cycle-ring"},
@@ -678,13 +661,7 @@ func TestCycleRing_RecommendIntents(t *testing.T) {
 		{"flywheel", nil, "cycle-ring"},
 		// A sequence that does not loop back still belongs to the flow family.
 		{"approval workflow with a decision point", nil, "process-flow"},
-	}
-	for _, tc := range cases {
-		res := Recommend(Default(), tc.intent, tc.hints, 5)
-		if len(res.Candidates) == 0 || res.Candidates[0].PatternName != tc.want {
-			t.Errorf("intent %q: top = %v, want %s", tc.intent, res.Candidates, tc.want)
-		}
-	}
+	})
 }
 
 // TestCycleRingLabelsKeepOneGapFromTheRing: in the outside layout every label

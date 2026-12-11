@@ -37,25 +37,23 @@ func contentRows(grid *jsonschema.ShapeGridInput) []jsonschema.GridRowInput {
 	return out
 }
 
+// TestLabeledRows_Metadata keeps what is specific to labeled-rows; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestLabeledRows_Metadata(t *testing.T) {
 	p := labeledRowsPattern(t)
-	if p.Version() != 1 || p.UseWhen() == "" || p.NotWhen() == "" || p.CellsHint() == "" {
-		t.Fatalf("metadata incomplete: v=%d", p.Version())
-	}
 	for _, sibling := range []string{"exec-summary", "metric-list", "comparison-2col", "scqa-summary", "kpi-Nup", "stat-hero"} {
 		if !strings.Contains(p.UseWhen()+p.NotWhen(), sibling) {
 			t.Errorf("UseWhen/NotWhen should contrast with %s", sibling)
 		}
 	}
-	tax := p.Taxonomy()
-	if tax.Category != "narrative" || tax.DensityClass == "" || tax.AccentWeight == "" || len(tax.NarrativeRole) == 0 || len(tax.PairsWith) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tax)
+	if tax := p.Taxonomy(); tax.Category != "narrative" {
+		t.Errorf("taxonomy category = %q, want narrative", tax.Category)
 	}
 	data, err := json.Marshal(p.Schema())
-	if err != nil || !json.Valid(data) {
+	if err != nil {
 		t.Fatalf("schema invalid: %v", err)
 	}
-	for _, want := range []string{"2020-12", "label_style", "label_width_pct", "label_size", "body_size", "cell_accent_mode", "sublabel"} {
+	for _, want := range []string{"label_style", "label_width_pct", "label_size", "body_size", "cell_accent_mode", "sublabel"} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("schema missing %q", want)
 		}

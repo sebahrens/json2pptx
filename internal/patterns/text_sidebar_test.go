@@ -17,23 +17,17 @@ func textSidebarPattern(t *testing.T) Pattern {
 	return p
 }
 
+// TestTextSidebar_Metadata keeps what is specific to text-sidebar; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestTextSidebar_Metadata(t *testing.T) {
 	p := textSidebarPattern(t)
-	if p.Version() != 1 || p.UseWhen() == "" || p.NotWhen() == "" || p.CellsHint() == "" || p.Description() == "" {
-		t.Fatal("metadata incomplete")
-	}
 	for _, sibling := range []string{"pull-quote", "image-text-split", "exec-summary"} {
 		if !strings.Contains(p.UseWhen(), sibling) || !strings.Contains(p.NotWhen(), sibling) {
 			t.Errorf("use_when / not_when must contrast with %s", sibling)
 		}
 	}
-	tax := p.Taxonomy()
-	if tax.Category != "narrative" || tax.DensityClass == "" || tax.AccentWeight == "" || len(tax.NarrativeRole) == 0 || len(tax.PairsWith) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tax)
-	}
-	data, err := json.Marshal(p.Schema())
-	if err != nil || !json.Valid(data) || !strings.Contains(string(data), "2020-12") {
-		t.Fatalf("schema invalid: %v", err)
+	if tax := p.Taxonomy(); tax.Category != "narrative" {
+		t.Errorf("taxonomy category = %q, want narrative", tax.Category)
 	}
 }
 
@@ -242,10 +236,5 @@ func TestTextSidebar_WrittenFitOnShortAreas(t *testing.T) {
 }
 
 func TestTextSidebar_Recommend(t *testing.T) {
-	for _, intent := range []string{"introduction", "intro page", "foreword", "key message sidebar"} {
-		res := Recommend(Default(), intent, nil, 3)
-		if len(res.Candidates) == 0 || res.Candidates[0].PatternName != "text-sidebar" {
-			t.Errorf("%q should rank text-sidebar first, got %+v", intent, res.Candidates)
-		}
-	}
+	assertTopRecommended(t, topCases("text-sidebar", "introduction", "intro page", "foreword", "key message sidebar"))
 }

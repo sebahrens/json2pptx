@@ -17,19 +17,10 @@ func imageTextSplitPattern(t *testing.T) Pattern {
 	return p
 }
 
+// TestImageTextSplit_Metadata keeps what is specific to image-text-split; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestImageTextSplit_Metadata(t *testing.T) {
 	p := imageTextSplitPattern(t)
-	if p.Version() != 1 || p.UseWhen() == "" || p.NotWhen() == "" || p.CellsHint() == "" {
-		t.Fatal("metadata incomplete")
-	}
-	tax := p.Taxonomy()
-	if tax.Category == "" || tax.DensityClass == "" || tax.AccentWeight == "" || len(tax.NarrativeRole) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tax)
-	}
-	data, err := json.Marshal(p.Schema())
-	if err != nil || !json.Valid(data) || !strings.Contains(string(data), "2020-12") {
-		t.Fatalf("schema invalid: %v", err)
-	}
 	if _, ok := p.(ImageAssetPattern); !ok {
 		t.Fatal("image-text-split must expose its image for host path/url resolution")
 	}
@@ -216,8 +207,5 @@ func TestImageTextSplit_ImageAssets(t *testing.T) {
 }
 
 func TestImageTextSplit_Recommend(t *testing.T) {
-	res := Recommend(Default(), "customer case study with a photo", nil, 3)
-	if len(res.Candidates) == 0 || res.Candidates[0].PatternName != "image-text-split" {
-		t.Errorf("case-study intent should rank image-text-split first, got %+v", res.Candidates)
-	}
+	assertTopRecommended(t, topCases("image-text-split", "customer case study with a photo"))
 }

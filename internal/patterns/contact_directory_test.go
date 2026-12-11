@@ -27,25 +27,16 @@ func cdPeople(n int) []ContactDirectoryPerson {
 	return people
 }
 
+// TestContactDirectory_Metadata keeps what is specific to contact-directory;
+// the registry-wide metadata checks live in TestPatternContract.
 func TestContactDirectory_Metadata(t *testing.T) {
 	p := contactDirectoryPattern(t)
-	if p.Version() != 1 || p.UseWhen() == "" || p.NotWhen() == "" || p.CellsHint() == "" || p.Description() == "" {
-		t.Fatal("metadata incomplete")
-	}
 	if !strings.Contains(p.UseWhen(), "team-bios") || !strings.Contains(p.NotWhen(), "team-bios") {
 		t.Errorf("use_when / not_when must contrast with team-bios: %q / %q", p.UseWhen(), p.NotWhen())
 	}
 	tb, _ := Default().Get("team-bios")
 	if !strings.Contains(tb.NotWhen(), "contact-directory") {
 		t.Errorf("team-bios not_when should point at contact-directory: %q", tb.NotWhen())
-	}
-	tax := p.Taxonomy()
-	if tax.Category == "" || tax.DensityClass == "" || tax.AccentWeight == "" || len(tax.NarrativeRole) == 0 || len(tax.PairsWith) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tax)
-	}
-	data, err := json.Marshal(p.Schema())
-	if err != nil || !json.Valid(data) || !strings.Contains(string(data), "2020-12") {
-		t.Fatalf("schema invalid: %v", err)
 	}
 	if _, ok := p.(ImageAssetPattern); !ok {
 		t.Fatal("contact-directory must expose its photos for host path/url resolution")
@@ -236,12 +227,7 @@ func TestContactDirectory_Golden(t *testing.T) {
 }
 
 func TestContactDirectory_Recommend(t *testing.T) {
-	for _, intent := range []string{"key contacts", "contacts", "directory", "who to call"} {
-		res := Recommend(Default(), intent, nil, 3)
-		if len(res.Candidates) == 0 || res.Candidates[0].PatternName != "contact-directory" {
-			t.Errorf("%q should rank contact-directory first, got %+v", intent, res.Candidates)
-		}
-	}
+	assertTopRecommended(t, topCases("contact-directory", "key contacts", "contacts", "directory", "who to call"))
 }
 
 // A narrow area (a slim compose segment or tight bounds) must never panic:

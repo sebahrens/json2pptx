@@ -53,25 +53,23 @@ func expandMetricRows(t *testing.T, p Pattern, ctx ExpandContext, vals *MetricLi
 	return out
 }
 
+// TestMetricList_Metadata keeps what is specific to metric-list; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestMetricList_Metadata(t *testing.T) {
 	p := metricListPattern(t)
-	if p.Version() != 1 || p.UseWhen() == "" || p.NotWhen() == "" || p.CellsHint() == "" {
-		t.Fatalf("metadata incomplete: v=%d", p.Version())
-	}
 	for _, sibling := range []string{"kpi-3up", "stat-hero", "hero-detail", "exec-summary", "labeled-rows"} {
 		if !strings.Contains(p.UseWhen()+p.NotWhen(), sibling) {
 			t.Errorf("UseWhen/NotWhen should contrast with %s", sibling)
 		}
 	}
-	tax := p.Taxonomy()
-	if tax.Category != "data-display" || tax.DensityClass == "" || tax.AccentWeight == "" || len(tax.NarrativeRole) == 0 || len(tax.PairsWith) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tax)
+	if tax := p.Taxonomy(); tax.Category != "data-display" {
+		t.Errorf("taxonomy category = %q, want data-display", tax.Category)
 	}
 	data, err := json.Marshal(p.Schema())
-	if err != nil || !json.Valid(data) {
+	if err != nil {
 		t.Fatalf("schema invalid: %v", err)
 	}
-	for _, want := range []string{"2020-12", "value_width_pct", "value_size", "label_size", "cell_accent_mode", "highlight", "callout"} {
+	for _, want := range []string{"value_width_pct", "value_size", "label_size", "cell_accent_mode", "highlight", "callout"} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("schema missing %q", want)
 		}

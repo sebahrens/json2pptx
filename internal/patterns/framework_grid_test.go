@@ -18,28 +18,23 @@ func frameworkValues(t *testing.T) *FrameworkGridValues {
 	return p.(Exemplar).ExemplarValues().(*FrameworkGridValues)
 }
 
+// TestFrameworkGrid_Metadata keeps what is specific to framework-grid; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestFrameworkGrid_Metadata(t *testing.T) {
 	p, ok := Default().Get("framework-grid")
 	if !ok {
 		t.Fatal("framework-grid is not registered")
-	}
-	if p.Name() != "framework-grid" || p.Version() != 1 {
-		t.Errorf("name/version = %q/%d", p.Name(), p.Version())
 	}
 	for _, sibling := range []string{"table-highlight", "value-chain", "card-grid", "matrix-2x2", "stylish-panels", "process-grid-2row"} {
 		if !strings.Contains(p.UseWhen()+p.NotWhen(), sibling) {
 			t.Errorf("use_when/not_when does not contrast with %s", sibling)
 		}
 	}
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" || len(tx.NarrativeRole) == 0 || len(tx.PairsWith) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tx)
-	}
 	data, err := json.Marshal(p.Schema())
-	if err != nil || !json.Valid(data) {
+	if err != nil {
 		t.Fatalf("schema does not marshal: %v", err)
 	}
-	for _, want := range []string{`"rows"`, `"cards"`, `"label_width_pct"`, `"title_size"`, `"body_size"`, `"cell_accent_mode"`, "2020-12"} {
+	for _, want := range []string{`"rows"`, `"cards"`, `"label_width_pct"`, `"title_size"`, `"body_size"`, `"cell_accent_mode"`} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("schema missing %s", want)
 		}
