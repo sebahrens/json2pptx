@@ -152,6 +152,11 @@ type LayoutMetadata struct {
 	Capacity     CapacityEstimate  // Content capacity estimate
 	Tags         []string          // Classification tags
 
+	// SlideLayoutType is the OOXML <p:sldLayout type> attribute ("titleOnly",
+	// "secHead", "twoObj", "blank", ...; empty when absent). The classifier
+	// uses it as a prior next to the placeholder structure.
+	SlideLayoutType string `json:"-"`
+
 	// CanonicalType is the canonical layout role assigned by the single
 	// authoritative layout classifier (see internal/template.ClassifyLayoutCanonical
 	// / ClassifyCanonicalRole). It is the stable wire ID shared by template

@@ -190,8 +190,11 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo
 	}
 
 	// Title slide: Single visible title + optional subtitle, no body
-	// Uses visibleTitle to ensure the title is actually displayed
-	if counts.visibleTitle > 0 && counts.body == 0 && counts.image == 0 && counts.chart == 0 {
+	// Uses visibleTitle to ensure the title is actually displayed. A native
+	// "Title Only" layout is a content canvas, not a cover, so it is excluded.
+	// A layout named "Blank ..." keeps the tag it always carried.
+	titleOnlyLayout := isTitleOnlyLayout(layout) && !isBlankTitleByName(layout.Name)
+	if counts.visibleTitle > 0 && counts.body == 0 && counts.image == 0 && counts.chart == 0 && !titleOnlyLayout {
 		tags = append(tags, "title-slide")
 	}
 
@@ -255,16 +258,20 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo
 	}
 
 	// Blank-title: Exactly one visible title, no other content placeholders,
-	// AND the layout name suggests it's a blank variant (not a title/section slide).
-	// Used as base for virtual layouts (grid-based content overlaid via SVG).
-	if counts.visibleTitle == 1 && counts.title == 1 && counts.subtitle == 0 &&
-		counts.body == 0 && counts.image == 0 && counts.chart == 0 &&
-		isBlankTitleByName(layout.Name) {
+	// AND the layout is declared a blank / title-only variant by name or by its
+	// sldLayout type (not a title/section slide). Used as base for virtual
+	// layouts (grid-based content overlaid via SVG).
+	if isBlankTitleStructure(counts) && isBlankTitleLayout(layout) {
 		tags = append(tags, "blank-title")
 	}
 
 	// Semantic tags based on layout name patterns
 	tags = append(tags, semanticTags...)
+
+	// sldLayout type prior: secHead is a section divider whatever it is named.
+	if layout.SlideLayoutType == "secHead" && !slices.Contains(tags, "section-header") {
+		tags = append(tags, "section-header")
+	}
 
 	// Compact-title: a visible title placeholder that is BOTH positioned low on
 	// the slide (title-at-bottom geometry) AND small enough to hold only a short
@@ -438,6 +445,30 @@ func isBlankTitleByName(name string) bool {
 	return strings.Contains(strings.ToLower(name), "blank")
 }
 
+// isTitleOnlyLayout reports a layout declared "Title Only": the sldLayout
+// type="titleOnly" attribute, or a name that says so.
+func isTitleOnlyLayout(layout *types.LayoutMetadata) bool {
+	if layout.SlideLayoutType == "titleOnly" {
+		return true
+	}
+	name := strings.ToLower(strings.TrimSpace(layout.Name))
+	name = strings.NewReplacer("-", " ", "_", " ").Replace(name)
+	return name == "title only" || strings.HasPrefix(name, "title only ")
+}
+
+// isBlankTitleLayout reports a layout declared a Blank + Title variant: a name
+// containing "blank", or a native Title Only layout.
+func isBlankTitleLayout(layout *types.LayoutMetadata) bool {
+	return isBlankTitleByName(layout.Name) || isTitleOnlyLayout(layout)
+}
+
+// isBlankTitleStructure reports exactly one visible title and nothing else
+// that holds content.
+func isBlankTitleStructure(counts placeholderCounts) bool {
+	return counts.visibleTitle == 1 && counts.title == 1 && counts.subtitle == 0 &&
+		counts.body == 0 && counts.image == 0 && counts.chart == 0
+}
+
 // hasLargeImage checks if any image placeholder takes up significant space.
 func hasLargeImage(placeholders []types.PlaceholderInfo) bool {
 	for _, ph := range placeholders {
@@ -537,18 +568,16 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 		return CanonicalRoleClosing, signature, 0.9
 	}
 
-	// Section Divider: name-based signal. Section dividers look like Title
-	// Slides structurally, so we rely on the name tag.
-	if tagsSet["section-header"] {
+	// Section Divider: name-based signal (or sldLayout type="secHead").
+	// Section dividers look like Title Slides structurally, so we rely on it.
+	if tagsSet["section-header"] || layout.SlideLayoutType == "secHead" {
 		return CanonicalRoleSectionDivider, signature, 0.9
 	}
 
 	// Blank + Title: single visible title and nothing else, AND a name that
 	// suggests "blank". The strict structural test mirrors ClassifyLayout's
 	// "blank-title" tag.
-	if counts.visibleTitle == 1 && counts.title == 1 && counts.subtitle == 0 &&
-		!hasAnyBody && counts.image == 0 && counts.chart == 0 &&
-		isBlankTitleByName(layout.Name) {
+	if isBlankTitleStructure(counts) && isBlankTitleLayout(layout) {
 		return CanonicalRoleBlankTitle, signature, 0.9
 	}
 

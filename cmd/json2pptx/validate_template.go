@@ -79,6 +79,10 @@ type validateTemplateCapabilites struct {
 	HasImagePlaceholder bool `json:"has_image_placeholder"`
 	TwoColumn           bool `json:"two-column"`
 	Synthesized         bool `json:"synthesized"`
+	// SynthesizedTwoColumn / SynthesizedBlankTitle say which capability the
+	// engine synthesizes: a native layout supplies the rest.
+	SynthesizedTwoColumn  bool `json:"synthesized_two_column,omitempty"`
+	SynthesizedBlankTitle bool `json:"synthesized_blank_title,omitempty"`
 }
 
 // runValidateTemplate implements the validate-template subcommand.
@@ -164,8 +168,15 @@ func detectCapabilities(layouts []types.LayoutMetadata, synthesis *types.Synthes
 	// dedicated placeholder types only describe convenient authored slots.
 	caps := validateTemplateCapabilites{ChartCapable: len(layouts) > 0, ImageCapable: len(layouts) > 0}
 	synthesized := synthesis != nil && len(synthesis.LayoutIDs) > 0
+	synthesizedIDs := map[string]bool{}
+	if synthesis != nil {
+		for _, id := range synthesis.LayoutIDs {
+			synthesizedIDs[id] = true
+		}
+	}
 
 	for _, layout := range layouts {
+		isSynthetic := synthesizedIDs[layout.ID]
 		for _, ph := range layout.Placeholders {
 			if ph.Type == types.PlaceholderChart {
 				caps.HasChartPlaceholder = true
@@ -177,6 +188,27 @@ func detectCapabilities(layouts []types.LayoutMetadata, synthesis *types.Synthes
 		for _, tag := range layout.Tags {
 			if tag == "two-column" {
 				caps.TwoColumn = true
+				if isSynthetic {
+					caps.SynthesizedTwoColumn = true
+				}
+			}
+			if tag == "blank-title" && isSynthetic {
+				caps.SynthesizedBlankTitle = true
+			}
+		}
+	}
+	// A native two-column layout wins over a synthesized one: only report the
+	// capability as synthesized when no native layout carries it.
+	for _, layout := range layouts {
+		if synthesizedIDs[layout.ID] {
+			continue
+		}
+		for _, tag := range layout.Tags {
+			if tag == "two-column" {
+				caps.SynthesizedTwoColumn = false
+			}
+			if tag == "blank-title" {
+				caps.SynthesizedBlankTitle = false
 			}
 		}
 	}
@@ -340,10 +372,13 @@ func outputText(result validateTemplateResult, verbose bool) {
 	fmt.Printf("  Image-capable: %s\n", boolYesNo(result.Capabilities.ImageCapable))
 	fmt.Printf("  Dedicated image placeholder: %s\n", boolYesNo(result.Capabilities.HasImagePlaceholder))
 	twoCol := boolYesNo(result.Capabilities.TwoColumn)
-	if result.Capabilities.TwoColumn && result.Capabilities.Synthesized {
+	if result.Capabilities.TwoColumn && result.Capabilities.SynthesizedTwoColumn {
 		twoCol += " (synthesized)"
 	}
 	fmt.Printf("  Two-column: %s\n", twoCol)
+	if result.Capabilities.SynthesizedBlankTitle {
+		fmt.Println("  Blank + Title: yes (synthesized)")
+	}
 
 	// Findings — render the envelope's errors and warnings as plain lines,
 	// prefixing each with its coded TPL.* category for agent-readable text.
