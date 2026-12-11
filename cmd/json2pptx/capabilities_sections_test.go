@@ -19,7 +19,7 @@ import (
 
 func capabilitiesFor(t *testing.T, args map[string]any) (capabilitiesResponse, int) {
 	t.Helper()
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()}
+	mc := newTestMC(t, withoutCache())
 	res, err := mc.handleGetCapabilities(context.Background(), makeRequest(args))
 	if err != nil {
 		t.Fatalf("handler error: %v", err)
@@ -134,7 +134,7 @@ func TestGetCapabilitiesSectionsProjection(t *testing.T) {
 }
 
 func TestGetCapabilitiesRejectsUnknownSection(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()}
+	mc := newTestMC(t, withoutCache())
 	res, err := mc.handleGetCapabilities(context.Background(), makeRequest(map[string]any{
 		"sections": []any{"runtime", "nope"},
 	}))
