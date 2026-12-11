@@ -51,10 +51,7 @@ func TestMCPErrorEnvelope_ContractShape(t *testing.T) {
 	if result.StructuredContent == nil {
 		t.Fatal("StructuredContent is nil — agents depend on this")
 	}
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal StructuredContent: %v", err)
-	}
+	b := structuredBytes(t, result)
 
 	// Parse into raw map to assert field names without relying on Go types.
 	var raw map[string]json.RawMessage
@@ -148,7 +145,7 @@ func TestMCPErrorEnvelope_FixShape(t *testing.T) {
 		t.Fatal("expected IsError=true")
 	}
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var fe diagnostics.FindingEnvelope
 	if err := json.Unmarshal(b, &fe); err != nil {
 		t.Fatalf("parse envelope: %v", err)
@@ -211,7 +208,7 @@ func TestMCPGenerateSuccess_ContractShape(t *testing.T) {
 	}
 
 	// Parse via raw map to assert field names.
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(b, &raw); err != nil {
 		t.Fatalf("response is not a JSON object: %v", err)
@@ -268,7 +265,7 @@ func TestMCPValidateSuccess_ContractShape(t *testing.T) {
 		t.Fatal("unexpected tool error")
 	}
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(b, &raw); err != nil {
 		t.Fatalf("response is not a JSON object: %v", err)
@@ -308,7 +305,7 @@ func TestMCPValidateWithDiagnostics_ContractShape(t *testing.T) {
 		t.Fatal("validate should return success with findings, not IsError")
 	}
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(b, &raw); err != nil {
 		t.Fatalf("response is not a JSON object: %v", err)
@@ -412,7 +409,7 @@ func TestMCPPatternValidate_ContractShape(t *testing.T) {
 		t.Fatal("unexpected tool error for valid input")
 	}
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(b, &raw); err != nil {
 		t.Fatalf("response is not a JSON object: %v", err)
@@ -440,7 +437,7 @@ func TestMCPPatternValidate_ContractShape(t *testing.T) {
 		t.Fatal("validation failures should not be IsError")
 	}
 
-	b2, _ := json.Marshal(result2.StructuredContent)
+	b2 := structuredBytes(t, result2)
 	var raw2 map[string]json.RawMessage
 	if err := json.Unmarshal(b2, &raw2); err != nil {
 		t.Fatalf("response is not a JSON object: %v", err)
