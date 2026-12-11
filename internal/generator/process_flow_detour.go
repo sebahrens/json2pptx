@@ -45,10 +45,10 @@ const (
 
 	// pfDetourMinLaneGap is the least a lane gap is squeezed to in a short
 	// region (EMU, 10pt): room for an arrowhead.
-	pfDetourMinLaneGap int64 = 10 * 12700
+	pfDetourMinLaneGap int64 = 10 * types.EMUPerPoint
 
 	// pfDetourLabelPad separates a detour's label from its stub (EMU, 3pt).
-	pfDetourLabelPad int64 = 3 * 12700
+	pfDetourLabelPad int64 = 3 * types.EMUPerPoint
 )
 
 // pfDetour is one connection's route outside the rows.
@@ -237,7 +237,7 @@ func pfLayoutDetouredRows(layouts []pfStepLayout, steps []processFlowStep, conne
 	}
 	gap := pfDetourLaneGap
 	for gap > pfDetourMinLaneGap && total(gap) > bounds.Height {
-		gap -= 12700
+		gap -= types.EMUPerPoint
 	}
 	gap = max(gap, pfDetourMinLaneGap)
 	if total(gap) > bounds.Height {

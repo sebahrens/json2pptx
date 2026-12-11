@@ -74,7 +74,7 @@ const (
 	pfMaxRows = 3
 
 	// pfMinStepWidth is the minimum step width (EMU). ~1.0"
-	pfMinStepWidth int64 = 914400
+	pfMinStepWidth int64 = types.EMUPerInch
 
 	// pfMinStepHeight is the minimum step height (EMU). ~0.5"
 	pfMinStepHeight int64 = 457200
@@ -98,8 +98,8 @@ const (
 
 	// Approximate text widths used only to choose a sensible native-shape width.
 	// PowerPoint still performs the authoritative normAutofit inside the box.
-	pfLabelGlyphWidthEMU int64 = 7 * 12700
-	pfBodyGlyphWidthEMU  int64 = 5 * 12700
+	pfLabelGlyphWidthEMU int64 = 7 * types.EMUPerPoint
+	pfBodyGlyphWidthEMU  int64 = 5 * types.EMUPerPoint
 )
 
 // processFlowStepType identifies the type of a process step.
@@ -1284,7 +1284,7 @@ func pfColorsForStepType(st processFlowStepType, surfaces ...nativeSurface) (fil
 	fill = surface.content(patterns.TonalLighterContent).fill()
 	switch st {
 	case pfDecisionType:
-		return fill, pptx.Line{Width: int64(patterns.ProcessFlowDecisionLinePt * 12700), Fill: pptx.SchemeFill(surface.accent())}
+		return fill, pptx.Line{Width: int64(patterns.ProcessFlowDecisionLinePt * types.EMUPerPoint), Fill: pptx.SchemeFill(surface.accent())}
 	case pfSubprocessType:
 		return fill, pptx.Line{Width: panelBorderWidth, Fill: pptx.SchemeFill("dk1", pptx.LumMod(50000), pptx.LumOff(50000))}
 	default:

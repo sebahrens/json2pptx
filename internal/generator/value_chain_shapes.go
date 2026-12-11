@@ -54,7 +54,7 @@ const (
 
 	// vcBarPadEMU is a support bar's top / bottom text margin (7pt): the bar
 	// is a one-line strip, set with row padding like a ruled list's rows.
-	vcBarPadEMU int64 = 7 * 12700
+	vcBarPadEMU int64 = 7 * types.EMUPerPoint
 
 	// vcSectionMinShare is the least of the height either section — the
 	// support bars or the primary chevrons — keeps when the other needs more.

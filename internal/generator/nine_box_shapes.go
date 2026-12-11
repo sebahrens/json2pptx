@@ -73,12 +73,12 @@ const (
 
 	// nineBoxAxisLineOffset is the distance of an axis line from the grid and
 	// nineBoxAxisLineClear the room between the line and its labels (EMU).
-	nineBoxAxisLineOffset int64 = 5 * 12700
-	nineBoxAxisLineClear  int64 = 2 * 12700
+	nineBoxAxisLineOffset int64 = 5 * types.EMUPerPoint
+	nineBoxAxisLineClear  int64 = 2 * types.EMUPerPoint
 
 	// nineBoxAxisStrip is the thickness of one line of axis text — a title or
 	// a row of tick labels (20pt).
-	nineBoxAxisStrip int64 = 20 * 12700
+	nineBoxAxisStrip int64 = 20 * types.EMUPerPoint
 
 	// nineBoxAxisLineWidth is the axis line width (0.75pt).
 	nineBoxAxisLineWidth int64 = 9525

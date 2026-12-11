@@ -35,7 +35,7 @@ func (s Sheet) dims() (w, h float64) {
 	if sw <= 0 || sh <= 0 {
 		sw, sh = 12192000, 6858000
 	}
-	return float64(sw) / 12700, float64(sh) / 12700
+	return float64(sw) / types.EMUPerPoint, float64(sh) / types.EMUPerPoint
 }
 
 func (s Sheet) layout(id string) *types.LayoutMetadata {
@@ -141,8 +141,8 @@ func (s Sheet) LayoutSVG(id string) string {
 		fmt.Fprintf(&b, `<image href="%s" xlink:href="%s" width="%.0f" height="%.0f"/>`, html.EscapeString(p), html.EscapeString(p), w, h)
 	}
 	for _, ph := range l.Placeholders {
-		x, y := float64(ph.Bounds.X)/12700, float64(ph.Bounds.Y)/12700
-		pw, phh := float64(ph.Bounds.Width)/12700, float64(ph.Bounds.Height)/12700
+		x, y := float64(ph.Bounds.X)/types.EMUPerPoint, float64(ph.Bounds.Y)/types.EMUPerPoint
+		pw, phh := float64(ph.Bounds.Width)/types.EMUPerPoint, float64(ph.Bounds.Height)/types.EMUPerPoint
 		if pw <= 0 || phh <= 0 {
 			continue
 		}

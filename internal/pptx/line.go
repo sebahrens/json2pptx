@@ -3,6 +3,8 @@ package pptx
 import (
 	"bytes"
 	"fmt"
+
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Line represents a DrawingML outline (a:ln) specification.
@@ -25,7 +27,7 @@ func NoLine() Line {
 // 1 point = 12700 EMU.
 func SolidLinePoints(widthPt float64, hex string) Line {
 	return Line{
-		Width: int64(widthPt * 12700),
+		Width: int64(widthPt * types.EMUPerPoint),
 		Fill:  SolidFill(hex),
 	}
 }
@@ -35,7 +37,7 @@ func SolidLinePoints(widthPt float64, hex string) Line {
 // Scheme colors emit <a:schemeClr>, hex colors emit <a:srgbClr>.
 func ResolveColorLinePoints(widthPt float64, color string) Line {
 	return Line{
-		Width: int64(widthPt * 12700),
+		Width: int64(widthPt * types.EMUPerPoint),
 		Fill:  ResolveColorString(color),
 	}
 }

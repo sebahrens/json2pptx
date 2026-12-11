@@ -79,7 +79,7 @@ type ChromeFrame struct {
 
 // sourceBandClearance is the minimum gap, in EMU, between the source/footnote
 // zone and the band or content above it: 12pt.
-const sourceBandClearance int64 = 12 * 12700
+const sourceBandClearance int64 = 12 * types.EMUPerPoint
 
 // minChromeContentRatio is the minimum share of the slide height (percent)
 // that must remain for content once the takeaway/source bands are reserved.
@@ -88,8 +88,8 @@ const minChromeContentRatio = 20
 // Takeaway band air, in EMU: 12pt to the source line / footer below and 16pt
 // to the content above.
 const (
-	takeawayGapBelowEMU = int64(patterns.TakeawayGapBelowPt * 12700)
-	takeawayGapAboveEMU = int64(patterns.TakeawayGapAbovePt * 12700)
+	takeawayGapBelowEMU = int64(patterns.TakeawayGapBelowPt * types.EMUPerPoint)
+	takeawayGapAboveEMU = int64(patterns.TakeawayGapAbovePt * types.EMUPerPoint)
 )
 
 // takeawayWrapSlack is the share of the band's text width the reservation
@@ -104,12 +104,12 @@ const takeawayWrapSlack = 0.96
 // what the generator draws inside the reserved band.
 func TakeawayTextHeightEMU(lines int) int64 {
 	const safetyPt = 2.0
-	return int64(math.Ceil(float64(max(lines, 1))*patterns.TakeawaySizePt*1.2+2*patterns.TakeawayPadPt+safetyPt)) * 12700
+	return int64(math.Ceil(float64(max(lines, 1))*patterns.TakeawaySizePt*1.2+2*patterns.TakeawayPadPt+safetyPt)) * types.EMUPerPoint
 }
 
 // takeawayLineEMU is the height one more line of takeaway text takes: 14pt
 // at 1.2 line spacing, to the whole point.
-var takeawayLineEMU = int64(math.Ceil(patterns.TakeawaySizePt*1.2)) * 12700
+var takeawayLineEMU = int64(math.Ceil(patterns.TakeawaySizePt*1.2)) * types.EMUPerPoint
 
 // TakeawayBandHeightEMU is the height the frame reserves for a takeaway of
 // lines lines on a slide slideHeight tall. Two lines (the band's maximum,
@@ -130,7 +130,7 @@ func TakeawayBandHeightEMU(lines int, slideHeight int64) int64 {
 // TakeawayTextWidthEMU is the width the takeaway text wraps at in a band
 // bandWidth wide: the band minus the accent bar and the bar-to-text inset.
 func TakeawayTextWidthEMU(bandWidth int64) int64 {
-	return bandWidth - int64((patterns.TakeawayBarPt+patterns.TakeawayTextInsetPt)*12700)
+	return bandWidth - int64((patterns.TakeawayBarPt+patterns.TakeawayTextInsetPt)*types.EMUPerPoint)
 }
 
 // TakeawayLines returns how many lines text needs as a 14pt bold takeaway in

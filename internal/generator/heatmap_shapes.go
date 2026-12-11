@@ -47,7 +47,7 @@ const (
 	// use a presentation-readable 12pt value label.
 	heatmapCellFontSize      int   = 1000
 	heatmapCellFontSizeLarge int   = 1200
-	heatmapLargeCellDim      int64 = 60 * 12700
+	heatmapLargeCellDim      int64 = 60 * types.EMUPerPoint
 	heatmapLegendHeight      int64 = 320040
 
 	// heatmapHeaderFontSize is the row/column header font size (hundredths of a point).

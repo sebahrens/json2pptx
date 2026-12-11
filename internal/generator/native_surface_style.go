@@ -116,7 +116,7 @@ func tonalTint(tone nativeTone) taxonomyTint {
 // 1pt rule at dk1 60%, and a 0.75pt hairline at dk1 30% for a divider.
 const (
 	nativeRuleInkPct            = patterns.NeutralTint60
-	nativeRuleWidthEMU    int64 = 12700
+	nativeRuleWidthEMU    int64 = types.EMUPerPoint
 	nativeDividerInkPct         = 30
 	nativeDividerWidthEMU int64 = 9525
 )

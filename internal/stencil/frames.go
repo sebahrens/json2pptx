@@ -313,7 +313,7 @@ func (s *Stencil) frameOf(sl Slot, text string, placed []placedShape) SlotFrame 
 		}
 		f.SizePt, f.Bold, f.TextColor, f.TextColorKnown = textStyle(n, tb)
 	}
-	w, h := (self.cx-lIns-rIns)/12700, (self.cy-tIns-bIns)/12700
+	w, h := (self.cx-lIns-rIns)/types.EMUPerPoint, (self.cy-tIns-bIns)/types.EMUPerPoint
 	if vert {
 		w, h = h, w
 	}

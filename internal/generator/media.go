@@ -148,9 +148,8 @@ func targetRenderAspect(bounds types.BoundingBox, boundsValid bool) float64 {
 // width/height as points (1pt = 0.3528mm), so point dimensions make the viewBox
 // match the placeholder/cell size exactly.
 func boundsToRenderPoints(bounds types.BoundingBox) (width, height int) {
-	const emuPerPoint = int64(types.EMUPerPoint) // 12700
-	w := int(bounds.Width / emuPerPoint)
-	h := int(bounds.Height / emuPerPoint)
+	w := int(bounds.Width / types.EMUPerPoint)
+	h := int(bounds.Height / types.EMUPerPoint)
 	if w < minRenderDimension {
 		w = minRenderDimension
 	}

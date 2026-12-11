@@ -8,6 +8,8 @@ import (
 	"math"
 	"path"
 	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // svgFallbackPic holds only the picture fields needed to measure the raster
@@ -122,8 +124,7 @@ func (ov *OutputValidator) svgFallbackDPI(slidePath string, rels *Relationships,
 	if err != nil {
 		return "", 0, false
 	}
-	const emuPerInch = 914400.0
-	dpi := math.Min(float64(image.Width)*emuPerInch/float64(pic.SpPr.Xfrm.Ext.CX),
-		float64(image.Height)*emuPerInch/float64(pic.SpPr.Xfrm.Ext.CY))
+	dpi := math.Min(float64(image.Width)*types.EMUPerInch/float64(pic.SpPr.Xfrm.Ext.CX),
+		float64(image.Height)*types.EMUPerInch/float64(pic.SpPr.Xfrm.Ext.CY))
 	return mediaPath, dpi, true
 }

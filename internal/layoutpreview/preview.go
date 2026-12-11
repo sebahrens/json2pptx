@@ -521,8 +521,7 @@ func bodySample(ph types.PlaceholderInfo) generator.ContentItem {
 		if ph.FontSize > 0 {
 			fontPt = float64(ph.FontSize) / 100
 		}
-		const emuPerPt = 12700.0
-		lines = int(float64(ph.Bounds.Height) / (fontPt * 1.2 * emuPerPt))
+		lines = int(float64(ph.Bounds.Height) / (fontPt * 1.2 * types.EMUPerPoint))
 	}
 	short := ph.MaxChars > 0 && ph.MaxChars < 40
 	switch {

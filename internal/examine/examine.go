@@ -27,9 +27,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// emuPerInch is the OOXML English Metric Units per inch (914400 EMU = 1 inch).
-const emuPerInch = 914400.0
-
 // Default 16:9 slide dimensions in EMU, used when presentation.xml omits sldSz.
 const (
 	defaultSlideWidthEMU  = 12192000
@@ -723,7 +720,7 @@ func trimExt(name string) string {
 
 // inches converts EMU to inches, rounded to 3 decimals for stable wire output.
 func inches(emu int64) float64 {
-	return round3(float64(emu) / emuPerInch)
+	return round3(float64(emu) / types.EMUPerInch)
 }
 
 func round3(f float64) float64 {

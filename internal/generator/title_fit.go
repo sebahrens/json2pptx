@@ -446,7 +446,7 @@ func newTitleOverflowFinding(path, title string, p textfit.Params, res textfit.F
 			Code:    patterns.ErrCodeTitleOverflow,
 			Message: fmt.Sprintf(
 				"title (%d chars) does not fit its %.1f\"x%.1f\" title placeholder even at %.0fpt (template size %.0fpt); lines will collide or spill",
-				current, float64(p.WidthEMU)/914400.0, float64(p.HeightEMU)/914400.0, minFontPt, fontPt),
+				current, float64(p.WidthEMU)/types.EMUPerInch, float64(p.HeightEMU)/types.EMUPerInch, minFontPt, fontPt),
 			Fix: &patterns.FixSuggestion{
 				Kind: "shorten_title",
 				Params: map[string]any{

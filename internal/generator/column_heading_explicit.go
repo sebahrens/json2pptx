@@ -3,11 +3,12 @@ package generator
 import (
 	"fmt"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"strings"
 )
 
 // ColumnHeadingReserveEMU is a native heading line plus its six-point gap.
-const ColumnHeadingReserveEMU int64 = 36 * 12700
+const ColumnHeadingReserveEMU int64 = 36 * types.EMUPerPoint
 
 // placeExplicitColumnHeadings reserves a shared heading band before either text
 // or media population, so charts and images can have the same heading as lists.
@@ -38,7 +39,7 @@ func (ctx *singlePassContext) placeExplicitColumnHeadings(slide *slideXML, conte
 		}
 		original.ShapeProperties.Transform.Offset.Y += reserve
 		original.ShapeProperties.Transform.Extent.CY -= reserve
-		bounds.Extent.CY = reserve - 6*12700
+		bounds.Extent.CY = reserve - 6*types.EMUPerPoint
 		shape := shapeXML{}
 		var id uint32 = 1
 		for _, candidate := range slide.CommonSlideData.ShapeTree.Shapes {
@@ -65,5 +66,5 @@ func NativeColumnHeadingReserve(heading string, width int64, fonts ...string) in
 	if err != nil {
 		return ColumnHeadingReserveEMU
 	}
-	return max(ColumnHeadingReserveEMU, measured.RequiredEMU+20*12700)
+	return max(ColumnHeadingReserveEMU, measured.RequiredEMU+20*types.EMUPerPoint)
 }

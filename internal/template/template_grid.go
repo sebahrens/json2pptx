@@ -102,7 +102,7 @@ func ResolveTemplateGrid(layouts []types.LayoutMetadata, slideWidth, slideHeight
 		f.ContentTopEMU = body.Bounds.Y
 		f.RightEMU = max(f.RightEMU, body.Bounds.X+body.Bounds.Width)
 	} else {
-		f.ContentTopEMU = f.TitleBottomEMU + int64(out.TitleGapPt*12700)
+		f.ContentTopEMU = f.TitleBottomEMU + int64(out.TitleGapPt*types.EMUPerPoint)
 	}
 	if out.MarginPct > 0 {
 		margin := int64(out.MarginPct / 100 * float64(slideWidth))
@@ -119,4 +119,4 @@ func ResolveTemplateGrid(layouts []types.LayoutMetadata, slideWidth, slideHeight
 	return out
 }
 
-func emuToPt1(v int64) float64 { return math.Round(float64(v)/12700*10) / 10 }
+func emuToPt1(v int64) float64 { return math.Round(float64(v)/types.EMUPerPoint*10) / 10 }

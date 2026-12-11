@@ -6,6 +6,7 @@ import (
 	"unicode"
 
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Uniform text margin for engine-drawn shapes.
@@ -32,7 +33,7 @@ import (
 const ShapeTextInsetEMU int64 = 180000
 
 // ShapeTextInsetPt is ShapeTextInsetEMU in points.
-const ShapeTextInsetPt = float64(ShapeTextInsetEMU) / 12700
+const ShapeTextInsetPt = float64(ShapeTextInsetEMU) / types.EMUPerPoint
 
 // ShapeTextInsets returns the uniform [L,T,R,B] text insets in EMU.
 func ShapeTextInsets() [4]int64 {

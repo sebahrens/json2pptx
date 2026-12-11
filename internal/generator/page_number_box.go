@@ -8,6 +8,7 @@ import (
 	"github.com/tdewolff/canvas"
 
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen/fontcache"
 )
 
@@ -29,7 +30,7 @@ import (
 // minLeftFooterWidth is the width the left footer keeps when the page-number box
 // grows leftward. Below this the left text has no room to say anything, so the
 // page number shrinks its font instead of taking more space.
-const minLeftFooterWidth int64 = 914400 // 1in
+const minLeftFooterWidth int64 = types.EMUPerInch // 1in
 
 // maxPageNumberWidth caps how wide the page-number box may grow. A page number
 // is a corner ornament, not a second footer line: "Slide 120 of 120" needs about

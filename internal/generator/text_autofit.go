@@ -13,6 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/tokens"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // applySmartAutofit uses font metrics to determine whether text overflows the
@@ -285,7 +286,7 @@ func capScaleForLongestWord(shape *shapeXML, p textfit.Params, res textfit.FitRe
 	for _, m := range p.LeftMarginsPt {
 		marginPt = max(marginPt, m)
 	}
-	avail := p.WidthEMU - titleInsetsEMU(shape.TextBody.BodyProperties) - int64(marginPt*12700)
+	avail := p.WidthEMU - titleInsetsEMU(shape.TextBody.BodyProperties) - int64(marginPt*types.EMUPerPoint)
 	maxHPt := maxHPtForWholeWords(text, avail, p.FontName, ws)
 	if maxHPt <= 0 {
 		return res, ""

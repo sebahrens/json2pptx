@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // collectParagraphTexts extracts plain text from all paragraph runs.
@@ -126,14 +127,13 @@ func extractLevelMargins(lstStyleInner string) map[int]float64 {
 	if lstStyleInner == "" {
 		return nil
 	}
-	const emuPerPt = 12700
 	margins := make(map[int]float64)
 	matches := lvlMarLRegexp.FindAllStringSubmatch(lstStyleInner, -1)
 	for _, m := range matches {
 		lvlNum, _ := strconv.Atoi(m[1])
 		marL, _ := strconv.ParseInt(m[2], 10, 64)
 		// lvl1pPr = paragraph level 0, lvl2pPr = level 1, etc.
-		margins[lvlNum-1] = float64(marL) / float64(emuPerPt)
+		margins[lvlNum-1] = float64(marL) / float64(types.EMUPerPoint)
 	}
 	return margins
 }
@@ -322,8 +322,7 @@ func maxFontForWordFit(text string, widthEMU int64) int {
 	}
 
 	// Usable width in points after default OOXML margins (7.2pt each side)
-	const emuPerPt = 12700
-	widthPt := float64(widthEMU) / emuPerPt
+	widthPt := float64(widthEMU) / types.EMUPerPoint
 	usablePt := widthPt - 2*7.2
 	if usablePt <= 0 {
 		return 0
@@ -366,8 +365,7 @@ func maxFontForSingleLineFit(text string, widthEMU int64) int {
 	if strings.TrimSpace(text) == "" || widthEMU <= 0 {
 		return 0
 	}
-	const emuPerPt = 12700
-	usablePt := float64(widthEMU)/emuPerPt - 2*7.2
+	usablePt := float64(widthEMU)/types.EMUPerPoint - 2*7.2
 	if usablePt <= 0 {
 		return 0
 	}
@@ -471,8 +469,7 @@ func truncateTextToMaxLines(text string, widthEMU int64, fontSizeHPt int, maxLin
 	}
 
 	// Fallback: legacy character-based heuristic (no font cache available).
-	const emuPerPt = 12700
-	widthPt := float64(widthEMU) / float64(emuPerPt)
+	widthPt := float64(widthEMU) / float64(types.EMUPerPoint)
 	usablePt := widthPt - 2*7.2 // default OOXML margins
 	if usablePt <= 0 {
 		return text
@@ -554,8 +551,7 @@ func minSectionTitleFontForHeight(heightEMU int64) int {
 	if heightEMU <= 0 {
 		return 3200 // 32pt default floor
 	}
-	const emuPerPt = 12700
-	heightPt := float64(heightEMU) / emuPerPt
+	heightPt := float64(heightEMU) / types.EMUPerPoint
 	// Target: 2 lines × 1.2 line-spacing fills 50% of height → font = height×0.5/(2×1.2)
 	fontPt := heightPt * 0.5 / 2.4
 	fontHPt := int(fontPt * 100)

@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/textcapacity"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/tokens"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // measureDensity uses actual text and resolved geometry. A text-only projection
@@ -25,7 +26,7 @@ func measureDensity(s Slide) (class string, occupancy float64, source string) {
 			densities := textcapacity.ForResolvedGrid(result)
 			for i, cell := range result.Cells {
 				if cell.Kind == shapegrid.CellKindShape {
-					occupancy += densities[i].RequiredHeightPt * 12700 * float64(cell.Bounds.CX) / area
+					occupancy += densities[i].RequiredHeightPt * types.EMUPerPoint * float64(cell.Bounds.CX) / area
 				} else {
 					occupancy += float64(cell.Bounds.CX) * float64(cell.Bounds.CY) / area
 				}
@@ -36,9 +37,9 @@ func measureDensity(s Slide) (class string, occupancy float64, source string) {
 	if source == "unknown" && strings.TrimSpace(s.Text) != "" {
 		// Same reference size for prose, bullets, pattern payloads and compose
 		// text: changing representation alone must not manufacture variety.
-		m, err := textfit.MeasureRun(s.Text, "Liberation Sans", tokens.TypeScaleBodyPt, 800*12700, 0)
+		m, err := textfit.MeasureRun(s.Text, "Liberation Sans", tokens.TypeScaleBodyPt, 800*types.EMUPerPoint, 0)
 		if err == nil {
-			occupancy = float64(m.RequiredEMU) / (350 * 12700)
+			occupancy = float64(m.RequiredEMU) / (350 * types.EMUPerPoint)
 			source = "estimated"
 		}
 	}
