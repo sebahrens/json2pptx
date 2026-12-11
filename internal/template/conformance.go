@@ -777,7 +777,7 @@ func checkThemeSource(reader *Reader) ([]ConformanceCheck, bool) {
 		if raw == "" {
 			raw = def.SystemColor.LastClr
 		}
-		if raw != "" && !isHex6(strings.TrimSpace(raw)) {
+		if raw != "" && !types.IsHex6(strings.TrimSpace(raw)) {
 			invalid = append(invalid, fmt.Sprintf("%s=%q", slot.name, raw))
 		}
 	}
@@ -790,26 +790,13 @@ func checkThemeSource(reader *Reader) ([]ConformanceCheck, bool) {
 	return checks, true
 }
 
-// isHex6 reports whether s is exactly six hexadecimal digits.
-func isHex6(s string) bool {
-	if len(s) != 6 {
-		return false
-	}
-	for _, r := range s {
-		if !strings.ContainsRune("0123456789abcdefABCDEF", r) {
-			return false
-		}
-	}
-	return true
-}
-
 // surfaceTintRoles are the four roles TEMPLATE_SPEC requires in surface_tints.
 var surfaceTintRoles = []string{"subtle", "paper", "elevated", "inverse"}
 
 // validMetadataColor accepts an OOXML scheme color name or a 6-digit hex
 // value (optionally '#'-prefixed), the two forms fills resolve.
 func validMetadataColor(v string) bool {
-	return pptx.IsSchemeColor(v) || isHex6(strings.TrimPrefix(v, "#"))
+	return pptx.IsSchemeColor(v) || types.IsHex6(strings.TrimPrefix(v, "#"))
 }
 
 // checkMetadataColors validates the embedded metadata's surface_tints and

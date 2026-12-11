@@ -2,7 +2,6 @@ package types
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -519,15 +518,11 @@ type ThemeColor struct {
 	RGB  string // Hex color value (e.g., "#FF0000")
 }
 
-// themeOverrideHexPattern is the accepted shape of a theme_override colour:
-// six hex digits with an optional leading '#'.
-var themeOverrideHexPattern = regexp.MustCompile(`^#?[0-9A-Fa-f]{6}$`)
-
 // IsThemeOverrideHex reports whether s is a valid theme_override colour value
 // (six hex digits, optional leading '#'). Anything else would be written
 // verbatim into the theme part's srgbClr val attribute.
 func IsThemeOverrideHex(s string) bool {
-	return themeOverrideHexPattern.MatchString(strings.TrimSpace(s))
+	return IsHexRGB(strings.TrimSpace(s))
 }
 
 // ApplyOverride merges a ThemeOverride into this ThemeInfo, returning a new copy

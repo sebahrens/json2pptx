@@ -168,7 +168,7 @@ func normalizeRGB(rgb string) string {
 	// Validate format (#RRGGBB with hex digits). A non-hex value such as
 	// "GGHHII" is not a colour; treating it as missing keeps it out of chart
 	// palettes and lets template-check report it (go-slide-creator-csclk.34).
-	if !isHex6(rgb[1:]) {
+	if !types.IsHex6(rgb[1:]) {
 		return ""
 	}
 
