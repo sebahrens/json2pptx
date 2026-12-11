@@ -5,27 +5,15 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-	"time"
 	"unicode/utf8"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 
 	// Ensure all patterns are registered via init().
 	_ "github.com/sebahrens/json2pptx/internal/patterns"
 )
-
-func repairMC(t *testing.T) *mcpConfig {
-	t.Helper()
-	return &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-		loopSessions: newLoopSessionStore(loopSessionTTL),
-	}
-}
 
 // minimalDeck returns a PresentationInput JSON string with one slide containing
 // the given content items.
@@ -45,7 +33,7 @@ func minimalDeck(content ...map[string]any) string {
 }
 
 func TestRepairSlide_ReduceText_Bullets(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -99,7 +87,7 @@ func TestRepairSlide_ReduceText_Bullets(t *testing.T) {
 }
 
 func TestRepairSlide_ShortenTitle(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -153,7 +141,7 @@ func TestRepairSlide_ShortenTitle(t *testing.T) {
 }
 
 func TestRepairSlide_SwapLayout(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -194,7 +182,7 @@ func TestRepairSlide_SwapLayout(t *testing.T) {
 }
 
 func TestRepairSlide_SplitAtRow(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := map[string]any{
 		"template": "midnight-blue",
@@ -260,7 +248,7 @@ func TestRepairSlide_SplitAtRow(t *testing.T) {
 }
 
 func TestRepairSlide_UnsupportedKind(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -329,7 +317,7 @@ func TestRepairSlide_UnsupportedKind(t *testing.T) {
 // "a request with kind='made_up' returns the full supported list" from issue
 // go-slide-creator-1nsb.
 func TestRepairSlide_UnsupportedKind_MadeUp(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -401,7 +389,7 @@ func TestRepairSlide_UnsupportedKind_MadeUp(t *testing.T) {
 }
 
 func TestRepairSlide_UnsupportedKind_SuggestsClosestRegisteredKind(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := minimalDeck(map[string]any{
 		"placeholder_id": "title", "type": "text", "text_value": "Hello",
 	})
@@ -427,7 +415,7 @@ func TestRepairSlide_UnsupportedKind_SuggestsClosestRegisteredKind(t *testing.T)
 }
 
 func TestRepairSlide_InvalidSlideIndex(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -451,7 +439,7 @@ func TestRepairSlide_InvalidSlideIndex(t *testing.T) {
 }
 
 func TestRepairSlide_MissingFixes(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -474,7 +462,7 @@ func TestRepairSlide_MissingFixes(t *testing.T) {
 }
 
 func TestRepairSlide_MultipleFixes(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -547,7 +535,7 @@ func TestRepairSlide_MultipleFixes(t *testing.T) {
 
 // TestRepairSlide_ContractShape verifies the response shape agents depend on.
 func TestRepairSlide_ContractShape(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -605,7 +593,7 @@ func TestRepairSlide_ContractShape(t *testing.T) {
 // new_findings array). The envelope is always present so an agent can branch on
 // findings.ok deterministically.
 func TestRepairSlide_FindingsEnvelopeShape(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -708,7 +696,7 @@ func shapeGridDeck(fillColor string) string {
 
 func applyShapeGridRepair(t *testing.T, deck, kind string, params map[string]any) repairSlideOutput {
 	t.Helper()
-	result, err := repairMC(t).handleRepairSlide(context.Background(), makeRequest(map[string]any{
+	result, err := newTestMC(t, withLoopSessions()).handleRepairSlide(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(deck),
 		"slide_index":  float64(0),
 		"fixes": []any{map[string]any{
@@ -854,7 +842,7 @@ func TestReplaceColor_TextTargetRejectsWrongPathAndStringText(t *testing.T) {
 }
 
 func TestRepairSlide_ReplaceColor_NotFound(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := shapeGridDeck("accent1")
 
@@ -903,7 +891,7 @@ func TestRepairSlide_UseSemanticColor_WithPath(t *testing.T) {
 }
 
 func TestRepairSlide_UseSemanticColor_NoPath_ReplacesAllHex(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := shapeGridDeck("#FF0000")
 
@@ -947,7 +935,7 @@ func TestRepairSlide_UseSemanticColor_NoPath_ReplacesAllHex(t *testing.T) {
 }
 
 func TestRepairSlide_SplitPattern(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	// Build a deck with one slide containing a 4x3 shape_grid (12 cells).
 	deck := map[string]any{
@@ -1056,7 +1044,7 @@ func TestRepairSlide_SplitPattern(t *testing.T) {
 }
 
 func TestRepairSlide_SplitPattern_NoGrid(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(map[string]any{
 		"placeholder_id": "title",
@@ -1119,7 +1107,7 @@ func gridDeck(cellTexts ...any) string {
 }
 
 func TestReduceCellText_SimpleString(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := gridDeck("Hello World, this is a long text string")
 
 	result, err := mc.handleRepairSlide(context.Background(), makeRequest(map[string]any{
@@ -1168,7 +1156,7 @@ func TestReduceCellText_SimpleString(t *testing.T) {
 }
 
 func TestReduceCellText_ObjectForm(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := gridDeck(map[string]any{
 		"content": "This text is quite long and needs truncation",
 		"bold":    true,
@@ -1264,7 +1252,7 @@ func TestReduceCellText_MarkdownEmphasisBroken(t *testing.T) {
 }
 
 func TestReduceCellText_AlreadyWithinBudget(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := gridDeck("Short")
 
 	result, err := mc.handleRepairSlide(context.Background(), makeRequest(map[string]any{
@@ -1292,7 +1280,7 @@ func TestReduceCellText_AlreadyWithinBudget(t *testing.T) {
 }
 
 func TestReduceCellText_MissingParams(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := gridDeck("Hello")
 
 	tests := []struct {
@@ -1327,7 +1315,7 @@ func TestReduceCellText_MissingParams(t *testing.T) {
 }
 
 func TestReduceCellText_NoShapeGrid(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := minimalDeck(map[string]any{
 		"placeholder_id": "title",
 		"type":           "text",
@@ -1376,7 +1364,7 @@ func TestReduceCellTextPreservesNegatedClaim(t *testing.T) {
 }
 
 func TestRepairSlideRejectsStaleRevision(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	result, err := mc.handleRepairSlide(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(minimalDeck(map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Original title"})),
 		"slide_index":  float64(0), "expected_revision": "sha256:stale",
