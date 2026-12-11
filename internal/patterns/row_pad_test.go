@@ -54,10 +54,7 @@ func TestNextStepsSixActionsFitAShortArea(t *testing.T) {
 		if lay.actionSize < scaleBodyPt || lay.metaSize < scaleBodyPt {
 			t.Errorf("%s: action/meta at %v/%vpt, below the 12pt floor", name, lay.actionSize, lay.metaSize)
 		}
-		grid, err := p.Expand(ctx, vals, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, vals, nil)
 		// Rules stay between the rows, and every row cell carries the padding.
 		if grid.Rows[1].MaxHeight != nextStepsRulePt {
 			t.Errorf("%s: row 1 is not a rule", name)
@@ -69,10 +66,7 @@ func TestNextStepsSixActionsFitAShortArea(t *testing.T) {
 	}
 
 	// Three actions fit at the uniform margin and write no inset.
-	grid, err := p.Expand(ExpandContext{}, p.ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, p.ExemplarValues(), nil)
 	if _, _, ok := rowPadInsetOf(t, grid.Rows[2].Cells[1].Shape.Text); ok {
 		t.Error("a list that fits at the uniform margin wrote a text inset")
 	}
@@ -103,10 +97,7 @@ func TestExecSummaryFivePointsFitAShortArea(t *testing.T) {
 	if lay.padPt <= 0 || lay.natural() > areaH || lay.leadSize < scaleBodyPt {
 		t.Fatalf("pad=%v natural=%.0f area=%.0f lead=%v, want tightened rows that fit at 12pt or larger", lay.padPt, lay.natural(), areaH, lay.leadSize)
 	}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 	// The number is the row's tallest text: no nudge, the bare padding.
 	if top, bottom, ok := rowPadInsetOf(t, grid.Rows[0].Cells[0].Shape.Text); !ok || top != lay.padPt || bottom != lay.padPt {
 		t.Errorf("number cell insets = %v/%v (set=%v), want %v", top, bottom, ok, lay.padPt)
