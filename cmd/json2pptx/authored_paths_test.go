@@ -140,7 +140,7 @@ func validateFindings(t *testing.T, mc *mcpConfig, deck any, fitReport bool) []f
 // differs from the authored one, where a finding is reported: the authored
 // pointer, the rendered slide and the engine's locator under debug.
 func TestExpandedDeckFindingsAreAuthored(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	for _, tc := range []struct {
 		name string
 		deck string
@@ -205,7 +205,7 @@ func TestExpandedDeckFindingsAreAuthored(t *testing.T) {
 // with the same findings at the same authored paths (each surface's paths are
 // checked against the deck by verdictSurfaces).
 func TestExpandedDeckOneVerdict(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	for _, tc := range []struct {
 		name, deck string
 		want       []string
@@ -241,7 +241,7 @@ func TestExpandedDeckOneVerdict(t *testing.T) {
 // expanded deck's findings the same way. The decks are the three above with
 // their refusals removed.
 func TestExpandedDeckRenderedAndPlannedFindings(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	valid := strings.NewReplacer(
 		`["G", "7", "extra"]`, `["G", "7"]`,
 		`{"content": "5", "conditional": {"rule": "bogus", "fill": "accent2"}}`, `"5"`,
@@ -386,7 +386,7 @@ func TestAuthoredPathsAddress(t *testing.T) {
 // reports and the engine's locator alike, slide_index counts rendered slides,
 // and a finding's next_tool_call replays as written.
 func TestRepairToolsAcceptAuthoredPointers(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	repair := func(t *testing.T, deck any, slideIdx int, fix map[string]any) repairSlideOutput {
 		t.Helper()
 		res, err := mc.handleRepairSlide(context.Background(), makeRequest(map[string]any{
@@ -484,7 +484,7 @@ func TestRepairToolsAcceptAuthoredPointers(t *testing.T) {
 	})
 
 	t.Run("next_tool_call replays", func(t *testing.T) {
-		val := testMCPConfig(t)
+		val := newTestMC(t)
 		replayed := 0
 		for _, deck := range []string{expandedSplitDeck, expandedGridsDeck, validStructureDeck} {
 			for _, f := range validateFindings(t, val, verdictJSON(deck), true) {
