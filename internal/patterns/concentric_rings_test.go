@@ -68,16 +68,6 @@ func crParts(t *testing.T, grid *jsonschema.ShapeGridInput) (ring *jsonschema.Gr
 	return ring, ladder
 }
 
-func crLayersNamed(ring *jsonschema.GridCellInput, prefix string) []jsonschema.LayerInput {
-	var out []jsonschema.LayerInput
-	for _, l := range ring.Layers {
-		if strings.HasPrefix(l.Name, prefix) {
-			out = append(out, l)
-		}
-	}
-	return out
-}
-
 func TestConcentricRings_Metadata(t *testing.T) {
 	p, ok := Default().Get("concentric-rings")
 	if !ok {
@@ -231,7 +221,7 @@ func TestConcentricRings_ExpandLayout(t *testing.T) {
 				if len(ladder) != m {
 					t.Fatalf("%d ladder cells, want %d", len(ladder), m)
 				}
-				rings := crLayersNamed(ring, "ring-")
+				rings := layersNamed(ring, "ring-")
 				if len(rings) != m {
 					t.Fatalf("%d ring layers, want %d", len(rings), m)
 				}
@@ -268,7 +258,7 @@ func TestConcentricRings_ExpandLayout(t *testing.T) {
 				}
 				// Every dot sits at the middle of its row and inside its own ring.
 				for k := 1; k <= m; k++ {
-					dots := crLayersNamed(ring, fmt.Sprintf("dot-%d", k))
+					dots := layersNamed(ring, fmt.Sprintf("dot-%d", k))
 					if len(dots) != 1 {
 						t.Fatalf("ring %d: %d dots", k, len(dots))
 					}
@@ -435,7 +425,7 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 	}
 	for m := crMinLayers; m <= crMaxLayers; m++ {
 		ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(0, 0), crValues(m), nil))
-		rings := crLayersNamed(ring, "ring-")
+		rings := layersNamed(ring, "ring-")
 		solid, prev := 0, 0
 		for i, l := range rings { // outermost first
 			tone := crFillOf(t, l)
@@ -467,7 +457,7 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 	v.Highlight = 3
 	grid := mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(0, 0), v, &ConcentricRingsOverrides{Accent: "accent3"})
 	ring, ladder := crParts(t, grid)
-	for _, l := range crLayersNamed(ring, "ring-") {
+	for _, l := range layersNamed(ring, "ring-") {
 		tone := crFillOf(t, l)
 		if want := l.Name == "ring-3"; crIsTint(tone, "accent3") == want {
 			t.Errorf("%s: fill %+v (highlight is ring 3: the only solid, the others tints of accent3)", l.Name, tone)
@@ -491,7 +481,7 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 	for _, base := range []string{"accent1", "accent3"} {
 		for _, mode := range []string{CellAccentUniform, CellAccentAlternate, CellAccentProgressive} {
 			ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(0, 0), crValues(4), &ConcentricRingsOverrides{Accent: base, CellAccentMode: mode}))
-			for _, l := range crLayersNamed(ring, "ring-") {
+			for _, l := range layersNamed(ring, "ring-") {
 				var k int
 				if _, err := fmt.Sscanf(l.Name, "ring-%d", &k); err != nil {
 					t.Fatal(err)
@@ -529,7 +519,7 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 		}
 	}
 	ring, _ = crParts(t, mustExpandTypedRaw(t, &concentricRings{}, ExpandContext{}, crValues(3), nil))
-	if tone := crFillOf(t, crLayersNamed(ring, "ring-1")[0]); tone.Color != (ExpandContext{}).DefaultAccent() {
+	if tone := crFillOf(t, layersNamed(ring, "ring-1")[0]); tone.Color != (ExpandContext{}).DefaultAccent() {
 		t.Errorf("core fill %+v, want the default accent", tone)
 	}
 
@@ -568,7 +558,7 @@ func TestConcentricRingsInkMeasuredPerTint(t *testing.T) {
 			lay := crMeasure(ctx, v, &ConcentricRingsOverrides{})
 			ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, ctx, v, &ConcentricRingsOverrides{Accent: "accent1"}))
 			tones := make([]fillTone, 6) // by ring number
-			for _, l := range crLayersNamed(ring, "ring-") {
+			for _, l := range layersNamed(ring, "ring-") {
 				var k int
 				fmt.Sscanf(l.Name, "ring-%d", &k)
 				tones[k] = crFillOf(t, l)
@@ -611,8 +601,8 @@ func TestConcentricRingsInkMeasuredPerTint(t *testing.T) {
 			// The navy highlight takes light ink, its tinted neighbours dark:
 			// the choice is per fill, not one colour for the drawing.
 			if name == "navy accent" {
-				dot := crLayersNamed(ring, fmt.Sprintf("dot-%d", hl))[0]
-				other := crLayersNamed(ring, "dot-5")[0]
+				dot := layersNamed(ring, fmt.Sprintf("dot-%d", hl))[0]
+				other := layersNamed(ring, "dot-5")[0]
 				if string(dot.Shape.Fill) != `"lt1"` || string(other.Shape.Fill) == `"lt1"` {
 					t.Errorf("hl=%d: dot on the accent %s, dot on the outer tint %s", hl, dot.Shape.Fill, other.Shape.Fill)
 				}
