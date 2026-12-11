@@ -78,7 +78,7 @@ func TestCycleIntakeMeasuredBudgets(t *testing.T) {
 			for _, body := range cycleRingBodies {
 				for _, style := range cycleIntakeStyles {
 					t.Run(fmt.Sprintf("%d+%d/%s/%s", nI, nL, body.name, style), func(t *testing.T) {
-						ctx := cycleRingCtx(body.w, body.h)
+						ctx := areaCtx(body.w, body.h)
 						ovr := &CycleIntakeOverrides{LoopStyle: style}
 						v := cycleIntakeBudgetValues(nI, nL, stepLabel, stepDesc, label, desc)
 						if ok, why := cycleIntakeClean(ctx, v, ovr); !ok {
@@ -121,7 +121,7 @@ func TestCycleIntakeBudgetTable(t *testing.T) {
 func TestCycleIntakeEightPhaseDescriptionsNeedHeight(t *testing.T) {
 	p := &cycleIntake{}
 	v := cycleIntakeBudgetValues(3, 8, 12, 0, 16, 20)
-	lay, err := cycleIntakeMeasure(cycleRingCtx(687, 294), v, &CycleIntakeOverrides{})
+	lay, err := cycleIntakeMeasure(areaCtx(687, 294), v, &CycleIntakeOverrides{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,12 +133,12 @@ func TestCycleIntakeEightPhaseDescriptionsNeedHeight(t *testing.T) {
 			t.Errorf("abstract: loop[%d] label row is capped once the descriptions are left off", i)
 		}
 	}
-	w := p.PostExpandWarnings(cycleRingCtx(687, 294), v, nil)
+	w := p.PostExpandWarnings(areaCtx(687, 294), v, nil)
 	if len(w) != 1 || !strings.HasPrefix(w[0], ErrCodeBodyTooLong) || !strings.Contains(w[0], "loop[].description is left off") {
 		t.Errorf("abstract warnings = %v", w)
 	}
 	for _, body := range cycleRingBodies[1:] {
-		if ok, why := cycleIntakeClean(cycleRingCtx(body.w, body.h), v, &CycleIntakeOverrides{}); !ok {
+		if ok, why := cycleIntakeClean(areaCtx(body.w, body.h), v, &CycleIntakeOverrides{}); !ok {
 			t.Errorf("%s: one-line descriptions with 8 phases: %s", body.name, why)
 		}
 	}
@@ -148,7 +148,7 @@ func TestCycleIntakeEightPhaseDescriptionsNeedHeight(t *testing.T) {
 // budget of its combination.
 func TestCycleIntakeWarningsNameTheBindingContent(t *testing.T) {
 	p := &cycleIntake{}
-	ctx := cycleRingCtx(828, 349)
+	ctx := areaCtx(828, 349)
 
 	v := cycleIntakeBudgetValues(3, 5, 12, 0, 12, 45)
 	if w := p.PostExpandWarnings(ctx, v, nil); len(w) != 0 {
@@ -171,7 +171,7 @@ func TestCycleIntakeWarningsNameTheBindingContent(t *testing.T) {
 	// letters that do fit.
 	v = cycleIntakeBudgetValues(3, 4, 12, 0, 12, 0)
 	v.Intake[1].Label = "Prequalification"
-	w = p.PostExpandWarnings(cycleRingCtx(687, 294), v, nil)
+	w = p.PostExpandWarnings(areaCtx(687, 294), v, nil)
 	if len(w) != 1 || !strings.Contains(w[0], "intake[1].label has a word wider than its") || !strings.Contains(w[0], "letters") {
 		t.Errorf("intake word warning = %v", w)
 	}
