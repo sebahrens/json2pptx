@@ -19,6 +19,7 @@ package main
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -232,7 +233,7 @@ func collectPlaceholderContentFindings(input *PresentationInput) []patterns.FitF
 		if len(hits[idx]) == 0 {
 			order = append(order, idx)
 		}
-		if len(hits[idx]) < 3 && !containsStr(hits[idx], value) {
+		if len(hits[idx]) < 3 && !slices.Contains(hits[idx], value) {
 			hits[idx] = append(hits[idx], value)
 		}
 	})
@@ -620,7 +621,7 @@ func slideShapeKey(slide SlideInput, layouts ...types.LayoutMetadata) string {
 		if isHeadlinePlaceholderID(item.PlaceholderID) || item.Type == "" {
 			continue
 		}
-		if !containsStr(types, item.Type) {
+		if !slices.Contains(types, item.Type) {
 			types = append(types, item.Type)
 		}
 	}
@@ -642,16 +643,6 @@ func slideIndexFromWalkPath(path string) int {
 		idx = idx*10 + int(c-'0')
 	}
 	return idx
-}
-
-// containsStr reports whether needle is already in haystack.
-func containsStr(haystack []string, needle string) bool {
-	for _, s := range haystack {
-		if s == needle {
-			return true
-		}
-	}
-	return false
 }
 
 func toAnySlice(in []string) []any {

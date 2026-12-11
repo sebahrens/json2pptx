@@ -201,20 +201,20 @@ func circularUnion(a, b pptx.RectEmu) pptx.RectEmu {
 	if a.CX == 0 && a.CY == 0 {
 		return b
 	}
-	x0, y0 := minI64(a.X, b.X), minI64(a.Y, b.Y)
-	x1, y1 := maxI64(a.X+a.CX, b.X+b.CX), maxI64(a.Y+a.CY, b.Y+b.CY)
+	x0, y0 := min(a.X, b.X), min(a.Y, b.Y)
+	x1, y1 := max(a.X+a.CX, b.X+b.CX), max(a.Y+a.CY, b.Y+b.CY)
 	return pptx.RectEmu{X: x0, Y: y0, CX: x1 - x0, CY: y1 - y0}
 }
 
 // circularOverlapPt is how far two rectangles overlap on their shallower
 // axis, in points; 0 when they are apart or only touch.
 func circularOverlapPt(a, b pptx.RectEmu) float64 {
-	w := minI64(a.X+a.CX, b.X+b.CX) - maxI64(a.X, b.X)
-	h := minI64(a.Y+a.CY, b.Y+b.CY) - maxI64(a.Y, b.Y)
+	w := min(a.X+a.CX, b.X+b.CX) - max(a.X, b.X)
+	h := min(a.Y+a.CY, b.Y+b.CY) - max(a.Y, b.Y)
 	if w <= 0 || h <= 0 {
 		return 0
 	}
-	return float64(minI64(w, h)) / 12700
+	return float64(min(w, h)) / 12700
 }
 
 // circularDiscOverlapPt is how far rect reaches into the circle inscribed in
@@ -224,7 +224,7 @@ func circularOverlapPt(a, b pptx.RectEmu) float64 {
 // touch it.
 func circularDiscOverlapPt(rect, frame pptx.RectEmu) float64 {
 	cx, cy := float64(frame.X)+float64(frame.CX)/2, float64(frame.Y)+float64(frame.CY)/2
-	radius := float64(minI64(frame.CX, frame.CY)) / 2
+	radius := float64(min(frame.CX, frame.CY)) / 2
 	nx := math.Max(float64(rect.X), math.Min(cx, float64(rect.X+rect.CX)))
 	ny := math.Max(float64(rect.Y), math.Min(cy, float64(rect.Y+rect.CY)))
 	return (radius - math.Hypot(nx-cx, ny-cy)) / 12700

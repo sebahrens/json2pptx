@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -98,7 +99,7 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 	}
 	if opts.OutputFilename == "" && opts.DefaultOutputSpec != nil {
 		opts.OutputFilename = deckSpecOutputFilename(spec.Meta.Title, opts.DefaultOutputSpec,
-			firstNonEmpty(out.TemplatePath, input.Template))
+			cmp.Or(out.TemplatePath, input.Template))
 	}
 
 	// URL and relative asset references resolve inside the runner, with the
@@ -180,7 +181,7 @@ func (c specTemplateChoice) evaluated(spec *semantic.DeckSpec) *semantic.DeckSpe
 // every later validate measured against.
 func resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath string, src specSource) specTemplateChoice {
 	c := specTemplateChoice{Default: argTemplate}
-	bound := firstNonEmpty(src.Template, src.TemplatePath)
+	bound := cmp.Or(src.Template, src.TemplatePath)
 	switch {
 	case metaTemplate != "" && argTemplate != "" && argTemplate != metaTemplate:
 		c.Source = "template argument"
@@ -215,7 +216,7 @@ func resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath string, src 
 	if c.OneOff {
 		c.Warnings = append(c.Warnings, fmt.Sprintf(
 			"this call was evaluated on %s, but the deck_id stays bound to %q: a deck's template changes only by patch; to switch it, patch [{\"op\":\"add\",\"path\":\"/meta/template\",\"value\":<name>}]",
-			firstNonEmpty(argTemplate, argTemplatePath), bound))
+			cmp.Or(argTemplate, argTemplatePath), bound))
 	}
 	return c
 }

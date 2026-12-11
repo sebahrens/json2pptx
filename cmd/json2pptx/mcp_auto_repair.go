@@ -949,19 +949,8 @@ func extractAutoRepairGate(request mcp.CallToolRequest) autoRepairGate {
 }
 
 func anyToInt(v any, fallback int) int {
-	switch x := v.(type) {
-	case float64:
-		return int(x)
-	case json.Number:
-		i, err := x.Int64()
-		if err != nil {
-			return fallback
-		}
-		return int(i)
-	case int:
-		return x
-	case int64:
-		return int(x)
+	if f, ok := numericValue(v); ok {
+		return int(f)
 	}
 	return fallback
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"github.com/mark3labs/mcp-go/mcp"
@@ -129,7 +130,7 @@ func (mc *mcpConfig) runGenerateRequest(ctx context.Context, request mcp.CallToo
 	var assetFailure *mcp.CallToolResult
 	outputFilename := input.OutputFilename
 	if outputFilename == "" {
-		outputFilename = deckSpecOutputFilename("presentation", []byte(jsonStr), firstNonEmpty(input.Template, templatePath))
+		outputFilename = deckSpecOutputFilename("presentation", []byte(jsonStr), cmp.Or(input.Template, templatePath))
 	}
 	if reqFilename, err := request.RequireString("output_filename"); err == nil && reqFilename != "" {
 		outputFilename = reqFilename

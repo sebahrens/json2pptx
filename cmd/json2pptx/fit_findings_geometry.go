@@ -460,8 +460,8 @@ func lowerBand(ink []pptx.RectEmu, safe pptx.RectEmu) (first, band int64) {
 	first, last := safe.Y+safe.CY, safe.Y
 	for _, r := range ink {
 		if r = intersectRect(r, safe); r.CY > 0 {
-			first = minI64(first, r.Y)
-			last = maxI64(last, r.Y+r.CY)
+			first = min(first, r.Y)
+			last = max(last, r.Y+r.CY)
 		}
 	}
 	if last <= first {
@@ -716,8 +716,8 @@ func figureCellBounds(cells []shapegrid.ResolvedCell) []pptx.RectEmu {
 			continue
 		}
 		r := out[i]
-		x2, y2 := maxI64(r.X+r.CX, cell.Bounds.X+cell.Bounds.CX), maxI64(r.Y+r.CY, cell.Bounds.Y+cell.Bounds.CY)
-		r.X, r.Y = minI64(r.X, cell.Bounds.X), minI64(r.Y, cell.Bounds.Y)
+		x2, y2 := max(r.X+r.CX, cell.Bounds.X+cell.Bounds.CX), max(r.Y+r.CY, cell.Bounds.Y+cell.Bounds.CY)
+		r.X, r.Y = min(r.X, cell.Bounds.X), min(r.Y, cell.Bounds.Y)
 		r.CX, r.CY = x2-r.X, y2-r.Y
 		out[i] = r
 	}
@@ -1427,8 +1427,8 @@ func (m *geomMeasurer) textBlockPt(t geomText, availPt float64) (float64, float6
 func placeTextBlock(b pptx.RectEmu, t geomText, wPt, hPt float64) pptx.RectEmu {
 	w := int64(wPt * emuPerPt)
 	h := int64(hPt*emuPerPt) + t.insetTB()
-	w = minI64(w+t.insetLR(), b.CX)
-	h = minI64(h, b.CY)
+	w = min(w+t.insetLR(), b.CX)
+	h = min(h, b.CY)
 	x := b.X + (b.CX-w)/2
 	switch strings.ToLower(t.align) {
 	case "l", "left":
@@ -1447,8 +1447,8 @@ func placeTextBlock(b pptx.RectEmu, t geomText, wPt, hPt float64) pptx.RectEmu {
 }
 
 func intersectRect(a, b pptx.RectEmu) pptx.RectEmu {
-	x0, y0 := maxI64(a.X, b.X), maxI64(a.Y, b.Y)
-	x1, y1 := minI64(a.X+a.CX, b.X+b.CX), minI64(a.Y+a.CY, b.Y+b.CY)
+	x0, y0 := max(a.X, b.X), max(a.Y, b.Y)
+	x1, y1 := min(a.X+a.CX, b.X+b.CX), min(a.Y+a.CY, b.Y+b.CY)
 	if x1 <= x0 || y1 <= y0 {
 		return pptx.RectEmu{}
 	}
@@ -1463,20 +1463,6 @@ func overflowRatio(measured, allowed float64) float64 {
 }
 
 func round1(v float64) float64 { return math.Round(v*10) / 10 }
-
-func minI64(a, b int64) int64 {
-	if a < b {
-		return a
-	}
-	return b
-}
-
-func maxI64(a, b int64) int64 {
-	if a > b {
-		return a
-	}
-	return b
-}
 
 // zoneBodyTop is the zone's body line, 0 without a zone.
 func zoneBodyTop(zone *shapegrid.ContentZone) int64 {

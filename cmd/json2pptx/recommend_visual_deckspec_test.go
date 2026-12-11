@@ -7,6 +7,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -361,7 +362,7 @@ func TestRecommendVisualCardGridContractIsCardGrid(t *testing.T) {
 			t.Errorf("card-grid contract does not say %q: %s", want, desc)
 		}
 	}
-	if !containsString(c.DataContract.OptionalKeys, "pattern") {
+	if !slices.Contains(c.DataContract.OptionalKeys, "pattern") {
 		t.Errorf("card-grid contract optional keys %v omit pattern", c.DataContract.OptionalKeys)
 	}
 	if c.DeckSpec.DiffersFromRaw == "" {

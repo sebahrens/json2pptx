@@ -368,7 +368,7 @@ func visualRecipeDeckSpecFrom(category patterns.VisualCategory, name, dataKey, t
 			map[string]any{"placeholder_id": "title", "type": "text", "text_value": placeholder.RecipeActionTitle(label)},
 			map[string]any{"placeholder_id": "body", "type": itemType, valueKey: map[string]any{
 				"type": name,
-				"data": deepCopyAny(data),
+				"data": deepCopyJSON(data),
 				"alt":  placeholder.RecipeAltText(label),
 			}},
 		},
@@ -380,27 +380,6 @@ func visualRecipeDeckSpecFrom(category patterns.VisualCategory, name, dataKey, t
 		"meta":   map[string]any{"title": "Recommended " + label, "template": templateName},
 		"slides": []any{map[string]any{"kind": "raw_json2pptx", "slide": slide}},
 	}, valueKey
-}
-
-// deepCopyAny copies a JSON-shaped value so a response never aliases the
-// shared recipe table.
-func deepCopyAny(v any) any {
-	switch x := v.(type) {
-	case map[string]any:
-		out := make(map[string]any, len(x))
-		for k, e := range x {
-			out[k] = deepCopyAny(e)
-		}
-		return out
-	case []any:
-		out := make([]any, len(x))
-		for i, e := range x {
-			out[i] = deepCopyAny(e)
-		}
-		return out
-	default:
-		return v
-	}
 }
 
 // rankingIntentWords mark an intent that ranks items by size.

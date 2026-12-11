@@ -197,7 +197,7 @@ func kindSlideForChart(chartType, dataKey string) map[string]any {
 	return map[string]any{
 		"kind":  "chart_insight",
 		"title": placeholder.RecipeActionTitle(label + " chart"),
-		"chart": map[string]any{"type": chartType, "data": deepCopyAny(data)},
+		"chart": map[string]any{"type": chartType, "data": deepCopyJSON(data)},
 		"insights": []any{
 			placeholder.RecipeCopy(placeholder.SlotChartShows),
 			placeholder.RecipeCopy(placeholder.SlotWhyItMatters),
@@ -684,7 +684,7 @@ func regionSlideFor(r *patterns.VisualRegion) map[string]any {
 		}
 		return map[string]any{
 			"kind": "chart", "heading": "Quarterly revenue", "unit": "€m",
-			"chart": map[string]any{"type": r.Name, "data": deepCopyAny(data)},
+			"chart": map[string]any{"type": r.Name, "data": deepCopyJSON(data)},
 		}
 	case "stat":
 		return map[string]any{"kind": "stat", "value": "32%", "label": "Gross margin, Q4"}
@@ -743,17 +743,6 @@ func regionContractNote(r *patterns.VisualRegion, i int) string {
 	return ""
 }
 
-// clampSharePct keeps a share inside the bounds the regions kind accepts.
-func clampSharePct(v, lo, hi float64) float64 {
-	switch {
-	case v < lo:
-		return lo
-	case v > hi:
-		return hi
-	}
-	return v
-}
-
 // attachRegionsRecipe turns a regions candidate's composition into one
 // DeckSpec regions slide: the arrangement, a typed region per view with its
 // share, and sample content in each.
@@ -774,14 +763,14 @@ func attachRegionsRecipe(c *patterns.VisualCandidate, templateName string) {
 			if semanticIsMainArrangement(arrangement) {
 				if i == 0 {
 					// The main region keeps the share the intent gave it.
-					pct = clampSharePct(pct, 50, 70)
+					pct = clamp(pct, 50, 70)
 				} else {
 					// A stat over a timeline reads on every shipped template
 					// from a 45/55 to a 60/40 split (go-slide-creator-fn2ka).
 					pct = 50
 				}
 			} else {
-				pct = clampSharePct(pct, 15, 85)
+				pct = clamp(pct, 15, 85)
 			}
 			region["size_pct"] = pct
 			regions = append(regions, region)

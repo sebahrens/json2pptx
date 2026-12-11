@@ -207,7 +207,7 @@ func composeWarningAsFinding(slideIdx int, warning string) *patterns.FitFinding 
 			Message: fmt.Sprintf("slide %d: %s", slideIdx+1, warning),
 		},
 		Action:       action,
-		SegmentIndex: intPtr(segIdx),
+		SegmentIndex: ptrTo(segIdx),
 	}
 }
 
@@ -241,7 +241,7 @@ func composeErrorAsFinding(slideIdx int, err error) *patterns.FitFinding {
 			Message: fmt.Sprintf("slide %d: %s", slideIdx+1, msg),
 		},
 		Action:       "refuse",
-		SegmentIndex: intPtr(segIdx),
+		SegmentIndex: ptrTo(segIdx),
 	}
 }
 
@@ -456,7 +456,7 @@ func attachComposeSegmentIndex(findings []patterns.FitFinding, resolved []resolv
 			continue
 		}
 		if seg := segmentForCell(ec, rowIdx, colIdx); seg != nil {
-			f.SegmentIndex = intPtr(seg.Index)
+			f.SegmentIndex = ptrTo(seg.Index)
 		}
 	}
 }
@@ -477,7 +477,3 @@ func segmentForCell(ec *resolvedCompose, rowIdx, colIdx int) *resolvedComposeSeg
 	}
 	return nil
 }
-
-// intPtr returns a pointer to i. Used so callers can populate
-// optional pointer-typed JSON fields without a temporary local.
-func intPtr(i int) *int { return &i }

@@ -1446,50 +1446,7 @@ func filterFindingsForRepairPages(findings []patterns.FitFinding, first, count i
 
 // intParam extracts an integer parameter with a default.
 func intParam(params map[string]any, key string, defaultVal int) int {
-	if params == nil {
-		return defaultVal
-	}
-	raw, ok := params[key]
-	if !ok {
-		return defaultVal
-	}
-	switch v := raw.(type) {
-	case float64:
-		return int(v)
-	case json.Number:
-		i, _ := v.Int64()
-		return int(i)
-	case int:
-		return v
-	}
-	return defaultVal
-}
-
-// floatParam extracts a numeric parameter, reporting whether it was present and
-// numeric. Unlike intParam it does not fold a missing key into a default, since
-// "no value" and "0" mean different things for a percentage.
-func floatParam(params map[string]any, key string) (float64, bool) {
-	if params == nil {
-		return 0, false
-	}
-	raw, ok := params[key]
-	if !ok {
-		return 0, false
-	}
-	switch v := raw.(type) {
-	case float64:
-		return v, true
-	case float32:
-		return float64(v), true
-	case json.Number:
-		f, err := v.Float64()
-		return f, err == nil
-	case int:
-		return float64(v), true
-	case int64:
-		return float64(v), true
-	}
-	return 0, false
+	return anyToInt(params[key], defaultVal)
 }
 
 // stringParam extracts a string parameter with a default.
@@ -1792,12 +1749,17 @@ func balancedGridDims(n int) (int, int) {
 	return bestCols, bestRows
 }
 
-// numericValue reads a JSON number that may have decoded as float64 or int.
+// numericValue reads a JSON number that may have decoded as float64, int,
+// int64, float32 or json.Number. It is the one any-to-number coercer.
 func numericValue(v any) (float64, bool) {
 	switch n := v.(type) {
 	case float64:
 		return n, true
+	case float32:
+		return float64(n), true
 	case int:
+		return float64(n), true
+	case int64:
 		return float64(n), true
 	case json.Number:
 		f, err := n.Float64()
@@ -2375,7 +2337,7 @@ func applySetPatternStyle(input *PresentationInput, slideIdx int, params map[str
 // executable directive (go-slide-creator-ui4c).
 func applySetMaxHeightPct(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
 	const kind = "set_max_height_pct"
-	pct, ok := floatParam(params, "max_height_pct")
+	pct, ok := numericValue(params["max_height_pct"])
 	if !ok {
 		return appliedFix{Kind: kind, Applied: false, Message: "max_height_pct parameter is required (number, 10-100)"}
 	}

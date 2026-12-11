@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -136,7 +137,7 @@ func (s *deckHandleStore) Continued(c deckCommit) (string, *deckHandle) {
 	if title == "" || len(ids) == 0 {
 		return "", nil
 	}
-	template := firstNonEmpty(c.Template.TemplatePath, c.Template.Template, pinned)
+	template := cmp.Or(c.Template.TemplatePath, c.Template.Template, pinned)
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -233,7 +234,7 @@ func (mc *mcpConfig) storeCommit(c deckCommit) (string, bool) {
 		// The call named no template of its own: the deck goes back to the
 		// one the restored revision was bound to, and the history says so.
 		h.Template, h.TemplatePath, h.BaseDir = c.Src.Template, c.Src.TemplatePath, c.Src.BaseDir
-		h.storeNote += fmt.Sprintf(" on its template %s", firstNonEmpty(h.Template, h.TemplatePath))
+		h.storeNote += fmt.Sprintf(" on its template %s", cmp.Or(h.Template, h.TemplatePath))
 	}
 	if c.resent {
 		h.storeNote = "spec sent again"

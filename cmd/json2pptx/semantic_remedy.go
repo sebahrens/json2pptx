@@ -1,9 +1,11 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -449,7 +451,7 @@ func (rc *remedyContext) plan(t *remedyTarget) {
 		if !composition {
 			// A field that shares its box with the rest of the slide has no
 			// budget of its own to rewrite it to.
-			add(rc.fieldOps(t, firstNonEmpty(t.editPath, t.path), t.raw))
+			add(rc.fieldOps(t, cmp.Or(t.editPath, t.path), t.raw))
 		}
 	}
 }
@@ -474,7 +476,7 @@ func (rc *remedyContext) fieldOps(t *remedyTarget, path string, params map[strin
 	}
 	pointer, _ := semanticPointer(path)
 	last := pointer[strings.LastIndexByte(pointer, '/')+1:]
-	if t.code == patterns.ErrCodeTextBelowReadableMin || !containsString(cutDetailKeys, last) {
+	if t.code == patterns.ErrCodeTextBelowReadableMin || !slices.Contains(cutDetailKeys, last) {
 		return nil
 	}
 	return []any{map[string]any{"op": "remove", "path": pointer}}

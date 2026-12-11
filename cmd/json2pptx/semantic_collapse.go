@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"reflect"
 	"regexp"
@@ -74,7 +75,7 @@ func kindNames() *regexp.Regexp {
 // are one piece of advice — but a blocking finding may not: two different
 // misspelled keys are two things to fix.
 func causeKey(d semanticDiagnostic) string {
-	msg := numberRE.ReplaceAllString(firstNonEmpty(d.baseMessage, d.Message), "#")
+	msg := numberRE.ReplaceAllString(cmp.Or(d.baseMessage, d.Message), "#")
 	if !diagnosticBlocks(d) {
 		msg = kindNames().ReplaceAllString(quotedRE.ReplaceAllString(msg, `"…"`), "<kind>")
 	}

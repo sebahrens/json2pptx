@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"testing"
 )
 
@@ -33,7 +34,7 @@ func TestMakeDeck_ExemplarContentFailsGate(t *testing.T) {
 	if output.GatePassed {
 		t.Error("gate_passed must be false for exemplar-skeleton output")
 	}
-	if !containsString(output.BlockingReasons, exemplarContentReason) {
+	if !slices.Contains(output.BlockingReasons, exemplarContentReason) {
 		t.Errorf("blocking_reasons must contain %q, got %v", exemplarContentReason, output.BlockingReasons)
 	}
 	if len(output.GateReasons) == 0 || output.GateReasons[0] != exemplarContentReason {

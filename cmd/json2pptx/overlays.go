@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -478,8 +479,8 @@ func (ctx *overlayCtx) autoCalloutLabel(ai *OverlayAnchorImageInput, target reso
 		case -1:
 			r.Y = target.Y - calloutLeaderEMU - size.CY
 		}
-		r.X = clampEMU(r.X, frame.X, frame.X+frame.CX-size.CX)
-		r.Y = clampEMU(r.Y, frame.Y, frame.Y+frame.CY-size.CY)
+		r.X = clamp(r.X, frame.X, frame.X+frame.CX-size.CX)
+		r.Y = clamp(r.Y, frame.Y, frame.Y+frame.CY-size.CY)
 		if fallback == nil {
 			first := r
 			fallback = &first
@@ -489,17 +490,6 @@ func (ctx *overlayCtx) autoCalloutLabel(ai *OverlayAnchorImageInput, target reso
 		}
 	}
 	return *fallback
-}
-
-// clampEMU keeps v inside [lo, hi]; lo wins when the range is empty.
-func clampEMU(v, lo, hi int64) int64 {
-	if v > hi {
-		v = hi
-	}
-	if v < lo {
-		v = lo
-	}
-	return v
 }
 
 // calloutLabelClear reports whether a label rectangle covers no callout
@@ -640,8 +630,8 @@ func (ctx *overlayCtx) resolveOverlayPoint(pt *OverlayPointInput) (resolvedPoint
 		x, y := pointOnRect(anchorRect(cell), ac.At)
 		return resolvedPoint{X: x, Y: y}, nil
 	}
-	x := int64(float64(ctx.slideWidth) * clampPct(pt.X) / 100.0)
-	y := int64(float64(ctx.slideHeight) * clampPct(pt.Y) / 100.0)
+	x := int64(float64(ctx.slideWidth) * clamp(pt.X, 0, 100) / 100.0)
+	y := int64(float64(ctx.slideHeight) * clamp(pt.Y, 0, 100) / 100.0)
 	return resolvedPoint{X: x, Y: y}, nil
 }
 
@@ -749,17 +739,6 @@ func pointOnRect(r pptx.RectEmu, at string) (int64, int64) {
 		// silently. Callers validate kind at the schema boundary.
 		return cx, cy
 	}
-}
-
-// clampPct clamps a percent value into [0, 100].
-func clampPct(p float64) float64 {
-	if p < 0 {
-		return 0
-	}
-	if p > 100 {
-		return 100
-	}
-	return p
 }
 
 // isCenterAnchoredCell reports whether an overlay endpoint references a grid
@@ -980,4 +959,9 @@ func resolveColorRefToHexMapped(s string, themeColors []types.ThemeColor, clrMap
 		return "#" + s
 	}
 	return ""
+}
+
+// clamp keeps v inside [lo, hi]; lo wins when the range is empty.
+func clamp[T cmp.Ordered](v, lo, hi T) T {
+	return max(lo, min(v, hi))
 }

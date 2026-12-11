@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"regexp"
@@ -388,7 +389,7 @@ func groupCapacityCauses(diags []semanticDiagnostic) []semanticDiagnostic {
 			adoptSymptomRepair(root, d)
 		}
 		adoptRefusalMeasurement(root, d)
-		root.Symptoms = append(root.Symptoms, findingSymptom{Code: d.Code, Path: firstNonEmpty(d.SemanticPath, d.RawPath), Message: d.Message})
+		root.Symptoms = append(root.Symptoms, findingSymptom{Code: d.Code, Path: cmp.Or(d.SemanticPath, d.RawPath), Message: d.Message})
 		drop[i] = true
 	}
 	if len(drop) == 0 {
@@ -698,7 +699,7 @@ func locatedRefusalDiagnostics(err error) []diagnostics.Diagnostic {
 // the static finding's place, with its envelope rendering. A fit finding the
 // failed run already reported is not reported a second time.
 func mergeStaticDiagnostics(have, static []semanticDiagnostic) []semanticDiagnostic {
-	key := func(d semanticDiagnostic) string { return d.Code + "\x00" + firstNonEmpty(d.SemanticPath, d.RawPath) }
+	key := func(d semanticDiagnostic) string { return d.Code + "\x00" + cmp.Or(d.SemanticPath, d.RawPath) }
 	isRefusal := func(d semanticDiagnostic) bool { return d.Action == "refuse" }
 	fitAt := map[string]int{} // the run's own fit findings, by code and path
 	out := make([]semanticDiagnostic, 0, len(have)+len(static))
@@ -902,7 +903,7 @@ func envelopeDiagnostics(diags []semanticDiagnostic) []diagnostics.Diagnostic {
 		if dd.Severity == "" {
 			dd.Severity = diagnostics.SeverityInfo
 		}
-		dd.Path = firstNonEmpty(d.SemanticPath, d.RawPath, dd.Path)
+		dd.Path = cmp.Or(d.SemanticPath, d.RawPath, dd.Path)
 		dd.Message = d.Message
 		if d.Action == "refuse" || len(d.Evidence) > 0 {
 			dd.Details = mergeRefusalEvidence(dd.Details, d)

@@ -21,6 +21,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
@@ -396,27 +397,17 @@ func applyExemplarContentGate(out *makeDeckOutput) {
 	out.DeterministicReady = false
 	out.Publishable = false
 	out.ManualReviewRequired = true
-	if !containsString(out.GateReasons, exemplarContentReason) {
+	if !slices.Contains(out.GateReasons, exemplarContentReason) {
 		out.GateReasons = append([]string{exemplarContentReason}, out.GateReasons...)
 	}
-	if !containsString(out.BlockingReasons, exemplarContentReason) {
+	if !slices.Contains(out.BlockingReasons, exemplarContentReason) {
 		out.BlockingReasons = append([]string{exemplarContentReason}, out.BlockingReasons...)
 	}
 	// Exemplar content is a deterministic problem — the agent fixes it by
 	// replacing the copy — so it blocks deterministic_ready too.
-	if !containsString(out.DeterministicBlockingReasons, exemplarContentReason) {
+	if !slices.Contains(out.DeterministicBlockingReasons, exemplarContentReason) {
 		out.DeterministicBlockingReasons = append([]string{exemplarContentReason}, out.DeterministicBlockingReasons...)
 	}
-}
-
-// containsString reports whether list holds s exactly.
-func containsString(list []string, s string) bool {
-	for _, v := range list {
-		if v == s {
-			return true
-		}
-	}
-	return false
 }
 
 // respondMakeDeck finalizes a make_deck output: it carries the plan summary into

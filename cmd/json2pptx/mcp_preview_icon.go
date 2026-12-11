@@ -108,7 +108,7 @@ func (mc *mcpConfig) handlePreviewIcon(ctx context.Context, request mcp.CallTool
 
 	sizePx := previewIconDefaultSize
 	if v, ok := args["size_px"].(float64); ok {
-		sizePx = clampInt(int(v), previewIconMinSize, previewIconMaxSize)
+		sizePx = clamp(int(v), previewIconMinSize, previewIconMaxSize)
 	}
 
 	// base_dir only matters for relative paths; resolveBaseDir returns a
@@ -355,14 +355,4 @@ func hasErrorDiagnostic(diags []diagnostics.Diagnostic) bool {
 		}
 	}
 	return false
-}
-
-func clampInt(v, lo, hi int) int {
-	if v < lo {
-		return lo
-	}
-	if v > hi {
-		return hi
-	}
-	return v
 }
