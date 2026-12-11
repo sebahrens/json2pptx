@@ -33,7 +33,7 @@ func completeRPC(t *testing.T, s interface {
 }
 
 func TestMCPCompletionTemplates(t *testing.T) {
-	s := newMCPServer(&mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()})
+	s := newMCPServer(newTestMC(t, withoutCache()))
 	initialized := promptRPC(t, s, "initialize", map[string]any{
 		"protocolVersion": mcp.LATEST_PROTOCOL_VERSION,
 		"capabilities":    map[string]any{},
@@ -69,7 +69,7 @@ func TestMCPCompletionTemplates(t *testing.T) {
 }
 
 func TestMCPCompletionSharedEnumsAndUnknownRefs(t *testing.T) {
-	s := newMCPServer(&mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()})
+	s := newMCPServer(newTestMC(t, withoutCache()))
 	patternNames := make([]string, 0)
 	for _, pattern := range patterns.Default().List() {
 		patternNames = append(patternNames, pattern.Name())
