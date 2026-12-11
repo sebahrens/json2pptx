@@ -20,10 +20,7 @@ func TestKPIInline_ExpandBasic(t *testing.T) {
 		{Big: "12d", Small: "Cycle"},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 	// The bar is one content-sized row placed by the shared policy: no band
 	// bounds, a max_height no taller than a quarter of the content area.
