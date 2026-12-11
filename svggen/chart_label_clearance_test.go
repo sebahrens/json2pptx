@@ -1,31 +1,17 @@
 package svggen
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 )
 
-// svgTextAttrRe captures a <text> element's attributes and its content.
-var svgTextAttrRe = regexp.MustCompile(`(?s)<text([^>]*)>(.*?)</text>`)
-
-// svgTextAttr returns attribute name of the first <text> whose content is
-// text (tags stripped), or "" when there is none.
+// svgTextAttr returns attribute name (or style declaration of that name) of
+// the first <text> whose content is text, or "" when there is none.
 func svgTextAttr(svg, text, name string) (string, bool) {
-	attrRe := regexp.MustCompile(`\b` + name + `="([^"]*)"`)
-	styleRe := regexp.MustCompile(`[;"\s]` + name + `:\s*([^;"]+)`)
-	for _, m := range svgTextAttrRe.FindAllStringSubmatch(svg, -1) {
-		if strings.TrimSpace(g3TagRe.ReplaceAllString(m[2], "")) != text {
-			continue
-		}
-		if a := attrRe.FindStringSubmatch(m[1]); a != nil {
-			return a[1], true
-		}
-		if s := styleRe.FindStringSubmatch(m[1]); s != nil {
-			return strings.TrimSpace(s[1]), true
-		}
-		return "", true
+	if el := FindByContent(parseSVGTexts(svg), text); el != nil {
+		v, _ := el.Attr(name)
+		return v, true
 	}
 	return "", false
 }

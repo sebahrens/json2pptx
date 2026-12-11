@@ -35,6 +35,18 @@ func TestScaledMargins_ReferenceSize(t *testing.T) {
 	}
 }
 
+// requireNonEmptySVG renders b and fails the test unless the document has content.
+func requireNonEmptySVG(t *testing.T, b *SVGBuilder) {
+	t.Helper()
+	doc, err := b.Render()
+	if err != nil {
+		t.Fatalf("Failed to render SVG: %v", err)
+	}
+	if len(doc.Content) == 0 {
+		t.Error("Expected non-empty SVG content")
+	}
+}
+
 func TestScaledMargins_SmallChart(t *testing.T) {
 	// 400x300 is 1/4 the area of 800x600, so scale = 0.5 (clamped minimum)
 	top, right, bottom, left := ScaledMargins(400, 300)
@@ -355,14 +367,7 @@ func TestBarChartDraw(t *testing.T) {
 		t.Fatalf("Failed to draw bar chart: %v", err)
 	}
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestBarChartSingleSeries(t *testing.T) {
@@ -383,14 +388,7 @@ func TestBarChartSingleSeries(t *testing.T) {
 		t.Fatalf("Failed to draw bar chart: %v", err)
 	}
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestBarChartWithCustomColors(t *testing.T) {
@@ -532,14 +530,7 @@ func TestLineChartDraw(t *testing.T) {
 		t.Fatalf("Failed to draw line chart: %v", err)
 	}
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestLineChartSmooth(t *testing.T) {
@@ -651,14 +642,7 @@ func TestAreaChartDraw(t *testing.T) {
 		t.Fatalf("Failed to draw area chart: %v", err)
 	}
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 // =============================================================================
@@ -697,14 +681,7 @@ func TestScatterChartDraw(t *testing.T) {
 		t.Fatalf("Failed to draw scatter chart: %v", err)
 	}
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestScatterChartMultipleSeries(t *testing.T) {
@@ -805,14 +782,7 @@ func TestPieChartDraw(t *testing.T) {
 		t.Fatalf("Failed to draw pie chart: %v", err)
 	}
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestDonutChartDraw(t *testing.T) {
@@ -906,14 +876,7 @@ func TestRadarChartDraw(t *testing.T) {
 		t.Fatalf("Failed to draw radar chart: %v", err)
 	}
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestRadarChartSingleSeries(t *testing.T) {
@@ -1112,14 +1075,7 @@ func TestMultipleChartsOnCanvas(t *testing.T) {
 	// Note: Multiple charts on one canvas would require translating
 	// This test just verifies both can render without error
 
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
+	requireNonEmptySVG(t, b)
 }
 
 func TestChartWithCustomSeriesColors(t *testing.T) {

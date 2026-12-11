@@ -66,21 +66,9 @@ func TestPoppinsLightExplicitFallbackUsesOriginal(t *testing.T) {
 }
 
 func TestPoppinsLightBrokenEmbeddedFaceFailsClosed(t *testing.T) {
-	for _, style := range []string{"Regular", "Italic"} {
+	for style, face := range map[string]*[]byte{"Regular": &fonts.PoppinsLight, "Italic": &fonts.PoppinsLightItalic} {
 		t.Run(style, func(t *testing.T) {
-			regular, italic := fonts.PoppinsLight, fonts.PoppinsLightItalic
-			defer func() { fonts.PoppinsLight, fonts.PoppinsLightItalic = regular, italic; Reset() }()
-			if style == "Regular" {
-				fonts.PoppinsLight = []byte("invalid font")
-			} else {
-				fonts.PoppinsLightItalic = []byte("invalid font")
-			}
-			for _, request := range []struct{ name, fallback string }{{"Poppins Light", "Arial"}, {"NonexistentBrokenPoppinsFont", "Poppins Light"}} {
-				Reset()
-				if ff, resolved, substituted := Resolve(request.name, request.fallback); ff != nil || resolved != "" || substituted {
-					t.Fatalf("corrupt native face silently substituted: %q/%v", resolved, substituted)
-				}
-			}
+			requireBrokenFaceFailsClosed(t, face, "Poppins Light", "NonexistentBrokenPoppinsFont")
 		})
 	}
 }

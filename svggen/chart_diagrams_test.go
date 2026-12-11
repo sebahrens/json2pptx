@@ -1645,146 +1645,68 @@ func TestStackedBarChartWithValues(t *testing.T) {
 // TestChartsAutoApplyContainAndFillContainer tests that all chart types auto-apply
 // contain mode and fill their full container dimensions (no 1:1 forcing).
 func TestChartsAutoApplyContainAndFillContainer(t *testing.T) {
-	// Pie chart fills full container — landscape legend mode uses extra width.
-	t.Run("PieChart fills wide container", func(t *testing.T) {
-		d := &PieChartDiagram{NewBaseDiagram("pie_chart")}
-		req := &RequestEnvelope{
-			Type:  "pie_chart",
-			Title: "Test Pie Chart",
-			Data: map[string]any{
-				"categories": []any{"A", "B", "C"},
-				"values":     []any{30.0, 40.0, 30.0},
-			},
-			Output: OutputSpec{
-				Width:  1200,
-				Height: 400,
-				// FitMode not set
-			},
-		}
-
-		doc, err := d.Render(req)
-		if err != nil {
-			t.Fatalf("Render() error = %v", err)
-		}
-
-		// Pie chart uses container ratio, filling the full 1200×400 placeholder.
-		// 1200pt = 1600px, 400pt = 533px in CSS pixels.
-		if doc.Width != 1600 || doc.Height != 533 {
-			t.Errorf("doc dimensions = (%v, %v), want (1600, 533)", doc.Width, doc.Height)
-		}
-
-		// FitMode is auto-applied contain
-		if doc.FitMode != "contain" {
-			t.Errorf("FitMode = %q, want contain (auto-applied)", doc.FitMode)
-		}
-	})
-
-	// Donut chart fills full container.
-	t.Run("DonutChart fills wide container", func(t *testing.T) {
-		d := &DonutChartDiagram{NewBaseDiagram("donut_chart")}
-		req := &RequestEnvelope{
-			Type:  "donut_chart",
-			Title: "Test Donut Chart",
-			Data: map[string]any{
-				"categories": []any{"A", "B", "C"},
-				"values":     []any{30.0, 40.0, 30.0},
-			},
-			Output: OutputSpec{
-				Width:  1200,
-				Height: 400,
-				// FitMode not set
-			},
-		}
-
-		doc, err := d.Render(req)
-		if err != nil {
-			t.Fatalf("Render() error = %v", err)
-		}
-
-		// Donut chart uses container ratio, filling the full placeholder.
-		// 1200pt = 1600px, 400pt = 533px in CSS pixels.
-		if doc.Width != 1600 || doc.Height != 533 {
-			t.Errorf("doc dimensions = (%v, %v), want (1600, 533)", doc.Width, doc.Height)
-		}
-
-		// FitMode is auto-applied contain
-		if doc.FitMode != "contain" {
-			t.Errorf("FitMode = %q, want contain (auto-applied)", doc.FitMode)
-		}
-	})
-
-	// Radar chart fills full container — labels use extra horizontal space.
-	t.Run("RadarChart fills wide container", func(t *testing.T) {
-		d := &RadarChartDiagram{NewBaseDiagram("radar_chart")}
-		req := &RequestEnvelope{
-			Type:  "radar_chart",
-			Title: "Test Radar Chart",
-			Data: map[string]any{
+	// Every chart fills its full container (the pie's landscape legend mode and
+	// the radar's labels use the extra width). Output sizes are points; the
+	// document is in CSS pixels (1200pt = 1600px, 800pt = 1067px, 400pt = 533px).
+	categories := []any{"A", "B", "C"}
+	tests := []struct {
+		name          string
+		diagram       Diagram
+		chartType     string
+		title         string
+		data          map[string]any
+		width, height int
+		wantW, wantH  float64
+	}{
+		{
+			name: "PieChart fills wide container", diagram: &PieChartDiagram{NewBaseDiagram("pie_chart")},
+			chartType: "pie_chart", title: "Test Pie Chart",
+			data:  map[string]any{"categories": categories, "values": []any{30.0, 40.0, 30.0}},
+			width: 1200, height: 400, wantW: 1600, wantH: 533,
+		},
+		{
+			name: "DonutChart fills wide container", diagram: &DonutChartDiagram{NewBaseDiagram("donut_chart")},
+			chartType: "donut_chart", title: "Test Donut Chart",
+			data:  map[string]any{"categories": categories, "values": []any{30.0, 40.0, 30.0}},
+			width: 1200, height: 400, wantW: 1600, wantH: 533,
+		},
+		{
+			name: "RadarChart fills wide container", diagram: &RadarChartDiagram{NewBaseDiagram("radar_chart")},
+			chartType: "radar_chart", title: "Test Radar Chart",
+			data: map[string]any{
 				"categories": []any{"A", "B", "C", "D"},
-				"series": []any{
-					map[string]any{
-						"name":   "Series 1",
-						"values": []any{50.0, 70.0, 60.0, 80.0},
-					},
-				},
+				"series":     []any{map[string]any{"name": "Series 1", "values": []any{50.0, 70.0, 60.0, 80.0}}},
 			},
-			Output: OutputSpec{
-				Width:  1200,
-				Height: 400,
-				// FitMode not set
+			width: 1200, height: 400, wantW: 1600, wantH: 533,
+		},
+		{
+			name: "BarChart fills container", diagram: &BarChartDiagram{NewBaseDiagram("bar_chart")},
+			chartType: "bar_chart", title: "Test Bar Chart",
+			data: map[string]any{
+				"categories": categories,
+				"series":     []any{map[string]any{"name": "Series 1", "values": []any{30.0, 40.0, 30.0}}},
 			},
-		}
-
-		doc, err := d.Render(req)
-		if err != nil {
-			t.Fatalf("Render() error = %v", err)
-		}
-
-		// Radar chart uses container ratio, filling the full placeholder.
-		// 1200pt = 1600px, 400pt = 533px in CSS pixels.
-		if doc.Width != 1600 || doc.Height != 533 {
-			t.Errorf("doc dimensions = (%v, %v), want (1600, 533)", doc.Width, doc.Height)
-		}
-
-		// FitMode should be contain (auto-applied)
-		if doc.FitMode != "contain" {
-			t.Errorf("FitMode = %q, want contain", doc.FitMode)
-		}
-	})
-
-	// Bar chart also fills full container (all charts use container ratio).
-	t.Run("BarChart fills container", func(t *testing.T) {
-		d := &BarChartDiagram{NewBaseDiagram("bar_chart")}
-		req := &RequestEnvelope{
-			Type:  "bar_chart",
-			Title: "Test Bar Chart",
-			Data: map[string]any{
-				"categories": []any{"A", "B", "C"},
-				"series": []any{
-					map[string]any{
-						"name":   "Series 1",
-						"values": []any{30.0, 40.0, 30.0},
-					},
-				},
-			},
-			Output: OutputSpec{
-				Width:  800,
-				Height: 400,
-				// FitMode not set - auto-apply "contain", uses container ratio
-			},
-		}
-
-		doc, err := d.Render(req)
-		if err != nil {
-			t.Fatalf("Render() error = %v", err)
-		}
-
-		// All charts fill their container (in CSS pixels).
-		// 800pt = 1067px, 400pt = 533px
-		if doc.Width != 1067 || doc.Height != 533 {
-			t.Errorf("doc dimensions = (%v, %v), want (1067, 533)", doc.Width, doc.Height)
-		}
-	})
+			width: 800, height: 400, wantW: 1067, wantH: 533,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// FitMode is not set: "contain" is auto-applied and the container ratio used.
+			doc, err := tt.diagram.Render(&RequestEnvelope{
+				Type: tt.chartType, Title: tt.title, Data: tt.data,
+				Output: OutputSpec{Width: tt.width, Height: tt.height},
+			})
+			if err != nil {
+				t.Fatalf("Render() error = %v", err)
+			}
+			if doc.Width != tt.wantW || doc.Height != tt.wantH {
+				t.Errorf("doc dimensions = (%v, %v), want (%v, %v)", doc.Width, doc.Height, tt.wantW, tt.wantH)
+			}
+			if doc.FitMode != "contain" {
+				t.Errorf("FitMode = %q, want contain (auto-applied)", doc.FitMode)
+			}
+		})
+	}
 }
 
 // =============================================================================
@@ -2022,83 +1944,69 @@ func TestScatterChartDiagram_ColorOverride(t *testing.T) {
 	})
 }
 
-func TestPieChartDiagram_ColorOverride(t *testing.T) {
-	d := &PieChartDiagram{NewBaseDiagram("pie_chart")}
-
-	req := &RequestEnvelope{
-		Type:  "pie_chart",
-		Title: "Pie Color Test",
-		Data: map[string]any{
-			"labels": []any{"A", "B", "C"},
-			"values": []any{30.0, 50.0, 20.0},
-			"colors": []any{"#FF6347", "#4682B4", "#32CD32"},
-		},
-		Output: OutputSpec{Width: 600, Height: 600},
-	}
-
-	doc, err := d.Render(req)
-	if err != nil {
-		t.Fatalf("Render() error = %v", err)
-	}
-	svg := string(doc.Content)
-	if !svgContainsColor(svg, "#FF6347") {
-		t.Error("expected custom color #FF6347 in pie chart SVG output")
-	}
-	if !svgContainsColor(svg, "#32CD32") {
-		t.Error("expected custom color #32CD32 in pie chart SVG output")
-	}
-}
-
-func TestAreaChartDiagram_ColorOverride(t *testing.T) {
-	d := &AreaChartDiagram{NewBaseDiagram("area_chart")}
-
-	req := &RequestEnvelope{
-		Type:  "area_chart",
-		Title: "Area Color Test",
-		Data: map[string]any{
-			"categories": []any{"Q1", "Q2", "Q3"},
-			"series": []any{
-				map[string]any{"name": "S1", "values": []any{10.0, 20.0, 15.0}},
+// TestChartDiagrams_ColorOverride checks that data.colors reaches the pie, area
+// and radar renderers.
+func TestChartDiagrams_ColorOverride(t *testing.T) {
+	tests := []struct {
+		name    string
+		diagram Diagram
+		req     *RequestEnvelope
+		colors  []string // every one must appear in the SVG
+	}{
+		{
+			name: "pie", diagram: &PieChartDiagram{NewBaseDiagram("pie_chart")},
+			req: &RequestEnvelope{
+				Type: "pie_chart", Title: "Pie Color Test",
+				Data: map[string]any{
+					"labels": []any{"A", "B", "C"},
+					"values": []any{30.0, 50.0, 20.0},
+					"colors": []any{"#FF6347", "#4682B4", "#32CD32"},
+				},
+				Output: OutputSpec{Width: 600, Height: 600},
 			},
-			"colors": []any{"#9932CC"},
+			colors: []string{"#FF6347", "#32CD32"},
 		},
-		Output: OutputSpec{Width: 800, Height: 600},
-	}
-
-	doc, err := d.Render(req)
-	if err != nil {
-		t.Fatalf("Render() error = %v", err)
-	}
-	svg := string(doc.Content)
-	if !svgContainsColor(svg, "#9932CC") {
-		t.Error("expected custom color #9932CC in area chart SVG output")
-	}
-}
-
-func TestRadarChartDiagram_ColorOverride(t *testing.T) {
-	d := &RadarChartDiagram{NewBaseDiagram("radar_chart")}
-
-	req := &RequestEnvelope{
-		Type:  "radar_chart",
-		Title: "Radar Color Test",
-		Data: map[string]any{
-			"categories": []any{"Speed", "Power", "Defense", "Range", "Magic"},
-			"series": []any{
-				map[string]any{"name": "Hero", "values": []any{80.0, 60.0, 90.0, 40.0, 70.0}},
+		{
+			name: "area", diagram: &AreaChartDiagram{NewBaseDiagram("area_chart")},
+			req: &RequestEnvelope{
+				Type: "area_chart", Title: "Area Color Test",
+				Data: map[string]any{
+					"categories": []any{"Q1", "Q2", "Q3"},
+					"series":     []any{map[string]any{"name": "S1", "values": []any{10.0, 20.0, 15.0}}},
+					"colors":     []any{"#9932CC"},
+				},
+				Output: OutputSpec{Width: 800, Height: 600},
 			},
-			"colors": []any{"#FF4500"},
+			colors: []string{"#9932CC"},
 		},
-		Output: OutputSpec{Width: 600, Height: 600},
-		Style:  StyleSpec{ShowGrid: true},
+		{
+			name: "radar", diagram: &RadarChartDiagram{NewBaseDiagram("radar_chart")},
+			req: &RequestEnvelope{
+				Type: "radar_chart", Title: "Radar Color Test",
+				Data: map[string]any{
+					"categories": []any{"Speed", "Power", "Defense", "Range", "Magic"},
+					"series":     []any{map[string]any{"name": "Hero", "values": []any{80.0, 60.0, 90.0, 40.0, 70.0}}},
+					"colors":     []any{"#FF4500"},
+				},
+				Output: OutputSpec{Width: 600, Height: 600},
+				Style:  StyleSpec{ShowGrid: true},
+			},
+			colors: []string{"#FF4500"},
+		},
 	}
-
-	doc, err := d.Render(req)
-	if err != nil {
-		t.Fatalf("Render() error = %v", err)
-	}
-	svg := string(doc.Content)
-	if !svgContainsColor(svg, "#FF4500") {
-		t.Error("expected custom color #FF4500 in radar chart SVG output")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			doc, err := tt.diagram.Render(tt.req)
+			if err != nil {
+				t.Fatalf("Render() error = %v", err)
+			}
+			svg := string(doc.Content)
+			for _, c := range tt.colors {
+				if !svgContainsColor(svg, c) {
+					t.Errorf("expected custom color %s in %s chart SVG output", c, tt.name)
+				}
+			}
+		})
 	}
 }
 

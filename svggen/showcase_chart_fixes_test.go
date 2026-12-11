@@ -35,8 +35,6 @@ type showcaseText struct {
 	text   string
 }
 
-var showcaseTextRe = regexp.MustCompile(`<text x="([\d.]+)"(?: text-anchor="(\w+)")? y="([\d.]+)" style="[^"]*font-size:([\d.]+)px[^"]*"><tspan[^>]*>([^<]*)<`)
-
 var showcaseViewBoxRe = regexp.MustCompile(`viewBox="0 0 ([\d.]+) ([\d.]+)"`)
 
 // showcaseCanvasWidth is the SVG's own width, in the units its text is placed in.
@@ -52,11 +50,10 @@ func showcaseCanvasWidth(t *testing.T, svg string) float64 {
 
 func showcaseTexts(svg string) []showcaseText {
 	var out []showcaseText
-	for _, m := range showcaseTextRe.FindAllStringSubmatch(svg, -1) {
-		x, _ := strconv.ParseFloat(m[1], 64)
-		y, _ := strconv.ParseFloat(m[3], 64)
-		size, _ := strconv.ParseFloat(m[4], 64)
-		out = append(out, showcaseText{x: x, y: y, anchor: m[2], size: size, text: m[5]})
+	for _, el := range parseSVGTexts(svg) {
+		if el.HasX && el.HasY && el.FontSize() > 0 {
+			out = append(out, showcaseText{x: el.X, y: el.Y, anchor: el.Anchor, size: el.FontSize(), text: el.Content})
+		}
 	}
 	return out
 }

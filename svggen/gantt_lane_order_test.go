@@ -1,8 +1,6 @@
 package svggen
 
 import (
-	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -29,8 +27,6 @@ func developmentPlanRequest(w, h int) *RequestEnvelope {
 	}, Output: OutputSpec{Width: w, Height: h}}
 }
 
-var ganttTextRE = regexp.MustCompile(`<text[^>]*?y="([\d.]+)"[^>]*>(?:<tspan[^>]*>)?([^<]+)<`)
-
 type ganttText struct {
 	y    float64
 	text string
@@ -39,12 +35,10 @@ type ganttText struct {
 func ganttTexts(t *testing.T, svg string) []ganttText {
 	t.Helper()
 	var out []ganttText
-	for _, m := range ganttTextRE.FindAllStringSubmatch(svg, -1) {
-		y, err := strconv.ParseFloat(m[1], 64)
-		if err != nil {
-			t.Fatal(err)
+	for _, el := range ParseSVGTexts(t, svg) {
+		if el.HasY {
+			out = append(out, ganttText{el.Y, el.Content})
 		}
-		out = append(out, ganttText{y, m[2]})
 	}
 	return out
 }

@@ -135,3 +135,19 @@ func TestConcurrentAccess(t *testing.T) {
 		t.Errorf("Len() = %d after concurrent access, want 1", Len())
 	}
 }
+
+// requireBrokenFaceFailsClosed corrupts one embedded face and checks that
+// neither the family itself nor an unknown font falling back to it resolves:
+// a corrupt original must not be silently replaced.
+func requireBrokenFaceFailsClosed(t *testing.T, face *[]byte, family, unknownFont string) {
+	t.Helper()
+	saved := *face
+	defer func() { *face = saved; Reset() }()
+	*face = []byte("invalid font")
+	for _, request := range []struct{ name, fallback string }{{family, "Arial"}, {unknownFont, family}} {
+		Reset()
+		if ff, resolved, substituted := Resolve(request.name, request.fallback); ff != nil || resolved != "" || substituted {
+			t.Fatalf("corrupt embedded face silently replaced: %q substituted=%v", resolved, substituted)
+		}
+	}
+}

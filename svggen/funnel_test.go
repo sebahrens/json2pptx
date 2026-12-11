@@ -81,24 +81,7 @@ func TestFunnelChart_Draw(t *testing.T) {
 			config.ShowPercentage = true
 
 			chart := NewFunnelChart(builder, config)
-			err := chart.Draw(tt.data)
-
-			if (err != nil) != tt.wantErr {
-				t.Errorf("FunnelChart.Draw() error = %v, wantErr %v", err, tt.wantErr)
-				return
-			}
-
-			if !tt.wantErr {
-				doc, err := builder.Render()
-				if err != nil {
-					t.Errorf("Failed to render SVG: %v", err)
-					return
-				}
-
-				if doc == nil || len(doc.Content) == 0 {
-					t.Error("Expected non-empty SVG document")
-				}
-			}
+			checkDrawRenders(t, builder, func() error { return chart.Draw(tt.data) }, tt.wantErr)
 		})
 	}
 }
@@ -106,11 +89,7 @@ func TestFunnelChart_Draw(t *testing.T) {
 func TestFunnelDiagram_Validate(t *testing.T) {
 	diagram := &FunnelDiagram{NewBaseDiagram("funnel_chart")}
 
-	tests := []struct {
-		name    string
-		req     *RequestEnvelope
-		wantErr bool
-	}{
+	tests := []validateCase{
 		{
 			name: "valid with points",
 			req: &RequestEnvelope{
@@ -155,14 +134,7 @@ func TestFunnelDiagram_Validate(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := diagram.Validate(tt.req)
-			if (err != nil) != tt.wantErr {
-				t.Errorf("FunnelDiagram.Validate() error = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
-	}
+	runValidateCases(t, diagram, tests)
 }
 
 func TestFunnelDiagram_Render(t *testing.T) {
@@ -183,18 +155,8 @@ func TestFunnelDiagram_Render(t *testing.T) {
 		Style:  StyleSpec{ShowValues: true},
 	}
 
-	doc, err := diagram.Render(req)
-	if err != nil {
-		t.Fatalf("FunnelDiagram.Render() error = %v", err)
-	}
-
-	if doc == nil {
-		t.Fatal("Expected non-nil SVG document")
-	}
-
-	if doc.Width != 1067 || doc.Height != 800 {
-		t.Errorf("Expected dimensions 1067x800 (800x600pt in CSS pixels), got %vx%v", doc.Width, doc.Height)
-	}
+	// 800x600pt in CSS pixels.
+	checkRenderedSize(t, diagram, req, 1067, 800)
 }
 
 // TestFunnelChart_TrapezoidGeometry validates that each funnel segment's top width

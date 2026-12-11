@@ -33,6 +33,63 @@ func mustRenderSVG(t *testing.T, req *RequestEnvelope) string {
 	return string(result.SVG.Content)
 }
 
+// validateCase is one request a diagram's Validate accepts or refuses.
+type validateCase struct {
+	name    string
+	req     *RequestEnvelope
+	wantErr bool
+}
+
+// runValidateCases runs each case as a subtest against d.Validate.
+func runValidateCases(t *testing.T, d Diagram, cases []validateCase) {
+	t.Helper()
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := d.Validate(tt.req); (err != nil) != tt.wantErr {
+				t.Errorf("Validate() error = %v, wantErr %v", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+// checkDrawRenders runs draw against builder and, unless an error is wanted,
+// checks the builder renders a non-empty SVG document.
+func checkDrawRenders(t *testing.T, builder *SVGBuilder, draw func() error, wantErr bool) {
+	t.Helper()
+	err := draw()
+	if (err != nil) != wantErr {
+		t.Errorf("Draw() error = %v, wantErr %v", err, wantErr)
+		return
+	}
+	if wantErr {
+		return
+	}
+	doc, err := builder.Render()
+	if err != nil {
+		t.Errorf("Failed to render SVG: %v", err)
+		return
+	}
+	if doc == nil || len(doc.Content) == 0 {
+		t.Error("Expected non-empty SVG document")
+	}
+}
+
+// checkRenderedSize renders req through d and checks the document size in
+// CSS pixels.
+func checkRenderedSize(t *testing.T, d Diagram, req *RequestEnvelope, wantW, wantH float64) {
+	t.Helper()
+	doc, err := d.Render(req)
+	if err != nil {
+		t.Fatalf("Render() error = %v", err)
+	}
+	if doc == nil {
+		t.Fatal("Expected non-nil SVG document")
+	}
+	if doc.Width != wantW || doc.Height != wantH {
+		t.Errorf("Expected dimensions %vx%v, got %vx%v", wantW, wantH, doc.Width, doc.Height)
+	}
+}
+
 // colorPtr returns a pointer to the given Color.
 func colorPtr(c Color) *Color {
 	return &c

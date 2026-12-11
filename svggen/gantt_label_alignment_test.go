@@ -2,33 +2,20 @@ package svggen
 
 import (
 	"math"
-	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 )
 
-// textElemX returns the x coordinate and the full element string of the first
-// <text> element whose content contains the given substring. The bool reports
-// whether such an element was found.
-func textElemX(svg, substr string) (x float64, elem string, found bool) {
-	re := regexp.MustCompile(`<text[^>]*>.*?</text>`)
-	xRe := regexp.MustCompile(`<text x="([\d.]+)"`)
-	for _, m := range re.FindAllString(svg, -1) {
-		if !strings.Contains(m, substr) {
-			continue
+// textElemX returns the first <text> element whose content contains the given
+// substring and that has an x coordinate. The bool reports whether such an
+// element was found.
+func textElemX(svg, substr string) (SVGTextElement, bool) {
+	for _, el := range parseSVGTexts(svg) {
+		if el.HasX && strings.Contains(el.Content, substr) {
+			return el, true
 		}
-		xm := xRe.FindStringSubmatch(m)
-		if xm == nil {
-			continue
-		}
-		v, err := strconv.ParseFloat(xm[1], 64)
-		if err != nil {
-			continue
-		}
-		return v, m, true
 	}
-	return 0, "", false
+	return SVGTextElement{}, false
 }
 
 // TestGanttChart_RowLabelGap6pt verifies that left-column row labels are flush
@@ -49,19 +36,19 @@ func TestGanttChart_RowLabelGap6pt(t *testing.T) {
 	svg := string(doc.Content)
 	scale := float64(doc.Width) / 900.0
 
-	x, elem, found := textElemX(svg, "ROWLBL")
+	el, found := textElemX(svg, "ROWLBL")
 	if !found {
 		t.Fatal("row label not found in SVG")
 	}
 	// Flush right.
-	if !regexp.MustCompile(`text-anchor="end"`).MatchString(elem) {
-		t.Errorf("row label must be right-aligned (text-anchor=\"end\"); got %s", elem)
+	if el.Anchor != "end" {
+		t.Errorf("row label must be right-aligned (text-anchor=\"end\"); got %q", el.Anchor)
 	}
 	// 6pt gap: right edge = labelX + labelWidth - SM.
 	wantPt := labelX + labelWidth - style.Spacing.SM
 	wantPx := wantPt * scale
-	if math.Abs(x-wantPx) > 0.5 {
-		t.Errorf("row label right edge x = %.3f px, want %.3f px (labelWidth-%.0fpt gap)", x, wantPx, style.Spacing.SM)
+	if math.Abs(el.X-wantPx) > 0.5 {
+		t.Errorf("row label right edge x = %.3f px, want %.3f px (labelWidth-%.0fpt gap)", el.X, wantPx, style.Spacing.SM)
 	}
 }
 
@@ -83,18 +70,18 @@ func TestGanttChart_BarLabelInsideLeftAligned6pt(t *testing.T) {
 	svg := string(doc.Content)
 	scale := float64(doc.Width) / 900.0
 
-	x, elem, found := textElemX(svg, "INBAR")
+	el, found := textElemX(svg, "INBAR")
 	if !found {
 		t.Fatal("in-bar label not found in SVG")
 	}
 	// Left-aligned: must NOT be centered.
-	if regexp.MustCompile(`text-anchor="middle"`).MatchString(elem) {
-		t.Errorf("in-bar label must be left-aligned, not centered; got %s", elem)
+	if el.Anchor == "middle" {
+		t.Errorf("in-bar label must be left-aligned, not centered; got %q", el.Anchor)
 	}
 	// 6pt from the bar's left edge.
 	wantPx := (barX + style.Spacing.SM) * scale
-	if math.Abs(x-wantPx) > 0.5 {
-		t.Errorf("in-bar label x = %.3f px, want %.3f px (barX + %.0fpt)", x, wantPx, style.Spacing.SM)
+	if math.Abs(el.X-wantPx) > 0.5 {
+		t.Errorf("in-bar label x = %.3f px, want %.3f px (barX + %.0fpt)", el.X, wantPx, style.Spacing.SM)
 	}
 }
 
@@ -116,15 +103,15 @@ func TestGanttChart_BarLabelExternalLeftAligned6pt(t *testing.T) {
 	svg := string(doc.Content)
 	scale := float64(doc.Width) / 900.0
 
-	x, elem, found := textElemX(svg, "ExternalLabelTextThatIsWide")
+	el, found := textElemX(svg, "ExternalLabelTextThatIsWide")
 	if !found {
 		t.Fatal("external bar label not found in SVG")
 	}
-	if regexp.MustCompile(`text-anchor="(middle|end)"`).MatchString(elem) {
-		t.Errorf("external bar label must be left-aligned; got %s", elem)
+	if el.Anchor == "middle" || el.Anchor == "end" {
+		t.Errorf("external bar label must be left-aligned; got %q", el.Anchor)
 	}
 	wantPx := (barX + barW + style.Spacing.SM) * scale
-	if math.Abs(x-wantPx) > 0.5 {
-		t.Errorf("external bar label x = %.3f px, want %.3f px (barX + barW + %.0fpt)", x, wantPx, style.Spacing.SM)
+	if math.Abs(el.X-wantPx) > 0.5 {
+		t.Errorf("external bar label x = %.3f px, want %.3f px (barX + barW + %.0fpt)", el.X, wantPx, style.Spacing.SM)
 	}
 }

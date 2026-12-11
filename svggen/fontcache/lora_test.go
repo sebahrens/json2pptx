@@ -46,21 +46,9 @@ func TestLoraExplicitFallbackUsesEmbeddedOriginal(t *testing.T) {
 }
 
 func TestLoraBrokenEmbeddedFaceFailsClosed(t *testing.T) {
-	for _, style := range []string{"Regular", "Bold"} {
+	for style, face := range map[string]*[]byte{"Regular": &fonts.LoraRegular, "Bold": &fonts.LoraBold} {
 		t.Run(style, func(t *testing.T) {
-			regular, bold := fonts.LoraRegular, fonts.LoraBold
-			defer func() { fonts.LoraRegular, fonts.LoraBold = regular, bold; Reset() }()
-			if style == "Regular" {
-				fonts.LoraRegular = []byte("invalid font")
-			} else {
-				fonts.LoraBold = []byte("invalid font")
-			}
-			for _, request := range []struct{ name, fallback string }{{"Lora", "Arial"}, {"NonexistentBrokenLoraTestFont", "Lora"}} {
-				Reset()
-				if ff, resolved, substituted := Resolve(request.name, request.fallback); ff != nil || resolved != "" || substituted {
-					t.Fatalf("corrupt original silently replaced: %q substituted=%v", resolved, substituted)
-				}
-			}
+			requireBrokenFaceFailsClosed(t, face, "Lora", "NonexistentBrokenLoraTestFont")
 		})
 	}
 }

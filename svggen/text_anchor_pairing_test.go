@@ -1,7 +1,6 @@
 package svggen
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -17,23 +16,19 @@ import (
 // first quadrant caption text-anchor="middle" and hung it half outside its own
 // quadrant.
 
-var anchorAttrRe = regexp.MustCompile(`text-anchor="(\w+)"`)
-var baselineAttrRe = regexp.MustCompile(`dominant-baseline="([\w-]+)"`)
-
 // textElementAttrs returns (anchor, baseline) for the <text> element carrying
 // the given content; "-" when the attribute is absent.
 func textElementAttrs(svg, content string) (anchor, baseline string, found bool) {
-	re := regexp.MustCompile(`<text\b([^>]*)>(?:<tspan[^>]*>)?` + regexp.QuoteMeta(content) + `<`)
-	m := re.FindStringSubmatch(svg)
-	if m == nil {
+	el := FindByContent(parseSVGTexts(svg), content)
+	if el == nil {
 		return "", "", false
 	}
 	anchor, baseline = "-", "-"
-	if a := anchorAttrRe.FindStringSubmatch(m[1]); a != nil {
-		anchor = a[1]
+	if el.Anchor != "" {
+		anchor = el.Anchor
 	}
-	if b := baselineAttrRe.FindStringSubmatch(m[1]); b != nil {
-		baseline = b[1]
+	if el.Baseline != "" {
+		baseline = el.Baseline
 	}
 	return anchor, baseline, true
 }

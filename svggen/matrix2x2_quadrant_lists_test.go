@@ -2,7 +2,6 @@ package svggen
 
 import (
 	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -215,14 +214,10 @@ func TestPointsOutsideTheAxisRangeAreClampedAndReported(t *testing.T) {
 // labelX returns the x of the <text> element carrying the given content.
 func labelX(t *testing.T, svg, text string) float64 {
 	t.Helper()
-	re := regexp.MustCompile(`<text\b[^>]*\bx="(-?[\d.]+)"[^>]*>(?:<tspan[^>]*>)?` + regexp.QuoteMeta(text) + `<`)
-	m := re.FindStringSubmatch(svg)
-	if m == nil {
-		return 0
+	for _, el := range ParseSVGTexts(t, svg) {
+		if el.Content == text && el.HasX {
+			return el.X
+		}
 	}
-	v, err := strconv.ParseFloat(m[1], 64)
-	if err != nil {
-		return 0
-	}
-	return v
+	return 0
 }

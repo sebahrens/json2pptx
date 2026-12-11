@@ -9,14 +9,12 @@ import (
 // textNodeYSize returns the baseline y and font size of the first <text> node
 // whose body is exactly label.
 func textNodeYSize(svg, label string) (y, size float64, ok bool) {
-	re := regexp.MustCompile(`<text[^>]*\by="([0-9.]+)"[^>]*font-size:([0-9.]+)px[^>]*>(?:<tspan[^>]*>)?` + regexp.QuoteMeta(label) + `<`)
-	m := re.FindStringSubmatch(svg)
-	if m == nil {
-		return 0, 0, false
+	for _, el := range parseSVGTexts(svg) {
+		if el.Content == label && el.HasY && el.FontSize() > 0 {
+			return el.Y, el.FontSize(), true
+		}
 	}
-	y, err1 := strconv.ParseFloat(m[1], 64)
-	size, err2 := strconv.ParseFloat(m[2], 64)
-	return y, size, err1 == nil && err2 == nil
+	return 0, 0, false
 }
 
 // legendSwatchTop returns the top edge of the rect swatch drawn immediately

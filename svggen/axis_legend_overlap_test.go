@@ -2,21 +2,18 @@ package svggen
 
 import (
 	"math"
-	"regexp"
-	"strconv"
 	"testing"
 )
 
 // textNodeY returns the y coordinate of the first <text> node whose body is
 // exactly label, and whether it was found.
 func textNodeY(svg, label string) (float64, bool) {
-	re := regexp.MustCompile(`<text[^>]*\by="([0-9.]+)"[^>]*>(?:<tspan[^>]*>)?` + regexp.QuoteMeta(label) + `<`)
-	m := re.FindStringSubmatch(svg)
-	if m == nil {
-		return 0, false
+	for _, el := range parseSVGTexts(svg) {
+		if el.Content == label && el.HasY {
+			return el.Y, true
+		}
 	}
-	y, err := strconv.ParseFloat(m[1], 64)
-	return y, err == nil
+	return 0, false
 }
 
 // go-slide-creator-jp5d: the legend offset and the axis-title offset were

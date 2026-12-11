@@ -24,10 +24,11 @@ func stackedAreaSeries(extra ...map[string]any) map[string]any {
 
 // svgTexts returns the text content of every tspan in an SVG.
 func svgTexts(svg string) []string {
-	re := regexp.MustCompile(`<tspan[^>]*>([^<]*)</tspan>`)
 	var out []string
-	for _, m := range re.FindAllStringSubmatch(svg, -1) {
-		out = append(out, m[1])
+	for _, el := range parseSVGTexts(svg) {
+		for _, span := range el.Tspans {
+			out = append(out, span.Content)
+		}
 	}
 	return out
 }
