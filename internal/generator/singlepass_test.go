@@ -4165,36 +4165,6 @@ func TestPlaceholderResolver_DuplicateNames(t *testing.T) {
 	}
 }
 
-// TestPlaceholderResolver_ResolveIDToName tests idx:N to canonical name translation.
-func TestPlaceholderResolver_ResolveIDToName(t *testing.T) {
-	idx1 := 1
-	shapes := []shapeXML{
-		{
-			NonVisualProperties: nonVisualPropertiesXML{
-				ConnectionNonVisual: connectionNonVisualXML{Name: "body"},
-				NvPr:                nvPrXML{Placeholder: &placeholderXML{Type: "body", Index: &idx1}},
-			},
-		},
-	}
-
-	resolver := newPlaceholderResolver(shapes)
-
-	// idx:1 should resolve to "body"
-	if name := resolver.ResolveIDToName("idx:1"); name != "body" {
-		t.Errorf("ResolveIDToName(idx:1) = %q, want %q", name, "body")
-	}
-
-	// Regular name passes through unchanged
-	if name := resolver.ResolveIDToName("body"); name != "body" {
-		t.Errorf("ResolveIDToName(body) = %q, want %q", name, "body")
-	}
-
-	// Unknown idx returns the original ID
-	if name := resolver.ResolveIDToName("idx:99"); name != "idx:99" {
-		t.Errorf("ResolveIDToName(idx:99) = %q, want %q", name, "idx:99")
-	}
-}
-
 // TestPlaceholderResolver_Keys tests that Keys returns all registered names.
 func TestPlaceholderResolver_Keys(t *testing.T) {
 	shapes := []shapeXML{

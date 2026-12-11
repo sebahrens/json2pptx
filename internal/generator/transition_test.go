@@ -5,34 +5,6 @@ import (
 	"testing"
 )
 
-func TestIsValidTransition(t *testing.T) {
-	tests := []struct {
-		name string
-		want bool
-	}{
-		{"fade", true},
-		{"push", true},
-		{"wipe", true},
-		{"cover", true},
-		{"uncover", true},
-		{"cut", true},
-		{"dissolve", true},
-		{"none", false},
-		{"slide", false},
-		{"", false},
-		{"FADE", true}, // case insensitive
-		{"Push", true}, // case insensitive
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := IsValidTransition(tt.name)
-			if got != tt.want {
-				t.Errorf("IsValidTransition(%q) = %v, want %v", tt.name, got, tt.want)
-			}
-		})
-	}
-}
-
 func TestNormalizeTransitionSpeed(t *testing.T) {
 	tests := []struct {
 		input string

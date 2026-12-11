@@ -39,18 +39,6 @@ func HasNumberedPrefix(line string) bool {
 	return numberedListPrefix.MatchString(strings.TrimSpace(line))
 }
 
-// NumberedList reports whether a bullet list is an ordered list the renderer
-// will auto-number: every entry carries a prefix and the numbers ascend from 1
-// by one. It returns the texts with their prefixes stripped, which is what the
-// renderer writes once OOXML supplies the numbers.
-func NumberedList(bullets []string) ([]string, bool) {
-	stripped, start, ok := NumberedListStart(bullets)
-	if !ok || start != 1 {
-		return nil, false
-	}
-	return stripped, true
-}
-
 // NumberedListStart reports whether a bullet list is an ordered list — every
 // entry carries a prefix and the numbers ascend by one — and the number it
 // starts at. A list from 1 is auto-numbered (NumberedList); one that starts

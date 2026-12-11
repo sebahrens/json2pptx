@@ -75,7 +75,6 @@ func TestTextfitEntryPointsSurviveShaperPanic(t *testing.T) {
 		if _, err := MeasureStyledRuns(StyledMeasureParams{Runs: []StyledRun{{Text: s, Bold: true}, {Text: s}}, FontName: "Arial", FontPt: 14, WidthEMU: 2_000_000, MaxLines: 2}); err != nil {
 			t.Errorf("MeasureStyledRuns(%+q): %v", s, err)
 		}
-		_ = MaxFontForWidth(s, 4_000_000, "Arial")
 		_, _ = AutofitScale([]AutofitParagraph{{Text: s, FontPt: 18}}, 4_000_000, 40, AutofitOptions{FontName: "Arial"})
 	}
 }

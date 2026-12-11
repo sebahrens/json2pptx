@@ -138,14 +138,6 @@ func footerTextWidthEMU(text string, fontSize int, fontName string) int64 {
 	return int64(mm * float64(emuPerMM))
 }
 
-// fitPageNumberFontSize returns the largest footer size at which text fits
-// widthEMU on one line, floored at footerMinFontSize. A page number is never
-// ellipsized: "2 …" says nothing, so the floor wins and wrap="none" keeps it on
-// one line.
-func fitPageNumberFontSize(text string, widthEMU int64, fontName string) int {
-	return fitPageNumberFontSizeFrom(text, widthEMU, fontName, footerFontSize)
-}
-
 // fitPageNumberFontSizeFrom is fitPageNumberFontSize starting at startSize.
 func fitPageNumberFontSizeFrom(text string, widthEMU int64, fontName string, startSize int) int {
 	usable := widthEMU - 2*91440

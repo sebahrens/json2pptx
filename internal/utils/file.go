@@ -201,20 +201,3 @@ func ReadFileFromZipIndex(idx ZipIndex, name string) ([]byte, error) {
 	defer func() { _ = rc.Close() }()
 	return readLimited(rc, name)
 }
-
-// ReadFileFromZip reads a file by name from a ZIP reader.
-// Returns the file contents as a byte slice, or an error if the file is not found.
-// For repeated lookups on the same zip.Reader, prefer BuildZipIndex + ReadFileFromZipIndex.
-func ReadFileFromZip(r *zip.Reader, name string) ([]byte, error) {
-	for _, f := range r.File {
-		if f.Name == name {
-			rc, err := f.Open()
-			if err != nil {
-				return nil, err
-			}
-			defer func() { _ = rc.Close() }()
-			return readLimited(rc, name)
-		}
-	}
-	return nil, fmt.Errorf("file not found in ZIP: %s", name)
-}

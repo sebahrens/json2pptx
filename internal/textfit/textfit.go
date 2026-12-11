@@ -45,11 +45,6 @@ type FitResult struct {
 	FontSubstituted bool
 }
 
-// NeedsAutofit returns true if any scaling is needed.
-func (r FitResult) NeedsAutofit() bool {
-	return r.FontScale > 0 || r.LnSpcReduction > 0
-}
-
 // Params for Calculate.
 type Params struct {
 	// WidthEMU is the placeholder width in EMUs.
@@ -298,66 +293,6 @@ func estimateTextHeightUpTo(ff *canvas.FontFamily, paragraphs []string, fontSize
 	}
 
 	return totalHeight, raised
-}
-
-// MaxFontForWidth returns the maximum font size in hundredths of a point (hPt)
-// that allows the longest word in text to fit within widthEMU without character-level
-// wrapping. This prevents titles like "Performance Overview" from breaking into
-// "Perform / ance / Overvie / w" when the lstStyle font is excessively large
-// (e.g., 350pt) relative to the placeholder width.
-//
-// The calculation uses binary search over font sizes, measuring each word with
-// actual font metrics. Returns 0 if measurement fails (caller should skip capping).
-func MaxFontForWidth(text string, widthEMU int64, fontName string) int {
-	if text == "" || widthEMU <= 0 {
-		return 0
-	}
-
-	ff := fontcache.Get(fontName, "")
-	if ff == nil {
-		ff = fontcache.Get("Arial", "")
-	}
-	if ff == nil {
-		return 0
-	}
-
-	// Usable width after default OOXML margins (7.2pt each side)
-	widthPt := float64(widthEMU) / float64(emuPerPoint)
-	usableWidthPt := widthPt - 2*7.2
-	if usableWidthPt <= 0 {
-		return 0
-	}
-
-	// Find the longest word
-	words := strings.Fields(text)
-	if len(words) == 0 {
-		return 0
-	}
-
-	// Binary search for the largest font size where every word fits on one line.
-	// Search range: 12pt (144 hPt) to 500pt (50000 hPt).
-	lo, hi := 144, 50000
-	for lo < hi {
-		mid := (lo + hi + 1) / 2 // round up to converge on largest valid size
-		fontPt := float64(mid) / 100.0
-		face := newFace(ff, fontPt, canvas.FontRegular)
-
-		fits := true
-		for _, w := range words {
-			if LineWidthMM(face, w) > usableWidthPt*ptToMM {
-				fits = false
-				break
-			}
-		}
-
-		if fits {
-			lo = mid
-		} else {
-			hi = mid - 1
-		}
-	}
-
-	return lo
 }
 
 // MeasureHeight returns the estimated text height in EMU at 100% font scale

@@ -1524,18 +1524,6 @@ func generateTableLevelBorders(borderStyle string) string {
 	return xml.String()
 }
 
-// mapToSchemeColor maps style color names to PowerPoint scheme colors.
-// Accepts all valid OOXML scheme color names (accent1-6, dk1/dk2, lt1/lt2, etc.).
-func mapToSchemeColor(colorName string) string {
-	if colorName == "none" || colorName == "" {
-		return "none"
-	}
-	if pptx.IsSchemeColor(colorName) {
-		return colorName
-	}
-	return "accent1" // Default to accent1 for unrecognized names
-}
-
 // escapeXMLText escapes special characters for XML text content and strips XML
 // 1.0 illegal control characters (see pptx.IsIllegalXMLChar).
 func escapeXMLText(s string) string {

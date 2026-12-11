@@ -5,47 +5,6 @@ import (
 	"testing"
 )
 
-// bullets_value ["1. First", "2. Then"] rendered as "• 1. First": the layout's
-// glyph AND the author's number. Auto-numbering existed but only the shape_grid
-// path ever asked for it (go-slide-creator-6or2).
-func TestNumberedList(t *testing.T) {
-	cases := []struct {
-		name    string
-		bullets []string
-		want    []string
-	}{
-		{
-			name:    "a complete ordered list",
-			bullets: []string{"1. Freeze the schema", "2. Replay the log", "3. Cut over"},
-			want:    []string{"Freeze the schema", "Replay the log", "Cut over"},
-		},
-		{"partly numbered", []string{"1. Freeze", "Replay", "3. Cut over"}, nil},
-		{"starts at two", []string{"2. Replay", "3. Cut over"}, nil},
-		{"starts at zero", []string{"0. Freeze", "1. Replay"}, nil},
-		{"repeats a number", []string{"1. Freeze", "1. Replay"}, nil},
-		{"skips a number", []string{"1. Freeze", "3. Cut over"}, nil},
-		{"a lone line that opens with a number is prose", []string{"2024. A big year"}, nil},
-		{"a prefix with no text", []string{"1. ", "2. Replay"}, nil},
-		{"an unnumbered list", []string{"Freeze", "Replay"}, nil},
-		{"empty", nil, nil},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			got, numbered := NumberedList(tc.bullets)
-			if (tc.want == nil) == numbered {
-				t.Fatalf("NumberedList(%v) numbered = %v, want %v", tc.bullets, numbered, tc.want != nil)
-			}
-			if tc.want == nil {
-				return
-			}
-			if strings.Join(got, "|") != strings.Join(tc.want, "|") {
-				t.Errorf("stripped = %v, want %v", got, tc.want)
-			}
-		})
-	}
-}
-
 func TestHasNumberedPrefix(t *testing.T) {
 	yes := []string{"1. Freeze", "12. Twelve", " 3. Padded"}
 	no := []string{"Freeze", "1.No space", "- 1. dash first", "2024"}

@@ -43,7 +43,7 @@ func TestWrappedMixedCaseTitleTakesLeadingFloor(t *testing.T) {
 
 	oneLine := in
 	oneLine.Title = "Thank you"
-	if r, _ := MeasureTitleFit(oneLine); r.LineSpacingRaised || r.NeedsAutofit() {
+	if r, _ := MeasureTitleFit(oneLine); r.LineSpacingRaised || r.FontScale > 0 || r.LnSpcReduction > 0 {
 		t.Errorf("a one-line title keeps the template's leading and size: %+v", r)
 	}
 	caps := in

@@ -19,6 +19,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/svggen"
 )
 
 func newAllocFrom(startID uint32) *pptx.ShapeIDAllocator {
@@ -3370,11 +3371,11 @@ func TestDiagramCellTypographyUsesPhysicalPlacement(t *testing.T) {
 	legacySpec := *cell.DiagramSpec
 	legacySpec.Width, legacySpec.Height, _ = generator.ResolveDiagramRenderDimensions(&legacySpec,
 		types.BoundingBox{Width: cell.Bounds.CX, Height: cell.Bounds.CY})
-	legacy, err := generator.RenderDiagramSpecWithMetadata(&legacySpec, nil, 0, true)
+	legacy, err := svggen.RenderMultiFormatWithFindings(generator.DiagramRenderRequest(&legacySpec, nil, ""), "svg")
 	if err != nil {
 		t.Fatal(err)
 	}
-	legacyPt := minDisplayedSVGFontPt(t, legacy.SVG, cell.Bounds)
+	legacyPt := minDisplayedSVGFontPt(t, legacy.SVG.Content, cell.Bounds)
 	t.Logf("cell displayed text: placed %.1fpt, old unplaced %.1fpt", placedPt, legacyPt)
 	if placedPt <= legacyPt+0.5 {
 		t.Errorf("physical placement did not materially improve text size: placed %.1fpt old %.1fpt", placedPt, legacyPt)

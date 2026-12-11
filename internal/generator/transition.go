@@ -18,11 +18,6 @@ var validTransitions = map[string]bool{
 	"dissolve": true,
 }
 
-// IsValidTransition reports whether the given transition name is supported.
-func IsValidTransition(name string) bool {
-	return validTransitions[strings.ToLower(name)]
-}
-
 // ValidTransitionNames returns the sorted list of supported transition names.
 func ValidTransitionNames() []string {
 	names := make([]string, 0, len(validTransitions))

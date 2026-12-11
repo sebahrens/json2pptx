@@ -78,13 +78,3 @@ func TestReadableAutofitIsNotReported(t *testing.T) {
 		t.Errorf("a shape with no text was reported: %+v", got)
 	}
 }
-
-func TestSmallestRunSizeHPt(t *testing.T) {
-	shape := slideWithAutofit("50000", "2400", "900", "1800")
-	if got := smallestRunSizeHPt(shape); got != 900 {
-		t.Errorf("smallest = %d, want 900", got)
-	}
-	if got := smallestRunSizeHPt(slideWithAutofit("50000")); got != 0 {
-		t.Errorf("no runs should report 0, got %d", got)
-	}
-}

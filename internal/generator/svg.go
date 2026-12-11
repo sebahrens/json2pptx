@@ -170,11 +170,6 @@ func (c *SVGConverter) IsAvailable() bool {
 	}
 }
 
-// IsNativeAvailable returns true as native SVG embedding requires no external tools.
-func (c *SVGConverter) IsNativeAvailable() bool {
-	return true
-}
-
 // IsPNGAvailable checks if PNG conversion is available (rsvg-convert or resvg).
 func (c *SVGConverter) IsPNGAvailable() bool {
 	c.findTools()
@@ -258,24 +253,6 @@ func (c *SVGConverter) RasterizeBytesToPNG(ctx context.Context, svgData []byte, 
 		return nil, fmt.Errorf("%s", GridDiagramConverterMissingMessage)
 	}
 	return nil, lastErr
-}
-
-// IsResvgAvailable checks if resvg is available.
-func (c *SVGConverter) IsResvgAvailable() bool {
-	c.findTools()
-	return c.resvgPath != ""
-}
-
-// IsRsvgConvertAvailable checks if rsvg-convert is available.
-func (c *SVGConverter) IsRsvgConvertAvailable() bool {
-	c.findTools()
-	return c.rsvgConvertPath != ""
-}
-
-// IsEMFAvailable checks if EMF conversion is available (inkscape).
-func (c *SVGConverter) IsEMFAvailable() bool {
-	c.findTools()
-	return c.inkscapePath != ""
 }
 
 // findTools locates all SVG conversion tools in PATH.
@@ -583,13 +560,6 @@ var defaultSVGConverter = NewSVGConverter()
 
 // defaultSVGConverterMu protects access to defaultSVGConverter for thread-safety.
 var defaultSVGConverterMu sync.RWMutex
-
-// DefaultSVGConverter returns the package-level SVG converter.
-func DefaultSVGConverter() *SVGConverter {
-	defaultSVGConverterMu.RLock()
-	defer defaultSVGConverterMu.RUnlock()
-	return defaultSVGConverter
-}
 
 // TempFilePatterns lists the glob patterns for temp files created by SVG conversion.
 // Used by CleanupOrphanedTempFiles to identify files to clean up.

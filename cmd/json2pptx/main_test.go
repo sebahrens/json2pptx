@@ -12,7 +12,6 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/layout"
-	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -1094,62 +1093,6 @@ func TestLiveContentValue_Diagram_Invalid(t *testing.T) {
 	}
 	if _, err := convertPresentationContent([]ContentInput{item}, 1, types.SlideTypeContent); err == nil {
 		t.Error("expected error for invalid diagram value")
-	}
-}
-
-// Tests for convertSlides
-
-func TestConvertSlides_EmptyPresentation(t *testing.T) {
-	presentation := &types.PresentationDefinition{
-		Slides: []types.SlideDefinition{},
-	}
-	analysis := &types.TemplateAnalysis{
-		Layouts: []types.LayoutMetadata{},
-	}
-
-	specs, warnings, err := pipeline.ConvertSlides(presentation, analysis)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(specs) != 0 {
-		t.Errorf("expected 0 specs for empty presentation, got %d", len(specs))
-	}
-	if len(warnings) != 0 {
-		t.Errorf("expected 0 warnings for empty presentation, got %d", len(warnings))
-	}
-}
-
-func TestConvertSlides_SingleSlide(t *testing.T) {
-	presentation := &types.PresentationDefinition{
-		Slides: []types.SlideDefinition{
-			{
-				Index: 0,
-				Title: "Title Slide",
-				Type:  types.SlideTypeTitle,
-			},
-		},
-	}
-
-	// Create a minimal layout that will match
-	analysis := &types.TemplateAnalysis{
-		Layouts: []types.LayoutMetadata{
-			{
-				ID:   "slideLayout1",
-				Name: "Title Slide",
-				Placeholders: []types.PlaceholderInfo{
-					{ID: "title1", Type: types.PlaceholderTitle},
-				},
-				Tags: []string{"title"},
-			},
-		},
-	}
-
-	specs, _, err := pipeline.ConvertSlides(presentation, analysis)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(specs) != 1 {
-		t.Errorf("expected 1 spec, got %d", len(specs))
 	}
 }
 

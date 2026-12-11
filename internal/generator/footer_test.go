@@ -517,51 +517,6 @@ func TestClampFooterPosition(t *testing.T) {
 	}
 }
 
-func TestExtractSlideTitle(t *testing.T) {
-	tests := []struct {
-		name     string
-		content  []ContentItem
-		expected string
-	}{
-		{
-			name: "title found",
-			content: []ContentItem{
-				{PlaceholderID: "Title 1", Type: ContentText, Value: "My Slide Title"},
-				{PlaceholderID: "Content Placeholder 2", Type: ContentBullets, Value: []string{"a", "b"}},
-			},
-			expected: "My Slide Title",
-		},
-		{
-			name: "no title placeholder",
-			content: []ContentItem{
-				{PlaceholderID: "Content Placeholder 2", Type: ContentText, Value: "Not a title"},
-			},
-			expected: "",
-		},
-		{
-			name:     "empty content",
-			content:  nil,
-			expected: "",
-		},
-		{
-			name: "heading placeholder",
-			content: []ContentItem{
-				{PlaceholderID: "Heading 1", Type: ContentText, Value: "Heading Text"},
-			},
-			expected: "Heading Text",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := extractSlideTitle(tt.content)
-			if got != tt.expected {
-				t.Errorf("extractSlideTitle() = %q, want %q", got, tt.expected)
-			}
-		})
-	}
-}
-
 func TestRemoveFooterPlaceholders(t *testing.T) {
 	idx10 := 10
 	idx11 := 11

@@ -24,12 +24,6 @@ func PaginateWithLayouts(pres *types.PresentationDefinition, layouts []types.Lay
 	return paginateWithThreshold(pres, effectiveMaxBullets(layouts))
 }
 
-// Paginate splits overflowing slides using the default threshold of 8 bullets.
-// Prefer PaginateWithLayouts when template layouts are available.
-func Paginate(pres *types.PresentationDefinition) []string {
-	return paginateWithThreshold(pres, DefaultMaxBullets)
-}
-
 // paginateWithThreshold is the core pagination engine.
 func paginateWithThreshold(pres *types.PresentationDefinition, maxBullets int) []string {
 	if !pres.Metadata.AutopaginateEnabled() {

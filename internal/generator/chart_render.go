@@ -48,25 +48,6 @@ type DiagramRenderResult struct {
 	Findings []svggen.Finding
 }
 
-// RenderDiagramSpecWithMetadata renders a DiagramSpec and returns both image bytes and fit metadata.
-// This is used for proper PPTX embedding with contain-mode positioning.
-//
-// The returned DiagramRenderResult contains:
-//   - SVG bytes for native embedding (when svgOnly or both formats requested)
-//   - PNG bytes for the image (when svgOnly is false)
-//   - ContentWidth/ContentHeight: the actual image dimensions (may differ from container for "contain" mode)
-//   - OffsetX/OffsetY: positioning offset to center the image in the placeholder
-//   - FitMode: the fit mode that was applied
-//
-// The themeColors parameter allows injecting template colors for consistent styling.
-// maxPNGWidth caps the PNG pixel width (0 = no cap).
-// When svgOnly is true, only SVG is rendered (no rasterization), which eliminates the
-// tdewolff/canvas mutex bottleneck for diagrams. The caller must supply a fallback PNG
-// (e.g., the 1x1 transparent constant) when embedding with native SVG strategy.
-func RenderDiagramSpecWithMetadata(spec *types.DiagramSpec, themeColors []types.ThemeColor, maxPNGWidth int, svgOnly bool) (*DiagramRenderResult, error) {
-	return renderDiagramSpecFull(spec, themeColors, maxPNGWidth, svgOnly, "", "", nil)
-}
-
 // DiagramPlacement supplies the physical box and legibility floor for a
 // shape-grid diagram. The authored DiagramSpec stays untouched.
 type DiagramPlacement struct {
