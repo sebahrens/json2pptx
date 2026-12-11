@@ -406,46 +406,6 @@ func (f *Footnote) Height() float64 {
 	return fontSize + f.config.Padding*2
 }
 
-// HeightForWidth returns the height needed for the footnote when the text
-// is wrapped to fit within the given width. This accounts for multi-line
-// wrapping of long footnotes.
-func (f *Footnote) HeightForWidth(width float64) float64 {
-	if f.config.Text == "" {
-		return 0
-	}
-
-	b := f.builder
-	style := b.StyleGuide()
-
-	fontSize := style.Typography.SizeCaption
-	fontWeight := style.Typography.WeightNormal
-	if f.config.Style != nil {
-		if f.config.Style.FontSize > 0 {
-			fontSize = f.config.Style.FontSize
-		}
-		if f.config.Style.FontWeight > 0 {
-			fontWeight = f.config.Style.FontWeight
-		}
-	}
-
-	contentWidth := width - f.config.Padding*2
-	if contentWidth <= 0 {
-		return fontSize + f.config.Padding*2
-	}
-
-	// Temporarily set font to measure wrapped text
-	b.Push()
-	b.SetFontSize(fontSize).SetFontWeight(fontWeight)
-	block := b.WrapText(f.config.Text, contentWidth)
-	b.Pop()
-
-	if len(block.Lines) == 0 {
-		return fontSize + f.config.Padding*2
-	}
-
-	return block.TotalHeight + f.config.Padding*2
-}
-
 // =============================================================================
 // Legend Component
 // =============================================================================
@@ -527,13 +487,14 @@ type LegendConfig struct {
 
 	// BackgroundColor is the legend background color.
 	BackgroundColor *Color
-
-	// TextWidthFactor is a multiplier applied to measured text widths to account
-	// for rendering engines (e.g. LibreOffice) that display text wider than the
-	// canvas library's font metrics predict. Default 1.0 (no adjustment).
-	// PresentationLegendConfig sets this to 1.15 for robustness.
-	TextWidthFactor float64
 }
+
+// legendTextWidthFactor multiplies measured text widths. The Go canvas
+// library's MeasureText underestimates text widths by ~2.5x relative to SVG
+// renderers (rsvg-convert, LibreOffice) due to internal font-size scaling in
+// the canvas library; this factor compensates so legend items are spaced
+// correctly in rendered output.
+const legendTextWidthFactor = 3.0
 
 // DefaultLegendConfig returns default legend configuration.
 func DefaultLegendConfig() LegendConfig {
@@ -552,11 +513,6 @@ func DefaultLegendConfig() LegendConfig {
 		MaxHeight:       0,
 		ShowBorder:      false,
 		BorderColor:     MustParseColor(DefaultThemeBorderHex),
-		// The Go canvas library's MeasureText underestimates text widths by
-		// ~2.5x relative to SVG renderers (rsvg-convert, LibreOffice) due to
-		// internal font-size scaling in the canvas library. This factor
-		// compensates so legend items are spaced correctly in rendered output.
-		TextWidthFactor: 3.0,
 	}
 }
 
@@ -633,12 +589,6 @@ func (l *Legend) SetItems(items []LegendItem) *Legend {
 	return l
 }
 
-// AddItem adds a legend item.
-func (l *Legend) AddItem(label string, color Color) *Legend {
-	l.items = append(l.items, LegendItem{Label: label, Color: color})
-	return l
-}
-
 // Draw draws the legend within the specified bounds.
 func (l *Legend) Draw(bounds Rect) *Legend {
 	if len(l.items) == 0 {
@@ -688,10 +638,7 @@ func (l *Legend) Draw(bounds Rect) *Legend {
 	// Calculate item dimensions with optional text width safety factor.
 	// The factor accounts for rendering engines (LibreOffice) that display
 	// SVG text wider than the canvas library's font metrics predict.
-	twf := l.config.TextWidthFactor
-	if twf <= 0 {
-		twf = 1.0
-	}
+	twf := legendTextWidthFactor
 	itemWidths := make([]float64, len(l.items))
 	for i, item := range l.items {
 		textWidth, _ := b.MeasureText(item.Label)
@@ -1054,10 +1001,7 @@ func (l *Legend) Height(maxWidth float64) float64 {
 
 	b.SetFontSize(fontSize)
 
-	twf := l.config.TextWidthFactor
-	if twf <= 0 {
-		twf = 1.0
-	}
+	twf := legendTextWidthFactor
 
 	rowHeight := math.Max(l.config.MarkerSize, fontSize)
 
@@ -1139,10 +1083,7 @@ func (l *Legend) Width() float64 {
 
 	b.SetFontSize(fontSize)
 
-	twf := l.config.TextWidthFactor
-	if twf <= 0 {
-		twf = 1.0
-	}
+	twf := legendTextWidthFactor
 
 	switch l.config.Layout {
 	case LegendLayoutVertical:
@@ -1167,196 +1108,4 @@ func (l *Legend) Width() float64 {
 		totalWidth += float64(len(l.items)-1) * l.config.ItemGap
 		return totalWidth + l.config.Padding*2
 	}
-}
-
-// =============================================================================
-// Chart Header Component (combines Title + Legend)
-// =============================================================================
-
-// ChartHeaderConfig holds configuration for chart header block.
-type ChartHeaderConfig struct {
-	// Title configuration.
-	Title TitleConfig
-
-	// Legend configuration.
-	Legend LegendConfig
-
-	// LegendPosition relative to title: "below", "right".
-	LegendPosition string
-
-	// Gap between title and legend.
-	TitleLegendGap float64
-
-	// Padding around the entire header.
-	Padding float64
-}
-
-// DefaultChartHeaderConfig returns default chart header configuration.
-func DefaultChartHeaderConfig() ChartHeaderConfig {
-	return ChartHeaderConfig{
-		Title:          DefaultTitleConfig(),
-		Legend:         DefaultLegendConfig(),
-		LegendPosition: "below",
-		TitleLegendGap: 12,
-		Padding:        8,
-	}
-}
-
-// ChartHeader renders a complete chart header with title and legend.
-type ChartHeader struct {
-	builder *SVGBuilder
-	config  ChartHeaderConfig
-	items   []LegendItem
-}
-
-// NewChartHeader creates a new chart header renderer.
-func NewChartHeader(builder *SVGBuilder, config ChartHeaderConfig) *ChartHeader {
-	return &ChartHeader{
-		builder: builder,
-		config:  config,
-	}
-}
-
-// SetTitle sets the title text.
-func (ch *ChartHeader) SetTitle(text string) *ChartHeader {
-	ch.config.Title.Text = text
-	return ch
-}
-
-// SetSubtitle sets the subtitle text.
-func (ch *ChartHeader) SetSubtitle(text string) *ChartHeader {
-	ch.config.Title.Subtitle = text
-	return ch
-}
-
-// SetLegendItems sets the legend items.
-func (ch *ChartHeader) SetLegendItems(items []LegendItem) *ChartHeader {
-	ch.items = items
-	return ch
-}
-
-// AddLegendItem adds a legend item.
-func (ch *ChartHeader) AddLegendItem(label string, color Color) *ChartHeader {
-	ch.items = append(ch.items, LegendItem{Label: label, Color: color})
-	return ch
-}
-
-// Draw draws the chart header within the specified bounds.
-func (ch *ChartHeader) Draw(bounds Rect) *ChartHeader {
-	contentBounds := bounds.Inset(ch.config.Padding, ch.config.Padding, ch.config.Padding, ch.config.Padding)
-
-	hasTitle := ch.config.Title.Text != ""
-	hasLegend := len(ch.items) > 0
-
-	if !hasTitle && !hasLegend {
-		return ch
-	}
-
-	if ch.config.LegendPosition == "right" {
-		// Side-by-side layout
-		if hasTitle {
-			title := NewTitle(ch.builder, ch.config.Title)
-			titleHeight := title.Height()
-			titleBounds := Rect{
-				X: contentBounds.X,
-				Y: contentBounds.Y,
-				W: contentBounds.W * 0.6,
-				H: titleHeight,
-			}
-			title.Draw(titleBounds)
-
-			if hasLegend {
-				legend := NewLegend(ch.builder, ch.config.Legend)
-				legend.SetItems(ch.items)
-				legendBounds := Rect{
-					X: contentBounds.X + contentBounds.W*0.6 + ch.config.TitleLegendGap,
-					Y: contentBounds.Y,
-					W: contentBounds.W*0.4 - ch.config.TitleLegendGap,
-					H: titleHeight,
-				}
-				legend.Draw(legendBounds)
-			}
-		} else if hasLegend {
-			legend := NewLegend(ch.builder, ch.config.Legend)
-			legend.SetItems(ch.items)
-			legend.Draw(contentBounds)
-		}
-	} else {
-		// Stacked layout (default: "below")
-		currentY := contentBounds.Y
-
-		if hasTitle {
-			title := NewTitle(ch.builder, ch.config.Title)
-			titleHeight := title.Height()
-			titleBounds := Rect{
-				X: contentBounds.X,
-				Y: currentY,
-				W: contentBounds.W,
-				H: titleHeight,
-			}
-			title.Draw(titleBounds)
-			currentY += titleHeight + ch.config.TitleLegendGap
-		}
-
-		if hasLegend {
-			legend := NewLegend(ch.builder, ch.config.Legend)
-			legend.SetItems(ch.items)
-			legendHeight := legend.Height(contentBounds.W)
-			legendBounds := Rect{
-				X: contentBounds.X,
-				Y: currentY,
-				W: contentBounds.W,
-				H: legendHeight,
-			}
-			legend.Draw(legendBounds)
-		}
-	}
-
-	return ch
-}
-
-// Height returns the total height needed for the chart header.
-func (ch *ChartHeader) Height(maxWidth float64) float64 {
-	contentWidth := maxWidth - ch.config.Padding*2
-
-	hasTitle := ch.config.Title.Text != ""
-	hasLegend := len(ch.items) > 0
-
-	if !hasTitle && !hasLegend {
-		return 0
-	}
-
-	var height float64
-
-	if ch.config.LegendPosition == "right" {
-		// Side-by-side: height is max of title and legend
-		if hasTitle {
-			title := NewTitle(ch.builder, ch.config.Title)
-			height = title.Height()
-		}
-		if hasLegend {
-			legend := NewLegend(ch.builder, ch.config.Legend)
-			legend.SetItems(ch.items)
-			legendHeight := legend.Height(contentWidth * 0.4)
-			if legendHeight > height {
-				height = legendHeight
-			}
-		}
-	} else {
-		// Stacked: height is sum
-		if hasTitle {
-			title := NewTitle(ch.builder, ch.config.Title)
-			height += title.Height()
-		}
-		if hasLegend {
-			if hasTitle {
-				height += ch.config.TitleLegendGap
-			}
-			legend := NewLegend(ch.builder, ch.config.Legend)
-			legend.SetItems(ch.items)
-			height += legend.Height(contentWidth)
-		}
-	}
-
-	return height + ch.config.Padding*2
 }

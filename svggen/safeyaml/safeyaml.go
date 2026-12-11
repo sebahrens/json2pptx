@@ -174,11 +174,6 @@ func ValidateSize(data []byte, maxSize int) error {
 	return nil
 }
 
-// ValidateSizeString checks if a YAML string size is within limits.
-func ValidateSizeString(s string, maxSize int) error {
-	return ValidateSize([]byte(s), maxSize)
-}
-
 // ExtractMapKeyOrder parses YAML and returns the ordered keys of the map
 // at the given top-level field name. This preserves the source document
 // ordering that is lost when unmarshaling to map[string]interface{}.

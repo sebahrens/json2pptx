@@ -1,0 +1,46 @@
+{
+  "description": "Mirrored nonnegative bars: 2–12 shared categories, left/right named series with aligned values, and one common magnitude scale.",
+  "minimal": {
+    "categories": [
+      "A",
+      "B"
+    ],
+    "left": {
+      "name": "Before",
+      "values": [
+        10,
+        20
+      ]
+    },
+    "right": {
+      "name": "After",
+      "values": [
+        15,
+        25
+      ]
+    }
+  },
+  "realistic": {
+    "categories": [
+      "North",
+      "South",
+      "West"
+    ],
+    "left": {
+      "name": "Before",
+      "values": [
+        20,
+        40,
+        30
+      ]
+    },
+    "right": {
+      "name": "After",
+      "values": [
+        30,
+        45,
+        40
+      ]
+    }
+  }
+}

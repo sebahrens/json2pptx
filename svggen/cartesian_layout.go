@@ -116,27 +116,15 @@ func ComputeCartesianLayout(config ChartConfig, style *StyleGuide, title, subtit
 	}
 }
 
-// RefineLegendHeight recomputes the legend height using the actual presentation
-// legend config and series names, then adjusts the plotArea and legendHeight if
-// the real height exceeds the initial estimate. This prevents multi-row legends
-// (caused by large PresentationLegendConfig fonts and TextWidthFactor) from
-// being clipped by the SVG viewBox.
+// RefineLegendHeightForced recomputes the legend height using the actual
+// presentation legend config and series names, then adjusts the plotArea and
+// legendHeight if the real height exceeds the initial estimate. This prevents
+// multi-row legends (caused by large PresentationLegendConfig fonts and
+// legendTextWidthFactor) from being clipped by the SVG viewBox.
 //
-// Single-series charts are skipped by default since they don't render a
-// legend. Callers that have opted into a single-series legend via
-// ChartConfig.ForceLegendSingleSeries should use RefineLegendHeightForced.
-func RefineLegendHeight(b *SVGBuilder, style *StyleGuide, series []ChartSeries, plotArea *Rect, legendHeight *float64) {
-	refineLegendHeight(b, style, series, plotArea, legendHeight, false)
-}
-
-// RefineLegendHeightForced is the force-aware variant of RefineLegendHeight.
-// When force is true, the single-series early return is skipped so the
-// legend height reflects the real measurement even with one series.
+// Single-series charts are skipped unless force is true (callers that opted
+// into a single-series legend via ChartConfig.ForceLegendSingleSeries).
 func RefineLegendHeightForced(b *SVGBuilder, style *StyleGuide, series []ChartSeries, plotArea *Rect, legendHeight *float64, force bool) {
-	refineLegendHeight(b, style, series, plotArea, legendHeight, force)
-}
-
-func refineLegendHeight(b *SVGBuilder, style *StyleGuide, series []ChartSeries, plotArea *Rect, legendHeight *float64, force bool) {
 	if len(series) <= 1 && !force {
 		return
 	}
@@ -431,25 +419,6 @@ func EnsureYAxisFits(b *SVGBuilder, config *ChartConfig, domainMin, domainMax fl
 // =============================================================================
 // Shared Label Step Computation
 // =============================================================================
-
-// ComputeLabelStep determines how many x-axis labels to skip for dense
-// categorical charts. Returns 1 (show all), 2 (every other), etc.
-// Always show first and last labels.
-//
-// This replaces the duplicated label-thinning logic in BarChart.Draw and
-// WaterfallChart.Draw.
-func ComputeLabelStep(numCategories int) int {
-	switch {
-	case numCategories >= 25:
-		return (numCategories + 7) / 8 // ~8 labels max
-	case numCategories >= 20:
-		return (numCategories + 9) / 10 // ~10 labels max
-	case numCategories >= 15:
-		return 2
-	default:
-		return 1
-	}
-}
 
 // =============================================================================
 // Adaptive X-Axis Label Layout

@@ -1,0 +1,67 @@
+{
+  "description": "Variable-width composition: 2–8 positive-width segments, each with the same 2–6 ordered part names and nonnegative values normalized to 100% height.",
+  "minimal": {
+    "segments": [
+      {
+        "name": "A",
+        "parts": [
+          {
+            "name": "X",
+            "value": 6
+          },
+          {
+            "name": "Y",
+            "value": 4
+          }
+        ],
+        "width": 1
+      },
+      {
+        "name": "B",
+        "parts": [
+          {
+            "name": "X",
+            "value": 4
+          },
+          {
+            "name": "Y",
+            "value": 6
+          }
+        ],
+        "width": 1
+      }
+    ]
+  },
+  "realistic": {
+    "segments": [
+      {
+        "name": "Enterprise",
+        "parts": [
+          {
+            "name": "Product",
+            "value": 60
+          },
+          {
+            "name": "Service",
+            "value": 40
+          }
+        ],
+        "width": 60
+      },
+      {
+        "name": "SMB",
+        "parts": [
+          {
+            "name": "Product",
+            "value": 40
+          },
+          {
+            "name": "Service",
+            "value": 60
+          }
+        ],
+        "width": 40
+      }
+    ]
+  }
+}

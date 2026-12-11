@@ -9,7 +9,7 @@ import "math"
 // accent to one colour (go-slide-creator-7if28): mixing toward white in linear
 // light instead pulls a saturated orange to salmon pink.
 func (c Color) Tint(keep float64) Color {
-	keep = math.Max(0, math.Min(1, keep))
+	keep = clampF(keep, 0, 1)
 	h, s, l := rgbToHSL(c.R, c.G, c.B)
 	r, g, b := hslToRGB(h, s, math.Min(1, l*keep+(1-keep)))
 	return Color{R: r, G: g, B: b, A: c.A}
@@ -18,7 +18,7 @@ func (c Color) Tint(keep float64) Color {
 // Shade darkens the colour on HSL lightness (OOXML lumMod alone),
 // L' = keep·L, hue and saturation unchanged.
 func (c Color) Shade(keep float64) Color {
-	keep = math.Max(0, math.Min(1, keep))
+	keep = clampF(keep, 0, 1)
 	h, s, l := rgbToHSL(c.R, c.G, c.B)
 	r, g, b := hslToRGB(h, s, l*keep)
 	return Color{R: r, G: g, B: b, A: c.A}

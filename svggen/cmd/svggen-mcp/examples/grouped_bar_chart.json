@@ -1,0 +1,53 @@
+{
+  "description": "Grouped (clustered) bar chart with categories and side-by-side series.",
+  "minimal": {
+    "categories": [
+      "A",
+      "B"
+    ],
+    "series": [
+      {
+        "name": "S1",
+        "values": [
+          10,
+          20
+        ]
+      },
+      {
+        "name": "S2",
+        "values": [
+          15,
+          25
+        ]
+      }
+    ]
+  },
+  "realistic": {
+    "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "series": [
+      {
+        "name": "Plan",
+        "values": [
+          100,
+          150,
+          120,
+          180
+        ]
+      },
+      {
+        "name": "Actual",
+        "values": [
+          95,
+          160,
+          130,
+          175
+        ]
+      }
+    ]
+  }
+}

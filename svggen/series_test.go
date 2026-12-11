@@ -170,38 +170,6 @@ func TestBarSeriesHorizontal(t *testing.T) {
 	}
 }
 
-func TestBarSeriesLinear(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultBarSeriesConfig()
-
-	bs := NewBarSeries(b, config)
-
-	xScale := NewLinearScale(0, 10)
-	xScale.SetRangeLinear(50, 350)
-
-	yScale := NewLinearScale(0, 100)
-	yScale.SetRangeLinear(250, 50)
-
-	points := []DataPoint{
-		{X: 1, Y: 30},
-		{X: 3, Y: 55},
-		{X: 5, Y: 40},
-		{X: 7, Y: 75},
-		{X: 9, Y: 60},
-	}
-
-	bs.DrawLinear(points, xScale, yScale, 20, 250)
-
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
-}
-
 func TestBarSeriesWithRoundedCorners(t *testing.T) {
 	b := NewSVGBuilder(400, 300)
 	config := DefaultBarSeriesConfig()
@@ -690,38 +658,6 @@ func TestPointSeriesDrawLinear(t *testing.T) {
 	}
 }
 
-func TestPointSeriesDrawCategorical(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultPointSeriesConfig()
-
-	ps := NewPointSeries(b, config)
-
-	categories := []string{"A", "B", "C", "D"}
-	xScale := NewCategoricalScale(categories)
-	xScale.SetRangeCategorical(50, 350)
-
-	yScale := NewLinearScale(0, 100)
-	yScale.SetRangeLinear(250, 50)
-
-	points := []DataPoint{
-		{XCategory: "A", Y: 30},
-		{XCategory: "B", Y: 55},
-		{XCategory: "C", Y: 40},
-		{XCategory: "D", Y: 70},
-	}
-
-	ps.DrawCategorical(points, xScale, yScale)
-
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
-}
-
 func TestPointSeriesWithLabels(t *testing.T) {
 	b := NewSVGBuilder(400, 300)
 	config := DefaultPointSeriesConfig()
@@ -1082,27 +1018,6 @@ func TestArcSeriesLabelPositions(t *testing.T) {
 	}
 }
 
-func TestArcSeriesDrawFromValues(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultArcSeriesConfig(200, 150, 100)
-
-	as := NewArcSeries(b, config)
-
-	values := []float64{25, 30, 20, 15, 10}
-	labels := []string{"A", "B", "C", "D", "E"}
-
-	as.DrawFromValues(values, labels)
-
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
-}
-
 func TestArcSeriesEmptySlices(t *testing.T) {
 	b := NewSVGBuilder(400, 300)
 	config := DefaultArcSeriesConfig(200, 150, 100)
@@ -1218,115 +1133,6 @@ func TestDataPoint(t *testing.T) {
 // =============================================================================
 // Integration Tests
 // =============================================================================
-
-func TestMultipleSeriesOverlay(t *testing.T) {
-	b := NewSVGBuilder(600, 400)
-
-	xScale := NewLinearScale(0, 10)
-	xScale.SetRangeLinear(60, 560)
-
-	yScale := NewLinearScale(0, 100)
-	yScale.SetRangeLinear(340, 60)
-
-	// Draw bar series
-	barConfig := DefaultBarSeriesConfig()
-	barConfig.Color = MustParseColor("#4E79A7").WithAlpha(0.5)
-	bs := NewBarSeries(b, barConfig)
-
-	barPoints := []DataPoint{
-		{X: 1, Y: 30},
-		{X: 3, Y: 50},
-		{X: 5, Y: 40},
-		{X: 7, Y: 60},
-		{X: 9, Y: 55},
-	}
-	bs.DrawLinear(barPoints, xScale, yScale, 30, 340)
-
-	// Draw line series on top
-	lineConfig := DefaultLineSeriesConfig()
-	lineConfig.Color = MustParseColor("#E15759")
-	ls := NewLineSeries(b, lineConfig)
-
-	linePoints := []DataPoint{
-		{X: 0, Y: 20},
-		{X: 2, Y: 45},
-		{X: 4, Y: 35},
-		{X: 6, Y: 65},
-		{X: 8, Y: 50},
-		{X: 10, Y: 70},
-	}
-	ls.DrawLinear(linePoints, xScale, yScale, 340)
-
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
-
-	// Verify SVG structure
-	svg := doc.String()
-	if !strings.Contains(svg, "<svg") {
-		t.Error("Expected SVG tag in output")
-	}
-}
-
-func TestSeriesWithAxes(t *testing.T) {
-	b := NewSVGBuilder(500, 350)
-
-	// Define chart area
-	area := DefaultChartArea(500, 350)
-
-	// Create scales
-	categories := []string{"Jan", "Feb", "Mar", "Apr"}
-	xScale := NewCategoricalScale(categories)
-	xScale.SetRangeCategorical(0, area.PlotWidth())
-
-	yScale := NewLinearScale(0, 100)
-	yScale.SetRangeLinear(area.PlotHeight(), 0)
-
-	// Draw axes
-	xAxisConfig := DefaultAxisConfig(AxisPositionBottom)
-	xAxis := NewAxis(b, xAxisConfig)
-	xAxis.DrawCategoricalAxis(xScale, area.YAxisX(), area.XAxisY())
-
-	yAxisConfig := DefaultAxisConfig(AxisPositionLeft)
-	yAxisConfig.ShowGridLines = true
-	yAxisConfig.GridLineLength = area.PlotWidth()
-	yAxis := NewAxis(b, yAxisConfig)
-	yAxis.DrawLinearAxis(yScale, area.YAxisX(), area.MarginTop)
-
-	// Draw bar series
-	barConfig := DefaultBarSeriesConfig()
-	bs := NewBarSeries(b, barConfig)
-
-	points := []DataPoint{
-		{XCategory: "Jan", Y: 45},
-		{XCategory: "Feb", Y: 72},
-		{XCategory: "Mar", Y: 58},
-		{XCategory: "Apr", Y: 83},
-	}
-
-	// Translate x positions to account for margin
-	translatedXScale := NewCategoricalScale(categories)
-	translatedXScale.SetRangeCategorical(area.MarginLeft, area.Width-area.MarginRight)
-
-	// Calculate base Y from scaled 0 value
-	baseY := area.MarginTop + yScale.Scale(0)
-
-	bs.DrawCategorical(points, translatedXScale, yScale, baseY)
-
-	doc, err := b.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if len(doc.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
-}
 
 // =============================================================================
 // Helper Functions

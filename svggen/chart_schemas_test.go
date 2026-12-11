@@ -6,6 +6,20 @@ import (
 	"testing"
 )
 
+// TestDataLabelsShowOnIsNotAdvertised pins go-slide-creator-ixofm: data_labels
+// had a show_on enum that no renderer honoured, so an agent setting "last" got
+// every label. The key is gone from the schema.
+func TestDataLabelsShowOnIsNotAdvertised(t *testing.T) {
+	d := &BarChartDiagram{NewBaseDiagram("bar_chart")}
+	labels := d.DataSchema().Properties["data_labels"]
+	if labels == nil {
+		t.Fatal("bar_chart schema has no data_labels")
+	}
+	if _, ok := labels.Properties["show_on"]; ok {
+		t.Error("data_labels advertises show_on, which no renderer honours")
+	}
+}
+
 // TestChartSchemaUnknownFieldRejection verifies that charts with DataSchema
 // implementations reject unknown fields with UNKNOWN_FIELD errors.
 func TestChartSchemaUnknownFieldRejection(t *testing.T) {

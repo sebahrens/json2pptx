@@ -1,4 +1,4 @@
-package svggen
+package core
 
 import (
 	"math"
@@ -56,7 +56,7 @@ func TestClampDataValues(t *testing.T) {
 		},
 	}
 
-	clampDataValues(data)
+	ClampDataValues(data)
 
 	// Check top-level values
 	if v := data["normal"].(float64); v != 42.0 {
@@ -111,7 +111,7 @@ func TestClampDataValuesWithFindings_NoFindings(t *testing.T) {
 		},
 	}
 
-	findings := clampDataValuesWithFindings(data)
+	findings := ClampDataValuesWithFindings(data)
 	if len(findings) != 0 {
 		t.Errorf("expected 0 findings for clean data, got %d", len(findings))
 	}
@@ -137,7 +137,7 @@ func TestClampDataValuesWithFindings_EmitsFindings(t *testing.T) {
 		},
 	}
 
-	findings := clampDataValuesWithFindings(data)
+	findings := ClampDataValuesWithFindings(data)
 
 	// Should emit findings for: nan, posinf, neginf, huge, nested.deep_nan, list[0]
 	if len(findings) != 6 {
@@ -190,7 +190,7 @@ func TestClampDataValuesWithFindings_FieldPaths(t *testing.T) {
 		},
 	}
 
-	findings := clampDataValuesWithFindings(data)
+	findings := ClampDataValuesWithFindings(data)
 	if len(findings) != 2 {
 		t.Fatalf("expected 2 findings, got %d", len(findings))
 	}

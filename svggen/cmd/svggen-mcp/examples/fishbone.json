@@ -1,0 +1,46 @@
+{
+  "description": "Fishbone (Ishikawa) cause-and-effect diagram.",
+  "minimal": {
+    "categories": [
+      {
+        "causes": [
+          "Cause"
+        ],
+        "name": "Cat1"
+      }
+    ],
+    "effect": "Effect"
+  },
+  "realistic": {
+    "categories": [
+      {
+        "causes": [
+          "Training",
+          "Staffing"
+        ],
+        "name": "People"
+      },
+      {
+        "causes": [
+          "Bottleneck",
+          "Handoffs"
+        ],
+        "name": "Process"
+      },
+      {
+        "causes": [
+          "Downtime",
+          "Legacy systems"
+        ],
+        "name": "Technology"
+      },
+      {
+        "causes": [
+          "Supply gaps"
+        ],
+        "name": "Materials"
+      }
+    ],
+    "effect": "Production Delays"
+  }
+}

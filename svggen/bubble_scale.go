@@ -60,6 +60,3 @@ func (s *BubbleSizeScale) Diameter(v float64) float64 {
 	d := s.maxDiameter * math.Sqrt(math.Min(v, s.maxValue)/s.maxValue)
 	return math.Max(d, s.minDiameter)
 }
-
-// MaxValue is the size value drawn at the maximum diameter.
-func (s *BubbleSizeScale) MaxValue() float64 { return s.maxValue }

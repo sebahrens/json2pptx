@@ -158,7 +158,7 @@ func (s *LinearScale) Scale(value float64) float64 {
 
 	// Apply clamping if enabled
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	// Interpolate to range
@@ -177,7 +177,7 @@ func (s *LinearScale) Invert(value float64) float64 {
 
 	// Apply clamping if enabled
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	// Interpolate to domain
@@ -321,22 +321,22 @@ func (s *CategoricalScale) SetRangeCategorical(min, max float64) *CategoricalSca
 
 // PaddingInner sets the inner padding between bands (0-1).
 func (s *CategoricalScale) PaddingInner(padding float64) *CategoricalScale {
-	s.paddingInner = clamp01(padding)
+	s.paddingInner = clampF(padding, 0, 1)
 	s.recalculate()
 	return s
 }
 
 // PaddingOuter sets the outer padding at range edges (0-1).
 func (s *CategoricalScale) PaddingOuter(padding float64) *CategoricalScale {
-	s.paddingOuter = clamp01(padding)
+	s.paddingOuter = clampF(padding, 0, 1)
 	s.recalculate()
 	return s
 }
 
 // Padding sets both inner and outer padding.
 func (s *CategoricalScale) Padding(inner, outer float64) *CategoricalScale {
-	s.paddingInner = clamp01(inner)
-	s.paddingOuter = clamp01(outer)
+	s.paddingInner = clampF(inner, 0, 1)
+	s.paddingOuter = clampF(outer, 0, 1)
 	s.recalculate()
 	return s
 }
@@ -507,17 +507,6 @@ func niceStep(step float64) float64 {
 	return result
 }
 
-// clamp01 clamps a value to the range [0, 1].
-func clamp01(v float64) float64 {
-	if v < 0 {
-		return 0
-	}
-	if v > 1 {
-		return 1
-	}
-	return v
-}
-
 // =============================================================================
 // Log Scale
 // =============================================================================
@@ -608,7 +597,7 @@ func (s *LogScale) Scale(value float64) float64 {
 	t := (math.Log10(value) - logMin) / (logMax - logMin)
 
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	return s.rangeMin + t*(s.rangeMax-s.rangeMin)
@@ -625,7 +614,7 @@ func (s *LogScale) Invert(value float64) float64 {
 
 	t := (value - s.rangeMin) / (s.rangeMax - s.rangeMin)
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	logVal := logMin + t*(logMax-logMin)
@@ -794,64 +783,6 @@ func trimTrailingZero(s string) string {
 // Scale Utilities
 // =============================================================================
 
-// ExtendDomain extends a domain to include the specified value.
-func ExtendDomain(domainMin, domainMax, value float64) (float64, float64) {
-	if value < domainMin {
-		domainMin = value
-	}
-	if value > domainMax {
-		domainMax = value
-	}
-	return domainMin, domainMax
-}
-
-// DomainFromValues creates a domain from a slice of values.
-func DomainFromValues(values []float64) (min, max float64) {
-	if len(values) == 0 {
-		return 0, 0
-	}
-
-	min = values[0]
-	max = values[0]
-
-	for _, v := range values[1:] {
-		if v < min {
-			min = v
-		}
-		if v > max {
-			max = v
-		}
-	}
-
-	return min, max
-}
-
-// DomainWithMargin extends a domain by a percentage margin.
-func DomainWithMargin(min, max, margin float64) (float64, float64) {
-	span := max - min
-	if span == 0 {
-		// Handle zero span
-		if min == 0 {
-			return -1, 1
-		}
-		span = math.Abs(min) * 0.1
-	}
-
-	padding := span * margin
-	return min - padding, max + padding
-}
-
-// DomainIncludeZero extends a domain to include zero if not already included.
-func DomainIncludeZero(min, max float64) (float64, float64) {
-	if min > 0 {
-		min = 0
-	}
-	if max < 0 {
-		max = 0
-	}
-	return min, max
-}
-
 // =============================================================================
 // Time Scale
 // =============================================================================
@@ -923,20 +854,6 @@ func NewTimeScale(domainMin, domainMax int64) *TimeScale {
 	}
 }
 
-// NewTimeScaleFromStrings creates a time scale by parsing ISO8601 date strings.
-// Supported formats: "2006-01-02", "2006-01-02T15:04:05", "2006-01-02T15:04:05Z07:00"
-func NewTimeScaleFromStrings(minStr, maxStr string) (*TimeScale, error) {
-	minTime, err := ParseTimeString(minStr)
-	if err != nil {
-		return nil, fmt.Errorf("parsing domain min: %w", err)
-	}
-	maxTime, err := ParseTimeString(maxStr)
-	if err != nil {
-		return nil, fmt.Errorf("parsing domain max: %w", err)
-	}
-	return NewTimeScale(minTime, maxTime), nil
-}
-
 // Domain returns the input domain bounds as Unix timestamps.
 func (s *TimeScale) Domain() (min, max any) {
 	return s.domainMin, s.domainMax
@@ -997,7 +914,7 @@ func (s *TimeScale) Scale(timestamp int64) float64 {
 
 	// Apply clamping if enabled
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	// Interpolate to range
@@ -1016,7 +933,7 @@ func (s *TimeScale) Invert(value float64) int64 {
 
 	// Apply clamping if enabled
 	if s.clamp {
-		t = clamp01(t)
+		t = clampF(t, 0, 1)
 	}
 
 	// Interpolate to domain
@@ -1309,27 +1226,6 @@ func parseUnixTimestamp(s string) (int64, error) {
 func FormatUnixTime(ts int64, format string) string {
 	t := unixToTime(ts)
 	return formatTime(t, format)
-}
-
-// DomainFromTimestamps creates a domain from a slice of Unix timestamps.
-func DomainFromTimestamps(timestamps []int64) (min, max int64) {
-	if len(timestamps) == 0 {
-		return 0, 0
-	}
-
-	min = timestamps[0]
-	max = timestamps[0]
-
-	for _, ts := range timestamps[1:] {
-		if ts < min {
-			min = ts
-		}
-		if ts > max {
-			max = ts
-		}
-	}
-
-	return min, max
 }
 
 // ParseTimeStrings parses a slice of time strings into Unix timestamps.
