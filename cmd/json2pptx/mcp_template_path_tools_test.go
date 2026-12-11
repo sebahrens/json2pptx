@@ -29,7 +29,7 @@ func byoSpec(slide map[string]any) map[string]any {
 // and budgeted before the render.
 func TestDeckSpecToolsAcceptTemplatePath(t *testing.T) {
 	repoRoot, _ := filepath.Abs("../..")
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	title := map[string]any{"kind": "title", "title": "Bring your own template review", "subtitle": "Native four by three layout"}
 
 	vres := mustCall(t, mc.handleValidateDeckSpec, map[string]any{
@@ -107,7 +107,7 @@ func TestTemplateToolsDeclareTemplatePath(t *testing.T) {
 // guarded template_path, so the validate that follows measures on the file.
 func TestRenderCompileFailureKeepsTemplatePath(t *testing.T) {
 	repoRoot, _ := filepath.Abs("../..")
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	bad := map[string]any{"kind": "title", "title": "Bring your own template review", "no_such_field": "x"}
 	first := renderDeckSpecCall(t, mc, map[string]any{
 		"spec": byoSpec(bad), "template_path": byoFixture, "base_dir": repoRoot,
@@ -169,7 +169,7 @@ func TestChangedSlidesAfterBoundTemplateRebuilt(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "tpl.pptx"), src, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	title := map[string]any{"kind": "title", "title": "Bring your own template review", "subtitle": "Native"}
 	first := renderDeckSpecCall(t, mc, map[string]any{
 		"spec": byoSpec(title), "template_path": "tpl.pptx", "base_dir": dir, "output_filename": "a.pptx",
@@ -207,7 +207,7 @@ var templatePathExceptions = map[string]string{
 // go-slide-creator-vobk1: every MCP tool that takes template also takes
 // template_path (with base_dir to resolve it), or is on the justified list.
 func TestEveryTemplateToolTakesTemplatePath(t *testing.T) {
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll)
 	_, tools := listToolsOverWire(t, s)
 	seen := map[string]bool{}
 	for _, tool := range tools {
