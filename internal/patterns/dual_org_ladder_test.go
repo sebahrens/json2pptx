@@ -150,10 +150,7 @@ func TestDualOrgLadder_Validate_CellOverrideOutOfRange(t *testing.T) {
 func TestDualOrgLadder_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -187,10 +184,7 @@ func TestDualOrgLadder_Expand_BoundaryRowCounts(t *testing.T) {
 func TestDualOrgLadder_Expand_HeaderCellsUseAccentFill(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(3)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	header := grid.Rows[0]
 	if !strings.Contains(string(header.Cells[0].Shape.Fill), "accent1") {
 		t.Errorf("left header fill should default to accent1, got %q", string(header.Cells[0].Shape.Fill))
@@ -218,10 +212,7 @@ func TestDualOrgLadder_Expand_HeaderCellsUseAccentFill(t *testing.T) {
 func TestDualOrgLadder_Expand_AuthoredAccentBWins(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(3)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{AccentB: "accent4", Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{AccentB: "accent4", Style: "tiles"})
 	if got := string(grid.Rows[0].Cells[1].Shape.Fill); got != `"accent4"` {
 		t.Errorf("right header fill = %q, want the authored accent4 verbatim", got)
 	}
@@ -230,10 +221,7 @@ func TestDualOrgLadder_Expand_AuthoredAccentBWins(t *testing.T) {
 func TestDualOrgLadder_Expand_HeaderTextIsWhiteAndBold(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(2)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	var obj struct {
 		Paragraphs []struct {
 			Content string `json:"content"`
@@ -263,10 +251,7 @@ func TestDualOrgLadder_Expand_HeaderTextIsWhiteAndBold(t *testing.T) {
 func TestDualOrgLadder_Expand_BodyCellsAreTintedNotOutlined(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(2)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	body := grid.Rows[1]
 	for i, cell := range body.Cells {
 		if got := string(cell.Shape.Fill); got != neutral4JSON {
@@ -281,10 +266,7 @@ func TestDualOrgLadder_Expand_BodyCellsAreTintedNotOutlined(t *testing.T) {
 func TestDualOrgLadder_Expand_ConnectorsDefaultOn(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(3)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	// Header row should NOT have a connector — only body rows.
 	if grid.Rows[0].Connector != nil {
 		t.Error("header row should not have a connector")
@@ -308,10 +290,7 @@ func TestDualOrgLadder_Expand_ConnectorsExplicitlyDisabled(t *testing.T) {
 	v := validDualOrgLadderValues(3)
 	off := false
 	v.ShowConnectors = &off
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	for i := 1; i < len(grid.Rows); i++ {
 		if grid.Rows[i].Connector != nil {
 			t.Errorf("body row %d: expected no connector when show_connectors=false", i)
@@ -323,10 +302,7 @@ func TestDualOrgLadder_Expand_AccentOverrides(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(3)
 	ovr := &DualOrgLadderOverrides{AccentA: "accent4", AccentB: "accent5", Style: "tiles"}
-	grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 	if !strings.Contains(string(grid.Rows[0].Cells[0].Shape.Fill), "accent4") {
 		t.Errorf("left header should use accent4, got %q", string(grid.Rows[0].Cells[0].Shape.Fill))
 	}
