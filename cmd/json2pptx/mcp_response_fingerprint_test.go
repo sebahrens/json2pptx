@@ -5,13 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // fingerprintFromResult extracts the response_fingerprint field from an MCP
@@ -50,11 +48,7 @@ func fingerprintFromResult(t *testing.T, result *mcp.CallToolResult) string {
 // recommend_visual) embed a non-empty response_fingerprint in their success
 // responses.
 func TestResponseFingerprint_PresentInAllFourTools(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	ctx := context.Background()
 
 	deck := mustParseJSON(`{
@@ -304,11 +298,7 @@ func TestFindingsCanonicalOrder_OverflowBudgetAcrossSlides(t *testing.T) {
 // fingerprinted handler twice with identical inputs produces identical
 // fingerprints, which is the cache-key contract.
 func TestResponseFingerprint_DeterministicAcrossCalls(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	ctx := context.Background()
 
 	args := map[string]any{
