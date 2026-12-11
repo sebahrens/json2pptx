@@ -1720,37 +1720,7 @@ func handleShowPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 		return unknownPatternResult(reg, name, true), nil
 	}
 
-	schemaJSON := patterns.SchemaJSON(pat)
-
-	tax := pat.Taxonomy()
-	result := skillPatternFull{
-		SegmentFit:      patterns.SegmentFitFor(pat),
-		Name:            pat.Name(),
-		Description:     pat.Description(),
-		Cells:           "",
-		UseWhen:         pat.UseWhen(),
-		NotWhen:         pat.NotWhen(),
-		Version:         pat.Version(),
-		Schema:          schemaJSON,
-		TextBudgetGuide: computeTextBudgetGuide(pat),
-		ComposesWith:    tax.ComposesWith,
-		RoleOnSlide:     tax.RoleOnSlide,
-		DataVisual:      tax.DataVisual,
-	}
-	result.Cells = pat.CellsHint()
-
-	if cs, ok := pat.(patterns.CalloutSupport); ok {
-		result.SupportsCallout = cs.SupportsCallout()
-		if cs.SupportsCallout() {
-			result.CalloutSchema = patternCalloutSchemaJSON()
-		}
-	}
-
-	if ex, ok := pat.(patterns.Exemplar); ok {
-		result.ExampleValues = ex.ExemplarValues()
-	}
-
-	result.RenderingCapabilities = patternRenderingCapabilities(pat.Name())
+	result := newPatternFull(pat, true)
 
 	return mcpOK(ctx, result)
 }

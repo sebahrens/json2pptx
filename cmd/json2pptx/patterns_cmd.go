@@ -83,32 +83,7 @@ func runPatternsList() error {
 	if *jsonOut {
 		entries := make([]skillPatternCompact, len(all))
 		for i, p := range all {
-			cells := p.CellsHint()
-			var sizeBytes int
-			if ex, ok := p.(patterns.Exemplar); ok {
-				sizeBytes, _ = patterns.CanonicalSizeBytes(p, ex.ExemplarValues())
-			}
-			supportsCallout := false
-			if cs, ok := p.(patterns.CalloutSupport); ok {
-				supportsCallout = cs.SupportsCallout()
-			}
-			tax := p.Taxonomy()
-			entries[i] = skillPatternCompact{
-				SegmentFit:               patterns.SegmentFitFor(p),
-				Name:                     p.Name(),
-				Cells:                    cells,
-				UseWhen:                  p.UseWhen(),
-				NotWhen:                  p.NotWhen(),
-				Category:                 tax.Category,
-				NarrativeRole:            tax.NarrativeRole,
-				PairsWith:                tax.PairsWith,
-				ComposesWith:             tax.ComposesWith,
-				RoleOnSlide:              tax.RoleOnSlide,
-				DensityClass:             tax.DensityClass,
-				AccentWeight:             tax.AccentWeight,
-				SupportsCallout:          supportsCallout,
-				EstimatedPromptSizeBytes: sizeBytes,
-			}
+			entries[i] = newPatternCompact(p, true)
 		}
 		data, err := json.MarshalIndent(entries, "", "  ")
 		if err != nil {
@@ -160,31 +135,7 @@ func runPatternsShow() error {
 	}
 
 	if *jsonOut {
-		schemaJSON := patterns.SchemaJSON(pat)
-		tax := pat.Taxonomy()
-		result := skillPatternFull{
-			SegmentFit:      patterns.SegmentFitFor(pat),
-			Name:            pat.Name(),
-			Description:     pat.Description(),
-			UseWhen:         pat.UseWhen(),
-			NotWhen:         pat.NotWhen(),
-			Version:         pat.Version(),
-			Schema:          schemaJSON,
-			TextBudgetGuide: computeTextBudgetGuide(pat),
-			ComposesWith:    tax.ComposesWith,
-			RoleOnSlide:     tax.RoleOnSlide,
-		}
-		result.Cells = pat.CellsHint()
-		if cs, ok := pat.(patterns.CalloutSupport); ok {
-			result.SupportsCallout = cs.SupportsCallout()
-			if cs.SupportsCallout() {
-				result.CalloutSchema = patternCalloutSchemaJSON()
-			}
-		}
-		if ex, ok := pat.(patterns.Exemplar); ok {
-			result.ExampleValues = ex.ExemplarValues()
-		}
-		result.RenderingCapabilities = patternRenderingCapabilities(pat.Name())
+		result := newPatternFull(pat, true)
 		data, err := json.MarshalIndent(result, "", "  ")
 		if err != nil {
 			return fmt.Errorf("failed to marshal JSON: %w", err)
