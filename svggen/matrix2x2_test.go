@@ -1100,7 +1100,7 @@ func TestMatrix2x2CaptionBandProtectsHeadingFromHighPoint(t *testing.T) {
 
 func TestReserveMatrixCaptionBandDoesNotMoveUnrelatedPoints(t *testing.T) {
 	plot := Rect{X: 0, Y: 0, W: 400, H: 300}
-	bands := [4]placedLabel{{}, {x: 300, y: 20, w: 100, h: 35}}
+	bands := [4]Rect{{}, {X: 300, Y: 20, W: 100, H: 35}}
 	for _, tt := range []struct {
 		name       string
 		x, y       float64
@@ -1126,7 +1126,7 @@ func TestReserveMatrixCaptionBandDoesNotMoveUnrelatedPoints(t *testing.T) {
 		})
 	}
 	if got, status := reserveMatrixCaptionBand(350, 2, 18, Rect{X: 0, Y: 0, W: 400, H: 70},
-		[4]placedLabel{{}, {x: 300, y: 0, w: 100, h: 30}}, 4); status != captionBandNoRoom || got != 2 {
+		[4]Rect{{}, {X: 300, Y: 0, W: 100, H: 30}}, 4); status != captionBandNoRoom || got != 2 {
 		t.Errorf("tiny quadrant must report no room without moving point across divider: y=%.1f status=%d", got, status)
 	}
 }
@@ -1194,7 +1194,7 @@ func TestMatrix2x2PointLabelsFlipInsidePlot(t *testing.T) {
 				t.Fatalf("test label %.1fpx is too wide for plot", width)
 			}
 			box := chart.drawPointLabelAvoiding(tc.x, 250, 12, label, plot, nil, fontSize, 16)
-			if box.x < plot.X || box.x+box.w > plot.X+plot.W {
+			if box.X < plot.X || box.X+box.W > plot.X+plot.W {
 				t.Errorf("point label box %+v escapes plot %+v", box, plot)
 			}
 			doc, err := builder.Render()
@@ -1220,10 +1220,10 @@ func TestMatrix2x2WrappedLabelCollisionBoxStaysInPlot(t *testing.T) {
 	chart := NewMatrix2x2Chart(builder, DefaultMatrix2x2Config(800, 600))
 	box := chart.drawPointLabelAvoiding(plot.X+plot.W/2, 250, 12, label, plot, nil,
 		builder.StyleGuide().Typography.SizeSmall, 16)
-	if box.x < plot.X || box.x+box.w > plot.X+plot.W {
+	if box.X < plot.X || box.X+box.W > plot.X+plot.W {
 		t.Errorf("wrapped label collision box %+v escapes plot %+v", box, plot)
 	}
-	if box.h <= builder.StyleGuide().Typography.SizeSmall*1.3 {
+	if box.H <= builder.StyleGuide().Typography.SizeSmall*1.3 {
 		t.Errorf("long label was not wrapped: %+v", box)
 	}
 }
