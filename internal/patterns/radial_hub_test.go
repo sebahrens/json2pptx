@@ -28,7 +28,7 @@ func rhValues(n int, descriptions bool) *RadialHubValues {
 
 // rhCtx is the themed test context with a content area of w x h points.
 func rhCtx(w, h float64) ExpandContext {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{Width: int64(w * sizingEMUPerPt), Height: int64(h * sizingEMUPerPt)}
 	return ctx
 }
@@ -36,10 +36,7 @@ func rhCtx(w, h float64) ExpandContext {
 // The content areas the layout is checked on: the widest shipped body
 // (p-style), the smallest (abstract), a 50% compose segment and a square
 // nested cell.
-var rhAreas = []struct {
-	name string
-	w, h float64
-}{
+var rhAreas = []contentArea{
 	{"p-style", 899, 360},
 	{"abstract", 687, 294},
 	{"half", 400, 330},
@@ -754,7 +751,7 @@ func TestRadialHub_PostExpandWarnings(t *testing.T) {
 			}
 		}
 	}
-	if w := p.PostExpandWarnings(fullThemeCtx(), p.ExemplarValues(), nil); len(w) != 0 {
+	if w := p.PostExpandWarnings(themeCtx(), p.ExemplarValues(), nil); len(w) != 0 {
 		t.Errorf("exemplar warns: %v", w)
 	}
 
@@ -800,20 +797,20 @@ func TestRadialHub_PostExpandWarnings(t *testing.T) {
 		}
 	})
 
-	if w := p.PostExpandWarnings(fullThemeCtx(), rhValues(2, false), nil); w != nil {
+	if w := p.PostExpandWarnings(themeCtx(), rhValues(2, false), nil); w != nil {
 		t.Errorf("an invalid count warns instead of leaving it to Validate: %v", w)
 	}
 }
 
 func TestRadialHub_ExpandRejectsBadInput(t *testing.T) {
 	p := &radialHub{}
-	if _, err := p.Expand(fullThemeCtx(), rhValues(3, false), nil, nil); err == nil {
+	if _, err := p.Expand(themeCtx(), rhValues(3, false), nil, nil); err == nil {
 		t.Error("3 spokes expanded")
 	}
-	if _, err := p.Expand(fullThemeCtx(), &StateShiftHubValues{}, nil, nil); err == nil {
+	if _, err := p.Expand(themeCtx(), &StateShiftHubValues{}, nil, nil); err == nil {
 		t.Error("foreign values expanded")
 	}
-	if _, err := p.Expand(fullThemeCtx(), rhValues(4, false), &StateShiftHubOverrides{}, nil); err == nil {
+	if _, err := p.Expand(themeCtx(), rhValues(4, false), &StateShiftHubOverrides{}, nil); err == nil {
 		t.Error("foreign overrides expanded")
 	}
 }
