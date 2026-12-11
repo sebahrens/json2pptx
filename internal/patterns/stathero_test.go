@@ -48,10 +48,7 @@ func TestStatHeroSizesToItsCell(t *testing.T) {
 	}
 	sizes := func(ctx ExpandContext) (value, label float64, fits bool) {
 		t.Helper()
-		grid, err := p.Expand(ctx, v, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, v, nil)
 		text := grid.Rows[0].Cells[0].Shape.Text
 		tb, err := shapegrid.ResolveTextInput(text)
 		if err != nil {
@@ -98,20 +95,14 @@ func TestStatHeroSizesToItsCell(t *testing.T) {
 
 	// A figure wider than its cell shrinks rather than breaking mid-number.
 	wide := &StatHeroValues{Value: "€1,234,567", Label: "Savings"}
-	grid, err := p.Expand(cell(220, 300), wide, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, cell(220, 300), wide, nil)
 	tb, _ := shapegrid.ResolveTextInput(grid.Rows[0].Cells[0].Shape.Text)
 	if got := float64(tb.Paragraphs[0].Runs[0].FontSize) / 100; got >= sizeHeroFigurePt || !statHeroValueUnbroken("", wide.Value, got, 220-2*defaultShapeInsetLRPt) {
 		t.Errorf("wide figure in a narrow cell kept %.0fpt", got)
 	}
 
 	// Authored sizes are kept.
-	grid, err = p.Expand(cell(290, 120), v, &StatHeroOverrides{ValueSize: 60}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid = mustExpand(t, p, cell(290, 120), v, &StatHeroOverrides{ValueSize: 60})
 	tb, _ = shapegrid.ResolveTextInput(grid.Rows[0].Cells[0].Shape.Text)
 	if got := tb.Paragraphs[0].Runs[0].FontSize; got != 6000 {
 		t.Errorf("authored value_size 60 became %d (pt×100)", got)
