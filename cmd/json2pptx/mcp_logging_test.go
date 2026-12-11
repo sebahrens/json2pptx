@@ -66,7 +66,7 @@ func loggingNoticeData(t *testing.T, session *loggingTestSession) map[string]any
 }
 
 func TestMCPLoggingSetLevelAndRender(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	srv := newMCPServer(mc)
 	initialized := loggingRPC(t, srv, context.Background(), "initialize", map[string]any{
 		"protocolVersion": mcp.LATEST_PROTOCOL_VERSION,
@@ -125,7 +125,7 @@ func TestMCPLoggingSetLevelAndRender(t *testing.T) {
 }
 
 func TestMCPLoggingSessionIsolationAndFiltering(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	srv := newMCPServer(mc)
 	first := newLoggingTestSession("first")
 	second := newLoggingTestSession("second")
