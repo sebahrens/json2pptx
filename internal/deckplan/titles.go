@@ -13,9 +13,7 @@ const maxDerivedTitleLen = 90
 
 // TitleFromClause turns a brief clause (a routed fact, the deck topic) into a
 // slide title (go-slide-creator-tu35a): sentence-cased, and never cut in the
-// middle of a clause. make_deck used to lower-case nothing and cut every title
-// at 60 runes, shipping "revenue grew 18% YoY to $42M. gross margin expanded
-// to 61..." as a headline. A clause longer than maxDerivedTitleLen stops at
+// middle of a clause. A clause longer than maxDerivedTitleLen stops at
 // its last inner boundary (", ", "; ", " — ", " (") before the limit; one with
 // no such boundary is kept whole up to maxFactLen.
 func TitleFromClause(s string) string {

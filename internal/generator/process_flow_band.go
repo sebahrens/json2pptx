@@ -13,11 +13,8 @@ import (
 // Process flow band — a linear flow as interlocking arrows
 // =============================================================================
 //
-// A process_flow whose steps simply follow one another used to be a row of
-// equal boxes joined by thin accent arrows: every step its own box and the
-// sequence carried by hairlines — the look the process-flow pattern gave up
-// (go-slide-creator-cuq95). The diagram now draws that flow the way the
-// pattern does (go-slide-creator-av25u): the first step is a pentagon and
+// A process_flow whose steps simply follow one another is drawn the way the
+// process-flow pattern draws it (go-slide-creator-av25u): the first step is a pentagon and
 // every later one a chevron whose notch tucks round the point before it, so
 // the row is one band and needs no connector. Steps take the accent's light
 // tint and carry a large numeral over the label; a decision stays a diamond,

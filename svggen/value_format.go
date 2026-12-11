@@ -195,16 +195,11 @@ func chartDataValues(data ChartData) []float64 {
 // ---------------------------------------------------------------------------
 // One formatter per chart (go-slide-creator-e2ck9).
 //
-// The axis and the data labels used to be formatted by different code with
-// different rules. On [1240, 865, 413] the axis printed "1000 / 1200 / 1400"
-// while the bars printed "1,240 / 865 / 413"; past 9999 the axis switched to
-// compact notation ("1.2M") while the labels kept grouping digits. Inside one
-// chart, two number formats.
-//
-// A ValueFormatter is built once per chart from its own values and used by the
-// ticks, the data labels and any in-mark label. Each side's old rule survives as
-// the SHARED rule: compact once the numbers are large, grouped digits with
-// enough decimals to stay distinct otherwise. A ValueFormatSpec from the caller
+// The axis and the data labels must not disagree (axis "1000 / 1200 / 1400"
+// next to bars "1,240 / 865 / 413"). A ValueFormatter is built once per chart
+// from its own values and used by the ticks, the data labels and any in-mark
+// label: compact once the numbers are large, grouped digits with enough
+// decimals to stay distinct otherwise. A ValueFormatSpec from the caller
 // replaces the lot, uniformly — which is what lets an EUR deck get "€1.2M" on
 // both the axis and the bars.
 // ---------------------------------------------------------------------------

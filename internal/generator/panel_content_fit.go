@@ -10,19 +10,12 @@ import (
 
 // Content sizing for native panel groups (go-slide-creator-5smrk).
 //
-// A columns panel group used to give every body rectangle the whole remaining
-// placeholder height, and a stat-card grid used to give every card an equal
-// share of it. One sentence of body text therefore rendered as a bordered box
-// around roughly 80% empty space, and a two-line stat card as a tinted tile
-// three times taller than its own content.
-//
 // These helpers measure the text at the panel's own width and hand back the
 // height the content actually needs plus the y-offset that centres the shrunk
 // group inside the placeholder — the native-shape equivalent of what
 // internal/patterns does with contentCardHeightPt and the default vertical
-// alignment. Centring alone would not have fixed it: the box itself was the
-// wrong size, and centred text inside an oversized outline still reads as an
-// empty box.
+// alignment. Sizing the box to its text matters as much as centring it: a
+// centred sentence inside an oversized outline reads as an empty box.
 
 const (
 	// panelMeasureDefaultFont is the font used to measure panel text when the

@@ -193,11 +193,7 @@ func extractActivityList(data map[string]any, keys ...string) []nativePanelData 
 
 // Laying the chain out from its text (go-slide-creator-6ne1m).
 //
-// The support bars took 40% of the height and the primary chevrons 52%,
-// whatever they held, with the last 8% left empty; activity items were written
-// at 10pt, and a chevron reserved half its tip twice — once in the preset's
-// own text rectangle, once more as a right inset — so a 150pt chevron wrapped
-// its bullets at 70pt. The chain is now sized in this order:
+// The chain is sized from its text, in this order:
 //
 //  1. Width first. A chevron's text takes the preset's text rectangle, with
 //     the uniform margin on both sides and nothing reserved twice.

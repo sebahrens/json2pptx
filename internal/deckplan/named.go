@@ -13,15 +13,10 @@ import (
 
 // Kind-vocabulary routing (go-slide-creator-xbwlt).
 //
-// Four product-only agent journeys discarded plan_deck's deckspec draft: a
-// brief that said "margin bridge", "site photo", "pricing schedule", "heat
-// map" or "team" was routed through the narrative-role defaults, so the bridge
-// became pillars, the photo case a KPI card and the schedule a timeline, while
-// the facts those sentences carried — the bridge columns, the options, the
-// phases — landed in unplaced_facts.
-//
-// A brief sentence that names a slide in the kind catalogue's own vocabulary is
-// now drafted as that kind BEFORE the defaults run: the sentence is the unit
+// A brief sentence that names a slide in the kind catalogue's own vocabulary
+// ("margin bridge", "site photo", "pricing schedule", "heat map", "team") is
+// drafted as that kind BEFORE the narrative-role defaults run, so the facts it
+// carries are placed instead of landing in unplaced_facts: the sentence is the unit
 // (its label before the colon, its list items, its trailing notes), the kind
 // comes from a small cue table, the kind's obvious fields are filled from the
 // items (bridge columns from "A + x − y = B", KPIs from "metric value" items,

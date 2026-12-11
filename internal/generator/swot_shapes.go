@@ -63,11 +63,9 @@ var swotQuadrantColors = [4]struct {
 }
 
 // swotDefaultTint is the template-independent default quadrant: the shared
-// neutral card with an accent title (native_surface_style.go). The quadrants
-// used to take two accent pastels, positive against negative; the polarity is
-// already carried by the four labels and the fixed grid, and the second hue
-// was the one thing separating a SWOT from every pattern on the deck
-// (go-slide-creator-amtkg). swotPolarityColors restores the two-tone look.
+// neutral card with an accent title (native_surface_style.go). The polarity is
+// already carried by the four labels and the fixed grid, so no second hue is
+// needed (go-slide-creator-amtkg); swotPolarityColors gives the two-tone look.
 func swotDefaultTint(int) taxonomyTint { return nativeSurface{}.cardTint(swotHeaderFontSize) }
 
 // swotTonalTints are the default quadrants resolved against a template: tone

@@ -636,9 +636,8 @@ func porterForceWithDefault(forceMap map[porterForceType]porterForceData, ft por
 // in. The column of new entrants, rivalry and substitutes is what a landscape
 // content area is short of: three boxes of header, intensity and three factors
 // at 12pt are 300pt of text and margin, and the shortest shipped content area
-// is 273pt high. The boxes used to be written at 10pt and 9pt and shrunk from
-// there. They are now sized in this order, and the type is the last thing to
-// give:
+// is 273pt high. The boxes are sized in this order, and the type is the last
+// thing to give:
 //
 //  1. Width before height. The boxes above and below rivalry have their rows
 //     to themselves, so on a region wide enough they become bands — header and
@@ -855,10 +854,9 @@ func porterFitBudget(forceMap map[porterForceType]porterForceData, bounds types.
 // one, its intensity line.
 func porterHeaderParagraphs(f porterForceData, isCenter bool, themeColors []types.ThemeColor) []pptx.Paragraph {
 	scheme, lumMod, lumOff := porterForceTint(f, themeColors)
-	// The intensity line used to be painted in the box's own scheme colour on
-	// the box's own tint of it: "Medium (50%)" measured 1.55:1 on the old accent3
-	// tile. Pick it against the fill the reader actually sees, the same way the
-	// heatmap picks its value colour (go-slide-creator-ceodq).
+	// The intensity line is picked against the fill the reader actually sees
+	// (not the box's own scheme colour, which can fall to 1.55:1), the same way
+	// the heatmap picks its value colour (go-slide-creator-ceodq).
 	intensityColor := porterIntensityTextColor(scheme, lumMod, lumOff, themeColors)
 
 	// Header paragraph — bold, left-aligned like every native card title

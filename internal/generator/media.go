@@ -771,9 +771,9 @@ const diagramAspectMismatchThreshold = 0.25
 // drawn: when the spec omits a dimension the renderer derives it from the frame,
 // the SVG adopts the frame aspect, and no mismatch is reported. Only fully
 // explicit DiagramSpec.Width/Height pin an aspect that can diverge from the
-// frame — those are the sole trigger here. Partial or derived sizing that
-// conflicts for natural-aspect diagram types no longer arise: an explicit
-// output box now wins over a diagram's natural aspect (go-slide-creator-rkq0).
+// frame — those are the sole trigger here. An explicit output box wins over a
+// diagram's natural aspect, so partial or derived sizing cannot conflict
+// (go-slide-creator-rkq0).
 //
 // The flagged deviation is the authored aspect vs the post-fit render frame (the
 // actual letterbox/stretch). The finding additionally carries the original cell

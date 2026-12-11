@@ -12,10 +12,7 @@ import (
 // The slide takeaway is the shared takeaway component (patterns.Takeaway*,
 // go-slide-creator-7b5o6): a flush 3pt accent1 bar the full height of the
 // band, and 14pt bold text in the theme's dk1 ink 12pt from the bar,
-// top-anchored. No fill and no stroke. It used to be an accent1 "Lighter 80%"
-// wash framed by a 1pt accent rule carrying hard-coded #1F1F1F text — a
-// peach box on warm templates, and one of four different boxes the engine
-// drew for the same job.
+// top-anchored. No fill and no stroke.
 //
 // Its band rectangle comes from the chrome frame
 // (template.ResolveChromeFrameForTakeaway), which reserves the band the text
