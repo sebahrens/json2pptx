@@ -11,7 +11,6 @@ import (
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
 
@@ -83,11 +82,7 @@ func TestScoreDeckResponseShape(t *testing.T) {
 }
 
 func TestScoreDeckFlagsTitleOnlyContentLayout(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	deck := mustParseJSON(`{"template":"midnight-blue","slides":[{"layout_id":"content","content":[{"placeholder_id":"title","type":"text","text_value":"Market context"}]}]}`)
 	result, err := mc.handleScoreDeck(context.Background(), makeRequest(map[string]any{"presentation": deck}))
 	if err != nil || result.IsError {
@@ -113,11 +108,7 @@ func TestScoreDeckFlagsTitleOnlyContentLayout(t *testing.T) {
 }
 
 func TestScoreDeckRejectsBulletWallsAndTitleOnlyContent(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	longBullets := bodyTooLongBullets()
 	slides := make([]any, 6)
 	for i := range slides {
@@ -169,11 +160,7 @@ func TestScoreDeckRejectsBulletWallsAndTitleOnlyContent(t *testing.T) {
 // points the agent at inspect_slide_images, so callers can't think a stronger
 // gate ran when it didn't.
 func TestScoreDeck_WithHeuristicsModeRejected(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	presentation := map[string]any{
 		"template": "midnight-blue",
@@ -225,11 +212,7 @@ func TestScoreDeck_WithHeuristicsModeRejected(t *testing.T) {
 // value that isn't in the enum surface must produce a structured
 // UNSUPPORTED_MODE error rather than being treated as deterministic.
 func TestScoreDeck_UnknownModeRejected(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	presentation := map[string]any{
 		"template": "midnight-blue",
@@ -273,11 +256,7 @@ func TestScoreDeck_UnknownModeRejected(t *testing.T) {
 // We use 1.5× rather than a stronger ratio to keep the test resilient across
 // hardware while still catching a regression that would render the full deck.
 func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Build a 10-slide deck. Each slide carries a 3×3 shape_grid so the per-
 	// slide render cost is large enough relative to constant deck-setup cost
@@ -407,11 +386,7 @@ func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
 // 9eg0 / "numeric definition of done" contract — agents stop when this is
 // true, so it must always serialize.
 func TestScoreDeck_QualityGateWiredIntoResponse(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	presentation := map[string]any{
 		"template": "midnight-blue",
