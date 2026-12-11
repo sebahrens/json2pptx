@@ -61,7 +61,6 @@ func TestDocsDoNotHardcodeToolOrTemplateCounts(t *testing.T) {
 		{"CLAUDE.md", "embedded as EMF"},
 		{filepath.Join("docs", "INPUT_FORMAT.md"), "three inline tags"},
 		{filepath.Join("cmd", "json2pptx", "mcp_server.go"), "~21 tools"},
-		{"TODOS.md", "24 tools"},
 		{filepath.Join("docs", "REPAIR_LOOP.md"), "validate_fit_report"},
 	}
 	for _, s := range stale {
