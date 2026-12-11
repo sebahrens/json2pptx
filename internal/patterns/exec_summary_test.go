@@ -171,10 +171,7 @@ func TestExecSummary_Validate(t *testing.T) {
 func TestExecSummary_ExpandStructure(t *testing.T) {
 	p := execSummaryPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*ExecSummaryValues)
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
 	// 4 point rows + 3 rules between them + the bottom-line takeaway band.
 	if got := len(grid.Rows); got != 8 {
 		t.Fatalf("rows = %d, want 8", got)
@@ -208,10 +205,7 @@ func TestExecSummary_ExpandStructure(t *testing.T) {
 	assertTakeawayBand(t, band, vals.BottomLine)
 	// takeaway_emphasis "band": one filled cell of this grid spanning every
 	// column (go-slide-creator-3a1rm).
-	filled, err := p.Expand(fullThemeCtx(), vals, &ExecSummaryOverrides{TakeawayEmphasis: TakeawayEmphasisBand}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	filled := mustExpand(t, p, fullThemeCtx(), vals, &ExecSummaryOverrides{TakeawayEmphasis: TakeawayEmphasisBand})
 	assertTakeawayFilledBand(t, fullThemeCtx(), filled.Rows[len(filled.Rows)-1].Cells[0], vals.BottomLine)
 }
 
@@ -222,10 +216,7 @@ func TestExecSummary_ContentSizedHeight(t *testing.T) {
 		{Lead: "Supply is the constraint", Support: "Plants above 95%."},
 		{Lead: "Add a third shift", Support: "Costs $3M."},
 	}}
-	grid, err := p.Expand(fullThemeCtx(), short, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), short, nil)
 	// Every row is capped in points (min == max) so the resolver keeps the
 	// content-sized block and centres it instead of stretching the rows.
 	_, areaH := sizingAreaPt(fullThemeCtx())
@@ -251,10 +242,7 @@ func TestExecSummary_DenseContentStepsDownTypeScale(t *testing.T) {
 	for i := 0; i < 4; i++ {
 		dense.Points = append(dense.Points, ExecSummaryPoint{Lead: strings.Repeat("Lead words ", 8)[:85], Support: long})
 	}
-	grid, err := p.Expand(fullThemeCtx(), dense, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), dense, nil)
 	lead := cellText(t, grid.Rows[0].Cells[1].Shape.Text).Paragraphs[0]
 	if lead.Size >= 17 {
 		t.Errorf("dense content should step the lead size below the 17pt default, got %v", lead.Size)
@@ -275,10 +263,7 @@ func TestExecSummary_OverridesAndAccentModes(t *testing.T) {
 	p := execSummaryPattern(t)
 	vals := &ExecSummaryValues{Points: execPoints(3)}
 	no := false
-	grid, err := p.Expand(fullThemeCtx(), vals, &ExecSummaryOverrides{Numbered: &no}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, &ExecSummaryOverrides{Numbered: &no})
 	if got := len(grid.Rows[0].Cells); got != 2 {
 		t.Errorf("numbered=false should drop the number column, got %d cells", got)
 	}
@@ -286,10 +271,7 @@ func TestExecSummary_OverridesAndAccentModes(t *testing.T) {
 	for _, base := range []string{"accent1", "accent3"} {
 		for _, mode := range []string{"uniform", "alternate", "progressive"} {
 			ovr := &ExecSummaryOverrides{TextOverrides: TextOverrides{Accent: base, CellAccentMode: mode}}
-			g, err := p.Expand(ExpandContext{}, vals, ovr, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
+			g := mustExpand(t, p, ExpandContext{}, vals, ovr)
 			for i := 0; i < 3; i++ {
 				row := g.Rows[i*2] // rules sit between point rows
 				got := cellText(t, row.Cells[0].Shape.Text).Paragraphs[0].Color
@@ -314,10 +296,7 @@ func TestExecSummary_LowContrastAccentFallsBackToDark(t *testing.T) {
 		}
 	}
 	p := execSummaryPattern(t)
-	g, err := p.Expand(ctx, &ExecSummaryValues{Points: execPoints(3)}, &ExecSummaryOverrides{TextOverrides: TextOverrides{Accent: "accent6"}}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	g := mustExpand(t, p, ctx, &ExecSummaryValues{Points: execPoints(3)}, &ExecSummaryOverrides{TextOverrides: TextOverrides{Accent: "accent6"}})
 	if got := cellText(t, g.Rows[0].Cells[0].Shape.Text).Paragraphs[0].Color; got != "dk1" {
 		t.Errorf("near-white accent numbers should fall back to dk1, got %s", got)
 	}
