@@ -70,7 +70,7 @@ func flagSetNamesInSource(t *testing.T) []string {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		src, err := os.ReadFile(f) //nolint:gosec // package source file
+		src, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -22,7 +22,7 @@ import (
 // input against the template without generating PPTX output. Both the human
 // path and the structured-JSON path delegate to mc.handleValidate so the CLI
 // and MCP validate_input tool emit identical findings, codes, and remediations.
-func runValidate() error { //nolint:gocognit
+func runValidate() error { //nolint:gocognit // one pass per validation phase, kept in order
 	fs := flag.NewFlagSet("validate", flag.ContinueOnError)
 	templateName := fs.String("template", "", "Template name for layout validation (optional)")
 	templatesDir := templatesDirFlag(fs)

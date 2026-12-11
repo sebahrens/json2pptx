@@ -81,7 +81,7 @@ func validate(filePath string, requireSVG bool, minSlides int) ValidationResult 
 	}
 
 	// Read file (path comes from CLI argument, not user input)
-	data, err := os.ReadFile(filePath) //nolint:gosec // CLI tool - path from command-line argument
+	data, err := os.ReadFile(filePath)
 	if err != nil {
 		result.IsValid = false
 		result.Errors = append(result.Errors, fmt.Sprintf("Failed to read file: %v", err))

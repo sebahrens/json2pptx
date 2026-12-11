@@ -319,9 +319,12 @@ func (mc *mcpConfig) handleGenerate(ctx context.Context, request mcp.CallToolReq
 	return withDeckResourceLink(mcpResult, output.OutputPath), nil
 }
 
-func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+// listTemplatesDetail resolves list_templates' detail level from the legacy
+// `mode` parameter and the preferred `fields` one. It returns the effective
+// mode and the fields mode, or the error result for an invalid argument.
+func listTemplatesDetail(request mcp.CallToolRequest, layoutSel layoutSelector, indexOnly bool) (mode, fieldsMode string, errResult *mcp.CallToolResult) {
 	// Legacy `mode` parameter — accepted for backward compatibility.
-	mode := "compact"
+	mode = "compact"
 	modeExplicit := false
 	if m, err := request.RequireString("mode"); err == nil && m != "" {
 		switch m {
@@ -329,10 +332,10 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 			mode = m
 			modeExplicit = true
 		default:
-			return mcpParseErrorWithFix(diagnostics.CodeUnknownEnum, "mode",
+			return "", "", mcpParseErrorWithFix(diagnostics.CodeUnknownEnum, "mode",
 				fmt.Sprintf("invalid mode %q: must be list, compact, or full", m),
 				&diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"allowed": []string{"list", "compact", "full"}}},
-			), nil
+			)
 		}
 	}
 
@@ -347,12 +350,9 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 	// must pin mode=compact explicitly.
 	// fields:"names" is the listing an agent picks a template from: one small
 	// row per template (go-slide-creator-mvdt5). It analyses like compact.
-	namesOnly := templateNamesRequested(&request)
-	indexOnly := templateIndexRequested(&request)
-	layoutSel := parseLayoutSelector(request)
 	fieldsMode, fieldsExplicit, fErrField, fErrMsg := listFieldsParam(request)
 	if fErrMsg != "" {
-		return argInvalidValue("list_templates", "INVALID_PARAMETER", fErrField, strings.Replace(fErrMsg, "compact or full", "names, compact or full", 1), "string", "compact", nil), nil
+		return "", "", argInvalidValue("list_templates", "INVALID_PARAMETER", fErrField, strings.Replace(fErrMsg, "compact or full", "names, compact or full", 1), "string", "compact", nil)
 	}
 	// Compact is the DEFAULT. list_templates{} measured 153,266 B on the wire
 	// while list_templates{fields:"compact"} measured 44,705 B, and get_started
@@ -376,6 +376,17 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 	}
 	if indexOnly {
 		mode = "full"
+	}
+	return mode, fieldsMode, nil
+}
+
+func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+	namesOnly := templateNamesRequested(&request)
+	indexOnly := templateIndexRequested(&request)
+	layoutSel := parseLayoutSelector(request)
+	mode, fieldsMode, errResult := listTemplatesDetail(request, layoutSel, indexOnly)
+	if errResult != nil {
+		return errResult, nil
 	}
 
 	templateName, _ := request.RequireString("template")

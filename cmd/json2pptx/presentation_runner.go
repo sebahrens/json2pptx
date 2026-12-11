@@ -332,45 +332,62 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	// Output validation reads the finished temporary archive, before it is
 	// renamed onto the output path: a deck strict mode rejects never replaces
 	// a good deck there and is never left behind (go-slide-creator-kw2tq).
-	var (
-		outputReport *pptx.Report
-		outputValErr error
-		outputReject *OutputValidationFailure
-	)
+	var outputCheck outputValidationRun
 	if outputValidation != "off" {
-		genReq.BeforeCommit = func(tempPath string) error {
-			report, err := pptx.ValidateOutputFile(tempPath)
-			if err != nil {
-				outputValErr = fmt.Errorf("output validation failed: %w", err)
-				return outputValErr
-			}
-			outputReport = report
-			if outputValidation == "strict" && !report.IsValid() {
-				outputReject = &OutputValidationFailure{Report: report}
-				return outputReject
-			}
-			return nil
-		}
+		genReq.BeforeCommit = outputCheck.beforeCommit(outputValidation)
 	}
 	unlock := lockOutputPath(outputPath)
 	genResult, genErr := generateSkippingRefusedSlides(ctx, input, &genReq, templateLayouts, gridVisualFindings, opts.Partial, &res)
 	unlock()
 	if genErr != nil {
-		switch {
-		case outputReject != nil && errors.Is(genErr, outputReject):
-			res.OutputValidationFindings = outputReject.Report.Findings
-			return res, cleanup, outputReject
-		case outputValErr != nil && errors.Is(genErr, outputValErr):
-			return res, cleanup, outputValErr
-		}
-		return res, cleanup, genErr
+		return res, cleanup, outputCheck.failure(genErr, &res)
 	}
 	res.GenResult = genResult
-	if outputReport != nil {
-		res.OutputValidationFindings = outputReport.Findings
+	if outputCheck.report != nil {
+		res.OutputValidationFindings = outputCheck.report.Findings
 	}
 
 	return res, cleanup, nil
+}
+
+// outputValidationRun carries what the output-validation hook saw while the
+// generator wrote the deck: the report, the validation error, or the rejection.
+type outputValidationRun struct {
+	report *pptx.Report
+	valErr error
+	reject *OutputValidationFailure
+}
+
+// failure is the error RunPresentation returns for a failed generation: the
+// output-validation rejection or error when that is what stopped it (a
+// rejection also puts its findings on res), else genErr itself.
+func (o *outputValidationRun) failure(genErr error, res *RenderResult) error {
+	switch {
+	case o.reject != nil && errors.Is(genErr, o.reject):
+		res.OutputValidationFindings = o.reject.Report.Findings
+		return o.reject
+	case o.valErr != nil && errors.Is(genErr, o.valErr):
+		return o.valErr
+	}
+	return genErr
+}
+
+// beforeCommit is the generator's BeforeCommit hook: it validates the finished
+// temporary archive and, in strict mode, rejects an invalid one.
+func (o *outputValidationRun) beforeCommit(outputValidation string) func(tempPath string) error {
+	return func(tempPath string) error {
+		report, err := pptx.ValidateOutputFile(tempPath)
+		if err != nil {
+			o.valErr = fmt.Errorf("output validation failed: %w", err)
+			return o.valErr
+		}
+		o.report = report
+		if outputValidation == "strict" && !report.IsValid() {
+			o.reject = &OutputValidationFailure{Report: report}
+			return o.reject
+		}
+		return nil
+	}
 }
 
 func loadRenderTemplate(path string, cache types.TemplateCache) (*template.Reader, *types.TemplateAnalysis, error) {

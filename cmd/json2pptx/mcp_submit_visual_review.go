@@ -576,7 +576,7 @@ func appendReviewSlides(record *visualqa.ReviewRecord, slides []visualReviewSlid
 		}
 		pixelHash := strings.ToLower(s.ImageSHA256)
 		if s.ImagePath != "" {
-			data, rerr := os.ReadFile(s.ImagePath) //nolint:gosec // reviewer-supplied rendered image path
+			data, rerr := os.ReadFile(s.ImagePath)
 			if rerr != nil {
 				return rejectReview(fmt.Sprintf("slides[%d].image_path", i), nil, "slides[%d].image_path: %v", i, rerr)
 			}

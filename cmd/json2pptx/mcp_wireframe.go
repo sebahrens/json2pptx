@@ -113,8 +113,6 @@ Output formats: pass format="svg" for SVG only, format="png" for base64 PNG only
 }
 
 // handlePreviewSlideWireframe is the MCP handler for preview_slide_wireframe.
-//
-//nolint:gocognit,gocyclo // straight-line resolve+render flow; mirrors handlePreviewPlan structure
 func (mc *mcpConfig) handlePreviewSlideWireframe(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	jsonStr, paramErr := objectParamAsJSON(request, "presentation")
 	if paramErr != nil {

@@ -44,7 +44,7 @@ type slideConversion struct {
 	Refused        func(slideIdx int, err error) bool
 }
 
-func convertPresentationSlides(slides []SlideInput, conv slideConversion) ([]generator.SlideSpec, []string, []patterns.FitFinding, error) { //nolint:gocognit,gocyclo
+func convertPresentationSlides(slides []SlideInput, conv slideConversion) ([]generator.SlideSpec, []string, []patterns.FitFinding, error) {
 	layouts, slideWidth, slideHeight, metadata := conv.Layouts, conv.SlideWidth, conv.SlideHeight, conv.Metadata
 	rhythmGrid, accentStrategy, diagCtx, partial, refused := conv.RhythmGrid, conv.AccentStrategy, conv.DiagCtx, conv.Partial, conv.Refused
 	specs := make([]generator.SlideSpec, 0, len(slides))
@@ -118,7 +118,7 @@ func slideSectionIndices(slides []SlideInput, layouts []types.LayoutMetadata) []
 
 // convertSinglePresentationSlide converts a single slide input into a generator SlideSpec.
 // Returns the spec, any warnings, any structured fit findings, and an error if the slide cannot be converted.
-func convertSinglePresentationSlide( //nolint:gocognit,gocyclo
+func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per slide-conversion phase, kept in order
 	slide SlideInput,
 	i int,
 	allSlides []SlideInput,
@@ -617,7 +617,7 @@ func buildSlideResolutions(
 
 // convertPresentationContent converts typed ContentInput items to generator content items.
 // Uses ContentInput.ResolveValue() to support both typed fields and legacy Value.
-func convertPresentationContent(content []ContentInput, slideNum int, slideType types.SlideType) ([]generator.ContentItem, error) { //nolint:gocognit,gocyclo
+func convertPresentationContent(content []ContentInput, slideNum int, slideType types.SlideType) ([]generator.ContentItem, error) { //nolint:gocognit,gocyclo // one switch arm per content type, each a short conversion
 	items := make([]generator.ContentItem, 0, len(content))
 
 	for j, ci := range content {
@@ -746,8 +746,8 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 				item.Value = chart.ToDiagramSpec()
 			} else {
 				// Legacy path: parse from Value json.RawMessage
-				var chart types.ChartSpec                                //nolint:staticcheck // backward compatibility
-				if err := json.Unmarshal(ci.Value, &chart); err != nil { //nolint:staticcheck // backward compatibility
+				var chart types.ChartSpec //nolint:staticcheck // backward compatibility
+				if err := json.Unmarshal(ci.Value, &chart); err != nil {
 					return nil, cliSlideErrorAt(slidepath.ContentIndex(slideNum-1, j), "slide %d, content %d: invalid chart value: %w", slideNum, j+1, err)
 				}
 				if chart.Type == "" {

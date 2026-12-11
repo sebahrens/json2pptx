@@ -113,7 +113,7 @@ func sampleScreenshotIntact(path string) bool {
 	if err != nil || !info.Mode().IsRegular() || info.Size() != int64(len(want)) {
 		return false
 	}
-	got, err := os.ReadFile(path) //nolint:gosec // G304: the server's own sample path
+	got, err := os.ReadFile(path)
 	return err == nil && bytes.Equal(got, want)
 }
 
@@ -149,7 +149,7 @@ func sampleScreenshot() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil { //nolint:gosec // G301: a shared sample, same mode as the render cache
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
 	tmp, err := os.CreateTemp(dir, "sample-*.png")

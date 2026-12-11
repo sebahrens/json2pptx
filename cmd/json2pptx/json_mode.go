@@ -247,7 +247,7 @@ type jsonModeRun struct {
 	Options                                                       generationOptions
 }
 
-func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint:gocognit,gocyclo
+func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint:gocognit,gocyclo // one pass per JSON-mode phase, kept in order
 	jsonPath, jsonOutputPath, templatesDir, outputDir, configPath := run.JSONPath, run.JSONOutputPath, run.TemplatesDir, run.OutputDir, run.ConfigPath
 	chartPNG, templateOverride, strictFit, partial := run.ChartPNG, run.TemplateOverride, run.StrictFit, run.Partial
 	outputValidation, designModeOverride, strictUnknownKeys := run.OutputValidation, run.DesignModeOverride, run.StrictUnknownKeys

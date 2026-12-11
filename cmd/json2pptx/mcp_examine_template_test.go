@@ -23,11 +23,11 @@ func copyBundledTemplate(t *testing.T, mc *mcpConfig, dst string) string {
 		t.Fatalf("resolve bundled template %q: %v", name, err)
 	}
 	defer cleanup()
-	data, err := os.ReadFile(src) //nolint:gosec // test fixture path
+	data, err := os.ReadFile(src)
 	if err != nil {
 		t.Fatalf("read bundled template %q: %v", src, err)
 	}
-	if err := os.WriteFile(dst, data, 0o644); err != nil { //nolint:gosec // test fixture output
+	if err := os.WriteFile(dst, data, 0o644); err != nil {
 		t.Fatalf("write template copy %q: %v", dst, err)
 	}
 	return dst

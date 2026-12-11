@@ -22,7 +22,7 @@ type urlResolver interface {
 }
 
 // hasURLReferences returns true if any slide contains a URL reference that needs resolution.
-func hasURLReferences(slides []SlideInput) bool { //nolint:gocognit
+func hasURLReferences(slides []SlideInput) bool {
 	for i := range slides {
 		if slides[i].Background != nil && slides[i].Background.URL != "" {
 			return true
@@ -75,7 +75,7 @@ func gridHasURLReferences(grid *ShapeGridInput) bool {
 // corresponding Path/Image field. Each failure is recorded as a structured
 // diagnostic so CLI and MCP callers can surface all broken references in one
 // pass instead of bailing on the first one.
-func resolveURLs(slides []SlideInput, resolver urlResolver) []diagnostics.Diagnostic { //nolint:gocognit
+func resolveURLs(slides []SlideInput, resolver urlResolver) []diagnostics.Diagnostic {
 	var findings []diagnostics.Diagnostic
 	for i := range slides {
 		// Background image URL

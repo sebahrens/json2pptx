@@ -138,7 +138,7 @@ func writeZipParts(path string, parts map[string][]byte, order []string) error {
 	if err := zw.Close(); err != nil {
 		return err
 	}
-	return os.WriteFile(path, buf.Bytes(), 0o644) //nolint:gosec // template fixture output
+	return os.WriteFile(path, buf.Bytes(), 0o644)
 }
 
 var (

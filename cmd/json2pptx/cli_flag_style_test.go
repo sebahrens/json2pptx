@@ -78,7 +78,7 @@ func TestCLIAcceptsBothFlagStyles(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			cmd := exec.Command(binary, tc.args...) //nolint:gosec
+			cmd := exec.Command(binary, tc.args...) //nolint:gosec // test runs the binary this package builds, with fixed arguments
 			cmd.Env = append(os.Environ(), "HOME=/tmp")
 			out, err := cmd.CombinedOutput()
 			if err == nil {

@@ -197,26 +197,7 @@ func detectCapabilities(layouts []types.LayoutMetadata, synthesis *types.Synthes
 	}
 
 	for _, layout := range layouts {
-		isSynthetic := synthesizedIDs[layout.ID]
-		for _, ph := range layout.Placeholders {
-			if ph.Type == types.PlaceholderChart {
-				caps.HasChartPlaceholder = true
-			}
-			if ph.Type == types.PlaceholderImage {
-				caps.HasImagePlaceholder = true
-			}
-		}
-		for _, tag := range layout.Tags {
-			if tag == "two-column" {
-				caps.TwoColumn = true
-				if isSynthetic {
-					caps.SynthesizedTwoColumn = true
-				}
-			}
-			if tag == "blank-title" && isSynthetic {
-				caps.SynthesizedBlankTitle = true
-			}
-		}
+		caps.scanLayout(layout, synthesizedIDs[layout.ID])
 	}
 	// A native two-column layout wins over a synthesized one: only report the
 	// capability as synthesized when no native layout carries it.
@@ -236,6 +217,29 @@ func detectCapabilities(layouts []types.LayoutMetadata, synthesis *types.Synthes
 
 	caps.Synthesized = synthesized
 	return caps
+}
+
+// scanLayout records the capabilities one layout's placeholders and tags show.
+func (c *validateTemplateCapabilites) scanLayout(layout types.LayoutMetadata, isSynthetic bool) {
+	for _, ph := range layout.Placeholders {
+		if ph.Type == types.PlaceholderChart {
+			c.HasChartPlaceholder = true
+		}
+		if ph.Type == types.PlaceholderImage {
+			c.HasImagePlaceholder = true
+		}
+	}
+	for _, tag := range layout.Tags {
+		if tag == "two-column" {
+			c.TwoColumn = true
+			if isSynthetic {
+				c.SynthesizedTwoColumn = true
+			}
+		}
+		if tag == "blank-title" && isSynthetic {
+			c.SynthesizedBlankTitle = true
+		}
+	}
 }
 
 // buildThemeOutput converts ThemeInfo to the output format.

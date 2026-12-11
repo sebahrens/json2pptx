@@ -52,7 +52,7 @@ func TestPortabilityFixturesGenerate(t *testing.T) {
 		if err != nil {
 			t.Fatalf("committed fixture missing: %v (run make portability-fixtures)", err)
 		}
-		fresh, err := os.ReadFile(path) //nolint:gosec // test temp path
+		fresh, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
 		}

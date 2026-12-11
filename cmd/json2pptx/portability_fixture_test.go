@@ -45,7 +45,7 @@ func TestPortabilityFixtureGeometry(t *testing.T) {
 			if _, err := runJSONModeDeck(jsonModeRun{JSONPath: filepath.Join(fixtures, deck), JSONOutputPath: resultPath, TemplatesDir: templatesDir, OutputDir: outDir, TemplateOverride: tpl, StrictFit: "off", OutputValidation: "warn", DesignModeOverride: "free"}); err != nil {
 				t.Fatalf("generate: %v", err)
 			}
-			data, err := os.ReadFile(resultPath) //nolint:gosec // test output
+			data, err := os.ReadFile(resultPath)
 			if err != nil {
 				t.Fatal(err)
 			}

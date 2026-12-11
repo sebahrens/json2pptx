@@ -56,7 +56,7 @@ func finishSemanticFindingsForHTTP(filename string, spec []byte, env *diagnostic
 
 // renderSemanticForHTTP is the render flow; a returned error is an internal
 // failure, a refused render is a result with OK=false.
-func renderSemanticForHTTP(ctx context.Context, cfg config.Config, req api.SemanticRenderRequest) (semanticRenderResult, string, error) { //nolint:gocognit // Mirrors the CLI/MCP render orchestration step for step.
+func renderSemanticForHTTP(ctx context.Context, cfg config.Config, req api.SemanticRenderRequest) (semanticRenderResult, string, error) {
 	startTime := time.Now()
 
 	spec, parseDiags := semantic.Parse(req.Filename, req.Spec)

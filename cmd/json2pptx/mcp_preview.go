@@ -395,7 +395,7 @@ func resolvePreviewSlides(input *PresentationInput, tctx *previewTemplateContext
 }
 
 // resolveOneSlide resolves layout, placeholders, patterns, and shape_grid for a single slide.
-func resolveOneSlide(i int, slide *SlideInput, input *PresentationInput, tctx *previewTemplateContext, usedLayouts map[string]int, output *previewPlanOutput, accentStrategy patterns.AccentStrategy, sectionIndex int, rhythmGrid *resolvedGrid) resolvedSlide { //nolint:gocognit,gocyclo
+func resolveOneSlide(i int, slide *SlideInput, input *PresentationInput, tctx *previewTemplateContext, usedLayouts map[string]int, output *previewPlanOutput, accentStrategy patterns.AccentStrategy, sectionIndex int, rhythmGrid *resolvedGrid) resolvedSlide {
 	rs := resolvedSlide{
 		SlideIndex:   i,
 		Placeholders: []resolvedPlaceholder{},

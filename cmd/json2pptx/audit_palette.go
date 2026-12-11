@@ -201,7 +201,7 @@ type auditReport struct {
 
 // --- Top-level driver -------------------------------------------------------
 
-func auditPalettePPTX(pptxPath string, opts auditOptions) (*auditReport, error) { //nolint:gocognit,gocyclo
+func auditPalettePPTX(pptxPath string, opts auditOptions) (*auditReport, error) { //nolint:gocognit,gocyclo // one pass per audit phase, kept in order
 	mode := opts.Mode
 	if mode == "" {
 		mode = "theme"
@@ -414,7 +414,7 @@ func emitAuditReport(report *auditReport, format, outputPath string) error {
 		return err
 	}
 	if outputPath != "" {
-		if err := os.WriteFile(outputPath, payload, 0o644); err != nil { //nolint:gosec // user-specified path
+		if err := os.WriteFile(outputPath, payload, 0o644); err != nil {
 			return fmt.Errorf("write %s: %w", outputPath, err)
 		}
 	}
@@ -642,7 +642,7 @@ type auditColorVal struct {
 func copyRenderArtifacts(pngs []string, dir string) ([]string, error) {
 	out := make([]string, 0, len(pngs))
 	for i, src := range pngs {
-		data, err := os.ReadFile(src) //nolint:gosec // paths come from the renderer
+		data, err := os.ReadFile(src)
 		if err != nil {
 			return nil, err
 		}
@@ -658,7 +658,7 @@ func copyRenderArtifacts(pngs []string, dir string) ([]string, error) {
 }
 
 func decodePNG(path string) (image.Image, error) {
-	f, err := os.Open(path) //nolint:gosec // controlled path under tmp dir
+	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
