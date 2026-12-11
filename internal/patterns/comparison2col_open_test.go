@@ -98,14 +98,8 @@ func TestComparison2colOpenKeepsTileHeight(t *testing.T) {
 	ctx := testThemeCtx()
 	for _, n := range []int{2, 4} {
 		v := openComparison(n, true)
-		open, err := p.Expand(ctx, v, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-		tiles, err := p.Expand(ctx, v, &Comparison2colOverrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		open := mustExpand(t, p, ctx, v, nil)
+		tiles := mustExpand(t, p, ctx, v, &Comparison2colOverrides{Style: "tiles"})
 		height := func(g *jsonschema.ShapeGridInput, gap float64) float64 {
 			h := float64(len(g.Rows)-1) * gap
 			for _, r := range g.Rows {
@@ -186,10 +180,7 @@ func TestComparison2colOpenHighlight(t *testing.T) {
 // without the tile stripe and tint.
 func TestComparison2colOpenConnectors(t *testing.T) {
 	p := &comparison2col{}
-	grid, err := p.Expand(testThemeCtx(), openComparison(3, true), &Comparison2colOverrides{Connectors: true}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), openComparison(3, true), &Comparison2colOverrides{Connectors: true})
 	if got := string(grid.Columns); got != "[45, 10, 45]" {
 		t.Errorf("columns = %s, want [45, 10, 45]", got)
 	}
