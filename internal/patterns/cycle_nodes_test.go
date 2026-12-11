@@ -929,10 +929,7 @@ func TestCycleNodes_Deterministic(t *testing.T) {
 
 func TestCycleNodes_Golden(t *testing.T) {
 	p := &cycleNodes{}
-	grid, err := p.Expand(ExpandContext{}, p.ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, p.ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "cycle-nodes", "default.golden.json"))
 }
 
