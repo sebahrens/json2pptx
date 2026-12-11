@@ -33,7 +33,7 @@ func callGetStartedVerbose(t *testing.T, task string) getStartedResponse {
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp getStartedResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -58,7 +58,7 @@ func callGetStarted(t *testing.T, task string) getStartedResponse {
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp getStartedResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
