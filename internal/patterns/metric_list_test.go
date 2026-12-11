@@ -136,10 +136,7 @@ func TestMetricList_Validate(t *testing.T) {
 func TestMetricList_ExpandStructure(t *testing.T) {
 	p := metricListPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*MetricListValues)
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
 	// 4 item rows + 3 rules + the callout.
 	if got := len(grid.Rows); got != 8 {
 		t.Fatalf("rows = %d, want 8", got)
@@ -240,10 +237,7 @@ func TestMetricList_AccentModesAndOverrides(t *testing.T) {
 		t.Errorf("cell override not applied: bar=%v colour=%q", rows[2].bar, rows[2].value.Paragraphs[0].Color)
 	}
 
-	narrow, err := p.Expand(fullThemeCtx(), &MetricListValues{Items: metricItems(3)}, &MetricListOverrides{ValueWidthPct: 20}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	narrow := mustExpand(t, p, fullThemeCtx(), &MetricListValues{Items: metricItems(3)}, &MetricListOverrides{ValueWidthPct: 20})
 	if string(narrow.Columns) != "[20,80]" {
 		t.Errorf("value_width_pct not applied: columns=%s", narrow.Columns)
 	}
@@ -340,10 +334,7 @@ func TestMetricList_LongValueWidensItsColumn(t *testing.T) {
 	long := &MetricListValues{Items: metricItems(3)}
 	long.Items[1].Value = "$186.4M→$2B"
 	cols := func(v *MetricListValues, ovr any) []float64 {
-		grid, err := p.Expand(ctx, v, ovr, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, v, ovr)
 		var c []float64
 		if err := json.Unmarshal(grid.Columns, &c); err != nil {
 			t.Fatal(err)
@@ -382,10 +373,7 @@ func TestMetricList_TallListDropsSpacingThenReports(t *testing.T) {
 		seven.Items[i].Detail = ""
 	}
 	tightRows := func(ctx ExpandContext) (size float64, tight bool) {
-		grid, err := p.Expand(ctx, seven, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, seven, nil)
 		for _, r := range grid.Rows {
 			if len(r.Cells) != 2 {
 				continue
