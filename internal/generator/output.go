@@ -945,6 +945,7 @@ func (ctx *singlePassContext) writeSingleSlide(slideNum int, slide *slideXML) er
 
 	// Fix OOXML namespace prefixes for compatibility with LibreOffice/PowerPoint
 	slideData = fixOOXMLNamespaces(slideData)
+	slideData = pinAuthoredCase(slideData)
 
 	// Insert transition and build animation XML if present. This MUST run after
 	// fixOOXMLNamespaces: the insertion anchors (<p:clrMapOvr>, </p:cSld>,
