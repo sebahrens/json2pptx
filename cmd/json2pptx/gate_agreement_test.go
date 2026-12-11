@@ -118,10 +118,7 @@ func TestRepairGateAgreesWithScoreDeck(t *testing.T) {
 	if err != nil || repairRes.IsError {
 		t.Fatalf("auto_repair: %v %s", err, resultText(repairRes))
 	}
-	raw, err := json.Marshal(repairRes.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := structuredBytes(t, repairRes)
 	var repair struct {
 		FinalScore int  `json:"final_score"`
 		GatePassed bool `json:"gate_passed"`
