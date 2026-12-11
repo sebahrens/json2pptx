@@ -558,3 +558,69 @@ func nativeMediaPlaceholderXML(ins *panelShapeInsert, id uint32, font string) st
 	}
 	return string(xml)
 }
+
+// nativeShapeXML renders one shape; on a generation error it logs msg and
+// returns "" so the diagram drops that shape rather than failing.
+func nativeShapeXML(msg string, opts pptx.ShapeOptions) string {
+	b, err := pptx.GenerateShape(opts)
+	if err != nil {
+		slog.Warn(msg, "name", opts.Name, "error", err)
+		return ""
+	}
+	return string(b)
+}
+
+// nativeGroupXML renders one group; on a generation error it logs msg and
+// returns "".
+func nativeGroupXML(msg string, opts pptx.GroupOptions) string {
+	b, err := pptx.GenerateGroup(opts)
+	if err != nil {
+		slog.Warn(msg, "name", opts.Name, "error", err)
+		return ""
+	}
+	return string(b)
+}
+
+// nativeHeaderText is the text body of a diagram header band: one bold,
+// centred-anchor title in the tint's title ink, with the given insets.
+func nativeHeaderText(title string, fontSize int, insets [4]int64, tint taxonomyTint) pptx.TextBody {
+	return pptx.TextBody{
+		Wrap:    "square",
+		Anchor:  "ctr",
+		Insets:  insets,
+		AutoFit: "noAutofit",
+		Paragraphs: []pptx.Paragraph{{
+			Align:    nativeHeaderAlign,
+			NoBullet: true,
+			Runs: []pptx.Run{{
+				Text:     title,
+				Lang:     "en-US",
+				FontSize: fontSize,
+				Bold:     true,
+				Dirty:    true,
+				Color:    tint.titleFill(),
+			}},
+		}},
+	}
+}
+
+// nativeCardShapeXML produces one text-bearing shape of a diagram cell: a
+// card in the cell's tint, or — with no tint — an unfilled text box over one.
+func nativeCardShapeXML(name string, rect pptx.RectEmu, shapeID uint32, tint *taxonomyTint, text pptx.TextBody) string {
+	opts := pptx.ShapeOptions{
+		ID:       shapeID,
+		Name:     name,
+		Bounds:   rect,
+		Geometry: pptx.GeomRect,
+		Fill:     pptx.NoFill(),
+		TxBox:    true,
+		Text:     &text,
+	}
+	if tint != nil {
+		opts.Geometry = nativeSurfaceGeometry
+		opts.Fill = tint.fill()
+		opts.Line = pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()}
+		opts.TxBox = false
+	}
+	return nativeShapeXML("nativeCardShapeXML failed", opts)
+}

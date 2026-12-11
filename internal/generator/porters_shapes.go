@@ -429,17 +429,12 @@ func generatePortersFiveGroupXML(panels []nativePanelData, bounds types.Bounding
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generatePortersFiveGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Porters Five Forces",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generatePortersFiveGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // porterIntensityTextColor names the scheme colour the intensity line is
@@ -508,7 +503,7 @@ func porterBoxFill(scheme string, lumMod, lumOff int) pptx.Fill {
 // its fill and the text set in it. A filled surface carries no outline.
 func generatePorterForceBoxXML(box porterBox, shapeID uint32, env nativeDiagramEnv) string {
 	text := box.text
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generatePorterForceBoxXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     fmt.Sprintf("Porter %s", box.force.label),
 		Bounds:   box.rect,
@@ -519,11 +514,6 @@ func generatePorterForceBoxXML(box porterBox, shapeID uint32, env nativeDiagramE
 		Line: pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()},
 		Text: &text,
 	})
-	if err != nil {
-		slog.Warn("generatePorterForceBoxXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // porterForceFill is the fill of a force's box and of its point.
@@ -612,19 +602,14 @@ func generatePorterTipXML(box porterBox, center pptx.RectEmu, shapeID uint32, th
 		opts.Adjustments = []pptx.AdjustValue{{Name: "adj", Value: 100000 * rect.CX / max(min(rect.CX, rect.CY), 1)}}
 		opts.FlipH = box.force.forceType == porterBuyer
 	}
-	b, err := pptx.GenerateShape(opts)
-	if err != nil {
-		slog.Warn("generatePorterTipXML failed", "error", err)
-		return ""
-	}
-	return string(b)
+	return nativeShapeXML("generatePorterTipXML failed", opts)
 }
 
 // generatePorterFactorColumnXML produces the factor column of a band: an
 // unfilled text box over the right of the band's own shape.
 func generatePorterFactorColumnXML(box porterBox, shapeID uint32) string {
 	text := *box.factorText
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generatePorterFactorColumnXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     fmt.Sprintf("Porter %s Factors", box.force.label),
 		Bounds:   box.factorRect,
@@ -633,11 +618,6 @@ func generatePorterFactorColumnXML(box porterBox, shapeID uint32) string {
 		TxBox:    true,
 		Text:     &text,
 	})
-	if err != nil {
-		slog.Warn("generatePorterFactorColumnXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // porterForceWithDefault is the force drawn at a position: the parsed force,

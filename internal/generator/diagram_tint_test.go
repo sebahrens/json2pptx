@@ -84,7 +84,7 @@ func TestNativeDiagramBuildersEmitAccentTints(t *testing.T) {
 			return generateSWOTHeaderXML("Strengths", 0, 0, 2000000, 500000, 1, taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000})
 		}},
 		{"PESTEL", func() string {
-			return generatePESTELShapeXML("PESTEL "+"Political", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 500000}, 1, &taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000}, pestelHeaderText("Political", taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000}, pptx.ShapeTextInsetEMU, ""))
+			return nativeCardShapeXML("PESTEL "+"Political", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 500000}, 1, &taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000}, pestelHeaderText("Political", taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000}, pptx.ShapeTextInsetEMU, ""))
 		}},
 		{"nine box", func() string {
 			return nineBoxTestLabelXML("Star", 500000, 1, taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000})
@@ -117,19 +117,19 @@ func TestAuthoredTaxonomyPanelsUseReadableTextAndBullets(t *testing.T) {
 			return generateSWOTBodyXML("- Detail", 0, 0, 2000000, 1000000, 2, taxonomyTint{scheme: c})
 		}},
 		{"PESTEL", func(c string) string {
-			return generatePESTELShapeXML("PESTEL "+"Title", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 400000}, 1, &taxonomyTint{scheme: c}, pestelHeaderText("Title", taxonomyTint{scheme: c}, pptx.ShapeTextInsetEMU, ""))
+			return nativeCardShapeXML("PESTEL "+"Title", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 400000}, 1, &taxonomyTint{scheme: c}, pestelHeaderText("Title", taxonomyTint{scheme: c}, pptx.ShapeTextInsetEMU, ""))
 		}, func(c string) string {
-			return generatePESTELShapeXML("PESTEL Body", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 1000000}, 2, &taxonomyTint{scheme: c}, pestelColumnText("- Detail", 0, 1, 2000000, pptx.ShapeTextInsetEMU, taxonomyTint{scheme: c}, ""))
+			return nativeCardShapeXML("PESTEL Body", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 1000000}, 2, &taxonomyTint{scheme: c}, pestelColumnText("- Detail", 0, 1, 2000000, pptx.ShapeTextInsetEMU, taxonomyTint{scheme: c}, ""))
 		}},
 		{"business canvas", func(c string) string {
 			return generateBMCCellHeaderXML("Title", 0, 0, 2000000, 400000, 1, taxonomyTint{scheme: c})
 		}, func(c string) string {
-			return generateBMCBodyShapeXML("BMC Body", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 1000000}, 2, &taxonomyTint{scheme: c}, bmcBodyText("- Detail", (taxonomyTint{scheme: c}).scheme, pptx.ShapeTextInsetEMU, ""))
+			return nativeCardShapeXML("BMC Body", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 1000000}, 2, &taxonomyTint{scheme: c}, bmcBodyText("- Detail", (taxonomyTint{scheme: c}).scheme, pptx.ShapeTextInsetEMU, ""))
 		}},
 		{"nine box", func(c string) string {
 			return nineBoxTestLabelXML("Title", 400000, 1, taxonomyTint{scheme: c})
 		}, func(c string) string {
-			return generateNineBoxShapeXML("NineBox Body", pptx.RectEmu{CX: 2000000, CY: 1000000}, 2, &taxonomyTint{scheme: c},
+			return nativeCardShapeXML("NineBox Body", pptx.RectEmu{CX: 2000000, CY: 1000000}, 2, &taxonomyTint{scheme: c},
 				nineBoxColumnText([]string{"Detail"}, 0, 1, 2000000, pptx.ShapeTextInsetEMU, taxonomyTint{scheme: c}, nativeDiagramEnv{}))
 		}},
 	}
@@ -160,6 +160,6 @@ func TestDiagramPanelTextFillFallsBackForUnknownColor(t *testing.T) {
 
 // nineBoxTestLabelXML draws one cell label, 2000000 EMU wide at the origin.
 func nineBoxTestLabelXML(label string, cy int64, shapeID uint32, tint taxonomyTint) string {
-	return generateNineBoxShapeXML("NineBox "+label, pptx.RectEmu{CX: 2000000, CY: cy}, shapeID, &tint,
+	return nativeCardShapeXML("NineBox "+label, pptx.RectEmu{CX: 2000000, CY: cy}, shapeID, &tint,
 		nineBoxLabelText(label, pptx.ShapeTextInsetEMU, tint, nativeDiagramEnv{}))
 }

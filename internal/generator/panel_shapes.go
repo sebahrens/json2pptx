@@ -2,7 +2,6 @@ package generator
 
 import (
 	"fmt"
-	"log/slog"
 	"sort"
 	"strings"
 	"unicode"
@@ -434,37 +433,16 @@ func panelBulletsParagraphs(text string, fontSizeHundredths int) []pptx.Paragrap
 // generatePanelHeaderXML produces a p:sp element for a panel header rectangle:
 // the neutral header band with the bold title in the surface's accent ink.
 func generatePanelHeaderXML(title string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint) string {
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	text := nativeHeaderText(title, panelHeaderFontSize, pptx.ShapeTextInsets(), tint)
+	return nativeShapeXML("generatePanelHeaderXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "Panel Header",
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
 		Geometry: nativeSurfaceGeometry,
 		Fill:     tint.fill(),
 		Line:     pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()},
-		Text: &pptx.TextBody{
-			Wrap:    "square",
-			Anchor:  "ctr",
-			Insets:  pptx.ShapeTextInsets(),
-			AutoFit: "noAutofit",
-			Paragraphs: []pptx.Paragraph{{
-				Align:    nativeHeaderAlign,
-				NoBullet: true,
-				Runs: []pptx.Run{{
-					Text:     title,
-					Lang:     "en-US",
-					FontSize: panelHeaderFontSize,
-					Bold:     true,
-					Dirty:    true,
-					Color:    tint.titleFill(),
-				}},
-			}},
-		},
+		Text:     &text,
 	})
-	if err != nil {
-		slog.Warn("generatePanelHeaderXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // panelBodyText is the text body of a columns panel: the one the body box is
@@ -482,7 +460,7 @@ func panelBodyText(body string, fontSizeHundredths int) *pptx.TextBody {
 // generatePanelBodyXML produces a p:sp element for a panel body rectangle:
 // the neutral card surface, no outline, and bulleted text content.
 func generatePanelBodyXML(body string, x, y, cx, cy int64, shapeID uint32, fontSizeHundredths int) string {
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generatePanelBodyXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "Panel Body",
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -491,11 +469,6 @@ func generatePanelBodyXML(body string, x, y, cx, cy int64, shapeID uint32, fontS
 		Line:     pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()},
 		Text:     panelBodyText(body, fontSizeHundredths),
 	})
-	if err != nil {
-		slog.Warn("generatePanelBodyXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // generatePanelGroupXML produces the complete <p:grpSp> XML for a set of panels.
@@ -551,17 +524,12 @@ func generatePanelGroupXML(panels []nativePanelData, bounds types.BoundingBox, s
 	}
 
 	groupBounds := panelGroupBounds(bounds, offsetY, iconBandCY+headerCY+gapCY+bodyCY)
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generatePanelGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Panels",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generatePanelGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // =============================================================================
@@ -635,17 +603,12 @@ func generatePanelRowsGroupXML(panels []nativePanelData, bounds types.BoundingBo
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generatePanelRowsGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Panel Rows",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generatePanelRowsGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // =============================================================================
@@ -739,17 +702,12 @@ func generateStatCardsGroupXML(panels []nativePanelData, bounds types.BoundingBo
 	}
 
 	groupBounds := panelGroupBounds(bounds, offsetY, int64(rows)*cardH+vGapTotal)
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generateStatCardsGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Stat Cards",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generateStatCardsGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // statCardHeroMaxRunes is the longest body a stat card treats as its hero
@@ -860,7 +818,7 @@ func generateStatCardXML(panel nativePanelData, x, y, cx, cy int64, shapeID uint
 	topInset := statCardInset + statCardIconBandCY(cy, len(panel.iconSVG) > 0)
 
 	// Single neutral card with all text in one text body
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateStatCardXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "Stat Card",
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -875,11 +833,6 @@ func generateStatCardXML(panel nativePanelData, x, y, cx, cy int64, shapeID uint
 			Paragraphs: paras,
 		},
 	})
-	if err != nil {
-		slog.Warn("generateStatCardXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // finalizePanelGroupXML generates the final group XML for each panelShapeInsert.

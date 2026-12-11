@@ -454,17 +454,12 @@ func generateHouseDiagramGroupXML(panels []nativePanelData, bounds types.Boundin
 		children = append(children, xml)
 	}
 
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generateHouseDiagramGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "House Diagram",
 		Bounds:   pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height},
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generateHouseDiagramGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // houseShapeNames names the house's shapes in drawing order: the roof, then
