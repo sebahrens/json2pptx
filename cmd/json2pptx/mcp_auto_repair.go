@@ -940,40 +940,12 @@ func evaluateAutoRepairGate(ds *deterministic.DeckScore, findings []patterns.Fit
 // from "absent" — that requires a presence check rather than a zero-value
 // fallback.
 func extractAutoRepairGate(request mcp.CallToolRequest) autoRepairGate {
-	gate := autoRepairGate{
+	return extractAutoRepairGateOver(request, autoRepairGate{
 		MinScore:                defaultAutoRepairMinScore,
 		MaxP0Findings:           defaultAutoRepairMaxP0Findings,
 		MaxP1Findings:           defaultAutoRepairMaxP1Findings,
 		RequireTakeawayOnCharts: defaultAutoRepairRequireTakeawayOnCharts,
-	}
-	args := request.GetArguments()
-	raw, ok := args["gate"]
-	if !ok || raw == nil {
-		return gate
-	}
-	data, err := json.Marshal(raw)
-	if err != nil {
-		return gate
-	}
-	var parsed map[string]any
-	if err := json.Unmarshal(data, &parsed); err != nil {
-		return gate
-	}
-	if v, ok := parsed["min_score"]; ok {
-		gate.MinScore = anyToInt(v, gate.MinScore)
-	}
-	if v, ok := parsed["max_p0_findings"]; ok {
-		gate.MaxP0Findings = anyToInt(v, gate.MaxP0Findings)
-	}
-	if v, ok := parsed["max_p1_findings"]; ok {
-		gate.MaxP1Findings = anyToInt(v, gate.MaxP1Findings)
-	}
-	if v, ok := parsed["require_takeaway_on_charts"]; ok {
-		if b, ok := v.(bool); ok {
-			gate.RequireTakeawayOnCharts = b
-		}
-	}
-	return gate
+	})
 }
 
 func anyToInt(v any, fallback int) int {

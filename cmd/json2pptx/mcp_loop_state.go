@@ -362,8 +362,9 @@ func extractResumeMaxPasses(request mcp.CallToolRequest, fallback int) int {
 
 // extractAutoRepairGateOver merges the request's gate fields over a base gate
 // (rather than over the engine defaults). Used on resume so omitted gate fields
-// inherit the session's gate while supplied ones override it. Mirrors
-// extractAutoRepairGate's json round-trip so it tolerates any concrete arg type.
+// inherit the session's gate while supplied ones override it. extractAutoRepairGate
+// is this over the engine defaults. The json round-trip tolerates any concrete
+// arg type.
 func extractAutoRepairGateOver(request mcp.CallToolRequest, base autoRepairGate) autoRepairGate {
 	gate := base
 	raw, ok := request.GetArguments()["gate"]
