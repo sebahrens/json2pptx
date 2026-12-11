@@ -6,12 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/template"
 
 	// Ensure all patterns are registered via init().
 	_ "github.com/sebahrens/json2pptx/internal/patterns"
@@ -116,11 +114,7 @@ func TestHandleGetDataFormatHints_StructuredContent(t *testing.T) {
 // --- AC#4: Tests for invalid JSON, missing template, unknown pattern, invalid pattern values, strict-fit ---
 
 func TestHandleGenerate_InvalidJSON_StructuredError(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Passing a non-object value triggers INVALID_JSON from strictUnmarshalJSON.
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
@@ -133,11 +127,7 @@ func TestHandleGenerate_InvalidJSON_StructuredError(t *testing.T) {
 }
 
 func TestHandleGenerate_MissingTemplate_StructuredError(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(`{"template":"nonexistent-template-xyz","slides":[{"layout_id":"slideLayout2","content":[{"placeholder_id":"title","type":"text","text_value":"Hi"}]}]}`),
@@ -188,11 +178,7 @@ func TestHandleValidatePattern_InvalidValues_StructuredSuccess(t *testing.T) {
 }
 
 func TestHandleGenerate_StrictFitRefusal_StructuredError(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Build a table that will overflow — many rows of long text.
 	longRow := `["AAAAAAAAAAAAAAAAAAAA","BBBBBBBBBBBBBBBBBBBB","CCCCCCCCCCCCCCCCCCCC","DDDDDDDDDDDDDDDDDDDD"]`
@@ -223,11 +209,7 @@ func TestHandleGenerate_StrictFitRefusal_StructuredError(t *testing.T) {
 // --- AC#1: Recoverable failures carry stable error codes ---
 
 func TestHandleValidate_MissingTemplate_StructuredDiagnostics(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(`{"template":"nonexistent-xyz","slides":[{"layout_id":"x","content":[{"placeholder_id":"title","type":"text","text_value":"Hi"}]}]}`),
@@ -241,11 +223,7 @@ func TestHandleValidate_MissingTemplate_StructuredDiagnostics(t *testing.T) {
 }
 
 func TestHandleExpandPattern_InvalidValues_StructuredError(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleExpandPattern(context.Background(), makeRequest(map[string]any{
 		"name":   "kpi-3up",
@@ -265,11 +243,7 @@ func TestHandleExpandPattern_InvalidValues_StructuredError(t *testing.T) {
 // --- AC#2: Error results have IsError=true ---
 
 func TestHandleListTemplates_MissingTemplate_IsError(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
 		"template": "nonexistent-template-xyz",
@@ -286,11 +260,7 @@ func TestHandleListTemplates_MissingTemplate_IsError(t *testing.T) {
 // Regression for go-slide-creator-xvm3.
 func TestHandleListTemplates_EmbeddedFallback(t *testing.T) {
 	withClearedTemplateEnv(t)
-	mc := &mcpConfig{
-		templatesDir: filepath.Join(t.TempDir(), "no-such-dir"),
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t, withTemplatesDir(filepath.Join(t.TempDir(), "no-such-dir")))
 
 	// Discovery without a specific template should still find the embedded
 	// templates that ship with the binary.
@@ -332,11 +302,7 @@ func TestHandleListTemplates_EmbeddedFallback(t *testing.T) {
 // covers the full template catalog without duplicates and emits next_cursor
 // only when more entries remain.
 func TestHandleListTemplates_Pagination(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Baseline: one big page.
 	full, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
@@ -408,11 +374,7 @@ func TestHandleListTemplates_Pagination(t *testing.T) {
 // TestHandleListTemplates_InvalidCursor verifies a malformed cursor produces
 // a structured INVALID_PARAMETER error.
 func TestHandleListTemplates_InvalidCursor(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
 		"cursor": "bogus",
 	}))
@@ -425,11 +387,7 @@ func TestHandleListTemplates_InvalidCursor(t *testing.T) {
 }
 
 func TestHandleTableDensityGuide_StructuredContent(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleTableDensityGuide(context.Background(), makeRequest(nil))
 	if err != nil {
@@ -451,11 +409,7 @@ func TestHandleTableDensityGuide_StructuredContent(t *testing.T) {
 }
 
 func TestHandleTableDensityGuide_MissingTemplate_StructuredError(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleTableDensityGuide(context.Background(), makeRequest(map[string]any{
 		"template": "nonexistent-xyz",
@@ -563,11 +517,7 @@ func TestStructuredContent_ErrorEnvelopeRoundTrip(t *testing.T) {
 // --- Object-form parameter tests ---
 
 func TestHandleGenerate_PresentationObject(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Pass presentation as structured object instead of json_input string.
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
@@ -602,11 +552,7 @@ func TestHandleGenerate_PresentationObject(t *testing.T) {
 // is accepted.
 
 func TestHandleValidate_PresentationObject(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 		"presentation": map[string]any{
@@ -667,11 +613,7 @@ func TestHandleValidatePattern_Values(t *testing.T) {
 // pattern (values + values_object) has been eliminated.
 
 func TestHandleExpandPattern_Values(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleExpandPattern(context.Background(), makeRequest(map[string]any{
 		"name": "kpi-3up",
@@ -692,11 +634,7 @@ func TestHandleExpandPattern_Values(t *testing.T) {
 }
 
 func TestHandleScoreDeck_PresentationObject(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleScoreDeck(context.Background(), makeRequest(map[string]any{
 		"presentation": map[string]any{
@@ -778,11 +716,7 @@ func TestHandleValidate_SlideLevelDiagnostics(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			mc := &mcpConfig{
-				templatesDir: "../../templates",
-				outputDir:    t.TempDir(),
-				cache:        template.NewMemoryCache(24 * time.Hour),
-			}
+			mc := newTestMC(t)
 			result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 				"presentation": mustParseJSON(tc.deck),
 			}))
