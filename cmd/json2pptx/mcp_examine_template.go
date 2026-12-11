@@ -135,11 +135,7 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 		payload = projectExamineLayouts(report, selector, index, paged, offset, pageSize)
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, payload)
-	if err != nil {
-		return api.MCPSimpleError(diagnostics.CodeInternal, fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, payload)
 }
 
 // resolveExamineTemplateSource resolves the template source from exactly one of

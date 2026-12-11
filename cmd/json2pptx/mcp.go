@@ -506,12 +506,7 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 		SideEffects:    buildSkillSideEffects(readOnly, "read_only=true"),
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // templateNamesRequested reports whether the call asks for fields:"names",
@@ -638,11 +633,7 @@ func handleGetDataFormatHints(ctx context.Context, request mcp.CallToolRequest) 
 			Digest:      digest,
 			NotModified: true,
 		}
-		mcpResult, err := api.MCPSuccessResult(ctx, resp)
-		if err != nil {
-			return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-		}
-		return mcpResult, nil
+		return mcpOK(ctx, resp)
 	}
 
 	resp := dataFormatHintsResponse{
@@ -650,11 +641,7 @@ func handleGetDataFormatHints(ctx context.Context, request mcp.CallToolRequest) 
 		Hints:      hints,
 		ChartStyle: buildChartStyleHints(),
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 func mcpGetChartCapabilitiesTool() mcp.Tool {
@@ -688,11 +675,7 @@ func handleGetChartCapabilities(ctx context.Context, _ mcp.CallToolRequest) (*mc
 	resp := chartCapabilitiesResponse{
 		ChartCapabilities: svggen.ChartCapabilities(),
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 func handleGetDiagramCapabilities(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -707,11 +690,7 @@ func handleGetDiagramCapabilities(ctx context.Context, request mcp.CallToolReque
 	resp := diagramCapabilitiesResponse{
 		DiagramCapabilities: caps,
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 // addressDeckTemplateDiagnostic points a template finding of validate_input at
@@ -1727,11 +1706,7 @@ func handleListPatterns(ctx context.Context, request mcp.CallToolRequest) (*mcp.
 		PageSize:   pageSize,
 		NextCursor: nextCursor,
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 func handleShowPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -1743,57 +1718,12 @@ func handleShowPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 	reg := patterns.Default()
 	pat, ok := reg.Get(name)
 	if !ok {
-		available := reg.List()
-		names := make([]string, len(available))
-		for i, p := range available {
-			names[i] = p.Name()
-		}
-		msg := fmt.Sprintf("unknown pattern %q", name)
-		fix := &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"allowed": names}}
-		if suggestion, ok := reg.Suggest(name); ok {
-			msg += fmt.Sprintf("; did you mean %q?", suggestion)
-			fix = &diagnostics.Fix{Kind: "replace_value", Params: map[string]any{"suggestion": suggestion, "allowed": names}}
-		}
-		return mcpParseErrorWithFix("UNKNOWN_PATTERN", "name", msg, fix), nil
+		return unknownPatternResult(reg, name, true), nil
 	}
 
-	schemaJSON := patterns.SchemaJSON(pat)
+	result := newPatternFull(pat, true)
 
-	tax := pat.Taxonomy()
-	result := skillPatternFull{
-		SegmentFit:      patterns.SegmentFitFor(pat),
-		Name:            pat.Name(),
-		Description:     pat.Description(),
-		Cells:           "",
-		UseWhen:         pat.UseWhen(),
-		NotWhen:         pat.NotWhen(),
-		Version:         pat.Version(),
-		Schema:          schemaJSON,
-		TextBudgetGuide: computeTextBudgetGuide(pat),
-		ComposesWith:    tax.ComposesWith,
-		RoleOnSlide:     tax.RoleOnSlide,
-		DataVisual:      tax.DataVisual,
-	}
-	result.Cells = pat.CellsHint()
-
-	if cs, ok := pat.(patterns.CalloutSupport); ok {
-		result.SupportsCallout = cs.SupportsCallout()
-		if cs.SupportsCallout() {
-			result.CalloutSchema = patternCalloutSchemaJSON()
-		}
-	}
-
-	if ex, ok := pat.(patterns.Exemplar); ok {
-		result.ExampleValues = ex.ExemplarValues()
-	}
-
-	result.RenderingCapabilities = patternRenderingCapabilities(pat.Name())
-
-	mcpResult, err := api.MCPSuccessResult(ctx, result)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, result)
 }
 
 // patternRenderingCapabilities returns rendering capability metadata for a pattern.
@@ -1822,73 +1752,10 @@ func handleValidatePattern(ctx context.Context, request mcp.CallToolRequest) (*m
 }
 
 func (mc *mcpConfig) handleExpandPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	name, err := request.RequireString("name")
-	if err != nil {
-		return argRequired(request, "expand_pattern", "name", "string", "kpi-3up", nextCallListPatterns()), nil
-	}
-	valuesStr, paramErr := objectParamAsJSON(request, "values")
-	if paramErr != nil {
-		return paramErr, nil
-	}
-	if valuesStr == "" {
-		return argRequired(request, "expand_pattern", "values", "object", map[string]any{
-			"items": []any{map[string]any{"label": "Revenue", "value": "$1.2M"}},
-		}, nil), nil
-	}
-
 	reg := patterns.Default()
-	if _, ok := reg.Get(name); !ok {
-		msg := fmt.Sprintf("unknown pattern %q", name)
-		fix := &diagnostics.Fix{Kind: "use_one_of"}
-		if suggestion, ok := reg.Suggest(name); ok {
-			msg += fmt.Sprintf("; did you mean %q?", suggestion)
-			fix = &diagnostics.Fix{Kind: "replace_value", Params: map[string]any{"suggestion": suggestion}}
-		}
-		return mcpParseErrorWithFix("UNKNOWN_PATTERN", "name", msg, fix), nil
-	}
-
-	// Build PatternInput for reuse of existing expandPattern logic
-	pi := &PatternInput{
-		Name:   name,
-		Values: json.RawMessage(valuesStr),
-	}
-	overridesStr, paramErr2 := objectParamAsJSON(request, "overrides")
-	if paramErr2 != nil {
-		return paramErr2, nil
-	}
-	if overridesStr != "" {
-		pi.Overrides = json.RawMessage(overridesStr)
-	}
-	coStr, paramErr3 := objectParamAsJSON(request, "cell_overrides")
-	if paramErr3 != nil {
-		return paramErr3, nil
-	}
-	if coStr != "" {
-		var rawCO map[string]json.RawMessage
-		if err := json.Unmarshal([]byte(coStr), &rawCO); err != nil {
-			return argInvalidJSON("cell_overrides", fmt.Sprintf("invalid cell_overrides JSON: %v", err), "object", nil, nil), nil
-		}
-		pi.CellOverrides = rawCO
-	}
-
-	// Parse optional bounds override
-	boundsStr, paramErrBounds := objectParamAsJSON(request, "bounds")
-	if paramErrBounds != nil {
-		return paramErrBounds, nil
-	}
-	if boundsStr != "" {
-		var b jsonschema.GridBoundsInput
-		if err := json.Unmarshal([]byte(boundsStr), &b); err != nil {
-			return argInvalidJSON("bounds", fmt.Sprintf("invalid bounds JSON: %v", err), "object", nil, nil), nil
-		}
-		pi.Bounds = &b
-	}
-
-	// Parse optional max_height_pct convenience alias
-	if mhpRaw, ok := request.GetArguments()["max_height_pct"]; ok && mhpRaw != nil {
-		if mhp, ok := mhpRaw.(float64); ok && mhp > 0 {
-			pi.MaxHeightPct = mhp
-		}
+	pi, errResult := patternInputFromRequest("expand_pattern", request, reg, false)
+	if errResult != nil {
+		return errResult, nil
 	}
 
 	// Build ExpandContext — use template layout bounds if provided, else defaults
@@ -1905,11 +1772,7 @@ func (mc *mcpConfig) handleExpandPattern(ctx context.Context, request mcp.CallTo
 		return api.MCPDiagnosticsError(diagnostics.FromJoinedError(err, "PATTERN_ERROR")), nil
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, result)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, result)
 }
 
 // gridOccupancy reports how much of the layout a pattern fills.
@@ -2161,11 +2024,7 @@ func handleListIcons(ctx context.Context, request mcp.CallToolRequest) (*mcp.Cal
 		ConceptMatches: conceptMatches,
 		Concepts:       conceptVocabulary,
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 // --- Render tools ---
@@ -2286,19 +2145,7 @@ func (mc *mcpConfig) handleRenderSlideImage(ctx context.Context, request mcp.Cal
 		if errors.Is(err, context.Canceled) {
 			return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error()), nil
 		}
-		code := "RENDER_FAILED"
-		var te *render.TimeoutError
-		switch {
-		case errors.As(err, &te):
-			code = te.Code // LIBREOFFICE_TIMEOUT / IMAGEMAGICK_TIMEOUT
-		case strings.Contains(err.Error(), "not found on PATH"):
-			if strings.Contains(err.Error(), "libreoffice") {
-				code = "LIBREOFFICE_UNAVAILABLE"
-			} else {
-				code = "IMAGEMAGICK_UNAVAILABLE"
-			}
-		}
-		return api.MCPSimpleError(code, err.Error()), nil
+		return api.MCPSimpleError(renderErrorCode(err), err.Error()), nil
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -2377,19 +2224,7 @@ func (mc *mcpConfig) handleRenderDeckThumbnails(ctx context.Context, request mcp
 		if errors.Is(err, context.Canceled) {
 			return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error()), nil
 		}
-		code := "RENDER_FAILED"
-		var te *render.TimeoutError
-		switch {
-		case errors.As(err, &te):
-			code = te.Code // LIBREOFFICE_TIMEOUT / IMAGEMAGICK_TIMEOUT
-		case strings.Contains(err.Error(), "not found on PATH"):
-			if strings.Contains(err.Error(), "libreoffice") {
-				code = "LIBREOFFICE_UNAVAILABLE"
-			} else {
-				code = "IMAGEMAGICK_UNAVAILABLE"
-			}
-		}
-		return api.MCPSimpleError(code, err.Error()), nil
+		return api.MCPSimpleError(renderErrorCode(err), err.Error()), nil
 	}
 
 	if err := ctx.Err(); err != nil {

@@ -93,11 +93,7 @@ func (mc *mcpConfig) handleResolveTheme(ctx context.Context, request mcp.CallToo
 		Warnings:        result.Warnings,
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 // parseResolveThemeOverride extracts the optional theme_override argument and

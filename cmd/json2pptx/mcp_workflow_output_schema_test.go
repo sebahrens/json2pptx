@@ -87,6 +87,7 @@ func workflowLiveOutputFixtures() []workflowSchemaFixture {
 			return map[string]any{"outline": "Series B funding: revenue grew 18% to $42M, gross margin 61%, retention 112%. Approve the routing pilot.", "template": "midnight-blue", "style_hints": map[string]any{"slide_budget": 3}, "max_repair_passes": 1, "output_filename": "schema-made.pptx"}
 		}),
 		simple("read_presentation", false, path),
+		simple("list_assets", false, func(*workflowSchemaContext) map[string]any { return map[string]any{} }),
 		simple("export_deck", false, func(c *workflowSchemaContext) map[string]any {
 			return map[string]any{"pptx_path": c.rendered.PptxPath, "format": "notes"}
 		}),

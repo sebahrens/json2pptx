@@ -244,69 +244,17 @@ func (mc *mcpConfig) handleRepairSlide(ctx context.Context, request mcp.CallTool
 	}
 	retargetDidYouMeanRetries(output.AppliedFixes, fixes, slideIdx, retryDeck)
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // --- Fix application ---
 
 // applyRepairFix applies a single fix directive to the input, returning the result.
 func applyRepairFix(input *PresentationInput, slideIdx int, fix repairFixInput) appliedFix {
-	switch fix.Kind {
-	case "reduce_text":
-		return applyReduceText(input, slideIdx, fix.Params)
-	case "shorten_title":
-		return applyShortenTitle(input, slideIdx, fix.Params)
-	case "split_at_row", "split_bullets":
-		return applyNativeContentSplit(input, slideIdx, fix)
-	case "swap_layout":
-		return applySwapLayout(input, slideIdx, fix.Params)
-	case "use_one_of":
-		return applyUseOneOf(input, slideIdx, fix.Params)
-	case "replace_color":
-		return applyReplaceColor(input, slideIdx, fix.Params)
-	case "use_semantic_color":
-		return applyUseSemanticColor(input, slideIdx, fix.Params)
-	case "split_pattern":
-		return applySplitPattern(input, slideIdx, fix.Params)
-	case "swap_pattern":
-		return applySwapPattern(input, slideIdx, fix.Params)
-	case "reshape_grid":
-		return applyReshapeGrid(input, slideIdx, fix.Params)
-	case "set_pattern_style":
-		return applySetPatternStyle(input, slideIdx, fix.Params)
-	case "set_max_height_pct":
-		return applySetMaxHeightPct(input, slideIdx, fix.Params)
-	case "reduce_cell_text":
-		return applyReduceCellText(input, slideIdx, fix.Params)
-	case "rename_field":
-		return applyRenameField(input, slideIdx, fix.Params)
-	case "reshape_value":
-		return applyReshapeValue(input, slideIdx, fix.Params)
-	case "provide_value":
-		return applyProvideValue(input, slideIdx, fix.Params)
-	case "replace_value":
-		return applyReplaceValue(input, slideIdx, fix.Params)
-	case "reduce_items":
-		return applyReduceItems(input, slideIdx, fix.Params)
-	case "add_items":
-		return applyAddItems(input, slideIdx, fix.Params)
-	case "resize_list":
-		return applyResizeList(input, slideIdx, fix.Params)
-	case "remove_key":
-		return applyRemoveKey(input, slideIdx, fix.Params)
-	case "remove_field":
-		return applyRemoveField(input, slideIdx, fix.Params)
-	case "autofix_visual":
-		return applyAutofixVisual(input, slideIdx, fix.Params)
-	case "renumber_bullets":
-		return applyRenumberBullets(input, slideIdx, fix.Params)
-	default:
-		return unappliedFix(fix.Kind)
+	if kind, ok := repairKinds[fix.Kind]; ok {
+		return kind.apply(input, slideIdx, fix)
 	}
+	return unappliedFix(fix.Kind)
 }
 
 // unappliedFix explains a kind applyRepairFix did not handle. A registered

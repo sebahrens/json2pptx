@@ -1,7 +1,10 @@
 # Schema Changelog
 
-- **2026-12-11 — Schema 5.2.0 · Stencils.** Input fingerprint: `3f1bb976ab8769ca`.
+- **2026-12-11 — Schema 5.2.0 · Stencils.** Input fingerprint: `2dfaba4539f4a47b`.
   - Raw slides accept `stencil: {id, values}` to clone a native-shape slide from the template's companion pack (`<template>.stencils.pptx`) and fill its named text slots; the CLI adds `validate-stencils`. See `docs/STENCILS.md`.
+- **2026-12-11 — Schema 5.2.0 · Image pack listing.** Same version as the stencils entry above; the fingerprint there covers both (the tool-name set gained `list_assets`).
+  - New MCP tool `list_assets` and CLI `json2pptx list-assets [<pack>] [--tag t]...`. Without a pack: `{packs[], hint?}` (`hint` only when none are installed). With a pack: `{pack, count, images[{ref, name, tags?, aspect?, description?, focal_point?}]}`, filtered to images carrying every tag (case-insensitive). `ref` is `pack:name`, usable wherever an image path goes; manifest file paths stay server-side. An unknown or invalid pack returns `INVALID_PARAMETER` at `pack` naming the installed packs. The tool is in the full profile only.
+  - `patterns show --json` now carries `data_visual` like MCP `show_pattern` (additive, only on data-visual patterns).
 
 - **2026-10-25 — Schema 5.1.0 · Content-aware composition and creative controls.** Input fingerprint: `51c83e54be34d817`.
   - Raw images, grid images and photo-taking patterns accept optional `focal_point: {x, y}` in source-image fractions [0,1]. Cover cropping moves toward the subject; omitted retains centered cropping. Semantic `image_case`, image regions and people photos retain it. Image callouts share the same transform.

@@ -22,34 +22,10 @@ var patternWarningFieldRE = regexp.MustCompile(`\b([a-z][a-z0-9_]*\[\d+\](?:\.[a
 // handleValidatePattern assesses the same input and template context as
 // expand_pattern, but returns diagnostics rather than the expanded grid.
 func (mc *mcpConfig) handleValidatePattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	name, err := request.RequireString("name")
-	if err != nil {
-		return argRequired(request, "validate_pattern", "name", "string", "kpi-3up", nextCallListPatterns()), nil
-	}
-	valuesStr, paramErr := objectParamAsJSON(request, "values")
-	if paramErr != nil {
-		return paramErr, nil
-	}
-	if valuesStr == "" {
-		return argRequired(request, "validate_pattern", "values", "object", map[string]any{
-			"items": []any{map[string]any{"label": "Revenue", "value": "$1.2M"}},
-		}, nil), nil
-	}
-
 	reg := patterns.Default()
-	if _, ok := reg.Get(name); !ok {
-		msg := fmt.Sprintf("unknown pattern %q", name)
-		fix := &diagnostics.Fix{Kind: "use_one_of"}
-		if suggestion, ok := reg.Suggest(name); ok {
-			msg += fmt.Sprintf("; did you mean %q?", suggestion)
-			fix = &diagnostics.Fix{Kind: "replace_value", Params: map[string]any{"suggestion": suggestion}}
-		}
-		return mcpParseErrorWithFix("UNKNOWN_PATTERN", "name", msg, fix), nil
-	}
-
-	pi, paramErr := validationPatternInput(request, name, valuesStr)
-	if paramErr != nil {
-		return paramErr, nil
+	pi, errResult := patternInputFromRequest("validate_pattern", request, reg, true)
+	if errResult != nil {
+		return errResult, nil
 	}
 
 	templateName, _ := request.RequireString("theme_template")
@@ -65,11 +41,7 @@ func (mc *mcpConfig) handleValidatePattern(ctx context.Context, request mcp.Call
 		Template:    templateName,
 		InputSHA256: diagnostics.ComputeInputSHA256(inputJSON),
 	}, ds)
-	mcpResult, err := api.MCPSuccessResult(ctx, envelope)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, envelope)
 }
 
 func patternValidationDiagnostics(pi *PatternInput, expandCtx patterns.ExpandContext, boundsSource string, reg *patterns.Registry) []diagnostics.Diagnostic {
@@ -86,9 +58,62 @@ func patternValidationDiagnostics(pi *PatternInput, expandCtx patterns.ExpandCon
 	return ds
 }
 
-func validationPatternInput(request mcp.CallToolRequest, name, valuesStr string) (*PatternInput, *mcp.CallToolResult) {
+// unknownPatternResult is the UNKNOWN_PATTERN tool error for name: a
+// replace_value fix when the registry has a near match, use_one_of otherwise.
+// withAllowed adds the full list of pattern names to the fix params.
+func unknownPatternResult(reg *patterns.Registry, name string, withAllowed bool) *mcp.CallToolResult {
+	var allowed []string
+	if withAllowed {
+		list := reg.List()
+		allowed = make([]string, len(list))
+		for i, p := range list {
+			allowed[i] = p.Name()
+		}
+	}
+	msg := fmt.Sprintf("unknown pattern %q", name)
+	fix := &diagnostics.Fix{Kind: "use_one_of"}
+	if withAllowed {
+		fix.Params = map[string]any{"allowed": allowed}
+	}
+	if suggestion, ok := reg.Suggest(name); ok {
+		msg += fmt.Sprintf("; did you mean %q?", suggestion)
+		fix = &diagnostics.Fix{Kind: "replace_value", Params: map[string]any{"suggestion": suggestion}}
+		if withAllowed {
+			fix.Params["allowed"] = allowed
+		}
+	}
+	return mcpParseErrorWithFix("UNKNOWN_PATTERN", "name", msg, fix)
+}
+
+// patternInputFromRequest parses the request shape shared by expand_pattern
+// and validate_pattern: name, values and the optional overrides, cell_overrides,
+// bounds and max_height_pct. strict (validate_pattern) also parses callout and
+// rejects cell_overrides keys that are not integers; expand_pattern ignores
+// callout and passes keys through.
+func patternInputFromRequest(tool string, request mcp.CallToolRequest, reg *patterns.Registry, strict bool) (*PatternInput, *mcp.CallToolResult) {
+	name, err := request.RequireString("name")
+	if err != nil {
+		return nil, argRequired(request, tool, "name", "string", "kpi-3up", nextCallListPatterns())
+	}
+	valuesStr, paramErr := objectParamAsJSON(request, "values")
+	if paramErr != nil {
+		return nil, paramErr
+	}
+	if valuesStr == "" {
+		return nil, argRequired(request, tool, "values", "object", map[string]any{
+			"items": []any{map[string]any{"label": "Revenue", "value": "$1.2M"}},
+		}, nil)
+	}
+	if _, ok := reg.Get(name); !ok {
+		return nil, unknownPatternResult(reg, name, false)
+	}
+
 	pi := &PatternInput{Name: name, Values: json.RawMessage(valuesStr)}
-	for _, field := range []string{"overrides", "cell_overrides", "callout", "bounds"} {
+	fields := []string{"overrides", "cell_overrides", "bounds"}
+	if strict {
+		fields = []string{"overrides", "cell_overrides", "callout", "bounds"}
+	}
+	for _, field := range fields {
 		raw, result := objectParamAsJSON(request, field)
 		if result != nil {
 			return nil, result
@@ -103,9 +128,12 @@ func validationPatternInput(request mcp.CallToolRequest, name, valuesStr string)
 			if err := json.Unmarshal([]byte(raw), &pi.CellOverrides); err != nil {
 				return nil, argInvalidJSON(field, fmt.Sprintf("invalid %s JSON: %v", field, err), "object", nil, nil)
 			}
+			if !strict {
+				continue
+			}
 			for key := range pi.CellOverrides {
 				if _, err := strconv.Atoi(key); err != nil {
-					return nil, argInvalidValue("validate_pattern", "INVALID_KEY", "cell_overrides."+key,
+					return nil, argInvalidValue(tool, "INVALID_KEY", "cell_overrides."+key,
 						fmt.Sprintf("cell_overrides key %q is not an integer", key), "integer", 0, nil)
 				}
 			}
@@ -128,7 +156,6 @@ func validationPatternInput(request mcp.CallToolRequest, name, valuesStr string)
 			pi.MaxHeightPct = pct
 		}
 	}
-
 	return pi, nil
 }
 

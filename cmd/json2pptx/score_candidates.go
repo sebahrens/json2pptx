@@ -244,11 +244,7 @@ func (mc *mcpConfig) handleScoreCandidates(ctx context.Context, request mcp.Call
 		Tie:        topTieNote(scored),
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, result)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, result)
 }
 
 // extractCandidates reads the candidates array as raw JSON messages so each

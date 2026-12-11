@@ -67,6 +67,7 @@ func cliCommandClassifications() map[string]cliCommandClass {
 		"capabilities":           {AgentFacing: true},
 		"get-started":            {AgentFacing: true},
 		"describe-finding":       {AgentFacing: true},
+		"list-assets":            {AgentFacing: true},
 		"input-schema":           {AgentFacing: true},
 		"resolve-theme":          {AgentFacing: true},
 		"recommend-pattern":      {AgentFacing: true},

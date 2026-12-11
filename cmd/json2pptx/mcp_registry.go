@@ -30,6 +30,7 @@ func registerMCPTools(s *server.MCPServer, mc *mcpConfig) {
 	addTool(s, mcpExpandPatternTool(), mc.handleExpandPattern)
 	addTool(s, mcpExpandPatternsTool(), mc.handleExpandPatterns)
 	addTool(s, mcpListIconsTool(), handleListIcons)
+	addTool(s, mcpListAssetsTool(), handleListAssets)
 	addTool(s, mcpPreviewIconTool(), mc.handlePreviewIcon)
 	addTool(s, mcpGetShapeCatalogTool(), handleGetShapeCatalog)
 	addTool(s, mcpTableDensityGuideTool(), mc.handleTableDensityGuide)

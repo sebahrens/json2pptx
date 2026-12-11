@@ -341,49 +341,17 @@ func TestMCPGetCapabilities(t *testing.T) {
 		}
 	})
 
-	t.Run("repair_fix_kinds matches applyRepairFix switch cases", func(t *testing.T) {
-		// Parse mcp_repair.go and extract case labels from the applyRepairFix switch.
-		fset := token.NewFileSet()
-		f, err := parser.ParseFile(fset, "mcp_repair.go", nil, 0)
-		if err != nil {
-			t.Fatalf("failed to parse mcp_repair.go: %v", err)
+	t.Run("repair_fix_kinds matches the repairKinds table", func(t *testing.T) {
+		// applyRepairFix dispatches through repairKinds, so its keys are the
+		// cases the advertised vocabulary must match.
+		tableKinds := make([]string, 0, len(repairKinds))
+		for kind := range repairKinds {
+			tableKinds = append(tableKinds, kind)
 		}
-
-		var switchCases []string
-		ast.Inspect(f, func(n ast.Node) bool {
-			fn, ok := n.(*ast.FuncDecl)
-			if !ok || fn.Name.Name != "applyRepairFix" {
-				return true
-			}
-			// Walk the function body to find the switch statement.
-			ast.Inspect(fn.Body, func(n ast.Node) bool {
-				cc, ok := n.(*ast.CaseClause)
-				if !ok || cc.List == nil {
-					return true
-				}
-				for _, expr := range cc.List {
-					lit, ok := expr.(*ast.BasicLit)
-					if ok && lit.Kind == token.STRING {
-						// Strip quotes.
-						switchCases = append(switchCases, lit.Value[1:len(lit.Value)-1])
-					}
-				}
-				return true
-			})
-			return false
-		})
-
-		sort.Strings(switchCases)
+		sort.Strings(tableKinds)
 		advertised := repairFixKinds()
-
-		if len(switchCases) != len(advertised) {
-			t.Fatalf("applyRepairFix has %d cases %v but repairFixKinds advertises %d %v",
-				len(switchCases), switchCases, len(advertised), advertised)
-		}
-		for i := range switchCases {
-			if switchCases[i] != advertised[i] {
-				t.Errorf("mismatch at index %d: switch has %q, advertised has %q", i, switchCases[i], advertised[i])
-			}
+		if strings.Join(tableKinds, ",") != strings.Join(advertised, ",") {
+			t.Errorf("repairKinds has %v but repairFixKinds advertises %v", tableKinds, advertised)
 		}
 	})
 }
@@ -643,6 +611,7 @@ func TestMCPToolCatalog_MatchesRegisteredTools(t *testing.T) {
 		"mcpExportDeckTool":               mcpExportDeckTool,
 		"mcpValidateOutputTool":           mcpValidateOutputTool,
 		"mcpDescribeFindingTool":          mcpDescribeFindingTool,
+		"mcpListAssetsTool":               mcpListAssetsTool,
 		"mcpPreviewIconTool":              mcpPreviewIconTool,
 		"mcpAuditPaletteTool":             mcpAuditPaletteTool,
 		"mcpExamineTemplateTool":          mcpExamineTemplateTool,

@@ -28,7 +28,7 @@ Default for content-bearing decks: author real content as a DeckSpec; call `list
 | Semantic escape hatch | `compile_deck_spec` | `validate_input`, `generate_presentation` |
 | Raw planning | `recommend_visual` | `plan_deck`, `analyze_deck_rhythm` |
 | Raw pattern | `list_patterns`, `show_pattern` | `validate_pattern`, `expand_pattern`, `expand_patterns` |
-| Raw schema and visual inputs | `get_shape_catalog`, `list_icons`, `preview_icon` | `table_density_guide` |
+| Raw schema and visual inputs | `get_shape_catalog`, `list_icons`, `preview_icon` | `table_density_guide`, `list_assets` |
 | Raw preflight/generation | `validate_input` | `preview_presentation_plan`, `preview_slide_wireframe`, `generate_presentation` |
 | Repair and quality | `describe_finding`, `score_deck` | `score_candidates`, `propose_repairs`, `repair_slide`, `apply_deck_patch`, `auto_repair` |
 | Rendered inspection | `render_deck_thumbnails` | `render_slide_image_from_json`, `inspect_slide_images`, `submit_visual_review` |
@@ -47,7 +47,7 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   core-profile membership, `vocabularies.repair_fix_kind_params` and,
   with `output_schema:"<tool>"`, a result schema (also available via
   `tools/list` with `--tools all --output-schemas`).
-- `list_templates` defaults to compact data and may write layout-preview
+- `list_templates` defaults to compact data and may write preview
   cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` is side-effect-free. Those and
   `list_patterns`, `list_icons` filter, paginate and project compact/full.
   Big template: `examine_template` / `list_templates` `template` with
@@ -56,7 +56,7 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   examine pages with `page_size`/`cursor`.
   `show_pattern`, full pattern lists and recommendation `segment_fit`
   expose minima, `narrow_fallback`, `segment_only` and `fit_notes`.
-  Check actual content with `expand_pattern`; hints do not guarantee fit.
+  `expand_pattern` checks content; hints do not guarantee fit.
 - `list_slide_kinds` and `recommend_visual` take `preview: true`: one image
   per named kind (1–4 `kinds`; its `example` on `template`) or per leading
   candidate (max 4; name them in `candidates`). `previews[] {name,

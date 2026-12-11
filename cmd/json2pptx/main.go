@@ -120,6 +120,8 @@ func dispatch() error { //nolint:gocyclo
 		return runCapabilities()
 	case "get-started":
 		return runGetStarted()
+	case "list-assets":
+		return runListAssets()
 	case "describe-finding":
 		return runDescribeFinding()
 	case "input-schema":
@@ -205,6 +207,7 @@ Commands:
   skill-info          Show template capabilities for Claude Code skill
   capabilities        Show schema version, tools, features, and vocabularies
   get-started         Print the recommended call sequence for a task, with the CLI command for each step (brief|revise|validate-only)
+  list-assets         List installed image packs, or one pack's images and their pack:name references
   describe-finding    Print the agent-facing description for a single finding code
   input-schema        Print the JSON input schema
   resolve-theme       Resolve theme colors and fonts for a template

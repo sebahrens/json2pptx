@@ -21,7 +21,6 @@ import (
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/api"
-	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -474,11 +473,7 @@ func (mc *mcpConfig) respondAutoRepair(ctx context.Context, output *autoRepairOu
 	mc.finalizeResumeToken(output)
 	mc.idempotency.Set("auto_repair", idemKey, idemFingerprint, output)
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // finalizeResumeToken persists the loop checkpoint and writes the minted token
@@ -536,18 +531,10 @@ func (mc *mcpConfig) runAutoRepairLoop(
 	// lives until the loop returns; the authored URLs are restored before the
 	// final deck is marshaled into final_presentation and the resume
 	// checkpoint, which outlive the cache (go-slide-creator-b7qqg.9).
-	urls, urlErr := mc.materializeURLs(input.Slides)
+	urls, assetErr := mc.prepareDeckAssets(input.Slides, baseDir, nil)
 	defer urls.Cleanup()
-	if urlErr != nil {
-		return nil, api.MCPSimpleError("URL_RESOLVER_INIT", fmt.Sprintf("resource resolver: %v", urlErr))
-	}
-	if len(urls.Findings) > 0 {
-		return nil, api.MCPDiagnosticsError(urls.Findings)
-	}
-	if assetFindings := resolveLocalAssetPaths(input.Slides, baseDir, imageAllowList(mc.cfg.Images.AllowedBasePaths, urls.CacheDir)...); len(assetFindings) > 0 {
-		if assetErrors := diagnostics.FilterBySeverity(assetFindings, diagnostics.SeverityError); len(assetErrors) > 0 {
-			return nil, api.MCPDiagnosticsError(assetErrors)
-		}
+	if assetErr != nil {
+		return nil, assetErr
 	}
 
 	// Resolve template once — reused on every pass.
@@ -557,14 +544,11 @@ func (mc *mcpConfig) runAutoRepairLoop(
 	}
 	defer templateCleanup()
 
-	cachedAnalysis, err := getOrAnalyzeTemplate(templatePath, mc.cache)
-	if err != nil {
-		return nil, mcpErrorWithNext("TEMPLATE_ERROR", fmt.Sprintf("template analysis failed: %v", err), nextCallListTemplates())
+	analysisPtr, tplErrResult := mc.analyzedTemplate(templatePath, input)
+	if tplErrResult != nil {
+		return nil, tplErrResult
 	}
-	analysis := *cachedAnalysis
-	if input.ThemeOverride != nil {
-		analysis.Theme, _ = analysis.Theme.ApplyOverride(input.ThemeOverride.ToThemeOverride())
-	}
+	analysis := *analysisPtr
 	layouts, slideWidth, slideHeight := analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight
 	var syntheticFiles map[string][]byte
 	if analysis.Synthesis != nil {
@@ -956,40 +940,12 @@ func evaluateAutoRepairGate(ds *deterministic.DeckScore, findings []patterns.Fit
 // from "absent" — that requires a presence check rather than a zero-value
 // fallback.
 func extractAutoRepairGate(request mcp.CallToolRequest) autoRepairGate {
-	gate := autoRepairGate{
+	return extractAutoRepairGateOver(request, autoRepairGate{
 		MinScore:                defaultAutoRepairMinScore,
 		MaxP0Findings:           defaultAutoRepairMaxP0Findings,
 		MaxP1Findings:           defaultAutoRepairMaxP1Findings,
 		RequireTakeawayOnCharts: defaultAutoRepairRequireTakeawayOnCharts,
-	}
-	args := request.GetArguments()
-	raw, ok := args["gate"]
-	if !ok || raw == nil {
-		return gate
-	}
-	data, err := json.Marshal(raw)
-	if err != nil {
-		return gate
-	}
-	var parsed map[string]any
-	if err := json.Unmarshal(data, &parsed); err != nil {
-		return gate
-	}
-	if v, ok := parsed["min_score"]; ok {
-		gate.MinScore = anyToInt(v, gate.MinScore)
-	}
-	if v, ok := parsed["max_p0_findings"]; ok {
-		gate.MaxP0Findings = anyToInt(v, gate.MaxP0Findings)
-	}
-	if v, ok := parsed["max_p1_findings"]; ok {
-		gate.MaxP1Findings = anyToInt(v, gate.MaxP1Findings)
-	}
-	if v, ok := parsed["require_takeaway_on_charts"]; ok {
-		if b, ok := v.(bool); ok {
-			gate.RequireTakeawayOnCharts = b
-		}
-	}
-	return gate
+	})
 }
 
 func anyToInt(v any, fallback int) int {

@@ -225,6 +225,72 @@ type skillPatternFull struct {
 	DataVisual bool `json:"data_visual,omitempty"`
 }
 
+// newPatternCompact builds the compact list entry of p. withSegmentFit adds the
+// segment-fit block (patterns list --json); skill-info omits it.
+func newPatternCompact(p patterns.Pattern, withSegmentFit bool) skillPatternCompact {
+	var sizeBytes int
+	if ex, ok := p.(patterns.Exemplar); ok {
+		sizeBytes, _ = patterns.CanonicalSizeBytes(p, ex.ExemplarValues())
+	}
+	supportsCallout := false
+	if cs, ok := p.(patterns.CalloutSupport); ok {
+		supportsCallout = cs.SupportsCallout()
+	}
+	tax := p.Taxonomy()
+	entry := skillPatternCompact{
+		Name:                     p.Name(),
+		Cells:                    p.CellsHint(),
+		UseWhen:                  p.UseWhen(),
+		NotWhen:                  p.NotWhen(),
+		Category:                 tax.Category,
+		NarrativeRole:            tax.NarrativeRole,
+		PairsWith:                tax.PairsWith,
+		ComposesWith:             tax.ComposesWith,
+		RoleOnSlide:              tax.RoleOnSlide,
+		DensityClass:             tax.DensityClass,
+		AccentWeight:             tax.AccentWeight,
+		SupportsCallout:          supportsCallout,
+		EstimatedPromptSizeBytes: sizeBytes,
+	}
+	if withSegmentFit {
+		entry.SegmentFit = patterns.SegmentFitFor(p)
+	}
+	return entry
+}
+
+// newPatternFull builds the full entry of p (schema included). detailed adds
+// what show_pattern / patterns show --json carry on top of skill-info's entry:
+// the text budget guide, example values, rendering capabilities and data_visual.
+func newPatternFull(p patterns.Pattern, detailed bool) skillPatternFull {
+	tax := p.Taxonomy()
+	full := skillPatternFull{
+		SegmentFit:   patterns.SegmentFitFor(p),
+		Name:         p.Name(),
+		Description:  p.Description(),
+		Cells:        p.CellsHint(),
+		UseWhen:      p.UseWhen(),
+		NotWhen:      p.NotWhen(),
+		Version:      p.Version(),
+		Schema:       patterns.SchemaJSON(p),
+		ComposesWith: tax.ComposesWith,
+		RoleOnSlide:  tax.RoleOnSlide,
+	}
+	if cs, ok := p.(patterns.CalloutSupport); ok && cs.SupportsCallout() {
+		full.SupportsCallout = true
+		full.CalloutSchema = patternCalloutSchemaJSON()
+	}
+	if !detailed {
+		return full
+	}
+	full.TextBudgetGuide = computeTextBudgetGuide(p)
+	full.DataVisual = tax.DataVisual
+	if ex, ok := p.(patterns.Exemplar); ok {
+		full.ExampleValues = ex.ExemplarValues()
+	}
+	full.RenderingCapabilities = patternRenderingCapabilities(p.Name())
+	return full
+}
+
 // renderingCapabilities describes how a pattern renders icons and other visual elements.
 type renderingCapabilities struct {
 	IconSupport string `json:"icon_support"` // "none", "text_only", "svg_only", "svg_and_text"
@@ -1456,31 +1522,7 @@ func buildPatternEntries(mode string) ([]skillPatternCompact, []skillPatternFull
 
 	compact := make([]skillPatternCompact, len(all))
 	for i, p := range all {
-		cells := p.CellsHint()
-		var sizeBytes int
-		if ex, ok := p.(patterns.Exemplar); ok {
-			sizeBytes, _ = patterns.CanonicalSizeBytes(p, ex.ExemplarValues())
-		}
-		supportsCallout := false
-		if cs, ok := p.(patterns.CalloutSupport); ok {
-			supportsCallout = cs.SupportsCallout()
-		}
-		tax := p.Taxonomy()
-		compact[i] = skillPatternCompact{
-			Name:                     p.Name(),
-			Cells:                    cells,
-			UseWhen:                  p.UseWhen(),
-			NotWhen:                  p.NotWhen(),
-			Category:                 tax.Category,
-			NarrativeRole:            tax.NarrativeRole,
-			PairsWith:                tax.PairsWith,
-			ComposesWith:             tax.ComposesWith,
-			RoleOnSlide:              tax.RoleOnSlide,
-			DensityClass:             tax.DensityClass,
-			AccentWeight:             tax.AccentWeight,
-			SupportsCallout:          supportsCallout,
-			EstimatedPromptSizeBytes: sizeBytes,
-		}
+		compact[i] = newPatternCompact(p, false)
 	}
 
 	if mode != "full" {
@@ -1489,23 +1531,7 @@ func buildPatternEntries(mode string) ([]skillPatternCompact, []skillPatternFull
 
 	full := make([]skillPatternFull, len(all))
 	for i, p := range all {
-		schemaJSON := patterns.SchemaJSON(p)
-		full[i] = skillPatternFull{
-			SegmentFit:      patterns.SegmentFitFor(p),
-			Name:            p.Name(),
-			Description:     p.Description(),
-			Cells:           compact[i].Cells,
-			UseWhen:         p.UseWhen(),
-			NotWhen:         p.NotWhen(),
-			SupportsCallout: compact[i].SupportsCallout,
-			Version:         p.Version(),
-			Schema:          schemaJSON,
-			ComposesWith:    compact[i].ComposesWith,
-			RoleOnSlide:     compact[i].RoleOnSlide,
-		}
-		if compact[i].SupportsCallout {
-			full[i].CalloutSchema = patternCalloutSchemaJSON()
-		}
+		full[i] = newPatternFull(p, false)
 	}
 	return compact, full
 }
