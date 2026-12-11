@@ -242,10 +242,12 @@ func resolveInheritedLevel(layoutXML, masterXML []byte, ph *placeholderXML, leve
 	}
 	d := dumpedLevel{found: true, source: source, hex: hex, scheme: scheme, threshold: inheritedTextThreshold(fragment)}
 	if m := inheritedSizeRegexp.FindStringSubmatch(fragment); m != nil {
-		d.size = m[1]
+		if v, err := strconv.Atoi(m[1]); err == nil && v > 0 {
+			d.size = m[1]
+		}
 	}
-	if m := inheritedBoldRegexp.FindStringSubmatch(fragment); m != nil {
-		d.bold = m[1]
+	if m := inheritedBoldRegexp.FindStringSubmatch(fragment); m != nil && m[1] == "1" {
+		d.bold = "1"
 	}
 	return d
 }
