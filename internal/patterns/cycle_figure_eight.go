@@ -240,9 +240,9 @@ func cfeOverrides(overrides any) *CycleFigureEightOverrides {
 }
 
 func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*CycleFigureEightValues)
-	if !ok || v == nil {
-		return fmt.Errorf("cycle-figure-eight: values must be *CycleFigureEightValues, got %T", values)
+	v, err := valuesAs[CycleFigureEightValues]("cycle-figure-eight", values)
+	if err != nil {
+		return err
 	}
 	const name = cycleFigureEightName
 	var errs []error
@@ -589,10 +589,8 @@ func (p *cycleFigureEight) Expand(ctx ExpandContext, values, overrides any, _ ma
 	if !ok || v == nil {
 		return nil, fmt.Errorf("cycle-figure-eight: values must be *CycleFigureEightValues, got %T", values)
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*CycleFigureEightOverrides); !ok {
-			return nil, fmt.Errorf("cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[CycleFigureEightOverrides]("cycle-figure-eight", overrides); err != nil {
+		return nil, err
 	}
 	n := len(v.Phases)
 	if n < cfeMinPhases || n > cfeMaxPhases {

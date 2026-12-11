@@ -138,9 +138,9 @@ func (p *processFlowCompact) Schema() *Schema {
 }
 
 func (p *processFlowCompact) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ProcessFlowValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("process-flow-compact: values must be *ProcessFlowValues, got %T", values)
+	vals, err := valuesAs[ProcessFlowValues]("process-flow-compact", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "process-flow-compact"
@@ -205,17 +205,9 @@ func processFlowCompactCellSize(ctx ExpandContext, steps int, gapPt float64, poi
 }
 
 func (p *processFlowCompact) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ProcessFlowValues)
-	if !ok {
-		return nil, fmt.Errorf("process-flow-compact: values must be *ProcessFlowValues, got %T", values)
-	}
-	ovr := &ProcessFlowOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ProcessFlowOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("process-flow-compact: overrides must be *ProcessFlowOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[ProcessFlowValues, ProcessFlowOverrides]("process-flow-compact", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	bodySize := ResolveSize(ovr.BodySize, processFlowDefaultFontPt(len(vals.Steps)))

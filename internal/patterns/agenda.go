@@ -117,10 +117,7 @@ func (a *agenda) PostExpandWarnings(ctx ExpandContext, values, overrides any) []
 	}
 	// With the template's own content area the rows are measured against it
 	// (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*AgendaOverrides)
-	if ovr == nil {
-		ovr = &AgendaOverrides{}
-	}
+	ovr := overridesOrZero[AgendaOverrides](overrides)
 	v, lay, fits, dropped := agendaFitValues(ctx, v, ovr)
 	if dropped {
 		warnings = append(warnings, fmt.Sprintf("%s: agenda subtitles do not fit the content area at readable sizes and are left off — shorten or drop the subtitles, or use fewer sections", ErrCodeBodyTooLong))
@@ -177,9 +174,9 @@ func (a *agenda) Schema() *Schema {
 }
 
 func (a *agenda) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*AgendaValues)
-	if !ok || v == nil {
-		return fmt.Errorf("agenda: values must be *AgendaValues, got %T", values)
+	v, err := valuesAs[AgendaValues]("agenda", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "agenda"
@@ -421,9 +418,9 @@ func agendaFlexShrinks(ctx ExpandContext, v *AgendaValues, lay agendaLayout, hig
 }
 
 func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*AgendaValues)
-	if !ok {
-		return nil, fmt.Errorf("agenda: values must be *AgendaValues, got %T", values)
+	v, err := expandValuesAs[AgendaValues]("agenda", values)
+	if err != nil {
+		return nil, err
 	}
 
 	ovr := &AgendaOverrides{}

@@ -148,9 +148,9 @@ func (jm *journeyMaturity) Schema() *Schema {
 }
 
 func (jm *journeyMaturity) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*JourneyMaturityValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("journey-maturity-model: values must be *JourneyMaturityValues, got %T", values)
+	vals, err := valuesAs[JourneyMaturityValues]("journey-maturity-model", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "journey-maturity-model"
@@ -235,17 +235,9 @@ func (jm *journeyMaturity) PostExpandWarnings(_ ExpandContext, values, _ any) []
 }
 
 func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*JourneyMaturityValues)
-	if !ok {
-		return nil, fmt.Errorf("journey-maturity-model: values must be *JourneyMaturityValues, got %T", values)
-	}
-	ovr := &JourneyMaturityOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*JourneyMaturityOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("journey-maturity-model: overrides must be *JourneyMaturityOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[JourneyMaturityValues, JourneyMaturityOverrides]("journey-maturity-model", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	if ovr.Style == "" || ovr.Style == journeyMaturityStyleStaircase {

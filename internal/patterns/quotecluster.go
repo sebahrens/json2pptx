@@ -160,10 +160,7 @@ func (q *quoteCluster) PostExpandWarnings(ctx ExpandContext, values, overrides a
 // rows at its densest setting. The open style sets short copy larger, so its
 // height at the setting it chose says nothing about the copy it could hold.
 func (q *quoteCluster) budgetHeight(ctx ExpandContext, v *QuoteClusterValues, overrides any) (float64, bool) {
-	ovr, _ := overrides.(*QuoteClusterOverrides)
-	if ovr == nil {
-		ovr = &QuoteClusterOverrides{}
-	}
+	ovr := overridesOrZero[QuoteClusterOverrides](overrides)
 	if ovr.Style == "" || ovr.Style == "open" {
 		sc := quoteClusterOpenNoMark
 		sc.quote = ResolveSize(ovr.QuoteSize, sc.quote)
@@ -232,9 +229,9 @@ func (q *quoteCluster) Schema() *Schema {
 }
 
 func (q *quoteCluster) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*QuoteClusterValues)
-	if !ok || v == nil {
-		return fmt.Errorf("quote-cluster: values must be *QuoteClusterValues, got %T", values)
+	v, err := valuesAs[QuoteClusterValues]("quote-cluster", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "quote-cluster"
@@ -266,17 +263,9 @@ func (q *quoteCluster) Validate(values, overrides any, cellOverrides map[int]any
 }
 
 func (q *quoteCluster) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*QuoteClusterValues)
-	if !ok {
-		return nil, fmt.Errorf("quote-cluster: values must be *QuoteClusterValues, got %T", values)
-	}
-	ovr := &QuoteClusterOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*QuoteClusterOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("quote-cluster: overrides must be *QuoteClusterOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[QuoteClusterValues, QuoteClusterOverrides]("quote-cluster", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

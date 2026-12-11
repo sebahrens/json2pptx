@@ -190,9 +190,9 @@ func (t *teamBios) Schema() *Schema {
 }
 
 func (t *teamBios) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*TeamBiosValues)
-	if !ok || v == nil {
-		return fmt.Errorf("team-bios: values must be *TeamBiosValues, got %T", values)
+	v, err := valuesAs[TeamBiosValues]("team-bios", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "team-bios"
@@ -230,10 +230,7 @@ func (t *teamBios) PostExpandWarnings(ctx ExpandContext, values, overrides any) 
 	// The character budgets assume a typical content area; with the
 	// template's own area the cards are measured against it
 	// (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*TeamBiosOverrides)
-	if ovr == nil {
-		ovr = &TeamBiosOverrides{}
-	}
+	ovr := overridesOrZero[TeamBiosOverrides](overrides)
 	if fit := teamBiosFit(ctx, v, ovr); !fit.fits {
 		warnings = append(warnings, fmt.Sprintf("%s: team-bios cards need %.0fpt at readable sizes with the smallest headshot but the content area holds about %.0fpt — shorten the bios, names or roles, or split the team across slides", ErrCodeBodyTooLong, fit.totalPt, fit.areaH))
 	}
@@ -264,17 +261,9 @@ func teamBiosBudgetWarnings(v *TeamBiosValues) []string {
 }
 
 func (t *teamBios) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*TeamBiosValues)
-	if !ok {
-		return nil, fmt.Errorf("team-bios: values must be *TeamBiosValues, got %T", values)
-	}
-	ovr := &TeamBiosOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*TeamBiosOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("team-bios: overrides must be *TeamBiosOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[TeamBiosValues, TeamBiosOverrides]("team-bios", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

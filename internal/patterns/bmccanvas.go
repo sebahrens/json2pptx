@@ -176,10 +176,7 @@ func (b *bmcCanvas) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	// The budgets assume a typical content area; with the template's own area
 	// the canvas is also measured against it (go-slide-creator-k3eb3).
 	if len(warnings) == 0 && ctx.LayoutBounds.Width > 0 && ctx.LayoutBounds.Height > 0 {
-		ovr, _ := overrides.(*BMCCanvasOverrides)
-		if ovr == nil {
-			ovr = &BMCCanvasOverrides{}
-		}
+		ovr := overridesOrZero[BMCCanvasOverrides](overrides)
 		if w := bmcMeasuredWarning(ctx, v, ResolveSize(ovr.HeaderSize, scaleDenseBodyPt), ResolveSize(ovr.BulletSize, sizeDenseCaptionPt)); w != "" {
 			warnings = append(warnings, w)
 		}
@@ -243,9 +240,9 @@ func (b *bmcCanvas) Schema() *Schema {
 }
 
 func (b *bmcCanvas) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*BMCCanvasValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("bmc-canvas: values must be *BMCCanvasValues, got %T", values)
+	vals, err := valuesAs[BMCCanvasValues]("bmc-canvas", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "bmc-canvas"
@@ -301,17 +298,9 @@ func (b *bmcCanvas) Validate(values, overrides any, cellOverrides map[int]any) e
 }
 
 func (b *bmcCanvas) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*BMCCanvasValues)
-	if !ok {
-		return nil, fmt.Errorf("bmc-canvas: values must be *BMCCanvasValues, got %T", values)
-	}
-	ovr := &BMCCanvasOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*BMCCanvasOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("bmc-canvas: overrides must be *BMCCanvasOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[BMCCanvasValues, BMCCanvasOverrides]("bmc-canvas", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

@@ -277,9 +277,9 @@ func cycleIntakeOverrides(overrides any) *CycleIntakeOverrides {
 }
 
 func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*CycleIntakeValues)
-	if !ok || v == nil {
-		return fmt.Errorf("cycle-intake: values must be *CycleIntakeValues, got %T", values)
+	v, err := valuesAs[CycleIntakeValues]("cycle-intake", values)
+	if err != nil {
+		return err
 	}
 	const name = cycleIntakeName
 	var errs []error
@@ -810,10 +810,8 @@ func (p *cycleIntake) Expand(ctx ExpandContext, values, overrides any, _ map[int
 	if !ok || v == nil {
 		return nil, fmt.Errorf("cycle-intake: values must be *CycleIntakeValues, got %T", values)
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*CycleIntakeOverrides); !ok {
-			return nil, fmt.Errorf("cycle-intake: overrides must be *CycleIntakeOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[CycleIntakeOverrides]("cycle-intake", overrides); err != nil {
+		return nil, err
 	}
 	if !cycleIntakeCountsOK(v) {
 		return nil, fmt.Errorf("cycle-intake: %d intake steps and %d loop phases; the pattern holds %d-%d and %d-%d",

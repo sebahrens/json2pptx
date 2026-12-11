@@ -224,10 +224,7 @@ func (m *matrix2x2) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	}
 	// The run budgets assume a typical content area; with the template's own
 	// area the quadrant rows are measured against it (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*Matrix2x2Overrides)
-	if ovr == nil {
-		ovr = &Matrix2x2Overrides{}
-	}
+	ovr := overridesOrZero[Matrix2x2Overrides](overrides)
 	lay := layoutMatrix2x2(ctx, v, ovr)
 	if total := lay.needs[0] + lay.needs[1]; total > lay.availPt+1 {
 		warnings = append(warnings, fmt.Sprintf("%s: matrix-2x2 quadrants need %.0fpt at readable sizes but the content area holds about %.0fpt for them — shorten the quadrant headers or bodies", ErrCodeBodyTooLong, total, lay.availPt))
@@ -348,9 +345,9 @@ func (m *matrix2x2) Schema() *Schema {
 }
 
 func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*Matrix2x2Values)
-	if !ok || vals == nil {
-		return fmt.Errorf("matrix-2x2: values must be *Matrix2x2Values, got %T", values)
+	vals, err := valuesAs[Matrix2x2Values]("matrix-2x2", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "matrix-2x2"
@@ -413,17 +410,9 @@ func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) e
 }
 
 func (m *matrix2x2) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*Matrix2x2Values)
-	if !ok {
-		return nil, fmt.Errorf("matrix-2x2: values must be *Matrix2x2Values, got %T", values)
-	}
-	ovr := &Matrix2x2Overrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*Matrix2x2Overrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("matrix-2x2: overrides must be *Matrix2x2Overrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[Matrix2x2Values, Matrix2x2Overrides]("matrix-2x2", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

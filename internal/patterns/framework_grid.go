@@ -247,9 +247,9 @@ func (p *frameworkGrid) Schema() *Schema {
 }
 
 func (p *frameworkGrid) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*FrameworkGridValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("%s: values must be *FrameworkGridValues, got %T", fgName, values)
+	vals, err := valuesAs[FrameworkGridValues](fgName, values)
+	if err != nil {
+		return err
 	}
 	var errs []error
 
@@ -515,10 +515,8 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 	if !ok || vals == nil {
 		return nil, fmt.Errorf("%s: values must be *FrameworkGridValues, got %T", fgName, values)
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*FrameworkGridOverrides); !ok {
-			return nil, fmt.Errorf("%s: overrides must be *FrameworkGridOverrides, got %T", fgName, overrides)
-		}
+	if err := overridesTypeError[FrameworkGridOverrides](fgName, overrides); err != nil {
+		return nil, err
 	}
 	if len(vals.Rows) == 0 {
 		return nil, fmt.Errorf("%s: at least one row is required", fgName)

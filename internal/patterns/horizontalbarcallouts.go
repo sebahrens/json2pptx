@@ -241,9 +241,9 @@ func (h *horizontalBarCallouts) Schema() *Schema {
 }
 
 func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*HorizontalBarCalloutsValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got %T", values)
+	vals, err := valuesAs[HorizontalBarCalloutsValues]("horizontal-bar-with-callouts", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "horizontal-bar-with-callouts"
@@ -304,17 +304,9 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 }
 
 func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*HorizontalBarCalloutsValues)
-	if !ok {
-		return nil, fmt.Errorf("horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got %T", values)
-	}
-	ovr := &HorizontalBarCalloutsOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*HorizontalBarCalloutsOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("horizontal-bar-with-callouts: overrides must be *HorizontalBarCalloutsOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[HorizontalBarCalloutsValues, HorizontalBarCalloutsOverrides]("horizontal-bar-with-callouts", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

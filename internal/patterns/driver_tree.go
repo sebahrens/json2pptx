@@ -325,9 +325,9 @@ func validateDriverTreeOverrides(name string, overrides any) []error {
 }
 
 func (dt *driverTree) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*DriverTreeValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("driver-tree: values must be *DriverTreeValues, got %T", values)
+	vals, err := valuesAs[DriverTreeValues]("driver-tree", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "driver-tree"
@@ -380,17 +380,9 @@ func driverTreeTotalCells(vals *DriverTreeValues) int {
 }
 
 func (dt *driverTree) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*DriverTreeValues)
-	if !ok {
-		return nil, fmt.Errorf("driver-tree: values must be *DriverTreeValues, got %T", values)
-	}
-	ovr := &DriverTreeOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*DriverTreeOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("driver-tree: overrides must be *DriverTreeOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[DriverTreeValues, DriverTreeOverrides]("driver-tree", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	if ovr == nil {

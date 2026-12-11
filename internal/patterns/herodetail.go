@@ -175,10 +175,7 @@ func (hd *heroDetail) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	}
 	// The budgets assume a typical content area; with the template's own
 	// area the rows are measured against it (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*HeroDetailOverrides)
-	if ovr == nil {
-		ovr = &HeroDetailOverrides{}
-	}
+	ovr := overridesOrZero[HeroDetailOverrides](overrides)
 	if plan := hd.layout(ctx, v, ovr, nil); !plan.fits && heroDetailShrinks(ctx, plan) {
 		warnings = append(warnings, fmt.Sprintf("%s: hero-detail hero and detail cards need %s at readable sizes but the content area holds about %.0fpt — shorten the card bodies or titles, the hero label or context, or use fewer cards", ErrCodeBodyTooLong, readableNeedPhrase(plan.need), plan.avail))
 	}
@@ -239,9 +236,9 @@ func (hd *heroDetail) Schema() *Schema {
 }
 
 func (hd *heroDetail) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*HeroDetailValues)
-	if !ok || v == nil {
-		return fmt.Errorf("hero-detail: values must be *HeroDetailValues, got %T", values)
+	v, err := valuesAs[HeroDetailValues]("hero-detail", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "hero-detail"
@@ -295,17 +292,9 @@ func (hd *heroDetail) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (hd *heroDetail) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*HeroDetailValues)
-	if !ok {
-		return nil, fmt.Errorf("hero-detail: values must be *HeroDetailValues, got %T", values)
-	}
-	ovr := &HeroDetailOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*HeroDetailOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("hero-detail: overrides must be *HeroDetailOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[HeroDetailValues, HeroDetailOverrides]("hero-detail", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	plan := hd.layout(ctx, v, ovr, cellOverrides)

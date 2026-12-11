@@ -146,9 +146,9 @@ func (vc *valueChain) Schema() *Schema {
 }
 
 func (vc *valueChain) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ValueChainValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("value-chain: values must be *ValueChainValues, got %T", values)
+	vals, err := valuesAs[ValueChainValues]("value-chain", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "value-chain"
@@ -181,17 +181,9 @@ func (vc *valueChain) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ValueChainValues)
-	if !ok {
-		return nil, fmt.Errorf("value-chain: values must be *ValueChainValues, got %T", values)
-	}
-	ovr := &ValueChainOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ValueChainOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("value-chain: overrides must be *ValueChainOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[ValueChainValues, ValueChainOverrides]("value-chain", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -771,10 +763,7 @@ func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	// A label the chain cannot fit at its readable floor WILL break mid-word.
 	// The strip measured it, so the finding blocks rather than advises
 	// (go-slide-creator-vo0j1, go-slide-creator-rxkt).
-	ovr, _ := overrides.(*ValueChainOverrides)
-	if ovr == nil {
-		ovr = &ValueChainOverrides{}
-	}
+	ovr := overridesOrZero[ValueChainOverrides](overrides)
 	if ovr.Style != valueChainStyleBoxes {
 		if fit := fitValueChainArrows(ctx, v.Steps, ResolveSize(ovr.HeaderSize, scaleBodyPt)); len(fit.unfit) > 0 {
 			noun, verb, pronoun := "label", "has", "it"

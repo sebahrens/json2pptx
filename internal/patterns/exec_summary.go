@@ -190,10 +190,7 @@ func (e *execSummary) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	// one this content area gets. A summary whose rows need more than the area
 	// at the floor sizes would otherwise only surface as a writer shrink below
 	// the readability floor (go-slide-creator-k3eb3).
-	ovr, _ := overrides.(*ExecSummaryOverrides)
-	if ovr == nil {
-		ovr = &ExecSummaryOverrides{}
-	}
+	ovr := overridesOrZero[ExecSummaryOverrides](overrides)
 	cols, lay := layoutExecSummary(ctx, v, ovr)
 	if _, areaH := sizingAreaPt(ctx); lay.writtenNatural() > areaH+1 {
 		need := math.Min(lay.writtenNatural(), execSummaryLeastHeightPt(ctx, v, ovr, cols))
@@ -266,9 +263,9 @@ func (e *execSummary) Schema() *Schema {
 }
 
 func (e *execSummary) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ExecSummaryValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("exec-summary: values must be *ExecSummaryValues, got %T", values)
+	vals, err := valuesAs[ExecSummaryValues]("exec-summary", values)
+	if err != nil {
+		return err
 	}
 	const name = "exec-summary"
 	var errs []error
@@ -301,17 +298,9 @@ func (e *execSummary) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ExecSummaryValues)
-	if !ok {
-		return nil, fmt.Errorf("exec-summary: values must be *ExecSummaryValues, got %T", values)
-	}
-	ovr := &ExecSummaryOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ExecSummaryOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("exec-summary: overrides must be *ExecSummaryOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[ExecSummaryValues, ExecSummaryOverrides]("exec-summary", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	n := len(vals.Points)

@@ -272,9 +272,9 @@ func rhmTier(likelihood, impact, size int) int {
 }
 
 func (p *riskHeatmap) Validate(values, overrides any, _ map[int]any) error {
-	v, ok := values.(*RiskHeatmapValues)
-	if !ok || v == nil {
-		return fmt.Errorf("%s: values must be *RiskHeatmapValues, got %T", rhmName, values)
+	v, err := valuesAs[RiskHeatmapValues](rhmName, values)
+	if err != nil {
+		return err
 	}
 	var errs []error
 	if ovr, ok := overrides.(*RiskHeatmapOverrides); ok && ovr != nil {
@@ -662,10 +662,8 @@ func (p *riskHeatmap) Expand(ctx ExpandContext, values, overrides any, _ map[int
 	if !ok || v == nil {
 		return nil, fmt.Errorf("%s: values must be *RiskHeatmapValues, got %T", rhmName, values)
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*RiskHeatmapOverrides); !ok {
-			return nil, fmt.Errorf("%s: overrides must be *RiskHeatmapOverrides, got %T", rhmName, overrides)
-		}
+	if err := overridesTypeError[RiskHeatmapOverrides](rhmName, overrides); err != nil {
+		return nil, err
 	}
 	ovr := rhmResolveOverrides(overrides)
 	accent := rhmAccent(ctx, ovr)

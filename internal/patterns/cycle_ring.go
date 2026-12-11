@@ -246,9 +246,9 @@ func cycleRingOverrides(overrides any) *CycleRingOverrides {
 }
 
 func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*CycleRingValues)
-	if !ok || v == nil {
-		return fmt.Errorf("cycle-ring: values must be *CycleRingValues, got %T", values)
+	v, err := valuesAs[CycleRingValues]("cycle-ring", values)
+	if err != nil {
+		return err
 	}
 	const name = cycleRingName
 	var errs []error
@@ -764,10 +764,8 @@ func (p *cycleRing) Expand(ctx ExpandContext, values, overrides any, _ map[int]a
 	if !ok || v == nil {
 		return nil, fmt.Errorf("cycle-ring: values must be *CycleRingValues, got %T", values)
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*CycleRingOverrides); !ok {
-			return nil, fmt.Errorf("cycle-ring: overrides must be *CycleRingOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[CycleRingOverrides]("cycle-ring", overrides); err != nil {
+		return nil, err
 	}
 	if n := len(v.Phases); n < cycleRingMinPhases || n > cycleRingMaxPhases {
 		return nil, fmt.Errorf("cycle-ring: %d phases; the ring holds %d-%d", n, cycleRingMinPhases, cycleRingMaxPhases)

@@ -196,10 +196,7 @@ func (sp *stylishPanels) PostExpandWarnings(ctx ExpandContext, values, overrides
 	// The character budgets assume a typical content area; with the
 	// template's own area the panels are measured against it at the smallest
 	// type they step to (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*StylishPanelsOverrides)
-	if ovr == nil {
-		ovr = &StylishPanelsOverrides{}
-	}
+	ovr := overridesOrZero[StylishPanelsOverrides](overrides)
 	if fit := stylishPanelsFit(ctx, *v, ovr); !fit.fits {
 		warnings = append(warnings, fmt.Sprintf("%s: stylish-panels ribbons and bullets need %.0fpt at readable sizes but the content area holds about %.0fpt — shorten the bullets or titles, drop bullets, or use fewer panels", ErrCodeBodyTooLong, fit.totalPt, fit.areaHPt))
 	}

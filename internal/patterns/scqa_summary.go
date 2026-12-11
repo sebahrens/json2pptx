@@ -156,10 +156,7 @@ func (s *scqaSummary) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	}
 	// The budgets assume a typical content area; with the template's own
 	// area the rows are measured against it (go-slide-creator-k3eb3).
-	ovr, _ := overrides.(*SCQASummaryOverrides)
-	if ovr == nil {
-		ovr = &SCQASummaryOverrides{}
-	}
+	ovr := overridesOrZero[SCQASummaryOverrides](overrides)
 	specs := []struct {
 		label string
 		body  []string
@@ -255,9 +252,9 @@ func (s *scqaSummary) Schema() *Schema {
 }
 
 func (s *scqaSummary) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*SCQASummaryValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("scqa-summary: values must be *SCQASummaryValues, got %T", values)
+	vals, err := valuesAs[SCQASummaryValues]("scqa-summary", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "scqa-summary"
@@ -276,11 +273,7 @@ func (s *scqaSummary) Validate(values, overrides any, cellOverrides map[int]any)
 	validateBullets("questions", vals.Questions, 1, 4)
 	validateBullets("answer", vals.Answer, 1, 4)
 
-	if overrides != nil {
-		if _, ok := overrides.(*SCQASummaryOverrides); !ok {
-			errs = append(errs, fmt.Errorf("scqa-summary: overrides must be *SCQASummaryOverrides, got %T", overrides))
-		}
-	}
+	checkOverridesType[SCQASummaryOverrides](&errs, "scqa-summary", overrides)
 
 	// 4 rows × 2 cells = 8 addressable cells
 	if coErr := validateCellOverrideKeys(name, cellOverrides, 8,
@@ -292,17 +285,9 @@ func (s *scqaSummary) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*SCQASummaryValues)
-	if !ok {
-		return nil, fmt.Errorf("scqa-summary: values must be *SCQASummaryValues, got %T", values)
-	}
-	ovr := &SCQASummaryOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*SCQASummaryOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("scqa-summary: overrides must be *SCQASummaryOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[SCQASummaryValues, SCQASummaryOverrides]("scqa-summary", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

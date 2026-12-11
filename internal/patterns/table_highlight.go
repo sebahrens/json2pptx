@@ -310,10 +310,7 @@ func thAreaWarning(ctx ExpandContext, v *TableHighlightValues, overrides any) st
 	if ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 || len(v.Options) == 0 || len(v.Criteria) == 0 {
 		return "" // no measured content area: the budgets above apply
 	}
-	ovr, _ := overrides.(*TableHighlightOverrides)
-	if ovr == nil {
-		ovr = &TableHighlightOverrides{}
-	}
+	ovr := overridesOrZero[TableHighlightOverrides](overrides)
 	l := newTHLayout(ctx, v, ovr)
 	l.fit()
 	// needPt is the least height the table can take: writer-measured rows at
@@ -514,9 +511,9 @@ func validScale(s string) bool {
 }
 
 func (p *tableHighlight) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*TableHighlightValues)
-	if !ok || v == nil {
-		return fmt.Errorf("table-highlight: values must be *TableHighlightValues, got %T", values)
+	v, err := valuesAs[TableHighlightValues]("table-highlight", values)
+	if err != nil {
+		return err
 	}
 	var errs []error
 	if overrides != nil {
@@ -1060,15 +1057,9 @@ func (l *thLayout) reserveLegend(headerSize, bodySize float64) {
 }
 
 func (p *tableHighlight) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*TableHighlightValues)
-	if !ok {
-		return nil, fmt.Errorf("table-highlight: values must be *TableHighlightValues, got %T", values)
-	}
-	ovr := &TableHighlightOverrides{}
-	if overrides != nil {
-		if ovr, ok = overrides.(*TableHighlightOverrides); !ok {
-			return nil, fmt.Errorf("table-highlight: overrides must be *TableHighlightOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[TableHighlightValues, TableHighlightOverrides]("table-highlight", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	l := newTHLayout(ctx, v, ovr)

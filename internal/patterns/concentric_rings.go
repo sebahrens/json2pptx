@@ -178,9 +178,9 @@ func (p *concentricRings) Schema() *Schema {
 }
 
 func (p *concentricRings) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*ConcentricRingsValues)
-	if !ok || v == nil {
-		return fmt.Errorf("concentric-rings: values must be *ConcentricRingsValues, got %T", values)
+	v, err := valuesAs[ConcentricRingsValues]("concentric-rings", values)
+	if err != nil {
+		return err
 	}
 	var errs []error
 	if overrides != nil {

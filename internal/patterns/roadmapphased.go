@@ -189,10 +189,7 @@ func (r *roadmapPhased) PostExpandWarnings(ctx ExpandContext, values, overrides 
 	}
 	var barWarnings []string
 	if roadmapHasBars(v) {
-		ovr, _ := overrides.(*RoadmapPhasedOverrides)
-		if ovr == nil {
-			ovr = &RoadmapPhasedOverrides{}
-		}
+		ovr := overridesOrZero[RoadmapPhasedOverrides](overrides)
 		barWarnings = roadmapBarWarnings(ctx, v, ovr)
 	}
 	budget := roadmapPhasedItemBudget(len(v.Phases), len(v.Workstreams))
@@ -293,9 +290,9 @@ func validateRoadmapOverrides(name string, overrides any) (gridLayout bool, errs
 }
 
 func (r *roadmapPhased) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*RoadmapPhasedValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("roadmap-phased: values must be *RoadmapPhasedValues, got %T", values)
+	vals, err := valuesAs[RoadmapPhasedValues]("roadmap-phased", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "roadmap-phased"
@@ -345,17 +342,9 @@ func (r *roadmapPhased) Validate(values, overrides any, cellOverrides map[int]an
 }
 
 func (r *roadmapPhased) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*RoadmapPhasedValues)
-	if !ok {
-		return nil, fmt.Errorf("roadmap-phased: values must be *RoadmapPhasedValues, got %T", values)
-	}
-	ovr := &RoadmapPhasedOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*RoadmapPhasedOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("roadmap-phased: overrides must be *RoadmapPhasedOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[RoadmapPhasedValues, RoadmapPhasedOverrides]("roadmap-phased", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	if ovr == nil {

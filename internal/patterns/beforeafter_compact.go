@@ -114,17 +114,9 @@ func (b *beforeAfterCompact) Validate(values, overrides any, cellOverrides map[i
 }
 
 func (b *beforeAfterCompact) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*BeforeAfterValues)
-	if !ok {
-		return nil, fmt.Errorf("before-after-compact: values must be *BeforeAfterValues, got %T", values)
-	}
-	ovr := &BeforeAfterOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*BeforeAfterOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("before-after-compact: overrides must be *BeforeAfterOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[BeforeAfterValues, BeforeAfterOverrides]("before-after-compact", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	plan := beforeAfterLayout(ctx, vals, ovr, cellOverrides, beforeAfterCompactVariant)

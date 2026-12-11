@@ -502,10 +502,7 @@ func (ir *iconRow) PostExpandWarnings(ctx ExpandContext, values, overrides any) 
 		ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*IconRowOverrides)
-	if ovr == nil {
-		ovr = &IconRowOverrides{}
-	}
+	ovr := overridesOrZero[IconRowOverrides](overrides)
 	if iconRowOpen(*items, ovr) {
 		need, areaH := iconRowOpenNeedPt(ctx, *items, ovr)
 		if need <= areaH+1 {

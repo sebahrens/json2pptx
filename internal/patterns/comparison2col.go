@@ -256,10 +256,7 @@ func (c *comparison2col) PostExpandWarnings(ctx ExpandContext, values, overrides
 	}
 	// The budgets assume a typical content area; with the template's own area
 	// the rows are measured against it (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*Comparison2colOverrides)
-	if ovr == nil {
-		ovr = &Comparison2colOverrides{}
-	}
+	ovr := overridesOrZero[Comparison2colOverrides](overrides)
 	if plan := comparisonLayout(ctx, v, ovr, nil); !plan.fits && comparisonShrinks(ctx, plan) {
 		warnings = append(warnings, fmt.Sprintf("%s: comparison-2col rows need %s at readable sizes but the content area holds about %.0fpt — shorten the cells, use fewer rows, or split the comparison", ErrCodeBodyTooLong, readableNeedPhrase(plan.total), plan.avail))
 	}
@@ -328,9 +325,9 @@ func (c *comparison2col) Schema() *Schema {
 }
 
 func (c *comparison2col) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*Comparison2colValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("comparison-2col: values must be *Comparison2colValues, got %T", values)
+	vals, err := valuesAs[Comparison2colValues]("comparison-2col", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "comparison-2col"
@@ -415,17 +412,9 @@ func comparisonEmphasisErrors(name string, vals *Comparison2colValues, overrides
 }
 
 func (c *comparison2col) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*Comparison2colValues)
-	if !ok {
-		return nil, fmt.Errorf("comparison-2col: values must be *Comparison2colValues, got %T", values)
-	}
-	ovr := &Comparison2colOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*Comparison2colOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("comparison-2col: overrides must be *Comparison2colOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[Comparison2colValues, Comparison2colOverrides]("comparison-2col", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	vals = comparisonWithMarkers(vals, ovr)

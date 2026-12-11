@@ -195,9 +195,9 @@ func (l *labeledRows) Schema() *Schema {
 }
 
 func (l *labeledRows) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*LabeledRowsValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("labeled-rows: values must be *LabeledRowsValues, got %T", values)
+	vals, err := valuesAs[LabeledRowsValues]("labeled-rows", values)
+	if err != nil {
+		return err
 	}
 	const name = "labeled-rows"
 	var errs []error
@@ -520,10 +520,7 @@ func (l *labeledRows) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	if !ok || v == nil || len(v.Rows) == 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*LabeledRowsOverrides)
-	if ovr == nil {
-		ovr = &LabeledRowsOverrides{}
-	}
+	ovr := overridesOrZero[LabeledRowsOverrides](overrides)
 	lay := layoutLabeledRows(ctx, v, ovr)
 	var out []string
 	for _, i := range lay.unfitLabels {

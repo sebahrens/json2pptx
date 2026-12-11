@@ -125,9 +125,9 @@ func (p *pyramid) Schema() *Schema {
 }
 
 func (p *pyramid) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*PyramidValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("pyramid: values must be *PyramidValues, got %T", values)
+	vals, err := valuesAs[PyramidValues]("pyramid", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "pyramid"
@@ -155,9 +155,9 @@ func (p *pyramid) Validate(values, overrides any, cellOverrides map[int]any) err
 }
 
 func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*PyramidValues)
-	if !ok {
-		return nil, fmt.Errorf("pyramid: values must be *PyramidValues, got %T", values)
+	vals, err := expandValuesAs[PyramidValues]("pyramid", values)
+	if err != nil {
+		return nil, err
 	}
 	ovr := &PyramidOverrides{}
 	if overrides != nil {

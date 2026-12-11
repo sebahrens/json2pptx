@@ -158,10 +158,7 @@ func (a *agendaWithImages) PostExpandWarnings(ctx ExpandContext, values, overrid
 	}
 	// The budgets assume a typical content area; with the template's own area
 	// the rows are measured against it (go-slide-creator-k3eb3).
-	ovr, _ := overrides.(*AgendaWithImagesOverrides)
-	if ovr == nil {
-		ovr = &AgendaWithImagesOverrides{}
-	}
+	ovr := overridesOrZero[AgendaWithImagesOverrides](overrides)
 	if _, _, total := agendaWithImagesFit(ctx, v, ovr); total > 0 {
 		if _, areaH := sizingAreaPt(ctx); total > areaH+1 {
 			warnings = append(warnings, fmt.Sprintf("%s: agenda-with-images rows need %.0fpt at readable sizes but the content area holds about %.0fpt — shorten titles or subtitles, omit subtitles, or use fewer rows", ErrCodeBodyTooLong, total, areaH))
@@ -238,9 +235,9 @@ func (a *agendaWithImages) Schema() *Schema {
 }
 
 func (a *agendaWithImages) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*AgendaWithImagesValues)
-	if !ok || v == nil {
-		return fmt.Errorf("agenda-with-images: values must be *AgendaWithImagesValues, got %T", values)
+	v, err := valuesAs[AgendaWithImagesValues]("agenda-with-images", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "agenda-with-images"
@@ -277,17 +274,9 @@ func (a *agendaWithImages) Validate(values, overrides any, cellOverrides map[int
 }
 
 func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*AgendaWithImagesValues)
-	if !ok {
-		return nil, fmt.Errorf("agenda-with-images: values must be *AgendaWithImagesValues, got %T", values)
-	}
-	ovr := &AgendaWithImagesOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*AgendaWithImagesOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("agenda-with-images: overrides must be *AgendaWithImagesOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[AgendaWithImagesValues, AgendaWithImagesOverrides]("agenda-with-images", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

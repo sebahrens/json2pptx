@@ -225,9 +225,9 @@ func (w *waterfallBridge) Schema() *Schema {
 }
 
 func (w *waterfallBridge) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*WaterfallBridgeValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("waterfall-bridge: values must be *WaterfallBridgeValues, got %T", values)
+	vals, err := valuesAs[WaterfallBridgeValues]("waterfall-bridge", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "waterfall-bridge"
@@ -406,17 +406,9 @@ func waterfallBarPcts(yStart, yEnd, yMin, yMax, scale float64) (topPct, barPct, 
 }
 
 func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*WaterfallBridgeValues)
-	if !ok {
-		return nil, fmt.Errorf("waterfall-bridge: values must be *WaterfallBridgeValues, got %T", values)
-	}
-	ovr := &WaterfallBridgeOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*WaterfallBridgeOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("waterfall-bridge: overrides must be *WaterfallBridgeOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[WaterfallBridgeValues, WaterfallBridgeOverrides]("waterfall-bridge", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := highlightAccent(ctx, ovr.Accent, ovr.SemanticAccent)

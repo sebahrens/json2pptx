@@ -226,17 +226,9 @@ func beforeAfterValidate(v beforeAfterVariant, values, overrides any, cellOverri
 }
 
 func (b *beforeAfter) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*BeforeAfterValues)
-	if !ok {
-		return nil, fmt.Errorf("before-after: values must be *BeforeAfterValues, got %T", values)
-	}
-	ovr := &BeforeAfterOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*BeforeAfterOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("before-after: overrides must be *BeforeAfterOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[BeforeAfterValues, BeforeAfterOverrides]("before-after", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	plan := beforeAfterLayout(ctx, vals, ovr, cellOverrides, beforeAfterFullVariant)
@@ -489,10 +481,7 @@ func beforeAfterAreaWarning(ctx ExpandContext, vals *BeforeAfterValues, override
 	if ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*BeforeAfterOverrides)
-	if ovr == nil {
-		ovr = &BeforeAfterOverrides{}
-	}
+	ovr := overridesOrZero[BeforeAfterOverrides](overrides)
 	plan := beforeAfterLayout(ctx, vals, ovr, nil, v)
 	if plan.fits || !beforeAfterShrinks(ctx, plan) {
 		return nil

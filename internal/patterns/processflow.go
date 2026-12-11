@@ -242,9 +242,9 @@ func (p *processFlow) Schema() *Schema {
 }
 
 func (p *processFlow) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ProcessFlowValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("process-flow: values must be *ProcessFlowValues, got %T", values)
+	vals, err := valuesAs[ProcessFlowValues]("process-flow", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "process-flow"
@@ -283,17 +283,9 @@ func (p *processFlow) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (p *processFlow) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ProcessFlowValues)
-	if !ok {
-		return nil, fmt.Errorf("process-flow: values must be *ProcessFlowValues, got %T", values)
-	}
-	ovr := &ProcessFlowOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ProcessFlowOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("process-flow: overrides must be *ProcessFlowOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[ProcessFlowValues, ProcessFlowOverrides]("process-flow", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	// Seven or eight steps bend onto two rows (processflow_rows.go); every
@@ -438,10 +430,7 @@ func processFlowAreaWarning(ctx ExpandContext, name string, steps []ProcessFlowS
 	if len(steps) == 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*ProcessFlowOverrides)
-	if ovr == nil {
-		ovr = &ProcessFlowOverrides{}
-	}
+	ovr := overridesOrZero[ProcessFlowOverrides](overrides)
 	lay := processFlowLayout{rows: 1, perRow: len(steps)}
 	size := processFlowDefaultFontPt(len(steps))
 	if !compact {

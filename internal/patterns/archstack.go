@@ -187,9 +187,9 @@ func (a *archStack) Schema() *Schema {
 }
 
 func (a *archStack) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ArchStackValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("arch-stack: values must be *ArchStackValues, got %T", values)
+	vals, err := valuesAs[ArchStackValues]("arch-stack", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "arch-stack"
@@ -236,9 +236,9 @@ func (a *archStack) Validate(values, overrides any, cellOverrides map[int]any) e
 }
 
 func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ArchStackValues)
-	if !ok {
-		return nil, fmt.Errorf("arch-stack: values must be *ArchStackValues, got %T", values)
+	vals, err := expandValuesAs[ArchStackValues]("arch-stack", values)
+	if err != nil {
+		return nil, err
 	}
 	ovr := &ArchStackOverrides{}
 	if overrides != nil {

@@ -235,9 +235,9 @@ func (p *capabilityHeatmap) Schema() *Schema {
 }
 
 func (p *capabilityHeatmap) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*CapabilityHeatmapValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("%s: values must be *CapabilityHeatmapValues, got %T", chmName, values)
+	vals, err := valuesAs[CapabilityHeatmapValues](chmName, values)
+	if err != nil {
+		return err
 	}
 	var errs []error
 
@@ -593,10 +593,8 @@ func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cel
 	if !ok || vals == nil {
 		return nil, fmt.Errorf("%s: values must be *CapabilityHeatmapValues, got %T", chmName, values)
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*CapabilityHeatmapOverrides); !ok {
-			return nil, fmt.Errorf("%s: overrides must be *CapabilityHeatmapOverrides, got %T", chmName, overrides)
-		}
+	if err := overridesTypeError[CapabilityHeatmapOverrides](chmName, overrides); err != nil {
+		return nil, err
 	}
 	ovr := chmResolveOverrides(overrides)
 	n := len(vals.Columns)

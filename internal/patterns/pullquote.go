@@ -127,9 +127,9 @@ func (pq *pullQuote) Schema() *Schema {
 }
 
 func (pq *pullQuote) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*PullQuoteValues)
-	if !ok || v == nil {
-		return fmt.Errorf("pull-quote: values must be *PullQuoteValues, got %T", values)
+	v, err := valuesAs[PullQuoteValues]("pull-quote", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "pull-quote"
@@ -219,17 +219,9 @@ func pullQuoteValidateImageOverrides(ovr *PullQuoteOverrides) []error {
 }
 
 func (pq *pullQuote) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*PullQuoteValues)
-	if !ok {
-		return nil, fmt.Errorf("pull-quote: values must be *PullQuoteValues, got %T", values)
-	}
-	ovr := &PullQuoteOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*PullQuoteOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("pull-quote: overrides must be *PullQuoteOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[PullQuoteValues, PullQuoteOverrides]("pull-quote", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

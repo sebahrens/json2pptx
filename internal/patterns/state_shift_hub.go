@@ -191,18 +191,14 @@ func (s *stateShiftHub) Schema() *Schema {
 }
 
 func (s *stateShiftHub) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*StateShiftHubValues)
-	if !ok || v == nil {
-		return fmt.Errorf("state-shift-hub: values must be *StateShiftHubValues, got %T", values)
+	v, err := valuesAs[StateShiftHubValues]("state-shift-hub", values)
+	if err != nil {
+		return err
 	}
 	const name = "state-shift-hub"
 	var errs []error
 
-	if overrides != nil {
-		if _, ok := overrides.(*StateShiftHubOverrides); !ok {
-			errs = append(errs, fmt.Errorf("state-shift-hub: overrides must be *StateShiftHubOverrides, got %T", overrides))
-		}
-	}
+	checkOverridesType[StateShiftHubOverrides](&errs, "state-shift-hub", overrides)
 
 	checkText(&errs, name, "hub_label", v.HubLabel, sshHubMax, textRequiredTrimmed)
 	for _, f := range []struct{ path, val string }{{"left_header", v.LeftHeader}, {"right_header", v.RightHeader}} {
@@ -565,10 +561,8 @@ func (s *stateShiftHub) Expand(ctx ExpandContext, values, overrides any, _ map[i
 	if !ok || v == nil {
 		return nil, fmt.Errorf("state-shift-hub: values must be *StateShiftHubValues, got %T", values)
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*StateShiftHubOverrides); !ok {
-			return nil, fmt.Errorf("state-shift-hub: overrides must be *StateShiftHubOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[StateShiftHubOverrides]("state-shift-hub", overrides); err != nil {
+		return nil, err
 	}
 	if len(v.Pairs) == 0 {
 		return nil, fmt.Errorf("state-shift-hub: at least one pair is required")

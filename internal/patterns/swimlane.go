@@ -238,9 +238,9 @@ func (s *swimlane) Schema() *Schema {
 }
 
 func (s *swimlane) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*SwimlaneValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("swimlane: values must be *SwimlaneValues, got %T", values)
+	vals, err := valuesAs[SwimlaneValues]("swimlane", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "swimlane"
@@ -353,17 +353,9 @@ func (v *SwimlaneValues) highlighted(lane, step int) bool {
 }
 
 func (s *swimlane) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*SwimlaneValues)
-	if !ok {
-		return nil, fmt.Errorf("swimlane: values must be *SwimlaneValues, got %T", values)
-	}
-	ovr := &SwimlaneOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*SwimlaneOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("swimlane: overrides must be *SwimlaneOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[SwimlaneValues, SwimlaneOverrides]("swimlane", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

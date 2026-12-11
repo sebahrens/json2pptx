@@ -277,9 +277,9 @@ func (pr *phaseRoadmap) Schema() *Schema {
 }
 
 func (pr *phaseRoadmap) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*PhaseRoadmapValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("phase-roadmap: values must be *PhaseRoadmapValues, got %T", values)
+	vals, err := valuesAs[PhaseRoadmapValues]("phase-roadmap", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "phase-roadmap"
@@ -322,9 +322,9 @@ func (pr *phaseRoadmap) Validate(values, overrides any, cellOverrides map[int]an
 }
 
 func (pr *phaseRoadmap) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*PhaseRoadmapValues)
-	if !ok {
-		return nil, fmt.Errorf("phase-roadmap: values must be *PhaseRoadmapValues, got %T", values)
+	vals, err := expandValuesAs[PhaseRoadmapValues]("phase-roadmap", values)
+	if err != nil {
+		return nil, err
 	}
 	ovr := &PhaseRoadmapOverrides{}
 	if overrides != nil {

@@ -450,9 +450,9 @@ func (sh *strategyHouse) Schema() *Schema {
 }
 
 func (sh *strategyHouse) Validate(values, overrides any, cellOverrides map[int]any) error { //nolint:gocognit,gocyclo // one block per field
-	vals, ok := values.(*StrategyHouseValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("strategy-house: values must be *StrategyHouseValues, got %T", values)
+	vals, err := valuesAs[StrategyHouseValues]("strategy-house", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "strategy-house"
@@ -591,9 +591,9 @@ func (v *StrategyHouseValues) style(ctx ExpandContext, ovr *StrategyHouseOverrid
 }
 
 func (sh *strategyHouse) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*StrategyHouseValues)
-	if !ok {
-		return nil, fmt.Errorf("strategy-house: values must be *StrategyHouseValues, got %T", values)
+	vals, err := expandValuesAs[StrategyHouseValues]("strategy-house", values)
+	if err != nil {
+		return nil, err
 	}
 	ovr := &StrategyHouseOverrides{}
 	if overrides != nil {

@@ -245,18 +245,14 @@ func cycleNodesOverrides(overrides any) *CycleNodesOverrides {
 }
 
 func (c *cycleNodes) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*CycleNodesValues)
-	if !ok || v == nil {
-		return fmt.Errorf("cycle-nodes: values must be *CycleNodesValues, got %T", values)
+	v, err := valuesAs[CycleNodesValues]("cycle-nodes", values)
+	if err != nil {
+		return err
 	}
 	const name = cycleNodesName
 	var errs []error
 
-	if overrides != nil {
-		if _, ok := overrides.(*CycleNodesOverrides); !ok {
-			errs = append(errs, fmt.Errorf("cycle-nodes: overrides must be *CycleNodesOverrides, got %T", overrides))
-		}
-	}
+	checkOverridesType[CycleNodesOverrides](&errs, "cycle-nodes", overrides)
 	ovr := cycleNodesOverrides(overrides)
 	errs = append(errs, validateCycleNodesOverrides(ovr)...)
 	errs = append(errs, validateCycleNodesSteps(v.Steps, ovr.Labels == cycleNodesLabelsInside)...)
@@ -859,10 +855,8 @@ func (c *cycleNodes) Expand(ctx ExpandContext, values, overrides any, _ map[int]
 	if !ok || v == nil {
 		return nil, fmt.Errorf("cycle-nodes: values must be *CycleNodesValues, got %T", values)
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*CycleNodesOverrides); !ok {
-			return nil, fmt.Errorf("cycle-nodes: overrides must be *CycleNodesOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[CycleNodesOverrides]("cycle-nodes", overrides); err != nil {
+		return nil, err
 	}
 	if len(v.Steps) < ringMinItems || len(v.Steps) > ringMaxItems {
 		return nil, fmt.Errorf("cycle-nodes: %d steps; the ring holds %d-%d", len(v.Steps), ringMinItems, ringMaxItems)

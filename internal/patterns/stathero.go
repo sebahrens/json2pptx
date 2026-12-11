@@ -103,10 +103,7 @@ func (sh *statHero) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 		if ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
 			return nil
 		}
-		ovr, _ := overrides.(*StatHeroOverrides)
-		if ovr == nil {
-			ovr = &StatHeroOverrides{}
-		}
+		ovr := overridesOrZero[StatHeroOverrides](overrides)
 		sz := statHeroFit(ctx, v, ovr, ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent))
 		if sz.fits {
 			return nil
@@ -145,9 +142,9 @@ func (sh *statHero) Schema() *Schema {
 }
 
 func (sh *statHero) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*StatHeroValues)
-	if !ok || v == nil {
-		return fmt.Errorf("stat-hero: values must be *StatHeroValues, got %T", values)
+	v, err := valuesAs[StatHeroValues]("stat-hero", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "stat-hero"
@@ -167,17 +164,9 @@ func (sh *statHero) Validate(values, overrides any, cellOverrides map[int]any) e
 }
 
 func (sh *statHero) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*StatHeroValues)
-	if !ok {
-		return nil, fmt.Errorf("stat-hero: values must be *StatHeroValues, got %T", values)
-	}
-	ovr := &StatHeroOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*StatHeroOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("stat-hero: overrides must be *StatHeroOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[StatHeroValues, StatHeroOverrides]("stat-hero", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

@@ -197,9 +197,9 @@ func (n *nextSteps) Schema() *Schema {
 }
 
 func (n *nextSteps) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*NextStepsValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("next-steps: values must be *NextStepsValues, got %T", values)
+	vals, err := valuesAs[NextStepsValues]("next-steps", values)
+	if err != nil {
+		return err
 	}
 	const name = "next-steps"
 	var errs []error
@@ -674,10 +674,7 @@ func (n *nextSteps) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	if !ok || v == nil || len(v.Actions) == 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*NextStepsOverrides)
-	if ovr == nil {
-		ovr = &NextStepsOverrides{}
-	}
+	ovr := overridesOrZero[NextStepsOverrides](overrides)
 	lay := layoutNextSteps(ctx, v, ovr)
 	_, areaH := sizingAreaPt(ctx)
 	if lay.natural() > areaH+1 {

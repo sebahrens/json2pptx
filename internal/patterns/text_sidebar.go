@@ -153,9 +153,9 @@ func (t *textSidebar) Schema() *Schema {
 }
 
 func (t *textSidebar) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*TextSidebarValues)
-	if !ok || v == nil {
-		return fmt.Errorf("text-sidebar: values must be *TextSidebarValues, got %T", values)
+	v, err := valuesAs[TextSidebarValues]("text-sidebar", values)
+	if err != nil {
+		return err
 	}
 	const name = "text-sidebar"
 	var errs []error
@@ -313,10 +313,7 @@ func (t *textSidebar) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	if !ok || v == nil {
 		return nil
 	}
-	ovr, _ := overrides.(*TextSidebarOverrides)
-	if ovr == nil {
-		ovr = &TextSidebarOverrides{}
-	}
+	ovr := overridesOrZero[TextSidebarOverrides](overrides)
 	lay := tsMeasure(ctx, v, ovr)
 	var warnings []string
 	if !lay.mainFits {
@@ -342,15 +339,9 @@ func (t *textSidebar) PostExpandWarnings(ctx ExpandContext, values, overrides an
 }
 
 func (t *textSidebar) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*TextSidebarValues)
-	if !ok {
-		return nil, fmt.Errorf("text-sidebar: values must be *TextSidebarValues, got %T", values)
-	}
-	ovr := &TextSidebarOverrides{}
-	if overrides != nil {
-		if ovr, ok = overrides.(*TextSidebarOverrides); !ok {
-			return nil, fmt.Errorf("text-sidebar: overrides must be *TextSidebarOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[TextSidebarValues, TextSidebarOverrides]("text-sidebar", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	lay := tsMeasure(ctx, v, ovr)

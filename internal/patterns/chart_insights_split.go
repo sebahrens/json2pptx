@@ -238,9 +238,9 @@ func (cis *chartInsightsSplit) Schema() *Schema {
 }
 
 func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*ChartInsightsSplitValues)
-	if !ok || v == nil {
-		return fmt.Errorf("chart-insights-split: values must be *ChartInsightsSplitValues, got %T", values)
+	v, err := valuesAs[ChartInsightsSplitValues]("chart-insights-split", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "chart-insights-split"
@@ -345,10 +345,7 @@ func cisColumnAreaWarning(ctx ExpandContext, v *ChartInsightsSplitValues, overri
 	if ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 || len(v.Insights) == 0 {
 		return "" // no measured content area: the budgets above apply
 	}
-	ovr, _ := overrides.(*ChartInsightsSplitOverrides)
-	if ovr == nil {
-		ovr = &ChartInsightsSplitOverrides{}
-	}
+	ovr := overridesOrZero[ChartInsightsSplitOverrides](overrides)
 	title := v.InsightsTitle
 	if title == "" {
 		title = "Key Insights"
@@ -410,17 +407,9 @@ func cisInsightWarnings(v *ChartInsightsSplitValues, extras bool) []string {
 }
 
 func (cis *chartInsightsSplit) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*ChartInsightsSplitValues)
-	if !ok {
-		return nil, fmt.Errorf("chart-insights-split: values must be *ChartInsightsSplitValues, got %T", values)
-	}
-	ovr := &ChartInsightsSplitOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ChartInsightsSplitOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("chart-insights-split: overrides must be *ChartInsightsSplitOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[ChartInsightsSplitValues, ChartInsightsSplitOverrides]("chart-insights-split", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

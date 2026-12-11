@@ -283,9 +283,9 @@ func (d *dualOrgLadder) Schema() *Schema {
 }
 
 func (d *dualOrgLadder) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*DualOrgLadderValues)
-	if !ok || v == nil {
-		return fmt.Errorf("dual-org-ladder: values must be *DualOrgLadderValues, got %T", values)
+	v, err := valuesAs[DualOrgLadderValues]("dual-org-ladder", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "dual-org-ladder"
@@ -320,17 +320,9 @@ func (d *dualOrgLadder) Validate(values, overrides any, cellOverrides map[int]an
 }
 
 func (d *dualOrgLadder) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*DualOrgLadderValues)
-	if !ok {
-		return nil, fmt.Errorf("dual-org-ladder: values must be *DualOrgLadderValues, got %T", values)
-	}
-	ovr := &DualOrgLadderOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*DualOrgLadderOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("dual-org-ladder: overrides must be *DualOrgLadderOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[DualOrgLadderValues, DualOrgLadderOverrides]("dual-org-ladder", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accentA := ovr.AccentA

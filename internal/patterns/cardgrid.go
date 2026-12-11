@@ -169,10 +169,7 @@ func (c *cardGrid) PostExpandWarnings(ctx ExpandContext, values, overrides any) 
 	if !ok || v == nil {
 		return nil
 	}
-	o, _ := overrides.(*CardGridOverrides)
-	if o == nil {
-		o = &CardGridOverrides{}
-	}
+	o := overridesOrZero[CardGridOverrides](overrides)
 	budgets := CardGridBodyBudgets(ctx, v, o)
 	var warnings []string
 	// Character budgets are planning hints. A post-expansion overflow warning
@@ -460,9 +457,9 @@ func (c *cardGrid) Schema() *Schema {
 }
 
 func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*CardGridValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("card-grid: values must be *CardGridValues, got %T", values)
+	vals, err := valuesAs[CardGridValues]("card-grid", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "card-grid"
@@ -561,17 +558,9 @@ func validateRecommendedCardStyle(cell CardGridCell, style string, index int) er
 }
 
 func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*CardGridValues)
-	if !ok {
-		return nil, fmt.Errorf("card-grid: values must be *CardGridValues, got %T", values)
-	}
-	ovr := &CardGridOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*CardGridOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("card-grid: overrides must be *CardGridOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[CardGridValues, CardGridOverrides]("card-grid", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

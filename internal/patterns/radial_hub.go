@@ -236,16 +236,12 @@ func rhOverrides(overrides any) *RadialHubOverrides {
 }
 
 func (p *radialHub) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*RadialHubValues)
-	if !ok || v == nil {
-		return fmt.Errorf("radial-hub: values must be *RadialHubValues, got %T", values)
+	v, err := valuesAs[RadialHubValues]("radial-hub", values)
+	if err != nil {
+		return err
 	}
 	var errs []error
-	if overrides != nil {
-		if _, ok := overrides.(*RadialHubOverrides); !ok {
-			errs = append(errs, fmt.Errorf("radial-hub: overrides must be *RadialHubOverrides, got %T", overrides))
-		}
-	}
+	checkOverridesType[RadialHubOverrides](&errs, "radial-hub", overrides)
 	ovr := rhOverrides(overrides)
 
 	checkText(&errs, rhName, "center.label", v.Center.Label, rhHubLabelMax, textRequiredTrimmed)
@@ -801,10 +797,8 @@ func (p *radialHub) Expand(ctx ExpandContext, values, overrides any, _ map[int]a
 	if !ok || v == nil {
 		return nil, fmt.Errorf("radial-hub: values must be *RadialHubValues, got %T", values)
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*RadialHubOverrides); !ok {
-			return nil, fmt.Errorf("radial-hub: overrides must be *RadialHubOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[RadialHubOverrides]("radial-hub", overrides); err != nil {
+		return nil, err
 	}
 	if len(v.Spokes) < rhMinSpokes || len(v.Spokes) > rhMaxSpokes {
 		return nil, fmt.Errorf("radial-hub: %d spokes; the hub takes %d-%d", len(v.Spokes), rhMinSpokes, rhMaxSpokes)

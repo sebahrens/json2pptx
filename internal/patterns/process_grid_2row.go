@@ -180,9 +180,9 @@ func (p *processGrid2Row) Schema() *Schema {
 }
 
 func (p *processGrid2Row) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ProcessGrid2RowValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("process-grid-2row: values must be *ProcessGrid2RowValues, got %T", values)
+	vals, err := valuesAs[ProcessGrid2RowValues]("process-grid-2row", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "process-grid-2row"
@@ -255,17 +255,9 @@ func validateProcessGrid2RowColumnList(name, field string, items []string, limit
 }
 
 func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ProcessGrid2RowValues)
-	if !ok {
-		return nil, fmt.Errorf("process-grid-2row: values must be *ProcessGrid2RowValues, got %T", values)
-	}
-	ovr := &ProcessGrid2RowOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ProcessGrid2RowOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("process-grid-2row: overrides must be *ProcessGrid2RowOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[ProcessGrid2RowValues, ProcessGrid2RowOverrides]("process-grid-2row", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	if processGrid2RowStyle(ovr) == processGrid2RowStyleLanes {
@@ -539,10 +531,7 @@ func (p *processGrid2Row) PostExpandWarnings(ctx ExpandContext, values, override
 	if !ok || vals == nil {
 		return nil
 	}
-	ovr, _ := overrides.(*ProcessGrid2RowOverrides)
-	if ovr == nil {
-		ovr = &ProcessGrid2RowOverrides{}
-	}
+	ovr := overridesOrZero[ProcessGrid2RowOverrides](overrides)
 	if processGrid2RowStyle(ovr) == processGrid2RowStyleLanes {
 		return p.lanesWarnings(ctx, vals, ovr)
 	}

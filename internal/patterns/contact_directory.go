@@ -211,9 +211,9 @@ func (c *contactDirectory) Schema() *Schema {
 }
 
 func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*ContactDirectoryValues)
-	if !ok || v == nil {
-		return fmt.Errorf("contact-directory: values must be *ContactDirectoryValues, got %T", values)
+	v, err := valuesAs[ContactDirectoryValues]("contact-directory", values)
+	if err != nil {
+		return err
 	}
 	const name = "contact-directory"
 	var errs []error
@@ -645,15 +645,9 @@ func (c *contactDirectory) PostExpandWarnings(ctx ExpandContext, values, overrid
 }
 
 func (c *contactDirectory) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*ContactDirectoryValues)
-	if !ok {
-		return nil, fmt.Errorf("contact-directory: values must be *ContactDirectoryValues, got %T", values)
-	}
-	ovr := &ContactDirectoryOverrides{}
-	if overrides != nil {
-		if ovr, ok = overrides.(*ContactDirectoryOverrides); !ok {
-			return nil, fmt.Errorf("contact-directory: overrides must be *ContactDirectoryOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[ContactDirectoryValues, ContactDirectoryOverrides]("contact-directory", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	lay := cdMeasure(ctx, v, ovr)

@@ -209,9 +209,9 @@ func (p *imageTextSplit) Schema() *Schema {
 }
 
 func (p *imageTextSplit) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*ImageTextSplitValues)
-	if !ok || v == nil {
-		return fmt.Errorf("image-text-split: values must be *ImageTextSplitValues, got %T", values)
+	v, err := valuesAs[ImageTextSplitValues]("image-text-split", values)
+	if err != nil {
+		return err
 	}
 	const name = "image-text-split"
 	var errs []error
@@ -302,15 +302,9 @@ type itsLayout struct {
 }
 
 func (p *imageTextSplit) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*ImageTextSplitValues)
-	if !ok {
-		return nil, fmt.Errorf("image-text-split: values must be *ImageTextSplitValues, got %T", values)
-	}
-	ovr := &ImageTextSplitOverrides{}
-	if overrides != nil {
-		if ovr, ok = overrides.(*ImageTextSplitOverrides); !ok {
-			return nil, fmt.Errorf("image-text-split: overrides must be *ImageTextSplitOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[ImageTextSplitValues, ImageTextSplitOverrides]("image-text-split", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	areaW, areaH := sizingAreaPt(ctx)

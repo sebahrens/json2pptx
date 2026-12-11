@@ -209,9 +209,9 @@ func (m *metricList) Schema() *Schema {
 }
 
 func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*MetricListValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("metric-list: values must be *MetricListValues, got %T", values)
+	vals, err := valuesAs[MetricListValues]("metric-list", values)
+	if err != nil {
+		return err
 	}
 	const name = "metric-list"
 	var errs []error
@@ -604,10 +604,7 @@ func (m *metricList) PostExpandWarnings(ctx ExpandContext, values, overrides any
 	if !ok || v == nil || len(v.Items) == 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*MetricListOverrides)
-	if ovr == nil {
-		ovr = &MetricListOverrides{}
-	}
+	ovr := overridesOrZero[MetricListOverrides](overrides)
 	lay := layoutMetricList(ctx, v, ovr)
 	var out []string
 	for _, i := range lay.unfitValues {
