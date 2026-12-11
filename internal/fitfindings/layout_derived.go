@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
@@ -12,7 +12,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func derivedColumnLeftPercent(slide deckinput.SlideInput) int {
+func DerivedColumnLeftPercent(slide deckinput.SlideInput) int {
 	if percent := layout.DerivedColumnLeftPercent(slide.LayoutID); percent != 0 {
 		return percent
 	}
@@ -25,8 +25,8 @@ func derivedColumnLeftPercent(slide deckinput.SlideInput) int {
 	return 0
 }
 
-func derivedColumnLayoutFinding(slide deckinput.SlideInput, slideIndex int) (patterns.FitFinding, bool) {
-	percent := derivedColumnLeftPercent(slide)
+func DerivedColumnLayoutFinding(slide deckinput.SlideInput, slideIndex int) (patterns.FitFinding, bool) {
+	percent := DerivedColumnLeftPercent(slide)
 	if percent == 0 {
 		return patterns.FitFinding{}, false
 	}
@@ -40,11 +40,11 @@ func derivedColumnLayoutFinding(slide deckinput.SlideInput, slideIndex int) (pat
 	}, true
 }
 
-// deriveLayoutMetadata mirrors the generator's chrome reservation followed by
+// DeriveLayoutMetadata mirrors the generator's chrome reservation followed by
 // its per-slide column split. It is used by preview and fit preflight; neither
 // may show the native 50/50 bounds for an asymmetric slide.
-func deriveLayoutMetadata(slide deckinput.SlideInput, base types.LayoutMetadata, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, fonts ...string) (types.LayoutMetadata, error) {
-	percent := derivedColumnLeftPercent(slide)
+func DeriveLayoutMetadata(slide deckinput.SlideInput, base types.LayoutMetadata, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, fonts ...string) (types.LayoutMetadata, error) {
+	percent := DerivedColumnLeftPercent(slide)
 	if percent == 0 {
 		return withNativeHeadingBounds(slide, base, fonts...), nil
 	}
@@ -98,19 +98,19 @@ func deriveLayoutMetadata(slide deckinput.SlideInput, base types.LayoutMetadata,
 	return withNativeHeadingBounds(slide, derived, fonts...), nil
 }
 
-func withDerivedFitLayouts(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, fonts ...string) (*PresentationInput, []types.LayoutMetadata, []patterns.FitFinding) {
+func WithDerivedFitLayouts(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, fonts ...string) (*PresentationInput, []types.LayoutMetadata, []patterns.FitFinding) {
 	var slides []SlideInput
 	var derivedLayouts []types.LayoutMetadata
 	var errors []patterns.FitFinding
 	for i, slide := range input.Slides {
-		if derivedColumnLeftPercent(slide) == 0 && !hasNativeHeadings(slide) {
+		if DerivedColumnLeftPercent(slide) == 0 && !HasNativeHeadings(slide) {
 			continue
 		}
 		base := template.FindLayout(layouts, slide.LayoutID)
 		if base == nil {
 			continue // Existing layout-resolution finding handles an unknown ID.
 		}
-		derived, err := deriveLayoutMetadata(slide, *base, layouts, slideWidth, slideHeight, fonts...)
+		derived, err := DeriveLayoutMetadata(slide, *base, layouts, slideWidth, slideHeight, fonts...)
 		if err != nil {
 			errors = append(errors, patterns.FitFinding{ValidationError: patterns.ValidationError{
 				Path: slidepath.Slide(i) + "/layout_id", Code: patterns.ErrCodeLayoutUnresolvable, Message: err.Error(),
@@ -121,7 +121,7 @@ func withDerivedFitLayouts(input *PresentationInput, layouts []types.LayoutMetad
 			slides = append([]SlideInput(nil), input.Slides...)
 			derivedLayouts = append([]types.LayoutMetadata(nil), layouts...)
 		}
-		derived.ID = fmt.Sprintf("__derived_two_column_slide_%d_%d", i, derivedColumnLeftPercent(slide))
+		derived.ID = fmt.Sprintf("__derived_two_column_slide_%d_%d", i, DerivedColumnLeftPercent(slide))
 		derivedLayouts = append(derivedLayouts, derived)
 		slides[i].LayoutID = derived.ID
 	}
@@ -133,7 +133,7 @@ func withDerivedFitLayouts(input *PresentationInput, layouts []types.LayoutMetad
 	return &copyInput, derivedLayouts, errors
 }
 
-func hasNativeHeadings(slide deckinput.SlideInput) bool {
+func HasNativeHeadings(slide deckinput.SlideInput) bool {
 	for _, content := range slide.Content {
 		if content.Heading != "" {
 			return true
@@ -142,7 +142,7 @@ func hasNativeHeadings(slide deckinput.SlideInput) bool {
 	return false
 }
 func withNativeHeadingBounds(slide deckinput.SlideInput, base types.LayoutMetadata, fonts ...string) types.LayoutMetadata {
-	if !hasNativeHeadings(slide) {
+	if !HasNativeHeadings(slide) {
 		return base
 	}
 	base.Placeholders = append([]types.PlaceholderInfo(nil), base.Placeholders...)
@@ -165,7 +165,7 @@ func withNativeHeadingBounds(slide deckinput.SlideInput, base types.LayoutMetada
 	return base
 }
 
-func nativeHeadingFont(theme *types.ThemeInfo) string {
+func NativeHeadingFont(theme *types.ThemeInfo) string {
 	if theme != nil {
 		return theme.BodyFont
 	}

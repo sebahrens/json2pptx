@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
@@ -10,11 +10,11 @@ import (
 
 const chromeCollisionMinOverlapEMU int64 = 228600 // 0.25 inch
 
-// collectChromeCollisionFindings reports template artwork that intrudes into
+// CollectChromeCollisionFindings reports template artwork that intrudes into
 // a populated body placeholder. The renderer reserves tall side artwork, so
 // this is a review signal that the authored content area was narrowed rather
 // than a false claim that the final slide still overlaps.
-func collectChromeCollisionFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth int64) []patterns.FitFinding {
+func CollectChromeCollisionFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth int64) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 	for si, slide := range input.Slides {
 		layout := findLayoutForSlide(&slide, layouts)
@@ -27,7 +27,7 @@ func collectChromeCollisionFindings(input *PresentationInput, layouts []types.La
 				continue
 			}
 			for _, decor := range layout.DecorRegions {
-				if !sideArtworkOverlaps(ph.Bounds, decor, slideWidth) {
+				if !SideArtworkOverlaps(ph.Bounds, decor, slideWidth) {
 					continue
 				}
 				findings = append(findings, patterns.FitFinding{
@@ -44,7 +44,7 @@ func collectChromeCollisionFindings(input *PresentationInput, layouts []types.La
 	return findings
 }
 
-func sideArtworkOverlaps(bounds types.BoundingBox, decor types.DecorRegion, slideWidth int64) bool {
+func SideArtworkOverlaps(bounds types.BoundingBox, decor types.DecorRegion, slideWidth int64) bool {
 	if bounds.Width <= 0 || bounds.Height <= 0 || decor.Width <= 0 || decor.Height <= 0 || slideWidth <= 0 || decor.Width*5 >= slideWidth*2 {
 		return false
 	}

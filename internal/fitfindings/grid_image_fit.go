@@ -1,8 +1,8 @@
-package main
+package fitfindings
 
 import ()
 
-func fullSlideImageGrid(input *ShapeGridInput) bool {
+func FullSlideImageGrid(input *ShapeGridInput) bool {
 	if input == nil || input.Bounds == nil || input.BoundsRelativeToContentArea || !imageOnlyGrid(input) {
 		return false
 	}
