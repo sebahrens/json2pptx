@@ -21,10 +21,7 @@ func TestFrameworkGridTabsDefault(t *testing.T) {
 	v := p.ExemplarValues().(*FrameworkGridValues)
 	v.Rows[1].Highlight = true // the two-card row of a three-column framework
 	ctx := testThemeCtx()
-	grid, err := p.Expand(ctx, v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, v, nil)
 	if len(grid.Rows) != len(v.Rows) {
 		t.Fatalf("rows = %d, want one per dimension and no rule rows", len(grid.Rows))
 	}
@@ -83,10 +80,7 @@ func TestFrameworkGridTabsDefault(t *testing.T) {
 func TestFrameworkGridOpenStyle(t *testing.T) {
 	p := &frameworkGrid{}
 	v := p.ExemplarValues().(*FrameworkGridValues)
-	grid, err := p.Expand(testThemeCtx(), v, &FrameworkGridOverrides{Style: "open"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), v, &FrameworkGridOverrides{Style: "open"})
 	if len(grid.Rows) != 2*len(v.Rows)-1 {
 		t.Fatalf("rows = %d, want %d dimension rows with a rule between each", len(grid.Rows), len(v.Rows))
 	}
@@ -130,10 +124,7 @@ func TestFrameworkGridOpenStyle(t *testing.T) {
 
 	// Never taller than the tiles plus the rules (the open cards are a
 	// little wider, so they can wrap less).
-	tiles, err := p.Expand(testThemeCtx(), v, &FrameworkGridOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	tiles := mustExpand(t, p, testThemeCtx(), v, &FrameworkGridOverrides{Style: "tiles"})
 	rules := float64(len(v.Rows)-1) * fgRulePt
 	if a, b := blockHeightPt(grid), blockHeightPt(tiles); a-rules > b+0.5 {
 		t.Errorf("open block %.1fpt (rules %.1fpt) vs tiles block %.1fpt", a, rules, b)
@@ -149,10 +140,7 @@ func TestFrameworkGridHighlight(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	grid, err := p.Expand(testThemeCtx(), v, &FrameworkGridOverrides{Style: "open"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), v, &FrameworkGridOverrides{Style: "open"})
 	for i := 0; i < len(grid.Rows); i += 2 {
 		for j, c := range grid.Rows[i].Cells {
 			filled := c.Shape != nil && string(c.Shape.Fill) != `"none"`
@@ -177,10 +165,7 @@ func TestDualOrgLadderBandDefault(t *testing.T) {
 	p := &dualOrgLadder{}
 	v := p.ExemplarValues().(*DualOrgLadderValues)
 	for _, ovr := range []any{nil, &DualOrgLadderOverrides{Style: "open"}} {
-		grid, err := p.Expand(testThemeCtx(), v, ovr, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, testThemeCtx(), v, ovr)
 		var cols []float64
 		if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 3 || cols[0] != cols[2] || cols[1] <= 0 {
 			t.Fatalf("columns = %s, want [org A, gutter, org B]", grid.Columns)
@@ -251,10 +236,7 @@ func TestDualOrgLadderBandHighlight(t *testing.T) {
 	p := &dualOrgLadder{}
 	v := p.ExemplarValues().(*DualOrgLadderValues)
 	v.Rows[2].Highlight = true
-	grid, err := p.Expand(testThemeCtx(), v, &DualOrgLadderOverrides{AccentB: "accent4"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), v, &DualOrgLadderOverrides{AccentB: "accent4"})
 	if a, b := string(grid.Rows[1].Cells[0].Shape.Fill), string(grid.Rows[1].Cells[2].Shape.Fill); a != `"accent1"` || b != `"accent4"` {
 		t.Errorf("rules = %s / %s", a, b)
 	}
@@ -306,10 +288,7 @@ func TestDualOrgLadderLinesStyle(t *testing.T) {
 	p := &dualOrgLadder{}
 	v := p.ExemplarValues().(*DualOrgLadderValues)
 	lines := &DualOrgLadderOverrides{Style: "lines"}
-	grid, err := p.Expand(testThemeCtx(), v, lines, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), v, lines)
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 3 || cols[0] != cols[2] || cols[1] <= 0 {
 		t.Fatalf("columns = %s, want [org A, link, org B]", grid.Columns)
@@ -351,10 +330,7 @@ func TestDualOrgLadderHighlight(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	grid, err := p.Expand(testThemeCtx(), v, &DualOrgLadderOverrides{Style: "lines"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), v, &DualOrgLadderOverrides{Style: "lines"})
 	for i, row := range grid.Rows[1:] {
 		for j, c := range row.Cells {
 			tinted := c.Shape != nil && strings.Contains(string(c.Shape.Fill), "lumMod")
