@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Content lint budgets. Tuned to the consulting-deck readability heuristics:
@@ -453,6 +454,52 @@ func collectBackgroundFindings(input *PresentationInput) []patterns.FitFinding {
 						"path":  slidepath.SlideField(si, "background") + "/overlay",
 						"value": map[string]any{"color": "dk1", "alpha": 0.45},
 						"hint":  "add a scrim over the photo; the contrast pass then judges the text against the scrim colour",
+					},
+				},
+			},
+			Action: "review",
+		})
+	}
+	return out
+}
+
+// collectUnknownLayoutBackgroundFindings reports a slide whose layout (or the
+// master it inherits) paints a gradient, photo or other non-solid background and
+// that sets no background of its own (go-slide-creator-6td35). The contrast pass
+// has no single canvas colour to judge against, so it neither swaps text nor
+// assumes the master's white: it stays silent, and this says so.
+func collectUnknownLayoutBackgroundFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
+	if input == nil {
+		return nil
+	}
+	predicted := predictSlideLayouts(input, layouts)
+	var out []patterns.FitFinding
+	for si := range input.Slides {
+		slide := input.Slides[si]
+		if si >= len(predicted) || predicted[si] == nil || !predicted[si].BackgroundUnknown {
+			continue
+		}
+		if bg := slide.Background; bg != nil && (bg.Image != "" || bg.URL != "" || bg.Color != "") {
+			continue
+		}
+		if slide.ContrastCheck != nil && !*slide.ContrastCheck {
+			continue
+		}
+		if !slideHasVisibleText(slide) {
+			continue
+		}
+		out = append(out, patterns.FitFinding{
+			ValidationError: patterns.ValidationError{
+				Path: slidepath.SlideField(si, "background"),
+				Code: patterns.ErrCodeTextOverImageUnverified,
+				Message: fmt.Sprintf("slide %d uses layout %q whose background is a gradient or picture, so it has no single colour and the text contrast cannot be checked against it",
+					si+1, predicted[si].Name),
+				Fix: &patterns.FixSuggestion{
+					Kind: "provide_value",
+					Params: map[string]any{
+						"path":  slidepath.SlideField(si, "background") + "/color",
+						"value": "dk1",
+						"hint":  "set a solid slide background colour, or pick a layout with a solid background, so the contrast pass can judge the text",
 					},
 				},
 			},

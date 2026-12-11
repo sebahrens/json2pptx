@@ -185,7 +185,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		}
 		// The layout's color map override applies to the slide's own scheme
 		// colors too, not just its background (go-slide-creator-hln7).
-		override := parseLayoutColorMapOverride(layoutData)
+		override := template.EffectiveColorMap(layoutData, masterData)
 		swaps := enforceTextContrastInSlideExcept(slide, bgHex, ctx.themeColors, input.slideIndex, override, authorBackground, imageExclusions, layoutData)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, swaps...)
 

@@ -305,12 +305,24 @@ func (r *MasterFontResolver) ResolvePlaceholderFonts(
 	masterStyles *MasterFontStyles,
 ) *FontStyle {
 	// First, try to extract from the shape's own txBody/lstStyle
+	master := masterStyleForType(placeholderType, masterStyles)
 	if fonts := r.extractShapeFonts(shape); fonts != nil {
+		// A layout lstStyle that states only a colour or bold must keep the
+		// size and family it inherits (go-slide-creator-nazx1). The colour is
+		// left as stated: it is tracked separately as an inherited colour.
+		if master != nil {
+			if fonts.FontSize == 0 {
+				fonts.FontSize = master.FontSize
+			}
+			if fonts.FontFamily == "" {
+				fonts.FontFamily = master.FontFamily
+			}
+		}
 		return fonts
 	}
 
 	// Fall back to master styles based on placeholder type
-	return masterStyleForType(placeholderType, masterStyles)
+	return master
 }
 
 // masterStyleForType returns the master txStyles entry a placeholder of the
