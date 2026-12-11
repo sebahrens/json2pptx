@@ -62,10 +62,7 @@ func TestBeforeAfterFullPanelsHugContent(t *testing.T) {
 		Before: BeforeAfterColumn{Header: "Today", Items: []string{"Manual", "Slow"}},
 		After:  BeforeAfterColumn{Header: "Target", Items: []string{"Automated", "Fast"}},
 	}
-	grid, err := pat.Expand(fullThemeCtx(), vals, &BeforeAfterOverrides{Style: "panels"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, pat, fullThemeCtx(), vals, &BeforeAfterOverrides{Style: "panels"})
 	_, zoneH := sizingAreaPt(fullThemeCtx())
 	// Content-sized (go-slide-creator-wntyw): two bullets per side must not
 	// be stretched into tall panels.
