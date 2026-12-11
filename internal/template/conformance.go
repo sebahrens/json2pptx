@@ -197,6 +197,7 @@ func CheckConformanceReader(reader *Reader, name string) (*ConformanceReport, er
 	if themeOK {
 		checks = append(checks, checkTheme(ParseTheme(reader))...)
 	}
+	checks = append(checks, checkMasterColorMap(reader)...)
 	checks = append(checks, checkMetadataColors(reader)...)
 
 	pass := true

@@ -323,6 +323,7 @@ The checker verifies:
 17. **Content title/body hierarchy** — a visible title on One Content or Two Content must be larger than first-level body text when both sizes resolve. Layouts named as One / Two Content are judged even when an oversized body font stops the classifier from recognising the role.
 18. **Content title geometry consistent** — the title placeholder of every One Content, Two Content and Blank + Title layout must match the first One Content layout's title in x, y, width, height (±0.1in) and vertical anchor (WARN). A deck mixes bullet slides, side-by-side slides and pattern canvases; differing title boxes make the headline jump from slide to slide.
 19. **All slide masters share one theme** — emits WARN when two masters reference themes with different colours or fonts (identical copies are fine): layouts on a non-primary master are still resolved against the primary master's theme.
+20. **Master color map is the identity** — emits WARN when a slide master's `<p:clrMap>` remaps `tx1`/`bg1`/`tx2`/`bg2` (a dark master with `bg1="dk1" tx1="lt1"`): the engine resolves those names as `dk1`/`lt1`/`dk2`/`lt2`, so text and backgrounds on such a master can come out inverted. The detail names the remapped attributes.
 
 Exit codes:
 - **0**: All checks pass (WARN findings do not fail the check unless `--strict` is given)

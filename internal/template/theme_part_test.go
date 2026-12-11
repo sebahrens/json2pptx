@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -142,4 +143,26 @@ func TestConformanceWarnsWhenMastersReferenceDifferentThemes(t *testing.T) {
 		}
 	}
 	t.Fatalf("no shared-theme WARN in %+v", checks)
+}
+
+// A dark master (bg1=dk1, tx1=lt1) is resolved with inverted colours; conformance
+// must say so, and the shipped light masters must stay clean (go-slide-creator-xuqbu).
+func TestConformanceWarnsOnNonIdentityMasterClrMap(t *testing.T) {
+	clean, _ := themeFixture(t, func(e []themeFixtureEntry) []themeFixtureEntry { return e })
+	if c := checkMasterColorMap(clean); len(c) != 1 || c[0].Status != ConformanceStatusPass {
+		t.Fatalf("identity master flagged: %+v", c)
+	}
+	dark, _ := themeFixture(t, func(entries []themeFixtureEntry) []themeFixtureEntry {
+		for i := range entries {
+			if entries[i].name == "ppt/slideMasters/slideMaster1.xml" {
+				entries[i].data = regexp.MustCompile(`<p:clrMap [^>]*/>`).ReplaceAll(entries[i].data,
+					[]byte(`<p:clrMap bg1="dk1" tx1="lt1" bg2="dk2" tx2="lt2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>`))
+			}
+		}
+		return entries
+	})
+	c := checkMasterColorMap(dark)
+	if len(c) != 1 || c[0].Status != ConformanceStatusWarn || !strings.Contains(c[0].Detail, "tx1=lt1") || !strings.Contains(c[0].Detail, "bg1=dk1") {
+		t.Fatalf("dark master not flagged: %+v", c)
+	}
 }
