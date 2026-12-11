@@ -80,7 +80,7 @@ func overfullOnModernVerdicts(t *testing.T) deckSpecVerdict {
 		return overfullOnModern.verdicts
 	}
 	failedBefore := t.Failed()
-	v := deckSpecVerdicts(t, refusalTestConfig(t), map[string]any{"spec": decodeSpecObject(t, overfullExecSummarySpec), "template": overfullTemplate})
+	v := deckSpecVerdicts(t, newTestMC(t, withDeckHandles()), map[string]any{"spec": decodeSpecObject(t, overfullExecSummarySpec), "template": overfullTemplate})
 	if !failedBefore && !t.Failed() {
 		overfullOnModern.verdicts, overfullOnModern.have = v, true
 	}
@@ -445,7 +445,7 @@ func shortParityRun(t *testing.T) parityRun {
 	shortParity.once.Do(func() {
 		corpus := parityCorpus(t)
 		delete(corpus, "all-kinds")
-		shortParity.run = runParityCorpus(t, refusalTestConfig(t), []string{shortParityTemplate}, corpus)
+		shortParity.run = runParityCorpus(t, newTestMC(t, withDeckHandles()), []string{shortParityTemplate}, corpus)
 	})
 	return shortParity.run
 }
@@ -463,7 +463,7 @@ const shortParityTemplate = "modern"
 // validate_deck_spec and render_deck_spec return the same findings (code,
 // path, severity) and the same verdict.
 func TestDeckSpecFindingParityCorpus(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	corpus := parityCorpus(t)
 	var run parityRun
 	if testing.Short() {
@@ -487,7 +487,7 @@ func TestDeckSpecFindingParityCorpus(t *testing.T) {
 // test: every contract error render raises for a raw slide is raised by
 // validate first, at a path inside the raw slide.
 func TestDeckSpecRawSlideContractParity(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	for _, c := range rawContractSlides {
 		t.Run(c.name, func(t *testing.T) {
 			v := deckSpecVerdicts(t, mc, map[string]any{"spec": rawContractSpec(c.slide), "template": "midnight-blue"})
@@ -515,7 +515,7 @@ func TestDeckSpecRawSlideContractParity(t *testing.T) {
 // go-slide-creator-x9rhq: what blocks is an error, and it is named — code and
 // path — in the blocking reason. An info never stops the gate.
 func TestDeckSpecBlockingFindingIsNamedError(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	v := deckSpecVerdicts(t, mc, map[string]any{"spec": decodeSpecObject(t, pitchSpec("")), "template": "warm-coral"})
 	assertFindingParity(t, "pitch", v)
 	if v.Validate.OK || v.Render.DeterministicReady == nil || *v.Render.DeterministicReady {
@@ -554,7 +554,7 @@ func TestDeckSpecBlockingFindingIsNamedError(t *testing.T) {
 // A gate criterion no single finding accounts for is itself a finding: one
 // QUALITY_GATE error at `slides`, in both tools.
 func TestDeckSpecAggregateGateFailureIsAFinding(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	v := deckSpecVerdicts(t, mc, map[string]any{"spec": decodeSpecObject(t, topicTitleSpec), "template": "midnight-blue"})
 	assertFindingParity(t, "topic titles", v)
 	var gate *semanticDiagnostic
@@ -591,7 +591,7 @@ func TestDeckSpecAggregateGateFailureIsAFinding(t *testing.T) {
 // explicit waiver with a reason, turns a storyline finding into an advisory,
 // and the result records it. Without one the behaviour is unchanged.
 func TestDeckSpecStorylineWaivers(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	find := func(diags []semanticDiagnostic, code string) *semanticDiagnostic {
 		for i := range diags {
 			if diags[i].Code == code {
@@ -709,7 +709,7 @@ func TestDeckSpecRootCauseCarriesSymptoms(t *testing.T) {
 // go-slide-creator-2dit4: validate measures on the template the deck renders
 // on, says which one and why, and warns when nothing pins it.
 func TestValidateDeckSpecEchoesAndWarnsAboutTemplate(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := templateSensitiveSpec(t)
 
 	// The journey case: the same spec is clean on the archetype default and
@@ -764,7 +764,7 @@ func TestValidateDeckSpecEchoesAndWarnsAboutTemplate(t *testing.T) {
 // go-slide-creator-ifkxs: one validate call says on which templates a spec
 // renders cleanly.
 func TestValidateDeckSpecAcrossTemplates(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := templateSensitiveSpec(t)
 	spec["meta"].(map[string]any)["template"] = "midnight-blue"
 
@@ -831,7 +831,7 @@ func TestValidateDeckSpecAcrossTemplates(t *testing.T) {
 // A deck handle's template changes only by patch: a later call naming another
 // template is measured on it for that call alone.
 func TestDeckHandleTemplateChangesOnlyByPatch(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := decodeSpecObject(t, pitchSpec(`,"archetype":"sales_pitch","waivers":[{"code":"CLOSING_WITHOUT_NEXT_STEPS","reason":"Fixed seven-slide brief."}]`))
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "midnight-blue"}))
 	if first.DeckID == "" || first.Template != "midnight-blue" {
