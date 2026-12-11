@@ -147,9 +147,9 @@ func emittedFixKinds(t *testing.T) map[string][]string {
 		}
 		if info.IsDir() {
 			// Skip VCS internals, vendored trees, agent worktrees (stale copies
-			// of this repo), and golden-file fixtures.
+			// of this repo), gitignored local output dirs, and golden-file fixtures.
 			switch info.Name() {
-			case ".git", "node_modules", "vendor", "testdata", "worktrees":
+			case ".git", "node_modules", "vendor", "testdata", "worktrees", "output", "outputs":
 				return filepath.SkipDir
 			}
 			return nil

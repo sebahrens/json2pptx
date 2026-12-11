@@ -18,11 +18,11 @@
               "inset_top": 2,
               "paragraphs": [
                 {
-                  "align": "l",
+                  "content": "Speed",
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Speed",
-                  "size": 18
+                  "align": "l"
                 }
               ],
               "vertical_align": "b"
@@ -40,11 +40,11 @@
               "inset_top": 2,
               "paragraphs": [
                 {
-                  "align": "l",
+                  "content": "Reliability",
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Reliability",
-                  "size": 18
+                  "align": "l"
                 }
               ],
               "vertical_align": "b"
@@ -95,10 +95,10 @@
               "inset_top": 5,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Sub-second response times",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "t"
@@ -116,10 +116,10 @@
               "inset_top": 5,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "99.99% uptime SLA",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "t"
