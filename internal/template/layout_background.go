@@ -122,6 +122,12 @@ func ResolveBackgroundRefMapped(xml []byte, clrMap map[string]string) string {
 	if kind != BackgroundSolid {
 		return ""
 	}
+	return refFromFillXML(fill, clrMap)
+}
+
+// refFromFillXML reads the colour element of a solid fill (literal hex or a
+// scheme slot mapped through clrMap).
+func refFromFillXML(fill []byte, clrMap map[string]string) string {
 	if match := layoutColorSrgb.FindSubmatch(fill); len(match) == 2 {
 		return "#" + strings.ToUpper(string(match[1]))
 	}

@@ -168,7 +168,7 @@ func TestInheritedTemplateBackgroundFallsBackToTintedMaster(t *testing.T) {
 	theme := []types.ThemeColor{{Name: "accent6", RGB: "#60A2F5"}, {Name: "lt1", RGB: "#FFFFFF"}}
 	layout := []byte(`<p:sldLayout><p:cSld><p:spTree/></p:cSld></p:sldLayout>`)
 	master := []byte(`<p:sldMaster><p:cSld><p:bg><p:bgPr><a:solidFill><a:schemeClr val="accent6"><a:lumMod val="50000"/></a:schemeClr></a:solidFill></p:bgPr></p:bg></p:cSld></p:sldMaster>`)
-	bg := inheritedTemplateBackgroundHex(layout, master, theme)
+	bg := inheritedTemplateBackgroundHex(layout, master, theme, 0, 0)
 	if bg == "" || bg == "#60A2F5" {
 		t.Fatalf("inherited background = %q, want darkened master accent", bg)
 	}
@@ -176,7 +176,7 @@ func TestInheritedTemplateBackgroundFallsBackToTintedMaster(t *testing.T) {
 		t.Errorf("white text on inherited master background %s only reaches %.2f:1", bg, ratio)
 	}
 	withOwnBackground := []byte(`<p:sldLayout><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></p:bgPr></p:bg></p:cSld></p:sldLayout>`)
-	if got := inheritedTemplateBackgroundHex(withOwnBackground, master, theme); got != "#FFFFFF" {
+	if got := inheritedTemplateBackgroundHex(withOwnBackground, master, theme, 0, 0); got != "#FFFFFF" {
 		t.Errorf("layout background lost precedence over master: %s", got)
 	}
 }
