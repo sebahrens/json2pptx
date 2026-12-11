@@ -2,6 +2,7 @@ package patterns
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -61,4 +62,36 @@ func mustExpandTyped(t *testing.T, p Pattern, ctx ExpandContext, v, ovr any) *js
 func mustExpandTypedRaw(t *testing.T, p Pattern, ctx ExpandContext, v, ovr any) *jsonschema.ShapeGridInput {
 	t.Helper()
 	return mustExpand(t, p, ctx, v, untypedNil(ovr))
+}
+
+// soleLayerCell returns the one cell of an expanded grid that carries layers
+// (the ring / lobe drawing), failing when there is none or more than one.
+func soleLayerCell(t *testing.T, grid *jsonschema.ShapeGridInput) *jsonschema.GridCellInput {
+	t.Helper()
+	var ring *jsonschema.GridCellInput
+	for _, r := range grid.Rows {
+		for _, c := range r.Cells {
+			if c != nil && len(c.Layers) > 0 {
+				if ring != nil {
+					t.Fatal("more than one cell carries layers")
+				}
+				ring = c
+			}
+		}
+	}
+	if ring == nil {
+		t.Fatal("no ring cell")
+	}
+	return ring
+}
+
+// layersNamed returns the layers of a cell whose name starts with prefix.
+func layersNamed(ring *jsonschema.GridCellInput, prefix string) []jsonschema.LayerInput {
+	var out []jsonschema.LayerInput
+	for _, l := range ring.Layers {
+		if strings.HasPrefix(l.Name, prefix) {
+			out = append(out, l)
+		}
+	}
+	return out
 }
