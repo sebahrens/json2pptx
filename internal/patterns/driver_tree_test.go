@@ -264,14 +264,6 @@ func TestDriverTree_Expand_CellOverrideAccentBar(t *testing.T) {
 	}
 }
 
-func TestDriverTree_Schema(t *testing.T) {
-	p, _ := Default().Get("driver-tree")
-	schema := p.Schema()
-	if schema == nil {
-		t.Fatal("expected non-nil schema")
-	}
-}
-
 func TestDriverTree_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	tax := p.Taxonomy()

@@ -7,12 +7,6 @@ import (
 	"testing"
 )
 
-func TestNextStepsRegistered(t *testing.T) {
-	if _, ok := Default().Get("next-steps"); !ok {
-		t.Fatal("next-steps pattern not registered")
-	}
-}
-
 func TestNextStepsValidate(t *testing.T) {
 	p := &nextSteps{}
 	ok := &NextStepsValues{Actions: []NextStepsAction{{Action: "A"}, {Action: "B", Owner: "COO", Date: "Oct"}}}

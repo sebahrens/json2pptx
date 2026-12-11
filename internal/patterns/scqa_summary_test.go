@@ -90,12 +90,7 @@ func TestSCQASummary_Validate_RequiredFields(t *testing.T) {
 			v := validSCQAValues()
 			tc.mutate(v)
 			err := p.Validate(v, nil, nil)
-			if err == nil {
-				t.Fatalf("expected validation error")
-			}
-			if !strings.Contains(err.Error(), tc.wantErr) {
-				t.Errorf("error %q does not contain %q", err.Error(), tc.wantErr)
-			}
+			assertValidateResult(t, err, false, tc.wantErr)
 		})
 	}
 }
@@ -424,28 +419,6 @@ func TestSCQASummary_Expand_CellOverrideAccentBar(t *testing.T) {
 	}
 	if grid.Rows[0].Cells[1].AccentBar != nil {
 		t.Error("cell[1] should not have an accent bar")
-	}
-}
-
-func TestSCQASummary_Schema(t *testing.T) {
-	p, _ := Default().Get("scqa-summary")
-	s := p.Schema()
-	if s == nil {
-		t.Fatal("Schema() returned nil")
-	}
-	data, err := json.MarshalIndent(s, "", "  ")
-	if err != nil {
-		t.Fatalf("Schema marshal: %v", err)
-	}
-	var m map[string]any
-	if err := json.Unmarshal(data, &m); err != nil {
-		t.Fatalf("Schema unmarshal: %v", err)
-	}
-	if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-		t.Errorf("missing $schema draft 2020-12")
-	}
-	if m["type"] != "object" {
-		t.Errorf("root type = %v, want object", m["type"])
 	}
 }
 

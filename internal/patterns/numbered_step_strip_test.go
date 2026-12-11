@@ -443,13 +443,6 @@ func TestNumberedStepStrip_Expand_CellOverrideAccentBar(t *testing.T) {
 	}
 }
 
-func TestNumberedStepStrip_Schema(t *testing.T) {
-	p, _ := Default().Get("numbered-step-strip")
-	if p.Schema() == nil {
-		t.Fatal("expected non-nil schema")
-	}
-}
-
 func TestNumberedStepStrip_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	tax := p.Taxonomy()

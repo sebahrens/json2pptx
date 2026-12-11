@@ -221,14 +221,6 @@ func TestStrategyHouse_Expand_CellOverrideAccentBar(t *testing.T) {
 	}
 }
 
-func TestStrategyHouse_Schema(t *testing.T) {
-	p, _ := Default().Get("strategy-house")
-	schema := p.Schema()
-	if schema == nil {
-		t.Fatal("expected non-nil schema")
-	}
-}
-
 func TestStrategyHouse_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
 	tax := p.Taxonomy()

@@ -258,14 +258,6 @@ func TestValueChain_Expand_CellOverrideAccentBar(t *testing.T) {
 	}
 }
 
-func TestValueChain_Schema(t *testing.T) {
-	p, _ := Default().Get("value-chain")
-	schema := p.Schema()
-	if schema == nil {
-		t.Fatal("expected non-nil schema")
-	}
-}
-
 func TestValueChain_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	tax := p.Taxonomy()

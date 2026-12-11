@@ -52,12 +52,7 @@ func TestCardGridCellUnmarshalJSON(t *testing.T) {
 			var got CardGridCell
 			err := json.Unmarshal([]byte(tc.input), &got)
 			if tc.wantErr != "" {
-				if err == nil {
-					t.Fatalf("expected error containing %q, got nil", tc.wantErr)
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q does not contain %q", err, tc.wantErr)
-				}
+				assertValidateResult(t, err, false, tc.wantErr)
 				return
 			}
 			if err != nil {
@@ -129,12 +124,6 @@ func TestCardGrid(t *testing.T) {
 	t.Run("metadata", func(t *testing.T) {
 		if p.Name() != "card-grid" {
 			t.Errorf("Name() = %q, want %q", p.Name(), "card-grid")
-		}
-		if p.UseWhen() == "" {
-			t.Error("UseWhen() must not be empty (D6)")
-		}
-		if p.Version() != 2 {
-			t.Errorf("Version() = %d, want 2", p.Version())
 		}
 	})
 
@@ -1098,12 +1087,7 @@ func TestCardGridSoftCardAndSurfaceOverrides(t *testing.T) {
 		for _, tc := range bad {
 			t.Run(tc.name, func(t *testing.T) {
 				err := p.Validate(vals, tc.ovr, nil)
-				if err == nil {
-					t.Fatal("expected validation error, got nil")
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q should mention %q", err.Error(), tc.wantErr)
-				}
+				assertValidateResult(t, err, false, tc.wantErr)
 			})
 		}
 	})

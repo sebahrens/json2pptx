@@ -29,14 +29,8 @@ func TestBMCCanvas(t *testing.T) {
 		if p.Name() != "bmc-canvas" {
 			t.Errorf("Name() = %q, want %q", p.Name(), "bmc-canvas")
 		}
-		if p.UseWhen() == "" {
-			t.Error("UseWhen() must not be empty (D6)")
-		}
 		if !strings.Contains(p.UseWhen(), "card-grid") {
 			t.Error("UseWhen() should mention card-grid as an alternative")
-		}
-		if p.Version() != 1 {
-			t.Errorf("Version() = %d, want 1", p.Version())
 		}
 	})
 

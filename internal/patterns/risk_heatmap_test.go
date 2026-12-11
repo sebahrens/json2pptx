@@ -185,9 +185,7 @@ func TestRiskHeatmap_ValidateRejectsWhatItCannotPlace(t *testing.T) {
 			v := journeyRisks()
 			tc.mut(v)
 			err := p.Validate(v, nil, nil)
-			if err == nil || !strings.Contains(err.Error(), tc.want) {
-				t.Errorf("error = %v, want one naming %s", err, tc.want)
-			}
+			assertValidateResult(t, err, false, tc.want)
 		})
 	}
 }

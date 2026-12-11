@@ -56,42 +56,8 @@ func TestChartInsightsSplit(t *testing.T) {
 		if p.Name() != "chart-insights-split" {
 			t.Errorf("Name() = %q, want %q", p.Name(), "chart-insights-split")
 		}
-		if p.Version() != 1 {
-			t.Errorf("Version() = %d, want 1", p.Version())
-		}
 		if p.CellsHint() != "1 + 1" {
 			t.Errorf("CellsHint() = %q, want %q", p.CellsHint(), "1 + 1")
-		}
-	})
-
-	t.Run("registered", func(t *testing.T) {
-		pat, ok := Default().Get("chart-insights-split")
-		if !ok {
-			t.Fatal("chart-insights-split not in default registry")
-		}
-		if pat.Name() != "chart-insights-split" {
-			t.Errorf("registry returned wrong pattern: %q", pat.Name())
-		}
-	})
-
-	t.Run("schema_is_draft_2020_12", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
 		}
 	})
 

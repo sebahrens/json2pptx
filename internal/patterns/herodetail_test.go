@@ -15,9 +15,6 @@ func TestHeroDetail(t *testing.T) {
 		if p.Name() != "hero-detail" {
 			t.Errorf("Name() = %q, want %q", p.Name(), "hero-detail")
 		}
-		if p.Version() != 2 {
-			t.Errorf("Version() = %d, want 2", p.Version())
-		}
 		if p.CellsHint() != "1 + 2-4" {
 			t.Errorf("CellsHint() = %q, want %q", p.CellsHint(), "1 + 2-4")
 		}

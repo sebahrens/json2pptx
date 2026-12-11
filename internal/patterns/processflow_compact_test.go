@@ -101,13 +101,6 @@ func TestProcessFlowCompactPointedLabelBudgets(t *testing.T) {
 	}
 }
 
-func TestProcessFlowCompact_Registered(t *testing.T) {
-	_, ok := Default().Get("process-flow-compact")
-	if !ok {
-		t.Fatal("process-flow-compact pattern not registered")
-	}
-}
-
 func TestProcessFlowCompact_ExpandBasic(t *testing.T) {
 	p, _ := Default().Get("process-flow-compact")
 

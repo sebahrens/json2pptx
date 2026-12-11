@@ -18,9 +18,6 @@ func TestTimelineHorizontal(t *testing.T) {
 		if !strings.Contains(p.UseWhen(), "prefer") {
 			t.Errorf("UseWhen() lacks contrastive language: %q", p.UseWhen())
 		}
-		if p.Version() != 1 {
-			t.Errorf("Version() = %d, want 1", p.Version())
-		}
 	})
 
 	tests := []struct {

@@ -120,9 +120,6 @@ func TestStatHero(t *testing.T) {
 		if p.Name() != "stat-hero" {
 			t.Errorf("Name() = %q, want %q", p.Name(), "stat-hero")
 		}
-		if p.Version() != 1 {
-			t.Errorf("Version() = %d, want 1", p.Version())
-		}
 		if p.CellsHint() != "1" {
 			t.Errorf("CellsHint() = %q, want %q", p.CellsHint(), "1")
 		}

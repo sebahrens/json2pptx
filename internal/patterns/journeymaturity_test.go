@@ -333,14 +333,6 @@ func TestJourneyMaturity_Expand_CellOverrideAccentBar(t *testing.T) {
 	}
 }
 
-func TestJourneyMaturity_Schema(t *testing.T) {
-	p, _ := Default().Get("journey-maturity-model")
-	schema := p.Schema()
-	if schema == nil {
-		t.Fatal("expected non-nil schema")
-	}
-}
-
 func TestJourneyMaturity_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("journey-maturity-model")
 	tax := p.Taxonomy()

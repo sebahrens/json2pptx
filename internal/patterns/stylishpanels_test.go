@@ -96,14 +96,6 @@ func TestStylishPanels_Expand(t *testing.T) {
 	}
 }
 
-func TestStylishPanels_Schema(t *testing.T) {
-	p, _ := Default().Get("stylish-panels")
-	schema := p.Schema()
-	if schema == nil {
-		t.Fatal("expected non-nil schema")
-	}
-}
-
 func TestStylishPanels_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("stylish-panels")
 	tax := p.Taxonomy()

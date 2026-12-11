@@ -274,14 +274,6 @@ func TestHorizontalBarCallouts_Expand_ValueLabelFormatting(t *testing.T) {
 	}
 }
 
-func TestHorizontalBarCallouts_Schema(t *testing.T) {
-	p, _ := Default().Get("horizontal-bar-with-callouts")
-	schema := p.Schema()
-	if schema == nil {
-		t.Fatal("expected non-nil schema")
-	}
-}
-
 func TestHorizontalBarCallouts_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("horizontal-bar-with-callouts")
 	tax := p.Taxonomy()

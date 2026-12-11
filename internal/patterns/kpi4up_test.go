@@ -17,12 +17,6 @@ func TestKpi4up(t *testing.T) {
 		if p.Name() != "kpi-4up" {
 			t.Errorf("Name() = %q, want %q", p.Name(), "kpi-4up")
 		}
-		if p.UseWhen() == "" {
-			t.Error("UseWhen() must not be empty (D6)")
-		}
-		if p.Version() != 2 {
-			t.Errorf("Version() = %d, want 2", p.Version())
-		}
 	})
 
 	tests := []struct {

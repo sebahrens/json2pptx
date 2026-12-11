@@ -60,9 +60,7 @@ func TestImageTextSplit_Validate(t *testing.T) {
 				ovr = tc.ovr
 			}
 			err := p.Validate(tc.vals, ovr, tc.co)
-			if err == nil || !strings.Contains(err.Error(), tc.want) {
-				t.Errorf("error = %v, want mention of %q", err, tc.want)
-			}
+			assertValidateResult(t, err, false, tc.want)
 		})
 	}
 }

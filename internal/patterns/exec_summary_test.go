@@ -133,12 +133,7 @@ func TestExecSummary_Validate(t *testing.T) {
 				ovr = tc.ovr
 			}
 			err := p.Validate(tc.vals, ovr, tc.cellOvr)
-			if err == nil {
-				t.Fatal("expected validation error")
-			}
-			if !strings.Contains(err.Error(), tc.want) {
-				t.Errorf("error %q does not mention %q", err, tc.want)
-			}
+			assertValidateResult(t, err, false, tc.want)
 		})
 	}
 }
