@@ -131,10 +131,7 @@ func TestCardGrid_IconColorPerStyle(t *testing.T) {
 
 	// An explicit author fill is never overridden.
 	vals.Cells[0].Icon = &IconRef{Name: "rocket", Fill: "accent3"}
-	grid, err := p.Expand(ctx, &vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, &vals, nil)
 	if got := grid.Rows[0].Cells[0].Shape.Icon.Fill; got != "accent3" {
 		t.Errorf("explicit icon fill overridden: got %q", got)
 	}
