@@ -1,7 +1,10 @@
 # Template Specification
 
 Template analysis resolves each selected layout through its own
-`slideLayout -> slideMaster -> theme` relationship chain. Layout order and file
+`slideLayout -> slideMaster -> theme` relationship chain. (The `template-check`
+theme checks are narrower: they read the first theme part, the first of
+`ppt/theme/theme*.xml` in file order, normally `theme1.xml`, and require every
+slide master's theme relationship to resolve.) Layout order and file
 names are not role bindings. The reusable profile is keyed by the template's
 content SHA-256 plus the profile parser version and records effective slide
 dimensions, canonical role bindings, inherited placeholder geometry and text
@@ -29,17 +32,17 @@ Every template must contain **all** of the following layouts. Layout names are m
 | # | Layout Role | Accepted Names | Required Placeholders | Classification Tags |
 |---|-------------|---------------|----------------------|-------------------|
 | 1 | **Title Slide** | `Title Slide` | `title` (type `ctrTitle` or `title`) + `subtitle` | `title-slide` |
-| 2 | **One Content** | `One Content`, `Content` | `title` + `body` (idx 1) | `content` |
-| 3 | **Two Content** | `Two Content`, `Comparison` | `title` + `body` (idx 1) + `body_2` (idx 2), side-by-side | `content`, `two-column`, `comparison` |
-| 4 | **Section Divider** | `Section Divider`, `Section Header` | `title` + body placeholder named `Section Number` (idx varies) | `section-header` |
+| 2 | **One Content** | `One Content`, `Content` | `title` + a `body` placeholder (type body or content; the idx is not checked) | `content` |
+| 3 | **Two Content** | `Two Content`, `Comparison` | `title` + at least two body/content placeholders side by side (idx not checked); three or more columns are tagged `columns-N` instead | `content`, `two-column`, `comparison` |
+| 4 | **Section Divider** | `Section Divider`, `Section Header` | `title`; a section-number frame is recommended (see Section Number Placeholder) | `section-header` (also from `type="secHead"`) |
 | 5 | **Blank** | `Blank` | _(none)_ | `blank` |
-| 6 | **Blank + Title** | `Blank + Title`, `Blank Layout` | `title` only (no body, no subtitle) | `blank-title` (plus `title-slide`) |
-| 7 | **Closing** | `Closing`, `Thank You`, `End Slide` | `title` (type `ctrTitle` or `title`) + `subtitle` | `closing` |
+| 6 | **Blank + Title** | `Blank + Title`, `Blank Layout`; a native `Title Only` (`type="titleOnly"`) also counts | `title` only (no body, no subtitle, no picture, chart or table) | `blank-title` (plus `title-slide` on layouts named Blank; a Title Only layout carries `title-only` instead) |
+| 7 | **Closing** | `Closing`, `Thank You`, `End Slide` | `title` (type `ctrTitle` or `title`); only the title is checked, a `subtitle` is recommended | `closing` |
 
 **Notes:**
-- If a mandatory layout is missing, `template-check` reports an error and exits non-zero.
+- If a mandatory layout is missing, `template-check` reports an error and exits non-zero, except `Two Content` and `Blank + Title`: when the template has a content layout the engine can derive them from, the check is a `WARN` saying generation synthesizes the layout (finding `layout_synthesized`). Without such a base layout it fails.
 - **Title Slide** and **One Content** must also resolve through the generator's `layout_id` aliases `title` and `content`: the layout needs the `title-slide` tag without `closing` / `blank-title`, or the `content` tag without `two-column` / `section-header`. A template whose only `content`-tagged layout is Two Content, or whose only `title-slide`-tagged layout is Closing, fails `template-check` even though a layout "shares" the tag. A One Content layout whose first-level body font is so large that the body holds fewer than 100 characters loses its `content` tag; the FAIL detail names the body size and capacity.
-- The engine can synthesize `Two Content` and `Blank + Title` from other layouts when missing, but native layouts are always preferred. Synthesis logs a `WARN` ("template missing layout capabilities, synthesizing").
+- The engine can synthesize `Two Content` and `Blank + Title` from other layouts when missing, but native layouts are always preferred. Synthesis logs a `WARN` ("template missing layout capabilities, synthesizing"), and `validate-template` reports which capability is synthesized (`synthesized_two_column`, `synthesized_blank_title`).
 - Layout order within the PPTX file does not matter — layouts are matched by name and tag.
 
 ### Blank layout and full-slide images
@@ -119,7 +122,7 @@ reserves its text band from the content zone.
 
 The `Section Number` placeholder on section divider layouts has specific requirements:
 
-- **Name**: `cNvPr` name must be `"Section Number"` (case-sensitive in the XML, matched case-insensitively by the resolver). A section divider without it fails `template-check` (and `GATE.SECTION_NUMBER_MISSING` in the CI gate).
+- **Frame**: a body placeholder named `"Section Number"` (matched case-insensitively), a `section_number` / `section_no` / `large_number` alias, or any body frame the classifier detects by role (display-size font, "section" + "number" in the name) — the same frames the engine routes the ordinal into, so PowerPoint default names such as `Text Placeholder 7` are fine. `template-check` judges every section-header layout, not only the first; a divider with no frame is a `WARN` (the ordinal then falls back to the first body placeholder), not a failure. The CI gate (`GATE.SECTION_NUMBER_MISSING`) still requires a frame on each section divider.
 - **Position**: Upper-right quadrant of the slide is recommended; it is a design guideline and not checked (bundled `abstract` places its number lower right by design). Alignment and color below are likewise recommendations.
 - **Minimum width**: 2,743,200 EMU (3 inches) — must fit two-digit numbers (`template-check` warns when narrower)
 - **Font size**: Large display type appropriate to the template. Sizes are hundredths of a point: 9,600 = 96pt; 13,600 = 136pt. The structural role heuristic uses 9,000 (90pt), not a mandatory conformance minimum. Preserve existing template typography; `template-check` does not enforce a section-number font-size threshold.
@@ -294,25 +297,37 @@ json2pptx template-check <template.pptx>
 json2pptx template-check --json <template.pptx>   # machine-readable output
 ```
 
-The checker verifies:
-1. All 7 mandatory layouts are present (by name, tag, **or canonical-role classification**); Title Slide and One Content must additionally resolve as `layout_id` `title` / `content` (see Mandatory Layouts notes)
-2. Each mandatory layout has its required placeholders
-3. Section divider has a `Section Number` placeholder (FAIL when missing; WARN when narrower than 3 inches)
-4. Theme part is present, parses, and every slide master's theme relationship resolves (a dangling theme rel FAILs)
-5. Theme defines all 12 scheme colors, each a valid 6-digit hex value (`GGHHII` FAILs instead of being dropped silently)
-6. Theme defines major and minor fonts — checked on the raw `a:fontScheme`, so a missing scheme or empty `typeface` FAILs rather than defaulting to Calibri
-7. Dark/light color luminance polarity is correct
-8. **Slide size** — `p:sldSz` is present and `cx` / `cy` are within the OOXML range 914,400–51,206,400 EMU (FAIL); layout placeholders extending more than 1% past the right or bottom slide edge WARN (placeholders parked at negative coordinates are ignored)
-9. **Metadata colors** — `surface_tints` / `data_palette` values are valid (see Template Conformance Check above)
-10. **Layout names match canonical roles** — emits WARN when a layout is structurally a canonical role (Title Slide, One Content, Two Content, Section Divider, Blank, Blank + Title, Closing) but uses a non-canonical name (e.g. "Cover Slide" → "Title Slide"). The repair pipeline must rename in place; do not author a new duplicate layout.
-11. **No duplicate layout signatures** — emits WARN when two or more layouts map to the **same canonical role** AND share the **same structural signature**. Layouts that share only a signature but have different canonical roles (e.g. a Closing layout and a Title Slide both with `subtitle+title`) are not flagged.
-12. **First accent visible on the light canvas** — emits WARN when `accent1` has less than 2:1 contrast against `lt1`; such a color can still be intentional on a dark surface, but should not lead charts on the light canvas.
-13. **Footer chrome complete or absent** — the resolved `dt`, `ftr`, and `sldNum` slots must appear together, or not at all.
-14. **No conflicting structural tags** — a layout must not be classified as both `content` and `section-header`.
-15. **Text slots do not materially overlap** — title, subtitle, and body/content placeholders must not intersect by at least 1 mm in both dimensions and 2% of the smaller slot. Decorative section-number frames and picture/text overlays are excluded.
-16. **Image does not cover title** — an image placeholder that overlaps a title must precede it in the layout shape tree. The generator also protects emitted slide order, but source templates should be safe independently.
-17. **Content title/body hierarchy** — a visible title on One Content or Two Content must be larger than first-level body text when both sizes resolve. Layouts named as One / Two Content are judged even when an oversized body font stops the classifier from recognising the role.
-18. **Content title geometry consistent** — the title placeholder of every One Content, Two Content and Blank + Title layout must match the first One Content layout's title in x, y, width, height (±0.1in) and vertical anchor (WARN). A deck mixes bullet slides, side-by-side slides and pattern canvases; differing title boxes make the headline jump from slide to slide.
+The checker reports the checks below, one table row per check name in the report. Checks that can fire for many layouts (naming, duplicates, geometry, typography, static text, overlap, layering, tags) report **one WARN per check** that lists the affected layouts (the first five plus a count), so a catalog template yields a handful of warnings.
+
+| Check name in the report | Severity | Rule |
+|---|---|---|
+| `Mandatory layout: <Role>` | FAIL (WARN for a synthesizable role) | All 7 mandatory layouts are present (by name, tag, **or canonical-role classification**); Title Slide and One Content must additionally resolve as `layout_id` `title` / `content` (see Mandatory Layouts notes) |
+| `<Role>: has <type> placeholder` | FAIL | Each mandatory layout has its required placeholder types (title; subtitle on Title Slide; body on One Content) |
+| `<Role>: minimum <N> body placeholders` | FAIL | Two Content has at least two body/content placeholders |
+| `Layout name matches canonical role: <Role>` | WARN | A role has no canonically named layout; the one layout chosen for the role (highest confidence, then file order) should be renamed in place (e.g. "Cover Slide" to "Title Slide"). Other variants of a role are never asked to rename |
+| `Duplicate layout signature` | WARN | Two or more layouts share the **same canonical role, structural signature and name family** (name minus digits and punctuation, so "Title and Content 01" / "02"). Layouts with different names (dark, photo, colour variants) are intentional and are not flagged |
+| `Section Divider: has Section Number placeholder` | WARN | Every section-header layout has a section-number frame (see Section Number Placeholder) |
+| `Section Number: minimum width (3 inches)` | WARN | The section-number frame is at least 2,743,200 EMU wide |
+| `Slide size: p:sldSz present and within OOXML range` | FAIL | `p:sldSz` is present and `cx` / `cy` are within 914,400-51,206,400 EMU |
+| `Placeholders within slide canvas` | WARN | Placeholders extending more than 1% past the right or bottom edge (negative coordinates are ignored) |
+| `Footer placeholder set complete or absent` | WARN | The resolved `dt`, `ftr`, and `sldNum` slots appear together, or not at all (one aggregated check) |
+| `No conflicting structural tags` | WARN | A layout is not classified as both `content` and `section-header` |
+| `Text placeholders do not overlap` | WARN | Title, subtitle, and body/content placeholders do not intersect by at least 1 mm in both dimensions and 2% of the smaller slot (section-number frames and picture/text overlays excluded) |
+| `Image does not cover title` | WARN | An image placeholder that overlaps a title precedes it in the layout shape tree |
+| `Content title larger than body` | WARN | A visible title on One Content or Two Content is larger than first-level body text when both sizes resolve; layouts named as One / Two Content are judged even when an oversized body font stops the classifier recognising the role |
+| `Content title geometry consistent` | WARN | The title of every One Content, Two Content and Blank + Title layout matches the first One Content title in x, y, width, height (+-0.1in) and vertical anchor, so headlines do not jump between slides |
+| `No fixed text in layout shapes` | WARN | No non-placeholder layout shape carries text that would be copied onto every slide (a "Confidential" label on 90 layouts is one WARN) |
+| `Theme: slide master theme relationship resolves` | FAIL | Every slide master's theme relationship resolves (a dangling rel fails) |
+| `Theme: theme part present` | FAIL | A `ppt/theme/theme*.xml` part exists |
+| `Theme: theme part parses` | FAIL | The first theme part parses |
+| `Theme: major font (titles) defined` | FAIL | The raw `a:fontScheme` has a non-empty major latin typeface (no silent default to Calibri) |
+| `Theme: minor font (body) defined` | FAIL | The same for the minor (body) typeface |
+| `Theme: scheme colors are 6-digit hex` | FAIL | Every scheme color is a valid 6-digit hex value (`GGHHII` fails instead of being dropped) |
+| `Theme: all 12 scheme colors defined` | FAIL | The theme defines all 12 scheme colors |
+| `Theme: <slot> is dark (luminance < 50%)` / `Theme: <slot> is light (luminance > 50%)` | WARN | Polarity: `dk1` / `dk2` are dark, `lt1` / `lt2` are light |
+| `Theme: accent1 visible on lt1 (contrast >= 2:1)` | WARN | `accent1` has at least 2:1 contrast against `lt1`; it can still be intentional on a dark surface, but should not lead charts on the light canvas |
+| `Metadata: surface_tints and data_palette colors valid` | FAIL | `surface_tints` values are scheme names or hex; `data_palette` entries are theme slot names (see Template Conformance Check above) |
+| `Metadata: surface_tints defines all four roles` | WARN | `surface_tints`, when present, defines `subtle`, `paper`, `elevated`, `inverse` |
 
 Exit codes:
 - **0**: All checks pass (WARN findings do not fail the check)
@@ -320,7 +335,7 @@ Exit codes:
 
 ### Known Exceptions
 
-Bundled designer templates pass `template-check` with zero FAIL and zero WARN findings, except `modern-template`'s check-18 WARN (allow-listed, see below). `abstract` accent1 was deepened from `#E9E6DF` to warm neutral `#8E8172` so it is visible on the white canvas. `blue-corporate` now has a native date placeholder alongside its footer and page-number placeholders. Check 18 (go-slide-creator-kyk01) aligned the content-family titles: `abstract` One Content adopted the Two Content / Blank + Title title box (and the body moved to the same top and full width); `business-template` One Content and Blank + Title adopted Two Content's title box (One Content's subtitle now sits between title and body); `blue-corporate` Blank + Title adopted its One Content title box. `modern-template` is allow-listed for this check only (tracking go-slide-creator-kyk01): its reviewed 1.68in bottom-anchored content title cannot move without breaking reviewed typography, and moving Blank + Title down would shrink every pattern canvas.
+Bundled designer templates pass `template-check` with zero FAIL and zero WARN findings (`internal/template/testdata/conformance_allowlist.json` has no exceptions). Check 18 (`Content title geometry consistent`, go-slide-creator-kyk01) is the one that needed repairs, below. `abstract` accent1 was deepened from `#E9E6DF` to warm neutral `#8E8172` so it is visible on the white canvas. `blue-corporate` now has a native date placeholder alongside its footer and page-number placeholders. Check 18 (go-slide-creator-kyk01) aligned the content-family titles: `abstract` One Content adopted the Two Content / Blank + Title title box (and the body moved to the same top and full width); `business-template` One Content and Blank + Title adopted Two Content's title box (One Content's subtitle now sits between title and body); `blue-corporate` Blank + Title adopted its One Content title box. `modern-template` was repaired the same way, so the allow-list is empty.
 
 `modern-template.pptx` previously lacked `Two Content`, `Blank`, and `Blank + Title`. Those layouts were authored into the template directly via OOXML edits (preserving all embedded media byte-for-byte) and `modern-template` is no longer allow-listed.
 
@@ -356,8 +371,7 @@ The gate runs `json2pptx examine-template <tpl> --gate` against every file in
 |-----------|-----------|
 | `GATE.LAYOUT_EMPTY_TAGS` | A layout carries no classification tags (tag-based selection can never reach it). |
 | `GATE.CANONICAL_COVERAGE_INCOMPLETE` | A content-bearing canonical family is missing — coverage must include all four of `title-slide`, `section-divider`, `one-content`, `qa-closing` — or the `one-content` family is covered only by Two Content (no One Content layout). |
-| `GATE.TITLE_PLACEHOLDER_NAMING` | A title-typed placeholder is named anything other than exactly `title` on disk. |
-| `GATE.SECTION_NUMBER_MISSING` | A section-divider layout has no placeholder named exactly `Section Number`. |
+| `GATE.SECTION_NUMBER_MISSING` | A section-divider layout has no section-number frame: neither a placeholder named `Section Number` nor a body frame detected by role. (Title placeholders are not name-checked: the normalizer maps every title / ctrTitle placeholder to `title` at generation, so `Title 1` passes.) |
 | `GATE.ERROR_FINDING` | The examination emitted any error-severity finding. |
 | `GATE.TEMPLATE_CHECK_FAIL` | `template-check` reports any FAIL (one violation per failed check), so the gate never passes a template the conformance checker rejects. |
 | `GATE.PROFILE_ERROR` | The template profile reports an error-severity diagnostic (`LAYOUT_RELATIONSHIP_INVALID`, including a dangling master → theme relationship, or `UNUSABLE_GEOMETRY`). |
@@ -367,8 +381,8 @@ examination output directory and exits non-zero on any violation; the run always
 leaves the full `examination/` tree (including annotated SVGs) behind, which the
 workflow uploads as the `template-examination` artifact so reviewers can visually
 inspect a template change. The gate is implemented in `internal/examine/gate.go`
-and is distinct from the report's `findings` envelope: the four structural checks
-are gate-only (the report surfaces missing coverage as a *warning*), the fifth
+and is distinct from the report's `findings` envelope: the three structural checks
+are gate-only (the report surfaces missing coverage as a *warning*), the next
 check folds in any error-severity finding the report already carries, and the last
 two fold in every `template-check` FAIL and every error-severity profile diagnostic.
 

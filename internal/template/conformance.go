@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -166,6 +167,8 @@ func CheckConformanceReader(reader *Reader, name string) (*ConformanceReport, er
 	}
 	checks = append(checks, checkMetadataColors(reader)...)
 
+	checks = aggregateConformanceWarnings(checks)
+
 	pass := true
 	for _, c := range checks {
 		if c.Status == ConformanceStatusFail {
@@ -311,6 +314,16 @@ func checkMandatoryLayouts(layouts []types.LayoutMetadata) []ConformanceCheck {
 		}
 
 		if !found {
+			if synthesizableRoles[ml.Role] && canSynthesizeFrom(layouts) {
+				checks = append(checks, ConformanceCheck{
+					Category: "layout",
+					Check:    fmt.Sprintf("Mandatory layout: %s", ml.Role),
+					Status:   ConformanceStatusWarn,
+					Detail: fmt.Sprintf("No native layout matching names %v or tags %v; generation synthesizes it from the best content layout "+
+						"(finding layout_synthesized), so it carries no designer styling. Author a native layout to control its look", ml.Names, ml.Tags),
+				})
+				continue
+			}
 			checks = append(checks, ConformanceCheck{
 				Category: "layout",
 				Check:    fmt.Sprintf("Mandatory layout: %s", ml.Role),
@@ -331,6 +344,28 @@ func checkMandatoryLayouts(layouts []types.LayoutMetadata) []ConformanceCheck {
 	}
 
 	return checks
+}
+
+// synthesizableRoles are the mandatory roles SynthesizeIfNeeded builds when a
+// template lacks them (requiredCapabilities: blank-title, two-column).
+var synthesizableRoles = map[string]bool{
+	CanonicalRoleBlankTitle: true,
+	CanonicalRoleTwoContent: true,
+}
+
+// canSynthesizeFrom mirrors SynthesizeIfNeeded's precondition: a content layout
+// with a body placeholder and a title placeholder to derive the layout from.
+func canSynthesizeFrom(layouts []types.LayoutMetadata) bool {
+	idx := findBestContentLayoutIndex(layouts)
+	if idx < 0 {
+		return false
+	}
+	for _, ph := range layouts[idx].Placeholders {
+		if ph.Type == types.PlaceholderTitle {
+			return true
+		}
+	}
+	return false
 }
 
 // unresolvableRoleDetail explains why generation cannot resolve layoutID for a
@@ -507,11 +542,20 @@ func matchesPlaceholderRequirement(ph types.PlaceholderInfo, req string) bool {
 	}
 }
 
-// checkLayoutNameMismatches walks every layout and emits a WARN when the
-// layout is structurally a canonical role but is named something else.
+// checkLayoutNameMismatches emits a WARN when a canonical role is covered only
+// by layouts named something else. A catalog template carries many variants of
+// one role; only the layout chosen for the role (highest confidence, first in
+// file order) is suggested for renaming, and a role that already has a
+// canonically named layout asks for nothing.
 func checkLayoutNameMismatches(layouts []types.LayoutMetadata) []ConformanceCheck {
-	var checks []ConformanceCheck
-
+	type candidate struct {
+		idx  int
+		sig  string
+		conf float64
+	}
+	named := map[string]bool{}
+	best := map[string]candidate{}
+	var roles []string
 	for i := range layouts {
 		l := &layouts[i]
 		role, sig, conf := ClassifyCanonicalRole(l)
@@ -519,26 +563,55 @@ func checkLayoutNameMismatches(layouts []types.LayoutMetadata) []ConformanceChec
 			continue
 		}
 		if IsCanonicalLayoutName(role, l.Name) {
+			named[role] = true
 			continue
 		}
+		cur, ok := best[role]
+		if !ok {
+			roles = append(roles, role)
+		}
+		if !ok || conf > cur.conf {
+			best[role] = candidate{idx: i, sig: sig, conf: conf}
+		}
+	}
 
-		canonical := CanonicalNameFor(role)
+	var checks []ConformanceCheck
+	for _, role := range roles {
+		if named[role] {
+			continue
+		}
+		c := best[role]
 		checks = append(checks, ConformanceCheck{
 			Category: "layout",
 			Check:    fmt.Sprintf("Layout name matches canonical role: %s", role),
 			Status:   ConformanceStatusWarn,
 			Detail: fmt.Sprintf(
 				"rename suggested: %q → %q (structurally a %s; signature=%s, confidence=%.2f)",
-				l.Name, canonical, role, sig, conf,
+				layouts[c.idx].Name, CanonicalNameFor(role), role, c.sig, c.conf,
 			),
 		})
 	}
-
 	return checks
 }
 
-// checkDuplicateLayoutSignatures flags layouts that share both canonical role
-// AND structural signature.
+// layoutNameFamily reduces a layout name to its family: lower-cased, digits
+// and punctuation removed, so "Title and Content 01" and "Title and Content 02"
+// share a family while "Dark Content" does not.
+func layoutNameFamily(name string) string {
+	var sb strings.Builder
+	for _, r := range strings.ToLower(name) {
+		if r >= 'a' && r <= 'z' {
+			sb.WriteRune(r)
+		} else if r == ' ' || r == '-' || r == '_' {
+			sb.WriteRune(' ')
+		}
+	}
+	return strings.Join(strings.Fields(sb.String()), " ")
+}
+
+// checkDuplicateLayoutSignatures flags layouts that share canonical role,
+// structural signature AND name family. Layouts that differ in name (colour,
+// photo and dark variants of one role) are deliberate and not flagged.
 func checkDuplicateLayoutSignatures(layouts []types.LayoutMetadata) []ConformanceCheck {
 	var checks []ConformanceCheck
 
@@ -558,7 +631,7 @@ func checkDuplicateLayoutSignatures(layouts []types.LayoutMetadata) []Conformanc
 		if sig == "" || sig == "blank" {
 			continue
 		}
-		key := role + "|" + sig
+		key := role + "|" + sig + "|" + layoutNameFamily(l.Name)
 		b, ok := buckets[key]
 		if !ok {
 			b = &bucket{role: role, sig: sig}
@@ -587,68 +660,121 @@ func checkDuplicateLayoutSignatures(layouts []types.LayoutMetadata) []Conformanc
 	return checks
 }
 
-// checkSectionNumber verifies the Section Number placeholder on section
-// divider layouts.
-func checkSectionNumber(layouts []types.LayoutMetadata) []ConformanceCheck {
-	var checks []ConformanceCheck
-
-	var sectionLayout *types.LayoutMetadata
-	for i, l := range layouts {
-		for _, tag := range l.Tags {
-			if tag == "section-header" {
-				sectionLayout = &layouts[i]
-				break
-			}
-		}
-		if sectionLayout != nil {
-			break
+// aggregateConformanceWarnings merges the WARN results of one check into a
+// single WARN listing every affected layout, so a catalog template yields one
+// warning per check instead of one per layout. A lone WARN, every PASS and
+// every FAIL pass through unchanged.
+func aggregateConformanceWarnings(checks []ConformanceCheck) []ConformanceCheck {
+	const listed = 5
+	type key struct{ category, check string }
+	count := map[key]int{}
+	for _, c := range checks {
+		if c.Status == ConformanceStatusWarn {
+			count[key{c.Category, c.Check}]++
 		}
 	}
+	first := map[key]int{}
+	details := map[key][]string{}
+	var out []ConformanceCheck
+	for _, c := range checks {
+		k := key{c.Category, c.Check}
+		if c.Status != ConformanceStatusWarn || count[k] < 2 {
+			out = append(out, c)
+			continue
+		}
+		if _, ok := first[k]; !ok {
+			first[k] = len(out)
+			out = append(out, c)
+		}
+		details[k] = append(details[k], c.Detail)
+	}
+	for k, i := range first {
+		ds := details[k]
+		shown := ds
+		if len(shown) > listed {
+			shown = shown[:listed]
+		}
+		detail := fmt.Sprintf("%d findings: %s", len(ds), strings.Join(shown, "; "))
+		if len(ds) > listed {
+			detail += fmt.Sprintf("; ... and %d more", len(ds)-listed)
+		}
+		out[i].Detail = detail
+	}
+	return out
+}
 
-	if sectionLayout == nil {
+// sectionNumberFrame returns the placeholder the engine writes a section
+// ordinal into: a shape named "Section Number" (any case), a section_number
+// alias, or a large-font body frame the classifier detects as the number role.
+// Nil when the layout has none.
+func sectionNumberFrame(layout *types.LayoutMetadata) *types.PlaceholderInfo {
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		if strings.EqualFold(ph.ID, "section number") {
+			return ph
+		}
+		if role, _ := ClassifyPlaceholderRole(*ph, layout); role == types.PlaceholderRoleSectionNumber {
+			return ph
+		}
+	}
+	return nil
+}
+
+// checkSectionNumber verifies the section-number frame on every section
+// divider layout. The engine accepts any frame it detects by role; a divider
+// without one is not a failure because generation falls back to the divider's
+// first body placeholder, so it is reported as a WARN naming the layouts.
+func checkSectionNumber(layouts []types.LayoutMetadata) []ConformanceCheck {
+	const (
+		name     = "Section Divider: has Section Number placeholder"
+		widthChk = "Section Number: minimum width (3 inches)"
+	)
+	var (
+		dividers, missing, narrow []string
+		measured                  bool
+	)
+	const minWidthEMU int64 = 2743200
+	for i := range layouts {
+		l := &layouts[i]
+		if !slices.Contains(l.Tags, "section-header") {
+			continue
+		}
+		dividers = append(dividers, l.Name)
+		frame := sectionNumberFrame(l)
+		if frame == nil {
+			missing = append(missing, fmt.Sprintf("%q", l.Name))
+			continue
+		}
+		if frame.Bounds.Width > 0 {
+			measured = true
+			if frame.Bounds.Width < minWidthEMU {
+				narrow = append(narrow, fmt.Sprintf("%q (%.1f in)", l.Name, float64(frame.Bounds.Width)/914400.0))
+			}
+		}
+	}
+	if len(dividers) == 0 {
 		return nil
 	}
 
-	var snPh *types.PlaceholderInfo
-	for i, ph := range sectionLayout.Placeholders {
-		if strings.EqualFold(ph.ID, "section number") {
-			snPh = &sectionLayout.Placeholders[i]
-			break
-		}
-	}
-
-	if snPh == nil {
+	var checks []ConformanceCheck
+	if len(missing) > 0 {
 		checks = append(checks, ConformanceCheck{
-			Category: "placeholder",
-			Check:    "Section Divider: has Section Number placeholder",
-			Status:   ConformanceStatusFail,
-			Detail:   fmt.Sprintf("Layout %q has no placeholder named \"Section Number\"", sectionLayout.Name),
+			Category: "placeholder", Check: name, Status: ConformanceStatusWarn,
+			Detail: fmt.Sprintf("No section-number frame (a placeholder named \"Section Number\" or a large body frame the engine detects as section_number) on %s; "+
+				"the ordinal falls back to the layout's first body placeholder", strings.Join(missing, ", ")),
 		})
-		return checks
+	} else {
+		checks = append(checks, ConformanceCheck{Category: "placeholder", Check: name, Status: ConformanceStatusPass})
 	}
-
-	checks = append(checks, ConformanceCheck{
-		Category: "placeholder",
-		Check:    "Section Divider: has Section Number placeholder",
-		Status:   ConformanceStatusPass,
-	})
-
-	const minWidthEMU int64 = 2743200
-	if snPh.Bounds.Width > 0 && snPh.Bounds.Width < minWidthEMU {
+	switch {
+	case len(narrow) > 0:
 		checks = append(checks, ConformanceCheck{
-			Category: "typography",
-			Check:    "Section Number: minimum width (3 inches)",
-			Status:   ConformanceStatusWarn,
-			Detail:   fmt.Sprintf("Width is %.1f inches (need ≥3.0)", float64(snPh.Bounds.Width)/914400.0),
+			Category: "typography", Check: widthChk, Status: ConformanceStatusWarn,
+			Detail: "Width below 3.0 inches on " + strings.Join(narrow, ", "),
 		})
-	} else if snPh.Bounds.Width > 0 {
-		checks = append(checks, ConformanceCheck{
-			Category: "typography",
-			Check:    "Section Number: minimum width (3 inches)",
-			Status:   ConformanceStatusPass,
-		})
+	case measured:
+		checks = append(checks, ConformanceCheck{Category: "typography", Check: widthChk, Status: ConformanceStatusPass})
 	}
-
 	return checks
 }
 

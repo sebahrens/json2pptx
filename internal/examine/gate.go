@@ -2,22 +2,16 @@ package examine
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// CanonicalTitleID is the single portable on-disk name every title-typed
-// placeholder must use, so JSON authors and agents can rely on one
-// placeholder_id for the title slot regardless of which template they target.
-// It mirrors the canonical name harmonised across the bundled templates
-// (go-slide-creator-jtlb).
-const CanonicalTitleID = "title"
-
-// SectionNumberID is the exact on-disk name a section-divider layout's
-// auto-numbering frame must carry, so the normalizer preserves it and the
-// engine writes the section ordinal into the right shape
-// (go-slide-creator-5mf7, -sjzb).
+// SectionNumberID is the canonical name of a section-divider layout's
+// auto-numbering frame. The engine also finds the frame by role (a
+// section_number alias or a large-font body frame), so the gate accepts either
+// (go-slide-creator-og35o).
 const SectionNumberID = "Section Number"
 
 // Gate-violation codes. These are CI-gate findings, distinct from the
@@ -34,11 +28,8 @@ const (
 	// GateCodeCanonicalCoverage fires when a content-bearing canonical family
 	// (title-slide, section-divider, one-content, qa-closing) has no layout.
 	GateCodeCanonicalCoverage = "GATE.CANONICAL_COVERAGE_INCOMPLETE"
-	// GateCodeTitleNaming fires when a title-typed placeholder is named
-	// anything other than exactly "title" on disk.
-	GateCodeTitleNaming = "GATE.TITLE_PLACEHOLDER_NAMING"
-	// GateCodeSectionNumber fires when a section-divider layout lacks a
-	// placeholder named exactly "Section Number".
+	// GateCodeSectionNumber fires when a section-divider layout has no
+	// section-number frame, by name or by detected role.
 	GateCodeSectionNumber = "GATE.SECTION_NUMBER_MISSING"
 	// GateCodeErrorFinding fires once per error-severity finding the
 	// examination already emitted.
@@ -65,11 +56,15 @@ type GateViolation struct {
 //
 //  1. every layout has at least one classification tag;
 //  2. canonical_coverage is complete across the four content-bearing families;
-//  3. every title-typed placeholder is named exactly "title";
-//  4. every section-divider layout has a "Section Number" placeholder;
-//  5. the examination emitted no error-severity finding;
-//  6. template-check reported no FAIL;
-//  7. the template profile reported no error-severity diagnostic.
+//  3. every section-divider layout has a section-number frame (named
+//     "Section Number" or detected by role);
+//  4. the examination emitted no error-severity finding;
+//  5. template-check reported no FAIL;
+//  6. the template profile reported no error-severity diagnostic.
+//
+// Title placeholders are not named-checked: the normalizer maps every
+// title/ctrTitle placeholder to "title" at generation, so PowerPoint default
+// names ("Title 1") are accepted.
 //
 // Gate is pure and side-effect-free; the CLI's --gate flag prints the result
 // and exits non-zero when the slice is non-empty.
@@ -80,7 +75,6 @@ func Gate(report *Report) []GateViolation {
 	var violations []GateViolation
 	violations = append(violations, gateCheckTags(report)...)
 	violations = append(violations, gateCheckCoverage(report)...)
-	violations = append(violations, gateCheckTitleNaming(report)...)
 	violations = append(violations, gateCheckSectionNumber(report)...)
 	violations = append(violations, gateCheckErrorFindings(report)...)
 	violations = append(violations, gateCheckConformance(report)...)
@@ -175,30 +169,8 @@ func hasCanonicalType(report *Report, ct types.CanonicalLayoutType) bool {
 	return false
 }
 
-// gateCheckTitleNaming flags title-typed placeholders not named exactly "title".
-func gateCheckTitleNaming(report *Report) []GateViolation {
-	var v []GateViolation
-	for i := range report.Layouts {
-		l := &report.Layouts[i]
-		for j := range l.Placeholders {
-			ph := &l.Placeholders[j]
-			if ph.Type == string(types.PlaceholderTitle) && ph.ID != CanonicalTitleID {
-				v = append(v, GateViolation{
-					Code: GateCodeTitleNaming,
-					Message: fmt.Sprintf(
-						"layout %q: title-typed placeholder named %q on disk, must be exactly %q — "+
-							"normalize the placeholder name before committing the template",
-						l.Name, ph.ID, CanonicalTitleID,
-					),
-				})
-			}
-		}
-	}
-	return v
-}
-
-// gateCheckSectionNumber flags section-divider layouts without a "Section
-// Number" placeholder.
+// gateCheckSectionNumber flags section-divider layouts without a
+// section-number frame.
 func gateCheckSectionNumber(report *Report) []GateViolation {
 	var v []GateViolation
 	for i := range report.Layouts {
@@ -210,8 +182,8 @@ func gateCheckSectionNumber(report *Report) []GateViolation {
 			v = append(v, GateViolation{
 				Code: GateCodeSectionNumber,
 				Message: fmt.Sprintf(
-					"section-divider layout %q lacks a placeholder named exactly %q; section auto-numbering has "+
-						"no frame to write the ordinal into",
+					"section-divider layout %q has no section-number frame (a placeholder named %q or a large body "+
+						"frame detected as section_number); section auto-numbering has no frame to write the ordinal into",
 					l.Name, SectionNumberID,
 				),
 			})
@@ -221,10 +193,10 @@ func gateCheckSectionNumber(report *Report) []GateViolation {
 }
 
 // hasSectionNumberPlaceholder reports whether a layout carries a placeholder
-// named exactly "Section Number".
+// named "Section Number" or classified as the section-number role.
 func hasSectionNumberPlaceholder(l *LayoutReport) bool {
 	for i := range l.Placeholders {
-		if l.Placeholders[i].ID == SectionNumberID {
+		if strings.EqualFold(l.Placeholders[i].ID, SectionNumberID) || l.Placeholders[i].Role == string(types.PlaceholderRoleSectionNumber) {
 			return true
 		}
 	}

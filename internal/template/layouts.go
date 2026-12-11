@@ -130,6 +130,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		Placeholders:         placeholders,
 		Capacity:             capacity,
 		Tags:                 []string{},
+		SlideLayoutType:      xmlLayout.Type,
 		FooterRegions:        resolveFooterRegions(xmlLayout.CommonSlideData.ShapeTree.Shapes, masterPositions, name),
 		BackgroundRef:        ResolveBackgroundRefMapped(data, colorMap),
 		BackgroundMods:       ResolveLayoutBackgroundModifiers(data),
