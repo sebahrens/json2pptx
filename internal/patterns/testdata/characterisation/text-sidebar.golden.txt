@@ -253,3 +253,38 @@ overrides.sidebar_width_pct/false	decode: json: cannot unmarshal bool into Go st
 overrides.sidebar_width_pct/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
 overrides.sidebar_width_pct/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
 overrides.sidebar_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.accent of type string
+overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.body_size of type float64
+overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.body_size of type float64
+overrides-expand.body_size/num-one	validate=VE {"pattern":"text-sidebar","path":"overrides.body_size","code":"out_of_range","message":"text-sidebar: overrides.body_size must be 12–20, got 1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"text-sidebar","path":"overrides.body_size","code":"out_of_range","message":"text-sidebar: overrides.body_size must be 12–20, got 2","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.body_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides-expand.sidebar_side/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides-expand.sidebar_side/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides-expand.sidebar_side/num-one	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides-expand.sidebar_side/num-two	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides-expand.sidebar_side/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides-expand.sidebar_size/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides-expand.sidebar_size/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides-expand.sidebar_size/num-one	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_size","code":"out_of_range","message":"text-sidebar: overrides.sidebar_size must be 14–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.sidebar_size"}}} src="" authored=false
+overrides-expand.sidebar_size/num-two	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_size","code":"out_of_range","message":"text-sidebar: overrides.sidebar_size must be 14–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.sidebar_size"}}} src="" authored=false
+overrides-expand.sidebar_size/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides-expand.sidebar_style/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides-expand.sidebar_style/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides-expand.sidebar_style/num-one	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides-expand.sidebar_style/num-two	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides-expand.sidebar_style/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides-expand.sidebar_width_pct/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
+overrides-expand.sidebar_width_pct/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
+overrides-expand.sidebar_width_pct/num-one	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_width_pct","code":"out_of_range","message":"text-sidebar: overrides.sidebar_width_pct must be 25–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":25,"path":"overrides.sidebar_width_pct"}}} src="" authored=false
+overrides-expand.sidebar_width_pct/num-two	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_width_pct","code":"out_of_range","message":"text-sidebar: overrides.sidebar_width_pct must be 25–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":25,"path":"overrides.sidebar_width_pct"}}} src="" authored=false
+overrides-expand.sidebar_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64

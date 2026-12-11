@@ -123,3 +123,28 @@ overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.value_size of type float64
 overrides.value_size/empty-object	decode: json: cannot unmarshal object into Go struct field StatHeroOverrides.value_size of type float64
 overrides.value_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.value_size of type float64
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.accent of type string
+overrides-expand.context_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.context_size of type float64
+overrides-expand.context_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.context_size of type float64
+overrides-expand.context_size/num-one	validate=ok expand=grid 1efff9410f608551 warnings=[]
+overrides-expand.context_size/num-two	validate=ok expand=grid 1efff9410f608551 warnings=[]
+overrides-expand.context_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.context_size of type float64
+overrides-expand.label_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.label_size of type float64
+overrides-expand.label_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.label_size of type float64
+overrides-expand.label_size/num-one	validate=ok expand=grid 01d0beaa31365f33 warnings=[]
+overrides-expand.label_size/num-two	validate=ok expand=grid 4e041518ac23b905 warnings=[]
+overrides-expand.label_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.label_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides-expand.value_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.value_size of type float64
+overrides-expand.value_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.value_size of type float64
+overrides-expand.value_size/num-one	validate=ok expand=grid c80720a6e026ee19 warnings=[]
+overrides-expand.value_size/num-two	validate=ok expand=grid c717964fb7f04508 warnings=[]
+overrides-expand.value_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.value_size of type float64

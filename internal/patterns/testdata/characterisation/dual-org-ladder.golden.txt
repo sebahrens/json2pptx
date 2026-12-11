@@ -298,3 +298,75 @@ overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.title_size of type float64
 overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderOverrides.title_size of type float64
 overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.title_size of type float64
+cell-expand.all[0]	validate=ok expand=grid 65dfd9c28e736990 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 4508d8ff8218d472 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 8c46c55490755a02 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid df33336a31e57642 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 85a2f9f782523f51 warnings=[]
+cell-expand.all[5]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[5]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 5 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
+cell-expand.all[6]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[6]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 6 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
+cell-expand.all[7]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[7]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 7 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
+cell-expand.all[8]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[8]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 8 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
+cell-expand.all[9]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[9]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 9 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.all[10]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[10]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 10 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.all[11]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[11]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 11 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.all[12]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[12]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 12 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.all[13]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[13]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 13 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.bar[0]	validate=ok expand=grid 7d4cacd721f399bb warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid f63c22be65f3cfb1 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 97c9486eaaa086c9 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid e2bc2e5f334a4b25 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 17dad0c90317b32c warnings=[]
+cell-expand.bar[5]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[5]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 5 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
+cell-expand.bar[6]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[6]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 6 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
+cell-expand.bar[7]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[7]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 7 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
+cell-expand.bar[8]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[8]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 8 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
+cell-expand.bar[9]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[9]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 9 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.bar[10]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[10]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 10 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.bar[11]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[11]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 11 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.bar[12]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[12]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 12 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.bar[13]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[13]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 13 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.text[0]	validate=ok expand=grid 81d506afa6ded8d2 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 567d9c4e2a3e34f0 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 8c2d6048da53c340 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 8799b7c2605e6733 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid f0ca148a57408294 warnings=[]
+cell-expand.text[5]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[5]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 5 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
+cell-expand.text[6]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[6]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 6 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
+cell-expand.text[7]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[7]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 7 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
+cell-expand.text[8]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[8]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 8 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
+cell-expand.text[9]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[9]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 9 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.text[10]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[10]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 10 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.text[11]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[11]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 11 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.text[12]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[12]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 12 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.text[13]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[13]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 13 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+overrides-expand.accent_a/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides-expand.accent_a/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides-expand.accent_a/num-one	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides-expand.accent_a/num-two	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides-expand.accent_a/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides-expand.accent_b/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides-expand.accent_b/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides-expand.accent_b/num-one	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides-expand.accent_b/num-two	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides-expand.accent_b/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides-expand.name_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides-expand.name_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides-expand.name_size/num-one	validate=ok expand=grid cf3e4ba4987cff3c warnings=[]
+overrides-expand.name_size/num-two	validate=ok expand=grid b85379f2d2bad785 warnings=[]
+overrides-expand.name_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides-expand.org_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides-expand.org_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides-expand.org_size/num-one	validate=ok expand=grid 1c8719bada4c4afa warnings=[]
+overrides-expand.org_size/num-two	validate=ok expand=grid 15304f571bba6684 warnings=[]
+overrides-expand.org_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.style of type string
+overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.style of type string
+overrides-expand.style/num-one	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.style of type string
+overrides-expand.style/num-two	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.style of type string
+overrides-expand.style/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.style of type string
+overrides-expand.title_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
+overrides-expand.title_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
+overrides-expand.title_size/num-one	validate=ok expand=grid c2c2ab192eea00a6 warnings=[]
+overrides-expand.title_size/num-two	validate=ok expand=grid 0d2725da497878d7 warnings=[]
+overrides-expand.title_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.title_size of type float64

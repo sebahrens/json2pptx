@@ -370,3 +370,80 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.style of type string
 overrides.style/enum-tinted	validate=ok expand=grid b53f4b7fae321eba warnings=[]
 overrides.style/enum-solid	validate=ok expand=grid b5c4c6fc550ae4ba warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 06d1f146ceb036c7 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid e4d1611b1847413b warnings=[]
+cell-expand.all[2]	validate=ok expand=grid ae2f75384d1a2a64 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 5ab34824072686d9 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid d84b72ce3ce11cda warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 816ebda85d1fe24a warnings=[]
+cell-expand.all[6]	validate=ok expand=grid 3a303b253553d056 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 96b212fe200fd06d warnings=[]
+cell-expand.all[8]	validate=ok expand=grid f9cb1d564e6a2248 warnings=[]
+cell-expand.all[9]	validate=ok expand=grid e0315f75a7b53283 warnings=[]
+cell-expand.all[10]	validate=ok expand=grid 9765662fbcf43b17 warnings=[]
+cell-expand.all[11]	validate=ok expand=grid 508f355430baf253 warnings=[]
+cell-expand.all[12]	validate=ok expand=grid 39044d035fa69b67 warnings=[]
+cell-expand.all[13]	validate=ok expand=grid 0d53e54150928623 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid ff53aa083bd6383e warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 4f78cabf0c422a5f warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid c351b82a8bb17ef8 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 2cfea8e2e7a392d0 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid e5a6684633417010 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 46ddaf2bcb7af13b warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 0a0efdc318981b7d warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 0fd574ac893a47c4 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 78c0783cc84c32e4 warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid 0569efcdf633f2a0 warnings=[]
+cell-expand.bar[10]	validate=ok expand=grid 233e0ea29569554e warnings=[]
+cell-expand.bar[11]	validate=ok expand=grid 0890678cf12eab05 warnings=[]
+cell-expand.bar[12]	validate=ok expand=grid 34a9a8be0fb111bf warnings=[]
+cell-expand.bar[13]	validate=ok expand=grid 32ecca4d4d8f6747 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 30b96ef4589e42b1 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 9ff737fafbcef08f warnings=[]
+cell-expand.text[2]	validate=ok expand=grid d2fd8550ffb59ee9 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid dd92efd3f0cdc2e9 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 907e300cdc91643a warnings=[]
+cell-expand.text[5]	validate=ok expand=grid 8654ac265698c818 warnings=[]
+cell-expand.text[6]	validate=ok expand=grid 1a51941d5fd70ea2 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 9586e5d553deb3e8 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid a87bf34c8ba9ead2 warnings=[]
+cell-expand.text[9]	validate=ok expand=grid 298519e16d901dc4 warnings=[]
+cell-expand.text[10]	validate=ok expand=grid ca92e7e30bfcc7bc warnings=[]
+cell-expand.text[11]	validate=ok expand=grid f036c6e9b497749d warnings=[]
+cell-expand.text[12]	validate=ok expand=grid 888c921d72130549 warnings=[]
+cell-expand.text[13]	validate=ok expand=grid 522f54b4b6781aed warnings=[]
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.TextOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.accent of type string
+overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/num-one	validate=ok expand=grid d9cc7387e128e600 warnings=[]
+overrides-expand.body_size/num-two	validate=ok expand=grid 40892c47057f6ad0 warnings=[]
+overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.body_size of type float64
+overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
+overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
+overrides-expand.header_size/num-one	validate=ok expand=grid 0fad8083ccec23e9 warnings=[]
+overrides-expand.header_size/num-two	validate=ok expand=grid 33f318c239c8c608 warnings=[]
+overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.header_size of type float64
+overrides-expand.layout/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.layout of type string
+overrides-expand.layout/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.layout of type string
+overrides-expand.layout/num-one	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.layout of type string
+overrides-expand.layout/num-two	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.layout of type string
+overrides-expand.layout/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.layout of type string
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.style of type string
+overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field RoadmapPhasedOverrides.style of type string
+overrides-expand.style/num-one	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.style of type string
+overrides-expand.style/num-two	decode: json: cannot unmarshal number into Go struct field RoadmapPhasedOverrides.style of type string
+overrides-expand.style/array-3	decode: json: cannot unmarshal array into Go struct field RoadmapPhasedOverrides.style of type string

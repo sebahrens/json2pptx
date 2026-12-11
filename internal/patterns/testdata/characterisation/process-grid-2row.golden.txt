@@ -242,3 +242,75 @@ overrides.style/array-3	decode: json: cannot unmarshal array into Go struct fiel
 overrides.style/enum-lanes	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
 overrides.style/enum-tinted	validate=ok expand=grid 7fc9bd4476dc693e warnings=[]
 overrides.style/enum-solid	validate=ok expand=grid f7f599af31318442 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid ad61f9056cdc815e warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 0a679e9e2d370b34 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid f070b18614f8ece3 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 30c8c62e59f84f8c warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 04bd24aab47655b7 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 21c24e271cff7578 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid ee8822fc83bf248e warnings=[]
+cell-expand.all[7]	validate=ok expand=grid bb0140f7ed243511 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid 51b13f77b025a128 warnings=[]
+cell-expand.all[9]	validate=ok expand=grid 284ec159c695c0b3 warnings=[]
+cell-expand.all[10]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[10]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 10 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.all[11]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[11]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 11 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.all[12]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[12]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 12 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.all[13]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[13]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 13 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.bar[0]	validate=ok expand=grid 8f159fb1551433c2 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid a10ccfb2e503000b warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 45acc884aaac6279 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid b04aca621fa0b405 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 32022b56cc449f00 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 725aacddaa8d9db5 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 0d57e067c0733361 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 2f3323e7cb4f8ae4 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 30a9573c811d5e2f warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid 6f2ab7f16e974dce warnings=[]
+cell-expand.bar[10]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[10]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 10 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.bar[11]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[11]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 11 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.bar[12]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[12]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 12 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.bar[13]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[13]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 13 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.text[0]	validate=ok expand=grid 92353b3bde853e8c warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 70ed6c95102b83ee warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 43bb585cd3f0154f warnings=[]
+cell-expand.text[3]	validate=ok expand=grid d6a2d5270347dbb8 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 7a09e18184f5187c warnings=[]
+cell-expand.text[5]	validate=ok expand=grid a28cf9ff653875fc warnings=[]
+cell-expand.text[6]	validate=ok expand=grid 19d7e8d1a6ac69e9 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 4e53ba6e13a748b6 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid d7a57f19c968635f warnings=[]
+cell-expand.text[9]	validate=ok expand=grid c73d6969db6e312d warnings=[]
+cell-expand.text[10]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[10]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 10 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.text[11]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[11]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 11 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.text[12]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[12]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 12 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.text[13]	validate=VE {"pattern":"process-grid-2row","path":"cell_overrides[13]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 13 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/num-one	validate=ok expand=grid 43f416cb3270e2dc warnings=[]
+overrides-expand.body_size/num-two	validate=ok expand=grid 75c3570a9f1614dd warnings=[]
+overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides-expand.header_size/num-one	validate=ok expand=grid 1a09e2c1b7813e23 warnings=[]
+overrides-expand.header_size/num-two	validate=ok expand=grid 0d23335a8e13c3bb warnings=[]
+overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides-expand.style/num-one	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides-expand.style/num-two	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides-expand.style/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.style of type string

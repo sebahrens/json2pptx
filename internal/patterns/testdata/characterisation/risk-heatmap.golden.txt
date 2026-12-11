@@ -216,3 +216,23 @@ overrides.show_legend/false	validate=ok
 overrides.show_legend/empty-array	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.show_legend of type bool
 overrides.show_legend/empty-object	decode: json: cannot unmarshal object into Go struct field RiskHeatmapOverrides.show_legend of type bool
 overrides.show_legend/array-3	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.show_legend of type bool
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field RiskHeatmapOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field RiskHeatmapOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.accent of type string
+overrides-expand.item_size/true	decode: json: cannot unmarshal bool into Go struct field RiskHeatmapOverrides.item_size of type float64
+overrides-expand.item_size/false	decode: json: cannot unmarshal bool into Go struct field RiskHeatmapOverrides.item_size of type float64
+overrides-expand.item_size/num-one	validate=VE {"pattern":"risk-heatmap","path":"overrides.item_size","code":"out_of_range","message":"risk-heatmap: overrides.item_size must be 12–20, got 1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.item_size"}}} src="" authored=false
+overrides-expand.item_size/num-two	validate=VE {"pattern":"risk-heatmap","path":"overrides.item_size","code":"out_of_range","message":"risk-heatmap: overrides.item_size must be 12–20, got 2","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.item_size"}}} src="" authored=false
+overrides-expand.item_size/array-3	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.item_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field RiskHeatmapOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field RiskHeatmapOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.semantic_accent of type string
+overrides-expand.show_legend/true	validate=ok expand=grid 1a7fbbce5fc057be warnings=[]
+overrides-expand.show_legend/false	validate=ok expand=grid f0457826b3cfb4f2 warnings=[]
+overrides-expand.show_legend/num-one	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.show_legend of type bool
+overrides-expand.show_legend/num-two	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.show_legend of type bool
+overrides-expand.show_legend/array-3	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.show_legend of type bool

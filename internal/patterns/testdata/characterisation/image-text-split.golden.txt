@@ -322,3 +322,33 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid 454b37a964241007
 overrides.semantic_accent/enum-negative	validate=ok expand=grid 454b37a964241007
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 454b37a964241007
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.accent of type string
+overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides-expand.body_size/num-one	validate=ok expand=grid e0c2a06859a29aff
+overrides-expand.body_size/num-two	validate=ok expand=grid 19fa2331f895ed5d
+overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides-expand.heading_size/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides-expand.heading_size/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides-expand.heading_size/num-one	validate=ok expand=grid 37ef35139b2fd6b7
+overrides-expand.heading_size/num-two	validate=ok expand=grid 2811f992be1e325d
+overrides-expand.heading_size/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides-expand.image_side/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides-expand.image_side/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides-expand.image_side/num-one	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides-expand.image_side/num-two	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides-expand.image_side/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides-expand.image_width_pct/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides-expand.image_width_pct/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides-expand.image_width_pct/num-one	validate=VE {"pattern":"image-text-split","path":"overrides.image_width_pct","code":"out_of_range","message":"image-text-split: overrides.image_width_pct must be 30–60, got 1","fix":{"kind":"replace_value","params":{"max":60,"min":30,"path":"overrides.image_width_pct"}}} src="" authored=false
+overrides-expand.image_width_pct/num-two	validate=VE {"pattern":"image-text-split","path":"overrides.image_width_pct","code":"out_of_range","message":"image-text-split: overrides.image_width_pct must be 30–60, got 2","fix":{"kind":"replace_value","params":{"max":60,"min":30,"path":"overrides.image_width_pct"}}} src="" authored=false
+overrides-expand.image_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.semantic_accent of type string

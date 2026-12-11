@@ -273,3 +273,28 @@ overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.title_size of type float64
 overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field ContactDirectoryOverrides.title_size of type float64
 overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.title_size of type float64
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field ContactDirectoryOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field ContactDirectoryOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.accent of type string
+overrides-expand.columns/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.columns of type int
+overrides-expand.columns/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.columns of type int
+overrides-expand.columns/num-one	validate=VE {"pattern":"contact-directory","path":"overrides.columns","code":"out_of_range","message":"contact-directory: overrides.columns must be 3–5, got 1","fix":{"kind":"replace_value","params":{"max":5,"min":3,"path":"overrides.columns"}}} src="" authored=false
+overrides-expand.columns/num-two	validate=VE {"pattern":"contact-directory","path":"overrides.columns","code":"out_of_range","message":"contact-directory: overrides.columns must be 3–5, got 2","fix":{"kind":"replace_value","params":{"max":5,"min":3,"path":"overrides.columns"}}} src="" authored=false
+overrides-expand.columns/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.columns of type int
+overrides-expand.name_size/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.name_size of type float64
+overrides-expand.name_size/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.name_size of type float64
+overrides-expand.name_size/num-one	validate=ok expand=grid fd17abf91ef9f8ac warnings=["BODY_TOO_LONG: contact-directory groups need 392pt at the smallest type and headshot but the content area holds about 370pt — raise overrides.columns, merge groups, shorten titles, or split the directory across slides"]
+overrides-expand.name_size/num-two	validate=ok expand=grid 973ef5e8744323e9 warnings=[]
+overrides-expand.name_size/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.name_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ContactDirectoryOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ContactDirectoryOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.semantic_accent of type string
+overrides-expand.title_size/true	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.title_size of type float64
+overrides-expand.title_size/false	decode: json: cannot unmarshal bool into Go struct field ContactDirectoryOverrides.title_size of type float64
+overrides-expand.title_size/num-one	validate=ok expand=grid 01776cd6d4b7d4ca warnings=[]
+overrides-expand.title_size/num-two	validate=ok expand=grid 2667419125cd82c9 warnings=[]
+overrides-expand.title_size/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.title_size of type float64

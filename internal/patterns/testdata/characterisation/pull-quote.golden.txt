@@ -152,3 +152,33 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid 04b18f6c2df2ff01
 overrides.semantic_accent/enum-negative	validate=ok expand=grid 04b18f6c2df2ff01
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 04b18f6c2df2ff01
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field PullQuoteOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field PullQuoteOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.accent of type string
+overrides-expand.attr_size/true	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.attr_size of type float64
+overrides-expand.attr_size/false	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.attr_size of type float64
+overrides-expand.attr_size/num-one	validate=ok expand=grid f5804e51ff7fecf4
+overrides-expand.attr_size/num-two	validate=ok expand=grid f5804e51ff7fecf4
+overrides-expand.attr_size/array-3	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.attr_size of type float64
+overrides-expand.image_side/true	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.image_side of type string
+overrides-expand.image_side/false	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.image_side of type string
+overrides-expand.image_side/num-one	decode: json: cannot unmarshal number into Go struct field PullQuoteOverrides.image_side of type string
+overrides-expand.image_side/num-two	decode: json: cannot unmarshal number into Go struct field PullQuoteOverrides.image_side of type string
+overrides-expand.image_side/array-3	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.image_side of type string
+overrides-expand.image_width_pct/true	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.image_width_pct of type float64
+overrides-expand.image_width_pct/false	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.image_width_pct of type float64
+overrides-expand.image_width_pct/num-one	validate=VE {"pattern":"pull-quote","path":"overrides.image_width_pct","code":"out_of_range","message":"pull-quote: overrides.image_width_pct must be 15–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":15,"path":"overrides.image_width_pct"}}} src="" authored=false
+overrides-expand.image_width_pct/num-two	validate=VE {"pattern":"pull-quote","path":"overrides.image_width_pct","code":"out_of_range","message":"pull-quote: overrides.image_width_pct must be 15–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":15,"path":"overrides.image_width_pct"}}} src="" authored=false
+overrides-expand.image_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.image_width_pct of type float64
+overrides-expand.quote_size/true	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.quote_size of type float64
+overrides-expand.quote_size/false	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.quote_size of type float64
+overrides-expand.quote_size/num-one	validate=ok expand=grid 4ca17b213f08778d
+overrides-expand.quote_size/num-two	validate=ok expand=grid 79a5ba3eec335e08
+overrides-expand.quote_size/array-3	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.quote_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field PullQuoteOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field PullQuoteOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.semantic_accent of type string
