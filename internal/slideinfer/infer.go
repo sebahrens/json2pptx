@@ -843,3 +843,39 @@ func ContentDiagramSpec(item deckinput.ContentInput) *types.DiagramSpec {
 	}
 	return &diagram
 }
+
+// FindLayoutByID returns a pointer to the layout with the given ID, or nil if
+// no layout matches (or id is empty).
+func FindLayoutByID(layouts []types.LayoutMetadata, id string) *types.LayoutMetadata {
+	if id == "" {
+		return nil
+	}
+	for i := range layouts {
+		if layouts[i].ID == id {
+			return &layouts[i]
+		}
+	}
+	return nil
+}
+
+// CanonicalGridLayoutID resolves a canonical layout alias ("blank-title") to the template's layout ID, or returns id unchanged.
+func CanonicalGridLayoutID(id string, layouts []types.LayoutMetadata) string {
+	if id != "" {
+		if resolved, ok := layout.ResolveCanonicalLayoutID(id, layouts); ok {
+			return resolved
+		}
+	}
+	return id
+}
+
+// IsBlankCanvasLayout reports whether layoutID names a true blank canvas.
+func IsBlankCanvasLayout(layoutID string, layouts []types.LayoutMetadata) bool {
+	if strings.EqualFold(strings.TrimSpace(layoutID), "blank-canvas") {
+		return true
+	}
+	resolved := CanonicalGridLayoutID(layoutID, layouts)
+	if l := FindLayoutByID(layouts, resolved); l != nil {
+		return template.IsTrueBlankLayout(l)
+	}
+	return false
+}

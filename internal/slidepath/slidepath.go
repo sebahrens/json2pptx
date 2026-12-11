@@ -180,3 +180,33 @@ func ParseGridCell(path string) (slideIdx, rowIdx, cellIdx int, ok bool) {
 	n, _ := fmt.Sscanf(path, "/slides/%d/pattern/rows/%d/cells/%d", &slideIdx, &rowIdx, &cellIdx)
 	return slideIdx, rowIdx, cellIdx, n >= 3
 }
+
+// PointerDescend resolves a single JSON Pointer token against the current node.
+func PointerDescend(current any, token string) (any, error) {
+	switch node := current.(type) {
+	case map[string]any:
+		v, ok := node[token]
+		if !ok {
+			return nil, fmt.Errorf("key %q does not exist", token)
+		}
+		return v, nil
+	case []any:
+		idx, err := strconv.Atoi(token)
+		if err != nil {
+			return nil, fmt.Errorf("%q is not a valid array index", token)
+		}
+		if idx < 0 || idx >= len(node) {
+			return nil, fmt.Errorf("array index %d out of range (len %d)", idx, len(node))
+		}
+		return node[idx], nil
+	default:
+		return nil, fmt.Errorf("cannot descend into a %T value at token %q", current, token)
+	}
+}
+
+// UnescapeJSONPointerToken applies RFC 6901 token unescaping (~1 → /, ~0 → ~).
+func UnescapeJSONPointerToken(tok string) string {
+	tok = strings.ReplaceAll(tok, "~1", "/")
+	tok = strings.ReplaceAll(tok, "~0", "~")
+	return tok
+}

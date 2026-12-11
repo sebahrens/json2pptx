@@ -134,7 +134,7 @@ func (m *urlMaterialization) restoreGrid(grid *ShapeGridInput, swap func(path, u
 				swap(&cell.Image.Path, &cell.Image.URL)
 			}
 			for _, ref := range gridCellIcons(cell) {
-				swap(&ref.icon.Path, &ref.icon.URL)
+				swap(&ref.Icon.Path, &ref.Icon.URL)
 			}
 			if cell.Grid != nil {
 				m.restoreGrid(cell.Grid, swap)

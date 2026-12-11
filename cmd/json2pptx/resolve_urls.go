@@ -57,7 +57,7 @@ func gridHasURLReferences(grid *ShapeGridInput) bool {
 				return true
 			}
 			for _, ref := range gridCellIcons(cell) {
-				if ref.icon.URL != "" {
+				if ref.Icon.URL != "" {
 					return true
 				}
 			}
@@ -136,7 +136,7 @@ func resolveGridURLs(grid *ShapeGridInput, prefix string, slideIdx int, resolver
 				findings = appendURLFinding(findings, resolveURLField(&cell.Image.URL, &cell.Image.Path, false, cellPath+"/image/url", "image", slideIdx, resolver))
 			}
 			for _, ref := range gridCellIcons(cell) {
-				findings = appendURLFinding(findings, resolveURLField(&ref.icon.URL, &ref.icon.Path, true, cellPath+"/"+ref.field+"/url", "icon", slideIdx, resolver))
+				findings = appendURLFinding(findings, resolveURLField(&ref.Icon.URL, &ref.Icon.Path, true, cellPath+"/"+ref.Field+"/url", "icon", slideIdx, resolver))
 			}
 			if cell.Grid != nil {
 				findings = append(findings, resolveGridURLs(cell.Grid, cellPath+"/grid", slideIdx, resolver)...)

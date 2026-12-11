@@ -174,8 +174,8 @@ func cellAltFindingsAt(slideIdx int, cell *GridCellInput, authored bool, cellPat
 		}
 	}
 	for _, ref := range gridCellIcons(cell) {
-		if src := iconSourceKind(ref.icon); src != "" && strings.TrimSpace(ref.icon.Alt) == "" {
-			findings = append(findings, makeAltTextFinding(cellPath+"/"+ref.field, slideIdx, "icon", src))
+		if src := iconSourceKind(ref.Icon); src != "" && strings.TrimSpace(ref.Icon.Alt) == "" {
+			findings = append(findings, makeAltTextFinding(cellPath+"/"+ref.Field, slideIdx, "icon", src))
 		}
 	}
 	return findings

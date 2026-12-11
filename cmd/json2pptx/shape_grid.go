@@ -15,7 +15,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/imagepack"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
-	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
@@ -451,20 +450,6 @@ func pickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideH
 	return nil
 }
 
-// findLayoutByID returns a pointer to the layout with the given ID, or nil if
-// no layout matches (or id is empty).
-func findLayoutByID(layouts []types.LayoutMetadata, id string) *types.LayoutMetadata {
-	if id == "" {
-		return nil
-	}
-	for i := range layouts {
-		if layouts[i].ID == id {
-			return &layouts[i]
-		}
-	}
-	return nil
-}
-
 // contentZoneFromLayout derives a ContentZone directly from a concrete layout's
 // own placeholders. Used for shape_grid slides that carry an explicit (or
 // auto-selected) layout_id: the safe content area (title bottom, footer top,
@@ -773,26 +758,6 @@ func reserveCanvasHeadline(g GridGeometry, slide SlideInput, layouts []types.Lay
 		g.OverrideBounds = &adjusted
 	}
 	return g
-}
-
-func isBlankCanvasLayout(layoutID string, layouts []types.LayoutMetadata) bool {
-	if strings.EqualFold(strings.TrimSpace(layoutID), "blank-canvas") {
-		return true
-	}
-	resolved := canonicalGridLayoutID(layoutID, layouts)
-	if l := findLayoutByID(layouts, resolved); l != nil {
-		return template.IsTrueBlankLayout(l)
-	}
-	return false
-}
-
-func canonicalGridLayoutID(id string, layouts []types.LayoutMetadata) string {
-	if id != "" {
-		if resolved, ok := layout.ResolveCanonicalLayoutID(id, layouts); ok {
-			return resolved
-		}
-	}
-	return id
 }
 
 // gridChromeGapPt is the standard gap (points) reserved between grid content and
@@ -2253,7 +2218,7 @@ func resolveGridIconPaths(grid *ShapeGridInput, prefix, baseDir string, slideIdx
 			}
 			cellPath := fmt.Sprintf("%s/rows/%d/cells/%d", prefix, j, k)
 			for _, ref := range gridCellIcons(cell) {
-				findings = append(findings, resolveIconInputPath(ref.icon, baseDir, slideIdx, cellPath+"/"+ref.field, allowList...)...)
+				findings = append(findings, resolveIconInputPath(ref.Icon, baseDir, slideIdx, cellPath+"/"+ref.Field, allowList...)...)
 			}
 			if cell.Grid != nil {
 				findings = append(findings, resolveGridIconPaths(cell.Grid, cellPath+"/grid", baseDir, slideIdx, allowList...)...)
@@ -2261,36 +2226,6 @@ func resolveGridIconPaths(grid *ShapeGridInput, prefix, baseDir string, slideIdx
 		}
 	}
 	return findings
-}
-
-// gridCellIcon is one icon a grid cell carries and the JSON field it sits in,
-// relative to the cell ("icon", "shape/icon", "layers/<i>/shape/icon").
-type gridCellIcon struct {
-	icon  *IconInput
-	field string
-}
-
-// gridCellIcons lists every icon of a cell: its own, its shape's overlay and
-// the overlay of each layer shape. Every walker that reads or rewrites icon
-// sources (paths, URLs, alt text) goes through it, so a layer's icon is
-// treated exactly as a cell's.
-func gridCellIcons(cell *GridCellInput) []gridCellIcon {
-	if cell == nil {
-		return nil
-	}
-	var out []gridCellIcon
-	if cell.Icon != nil {
-		out = append(out, gridCellIcon{cell.Icon, "icon"})
-	}
-	if cell.Shape != nil && cell.Shape.Icon != nil {
-		out = append(out, gridCellIcon{cell.Shape.Icon, "shape/icon"})
-	}
-	for i := range cell.Layers {
-		if s := cell.Layers[i].Shape; s != nil && s.Icon != nil {
-			out = append(out, gridCellIcon{s.Icon, fmt.Sprintf("layers/%d/shape/icon", i)})
-		}
-	}
-	return out
 }
 
 // resolveLocalAssetPaths walks every slide and rewrites all relative
