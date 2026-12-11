@@ -659,15 +659,15 @@ func reduceCellTextInValue(input *PresentationInput, slideIdx int, values any, t
 			Message:    fmt.Sprintf("this cell's text (%q) is composed at expansion and does not appear in the pattern's values; shorten the source value with replace_value", truncateForMessage(texts[0], 40)),
 		}
 	}
-	truncated := truncateWithEllipsis(m.value, maxChars)
-	if truncated == m.value {
+	truncated := truncateWithEllipsis(m.Value, maxChars)
+	if truncated == m.Value {
 		return appliedFix{Kind: kind, Applied: false, Message: "text already within max_chars"}
 	}
-	if !boolParam(params, "confirm_semantic_change", false) && losesProtectedFacts(m.value, truncated) {
+	if !boolParam(params, "confirm_semantic_change", false) && losesProtectedFacts(m.Value, truncated) {
 		return appliedFix{Kind: kind, Applied: false, Code: "semantic_review_required", Message: "truncation would remove a number, unit, negation, or qualifier; shorten the pattern value yourself or split the slide"}
 	}
-	if !setValueAtPath(values, m.path, truncated) {
-		return appliedFix{Kind: kind, Applied: false, Message: fmt.Sprintf("could not update pattern value at %s", m.path)}
+	if !setValueAtPath(values, m.Path, truncated) {
+		return appliedFix{Kind: kind, Applied: false, Message: fmt.Sprintf("could not update pattern value at %s", m.Path)}
 	}
 	encoded, err := json.Marshal(values)
 	if err != nil {
@@ -675,7 +675,7 @@ func reduceCellTextInValue(input *PresentationInput, slideIdx int, values any, t
 	}
 	input.Slides[slideIdx].Pattern.Values = encoded
 	input.Slides[slideIdx].ShapeGrid = nil
-	return appliedFix{Kind: kind, Applied: true, Message: fmt.Sprintf("shortened pattern value %s to %d chars", m.path, maxChars)}
+	return appliedFix{Kind: kind, Applied: true, Message: fmt.Sprintf("shortened pattern value %s to %d chars", m.Path, maxChars)}
 }
 
 // applyReduceCellText truncates a shape_grid cell's text to max_chars,

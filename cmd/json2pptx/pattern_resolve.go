@@ -462,30 +462,6 @@ func nestedPatternCellBounds(grid *jsonschema.ShapeGridInput, ctx patterns.Expan
 	return cellBounds, nil
 }
 
-// resolvePatternBounds returns a GridBoundsInput from PatternInput's bounds
-// fields, applying the max_height_pct convenience alias. Returns nil if no
-// bounds override was specified.
-func resolvePatternBounds(p *PatternInput) (*jsonschema.GridBoundsInput, bool) {
-	if p.Bounds != nil {
-		// Explicit bounds take priority — use as-is.
-		return p.Bounds, false
-	}
-	if p.Name == "image-hero" && p.MaxHeightPct == 0 {
-		return &jsonschema.GridBoundsInput{Width: 100, Height: 100}, false
-	}
-	if p.MaxHeightPct > 0 && p.MaxHeightPct < 100 {
-		// Convenience alias: constrain height while preserving full width.
-		// X/Y/Width default to the layout content area (0,0 = top-left of layout).
-		return &jsonschema.GridBoundsInput{
-			X:      0,
-			Y:      0,
-			Width:  100,
-			Height: p.MaxHeightPct,
-		}, true
-	}
-	return nil, false
-}
-
 // patternBlockError is the decoder's refusal of a pattern block
 // (*deckinput.PatternError) as this package reports it: a fault of the block
 // as a whole is a PATTERN_ERROR located at the block by whoever knows where

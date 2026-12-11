@@ -14,8 +14,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// Storyline findings: the consulting rules QUALITY.md states and the
-// deterministic loop used to leave unenforced — a so-what on every evidence
+// Storyline findings: the consulting rules QUALITY.md states that no other
+// deterministic check enforces — a so-what on every evidence
 // slide, an executive summary up front, a closer that asks for something, and
 // text an audience can read at a glance (go-slide-creator-cti7s, -kuurd,
 // -fle6s). All are review-weighted and feed score_deck's quality gate.

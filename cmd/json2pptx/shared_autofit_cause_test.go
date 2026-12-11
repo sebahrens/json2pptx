@@ -54,7 +54,7 @@ func TestSharedAutofitFindingNamesOverflowingPeer(t *testing.T) {
 		t.Fatalf("generation lost shared shrink provenance: %+v", out.ShapeSources)
 	}
 	// Nested pattern/source mapping must keep both the affected and cause paths.
-	sources := nestedPatternCells{"/slides/0/shape_grid/rows/0/cells/0": "sample"}.shapeSources([]gridShapeSource{{
+	sources := nestedPatternCells{"/slides/0/shape_grid/rows/0/cells/0": "sample"}.ShapeSources([]gridShapeSource{{
 		Path:                 "/slides/0/shape_grid/rows/0/cells/0/grid/rows/0/cells/0/shape/text",
 		SharedAutofitSources: []string{"/slides/0/shape_grid/rows/0/cells/0/grid/rows/0/cells/1/shape/text"},
 	}})
@@ -132,7 +132,7 @@ func TestSharedAutofitBakedKPIKeepsCause(t *testing.T) {
 
 func TestSharedAutofitMultipleCausesDoNotPromiseSingleFieldBudget(t *testing.T) {
 	f := &patterns.FitFinding{ValidationError: patterns.ValidationError{Fix: &patterns.FixSuggestion{Kind: "reduce_cell_text", Params: map[string]any{"measurement_source": "predicted", "cell_path": "/slides/0/shape_grid/rows/0/cells/0", "shared_autofit_sources": []string{"first", "second"}, "max_chars": 99}}}}
-	fieldRepairBudget(f, fieldRepairScope{authored: &PresentationInput{Slides: []SlideInput{{}}}, slideIdx: 0}, []cellParagraph{{text: "Overflowing first field"}})
+	fieldRepairBudget(f, fieldRepairScope{Authored: &PresentationInput{Slides: []SlideInput{{}}}, SlideIdx: 0}, []cellParagraph{{Text: "Overflowing first field"}})
 	if f.Fix.Params["repair"] != "composition" || f.Fix.Params["field_max_chars"] != nil || f.Fix.Params["max_chars"] != nil {
 		t.Fatalf("unsafe moving-cause budget: %+v", f.Fix)
 	}

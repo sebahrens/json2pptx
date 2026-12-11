@@ -160,8 +160,8 @@ func TestBandScaledFlowsClearTheLowerThird(t *testing.T) {
 				t.Errorf("%s: the %s exemplar is not band-scaled", tpl, name)
 			}
 			collectGeometry(&deck, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme, func(u slideUsage) {
-				if u.lowerBand < 0.26 || u.lowerBand > 0.30 {
-					t.Errorf("%s: %s exemplar leaves %.1f%% under it, want the grown block's 28%%", tpl, name, 100*u.lowerBand)
+				if u.LowerBand < 0.26 || u.LowerBand > 0.30 {
+					t.Errorf("%s: %s exemplar leaves %.1f%% under it, want the grown block's 28%%", tpl, name, 100*u.LowerBand)
 				}
 			})
 		}

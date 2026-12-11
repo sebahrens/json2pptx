@@ -22,12 +22,12 @@ func TestConsultingExemplarsUseContentArea(t *testing.T) {
 				deck.Slides = append(deck.Slides, titledPatternSlide(name, raw))
 			}
 			collectGeometry(&deck, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme, func(u slideUsage) {
-				t.Logf("%s coverage %.1f%% lower %.1f%%", u.pattern, u.frac*100, u.lowerBand*100)
-				if u.frac < u.threshold+exemplarUnderusedMargin {
-					t.Errorf("%s coverage %.1f%% below threshold+margin %.1f%%", u.pattern, u.frac*100, (u.threshold+exemplarUnderusedMargin)*100)
+				t.Logf("%s coverage %.1f%% lower %.1f%%", u.Pattern, u.Frac*100, u.LowerBand*100)
+				if u.Frac < u.Threshold+exemplarUnderusedMargin {
+					t.Errorf("%s coverage %.1f%% below threshold+margin %.1f%%", u.Pattern, u.Frac*100, (u.Threshold+exemplarUnderusedMargin)*100)
 				}
-				if u.lowerBand > slideLowerBandMaxFrac-exemplarLowerBandMargin {
-					t.Errorf("%s lower band %.1f%%", u.pattern, u.lowerBand*100)
+				if u.LowerBand > slideLowerBandMaxFrac-exemplarLowerBandMargin {
+					t.Errorf("%s lower band %.1f%%", u.Pattern, u.LowerBand*100)
 				}
 			})
 		})

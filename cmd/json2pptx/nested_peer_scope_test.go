@@ -70,7 +70,7 @@ func TestNestedPeersShareOneSizeInGenerationAndPreflight(t *testing.T) {
 	}
 	var walked []shapegrid.ResolvedCell
 	for _, c := range readabilityGridCells(grid, structural, "", w, h, 0) {
-		walked = append(walked, c.cell)
+		walked = append(walked, c.Cell)
 	}
 	preflight := labelSizes(walked)
 	for label, size := range generated {

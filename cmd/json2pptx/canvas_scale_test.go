@@ -157,21 +157,21 @@ func TestExemplarsClearTheUnderusedThreshold(t *testing.T) {
 		a := loadTemplateAnalysis(t, tpl)
 		deck := exemplarDeck(t)
 		measured := 0
-		thinnest := slideUsage{frac: 1}
+		thinnest := slideUsage{Frac: 1}
 		held, widest := 0, slideUsage{}
 		// One measurement of the deck serves both rules: each reads the same
 		// usage of a slide.
 		collectGeometry(&deck, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme, func(u slideUsage) {
-			if supportingBandPatterns[u.pattern] != "" {
+			if supportingBandPatterns[u.Pattern] != "" {
 				return
 			}
 			measured++
-			if u.frac-u.threshold < thinnest.frac-thinnest.threshold {
+			if u.Frac-u.Threshold < thinnest.Frac-thinnest.Threshold {
 				thinnest = u
 			}
-			if u.frac < u.threshold+exemplarUnderusedMargin {
+			if u.Frac < u.Threshold+exemplarUnderusedMargin {
 				t.Errorf("%s: %s exemplar covers %.1f%% of the content area against a %.0f%% threshold: under the %.1f-point margin",
-					tpl, u.pattern, 100*u.frac, 100*u.threshold, 100*exemplarUnderusedMargin)
+					tpl, u.Pattern, 100*u.Frac, 100*u.Threshold, 100*exemplarUnderusedMargin)
 			}
 			// Coverage is not the whole rule: a block that clears its threshold
 			// may still be a strip over an empty lower third
@@ -179,16 +179,16 @@ func TestExemplarsClearTheUnderusedThreshold(t *testing.T) {
 			// too, by exemplarLowerBandMargin — the kpi-Nup rows, a value-chain
 			// and a process-flow are grown into the free height
 			// (go-slide-creator-i7yju, -kgfs1).
-			if heroStatementPatterns[u.pattern] {
+			if heroStatementPatterns[u.Pattern] {
 				return
 			}
 			held++
-			if u.lowerBand > widest.lowerBand {
+			if u.LowerBand > widest.LowerBand {
 				widest = u
 			}
-			if u.lowerBand > slideLowerBandMaxFrac-exemplarLowerBandMargin {
+			if u.LowerBand > slideLowerBandMaxFrac-exemplarLowerBandMargin {
 				t.Errorf("%s: %s exemplar leaves the lower %.1f%% of the content area empty: within %.0f points of the third that is reported",
-					tpl, u.pattern, 100*u.lowerBand, 100*exemplarLowerBandMargin)
+					tpl, u.Pattern, 100*u.LowerBand, 100*exemplarLowerBandMargin)
 			}
 		})
 		if measured < 40 {
@@ -209,8 +209,8 @@ func TestExemplarsClearTheUnderusedThreshold(t *testing.T) {
 				t.Errorf("%s: %s exemplar: %s: %s", tpl, f.Pattern, f.Code, f.Message)
 			}
 		}
-		t.Logf("%s: widest lower band %s at %.1f%%", tpl, widest.pattern, 100*widest.lowerBand)
-		t.Logf("%s: thinnest exemplar %s at %.1f%% against %.0f%%", tpl, thinnest.pattern, 100*thinnest.frac, 100*thinnest.threshold)
+		t.Logf("%s: widest lower band %s at %.1f%%", tpl, widest.Pattern, 100*widest.LowerBand)
+		t.Logf("%s: thinnest exemplar %s at %.1f%% against %.0f%%", tpl, thinnest.Pattern, 100*thinnest.Frac, 100*thinnest.Threshold)
 	}
 }
 

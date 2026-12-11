@@ -28,8 +28,8 @@ import (
 //
 // A chart, diagram or table still renders with a derived description (see
 // generator.DiagramAltTextFor / generator.TableAltText) — "Bar chart, ARR by
-// segment. 6 categories, 1 series, values from 0.4 to 1.24." beats the type
-// name it used to announce, but only the author knows what the visual is FOR.
+// segment. 6 categories, 1 series, values from 0.4 to 1.24." beats the bare type
+// name, but only the author knows what the visual is FOR.
 //
 // patternSlides names the slides whose ShapeGrid was synthesized by expanding a
 // named pattern. Grid-level chart/diagram/table cells on those slides are

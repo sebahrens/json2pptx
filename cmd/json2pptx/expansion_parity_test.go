@@ -55,8 +55,8 @@ func gridShapesBothWays(t *testing.T, input *PresentationInput, templateName str
 		}
 		geom, contentBounds := patternExpansionGeometry(slide, fitLayouts, width, height, rhythm)
 		grid, _ := predictedSlideGridShapes(slide.ShapeGrid, si, nestedExpansionGeometry{
-			geom: geom, contentBounds: contentBounds, slideWidth: width, slideHeight: height,
-			theme: &validateTheme, strategy: patterns.AccentStrategy(input.AccentStrategy), slideIdx: si, sectionIdx: sectionIndices[si],
+			Geom: geom, ContentBounds: contentBounds, SlideWidth: width, SlideHeight: height,
+			Theme: &validateTheme, Strategy: patterns.AccentStrategy(input.AccentStrategy), SlideIdx: si, SectionIdx: sectionIndices[si],
 		})
 		if grid != nil {
 			predicted[si] = grid.Shapes

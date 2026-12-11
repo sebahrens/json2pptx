@@ -12,6 +12,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
@@ -67,7 +68,7 @@ func circularDeck(t *testing.T, deckJSON string) *PresentationInput {
 // slide's content rectangle). Generation writes the same shapes
 // (TestValidateExpandsPatternsLikeGeneration), so the cells are what the slide draws. nil means
 // the slide has no grid or generation refuses it.
-func circularResolvedSlide(t *testing.T, input *PresentationInput, tpl *circularTemplate, slideIdx int) *ShapeGridResult {
+func circularResolvedSlide(t *testing.T, input *PresentationInput, tpl *circularTemplate, slideIdx int) *fitfindings.ShapeGridResult {
 	t.Helper()
 	// A private copy: applyDefaults and the expansions rewrite the deck.
 	raw, err := json.Marshal(input)
@@ -87,9 +88,9 @@ func circularResolvedSlide(t *testing.T, input *PresentationInput, tpl *circular
 	rhythm := resolvedValidRhythmGrid(fitInput, fitLayouts, tpl.width, tpl.height)
 	geom, contentBounds := patternExpansionGeometry(slide, fitLayouts, tpl.width, tpl.height, rhythm)
 	result, _ := predictedSlideGridShapes(slide.ShapeGrid, slideIdx, nestedExpansionGeometry{
-		geom: geom, contentBounds: contentBounds, slideWidth: tpl.width, slideHeight: tpl.height,
-		theme: &tpl.theme, strategy: patterns.AccentStrategy(deck.AccentStrategy), slideIdx: slideIdx,
-		sectionIdx: slideSectionIndices(fitInput.Slides, fitLayouts)[slideIdx],
+		Geom: geom, ContentBounds: contentBounds, SlideWidth: tpl.width, SlideHeight: tpl.height,
+		Theme: &tpl.theme, Strategy: patterns.AccentStrategy(deck.AccentStrategy), SlideIdx: slideIdx,
+		SectionIdx: slideSectionIndices(fitInput.Slides, fitLayouts)[slideIdx],
 	})
 	return result
 }
@@ -168,7 +169,7 @@ func circularCellText(c shapegrid.ResolvedCell) string {
 	return strings.Join(parts, " / ")
 }
 
-func circularDrawingOf(result *ShapeGridResult) circularDrawing {
+func circularDrawingOf(result *fitfindings.ShapeGridResult) circularDrawing {
 	var d circularDrawing
 	if result == nil {
 		return d

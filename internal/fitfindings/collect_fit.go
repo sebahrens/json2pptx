@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
@@ -23,15 +22,15 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// layoutBodyFont is the body font a slide on a layout renders in: that of the
+// LayoutBodyFont is the body font a slide on a layout renders in: that of the
 // theme of the layout's master (go-slide-creator-m6wue). nil without a theme,
 // which measures in no named font.
-func layoutBodyFont(theme *types.ThemeInfo, input *PresentationInput, layouts []types.LayoutMetadata) func(layoutID string) string {
+func LayoutBodyFont(theme *types.ThemeInfo, input *PresentationInput, layouts []types.LayoutMetadata) func(layoutID string) string {
 	if theme == nil {
 		return nil
 	}
 	return func(layoutID string) string {
-		return themeForSlideLayout(theme, input, layouts, layoutID).BodyFont
+		return ThemeForSlideLayout(theme, input, layouts, layoutID).BodyFont
 	}
 }
 
@@ -56,7 +55,7 @@ func themeWithDeckOverride(theme *types.ThemeInfo, input *PresentationInput) *ty
 // verbose=true in BudgetFitFindings to bypass the limit.
 const DefaultFindingBudget = 5
 
-// collectFitFindings runs all fit-report detectors (text overflow, placeholder
+// CollectFitFindings runs all fit-report detectors (text overflow, placeholder
 // overflow, title wraps, footer collision, bounds overflow) and returns sorted
 // findings. The result is sorted by ActionRank descending (most severe first),
 // then by slide index ascending.
@@ -64,13 +63,13 @@ const DefaultFindingBudget = 5
 // When theme is non-nil, preflight predictors that need theme colors run too:
 // currently this gates the contrast_predicted detector. Pass nil to skip
 // those (callers that don't have a parsed template theme).
-func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
+func CollectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
 	theme = themeWithDeckOverride(theme, input)
 	// Invisible control characters removed at decode time
 	// (INPUT_CONTROL_CHARS_REMOVED, go-slide-creator-7oz3c).
-	findings := fitfindings.CollectControlCharFindings(input)
+	findings := CollectControlCharFindings(input)
 	for i, slide := range input.Slides {
-		if finding, ok := derivedColumnLayoutFinding(slide, i); ok {
+		if finding, ok := DerivedColumnLayoutFinding(slide, i); ok {
 			findings = append(findings, finding)
 		}
 	}
@@ -78,25 +77,25 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// patterns and compose segments, so it runs before expansion replaces them
 	// with grids (go-slide-creator-cuszt).
 	findings = append(findings, collectDataWithoutSourceFindings(input)...)
-	findings = append(findings, fitfindings.CollectComparisonSlideFindings(input)...)
+	findings = append(findings, CollectComparisonSlideFindings(input)...)
 	// Evidence slides without a so-what (takeaway_missing) and the deck-level
 	// storyline gaps — no executive summary, a thank-you closer with no next
 	// steps. Read from the authored slides for the same reason
 	// (go-slide-creator-cti7s, go-slide-creator-kuurd).
 	findings = append(findings, collectTakeawayMissingFindings(input)...)
 	findings = append(findings, collectStorylineFindings(input)...)
-	findings = append(findings, fitfindings.CollectNumberFormatFindings(input)...)
-	slideThemes, _ := slideLayoutThemes(input, layouts, theme)
+	findings = append(findings, CollectNumberFormatFindings(input)...)
+	slideThemes, _ := SlideLayoutThemes(input, layouts, theme)
 	statusThemes := func(i int) *types.ThemeInfo {
 		if i >= 0 && i < len(slideThemes) {
 			return slideThemes[i]
 		}
 		return theme
 	}
-	findings = append(findings, fitfindings.CollectStatusColorFindingsFor(input, statusThemes, resolveColorRefToHexMapped)...)
-	findings = append(findings, collectStencilFindings(input, layouts, theme)...)
+	findings = append(findings, CollectStatusColorFindingsFor(input, statusThemes, resolveColorRefToHexMapped)...)
+	findings = append(findings, hooks.CollectStencilFindings(input, layouts, theme)...)
 	var geometryErrors []patterns.FitFinding
-	input, layouts, geometryErrors = withDerivedFitLayouts(input, layouts, slideWidth, slideHeight, nativeHeadingFont(theme))
+	input, layouts, geometryErrors = WithDerivedFitLayouts(input, layouts, slideWidth, slideHeight, NativeHeadingFont(theme))
 	findings = append(findings, geometryErrors...)
 	findings = append(findings, collectGutterFindings(input, layouts, slideWidth, slideHeight)...)
 
@@ -104,9 +103,9 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// against post-merge cell geometry. Without this step, a diagram placed in
 	// a horizontally-merged segment would never trip CheckDiagramInNarrowBoundsFinding
 	// or aspect-mismatch findings during preflight — the unexpanded slide
-	// carries ShapeGrid == nil, so checkShapeGridStructural is skipped.
+	// carries ShapeGrid == nil, so CheckShapeGridStructural is skipped.
 	var composeFindings []patterns.FitFinding
-	input, composeFindings = expandComposeForPreflightWithTheme(input, slideWidth, slideHeight, theme, layouts...)
+	input, composeFindings = ExpandComposeForPreflightWithTheme(input, slideWidth, slideHeight, theme, layouts...)
 	findings = append(findings, composeFindings...)
 
 	// Expand slide-level patterns the same way, so every detector below — text
@@ -116,32 +115,31 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// skipped the surface the skill tells agents to author through
 	// (go-slide-creator-adur). Paths are rerooted at /slides/N/pattern before
 	// the findings are returned.
-	// A pattern's own post-expand warnings are findings like any other: they
-	// used to reach agents only through preview_presentation_plan, so validate
-	// and generate reported "no issues" on a deck the pattern itself had
-	// already objected to (go-slide-creator-wn4v). Collected from the
-	// unexpanded input, before the grid replaces the pattern below.
-	findings = append(findings, collectPatternPostExpandFindings(input, slideWidth, slideHeight, theme, layouts...)...)
+	// A pattern's own post-expand warnings are findings like any other: validate
+	// and generate must not report "no issues" on a deck the pattern itself
+	// objected to (go-slide-creator-wn4v). Collected from the unexpanded input,
+	// before the grid replaces the pattern below.
+	findings = append(findings, CollectPatternPostExpandFindings(input, slideWidth, slideHeight, theme, layouts...)...)
 
 	// The deck as authored: a text policy reads the pattern's values, not the
 	// grid they expand to, or it reports one string twice.
 	authored := input
-	input, patternSlides := expandPatternsForFit(input, slideWidth, slideHeight, theme, layouts...)
+	input, patternSlides := ExpandPatternsForFit(input, slideWidth, slideHeight, theme, layouts...)
 
-	// 1. Text-fit findings from existing generateFitReport (tables + shape-grid
+	// 1. Text-fit findings from existing GenerateFitReport (tables + shape-grid
 	// text). Pass the resolved layout geometry so shape_grid cells are measured
 	// against the SAME bounds generation renders, matching the structural pass
 	// below (go-slide-creator-ur3z).
-	for _, tf := range generateFitReport(input, layouts, slideWidth, slideHeight) {
-		findings = append(findings, convertTextFitFinding(tf))
+	for _, tf := range GenerateFitReport(input, layouts, slideWidth, slideHeight) {
+		findings = append(findings, ConvertTextFitFinding(tf))
 	}
 
 	// 2. Structural findings using template layout data.
 	findings = append(findings,
-		collectStructuralFindingsWithTheme(input, layouts, slideWidth, slideHeight, theme)...)
-	findings = append(findings, collectChromeCollisionFindings(input, layouts, slideWidth)...)
+		CollectStructuralFindingsWithTheme(input, layouts, slideWidth, slideHeight, theme)...)
+	findings = append(findings, CollectChromeCollisionFindings(input, layouts, slideWidth)...)
 	// The left footer line against its slot (CHROME_TRUNCATED).
-	findings = append(findings, fitfindings.CollectChromeLineFindingsFor(input, layouts, slideWidth, slideHeight, layoutBodyFont(theme, input, layouts))...)
+	findings = append(findings, CollectChromeLineFindingsFor(input, layouts, slideWidth, slideHeight, LayoutBodyFont(theme, input, layouts))...)
 
 	// 2b. Measured title fit (TITLE_OVERFLOW / title_wraps) against the
 	// resolved title placeholder and inherited title style.
@@ -153,27 +151,26 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 
 	// 2c. Readability policy: shape_grid text the renderer would shrink below
 	// the viewing_mode floor for its role (TEXT_BELOW_READABLE_MIN).
-	findings = append(findings, collectReadabilityFindingsWithTheme(input, layouts, slideWidth, slideHeight, theme)...)
+	findings = append(findings, CollectReadabilityFindingsWithTheme(input, layouts, slideWidth, slideHeight, theme)...)
 
 	// 3. Grid alignment (grid_violation): rendered titles, body content,
 	// grid / pattern blocks and takeaway bands against the deck's grid when
 	// one is configured (review), else against the template's content frame
 	// (info, by default — go-slide-creator-5ms8c).
-	findings = append(findings, contentFrameFindings(input, layouts, slideWidth, slideHeight)...)
+	findings = append(findings, hooks.ContentFrameFindings(input, layouts, slideWidth, slideHeight)...)
 
-	// 3a. Layout resolution: a template missing the role a slide needs used to
-	// pass validate silently and fail generate (go-slide-creator-9svyz).
+	// 3a. Layout resolution: a template missing the role a slide needs must fail
+	// validate, not only generate (go-slide-creator-9svyz).
 	findings = append(findings, collectLayoutResolutionFindings(input, layouts)...)
 	findings = append(findings, collectLayoutCatalogFindings(input, layouts, slideWidth, slideHeight)...)
 
 	// 3b. Inline markup the renderer does not support. Unsupported tags are
 	// passed through to the text run verbatim, so they print as literal
-	// XML-ish garbage on the slide; nothing used to report them
-	// (go-slide-creator-510u).
+	// XML-ish garbage on the slide (go-slide-creator-510u).
 	findings = append(findings, inlinemarkup.Validate(authored)...)
 
 	// 4. Grid occupancy: raw-grid underfill / known-pattern overcrowding.
-	findings = append(findings, collectGridOccupancyFindings(input)...)
+	findings = append(findings, CollectGridOccupancyFindings(input)...)
 
 	// 4a. Structural smells on authored grids: stacked tables, crushed
 	// dividers, hex/scheme fill mixing and accent overload. The detectors
@@ -186,26 +183,26 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// only content (SPARSE_SINGLE_ROW_FLOW). Reads slide.Pattern
 	// directly, so compose / nested-cell patterns (which have a second zone) are
 	// exempt by construction.
-	findings = append(findings, collectSparseSingleRowFlowFindings(input)...)
+	findings = append(findings, CollectSparseSingleRowFlowFindings(input)...)
 
 	// 4c. Pattern-choice & rendering-geometry QA heuristics (J2P-VQA-009):
 	// over-tall single-row flow lanes (the cases SPARSE_SINGLE_ROW_FLOW does not
 	// cover), decision diamonds with no branch zone, agenda slides drawn as
 	// flowcharts, and rotated axis bands that intrude after rotation. Each
 	// carries a rendering-vs-pattern-choice class via patterns.FindingClass.
-	findings = append(findings, collectPatternChoiceFindings(input)...)
+	findings = append(findings, CollectPatternChoiceFindings(input)...)
 
 	// 5. Preflight predictions for render-time-only findings: table_font_scaled,
 	// table_rows_truncated, column_width_deficit, text_trimmed,
 	// readability_trimmed. These mirror the renderer's scaling/trimming logic
 	// without rendering.
 	findings = append(findings, collectTablePreflightFindings(input, layouts, slideWidth, slideHeight)...)
-	findings = append(findings, collectTextAutofitPreflightFindings(input, layouts)...)
+	findings = append(findings, CollectTextAutofitPreflightFindings(input, layouts)...)
 
 	// 6. Contrast prediction (contrast_predicted) — runs only when theme
 	// colors are available to resolve scheme references.
 	if theme != nil {
-		findings = append(findings, collectContrastPreflightFindingsAt(input, layouts, theme, slideWidth, slideHeight)...)
+		findings = append(findings, CollectContrastPreflightFindingsAt(input, layouts, theme, slideWidth, slideHeight)...)
 	}
 
 	// 7. Chart / diagram dry-render findings (chart.tick_thinned,
@@ -214,7 +211,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// surfaces render-only findings at validate/preview time, closing the
 	// validate → preview → generate feedback loop for visual chart issues.
 	findings = append(findings,
-		collectChartDryRenderFindingsForTheme(input, theme, "warn", generator.NewSVGConverter().IsPNGAvailable(), layouts, slideWidth, slideHeight)...)
+		CollectChartDryRenderFindingsForTheme(input, theme, "warn", generator.NewSVGConverter().IsPNGAvailable(), layouts, slideWidth, slideHeight)...)
 
 	// 8. Content lint: headline word count, body word count, bullet nesting
 	// depth. Advisory findings that flag verbose / over-nested authoring
@@ -224,14 +221,14 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// of the content authored into it (go-slide-creator-h339i). Reads
 	// slide.Pattern directly, before expansion erases which pattern was asked
 	// for.
-	findings = append(findings, fitfindings.CollectPatternMismatchFindings(input)...)
+	findings = append(findings, CollectPatternMismatchFindings(input)...)
 	// 8c. Bundled icon names in diagram panels that do not resolve. The panel
-	// renders without its icon while its siblings keep theirs, and the only
-	// trace used to be a server log line (go-slide-creator-puki).
-	findings = append(findings, fitfindings.CollectDiagramIconFindings(input, expandSlidePatternGridDefault)...)
+	// renders without its icon while its siblings keep theirs, so the author
+	// needs a finding, not a server log line (go-slide-creator-puki).
+	findings = append(findings, CollectDiagramIconFindings(input, hooks.ExpandSlidePatternGridDefault)...)
 	findings = append(findings, collectBackgroundFindings(input)...)
 	findings = append(findings, collectUnknownLayoutBackgroundFindings(input, layouts)...)
-	findings = append(findings, collectNativeImageContrastFindings(input, layouts)...)
+	findings = append(findings, CollectNativeImageContrastFindings(input, layouts)...)
 
 	// 9. Accessibility lint: alt text on images / icons sourced from
 	// path/url/svg_data, and on charts, diagrams and tables. Bundled icon names
@@ -263,13 +260,13 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	findings = append(findings, collectTextDensityFindings(input, layouts)...)
 
 	// 11. Deterministic geometry: TEXT_EXCEEDS_SHAPE / SPARSE_FILL / SLIDE_UNDERUSED.
-	findings = append(findings, collectGeometryFindings(input, layouts, slideWidth, slideHeight, theme)...)
+	findings = append(findings, CollectGeometryFindings(input, layouts, slideWidth, slideHeight, theme)...)
 
 	// Deduplicate findings that share (Code, Path, Action, Message). This guards
 	// against the case where a pre-compose detector and the post-compose
 	// structural pass both emit the same diagnostic for one cell — the
 	// post-compose check on the merged grid should not double-surface.
-	findings = dedupFitFindings(findings)
+	findings = DedupFitFindings(findings)
 
 	// Canonical findings order: (severity desc, slide_index asc, code asc).
 	// See patterns.SortCanonical and docs/FIT_FINDINGS.md "Sort invariant".
@@ -283,7 +280,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 			if findings[i].Pattern == "" {
 				findings[i].Pattern = patternNameForSlide(input, findings[i].Path)
 			}
-			findings[i].Fix = patternCellFix(findings[i].Fix, findings[i].Pattern)
+			findings[i].Fix = PatternCellFix(findings[i].Fix, findings[i].Pattern)
 		}
 	}
 
@@ -291,7 +288,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// callable: under the core profile a suggestion naming a hidden tool (e.g.
 	// recommend_pattern) is a dead end (go-slide-creator-mvny).
 	patterns.AttachNextToolCalls(findings, slidepath.SlideIndex)
-	retargetUnadvertisedSuggestions(findings)
+	hooks.RetargetUnadvertisedSuggestions(findings)
 
 	return findings
 }
@@ -305,7 +302,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 //
 // When verbose is true the budget is not applied and all findings are returned.
 func BudgetFitFindings(findings []patterns.FitFinding, budget int, verbose bool) []patterns.FitFinding {
-	findings = collapseRotatedAccentFindings(findings)
+	findings = CollapseRotatedAccentFindings(findings)
 	if verbose || len(findings) == 0 {
 		return findings
 	}
@@ -324,7 +321,7 @@ func BudgetFitFindings(findings []patterns.FitFinding, budget int, verbose bool)
 					Path:    suppressedSlidePath(si),
 					Code:    "findings_truncated",
 					Message: fmt.Sprintf("%d more findings suppressed on this slide; use verbose_fit to see all", len(suppressed)),
-					Fix:     truncationSummaryFix(len(suppressed), findingCodeHistogram(suppressed)),
+					Fix:     truncationSummaryFix(len(suppressed), FindingCodeHistogram(suppressed)),
 				},
 				Action: "info",
 			}
@@ -439,9 +436,9 @@ func mandatoryFitFinding(code, action string) bool {
 	return action == "refuse" || code == patterns.ErrCodeContentDropped
 }
 
-// budgetLocalFindings applies the same per-slide budget as BudgetFitFindings
-// but operates on the local fitFinding type used by generateFitReport.
-func budgetLocalFindings(findings []fitFinding, budget int, verbose bool) []fitFinding {
+// BudgetLocalFindings applies the same per-slide budget as BudgetFitFindings
+// but operates on the local fitFinding type used by GenerateFitReport.
+func BudgetLocalFindings(findings []fitFinding, budget int, verbose bool) []fitFinding {
 	if verbose || len(findings) == 0 {
 		return findings
 	}
@@ -465,7 +462,7 @@ func budgetLocalFindings(findings []fitFinding, budget int, verbose bool) []fitF
 		},
 	})
 
-	// Mirror collectFitFindings' canonical post-budget order:
+	// Mirror CollectFitFindings' canonical post-budget order:
 	// (severity desc, slide_index asc, code asc).
 	sortLocalFitFindingsCanonical(result)
 
@@ -494,8 +491,8 @@ func sortLocalFitFindingsCanonical(findings []fitFinding) {
 	})
 }
 
-// convertTextFitFinding converts a local fitFinding to patterns.FitFinding.
-func convertTextFitFinding(tf fitFinding) patterns.FitFinding {
+// ConvertTextFitFinding converts a local fitFinding to patterns.FitFinding.
+func ConvertTextFitFinding(tf fitFinding) patterns.FitFinding {
 	f := patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
 			Path:    tf.Path,
@@ -515,10 +512,10 @@ func convertTextFitFinding(tf fitFinding) patterns.FitFinding {
 	return f
 }
 
-// collectStructuralFindingsWithTheme is collectStructuralFindings with the
+// CollectStructuralFindingsWithTheme is collectStructuralFindings with the
 // theme the patterns nested in grid cells are expanded with for the
 // sparse-layout measure; nil measures them in the fallback font.
-func collectStructuralFindingsWithTheme(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
+func CollectStructuralFindingsWithTheme(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 	rhythm := resolvedValidRhythmGrid(input, layouts, slideWidth, slideHeight)
 	sectionIndices := slideSectionIndices(input.Slides, layouts)
@@ -542,12 +539,12 @@ func collectStructuralFindingsWithTheme(input *PresentationInput, layouts []type
 
 		// Placeholder overflow and title wraps.
 		if layout != nil {
-			findings = append(findings, checkPlaceholderFindings(&slide, si, layout)...)
+			findings = append(findings, CheckPlaceholderFindings(&slide, si, layout)...)
 		}
 
 		// Takeaway / source band: the band stack is derived from the layout's
 		// geometry; when it cannot fit, render skips it rather than overlap.
-		if f := checkChromeBandFit(&slide, si, layouts, slideWidth, slideHeight); f != nil {
+		if f := CheckChromeBandFit(&slide, si, layouts, slideWidth, slideHeight); f != nil {
 			findings = append(findings, *f)
 		}
 
@@ -569,7 +566,7 @@ func collectStructuralFindingsWithTheme(input *PresentationInput, layouts []type
 				patternName = slide.Pattern.Name
 			}
 			findings = append(findings,
-				checkShapeGridStructural(slide.ShapeGrid, si, slideWidth, slideHeight, footerLayout, geom,
+				CheckShapeGridStructural(slide.ShapeGrid, si, slideWidth, slideHeight, footerLayout, geom,
 					footerEnabled && (footerLayout == nil || !skipFooterByLayout[footerLayout.ID]))...)
 			if patternName == "" {
 				if f := rawGridSparseFinding(input, slide, si, layouts, slideWidth, slideHeight, theme, rhythm, sectionIndices, geom); f != nil {
@@ -602,19 +599,19 @@ func rawGridSparseFinding(input *PresentationInput, slide SlideInput, si int, la
 	if si < len(sectionIndices) {
 		sectionIdx = sectionIndices[si]
 	}
-	measured := gridWithNestedPatternsExpanded(slide, si, slidepath.ShapeGrid(si), layouts, slideWidth, slideHeight, theme, rhythm, patterns.AccentStrategy(input.AccentStrategy), sectionIdx)
+	measured := GridWithNestedPatternsExpanded(slide, si, slidepath.ShapeGrid(si), layouts, slideWidth, slideHeight, theme, rhythm, patterns.AccentStrategy(input.AccentStrategy), sectionIdx)
 	if measured == nil {
 		return nil
 	}
-	return detectSparseLayoutForGrid(measured, geom, si, slideWidth, slideHeight)
+	return DetectSparseLayoutForGrid(measured, geom, si, slideWidth, slideHeight)
 }
 
-// checkChromeBandFit emits chrome_band_no_fit when a slide's takeaway/source
+// CheckChromeBandFit emits chrome_band_no_fit when a slide's takeaway/source
 // band stack cannot be placed on its layout (the same layout-derived frame the
 // generator emits the band into) without climbing into the title or starving
 // the layout's content placeholders. Returns nil when the slide has no
 // takeaway/source, no layouts are known, or the band fits.
-func checkChromeBandFit(slide *SlideInput, si int, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) *patterns.FitFinding {
+func CheckChromeBandFit(slide *SlideInput, si int, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) *patterns.FitFinding {
 	if (slide.Takeaway == "" && slide.Source == "") || len(layouts) == 0 {
 		return nil
 	}
@@ -642,9 +639,9 @@ func checkChromeBandFit(slide *SlideInput, si int, layouts []types.LayoutMetadat
 	return f
 }
 
-// checkPlaceholderFindings checks a slide's content placeholders for title
+// CheckPlaceholderFindings checks a slide's content placeholders for title
 // wraps, body overflow, and (for diagram content) intrinsic aspect conflicts.
-func checkPlaceholderFindings(slide *SlideInput, si int, layout *types.LayoutMetadata) []patterns.FitFinding {
+func CheckPlaceholderFindings(slide *SlideInput, si int, layout *types.LayoutMetadata) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 	for ci, content := range slide.Content {
 		ph := findPlaceholderByID(content.PlaceholderID, layout.Placeholders)
@@ -680,8 +677,8 @@ func checkPlaceholderFindings(slide *SlideInput, si int, layout *types.LayoutMet
 // gridContext holds pre-computed layout data for shape grid structural checks.
 type gridContext struct {
 	gridX, gridY         int64
-	footerY, footerCY    int64
-	layoutDeclaresFooter bool
+	FooterY, footerCY    int64
+	LayoutDeclaresFooter bool
 	footerEnabled        bool
 	// titleBottom is the Y of the resolved content zone's title bottom edge
 	// (EMU). layoutDeclaresTitle gates the title-collision detector so it only
@@ -692,10 +689,10 @@ type gridContext struct {
 	slideHeight         int64
 }
 
-// resolveGridContext extracts footer and grid origin data from a layout. The
+// ResolveGridContext extracts footer and grid origin data from a layout. The
 // layout may be nil (e.g. a compose-merged grid resolved without template
 // layouts); footer/grid-origin defaults are then left in place.
-func resolveGridContext(grid *ShapeGridInput, layout *types.LayoutMetadata, slideWidth, slideHeight int64, footerEnabled bool) gridContext {
+func ResolveGridContext(grid *ShapeGridInput, layout *types.LayoutMetadata, slideWidth, slideHeight int64, footerEnabled bool) gridContext {
 	ctx := gridContext{
 		gridX:         457200,  // 0.5 inch default
 		gridY:         1600200, // ~1.26 inch default (below title)
@@ -706,15 +703,15 @@ func resolveGridContext(grid *ShapeGridInput, layout *types.LayoutMetadata, slid
 
 	if layout != nil {
 		if top, ok := template.FooterTop(layout, slideHeight); ok {
-			ctx.footerY = top
+			ctx.FooterY = top
 			ctx.footerCY = slideHeight - top
-			ctx.layoutDeclaresFooter = true
+			ctx.LayoutDeclaresFooter = true
 		}
 		for _, ph := range layout.Placeholders {
-			if ph.Type == types.PlaceholderOther && ph.Bounds.Height > 0 && !ctx.layoutDeclaresFooter {
-				ctx.footerY = ph.Bounds.Y
+			if ph.Type == types.PlaceholderOther && ph.Bounds.Height > 0 && !ctx.LayoutDeclaresFooter {
+				ctx.FooterY = ph.Bounds.Y
 				ctx.footerCY = ph.Bounds.Height
-				ctx.layoutDeclaresFooter = true
+				ctx.LayoutDeclaresFooter = true
 			}
 			if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
 				ctx.gridX = ph.Bounds.X
@@ -743,7 +740,7 @@ func resolveGridContext(grid *ShapeGridInput, layout *types.LayoutMetadata, slid
 	return ctx
 }
 
-// checkShapeGridStructural checks shape_grid cells for title collision, footer
+// CheckShapeGridStructural checks shape_grid cells for title collision, footer
 // collision, bounds overflow, sparse layout, and approximable non-text visual
 // issues using resolved cell positions from shapegrid.Resolve. The grid is
 // resolved with the SAME layout-aware geometry (geom) generation uses, so the
@@ -757,12 +754,12 @@ func resolveGridContext(grid *ShapeGridInput, layout *types.LayoutMetadata, slid
 //   - diagram_render_failed: only knowable when rendering is attempted
 //   - image file/dimension issues: require filesystem access and image decoding
 //   - icon resolution failures: require loading SVG icons from the registry
-func checkShapeGridStructural(grid *ShapeGridInput, slideIdx int, slideWidth, slideHeight int64, layout *types.LayoutMetadata, geom GridGeometry, footerEnabled bool) []patterns.FitFinding {
+func CheckShapeGridStructural(grid *ShapeGridInput, slideIdx int, slideWidth, slideHeight int64, layout *types.LayoutMetadata, geom GridGeometry, footerEnabled bool) []patterns.FitFinding {
 	if len(grid.Rows) == 0 {
 		return nil
 	}
 
-	ctx := resolveGridContext(grid, layout, slideWidth, slideHeight, footerEnabled)
+	ctx := ResolveGridContext(grid, layout, slideWidth, slideHeight, footerEnabled)
 
 	// Inject the resolved content zone's title edge so checkCellStructural can
 	// flag cells that intrude upward into the title chrome (go-slide-creator-s1rd).
@@ -774,9 +771,9 @@ func checkShapeGridStructural(grid *ShapeGridInput, slideIdx int, slideWidth, sl
 	// Explicit full-slide image compositions own the whole canvas, matching
 	// resolveGridBounds. Template chrome is not a competing content frame;
 	// slide bounds and the separate written text/readability checks still run.
-	if fullSlideImageGrid(grid) {
+	if FullSlideImageGrid(grid) {
 		ctx.layoutDeclaresTitle = false
-		ctx.layoutDeclaresFooter = false
+		ctx.LayoutDeclaresFooter = false
 	}
 
 	// Resolve the grid to get authoritative cell bounds, using the SAME
@@ -844,7 +841,7 @@ func firstShapedLayer(cell *GridCellInput) int {
 // checkGridDiagramPreflightPath runs the diagram preflight detectors (narrow cell
 // legibility, explicit-spec aspect mismatch, and natural-aspect conflict) for
 // one resolved grid cell carrying a diagram. Extracted from
-// checkShapeGridStructural to keep that function's cognitive complexity under
+// CheckShapeGridStructural to keep that function's cognitive complexity under
 // the gocognit lint threshold.
 //
 // cellCX/cellCY are the original (pre-fit) cell allocation; renderCX/renderCY are
@@ -893,7 +890,7 @@ func hasAuthorSizedCell(grid *ShapeGridInput, depth int) bool {
 	return false
 }
 
-// detectSparseLayoutForGrid reports an author-sized raw grid whose visible
+// DetectSparseLayoutForGrid reports an author-sized raw grid whose visible
 // content covers under 40% of its bounds. It resolves the grid with the same
 // geometry as rendering; bounds are authoritative (never shrink), so content
 // may occupy a small fraction of them. A painted card occupies its frame;
@@ -905,7 +902,7 @@ func hasAuthorSizedCell(grid *ShapeGridInput, depth int) bool {
 // bounds height, so it called a clean three-card KPI slide "6% filled" and,
 // once breadth started counting, that false positive blocked a good deck
 // (go-slide-creator-q7ar).
-func detectSparseLayoutForGrid(grid *ShapeGridInput, geom GridGeometry, slideIdx int, slideWidth, slideHeight int64) *patterns.FitFinding {
+func DetectSparseLayoutForGrid(grid *ShapeGridInput, geom GridGeometry, slideIdx int, slideWidth, slideHeight int64) *patterns.FitFinding {
 	resolved := resolveGridForStructural(grid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight)
 	bounds := resolveGridBounds(grid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight)
 	if resolved == nil || bounds.CX <= 0 || bounds.CY <= 0 {
@@ -914,9 +911,9 @@ func detectSparseLayoutForGrid(grid *ShapeGridInput, geom GridGeometry, slideIdx
 	contentH := measuredGridContentHeightEMU(grid, resolved, bounds, 0)
 
 	// Count filled slots and grid dimensions for reshape recommendation.
-	numCols := inferGridColumns(grid)
+	numCols := InferGridColumns(grid)
 	numRows := len(grid.Rows)
-	filledSlots := occupiedGridSlots(grid)
+	filledSlots := OccupiedGridSlots(grid)
 
 	path := slidepath.ShapeGrid(slideIdx)
 	f := generator.DetectSparseLayout(generator.SparseLayoutInput{
@@ -992,13 +989,13 @@ func measuredGridContentHeightEMU(grid *ShapeGridInput, resolved *shapegrid.Reso
 }
 
 // figureCellArea is the area, inside bounds, of the figures a resolved grid
-// draws from the layers of its cells (figureCellBounds); figure is false, and
+// draws from the layers of its cells (FigureCellBounds); figure is false, and
 // the area 0, for a grid that is not the expansion of a figure pattern.
 func figureCellArea(grid *ShapeGridInput, cells []shapegrid.ResolvedCell, bounds pptx.RectEmu) (area float64, figure bool) {
 	if grid == nil || !figureCellPatterns[strings.TrimPrefix(grid.Source, patternSourcePrefix)] {
 		return 0, false
 	}
-	for _, r := range figureCellBounds(cells) {
+	for _, r := range FigureCellBounds(cells) {
 		visible := clippedGridCellBounds(r, bounds)
 		area += float64(visible.CX) * float64(visible.CY)
 	}
@@ -1092,7 +1089,7 @@ func checkCellStructural(path string, slideIdx int, x, y, cx, cy int64, ctx grid
 		}
 	}
 
-	if ctx.footerEnabled && ctx.layoutDeclaresFooter {
+	if ctx.footerEnabled && ctx.LayoutDeclaresFooter {
 		if f := generator.DetectFooterCollision(generator.FooterCollisionInput{
 			SlideIndex:           slideIdx,
 			Path:                 path,
@@ -1100,7 +1097,7 @@ func checkCellStructural(path string, slideIdx int, x, y, cx, cy int64, ctx grid
 			ShapeY:               y,
 			ShapeCX:              cx,
 			ShapeCY:              cy,
-			FooterY:              ctx.footerY,
+			FooterY:              ctx.FooterY,
 			FooterCY:             ctx.footerCY,
 			LayoutDeclaresFooter: true,
 			StrictFit:            "warn",
@@ -1112,7 +1109,7 @@ func checkCellStructural(path string, slideIdx int, x, y, cx, cy int64, ctx grid
 	return findings
 }
 
-func findContrastPlaceholderByID(id string, layout *types.LayoutMetadata) *types.PlaceholderInfo {
+func FindContrastPlaceholderByID(id string, layout *types.LayoutMetadata) *types.PlaceholderInfo {
 	if layout == nil {
 		return nil
 	}
@@ -1155,9 +1152,9 @@ func findContrastPlaceholderByID(id string, layout *types.LayoutMetadata) *types
 	return nil
 }
 
-// findingCodeHistogram builds a sorted "code:count" list from suppressed
+// FindingCodeHistogram builds a sorted "code:count" list from suppressed
 // patterns.FitFinding items, ordered by count descending.
-func findingCodeHistogram(items []patterns.FitFinding) []string {
+func FindingCodeHistogram(items []patterns.FitFinding) []string {
 	counts := map[string]int{}
 	for _, f := range items {
 		counts[f.Code]++
@@ -1199,17 +1196,17 @@ func formatCodeCounts(counts map[string]int) []string {
 	return result
 }
 
-// contrastSwapsToFindings converts generator ContrastSwap records into
+// ContrastSwapsToFindings converts generator ContrastSwap records into
 // patterns.FitFinding values with action "info" and code "contrast_autofixed".
 // A swap on a grid shape is reported at the authored element that produced
 // the shape (generator.AttributeGridSwaps) — the path validate predicts it at
 // (go-slide-creator-i1x53). An executable fix is offered only when that
 // element is a raw grid cell whose authored text names the original color.
-func contrastSwapsToFindings(swaps []generator.ContrastSwap, input *PresentationInput, themeColors []types.ThemeColor, clrMap map[string]string) []patterns.FitFinding {
+func ContrastSwapsToFindings(swaps []generator.ContrastSwap, input *PresentationInput, themeColors []types.ThemeColor, clrMap map[string]string) []patterns.FitFinding {
 	return contrastSwapsToFindingsFor(swaps, input, func(int) ([]types.ThemeColor, map[string]string) { return themeColors, clrMap })
 }
 
-// contrastSwapsToFindingsFor is contrastSwapsToFindings with the colours a
+// contrastSwapsToFindingsFor is ContrastSwapsToFindings with the colours a
 // swap's text colour is resolved through taken from the theme of the swap's own
 // slide layout (go-slide-creator-m6wue).
 func contrastSwapsToFindingsFor(swaps []generator.ContrastSwap, input *PresentationInput, themeOf func(slideIndex int) ([]types.ThemeColor, map[string]string)) []patterns.FitFinding {
@@ -1250,7 +1247,7 @@ func contrastSwapsToFindingsFor(swaps []generator.ContrastSwap, input *Presentat
 			findingPath = rerootPatternPath(findingPath, map[int]bool{s.SlideIndex: true})
 		}
 		var fix *patterns.FixSuggestion
-		if path, from, ok := authoredContrastSwapCell(s, input, themeColors, clrMap); ok {
+		if path, from, ok := AuthoredContrastSwapCell(s, input, themeColors, clrMap); ok {
 			params["from"] = from
 			params["to"] = s.ReplacedColor
 			params["target"] = "text"
@@ -1274,12 +1271,12 @@ func contrastSwapsToFindingsFor(swaps []generator.ContrastSwap, input *Presentat
 	return findings
 }
 
-// authoredContrastSwapCell returns the authored text path and colour a
+// AuthoredContrastSwapCell returns the authored text path and colour a
 // replace_color fix can act on: the swap is attributed to one shape of a raw
 // shape_grid (not a pattern or compose expansion, where there is no authored
 // cell to edit) and that shape's authored text names the colour that was
 // replaced. validate offers its fix under the same rule.
-func authoredContrastSwapCell(s generator.ContrastSwap, input *PresentationInput, themeColors []types.ThemeColor, clrMap map[string]string) (string, string, bool) {
+func AuthoredContrastSwapCell(s generator.ContrastSwap, input *PresentationInput, themeColors []types.ThemeColor, clrMap map[string]string) (string, string, bool) {
 	if input == nil || s.Authored == nil || s.Source != "shape_grid" || s.Cells > 1 || s.SlideIndex < 0 || s.SlideIndex >= len(input.Slides) {
 		return "", "", false
 	}
@@ -1288,7 +1285,7 @@ func authoredContrastSwapCell(s generator.ContrastSwap, input *PresentationInput
 		return "", "", false
 	}
 	for _, color := range extractShapeTextColors(s.Authored.Text) {
-		resolved, ok := themeHexMapped(color.Color, themeColors, clrMap)
+		resolved, ok := ThemeHexMapped(color.Color, themeColors, clrMap)
 		if ok && normalizeColor(resolved.Hex()) == normalizeColor(s.OriginalColor) {
 			return s.Authored.Path, color.Color, true
 		}
@@ -1320,7 +1317,7 @@ var patternRecommendedMax = map[string]int{
 	"before-after":    8,
 }
 
-// collectGridOccupancyFindings checks authored raw-grid slot underfill and
+// CollectGridOccupancyFindings checks authored raw-grid slot underfill and
 // known-pattern overcrowding. Expander padding is not missing authored content.
 // collectStructuralSmellFindings runs pipeline.DetectStructuralSmells on every
 // author-written shape_grid. Pattern and compose expansions are skipped: their
@@ -1348,7 +1345,7 @@ func collectStructuralSmellFindings(input *PresentationInput) []patterns.FitFind
 // column per date segment so each bar spans the dates it covers; those
 // columns are geometry, not content.
 func ganttTimelineContentCells(p *PatternInput) (int, bool) {
-	if p == nil || p.Name != "timeline-horizontal" || timelineHorizontalStyle(p.Overrides) != "gantt" {
+	if p == nil || p.Name != "timeline-horizontal" || TimelineHorizontalStyle(p.Overrides) != "gantt" {
 		return 0, false
 	}
 	var stops []json.RawMessage
@@ -1358,7 +1355,7 @@ func ganttTimelineContentCells(p *PatternInput) (int, bool) {
 	return 2 * len(stops), true
 }
 
-func collectGridOccupancyFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectGridOccupancyFindings(input *PresentationInput) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 
 	for si, slide := range input.Slides {
@@ -1368,11 +1365,11 @@ func collectGridOccupancyFindings(input *PresentationInput) []patterns.FitFindin
 		}
 
 		// Determine column count.
-		numCols := inferGridColumns(grid)
+		numCols := InferGridColumns(grid)
 
 		// Count filled slots.
 		totalSlots := len(grid.Rows) * numCols
-		filledSlots := occupiedGridSlots(grid)
+		filledSlots := OccupiedGridSlots(grid)
 
 		if totalSlots <= 0 {
 			continue
@@ -1477,10 +1474,10 @@ func textGridCells(grid *ShapeGridInput) int {
 	return n
 }
 
-// occupiedGridSlots counts column slots, including those covered by a cell's
+// OccupiedGridSlots counts column slots, including those covered by a cell's
 // col_span. A horizontal compose segment occupies several columns through one
 // nested-grid placeholder, so counting only slice entries makes it look sparse.
-func occupiedGridSlots(grid *ShapeGridInput) int {
+func OccupiedGridSlots(grid *ShapeGridInput) int {
 	if grid == nil {
 		return 0
 	}
@@ -1496,9 +1493,9 @@ func occupiedGridSlots(grid *ShapeGridInput) int {
 	return total
 }
 
-// inferGridColumns determines the column count from the grid's Columns field
+// InferGridColumns determines the column count from the grid's Columns field
 // or infers from the maximum cells per row.
-func inferGridColumns(grid *ShapeGridInput) int {
+func InferGridColumns(grid *ShapeGridInput) int {
 	if len(grid.Columns) > 0 {
 		var n float64
 		if err := json.Unmarshal(grid.Columns, &n); err == nil {
@@ -1567,7 +1564,7 @@ func collectTablePreflightFindings(input *PresentationInput, layouts []types.Lay
 		if slide.ShapeGrid != nil {
 			geom, _ := patternExpansionGeometry(slide, layouts, slideWidth, slideHeight, rhythm)
 			if result := resolveGridForStructural(slide.ShapeGrid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight); result != nil {
-				findings = append(findings, collectGridTablePreflightResolved(slide.ShapeGrid, result, slidepath.ShapeGrid(si), 0)...)
+				findings = append(findings, CollectGridTablePreflightResolved(slide.ShapeGrid, result, slidepath.ShapeGrid(si), 0)...)
 			}
 		}
 	}
@@ -1575,7 +1572,7 @@ func collectTablePreflightFindings(input *PresentationInput, layouts []types.Lay
 	return findings
 }
 
-func collectGridTablePreflightResolved(grid *ShapeGridInput, result *shapegrid.ResolveResult, base string, depth int) []patterns.FitFinding {
+func CollectGridTablePreflightResolved(grid *ShapeGridInput, result *shapegrid.ResolveResult, base string, depth int) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 	for _, rc := range result.Cells {
 		cell := gridCellAtResolved(grid, rc.RowIdx, rc.ColIdx)
@@ -1606,18 +1603,18 @@ func collectGridTablePreflightResolved(grid *ShapeGridInput, result *shapegrid.R
 				bounds = rc.Bounds
 			}
 			if sub := resolveGridForStructural(cell.Grid, &bounds, nil, 0, 0, result.SubGridPeers); sub != nil {
-				findings = append(findings, collectGridTablePreflightResolved(cell.Grid, sub, path+"/grid", depth+1)...)
+				findings = append(findings, CollectGridTablePreflightResolved(cell.Grid, sub, path+"/grid", depth+1)...)
 			}
 		}
 	}
 	return findings
 }
 
-// collectTextAutofitPreflightFindings walks placeholder content (body /
+// CollectTextAutofitPreflightFindings walks placeholder content (body /
 // content placeholders) and emits text_trimmed / readability_trimmed
 // predictions. Title placeholders are excluded — those have their own
 // DetectTitleWraps detector.
-func collectTextAutofitPreflightFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
+func CollectTextAutofitPreflightFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 
 	// A slide without an explicit layout_id still lands on a layout — the one
@@ -1670,15 +1667,15 @@ func collectTextAutofitPreflightFindings(input *PresentationInput, layouts []typ
 		}
 	}
 
-	return sourcePreservingPreflightParagraphRepairs(findings, input)
+	return SourcePreservingPreflightParagraphRepairs(findings, input)
 }
 
-// collectContrastPreflightFindingsAt is collectContrastPreflightFindings on a
+// CollectContrastPreflightFindingsAt is collectContrastPreflightFindings on a
 // slide of the given size (0 = the 16:9 default). The size matters: each grid
 // is resolved in the geometry generation renders it in, because resolution
 // decides the text sizes the contrast pass reads. theme.BodyFont is the template's
 // body font, which a native diagram in a grid cell fits its text with.
-func collectContrastPreflightFindingsAt(input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo, slideWidth, slideHeight int64) []patterns.FitFinding {
+func CollectContrastPreflightFindingsAt(input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo, slideWidth, slideHeight int64) []patterns.FitFinding {
 	if theme == nil || input == nil {
 		return nil
 	}
@@ -1687,7 +1684,7 @@ func collectContrastPreflightFindingsAt(input *PresentationInput, layouts []type
 	// (go-slide-creator-m6wue). The common deck has one theme and one pass;
 	// otherwise one pass per distinct theme, each keeping the findings of its
 	// own slides.
-	themes, distinct := slideLayoutThemes(input, layouts, theme)
+	themes, distinct := SlideLayoutThemes(input, layouts, theme)
 	if len(distinct) == 0 {
 		distinct = append(distinct, theme)
 	}
@@ -1712,7 +1709,7 @@ func collectContrastPreflightFindingsForTheme(input *PresentationInput, layouts 
 		return nil
 	}
 
-	pairs := placeholderContrastPairs(input, layouts, themeColors)
+	pairs := PlaceholderContrastPairs(input, layouts, themeColors)
 	predictedLayouts := predictSlideLayouts(input, layouts)
 	rhythm := resolvedValidRhythmGrid(input, layouts, slideWidth, slideHeight)
 	findings := generator.DetectContrastPreflight(pairs, themeColors)
@@ -1732,12 +1729,12 @@ func collectContrastPreflightFindingsForTheme(input *PresentationInput, layouts 
 					predictedLayouts[si].BackgroundRef, predictedLayouts[si].BackgroundMods, themeColors)
 			}
 		}
-		gridBackground := generator.EffectiveGridBackgroundHexKnown(backgroundSpecFor(&slide), inheritedBackground, inheritedUnknown, themeColors)
+		gridBackground := generator.EffectiveGridBackgroundHexKnown(BackgroundSpecFor(&slide), inheritedBackground, inheritedUnknown, themeColors)
 		source := contrastGridSource(slide)
 		geom, contentBounds := patternExpansionGeometry(slide, layouts, slideWidth, slideHeight, rhythm)
-		grid, sources := predictedSlideGridShapes(slide.ShapeGrid, si, nestedExpansionGeometry{
-			geom: geom, contentBounds: contentBounds, slideWidth: slideWidth, slideHeight: slideHeight,
-			theme: theme, strategy: patterns.AccentStrategy(input.AccentStrategy), slideIdx: si, sectionIdx: sectionIndices[si],
+		grid, sources := PredictedSlideGridShapes(slide.ShapeGrid, si, NestedExpansionGeometry{
+			Geom: geom, ContentBounds: contentBounds, SlideWidth: slideWidth, SlideHeight: slideHeight,
+			Theme: theme, Strategy: patterns.AccentStrategy(input.AccentStrategy), SlideIdx: si, SectionIdx: sectionIndices[si],
 		})
 		if grid == nil {
 			continue
@@ -1751,7 +1748,7 @@ func collectContrastPreflightFindingsForTheme(input *PresentationInput, layouts 
 			authoredColor := ""
 			if swap.Authored != nil {
 				for _, tc := range extractShapeTextColors(swap.Authored.Text) {
-					resolved, ok := themeHexMapped(tc.Color, themeColors, theme.ColorMap)
+					resolved, ok := ThemeHexMapped(tc.Color, themeColors, theme.ColorMap)
 					if ok && strings.EqualFold(resolved.Hex(), swap.OriginalColor) {
 						authoredColor = tc.Color
 						break
@@ -1765,11 +1762,11 @@ func collectContrastPreflightFindingsForTheme(input *PresentationInput, layouts 
 	return findings
 }
 
-// unresolvedPlaceholderContrastFindings keeps unrepairable fill failures
+// UnresolvedPlaceholderContrastFindings keeps unrepairable fill failures
 // visible in generate responses even when the optional full fit report is off.
-func unresolvedPlaceholderContrastFindings(input *PresentationInput, layouts []types.LayoutMetadata, themeColors []types.ThemeColor) []patterns.FitFinding {
+func UnresolvedPlaceholderContrastFindings(input *PresentationInput, layouts []types.LayoutMetadata, themeColors []types.ThemeColor) []patterns.FitFinding {
 	var out []patterns.FitFinding
-	for _, finding := range generator.DetectContrastPreflight(placeholderContrastPairs(input, layouts, themeColors), themeColors) {
+	for _, finding := range generator.DetectContrastPreflight(PlaceholderContrastPairs(input, layouts, themeColors), themeColors) {
 		if finding.Code == patterns.ErrCodeContrastUnresolved {
 			out = append(out, finding)
 		}
@@ -1804,7 +1801,7 @@ func collectChromeContrastFindings(input *PresentationInput, layouts []types.Lay
 	return nil
 }
 
-// predictedSlideGridShapes is predictedGridShapes for a slide's own grid as
+// PredictedSlideGridShapes is predictedGridShapes for a slide's own grid as
 // generation prepares it: patterns nested in its cells are expanded first, on
 // a copy, in the content rectangle and expansion context generation uses
 // (convertSinglePresentationSlide → expandNestedCellPatternsInBounds), and
@@ -1815,21 +1812,21 @@ func collectChromeContrastFindings(input *PresentationInput, layouts []types.Lay
 //
 // nil means generation refuses the grid (or its nested pattern); there is no
 // repair to predict.
-func predictedSlideGridShapes(grid *ShapeGridInput, slideIdx int, g nestedExpansionGeometry) (*ShapeGridResult, []gridShapeSource) {
+func PredictedSlideGridShapes(grid *ShapeGridInput, slideIdx int, g NestedExpansionGeometry) (*ShapeGridResult, []gridShapeSource) {
 	expanded, nested, err := expandNestedPatternsForReadability(grid, slidepath.ShapeGrid(slideIdx), g)
 	if err != nil {
 		return nil, nil
 	}
 	var themeColors []types.ThemeColor
 	bodyFont := ""
-	if g.theme != nil {
-		themeColors, bodyFont = g.theme.Colors, g.theme.BodyFont
+	if g.Theme != nil {
+		themeColors, bodyFont = g.Theme.Colors, g.Theme.BodyFont
 	}
-	result := predictedGridShapes(expanded, slideIdx, g.geom.OverrideBounds, g.geom.Zone, g.slideWidth, g.slideHeight, themeColors, bodyFont)
+	result := predictedGridShapes(expanded, slideIdx, g.Geom.OverrideBounds, g.Geom.Zone, g.SlideWidth, g.SlideHeight, themeColors, bodyFont)
 	if result == nil {
 		return nil, nil
 	}
-	return result, nested.shapeSources(result.ShapeSources)
+	return result, nested.ShapeSources(result.ShapeSources)
 }
 
 // predictedGridShapes is the shape list generation writes for a slide's grid,
@@ -1844,33 +1841,12 @@ func predictedSlideGridShapes(grid *ShapeGridInput, slideIdx int, g nestedExpans
 // The list has to be the whole one because the pass is not per shape: sibling
 // cells sharing a text colour are decided together, and a colour replaced on
 // one fill is carried to every other shape showing it on that fill. A list
-// of the text cells alone (which this used to compile) agreed with generation
-// only while nothing else on the slide took part (go-slide-creator-2ciwz).
+// of the text cells alone agrees with generation only while nothing else on
+// the slide takes part (go-slide-creator-2ciwz).
 //
 // nil means generation refuses the grid; there is no repair to predict.
 func predictedGridShapes(grid *ShapeGridInput, slideIdx int, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, themeColors []types.ThemeColor, bodyFont string) *ShapeGridResult {
-	if grid == nil || len(grid.Rows) == 0 {
-		return nil
-	}
-	if slideWidth <= 0 {
-		slideWidth = shapegrid.DefaultSlideWidthEMU
-	}
-	if slideHeight <= 0 {
-		slideHeight = shapegrid.DefaultSlideHeightEMU
-	}
-	// The allocator generation uses, so the shapes are the same bytes.
-	alloc := &pptx.ShapeIDAllocator{}
-	alloc.SetMinID(200)
-	result, err := resolveShapeGrid(grid, alloc, overrideBounds, zone, slideWidth, slideHeight, &GridDiagramContext{
-		ThemeColors: themeColors,
-		FontFamily:  bodyFont,
-		SlideNum:    slideIdx + 1,
-		ShapesOnly:  true,
-	})
-	if err != nil {
-		return nil
-	}
-	return result
+	return hooks.PredictGridShapes(grid, slideIdx, overrideBounds, zone, slideWidth, slideHeight, themeColors, bodyFont)
 }
 
 func contrastGridSource(slide SlideInput) string {
@@ -1882,13 +1858,13 @@ func contrastGridSource(slide SlideInput) string {
 	return "shape_grid"
 }
 
-// placeholderContrastPairs pairs the text colour each populated placeholder
+// PlaceholderContrastPairs pairs the text colour each populated placeholder
 // inherits with the background the renderer checks, authored or inherited.
 //
 // This is the half the shape_grid walk cannot see: the JSON names no text
 // colour for template placeholders. AuthorBackground preserves the renderer's
 // snap-to-palette vs template-background hue-preserving replacement choice.
-func placeholderContrastPairs(input *PresentationInput, layouts []types.LayoutMetadata, themeColors []types.ThemeColor) []generator.ContrastPreflightPair {
+func PlaceholderContrastPairs(input *PresentationInput, layouts []types.LayoutMetadata, themeColors []types.ThemeColor) []generator.ContrastPreflightPair {
 	if input == nil || len(layouts) == 0 {
 		return nil
 	}
@@ -1917,7 +1893,7 @@ func placeholderContrastPairs(input *PresentationInput, layouts []types.LayoutMe
 		slideType := inferSlideType(*slide, layouts...)
 		for ci := range contents {
 			content := &contents[ci]
-			ph := findContrastPlaceholderByID(content.PlaceholderID, layout)
+			ph := FindContrastPlaceholderByID(content.PlaceholderID, layout)
 			if ph == nil {
 				continue
 			}
@@ -1974,7 +1950,7 @@ func placeholderContrastPairs(input *PresentationInput, layouts []types.LayoutMe
 // level it will render at. Content that cannot be converted is read as plain
 // first-level text, which is what the preflight assumed before it knew levels.
 func contentListLevels(content *ContentInput, slideIndex int, slideType types.SlideType, bulletBaseLevel int) []int {
-	items, err := convertPresentationContent([]ContentInput{*content}, slideIndex+1, slideType)
+	items, err := hooks.ConvertPresentationContent([]ContentInput{*content}, slideIndex+1, slideType)
 	if err != nil || len(items) != 1 {
 		return []int{0}
 	}
@@ -1990,8 +1966,8 @@ func contentListLevels(content *ContentInput, slideIndex int, slideType types.Sl
 //
 // Level 0 is the placeholder's own FontColor / InheritedFontColor. A layout
 // that leaves its placeholder colour to the master's txStyles states no
-// FontColor, and the preflight used to skip it entirely — so generate swapped
-// the colour and validate said nothing (go-slide-creator-j4364).
+// FontColor, which the preflight must still check — generate swaps the colour,
+// so validate has to say so (go-slide-creator-j4364).
 // InheritedFontColor is what the placeholder actually renders at, resolved
 // through the layout's clrMapOvr the same way the render-time pass resolves
 // it. Bold is unknown from placeholder metadata at that level; false is the
@@ -2059,7 +2035,7 @@ func resolvedPlaceholderFillColors(ph *types.PlaceholderInfo, themeColors []type
 }
 
 func effectivePlaceholderBackground(slide *SlideInput, layout *types.LayoutMetadata, themeColors []types.ThemeColor) (string, bool) {
-	if bg := generator.EffectiveSlideBackgroundHex(backgroundSpecFor(slide), themeColors); bg != "" {
+	if bg := generator.EffectiveSlideBackgroundHex(BackgroundSpecFor(slide), themeColors); bg != "" {
 		return bg, true
 	}
 	if slide.Background != nil && slide.Background.Image != "" {
@@ -2071,10 +2047,10 @@ func effectivePlaceholderBackground(slide *SlideInput, layout *types.LayoutMetad
 	return layout.BackgroundHex, false
 }
 
-// backgroundSpecFor converts a slide's authored background into the renderer's
+// BackgroundSpecFor converts a slide's authored background into the renderer's
 // own background type, so the preflight resolves the effective colour through
 // exactly the code generate uses.
-func backgroundSpecFor(slide *SlideInput) *generator.BackgroundImage {
+func BackgroundSpecFor(slide *SlideInput) *generator.BackgroundImage {
 	bg := slide.Background
 	if bg == nil || (bg.Image == "" && bg.Color == "") {
 		return nil
@@ -2130,7 +2106,7 @@ type shapeTextColor struct {
 	Color string
 }
 
-func expandComposeForPreflightWithTheme(input *PresentationInput, slideWidth, slideHeight int64, theme *types.ThemeInfo, layoutSets ...types.LayoutMetadata) (*PresentationInput, []patterns.FitFinding) {
+func ExpandComposeForPreflightWithTheme(input *PresentationInput, slideWidth, slideHeight int64, theme *types.ThemeInfo, layoutSets ...types.LayoutMetadata) (*PresentationInput, []patterns.FitFinding) {
 	if input == nil {
 		return nil, nil
 	}
@@ -2165,13 +2141,13 @@ func expandComposeForPreflightWithTheme(input *PresentationInput, slideWidth, sl
 			bounds = patterns.LayoutBounds{X: b.X, Y: b.Y, Width: b.CX, Height: b.CY}
 			zone = geom.Zone
 		}
-		ctx := slideExpandContext(themeForSlideLayout(theme, input, layoutSets, s.LayoutID), nil, zone, bounds, slideWidth, slideHeight, patterns.AccentStrategy(input.AccentStrategy), i, sectionIndices[i])
-		eg, warnings, err := expandCompose(s.Compose, ctx, patterns.Default())
+		ctx := SlideExpandContext(ThemeForSlideLayout(theme, input, layoutSets, s.LayoutID), nil, zone, bounds, slideWidth, slideHeight, patterns.AccentStrategy(input.AccentStrategy), i, sectionIndices[i])
+		eg, warnings, err := hooks.ExpandCompose(s.Compose, ctx, patterns.Default())
 		if err != nil {
 			continue
 		}
 		for _, warning := range warnings {
-			if f := composeWarningAsFinding(i, warning); f != nil {
+			if f := hooks.ComposeWarningAsFinding(i, warning); f != nil {
 				findings = append(findings, *f)
 			}
 		}
@@ -2180,7 +2156,7 @@ func expandComposeForPreflightWithTheme(input *PresentationInput, slideWidth, sl
 	return &expanded, findings
 }
 
-// dedupFitFindings lists each finding once: findings that share code, action
+// DedupFitFindings lists each finding once: findings that share code, action
 // and message at the same path, or at a path and one of its ancestors, are one
 // finding (patterns.DedupeFindings). The first occurrence keeps its place.
 // Same-code findings on unrelated paths are kept, since they describe
@@ -2188,27 +2164,27 @@ func expandComposeForPreflightWithTheme(input *PresentationInput, slideWidth, sl
 // detectors and the post-compose structural pass both surface a finding for
 // the same diagram cell, and when the preflight reports a diagram note at its
 // field and the render reports it again at the content item.
-func dedupFitFindings(in []patterns.FitFinding) []patterns.FitFinding {
+func DedupFitFindings(in []patterns.FitFinding) []patterns.FitFinding {
 	return patterns.DedupeFindings(in)
 }
 
-// unresolvedPlaceholderContrastFindingsForTheme is
-// unresolvedPlaceholderContrastFindings with each slide's placeholders judged
+// UnresolvedPlaceholderContrastFindingsForTheme is
+// UnresolvedPlaceholderContrastFindings with each slide's placeholders judged
 // against the colours of its own layout's theme (go-slide-creator-m6wue).
-func unresolvedPlaceholderContrastFindingsForTheme(input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo) []patterns.FitFinding {
+func UnresolvedPlaceholderContrastFindingsForTheme(input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo) []patterns.FitFinding {
 	if theme == nil {
-		return unresolvedPlaceholderContrastFindings(input, layouts, nil)
+		return UnresolvedPlaceholderContrastFindings(input, layouts, nil)
 	}
-	themes, distinct := slideLayoutThemes(input, layouts, theme)
+	themes, distinct := SlideLayoutThemes(input, layouts, theme)
 	if len(distinct) == 0 {
 		distinct = append(distinct, theme)
 	}
 	if len(distinct) == 1 {
-		return unresolvedPlaceholderContrastFindings(input, layouts, distinct[0].Colors)
+		return UnresolvedPlaceholderContrastFindings(input, layouts, distinct[0].Colors)
 	}
 	var out []patterns.FitFinding
 	for _, th := range distinct {
-		for _, f := range unresolvedPlaceholderContrastFindings(input, layouts, th.Colors) {
+		for _, f := range UnresolvedPlaceholderContrastFindings(input, layouts, th.Colors) {
 			if si := slidepath.SlideIndex(f.Path); si >= 0 && si < len(themes) && themes[si] == th {
 				out = append(out, f)
 			}
@@ -2217,11 +2193,11 @@ func unresolvedPlaceholderContrastFindingsForTheme(input *PresentationInput, lay
 	return out
 }
 
-// contrastSwapsToFindingsForTheme is contrastSwapsToFindings with the colours
+// ContrastSwapsToFindingsForTheme is ContrastSwapsToFindings with the colours
 // and colour map taken from the theme of each swap's own slide layout
 // (go-slide-creator-m6wue).
-func contrastSwapsToFindingsForTheme(swaps []generator.ContrastSwap, input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo) []patterns.FitFinding {
-	themes, _ := slideLayoutThemes(input, layouts, theme)
+func ContrastSwapsToFindingsForTheme(swaps []generator.ContrastSwap, input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo) []patterns.FitFinding {
+	themes, _ := SlideLayoutThemes(input, layouts, theme)
 	return contrastSwapsToFindingsFor(swaps, input, func(si int) ([]types.ThemeColor, map[string]string) {
 		th := theme
 		if si >= 0 && si < len(themes) {

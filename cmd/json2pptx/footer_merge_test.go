@@ -66,7 +66,7 @@ func TestStructuralFooterUsesResolvedRegionAndChrome(t *testing.T) {
 		},
 	}
 	ctx := resolveGridContext(&ShapeGridInput{}, &layout, slideW, slideH, true)
-	if !ctx.layoutDeclaresFooter || ctx.footerY != 6000000 {
+	if !ctx.LayoutDeclaresFooter || ctx.FooterY != 6000000 {
 		t.Fatalf("resolved footer = %+v, want top 6000000", ctx)
 	}
 	grid := &ShapeGridInput{

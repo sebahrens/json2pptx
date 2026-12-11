@@ -199,13 +199,6 @@ func layerFieldIndex(field string) (int, bool) {
 	return i, err == nil && i >= 0
 }
 
-// resolvedCellPath is the JSON pointer of a resolved cell under base (a grid's
-// path), by its resolved row and column: the cell itself, or the layer of it
-// the entry stands for (".../cells/<c>/layers/<i>").
-func resolvedCellPath(base string, rc shapegrid.ResolvedCell) string {
-	return fmt.Sprintf("%s/rows/%d/cells/%d%s", base, rc.RowIdx, rc.ColIdx, rc.PathSuffix())
-}
-
 // boxBlockComposed reports whether the grid's own bounds box is one
 // alignRelativeBounds places by the composition policy: a top-anchored,
 // content-relative box with vertical_align "auto" that needs clearly less
@@ -454,8 +447,8 @@ func collectDiagramCellFindings(cell shapegrid.ResolvedCell, slideIdx int, slide
 
 // generateTableCell renders a grid table cell. A cell too short for its table
 // drops trailing rows; that is source loss, reported (and refused) like a
-// placeholder table's. It used to be discarded here, so a mixed-region slide
-// shipped "…and 2 more rows" with ok:true (go-slide-creator-fn2ka).
+// placeholder table's, so a mixed-region slide never ships "…and 2 more rows"
+// with ok:true (go-slide-creator-fn2ka).
 //
 // themeColors are the template's theme colours: the highlight column is a
 // tint of the template's primary fill, as in a placeholder table
@@ -793,22 +786,6 @@ func generateImageCellXML(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAlloca
 		shapes = append(shapes, textXML)
 	}
 	return shapes, imgs, nil
-}
-
-// cloneDiagramSpecForCell returns a shallow clone of spec with an independent
-// Style so callers can mutate render-time fields (Style.ThemeColors,
-// Style.DataPalette, Width, Height) without altering the caller's struct.
-// Data/Warnings slices are shared by reference because they are read-only
-// inside the cell rendering path.
-func cloneDiagramSpecForCell(spec *types.DiagramSpec) *types.DiagramSpec {
-	specCopy := *spec
-	if spec.Style != nil {
-		styleCopy := *spec.Style
-		specCopy.Style = &styleCopy
-	} else {
-		specCopy.Style = &types.DiagramStyle{}
-	}
-	return &specCopy
 }
 
 // generateDiagramCellInserts renders a diagram cell via svggen and returns IconInserts
@@ -1225,8 +1202,8 @@ func resolveSlideAssets(slide *SlideInput, baseDir string, slideIdx int, allowLi
 
 // resolveGridImageAssets resolves the image cells of grid and, recursively,
 // of every nested cell grid (cells[].grid) under the JSON pointer prefix.
-// Nested grids used to be skipped, so a missing picture inside a sub-grid
-// reached the generator unchecked (go-slide-creator-b7qqg.2).
+// A missing picture inside a sub-grid is reported like one on the slide's own
+// grid (go-slide-creator-b7qqg.2).
 func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideIdx int) []diagnostics.Diagnostic {
 	var findings []diagnostics.Diagnostic
 	for j := range grid.Rows {
@@ -1796,8 +1773,8 @@ func buildBundledIconNameFinding(name string, slideIdx int, jsonPath string) dia
 // (severity == error) into a single error suitable for CLI callers. Returns
 // nil when findings is empty or contains only non-blocking warnings/info — the
 // caller is expected to surface those through the warning channel instead.
-// Despite the historical name, it now handles icon, image, and background
-// findings emitted by resolveLocalAssetPaths.
+// It covers icon, image, and background findings emitted by
+// resolveLocalAssetPaths.
 func iconFindingsToError(findings []diagnostics.Diagnostic) error {
 	parts := make([]string, 0, len(findings))
 	for _, d := range findings {

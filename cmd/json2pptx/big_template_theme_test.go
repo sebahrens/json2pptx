@@ -192,15 +192,15 @@ func TestBigTemplateDetectorsUseTheSlidesLayoutTheme(t *testing.T) {
 		// The colours the chart is drawn with are the layout theme's.
 		resolve := chartThemeResolver(&analysis.Theme, input, analysis.Layouts)
 		accent1 := func(i int) string {
-			for _, c := range resolve(i).colors {
+			for _, c := range resolve(i).Colors {
 				if c.Name == "accent1" {
 					return strings.ToUpper(strings.TrimPrefix(c.RGB, "#"))
 				}
 			}
 			return ""
 		}
-		if accent1(0) != "2E5090" || accent1(1) != "8E2E50" || resolve(0).bodyFont != "Calibri" || resolve(1).bodyFont != "Verdana" {
-			t.Errorf("chart theme per slide = %s/%s and %s/%s, want 2E5090/Calibri and 8E2E50/Verdana", accent1(0), resolve(0).bodyFont, accent1(1), resolve(1).bodyFont)
+		if accent1(0) != "2E5090" || accent1(1) != "8E2E50" || resolve(0).BodyFont != "Calibri" || resolve(1).BodyFont != "Verdana" {
+			t.Errorf("chart theme per slide = %s/%s and %s/%s, want 2E5090/Calibri and 8E2E50/Verdana", accent1(0), resolve(0).BodyFont, accent1(1), resolve(1).BodyFont)
 		}
 	})
 

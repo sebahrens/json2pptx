@@ -63,8 +63,8 @@ func dryRenderRequestUsesTheDeclaredPalette(t *testing.T) {
 			t.Fatalf("%s declares no data_palette: the fixture no longer tests the declared-palette path", name)
 		}
 		tmpl := chartTemplateStyleOf(&fx.theme)
-		if !reflect.DeepEqual(tmpl.dataPalette, fx.dataPalette) {
-			t.Errorf("%s: template style palette = %v, want the declared %v", name, tmpl.dataPalette, fx.dataPalette)
+		if !reflect.DeepEqual(tmpl.DataPalette, fx.dataPalette) {
+			t.Errorf("%s: template style palette = %v, want the declared %v", name, tmpl.DataPalette, fx.dataPalette)
 		}
 
 		spec := &types.DiagramSpec{
@@ -85,7 +85,7 @@ func dryRenderRequestUsesTheDeclaredPalette(t *testing.T) {
 		want := generator.DiagramRenderRequest(&rendered, fx.theme.Colors, "warn")
 
 		for _, grid := range []bool{false, true} {
-			styled := tmpl.apply(spec, grid)
+			styled := tmpl.Apply(spec, grid)
 			if spec.Style != nil {
 				t.Fatalf("%s: apply changed the authored spec", name)
 			}
@@ -107,7 +107,7 @@ func dryRenderRequestUsesTheDeclaredPalette(t *testing.T) {
 		// A chart that names its own colours keeps them on both paths.
 		own := *spec
 		own.Style = &types.DiagramStyle{Colors: []string{"accent2", "#123456"}}
-		if styled := tmpl.apply(&own, false); len(styled.Style.DataPalette) != 0 {
+		if styled := tmpl.Apply(&own, false); len(styled.Style.DataPalette) != 0 {
 			t.Errorf("%s: the template palette overrode authored style.colors", name)
 		}
 	}

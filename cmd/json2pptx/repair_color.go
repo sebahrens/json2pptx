@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -249,12 +248,4 @@ func replaceAllHexFills(grid *ShapeGridInput, semanticColor string) bool {
 		}
 	}
 	return modified
-}
-
-// normalizeColor normalizes a color string for comparison by lowercasing and
-// stripping leading "#".
-func normalizeColor(c string) string {
-	c = strings.ToLower(strings.TrimSpace(c))
-	c = strings.TrimPrefix(c, "#")
-	return c
 }

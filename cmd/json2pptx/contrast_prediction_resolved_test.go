@@ -229,7 +229,7 @@ func TestContrastPredictionExpandsNestedCellPatterns(t *testing.T) {
 
 	authored := parse()
 	predicted, sources := predictedSlideGridShapes(authored, 0, nestedExpansionGeometry{
-		geom: GridGeometry{Zone: zone}, contentBounds: content, slideWidth: slideW, slideHeight: slideH, theme: theme,
+		Geom: GridGeometry{Zone: zone}, ContentBounds: content, SlideWidth: slideW, SlideHeight: slideH, Theme: theme,
 	})
 	if predicted == nil {
 		t.Fatal("no predicted shapes for a grid generation renders")
