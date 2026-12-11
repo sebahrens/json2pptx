@@ -3308,6 +3308,22 @@ A table has invalid OOXML structure.
 - **When emitted:** OOXML validation finds a malformed table grid, row, or cell.
 - **Action:** Correct table dimensions or regenerate the table.
 
+### `LAYOUT.MISSING_ROLE`
+
+The template has no layout for one of the four canonical content families (title slide, section divider, one-content, Q&A / closing).
+
+- **Severity:** review
+- **When emitted:** examine_template reports TPL.LAYOUT.MISSING_ROLE once per absent family, with details.family and details.expected_layout_type; the finding is a warning, not a refusal.
+- **Action:** Slide kinds that need the missing family cannot resolve a native layout: title, section and closing slides fall back to synthesis where supported, otherwise pick another kind. Add a layout of that family to the template (see docs/TEMPLATE_SPEC.md) and re-run examine_template.
+
+### `LAYOUT_DEPRECATED`
+
+The slide addresses a layout its template marks deprecated.
+
+- **Severity:** info
+- **When emitted:** slide.layout_id (a slideLayoutN id, an alias or a display name) resolves to a layout whose layout_hints entry sets deprecated: true. Deprecated layouts are never chosen by auto selection or by canonical ids such as content, but an explicit address still works.
+- **Action:** Drop layout_id to let auto selection choose a current layout, or use a canonical id such as content. Keep the explicit layout_id if the old layout is intended; the finding is informational.
+
 ### `LAYOUT_DERIVED`
 
 An asymmetric two-column slide was derived from a template layout.
@@ -3315,6 +3331,14 @@ An asymmetric two-column slide was derived from a template layout.
 - **Severity:** info
 - **When emitted:** A slide requests two-column-wide-narrow or two-column-narrow-wide. Generation keeps the native Two Content layout's styling and outer bounds but resizes its body columns to 65/35 or 35/65 with at least a 0.3-inch gutter.
 - **Action:** No action is needed if the derived geometry fits the content. Use two-column for the template's native balanced column widths.
+
+### `LAYOUT_GEOMETRY_UNSUITABLE`
+
+The slide's layout leaves too little room around its title for a pattern, shape_grid or compose block.
+
+- **Severity:** review
+- **When emitted:** Preflight resolves the content zone of the slide's explicit layout (the area between its title, footer and side art) and finds it under a quarter of the slide tall or under 40% of its width. A title across the bottom or down one side of the layout is reserved from its own edge, so only a layout that is mostly title, or art, still gets here. The cause is the layout's geometry, not the content: shrinking the content does not help.
+- **Action:** Pick a layout whose title is a band across the top: set layout_id to blank-title (fix.params.layout_id) or a canonical id such as content. Or keep the layout and give the slide a block that fits the area left (fix.params.area_in), such as a short list or a single stat.
 
 ### `LAYOUT_RELATIONSHIP_INVALID`
 

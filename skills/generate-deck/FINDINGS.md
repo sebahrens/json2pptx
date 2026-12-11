@@ -1,41 +1,37 @@
 # Findings and repair decisions
 
 Do **not** load a
-finding-code catalog: call `describe_finding` for an unfamiliar code. Deeper
-rationale: [docs/FIT_FINDINGS.md](../../docs/FIT_FINDINGS.md).
+catalog: call `describe_finding` for an unknown code. Rationale: [docs/FIT_FINDINGS.md](../../docs/FIT_FINDINGS.md).
 
 ## DeckSpec findings (`validate_deck_spec`, `render_deck_spec`)
 
 Each finding has `code`, `severity`, `blocking` (true exactly when severity
 is `error`), `path` — a JSON Pointer (0-based) into the spec you sent, the
-string a patch takes — `missing_path` when the field does not exist yet
-(`path` is then its parent) and `slide_number` (1-based; "slide N" in any
+string a patch takes — `missing_path` when the field is absent
+(`path` is then the parent) and `slide_number` (1-based; "slide N" in any
 message is that number, "slide index N" is 0-based). Ignore `debug`.
 
 - **One entry per cause.** `occurrences` + `paths` stand for several
   findings: fix every pointer; `evidence.measured` / `allowed` / `text` and a
-  budget in `params` are lists in that order when they differ.
-  `TEXT_BELOW_READABLE_MIN` is per slide, `evidence.text` the text measured;
+  budget in `params` are lists in that order if they differ.
+  `TEXT_BELOW_READABLE_MIN` is per slide, `evidence.text` the measured text;
   on a `raw_json2pptx` slide `path` is the pattern value
   (`…/slide/pattern/values/…`). `symptoms[]` (codes
-  only) are consequences of the entry — fix the entry, not the symptoms.
+  only) follow from the entry — fix the entry.
 - **One remedy.** `message` says what to do in the fields of your spec,
-  `remediation.primary` is the action — `apply_patch`, `shorten_text`
+  `remediation.primary` is the action: `apply_patch`, `shorten_text`
   (`max_chars` / `max_words`), `reduce_items` (`max_items`, `min_items`),
   `split_slide` (`max_rows`, `row`), `replace_value` (`did_you_mean`,
   `available`, `expected_shape`, `example`), `add_detail_or_merge` (`hint`;
   `SLIDE_UNDERUSED` / `SPARSE_FILL` / `SPARSE_SINGLE_ROW_FLOW`, render's
-  `recommended_edit`) — and
-  `next_tool_call` the patch.
-  `patch_verified: true`: the server applied that patch and re-validated —
-  the finding is gone and nothing new blocks; send it unchanged. A patch
+  `recommended_edit`) — and `next_tool_call` the patch.
+  `patch_verified: true`: the server applied that patch and re-validated:
+  the finding is gone, nothing new blocks; send it unchanged. A patch
   without the flag holds an `<instruction>` value: write your own words
-  within the budget. An over-full slide's message ends `— verified fix:
-  removing /slides/7/options/0/detail … clears this` (least loss first: a
-  line, a list's detail lines, an entry, the layout switch; never a required
-  takeaway); a label the layout
-  writes ("RECOMMENDED") is never yours to shorten — cut what the slide
-  holds. `describe_finding` is offered only on a blocker with no remedy.
+  within budget. An over-full slide's message ends `— verified fix:
+  removing /slides/7/options/0/detail … clears this` (least loss first, never
+  a required takeaway); a label the layout writes ("RECOMMENDED") is
+  never yours to shorten — cut what the slide holds. `describe_finding` is offered only on a blocker with no remedy.
 - `SEMANTIC_PATTERN_DEGRADED` is reported per over-budget item
   (`params.max_chars`; `from` = the pattern whose budget was missed) and is
   an `error` when the fallback does not fit either. `SEMANTIC_UNKNOWN_KIND` /
@@ -52,22 +48,23 @@ message is that number, "slide index N" is 0-based). Ignore `debug`.
   `max_problem_slides_pct`; none blocks alone, a deck of them fails the
   gate. `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md →
   Placement.
+  `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id` leaves a tiny content
+  area): `swap_layout` to `blank-title`. `LAYOUT_DEPRECATED` (info).
   `TEXT_WRAPS_NARROW`: a paragraph wraps to 5+ lines of ≤3 words — cut each
-  box to `max_words`, or keep at most `max_boxes` boxes on the row; `paths`
-  lists the box behind each hit. `SIBLING_SIZE_MISMATCH`:
-  peer labels at two sizes (`cells[].written_pt` is the file's,
-  `rendered_pt` a renderer's) — shorten the longest or use fewer columns.
+  box to `max_words`, or keep at most `max_boxes` per row; `paths` lists them.
+  `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt` the file's, `rendered_pt`
+  a renderer's) — shorten the longest or use fewer columns.
 
 ## Raw-deck findings
 
-Each finding has `{path, code, severity, action, fix}`;
-`fix` has `kind` and `params`. `path` is a JSON Pointer that resolves in the
+Each finding has `{path, code, severity, action, fix}`; `fix` has
+`kind` and `params`. `path` is a JSON Pointer that resolves in the
 deck you sent (`/template`, `/slides/1/content/1/table_value/rows/0/2/conditional/rule`,
 `/defaults/table_style/style_id` for a default a table adopted,
 `/slides/1/base/…` in a `split_slide`, `/structure/sections/0/slides/2/…`); a
-field to add is named by the pointer it will have. `slide_number` is the
-rendered slide (1-based); a tool's `slide_index` is `slide_number - 1`.
-Ignore `debug`. The envelope has `ok` plus an ordered `findings[]`. Work
+field to add is named by its future pointer. `slide_number` is the
+rendered slide, 1-based; a tool's `slide_index` = `slide_number - 1`.
+The envelope: `ok` plus ordered `findings[]`. Work
 top-down: severity descending, then slide, then code; deck-level first.
 A pattern text-budget warning (`BODY_TOO_LONG`, `HEADLINE_TOO_LONG`,
 `TEXT_EXCEEDS_SHAPE`) that names one value has that value's pointer as

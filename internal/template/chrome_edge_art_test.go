@@ -78,3 +78,29 @@ func TestChromeFrameSourceZoneClearance(t *testing.T) {
 		}
 	}
 }
+
+// TestChromeFrameSideAndBottomTitle pins go-slide-creator-73zsf: the frame
+// keeps clear of a bottom-band or side-column title instead of treating it as
+// a band across the top.
+func TestChromeFrameSideAndBottomTitle(t *testing.T) {
+	const w, h = 12192000, 6858000
+	mk := func(b types.BoundingBox) *types.LayoutMetadata {
+		return &types.LayoutMetadata{ID: "t", Placeholders: []types.PlaceholderInfo{{Type: types.PlaceholderTitle, Bounds: b}}}
+	}
+	ref := edgeArtLayout()
+	bottom := ResolveChromeFrame(mk(types.BoundingBox{X: 600000, Y: 5200000, Width: 7000000, Height: 700000}), ref, w, h, false, false)
+	if bottom.Content.Bottom() > 5200000 {
+		t.Errorf("bottom title: content bottom %d overlaps the title at 5200000", bottom.Content.Bottom())
+	}
+	if bottom.Content.Y > h/10 {
+		t.Errorf("bottom title: content top %d, want near the slide top", bottom.Content.Y)
+	}
+	left := ResolveChromeFrame(mk(types.BoundingBox{X: 400000, Y: 400000, Width: 3000000, Height: 5000000}), ref, w, h, false, false)
+	if left.Content.X < 3400000 || left.Content.Y > h/10 {
+		t.Errorf("left side title: content %+v must clear x=3400000 and start near the top", left.Content)
+	}
+	right := ResolveChromeFrame(mk(types.BoundingBox{X: w - 3400000, Y: 400000, Width: 3000000, Height: 5000000}), ref, w, h, false, false)
+	if right.Content.X+right.Content.CX > w-3400000 || right.Content.Y > h/10 {
+		t.Errorf("right side title: content %+v must stop before x=%d and start near the top", right.Content, w-3400000)
+	}
+}

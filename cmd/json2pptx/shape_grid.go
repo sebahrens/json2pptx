@@ -285,7 +285,7 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 	titleBottom := content.Y
 	footerTop, _ := gridFooterTop(layout, sh)
 	for _, ph := range layout.Placeholders {
-		if ph.Type == types.PlaceholderTitle {
+		if ph.Type == types.PlaceholderTitle && template.ClassifyTitle(ph.Bounds, sw, sh) == template.TitleEdgeTop {
 			titleBottom = ph.Bounds.Y + ph.Bounds.Height
 		}
 	}
@@ -298,8 +298,50 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 		SlideWidth:  sw,
 		SlideHeight: sh,
 	}
+	reserveTitleEdgeGridZone(layout, &zone)
 	reserveDisclosureGridZone(layout, &zone)
 	return zone
+}
+
+// titleEdgeHorizontal returns the symmetric left/right content edges around a
+// title placeholder: a band title (top or bottom) and a left column keep the
+// title's left edge and mirror it; a right-side column mirrors its right edge.
+func titleEdgeHorizontal(title types.BoundingBox, edge template.TitleEdge, sw int64) (left, right int64) {
+	if edge == template.TitleEdgeRight {
+		left = maxI64(sw-(title.X+title.Width), 0)
+		return left, min64(maxI64(title.X, left), sw)
+	}
+	left = title.X
+	right = sw - title.X // symmetric margin
+	if right < title.X+title.Width {
+		right = title.X + title.Width
+	}
+	return left, right
+}
+
+// reserveTitleEdgeGridZone keeps grid content clear of a title that is not a
+// band across the top (go-slide-creator-73zsf): a bottom-band title lowers
+// the footer line to the title's top edge, a side-column title narrows the
+// zone horizontally to the side of it. A top-band title is already covered by
+// TitleBottom.
+func reserveTitleEdgeGridZone(layout *types.LayoutMetadata, zone *shapegrid.ContentZone) {
+	title, edge, ok := template.LayoutTitle(layout, zone.SlideWidth, zone.SlideHeight)
+	if !ok || edge == template.TitleEdgeTop {
+		return
+	}
+	gap := zone.SlideHeight * 70 / 10000
+	switch edge {
+	case template.TitleEdgeBottom:
+		zone.FooterTop = min64(zone.FooterTop, title.Y)
+	case template.TitleEdgeLeft:
+		if l := title.X + title.Width + gap; l > zone.LeftMargin && l < zone.RightEdge {
+			zone.LeftMargin = l
+		}
+	case template.TitleEdgeRight:
+		if r := title.X - gap; r < zone.RightEdge && r > zone.LeftMargin {
+			zone.RightEdge = r
+		}
+	}
 }
 
 // pickBlankLayout tries the blank (with title) layout first, then blank-title.
@@ -356,18 +398,22 @@ func pickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideH
 		if sh <= 0 {
 			sh = shapegrid.DefaultSlideHeightEMU
 		}
-		rightEdge := sw - titleRect.X // symmetric margin
-		if rightEdge < titleRect.X+titleRect.CX {
-			rightEdge = titleRect.X + titleRect.CX
+		tBox := types.BoundingBox{X: titleRect.X, Y: titleRect.Y, Width: titleRect.CX, Height: titleRect.CY}
+		tEdge := template.ClassifyTitle(tBox, sw, sh)
+		leftEdge, rightEdge := titleEdgeHorizontal(tBox, tEdge, sw)
+		titleBottom := titleRect.Y + titleRect.CY
+		if tEdge != template.TitleEdgeTop {
+			titleBottom = sh * 290 / 10000
 		}
 		zone := &shapegrid.ContentZone{
-			TitleBottom: titleRect.Y + titleRect.CY,
+			TitleBottom: titleBottom,
 			FooterTop:   footerRect.Y,
-			LeftMargin:  titleRect.X,
+			LeftMargin:  leftEdge,
 			RightEdge:   rightEdge,
 			SlideWidth:  sw,
 			SlideHeight: sh,
 		}
+		reserveTitleEdgeGridZone(layout, zone)
 		reserveDisclosureGridZone(layout, zone)
 
 		return &virtualLayoutResult{
@@ -459,18 +505,23 @@ func titleOnlyContentZone(layout *types.LayoutMetadata, slideWidth, slideHeight 
 		return nil
 	}
 
-	rightEdge := sw - title.X // symmetric margin
-	if rightEdge < title.X+title.CX {
-		rightEdge = title.X + title.CX
+	tBox := types.BoundingBox{X: title.X, Y: title.Y, Width: title.CX, Height: title.CY}
+	tEdge := template.ClassifyTitle(tBox, sw, sh)
+	leftEdge, rightEdge := titleEdgeHorizontal(tBox, tEdge, sw)
+	titleBottom := title.Y + title.CY
+	if tEdge != template.TitleEdgeTop {
+		// A bottom or side title is not a band above the content.
+		titleBottom = sh * 290 / 10000
 	}
 	zone := &shapegrid.ContentZone{
-		TitleBottom: title.Y + title.CY,
+		TitleBottom: titleBottom,
 		FooterTop:   footerTop,
-		LeftMargin:  title.X,
+		LeftMargin:  leftEdge,
 		RightEdge:   rightEdge,
 		SlideWidth:  sw,
 		SlideHeight: sh,
 	}
+	reserveTitleEdgeGridZone(layout, zone)
 	reserveDisclosureGridZone(layout, zone)
 	return zone
 }

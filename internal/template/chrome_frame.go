@@ -234,8 +234,24 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	}
 
 	top := edgeMargin
-	if tb, ok := titleBottom(layout, h); ok {
+	if tb, ok := titleBottom(layout, w, h); ok {
 		top = tb + gap
+	}
+	// A side-column title reserves its column horizontally (the body column
+	// never overlaps it); a bottom-band title is reserved below the content
+	// further down (go-slide-creator-73zsf).
+	titleBox, titleEdge, hasTitle := LayoutTitle(layout, w, h)
+	if hasTitle {
+		switch titleEdge {
+		case TitleEdgeLeft:
+			if l := titleBox.X + titleBox.Width + gap; l > left && l < right {
+				left = l
+			}
+		case TitleEdgeRight:
+			if r := titleBox.X - gap; r < right && r > left {
+				right = r
+			}
+		}
 	}
 
 	footerLayout := layout
@@ -254,6 +270,9 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 		frame.FooterTop = h - edgeMargin
 	}
 
+	if hasTitle && titleEdge == TitleEdgeBottom {
+		bottom = min(bottom, titleBox.Y-gap)
+	}
 	top, bottom = reserveDisclosureChromeBand(layout, h, gap, top, bottom)
 	// The takeaway band keeps at least 12pt to the source line / footer below
 	// it and 16pt of air above it (go-slide-creator-7b5o6); the 0.7%-of-height
@@ -484,7 +503,7 @@ func titleColumnSpan(layout *types.LayoutMetadata, slideWidth, slideHeight int64
 	}
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
-		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 || ph.Bounds.Y >= slideHeight/2 {
+		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 || ClassifyTitle(ph.Bounds, slideWidth, slideHeight) != TitleEdgeTop {
 			continue
 		}
 		left := max(ph.Bounds.X, 0)
@@ -495,15 +514,59 @@ func titleColumnSpan(layout *types.LayoutMetadata, slideWidth, slideHeight int64
 	return 0, 0, false
 }
 
+// TitleEdge is where a layout's title placeholder sits relative to the body:
+// a band across the top (the common case), a band along the bottom, or a
+// column at the left or right side (go-slide-creator-73zsf).
+type TitleEdge int
+
+const (
+	TitleEdgeTop TitleEdge = iota
+	TitleEdgeBottom
+	TitleEdgeLeft
+	TitleEdgeRight
+)
+
+// ClassifyTitle classifies a title placeholder by its bounds. A title at
+// least half the slide tall and at most 60% as wide is a side column (left
+// or right of the slide centre); otherwise one starting in the lower half is
+// a bottom band, and everything else a top band.
+func ClassifyTitle(b types.BoundingBox, slideWidth, slideHeight int64) TitleEdge {
+	if b.Height*2 >= slideHeight && b.Width*100 <= slideWidth*60 {
+		if b.X+b.Width/2 < slideWidth/2 {
+			return TitleEdgeLeft
+		}
+		return TitleEdgeRight
+	}
+	if b.Y >= slideHeight/2 {
+		return TitleEdgeBottom
+	}
+	return TitleEdgeTop
+}
+
+// LayoutTitle returns the bounds and edge of the layout's first title
+// placeholder with a usable box.
+func LayoutTitle(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (types.BoundingBox, TitleEdge, bool) {
+	if layout == nil {
+		return types.BoundingBox{}, TitleEdgeTop, false
+	}
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ph.Bounds.Width > 0 {
+			return ph.Bounds, ClassifyTitle(ph.Bounds, slideWidth, slideHeight), true
+		}
+	}
+	return types.BoundingBox{}, TitleEdgeTop, false
+}
+
 // titleBottom returns the bottom edge of the layout's title placeholder when
-// the title lives in the upper half of the slide.
-func titleBottom(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
+// the title is a band across the top of the slide.
+func titleBottom(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (int64, bool) {
 	if layout == nil {
 		return 0, false
 	}
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
-		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ph.Bounds.Y < slideHeight/2 {
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ClassifyTitle(ph.Bounds, slideWidth, slideHeight) == TitleEdgeTop {
 			return ph.Bounds.Y + ph.Bounds.Height, true
 		}
 	}
