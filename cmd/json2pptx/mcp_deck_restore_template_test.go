@@ -26,7 +26,7 @@ func boundTemplate(t *testing.T, mc *mcpConfig, deckID string) string {
 }
 
 func TestRestoreBringsBackAnArgumentBoundTemplate(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpec(t, mc, map[string]any{"spec": restoreTemplateSpec, "template": "blue-corporate"})
 	if first.Template != "blue-corporate" || first.Revision != 1 {
 		t.Fatalf("first render: template=%q revision=%d", first.Template, first.Revision)
@@ -63,7 +63,7 @@ func TestRestoreBringsBackAnArgumentBoundTemplate(t *testing.T) {
 }
 
 func TestRestoreKeepsAMetaPinnedTemplate(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	pinned := strings.Replace(restoreTemplateSpec, `"meta":{`, `"meta":{"template":"blue-corporate",`, 1)
 	id := renderDeckSpec(t, mc, map[string]any{"spec": pinned}).DeckID
 	renderDeckSpec(t, mc, map[string]any{"deck_id": id, "patch": setMetaTemplate("modern-template")})
@@ -74,7 +74,7 @@ func TestRestoreKeepsAMetaPinnedTemplate(t *testing.T) {
 
 func TestRestoreTemplatePrecedence(t *testing.T) {
 	setup := func(t *testing.T) (*mcpConfig, string) {
-		mc := handleTestConfig(t)
+		mc := newTestMC(t, withDeckHandles())
 		id := renderDeckSpec(t, mc, map[string]any{"spec": restoreTemplateSpec, "template": "blue-corporate"}).DeckID
 		renderDeckSpec(t, mc, map[string]any{"deck_id": id, "patch": setMetaTemplate("modern-template")})
 		return mc, id
@@ -140,7 +140,7 @@ func TestRestoreBringsBackABYOTemplate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpecCall(t, mc, map[string]any{
 		"spec":          restoreTemplateSpec,
 		"template_path": "tests/quality/fixtures/portability/templates/portability-4x3.pptx",
