@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -144,7 +145,7 @@ func TestAnalysisFindingsPreserveSynthesisAfterNormalization(t *testing.T) {
 	defer reader.Close()
 	var base []types.LayoutMetadata
 	for _, layout := range analysis.Layouts {
-		if !containsCapability(layout.Tags, "two-column") && !containsCapability(layout.Tags, "blank-title") {
+		if !slices.Contains(layout.Tags, "two-column") && !slices.Contains(layout.Tags, "blank-title") {
 			base = append(base, layout)
 		}
 	}

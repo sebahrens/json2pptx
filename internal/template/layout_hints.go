@@ -2,7 +2,7 @@ package template
 
 import (
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
@@ -22,7 +22,7 @@ func validateLayoutHintsAgainstLayouts(metadata *types.TemplateMetadata, layouts
 			keys = append(keys, k)
 		}
 	}
-	sort.Strings(keys)
+	slices.Sort(keys)
 	fail := func(format string, args ...any) {
 		result.addError(diagnostics.CodeTemplateLayoutHintInvalid, fmt.Sprintf(format, args...))
 	}
@@ -108,7 +108,7 @@ func validateHintSlots(key string, hint types.LayoutHint, target []int, layouts 
 	for n := range hint.Slots {
 		names = append(names, n)
 	}
-	sort.Strings(names)
+	slices.Sort(names)
 	idxOwner := make(map[int]string)
 	for _, name := range names {
 		slot := hint.Slots[name]
@@ -214,7 +214,7 @@ func validateHintFamilies(metadata *types.TemplateMetadata, keys []string, targe
 			names = append(names, f)
 		}
 	}
-	sort.Strings(names)
+	slices.Sort(names)
 	for _, f := range names {
 		fail("layout family %q has no base layout (every member declares variant_of)", f)
 	}

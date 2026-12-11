@@ -2,7 +2,7 @@ package template
 
 import (
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 )
 
@@ -23,7 +23,7 @@ var identityClrMap = map[string]string{
 // identity mapping, naming the remapped attributes.
 func checkMasterColorMap(reader *Reader) []ConformanceCheck {
 	masters, _ := reader.ListFiles("ppt/slideMasters/slideMaster*.xml")
-	sort.Strings(masters)
+	slices.Sort(masters)
 	var offenders []string
 	for _, master := range masters {
 		data, err := reader.ReadFile(master)
@@ -41,7 +41,7 @@ func checkMasterColorMap(reader *Reader) []ConformanceCheck {
 			}
 		}
 		if len(diffs) > 0 {
-			sort.Strings(diffs)
+			slices.Sort(diffs)
 			offenders = append(offenders, fmt.Sprintf("%s (%s)", master, strings.Join(diffs, ", ")))
 		}
 	}

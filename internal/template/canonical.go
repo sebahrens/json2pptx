@@ -1,6 +1,7 @@
 package template
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -255,7 +256,7 @@ func DerivableLayouts(layouts []types.LayoutMetadata) []DerivableLayout {
 		switch results[i].Name {
 		case "two-content", "comparison":
 			for _, layout := range layouts {
-				if hasTag(layout.Tags, "two-column") || layout.ID == "content-2-50-50" {
+				if slices.Contains(layout.Tags, "two-column") || layout.ID == "content-2-50-50" {
 					results[i].AddressableAs = "two-column"
 					results[i].RequestVia = "layout_id"
 					break
@@ -263,14 +264,14 @@ func DerivableLayouts(layouts []types.LayoutMetadata) []DerivableLayout {
 			}
 		case "full-image":
 			for _, layout := range layouts {
-				if hasTag(layout.Tags, "full-image") {
+				if slices.Contains(layout.Tags, "full-image") {
 					results[i].AddressableAs = layout.ID
 					break
 				}
 			}
 		case "blank-title":
 			for _, layout := range layouts {
-				if hasTag(layout.Tags, "blank-title") {
+				if slices.Contains(layout.Tags, "blank-title") {
 					results[i].AddressableAs = "blank-title"
 					results[i].RequestVia = "layout_id"
 					break
@@ -330,13 +331,4 @@ func derivableBlankTitle(c layoutCapabilities) DerivableLayout {
 // the grid-base prerequisite.
 func gridPattern(name string, ready bool, missing []string) DerivableLayout {
 	return DerivableLayout{Name: name, Ready: ready, Missing: missing, RequestVia: "shape_grid_or_pattern"}
-}
-
-func hasTag(tags []string, wanted string) bool {
-	for _, tag := range tags {
-		if tag == wanted {
-			return true
-		}
-	}
-	return false
 }

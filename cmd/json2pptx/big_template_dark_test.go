@@ -23,10 +23,6 @@ func TestBigTemplateDarkLayoutsKeepTextReadable(t *testing.T) {
 	}
 	for i, k := range keys {
 		t.Run(k, func(t *testing.T) {
-			if k == "title-only-bleed" {
-				bigtemplate.KnownDefect(t, "va9e0", swapped[i], "the dk2 title sits on a full-slide dk2 rectangle (ratio 1.0) and is neither swapped nor reported")
-				return
-			}
 			if !swapped[i] {
 				t.Errorf("slide %d (%s): the dark-canvas title was not contrast-fixed; swaps %+v", i+1, k, res.GenResult.ContrastSwaps)
 			}

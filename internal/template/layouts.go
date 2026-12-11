@@ -1,17 +1,13 @@
 package template
 
 import (
-	"archive/zip"
 	"encoding/xml"
 	"fmt"
-	"io"
 	"log/slog"
-	"path/filepath"
 	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
-	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
 // ParseLayouts extracts layout metadata from a PPTX template.
@@ -367,32 +363,6 @@ func determinePlaceholderType(phType string) types.PlaceholderType {
 	}
 }
 
-// extractBounds extracts bounding box from shape properties.
-// layoutName and shapeIndex are used for logging when transform data is missing.
-func extractBounds(props shapePropertiesXML, layoutName string, shapeIndex int) types.BoundingBox {
-	if props.Transform == nil {
-		slog.Warn("placeholder missing transform",
-			"layout", layoutName,
-			"shape_index", shapeIndex,
-			"needs_master_resolution", true)
-		return types.BoundingBox{}
-	}
-
-	bounds := types.BoundingBox{}
-
-	if props.Transform.Offset != nil {
-		bounds.X = props.Transform.Offset.X
-		bounds.Y = props.Transform.Offset.Y
-	}
-
-	if props.Transform.Extents != nil {
-		bounds.Width = props.Transform.Extents.CX
-		bounds.Height = props.Transform.Extents.CY
-	}
-
-	return bounds
-}
-
 // estimateMaxChars estimates character capacity based on placeholder dimensions
 // and the resolved font size (hundredths of a point; 0 means "unknown").
 //
@@ -498,91 +468,6 @@ func estimateCapacity(placeholders []types.PlaceholderInfo) types.CapacityEstima
 	return capacity
 }
 
-// ExtractPlaceholderBoundsFromZip parses placeholder bounds from layout files in a zip archive.
-// Returns a map of layoutID -> placeholderID -> BoundingBox (in EMUs).
-// This is a lightweight version of ParseLayouts for use cases that only need placeholder bounds,
-// such as pre-rendering charts at the correct size before full slide processing.
-//
-// Unlike ParseLayouts, this does NOT resolve bounds from master slides. It only extracts bounds
-// that are explicitly defined in the layout XML. For placeholders that inherit from master slides,
-// the bounds will be zero. This is acceptable for pre-rendering because:
-// 1. Most layouts have explicit bounds for content placeholders
-// 2. Charts can still fall back to default dimensions if bounds are zero
-func ExtractPlaceholderBoundsFromZip(zipReader *zip.Reader) map[string]map[string]types.BoundingBox {
-	result := make(map[string]map[string]types.BoundingBox)
-
-	// Find all layout files
-	for _, f := range zipReader.File {
-		matched, _ := filepath.Match("ppt/slideLayouts/slideLayout*.xml", f.Name)
-		if !matched {
-			continue
-		}
-
-		// Extract layout ID (e.g., "slideLayout1" from "ppt/slideLayouts/slideLayout1.xml")
-		layoutID := extractLayoutID(f.Name)
-
-		// Parse the layout file
-		bounds, err := parseLayoutBounds(f)
-		if err != nil {
-			slog.Debug("failed to parse layout bounds",
-				slog.String("file", f.Name),
-				slog.String("error", err.Error()),
-			)
-			continue
-		}
-
-		result[layoutID] = bounds
-	}
-
-	return result
-}
-
-// parseLayoutBounds parses a single layout file and extracts placeholder bounds.
-// Returns a map of placeholderID -> BoundingBox.
-func parseLayoutBounds(f *zip.File) (map[string]types.BoundingBox, error) {
-	rc, err := f.Open()
-	if err != nil {
-		return nil, fmt.Errorf("failed to open: %w", err)
-	}
-	defer func() { _ = rc.Close() }()
-
-	data, err := io.ReadAll(io.LimitReader(rc, utils.MaxZipEntrySize))
-	if err != nil {
-		return nil, fmt.Errorf("failed to read: %w", err)
-	}
-
-	var xmlLayout slideLayoutXML
-	if err := xml.Unmarshal(data, &xmlLayout); err != nil {
-		return nil, fmt.Errorf("failed to parse: %w", err)
-	}
-
-	bounds := make(map[string]types.BoundingBox)
-	for _, shape := range xmlLayout.CommonSlideData.ShapeTree.Shapes {
-		// Skip shapes without placeholder properties
-		if shape.NonVisualProperties.Placeholder == nil {
-			continue
-		}
-
-		// Get placeholder ID from shape name
-		placeholderID := shape.NonVisualProperties.ConnectionNonVisual.Name
-		if placeholderID == "" {
-			continue
-		}
-
-		// Extract bounds from transform
-		if shape.ShapeProperties.Transform != nil {
-			bounds[placeholderID] = types.BoundingBox{
-				X:      shape.ShapeProperties.Transform.Offset.X,
-				Y:      shape.ShapeProperties.Transform.Offset.Y,
-				Width:  shape.ShapeProperties.Transform.Extents.CX,
-				Height: shape.ShapeProperties.Transform.Extents.CY,
-			}
-		}
-	}
-
-	return bounds, nil
-}
-
 // XML structure definitions for parsing PPTX slide layouts
 
 type slideLayoutXML struct {
@@ -607,13 +492,22 @@ type shapeXML struct {
 	TextBody            *textBodyXML           `xml:"txBody"`
 }
 
-// textBodyXML represents the text body of a shape with list styles for font extraction.
+// textBodyXML represents the text body of a shape: body properties and the
+// list styles used for font and paragraph extraction.
 type textBodyXML struct {
-	BodyPr *struct {
-		Anchor string `xml:"anchor,attr"`
-		LIns   string `xml:"lIns,attr"`
-	} `xml:"bodyPr"`
+	BodyPr    *bodyPrXML    `xml:"bodyPr"`
 	ListStyle *listStyleXML `xml:"lstStyle"`
+}
+
+// bodyPrXML carries the text-body attributes the template analysis reads. The
+// insets stay strings (see xmlInt64Attr) so a malformed value never fails a
+// whole layout parse.
+type bodyPrXML struct {
+	Anchor string `xml:"anchor,attr"`
+	LIns   string `xml:"lIns,attr"`
+	TIns   string `xml:"tIns,attr"`
+	RIns   string `xml:"rIns,attr"`
+	BIns   string `xml:"bIns,attr"`
 }
 
 // listStyleXML represents list style with level paragraph properties.
@@ -645,10 +539,28 @@ func (l *listStyleXML) level(level int) *levelParagraphPropsXML {
 }
 
 // levelParagraphPropsXML represents level paragraph properties with default run properties.
-// Defined here for use by both layouts.go and font_resolver.go.
+// Shared by layout parsing, style extraction and master font resolution.
 type levelParagraphPropsXML struct {
-	LnSpc  *spacingXML         `xml:"lnSpc"`
-	DefRPr *defaultRunPropsXML `xml:"defRPr"`
+	MarL    string              `xml:"marL,attr"`
+	Indent  string              `xml:"indent,attr"`
+	LnSpc   *spacingXML         `xml:"lnSpc"`
+	SpcBef  *spacingXML         `xml:"spcBef"`
+	SpcAft  *spacingXML         `xml:"spcAft"`
+	BuNone  *struct{}           `xml:"buNone"`
+	BuChar  *buCharXML          `xml:"buChar"`
+	BuClr   *solidFillXML       `xml:"buClr"`
+	BuSzPct *percentValXML      `xml:"buSzPct"`
+	DefRPr  *defaultRunPropsXML `xml:"defRPr"`
+}
+
+// buCharXML is a bullet character.
+type buCharXML struct {
+	Char string `xml:"char,attr"`
+}
+
+// percentValXML is an element carrying one thousandths-of-a-percent val.
+type percentValXML struct {
+	Val int `xml:"val,attr"`
 }
 
 // defaultRunPropsXML represents default run properties with font attributes.
@@ -656,6 +568,7 @@ type defaultRunPropsXML struct {
 	Size      int           `xml:"sz,attr"`
 	Cap       string        `xml:"cap,attr"`
 	Bold      string        `xml:"b,attr"`
+	Italic    string        `xml:"i,attr"`
 	Spc       string        `xml:"spc,attr"`
 	Latin     *latinFontXML `xml:"latin"`
 	SolidFill *solidFillXML `xml:"solidFill"`
@@ -715,6 +628,10 @@ type gradientStopXML struct {
 }
 
 type transformXML struct {
+	// Rot (60000ths of a degree), FlipH and FlipV are read from slide masters.
+	Rot     int64       `xml:"rot,attr"`
+	FlipH   bool        `xml:"flipH,attr"`
+	FlipV   bool        `xml:"flipV,attr"`
 	Offset  *offsetXML  `xml:"off"`
 	Extents *extentsXML `xml:"ext"`
 }
@@ -727,4 +644,13 @@ type offsetXML struct {
 type extentsXML struct {
 	CX int64 `xml:"cx,attr"`
 	CY int64 `xml:"cy,attr"`
+}
+
+// xmlInt64Attr parses an integer attribute, reading a malformed or empty one as 0.
+func xmlInt64Attr(v string) int64 {
+	n, err := strconv.ParseInt(strings.TrimSpace(v), 10, 64)
+	if err != nil {
+		return 0
+	}
+	return n
 }

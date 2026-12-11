@@ -76,7 +76,7 @@ func ExtractPlaceholderStyle(reader *Reader, layoutIdx int, placeholderType type
 		return nil, fmt.Errorf("failed to read layout file %s: %w", layoutFile, err)
 	}
 
-	var layout slideLayoutStyleXML
+	var layout slideLayoutXML
 	if err := xml.Unmarshal(data, &layout); err != nil {
 		return nil, fmt.Errorf("failed to parse layout XML: %w", err)
 	}
@@ -97,26 +97,6 @@ func ExtractPlaceholderStyle(reader *Reader, layoutIdx int, placeholderType type
 	}
 
 	return nil, fmt.Errorf("placeholder type %s not found in layout %d", placeholderType, layoutIdx)
-}
-
-// ExtractContentAreaBounds extracts the content placeholder bounds from a content layout.
-// This returns the position and size of the body/content placeholder.
-func ExtractContentAreaBounds(reader *Reader, contentLayoutIdx int) (*ContentAreaBounds, error) {
-	style, err := ExtractPlaceholderStyle(reader, contentLayoutIdx, types.PlaceholderBody)
-	if err != nil {
-		// Try PlaceholderContent if PlaceholderBody not found
-		style, err = ExtractPlaceholderStyle(reader, contentLayoutIdx, types.PlaceholderContent)
-		if err != nil {
-			return nil, fmt.Errorf("no body or content placeholder found: %w", err)
-		}
-	}
-
-	return &ContentAreaBounds{
-		X:      style.Bounds.X,
-		Y:      style.Bounds.Y,
-		Width:  style.Bounds.Width,
-		Height: style.Bounds.Height,
-	}, nil
 }
 
 // ExtractContentAreaBoundsFromLayouts finds and extracts content area bounds
@@ -144,7 +124,7 @@ func ExtractContentAreaBoundsFromLayouts(layouts []types.LayoutMetadata, content
 }
 
 // extractStyleFromShape extracts placeholder style from a shape XML element.
-func extractStyleFromShape(shape *shapeStyleXML, reader *Reader, layoutID string) *PlaceholderStyle {
+func extractStyleFromShape(shape *shapeXML, reader *Reader, layoutID string) *PlaceholderStyle {
 	style := &PlaceholderStyle{
 		FillType: "none",
 	}
@@ -162,12 +142,12 @@ func extractStyleFromShape(shape *shapeStyleXML, reader *Reader, layoutID string
 	}
 
 	// Extract body properties (margins)
-	if shape.TextBody != nil && shape.TextBody.BodyProperties != nil {
-		bp := shape.TextBody.BodyProperties
-		style.MarginLeft = bp.LeftInset
-		style.MarginRight = bp.RightInset
-		style.MarginTop = bp.TopInset
-		style.MarginBottom = bp.BottomInset
+	if shape.TextBody != nil && shape.TextBody.BodyPr != nil {
+		bp := shape.TextBody.BodyPr
+		style.MarginLeft = xmlInt64Attr(bp.LIns)
+		style.MarginRight = xmlInt64Attr(bp.RIns)
+		style.MarginTop = xmlInt64Attr(bp.TIns)
+		style.MarginBottom = xmlInt64Attr(bp.BIns)
 	}
 
 	// Extract text style from lstStyle if present
@@ -186,9 +166,7 @@ func extractStyleFromShape(shape *shapeStyleXML, reader *Reader, layoutID string
 			phType = determinePlaceholderType(shape.NonVisualProperties.Placeholder.Type)
 		}
 
-		// Create a shapeXML wrapper for the font resolver
-		shapeXML := convertToShapeXML(shape)
-		if fontStyle := fontResolver.ResolvePlaceholderFonts(shapeXML, phType, masterFonts); fontStyle != nil {
+		if fontStyle := fontResolver.ResolvePlaceholderFonts(shape, phType, masterFonts); fontStyle != nil {
 			if style.FontFamily == "" {
 				style.FontFamily = fontStyle.FontFamily
 			}
@@ -205,7 +183,7 @@ func extractStyleFromShape(shape *shapeStyleXML, reader *Reader, layoutID string
 }
 
 // extractListStyle extracts text styling from list style properties.
-func extractListStyle(lstStyle *listStyleStyleXML, style *PlaceholderStyle) {
+func extractListStyle(lstStyle *listStyleXML, style *PlaceholderStyle) {
 	if lstStyle == nil || lstStyle.Lvl1pPr == nil {
 		return
 	}
@@ -213,41 +191,41 @@ func extractListStyle(lstStyle *listStyleStyleXML, style *PlaceholderStyle) {
 	lvl1 := lstStyle.Lvl1pPr
 
 	// Extract paragraph margins
-	style.BulletMarginL = lvl1.MarginLeft
-	style.BulletIndent = lvl1.Indent
+	style.BulletMarginL = xmlInt64Attr(lvl1.MarL)
+	style.BulletIndent = xmlInt64Attr(lvl1.Indent)
 
 	// Extract spacing
-	if lvl1.SpaceBefore != nil && lvl1.SpaceBefore.SpacePoints != nil {
-		style.SpaceBefore = int64(lvl1.SpaceBefore.SpacePoints.Val) * 12700 // centipoints to EMU
+	if lvl1.SpcBef != nil && lvl1.SpcBef.SpcPts != nil {
+		style.SpaceBefore = int64(lvl1.SpcBef.SpcPts.Val) * 12700 // centipoints to EMU
 	}
-	if lvl1.SpaceAfter != nil && lvl1.SpaceAfter.SpacePoints != nil {
-		style.SpaceAfter = int64(lvl1.SpaceAfter.SpacePoints.Val) * 12700
+	if lvl1.SpcAft != nil && lvl1.SpcAft.SpcPts != nil {
+		style.SpaceAfter = int64(lvl1.SpcAft.SpcPts.Val) * 12700
 	}
-	if lvl1.LineSpacing != nil && lvl1.LineSpacing.SpacePercent != nil {
-		style.LineSpacing = lvl1.LineSpacing.SpacePercent.Val / 1000 // convert from thousandths
+	if lvl1.LnSpc != nil && lvl1.LnSpc.SpcPct != nil {
+		style.LineSpacing = lvl1.LnSpc.SpcPct.Val / 1000 // convert from thousandths
 	}
 
 	// Extract bullet properties
-	if lvl1.BulletChar != nil {
-		style.BulletChar = lvl1.BulletChar.Char
+	if lvl1.BuChar != nil {
+		style.BulletChar = lvl1.BuChar.Char
 	}
-	if lvl1.BulletColor != nil {
-		if lvl1.BulletColor.SRGBColor != nil {
-			style.BulletColor = normalizeColorHex(lvl1.BulletColor.SRGBColor.Val)
-		} else if lvl1.BulletColor.SchemeColor != nil {
-			style.BulletColor = lvl1.BulletColor.SchemeColor.Val
+	if lvl1.BuClr != nil {
+		if lvl1.BuClr.SRGBColor != nil {
+			style.BulletColor = normalizeColorHex(lvl1.BuClr.SRGBColor.Val)
+		} else if lvl1.BuClr.SchemeColor != nil {
+			style.BulletColor = lvl1.BuClr.SchemeColor.Val
 		}
 	}
-	if lvl1.BulletSizePercent != nil {
-		style.BulletSize = lvl1.BulletSizePercent.Val / 1000
+	if lvl1.BuSzPct != nil {
+		style.BulletSize = lvl1.BuSzPct.Val / 1000
 	}
 
 	// Extract default run properties (font)
 	if lvl1.DefRPr != nil {
 		defRPr := lvl1.DefRPr
 		style.FontSize = defRPr.Size
-		style.FontBold = defRPr.Bold
-		style.FontItalic = defRPr.Italic
+		style.FontBold = xmlBoolAttr(defRPr.Bold)
+		style.FontItalic = xmlBoolAttr(defRPr.Italic)
 
 		if defRPr.Latin != nil {
 			style.FontFamily = defRPr.Latin.Typeface
@@ -260,78 +238,6 @@ func extractListStyle(lstStyle *listStyleStyleXML, style *PlaceholderStyle) {
 			}
 		}
 	}
-}
-
-// convertToShapeXML converts shapeStyleXML to shapeXML for font resolver compatibility.
-func convertToShapeXML(shape *shapeStyleXML) *shapeXML {
-	result := &shapeXML{
-		NonVisualProperties: nonVisualPropertiesXML{
-			ConnectionNonVisual: connectionNonVisualXML{
-				Name: shape.NonVisualProperties.ConnectionNonVisual.Name,
-			},
-		},
-	}
-
-	if shape.NonVisualProperties.Placeholder != nil {
-		ph := shape.NonVisualProperties.Placeholder
-		result.NonVisualProperties.Placeholder = &placeholderXML{
-			Type:  ph.Type,
-			Index: ph.Index,
-		}
-	}
-
-	if shape.ShapeProperties.Transform != nil {
-		result.ShapeProperties.Transform = &transformXML{}
-		if shape.ShapeProperties.Transform.Offset != nil {
-			result.ShapeProperties.Transform.Offset = &offsetXML{
-				X: shape.ShapeProperties.Transform.Offset.X,
-				Y: shape.ShapeProperties.Transform.Offset.Y,
-			}
-		}
-		if shape.ShapeProperties.Transform.Extents != nil {
-			result.ShapeProperties.Transform.Extents = &extentsXML{
-				CX: shape.ShapeProperties.Transform.Extents.CX,
-				CY: shape.ShapeProperties.Transform.Extents.CY,
-			}
-		}
-	}
-
-	// Convert lstStyle for font extraction
-	if shape.TextBody != nil && shape.TextBody.ListStyle != nil {
-		lstStyle := shape.TextBody.ListStyle
-		if lstStyle.Lvl1pPr != nil && lstStyle.Lvl1pPr.DefRPr != nil {
-			defRPr := lstStyle.Lvl1pPr.DefRPr
-			result.TextBody = &textBodyXML{
-				ListStyle: &listStyleXML{
-					Lvl1pPr: &levelParagraphPropsXML{
-						DefRPr: &defaultRunPropsXML{
-							Size: defRPr.Size,
-						},
-					},
-				},
-			}
-			if defRPr.Latin != nil {
-				result.TextBody.ListStyle.Lvl1pPr.DefRPr.Latin = &latinFontXML{
-					Typeface: defRPr.Latin.Typeface,
-				}
-			}
-			if defRPr.SolidFill != nil {
-				result.TextBody.ListStyle.Lvl1pPr.DefRPr.SolidFill = &solidFillXML{}
-				if defRPr.SolidFill.SRGBColor != nil {
-					result.TextBody.ListStyle.Lvl1pPr.DefRPr.SolidFill.SRGBColor = &srgbColorXML{
-						Val: defRPr.SolidFill.SRGBColor.Val,
-					}
-				}
-				if defRPr.SolidFill.SchemeColor != nil {
-					result.TextBody.ListStyle.Lvl1pPr.DefRPr.SolidFill.SchemeColor = &schemeColorXML{
-						Val: defRPr.SolidFill.SchemeColor.Val,
-					}
-				}
-			}
-		}
-	}
-
-	return result
 }
 
 // tableStyleIndex provides lazy, cached lookup of table style GUIDs declared in
@@ -348,15 +254,6 @@ type tableStyleIndex struct {
 // No parsing occurs until lookup is called.
 func newTableStyleIndex(r *Reader) *tableStyleIndex {
 	return &tableStyleIndex{reader: r}
-}
-
-// lookup returns the human-readable style name for a GUID such as
-// "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}".  If the GUID is not declared in
-// the template (or the XML is missing/malformed), ok is false.
-func (idx *tableStyleIndex) lookup(id string) (name string, ok bool) {
-	id = idx.canonicalID(id)
-	name, ok = idx.styles[id]
-	return
 }
 
 func (idx *tableStyleIndex) hasDefinition(id string) bool {
@@ -455,139 +352,4 @@ type tblStyleXML struct {
 	StyleID   string `xml:"styleId,attr"`
 	StyleName string `xml:"styleName,attr"`
 	InnerXML  string `xml:",innerxml"`
-}
-
-// XML structure definitions for style extraction (more detailed than layout parsing)
-
-type slideLayoutStyleXML struct {
-	XMLName         xml.Name                `xml:"sldLayout"`
-	CommonSlideData commonSlideDataStyleXML `xml:"cSld"`
-}
-
-type commonSlideDataStyleXML struct {
-	Name      string            `xml:"name,attr"`
-	ShapeTree shapeTreeStyleXML `xml:"spTree"`
-}
-
-type shapeTreeStyleXML struct {
-	Shapes []shapeStyleXML `xml:"sp"`
-}
-
-type shapeStyleXML struct {
-	NonVisualProperties nvSpPrStyleXML  `xml:"nvSpPr"`
-	ShapeProperties     spPrStyleXML    `xml:"spPr"`
-	TextBody            *txBodyStyleXML `xml:"txBody"`
-}
-
-type nvSpPrStyleXML struct {
-	ConnectionNonVisual cNvPrStyleXML `xml:"cNvPr"`
-	Placeholder         *phStyleXML   `xml:"nvPr>ph"`
-}
-
-type cNvPrStyleXML struct {
-	Name string `xml:"name,attr"`
-}
-
-type phStyleXML struct {
-	Type  string `xml:"type,attr"`
-	Index *int   `xml:"idx,attr"`
-}
-
-type spPrStyleXML struct {
-	Transform *xfrmStyleXML `xml:"xfrm"`
-}
-
-type xfrmStyleXML struct {
-	Offset  *offStyleXML `xml:"off"`
-	Extents *extStyleXML `xml:"ext"`
-}
-
-type offStyleXML struct {
-	X int64 `xml:"x,attr"`
-	Y int64 `xml:"y,attr"`
-}
-
-type extStyleXML struct {
-	CX int64 `xml:"cx,attr"`
-	CY int64 `xml:"cy,attr"`
-}
-
-type txBodyStyleXML struct {
-	BodyProperties *bodyPrStyleXML    `xml:"bodyPr"`
-	ListStyle      *listStyleStyleXML `xml:"lstStyle"`
-}
-
-type bodyPrStyleXML struct {
-	LeftInset   int64 `xml:"lIns,attr"`
-	TopInset    int64 `xml:"tIns,attr"`
-	RightInset  int64 `xml:"rIns,attr"`
-	BottomInset int64 `xml:"bIns,attr"`
-}
-
-type listStyleStyleXML struct {
-	Lvl1pPr *lvlPPrStyleXML `xml:"lvl1pPr"`
-}
-
-type lvlPPrStyleXML struct {
-	MarginLeft        int64            `xml:"marL,attr"`
-	Indent            int64            `xml:"indent,attr"`
-	SpaceBefore       *spcStyleXML     `xml:"spcBef"`
-	SpaceAfter        *spcStyleXML     `xml:"spcAft"`
-	LineSpacing       *spcStyleXML     `xml:"lnSpc"`
-	BulletNone        *struct{}        `xml:"buNone"`
-	BulletChar        *buCharStyleXML  `xml:"buChar"`
-	BulletColor       *buClrStyleXML   `xml:"buClr"`
-	BulletSizePercent *buSzPctStyleXML `xml:"buSzPct"`
-	DefRPr            *defRPrStyleXML  `xml:"defRPr"`
-}
-
-type spcStyleXML struct {
-	SpacePoints  *spcPtsStyleXML `xml:"spcPts"`
-	SpacePercent *spcPctStyleXML `xml:"spcPct"`
-}
-
-type spcPtsStyleXML struct {
-	Val int `xml:"val,attr"`
-}
-
-type spcPctStyleXML struct {
-	Val int `xml:"val,attr"`
-}
-
-type buCharStyleXML struct {
-	Char string `xml:"char,attr"`
-}
-
-type buClrStyleXML struct {
-	SRGBColor   *srgbClrStyleXML   `xml:"srgbClr"`
-	SchemeColor *schemeClrStyleXML `xml:"schemeClr"`
-}
-
-type srgbClrStyleXML struct {
-	Val string `xml:"val,attr"`
-}
-
-type schemeClrStyleXML struct {
-	Val string `xml:"val,attr"`
-}
-
-type buSzPctStyleXML struct {
-	Val int `xml:"val,attr"`
-}
-
-type defRPrStyleXML struct {
-	Size      int                `xml:"sz,attr"`
-	Bold      bool               `xml:"b,attr"`
-	Italic    bool               `xml:"i,attr"`
-	Latin     *latinFontStyleXML `xml:"latin"`
-	SolidFill *solidFillStyleXML `xml:"solidFill"`
-}
-
-type latinFontStyleXML struct {
-	Typeface string `xml:"typeface,attr"`
-}
-
-type solidFillStyleXML struct {
-	SRGBColor   *srgbClrStyleXML   `xml:"srgbClr"`
-	SchemeColor *schemeClrStyleXML `xml:"schemeClr"`
 }

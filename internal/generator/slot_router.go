@@ -2,7 +2,6 @@
 package generator
 
 import (
-	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -25,28 +24,7 @@ type SlotPopulationResult struct {
 // It excludes title, subtitle, date, footer, slide number, and header placeholders.
 // The result is sorted by placeholder index for consistent slot mapping.
 func FilterContentPlaceholders(placeholders []types.PlaceholderInfo) []types.PlaceholderInfo {
-	var content []types.PlaceholderInfo
-	for _, ph := range placeholders {
-		if types.IsDisclosurePlaceholder(ph) {
-			continue
-		}
-		// Include body and content placeholders
-		// Exclude: title, subtitle, date, footer, slide number, header, other
-		switch ph.Type {
-		case types.PlaceholderBody, types.PlaceholderContent:
-			content = append(content, ph)
-		case types.PlaceholderImage, types.PlaceholderChart, types.PlaceholderTable:
-			// Include visual placeholders as valid slot targets
-			content = append(content, ph)
-		}
-	}
-
-	// Sort by index to ensure consistent ordering
-	slices.SortFunc(content, func(a, b types.PlaceholderInfo) int {
-		return cmp.Compare(a.Index, b.Index)
-	})
-
-	return content
+	return types.ContentPlaceholders(placeholders)
 }
 
 // routeTypesSlotContent converts types.SlotContent to generator ContentItems.

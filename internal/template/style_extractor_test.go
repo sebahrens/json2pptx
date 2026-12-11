@@ -43,40 +43,6 @@ func TestExtractPlaceholderStyle_WithRealTemplate(t *testing.T) {
 		style.Bounds, style.FontFamily, style.FontSize, style.FontColor)
 }
 
-func TestExtractContentAreaBounds_WithRealTemplate(t *testing.T) {
-	templatePath := filepath.Join("testdata", "standard.pptx")
-
-	reader, err := OpenTemplate(templatePath)
-	if err != nil {
-		t.Fatalf("Failed to open template: %v", err)
-	}
-	defer func() { _ = reader.Close() }()
-
-	// Try multiple layout indices to find one with a body/content placeholder
-	var bounds *ContentAreaBounds
-	for i := 0; i < 5; i++ {
-		bounds, err = ExtractContentAreaBounds(reader, i)
-		if err == nil {
-			break
-		}
-	}
-
-	if bounds == nil {
-		t.Fatal("Could not find any content area bounds in first 5 layouts")
-	}
-
-	// Verify bounds are reasonable
-	if bounds.Width <= 0 {
-		t.Error("Expected positive width for content area")
-	}
-	if bounds.Height <= 0 {
-		t.Error("Expected positive height for content area")
-	}
-
-	t.Logf("Content area bounds: X=%d, Y=%d, Width=%d, Height=%d",
-		bounds.X, bounds.Y, bounds.Width, bounds.Height)
-}
-
 func TestExtractContentAreaBoundsFromLayouts(t *testing.T) {
 	layouts := []types.LayoutMetadata{
 		{
@@ -249,41 +215,21 @@ func TestExtractPlaceholderStyle_MissingPlaceholder(t *testing.T) {
 func TestExtractListStyle(t *testing.T) {
 	style := &PlaceholderStyle{}
 
-	// Create a list style with various properties
-	lstStyle := &listStyleStyleXML{
-		Lvl1pPr: &lvlPPrStyleXML{
-			MarginLeft: 457200,  // 0.5 inch
-			Indent:     -228600, // -0.25 inch (hanging indent)
-			SpaceBefore: &spcStyleXML{
-				SpacePoints: &spcPtsStyleXML{Val: 1000}, // 10 pt
-			},
-			SpaceAfter: &spcStyleXML{
-				SpacePoints: &spcPtsStyleXML{Val: 500}, // 5 pt
-			},
-			LineSpacing: &spcStyleXML{
-				SpacePercent: &spcPctStyleXML{Val: 150000}, // 150%
-			},
-			BulletChar: &buCharStyleXML{
-				Char: "•",
-			},
-			BulletSizePercent: &buSzPctStyleXML{
-				Val: 100000, // 100%
-			},
-			DefRPr: &defRPrStyleXML{
-				Size:   1800, // 18pt
-				Bold:   true,
-				Italic: false,
-				Latin: &latinFontStyleXML{
-					Typeface: "Arial",
-				},
-				SolidFill: &solidFillStyleXML{
-					SRGBColor: &srgbClrStyleXML{Val: "000000"},
-				},
-			},
-		},
+	// A list style with various properties
+	var lstStyle listStyleXML
+	if err := xml.Unmarshal([]byte(`<lstStyle xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+<lvl1pPr marL="457200" indent="-228600">
+<lnSpc><spcPct val="150000"/></lnSpc>
+<spcBef><spcPts val="1000"/></spcBef>
+<spcAft><spcPts val="500"/></spcAft>
+<buSzPct val="100000"/>
+<buChar char="&#8226;"/>
+<defRPr sz="1800" b="1" i="0"><solidFill><srgbClr val="000000"/></solidFill><latin typeface="Arial"/></defRPr>
+</lvl1pPr></lstStyle>`), &lstStyle); err != nil {
+		t.Fatal(err)
 	}
 
-	extractListStyle(lstStyle, style)
+	extractListStyle(&lstStyle, style)
 
 	// Verify extracted values
 	if style.BulletMarginL != 457200 {
@@ -516,15 +462,23 @@ func TestExtractListStyle_NilHandling(t *testing.T) {
 	// Should not panic and leave style unchanged
 
 	// Test with empty lstStyle
-	extractListStyle(&listStyleStyleXML{}, style)
+	extractListStyle(&listStyleXML{}, style)
 	// Should not panic and leave style unchanged
 
 	// Test with nil Lvl1pPr
-	extractListStyle(&listStyleStyleXML{Lvl1pPr: nil}, style)
+	extractListStyle(&listStyleXML{Lvl1pPr: nil}, style)
 	// Should not panic
 
 	// Verify style is unchanged
 	if style.FontSize != 0 {
 		t.Error("Expected FontSize to remain 0")
 	}
+}
+
+// lookup returns the declared style name for a GUID; test helper (production
+// reads the index through hasDefinition, all and declaredDefault).
+func (idx *tableStyleIndex) lookup(id string) (name string, ok bool) {
+	id = idx.canonicalID(id) // parses the index first
+	name, ok = idx.styles[id]
+	return
 }

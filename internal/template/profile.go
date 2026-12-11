@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"slices"
 	"sort"
 	"sync"
 
@@ -158,7 +159,7 @@ func BuildProfile(reader *Reader) (*TemplateProfile, error) {
 		roles = append(roles, name)
 		byName[name] = role
 	}
-	sort.Strings(roles)
+	slices.Sort(roles)
 	for _, name := range roles {
 		role := byName[name]
 		indices := roleCandidates[role]
@@ -193,30 +194,16 @@ func BuildProfile(reader *Reader) (*TemplateProfile, error) {
 }
 
 func resolveLayoutRelationships(reader *Reader, layoutID string) (string, string, error) {
-	relsPath := fmt.Sprintf("ppt/slideLayouts/_rels/%s.xml.rels", layoutID)
-	data, err := reader.ReadFile(relsPath)
+	master, err := MasterPathForLayout(reader.ReadFile, layoutID)
 	if err != nil {
 		return "", "", err
 	}
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(data, &rels); err != nil {
-		return "", "", err
-	}
-	master := ""
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			master = ResolveRelativePath("ppt/slideLayouts", rel.Target)
-			break
-		}
-	}
-	if master == "" {
-		return "", "", fmt.Errorf("missing slideMaster relationship")
-	}
 	masterRels := filepath.ToSlash(filepath.Join(filepath.Dir(master), "_rels", filepath.Base(master)+".rels"))
-	data, err = reader.ReadFile(masterRels)
+	data, err := reader.ReadFile(masterRels)
 	if err != nil {
 		return master, "", err
 	}
+	var rels pptx.RelationshipsXML
 	if err := xml.Unmarshal(data, &rels); err != nil {
 		return master, "", err
 	}

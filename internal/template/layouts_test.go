@@ -1,8 +1,6 @@
 package template
 
 import (
-	"bytes"
-	"log/slog"
 	"strings"
 	"testing"
 
@@ -369,91 +367,6 @@ func TestExtractLayoutID(t *testing.T) {
 	}
 }
 
-func TestExtractBounds(t *testing.T) {
-	tests := []struct {
-		name  string
-		props shapePropertiesXML
-		want  types.BoundingBox
-	}{
-		{
-			name: "valid bounds",
-			props: shapePropertiesXML{
-				Transform: &transformXML{
-					Offset:  &offsetXML{X: 1000, Y: 2000},
-					Extents: &extentsXML{CX: 3000, CY: 4000},
-				},
-			},
-			want: types.BoundingBox{X: 1000, Y: 2000, Width: 3000, Height: 4000},
-		},
-		{
-			name:  "no transform",
-			props: shapePropertiesXML{},
-			want:  types.BoundingBox{},
-		},
-		{
-			name: "offset only",
-			props: shapePropertiesXML{
-				Transform: &transformXML{
-					Offset: &offsetXML{X: 1000, Y: 2000},
-				},
-			},
-			want: types.BoundingBox{X: 1000, Y: 2000},
-		},
-		{
-			name: "extents only",
-			props: shapePropertiesXML{
-				Transform: &transformXML{
-					Extents: &extentsXML{CX: 3000, CY: 4000},
-				},
-			},
-			want: types.BoundingBox{Width: 3000, Height: 4000},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := extractBounds(tt.props, "TestLayout", 0)
-			if got != tt.want {
-				t.Errorf("extractBounds() = %+v, want %+v", got, tt.want)
-			}
-		})
-	}
-}
-
-func TestExtractBounds_LogsWarningOnNilTransform(t *testing.T) {
-	// Capture log output
-	var buf bytes.Buffer
-	handler := slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelWarn})
-	oldLogger := slog.Default()
-	slog.SetDefault(slog.New(handler))
-	defer slog.SetDefault(oldLogger)
-
-	// Call extractBounds with nil transform
-	props := shapePropertiesXML{Transform: nil}
-	result := extractBounds(props, "Title Slide", 3)
-
-	// Verify returns empty bounding box
-	if result != (types.BoundingBox{}) {
-		t.Errorf("extractBounds() returned non-empty box: %+v", result)
-	}
-
-	// Verify warning was logged with expected fields
-	logOutput := buf.String()
-
-	if !strings.Contains(logOutput, "placeholder missing transform") {
-		t.Errorf("expected warning message not found in log: %s", logOutput)
-	}
-	if !strings.Contains(logOutput, "layout") && !strings.Contains(logOutput, "Title Slide") {
-		t.Errorf("expected layout name in log: %s", logOutput)
-	}
-	if !strings.Contains(logOutput, "shape_index") {
-		t.Errorf("expected shape_index in log: %s", logOutput)
-	}
-	if !strings.Contains(logOutput, "needs_master_resolution") {
-		t.Errorf("expected needs_master_resolution in log: %s", logOutput)
-	}
-}
-
 func TestFontHierarchyResolution(t *testing.T) {
 	// Test that font properties are resolved from the hierarchy:
 	// shape → layout → master → theme
@@ -583,77 +496,5 @@ func TestFontResolverWithTheme(t *testing.T) {
 				t.Error("Font family should be resolved, not raw reference +mn-lt")
 			}
 		}
-	}
-}
-
-func TestSchemeColorResolution(t *testing.T) {
-	reader, err := OpenTemplate("testdata/standard.pptx")
-	if err != nil {
-		t.Fatalf("OpenTemplate() error = %v", err)
-	}
-	defer func() { _ = reader.Close() }()
-
-	theme := ParseTheme(reader)
-	fontResolver := NewMasterFontResolver(reader, &theme)
-
-	// Test scheme color resolution
-	tests := []struct {
-		scheme string
-		expect string // May be empty if not in theme
-	}{
-		{"tx1", ""},     // Maps to dk1
-		{"tx2", ""},     // Maps to dk2
-		{"accent1", ""}, // Direct mapping
-	}
-
-	for _, tt := range tests {
-		color := fontResolver.resolveSchemeColor(tt.scheme)
-		t.Logf("Scheme %q resolved to color %q", tt.scheme, color)
-
-		// Color should be in #RRGGBB format if resolved
-		if color != "" && !strings.HasPrefix(color, "#") {
-			t.Errorf("resolveSchemeColor(%q) = %q, expected #RRGGBB format", tt.scheme, color)
-		}
-	}
-}
-
-func TestExtractPlaceholderBoundsFromZip(t *testing.T) {
-	reader, err := OpenTemplate("testdata/standard.pptx")
-	if err != nil {
-		t.Fatalf("OpenTemplate() error = %v", err)
-	}
-	defer func() { _ = reader.Close() }()
-
-	// Extract bounds using the new function
-	bounds := ExtractPlaceholderBoundsFromZip(&reader.zip.Reader)
-
-	// Verify we got layout bounds
-	if len(bounds) == 0 {
-		t.Error("ExtractPlaceholderBoundsFromZip() returned no layouts")
-	}
-
-	// Log all extracted bounds for debugging
-	for layoutID, placeholders := range bounds {
-		t.Logf("Layout %s:", layoutID)
-		for phID, bb := range placeholders {
-			t.Logf("  %s: (%d, %d) %dx%d EMUs", phID, bb.X, bb.Y, bb.Width, bb.Height)
-		}
-	}
-
-	// Verify at least one layout has placeholders with non-zero bounds
-	hasNonZeroBounds := false
-	for _, placeholders := range bounds {
-		for _, bb := range placeholders {
-			if bb.Width > 0 && bb.Height > 0 {
-				hasNonZeroBounds = true
-				break
-			}
-		}
-		if hasNonZeroBounds {
-			break
-		}
-	}
-	if !hasNonZeroBounds {
-		t.Error("No placeholder has non-zero bounds")
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 	"slices"
-	"sort"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -754,7 +753,7 @@ func layoutSignature(placeholders []types.PlaceholderInfo, counts placeholderCou
 	for k := range parts {
 		keys = append(keys, k)
 	}
-	sort.Strings(keys)
+	slices.Sort(keys)
 
 	var sb strings.Builder
 	for i, k := range keys {

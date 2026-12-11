@@ -3,11 +3,9 @@ package template
 
 import (
 	"encoding/xml"
-	"fmt"
 	"log/slog"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -63,40 +61,11 @@ func NewMasterFontResolver(reader *Reader, theme *types.ThemeInfo) *MasterFontRe
 // GetMasterFontsForLayout retrieves font styles from the slide master
 // associated with the given layout. Results are cached to avoid re-parsing.
 func (r *MasterFontResolver) GetMasterFontsForLayout(layoutID string) *MasterFontStyles {
-	// Find the master for this layout by reading the layout's relationships
-	layoutRelsPath := fmt.Sprintf("ppt/slideLayouts/_rels/%s.xml.rels", layoutID)
-	relsData, err := r.reader.ReadFile(layoutRelsPath)
+	masterPath, err := MasterPathForLayout(r.reader.ReadFile, layoutID)
 	if err != nil {
-		slog.Debug("master font resolution failed: layout rels file not found",
+		slog.Debug("master font resolution failed",
 			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
 			slog.String("error", err.Error()),
-		)
-		return nil
-	}
-
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(relsData, &rels); err != nil {
-		slog.Debug("master font resolution failed: layout rels XML parse error",
-			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
-			slog.String("error", err.Error()),
-		)
-		return nil
-	}
-
-	// Find the slideMaster relationship
-	var masterPath string
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			masterPath = ResolveRelativePath("ppt/slideLayouts", rel.Target)
-			break
-		}
-	}
-
-	if masterPath == "" {
-		slog.Debug("master font resolution failed: no slideMaster relationship",
-			slog.String("layout_id", layoutID),
 		)
 		return nil
 	}
@@ -246,16 +215,6 @@ func (r *MasterFontResolver) extractColor(defRPr *defaultRunPropsXML) string {
 	}
 
 	return ""
-}
-
-// resolveSchemeColor resolves a scheme color reference to a hex value.
-func (r *MasterFontResolver) resolveSchemeColor(schemeName string) string {
-	if r.theme == nil {
-		return ""
-	}
-
-	hex, _ := types.ThemeColorHex(schemeName, r.theme.Colors, r.theme.ColorMap)
-	return hex
 }
 
 // normalizeColorHex ensures color values are in #RRGGBB format.

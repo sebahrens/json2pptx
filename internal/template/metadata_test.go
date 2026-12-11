@@ -212,39 +212,6 @@ func TestParseVersion(t *testing.T) {
 	}
 }
 
-func TestNormalizeMetadataVersion(t *testing.T) {
-	tests := []struct {
-		name     string
-		metadata *types.TemplateMetadata
-		want     string
-	}{
-		{
-			name:     "nil metadata returns minimum",
-			metadata: nil,
-			want:     types.MetadataVersionMin,
-		},
-		{
-			name:     "empty version returns minimum",
-			metadata: &types.TemplateMetadata{Version: ""},
-			want:     types.MetadataVersionMin,
-		},
-		{
-			name:     "explicit version preserved",
-			metadata: &types.TemplateMetadata{Version: "1.0"},
-			want:     "1.0",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := NormalizeMetadataVersion(tt.metadata)
-			if got != tt.want {
-				t.Errorf("NormalizeMetadataVersion() = %q, want %q", got, tt.want)
-			}
-		})
-	}
-}
-
 func TestApplyMetadataHints(t *testing.T) {
 	tests := []struct {
 		name           string
