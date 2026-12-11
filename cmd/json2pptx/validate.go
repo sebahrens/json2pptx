@@ -172,13 +172,10 @@ func fitFindingsForInput(input *PresentationInput, templateNameOverride, templat
 	if len(layouts) > 0 {
 		resolveCanonicalLayoutIDs(input.Slides, layouts)
 	}
-	// The CLI used to assemble its own subset of the collectors, and every
-	// detector added since arrived as a separate "must show up in validate too"
-	// bead — so the two surfaces drifted apart. A reviewer running
-	// `validate --fit-report` over a sweep of deliberately broken decks got
-	// "no issues found" on defects score_deck reported, because score_deck
-	// calls collectFitFindings and this did not (go-slide-creator-r87g).
-	// One collector, both surfaces.
+	// The CLI must not assemble its own subset of the collectors: the two
+	// surfaces would drift apart, and `validate --fit-report` would say "no
+	// issues found" on defects score_deck reports (go-slide-creator-r87g).
+	// One collector (collectFitFindings), both surfaces.
 	var findings []fitFinding
 	for _, f := range collectFitFindings(input, layouts, slideWidth, slideHeight, theme) {
 		findings = append(findings, localFitFinding(f))

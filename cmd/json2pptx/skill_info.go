@@ -1110,10 +1110,9 @@ func buildSupportedTypes() skillSupportedTypes {
 // action title, a source on every numeric example — so it validates and
 // renders as the only slide of a deck exactly as emitted. Pattern values
 // follow each pattern's current schema (array-valued patterns take the array
-// itself, never an object wrapping it). They used to be bare
-// {"type":"blank", "compose":…} fragments with {panels:[…]} / {kpis:[…]}
-// wrappers that validate_input rejected (go-slide-creator-8wv63);
-// TestComposeExamplesRoundTrip now validates (fit_report) and generates every
+// itself, never an object wrapping it: {panels:[…]} / {kpis:[…]} wrappers or
+// bare {"type":"blank", "compose":…} fragments are rejected by validate_input
+// (go-slide-creator-8wv63); TestComposeExamplesRoundTrip validates (fit_report) and generates every
 // one on tracked templates and p-style.
 //
 // The last example is the composed proof slide — a dominant chart, a KPI

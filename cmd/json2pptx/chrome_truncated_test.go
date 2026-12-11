@@ -14,10 +14,10 @@ import (
 )
 
 // go-slide-creator-m2tlt: a footer line wider than the template's footer slot
-// used to be ellipsized from the right — "Confidential — Project Falcon |
-// Meridian Capital…" on every slide of a proposal — with no finding and a
-// score of 100. The line now gives up project_code, then footer_date, for the
-// whole deck, and CHROME_TRUNCATED says so at validate and at render.
+// is not ellipsized from the right ("Confidential — Project Falcon |
+// Meridian Capital…" on every slide with no finding). The line gives up
+// project_code, then footer_date, for the whole deck, and CHROME_TRUNCATED says
+// so at validate and at render.
 
 func TestChromeLineFallbacksDropProjectThenDate(t *testing.T) {
 	chrome := &ChromeInput{Confidentiality: "Confidential", ProjectCode: "Falcon", ClientName: "Meridian Capital Partners", FooterDate: "October 2026"}

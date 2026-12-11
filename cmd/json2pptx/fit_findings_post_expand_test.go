@@ -396,8 +396,8 @@ func codeCounts(findings []patterns.FitFinding) map[string]int {
 }
 
 // TestPostExpandWarningsReachTheFitReport is go-slide-creator-wn4v: a pattern's
-// own warnings used to be read only by preview_presentation_plan, so validate
-// and generate called a degraded deck clean.
+// own warnings must reach validate and generate, not only
+// preview_presentation_plan, or both call a degraded deck clean.
 func TestPostExpandWarningsReachTheFitReport(t *testing.T) {
 	got := codeCounts(collectFitFindings(postExpandDeck(), nil, 0, 0, nil))
 	if got[patterns.ErrCodeChartPlaceholderEmpty] != 1 {

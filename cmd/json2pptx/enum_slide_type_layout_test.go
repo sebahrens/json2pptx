@@ -9,9 +9,9 @@ import (
 
 // TestSlideTypeCanonicalLayoutNameSuggestsLayoutID is the go-slide-creator-ejh5u
 // acceptance test: slide_type "closing" is rejected (it is a layout name, not a
-// slide type), and the rejection has to say where the value belongs. It used to
-// return only the nine allowed slide types, which do not include the word, so an
-// author hard-coded per-template layout ids instead.
+// slide type), and the rejection has to say where the value belongs. Listing
+// only the nine allowed slide types, which do not include the word, would leave
+// an author hard-coding per-template layout ids instead.
 func TestSlideTypeCanonicalLayoutNameSuggestsLayoutID(t *testing.T) {
 	input := &PresentationInput{Slides: []SlideInput{
 		{SlideType: "title"},

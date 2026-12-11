@@ -19,15 +19,15 @@ import (
 // One remedy per finding, and patches that were tried
 // (go-slide-creator-micna, -vihnl, -4mmvb, -c2j5b).
 //
-// A DeckSpec finding used to give its advice four times over: in the message,
-// in remediation.primary.params.hint (written for the raw deck: "cap the grid
-// height (bounds / max_height_pct)"), in a copy of the patch under
-// remediation.primary.params, and in next_tool_call. The copies disagreed —
-// "shorten the text" beside a patch that switched the slide's layout — and the
-// patches were never run: the one for an unknown key rewrote the unknown key,
-// and the layout switch traded one refusal for three new findings.
+// A DeckSpec finding must not give its advice four times over (in the message,
+// in remediation.primary.params.hint written for the raw deck: "cap the grid
+// height (bounds / max_height_pct)", in a copy of the patch under
+// remediation.primary.params, and in next_tool_call): the copies disagree
+// ("shorten the text" beside a patch that switches the slide's layout), and an
+// unrun patch for an unknown key rewrites the unknown key while a layout switch
+// trades one refusal for three new findings.
 //
-// A finding now says each thing once:
+// A finding says each thing once:
 //
 //   - message: what is wrong and what to do, in the fields of the spec;
 //   - remediation.primary: the action and the budgets it must meet (max_chars,
@@ -97,7 +97,7 @@ func remedyFacts(raw map[string]any) map[string]any {
 
 // memberFacts are a collapsed finding's facts: a budget every item shares is
 // one value, and a budget that differs per item is a list in the order of
-// paths. They used to be the first item's alone.
+// paths, never the first item's alone.
 func memberFacts(own map[string]any, members []diagMember) map[string]any {
 	facts := remedyFacts(own)
 	if len(members) < 2 {

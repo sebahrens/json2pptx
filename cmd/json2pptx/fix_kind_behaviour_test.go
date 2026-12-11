@@ -107,9 +107,9 @@ func TestRepairSetMaxHeightPct_Rejections(t *testing.T) {
 	}
 }
 
-// propose_repairs used to file advisory findings under unmapped[] as
-// "fix_kind_not_repairable:<kind>" — the loop looked empty on exactly the decks
-// that were nearly good.
+// propose_repairs buckets advisory findings as advisory, not under unmapped[]
+// as "fix_kind_not_repairable:<kind>", which would leave the loop looking empty
+// on exactly the decks that are nearly good.
 func TestProposeRepairsBucketsAdvisoryFindings(t *testing.T) {
 	findings := []proposeRepairsFinding{
 		{

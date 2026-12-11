@@ -69,7 +69,7 @@ func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	if defSize >= fullSize/4 {
 		t.Errorf("default %d B is not meaningfully smaller than full %d B", defSize, fullSize)
 	}
-	// Concrete canonical IDs add a small per-template map to the formerly
+	// Concrete canonical IDs add a small per-template map to the
 	// 10 KB list projection; keep the full all-template response under 16 KB.
 	if defSize > 16*1024 {
 		t.Errorf("default payload is %d B, over the 16 KB budget", defSize)

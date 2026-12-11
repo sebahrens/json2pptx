@@ -56,9 +56,9 @@ func slideBand(t *testing.T, tpl string, slide SlideInput) (span, below float64)
 	return float64(last-first) / float64(safe.CY), float64(safe.Y+safe.CY-last) / float64(safe.CY)
 }
 
-// A kpi-Nup row alone on a slide used to be a strip of 26-37% of the content
-// area with a third of the area blank under it (journey h-A15). The open row
-// is now grown into the free height: its band of dividers spans at least 40%
+// A kpi-Nup row alone on a slide is not left as a strip of 26-37% of the
+// content area with a third of the area blank under it (journey h-A15). The open
+// row is grown into the free height: its band of dividers spans at least 40%
 // of the area on every template and count, and less than a third of the area
 // stays empty beneath it (go-slide-creator-i7yju).
 func TestLoneKPIRowGrowsIntoTheFreeHeight(t *testing.T) {

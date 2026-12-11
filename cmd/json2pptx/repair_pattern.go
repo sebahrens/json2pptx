@@ -277,9 +277,9 @@ func patternSplitHalf(slide *SlideInput, valuesMap map[string]any, path string, 
 //
 // A pattern with a minimum item count cannot be split everywhere: exec-summary
 // needs three points, so a four-point slide has no legal split at all. The
-// refusal guard used to advertise split_pattern{first: keep} regardless, and an
-// agent following its own next_tool_call landed on "points must contain at
-// least 3 items, got 1" (go-slide-creator-qtjl).
+// refusal guard therefore advertises split_pattern{first: keep} only where it
+// is legal; otherwise an agent following its own next_tool_call lands on
+// "points must contain at least 3 items, got 1" (go-slide-creator-qtjl).
 func legalPatternSplit(slide *SlideInput, slideIdx int, path string, preferred int) (int, bool) {
 	if slide == nil || slide.Pattern == nil {
 		return 0, false
@@ -693,8 +693,8 @@ func applySetPatternStyle(input *PresentationInput, slideIdx int, params map[str
 // applySetMaxHeightPct caps a pattern slide's height budget so its boxes shrink
 // to their content instead of stretching to fill the slide. It is the mechanical
 // half of the underfill / overtall-lane findings, whose own remediation steps
-// already say "set max_height_pct to ~35" — before this, that advice named no
-// executable directive (go-slide-creator-ui4c).
+// already say "set max_height_pct to ~35"; this is the executable directive
+// that advice names (go-slide-creator-ui4c).
 func applySetMaxHeightPct(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
 	const kind = "set_max_height_pct"
 	pct, ok := numericValue(params["max_height_pct"])

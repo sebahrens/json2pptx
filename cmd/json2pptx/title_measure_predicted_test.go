@@ -153,7 +153,7 @@ func TestPredictSlideLayouts(t *testing.T) {
 // TestValidateDeckSpecReportsMeasuredTitle covers the path the bead cares about
 // most: DeckSpec compilers emit slide_type and no layout_id. Both measured
 // verdicts are pinned, because they are what distinguishes a measurement from
-// the old 60-character heuristic: a title that fits only when shrunk is
+// a 60-character heuristic: a title that fits only when shrunk is
 // TITLE_WRAPS, and one that does not fit even at the minimum autofit size is
 // TITLE_OVERFLOW. The two are mutually exclusive — the stronger one replaces
 // the weaker (go-slide-creator-r87g) — so a test asserting both codes on one

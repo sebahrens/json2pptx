@@ -90,9 +90,9 @@ func TestTableDensityGuide_UnknownTemplate(t *testing.T) {
 
 // TestTableDensityGuide_EmbeddedTemplate verifies that template-scoped density
 // queries succeed when only embedded templates are reachable (no on-disk
-// templates directory). Regression for go-slide-creator-xvm3: handler used to
-// stat templatesDir/<name>.pptx directly, so embedded-only environments
-// couldn't reach bundled templates that generation can use.
+// templates directory). Regression for go-slide-creator-xvm3: the handler must not
+// stat templatesDir/<name>.pptx directly, or embedded-only environments
+// cannot reach bundled templates that generation can use.
 func TestTableDensityGuide_EmbeddedTemplate(t *testing.T) {
 	withClearedTemplateEnv(t)
 	mc := newTestMC(t, withTemplatesDir(filepath.Join(t.TempDir(), "no-such-dir")))

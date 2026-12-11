@@ -24,10 +24,9 @@ type templateNameEntry struct {
 
 // runTemplates implements "templates": the names-only template listing.
 //
-// The only way to learn the template names used to be `skill-info --mode=list`
-// — 84 KB, of which the names were a few hundred bytes — so an agent that
-// needed nothing but a name read all of it (go-slide-creator-l7tg3). This
-// prints one line per template and stays under 2 KB; `skill-info --template
+// `skill-info --mode=list` is 84 KB, of which the names are a few hundred
+// bytes, so an agent that needs nothing but a name would read all of it
+// (go-slide-creator-l7tg3). This prints one line per template and stays under 2 KB; `skill-info --template
 // <name>` remains the detailed view of one template.
 func runTemplates() error {
 	fs := flag.NewFlagSet("templates", flag.ContinueOnError)

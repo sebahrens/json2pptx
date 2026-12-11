@@ -47,7 +47,7 @@ func TestCanonicalEnums_NoAliasesInPublishedLists(t *testing.T) {
 }
 
 // TestCanonicalEnums_AliasesAcceptedByValidator confirms aliases (e.g. "med")
-// remain accepted for backward compatibility even though they are no longer
+// remain accepted for backward compatibility even though they are not
 // published.
 func TestCanonicalEnums_AliasesAcceptedByValidator(t *testing.T) {
 	input := &PresentationInput{
@@ -60,8 +60,8 @@ func TestCanonicalEnums_AliasesAcceptedByValidator(t *testing.T) {
 }
 
 // TestCanonicalEnums_RejectedValues confirms values dropped from the canonical
-// vocabularies (and not listed as aliases) are now rejected. These were
-// previously advertised in only one surface, causing cross-surface drift.
+// vocabularies (and not listed as aliases) are rejected. Advertising a value in
+// only one surface would cause cross-surface drift.
 func TestCanonicalEnums_RejectedValues(t *testing.T) {
 	cases := []struct {
 		name  string

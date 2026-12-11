@@ -58,7 +58,7 @@ const twoStackedFiveRowTables = `{"template":"midnight-blue","output_filename":"
 {"height":48,"cells":[{"table":{"headers":["Revenue Stream","Q1","Q2","Q3","Q4"],"rows":[["Product Sales","$3.2M","$3.5M","$3.8M","$4.1M"],["Services","$1.1M","$1.2M","$1.3M","$1.4M"],["Licensing","$0.8M","$0.9M","$0.9M","$1.0M"],["Support","$0.5M","$0.5M","$0.6M","$0.6M"],["Training","$0.3M","$0.3M","$0.4M","$0.4M"],["Hardware","$0.2M","$0.2M","$0.3M","$0.3M"],["Other","$0.1M","$0.1M","$0.1M","$0.2M"],["Total","$6.2M","$6.7M","$7.4M","$8.0M"]]}}]},
 {"height":48,"cells":[{"table":{"headers":["Expense Category","Q1","Q2","Q3","Q4"],"rows":[["COGS","$1.8M","$1.9M","$2.0M","$2.1M"],["R&D","$1.2M","$1.3M","$1.4M","$1.5M"],["Sales & Marketing","$0.9M","$1.0M","$1.1M","$1.2M"],["G&A","$0.4M","$0.4M","$0.5M","$0.5M"],["Facilities","$0.3M","$0.3M","$0.3M","$0.3M"],["IT","$0.2M","$0.2M","$0.3M","$0.3M"],["Other","$0.1M","$0.1M","$0.1M","$0.1M"],["Total","$4.9M","$5.2M","$5.7M","$6.0M"]]}}]}]}}]}`
 
-// A grid table that drops rows refuses generation (it used to publish
+// A grid table that drops rows refuses generation (never publishing
 // "...and 2 more rows" with success: true), and validate predicts it in the
 // cell generation lays out, not in the default slide bounds
 // (go-slide-creator-fn2ka).

@@ -36,12 +36,11 @@ var (
 
 // resolveAutoLayout picks a layout for a slide that declared none.
 //
-// A template that lacks the role a slide needs used to fail the WHOLE deck at
-// the first such slide, reporting the INTERNAL coerced slide type ("diagram")
-// rather than what the author wrote, and offering no remediation. A pattern /
-// shape_grid / compose slide needs only a canvas, and any template's Blank or
-// Blank+Title layout provides one, so such a slide falls back to that canvas
-// with a warning instead of refusing the deck (go-slide-creator-9svyz).
+// A template that lacks the role a slide needs must not fail the WHOLE deck
+// at the first such slide (reporting the INTERNAL coerced slide type, not what
+// the author wrote). A pattern / shape_grid / compose slide needs only a
+// canvas, and any template's Blank or Blank+Title layout provides one, so such
+// a slide falls back to that canvas with a warning (go-slide-creator-9svyz).
 //
 // It returns the resolved layout ID, the selection confidence, a warning when
 // the fallback was taken, and an error only when nothing can host the slide.

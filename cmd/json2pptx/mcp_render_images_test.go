@@ -440,7 +440,7 @@ func TestDeckThumbnailsMCPResult_KnownHashes(t *testing.T) {
 	full := deckThumbnailsMCPResult(context.Background(), makeRequest(nil), first)
 
 	// The client holds slides 0, 1 and 3; one hash is upper-cased with the
-	// sha256: prefix some clients add, one names a slide that no longer exists.
+	// sha256: prefix some clients add, one names a slide that does not exist.
 	req := makeRequest(map[string]any{argKnownHashes: []any{
 		first.Slides[0].ContentHash, "SHA256:" + strings.ToUpper(first.Slides[1].ContentHash),
 		first.Slides[3].ContentHash, "feedbeef",

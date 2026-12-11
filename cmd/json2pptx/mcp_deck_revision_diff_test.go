@@ -7,8 +7,8 @@ import (
 
 // go-slide-creator-oqu4a: a revision records the template it was validated or
 // rendered on, so a diff shows a template change made by a call's template
-// argument — not only one written to meta.template. Both sides used to be read
-// on the handle's current template, and the change did not show.
+// argument — not only one written to meta.template. Each side is read on its own
+// revision's template, not the handle's current one.
 func TestDeckRevisionDiffShowsATemplateArgumentChange(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	unpinned := strings.Replace(revisionTestSpec, `, "template": "midnight-blue"`, "", 1)
@@ -63,7 +63,7 @@ func TestDeckRevisionDiffShowsATemplateArgumentChange(t *testing.T) {
 	}
 
 	// A later call on the same revision moves the record with it: revision 3
-	// is rendered on forest-green, so against revision 2 it is no longer
+	// is rendered on forest-green, so against revision 2 it is not
 	// restyled.
 	validate(map[string]any{"deck_id": id, "template": "forest-green"})
 	if got := validate(map[string]any{"deck_id": id, "read": "diff:2..3"}); changeOf(got.Diff.Changes, "s1") != "" || strings.Contains(got.Summary, "(template ") {

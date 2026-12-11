@@ -196,8 +196,8 @@ func decisionsSwap(decisions map[contrastDecision]bool) bool {
 
 // TestContrastParityOnUsedDeeperListLevel is go-slide-creator-50xzk: a
 // low-contrast colour on the SECOND list level of a body placeholder, which a
-// sub-bullet does use. Generate swaps it; validate used to model the first
-// level only and said nothing. The colour is stated once by the layout's own
+// sub-bullet does use. Generate swaps it, so validate must model that level
+// too and not stay silent. The colour is stated once by the layout's own
 // list style (the lstStyle pass fixes it) and once by the master's body style
 // (the inherited pass fixes it), and in both the prediction now names the
 // swap. The same templates with no sub-bullet draw neither.

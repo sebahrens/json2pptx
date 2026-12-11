@@ -282,9 +282,9 @@ func TestFivePointExecutiveSummaryStartsAtBodyLine(t *testing.T) {
 
 // TestKPI3up_CardsHugContentAndCentred covers the KPI card occupancy policy:
 // cards (a row with an icon keeps them) share one height sized to the tallest
-// card's icon, value and caption, and the row is centred. The row used to be
-// sized from an icon zone estimated against 70% of the content height, which
-// left a card over 60% of the zone tall around 60pt of text.
+// card's icon, value and caption, and the row is centred. It is not sized from
+// an icon zone estimated against 70% of the content height, which would leave
+// a card over 60% of the zone tall around 60pt of text.
 func TestKPI3up_CardsHugContentAndCentred(t *testing.T) {
 	res, grid := resolvePatternForTest(t, "kpi-3up", `[{"big":"$4.2M","small":"ARR added in H1","icon":"currency-dollar"},{"big":"127%","small":"Net revenue retention"},{"big":"12 days","small":"Median sales cycle"}]`)
 	if grid.VerticalAlign != patterns.GridVerticalAlignDefault {

@@ -16,8 +16,8 @@ var titleXfrmRE = regexp.MustCompile(`name="title"[\s\S]*?<a:off x="(-?\d+)" y="
 // on rendered output: the title of a bullet slide (One Content), a side by
 // side slide (Two Content) and a pattern slide (Blank + Title) starts at the
 // same x / y (±0.1in) on every template, so the headline does not jump from
-// slide to slide. abstract's One Content title used to sit 0.5in right and
-// ~1in lower than the other two.
+// slide to slide (abstract's One Content title must not sit 0.5in right and
+// ~1in lower than the other two).
 func TestContentTitleSitsOnOneBaselineEveryTemplate(t *testing.T) {
 	const tol = 91440
 	for _, tpl := range testutil.AllTestTemplateNames() {

@@ -256,8 +256,8 @@ func TestComputeCellBudgets_EmptyGrid(t *testing.T) {
 
 func TestSparseLayoutWarning_ProcessFlowShortSteps(t *testing.T) {
 	// A sparse process-flow budget (one-letter labels in roomy boxes) triggers
-	// sparse_layout. process-flow steps are content-sized since
-	// go-slide-creator-xb06p, so the expanded exemplar no longer produces such
+	// sparse_layout. process-flow steps are content-sized
+	// (go-slide-creator-xb06p), so the expanded exemplar produces no such
 	// budgets; the warning is exercised on synthetic low-density budgets.
 	reg := patterns.Default()
 	pat, ok := reg.Get("process-flow")

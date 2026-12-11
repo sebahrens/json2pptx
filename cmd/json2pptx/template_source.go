@@ -203,9 +203,9 @@ func (mc *mcpConfig) resolveTemplateSource(request mcp.CallToolRequest, tool, na
 
 // templateNotFoundDiagnostic reports an unregistered template name. When the
 // value looks like a filesystem path it says so and names the argument that
-// does take one: an agent that pastes a client's .pptx path into `template`
-// used to get back the list of names it is not, with nothing about how to use
-// the file it actually has.
+// does take one, so an agent that pastes a client's .pptx path into `template`
+// is not left with only the list of names it is not and nothing about how to
+// use the file it actually has.
 func templateNotFoundDiagnostic(nameArg, pathArg, name, templatesDir string) *diagnostics.Diagnostic {
 	// The envelope's path names the field as the deck JSON spells it
 	// ("template"), while the message spells the fully-qualified argument the

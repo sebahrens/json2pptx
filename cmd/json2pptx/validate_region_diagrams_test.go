@@ -157,8 +157,7 @@ func TestNativeDiagramCorrectDataKeys_AcceptedInEveryPlacement(t *testing.T) {
 
 // TestRegionDiagramUnknownType_ValidateMatchesGenerate: a region diagram whose
 // type no renderer owns aborts generate ("unknown diagram type"); validate
-// used to skip it on the belief another check caught it — for a shape_grid
-// cell and for a compose segment alike.
+// reports it too, for a shape_grid cell and for a compose segment alike.
 func TestRegionDiagramUnknownType_ValidateMatchesGenerate(t *testing.T) {
 	diagram := `{"type": "process_flowz", "data": {"steps": [{"label": "a"}]}}`
 	for _, placement := range []string{"grid", "compose"} {

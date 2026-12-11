@@ -709,11 +709,10 @@ func TestGetStarted_CoreProfileRecommendsOnlyAdvertisedTools(t *testing.T) {
 }
 
 // go-slide-creator-voxp: revise's recommended path is the DeckSpec the agent
-// just authored — the same in both profiles. It used to be the raw-deck repair
-// chain (auto_repair in the full profile, repair_slide in core), which named no
-// DeckSpec at all, so a deck authored the recommended way had no documented way
-// to be changed and the agent re-sent the whole spec by hand. The raw chain is
-// still there as the second branch, in `sequence`.
+// just authored — the same in both profiles. It is not the raw-deck repair
+// chain (auto_repair in the full profile, repair_slide in core), which names no
+// DeckSpec and leaves a deck authored the recommended way with no documented
+// way to be changed. The raw chain is the second branch, in `sequence`.
 func TestGetStarted_ReviseIsDeckSpecFirstInBothProfiles(t *testing.T) {
 	for _, profile := range []string{toolProfileCore, toolProfileAll} {
 		t.Run(profile, func(t *testing.T) {

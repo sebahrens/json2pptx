@@ -66,8 +66,8 @@ func regionDiagramValidationDiagnostics(spec *types.DiagramSpec, slideIdx int, l
 		return nil
 	default:
 		// No renderer owns the type. In a region generate aborts the deck
-		// with svggen's "unknown diagram type"; validate used to skip it on
-		// the assumption another check caught it, and none did.
+		// with svggen's "unknown diagram type"; no other check catches it, so
+		// validate reports it.
 		available := regionDiagramTypes()
 		fix := &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"available": available}}
 		msg := fmt.Sprintf("%s: unknown diagram type %q (generate would abort)", prefix, spec.Type)

@@ -120,8 +120,8 @@ func TestCalibrationDefectClassesAreDetected(t *testing.T) {
 		"B09_same_layout_x8":      patterns.ErrCodeDeckMonotony,
 		"B10_titleless":           patterns.ErrCodeMissingTitle,
 		// go-slide-creator-h339i: B07's defect is semantic — KPIs drawn as a
-		// timeline, a four-month plan drawn as a 2x2. It used to be a
-		// documented static-path miss; the content-shape check now names it.
+		// timeline, a four-month plan drawn as a 2x2. The content-shape check
+		// names it.
 		"B07_wrong_pattern": patterns.ErrCodePatternContentMismatch,
 	}
 	for name, code := range want {

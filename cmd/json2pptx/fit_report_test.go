@@ -304,8 +304,8 @@ func TestStrictFit_Off(t *testing.T) {
 
 	templatesDir := filepath.Join("..", "..", "templates")
 	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputPath, TemplatesDir: templatesDir, OutputDir: tmpDir, StrictFit: "off", OutputValidation: "off"})
-	// off mode must not fail due to density; a generation error here was
-	// previously only logged, hiding the regression (go-slide-creator-gdi5r).
+	// off mode must not fail due to density; a generation error here must
+	// fail the test, not only be logged (go-slide-creator-gdi5r).
 	if err != nil {
 		t.Fatalf("strict_fit=off must not refuse a dense deck: %v", err)
 	}

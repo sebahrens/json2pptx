@@ -108,8 +108,8 @@ func TestListPatterns_FieldsUnsetDeprecation(t *testing.T) {
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
 	}
-	// Compact is the default now, so there is nothing to deprecate: the server
-	// used to pay for the 69 KB full payload and advise afterwards
+	// Compact is the default, so there is nothing to deprecate: the server does
+	// not pay for the 69 KB full payload and advise afterwards
 	// (go-slide-creator-dykl).
 	if len(resp.Warnings) != 0 {
 		t.Errorf("the compact default should not warn: %v", resp.Warnings)

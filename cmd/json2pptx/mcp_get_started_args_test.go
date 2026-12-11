@@ -108,7 +108,7 @@ func getStartedResponseFor(t *testing.T, task string) getStartedResponse {
 }
 
 // An unrecognised task still answers with the brief workflow — blocking an
-// agent's first call helps nobody — but it must say so. It used to echo
+// agent's first call helps nobody — but it must say so, not echo
 // task:"brief" with no hint that something else had been asked for.
 func TestGetStartedWarnsOnAnUnknownTask(t *testing.T) {
 	resp := getStartedResponseFor(t, "definitely-not-a-task")

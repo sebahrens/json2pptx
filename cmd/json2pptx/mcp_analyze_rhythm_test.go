@@ -69,7 +69,7 @@ func TestAnalyzeDeckRhythm_ResolvesDTOGridForDensity(t *testing.T) {
 
 // TestAnalyzeDeckRhythm_ReviewMixedDeck is the 2026-10-01 review's mixed
 // deck (go-slide-creator-hl17m): topic-titled bullets, no sources, a "Thank
-// you" close. It used to score 90 with no recommendations at all.
+// you" close. It must not score 90 with no recommendations at all.
 func TestAnalyzeDeckRhythm_ReviewMixedDeck(t *testing.T) {
 	data, err := os.ReadFile("testdata/rhythm/mixed_review_deck.json")
 	if err != nil {

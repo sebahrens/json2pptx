@@ -122,7 +122,7 @@ func TestCLIDispatchHelper(t *testing.T) {
 
 // TestSkillDocCLIFlagsExist (go-slide-creator-og5i) fails when an agent-facing
 // doc shows a `json2pptx <cmd>` invocation with a flag the command does not
-// accept (e.g. the old `json2pptx mcp -output-dir`, whose real flag is
+// accept (e.g. `json2pptx mcp -output-dir`, whose real flag is
 // --output) or names an unknown command.
 func TestSkillDocCLIFlagsExist(t *testing.T) {
 	docs := []string{
@@ -163,7 +163,7 @@ func TestSkillDocCLIFlagsExist(t *testing.T) {
 }
 
 // TestExtractDocInvocations_CatchesStaleFlag proves the gate is not a no-op:
-// the pre-fix SKILL.md line (-output-dir) is flagged, the fixed one is not.
+// a SKILL.md line with a stale flag (-output-dir) is flagged, the valid one is not.
 func TestExtractDocInvocations_CatchesStaleFlag(t *testing.T) {
 	stale := extractDocInvocations("- **Run as MCP:** `json2pptx mcp [-templates-dir <path>] [-output-dir <path>]`")
 	if len(stale) != 1 || strings.Join(stale[0].flags, ",") != "templates-dir,output-dir" {

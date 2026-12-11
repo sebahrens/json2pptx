@@ -351,9 +351,9 @@ var rootCausePathRE = regexp.MustCompile(`^/slides/\d+/(pattern|compose|shape_gr
 
 // groupRootCauses folds per-field readability refusals under the capacity
 // finding that causes them (go-slide-creator-3rn3s). A pattern that needs
-// 392pt in a 311pt content area shrinks every cell: that used to read as one
+// 392pt in a 311pt content area shrinks every cell: that is not one
 // info ("needs 392pt, holds 311pt") beside ten errors, one per shrunk field.
-// The capacity finding now carries the blocking severity and lists the shrunk
+// The capacity finding carries the blocking severity and lists the shrunk
 // fields as its symptoms; fixing it clears them all.
 func groupRootCauses(diags []semanticDiagnostic) []semanticDiagnostic {
 	return collapseDiagnostics(groupCapacityCauses(diags))
@@ -587,7 +587,7 @@ var slideNumberRE = regexp.MustCompile(`\bslide (\d+)\b`)
 // compiled but was refused or failed while running. It reports what a single
 // refusal string cannot: every contract error on the compiled slides at the
 // DeckSpec path that carries it (a raw_json2pptx slide's unknown pattern or
-// diagram key used to surface only as "invalid slide specification: slide 1:
+// diagram key surfaces here, not only as "invalid slide specification: slide 1:
 // …", go-slide-creator-uon4b), and the fit findings on the rest of the deck,
 // so one render names every over-full slide rather than the first refused
 // paragraph (go-slide-creator-3rn3s). rr is whatever the run resolved before

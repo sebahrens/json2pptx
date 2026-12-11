@@ -135,8 +135,8 @@ func TestReduceTextRefusesWhenTrimWouldDropFacts(t *testing.T) {
 	}
 }
 
-// A directive with no budget at all used to report "no text content found",
-// blaming the deck for a malformed call.
+// A directive with no budget at all reports the missing budget, not "no text
+// content found", which blames the deck for a malformed call.
 func TestReduceTextReportsMissingBudget(t *testing.T) {
 	input := bulletSlideInput([]string{"one two three four five six"})
 	result := applyRepairFix(&input, 0, repairFixInput{Kind: "reduce_text"})

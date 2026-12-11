@@ -15,14 +15,12 @@ import (
 
 // The render commands write PNG files (go-slide-creator-92gox).
 //
-// render-thumbnails and render-slide used to answer with every image as base64
-// inside the stdout JSON — 169 KB for seven thumbnails — and had no output
-// flag, so "give me PNGs of the slides" meant writing a decode script and
-// inventing file names, and `inspect --images <dir>` asked for slide-0.png
-// files no command produced. They now print a small manifest of files instead:
-// with --out-dir / --out the PNGs are written where the caller asked, named
-// slide-<index>.png (0-based, the names inspect reads); without it the manifest
-// points at the render cache. --base64 restores the old envelope.
+// render-thumbnails and render-slide print a small manifest of files, not every
+// image as base64 inside the stdout JSON (169 KB for seven thumbnails): with
+// --out-dir / --out the PNGs are written where the caller asked, named
+// slide-<index>.png (0-based, the names `inspect --images <dir>` reads);
+// without it the manifest points at the render cache. --base64 selects the
+// inline-base64 envelope.
 
 // cliSlideFile is one rendered slide in the manifest.
 type cliSlideFile struct {

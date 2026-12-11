@@ -10,8 +10,8 @@ import (
 )
 
 // TestSubmitVisualReviewSlidesAreTyped pins the input schema for slides[].
-// The parameter used to be an untyped array with a prose example, so an agent
-// that read the schema sent [{index, verdict}] and learned about the image
+// The parameter is typed, not an untyped array with a prose example: an agent
+// reading an untyped schema sends [{index, verdict}] and learns about the image
 // requirement from a rejection naming a field ("role") it never had to supply
 // (go-slide-creator-g2mc).
 func TestSubmitVisualReviewSlidesAreTyped(t *testing.T) {

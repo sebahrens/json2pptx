@@ -269,11 +269,11 @@ func TestNestedComposeInheritsOuterSegmentBounds(t *testing.T) {
 }
 
 // go-slide-creator-uhe09: a horizontal segment is its size_pct share of the
-// envelope, however many lattice columns its pattern draws in. A gap used to
-// be counted per column, so a ring lattice at 60% took two thirds of the
-// width and its neighbour a quarter less than its 40%; and a pattern whose
-// lattice changes between the probe and the sized expansion was told a width
-// the merged grid did not give it.
+// envelope, however many lattice columns its pattern draws in. A gap counted
+// per column would give a ring lattice at 60% two thirds of the width and its
+// neighbour a quarter less than its 40%; and a pattern whose lattice changes
+// between the probe and the sized expansion would be told a width the merged
+// grid does not give it.
 func TestComposeHorizontalSegmentIsItsShareOfTheEnvelope(t *testing.T) {
 	const widthPt, gapPt = 800.0, 12.0
 	ctx := patterns.ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000,

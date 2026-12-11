@@ -11,9 +11,9 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// diagMessages returns the messages of the diagnostics matching sev. Used by
-// tests that previously read the now-removed output.Warnings / output.Errors
-// string slices; output.Diagnostics is the complete superset.
+// diagMessages returns the messages of the diagnostics matching sev. Tests
+// read output.Diagnostics, the complete record, rather than separate warning
+// and error string slices.
 func diagMessages(ds []diagnostics.Diagnostic, sev diagnostics.Severity) []string {
 	var out []string
 	for _, d := range ds {
@@ -706,10 +706,10 @@ func TestResolveCanonicalLayoutIDs_ValidationConsistency(t *testing.T) {
 }
 
 // TestValidateSlidesAgainstTemplate_SlideTypeAlternativeToLayoutID is a
-// regression test for go-slide-creator-p13e. validateSlidesAgainstTemplate
-// previously errored when layout_id was empty, even if slide_type was
-// provided as an auto-selection hint. The generator accepts slide_type and
-// auto-selects a layout, so the validator must do the same.
+// regression test for go-slide-creator-p13e. validateSlidesAgainstTemplate must
+// not error on an empty layout_id when slide_type is provided as an
+// auto-selection hint: the generator accepts slide_type and auto-selects a
+// layout, so the validator must do the same.
 func TestValidateSlidesAgainstTemplate_SlideTypeAlternativeToLayoutID(t *testing.T) {
 	analysis := &types.TemplateAnalysis{
 		Layouts: []types.LayoutMetadata{

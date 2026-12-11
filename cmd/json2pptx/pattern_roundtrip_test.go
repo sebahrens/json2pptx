@@ -33,7 +33,7 @@ func TestExpandedPatternGridSurvivesResubmission(t *testing.T) {
 	if grid.Source != "pattern:scqa-summary" {
 		t.Fatalf("grid source = %q, want pattern:scqa-summary", grid.Source)
 	}
-	// It really does carry the sizes that used to be refused, so the test is
+	// It really does carry the absolute sizes that are refused, so the test is
 	// not passing because there is nothing to refuse.
 	if !gridCarriesAnAbsoluteSize(t, grid) {
 		t.Fatal("the expansion carries no absolute font size; this test would pass vacuously")

@@ -33,9 +33,9 @@ func expandSlidePatternGrid(slide *SlideInput, slideIdx int, slideWidth, slideHe
 // expandSlidePatternGridWithWarnings is expandSlidePatternGrid plus the
 // pattern's own PostExpandWarnings. Those warnings — BODY_TOO_LONG on a bio
 // over its budget, CHART_PLACEHOLDER_EMPTY on a chart panel with no chart —
-// used to be discarded here and reached agents only through
-// preview_presentation_plan, so a deck that validate and generate both called
-// clean rendered 75% empty (go-slide-creator-wn4v).
+// must not be discarded here and reach agents only through
+// preview_presentation_plan, or a deck that validate and generate both call
+// clean renders 75% empty (go-slide-creator-wn4v).
 func expandSlidePatternGridWithWarnings(slide *SlideInput, slideIdx int, slideWidth, slideHeight int64, theme *types.ThemeInfo) (*ShapeGridInput, []string) {
 	return expandSlidePatternGridWithWarningsAtBounds(slide, slideIdx, slideWidth, slideHeight, theme, patterns.LayoutBounds{}, nil)
 }

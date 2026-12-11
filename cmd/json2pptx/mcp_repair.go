@@ -700,10 +700,10 @@ func applyRenameField(input *PresentationInput, slideIdx int, params map[string]
 	}
 	if renamed, ok := renameJSONKey(slideJSON, from, to); ok {
 		// Decode into a fresh slide and replace: unmarshalling onto the existing
-		// one leaves the OLD field set, because the renamed JSON no longer
-		// mentions it and encoding/json only writes what it finds. That left
-		// slide_type:"closing" sitting next to the layout_id the rename had just
-		// created, so the finding the fix was meant to clear came straight back
+		// one leaves the OLD field set, because the renamed JSON does not
+		// mention it and encoding/json only writes what it finds. That would
+		// leave slide_type:"closing" next to the layout_id the rename just
+		// created, and the finding the fix clears would come straight back
 		// (go-slide-creator-ejh5u).
 		var updated SlideInput
 		if err := json.Unmarshal(renamed, &updated); err != nil {

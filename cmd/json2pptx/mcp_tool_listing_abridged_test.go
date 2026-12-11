@@ -113,7 +113,7 @@ func TestAbridgedListingKeepsEveryArgument(t *testing.T) {
 		}
 	}
 
-	// The outline validate_deck_spec no longer lists is one call away.
+	// The outline validate_deck_spec does not list is one call away.
 	var outline struct {
 		Detail struct {
 			InputSchema map[string]any `json:"input_schema"`

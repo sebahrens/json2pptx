@@ -15,11 +15,11 @@ import (
 )
 
 // TestNewSlideRelIDsUniqueAcrossTemplates is the regression test for
-// go-slide-creator-s1uvj.23. The native-SVG rId allocator used to seed its
+// go-slide-creator-s1uvj.23. The native-SVG rId allocator must not seed its
 // counter from the template's example-slide rels (which are always excluded
-// from output), while the notes and background allocators counted only the
-// rels a new slide actually gets. On templates whose slide1 carried extra
-// rels (modern) a chart slide with speaker notes wrote rId4 twice. Every
+// from output) while the notes and background allocators count only the
+// rels a new slide actually gets: on templates whose slide1 carries extra
+// rels (modern) a chart slide with speaker notes would write rId4 twice. Every
 // shipped template must produce unique rIds for a chart combined with notes,
 // an image, and a background image.
 func TestNewSlideRelIDsUniqueAcrossTemplates(t *testing.T) {

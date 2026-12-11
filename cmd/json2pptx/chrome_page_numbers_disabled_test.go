@@ -3,8 +3,8 @@ package main
 import "testing"
 
 // go-slide-creator-1iy0x: page_numbers.enabled:false must suppress the slide
-// number. It used to set PageNumberFormat = "", which the footer renderer reads
-// as "plain slide number", so the switch was a no-op.
+// number. PageNumberFormat = "" would not do it: the footer renderer reads that
+// as "plain slide number", so the switch must clear the slot another way.
 func TestChromeToFooterConfig_PageNumbersDisabled(t *testing.T) {
 	off := false
 	cfg := chromeToFooterConfig(&ChromeInput{ClientName: "Acme", PageNumbers: &PageNumbersInput{Enabled: &off, Format: "{current} / {total}"}}, 5, nil)

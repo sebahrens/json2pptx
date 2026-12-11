@@ -90,9 +90,9 @@ type RenderOptions struct {
 
 	// PreConvert, when non-nil, runs AFTER template analysis, canonical layout
 	// resolution, and the strict_fit gate, but BEFORE rhythm-grid resolution and
-	// slide conversion. This is the exact point where the CLI path historically
-	// resolved URL / relative-asset references on input.Slides, so callers can
-	// keep that step in its original position (preserving error-precedence
+	// slide conversion. This is the point where the CLI path resolves
+	// URL / relative-asset references on input.Slides, so callers can
+	// keep that step in that position (preserving error-precedence
 	// ordering) instead of running it before RunPresentation. Returning an error
 	// aborts the run; the error is surfaced verbatim to the caller.
 	PreConvert func() error
@@ -249,8 +249,8 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	}
 
 	// Caller-supplied pre-conversion step (e.g. URL / relative-asset resolution
-	// on input.Slides). Runs in the same position the CLI path historically used
-	// so error precedence is unchanged.
+	// on input.Slides). Runs in the position the CLI path uses,
+	// so error precedence matches.
 	if opts.PreConvert != nil {
 		if hookErr := opts.PreConvert(); hookErr != nil {
 			return res, cleanup, hookErr

@@ -197,12 +197,11 @@ func slideRunSizes(t *testing.T, pptxPath string, texts ...string) []int {
 }
 
 // A KPI value fitted down to the 16pt floor is written at 16pt over its 12pt
-// caption — the grid's type scale used to settle it onto 14pt, the size of a
-// subhead. A row with a value that does not fit one line even at the floor
+// caption, not settled onto 14pt, the size of a subhead. A row with a value that does not fit one line even at the floor
 // is written at 14pt, and the finding quotes both the 16pt it was held to
 // and the size on the slide (go-slide-creator-a5ogo). A value with no digit is
-// written at its siblings' size: the scale used to keep only digit-bearing
-// figures as measured, so "Unlimited" sat at 18pt beside 21pt values
+// written at its siblings' size: keeping only digit-bearing figures as
+// measured would leave "Unlimited" at 18pt beside 21pt values
 // (go-slide-creator-3hxu6).
 func TestKPIValuesAreWrittenAtTheirFittedSize(t *testing.T) {
 	t.Parallel()

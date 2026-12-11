@@ -185,7 +185,7 @@ func TestReviseJourneyReplay(t *testing.T) {
 	if !equalInts(turn1.ChangedSlides, []int{2}) || changeOf(turn1.SlideChanges, ids[2]) != slideChangeEdited {
 		t.Errorf("turn 1: changed_slides=%v slide_changes=%+v, want slide 2 edited", turn1.ChangedSlides, turn1.SlideChanges)
 	}
-	// E10: a one-slide edit used to return 7 KB, 88% of it unchanged.
+	// E10: a one-slide edit must not return 7 KB, 88% of it unchanged.
 	if size >= maxPatchResponse {
 		t.Errorf("turn 1: a one-slide patch render returned %d bytes, want < %d", size, maxPatchResponse)
 	}
@@ -223,7 +223,7 @@ func TestReviseJourneyReplay(t *testing.T) {
 		inserted, _ := j.renderOK(map[string]any{"deck_id": deck, "patch": matrix})
 		attempt = inserted
 	}
-	// E6: an insert used to flag the shifted slide too.
+	// E6: an insert must not flag the shifted slide too.
 	if !equalInts(attempt.ChangedSlides, []int{7}) {
 		t.Errorf("turn 2: changed_slides = %v, want only the inserted slide [7]", attempt.ChangedSlides)
 	}

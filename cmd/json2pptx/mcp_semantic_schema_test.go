@@ -72,7 +72,7 @@ func TestSemanticMCP_SpecInputSchemaHasPerKindOneOf(t *testing.T) {
 }
 
 // TestSpecOutlineIsCarriedByTheOtherSpecTools pins the other half: the three
-// tools that no longer embed the full schema still declare the SHAPE — meta,
+// tools that do not embed the full schema still declare the SHAPE — meta,
 // slides, and a kind from the registered enum — and still point at where the
 // per-kind contract lives.
 func TestSpecOutlineIsCarriedByTheOtherSpecTools(t *testing.T) {
@@ -374,8 +374,8 @@ func TestSpecOutlineToolsStillRejectUnknownFields(t *testing.T) {
 	}
 }
 
-// TestSpecOutlineRenderRejectsUnknownFields covers the tool the outline change
-// actually moved: render_deck_spec no longer embeds the per-kind schema, and
+// TestSpecOutlineRenderRejectsUnknownFields covers the tool the outline
+// carries: render_deck_spec does not embed the per-kind schema, and
 // still refuses to render a deck with an unknown payload field.
 func TestSpecOutlineRenderRejectsUnknownFields(t *testing.T) {
 	if testing.Short() {

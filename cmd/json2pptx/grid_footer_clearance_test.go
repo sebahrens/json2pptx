@@ -19,8 +19,8 @@ func TestGridFooterTopUsesTheResolvedFooter(t *testing.T) {
 	t.Run("resolved regions win over placeholder order", func(t *testing.T) {
 		layout := &types.LayoutMetadata{
 			ID: "slideLayout7",
-			// A lower utility placeholder appears first: the old scan took it and
-			// let the grid run into the higher chrome rect.
+			// A lower utility placeholder appears first: taking it would let the
+			// grid run into the higher chrome rect.
 			Placeholders: []types.PlaceholderInfo{
 				{ID: "sldNum", Type: types.PlaceholderOther, Bounds: types.BoundingBox{X: 1, Y: 6600000, Width: 100, Height: 100}},
 			},

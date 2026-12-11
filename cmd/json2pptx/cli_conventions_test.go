@@ -530,7 +530,7 @@ func TestCLIValidateReportsUnrenderableChart(t *testing.T) {
 
 	// A renderable deck is unaffected, and the charts its patterns draw are
 	// counted: this deck's two charts both sit inside chart-insights-split
-	// and used to be summarised as "Charts: 0".
+	// and the summary does not read "Charts: 0".
 	stdout, stderr, code := cliRun(t, nil, "validate", "../../examples/chart-insights-split.json", "--templates-dir", "../../templates")
 	if code != 0 {
 		t.Errorf("a deck with a valid chart no longer validates: %s", stderr)
@@ -1031,7 +1031,7 @@ func TestCLIRenderThumbnailsWritesFiles(t *testing.T) {
 		t.Error("a stale slide-99.png from an earlier deck was left in the output directory")
 	}
 
-	// --base64 restores the old envelope; --out is the canonical alias.
+	// --base64 selects the inline-base64 envelope; --out is the canonical alias.
 	stdout, _, code = cliRun(t, env, "render-thumbnails", deck, "--base64", "--max-slides", "1")
 	if code != 0 || !strings.Contains(stdout, "png_base64") {
 		t.Errorf("--base64: exit=%d, png_base64 present=%v", code, strings.Contains(stdout, "png_base64"))

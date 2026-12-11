@@ -112,8 +112,8 @@ const topicTitleSpec = `{"meta":{"title":"Market review","archetype":"market_ana
 ]}`
 
 // rawContractSlides are raw_json2pptx payloads that are well-formed json2pptx
-// slides but break a pattern or diagram data contract. Each used to validate
-// clean and be refused at render (agent-journey B2).
+// slides but break a pattern or diagram data contract. Each must not validate
+// clean and then be refused at render (agent-journey B2).
 var rawContractSlides = []struct {
 	name     string
 	slide    string
@@ -346,7 +346,7 @@ func shippedTemplateNames(t *testing.T) []string {
 
 // parityCorpus is the spec corpus the parity test runs: the shipped semantic
 // examples, every slide kind's example in one deck, and the journey decks that
-// used to split the two tools. No spec pins a template; the test supplies it.
+// exposed a split between the two tools. No spec pins a template; the test supplies it.
 func parityCorpus(t *testing.T) map[string]map[string]any {
 	t.Helper()
 	corpus := map[string]map[string]any{}
