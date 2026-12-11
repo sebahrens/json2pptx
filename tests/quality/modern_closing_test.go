@@ -1,11 +1,9 @@
 package quality
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"fmt"
-	"io"
 	"path/filepath"
 	"testing"
 
@@ -67,26 +65,11 @@ func TestModernClosingPreservesNativeContentWithoutStrayConnector(t *testing.T) 
 					if err != nil || result == nil || result.SlideCount != 1 || len(result.ValidationErrors) != 0 || len(result.MediaFailures) != 0 {
 						t.Fatalf("Closing generation incomplete: %+v, %v", result, err)
 					}
-					z, err := zip.OpenReader(output)
-					if err != nil {
-						t.Fatal(err)
-					}
-					defer z.Close()
 					parts := map[string][]byte{}
-					for _, f := range z.File {
-						if f.Name != "ppt/slides/slide1.xml" && f.Name != "ppt/slides/_rels/slide1.xml.rels" && f.Name != "ppt/slideLayouts/slideLayout5.xml" {
-							continue
+					for name, data := range testutil.ReadZipFiles(t, output) {
+						if name == "ppt/slides/slide1.xml" || name == "ppt/slides/_rels/slide1.xml.rels" || name == "ppt/slideLayouts/slideLayout5.xml" {
+							parts[name] = data
 						}
-						r, err := f.Open()
-						if err != nil {
-							t.Fatal(err)
-						}
-						data, err := io.ReadAll(r)
-						closeErr := r.Close()
-						if err != nil || closeErr != nil {
-							t.Fatalf("read %s: %v, %v", f.Name, err, closeErr)
-						}
-						parts[f.Name] = data
 					}
 					if len(parts) != 3 || !bytes.Contains(parts["ppt/slides/_rels/slide1.xml.rels"], []byte("/slideLayout5.xml")) {
 						t.Fatal("native Closing layout or required output parts missing")

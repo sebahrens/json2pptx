@@ -816,8 +816,10 @@ func TestGetTemplateDetailsHandler_AspectRatioOverride(t *testing.T) {
 	templateName := "testtemplate"
 	templatePath := filepath.Join(tempDir, templateName+".pptx")
 
-	// Create a minimal .pptx file (just a valid zip)
-	createMinimalPPTX(t, templatePath)
+	// Create a minimal .pptx file (the cache is pre-populated, so the file just has to exist)
+	if err := os.WriteFile(templatePath, testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1}), 0o600); err != nil {
+		t.Fatalf("failed to create test pptx: %v", err)
+	}
 
 	// Pre-populate cache with a known analysis
 	cache.Set(templatePath, &types.TemplateAnalysis{
@@ -915,17 +917,4 @@ func TestGetTemplateDetailsHandler_AspectRatioOverride(t *testing.T) {
 			}
 		})
 	}
-}
-
-// createMinimalPPTX creates a minimal valid PPTX file for testing.
-// This is just a valid ZIP file that satisfies the file existence check.
-func createMinimalPPTX(t *testing.T, path string) {
-	t.Helper()
-
-	// Create empty file (the cache is pre-populated, so we just need the file to exist)
-	f, err := os.Create(path)
-	if err != nil {
-		t.Fatalf("failed to create test pptx: %v", err)
-	}
-	_ = f.Close()
 }

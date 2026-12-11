@@ -213,16 +213,11 @@ func TestGenerate_FileSize_AC10(t *testing.T) {
 
 	// Verify it's a valid PPTX
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	// Count actual slides in the output
 	slideCount := 0
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/slides/slide*.xml", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/slides/slide*.xml", partName); matched {
 			slideCount++
 		}
 	}
@@ -334,20 +329,15 @@ func TestGenerate_CompleteIntegration(t *testing.T) {
 
 	// Verify output is valid PPTX
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	// Verify structure
 	hasPresentation := false
 	hasSlides := false
-	for _, f := range r.File {
-		if f.Name == "ppt/presentation.xml" {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if partName == "ppt/presentation.xml" {
 			hasPresentation = true
 		}
-		if matched, _ := filepath.Match("ppt/slides/slide*.xml", f.Name); matched {
+		if matched, _ := filepath.Match("ppt/slides/slide*.xml", partName); matched {
 			hasSlides = true
 		}
 	}
@@ -399,15 +389,10 @@ func TestGenerate_EmptyContentHandling(t *testing.T) {
 
 	// Verify slides were created
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	slideCount := 0
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/slides/slide*.xml", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/slides/slide*.xml", partName); matched {
 			slideCount++
 		}
 	}
@@ -485,17 +470,12 @@ func TestGenerate_MultipleImagesPerSlide(t *testing.T) {
 
 	// Verify output is valid PPTX
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	// AC-NEW5: Both images should have unique relationship IDs
 	// Verify media files were added
 	mediaCount := 0
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/media/image*", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/media/image*", partName); matched {
 			mediaCount++
 		}
 	}
@@ -592,25 +572,20 @@ func TestGenerate_MixedContent(t *testing.T) {
 
 	// Verify output structure
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	// Check for expected files
 	hasPresentation := false
 	slideCount := 0
 	hasMedia := false
 
-	for _, f := range r.File {
-		if f.Name == "ppt/presentation.xml" {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if partName == "ppt/presentation.xml" {
 			hasPresentation = true
 		}
-		if matched, _ := filepath.Match("ppt/slides/slide*.xml", f.Name); matched {
+		if matched, _ := filepath.Match("ppt/slides/slide*.xml", partName); matched {
 			slideCount++
 		}
-		if matched, _ := filepath.Match("ppt/media/image*", f.Name); matched {
+		if matched, _ := filepath.Match("ppt/media/image*", partName); matched {
 			hasMedia = true
 		}
 	}
@@ -636,15 +611,10 @@ func TestGenerate_ImageEmbedding_AC5(t *testing.T) {
 	outputPath := generateSingleImageDeck(t, "image_embed.pptx", "Test image for AC5")
 
 	// AC5: Verify image is embedded.
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	foundMedia := false
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/media/image*", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/media/image*", partName); matched {
 			foundMedia = true
 			break
 		}
@@ -756,15 +726,9 @@ func TestGenerate_ImageScaling_AC6(t *testing.T) {
 
 	// Verify it's a valid PPTX with media
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
 	foundMedia := false
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/media/image*", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/media/image*", partName); matched {
 			foundMedia = true
 			break
 		}
@@ -773,7 +737,7 @@ func TestGenerate_ImageScaling_AC6(t *testing.T) {
 	if !foundMedia {
 		t.Error("AC6: Scaled image not found in output")
 	}
-	if slide := string(testutil.SlideXMLFrom(t, &r.Reader, 1)); !strings.Contains(slide, "<a:srcRect ") {
+	if slide := testutil.SlideXML(t, outputPath, 1); !strings.Contains(slide, "<a:srcRect ") {
 		t.Error("AC6: non-matching image ratio did not emit a source crop")
 	}
 
@@ -788,16 +752,11 @@ func TestGenerate_RelationshipLinkage_AC_NEW2(t *testing.T) {
 	outputPath := generateSingleImageDeck(t, "relationship_test.pptx", "Test image for AC-NEW2")
 
 	// AC-NEW2: Verify relationships file is present.
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	// Find relationships files
 	foundRels := false
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/slides/_rels/slide*.xml.rels", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/slides/_rels/slide*.xml.rels", partName); matched {
 			foundRels = true
 			break
 		}
@@ -909,11 +868,6 @@ func TestGenerate_FullPipelineValidation(t *testing.T) {
 
 	// Open and validate the output
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	// Validation checks
 	var (
@@ -923,17 +877,17 @@ func TestGenerate_FullPipelineValidation(t *testing.T) {
 		relsCount       = 0
 	)
 
-	for _, f := range r.File {
-		if f.Name == "ppt/presentation.xml" {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if partName == "ppt/presentation.xml" {
 			hasPresentation = true
 		}
-		if matched, _ := filepath.Match("ppt/slides/slide*.xml", f.Name); matched {
+		if matched, _ := filepath.Match("ppt/slides/slide*.xml", partName); matched {
 			slideCount++
 		}
-		if matched, _ := filepath.Match("ppt/media/image*", f.Name); matched {
+		if matched, _ := filepath.Match("ppt/media/image*", partName); matched {
 			mediaCount++
 		}
-		if matched, _ := filepath.Match("ppt/slides/_rels/slide*.xml.rels", f.Name); matched {
+		if matched, _ := filepath.Match("ppt/slides/_rels/slide*.xml.rels", partName); matched {
 			relsCount++
 		}
 	}
@@ -1031,16 +985,11 @@ func TestGenerate_StreamingImageHandling_AC2(t *testing.T) {
 
 	// Verify the output is valid
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	// Verify media files were added correctly
 	mediaCount := 0
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/media/image*", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/media/image*", partName); matched {
 			mediaCount++
 		}
 	}
@@ -1087,23 +1036,13 @@ func TestStreamImageToZip(t *testing.T) {
 
 	// Verify the ZIP contents
 	_ = tmpFile.Close()
-	r, err := zip.OpenReader(tmpFile.Name())
-	if err != nil {
-		t.Fatalf("Failed to open ZIP: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
-	found := false
-	for _, f := range r.File {
-		if f.Name == "ppt/media/image1.png" {
-			found = true
-			// Verify size matches original
-			origInfo, _ := os.Stat(testImage)
-			if f.UncompressedSize64 != uint64(origInfo.Size()) {
-				t.Errorf("Image size mismatch: got %d, want %d",
-					f.UncompressedSize64, origInfo.Size())
-			}
-			break
+	imageData, found := testutil.ReadZipFiles(t, tmpFile.Name())["ppt/media/image1.png"]
+	if found {
+		// Verify size matches original
+		origInfo, _ := os.Stat(testImage)
+		if uint64(len(imageData)) != uint64(origInfo.Size()) {
+			t.Errorf("Image size mismatch: got %d, want %d",
+				len(imageData), origInfo.Size())
 		}
 	}
 
@@ -1203,11 +1142,6 @@ func TestGenerate_SinglePassOptimization_AC1(t *testing.T) {
 
 	// Verify file is valid PPTX
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	// Check for expected content
 	var (
@@ -1215,11 +1149,11 @@ func TestGenerate_SinglePassOptimization_AC1(t *testing.T) {
 		mediaCount = 0
 	)
 
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/slides/slide*.xml", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/slides/slide*.xml", partName); matched {
 			slideCount++
 		}
-		if matched, _ := filepath.Match("ppt/media/image*", f.Name); matched {
+		if matched, _ := filepath.Match("ppt/media/image*", partName); matched {
 			mediaCount++
 		}
 	}
@@ -1292,20 +1226,14 @@ func TestGenerate_SVGImageEmbedding(t *testing.T) {
 
 	// SVG should be converted to PNG and embedded
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
 	// With native SVG strategy (default), SVG is embedded alongside PNG fallback
 	foundPNG := false
 	foundSVG := false
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/media/image*.png", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/media/image*.png", partName); matched {
 			foundPNG = true
 		}
-		if matched, _ := filepath.Match("ppt/media/image*.svg", f.Name); matched {
+		if matched, _ := filepath.Match("ppt/media/image*.svg", partName); matched {
 			foundSVG = true
 		}
 	}
@@ -1316,7 +1244,7 @@ func TestGenerate_SVGImageEmbedding(t *testing.T) {
 	if !foundSVG {
 		t.Error("Expected SVG image in media folder (native SVG embedding)")
 	}
-	if slide := string(testutil.SlideXMLFrom(t, &r.Reader, 1)); !strings.Contains(slide, "<a:srcRect ") {
+	if slide := testutil.SlideXML(t, outputPath, 1); !strings.Contains(slide, "<a:srcRect ") {
 		t.Error("SVG image did not cover-crop its non-square placeholder")
 	}
 
@@ -1389,15 +1317,10 @@ func TestGenerate_SVGWithPNGImage(t *testing.T) {
 
 	// Both images should be embedded
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	mediaCount := 0
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/media/image*", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/media/image*", partName); matched {
 			mediaCount++
 		}
 	}
@@ -1438,22 +1361,12 @@ func TestStreamBytesToZip(t *testing.T) {
 
 	// Verify the ZIP contents
 	_ = tmpFile.Close()
-	r, err := zip.OpenReader(tmpFile.Name())
-	if err != nil {
-		t.Fatalf("Failed to open ZIP: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
-	found := false
-	for _, f := range r.File {
-		if f.Name == "ppt/media/chart1.png" {
-			found = true
-			// Verify size matches original data
-			if f.UncompressedSize64 != uint64(len(testData)) {
-				t.Errorf("Data size mismatch: got %d, want %d",
-					f.UncompressedSize64, len(testData))
-			}
-			break
+	chartData, found := testutil.ReadZipFiles(t, tmpFile.Name())["ppt/media/chart1.png"]
+	if found {
+		// Verify size matches original data
+		if len(chartData) != len(testData) {
+			t.Errorf("Data size mismatch: got %d, want %d",
+				len(chartData), len(testData))
 		}
 	}
 
@@ -1607,16 +1520,10 @@ func TestGenerate_BackgroundImage(t *testing.T) {
 
 	// Verify output is valid ZIP
 	validatePPTXStructure(t, outputPath)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP/PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
 	// Check that media file exists
 	foundMedia := false
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/media/image*", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/media/image*", partName); matched {
 			foundMedia = true
 			break
 		}
@@ -1626,46 +1533,20 @@ func TestGenerate_BackgroundImage(t *testing.T) {
 	}
 
 	// Check that slide XML contains <p:bg> element
-	for _, f := range r.File {
-		if f.Name == "ppt/slides/slide1.xml" {
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatalf("Failed to open slide1.xml: %v", err)
-			}
-			buf := make([]byte, f.UncompressedSize64+512)
-			n, _ := rc.Read(buf)
-			_ = rc.Close()
-			slideStr := string(buf[:n])
-
-			if !stringContains(slideStr, "<p:bg>") {
-				t.Error("Slide XML does not contain <p:bg> element")
-			}
-			if !stringContains(slideStr, "a:blipFill") {
-				t.Error("Slide XML does not contain a:blipFill in background")
-			}
-			if !stringContains(slideStr, "r:embed=") {
-				t.Error("Slide XML does not contain r:embed reference in background")
-			}
-			break
-		}
+	slideStr := testutil.ReadZipEntryString(t, outputPath, "ppt/slides/slide1.xml")
+	if !stringContains(slideStr, "<p:bg>") {
+		t.Error("Slide XML does not contain <p:bg> element")
+	}
+	if !stringContains(slideStr, "a:blipFill") {
+		t.Error("Slide XML does not contain a:blipFill in background")
+	}
+	if !stringContains(slideStr, "r:embed=") {
+		t.Error("Slide XML does not contain r:embed reference in background")
 	}
 
 	// Check that slide rels contain image relationship for background
-	for _, f := range r.File {
-		if f.Name == "ppt/slides/_rels/slide1.xml.rels" {
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatalf("Failed to open slide1 rels: %v", err)
-			}
-			buf := make([]byte, f.UncompressedSize64+512)
-			n, _ := rc.Read(buf)
-			_ = rc.Close()
-			relsStr := string(buf[:n])
-
-			if !stringContains(relsStr, "relationships/image") {
-				t.Error("Slide rels do not contain image relationship for background")
-			}
-			break
-		}
+	relsStr := testutil.ReadZipEntryString(t, outputPath, "ppt/slides/_rels/slide1.xml.rels")
+	if !stringContains(relsStr, "relationships/image") {
+		t.Error("Slide rels do not contain image relationship for background")
 	}
 }

@@ -2,12 +2,13 @@ package pptx
 
 import (
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"strings"
 	"testing"
 )
 
 func TestOOXMLValidator_ValidSlide(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -36,7 +37,7 @@ func TestOOXMLValidator_ValidSlide(t *testing.T) {
 }
 
 func TestOOXMLValidator_InvalidSrgbClr(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -72,7 +73,7 @@ func TestOOXMLValidator_InvalidSrgbClr(t *testing.T) {
 }
 
 func TestOOXMLValidator_InvalidSchemeClr(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -102,7 +103,7 @@ func TestOOXMLValidator_InvalidSchemeClr(t *testing.T) {
 }
 
 func TestOOXMLValidator_DuplicateShapeID(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -138,7 +139,7 @@ func TestOOXMLValidator_DuplicateShapeID(t *testing.T) {
 }
 
 func TestOOXMLValidator_TableGridMismatch(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -179,7 +180,7 @@ func TestOOXMLValidator_TableGridMismatch(t *testing.T) {
 }
 
 func TestOOXMLValidator_ZeroExtent(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -220,7 +221,7 @@ func TestOOXMLValidator_ZeroExtent(t *testing.T) {
 func TestOOXMLValidator_P0_1_Regression_SchemeNameInSrgbClr(t *testing.T) {
 	// This is the exact bug that P0-1 caught: a scheme color name like "accent1"
 	// was written into an srgbClr element instead of being used in schemeClr.
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -261,7 +262,7 @@ func TestOOXMLValidator_IllegalXMLChar(t *testing.T) {
 		"<p:txBody><a:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:r><a:t>hello\x01world</a:t></a:r></a:p></p:txBody>" +
 		"</p:sp></p:spTree></p:cSld></p:sld>"
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml":   `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": slideXML,
 	})
@@ -292,7 +293,7 @@ func TestOOXMLValidator_LegalXMLChars_NoFalsePositive(t *testing.T) {
 	slideXML := "<?xml version=\"1.0\"?>\n<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\">" +
 		"<p:cSld><p:spTree>\t\n\r</p:spTree></p:cSld></p:sld>"
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml":   `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": slideXML,
 	})
@@ -313,7 +314,7 @@ func TestOOXMLValidator_LegalXMLChars_NoFalsePositive(t *testing.T) {
 
 func TestOOXMLValidator_SlideCountMismatch(t *testing.T) {
 	// presentation.xml lists 1 slide but no slide file exists in the package.
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/presentation.xml": `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">` +
 			`<p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst></p:presentation>`,
@@ -341,7 +342,7 @@ func TestOOXMLValidator_SlideCountMismatch(t *testing.T) {
 }
 
 func TestOOXMLValidator_EmptySchemeClrVal(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -378,7 +379,7 @@ func TestOOXMLValidator_EmptySchemeClrVal(t *testing.T) {
 }
 
 func TestOOXMLValidator_EmptySrgbClrVal(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -415,7 +416,7 @@ func TestOOXMLValidator_EmptySrgbClrVal(t *testing.T) {
 }
 
 func TestOOXMLValidator_EmptyBlipEmbed(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -452,7 +453,7 @@ func TestOOXMLValidator_EmptyBlipEmbed(t *testing.T) {
 }
 
 func TestOOXMLValidator_EmptyCNvPrID(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -485,7 +486,7 @@ func TestOOXMLValidator_EmptyCNvPrID(t *testing.T) {
 }
 
 func TestOOXMLValidator_BlipFillSelfClosing_MissingBlip(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -521,7 +522,7 @@ func TestOOXMLValidator_BlipFillSelfClosing_MissingBlip(t *testing.T) {
 }
 
 func TestOOXMLValidator_BlipFillEmptyBody_MissingBlip(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -557,7 +558,7 @@ func TestOOXMLValidator_BlipFillEmptyBody_MissingBlip(t *testing.T) {
 }
 
 func TestOOXMLValidator_BlipFillWithBlip_NoFalsePositive(t *testing.T) {
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/slides/slide1.xml": `<?xml version="1.0"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -587,7 +588,7 @@ func TestOOXMLValidator_BlipFillWithBlip_NoFalsePositive(t *testing.T) {
 
 func TestOOXMLValidator_SlideCountMatch_NoError(t *testing.T) {
 	slideXML := `<?xml version="1.0"?><p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree/></p:cSld></p:sld>`
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>`,
 		"ppt/presentation.xml": `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">` +
 			`<p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst></p:presentation>`,

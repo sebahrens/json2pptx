@@ -7,7 +7,6 @@ import (
 	"encoding/xml"
 	"fmt"
 	"github.com/sebahrens/json2pptx/internal/testutil"
-	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -1226,16 +1225,11 @@ func TestGenerateSinglePass_BasicGeneration(t *testing.T) {
 	}
 
 	// Verify output file exists and is valid
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("output is not a valid PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	// Count slides
 	slideCount := 0
-	for _, f := range r.File {
-		if matched, _ := filepath.Match("ppt/slides/slide*.xml", f.Name); matched {
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if matched, _ := filepath.Match("ppt/slides/slide*.xml", partName); matched {
 			slideCount++
 		}
 	}
@@ -1374,21 +1368,9 @@ func TestStreamBytesToZip_EdgeCases(t *testing.T) {
 
 			// Verify contents
 			_ = tmpFile.Close()
-			r, err := zip.OpenReader(tmpFile.Name())
-			if err != nil {
-				t.Fatalf("failed to open ZIP: %v", err)
-			}
-			defer func() { _ = r.Close() }()
-
-			found := false
-			for _, f := range r.File {
-				if f.Name == tt.zipPath {
-					found = true
-					if f.UncompressedSize64 != uint64(len(tt.data)) {
-						t.Errorf("size mismatch: got %d, want %d", f.UncompressedSize64, len(tt.data))
-					}
-					break
-				}
+			entryData, found := testutil.ReadZipFiles(t, tmpFile.Name())[tt.zipPath]
+			if found && len(entryData) != len(tt.data) {
+				t.Errorf("size mismatch: got %d, want %d", len(entryData), len(tt.data))
 			}
 
 			if !found {
@@ -1549,25 +1531,11 @@ func TestAddSlideContentTypeOverrides(t *testing.T) {
 func TestCreateSlideFromLayout(t *testing.T) {
 	templatePath := testutil.StandardTemplatePath(t)
 
-	reader, err := zip.OpenReader(templatePath)
-	if err != nil {
-		t.Fatalf("failed to open template: %v", err)
-	}
-	defer func() { _ = reader.Close() }()
-
 	// Find a layout file
 	var layoutData []byte
-	for _, f := range reader.File {
-		if strings.HasPrefix(f.Name, "ppt/slideLayouts/slideLayout") && strings.HasSuffix(f.Name, ".xml") {
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatalf("failed to open layout: %v", err)
-			}
-			layoutData, err = readAll(rc)
-			_ = rc.Close()
-			if err != nil {
-				t.Fatalf("failed to read layout: %v", err)
-			}
+	for _, partName := range testutil.ZipEntryNames(t, templatePath) {
+		if strings.HasPrefix(partName, "ppt/slideLayouts/slideLayout") && strings.HasSuffix(partName, ".xml") {
+			layoutData = testutil.ReadZipEntry(t, templatePath, partName)
 			break
 		}
 	}
@@ -1588,25 +1556,6 @@ func TestCreateSlideFromLayout(t *testing.T) {
 	}
 
 	t.Logf("Created slide with %d shapes", len(slide.CommonSlideData.ShapeTree.Shapes))
-}
-
-// readAll is a helper that reads all data from a reader
-func readAll(r interface{ Read([]byte) (int, error) }) ([]byte, error) {
-	var result []byte
-	buf := make([]byte, 4096)
-	for {
-		n, err := r.Read(buf)
-		if n > 0 {
-			result = append(result, buf[:n]...)
-		}
-		if err != nil {
-			if err.Error() == "EOF" {
-				break
-			}
-			return nil, err
-		}
-	}
-	return result, nil
 }
 
 // TestBuildPlaceholderMap tests the shared placeholder map building function
@@ -2756,19 +2705,14 @@ func TestWriteByteBasedMedia_Deduplication(t *testing.T) {
 
 	// Verify only image2.png was written
 	_ = tmpFile.Close()
-	r, err := zip.OpenReader(tmpFile.Name())
-	if err != nil {
-		t.Fatalf("failed to open zip: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	foundImage1 := false
 	foundImage2 := false
-	for _, f := range r.File {
-		if strings.Contains(f.Name, "image1.png") {
+	for _, partName := range testutil.ZipEntryNames(t, tmpFile.Name()) {
+		if strings.Contains(partName, "image1.png") {
 			foundImage1 = true
 		}
-		if strings.Contains(f.Name, "image2.png") {
+		if strings.Contains(partName, "image2.png") {
 			foundImage2 = true
 		}
 	}
@@ -3218,15 +3162,10 @@ func TestWriteRelationships_BothMediaAndNativeSVG(t *testing.T) {
 	}
 
 	_ = tmpFile.Close()
-	r, err := zip.OpenReader(tmpFile.Name())
-	if err != nil {
-		t.Fatalf("failed to open zip: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	found := false
-	for _, f := range r.File {
-		if strings.Contains(f.Name, "slide3.xml.rels") {
+	for _, partName := range testutil.ZipEntryNames(t, tmpFile.Name()) {
+		if strings.Contains(partName, "slide3.xml.rels") {
 			found = true
 			break
 		}
@@ -3274,25 +3213,12 @@ func TestWriteNativeSVGOnlyRelationships(t *testing.T) {
 	}
 
 	_ = tmpFile.Close()
-	r, err := zip.OpenReader(tmpFile.Name())
-	if err != nil {
-		t.Fatalf("failed to open zip: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
 	found := false
-	for _, f := range r.File {
-		if strings.Contains(f.Name, "slide5.xml.rels") {
+	for _, partName := range testutil.ZipEntryNames(t, tmpFile.Name()) {
+		if strings.Contains(partName, "slide5.xml.rels") {
 			found = true
 			// Verify content
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatalf("failed to open rels file: %v", err)
-			}
-			content, _ := readAll(rc)
-			_ = rc.Close()
-
-			contentStr := string(content)
+			contentStr := testutil.ReadZipEntryString(t, tmpFile.Name(), partName)
 			if !strings.Contains(contentStr, "rId5") || !strings.Contains(contentStr, "rId6") {
 				t.Error("expected SVG relationship IDs in content")
 			}
@@ -3344,19 +3270,14 @@ func TestWriteNativeSVGMedia(t *testing.T) {
 	}
 
 	_ = tmpFile.Close()
-	r, err := zip.OpenReader(tmpFile.Name())
-	if err != nil {
-		t.Fatalf("failed to open zip: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	foundSVG := false
 	foundPNG := false
-	for _, f := range r.File {
-		if strings.Contains(f.Name, "image1.svg") {
+	for _, partName := range testutil.ZipEntryNames(t, tmpFile.Name()) {
+		if strings.Contains(partName, "image1.svg") {
 			foundSVG = true
 		}
-		if strings.Contains(f.Name, "image2.png") {
+		if strings.Contains(partName, "image2.png") {
 			foundPNG = true
 		}
 	}
@@ -3456,21 +3377,11 @@ func TestWriteSingleSlide_WithNativeSVG(t *testing.T) {
 	}
 
 	_ = tmpFile.Close()
-	r, err := zip.OpenReader(tmpFile.Name())
-	if err != nil {
-		t.Fatalf("failed to open zip: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
 	found := false
-	for _, f := range r.File {
-		if f.Name == "ppt/slides/slide3.xml" {
+	for _, partName := range testutil.ZipEntryNames(t, tmpFile.Name()) {
+		if partName == "ppt/slides/slide3.xml" {
 			found = true
-			rc, _ := f.Open()
-			content, _ := readAll(rc)
-			_ = rc.Close()
-
-			contentStr := string(content)
+			contentStr := testutil.ReadZipEntryString(t, tmpFile.Name(), partName)
 			// Should contain p:pic element for native SVG
 			if !strings.Contains(contentStr, "p:pic") {
 				t.Error("expected p:pic element for native SVG")
@@ -3590,15 +3501,10 @@ func TestWriteContentTypes_Error(t *testing.T) {
 	}
 
 	_ = tmpFile.Close()
-	r, err := zip.OpenReader(tmpFile.Name())
-	if err != nil {
-		t.Fatalf("failed to open zip: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
 	found := false
-	for _, f := range r.File {
-		if f.Name == "[Content_Types].xml" {
+	for _, partName := range testutil.ZipEntryNames(t, tmpFile.Name()) {
+		if partName == "[Content_Types].xml" {
 			found = true
 			break
 		}
@@ -4498,25 +4404,9 @@ xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
 	ctx.outputWriter.Close()
 
 	// Read back the output ZIP and verify
-	outReader, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer outReader.Close()
-
-	for _, f := range outReader.File {
-		if f.Name == "ppt/slideMasters/slideMaster1.xml" {
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatal(err)
-			}
-			data, err := io.ReadAll(rc)
-			rc.Close()
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			content := string(data)
+	for _, partName := range testutil.ZipEntryNames(t, outputPath) {
+		if partName == "ppt/slideMasters/slideMaster1.xml" {
+			content := testutil.ReadZipEntryString(t, outputPath, partName)
 
 			// Verify synthetic layout is registered
 			// rId3 is the max existing rId, so synthetic gets rId4

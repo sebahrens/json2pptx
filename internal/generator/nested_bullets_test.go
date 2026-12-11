@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"path/filepath"
 	"regexp"
@@ -79,12 +78,7 @@ func TestNestedBulletsFollowUnmarkedParentOnShippedTemplates(t *testing.T) {
 			}); err != nil {
 				t.Fatal(err)
 			}
-			z, err := zip.OpenReader(output)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer z.Close()
-			slideXML := string(testutil.SlideXMLFrom(t, &z.Reader, 1))
+			slideXML := testutil.SlideXML(t, output, 1)
 			// Find the body shape's list style and the bullet paragraphs.
 			start := strings.Index(slideXML, ">Consolidate the desks<")
 			if start < 0 {

@@ -1,10 +1,9 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/xml"
-	"io"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -296,81 +295,42 @@ func TestBlueCorporateGeneratesLeftFooter(t *testing.T) {
 	if err != nil {
 		t.Fatalf("generate blue-corporate: %v", err)
 	}
-	zr, err := zip.OpenReader(output)
+	data := testutil.ReadZipEntry(t, output, "ppt/slides/slide1.xml")
+	for _, want := range []string{"Footer Left", "Confidential - 22 Sep 2026", "Footer Right"} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("generated slide missing %q", want)
+		}
+	}
+	var slide slideXML
+	if err := xml.Unmarshal(data, &slide); err != nil {
+		t.Fatalf("parse generated slide: %v", err)
+	}
+	var left, right *transformXML
+	for i := range slide.CommonSlideData.ShapeTree.Shapes {
+		shape := &slide.CommonSlideData.ShapeTree.Shapes[i]
+		switch shape.NonVisualProperties.ConnectionNonVisual.Name {
+		case "Footer Left":
+			left = shape.ShapeProperties.Transform
+		case "Footer Right":
+			right = shape.ShapeProperties.Transform
+		}
+	}
+	if left == nil || right == nil {
+		t.Fatalf("generated footer geometry missing: left=%+v right=%+v", left, right)
+	}
+	if left.Offset.X+left.Extent.CX > right.Offset.X {
+		t.Errorf("left footer overlaps page number: left=%+v right=%+v", left, right)
+	}
+	layoutData := testutil.ReadZipEntry(t, "../../templates/blue-corporate.pptx", "ppt/slideLayouts/slideLayout2.xml")
+	obstacles, err := parseFooterObstacles(layoutData, 12192000, 6858000)
 	if err != nil {
-		t.Fatalf("open output: %v", err)
+		t.Fatal(err)
 	}
-	defer zr.Close()
-	for _, f := range zr.File {
-		if f.Name != "ppt/slides/slide1.xml" {
-			continue
+	for _, obstacle := range obstacles {
+		if footerBoxesOverlap(*left, obstacle.box) || footerBoxesOverlap(*right, obstacle.box) {
+			t.Errorf("footer overlaps inherited artwork %q: left=%+v right=%+v art=%+v", obstacle.name, left, right, obstacle.box)
 		}
-		r, err := f.Open()
-		if err != nil {
-			t.Fatalf("open slide XML: %v", err)
-		}
-		data, err := io.ReadAll(r)
-		r.Close()
-		if err != nil {
-			t.Fatalf("read slide XML: %v", err)
-		}
-		for _, want := range []string{"Footer Left", "Confidential - 22 Sep 2026", "Footer Right"} {
-			if !strings.Contains(string(data), want) {
-				t.Errorf("generated slide missing %q", want)
-			}
-		}
-		var slide slideXML
-		if err := xml.Unmarshal(data, &slide); err != nil {
-			t.Fatalf("parse generated slide: %v", err)
-		}
-		var left, right *transformXML
-		for i := range slide.CommonSlideData.ShapeTree.Shapes {
-			shape := &slide.CommonSlideData.ShapeTree.Shapes[i]
-			switch shape.NonVisualProperties.ConnectionNonVisual.Name {
-			case "Footer Left":
-				left = shape.ShapeProperties.Transform
-			case "Footer Right":
-				right = shape.ShapeProperties.Transform
-			}
-		}
-		if left == nil || right == nil {
-			t.Fatalf("generated footer geometry missing: left=%+v right=%+v", left, right)
-		}
-		if left.Offset.X+left.Extent.CX > right.Offset.X {
-			t.Errorf("left footer overlaps page number: left=%+v right=%+v", left, right)
-		}
-		layoutZip, err := zip.OpenReader("../../templates/blue-corporate.pptx")
-		if err != nil {
-			t.Fatalf("open template: %v", err)
-		}
-		defer layoutZip.Close()
-		for _, part := range layoutZip.File {
-			if part.Name != "ppt/slideLayouts/slideLayout2.xml" {
-				continue
-			}
-			entry, err := part.Open()
-			if err != nil {
-				t.Fatal(err)
-			}
-			layoutData, readErr := io.ReadAll(entry)
-			_ = entry.Close()
-			if readErr != nil {
-				t.Fatal(readErr)
-			}
-			obstacles, err := parseFooterObstacles(layoutData, 12192000, 6858000)
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, obstacle := range obstacles {
-				if footerBoxesOverlap(*left, obstacle.box) || footerBoxesOverlap(*right, obstacle.box) {
-					t.Errorf("footer overlaps inherited artwork %q: left=%+v right=%+v art=%+v", obstacle.name, left, right, obstacle.box)
-				}
-			}
-			return
-		}
-		t.Fatal("template has no slideLayout2.xml")
 	}
-	t.Fatal("generated presentation has no slide1.xml")
 }
 
 func TestResolveFooterPositions_NilMap(t *testing.T) {

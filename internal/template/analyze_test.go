@@ -1,9 +1,6 @@
 package template
 
 import (
-	"archive/zip"
-	"bytes"
-	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -12,61 +9,23 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func analyzerFixture(t *testing.T, metadata string, brokenLayouts bool) string {
 	t.Helper()
-	base, err := os.ReadFile(filepath.Join("..", "..", "templates", "midnight-blue.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	zr, err := zip.NewReader(bytes.NewReader(base), int64(len(base)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-	for _, f := range zr.File {
-		if f.Name == MetadataFilePath {
-			continue
-		}
-		data, readErr := func() ([]byte, error) {
-			r, openErr := f.Open()
-			if openErr != nil {
-				return nil, openErr
+	src := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
+	replace := map[string][]byte{MetadataFilePath: []byte(metadata)}
+	if brokenLayouts {
+		for name := range testutil.ReadZipPrefix(t, src, "ppt/slideLayouts/") {
+			if strings.HasSuffix(name, ".xml") {
+				replace[name] = []byte("<invalid")
 			}
-			defer r.Close()
-			return io.ReadAll(r)
-		}()
-		if readErr != nil {
-			t.Fatal(readErr)
 		}
-		if brokenLayouts && strings.HasPrefix(f.Name, "ppt/slideLayouts/") && strings.HasSuffix(f.Name, ".xml") {
-			data = []byte("<invalid")
-		}
-		w, createErr := zw.Create(f.Name)
-		if createErr != nil {
-			t.Fatal(createErr)
-		}
-		if _, writeErr := w.Write(data); writeErr != nil {
-			t.Fatal(writeErr)
-		}
-	}
-	w, err := zw.Create(MetadataFilePath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := io.WriteString(w, metadata); err != nil {
-		t.Fatal(err)
-	}
-	if err := zw.Close(); err != nil {
-		t.Fatal(err)
 	}
 	path := filepath.Join(t.TempDir(), "template.pptx")
-	if err := os.WriteFile(path, buf.Bytes(), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	testutil.RewriteZip(t, src, path, replace, map[string]bool{MetadataFilePath: true})
 	return path
 }
 

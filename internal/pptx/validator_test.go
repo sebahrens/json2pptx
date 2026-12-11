@@ -1,80 +1,15 @@
 package pptx
 
 import (
-	"archive/zip"
 	"bytes"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"testing"
 )
-
-// createValidPPTX creates a minimal valid PPTX for validator testing.
-func createValidPPTX() []byte {
-	return createValidatorTestZIP(map[string]string{
-		"[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Default Extension="png" ContentType="image/png"/>
-  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
-  <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>
-</Types>`,
-		"_rels/.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
-</Relationships>`,
-		"ppt/presentation.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
-                xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <p:sldIdLst>
-    <p:sldId id="256" r:id="rId2"/>
-  </p:sldIdLst>
-</p:presentation>`,
-		"ppt/_rels/presentation.xml.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
-</Relationships>`,
-		"ppt/slides/slide1.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
-       xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
-  <p:cSld>
-    <p:spTree>
-      <p:nvGrpSpPr>
-        <p:cNvPr id="1" name=""/>
-        <p:cNvGrpSpPr/>
-        <p:nvPr/>
-      </p:nvGrpSpPr>
-      <p:grpSpPr/>
-    </p:spTree>
-  </p:cSld>
-</p:sld>`,
-	})
-}
-
-// createValidatorTestZIP creates a test ZIP archive from a map of files.
-func createValidatorTestZIP(files map[string]string) []byte {
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-
-	for name, content := range files {
-		w, err := zw.Create(name)
-		if err != nil {
-			panic("failed to create zip entry: " + err.Error())
-		}
-		if _, err := w.Write([]byte(content)); err != nil {
-			panic("failed to write zip entry: " + err.Error())
-		}
-	}
-
-	if err := zw.Close(); err != nil {
-		panic("failed to close zip: " + err.Error())
-	}
-
-	return buf.Bytes()
-}
 
 func TestNewValidator(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -97,7 +32,7 @@ func TestNewValidator_InvalidData(t *testing.T) {
 func TestValidator_Validate_ValidPPTX(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -113,7 +48,7 @@ func TestValidator_MissingContentTypes(t *testing.T) {
 	t.Parallel()
 
 	// Create PPTX without [Content_Types].xml
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"_rels/.rels":          `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`,
 		"ppt/presentation.xml": `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst/></p:presentation>`,
 	})
@@ -145,7 +80,7 @@ func TestValidator_MissingContentTypes(t *testing.T) {
 func TestValidator_MissingPackageRels(t *testing.T) {
 	t.Parallel()
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml":  `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`,
 		"ppt/presentation.xml": `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst/></p:presentation>`,
 	})
@@ -176,7 +111,7 @@ func TestValidator_MissingPackageRels(t *testing.T) {
 func TestValidator_MissingPresentation(t *testing.T) {
 	t.Parallel()
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`,
 		"_rels/.rels":         `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`,
 	})
@@ -195,7 +130,7 @@ func TestValidator_MissingPresentation(t *testing.T) {
 func TestValidator_DanglingRelationship(t *testing.T) {
 	t.Parallel()
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`,
 		"_rels/.rels": `<?xml version="1.0"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -234,7 +169,7 @@ func TestValidator_DanglingRelationship(t *testing.T) {
 func TestValidator_CountSlides(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -250,7 +185,7 @@ func TestValidator_CountMedia(t *testing.T) {
 	t.Parallel()
 
 	// Create PPTX with media files
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml":  `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="png" ContentType="image/png"/></Types>`,
 		"_rels/.rels":          `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`,
 		"ppt/presentation.xml": `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst/></p:presentation>`,
@@ -273,7 +208,7 @@ func TestValidator_CountMedia(t *testing.T) {
 func TestValidator_HasMediaFile(t *testing.T) {
 	t.Parallel()
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml":  `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`,
 		"_rels/.rels":          `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`,
 		"ppt/presentation.xml": `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst/></p:presentation>`,
@@ -296,7 +231,7 @@ func TestValidator_HasMediaFile(t *testing.T) {
 func TestValidator_CountSVG(t *testing.T) {
 	t.Parallel()
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml":   `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="svg" ContentType="image/svg+xml"/></Types>`,
 		"_rels/.rels":           `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`,
 		"ppt/presentation.xml":  `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst/></p:presentation>`,
@@ -319,7 +254,7 @@ func TestValidator_CountSVG(t *testing.T) {
 func TestValidator_CountPNG(t *testing.T) {
 	t.Parallel()
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml":  `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="png" ContentType="image/png"/></Types>`,
 		"_rels/.rels":          `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`,
 		"ppt/presentation.xml": `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst/></p:presentation>`,
@@ -342,7 +277,7 @@ func TestValidator_CountPNG(t *testing.T) {
 func TestValidator_GetMediaStats(t *testing.T) {
 	t.Parallel()
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml":   `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`,
 		"_rels/.rels":           `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`,
 		"ppt/presentation.xml":  `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst/></p:presentation>`,
@@ -382,7 +317,7 @@ func TestValidator_GetMediaStats(t *testing.T) {
 func TestValidator_RequireXMLElement(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -408,7 +343,7 @@ func TestValidator_RequireXMLElement(t *testing.T) {
 func TestValidator_ValidateSlide(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -429,7 +364,7 @@ func TestValidator_ValidateSlide(t *testing.T) {
 func TestValidator_AssertSlideContains(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -451,7 +386,7 @@ func TestValidator_AssertSlideContains(t *testing.T) {
 func TestValidator_SlideXML(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -470,7 +405,7 @@ func TestValidator_SlideXML(t *testing.T) {
 func TestValidator_DumpStructure(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -583,7 +518,7 @@ func TestGetBasePathForRels(t *testing.T) {
 func TestValidator_HasPart(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -600,7 +535,7 @@ func TestValidator_HasPart(t *testing.T) {
 func TestValidator_GetPart(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -623,7 +558,7 @@ func TestValidator_GetPart(t *testing.T) {
 func TestValidator_ContentTypesXMLData(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -641,7 +576,7 @@ func TestValidator_ContentTypesXMLData(t *testing.T) {
 func TestValidator_RelationshipsXMLData(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -659,7 +594,7 @@ func TestValidator_RelationshipsXMLData(t *testing.T) {
 func TestValidator_AssertRelationshipExists(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	v, err := NewValidator(data)
 	if err != nil {
 		t.Fatalf("NewValidator failed: %v", err)
@@ -682,7 +617,7 @@ func TestValidator_ValidateSVGInsertion(t *testing.T) {
 	t.Parallel()
 
 	// Create PPTX with SVG insertion
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="svg" ContentType="image/svg+xml"/>
@@ -726,7 +661,7 @@ func TestValidator_ValidateSVGInsertion_MissingSVG(t *testing.T) {
 	t.Parallel()
 
 	// Create PPTX without SVG file
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="png" ContentType="image/png"/>
@@ -751,7 +686,7 @@ func TestValidator_ExternalRelationship(t *testing.T) {
 	t.Parallel()
 
 	// Create PPTX with external relationship (hyperlink)
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml": `<?xml version="1.0"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="xml" ContentType="application/xml"/>
@@ -783,7 +718,7 @@ func TestValidator_ExternalRelationship(t *testing.T) {
 func TestValidator_MalformedXML(t *testing.T) {
 	t.Parallel()
 
-	data := createValidatorTestZIP(map[string]string{
+	data := testutil.ZipBytes(t, map[string]string{
 		"[Content_Types].xml":  "not valid xml <<<<",
 		"_rels/.rels":          `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`,
 		"ppt/presentation.xml": `<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst/></p:presentation>`,
@@ -815,7 +750,7 @@ func TestValidator_MalformedXML(t *testing.T) {
 func TestNewValidatorFromPackage(t *testing.T) {
 	t.Parallel()
 
-	data := createValidPPTX()
+	data := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1})
 	pkg, err := OpenFromBytes(data)
 	if err != nil {
 		t.Fatalf("OpenFromBytes failed: %v", err)

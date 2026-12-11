@@ -1,9 +1,7 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -12,6 +10,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -269,29 +268,15 @@ func TestGenerateDropsFooterSegmentInsteadOfEllipsis(t *testing.T) {
 				t.Fatalf("dropped = %v, want project_code first: %s", dropped, rendered.Message)
 			}
 
-			zr, err := zip.OpenReader(output)
-			if err != nil {
-				t.Fatalf("open output: %v", err)
-			}
-			defer zr.Close()
 			truncated := rendered.Fix.Params["truncated"] == true
 			var lines []string
-			for _, f := range zr.File {
-				if !strings.HasPrefix(f.Name, "ppt/slides/slide") || !strings.HasSuffix(f.Name, ".xml") {
+			for name, data := range testutil.ReadZipPrefix(t, output, "ppt/slides/slide") {
+				if !strings.HasSuffix(name, ".xml") {
 					continue
-				}
-				r, err := f.Open()
-				if err != nil {
-					t.Fatal(err)
-				}
-				data, err := io.ReadAll(r)
-				_ = r.Close()
-				if err != nil {
-					t.Fatal(err)
 				}
 				m := footerLeftTextRE.FindSubmatch(data)
 				if m == nil {
-					t.Fatalf("%s has no left footer", f.Name)
+					t.Fatalf("%s has no left footer", name)
 				}
 				lines = append(lines, string(m[1]))
 			}

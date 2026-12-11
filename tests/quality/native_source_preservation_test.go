@@ -1,11 +1,9 @@
 package quality
 
 import (
-	"archive/zip"
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -92,28 +90,7 @@ func TestEveryNativeProbePreservesSourceOrRefuses(t *testing.T) {
 							if result == nil || result.SlideCount != 1 || len(result.MediaFailures) != 0 || len(result.ValidationErrors) != 0 {
 								t.Fatalf("successful source probe incomplete: %+v", result)
 							}
-							zr, err := zip.OpenReader(output)
-							if err != nil {
-								t.Fatal(err)
-							}
-							defer zr.Close()
-							var body []byte
-							for _, f := range zr.File {
-								if f.Name != "ppt/slides/slide1.xml" {
-									continue
-								}
-								r, err := f.Open()
-								if err != nil {
-									t.Fatal(err)
-								}
-								body, err = io.ReadAll(r)
-								if err != nil {
-									t.Fatal(err)
-								}
-								if err := r.Close(); err != nil {
-									t.Fatal(err)
-								}
-							}
+							body := testutil.ReadZipEntry(t, output, "ppt/slides/slide1.xml")
 							if len(body) == 0 {
 								t.Fatal("successful slide missing")
 							}

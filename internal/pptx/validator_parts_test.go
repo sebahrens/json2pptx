@@ -3,6 +3,7 @@ package pptx
 import (
 	"archive/zip"
 	"bytes"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"strings"
 	"testing"
 )
@@ -17,7 +18,7 @@ func TestValidator_SectionSldIdsAreNotDuplicates(t *testing.T) {
 		`<p:extLst><p:ext uri="{521415D9-36F7-43E2-AB2F-B90AF26B5E84}"><p14:sectionLst xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main">`+
 			`<p14:section name="S" id="{11111111-1111-1111-1111-111111111111}"><p14:sldIdLst><p14:sldId id="256"/></p14:sldIdLst></p14:section>`+
 			`</p14:sectionLst></p:ext></p:extLst></p:presentation>`, 1)
-	v, err := NewValidator(createValidatorTestZIP(files))
+	v, err := NewValidator(testutil.ZipBytes(t, files))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +30,7 @@ func TestValidator_SectionSldIdsAreNotDuplicates(t *testing.T) {
 	// A real duplicate inside <p:sldIdLst> is still caught.
 	files["ppt/presentation.xml"] = strings.Replace(files["ppt/presentation.xml"], `</p:sldIdLst>`,
 		`<p:sldId id="256" r:id="rId2" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/></p:sldIdLst>`, 1)
-	v, err = NewValidator(createValidatorTestZIP(files))
+	v, err = NewValidator(testutil.ZipBytes(t, files))
 	if err != nil {
 		t.Fatal(err)
 	}

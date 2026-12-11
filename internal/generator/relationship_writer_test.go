@@ -4,10 +4,10 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/xml"
-	"io"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // writtenRelationshipsForTest reads the actual ZIP entry emitted by the live
@@ -22,19 +22,7 @@ func writtenRelationshipsForTest(t *testing.T, ctx *singlePassContext, slideNum 
 	if err := ctx.outputWriter.Close(); err != nil {
 		t.Fatal(err)
 	}
-	archive, err := zip.NewReader(bytes.NewReader(output.Bytes()), int64(output.Len()))
-	if err != nil {
-		t.Fatal(err)
-	}
-	file, err := archive.Open(SlideRelsPath(slideNum))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer file.Close()
-	data, err := io.ReadAll(file)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := testutil.EntryBytes(t, testutil.OpenZipBytes(t, output.Bytes()), SlideRelsPath(slideNum))
 	var rels pptx.RelationshipsXML
 	if err := xml.Unmarshal(data, &rels); err != nil {
 		t.Fatal(err)

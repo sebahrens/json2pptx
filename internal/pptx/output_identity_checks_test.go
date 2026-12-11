@@ -1,6 +1,7 @@
 package pptx
 
 import (
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"strings"
 	"testing"
 )
@@ -26,7 +27,7 @@ func TestOutputValidator_TemplateMainContentType(t *testing.T) {
 	} {
 		files := validPPTXFiles()
 		files["[Content_Types].xml"] = strings.Replace(files["[Content_Types].xml"], ContentTypePresentationMain, tc.contentType, 1)
-		report, err := ValidateOutputBytes(createValidatorTestZIP(files))
+		report, err := ValidateOutputBytes(testutil.ZipBytes(t, files))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -56,7 +57,7 @@ func TestOutputValidator_DuplicateMasterLayoutIDs(t *testing.T) {
 			`<p:sldMasterIdLst xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldMasterId id="2147483648" r:id="rId1"/><p:sldMasterId id="2147483656" r:id="rId3"/></p:sldMasterIdLst><p:sldIdLst>`, 1)
 		files["ppt/slideMasters/slideMaster1.xml"] = m1
 		files["ppt/slideMasters/slideMaster2.xml"] = m2
-		report, err := ValidateOutputBytes(createValidatorTestZIP(files))
+		report, err := ValidateOutputBytes(testutil.ZipBytes(t, files))
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -1,7 +1,6 @@
 package quality
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -648,15 +647,15 @@ func TestNativeLayoutRenderedCorpus(t *testing.T) {
 		for _, failure := range e.Generation.ValidationErrors {
 			e.Failures = append(e.Failures, "generation validation: "+failure.Error())
 		}
-		z, err := zip.OpenReader(e.DeckPath)
+		zipEntries, err := testutil.ReadZipEntriesErr(e.DeckPath)
 		if err != nil {
 			e.Failures = append(e.Failures, "generated deck ZIP: "+err.Error())
 			evidence = append(evidence, e)
 			continue
 		}
-		parts := map[string]*zip.File{}
-		for _, f := range z.File {
-			parts[f.Name] = f
+		parts := map[string][]byte{}
+		for _, entry := range zipEntries {
+			parts[entry.Name] = entry.Data
 		}
 		for i := range e.Probes {
 			p := &e.Probes[i]
@@ -664,45 +663,24 @@ func TestNativeLayoutRenderedCorpus(t *testing.T) {
 				continue
 			}
 			outputIndex := *p.OutputSlideIndex
-			part := parts[fmt.Sprintf("ppt/slides/slide%d.xml", outputIndex+1)]
-			if part == nil {
+			body, ok := parts[fmt.Sprintf("ppt/slides/slide%d.xml", outputIndex+1)]
+			if !ok {
 				p.Failures = append(p.Failures, "generated slide missing")
-				continue
-			}
-			f, err := part.Open()
-			if err != nil {
-				p.Failures = append(p.Failures, err.Error())
-				continue
-			}
-			body, err := io.ReadAll(f)
-			_ = f.Close()
-			if err != nil {
-				p.Failures = append(p.Failures, err.Error())
 				continue
 			}
 			p.Failures = append(p.Failures, checkNativeProbeSlide(body, nativeCompleteSourceProbe(p.nativeProbe))...)
 			if p.ExpectedBackgroundSource != "" {
-				if err := checkNativeBackgroundSource(z, outputIndex+1, p.ExpectedBackgroundSource); err != nil {
+				if err := checkNativeBackgroundSource(parts, outputIndex+1, p.ExpectedBackgroundSource); err != nil {
 					p.Failures = append(p.Failures, err.Error())
 				}
 			}
-			rels := parts[fmt.Sprintf("ppt/slides/_rels/slide%d.xml.rels", outputIndex+1)]
-			if rels == nil {
+			rels, ok := parts[fmt.Sprintf("ppt/slides/_rels/slide%d.xml.rels", outputIndex+1)]
+			if !ok {
 				p.Failures = append(p.Failures, "slide relationships missing")
-			} else {
-				f, err := rels.Open()
-				if err != nil {
-					p.Failures = append(p.Failures, err.Error())
-				} else {
-					body, err := io.ReadAll(f)
-					_ = f.Close()
-					if err != nil || !bytes.Contains(body, []byte("/"+p.LayoutID+".xml")) {
-						p.Failures = append(p.Failures, "native layout relationship mismatch")
-					}
-				}
+			} else if !bytes.Contains(rels, []byte("/"+p.LayoutID+".xml")) {
+				p.Failures = append(p.Failures, "native layout relationship mismatch")
 			}
 		}
-		_ = z.Close()
 		ctx, cancel = context.WithTimeout(context.Background(), 5*time.Minute)
 		deck, err := render.RenderDeckOptsContext(ctx, e.DeckPath, 96, 0, true)
 		cancel()

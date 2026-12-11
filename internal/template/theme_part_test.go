@@ -3,7 +3,7 @@ package template
 import (
 	"archive/zip"
 	"bytes"
-	"io"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -20,26 +20,10 @@ type themeFixtureEntry struct {
 // and opens the result.
 func themeFixture(t *testing.T, mutate func([]themeFixtureEntry) []themeFixtureEntry) (*Reader, []byte) {
 	t.Helper()
-	base, err := os.ReadFile(filepath.Join("..", "..", "templates", "midnight-blue.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	zr, err := zip.NewReader(bytes.NewReader(base), int64(len(base)))
-	if err != nil {
-		t.Fatal(err)
-	}
+	files, order := testutil.ReadZipOrdered(t, filepath.Join("..", "..", "templates", "midnight-blue.pptx"))
 	var entries []themeFixtureEntry
-	for _, f := range zr.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		entries = append(entries, themeFixtureEntry{f.Name, data})
+	for _, name := range order {
+		entries = append(entries, themeFixtureEntry{name, files[name]})
 	}
 	entries = mutate(entries)
 	var buf bytes.Buffer
@@ -107,11 +91,7 @@ func TestThemeFollowsMasterRelationshipNotZipOrder(t *testing.T) {
 	if got.Name != want.Name || !sameThemeValues(got, want) {
 		t.Fatalf("ParseTheme read the decoy: got %q %v, want %q %v", got.Name, got.Colors, want.Name, want.Colors)
 	}
-	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if z := ParseThemeFromZip(zr); z.Name != want.Name || !sameThemeValues(z, want) {
+	if z := ParseThemeFromZip(testutil.OpenZipBytes(t, raw)); z.Name != want.Name || !sameThemeValues(z, want) {
 		t.Fatalf("ParseThemeFromZip read the decoy: got %q, want %q", z.Name, want.Name)
 	}
 	if checks, ok := checkThemeSource(r); !ok {

@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"os"
 	"path/filepath"
@@ -9,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // TestGenerate_ExcludeTemplateSlides_NoOrphanNotesRels verifies the fix for
@@ -76,18 +76,12 @@ func TestGenerate_ExcludeTemplateSlides_NoOrphanNotesRels(t *testing.T) {
 			// in the output ZIP for these templates. (slide1's notes survive
 			// only if it's also pruned; we just want to confirm the dangling
 			// ones are gone.)
-			r, err := zip.OpenReader(outputPath)
-			if err != nil {
-				t.Fatalf("open output zip: %v", err)
-			}
-			defer func() { _ = r.Close() }()
-
-			for _, f := range r.File {
-				if num, ok := parseNotesSlideNum(f.Name); ok && num >= 2 {
-					t.Errorf("template notes slide %s still present in %s output", f.Name, name)
+			for entry := range testutil.ReadZipFiles(t, outputPath) {
+				if num, ok := parseNotesSlideNum(entry); ok && num >= 2 {
+					t.Errorf("template notes slide %s still present in %s output", entry, name)
 				}
-				if num, ok := parseNotesSlideRelsNum(f.Name); ok && num >= 2 {
-					t.Errorf("template notes rels %s still present in %s output", f.Name, name)
+				if num, ok := parseNotesSlideRelsNum(entry); ok && num >= 2 {
+					t.Errorf("template notes rels %s still present in %s output", entry, name)
 				}
 			}
 		})

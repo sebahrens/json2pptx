@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/xml"
@@ -81,13 +80,8 @@ func TestPanelNativeShapes_E2E(t *testing.T) {
 	}
 
 	// Open generated PPTX and read slide1 XML
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("failed to open output PPTX: %v", err)
-	}
-	defer func() { _ = r.Close() }()
 
-	slideXML := testutil.EntryBytes(t, &r.Reader, "ppt/slides/slide1.xml")
+	slideXML := testutil.ReadZipEntry(t, outputPath, "ppt/slides/slide1.xml")
 
 	// 1. Should contain <p:grpSp> element (native panel group)
 	if !bytes.Contains(slideXML, []byte("<p:grpSp>")) {
@@ -145,7 +139,7 @@ func TestPanelNativeShapes_E2E(t *testing.T) {
 	}
 
 	// 8. Slide rels should exist
-	slideRels := testutil.EntryBytes(t, &r.Reader, "ppt/slides/_rels/slide1.xml.rels")
+	slideRels := testutil.ReadZipEntry(t, outputPath, "ppt/slides/_rels/slide1.xml.rels")
 	if len(slideRels) == 0 {
 		t.Error("slide1.xml.rels should exist")
 	}
@@ -201,13 +195,7 @@ func TestPanelNativeShapes_E2E_SinglePanel(t *testing.T) {
 		t.Fatalf("Generate failed: %v", err)
 	}
 
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("failed to open output: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
-	slideXML := testutil.EntryBytes(t, &r.Reader, "ppt/slides/slide1.xml")
+	slideXML := testutil.ReadZipEntry(t, outputPath, "ppt/slides/slide1.xml")
 	slideStr := string(slideXML)
 
 	// Single panel: 1 group containing 2 child shapes (header + body)
@@ -279,13 +267,7 @@ func TestPanelNativeShapes_E2E_DefaultLayout(t *testing.T) {
 		t.Fatalf("Generate failed: %v", err)
 	}
 
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("failed to open output: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
-	slideXML := testutil.EntryBytes(t, &r.Reader, "ppt/slides/slide1.xml")
+	slideXML := testutil.ReadZipEntry(t, outputPath, "ppt/slides/slide1.xml")
 
 	// Should use native shapes (grpSp), not SVG fallback
 	if !bytes.Contains(slideXML, []byte("<p:grpSp>")) {

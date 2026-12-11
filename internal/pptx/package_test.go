@@ -1,42 +1,19 @@
 package pptx
 
 import (
-	"archive/zip"
 	"bytes"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"os"
 	"path/filepath"
 	"testing"
 )
-
-// createTestZIP creates a minimal test ZIP archive in memory.
-func createTestZIP(t *testing.T, files map[string]string) []byte {
-	t.Helper()
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-
-	for name, content := range files {
-		w, err := zw.Create(name)
-		if err != nil {
-			t.Fatalf("failed to create zip entry %s: %v", name, err)
-		}
-		if _, err := w.Write([]byte(content)); err != nil {
-			t.Fatalf("failed to write zip entry %s: %v", name, err)
-		}
-	}
-
-	if err := zw.Close(); err != nil {
-		t.Fatalf("failed to close zip: %v", err)
-	}
-
-	return buf.Bytes()
-}
 
 func TestOpenFromBytes(t *testing.T) {
 	testFiles := map[string]string{
 		"[Content_Types].xml":   `<?xml version="1.0"?><Types/>`,
 		"ppt/slides/slide1.xml": "<p:sld/>",
 	}
-	zipData := createTestZIP(t, testFiles)
+	zipData := testutil.ZipBytes(t, testFiles)
 
 	pkg, err := OpenFromBytes(zipData)
 	if err != nil {
@@ -75,7 +52,7 @@ func TestPackage_Entries(t *testing.T) {
 		"a.xml": "<a/>",
 		"c.xml": "<c/>",
 	}
-	zipData := createTestZIP(t, testFiles)
+	zipData := testutil.ZipBytes(t, testFiles)
 
 	pkg, err := OpenFromBytes(zipData)
 	if err != nil {
@@ -101,7 +78,7 @@ func TestPackage_HasEntry(t *testing.T) {
 	testFiles := map[string]string{
 		"exists.xml": "<data/>",
 	}
-	zipData := createTestZIP(t, testFiles)
+	zipData := testutil.ZipBytes(t, testFiles)
 
 	pkg, err := OpenFromBytes(zipData)
 	if err != nil {
@@ -121,7 +98,7 @@ func TestPackage_ReadEntry_NotFound(t *testing.T) {
 	testFiles := map[string]string{
 		"exists.xml": "<data/>",
 	}
-	zipData := createTestZIP(t, testFiles)
+	zipData := testutil.ZipBytes(t, testFiles)
 
 	pkg, err := OpenFromBytes(zipData)
 	if err != nil {
@@ -139,7 +116,7 @@ func TestOpenFile(t *testing.T) {
 	testFiles := map[string]string{
 		"test.xml": "<test/>",
 	}
-	zipData := createTestZIP(t, testFiles)
+	zipData := testutil.ZipBytes(t, testFiles)
 
 	tmpDir := t.TempDir()
 	tmpFile := filepath.Join(tmpDir, "test.pptx")

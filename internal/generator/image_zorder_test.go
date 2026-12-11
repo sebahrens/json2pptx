@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"github.com/sebahrens/json2pptx/internal/testutil"
@@ -50,13 +49,8 @@ func TestModernFullBleedImageLeavesTitleVisible(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	z, err := zip.OpenReader(output)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer z.Close()
 	for _, slideNum := range []int{2, 4} {
-		data := testutil.SlideXMLFrom(t, &z.Reader, slideNum)
+		data := testutil.ReadZipEntry(t, output, testutil.SlidePath(slideNum))
 		pic := bytes.Index(data, []byte("<p:pic>"))
 		title := bytes.Index(data, []byte(`name="title"`))
 		if pic < 0 || title < 0 || pic >= title {
@@ -173,12 +167,7 @@ func TestModernNativeSVGImageBelowTitle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	z, err := zip.OpenReader(output)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer z.Close()
-	data := testutil.SlideXMLFrom(t, &z.Reader, 1)
+	data := testutil.ReadZipEntry(t, output, testutil.SlidePath(1))
 	pic := bytes.Index(data, []byte("<p:pic>"))
 	title := bytes.Index(data, []byte(`name="title"`))
 	if pic < 0 || title < 0 || pic >= title {

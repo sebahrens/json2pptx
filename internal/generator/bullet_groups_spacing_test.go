@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"path/filepath"
 	"regexp"
@@ -93,12 +92,7 @@ func TestBulletGroupsGroupByProximityOnShippedTemplates(t *testing.T) {
 			}); err != nil {
 				t.Fatal(err)
 			}
-			z, err := zip.OpenReader(output)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer z.Close()
-			slideXML := string(testutil.SlideXMLFrom(t, &z.Reader, 1))
+			slideXML := testutil.SlideXML(t, output, 1)
 			var paras []bgPara
 			for _, p := range parseBGParas(t, slideXML) {
 				if p.text != "" && (headers[p.text] || strings.Contains("Retrain 40 agents|Appoint one owner|Hold headcount flat|Single intake form|Weekly scorecard|Skill-based routing|One ITSM platform|Automate two requests|Retire legacy tools", p.text)) {

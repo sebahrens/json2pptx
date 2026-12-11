@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"path/filepath"
@@ -43,12 +42,7 @@ func generateTitleSlide(t *testing.T, templateName, layoutID, subtitle string) (
 	if err != nil {
 		t.Fatal(err)
 	}
-	z, err := zip.OpenReader(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer z.Close()
-	return result, testutil.SlideXMLFrom(t, &z.Reader, 1)
+	return result, testutil.ReadZipEntry(t, out, testutil.SlidePath(1))
 }
 
 // TestClosingSubtitleWidenedToTitleSpan pins go-slide-creator-9bmaz on
