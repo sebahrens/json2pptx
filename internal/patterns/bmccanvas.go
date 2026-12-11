@@ -443,14 +443,11 @@ func buildBMCCellContent(cell BMCCell, headerSize, bulletSize float64, accent st
 		paras = append(paras, textPara{Content: bullet, Size: bulletSize, Color: "dk1", Align: "l", Bullet: true})
 	}
 
-	textObj := textBox{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // bmcCellIndexHint returns a hint string mapping cell indices to names.

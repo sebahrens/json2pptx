@@ -914,15 +914,13 @@ func phaseRoadmapFallbackText(active bool) string {
 }
 
 func buildPhaseRoadmapHeaderText(content string, size float64, color string) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func buildPhaseRoadmapPlainText(content string, size float64, bold bool, color, align string) json.RawMessage {
@@ -933,15 +931,13 @@ func buildPhaseRoadmapPlainText(content string, size float64, bold bool, color, 
 	if align == "l" {
 		verticalAlign = "t"
 	}
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: bold, Color: color, Align: align},
 		},
 		Align:         align,
 		VerticalAlign: verticalAlign,
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // peerTextTypeScale opts a run of peer labels out of per-cell grow-to-fill.

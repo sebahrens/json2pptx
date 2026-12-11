@@ -411,7 +411,7 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 		// The actor label is the lane's heading: bold dk1 text at the left
 		// of its band, with no fill of its own. It was a 16% tile, the
 		// heaviest shape on the slide (go-slide-creator-jz5r9).
-		actorText := buildSwimlaneTextContent(lane.Actor, headerSize, true, "dk1", "l")
+		actorText := labelText(lane.Actor, headerSize, true, "dk1", "l")
 		cells[0] = &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
@@ -437,7 +437,7 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 					},
 				}
 			} else {
-				stepText := buildSwimlaneTextContent(pptx.ConvertMarkdownEmphasis(step), bodySize, false, "dk1", "ctr")
+				stepText := labelText(pptx.ConvertMarkdownEmphasis(step), bodySize, false, "dk1", "ctr")
 				cells[j+1] = &jsonschema.GridCellInput{
 					Shape: &jsonschema.ShapeSpecInput{
 						Geometry: "roundRect",
@@ -449,7 +449,7 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 				if vals.highlighted(i, j) {
 					ink := readableTextOn(ctx, fillTone{Color: accent}, "lt1")
 					cells[j+1].Shape.Fill = fillTone{Color: accent}.fillJSON()
-					cells[j+1].Shape.Text = buildSwimlaneTextContent(pptx.ConvertMarkdownEmphasis(step), bodySize, true, ink, "ctr")
+					cells[j+1].Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(step), bodySize, true, ink, "ctr")
 				}
 			}
 			applyCellOverride(cells[j+1], cellOverrides, cellIdx, accent, "left", 4)
@@ -568,7 +568,7 @@ func (s swimlaneSizing) holdsAt(ctx ExpandContext, vals *SwimlaneValues, sizePt 
 	fonts := ctx.themeFonts()
 	canvas := shapegrid.CanvasScaleFor(ctx.SlideWidth, ctx.SlideHeight)
 	for _, lane := range vals.Lanes {
-		actor := buildSwimlaneTextContent(lane.Actor, sizePt, true, "dk1", "l")
+		actor := labelText(lane.Actor, sizePt, true, "dk1", "l")
 		if writtenFitHeightPt(fonts, actor, s.actorW, 0) > s.laneH/canvas {
 			return false
 		}
@@ -576,7 +576,7 @@ func (s swimlaneSizing) holdsAt(ctx ExpandContext, vals *SwimlaneValues, sizePt 
 			if step == "" {
 				continue
 			}
-			text := buildSwimlaneTextContent(pptx.ConvertMarkdownEmphasis(step), sizePt, false, "dk1", "ctr")
+			text := labelText(pptx.ConvertMarkdownEmphasis(step), sizePt, false, "dk1", "ctr")
 			if writtenFitHeightPt(fonts, text, s.colW, 0) > s.tileH {
 				return false
 			}
@@ -657,17 +657,4 @@ func swimlaneFlowOrder(vals *SwimlaneValues) [][2]int {
 		}
 	}
 	return order
-}
-
-func buildSwimlaneTextContent(content string, size float64, bold bool, color, align string) json.RawMessage {
-	textObj := textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: bold, Color: color, Align: align},
-		},
-		Align:         align,
-		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
 }

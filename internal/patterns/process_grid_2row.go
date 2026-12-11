@@ -502,9 +502,9 @@ func layoutProcessGrid2Row(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr *
 			label  string
 			phases []string
 		}{{vals.Row1Label, vals.Row1Phases}, {vals.Row2Label, vals.Row2Phases}} {
-			need := writtenFitHeightPt(ctx.themeFonts(), buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(track.label), lay.label.sizePt, true, "lt1"), labelW, 0)
+			need := writtenFitHeightPt(ctx.themeFonts(), labelText(pptx.ConvertMarkdownEmphasis(track.label), lay.label.sizePt, true, "lt1", "ctr"), labelW, 0)
 			for _, phase := range track.phases {
-				need = math.Max(need, writtenFitHeightPt(ctx.themeFonts(), buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(phase), phaseSize, true, "lt1"), phaseW, 0))
+				need = math.Max(need, writtenFitHeightPt(ctx.themeFonts(), labelText(pptx.ConvertMarkdownEmphasis(phase), phaseSize, true, "lt1", "ctr"), phaseW, 0))
 			}
 			lay.trackNeeds[r] = need
 		}
@@ -560,7 +560,7 @@ func buildProcessGrid2RowHeaderRow(ctx ExpandContext, headers []string, accent s
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     noFill,
-				Text:     buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(header), size, true, ink),
+				Text:     labelText(pptx.ConvertMarkdownEmphasis(header), size, true, ink, "ctr"),
 			},
 			AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: accent, Width: processGrid2RowUnderlinePt},
 		})
@@ -586,7 +586,7 @@ func buildProcessGrid2RowOutcomeRow(ctx ExpandContext, outcomes []string, accent
 				Geometry:    "roundRect",
 				Adjustments: map[string]int64{"adj": 35000}, // rounded pill ends
 				Fill:        tone.fillJSON(),
-				Text:        buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(outcome), size, true, ink),
+				Text:        labelText(pptx.ConvertMarkdownEmphasis(outcome), size, true, ink, "ctr"),
 			},
 		})
 	}
@@ -605,7 +605,7 @@ func buildProcessGrid2RowOutcomeRow(ctx ExpandContext, outcomes []string, accent
 func buildProcessGrid2RowLabelCell(ctx ExpandContext, label string, size float64) *jsonschema.GridCellInput {
 	tone := structuralDarkTone(ctx)
 	textColor := readableTextOn(ctx, tone, "lt1")
-	text := buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(label), size, true, textColor)
+	text := labelText(pptx.ConvertMarkdownEmphasis(label), size, true, textColor, "ctr")
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
@@ -627,7 +627,7 @@ func buildProcessGrid2RowPhaseTintedCell(ctx ExpandContext, phase, row1Color, ro
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     peerFillJSON(row1Color),
-			Text:     buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(phase), size, true, textColor),
+			Text:     labelText(pptx.ConvertMarkdownEmphasis(phase), size, true, textColor, "ctr"),
 		},
 	}
 }
@@ -642,7 +642,7 @@ func buildProcessGrid2RowPhaseRuledCell(ctx ExpandContext, phase, color string, 
 			Geometry: "rect",
 			Fill:     neutralFillJSON(tint),
 			Line:     noLine,
-			Text:     buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(phase), size, true, readableTextOn(ctx, neutralTone(tint), "dk1")),
+			Text:     labelText(pptx.ConvertMarkdownEmphasis(phase), size, true, readableTextOn(ctx, neutralTone(tint), "dk1"), "ctr"),
 		},
 	}
 	if color != "" {
@@ -653,7 +653,7 @@ func buildProcessGrid2RowPhaseRuledCell(ctx ExpandContext, phase, color string, 
 
 func buildProcessGrid2RowPhaseCell(ctx ExpandContext, phase, color string, size float64) *jsonschema.GridCellInput {
 	textColor := readableTextOn(ctx, fillTone{Color: color}, "lt1")
-	text := buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(phase), size, true, textColor)
+	text := labelText(pptx.ConvertMarkdownEmphasis(phase), size, true, textColor, "ctr")
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
@@ -661,16 +661,4 @@ func buildProcessGrid2RowPhaseCell(ctx ExpandContext, phase, color string, size 
 			Text:     text,
 		},
 	}
-}
-
-func buildProcessGrid2RowTextContent(content string, size float64, bold bool, color string) json.RawMessage {
-	textObj := textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: bold, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
 }

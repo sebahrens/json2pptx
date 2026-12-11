@@ -552,7 +552,7 @@ const (
 // top-right corner, detached from the chart it qualifies
 // (go-slide-creator-cuszt).
 func buildWaterfallBridgeCaptionText(caption string, size float64) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: caption, Size: size, Color: "dk2", Align: "l"},
 		},
@@ -561,21 +561,17 @@ func buildWaterfallBridgeCaptionText(caption string, size float64) json.RawMessa
 		// top/bottom margin, as a degenerate shape, to what still holds one
 		// line, so autofit never shrinks the scale note below the minimum.
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func buildWaterfallBridgeLabelText(label string, size float64) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: label, Size: size, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // wbColumnLayout describes one waterfall column's vertical split (percent of

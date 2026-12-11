@@ -739,16 +739,14 @@ func matrix2x2QuadrantNeedPt(fitPt, widthPt float64, icon bool) float64 {
 // OOXML text-direction so a label can read vertically inside an unrotated band
 // without rotating the band's fill geometry.
 func buildMatrix2x2LabelContent(content string, size float64, color, align, vert string) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: color, Align: align},
 		},
 		Align:         align,
 		VerticalAlign: "ctr",
 		Vert:          vert,
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // buildMatrix2x2QuadrantContent creates a JSON text object for a quadrant cell
@@ -760,13 +758,11 @@ func buildMatrix2x2QuadrantContent(q Matrix2x2Quadrant, headerSize, bodySize flo
 	if q.Body != "" {
 		paras = append(paras, textPara{Content: q.Body, Size: bodySize, Color: "dk1", Align: "ctr"})
 	}
-	textObj := textBox{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // matrix2x2XAxisMax fits even unbroken wide copy in the horizontal title box
@@ -792,13 +788,11 @@ func axisEnds(low, high string) (string, string) {
 
 // matrix2x2AxisEndText renders a small low/high end label next to an axis arrow.
 func matrix2x2AxisEndText(content string, size float64, align, vAlign string) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs:    []textPara{{Content: content, Size: size, Color: "dk1", Align: align}},
 		Align:         align,
 		VerticalAlign: vAlign,
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func matrix2x2EndCell(content string, size float64, align, vAlign string) *jsonschema.GridCellInput {

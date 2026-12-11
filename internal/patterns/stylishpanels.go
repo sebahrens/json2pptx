@@ -518,15 +518,13 @@ func buildStylishHeadingText(title string, headerSize float64, ink, vAlign strin
 
 // buildStylishHeaderText creates bold centered white text for the accent header band.
 func buildStylishHeaderText(title string, headerSize float64) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: title, Size: headerSize, Bold: true, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // buildStylishBodyText creates bullet-list text on a light background.
@@ -541,11 +539,9 @@ func buildStylishBodyText(bullets []string, bodySize float64, accent string) jso
 			Align:   "l",
 		}
 	}
-	textObj := textBox{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }

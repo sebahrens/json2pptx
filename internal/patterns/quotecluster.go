@@ -655,13 +655,11 @@ func buildQuoteClusterBubbleText(qt QuoteClusterItem, quoteSize, nameSize, title
 			Content: qt.Title, Size: titleSize, Color: "dk2", Align: "l",
 		})
 	}
-	obj := textBox{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 // buildQuoteClusterInkText is the tile text in one ink, for a highlighted

@@ -14,7 +14,7 @@ import (
 // with vertical_align="ctr" — this test pins that contract so a future change
 // can't silently top-anchor the header again.
 func TestBeforeAfter_HeaderTextVerticalAnchorCenter(t *testing.T) {
-	got := string(buildBeforeAfterTextContent("Before", 16, true, "lt1", "ctr"))
+	got := string(labelText("Before", 16, true, "lt1", "ctr"))
 	if !strings.Contains(got, `"vertical_align":"ctr"`) {
 		t.Errorf("before-after header text must emit vertical_align=ctr; got %s", got)
 	}

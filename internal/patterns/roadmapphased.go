@@ -451,7 +451,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, accent)),
-					Text:     buildRoadmapTextContent(phase, headerSize, true, "lt1", "ctr"),
+					Text:     labelText(phase, headerSize, true, "lt1", "ctr"),
 				},
 			}
 		} else {
@@ -459,7 +459,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     noFill,
-					Text:     buildRoadmapTextContent(phase, headerSize, true, "dk1", "ctr"),
+					Text:     labelText(phase, headerSize, true, "dk1", "ctr"),
 				},
 				AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt},
 			}
@@ -474,7 +474,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 		rowCells := make([]*jsonschema.GridCellInput, numCols)
 
 		// Workstream label
-		nameText := buildRoadmapTextContent(ws.Name, headerSize, true, "dk1", "l")
+		nameText := labelText(ws.Name, headerSize, true, "dk1", "l")
 		rowCells[0] = &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
@@ -495,7 +495,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 					},
 				}
 			} else {
-				itemText := buildRoadmapTextContent(pptx.ConvertMarkdownEmphasis(item), bodySize, false, itemInk, "ctr")
+				itemText := labelText(pptx.ConvertMarkdownEmphasis(item), bodySize, false, itemInk, "ctr")
 				rowCells[j+1] = &jsonschema.GridCellInput{
 					Shape: &jsonschema.ShapeSpecInput{
 						Geometry: "roundRect",
@@ -520,17 +520,4 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 	}
 
 	return grid, nil
-}
-
-func buildRoadmapTextContent(content string, size float64, bold bool, color, align string) json.RawMessage {
-	textObj := textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: bold, Color: color, Align: align},
-		},
-		Align:         align,
-		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
 }

@@ -715,27 +715,21 @@ func allStepsPointed(steps []ProcessFlowStep) bool {
 // narrow steps. An arrow's text rectangle is also only as tall as its shaft:
 // buildProcessFlowCells tightens its vertical margin.
 func buildProcessFlowPointedText(content string, size float64, ink string) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func buildProcessFlowTextContent(content string, size float64, ink string) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }

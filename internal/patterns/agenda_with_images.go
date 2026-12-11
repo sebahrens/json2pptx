@@ -423,15 +423,13 @@ func buildAgendaWithImagesBadgeText(num string, size float64) json.RawMessage {
 
 // buildAgendaWithImagesNumberText is the centred bold number in the given ink.
 func buildAgendaWithImagesNumberText(num string, size float64, ink string) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: num, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func buildAgendaWithImagesTitleText(title, subtitle string, titleSize, subtitleSize float64) json.RawMessage {
@@ -443,13 +441,11 @@ func buildAgendaWithImagesTitleText(title, subtitle string, titleSize, subtitleS
 			Content: subtitle, Size: subtitleSize, Color: "dk1", Align: "l",
 		})
 	}
-	textObj := textBox{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // agendaWithImagesFit picks the title size (the default 18pt, stepping to
@@ -537,15 +533,13 @@ func anyAgendaImageLabel(items []AgendaWithImagesItem) bool {
 }
 
 func buildAgendaWithImagesImageLabelText(label string, size float64) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: label, Size: size, Color: "dk2", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // agendaBadgeColumnFrac is the badge column's share of the grid's column units

@@ -795,8 +795,8 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 		leftAccent := ctx.ResolveCellAccent(baseAccent, 0, cellAccentMode)
 		rightAccent := ctx.ResolveCellAccent(baseAccent, 1, cellAccentMode)
 
-		leftHeader := buildComparison2colTextContent(vals.HeaderLeft, headerSize, true, "lt1", "ctr")
-		rightHeader := buildComparison2colTextContent(vals.HeaderRight, headerSize, true, "lt1", "ctr")
+		leftHeader := labelText(vals.HeaderLeft, headerSize, true, "lt1", "ctr")
+		rightHeader := labelText(vals.HeaderRight, headerSize, true, "lt1", "ctr")
 
 		leftCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
@@ -849,12 +849,12 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 		}
 		rowLine := noLine
 
-		leftText := buildComparison2colTextContent(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, false, "dk1", "l")
+		leftText := labelText(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, false, "dk1", "l")
 		rightColor := "dk1"
 		if ovr.Connectors && !open {
 			rightColor = rightTextColor
 		}
-		rightText := buildComparison2colTextContent(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, false, rightColor, "l")
+		rightText := labelText(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, false, rightColor, "l")
 
 		leftCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
@@ -918,7 +918,7 @@ func openComparisonHeader(ctx ExpandContext, cell *jsonschema.GridCellInput, tex
 		tone, ink = accentFillAndInk(ctx, fillTone{Color: accent}, 4.5)
 		cell.Shape.Fill = tone.fillJSON()
 	}
-	cell.Shape.Text = buildComparison2colTextContent(text, size, true, ink, "l")
+	cell.Shape.Text = labelText(text, size, true, ink, "l")
 }
 
 // openComparisonEmphasis tints the cells of the one emphasis of an open
@@ -927,11 +927,11 @@ func openComparisonHeader(ctx ExpandContext, cell *jsonschema.GridCellInput, tex
 func openComparisonEmphasis(left, right *jsonschema.GridCellInput, row Comparison2colRow, column string, bodySize float64, tint json.RawMessage, ink string) {
 	if row.Highlight || column == "left" {
 		left.Shape.Fill = tint
-		left.Shape.Text = buildComparison2colTextContent(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, false, ink, "l")
+		left.Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, false, ink, "l")
 	}
 	if row.Highlight || column == "right" {
 		right.Shape.Fill = tint
-		right.Shape.Text = buildComparison2colTextContent(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, false, ink, "l")
+		right.Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, false, ink, "l")
 	}
 }
 
@@ -962,20 +962,6 @@ func comparison2colConnectorCell(ctx ExpandContext, accent string) *jsonschema.G
 			},
 		},
 	}
-}
-
-// buildComparison2colTextContent creates a JSON text object for a comparison cell.
-func buildComparison2colTextContent(content string, size float64, bold bool, color, align string) json.RawMessage {
-	textObj := textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: bold, Color: color, Align: align},
-		},
-		Align:         align,
-		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
 }
 
 func comparisonWithMarkers(values *Comparison2colValues, ovr *Comparison2colOverrides) *Comparison2colValues {

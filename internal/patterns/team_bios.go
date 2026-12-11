@@ -600,15 +600,13 @@ func buildTeamBiosEmptyCell() *jsonschema.GridCellInput {
 // ---------------------------------------------------------------------------
 
 func buildTeamBiosCenteredText(label string, size float64, bold bool, color string) json.RawMessage {
-	obj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: bold, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 func buildTeamBiosTextContent(m TeamBiosMember, nameSize, roleSize, bioSize float64, accent string) json.RawMessage {
@@ -624,13 +622,11 @@ func buildTeamBiosTextContent(m TeamBiosMember, nameSize, roleSize, bioSize floa
 	// Name, role and bio centre under the centred headshot so each column
 	// has one axis, not a centred disc over a left-aligned text block
 	// (go-slide-creator-q4fut, go-slide-creator-wd6p6).
-	obj := textBox{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "t",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 // ---------------------------------------------------------------------------

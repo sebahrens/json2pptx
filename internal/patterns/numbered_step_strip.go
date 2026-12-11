@@ -762,30 +762,26 @@ func estimateWrappedLines(text string, sizePt, widthPt float64) int {
 // preset's text rectangle clears the tail notch and the point, and the
 // uniform shape text margin sits inside it.
 func buildChevronLabelText(number, label string, numberSize, size float64, numberColor, color string) json.RawMessage {
-	obj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: number, Size: numberSize, Bold: true, Color: numberColor, Align: "ctr"},
 			{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 // buildChevronDescText renders a detail-zone description, top-anchored so it
 // sits directly under its chevron.
 func buildChevronDescText(body string, size float64) json.RawMessage {
-	obj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: body, Size: size, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "t",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 // ---------------------------------------------------------------------------
@@ -1431,15 +1427,13 @@ func (n *numberedStepStrip) tocRows(ctx ExpandContext, vals *NumberedStepStripVa
 // buildNumberedStepNumberText renders a single centered ordinal, used in the
 // number / tip lane of stacked-box and toc styles.
 func buildNumberedStepNumberText(number string, size float64, color string) json.RawMessage {
-	obj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: number, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 // tocNumeralPadPt is the top and bottom text margin of a big toc numeral. It
@@ -1471,13 +1465,11 @@ func buildNumberedStepStackedBody(label string, labelSize float64, body string, 
 	if body != "" {
 		paras = append(paras, textPara{Content: body, Size: bodySize, Color: "dk2", Align: "l"})
 	}
-	obj := textBox{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 func buildNumberedStepRecommendedBody(label string, labelSize float64, body string, bodySize float64, ink string) json.RawMessage {

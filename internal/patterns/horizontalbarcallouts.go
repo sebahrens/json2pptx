@@ -579,44 +579,38 @@ func buildHorizontalBarCalloutCell(callout string, calloutSize float64) *jsonsch
 // ---------------------------------------------------------------------------
 
 func buildHorizontalBarLabelText(label string, size float64) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: true, Color: "dk1", Align: "r"},
 		},
 		Align:         "r",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // buildHorizontalBarValueText renders a value label inside its bar, in ink
 // readable on the bar's fill; it is bold on a highlighted bar.
 func buildHorizontalBarValueText(value string, size float64, ink string, bold bool) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: value, Size: size, Bold: bold, Color: ink, Align: "r"},
 		},
 		Align:         "r",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // buildHorizontalBarOutsideValueText renders a value label placed to the RIGHT
 // of a bar that is too short to hold it, in dark text on the transparent
 // remainder cell.
 func buildHorizontalBarOutsideValueText(value string, size float64, bold bool) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: value, Size: size, Bold: bold, Color: "dk1", Align: "l"},
 		},
 		Align:         "l",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // hbcInBarLabelMaxFrac is the share of a bar's width a value label may occupy
@@ -645,15 +639,13 @@ func valueLabelFitsInBar(label string, fontSize, barWidthPt float64) bool {
 const hbcValueInsetPt = 4.0
 
 func buildHorizontalBarCalloutText(text string, size float64) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: text, Size: size, Color: "dk1", Align: "l"},
 		},
 		Align:         "l",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // formatHorizontalBarValue renders a bar's value label through the shared

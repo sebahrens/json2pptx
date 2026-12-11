@@ -1034,12 +1034,9 @@ func buildChevronTextContent(stop TimelineStop, labelSize, bodySize float64, tex
 		paras = append(paras, textPara{Content: stop.Body, Size: bodySize, Color: textColor, Align: "ctr"})
 	}
 
-	textObj := textBox{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }

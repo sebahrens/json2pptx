@@ -370,17 +370,14 @@ const archStackTierMaxHeightFrac = 0.20
 const archStackTierPadPt = 8.0
 
 func buildArchStackTierContent(label string, labelSize float64, desc string, descSize float64) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: label, Size: labelSize, Bold: true, Color: "lt1", Align: "ctr"},
 			{Content: desc, Size: descSize, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // archStackRailWidthPct is the width of one cross-cutting rail, as a share of
@@ -400,7 +397,7 @@ const archStackRailLabelSize = scaleCaptionPt
 // buildArchStackRailContent renders a cross-cutting rail label rotated to read
 // bottom-to-top, so the band only needs to be as wide as one line of text.
 func buildArchStackRailContent(label string, size float64, ink string) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
@@ -409,20 +406,15 @@ func buildArchStackRailContent(label string, size float64, ink string) json.RawM
 		// vert270 rotates the TEXT inside an unrotated shape, so the band's
 		// fill stays a clean vertical stripe beside the stack.
 		Vert: "vert270",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func buildArchStackSimpleContent(content string, size float64) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }

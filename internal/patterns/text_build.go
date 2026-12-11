@@ -18,6 +18,8 @@ type textPara struct {
 	Alpha      float64 `json:"alpha,omitempty"`
 	SpaceAfter float64 `json:"space_after,omitempty"`
 	Bullet     bool    `json:"bullet,omitempty"`
+	// Figure keeps the value at the size it was fitted to (shapegrid's
+	// paragraph "figure").
 	Figure     bool    `json:"figure,omitempty"`
 	Suffix     string  `json:"suffix,omitempty"`
 	SuffixSize float64 `json:"suffix_size,omitempty"`
@@ -51,6 +53,11 @@ func simpleText(content string, size float64, bold bool, color, align, anchor st
 		Align:         align,
 		VerticalAlign: anchor,
 	}.json()
+}
+
+// labelText is simpleText anchored in the middle: one aligned label.
+func labelText(content string, size float64, bold bool, color, align string) json.RawMessage {
+	return simpleText(content, size, bold, color, align, "ctr")
 }
 
 // optPt returns a pointer to pt, or nil for 0: the inset of a text box that

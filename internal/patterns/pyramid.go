@@ -296,14 +296,11 @@ func pyramidFallbackTextColor(alpha int) string {
 }
 
 func buildPyramidTextContent(content string, size float64, color string) json.RawMessage {
-	textObj := textBox{
+	return textBox{
 		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
