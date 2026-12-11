@@ -43,10 +43,7 @@ func writtenFitShrinks(t *testing.T, p Pattern, font string, w, h float64, value
 	if pw, ok := p.(PostExpandWarner); ok {
 		warnings = pw.PostExpandWarnings(ctx, values, overrides)
 	}
-	grid, err := p.Expand(ctx, values, overrides, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, values, overrides)
 	ApplyGridDefaults(grid)
 	bounds := pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height}
 	if b := grid.Bounds; b != nil && b.Width > 0 && b.Height > 0 {
