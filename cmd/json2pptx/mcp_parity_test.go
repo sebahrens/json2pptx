@@ -10,14 +10,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/resource"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // fitFindingsInEnvelope returns the FIT-category findings from a validate
@@ -43,17 +41,8 @@ func fitFindingCodes(findings []patterns.FitFinding) []string {
 	return out
 }
 
-func testMCPConfig(t *testing.T) *mcpConfig {
-	t.Helper()
-	return &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
-}
-
 func TestMCPValidateTemplateOverrideSelectsRegisteredTemplate(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	presentation := map[string]any{
 		"template_path": "missing.pptx",
 		"slides": []any{map[string]any{
@@ -80,7 +69,7 @@ func TestMCPValidateTemplateOverrideSelectsRegisteredTemplate(t *testing.T) {
 }
 
 func TestMCPValidateFitReport(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	// A minimal valid deck with no content that would produce fit findings.
 	deckJSON := `{
@@ -171,7 +160,7 @@ func TestMCPValidateFitReport(t *testing.T) {
 // with structured suggestions so agents can repair the name without burning
 // a generate call.
 func TestMCPValidateIconBundledNameUnknown(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	deckJSON := `{
 		"template": "midnight-blue",
@@ -227,7 +216,7 @@ func TestMCPValidateIconBundledNameUnknown(t *testing.T) {
 // TestMCPValidateIconBundledNameValid confirms that a valid bundled icon
 // name passes validate_input without emitting an icon finding.
 func TestMCPValidateIconBundledNameValid(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	deckJSON := `{
 		"template": "midnight-blue",
@@ -261,7 +250,7 @@ func TestMCPValidateIconBundledNameValid(t *testing.T) {
 // validate_input must surface these findings without succeeding, so agents
 // catch broken paths before burning a generate call.
 func TestMCPValidateAssetPathsAllSurfaces(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	// All four asset paths point at files that do not exist anywhere on
 	// disk relative to the server CWD, so each surface produces its own
@@ -327,7 +316,7 @@ func TestMCPValidateAssetPathsAllSurfaces(t *testing.T) {
 // file, traversal) so agents can repair each broken icon without burning a
 // generate call.
 func TestMCPValidateIconPathCodes(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	cases := []struct {
 		name     string
@@ -397,7 +386,7 @@ func TestMCPValidateIconPathCodes(t *testing.T) {
 // happily accepts absolute paths for every asset surface — the local-asset
 // pass must rewrite them in place without inventing new errors.
 func TestMCPGenerateAssetPathsAbsoluteSuccess(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	tmpDir := t.TempDir()
 	bgPath := filepath.Join(tmpDir, "bg.png")
@@ -448,7 +437,7 @@ func TestMCPGenerateAssetPathsAbsoluteSuccess(t *testing.T) {
 func TestMCPGenerateStrictFit(t *testing.T) {
 	// Read-only inputs; writes go only to t.TempDir() (go-slide-creator-s2s53).
 	t.Parallel()
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	// A valid deck with minimal content (no overflow expected).
 	deckJSON := `{
@@ -646,7 +635,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 
 		for _, mode := range []string{"", "warn", "off", "strict"} {
 			t.Run(fmt.Sprintf("mode=%q", mode), func(t *testing.T) {
-				mc := testMCPConfig(t)
+				mc := newTestMC(t)
 				params := map[string]any{"presentation": mustParseJSON(overflowJSON), "fit_report": true}
 				if mode != "" {
 					params["strict_fit"] = mode
@@ -675,7 +664,7 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 	})
 
 	t.Run("source complete warnings remain structured without fit_report", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		headers := make([]string, 10)
 		rows := make([][]string, 6)
 		for c := range headers {
@@ -987,7 +976,7 @@ func TestMCPGetDataFormatHints(t *testing.T) {
 	})
 
 	t.Run("list_templates digest matches get_data_format_hints digest", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		// supported_types rides only on fields="full" now (go-slide-creator-dykl).
 		ltResult, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{"fields": "full"}))
 		if err != nil {
@@ -1064,7 +1053,7 @@ func TestMCPStructureExpansionParity(t *testing.T) {
 	deckJSON := structureOnlyDeckJSON()
 
 	t.Run("generate_presentation accepts structure-only", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 			"presentation": mustParseJSON(deckJSON),
 		}))
@@ -1086,7 +1075,7 @@ func TestMCPStructureExpansionParity(t *testing.T) {
 	})
 
 	t.Run("validate_input accepts structure-only", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 			"presentation": mustParseJSON(deckJSON),
 		}))
@@ -1100,7 +1089,7 @@ func TestMCPStructureExpansionParity(t *testing.T) {
 	})
 
 	t.Run("preview_presentation_plan accepts structure-only", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		result, err := mc.handlePreviewPlan(context.Background(), makeRequest(map[string]any{
 			"presentation": mustParseJSON(deckJSON),
 		}))
@@ -1124,7 +1113,7 @@ func TestMCPStructureExpansionParity(t *testing.T) {
 	})
 
 	t.Run("score_deck accepts structure-only", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		result, err := mc.handleScoreDeck(context.Background(), makeRequest(map[string]any{
 			"presentation": mustParseJSON(deckJSON),
 		}))
@@ -1217,7 +1206,7 @@ func TestMCPStructureSlidesMutuallyExclusive(t *testing.T) {
 
 	for _, h := range handlers {
 		t.Run(h.name, func(t *testing.T) {
-			mc := testMCPConfig(t)
+			mc := newTestMC(t)
 			result, err := h.call(mc)
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
@@ -1293,7 +1282,7 @@ func TestMCPURLResolutionParity(t *testing.T) {
 	shapeIconURL := srv.URL + "/icon.svg?shape"
 
 	t.Run("happy path resolves all five surfaces", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		// httptest.Server listens on loopback; bypass the production
 		// SSRF dialer so the resolver can actually reach it.
 		mc.resolverOpts = resource.ResolverOptions{HTTPClient: &http.Client{}}
@@ -1338,7 +1327,7 @@ func TestMCPURLResolutionParity(t *testing.T) {
 	})
 
 	t.Run("missing URLs surface URL_FETCH_FAILED per asset", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		mc.resolverOpts = resource.ResolverOptions{HTTPClient: &http.Client{}}
 
 		miss := srv.URL + "/missing"
@@ -1559,7 +1548,7 @@ func TestMCPRelativeAssetParity(t *testing.T) {
 
 		for _, h := range handlers {
 			t.Run(h.name, func(t *testing.T) {
-				mc := testMCPConfig(t)
+				mc := newTestMC(t)
 				result, err := h.call(mc)
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
@@ -1610,7 +1599,7 @@ func TestMCPRelativeAssetParity(t *testing.T) {
 
 		for _, h := range handlers {
 			t.Run(h.name, func(t *testing.T) {
-				mc := testMCPConfig(t)
+				mc := newTestMC(t)
 				result, err := h.call(mc)
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
@@ -1663,7 +1652,7 @@ func TestMCPRelativeAssetParity(t *testing.T) {
 
 		for _, h := range handlers {
 			t.Run(h.name, func(t *testing.T) {
-				mc := testMCPConfig(t)
+				mc := newTestMC(t)
 				result, err := h.call(mc)
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
