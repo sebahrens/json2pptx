@@ -34,7 +34,7 @@ func TestExecSummaryRowsShareOneSizePerColumn(t *testing.T) {
 	for _, mode := range []string{"comfortable", "presentation"} {
 		for _, a := range areas {
 			t.Run(mode+"/"+a.name, func(t *testing.T) {
-				ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+				ctx := areaCtx(a.w, a.h)
 				grid, err := execSummaryPattern(t).Expand(ctx, values, nil, nil)
 				if err != nil {
 					t.Fatal(err)
@@ -77,7 +77,7 @@ func TestExecSummaryRowsShareOneSizePerColumn(t *testing.T) {
 // The lead used to sit in the 36% lead column beside an empty support column;
 // without any support the lead spans the width.
 func TestExecSummaryLeadsOnlySpanTheWidth(t *testing.T) {
-	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(796 * 12700), Height: int64(330 * 12700)}}
+	ctx := areaCtx(796, 330)
 	values := &ExecSummaryValues{Points: []ExecSummaryPoint{
 		{Lead: "Revenue grew 18% QoQ, ahead of plan."},
 		{Lead: "Net revenue retention held at 118%."},
@@ -131,7 +131,7 @@ func TestExecSummaryMeasuredWarningsReplaceCharacterBudgets(t *testing.T) {
 	if got := execSummaryBudgetWarnings(values); len(got) == 0 {
 		t.Fatal("precondition: the character budgets flag these leads")
 	}
-	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(796 * 12700), Height: int64(330 * 12700)}}
+	ctx := areaCtx(796, 330)
 	if got := (&execSummary{}).PostExpandWarnings(ctx, values, nil); len(got) != 0 {
 		t.Errorf("measured layout fits but warned: %v", got)
 	}
