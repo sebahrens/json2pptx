@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"sort"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -150,6 +151,8 @@ score = slide_score - rhythm_penalty, clamped to [0, 100]. An invalid pattern or
 		mcp.WithString("template",
 			mcp.Description("Template name override. If omitted, uses the template field from the presentation object."),
 		),
+		mcp.WithString("template_path", mcp.Description("Local .pptx inside base_dir; not with template.")),
+		mcp.WithString("base_dir", mcp.Description("Root for template_path.")),
 	)
 }
 
@@ -193,17 +196,21 @@ func (mc *mcpConfig) handleScoreCandidates(ctx context.Context, request mcp.Call
 	}
 
 	// Resolve template.
-	templateName := input.Template
+	rawPath, _ := request.GetArguments()["template_path"].(string)
+	templateName := ""
+	if rawPath == "" {
+		templateName = input.Template
+	}
 	if override, err := request.RequireString("template"); err == nil && override != "" {
 		templateName = override
 	}
-	if templateName == "" {
+	if templateName == "" && rawPath == "" {
 		return argRequired(request, "score_candidates", "template", "string", "midnight-blue", nextCallListTemplates()), nil
 	}
 
-	templatePath, templateCleanup, err := resolveTemplatePath(templateName, mc.templatesDir)
-	if err != nil {
-		return api.MCPSimpleError("TEMPLATE_NOT_FOUND", templateNotFoundError(templateName, mc.templatesDir)), nil
+	templatePath, templateCleanup, tplDiag := mc.resolveTemplateSource(request, "score_candidates", "template", "template_path", templateName, rawPath)
+	if tplDiag != nil {
+		return api.MCPDiagnosticsError([]diagnostics.Diagnostic{*tplDiag}), nil
 	}
 	defer templateCleanup()
 
