@@ -11,7 +11,6 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
-	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func cfeValues(n, left int) *CycleFigureEightValues {
@@ -218,7 +217,7 @@ func TestCycleFigureEight_Validate(t *testing.T) {
 func TestCycleFigureEight_ExpandLayout(t *testing.T) {
 	for n := cfeMinPhases; n <= cfeMaxPhases; n++ {
 		for _, k := range cfeSplits(n) {
-			ctx := cycleRingCtx(828, 349)
+			ctx := areaCtx(828, 349)
 			v := cfeValues(n, k)
 			grid := mustExpandTyped(t, &cycleFigureEight{}, ctx, v, nil)
 			left := cfeLeftCount(n, k)
@@ -298,7 +297,7 @@ func TestCycleFigureEight_ExpandLayout(t *testing.T) {
 func TestFigureEightPathOrderIsContinuous(t *testing.T) {
 	for n := cfeMinPhases; n <= cfeMaxPhases; n++ {
 		for _, k := range cfeSplits(n) {
-			lay, err := cfeMeasure(cycleRingCtx(828, 349), cfeValues(n, k), &CycleFigureEightOverrides{})
+			lay, err := cfeMeasure(areaCtx(828, 349), cfeValues(n, k), &CycleFigureEightOverrides{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -358,7 +357,7 @@ func TestFigureEightPathOrderIsContinuous(t *testing.T) {
 func TestFigureEightLobesMeetAtTheCrossing(t *testing.T) {
 	for _, body := range cycleRingBodies {
 		for n := cfeMinPhases; n <= cfeMaxPhases; n++ {
-			ctx := cycleRingCtx(body.w, body.h)
+			ctx := areaCtx(body.w, body.h)
 			lay, err := cfeMeasure(ctx, cfeValues(n, 0), &CycleFigureEightOverrides{})
 			if err != nil {
 				t.Fatal(err)
@@ -436,8 +435,8 @@ func cfeAxisPoint(l jsonschema.LayerInput, d float64) (x, y float64) {
 // has no gap at the crossing — and its frame stays inside its cell.
 func TestFigureEightCrossingArms(t *testing.T) {
 	for _, thickness := range []string{"thin", "", "thick"} {
-		grid := mustExpandTyped(t, &cycleFigureEight{}, cycleRingCtx(828, 349), cfeValues(6, 0), &CycleFigureEightOverrides{Thickness: thickness})
-		lay, err := cfeMeasure(cycleRingCtx(828, 349), cfeValues(6, 0), &CycleFigureEightOverrides{Thickness: thickness})
+		grid := mustExpandTyped(t, &cycleFigureEight{}, areaCtx(828, 349), cfeValues(6, 0), &CycleFigureEightOverrides{Thickness: thickness})
+		lay, err := cfeMeasure(areaCtx(828, 349), cfeValues(6, 0), &CycleFigureEightOverrides{Thickness: thickness})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -504,7 +503,7 @@ func TestFigureEightCrossingArms(t *testing.T) {
 func TestFigureEightArmLeavesAGapAtAColouredSegment(t *testing.T) {
 	gapOf := func(v *CycleFigureEightValues, ovr *CycleFigureEightOverrides, li, ai int) float64 {
 		t.Helper()
-		ctx := cycleRingCtx(828, 349)
+		ctx := areaCtx(828, 349)
 		lay, err := cfeMeasure(ctx, v, ovr)
 		if err != nil {
 			t.Fatal(err)
@@ -527,7 +526,7 @@ func TestFigureEightArmLeavesAGapAtAColouredSegment(t *testing.T) {
 		return d
 	}
 	want := func(v *CycleFigureEightValues, ovr *CycleFigureEightOverrides) float64 {
-		lay, err := cfeMeasure(cycleRingCtx(828, 349), v, ovr)
+		lay, err := cfeMeasure(areaCtx(828, 349), v, ovr)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -569,7 +568,7 @@ func TestFigureEightArmLeavesAGapAtAColouredSegment(t *testing.T) {
 // band does not cross. The two are mirror images.
 func TestFigureEightArrowheads(t *testing.T) {
 	for _, thickness := range []string{"thin", "", "thick"} {
-		ctx := cycleRingCtx(828, 349)
+		ctx := areaCtx(828, 349)
 		ovr := &CycleFigureEightOverrides{Thickness: thickness}
 		lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(6, 0), ovr))
 		lay, err := cfeMeasure(ctx, cfeValues(6, 0), ovr)
@@ -678,7 +677,7 @@ func TestFigureEightNoOverlapForEveryCount(t *testing.T) {
 		for n := cfeMinPhases; n <= cfeMaxPhases; n++ {
 			for _, k := range cfeSplits(n) {
 				t.Run(fmt.Sprintf("%s/%d/%d", body.name, n, k), func(t *testing.T) {
-					ctx := cycleRingCtx(body.w, body.h)
+					ctx := areaCtx(body.w, body.h)
 					grid := mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(n, k), nil)
 					for _, lobe := range cfeLobes(t, grid) {
 						lobe.Shape = &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: json.RawMessage(`"lt2"`)}
@@ -729,7 +728,7 @@ func TestFigureEightRefusesNarrowArea(t *testing.T) {
 		{"abstract full width, 70% height", 687, 205, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			ctx := cycleRingCtx(tc.w, tc.h)
+			ctx := areaCtx(tc.w, tc.h)
 			grid, err := p.Expand(ctx, cfeValues(6, 0), nil, nil)
 			if !tc.refuse {
 				if err != nil || grid == nil {
@@ -823,10 +822,7 @@ func TestFigureEightHighlightIsTheOnlySolidAccent(t *testing.T) {
 
 func TestCycleFigureEight_ExpandStyling(t *testing.T) {
 	// DefaultAccent: the template's primary fill, not a hard-coded accent1.
-	ctx := ExpandContext{Theme: types.ThemeInfo{Colors: []types.ThemeColor{
-		{Name: "dk1", RGB: "#000000"}, {Name: "lt1", RGB: "#FFFFFF"}, {Name: "dk2", RGB: "#1F2937"}, {Name: "lt2", RGB: "#EEEEEE"},
-		{Name: "accent1", RGB: "#FFD54F"}, {Name: "accent2", RGB: "#0B3D91"},
-	}}}
+	ctx := ExpandContext{Theme: lightPrimaryTheme()}
 	raw, _ := json.Marshal(mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(4, 0), nil))
 	if want := ctx.DefaultAccent(); want != "accent2" || !strings.Contains(string(raw), `"accent2"`) || strings.Contains(string(raw), `"accent1"`) {
 		t.Errorf("default accent %s not used throughout", want)
@@ -923,14 +919,14 @@ func TestFigureEightThickness(t *testing.T) {
 		name string
 		adj3 int64
 	}{{"thin", 14000}, {"regular", 20000}, {"thick", 28000}} {
-		lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, cycleRingCtx(899, 360), cfeValues(4, 0), &CycleFigureEightOverrides{Thickness: tc.name}))
+		lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, areaCtx(899, 360), cfeValues(4, 0), &CycleFigureEightOverrides{Thickness: tc.name}))
 		for li, lobe := range lobes {
 			prefix := []string{"left-", "right-"}[li]
 			if got := layersNamed(lobe, prefix+"segment-")[0].Shape.Adjustments["adj3"]; got != tc.adj3 {
 				t.Errorf("%s lobe %d: adj3 = %d, want %d", tc.name, li, got, tc.adj3)
 			}
 		}
-		lay, err := cfeMeasure(cycleRingCtx(899, 360), cfeValues(4, 0), &CycleFigureEightOverrides{Thickness: tc.name})
+		lay, err := cfeMeasure(areaCtx(899, 360), cfeValues(4, 0), &CycleFigureEightOverrides{Thickness: tc.name})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -947,7 +943,7 @@ func TestCycleFigureEight_PostExpandWarnings(t *testing.T) {
 	for _, body := range cycleRingBodies {
 		for n := cfeMinPhases; n <= cfeMaxPhases; n++ {
 			for _, k := range cfeSplits(n) {
-				if w := p.PostExpandWarnings(cycleRingCtx(body.w, body.h), cfeValues(n, k), nil); len(w) != 0 {
+				if w := p.PostExpandWarnings(areaCtx(body.w, body.h), cfeValues(n, k), nil); len(w) != 0 {
 					t.Errorf("%s n=%d k=%d: realistic content warned: %v", body.name, n, k, w)
 				}
 			}
@@ -964,7 +960,7 @@ func TestCycleFigureEight_PostExpandWarnings(t *testing.T) {
 	// A lobe title whose word cannot fit the hole of a small lobe.
 	v := cfeValues(4, 0)
 	v.LeftLabel = "Standardisations"
-	w := p.PostExpandWarnings(cycleRingCtx(580, 150), v, nil)
+	w := p.PostExpandWarnings(areaCtx(580, 150), v, nil)
 	if len(w) != 1 || !strings.HasPrefix(w[0], ErrCodeBodyTooLong) || !strings.Contains(w[0], "left_label") {
 		t.Errorf("lobe title warning = %v", w)
 	}
@@ -974,7 +970,7 @@ func TestCycleFigureEight_PostExpandWarnings(t *testing.T) {
 	for i := range v.Phases {
 		v.Phases[i].Description = "Buyers compare three vendors first"
 	}
-	w = p.PostExpandWarnings(cycleRingCtx(700, 142), v, nil)
+	w = p.PostExpandWarnings(areaCtx(700, 142), v, nil)
 	if len(w) == 0 || !strings.Contains(strings.Join(w, "\n"), "phases[0].description needs") || !strings.Contains(w[0], "label row") {
 		t.Errorf("short-area warnings = %v", w)
 	}
@@ -992,7 +988,7 @@ func TestCycleFigureEight_ExemplarIsClean(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, body := range cycleRingBodies {
-		if w := p.PostExpandWarnings(cycleRingCtx(body.w, body.h), p.ExemplarValues(), nil); len(w) != 0 {
+		if w := p.PostExpandWarnings(areaCtx(body.w, body.h), p.ExemplarValues(), nil); len(w) != 0 {
 			t.Errorf("%s: exemplar warns: %v", body.name, w)
 		}
 	}
@@ -1031,7 +1027,7 @@ func TestCycleFigureEightLabelsKeepOneGapFromTheirLobe(t *testing.T) {
 			lo, hi := cfeLeftRange(n)
 			for _, k := range []int{0, lo, hi} {
 				name := fmt.Sprintf("%s/%d/left=%d", body.name, n, k)
-				ctx, v := cycleRingCtx(body.w, body.h), cfeValues(n, k)
+				ctx, v := areaCtx(body.w, body.h), cfeValues(n, k)
 				res := cycleNodesResolveAt(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, v, nil), body.w, body.h)
 				left := cfeLeftCount(n, k)
 				gaps := map[int]float64{}
