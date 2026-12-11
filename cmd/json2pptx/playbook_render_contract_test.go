@@ -33,7 +33,7 @@ func TestPlaybookRenderContracts(t *testing.T) {
 					t.Fatal(err)
 				}
 				spec["meta"].(map[string]any)["template"] = template
-				out := renderDeckSpecCall(t, semanticTestConfig(t), map[string]any{"spec": spec, "base_dir": base})
+				out := renderDeckSpecCall(t, newTestMC(t), map[string]any{"spec": spec, "base_dir": base})
 				if !out.Success || out.PptxPath == "" {
 					t.Fatalf("render failed: %s %+v", out.Error, out.Diagnostics)
 				}
