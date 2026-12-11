@@ -35,10 +35,7 @@ func TestTableHighlight_HeadersShareOneSize(t *testing.T) {
 					}
 					ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(area.w * 12700), Height: int64(area.h * 12700)}}
 					ctx.Theme.BodyFont = area.font
-					grid, err := pat.Expand(ctx, v, nil, nil)
-					if err != nil {
-						t.Fatal(err)
-					}
+					grid := mustExpand(t, pat, ctx, v, nil)
 					ApplyGridDefaults(grid)
 					// The semantic compiler sets the deck's type scale on the grid.
 					grid.TypeScale = mode
@@ -108,10 +105,7 @@ func TestTableHighlight_HeaderRowHoldsARendererWrap(t *testing.T) {
 			}
 			ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(area.w * 12700), Height: int64(area.h * 12700)}}
 			ctx.Theme.BodyFont = area.font
-			grid, err := pat.Expand(ctx, v, nil, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
+			grid := mustExpand(t, pat, ctx, v, nil)
 			ApplyGridDefaults(grid)
 			res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 			for _, c := range res.Cells {
