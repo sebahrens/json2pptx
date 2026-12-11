@@ -200,7 +200,7 @@ func generateTemplate(def templateDef, outPath string) error {
 	}
 
 	// --- Presentation ---
-	if err := add("ppt/presentation.xml", presentation(def)); err != nil {
+	if err := add("ppt/presentation.xml", presentation()); err != nil {
 		return err
 	}
 	if err := add("ppt/_rels/presentation.xml.rels", presentationRels(def)); err != nil {
@@ -346,7 +346,7 @@ func packageRels() string {
 		`</Relationships>`
 }
 
-func presentation(def templateDef) string {
+func presentation() string {
 	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" autoCompressPictures="0">` +
 		`<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>` +
@@ -744,88 +744,80 @@ func slideMasterRels(def templateDef) string {
 
 // --- Slide Layouts ---
 
-func titleSlideLayout(def templateDef) string {
+// layoutXML wraps a layout's shapes in the shared slide-layout envelope: XML
+// declaration, namespaces, cSld name, the empty root group and clrMapOvr.
+// attrs is the text placed after the namespaces, e.g. ` type="obj" preserve="1"`.
+func layoutXML(attrs, name, shapes string) string {
 	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"` + hideMasterChromeAttr(def) + ` type="title" preserve="1">` +
-		`<p:cSld name="Title Slide">` +
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"` + attrs + `>` +
+		`<p:cSld name="` + name + `">` +
 		`<p:spTree>` +
 		`<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
 		`<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
-		// Center title
-		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="ctrTitle"/></p:nvPr></p:nvSpPr>` +
-		`<p:spPr><a:xfrm><a:off x="1524000" y="1122363"/><a:ext cx="9144000" cy="2387600"/></a:xfrm></p:spPr>` +
-		`<p:txBody><a:bodyPr anchor="b"><a:noAutofit/></a:bodyPr>` +
-		`<a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="6000"><a:solidFill><a:schemeClr val="dk2"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>` +
-		`<a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp>` +
-		// Subtitle
-		`<p:sp><p:nvSpPr><p:cNvPr id="3" name="subtitle"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>` +
-		`<p:spPr><a:xfrm><a:off x="1524000" y="3602038"/><a:ext cx="9144000" cy="1655762"/></a:xfrm></p:spPr>` +
-		`<p:txBody><a:bodyPr><a:normAutofit/></a:bodyPr>` +
-		`<a:lstStyle><a:lvl1pPr marL="0" indent="0" algn="ctr"><a:buNone/><a:defRPr sz="2400"/></a:lvl1pPr></a:lstStyle>` +
-		`<a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master subtitle style</a:t></a:r></a:p></p:txBody></p:sp>` +
+		shapes +
 		`</p:spTree></p:cSld>` +
 		`<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>` +
 		`</p:sldLayout>`
+}
+
+func titleSlideLayout(def templateDef) string {
+	return layoutXML(hideMasterChromeAttr(def)+` type="title" preserve="1"`, "Title Slide",
+		// Center title
+		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="ctrTitle"/></p:nvPr></p:nvSpPr>`+
+			`<p:spPr><a:xfrm><a:off x="1524000" y="1122363"/><a:ext cx="9144000" cy="2387600"/></a:xfrm></p:spPr>`+
+			`<p:txBody><a:bodyPr anchor="b"><a:noAutofit/></a:bodyPr>`+
+			`<a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="6000"><a:solidFill><a:schemeClr val="dk2"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>`+
+			`<a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp>`+
+			// Subtitle
+			`<p:sp><p:nvSpPr><p:cNvPr id="3" name="subtitle"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>`+
+			`<p:spPr><a:xfrm><a:off x="1524000" y="3602038"/><a:ext cx="9144000" cy="1655762"/></a:xfrm></p:spPr>`+
+			`<p:txBody><a:bodyPr><a:normAutofit/></a:bodyPr>`+
+			`<a:lstStyle><a:lvl1pPr marL="0" indent="0" algn="ctr"><a:buNone/><a:defRPr sz="2400"/></a:lvl1pPr></a:lstStyle>`+
+			`<a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master subtitle style</a:t></a:r></a:p></p:txBody></p:sp>`)
 }
 
 func contentLayout(def templateDef) string {
-	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="obj" preserve="1">` +
-		`<p:cSld name="One Content">` +
-		`<p:spTree>` +
-		`<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
-		`<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+	return layoutXML(` type="obj" preserve="1"`, "One Content",
 		// Title
-		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr/>` +
-		`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp>` +
-		// Content body
-		`<p:sp><p:nvSpPr><p:cNvPr id="3" name="body"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr/>` +
-		`<p:txBody><a:bodyPr/><a:lstStyle/>` +
-		`<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master text styles</a:t></a:r></a:p>` +
-		`<a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>Second level</a:t></a:r></a:p>` +
-		`<a:p><a:pPr lvl="2"/><a:r><a:rPr lang="en-US"/><a:t>Third level</a:t></a:r></a:p>` +
-		`<a:p><a:pPr lvl="3"/><a:r><a:rPr lang="en-US"/><a:t>Fourth level</a:t></a:r></a:p>` +
-		`<a:p><a:pPr lvl="4"/><a:r><a:rPr lang="en-US"/><a:t>Fifth level</a:t></a:r></a:p>` +
-		`</p:txBody></p:sp>` +
-		`</p:spTree></p:cSld>` +
-		`<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>` +
-		`</p:sldLayout>`
+		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr/>`+
+			`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp>`+
+			// Content body
+			`<p:sp><p:nvSpPr><p:cNvPr id="3" name="body"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr/>`+
+			`<p:txBody><a:bodyPr/><a:lstStyle/>`+
+			`<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master text styles</a:t></a:r></a:p>`+
+			`<a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>Second level</a:t></a:r></a:p>`+
+			`<a:p><a:pPr lvl="2"/><a:r><a:rPr lang="en-US"/><a:t>Third level</a:t></a:r></a:p>`+
+			`<a:p><a:pPr lvl="3"/><a:r><a:rPr lang="en-US"/><a:t>Fourth level</a:t></a:r></a:p>`+
+			`<a:p><a:pPr lvl="4"/><a:r><a:rPr lang="en-US"/><a:t>Fifth level</a:t></a:r></a:p>`+
+			`</p:txBody></p:sp>`)
 }
 
 func twoColumnLayout(def templateDef) string {
-	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="twoObj" preserve="1">` +
-		`<p:cSld name="Two Content">` +
-		`<p:spTree>` +
-		`<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
-		`<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+	return layoutXML(` type="twoObj" preserve="1"`, "Two Content",
 		// Title
-		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr/>` +
-		`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp>` +
-		// Left content (idx=1)
-		`<p:sp><p:nvSpPr><p:cNvPr id="3" name="body"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="body" sz="half" idx="1"/></p:nvPr></p:nvSpPr>` +
-		`<p:spPr><a:xfrm><a:off x="838200" y="1825625"/><a:ext cx="5120640" cy="4351338"/></a:xfrm></p:spPr>` +
-		`<p:txBody><a:bodyPr/><a:lstStyle/>` +
-		`<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master text styles</a:t></a:r></a:p>` +
-		`<a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>Second level</a:t></a:r></a:p>` +
-		`</p:txBody></p:sp>` +
-		// Right content (idx=2)
-		`<p:sp><p:nvSpPr><p:cNvPr id="4" name="body_2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="body" sz="half" idx="2"/></p:nvPr></p:nvSpPr>` +
-		`<p:spPr><a:xfrm><a:off x="6233160" y="1825625"/><a:ext cx="5120640" cy="4351338"/></a:xfrm></p:spPr>` +
-		`<p:txBody><a:bodyPr/><a:lstStyle/>` +
-		`<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master text styles</a:t></a:r></a:p>` +
-		`<a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>Second level</a:t></a:r></a:p>` +
-		`</p:txBody></p:sp>` +
-		`</p:spTree></p:cSld>` +
-		`<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>` +
-		`</p:sldLayout>`
+		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr/>`+
+			`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp>`+
+			// Left content (idx=1)
+			`<p:sp><p:nvSpPr><p:cNvPr id="3" name="body"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="body" sz="half" idx="1"/></p:nvPr></p:nvSpPr>`+
+			`<p:spPr><a:xfrm><a:off x="838200" y="1825625"/><a:ext cx="5120640" cy="4351338"/></a:xfrm></p:spPr>`+
+			`<p:txBody><a:bodyPr/><a:lstStyle/>`+
+			`<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master text styles</a:t></a:r></a:p>`+
+			`<a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>Second level</a:t></a:r></a:p>`+
+			`</p:txBody></p:sp>`+
+			// Right content (idx=2)
+			`<p:sp><p:nvSpPr><p:cNvPr id="4" name="body_2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="body" sz="half" idx="2"/></p:nvPr></p:nvSpPr>`+
+			`<p:spPr><a:xfrm><a:off x="6233160" y="1825625"/><a:ext cx="5120640" cy="4351338"/></a:xfrm></p:spPr>`+
+			`<p:txBody><a:bodyPr/><a:lstStyle/>`+
+			`<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master text styles</a:t></a:r></a:p>`+
+			`<a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>Second level</a:t></a:r></a:p>`+
+			`</p:txBody></p:sp>`)
 }
 
 func sectionLayout(def templateDef) string {
@@ -835,28 +827,20 @@ func sectionLayout(def templateDef) string {
 	if def.Name == "forest-green" {
 		numberAnchor = ` anchor="ctr"`
 	}
-	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" preserve="1" userDrawn="1">` +
-		`<p:cSld name="Section Divider">` +
-		`<p:spTree>` +
-		`<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
-		`<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+	return layoutXML(` preserve="1" userDrawn="1"`, "Section Divider",
 		// Section title placeholder (left side)
-		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>` +
-		`<p:spPr><a:xfrm><a:off x="838200" y="1268413"/><a:ext cx="6400800" cy="3417887"/></a:xfrm></p:spPr>` +
-		`<p:txBody><a:bodyPr anchor="ctr"><a:normAutofit/></a:bodyPr>` +
-		`<a:lstStyle><a:lvl1pPr><a:buNone/><a:defRPr sz="3600"/></a:lvl1pPr></a:lstStyle>` +
-		`<a:p><a:r><a:rPr lang="en-US"/><a:t>Section Title</a:t></a:r></a:p></p:txBody></p:sp>` +
-		// Decorative section number placeholder (right side)
-		`<p:sp><p:nvSpPr><p:cNvPr id="3" name="Section Number"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="body" sz="quarter" idx="1" hasCustomPrompt="1"/></p:nvPr></p:nvSpPr>` +
-		`<p:spPr><a:xfrm><a:off x="7886700" y="1268413"/><a:ext cx="3182938" cy="3417887"/></a:xfrm></p:spPr>` +
-		`<p:txBody><a:bodyPr` + numberAnchor + `/><a:lstStyle><a:lvl1pPr marL="11113" indent="-11113" algn="r"><a:buNone/><a:defRPr sz="13600"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>` +
-		`<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-US"/><a:t>#</a:t></a:r></a:p></p:txBody></p:sp>` +
-		`</p:spTree></p:cSld>` +
-		`<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>` +
-		`</p:sldLayout>`
+		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>`+
+			`<p:spPr><a:xfrm><a:off x="838200" y="1268413"/><a:ext cx="6400800" cy="3417887"/></a:xfrm></p:spPr>`+
+			`<p:txBody><a:bodyPr anchor="ctr"><a:normAutofit/></a:bodyPr>`+
+			`<a:lstStyle><a:lvl1pPr><a:buNone/><a:defRPr sz="3600"/></a:lvl1pPr></a:lstStyle>`+
+			`<a:p><a:r><a:rPr lang="en-US"/><a:t>Section Title</a:t></a:r></a:p></p:txBody></p:sp>`+
+			// Decorative section number placeholder (right side)
+			`<p:sp><p:nvSpPr><p:cNvPr id="3" name="Section Number"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="body" sz="quarter" idx="1" hasCustomPrompt="1"/></p:nvPr></p:nvSpPr>`+
+			`<p:spPr><a:xfrm><a:off x="7886700" y="1268413"/><a:ext cx="3182938" cy="3417887"/></a:xfrm></p:spPr>`+
+			`<p:txBody><a:bodyPr`+numberAnchor+`/><a:lstStyle><a:lvl1pPr marL="11113" indent="-11113" algn="r"><a:buNone/><a:defRPr sz="13600"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>`+
+			`<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-US"/><a:t>#</a:t></a:r></a:p></p:txBody></p:sp>`)
 }
 
 func closingLayout(def templateDef) string {
@@ -867,57 +851,33 @@ func closingLayout(def templateDef) string {
 		titleFrame = `<a:off x="1524000" y="1122363"/><a:ext cx="9144000" cy="2387600"/>`
 		subtitleFrame = `<a:off x="1524000" y="3602038"/><a:ext cx="9144000" cy="1655762"/>`
 	}
-	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"` + hideMasterChromeAttr(def) + ` preserve="1" userDrawn="1">` +
-		`<p:cSld name="Closing">` +
-		`<p:spTree>` +
-		`<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
-		`<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+	return layoutXML(hideMasterChromeAttr(def)+` preserve="1" userDrawn="1"`, "Closing",
 		// Center title
-		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="ctrTitle"/></p:nvPr></p:nvSpPr>` +
-		`<p:spPr><a:xfrm>` + titleFrame + `</a:xfrm></p:spPr>` +
-		`<p:txBody><a:bodyPr anchor="b"><a:noAutofit/></a:bodyPr>` +
-		`<a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="6600"><a:solidFill><a:schemeClr val="dk2"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>` +
-		`<a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>` +
-		// Subtitle
-		`<p:sp><p:nvSpPr><p:cNvPr id="3" name="subtitle"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>` +
-		`<p:spPr><a:xfrm>` + subtitleFrame + `</a:xfrm></p:spPr>` +
-		`<p:txBody><a:bodyPr><a:normAutofit/></a:bodyPr>` +
-		`<a:lstStyle><a:lvl1pPr marL="0" indent="0" algn="ctr"><a:buNone/><a:defRPr sz="2400"/></a:lvl1pPr></a:lstStyle>` +
-		`<a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>` +
-		`</p:spTree></p:cSld>` +
-		`<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>` +
-		`</p:sldLayout>`
+		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="ctrTitle"/></p:nvPr></p:nvSpPr>`+
+			`<p:spPr><a:xfrm>`+titleFrame+`</a:xfrm></p:spPr>`+
+			`<p:txBody><a:bodyPr anchor="b"><a:noAutofit/></a:bodyPr>`+
+			`<a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="6600"><a:solidFill><a:schemeClr val="dk2"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>`+
+			`<a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`+
+			// Subtitle
+			`<p:sp><p:nvSpPr><p:cNvPr id="3" name="subtitle"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>`+
+			`<p:spPr><a:xfrm>`+subtitleFrame+`</a:xfrm></p:spPr>`+
+			`<p:txBody><a:bodyPr><a:normAutofit/></a:bodyPr>`+
+			`<a:lstStyle><a:lvl1pPr marL="0" indent="0" algn="ctr"><a:buNone/><a:defRPr sz="2400"/></a:lvl1pPr></a:lstStyle>`+
+			`<a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`)
 }
 
-func blankLayout(def templateDef) string {
-	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">` +
-		`<p:cSld name="Blank">` +
-		`<p:spTree>` +
-		`<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
-		`<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
-		`</p:spTree></p:cSld>` +
-		`<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>` +
-		`</p:sldLayout>`
+func blankLayout(_ templateDef) string {
+	return layoutXML(` type="blank" preserve="1"`, "Blank", "")
 }
 
-func blankTitleLayout(def templateDef) string {
-	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" preserve="1" userDrawn="1">` +
-		`<p:cSld name="Blank + Title">` +
-		`<p:spTree>` +
-		`<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
-		`<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+func blankTitleLayout(_ templateDef) string {
+	return layoutXML(` preserve="1" userDrawn="1"`, "Blank + Title",
 		// Title only — no body placeholder, so the layout is classified as blank-title
-		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>` +
-		`<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr/>` +
-		`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp>` +
-		`</p:spTree></p:cSld>` +
-		`<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>` +
-		`</p:sldLayout>`
+		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
+			`<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr/>`+
+			`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp>`)
 }
 
 func layoutRels() string {

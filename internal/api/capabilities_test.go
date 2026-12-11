@@ -155,9 +155,7 @@ func TestCapabilities_UnsupportedFeatures_CoversKnownMCPFields(t *testing.T) {
 // DisallowUnknownFields when sent in a request.
 func TestCapabilities_UnsupportedFeatures_DisallowUnknownFieldsRejects(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	// Fields that can appear at slide level in PresentationInput but not in APISlide.
 	slideLevel := []string{"shape_grid", "pattern", "chart_value", "diagram_value", "table_value", "image_value", "layout_id", "eyebrow", "background"}

@@ -83,7 +83,7 @@ INSTALL_CMDS := json2pptx svggen svggen-server svggen-mcp
         build-cross build-darwin-amd64 build-darwin-arm64 \
         build-linux-amd64 build-linux-arm64 build-windows-amd64 \
         ensure-templates dist-linux dist-windows release-check release \
-        check test test-race test-cover test-svg-stress \
+        check test test-svg-stress \
         template-check install-git-hooks \
         lint vulncheck security fmt fmt-check \
         preview-patterns portability-fixtures template-previews \
@@ -312,25 +312,20 @@ dist-windows: release-check ensure-templates
 
 # ─── Testing & Quality ────────────────────────────────────────────────
 
+# TESTFLAGS defaults to the flags CI runs (-short -race). Override per run:
+#   make test TESTFLAGS=                     full, non-short, no race detector
+#   make test TESTFLAGS='-short -coverprofile=coverage.out'
+# CI shards cmd/json2pptx (scripts/ci_test_cmd_shards.sh); this runs it whole.
+TESTFLAGS ?= -short -race
+
 check: build
-	go test ./... -count=1 -timeout=120s
 	go vet ./...
-	cd svggen && go test ./... -count=1 -timeout=120s
 	cd svggen && go vet ./...
+	$(MAKE) test
 
 test:
-	go test ./... -v
-	cd svggen && go test ./... -v
-
-test-race:
-	go test ./... -v -race
-	cd svggen && go test ./... -v -race
-
-test-cover:
-	go test ./... -v -coverprofile=coverage.out
-	go tool cover -func=coverage.out
-	cd svggen && go test ./... -v -coverprofile=coverage.out
-	cd svggen && go tool cover -func=coverage.out
+	go test $(TESTFLAGS) ./...
+	cd svggen && go test $(TESTFLAGS) ./...
 
 test-svg-stress: build
 	./bin/testrand svg-stress --seed=$${SEED:-0}
@@ -446,6 +441,7 @@ release: release-check ensure-templates build-cross
 
 # test already executes TestConformanceCorpus; keep template-check as a
 # standalone/pre-commit gate without rerunning the same corpus in make ci.
+# ci mirrors the workflow's lint, test (TESTFLAGS = -short -race) and vulncheck.
 ci: fmt-check lint test vulncheck
 
 # ─── Help ─────────────────────────────────────────────────────────────
@@ -474,10 +470,8 @@ help:
 	@echo "  make release          Build all platforms (fails if tree is dirty)"
 	@echo ""
 	@echo "Test & Quality:"
-	@echo "  make check            Build + test + vet"
-	@echo "  make test             Run all tests"
-	@echo "  make test-race        Tests with race detector"
-	@echo "  make test-cover       Tests with coverage report"
+	@echo "  make check            Build + vet + test"
+	@echo "  make test             Tests with CI's flags (-short -race); TESTFLAGS=... to override"
 	@echo "  make template-check   Gate every templates/*.pptx against the conformance allow-list"
 	@echo "  make install-git-hooks Install repo-managed pre-commit hook for template-check"
 	@echo "  make lint             Run golangci-lint (pinned by .golangci-version)"

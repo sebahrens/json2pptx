@@ -1152,16 +1152,6 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeTextBelowReadableMin, ErrCodeGridDiagramNarrow},
 	},
-	ErrCodePaginationDefault: {
-		Code:        ErrCodePaginationDefault,
-		Summary:     "Pagination fell back to a default threshold because the template lacks capacity hints.",
-		Severity:    "info",
-		WhenEmitted: "Render-time auto-pagination cannot derive a per-template threshold and uses a hard-coded default.",
-		RemediationSteps: []string{
-			"Register a template capacity hint via register_template_setting.",
-			"Or split the content manually to control pagination.",
-		},
-	},
 	ErrCodeColumnWidthDeficit: {
 		Code:        ErrCodeColumnWidthDeficit,
 		Summary:     "Column widths fell back to the global floor because authored widths summed to less than the available space.",

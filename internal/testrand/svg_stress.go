@@ -701,20 +701,27 @@ func (r *SVGStressRunner) panelData(n int) map[string]any {
 	return map[string]any{"panels": toAny(panels)}
 }
 
-// edgeData generates data with special characters, extreme values, etc.
-func (r *SVGStressRunner) edgeData(typ string) map[string]any { //nolint:gocyclo
-	edgeLabels := []string{
-		"日本語テスト",
-		"<script>alert('xss')</script>",
-		strings.Repeat("VeryLongLabel", 20),
-		"Line1\nLine2\nLine3",
-		`He said "hello" & she said 'goodbye'`,
-		"§¶†‡•",
-		"   spaces   ",
-		"",
-	}
+// edgeLabels are awkward strings (CJK, markup, long, multiline, quotes, empty).
+var edgeLabels = []string{
+	"日本語テスト",
+	"<script>alert('xss')</script>",
+	strings.Repeat("VeryLongLabel", 20),
+	"Line1\nLine2\nLine3",
+	`He said "hello" & she said 'goodbye'`,
+	"§¶†‡•",
+	"   spaces   ",
+	"",
+}
 
-	el := func(s []string) []any { return toAnyStr(s) }
+// el converts []string to []any for svggen type assertions.
+func el(s []string) []any { return toAnyStr(s) }
+
+// edgeData generates data with special characters, extreme values, etc.
+func (r *SVGStressRunner) edgeData(typ string) map[string]any {
+
+	if f, ok := diagramFixtures[typ]; ok {
+		return f.edge(r, typ)
+	}
 
 	switch typ {
 	case "butterfly_chart", "mekko_chart", "combo_chart":
@@ -780,13 +787,6 @@ func (r *SVGStressRunner) edgeData(typ string) map[string]any { //nolint:gocyclo
 			{"label": edgeLabels[2], "value": 999999.0, "type": "total"},
 		})}
 
-	case "funnel_chart":
-		return map[string]any{"values": toAny([]map[string]any{
-			{"label": edgeLabels[0], "value": 999999.0},
-			{"label": edgeLabels[1], "value": 0.001},
-			{"label": edgeLabels[2], "value": 0.0},
-		})}
-
 	case "gauge_chart":
 		return map[string]any{"value": -50.0, "min": -100.0, "max": 999999.0}
 
@@ -796,157 +796,6 @@ func (r *SVGStressRunner) edgeData(typ string) map[string]any { //nolint:gocyclo
 			{"label": edgeLabels[1], "value": 999999.0},
 			{"label": edgeLabels[2], "value": 0.0},
 		})}
-
-	case "swot":
-		return map[string]any{
-			"strengths":     el(edgeLabels[:3]),
-			"weaknesses":    el(edgeLabels[3:6]),
-			"opportunities": el(edgeLabels[:2]),
-			"threats":       el(edgeLabels[5:7]),
-		}
-
-	case "venn":
-		return map[string]any{"circles": toAny([]map[string]any{
-			{"label": edgeLabels[0], "items": el(edgeLabels[:3])},
-			{"label": edgeLabels[1], "items": el(edgeLabels[3:6])},
-		})}
-
-	case "org_chart":
-		return map[string]any{"root": map[string]any{
-			"name":  edgeLabels[0],
-			"title": edgeLabels[2],
-			"children": toAny([]map[string]any{
-				{"name": edgeLabels[3], "title": edgeLabels[4]},
-			}),
-		}}
-
-	case "gantt":
-		return map[string]any{"tasks": toAny([]map[string]any{
-			{"name": edgeLabels[0], "start": "2026-01-01", "end": "2026-12-31", "progress": 0.0},
-			{"name": edgeLabels[1], "start": "2026-06-01", "end": "2026-06-02", "progress": 100.0},
-		})}
-
-	case "timeline":
-		return map[string]any{"phases": toAny([]map[string]any{
-			{"name": edgeLabels[0], "start": "2025-01", "end": "2025-02"},
-			{"name": edgeLabels[2], "start": "2025-03", "end": "2026-12"},
-		})}
-
-	case "process_flow":
-		steps := make([]map[string]any, 4)
-		for i := range steps {
-			steps[i] = map[string]any{"label": edgeLabels[i]}
-		}
-		return map[string]any{"steps": toAny(steps)}
-
-	case "matrix_2x2":
-		return map[string]any{
-			"x_axis": edgeLabels[0],
-			"y_axis": edgeLabels[1],
-			"quadrants": toAny([]map[string]any{
-				{"label": edgeLabels[2], "items": el(edgeLabels[:2])},
-				{"label": edgeLabels[3], "items": el(edgeLabels[:2])},
-				{"label": edgeLabels[4], "items": el(edgeLabels[:2])},
-				{"label": edgeLabels[5], "items": el(edgeLabels[:2])},
-			}),
-		}
-
-	case "pyramid":
-		levels := make([]map[string]any, 3)
-		for i := range levels {
-			levels[i] = map[string]any{"label": edgeLabels[i]}
-		}
-		return map[string]any{"levels": toAny(levels)}
-
-	case "fishbone":
-		return map[string]any{
-			"effect": edgeLabels[0],
-			"categories": toAny([]map[string]any{
-				{"name": edgeLabels[1], "causes": el(edgeLabels[:3])},
-				{"name": edgeLabels[2], "causes": el(edgeLabels[3:6])},
-			}),
-		}
-
-	case "pestel":
-		return map[string]any{
-			"political":     el(edgeLabels[:2]),
-			"economic":      el(edgeLabels[2:4]),
-			"social":        el(edgeLabels[4:6]),
-			"technological": el(edgeLabels[:2]),
-			"environmental": el(edgeLabels[2:4]),
-			"legal":         el(edgeLabels[4:6]),
-		}
-
-	case "kpi_dashboard":
-		return map[string]any{"metrics": toAny([]map[string]any{
-			{"label": edgeLabels[0], "value": "-999"},
-			{"label": edgeLabels[2], "value": "0"},
-			{"label": edgeLabels[5], "value": "999999"},
-		})}
-
-	case "heatmap":
-		return map[string]any{
-			"row_labels": el(edgeLabels[:3]),
-			"col_labels": el(edgeLabels[3:6]),
-			"values":     []any{[]any{-100.0, 0.0, 999999.0}, []any{0.0, 0.001, -0.5}, []any{100.0, 50.0, 0.0}},
-		}
-
-	case "business_model_canvas":
-		return map[string]any{
-			"key_partners":           el(edgeLabels[:2]),
-			"key_activities":         el(edgeLabels[2:4]),
-			"value_propositions":     el(edgeLabels[4:6]),
-			"customer_segments":      el(edgeLabels[:2]),
-			"channels":               el(edgeLabels[2:4]),
-			"revenue_streams":        el(edgeLabels[4:6]),
-			"key_resources":          el(edgeLabels[:2]),
-			"cost_structure":         el(edgeLabels[2:4]),
-			"customer_relationships": el(edgeLabels[:2]),
-		}
-
-	case "value_chain":
-		return map[string]any{
-			"primary": toAny([]map[string]any{
-				{"name": edgeLabels[0], "items": el(edgeLabels[:3])},
-				{"name": edgeLabels[1], "items": el(edgeLabels[3:6])},
-			}),
-			"support": toAny([]map[string]any{
-				{"name": edgeLabels[2], "items": el(edgeLabels[:2])},
-			}),
-		}
-
-	case "nine_box_talent":
-		return map[string]any{"people": toAny([]map[string]any{
-			{"name": edgeLabels[0], "performance": 1.0, "potential": 1.0},
-			{"name": edgeLabels[2], "performance": 3.0, "potential": 3.0},
-			{"name": edgeLabels[5], "performance": 2.0, "potential": 2.0},
-		})}
-
-	case "porters_five_forces":
-		return map[string]any{
-			"rivalry":        el(edgeLabels[:3]),
-			"new_entrants":   el(edgeLabels[3:6]),
-			"substitutes":    el(edgeLabels[:2]),
-			"buyer_power":    el(edgeLabels[2:4]),
-			"supplier_power": el(edgeLabels[4:6]),
-		}
-
-	case "house_diagram":
-		return map[string]any{
-			"roof":       edgeLabels[2],
-			"pillars":    el(edgeLabels[:3]),
-			"foundation": edgeLabels[4],
-		}
-
-	case "panel_layout":
-		panels := make([]map[string]any, 3)
-		for i := range panels {
-			panels[i] = map[string]any{
-				"title": edgeLabels[i],
-				"body":  edgeLabels[i+3],
-			}
-		}
-		return map[string]any{"panels": toAny(panels)}
 
 	default:
 		return map[string]any{"items": el(edgeLabels[:5])}
