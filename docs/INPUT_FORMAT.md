@@ -132,6 +132,21 @@ Pattern field shapes and overrides are documented in `docs/PATTERNS.md`. An expa
 
 Images accept `focal_point: {"x": 0.1, "y": 0.5}` in `image_value`, grid `image`, semantic `image_case.image` / image regions, and photo-taking patterns. Coordinates are source-image fractions in [0,1]. With `fit: "cover"`, the crop moves toward that subject; omitted keeps centered cover. `contain` keeps the whole picture. `anchor_image` callouts use the same crop transform.
 
+### Image packs (`<pack>:<name>`)
+
+Wherever an image takes a local `path` (`image_value`, grid / compose / pattern images, slide `background.image`), `"path": "demo:office-meeting"` resolves a named image from an installed pack instead of a file path. A pack is a directory `<root>/<pack>/` holding `manifest.json` and its image files; roots come from `JSON2PPTX_ASSETS` (an OS path list) or default to `~/.json2pptx/assets`.
+
+```json
+{"images": [{"name": "office-meeting", "file": "photos/meeting.jpg", "tags": ["office", "people"],
+             "focal_point": {"x": 0.3, "y": 0.4}, "aspect": "3:2", "description": "Team around a table"}]}
+```
+
+- Pack names are lowercase letters, digits, `-` and `_` (at least two characters); image names are letters, digits, `.`, `_`, `-`. A manifest `file` must be a relative image path that stays inside the pack after symlink resolution.
+- The entry's `focal_point` is used when the deck's own image sets none; an explicit `focal_point` wins.
+- Not pack references: URLs (`https:`, `http:`, `data:`, `file:`), Windows drive paths (`C:\x`, `C:/x`) and anything with a path separator after the colon.
+- An unknown pack or name reports `IMAGE_PATH` (`BACKGROUND_IMAGE_PATH` for a background) at the authored field; `details.did_you_mean` lists close `<pack>:<name>` references. The same size caps as local images apply.
+- Decks without pack references are unaffected. Listing and tag filtering exist as `imagepack.List` (library); a CLI / MCP listing command is not wired yet.
+
 ## Charts and diagrams
 
 ```json

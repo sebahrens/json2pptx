@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -146,7 +147,7 @@ func TestUsedListLevelsClampsOutOfRangeLevels(t *testing.T) {
 func TestInheritedTextContrastSeesPastUnusedLevelColours(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
-	override := parseLayoutColorMapOverride(layout)
+	override := template.ParseLayoutColorMapOverride(layout)
 	bgHex := extractLayoutBackgroundColor(layout, theme)
 
 	slide := bodySlide("Financial Performance Summary")
@@ -193,7 +194,7 @@ func runFill(run *runXML) string {
 func TestInheritedTextContrastResolvesEachUsedLevel(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
-	override := parseLayoutColorMapOverride(layout)
+	override := template.ParseLayoutColorMapOverride(layout)
 	bgHex := extractLayoutBackgroundColor(layout, theme)
 	level := 1
 
@@ -228,7 +229,7 @@ func TestInheritedTextContrastResolvesEachUsedLevel(t *testing.T) {
 func TestInheritedTextContrastFixesLevelsTheListStyleLeavesAlone(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
-	override := parseLayoutColorMapOverride(layout)
+	override := template.ParseLayoutColorMapOverride(layout)
 	bgHex := extractLayoutBackgroundColor(layout, theme)
 	level := 1
 

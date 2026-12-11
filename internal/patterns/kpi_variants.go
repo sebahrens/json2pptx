@@ -13,81 +13,27 @@ func init() {
 	}
 }
 
-// kpiVariants defines all registered KPI variants.
-var kpiVariants = []KPINupConfig{
-	{
-		Count:        2,
-		DensityClass: "low",
-		Exemplars: []KPICell{
-			{Big: "$4.2M", Small: "ARR"},
-			{Big: "127%", Small: "NRR"},
-		},
-	},
-	{
-		Count:        3,
-		DensityClass: "low",
-		Exemplars: []KPICell{
-			{Big: "$4.2M", Small: "ARR"},
-			{Big: "127%", Small: "NRR"},
-			{Big: "12d", Small: "Sales cycle"},
-		},
-	},
-	{
-		Count:        4,
-		DensityClass: "medium",
-		Exemplars: []KPICell{
-			{Big: "$4.2M", Small: "ARR"},
-			{Big: "127%", Small: "NRR"},
-			{Big: "12d", Small: "Sales cycle"},
-			{Big: "98%", Small: "CSAT"},
-		},
-	},
-	{
-		Count:        5,
-		DensityClass: "medium",
-		Exemplars: []KPICell{
-			{Big: "$4.2M", Small: "ARR"},
-			{Big: "127%", Small: "NRR"},
-			{Big: "12d", Small: "Sales cycle"},
-			{Big: "98%", Small: "CSAT"},
-			{Big: "42", Small: "NPS"},
-		},
-	},
-	{
-		Count:        6,
-		DensityClass: "high",
-		Exemplars: []KPICell{
-			{Big: "$4.2M", Small: "ARR"},
-			{Big: "127%", Small: "NRR"},
-			{Big: "12d", Small: "Sales cycle"},
-			{Big: "98%", Small: "CSAT"},
-			{Big: "42", Small: "NPS"},
-			{Big: "3.2x", Small: "LTV/CAC"},
-		},
-	},
+// kpiExemplarCells are the six exemplar cells; every variant shows the first
+// Count of them.
+var kpiExemplarCells = [...]KPICell{
+	{Big: "$4.2M", Small: "ARR"},
+	{Big: "127%", Small: "NRR"},
+	{Big: "12d", Small: "Sales cycle"},
+	{Big: "98%", Small: "CSAT"},
+	{Big: "42", Small: "NPS"},
+	{Big: "3.2x", Small: "LTV/CAC"},
 }
 
-// ---------------------------------------------------------------------------
-// Backward-compatible type aliases
-// ---------------------------------------------------------------------------
+// kpiExemplars returns a fresh copy of the first n exemplar cells.
+func kpiExemplars(n int) []KPICell {
+	return append([]KPICell(nil), kpiExemplarCells[:n]...)
+}
 
-// Kpi3upCell is a single KPI cell: a big number and a short caption.
-type Kpi3upCell = KPICell
-
-// Kpi3upValues is the values type: exactly 3 KPI cells.
-type Kpi3upValues = KPINupValues
-
-// Kpi3upOverrides contains pattern-level overrides for kpi-3up.
-type Kpi3upOverrides = KPIOverrides
-
-// Kpi3upCellOverride contains per-cell overrides for kpi-3up.
-type Kpi3upCellOverride = KPICellOverride
-
-// Kpi4upValues is the values type: exactly 4 KPI cells.
-type Kpi4upValues = KPINupValues
-
-// Kpi4upOverrides contains pattern-level overrides for kpi-4up.
-type Kpi4upOverrides = KPIOverrides
-
-// Kpi4upCellOverride contains per-cell overrides for kpi-4up.
-type Kpi4upCellOverride = KPICellOverride
+// kpiVariants defines all registered KPI variants.
+var kpiVariants = []KPINupConfig{
+	{Count: 2, DensityClass: "low", Exemplars: kpiExemplars(2)},
+	{Count: 3, DensityClass: "low", Exemplars: kpiExemplars(3)},
+	{Count: 4, DensityClass: "medium", Exemplars: kpiExemplars(4)},
+	{Count: 5, DensityClass: "medium", Exemplars: kpiExemplars(5)},
+	{Count: 6, DensityClass: "high", Exemplars: kpiExemplars(6)},
+}

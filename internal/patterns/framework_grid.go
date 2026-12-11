@@ -176,9 +176,6 @@ func fgTabs(ovr *FrameworkGridOverrides) bool { return fgStyle(ovr) == fgStyleTa
 
 // Tabs framework geometry (go-slide-creator-7k694).
 const (
-	// fgTabPointPt is the depth of a tab's point, the one labeled-rows and
-	// scqa-summary draw.
-	fgTabPointPt = labeledRowsTabPointPt
 	// fgTabGapPt separates a tab's point from the band it points into.
 	fgTabGapPt = 6.0
 	// fgTabsFillFrac is the share of the content height the framework may
@@ -232,7 +229,7 @@ func (p *frameworkGrid) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":           StringSchema(0).WithDescription("Accent scheme color for card titles and tints (default accent1)").WithDefault("accent1"),
-		"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent":  semanticAccentSchema(),
 		"label_width_pct":  NumberSchema(fgMinLabelPct, fgMaxLabelPct).WithDescription("Row-label column width as a percent of the grid (default 18)"),
 		"title_size":       NumberSchema(12, 40).WithDescription("Card title and row label size in points (default 14; 18 in the tabs style when the rows have the room)"),
 		"body_size":        NumberSchema(12, 40).WithDescription("Card body size in points (default 12; 14 in the tabs style when the rows have the room)"),
@@ -551,7 +548,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 	labelTone := fgLabelTone(base)
 	labelInk := readableTextOn(ctx, labelTone, "dk2")
 	page := fillTone{Color: "lt1"}
-	none := json.RawMessage(`"none"`)
+	none := noFill
 
 	rows := make([]jsonschema.GridRowInput, 0, len(vals.Rows))
 	idx := 0
@@ -564,7 +561,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 			rowFill = rowSurface.fillJSON()
 			// Outlined in its own colour: the cells of the band sit a hair
 			// apart and the page would show through as seams.
-			rowLine = metricListBandLine(rowSurface)
+			rowLine = tonalBandLine(rowSurface)
 		}
 		if open && ri > 0 {
 			rows = append(rows, jsonschema.GridRowInput{MinHeight: fgRulePt, MaxHeight: fgRulePt, Cells: []*jsonschema.GridCellInput{{
@@ -576,7 +573,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 		label := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     labelTone.fillJSON(),
-			Line:     json.RawMessage(`"none"`),
+			Line:     noFill,
 			Text:     fgLabelTextJSON(row.Label, l.titlePt, labelInk),
 		}}
 		if open {
@@ -614,7 +611,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     tone.fillJSON(),
-					Line:     json.RawMessage(`"none"`),
+					Line:     noFill,
 					Text:     text,
 				},
 			}
@@ -671,13 +668,13 @@ func fgExpandTabs(ctx ExpandContext, vals *FrameworkGridValues, ovr *FrameworkGr
 		}
 		// Outlined in its own colour: the cells of one band sit a hair apart
 		// and the page would show through as seams.
-		bandFill, bandLine := band.fillJSON(), metricListBandLine(band)
+		bandFill, bandLine := band.fillJSON(), tonalBandLine(band)
 
 		tab := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry:    "homePlate",
 			Fill:        tone.fillJSON(),
 			Line:        noLine,
-			Adjustments: map[string]int64{"adj": swimlanePointAdj(fgTabPointPt, l.labelW, l.rowHPt)},
+			Adjustments: map[string]int64{"adj": pointAdj(pentagonTabPointPt, l.labelW, l.rowHPt)},
 			Text:        fgTabTextJSON(row.Label, l.titlePt, ink),
 		}}
 		fgApplyCellOverride(tab, cellOverrides, idx, base)

@@ -66,19 +66,19 @@ func effectiveShapeFillColor(raw json.RawMessage, themeColors []types.ThemeColor
 	}, bg).Hex()
 }
 
-var themeHexAliases = map[string]string{"bg1": "lt1", "tx1": "dk1", "bg2": "lt2", "tx2": "dk2"}
-
-// themeHex resolves a scheme name or hex literal against the theme colours.
+// themeHex resolves a scheme name or hex literal against the theme colours
+// through the identity colour map.
 func themeHex(name string, themeColors []types.ThemeColor) (svggen.Color, bool) {
+	return themeHexMapped(name, themeColors, nil)
+}
+
+// themeHexMapped is themeHex with the master's <p:clrMap> applied to scheme
+// names (go-slide-creator-xuqbu).
+func themeHexMapped(name string, themeColors []types.ThemeColor, clrMap map[string]string) (svggen.Color, bool) {
 	name = strings.TrimSpace(name)
-	if alias, ok := themeHexAliases[name]; ok {
-		name = alias
-	}
-	for _, tc := range themeColors {
-		if tc.Name == name {
-			c, err := svggen.ParseColor(tc.RGB)
-			return c, err == nil
-		}
+	if hex, ok := types.ThemeColorHex(name, themeColors, clrMap); ok {
+		c, err := svggen.ParseColor(hex)
+		return c, err == nil
 	}
 	c, err := svggen.ParseColor(name)
 	return c, err == nil

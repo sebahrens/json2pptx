@@ -186,7 +186,7 @@ func (m *metricList) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"accent":            StringSchema(0).WithDescription("Accent scheme color for the values, highlight and callout (default accent1)").WithDefault("accent1"),
-			"semantic_accent":   EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent":   semanticAccentSchema(),
 			"value_size":        NumberSchema(16, 72).WithDescription("Value font size in points (default: the largest of 40/36/32/28/24 at which every value fits its column on one line and the list fits its area — never under 24; an authored size still shrinks, down to 16, so the longest value stays on one line)"),
 			"label_size":        NumberSchema(12, 32).WithDescription("Label font size in points (default 18 stepping down to 14 as items are added); the detail line is 4pt smaller, never below 12"),
 			"value_width_pct":   NumberSchema(metricListMinValuePct, metricListMaxValuePct).WithDescription("Width of the right-aligned value column as a percentage of the pattern width (default 28, widening up to 40 for a long value)"),
@@ -226,7 +226,6 @@ func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) 
 	if len(vals.Items) > metricListMaxItems {
 		errs = append(errs, errMaxItems(name, "items", metricListMaxItems, len(vals.Items), "(hint: keep the strongest 7 or split across two slides)"))
 	}
-	highlighted := 0
 	for i, it := range vals.Items {
 		for _, f := range []struct {
 			field, text string
@@ -245,15 +244,10 @@ func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) 
 				errs = append(errs, errMaxLength(name, path, f.max, runeLen(f.text)))
 			}
 		}
-		if it.Highlight {
-			highlighted++
-			if highlighted == 2 {
-				errs = append(errs, newValidationError(name, fmt.Sprintf("items[%d].highlight", i), ErrCodeOutOfRange,
-					fmt.Sprintf("metric-list: items[%d].highlight: at most one item may set highlight — a second highlight dilutes the first; keep the one row the slide is about", i),
-					RemoveFieldFix(fmt.Sprintf("items[%d].highlight", i))))
-			}
-		}
 	}
+	errs = append(errs, singleHighlightErrors(name, "item", "items", len(vals.Items),
+		func(i int) bool { return vals.Items[i].Highlight },
+		func(i int) string { return fmt.Sprintf("items[%d].highlight", i) })...)
 	if runeLen(vals.Callout) > metricListCalloutMax {
 		errs = append(errs, errMaxLength(name, "callout", metricListCalloutMax, runeLen(vals.Callout)))
 	}
@@ -495,19 +489,6 @@ func measureMetricList(ctx ExpandContext, vals *MetricListValues, ovr *MetricLis
 // shape line honours lumMod / lumOff but not tint.
 func metricListHighlightTone(accent string) fillTone { return inactiveTintTone(accent) }
 
-// metricListBandLine outlines a highlighted cell in its own band colour. The
-// two cells of a row sit a hair apart (metricListColGapPt), and without the
-// outline that hairline of white shows as a seam through the band.
-func metricListBandLine(tone fillTone) json.RawMessage {
-	data, _ := json.Marshal(struct {
-		Color  string  `json:"color"`
-		Width  float64 `json:"width"`
-		LumMod int     `json:"lumMod,omitempty"`
-		LumOff int     `json:"lumOff,omitempty"`
-	}{tone.Color, 0.75, tone.LumMod, tone.LumOff})
-	return data
-}
-
 // insetText is a paragraphs cell text object. It carries no horizontal
 // inset_* fields: every pattern shape keeps the uniform shape text margin.
 type insetText struct {
@@ -579,12 +560,12 @@ func (m *metricList) Expand(ctx ExpandContext, values, overrides any, cellOverri
 		co, _ := cellOverrides[i].(*MetricListCellOverride)
 
 		surface := fillTone{Color: "lt1"}
-		fill := json.RawMessage(`"none"`)
-		line := json.RawMessage(`"none"`)
+		fill := noFill
+		line := noFill
 		if it.Highlight {
 			surface = metricListHighlightTone(accent)
 			fill = surface.fillJSON()
-			line = metricListBandLine(surface)
+			line = tonalBandLine(surface)
 		}
 		valueInk := inkOnFill(ctx, accent, surface, 3.0)
 		rowLabelInk := labelInk

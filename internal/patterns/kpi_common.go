@@ -292,11 +292,11 @@ func kpiOverridesSchema(style *Schema) *Schema {
 	return ObjectSchema(
 		map[string]*Schema{
 			"style":            style,
-			"accent":           StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-			"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"accent":           accentSchema(),
+			"semantic_accent":  semanticAccentSchema(),
 			"big_size":         NumberSchema(6, 120).WithDescription("Font size for big number in points (kpi-Nup default 40, stepping to 28 then 24 in an area too short for it)"),
 			"small_size":       NumberSchema(6, 120).WithDescription("Font size for small caption in points (kpi-Nup default 14, 12 on the smaller value steps and whenever a long value is fitted below 18pt, so the value stays the larger line)"),
-			"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent variation: uniform (default, all cells same accent), alternate (base/base+1), progressive (walks accent1-6)").WithDefault("uniform"),
+			"cell_accent_mode": cellAccentModeSchema(),
 		},
 		nil,
 	).WithAdditionalProperties(false)
@@ -518,7 +518,7 @@ func kpiDivider(ctx ExpandContext) *jsonschema.AccentBarInput {
 func kpiOpenCell(ctx ExpandContext, index int, text json.RawMessage) *jsonschema.GridCellInput {
 	gc := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Line:     noLine,
 		Text:     text,
 	}}

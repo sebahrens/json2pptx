@@ -111,7 +111,7 @@ func parseColorModifiers(xml []byte) types.BackgroundColorModifiers {
 // ResolveLayoutBackgroundRef retains a literal hex or a mapped scheme slot so
 // callers can re-resolve it after a deck theme_override changes the palette.
 func ResolveLayoutBackgroundRef(layoutXML []byte) string {
-	return ResolveBackgroundRefMapped(layoutXML, parseLayoutColorMapOverride(layoutXML))
+	return ResolveBackgroundRefMapped(layoutXML, ParseLayoutColorMapOverride(layoutXML))
 }
 
 // ResolveBackgroundRefMapped is ResolveLayoutBackgroundRef with an explicit
@@ -129,7 +129,7 @@ func ResolveBackgroundRefMapped(xml []byte, clrMap map[string]string) string {
 	if len(match) != 2 {
 		return ""
 	}
-	return applyColorMapOverride(string(match[1]), clrMap)
+	return ApplyColorMapOverride(string(match[1]), clrMap)
 }
 
 // ParseMasterColorMap returns the slide master's <p:clrMap> renaming of the
@@ -159,7 +159,7 @@ func ParseMasterColorMap(masterXML []byte) map[string]string {
 // with: the layout's overrideClrMapping when it has one, otherwise the
 // master's clrMap. Nil means the identity mapping.
 func EffectiveColorMap(layoutXML, masterXML []byte) map[string]string {
-	if ovr := parseLayoutColorMapOverride(layoutXML); ovr != nil {
+	if ovr := ParseLayoutColorMapOverride(layoutXML); ovr != nil {
 		return ovr
 	}
 	return ParseMasterColorMap(masterXML)
@@ -171,23 +171,8 @@ func ResolveBackgroundRefHex(ref string, colors []types.ThemeColor) string {
 	if strings.HasPrefix(ref, "#") {
 		return strings.ToUpper(ref)
 	}
-	name := ref
-	switch ref {
-	case "tx1":
-		name = "dk1"
-	case "tx2":
-		name = "dk2"
-	case "bg1":
-		name = "lt1"
-	case "bg2":
-		name = "lt2"
-	}
-	for _, color := range colors {
-		if color.Name == name {
-			return "#" + strings.ToUpper(strings.TrimPrefix(color.RGB, "#"))
-		}
-	}
-	return ""
+	hex, _ := types.ThemeColorHex(ref, colors, nil)
+	return strings.ToUpper(hex)
 }
 
 // ResolveBackgroundRefHexWithMods resolves the visible background after OOXML

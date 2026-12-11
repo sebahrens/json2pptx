@@ -1,0 +1,116 @@
+package layout_test
+
+import (
+	"os"
+	"slices"
+	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
+
+var tieBreakTemplates = []string{
+	"abstract", "blue-corporate", "business-template", "forest-green", "midnight-blue",
+	"modern-template", "modern-yellow", "modern", "warm-coral", "p-style",
+}
+
+func loadTieBreakLayouts(t *testing.T, name string) []types.LayoutMetadata {
+	t.Helper()
+	path := "../../templates/" + name + ".pptx"
+	if _, err := os.Stat(path); err != nil && name == "p-style" {
+		t.Skip("templates/p-style.pptx is not present (gitignored)")
+	}
+	reader, err := template.OpenTemplate(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close()
+	layouts, err := template.ParseLayouts(reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return layouts
+}
+
+func selectLayoutID(t *testing.T, layouts []types.LayoutMetadata, slide types.SlideDefinition, position int) string {
+	t.Helper()
+	res, err := layout.SelectLayout(layout.SelectionRequest{
+		Slide:   slide,
+		Layouts: layouts,
+		Context: layout.SelectionContext{Position: position, TotalSlides: 5},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return res.LayoutID
+}
+
+// TestScoreTieBreakPrefersMatchingRole pins the selections that regressed when
+// score ties started breaking on the numeric layout number alone: a title-only
+// slide scores the same on its own layout and on the cover, and the layout
+// whose role matches the slide type must win the tie.
+func TestScoreTieBreakPrefersMatchingRole(t *testing.T) {
+	cases := []struct {
+		template string
+		slide    types.SlideType
+		want     string
+	}{
+		{"blue-corporate", types.SlideTypeContent, "slideLayout2"},
+		{"blue-corporate", types.SlideTypeSection, "slideLayout3"},
+		{"modern-template", types.SlideTypeSection, "slideLayout2"},
+		{"modern-yellow", types.SlideTypeContent, "slideLayout3"},
+		{"modern-yellow", types.SlideTypeSection, "slideLayout2"},
+		{"modern", types.SlideTypeSection, "slideLayout5"},
+		{"modern", types.SlideTypeImage, "slideLayout2"},
+		{"p-style", types.SlideTypeContent, "slideLayout2"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.template+"/"+string(tc.slide), func(t *testing.T) {
+			layouts := loadTieBreakLayouts(t, tc.template)
+			slide := types.SlideDefinition{Type: tc.slide, Title: "Title"}
+			if got := selectLayoutID(t, layouts, slide, 0); got != tc.want {
+				t.Errorf("selected %s, want %s", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestSelectLayoutIgnoresLayoutInputOrder asserts the selection is the same
+// whatever order the template lists its layouts in (go-slide-creator-y1vph).
+func TestSelectLayoutIgnoresLayoutInputOrder(t *testing.T) {
+	slideTypes := []types.SlideType{
+		types.SlideTypeTitle, types.SlideTypeContent, types.SlideTypeTwoColumn, types.SlideTypeImage,
+		types.SlideTypeChart, types.SlideTypeComparison, types.SlideTypeBlank, types.SlideTypeSection, types.SlideTypeDiagram,
+	}
+	contents := map[string]types.SlideContent{
+		"empty":   {},
+		"bullets": {Bullets: []string{"a", "b", "c"}},
+		"body":    {Body: "Some body text."},
+		"image":   {ImagePath: "x.png"},
+	}
+	for _, name := range tieBreakTemplates {
+		t.Run(name, func(t *testing.T) {
+			layouts := loadTieBreakLayouts(t, name)
+			orders := map[string][]types.LayoutMetadata{"reversed": slices.Clone(layouts)}
+			slices.Reverse(orders["reversed"])
+			for shift := 1; shift < len(layouts); shift++ {
+				rot := append(slices.Clone(layouts[shift:]), layouts[:shift]...)
+				orders["rotated"+string(rune('a'+shift))] = rot
+			}
+			for _, st := range slideTypes {
+				for cname, content := range contents {
+					for _, pos := range []int{0, 2, 4} {
+						slide := types.SlideDefinition{Type: st, Title: "Title", Content: content}
+						want := selectLayoutID(t, layouts, slide, pos)
+						for oname, order := range orders {
+							if got := selectLayoutID(t, order, slide, pos); got != want {
+								t.Fatalf("%s/%s pos %d: %s order selected %s, want %s", st, cname, pos, oname, got, want)
+							}
+						}
+					}
+				}
+			}
+		})
+	}
+}

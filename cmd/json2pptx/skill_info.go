@@ -113,6 +113,11 @@ type skillInfoOptions struct {
 	// name, which is correct for templates read from a directory.
 	LogicalName string
 
+	// Layouts narrows the per-layout detail to the matching layouts, and
+	// Index replaces it with layout_index rows (go-slide-creator-iefpx).
+	Layouts layoutSelector
+	Index   bool
+
 	// Ctx is the request context layout-preview generation runs under, so a
 	// cancelled MCP call kills the LibreOffice / ImageMagick children it
 	// started (go-slide-creator-b7qqg.6). Nil means context.Background().
@@ -306,6 +311,32 @@ type skillTemplateInfo struct {
 	LayoutSummaries  []skillLayoutSummary   `json:"layout_summaries,omitempty"` // compact+full: id+name+placeholders
 	TableStyles      []skillTableStyle      `json:"table_styles"`
 	Layouts          []skillLayoutInfo      `json:"layouts,omitempty"` // only in full mode
+	// Previews reports the layout-preview outcome of this call: how many PNGs
+	// were produced, which layouts failed and why, or why there are none
+	// (go-slide-creator-pr6ab). Absent when previews were not requested.
+	Previews *skillPreviewStatus `json:"previews,omitempty"`
+	// LayoutIndex is the fields:"index" projection (id, name, tags,
+	// placeholder id/type/idx) that replaces layouts and layout_summaries.
+	LayoutIndex []layoutIndexEntry `json:"layout_index,omitempty"`
+}
+
+// skillPreviewStatus is the layout-preview outcome of one template analysis.
+type skillPreviewStatus struct {
+	Generated int                     `json:"generated"`
+	Failed    []layoutpreview.Failure `json:"failed,omitempty"`
+	Error     string                  `json:"error,omitempty"`
+}
+
+// previewStatus reports a preview run: the layouts that rendered, the ones
+// that did not, or the error that produced none.
+func previewStatus(res *layoutpreview.Result, err error) *skillPreviewStatus {
+	switch {
+	case err != nil:
+		return &skillPreviewStatus{Error: err.Error()}
+	case res == nil:
+		return &skillPreviewStatus{Error: "layout previews need LibreOffice and ImageMagick, which are not installed"}
+	}
+	return &skillPreviewStatus{Generated: len(res.Paths), Failed: res.Failed}
 }
 
 type skillCanonicalLayoutAvailability struct {
@@ -668,7 +699,7 @@ func analyzeTemplateForSkillInfoOpts(templatePath string, cache types.TemplateCa
 	// read-only mode so discovery writes no cache files; downstream code already
 	// treats a nil previews result as "no previews available".
 	var previews *layoutpreview.Result
-	if !opts.NoPreview {
+	if !opts.NoPreview && !opts.Index {
 		ctx := opts.Ctx
 		if ctx == nil {
 			ctx = context.Background()
@@ -678,6 +709,28 @@ func analyzeTemplateForSkillInfoOpts(templatePath string, cache types.TemplateCa
 		if previewErr != nil {
 			slog.Warn("layout previews unavailable", "template", templatePath, "error", previewErr)
 		}
+		info.Previews = previewStatus(previews, previewErr)
+	}
+
+	// layout_index / a layout selector replace the all-layouts summaries
+	// (go-slide-creator-iefpx): fetch one layout's detail alone, or an index.
+	if opts.Index || opts.Layouts.active() {
+		picked := make([]types.LayoutMetadata, 0, len(analysis.Layouts))
+		for i := range analysis.Layouts {
+			l := &analysis.Layouts[i]
+			if opts.Layouts.match(l.ID, l.Name, l.Tags) {
+				picked = append(picked, *l)
+			}
+		}
+		if opts.Index {
+			info.LayoutIndex = make([]layoutIndexEntry, 0, len(picked))
+			for i := range picked {
+				info.LayoutIndex = append(info.LayoutIndex, indexFromMetadata(&picked[i], string(template.EffectiveCanonicalType(&picked[i]))))
+			}
+		} else if mode == "full" {
+			info.Layouts = buildFullLayoutInfos(picked, previews)
+		}
+		return info, nil
 	}
 
 	layoutNames := make([]string, len(analysis.Layouts))

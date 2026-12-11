@@ -254,3 +254,10 @@ func TestErrCalloutUnsupportedForPathIsPatternRelative(t *testing.T) {
 		t.Fatalf("Path = %q, want %q", got, "callout")
 	}
 }
+
+// TextFix creates a FixSuggestion with kind "text" wrapping a free-form message.
+// Deprecated: use structured fix kinds (provide_value, reduce_items, etc.) instead.
+// Retained only for external callers; internal constructors use structured kinds.
+func TextFix(msg string) *FixSuggestion {
+	return &FixSuggestion{Kind: "text", Params: map[string]any{"message": msg}}
+}

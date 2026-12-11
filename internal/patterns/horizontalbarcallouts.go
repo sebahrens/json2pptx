@@ -217,7 +217,7 @@ func (h *horizontalBarCallouts) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"accent":           StringSchema(0).WithDescription("Accent scheme color for the highlighted bars and the callout accent bars (default accent1); the other bars are neutral dk1 at 38%").WithDefault("accent1"),
-			"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent":  semanticAccentSchema(),
 			"header_size":      NumberSchema(6, 40).WithDescription("Bar label font size (default 11)"),
 			"body_size":        NumberSchema(6, 40).WithDescription("Callout text font size (default 10)"),
 			"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent rotation for callout accent bars; when set, every bar takes its row's accent instead of the neutral/highlight split"),

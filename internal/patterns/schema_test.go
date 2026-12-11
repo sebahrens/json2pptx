@@ -2,6 +2,7 @@ package patterns
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -402,11 +403,11 @@ func TestPatternSchemaCompression(t *testing.T) {
 			t.Errorf("%s: schema too large: %d bytes (max 6000)", p.Name(), len(data))
 		}
 
-		// Verify schema contains $defs and patternProperties
+		// A schema carries $defs exactly when it references one.
 		var m map[string]any
 		json.Unmarshal(data, &m)
-		if _, ok := m["$defs"]; !ok {
-			t.Errorf("%s: schema missing $defs", p.Name())
+		if _, ok := m["$defs"]; !ok && strings.Contains(string(data), `"$ref"`) {
+			t.Errorf("%s: schema references $defs but has none", p.Name())
 		}
 	}
 }

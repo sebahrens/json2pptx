@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sort"
 
+	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -56,6 +57,10 @@ type TemplateSupportContext struct {
 
 	dataPalette      []string
 	accentUsageGuide map[string]string
+
+	// canonicalIDs maps each canonical layout name the template resolves to
+	// its concrete layout ID (layout.ResolveAllCanonicalLayouts).
+	canonicalIDs map[string]string
 }
 
 // NewTemplateSupportContext analyses a parsed template once for repeated
@@ -74,6 +79,7 @@ func NewTemplateSupportContext(analysis *types.TemplateAnalysis, reg *patterns.R
 		return tc
 	}
 
+	tc.canonicalIDs = layout.ResolveAllCanonicalLayouts(analysis.Layouts)
 	tc.familyLayouts = template.CanonicalFamilyCoverage(analysis.Layouts)
 	for _, d := range template.DerivableLayouts(analysis.Layouts) {
 		tc.derivable[d.Name] = d
@@ -118,6 +124,32 @@ func NewTemplateSupportContext(analysis *types.TemplateAnalysis, reg *patterns.R
 		tc.accentUsageGuide = analysis.Metadata.AccentUsageGuide
 	}
 	return tc
+}
+
+// layoutAliasFallbacks lists, per canonical alias, the aliases whose layout a
+// slide may borrow when the template has none of its own — the same
+// repurposing familyRequirement reports as "can repurpose".
+var layoutAliasFallbacks = map[string][]string{
+	"closing":     {"title"},
+	"section":     {"title", "blank-title"},
+	"blank-title": {"content"},
+}
+
+// ResolveLayoutAlias returns a layout_id the template can address for a
+// canonical alias a plan names: the alias itself when the template resolves it,
+// else the concrete ID of a layout it can repurpose (a closing slide on the
+// title layout). ok is false when neither exists, so a skeleton must not pin
+// the alias (go-slide-creator-y29r8).
+func (tc *TemplateSupportContext) ResolveLayoutAlias(alias string) (id string, ok bool) {
+	if _, found := tc.canonicalIDs[alias]; found {
+		return alias, true
+	}
+	for _, fb := range layoutAliasFallbacks[alias] {
+		if concrete, found := tc.canonicalIDs[fb]; found {
+			return concrete, true
+		}
+	}
+	return "", false
 }
 
 // emuLargeImageWidth/Height mirror the "large image" thresholds used by the

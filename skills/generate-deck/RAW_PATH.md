@@ -68,8 +68,7 @@ the `presentation` payload on preview, repair, score, rhythm and regenerate
 calls. Keep your own source JSON: `read_presentation` is for inspection, not
 a round-trip `PresentationInput`. A `FONT_SUBSTITUTED` warning means renders
 may wrap where fit findings did not; trust the image. `apply_deck_patch` is an atomic structural
-transform for insertion, removal, replacement, move, duplicate, or existing
-field replacement; validate and inspect the resulting deck before shipping.
+transform (insert, remove, replace, move, duplicate, field replace); validate and inspect the result before shipping.
 
 ## Images, charts, diagrams, and icons
 
@@ -77,22 +76,23 @@ For a local relative asset, send an absolute `base_dir` to MCP calls (CLI
 resolves relative to the input file). `base_dir` bounds relative paths only:
 an absolute image, background or icon path is read wherever it points unless
 the server sets `ALLOWED_IMAGE_PATHS`. Asset paths expand only `$HOME`,
-`$BRAND_ASSETS`, `$JSON2PPTX_*`. A picture that cannot be embedded is
-refuse-class `IMAGE_ASSET_UNAVAILABLE` at the authored field and blocks
+`$BRAND_ASSETS`, `$JSON2PPTX_*`. An image `path` `<pack>:<name>` names an
+installed image pack (a miss: `IMAGE_PATH` + `did_you_mean`). A picture that cannot be embedded is
+refuse-class `IMAGE_ASSET_UNAVAILABLE` at the authored field, blocking
 `deterministic_ready`; `score_deck` fetches image `url`s like generation
 (`URL_FETCH_FAILED` refuses).
 
-A `slide_type: "image"` slide on a template without a picture layout fills
+A `slide_type: "image"` slide on a template with no picture layout fills
 One Content's body with the whole picture; cover discarding over 30% reports
-`IMAGE_HEAVY_CROP`, and a photo over the footer band drops that slide's
-chrome (`CHROME_OVER_IMAGE`). Image-cell `geometry` / `fit`: RULES.md 6d;
-screenshot callouts (`anchor_image`): RULES.md 6f.
+`IMAGE_HEAVY_CROP`, a photo over the footer band drops the footer
+(`CHROME_OVER_IMAGE`), and an empty picture/chart/table slot is dropped
+(`PLACEHOLDER_UNFILLED`). Image-cell `geometry`/`fit`: RULES.md 6d;
+screenshot callouts (`anchor_image`): 6f.
 
 Use bundled icon names from `list_icons` (set-qualified when needed), never
 emoji. A pattern icon slot takes a bundled-name string or an `IconInput`
 with exactly one of `name`, `path`, `url`, `svg_data`; inline SVG ignores a
-`fill` override (already styled). Check custom or recolored icons with
-`preview_icon`; template scheme colors are the portable icon fill.
+`fill` override. Check custom icons with `preview_icon`.
 
 The separate `svggen-mcp` server builds diagrams: its `get_started` and
 `get_diagram_schema`, then `validate_diagram` and `render_diagram`. For the

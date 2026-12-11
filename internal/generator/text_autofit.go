@@ -817,7 +817,14 @@ func getShapeDimensions(shape *shapeXML) (width, height int64) {
 	if shape.ShapeProperties.Transform == nil {
 		return 0, 0
 	}
-	return shape.ShapeProperties.Transform.Extent.CX, shape.ShapeProperties.Transform.Extent.CY
+	t := shape.ShapeProperties.Transform
+	// A placeholder turned a quarter turn lays its text along the swapped
+	// axes (a 270-degree side label is tall and thin on the slide but wide
+	// and short for its text).
+	if r := ((t.Rot % 21600000) + 21600000) % 21600000; (r >= 2700000 && r < 8100000) || (r >= 13500000 && r < 18900000) {
+		return t.Extent.CY, t.Extent.CX
+	}
+	return t.Extent.CX, t.Extent.CY
 }
 
 // spAutoFitRegexp matches <a:spAutoFit/> or <spAutoFit/> elements in bodyPr inner XML,

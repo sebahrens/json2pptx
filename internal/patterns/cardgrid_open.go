@@ -151,7 +151,7 @@ func (c *cardGrid) openLinesTight(ctx ExpandContext, vals *CardGridValues, colum
 // of cards, with airPt of extra room under each body and between two rows of
 // cards. It also returns the height the grid needs at these sizes.
 func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *CardGridOverrides, cellOverrides map[int]any, columns, gridRows, span int, centred bool, baseAccent string, headerSize, bodySize, airPt float64) (*jsonschema.ShapeGridInput, float64) {
-	none := json.RawMessage(`"none"`)
+	none := noFill
 	colGap := ctx.Gap(cardGridOpenColGapPt)
 	font := ctx.Theme.BodyFont
 	fonts := ctx.themeFonts()

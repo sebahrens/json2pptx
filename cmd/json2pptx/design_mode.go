@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
-	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
@@ -12,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/svggen"
 )
 
 // designModeConstrained is the default mode that restricts raw hex colors and
@@ -424,7 +424,7 @@ func isRawHexColor(color string) bool {
 	if pptx.IsSchemeColor(color) {
 		return false
 	}
-	return isHexString(strings.TrimPrefix(color, "#"))
+	return types.IsHexColor(color)
 }
 
 // checkColorField returns a fit finding if the color is a raw hex value.
@@ -673,19 +673,6 @@ func checkTableInput(table *TableInput, slideNum int, basePath string) []pattern
 	return findings
 }
 
-// isHexString checks if a string is a valid 3 or 6 character hex color.
-func isHexString(s string) bool {
-	if len(s) != 3 && len(s) != 6 {
-		return false
-	}
-	for _, c := range s {
-		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
-			return false
-		}
-	}
-	return true
-}
-
 // isColorKey returns true if a key name suggests it holds a color value.
 func isColorKey(key string) bool {
 	lower := strings.ToLower(key)
@@ -706,7 +693,10 @@ func suggestNearestSchemeColor(hex string) string {
 		hex = string([]byte{hex[0], hex[0], hex[1], hex[1], hex[2], hex[2]})
 	}
 
-	r, g, b := parseHexRGB(hex)
+	var r, g, b uint8
+	if c, err := svggen.ParseColor("#" + hex); err == nil {
+		r, g, b = c.R, c.G, c.B
+	}
 
 	// Standard palette for suggestion (these are the scheme names, not the actual
 	// template colors which vary). We suggest based on luminance and hue heuristics.
@@ -741,17 +731,6 @@ func suggestNearestSchemeColor(hex string) string {
 	}
 
 	return bestName
-}
-
-// parseHexRGB parses a 6-character hex string into RGB components.
-func parseHexRGB(hex string) (uint8, uint8, uint8) {
-	if len(hex) < 6 {
-		return 0, 0, 0
-	}
-	r, _ := strconv.ParseUint(hex[0:2], 16, 8)
-	g, _ := strconv.ParseUint(hex[2:4], 16, 8)
-	b, _ := strconv.ParseUint(hex[4:6], 16, 8)
-	return uint8(r), uint8(g), uint8(b)
 }
 
 // colorDistance computes Euclidean distance in RGB space.

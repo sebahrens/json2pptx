@@ -655,7 +655,7 @@ func previewPatternTheme(tctx *previewTemplateContext) types.ThemeInfo {
 	if tctx == nil || tctx.theme == nil {
 		return types.ThemeInfo{}
 	}
-	return types.ThemeInfo{Colors: tctx.theme.Colors, BodyFont: tctx.theme.BodyFont, TitleFont: tctx.theme.TitleFont}
+	return types.ThemeInfo{Colors: tctx.theme.Colors, ColorMap: tctx.theme.ColorMap, BodyFont: tctx.theme.BodyFont, TitleFont: tctx.theme.TitleFont}
 }
 
 // resolveSlideShapeGrid resolves virtual layout and per-cell wireframe rects
