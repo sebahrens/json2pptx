@@ -14,7 +14,7 @@ import (
 
 // restraintCtx is a full theme over a 16:9 content area below a title.
 func restraintCtx() ExpandContext {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{X: 457200, Y: 1400000, Width: 11277600, Height: 4700000}
 	return ctx
 }
