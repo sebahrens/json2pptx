@@ -235,9 +235,7 @@ func (p *cycleRing) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    values,
 		"overrides": overrides,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Closed ring of 4-8 phase segments with numbered badges and outside labels")
+	}, []string{"values"}).AsRoot().WithDescription("Closed ring of 4-8 phase segments with numbered badges and outside labels")
 }
 
 func cycleRingOverrides(overrides any) *CycleRingOverrides {
@@ -284,7 +282,6 @@ func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) e
 	} else if n > cycleRingMaxPhases {
 		errs = append(errs, errMaxItems(name, "phases", cycleRingMaxPhases, n, "(hint: merge related phases, split the cycle across two slides, or use cycle-figure-eight for two coupled loops)"))
 	}
-	highlights := 0
 	for i, ph := range v.Phases {
 		path := fmt.Sprintf("phases[%d].label", i)
 		switch {
@@ -297,14 +294,10 @@ func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) e
 			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].description", i), cycleRingDescMax, runeLen(ph.Description)))
 		}
 		errs = append(errs, validateCyclePhaseStatus(name, i, ph.Status))
-		if ph.Highlight {
-			highlights++
-		}
 	}
-	if highlights > 1 {
-		errs = append(errs, newValidationError(name, "phases", ErrCodeOutOfRange,
-			fmt.Sprintf("cycle-ring: %d phases set highlight; at most one phase is highlighted (the single solid accent segment)", highlights), nil))
-	}
+	errs = append(errs, singleHighlightErrors(name, "phase", "phases", len(v.Phases),
+		func(i int) bool { return v.Phases[i].Highlight },
+		func(i int) string { return fmt.Sprintf("phases[%d].highlight", i) })...)
 	if c := v.Center; c != nil {
 		if runeLen(c.Label) > cycleRingCenterMax {
 			errs = append(errs, errMaxLength(name, "center.label", cycleRingCenterMax, runeLen(c.Label)))

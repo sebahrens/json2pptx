@@ -606,7 +606,7 @@ func buildProcessGrid2RowHeaderRow(ctx ExpandContext, headers []string, accent s
 		cells = append(cells, &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 				Text:     buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(header), size, true, ink),
 			},
 			AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: accent, Width: processGrid2RowUnderlinePt},

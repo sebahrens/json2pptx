@@ -38,23 +38,3 @@ func CanonicalSizeBytes(p Pattern, exemplarValues any) (int, error) {
 	}
 	return len(data), nil
 }
-
-// patternInput mirrors the compact JSON form an LLM would write.
-type patternInput struct {
-	Name   string `json:"name"`
-	Values any    `json:"values"`
-}
-
-// PatternInputSizeBytes returns the byte count of the JSON-marshalled compact
-// PatternInput form for the given pattern and exemplar values.
-func PatternInputSizeBytes(p Pattern, exemplarValues any) (int, error) {
-	pi := patternInput{
-		Name:   p.Name(),
-		Values: exemplarValues,
-	}
-	data, err := json.Marshal(pi)
-	if err != nil {
-		return 0, err
-	}
-	return len(data), nil
-}

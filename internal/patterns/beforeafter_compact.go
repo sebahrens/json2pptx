@@ -2,7 +2,6 @@ package patterns
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -108,94 +107,10 @@ func (b *beforeAfterCompact) PostExpandWarnings(ctx ExpandContext, values, overr
 	return beforeAfterAreaWarning(ctx, v, overrides, beforeAfterCompactVariant)
 }
 
-func (b *beforeAfterCompact) Schema() *Schema {
-	columnSchema := ObjectSchema(
-		map[string]*Schema{
-			"header": StringSchema(46).WithDescription("Short column header; use the full before-after variant for longer headers"),
-			"items":  ArraySchema(StringSchema(133), 1, 4).WithDescription("Brief bullet items (1-4); about 133 characters for one long bullet among short ones, 103 each with three, 52 each with four; use full before-after for longer copy or more items"),
-		},
-		[]string{"header", "items"},
-	).WithAdditionalProperties(false)
-
-	valuesSchema := ObjectSchema(
-		map[string]*Schema{
-			"before": columnSchema.WithDescription("Left column (current/before state)"),
-			"after":  columnSchema.WithDescription("Right column (future/after state)"),
-		},
-		[]string{"before", "after"},
-	).WithAdditionalProperties(false)
-
-	return ObjectSchema(
-		map[string]*Schema{
-			"values":         valuesSchema,
-			"overrides":      beforeAfterOverridesSchema(),
-			"cell_overrides": CellOverridesSchema("cellOverride"),
-		},
-		[]string{"values"},
-	).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Compact two-column before/after with transition chevron: content-sized rows for brief lists. Alone on a slide it is composed like any sparse block (vertical_align \"top\" keeps it under the title) and reports SLIDE_UNDERUSED when the lower third stays empty; pair it with a second zone or use before-after")
-}
+func (b *beforeAfterCompact) Schema() *Schema { return beforeAfterSchema(beforeAfterCompactVariant) }
 
 func (b *beforeAfterCompact) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*BeforeAfterValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("before-after-compact: values must be *BeforeAfterValues, got %T", values)
-	}
-
-	const name = "before-after-compact"
-	var errs []error
-
-	errs = append(errs, validateBeforeAfterOverrides(name, overrides)...)
-
-	// Validate before column
-	if vals.Before.Header == "" {
-		errs = append(errs, errRequired(name, "before.header"))
-	} else if runeLen(vals.Before.Header) > 46 {
-		errs = append(errs, errMaxLength(name, "before.header", 46, runeLen(vals.Before.Header)))
-	}
-	if len(vals.Before.Items) == 0 {
-		errs = append(errs, errMinItems(name, "before.items", 1, 0, ""))
-	}
-	if len(vals.Before.Items) > 4 {
-		errs = append(errs, errMaxItems(name, "before.items", 4, len(vals.Before.Items), ""))
-	}
-	for i, item := range vals.Before.Items {
-		path := fmt.Sprintf("before.items[%d]", i)
-		if item == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(item) > 133 {
-			errs = append(errs, errMaxLength(name, path, 133, runeLen(item)))
-		}
-	}
-
-	// Validate after column
-	if vals.After.Header == "" {
-		errs = append(errs, errRequired(name, "after.header"))
-	} else if runeLen(vals.After.Header) > 46 {
-		errs = append(errs, errMaxLength(name, "after.header", 46, runeLen(vals.After.Header)))
-	}
-	if len(vals.After.Items) == 0 {
-		errs = append(errs, errMinItems(name, "after.items", 1, 0, ""))
-	}
-	if len(vals.After.Items) > 4 {
-		errs = append(errs, errMaxItems(name, "after.items", 4, len(vals.After.Items), ""))
-	}
-	for i, item := range vals.After.Items {
-		path := fmt.Sprintf("after.items[%d]", i)
-		if item == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(item) > 133 {
-			errs = append(errs, errMaxLength(name, path, 133, runeLen(item)))
-		}
-	}
-
-	totalCells := 5
-	if coErr := validateCellOverrideKeys(name, cellOverrides, totalCells, ""); coErr != nil {
-		errs = append(errs, coErr)
-	}
-
-	return errors.Join(errs...)
+	return beforeAfterValidate(beforeAfterCompactVariant, values, overrides, cellOverrides)
 }
 
 func (b *beforeAfterCompact) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {

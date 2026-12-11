@@ -81,6 +81,14 @@ func budgetOverrides(pat patterns.Pattern) any {
 // columns×rows configuration. Each pattern type needs its own synthetic
 // generation; unknown types return nil.
 func syntheticValues(pat patterns.Pattern, cols, rows int) any {
+	if patterns.IsKPINupPattern(pat.Name()) {
+		// cols = number of KPI cells, rows is always 1
+		cells := make(patterns.KPINupValues, cols)
+		for i := range cells {
+			cells[i] = patterns.KPICell{Big: "$1.0M", Small: "Metric"}
+		}
+		return &cells
+	}
 	switch pat.Name() {
 	case "card-grid":
 		n := cols * rows
@@ -183,13 +191,6 @@ func syntheticValues(pat patterns.Pattern, cols, rows int) any {
 			Before: patterns.BeforeAfterColumn{Header: "Before", Items: []string{"Item one", "Item two", "Item three"}},
 			After:  patterns.BeforeAfterColumn{Header: "After", Items: []string{"Item one", "Item two", "Item three"}},
 		}
-	case "kpi-2up", "kpi-3up", "kpi-4up", "kpi-5up", "kpi-6up":
-		// cols = number of KPI cells, rows is always 1
-		cells := make(patterns.KPINupValues, cols)
-		for i := range cells {
-			cells[i] = patterns.KPICell{Big: "$1.0M", Small: "Metric"}
-		}
-		return &cells
 	case "stylish-panels":
 		// cols = number of panels, rows is always 2 (header + body)
 		items := make(patterns.StylishPanelsValues, cols)

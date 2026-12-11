@@ -3,15 +3,49 @@ package patterns
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
 )
 
 // isKPIPattern identifies all parametric kpi-Nup pattern names.
-var isKPIPattern = map[string]bool{
-	"kpi-2up": true, "kpi-3up": true, "kpi-4up": true,
-	"kpi-5up": true, "kpi-6up": true,
+var isKPIPattern = func() map[string]bool {
+	m := make(map[string]bool, len(kpiVariants))
+	for _, cfg := range kpiVariants {
+		m[kpiNupName(cfg.Count)] = true
+	}
+	return m
+}()
+
+// IsKPINupPattern reports whether name is a parametric kpi-Nup pattern
+// (kpi-2up through kpi-6up; not kpi-inline).
+func IsKPINupPattern(name string) bool { return isKPIPattern[name] }
+
+// kpiNupBaseScore is the recommender's base score for the kpi-Nup rule of
+// each count; counts 3 and 4 are the common cases.
+var kpiNupBaseScore = map[int]float64{2: 0.85, 3: 0.90, 4: 0.90, 5: 0.85, 6: 0.80}
+
+// kpiNupRules is one exact-count rule per kpi-Nup variant.
+func kpiNupRules() []rule {
+	out := make([]rule, 0, len(kpiVariants))
+	for _, cfg := range kpiVariants {
+		n := cfg.Count
+		itemMin := n
+		if n == 2 {
+			itemMin = 1 // a lone metric still reads as a 2-up
+		}
+		out = append(out, rule{
+			pattern:      kpiNupName(n),
+			keywords:     []string{"kpi", "metric", "number", "stats", "statistic", "scorecard", "dashboard"},
+			baseScore:    kpiNupBaseScore[n],
+			rationale:    fmt.Sprintf("Best for exactly %d big-number KPIs with short captions", n),
+			itemMin:      itemMin,
+			itemMax:      n,
+			needsMetrics: true,
+		})
+	}
+	return out
 }
 
 // ContentHints carries optional structured hints about the content the agent
@@ -96,53 +130,7 @@ type rule struct {
 
 // rules is the curated recommendation table. Order does not matter — all
 // rules are evaluated and the top candidates are returned.
-var rules = []rule{
-	// KPI patterns — metrics/numbers (parametric: kpi-2up through kpi-6up)
-	{
-		pattern:      "kpi-2up",
-		keywords:     []string{"kpi", "metric", "number", "stats", "statistic", "scorecard", "dashboard"},
-		baseScore:    0.85,
-		rationale:    "Best for exactly 2 big-number KPIs with short captions",
-		itemMin:      1,
-		itemMax:      2,
-		needsMetrics: true,
-	},
-	{
-		pattern:      "kpi-3up",
-		keywords:     []string{"kpi", "metric", "number", "stats", "statistic", "scorecard", "dashboard"},
-		baseScore:    0.90,
-		rationale:    "Best for exactly 3 big-number KPIs with short captions",
-		itemMin:      3,
-		itemMax:      3,
-		needsMetrics: true,
-	},
-	{
-		pattern:      "kpi-4up",
-		keywords:     []string{"kpi", "metric", "number", "stats", "statistic", "scorecard", "dashboard"},
-		baseScore:    0.90,
-		rationale:    "Best for exactly 4 big-number KPIs with short captions",
-		itemMin:      4,
-		itemMax:      4,
-		needsMetrics: true,
-	},
-	{
-		pattern:      "kpi-5up",
-		keywords:     []string{"kpi", "metric", "number", "stats", "statistic", "scorecard", "dashboard"},
-		baseScore:    0.85,
-		rationale:    "Best for exactly 5 big-number KPIs with short captions",
-		itemMin:      5,
-		itemMax:      5,
-		needsMetrics: true,
-	},
-	{
-		pattern:      "kpi-6up",
-		keywords:     []string{"kpi", "metric", "number", "stats", "statistic", "scorecard", "dashboard"},
-		baseScore:    0.80,
-		rationale:    "Best for exactly 6 big-number KPIs with short captions",
-		itemMin:      6,
-		itemMax:      6,
-		needsMetrics: true,
-	},
+var rules = slices.Concat(kpiNupRules(), []rule{
 	// Also match KPIs without explicit item count
 	{
 		pattern:   "kpi-3up",
@@ -1137,7 +1125,7 @@ var rules = []rule{
 		itemMin:   3,
 		itemMax:   5,
 	},
-}
+})
 
 // Recommend scores all rules against the given intent and content hints,
 // returning up to maxCandidates results. If no candidate scores above 0.5,

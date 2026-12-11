@@ -119,16 +119,6 @@ func effectiveFillColor(ctx ExpandContext, tone fillTone) (svggen.Color, bool) {
 	}, bg), true
 }
 
-// EffectiveColor returns the opaque colour produced by applying the OOXML
-// lumMod / lumOff modifiers (thousandths of a percent, HSL lightness, as
-// PowerPoint does) to base and then compositing it at the given alpha
-// (0-1; values <= 0 or >= 1 mean opaque) over bg. The shape-grid contrast
-// pass uses it so tinted / translucent fills are judged by what the viewer
-// actually sees rather than by their untinted base colour.
-func EffectiveColor(base svggen.Color, lumMod, lumOff int, alpha float64, bg svggen.Color) svggen.Color {
-	return EffectiveColorMods(base, ColorMods{LumMod: lumMod, LumOff: lumOff, Alpha: alpha}, bg)
-}
-
 // ColorMods are the OOXML colour modifiers a fill may carry. LumMod, LumOff,
 // Tint and Shade are thousandths of a percent; Alpha is 0-1. HasAlpha
 // distinguishes an explicitly transparent zero from an omitted alpha.

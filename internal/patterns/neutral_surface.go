@@ -42,8 +42,12 @@ func neutralFillJSON(pct int) json.RawMessage {
 	return neutralTone(pct).fillJSON()
 }
 
-// noLine is the explicit "no outline" line value for filled shapes.
-var noLine = json.RawMessage(`"none"`)
+// noFill is the explicit "no fill" value of a shape's fill, and noLine the
+// explicit "no outline" value of a filled shape's line.
+var (
+	noFill = json.RawMessage(`"none"`)
+	noLine = json.RawMessage(`"none"`)
+)
 
 // nearBlackLuminance is the relative luminance under which a theme colour
 // reads as black. A dk2 that dark adds nothing a neutral does not, and a
@@ -148,4 +152,17 @@ const (
 func NeutralSurfaceMods(pct int) (lumMod, lumOff int) {
 	t := neutralTone(pct)
 	return t.LumMod, t.LumOff
+}
+
+// tonalBandLine outlines a highlighted cell in its own band colour. The
+// two cells of a row sit a hair apart (metricListColGapPt), and without the
+// outline that hairline of white shows as a seam through the band.
+func tonalBandLine(tone fillTone) json.RawMessage {
+	data, _ := json.Marshal(struct {
+		Color  string  `json:"color"`
+		Width  float64 `json:"width"`
+		LumMod int     `json:"lumMod,omitempty"`
+		LumOff int     `json:"lumOff,omitempty"`
+	}{tone.Color, 0.75, tone.LumMod, tone.LumOff})
+	return data
 }

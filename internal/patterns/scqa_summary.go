@@ -236,7 +236,7 @@ func (s *scqaSummary) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"accent":          StringSchema(0).WithDescription("Accent scheme color for label cells (default accent1)").WithDefault("accent1"),
-			"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent": semanticAccentSchema(),
 			"header_size":     NumberSchema(6, 120).WithDescription("Font size for row labels in points (default 20)"),
 			"body_size":       NumberSchema(6, 120).WithDescription("Font size for body text in points (default 12)"),
 		},
@@ -344,7 +344,7 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	cellIdx := 0
 	for i, spec := range rowSpecs {
 		tone, ink := tabTone, tabInk
-		contentFill := json.RawMessage(`"none"`)
+		contentFill := noFill
 		if i == len(rowSpecs)-1 {
 			tone, ink = answerTone, answerInk
 			contentFill = bandTone.fillJSON()
@@ -391,7 +391,7 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		if rows[i].Flex > 0 && total > 0 {
 			h = math.Max(needs[i], needs[i]*avail/total)
 		}
-		rows[i].Cells[0].Shape.Adjustments = map[string]int64{"adj": swimlanePointAdj(scqaTabPointPt, labelW, h)}
+		rows[i].Cells[0].Shape.Adjustments = map[string]int64{"adj": pointAdj(pentagonTabPointPt, labelW, h)}
 	}
 
 	grid := &jsonschema.ShapeGridInput{
@@ -407,8 +407,6 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 const (
 	scqaColGapPt = 8.0
 	scqaRowGapPt = 6.0
-	// scqaTabPointPt is the depth of a label tab's point.
-	scqaTabPointPt = 12.0
 )
 
 // scqaLabels are the four row labels, each a single word.
@@ -512,7 +510,7 @@ func buildSCQALabelText(label string, size float64, ink string) json.RawMessage 
 	data, _ := json.Marshal(textObj)
 	// The tab's own text rectangle keeps half the point clear; the right
 	// inset gives that half back, so a label has the width a block gave it.
-	return withTextInsetSides(data, defaultShapeInsetLRPt-scqaTabPointPt/2, "inset_right")
+	return withTextInsetSides(data, defaultShapeInsetLRPt-pentagonTabPointPt/2, "inset_right")
 }
 
 // buildSCQAContentText builds the right-column body text. A single-item list
