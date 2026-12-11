@@ -106,7 +106,7 @@ func layoutMatrix2x2Bars(ctx ExpandContext, v *Matrix2x2Values, labelSize float6
 	endSize := matrix2x2EndSize(labelSize)
 	xLow, xHigh := axisEnds(v.XLow, v.XHigh)
 	yLow, yHigh := axisEnds(v.YLow, v.YHigh)
-	oneLine := math.Ceil(labelSize*sizingLineSpacing + 2*matrix2x2BarInsetPt + 2)
+	oneLine := math.Ceil(labelSize*contentLineHeight + 2*matrix2x2BarInsetPt + 2)
 
 	b := matrix2x2Bars{yThickPt: oneLine}
 	measure := func() {

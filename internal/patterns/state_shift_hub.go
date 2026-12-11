@@ -485,13 +485,13 @@ func sshTextNeedPt(ctx ExpandContext, lay sshLayout, title, body string, frameW 
 	if title != "" {
 		need += sshTitleBlockPt(ctx, lay, title, frameW)
 	}
-	return need + float64(paragraphLines(ctx, sizedPara{text: body, sizePt: lay.bodySize}, frameW))*lay.bodySize*sizingLineSpacing
+	return need + float64(paragraphLines(ctx, sizedPara{text: body, sizePt: lay.bodySize}, frameW))*lay.bodySize*contentLineHeight
 }
 
 // sshTitleBlockPt is the height of a stage title plus its space-after.
 func sshTitleBlockPt(ctx ExpandContext, lay sshLayout, title string, frameW float64) float64 {
 	lines := paragraphLines(ctx, sizedPara{text: title, sizePt: lay.titleSize, bold: true}, frameW)
-	return float64(lines)*lay.titleSize*sizingLineSpacing + sshTitleSpacePt
+	return float64(lines)*lay.titleSize*contentLineHeight + sshTitleSpacePt
 }
 
 // PostExpandWarnings reports, by measurement, a description that outgrows its
@@ -529,12 +529,12 @@ func sshBodyLineBudget(ctx ExpandContext, lay sshLayout, title string, frameW fl
 	if title != "" {
 		avail -= sshTitleBlockPt(ctx, lay, title, frameW)
 	}
-	return max(int(avail/(lay.bodySize*sizingLineSpacing)), 1)
+	return max(int(avail/(lay.bodySize*contentLineHeight)), 1)
 }
 
 // sshCharBudget converts a line budget into an approximate character count.
 func sshCharBudget(lay sshLayout, lines int, frameW float64) int {
-	cpl := math.Floor((frameW - 2*sizingInsetLRPt) / (sizingCapacityEm * lay.bodySize))
+	cpl := math.Floor((frameW - 2*defaultShapeInsetLRPt) / (sizingCapacityEm * lay.bodySize))
 	return int(float64(lines) * cpl)
 }
 

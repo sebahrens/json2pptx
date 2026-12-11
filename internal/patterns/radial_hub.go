@@ -63,6 +63,7 @@ func (p *radialHub) Version() int      { return 1 }
 func (p *radialHub) CellsHint() string { return "1 hub + 4-8 satellites" }
 func (p *radialHub) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:   "svg_only",
 		Category:      "structural",
 		NarrativeRole: []string{"frame"},
 		PairsWith:     []string{"framework-grid", "arch-stack", "exec-summary"},
@@ -523,7 +524,7 @@ func rhPlaceOutside(ctx ExpandContext, v *RadialHubValues, lay *rhLayout) bool {
 	}
 	// Side rows follow the ring into its bounding square, so they keep out of
 	// the height a pole label takes above / below it.
-	rowSpec := ringRowsSpec{CentreY: y0 + side/2, RadiusPt: spec.Radius * side, RowPt: lay.labelSize * sizingLineSpacing, Heights: heights, GapPt: ctx.Gap(rhRowGapPt), Top: 0, Bottom: h}
+	rowSpec := ringRowsSpec{CentreY: y0 + side/2, RadiusPt: spec.Radius * side, RowPt: lay.labelSize * contentLineHeight, Heights: heights, GapPt: ctx.Gap(rhRowGapPt), Top: 0, Bottom: h}
 	if top > 0 {
 		rowSpec.Top = y0 - ctx.Gap(rhPoleGapPt)
 	}
@@ -775,8 +776,8 @@ func (p *radialHub) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 // rhDescriptionBudget is the description length (characters) a label row of
 // the item's size holds under a one-line label.
 func rhDescriptionBudget(lay rhLayout, it rhItem) int {
-	avail := it.text.h() - 2*rhLabelInsetTBPt - lay.labelSize*sizingLineSpacing - rhLabelTitle
-	lines := math.Max(math.Floor(avail/(lay.bodySize*sizingLineSpacing)), 1)
+	avail := it.text.h() - 2*rhLabelInsetTBPt - lay.labelSize*contentLineHeight - rhLabelTitle
+	lines := math.Max(math.Floor(avail/(lay.bodySize*contentLineHeight)), 1)
 	cpl := math.Floor(it.text.w() / (sizingCapacityEm * lay.bodySize))
 	return int(math.Max(lines*cpl, 10))
 }

@@ -1727,27 +1727,6 @@ func handleShowPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 	return mcpOK(ctx, result)
 }
 
-// patternRenderingCapabilities returns rendering capability metadata for a pattern.
-func patternRenderingCapabilities(name string) *renderingCapabilities {
-	if patterns.IsKPINupPattern(name) || name == "kpi-inline" {
-		return &renderingCapabilities{IconSupport: "svg_only"}
-	}
-	switch name {
-	case "icon-row":
-		return &renderingCapabilities{
-			IconSupport: "svg_only",
-		}
-	case "card-grid":
-		return &renderingCapabilities{IconSupport: "svg_and_text"}
-	case "matrix-2x2":
-		return &renderingCapabilities{IconSupport: "svg_only"}
-	case "hero-detail":
-		return &renderingCapabilities{IconSupport: "svg_and_text"}
-	default:
-		return &renderingCapabilities{IconSupport: "none"}
-	}
-}
-
 func (mc *mcpConfig) handleExpandPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	reg := patterns.Default()
 	pi, errResult := patternInputFromRequest("expand_pattern", request, reg, false)

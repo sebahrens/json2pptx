@@ -35,6 +35,7 @@ func (ir *iconRow) Version() int      { return 2 }
 func (ir *iconRow) CellsHint() string { return "3-5" }
 func (ir *iconRow) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:        "svg_only",
 		Category:           "data-display",
 		NarrativeRole:      []string{"evidence"},
 		PairsWith:          []string{"kpi-3up", "card-grid", "process-flow"},

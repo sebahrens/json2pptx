@@ -115,6 +115,21 @@ type PatternTaxonomy struct {
 	// and an icon row display content without making a quantitative claim, and
 	// a 2x2 matrix makes one while being structural (go-slide-creator-g2cy).
 	DataVisual bool `json:"data_visual,omitempty"`
+
+	// IconSupport states how the pattern renders icons: "svg_only" (an icon
+	// is a shape of its own), "svg_and_text" (an icon shares its cell with
+	// text) or "" / "none" for a pattern with no icon field. It is read by
+	// show_pattern as rendering_capabilities.icon_support and is not part of
+	// the taxonomy JSON.
+	IconSupport string `json:"-"`
+}
+
+// IconSupportOrNone returns IconSupport, "none" when the pattern takes no icons.
+func (t PatternTaxonomy) IconSupportOrNone() string {
+	if t.IconSupport == "" {
+		return "none"
+	}
+	return t.IconSupport
 }
 
 // EffectiveSparseThreshold returns SparseThresholdPct if set, otherwise the

@@ -284,7 +284,7 @@ func measureAgenda(ctx ExpandContext, v *AgendaValues, numberSize, titleSize flo
 	pct := math.Min(20, math.Max(6, math.Ceil(numberColPt/areaW*100)))
 	lay := agendaLayout{numberSize: numberSize, titleSize: titleSize, numberPct: pct, rowGapPt: ctx.Gap(agendaListRowGapPt)}
 	numberW, titleW := lay.columnWidths(areaW)
-	numberRow := numberSize*sizingLineSpacing + 2*sizingInsetTBPt
+	numberRow := numberSize*contentLineHeight + 2*defaultShapeInsetTBPt
 	for i, title := range v.Items {
 		paras := []sizedPara{{text: title, sizePt: titleSize}}
 		if sub := v.subtitle(i); sub != "" {

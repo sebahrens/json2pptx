@@ -22,6 +22,13 @@ type consultingPattern struct {
 	example           map[string]any
 	draw              func(*consultingCanvas, map[string]any) error
 	check             func(map[string]any) error
+	// useWhen is the agent-facing selection guidance, category the taxonomy
+	// category, exemplar an optional complete exhibit (nil: the short example
+	// is the exemplar), and keywords / rationale the recommend rule.
+	useWhen, category string
+	exemplar          func() map[string]any
+	keywords          []string
+	rationale         string
 	once              sync.Once
 	compiled          *validator.Schema
 	schemaErr         error
@@ -29,7 +36,7 @@ type consultingPattern struct {
 
 func (p *consultingPattern) Name() string        { return p.name }
 func (p *consultingPattern) Description() string { return p.description }
-func (p *consultingPattern) UseWhen() string     { return consultingUseWhen[p.name] }
+func (p *consultingPattern) UseWhen() string     { return p.useWhen }
 func (p *consultingPattern) NotWhen() string {
 	return "Content does not match this visual's closed contract, or measured text cannot fit at the readable size; split the slide."
 }
@@ -38,8 +45,17 @@ func (p *consultingPattern) CellsHint() string    { return "bounded native shape
 func (p *consultingPattern) NewValues() any       { return &map[string]any{} }
 func (p *consultingPattern) NewOverrides() any    { return &map[string]any{} }
 func (p *consultingPattern) NewCellOverride() any { return nil }
+
+// exemplarExample returns the complete exhibit when the pattern carries one,
+// else its short example.
+func (p *consultingPattern) exemplarExample() map[string]any {
+	if p.exemplar != nil {
+		return p.exemplar()
+	}
+	return p.example
+}
 func (p *consultingPattern) ExemplarValues() any {
-	raw, err := json.Marshal(consultingExemplar(p.name, p.example))
+	raw, err := json.Marshal(p.exemplarExample())
 	if err != nil {
 		panic(err)
 	}
@@ -50,14 +66,7 @@ func (p *consultingPattern) ExemplarValues() any {
 	return values
 }
 func (p *consultingPattern) Taxonomy() PatternTaxonomy {
-	category := "structural"
-	switch p.name {
-	case "raci-matrix", "status-board", "progress-list", "numeric-heatmap":
-		category = "data-display"
-	case "prose-2col", "sources-list", "checklist", "image-hero":
-		category = "narrative"
-	}
-	return PatternTaxonomy{Category: category, NarrativeRole: []string{"frame", "evidence"}, PairsWith: []string{"exec-summary", "chart-insights-split"}, DensityClass: "medium", AccentWeight: "subtle"}
+	return PatternTaxonomy{Category: p.category, NarrativeRole: []string{"frame", "evidence"}, PairsWith: []string{"exec-summary", "chart-insights-split"}, DensityClass: "medium", AccentWeight: "subtle"}
 }
 func (p *consultingPattern) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{"values": p.valuesSchema, "overrides": RefSchema("overrides")}, []string{"values"}).WithAdditionalProperties(false).AsRoot().WithDefs(map[string]*Schema{"overrides": ObjectSchema(nil, nil).WithAdditionalProperties(false)})

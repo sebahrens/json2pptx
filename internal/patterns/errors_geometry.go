@@ -1,7 +1,5 @@
 package patterns
 
-import "errors"
-
 // Deterministic geometry finding codes (go-slide-creator-t5gw). Emitted by the
 // preflight fit-report pass from resolved shape_grid geometry — including the
 // grids that named patterns expand to — without rendering. Most are advisory;
@@ -22,18 +20,7 @@ const (
 	ErrCodeSlideUnderused   = "SLIDE_UNDERUSED"
 )
 
-// Sentinels for errors.Is matching.
-var (
-	ErrTextExceedsShape = errors.New("text is wider than the shape's text area")
-	ErrSparseFill       = errors.New("large filled shape is mostly empty")
-	ErrSlideUnderused   = errors.New("slide content covers too little of the safe area")
-)
-
 func init() {
-	codeSentinel[ErrCodeTextExceedsShape] = ErrTextExceedsShape
-	codeSentinel[ErrCodeSparseFill] = ErrSparseFill
-	codeSentinel[ErrCodeSlideUnderused] = ErrSlideUnderused
-
 	findingMetaRegistry[ErrCodeTextExceedsShape] = FindingMeta{
 		Code:        ErrCodeTextExceedsShape,
 		Summary:     "A word in a shape's text is wider than the text area left by the shape's geometry and insets.",

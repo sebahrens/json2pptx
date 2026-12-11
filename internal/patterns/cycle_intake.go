@@ -590,8 +590,8 @@ func cycleIntakeLaneHeight(ctx ExpandContext, v *CycleIntakeValues, fit valueCha
 	h := fit.rowHeightPt(ctx.themeFonts(), cycleIntakeLaneCells(ctx, v, fit, ctx.DefaultAccent()))
 	for i, s := range v.Intake {
 		inner := fit.textRectPt(i) - 2*valueChainArrowInsetPt
-		lines := paragraphLines(ctx, sizedPara{text: strings.TrimSpace(s.Label), sizePt: fit.labelPt, bold: true}, inner+2*sizingInsetLRPt)
-		h = math.Max(h, math.Ceil(float64(lines)*fit.labelPt*sizingLineSpacing+2*valueChainArrowInsetPt))
+		lines := paragraphLines(ctx, sizedPara{text: strings.TrimSpace(s.Label), sizePt: fit.labelPt, bold: true}, inner+2*defaultShapeInsetLRPt)
+		h = math.Max(h, math.Ceil(float64(lines)*fit.labelPt*contentLineHeight+2*valueChainArrowInsetPt))
 	}
 	return h
 }

@@ -26,8 +26,11 @@ const (
 	contentLineHeight = tokens.LineHeight
 )
 
-// contentAreaPt returns the pattern's content-area width and height in points,
-// falling back to the default 16:9 grid bounds when the context carries no
+// contentAreaPt is the content-area size for the fit-helper stack in this file
+// (measuredLines / textBlockHeightPt / fitSingleLineSize); sizingAreaPt
+// (content_sizing.go) is the row-sizing stack's counterpart and shrinks its
+// default fallback (0.955 x 0.855) where this one does not. It returns the
+// pattern's content-area width and height in points, falling back to the default 16:9 grid bounds when the context carries no
 // layout geometry (e.g. unit tests or expand_pattern without a template).
 func contentAreaPt(ctx ExpandContext) (w, h float64) {
 	we, he := expandContentSize(ctx)

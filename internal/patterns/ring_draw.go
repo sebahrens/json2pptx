@@ -305,7 +305,7 @@ func ringCentreHolds(ctx ExpandContext, label string, sizePt, w, h float64) bool
 	inset := [4]float64{ringCentreInsetPt, ringCentreInsetPt, ringCentreInsetPt, ringCentreInsetPt}
 	text := ringTextJSON("ctr", "ctr", &inset, ringPara{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true})
 	written := writtenFitHeightPt(ctx.themeFonts(), text, w+2*ringCentreInsetPt, 0)
-	return written <= float64(lines)*sizePt*sizingLineSpacing+2*ringCentreInsetPt+ringLabelSlackPt
+	return written <= float64(lines)*sizePt*contentLineHeight+2*ringCentreInsetPt+ringLabelSlackPt
 }
 
 // ringCentreLayer is the unfilled text layer in the hole: the bold label at
@@ -417,9 +417,9 @@ func ringLabelWordPt(ctx ExpandContext, label string, sizePt float64) float64 {
 func ringLabelNeedPt(ctx ExpandContext, label, description string, labelPt, descPt, widthPt float64) float64 {
 	text := ringLabelText(label, description, labelPt, descPt, "l")
 	inner := widthPt - ringLabelNearPt - ringLabelFarPt
-	model := 2*ringLabelInsetTB + float64(paragraphLines(ctx, sizedPara{text: label, sizePt: labelPt, bold: true}, inner+2*sizingInsetLRPt))*labelPt*sizingLineSpacing
+	model := 2*ringLabelInsetTB + float64(paragraphLines(ctx, sizedPara{text: label, sizePt: labelPt, bold: true}, inner+2*defaultShapeInsetLRPt))*labelPt*contentLineHeight
 	if description != "" {
-		model += ringLabelSpacePt + float64(paragraphLines(ctx, sizedPara{text: description, sizePt: descPt}, inner+2*sizingInsetLRPt))*descPt*sizingLineSpacing
+		model += ringLabelSpacePt + float64(paragraphLines(ctx, sizedPara{text: description, sizePt: descPt}, inner+2*defaultShapeInsetLRPt))*descPt*contentLineHeight
 	}
 	return math.Ceil(math.Max(model, writtenFitHeightPt(ctx.themeFonts(), text, widthPt, 0)) + ringLabelSlackPt)
 }

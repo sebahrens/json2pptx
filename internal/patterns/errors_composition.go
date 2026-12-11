@@ -1,7 +1,5 @@
 package patterns
 
-import "errors"
-
 // Composition faults (go-slide-creator-wwmod). The score saturated at 100 on
 // slides an expert would send back: content in the left half only, flow boxes
 // wrapped to six lines of two words, column headers at two sizes. Each is
@@ -20,17 +18,7 @@ const (
 	ErrCodeSiblingSizeMismatch = "SIBLING_SIZE_MISMATCH"
 )
 
-var (
-	ErrHorizontalImbalance = errors.New("slide content leaves a wide empty band on one side")
-	ErrTextWrapsNarrow     = errors.New("text wraps into a tall column of very short lines")
-	ErrSiblingSizeMismatch = errors.New("sibling cells render at different font sizes")
-)
-
 func init() {
-	codeSentinel[ErrCodeHorizontalImbalance] = ErrHorizontalImbalance
-	codeSentinel[ErrCodeTextWrapsNarrow] = ErrTextWrapsNarrow
-	codeSentinel[ErrCodeSiblingSizeMismatch] = ErrSiblingSizeMismatch
-
 	patternChoiceCodes[ErrCodeHorizontalImbalance] = true
 	patternChoiceCodes[ErrCodeTextWrapsNarrow] = true
 

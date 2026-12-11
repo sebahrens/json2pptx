@@ -57,6 +57,7 @@ func (c *cycleNodes) Version() int      { return 1 }
 func (c *cycleNodes) CellsHint() string { return "3-8 nodes + labels (+ centre)" }
 func (c *cycleNodes) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:   "svg_only",
 		Category:      "structural",
 		NarrativeRole: []string{"frame", "evidence"},
 		PairsWith:     []string{"numbered-step-strip", "kpi-3up", "next-steps"},
@@ -819,7 +820,7 @@ func (l *cycleNodesLayout) rowWarnings(v *CycleNodesValues) []string {
 			}
 		}
 		share := (room - float64(len(idx)-1)*l.rowGap) / float64(len(idx))
-		lines := max(int((share-l.labelSize*sizingLineSpacing-2*cycleNodesLabelInsetPt)/(l.bodySize*sizingLineSpacing)), 0)
+		lines := max(int((share-l.labelSize*contentLineHeight-2*cycleNodesLabelInsetPt)/(l.bodySize*contentLineHeight)), 0)
 		advice := fmt.Sprintf("keep each description to about %d lines (%d characters)", lines, lines*lineChars)
 		if lines < 1 {
 			advice = "a row holds only a one-line label here, so drop the descriptions"

@@ -379,9 +379,9 @@ func measureNextSteps(ctx ExpandContext, vals *NextStepsValues, numberSize, acti
 	// Every row is sized to the written fit of the cells it will hold, at
 	// their real column widths: the pattern's own metric model alone let the
 	// writer store rows shrunk below the floor (go-slide-creator-k3eb3).
-	lay.headerPt = math.Ceil(math.Max(nextStepsHeaderSizePt*sizingLineSpacing+2*sizingInsetTBPt-trim,
+	lay.headerPt = math.Ceil(math.Max(nextStepsHeaderSizePt*contentLineHeight+2*defaultShapeInsetTBPt-trim,
 		writtenFitHeightPt(ctx.themeFonts(), nextStepsHeaderCell("Action", 100, padPt).Shape.Text, areaW*actionPct/100, 0)))
-	numberRow := numberSize*sizingLineSpacing + 2*sizingInsetTBPt - trim
+	numberRow := numberSize*contentLineHeight + 2*defaultShapeInsetTBPt - trim
 	for i, a := range vals.Actions {
 		h := math.Max(numberRow, writtenFitHeightPt(ctx.themeFonts(), nextStepsNumberCell(i, numberSize, "dk1", padPt).Shape.Text, areaW*numberPct/100, 0))
 		h = math.Max(h, sizedBlockHeightPt(ctx, []sizedPara{{text: a.Action, sizePt: actionSize}}, areaW*actionPct/100)-trim)

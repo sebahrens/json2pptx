@@ -136,13 +136,12 @@ const (
 	thScaleText   = "text"
 )
 
-// Conventional RAG status colours. Status semantics must read the same on
-// every template, so these are the one non-theme palette the pattern uses;
-// overrides.rag_colors swaps any of them for scheme names or other hex values.
+// Conventional RAG status colours (see statusPalette); overrides.rag_colors
+// swaps any of them for scheme names or other hex values.
 var thDefaultRAG = map[string]string{
-	"red":   "#C62828",
-	"amber": "#F2A900",
-	"green": "#2E7D32",
+	"red":   statusPalette.RedFill,
+	"amber": statusPalette.AmberFill,
+	"green": statusPalette.Green,
 }
 
 func (p *tableHighlight) Name() string { return "table-highlight" }
@@ -840,7 +839,7 @@ func (l *thLayout) measure(headerSize, bodySize, detailSize float64) {
 		}
 		h := l.optionHeight(o, bodySize, detailSize)
 		if l.hlRows[i] && v.HighlightLabel != "" {
-			hlPt = math.Max(hlPt, h+detailSize*sizingLineSpacing)
+			hlPt = math.Max(hlPt, h+detailSize*contentLineHeight)
 			continue
 		}
 		rowPt = math.Max(rowPt, h)

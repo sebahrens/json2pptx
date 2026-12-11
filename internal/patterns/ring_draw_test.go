@@ -163,7 +163,7 @@ func TestRingDraw_LabelCells(t *testing.T) {
 	}
 	short := ringLabelNeedPt(ExpandContext{}, "Plan", "", 14, 12, 180)
 	long := ringLabelNeedPt(ExpandContext{}, "Plan", "Set the target and the hypothesis to test in the pilot plant", 14, 12, 180)
-	if short < 14*sizingLineSpacing || long <= short+12 {
+	if short < 14*contentLineHeight || long <= short+12 {
 		t.Errorf("label needs: %vpt alone, %vpt with a two-line description", short, long)
 	}
 }

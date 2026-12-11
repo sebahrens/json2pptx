@@ -287,7 +287,7 @@ func newPatternFull(p patterns.Pattern, detailed bool) skillPatternFull {
 	if ex, ok := p.(patterns.Exemplar); ok {
 		full.ExampleValues = ex.ExemplarValues()
 	}
-	full.RenderingCapabilities = patternRenderingCapabilities(p.Name())
+	full.RenderingCapabilities = &renderingCapabilities{IconSupport: tax.IconSupportOrNone()}
 	return full
 }
 

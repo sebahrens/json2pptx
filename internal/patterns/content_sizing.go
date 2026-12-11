@@ -1,12 +1,10 @@
 package patterns
 
 import (
-	"github.com/sebahrens/json2pptx/internal/tokens"
 	"math"
 	"regexp"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 )
@@ -20,9 +18,6 @@ import (
 // ---------------------------------------------------------------------------
 
 const (
-	sizingLineSpacing = tokens.LineHeight     // renderer line height factor
-	sizingInsetTBPt   = pptx.ShapeTextInsetPt // top / bottom inset every shape is written with (0.5 cm)
-	sizingInsetLRPt   = pptx.ShapeTextInsetPt // left / right inset every shape is written with (0.5 cm)
 	// measureRunInsetPt is the side inset textfit.MeasureRun removes from the
 	// width it is handed (the OOXML 0.1in default).
 	measureRunInsetPt = 7.2
@@ -56,7 +51,7 @@ func paragraphLines(ctx ExpandContext, p sizedPara, widthPt float64) int {
 	if p.bullet {
 		text = "• " + text // the hanging indent's width (see sizedPara.bullet)
 	}
-	textW := math.Max(widthPt-2*sizingInsetLRPt, 1)
+	textW := math.Max(widthPt-2*defaultShapeInsetLRPt, 1)
 	if p.bold {
 		textW *= sizingBoldWidth
 	}
@@ -80,7 +75,7 @@ func paragraphLines(ctx ExpandContext, p sizedPara, widthPt float64) int {
 	// that budget (counting inline markup such as <b> tags). Reserve enough
 	// lines to stay inside it too, so a pattern sized here never ships a
 	// fit_overflow on its own content.
-	cpl := math.Floor((widthPt - 2*sizingInsetLRPt) / (sizingCapacityEm * p.sizePt))
+	cpl := math.Floor((widthPt - 2*defaultShapeInsetLRPt) / (sizingCapacityEm * p.sizePt))
 	if cpl >= 1 {
 		capLines := int(math.Ceil(float64(len([]rune(strings.TrimSpace(p.text)))) / (cpl * sizingCapacitySlack)))
 		if capLines > lines {
@@ -105,12 +100,12 @@ func sizedBlockHeightPt(ctx ExpandContext, paras []sizedPara, widthPt float64) f
 		if lines == 0 {
 			continue
 		}
-		total += float64(lines) * p.sizePt * sizingLineSpacing
+		total += float64(lines) * p.sizePt * contentLineHeight
 		if i < len(paras)-1 {
 			total += p.spaceAfterPt
 		}
 	}
-	return total + 2*sizingInsetTBPt + sizingSafetyPt
+	return total + 2*defaultShapeInsetTBPt + sizingSafetyPt
 }
 
 // Generation expands patterns before the layout's content zone is resolved,
@@ -123,7 +118,8 @@ const (
 	sizingDefaultHeightFrac = 0.855
 )
 
-// sizingAreaPt returns the pattern's content-area size in points: the
+// sizingAreaPt returns the pattern's content-area size in points for the
+// row-sizing stack (paragraphLines / sizedBlockHeightPt): the
 // caller's layout bounds when known, else a conservative estimate derived from
 // the shape-grid default bounds for the slide (16:9 when the context carries
 // no slide size).

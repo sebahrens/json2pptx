@@ -224,7 +224,7 @@ func writtenFitHeightPt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt, mi
 	if tb.Insets != [4]int64{} {
 		insetsPt = float64(tb.Insets[1]+tb.Insets[3]) / sizingEMUPerPt
 	}
-	insetsPt += largestRunPt(tb) * sizingLineSpacing
+	insetsPt += largestRunPt(tb) * contentLineHeight
 	fits := func(h float64) bool {
 		return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: w, CY: int64(h * sizingEMUPerPt)})
 	}

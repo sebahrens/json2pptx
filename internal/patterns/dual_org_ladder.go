@@ -162,7 +162,7 @@ const (
 
 // dualOrgBandPadStepsPt are the top / bottom text margins a band tries, widest
 // first: the uniform shape margin, then two tighter ones for wrapped text.
-var dualOrgBandPadStepsPt = []float64{sizingInsetTBPt, 9, 5}
+var dualOrgBandPadStepsPt = []float64{defaultShapeInsetTBPt, 9, 5}
 
 // Lines ladder geometry.
 const (
@@ -453,7 +453,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 	orgSize := ovr.OrgSize
 	if orgSize <= 0 {
 		orgSize = scaleLeadPt
-		lineW := (colW - 2*sizingInsetLRPt) * dualOrgHeadingFitFrac
+		lineW := (colW - 2*defaultShapeInsetLRPt) * dualOrgHeadingFitFrac
 		for _, org := range []string{v.OrgA, v.OrgB} {
 			if measuredLines(org, fonts.Minor, true, scaleLeadPt, lineW) > 1 {
 				orgSize = scaleSubheadPt
@@ -584,7 +584,7 @@ func buildDualOrgHeadingCell(orgName string, size float64) *jsonschema.GridCellI
 	})
 	// An explicit left inset keeps both headings on their names' edge: the
 	// first column's would otherwise move out to the slide title's text line.
-	text = withTextInsetSides(withInsetLeft(text, sizingInsetLRPt), dualOrgHeadingGapPt, "inset_bottom")
+	text = withTextInsetSides(withInsetLeft(text, defaultShapeInsetLRPt), dualOrgHeadingGapPt, "inset_bottom")
 	text = withTextInsetSides(text, 0, "inset_top")
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine, Text: text}}
 }
@@ -601,7 +601,7 @@ func buildDualOrgBandCell(memberName, title string, nameSize, titleSize float64,
 		Align:         "l",
 		VerticalAlign: "ctr",
 	})
-	if padPt != sizingInsetTBPt {
+	if padPt != defaultShapeInsetTBPt {
 		text = withTextInsetSides(text, padPt, "inset_top", "inset_bottom")
 	}
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: tonalBandLine(tone), Text: text}}

@@ -428,12 +428,12 @@ func measureMetricList(ctx ExpandContext, vals *MetricListValues, ovr *MetricLis
 		}
 	}
 
-	insetPt := sizingInsetTBPt
+	insetPt := defaultShapeInsetTBPt
 	if tight {
 		insetPt = metricListTightInsetPt
 	}
 	textFrameW := textColW
-	row := size*sizingLineSpacing + 2*insetPt
+	row := size*contentLineHeight + 2*insetPt
 	for _, it := range vals.Items {
 		if !tight {
 			paras := []sizedPara{{text: it.Label, sizePt: labelSize, bold: true, spaceAfterPt: 2}}

@@ -35,6 +35,7 @@ func (m *matrix2x2) Version() int      { return 2 }
 func (m *matrix2x2) CellsHint() string { return "4 + axes" }
 func (m *matrix2x2) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:   "svg_only",
 		Category:      "structural",
 		NarrativeRole: []string{"frame", "compare"},
 		PairsWith:     []string{"kpi-3up", "card-grid", "pull-quote"},

@@ -35,6 +35,7 @@ func (k *kpiInline) Version() int      { return 2 }
 func (k *kpiInline) CellsHint() string { return "2-6" }
 func (k *kpiInline) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:        "svg_only",
 		Category:           "data-display",
 		NarrativeRole:      []string{"evidence"},
 		PairsWith:          []string{"process-flow", "before-after", "pull-quote", "card-grid"},
