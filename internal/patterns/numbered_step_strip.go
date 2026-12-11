@@ -52,6 +52,7 @@ func (n *numberedStepStrip) Version() int      { return 1 }
 func (n *numberedStepStrip) CellsHint() string { return "3-7" }
 func (n *numberedStepStrip) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:        "svg_only",
 		Category:           "structural",
 		NarrativeRole:      []string{"open", "frame", "evidence"},
 		PairsWith:          []string{"kpi-3up", "card-grid", "stat-hero"},

@@ -61,6 +61,7 @@ func (k *kpiNup) Taxonomy() PatternTaxonomy {
 		density = "medium"
 	}
 	return PatternTaxonomy{
+		IconSupport:        "svg_only",
 		Category:           "data-display",
 		NarrativeRole:      []string{"evidence"},
 		PairsWith:          []string{"process-flow", "comparison-2col", "card-grid"},

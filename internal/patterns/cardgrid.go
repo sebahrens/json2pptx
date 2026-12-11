@@ -39,6 +39,7 @@ func (c *cardGrid) Version() int      { return 2 }
 func (c *cardGrid) CellsHint() string { return "2-12" }
 func (c *cardGrid) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:   "svg_and_text",
 		Category:      "data-display",
 		NarrativeRole: []string{"evidence"},
 		PairsWith:     []string{"kpi-3up", "process-flow", "pull-quote"},

@@ -57,6 +57,7 @@ func (c *cycleNodes) Version() int      { return 1 }
 func (c *cycleNodes) CellsHint() string { return "3-8 nodes + labels (+ centre)" }
 func (c *cycleNodes) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:   "svg_only",
 		Category:      "structural",
 		NarrativeRole: []string{"frame", "evidence"},
 		PairsWith:     []string{"numbered-step-strip", "kpi-3up", "next-steps"},

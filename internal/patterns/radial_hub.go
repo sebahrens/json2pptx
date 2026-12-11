@@ -63,6 +63,7 @@ func (p *radialHub) Version() int      { return 1 }
 func (p *radialHub) CellsHint() string { return "1 hub + 4-8 satellites" }
 func (p *radialHub) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:   "svg_only",
 		Category:      "structural",
 		NarrativeRole: []string{"frame"},
 		PairsWith:     []string{"framework-grid", "arch-stack", "exec-summary"},

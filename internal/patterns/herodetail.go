@@ -34,6 +34,7 @@ func (hd *heroDetail) Version() int      { return 2 }
 func (hd *heroDetail) CellsHint() string { return "1 + 2-4" }
 func (hd *heroDetail) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
+		IconSupport:   "svg_and_text",
 		Category:      "hero",
 		NarrativeRole: []string{"evidence"},
 		PairsWith:     []string{"kpi-3up", "chart", "process-flow"},
