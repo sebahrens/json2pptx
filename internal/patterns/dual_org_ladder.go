@@ -661,7 +661,7 @@ func buildDualOrgHeaderCell(orgName string, fill json.RawMessage, size float64) 
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     fill,
-			Text:     buildDualOrgHeaderText(orgName, size),
+			Text:     boldCtrText(orgName, size, "lt1"),
 		},
 	}
 }
@@ -693,10 +693,6 @@ func buildDualOrgRoleCell(memberName, title string, nameSize, titleSize float64)
 // ---------------------------------------------------------------------------
 // Text builders
 // ---------------------------------------------------------------------------
-
-func buildDualOrgHeaderText(orgName string, size float64) json.RawMessage {
-	return boldCtrText(orgName, size, "lt1")
-}
 
 func buildDualOrgRoleText(memberName, title string, nameSize, titleSize float64) json.RawMessage {
 	return textOf("ctr", "ctr",

@@ -477,7 +477,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     json.RawMessage(`{"color": "lt1", "alpha": 0}`),
-				Text:     buildWaterfallBridgeLabelText(pptx.ConvertMarkdownEmphasis(col.label), labelSize),
+				Text:     labelText(pptx.ConvertMarkdownEmphasis(col.label), labelSize, false, "dk1", "ctr"),
 			},
 		}
 		applyCellOverride(labelCell, cellOverrides, i, baseAccent, "left", 2)
@@ -548,10 +548,6 @@ func buildWaterfallBridgeCaptionText(caption string, size float64) json.RawMessa
 	// top/bottom margin, as a degenerate shape, to what still holds one
 	// line, so autofit never shrinks the scale note below the minimum.
 	return labelText(caption, size, false, "dk2", "l")
-}
-
-func buildWaterfallBridgeLabelText(label string, size float64) json.RawMessage {
-	return labelText(label, size, false, "dk1", "ctr")
 }
 
 // wbColumnLayout describes one waterfall column's vertical split (percent of

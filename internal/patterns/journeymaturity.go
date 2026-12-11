@@ -279,7 +279,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 			headerFill = json.RawMessage(fmt.Sprintf(`"%s"`, baseAccent))
 		}
 
-		labelText := buildJourneyMaturityHeaderText(number, pptx.ConvertMarkdownEmphasis(stage.Label), labelSize)
+		labelText := boldCtrText(fmt.Sprintf("%d. %s", number, pptx.ConvertMarkdownEmphasis(stage.Label)), labelSize, "lt1")
 		headerCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
@@ -302,7 +302,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 			descShape = &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     bodyFill,
-				Text:     buildJourneyMaturityDescriptionText(pptx.ConvertMarkdownEmphasis(descContent), descSize),
+				Text:     simpleText(pptx.ConvertMarkdownEmphasis(descContent), descSize, false, "dk1", "ctr", "ctr"),
 			}
 		}
 		bodyCell := &jsonschema.GridCellInput{Shape: descShape}
@@ -502,14 +502,6 @@ const journeyMaturityMarkerLinePt = 1.5
 // ---------------------------------------------------------------------------
 // Text builders
 // ---------------------------------------------------------------------------
-
-func buildJourneyMaturityHeaderText(number int, label string, size float64) json.RawMessage {
-	return boldCtrText(fmt.Sprintf("%d. %s", number, label), size, "lt1")
-}
-
-func buildJourneyMaturityDescriptionText(description string, size float64) json.RawMessage {
-	return labelText(description, size, false, "dk1", "ctr")
-}
 
 // journeyMaturityMarkerGeometry is an upright callout box with an arrow
 // pointing up at the current stage (never rotated, so its label reads upright).

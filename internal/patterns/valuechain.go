@@ -249,7 +249,7 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			descShape = &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     json.RawMessage(`"bg1"`),
-				Text:     buildValueChainDescriptionText(pptx.ConvertMarkdownEmphasis(descContent), descSize),
+				Text:     simpleText(pptx.ConvertMarkdownEmphasis(descContent), descSize, false, "dk1", "ctr", "ctr"),
 			}
 		}
 		descCell := &jsonschema.GridCellInput{Shape: descShape}
@@ -828,7 +828,3 @@ func valueChainStepFillName(ctx ExpandContext, accent string) string {
 // accent and its own content swatch (tonalEmphasisMin), which every shipped
 // template's primary accent clears.
 const valueChainHighlightMin = tonalEmphasisMin
-
-func buildValueChainDescriptionText(description string, size float64) json.RawMessage {
-	return labelText(description, size, false, "dk1", "ctr")
-}

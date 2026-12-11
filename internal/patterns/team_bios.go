@@ -384,7 +384,7 @@ func teamBiosFit(ctx ExpandContext, v *TeamBiosValues, ovr *TeamBiosOverrides) t
 		if label == "" {
 			label = deriveInitials(m.Name)
 		}
-		text := buildTeamBiosCenteredText(label, photoLabelSize, true, "accent1")
+		text := labelText(label, photoLabelSize, true, "accent1", "ctr")
 		for photoMin < math.Min(colW, areaH) && writtenNeedOrOverflowPt(ctx.Theme.BodyFont, text, photoMin) > photoMin {
 			photoMin += 4
 		}
@@ -598,10 +598,6 @@ func buildTeamBiosEmptyCell() *jsonschema.GridCellInput {
 // ---------------------------------------------------------------------------
 // Text content builders
 // ---------------------------------------------------------------------------
-
-func buildTeamBiosCenteredText(label string, size float64, bold bool, color string) json.RawMessage {
-	return labelText(label, size, bold, color, "ctr")
-}
 
 func buildTeamBiosTextContent(m TeamBiosMember, nameSize, roleSize, bioSize float64, accent string) json.RawMessage {
 	paras := []textPara{

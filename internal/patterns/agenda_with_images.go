@@ -367,7 +367,7 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 				Line:     json.RawMessage(agendaWithImagesSlotLine),
 			}
 			if label := strings.TrimSpace(item.ImageLabel); label != "" {
-				imageShape.Text = buildAgendaWithImagesImageLabelText(item.ImageLabel, imageLabelSize)
+				imageShape.Text = labelText(item.ImageLabel, imageLabelSize, false, "dk2", "ctr")
 			}
 			cells = append(cells, &jsonschema.GridCellInput{Shape: imageShape})
 		}
@@ -416,10 +416,6 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 // ---------------------------------------------------------------------------
 // Text builders
 // ---------------------------------------------------------------------------
-
-func buildAgendaWithImagesBadgeText(num string, size float64) json.RawMessage {
-	return boldCtrText(num, size, "lt1")
-}
 
 func buildAgendaWithImagesTitleText(title, subtitle string, titleSize, subtitleSize float64) json.RawMessage {
 	paras := []textPara{
@@ -517,10 +513,6 @@ func anyAgendaImageLabel(items []AgendaWithImagesItem) bool {
 	return false
 }
 
-func buildAgendaWithImagesImageLabelText(label string, size float64) json.RawMessage {
-	return labelText(label, size, false, "dk2", "ctr")
-}
-
 // agendaBadgeColumnFrac is the badge column's share of the grid's column units
 // (1.8 of 1.8+4.8+3.2), used to compare the badge cell's width against the
 // row's height.
@@ -579,7 +571,7 @@ func buildAgendaBadgeCell(label, accent string, size, widthPct float64) *jsonsch
 	badge := &jsonschema.ShapeSpecInput{
 		Geometry: "roundRect",
 		Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, accent)),
-		Text:     buildAgendaWithImagesBadgeText(label, size),
+		Text:     boldCtrText(label, size, "lt1"),
 	}
 	if widthPct >= 100 {
 		return &jsonschema.GridCellInput{Shape: badge}

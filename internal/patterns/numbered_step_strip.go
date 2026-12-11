@@ -496,7 +496,7 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 		body := strings.TrimSpace(step.Body)
 		descShape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}
 		if body != "" {
-			descShape.Text = buildChevronDescText(pptx.ConvertMarkdownEmphasis(body), descSize)
+			descShape.Text = simpleText(pptx.ConvertMarkdownEmphasis(body), descSize, false, "dk1", "ctr", "t")
 			if lines := estimateWrappedLines(body, descSize, geo.stepWPt-2*chevronDescInsetPt); lines > maxDescLines {
 				maxDescLines = lines
 			}
@@ -766,12 +766,6 @@ func buildChevronLabelText(number, label string, numberSize, size float64, numbe
 	return textOf("ctr", "ctr",
 		textPara{Content: number, Size: numberSize, Bold: true, Color: numberColor, Align: "ctr"},
 		textPara{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"})
-}
-
-// buildChevronDescText renders a detail-zone description, top-anchored so it
-// sits directly under its chevron.
-func buildChevronDescText(body string, size float64) json.RawMessage {
-	return simpleText(body, size, false, "dk1", "ctr", "t")
 }
 
 // ---------------------------------------------------------------------------

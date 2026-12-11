@@ -467,7 +467,7 @@ func buildHouse(m HouseModel, st HouseStyle, widthPt, availPt float64) (*HouseLa
 					capFill, capInk := st.CapTone(accent)
 					capCell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 						Geometry: "rect", Fill: capFill, Line: noLine,
-						Text: buildHouseTitleText(c.Title, st.HeaderPt, capInk),
+						Text: houseText([]textPara{{Content: pptx.ConvertMarkdownEmphasis(c.Title), Size: st.HeaderPt, Bold: true, Color: capInk, Align: "ctr"}}, "ctr", "ctr"),
 					}}
 					override(idx, capCell, accent)
 					capCell.Shape.Text = houseTextPad(capCell.Shape.Text, houseCapPadPt)
@@ -490,7 +490,7 @@ func buildHouse(m HouseModel, st HouseStyle, widthPt, availPt float64) (*HouseLa
 					capFill, capInk := st.CapTone(accent)
 					cell.Shape = &jsonschema.ShapeSpecInput{
 						Geometry: "rect", Fill: capFill,
-						Text: buildHouseTitleText(c.Title, st.HeaderPt, capInk),
+						Text: houseText([]textPara{{Content: pptx.ConvertMarkdownEmphasis(c.Title), Size: st.HeaderPt, Bold: true, Color: capInk, Align: "ctr"}}, "ctr", "ctr"),
 					}
 					override(idx, cell, accent)
 					noteWords(c.Title, st.HeaderPt, true, lineW)
@@ -801,12 +801,6 @@ func buildHouseRoofText(m HouseModel, st HouseStyle, override func(int, *jsonsch
 // a line (the writer's default bullet indent), allowed for when a word is
 // checked against a shaft's line.
 const houseBulletIndentPt = 14.0
-
-// buildHouseTitleText is a pillar's title: bold and centred, in its cap or —
-// in a row of titles alone — in the pillar's one block.
-func buildHouseTitleText(title string, titlePt float64, ink string) json.RawMessage {
-	return houseText([]textPara{{Content: pptx.ConvertMarkdownEmphasis(title), Size: titlePt, Bold: true, Color: ink, Align: "ctr"}}, "ctr", "ctr")
-}
 
 // buildHouseShaftText is a pillar's shaft: its bullets, set from the top
 // under the cap.

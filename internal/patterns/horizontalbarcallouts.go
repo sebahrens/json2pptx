@@ -482,7 +482,7 @@ func buildHorizontalBarRowCell(ctx ExpandContext, bar HorizontalBarCalloutsBar, 
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     json.RawMessage(`{"color": "lt1", "alpha": 0}`),
-			Text:     buildHorizontalBarLabelText(pptx.ConvertMarkdownEmphasis(bar.Label), labelSize),
+			Text:     labelText(pptx.ConvertMarkdownEmphasis(bar.Label), labelSize, true, "dk1", "r"),
 		},
 	}
 
@@ -501,7 +501,7 @@ func buildHorizontalBarRowCell(ctx ExpandContext, bar HorizontalBarCalloutsBar, 
 	}
 	inBarInk := readableTextOn(ctx, tone, "lt1")
 	if labelInBar {
-		fillShape.Text = buildHorizontalBarValueText(valueLabel, valueSize, inBarInk, bold)
+		fillShape.Text = labelText(valueLabel, valueSize, bold, inBarInk, "r")
 	}
 	fillCell := &jsonschema.GridCellInput{Shape: fillShape}
 
@@ -513,14 +513,14 @@ func buildHorizontalBarRowCell(ctx ExpandContext, bar HorizontalBarCalloutsBar, 
 			Fill:     json.RawMessage(`{"color": "lt1", "alpha": 0}`),
 		}
 		if !labelInBar {
-			restShape.Text = buildHorizontalBarOutsideValueText(valueLabel, valueSize, bold)
+			restShape.Text = labelText(valueLabel, valueSize, bold, "dk1", "l")
 		}
 		cells = append(cells, &jsonschema.GridCellInput{Shape: restShape})
 		cols = append(cols, restPct)
 	} else if !labelInBar {
 		// The bar fills the whole area, so there is no remainder cell to put the
 		// label in — keep it inside.
-		fillShape.Text = buildHorizontalBarValueText(valueLabel, valueSize, inBarInk, bold)
+		fillShape.Text = labelText(valueLabel, valueSize, bold, inBarInk, "r")
 	}
 
 	subColsJSON, _ := json.Marshal(cols)
@@ -569,7 +569,7 @@ func buildHorizontalBarCalloutCell(callout string, calloutSize float64) *jsonsch
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     json.RawMessage(`{"color": "lt1", "alpha": 0}`),
-			Text:     buildHorizontalBarCalloutText(pptx.ConvertMarkdownEmphasis(callout), calloutSize),
+			Text:     labelText(pptx.ConvertMarkdownEmphasis(callout), calloutSize, false, "dk1", "l"),
 		},
 	}
 }
@@ -577,23 +577,6 @@ func buildHorizontalBarCalloutCell(callout string, calloutSize float64) *jsonsch
 // ---------------------------------------------------------------------------
 // Text builders
 // ---------------------------------------------------------------------------
-
-func buildHorizontalBarLabelText(label string, size float64) json.RawMessage {
-	return labelText(label, size, true, "dk1", "r")
-}
-
-// buildHorizontalBarValueText renders a value label inside its bar, in ink
-// readable on the bar's fill; it is bold on a highlighted bar.
-func buildHorizontalBarValueText(value string, size float64, ink string, bold bool) json.RawMessage {
-	return labelText(value, size, bold, ink, "r")
-}
-
-// buildHorizontalBarOutsideValueText renders a value label placed to the RIGHT
-// of a bar that is too short to hold it, in dark text on the transparent
-// remainder cell.
-func buildHorizontalBarOutsideValueText(value string, size float64, bold bool) json.RawMessage {
-	return labelText(value, size, bold, "dk1", "l")
-}
 
 // hbcInBarLabelMaxFrac is the share of a bar's width a value label may occupy
 // and still be rendered inside it. Above this the label is moved outside.
@@ -619,10 +602,6 @@ func valueLabelFitsInBar(label string, fontSize, barWidthPt float64) bool {
 // hbcValueInsetPt is the horizontal breathing room kept on each side of an
 // in-bar value label.
 const hbcValueInsetPt = 4.0
-
-func buildHorizontalBarCalloutText(text string, size float64) json.RawMessage {
-	return labelText(text, size, false, "dk1", "l")
-}
 
 // formatHorizontalBarValue renders a bar's value label through the shared
 // numeric formatter: thousands separators, one decimal (more only when a small
