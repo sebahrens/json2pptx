@@ -31,16 +31,9 @@ func cycleNodesTestValues(n int) *CycleNodesValues {
 }
 
 // cycleNodesAreaCtx is an expand context whose content area is w × h points.
-func cycleNodesAreaCtx(w, h float64) ExpandContext {
-	return ExpandContext{LayoutBounds: LayoutBounds{Width: int64(w * 12700), Height: int64(h * 12700)}}
-}
-
 // The content areas the pattern must hold in: the shortest shipped body
 // (abstract), the widest (the local p-style), and a compose half.
-var cycleNodesAreas = []struct {
-	name string
-	w, h float64
-}{
+var cycleNodesAreas = []contentArea{
 	{"abstract", 687, 294},
 	{"p-style", 899, 360},
 	{"compose-half", 330, 290},
@@ -297,7 +290,7 @@ func TestCycleNodesInsideLabelsRejectedAboveFive(t *testing.T) {
 func TestCycleNodesInsideLabelsMeasuredWarning(t *testing.T) {
 	p := &cycleNodes{}
 	inside := &CycleNodesOverrides{Labels: "inside"}
-	ctx := cycleNodesAreaCtx(687, 294)
+	ctx := areaCtx(687, 294)
 	fits := &CycleNodesValues{Steps: []CycleNodesStep{{Label: "Sense"}, {Label: "Decide"}, {Label: "Act"}, {Label: "Learn"}}}
 	if w := p.PostExpandWarnings(ctx, fits, inside); len(w) != 0 {
 		t.Errorf("short inside labels warn: %v", w)
@@ -323,7 +316,7 @@ func TestCycleNodes_ExpandLayout(t *testing.T) {
 			t.Run(fmt.Sprintf("%d/%s", n, direction), func(t *testing.T) {
 				v := cycleNodesTestValues(n)
 				v.Center = &CycleNodesCenter{Label: "Close"}
-				grid := cycleNodesExpand(t, cycleNodesAreaCtx(899, 360), v, &CycleNodesOverrides{Direction: direction})
+				grid := cycleNodesExpand(t, areaCtx(899, 360), v, &CycleNodesOverrides{Direction: direction})
 				if grid.VerticalAlign != "center" {
 					t.Errorf("vertical_align = %q", grid.VerticalAlign)
 				}
@@ -411,7 +404,7 @@ func TestCycleNodesArrowsClearNodes(t *testing.T) {
 			if !clockwise {
 				direction = "counter_clockwise"
 			}
-			grid := cycleNodesExpand(t, cycleNodesAreaCtx(687, 294), cycleNodesTestValues(n), &CycleNodesOverrides{Direction: direction})
+			grid := cycleNodesExpand(t, areaCtx(687, 294), cycleNodesTestValues(n), &CycleNodesOverrides{Direction: direction})
 			ring := cycleNodesRing(t, grid)
 			dia := ringNodeDiameter(n)
 			radius := 0.5 - dia/2
@@ -476,7 +469,7 @@ func TestCycleNodesNoOverlapForEveryCount(t *testing.T) {
 						}
 					}
 					ovr := &CycleNodesOverrides{Labels: labels}
-					lay, err := cycleNodesMeasure(cycleNodesAreaCtx(area.w, area.h), v, ovr)
+					lay, err := cycleNodesMeasure(areaCtx(area.w, area.h), v, ovr)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -489,7 +482,7 @@ func TestCycleNodesNoOverlapForEveryCount(t *testing.T) {
 					if (lay.cueW > 0) != (lay.mode == cycleNodesLabelsLegend) {
 						t.Errorf("cue column %.1fpt in the %q layout", lay.cueW, lay.mode)
 					}
-					grid := cycleNodesExpand(t, cycleNodesAreaCtx(area.w, area.h), v, ovr)
+					grid := cycleNodesExpand(t, areaCtx(area.w, area.h), v, ovr)
 					res := cycleNodesResolveAt(t, grid, area.w, area.h)
 					var cells, nodes []shapegrid.ResolvedCell
 					for _, c := range res.Cells {
@@ -556,7 +549,7 @@ func TestCycleNodesNoOverlapForEveryCount(t *testing.T) {
 // legend column to the right of the ring, in step order.
 func TestCycleNodes_LegendEngagesInANarrowArea(t *testing.T) {
 	v := cycleNodesTestValues(6)
-	ctx := cycleNodesAreaCtx(330, 290)
+	ctx := areaCtx(330, 290)
 	lay, err := cycleNodesMeasure(ctx, v, &CycleNodesOverrides{})
 	if err != nil {
 		t.Fatal(err)
@@ -564,7 +557,7 @@ func TestCycleNodes_LegendEngagesInANarrowArea(t *testing.T) {
 	if lay.mode != cycleNodesLabelsLegend {
 		t.Fatalf("mode = %q in a 330pt area, want legend", lay.mode)
 	}
-	if wide, _ := cycleNodesMeasure(cycleNodesAreaCtx(687, 294), v, &CycleNodesOverrides{}); wide.mode != cycleNodesLabelsOutside {
+	if wide, _ := cycleNodesMeasure(areaCtx(687, 294), v, &CycleNodesOverrides{}); wide.mode != cycleNodesLabelsOutside {
 		t.Errorf("mode = %q in a 687pt area, want outside", wide.mode)
 	}
 	if forced, _ := cycleNodesMeasure(ctx, v, &CycleNodesOverrides{Labels: "outside"}); forced.mode != cycleNodesLabelsOutside {
@@ -664,12 +657,12 @@ func TestCycleNodes_ExpandStyling(t *testing.T) {
 			t.Errorf("accent %s: %d solid accent nodes, want exactly the highlighted one", base, solid)
 		}
 		// Outside labels: a step is numbered once, in its node — no cue.
-		if cues := cycleNodesCues(cycleNodesExpand(t, cycleNodesAreaCtx(899, 360), v, &CycleNodesOverrides{TextOverrides: TextOverrides{Accent: base}})); len(cues) != 0 {
+		if cues := cycleNodesCues(cycleNodesExpand(t, areaCtx(899, 360), v, &CycleNodesOverrides{TextOverrides: TextOverrides{Accent: base}})); len(cues) != 0 {
 			t.Errorf("accent %s: number cues %v beside numbered nodes, want none", base, cues)
 		}
 		// Legend rows stand away from their nodes, so each keeps its cue: in
 		// the text ink, and in the accent for the highlighted step only.
-		cues := cycleNodesCues(cycleNodesExpand(t, cycleNodesAreaCtx(899, 360), v, &CycleNodesOverrides{Labels: "legend", TextOverrides: TextOverrides{Accent: base}}))
+		cues := cycleNodesCues(cycleNodesExpand(t, areaCtx(899, 360), v, &CycleNodesOverrides{Labels: "legend", TextOverrides: TextOverrides{Accent: base}}))
 		if len(cues) != 5 {
 			t.Errorf("accent %s legend: %d number cues, want 5: %v", base, len(cues), cues)
 		}
@@ -700,7 +693,7 @@ func TestCycleNodes_ExpandStyling(t *testing.T) {
 					t.Errorf("%s %s: node %d fill %s, want %s", base, mode, i+1, fill, want)
 				}
 			}
-			cues := cycleNodesCues(cycleNodesExpand(t, cycleNodesAreaCtx(899, 360), v, &CycleNodesOverrides{Labels: "legend", TextOverrides: TextOverrides{Accent: base, CellAccentMode: mode}}))
+			cues := cycleNodesCues(cycleNodesExpand(t, areaCtx(899, 360), v, &CycleNodesOverrides{Labels: "legend", TextOverrides: TextOverrides{Accent: base, CellAccentMode: mode}}))
 			if len(cues) != 5 {
 				t.Errorf("%s %s legend: %d number cues, want 5: %v", base, mode, len(cues), cues)
 			}
@@ -724,7 +717,7 @@ func TestCycleNodes_ExpandStyling(t *testing.T) {
 	}
 
 	// Sizes: header_size sets the labels, body_size the descriptions.
-	for _, c := range cycleNodesTextCells(t, cycleNodesExpand(t, cycleNodesAreaCtx(899, 360), v, &CycleNodesOverrides{TextOverrides: TextOverrides{HeaderSize: 16, BodySize: 13}})) {
+	for _, c := range cycleNodesTextCells(t, cycleNodesExpand(t, areaCtx(899, 360), v, &CycleNodesOverrides{TextOverrides: TextOverrides{HeaderSize: 16, BodySize: 13}})) {
 		if c.paras[0].Size != 16 || (len(c.paras) == 2 && c.paras[1].Size != 13) {
 			t.Errorf("sizes %+v, want 16 / 13", c.paras)
 		}
@@ -790,7 +783,7 @@ func TestCycleNodes_MeasuredInk(t *testing.T) {
 
 func TestCycleNodes_InsideLabels(t *testing.T) {
 	v := &CycleNodesValues{Steps: []CycleNodesStep{{Label: "Sense"}, {Label: "Decide"}, {Label: "Act"}, {Label: "Learn"}}, Highlight: 2}
-	grid := cycleNodesExpand(t, cycleNodesAreaCtx(687, 294), v, &CycleNodesOverrides{Labels: "inside"})
+	grid := cycleNodesExpand(t, areaCtx(687, 294), v, &CycleNodesOverrides{Labels: "inside"})
 	ring := cycleNodesRing(t, grid)
 	if cells := cycleNodesTextCells(t, grid); len(cells) != 0 {
 		t.Errorf("inside labels still draw %d label cells", len(cells))
@@ -822,7 +815,7 @@ func TestCycleNodes_InsideLabels(t *testing.T) {
 func TestCycleNodes_TextAtOrAboveTheFloor(t *testing.T) {
 	for _, area := range cycleNodesAreas {
 		for n := ringMinItems; n <= ringMaxItems; n++ {
-			ctx := cycleNodesAreaCtx(area.w, area.h)
+			ctx := areaCtx(area.w, area.h)
 			v := cycleNodesTestValues(n)
 			v.Center = &CycleNodesCenter{Label: "Close"}
 			if area.name == "compose-half" && n == 8 {
@@ -866,7 +859,7 @@ func TestCycleNodes_PostExpandWarnings(t *testing.T) {
 		t.Errorf("no steps: %v", got)
 	}
 	for _, area := range cycleNodesAreas[:2] {
-		if got := p.PostExpandWarnings(cycleNodesAreaCtx(area.w, area.h), p.ExemplarValues(), nil); len(got) != 0 {
+		if got := p.PostExpandWarnings(areaCtx(area.w, area.h), p.ExemplarValues(), nil); len(got) != 0 {
 			t.Errorf("exemplar warns on %s: %v", area.name, got)
 		}
 	}
@@ -875,7 +868,7 @@ func TestCycleNodes_PostExpandWarnings(t *testing.T) {
 	for i := range dense.Steps {
 		dense.Steps[i].Description = strings.Repeat("word ", 13) + "words"
 	}
-	got := p.PostExpandWarnings(cycleNodesAreaCtx(420, 200), dense, &CycleNodesOverrides{Labels: "outside"})
+	got := p.PostExpandWarnings(areaCtx(420, 200), dense, &CycleNodesOverrides{Labels: "outside"})
 	if len(got) == 0 {
 		t.Fatal("eight 70-character descriptions in a 420 × 200pt area raise no warning")
 	}
@@ -892,7 +885,7 @@ func TestCycleNodes_PostExpandWarnings(t *testing.T) {
 	one.Steps[2].Description = strings.Repeat("word ", 13) + "words"
 	one.Steps[1].Description = strings.Repeat("word ", 13) + "words"
 	one.Steps[0].Description = strings.Repeat("word ", 13) + "words"
-	got = p.PostExpandWarnings(cycleNodesAreaCtx(330, 120), one, &CycleNodesOverrides{Labels: "outside"})
+	got = p.PostExpandWarnings(areaCtx(330, 120), one, &CycleNodesOverrides{Labels: "outside"})
 	named := strings.Join(got, "\n")
 	if !strings.Contains(named, "steps[2].description") || strings.Contains(named, "steps[5]") {
 		t.Errorf("warnings name the wrong rows: %v", got)
@@ -900,7 +893,7 @@ func TestCycleNodes_PostExpandWarnings(t *testing.T) {
 	// A centre label of one long word does not fit the ring of a small area.
 	centre := cycleNodesTestValues(3)
 	centre.Center = &CycleNodesCenter{Label: "WWWWWWWWWWWWWWWWWWWWWWWW"}
-	got = p.PostExpandWarnings(cycleNodesAreaCtx(330, 200), centre, nil)
+	got = p.PostExpandWarnings(areaCtx(330, 200), centre, nil)
 	if len(got) != 1 || !strings.Contains(got[0], "center.label") || !strings.HasPrefix(got[0], ErrCodeBodyTooLong+":") {
 		t.Errorf("centre label warnings: %v", got)
 	}
@@ -920,8 +913,8 @@ func TestCycleNodes_ExpandRejects(t *testing.T) {
 }
 
 func TestCycleNodes_Deterministic(t *testing.T) {
-	a, _ := json.Marshal(cycleNodesExpand(t, cycleNodesAreaCtx(687, 294), cycleNodesTestValues(7), nil))
-	b, _ := json.Marshal(cycleNodesExpand(t, cycleNodesAreaCtx(687, 294), cycleNodesTestValues(7), nil))
+	a, _ := json.Marshal(cycleNodesExpand(t, areaCtx(687, 294), cycleNodesTestValues(7), nil))
+	b, _ := json.Marshal(cycleNodesExpand(t, areaCtx(687, 294), cycleNodesTestValues(7), nil))
 	if string(a) != string(b) {
 		t.Error("two expansions of the same input differ")
 	}
@@ -1001,7 +994,7 @@ func TestCycleNodesLabelsKeepOneGapFromTheirNode(t *testing.T) {
 		for n := ringMinItems; n <= ringMaxItems; n++ {
 			for _, direction := range []string{"clockwise", "counter_clockwise"} {
 				name := fmt.Sprintf("%s/%d/%s", body.name, n, direction)
-				ctx, v, ovr := cycleNodesAreaCtx(body.w, body.h), cycleNodesTestValues(n), &CycleNodesOverrides{Direction: direction}
+				ctx, v, ovr := areaCtx(body.w, body.h), cycleNodesTestValues(n), &CycleNodesOverrides{Direction: direction}
 				lay, err := cycleNodesMeasure(ctx, v, ovr)
 				if err != nil || lay.mode != cycleNodesLabelsOutside {
 					t.Fatalf("%s: mode %q, err %v; want the outside layout", name, lay.mode, err)
