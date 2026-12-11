@@ -141,7 +141,7 @@ func TestAgentVisibleMessagesFollowTheSlideIndexRule(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	surfaces := map[string]string{}
 	dryRun, _, _ := cliRun(t, nil, "generate", "-json", brokenPath, "-templates-dir", testTemplatesDir, "-dry-run")
 	surfaces["generate -dry-run"] = dryRun
