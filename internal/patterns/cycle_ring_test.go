@@ -45,36 +45,6 @@ func cycleRingCtx(w, h float64) ExpandContext {
 	return ExpandContext{LayoutBounds: LayoutBounds{Width: int64(w * 12700), Height: int64(h * 12700)}}
 }
 
-// cycleRingCell returns the ring cell (the one that carries layers).
-func cycleRingCell(t *testing.T, grid *jsonschema.ShapeGridInput) *jsonschema.GridCellInput {
-	t.Helper()
-	var ring *jsonschema.GridCellInput
-	for _, r := range grid.Rows {
-		for _, c := range r.Cells {
-			if c != nil && len(c.Layers) > 0 {
-				if ring != nil {
-					t.Fatal("more than one cell carries layers")
-				}
-				ring = c
-			}
-		}
-	}
-	if ring == nil {
-		t.Fatal("no ring cell")
-	}
-	return ring
-}
-
-func cycleRingLayers(ring *jsonschema.GridCellInput, prefix string) []jsonschema.LayerInput {
-	var out []jsonschema.LayerInput
-	for _, l := range ring.Layers {
-		if strings.HasPrefix(l.Name, prefix) {
-			out = append(out, l)
-		}
-	}
-	return out
-}
-
 func TestCycleRing_Metadata(t *testing.T) {
 	p, ok := Default().Get("cycle-ring")
 	if !ok {
@@ -215,11 +185,11 @@ func TestCycleRing_Validate(t *testing.T) {
 func TestCycleRing_ExpandLayout(t *testing.T) {
 	for n := cycleRingMinPhases; n <= cycleRingMaxPhases; n++ {
 		grid := mustExpandTyped(t, &cycleRing{}, cycleRingCtx(828, 349), cycleRingValues(n), nil)
-		ring := cycleRingCell(t, grid)
+		ring := soleLayerCell(t, grid)
 		if ring.Fit != ringSpineFit || ring.Shape != nil {
 			t.Errorf("n=%d: the ring cell is the spine canvas (%s) of layers only, got fit %q shape %v", n, ringSpineFit, ring.Fit, ring.Shape)
 		}
-		segments, badges := cycleRingLayers(ring, "segment-"), cycleRingLayers(ring, "badge-")
+		segments, badges := layersNamed(ring, "segment-"), layersNamed(ring, "badge-")
 		if len(segments) != n || len(badges) != n || len(ring.Layers) != 2*n {
 			t.Fatalf("n=%d: %d segments, %d badges, %d layers", n, len(segments), len(badges), len(ring.Layers))
 		}
@@ -290,7 +260,7 @@ func TestCycleRingNoOverlapForEveryCount(t *testing.T) {
 				t.Run(fmt.Sprintf("%s/%d/%s", body.name, n, style), func(t *testing.T) {
 					ctx := cycleRingCtx(body.w, body.h)
 					grid := mustExpandTyped(t, &cycleRing{}, ctx, cycleRingValues(n), &CycleRingOverrides{Labels: style})
-					ring := cycleRingCell(t, grid)
+					ring := soleLayerCell(t, grid)
 					// A marker shape makes the layers-only ring cell resolve as a box.
 					ring.Shape = &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: json.RawMessage(`"lt2"`)}
 					ApplyGridDefaults(grid)
@@ -334,7 +304,7 @@ func TestCycleRingBlockArcAdjValuesPinned(t *testing.T) {
 		{5580000, 10620000, 20000},  // 93° → 177°
 		{10980000, 16020000, 20000}, // 183° → 267°
 	}
-	for i, seg := range cycleRingLayers(cycleRingCell(t, grid), "segment-") {
+	for i, seg := range layersNamed(soleLayerCell(t, grid), "segment-") {
 		got := [3]int64{seg.Shape.Adjustments["adj1"], seg.Shape.Adjustments["adj2"], seg.Shape.Adjustments["adj3"]}
 		if got != want[i] {
 			t.Errorf("segment %d adjustments = %v, want %v", i+1, got, want[i])
@@ -344,7 +314,7 @@ func TestCycleRingBlockArcAdjValuesPinned(t *testing.T) {
 	// Counter-clockwise: phase 1 is the top-LEFT quarter, drawn clockwise
 	// from its far end back to 12 o'clock.
 	grid = mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(4), &CycleRingOverrides{Direction: cycleRingCCW})
-	first := cycleRingLayers(cycleRingCell(t, grid), "segment-")[0]
+	first := layersNamed(soleLayerCell(t, grid), "segment-")[0]
 	if first.Shape.Adjustments["adj1"] != 10980000 || first.Shape.Adjustments["adj2"] != 16020000 {
 		t.Errorf("counter-clockwise segment 1 = %v, want 183° → 267°", first.Shape.Adjustments)
 	}
@@ -356,7 +326,7 @@ func TestCycleRingBlockArcAdjValuesPinned(t *testing.T) {
 	// Thickness: thin 14%, thick 28% of the diameter.
 	for name, adj := range map[string]int64{"thin": 14000, "regular": 20000, "thick": 28000} {
 		grid = mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(4), &CycleRingOverrides{Thickness: name})
-		if got := cycleRingLayers(cycleRingCell(t, grid), "segment-")[0].Shape.Adjustments["adj3"]; got != adj {
+		if got := layersNamed(soleLayerCell(t, grid), "segment-")[0].Shape.Adjustments["adj3"]; got != adj {
 			t.Errorf("thickness %s: adj3 = %d, want %d", name, got, adj)
 		}
 	}
@@ -369,7 +339,7 @@ func TestCycleRing_ArrowsStyle(t *testing.T) {
 			ovr.Direction = cycleRingCCW
 		}
 		grid := mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(6), ovr)
-		segs := cycleRingLayers(cycleRingCell(t, grid), "segment-")
+		segs := layersNamed(soleLayerCell(t, grid), "segment-")
 		if len(segs) != 6 {
 			t.Fatalf("%d arrows, want 6", len(segs))
 		}
@@ -392,7 +362,7 @@ func TestCycleRing_ArrowsStyle(t *testing.T) {
 // accent (no tint): the solid accent blocks.
 func cycleRingSolidAccents(ring *jsonschema.GridCellInput, prefix string) []string {
 	var out []string
-	for _, l := range cycleRingLayers(ring, prefix) {
+	for _, l := range layersNamed(ring, prefix) {
 		var name string
 		if json.Unmarshal(l.Shape.Fill, &name) == nil && strings.HasPrefix(name, "accent") {
 			out = append(out, l.Name+"="+name)
@@ -409,18 +379,18 @@ func TestCycleRingHighlightIsTheOnlySolidAccent(t *testing.T) {
 	for _, style := range cycleRingStyles {
 		for _, mode := range []string{"", "alternate", "progressive"} {
 			ovr := &CycleRingOverrides{Style: style, TextOverrides: TextOverrides{CellAccentMode: mode}}
-			ring := cycleRingCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(8), ovr))
+			ring := soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(8), ovr))
 			if got := cycleRingSolidAccents(ring, "segment-"); len(got) != 0 {
 				t.Errorf("style %s mode %q: solid accent segments without a highlight: %v", style, mode, got)
 			}
 			v := cycleRingValues(8)
 			v.Phases[5].Highlight = true
-			ring = cycleRingCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, v, ovr))
+			ring = soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, v, ovr))
 			got := cycleRingSolidAccents(ring, "segment-")
 			if len(got) != 1 || !strings.HasPrefix(got[0], "segment-6=") {
 				t.Errorf("style %s mode %q: solid accent segments = %v, want only segment-6", style, mode, got)
 			}
-			badges := cycleRingLayers(ring, "badge-")
+			badges := layersNamed(ring, "badge-")
 			if string(badges[5].Shape.Fill) != `"lt1"` {
 				t.Errorf("style %s mode %q: the highlight's badge fill = %s, want lt1", style, mode, badges[5].Shape.Fill)
 			}
@@ -477,9 +447,9 @@ func TestCycleRing_ExpandStyling(t *testing.T) {
 	for _, base := range []string{"accent1", "accent3"} {
 		for _, mode := range []string{"uniform", "alternate", "progressive"} {
 			ovr := &CycleRingOverrides{TextOverrides: TextOverrides{Accent: base, CellAccentMode: mode}}
-			ring := cycleRingCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(6), ovr))
+			ring := soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(6), ovr))
 			badgeFills := map[string]bool{}
-			for i, b := range cycleRingLayers(ring, "badge-") {
+			for i, b := range layersNamed(ring, "badge-") {
 				var fill string
 				_ = json.Unmarshal(b.Shape.Fill, &fill)
 				badgeFills[fill] = true
@@ -495,7 +465,7 @@ func TestCycleRing_ExpandStyling(t *testing.T) {
 			if len(badgeFills) != wantDistinct {
 				t.Errorf("%s/%s: %d badge fills, want %d", base, mode, len(badgeFills), wantDistinct)
 			}
-			for i, s := range cycleRingLayers(ring, "segment-") {
+			for i, s := range layersNamed(ring, "segment-") {
 				fill := string(s.Shape.Fill)
 				if mode == "uniform" {
 					if want := `{"color":"` + base + `","lumMod":20000,"lumOff":80000}`; fill != want {
@@ -532,7 +502,7 @@ func TestCycleRing_InkIsMeasured(t *testing.T) {
 		v := cycleRingValues(4)
 		v.Phases[1].Highlight = true
 		grid := mustExpandTyped(t, &cycleRing{}, ctx, v, &CycleRingOverrides{TextOverrides: TextOverrides{Accent: accent}})
-		badges := cycleRingLayers(cycleRingCell(t, grid), "badge-")
+		badges := layersNamed(soleLayerCell(t, grid), "badge-")
 		// The default badge is the neutral dark with the page colour as ink,
 		// whatever the accent.
 		if string(badges[0].Shape.Fill) != `"dk2"` || !strings.Contains(string(badges[0].Shape.Text), `"color":"lt1"`) {
@@ -540,7 +510,7 @@ func TestCycleRing_InkIsMeasured(t *testing.T) {
 		}
 		// Under a cell accent mode the badge is the accent, and its ink is
 		// measured on it.
-		tinted := cycleRingLayers(cycleRingCell(t, mustExpandTyped(t, &cycleRing{}, ctx, v, &CycleRingOverrides{TextOverrides: TextOverrides{Accent: accent, CellAccentMode: "alternate"}})), "badge-")
+		tinted := layersNamed(soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, ctx, v, &CycleRingOverrides{TextOverrides: TextOverrides{Accent: accent, CellAccentMode: "alternate"}})), "badge-")
 		if string(tinted[0].Shape.Fill) != `"`+accent+`"` || !strings.Contains(string(tinted[0].Shape.Text), `"color":"`+wantBadgeInk+`"`) {
 			t.Errorf("%s accent badge: fill %s text %s, want %s ink", accent, tinted[0].Shape.Fill, tinted[0].Shape.Text, wantBadgeInk)
 		}
@@ -569,7 +539,7 @@ func TestCycleRing_InkIsMeasured(t *testing.T) {
 func TestCycleRing_Center(t *testing.T) {
 	v := cycleRingValues(4)
 	v.Center = &CycleRingCenter{Label: "Customer lifecycle", Sublabel: "B2B software"}
-	ring := cycleRingCell(t, mustExpandTyped(t, &cycleRing{}, cycleRingCtx(828, 349), v, nil))
+	ring := soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, cycleRingCtx(828, 349), v, nil))
 	centre := ring.Layers[len(ring.Layers)-1]
 	if centre.Name != "centre" || centre.Shape.Geometry != "rect" || string(centre.Shape.Fill) != `"none"` {
 		t.Fatalf("last layer = %s %s fill %s, want the unfilled centre text", centre.Name, centre.Shape.Geometry, centre.Shape.Fill)
@@ -590,12 +560,12 @@ func TestCycleRing_Center(t *testing.T) {
 	}
 	// A sublabel alone is drawn too.
 	v.Center = &CycleRingCenter{Sublabel: "Every quarter"}
-	ring = cycleRingCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, v, nil))
+	ring = soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, v, nil))
 	if ring.Layers[len(ring.Layers)-1].Name != "centre" {
 		t.Error("a sublabel without a label is dropped")
 	}
 	// No centre: no layer.
-	ring = cycleRingCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(4), nil))
+	ring = soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(4), nil))
 	if ring.Layers[len(ring.Layers)-1].Name == "centre" {
 		t.Error("centre layer drawn without center values")
 	}
