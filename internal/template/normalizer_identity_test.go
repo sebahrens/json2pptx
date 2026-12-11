@@ -3,6 +3,7 @@ package template
 import (
 	"encoding/xml"
 	"fmt"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -140,5 +141,64 @@ func TestNormalize_ImplicitBodyTypeInjectedByIdentity(t *testing.T) {
 	out := normalizeAndCompare(t, raw)
 	if n := strings.Count(string(out), `<p:ph type="body" idx=`); n != 2 {
 		t.Errorf("type=body injected %d times, want 2:\n%s", n, out)
+	}
+}
+
+func TestNormalizeSyntheticLayouts_TwoColumnGetsPortableIDs(t *testing.T) {
+	path := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
+	reader, err := OpenTemplate(path)
+	if err != nil {
+		t.Fatalf("open template: %v", err)
+	}
+	defer func() { _ = reader.Close() }()
+	layouts, err := ParseLayouts(reader)
+	if err != nil {
+		t.Fatalf("parse layouts: %v", err)
+	}
+	var kept []types.LayoutMetadata
+	for _, l := range layouts {
+		drop := false
+		for _, tag := range l.Tags {
+			drop = drop || tag == "two-column"
+		}
+		if !drop {
+			kept = append(kept, l)
+		}
+	}
+	analysis := &types.TemplateAnalysis{TemplatePath: path, Layouts: kept}
+	SynthesizeIfNeeded(reader, analysis)
+	if analysis.Synthesis == nil {
+		t.Fatal("expected synthesis")
+	}
+	NormalizeSyntheticLayouts(analysis.Layouts, analysis.Synthesis.SyntheticFiles)
+
+	checked := 0
+	for _, l := range analysis.Layouts {
+		synthetic := false
+		for _, id := range analysis.Synthesis.LayoutIDs {
+			synthetic = synthetic || id == l.ID
+		}
+		twoCol := false
+		for _, tag := range l.Tags {
+			twoCol = twoCol || tag == "two-column"
+		}
+		if !synthetic || !twoCol {
+			continue
+		}
+		checked++
+		var ids []string
+		for _, ph := range l.Placeholders {
+			ids = append(ids, ph.ID)
+		}
+		if got := strings.Join(ids, ","); got != "title,body,body_2" {
+			t.Errorf("%s metadata IDs = %s, want title,body,body_2", l.ID, got)
+		}
+		xmlNames := shapeNames(t, analysis.Synthesis.SyntheticFiles["ppt/slideLayouts/"+l.ID+".xml"])
+		if got := strings.Join(xmlNames, ","); got != "title,body,body_2" {
+			t.Errorf("%s XML names = %s, want title,body,body_2", l.ID, got)
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no synthesised two-column layout was checked")
 	}
 }

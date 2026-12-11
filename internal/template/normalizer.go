@@ -560,6 +560,32 @@ func NormalizeLayoutFiles(reader *Reader, layouts []types.LayoutMetadata) (map[s
 	return normalizedFiles, nil
 }
 
+// NormalizeSyntheticLayouts gives synthesised layouts the same canonical
+// placeholder names as native ones: for every layout whose XML is in files
+// (the synthesis manifest's SyntheticFiles) the XML is rewritten in place and
+// the layout's metadata IDs follow. Without it a synthesised two-column layout
+// is addressable only as slot1 / slot2, never as body / body_2.
+func NormalizeSyntheticLayouts(layouts []types.LayoutMetadata, files map[string][]byte) {
+	for i := range layouts {
+		layout := &layouts[i]
+		filename := fmt.Sprintf("ppt/slideLayouts/%s.xml", layout.ID)
+		data, ok := files[filename]
+		if !ok {
+			continue
+		}
+		var xmlLayout slideLayoutXML
+		if err := xml.Unmarshal(data, &xmlLayout); err != nil {
+			continue
+		}
+		normResult := NormalizePlaceholderNames(xmlLayout.CommonSlideData.ShapeTree.Shapes)
+		if !normResult.HasChanges() {
+			continue
+		}
+		updateLayoutPlaceholderIDs(layout, normResult)
+		files[filename] = ApplyNormalizationToBytes(data, normResult)
+	}
+}
+
 // updateLayoutPlaceholderIDs updates PlaceholderInfo.ID fields to reflect
 // canonical names from the normalization result.
 func updateLayoutPlaceholderIDs(layout *types.LayoutMetadata, result NormalizationResult) {
