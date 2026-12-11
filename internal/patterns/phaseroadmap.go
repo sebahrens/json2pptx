@@ -285,14 +285,9 @@ func (pr *phaseRoadmap) Validate(values, overrides any, cellOverrides map[int]an
 	const name = "phase-roadmap"
 	var errs []error
 
-	if len(vals.Phases) < 3 {
-		errs = append(errs, errMinItems(name, "phases", 3, len(vals.Phases),
-			"(hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)"))
-	}
-	if len(vals.Phases) > 6 {
-		errs = append(errs, errMaxItems(name, "phases", 6, len(vals.Phases),
-			"(hint: use roadmap-phased when workstreams cross many phases)"))
-	}
+	checkItemRange(&errs, name, "phases", len(vals.Phases), 3, 6,
+		"(hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)",
+		"(hint: use roadmap-phased when workstreams cross many phases)")
 
 	activeCount := 0
 	for i, p := range vals.Phases {
@@ -305,10 +300,8 @@ func (pr *phaseRoadmap) Validate(values, overrides any, cellOverrides map[int]an
 			activeCount++
 		}
 	}
-	if len(vals.ParallelTracks) > phaseRoadmapMaxTracks {
-		errs = append(errs, errMaxItems(name, "parallel_tracks", phaseRoadmapMaxTracks, len(vals.ParallelTracks),
-			"(hint: merge related workstreams, or use roadmap-phased when workstreams differ by phase)"))
-	}
+	checkMaxItems(&errs, name, "parallel_tracks", phaseRoadmapMaxTracks, len(vals.ParallelTracks),
+		"(hint: merge related workstreams, or use roadmap-phased when workstreams differ by phase)")
 	for i, t := range vals.ParallelTracks {
 		path := fmt.Sprintf("parallel_tracks[%d]", i)
 		checkText(&errs, name, path, t, phaseRoadmapTrackMaxChars, textRequiredTrimmed)

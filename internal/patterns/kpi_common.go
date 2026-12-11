@@ -229,19 +229,11 @@ func validateKPICells(patternName string, cells []KPICell, expectedCount int, si
 	// Per-cell validation
 	for i, cell := range cells {
 		bigPath := fmt.Sprintf("values[%d].big", i)
-		if cell.Big == "" {
-			errs = append(errs, errRequired(patternName, bigPath))
-		} else if runeLen(cell.Big) > kpiValueCharLimit(expectedCount) {
-			errs = append(errs, errMaxLength(patternName, bigPath, kpiValueCharLimit(expectedCount), runeLen(cell.Big)))
-		}
+		checkText(&errs, patternName, bigPath, cell.Big, kpiValueCharLimit(expectedCount), textRequired)
 		smallPath := fmt.Sprintf("values[%d].small", i)
 		checkText(&errs, patternName, smallPath, cell.Small, 40, textRequired)
-		if subLength := runeLen(cell.Sub); subLength > kpiSubMaxChars {
-			errs = append(errs, errMaxLength(patternName, fmt.Sprintf("values[%d].sub", i), kpiSubMaxChars, subLength))
-		}
-		if n := runeLen(cell.Comparator); n > kpiComparatorMaxChars {
-			errs = append(errs, errMaxLength(patternName, fmt.Sprintf("values[%d].comparator", i), kpiComparatorMaxChars, n))
-		}
+		checkText(&errs, patternName, fmt.Sprintf("values[%d].sub", i), cell.Sub, kpiSubMaxChars, textOptional)
+		checkText(&errs, patternName, fmt.Sprintf("values[%d].comparator", i), cell.Comparator, kpiComparatorMaxChars, textOptional)
 		if cell.Icon != nil {
 			iconPath := fmt.Sprintf("values[%d].icon", i)
 			errs = append(errs, validateIconRef(patternName, iconPath, *cell.Icon)...)

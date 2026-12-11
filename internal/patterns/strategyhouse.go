@@ -466,22 +466,14 @@ func (sh *strategyHouse) Validate(values, overrides any, cellOverrides map[int]a
 		}
 	}
 
-	if strings.TrimSpace(vals.Objective) == "" {
-		errs = append(errs, errRequired(name, "objective"))
-	} else if runeLen(vals.Objective) > strategyHouseBandMaxChars {
-		errs = append(errs, errMaxLength(name, "objective", strategyHouseBandMaxChars, runeLen(vals.Objective)))
-	}
-	if runeLen(vals.Beam) > strategyHouseBandMaxChars {
-		errs = append(errs, errMaxLength(name, "beam", strategyHouseBandMaxChars, runeLen(vals.Beam)))
-	}
+	checkText(&errs, name, "objective", vals.Objective, strategyHouseBandMaxChars, textRequiredTrimmed)
+	checkText(&errs, name, "beam", vals.Beam, strategyHouseBandMaxChars, textOptional)
 
 	layers := vals.foundationLayers()
 	if len(layers) == 0 {
 		errs = append(errs, errRequired(name, "foundation"))
 	}
-	if len(layers) > strategyHouseMaxLayers {
-		errs = append(errs, errMaxItems(name, "foundation", strategyHouseMaxLayers, len(layers), "(hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)"))
-	}
+	checkMaxItems(&errs, name, "foundation", strategyHouseMaxLayers, len(layers), "(hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)")
 	counts := []int{len(vals.Pillars)}
 	for i, layer := range layers {
 		levelPath := fmt.Sprintf("foundation[%d]", i)
@@ -503,17 +495,11 @@ func (sh *strategyHouse) Validate(values, overrides any, cellOverrides map[int]a
 		}
 		for j, cell := range layer {
 			path := vals.foundationPath(i, j)
-			if strings.TrimSpace(cell) == "" {
-				errs = append(errs, errRequired(name, path))
-			} else if runeLen(cell) > maxChars {
-				errs = append(errs, errMaxLength(name, path, maxChars, runeLen(cell)))
-			}
+			checkText(&errs, name, path, cell, maxChars, textRequiredTrimmed)
 		}
 	}
 
-	if len(vals.Pillars) < 3 {
-		errs = append(errs, errMinItems(name, "pillars", 3, len(vals.Pillars), "(hint: use stylish-panels for fewer pillars)"))
-	}
+	checkMinItems(&errs, name, "pillars", 3, len(vals.Pillars), "(hint: use stylish-panels for fewer pillars)")
 	if len(vals.Pillars) > 5 {
 		errs = append(errs, errMaxItems(name, "pillars", 5, len(vals.Pillars), ""))
 	} else if len(vals.Pillars) >= 3 && !HouseColumnsFit(counts...) {
@@ -525,34 +511,18 @@ func (sh *strategyHouse) Validate(values, overrides any, cellOverrides map[int]a
 
 	for i, p := range vals.Pillars {
 		titlePath := fmt.Sprintf("pillars[%d].title", i)
-		if strings.TrimSpace(p.Title) == "" {
-			errs = append(errs, errRequired(name, titlePath))
-		} else if runeLen(p.Title) > 60 {
-			errs = append(errs, errMaxLength(name, titlePath, 60, runeLen(p.Title)))
-		}
-		if len(p.Body) > 5 {
-			errs = append(errs, errMaxItems(name, fmt.Sprintf("pillars[%d].body", i), 5, len(p.Body), ""))
-		}
+		checkText(&errs, name, titlePath, p.Title, 60, textRequiredTrimmed)
+		checkMaxItems(&errs, name, fmt.Sprintf("pillars[%d].body", i), 5, len(p.Body), "")
 		for j, b := range p.Body {
 			bulletPath := fmt.Sprintf("pillars[%d].body[%d]", i, j)
-			if b == "" {
-				errs = append(errs, errRequired(name, bulletPath))
-			} else if runeLen(b) > 120 {
-				errs = append(errs, errMaxLength(name, bulletPath, 120, runeLen(b)))
-			}
+			checkText(&errs, name, bulletPath, b, 120, textRequired)
 		}
 	}
 
-	if len(vals.RoofBadges) > 3 {
-		errs = append(errs, errMaxItems(name, "roof_badges", 3, len(vals.RoofBadges), ""))
-	}
+	checkMaxItems(&errs, name, "roof_badges", 3, len(vals.RoofBadges), "")
 	for i, badge := range vals.RoofBadges {
 		path := fmt.Sprintf("roof_badges[%d]", i)
-		if badge == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(badge) > 24 {
-			errs = append(errs, errMaxLength(name, path, 24, runeLen(badge)))
-		}
+		checkText(&errs, name, path, badge, 24, textRequired)
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, vals.cells().total, ""); coErr != nil {

@@ -222,23 +222,11 @@ func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) 
 
 	checkItemRange(&errs, name, "items", len(vals.Items), metricListMinItems, metricListMaxItems, "(hint: use stat-hero for one number or kpi-2up for two)", "(hint: keep the strongest 7 or split across two slides)")
 	for i, it := range vals.Items {
-		for _, f := range []struct {
-			field, text string
-			max         int
-			required    bool
-		}{
+		checkTextFields(&errs, name, "items", i, []textField{
 			{"value", it.Value, metricListValueMax, true},
 			{"label", it.Label, metricListLabelMax, true},
 			{"detail", it.Detail, metricListDetailMax, false},
-		} {
-			path := fmt.Sprintf("items[%d].%s", i, f.field)
-			switch {
-			case f.required && strings.TrimSpace(f.text) == "":
-				errs = append(errs, errRequired(name, path))
-			case runeLen(f.text) > f.max:
-				errs = append(errs, errMaxLength(name, path, f.max, runeLen(f.text)))
-			}
-		}
+		})
 	}
 	errs = append(errs, singleHighlightErrors(name, "item", "items", len(vals.Items),
 		func(i int) bool { return vals.Items[i].Highlight },

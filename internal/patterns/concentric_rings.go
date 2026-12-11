@@ -195,12 +195,7 @@ func (p *concentricRings) Validate(values, overrides any, cellOverrides map[int]
 	}
 
 	n := len(v.Layers)
-	if n < crMinLayers {
-		errs = append(errs, errMinItems(crName, "layers", crMinLayers, n, "(hint: use before-after or comparison-2col for two levels)"))
-	}
-	if n > crMaxLayers {
-		errs = append(errs, errMaxItems(crName, "layers", crMaxLayers, n, "(hint: merge related layers, or use labeled-rows for a longer list)"))
-	}
+	checkItemRange(&errs, crName, "layers", n, crMinLayers, crMaxLayers, "(hint: use before-after or comparison-2col for two levels)", "(hint: merge related layers, or use labeled-rows for a longer list)")
 	for i, l := range v.Layers {
 		path := fmt.Sprintf("layers[%d].label", i)
 		checkText(&errs, crName, path, l.Label, crLabelMax, textRequiredTrimmed)

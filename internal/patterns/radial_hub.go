@@ -248,14 +248,8 @@ func (p *radialHub) Validate(values, overrides any, cellOverrides map[int]any) e
 	}
 	ovr := rhOverrides(overrides)
 
-	if strings.TrimSpace(v.Center.Label) == "" {
-		errs = append(errs, errRequired(rhName, "center.label"))
-	} else if n := runeLen(v.Center.Label); n > rhHubLabelMax {
-		errs = append(errs, errMaxLength(rhName, "center.label", rhHubLabelMax, n))
-	}
-	if n := runeLen(v.Center.Sublabel); n > rhHubSublabelMax {
-		errs = append(errs, errMaxLength(rhName, "center.sublabel", rhHubSublabelMax, n))
-	}
+	checkText(&errs, rhName, "center.label", v.Center.Label, rhHubLabelMax, textRequiredTrimmed)
+	checkText(&errs, rhName, "center.sublabel", v.Center.Sublabel, rhHubSublabelMax, textOptional)
 
 	checkItemRange(&errs, rhName, "spokes", len(v.Spokes), rhMinSpokes, rhMaxSpokes, "(hint: use kpi-3up, icon-row or hero-detail for fewer than 4 items around one idea)", "(hint: group related items, or use card-grid for up to 12 peers)")
 
@@ -288,8 +282,8 @@ func (p *radialHub) Validate(values, overrides any, cellOverrides map[int]any) e
 // true when the satellites carry the labels.
 func rhValidateSpokes(spokes []RadialHubSpoke, inside bool) []error {
 	var errs []error
-	if inside && len(spokes) > rhMaxInsideSpokes {
-		errs = append(errs, errMaxItems(rhName, "spokes", rhMaxInsideSpokes, len(spokes), "(hint: labels inside the satellites hold at most 6 spokes; use overrides.labels outside for 7-8)"))
+	if inside {
+		checkMaxItems(&errs, rhName, "spokes", rhMaxInsideSpokes, len(spokes), "(hint: labels inside the satellites hold at most 6 spokes; use overrides.labels outside for 7-8)")
 	}
 	labelMax := rhLabelMax
 	if inside {
@@ -297,12 +291,7 @@ func rhValidateSpokes(spokes []RadialHubSpoke, inside bool) []error {
 	}
 	for i, s := range spokes {
 		path := fmt.Sprintf("spokes[%d].label", i)
-		switch n := runeLen(s.Label); {
-		case strings.TrimSpace(s.Label) == "":
-			errs = append(errs, errRequired(rhName, path))
-		case n > labelMax:
-			errs = append(errs, errMaxLength(rhName, path, labelMax, n))
-		}
+		checkText(&errs, rhName, path, s.Label, labelMax, textRequiredTrimmed)
 		path = fmt.Sprintf("spokes[%d].description", i)
 		switch n := runeLen(s.Description); {
 		case inside && strings.TrimSpace(s.Description) != "":

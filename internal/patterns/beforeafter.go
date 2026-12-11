@@ -208,9 +208,7 @@ func beforeAfterValidate(v beforeAfterVariant, values, overrides any, cellOverri
 	}{{"before", vals.Before}, {"after", vals.After}} {
 		headerPath, itemsPath := side.key+".header", side.key+".items"
 		checkText(&errs, name, headerPath, side.col.Header, v.headerMax, textRequired)
-		if len(side.col.Items) == 0 {
-			errs = append(errs, errMinItems(name, itemsPath, 1, 0, ""))
-		}
+		checkMinItems(&errs, name, itemsPath, 1, len(side.col.Items), "")
 		checkMaxItems(&errs, name, itemsPath, v.itemsMax, len(side.col.Items), "")
 		for i, item := range side.col.Items {
 			path := fmt.Sprintf("%s[%d]", itemsPath, i)

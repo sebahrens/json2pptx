@@ -474,9 +474,7 @@ func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) er
 	// columns and rows are optional; a stated one must be 1–5.
 	checkNonZeroRange(&errs, name, "columns", vals.Columns, 1, cardGridMaxColumns)
 	checkNonZeroRange(&errs, name, "rows", vals.Rows, 1, cardGridMaxRows)
-	if len(vals.Cells) == 0 {
-		errs = append(errs, errMinItems(name, "cells", 1, 0, ""))
-	}
+	checkMinItems(&errs, name, "cells", 1, len(vals.Cells), "")
 
 	// The grid only has to hold the cards (go-slide-creator-0w4va): fewer
 	// cards than columns × rows leave the last row short. More cards than the

@@ -236,9 +236,7 @@ func (n *numberedStepStrip) Validate(values, overrides any, cellOverrides map[in
 			UseOneOfFix("style", []string{numberedStepStripChevron, numberedStepStripStackedBox, numberedStepStripTOC})))
 	}
 
-	if len(vals.Steps) < 3 {
-		errs = append(errs, errMinItems(name, "steps", 3, len(vals.Steps), ""))
-	}
+	checkMinItems(&errs, name, "steps", 3, len(vals.Steps), "")
 	if len(vals.Steps) > numberedStepStripMaxSteps {
 		errs = append(errs, errMaxItems(name, "steps", numberedStepStripMaxSteps, len(vals.Steps), "(hint: split across two slides or use agenda for a longer list)"))
 	} else if vals.Style == numberedStepStripChevron && len(vals.Steps) > numberedStepStripMaxChevronSteps {
@@ -265,17 +263,9 @@ func validateNumberedStep(name, style string, i int, step NumberedStepStripStep)
 			"recommended is supported only by stacked-box style", nil))
 	}
 	labelPath := fmt.Sprintf("steps[%d].label", i)
-	if strings.TrimSpace(step.Label) == "" {
-		errs = append(errs, errRequired(name, labelPath))
-	} else if runeLen(step.Label) > 60 {
-		errs = append(errs, errMaxLength(name, labelPath, 60, runeLen(step.Label)))
-	}
-	if runeLen(step.Body) > 180 {
-		errs = append(errs, errMaxLength(name, fmt.Sprintf("steps[%d].body", i), 180, runeLen(step.Body)))
-	}
-	if runeLen(step.Number) > 6 {
-		errs = append(errs, errMaxLength(name, fmt.Sprintf("steps[%d].number", i), 6, runeLen(step.Number)))
-	}
+	checkText(&errs, name, labelPath, step.Label, 60, textRequiredTrimmed)
+	checkText(&errs, name, fmt.Sprintf("steps[%d].body", i), step.Body, 180, textOptional)
+	checkText(&errs, name, fmt.Sprintf("steps[%d].number", i), step.Number, 6, textOptional)
 	if step.Icon != nil && !step.Icon.IsEmpty() {
 		iconPath := fmt.Sprintf("steps[%d].icon", i)
 		if style == numberedStepStripChevron {

@@ -277,11 +277,7 @@ func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) e
 		}
 	}
 
-	if n := len(v.Phases); n < cycleRingMinPhases {
-		errs = append(errs, errMinItems(name, "phases", cycleRingMinPhases, n, "(hint: cycle-nodes holds a 3-phase cycle; use process-flow when the steps do not loop back)"))
-	} else if n > cycleRingMaxPhases {
-		errs = append(errs, errMaxItems(name, "phases", cycleRingMaxPhases, n, "(hint: merge related phases, split the cycle across two slides, or use cycle-figure-eight for two coupled loops)"))
-	}
+	checkItemRange(&errs, name, "phases", len(v.Phases), cycleRingMinPhases, cycleRingMaxPhases, "(hint: cycle-nodes holds a 3-phase cycle; use process-flow when the steps do not loop back)", "(hint: merge related phases, split the cycle across two slides, or use cycle-figure-eight for two coupled loops)")
 	for i, ph := range v.Phases {
 		path := fmt.Sprintf("phases[%d].label", i)
 		checkText(&errs, name, path, ph.Label, cycleRingLabelMax, textRequiredTrimmed)

@@ -580,9 +580,7 @@ func thValidateOptions(v *TableHighlightValues) []error {
 	for i, o := range v.Options {
 		path := fmt.Sprintf("options[%d]", i)
 		checkText(&errs, thName, path+".name", o.Name, thNameMax, textRequiredTrimmed)
-		if limit := TableHighlightDetailLimit(len(v.Options), len(v.Criteria)); runeLen(o.Detail) > limit {
-			errs = append(errs, errMaxLength(thName, path+".detail", limit, runeLen(o.Detail)))
-		}
+		checkText(&errs, thName, path+".detail", o.Detail, TableHighlightDetailLimit(len(v.Options), len(v.Criteria)), textOptional)
 		if len(o.Scores) != len(v.Criteria) {
 			errs = append(errs, errCountMismatch(thName, path+".scores", len(v.Criteria), len(o.Scores), "(one score per criterion)"))
 			continue
@@ -610,16 +608,14 @@ func thValidateScores(v *TableHighlightValues, path string, scores []TableHighli
 
 func thValidateExtras(v *TableHighlightValues) []error {
 	var errs []error
-	if v.HighlightRow != nil && (*v.HighlightRow < 0 || *v.HighlightRow >= len(v.Options)) {
-		errs = append(errs, errOutOfRange(thName, "highlight_row", 0, len(v.Options)-1, *v.HighlightRow))
+	if v.HighlightRow != nil {
+		checkRange(&errs, thName, "highlight_row", *v.HighlightRow, 0, len(v.Options)-1)
 	}
 	for i, row := range v.HighlightRows {
-		if row < 0 || row >= len(v.Options) {
-			errs = append(errs, errOutOfRange(thName, fmt.Sprintf("highlight_rows[%d]", i), 0, len(v.Options)-1, row))
-		}
+		checkRange(&errs, thName, fmt.Sprintf("highlight_rows[%d]", i), row, 0, len(v.Options)-1)
 	}
-	if v.HighlightCol != nil && (*v.HighlightCol < 0 || *v.HighlightCol >= len(v.Criteria)) {
-		errs = append(errs, errOutOfRange(thName, "highlight_col", 0, len(v.Criteria)-1, *v.HighlightCol))
+	if v.HighlightCol != nil {
+		checkRange(&errs, thName, "highlight_col", *v.HighlightCol, 0, len(v.Criteria)-1)
 	}
 	checkText(&errs, thName, "highlight_label", v.HighlightLabel, thLabelMax, textOptional)
 	checkText(&errs, thName, "corner_label", v.CornerLabel, thLabelMax, textOptional)

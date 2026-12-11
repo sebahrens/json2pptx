@@ -165,9 +165,7 @@ func (k *kpiInline) Validate(values, overrides any, cellOverrides map[int]any) e
 		checkText(&errs, name, bigPath, cell.Big, kpiInlineBigMaxChars, textRequired)
 		smallPath := fmt.Sprintf("values[%d].small", i)
 		checkText(&errs, name, smallPath, cell.Small, 40, textRequired)
-		if subLength := runeLen(cell.Sub); subLength > kpiSubMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("values[%d].sub", i), kpiSubMaxChars, subLength))
-		}
+		checkText(&errs, name, fmt.Sprintf("values[%d].sub", i), cell.Sub, kpiSubMaxChars, textOptional)
 		if cell.Comparator != "" {
 			// The compact bar is height-capped: a comparator line would push
 			// every caption below the readable floor.

@@ -225,23 +225,11 @@ func (l *labeledRows) Validate(values, overrides any, cellOverrides map[int]any)
 
 	checkItemRange(&errs, name, "rows", len(vals.Rows), labeledRowsMinRows, labeledRowsMaxRows, "(hint: use pull-quote or stat-hero for a single message)", "(hint: merge rows or split across two slides)")
 	for i, r := range vals.Rows {
-		for _, f := range []struct {
-			field, text string
-			max         int
-			required    bool
-		}{
+		checkTextFields(&errs, name, "rows", i, []textField{
 			{"label", r.Label, labeledRowsLabelMax, true},
 			{"sublabel", r.Sublabel, labeledRowsSublabelMax, false},
 			{"body", r.Body, labeledRowsBodyMax, true},
-		} {
-			path := fmt.Sprintf("rows[%d].%s", i, f.field)
-			switch {
-			case f.required && strings.TrimSpace(f.text) == "":
-				errs = append(errs, errRequired(name, path))
-			case runeLen(f.text) > f.max:
-				errs = append(errs, errMaxLength(name, path, f.max, runeLen(f.text)))
-			}
-		}
+		})
 	}
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Rows), "(index = row)"); coErr != nil {
 		errs = append(errs, coErr)

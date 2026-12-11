@@ -219,23 +219,11 @@ func (n *nextSteps) Validate(values, overrides any, cellOverrides map[int]any) e
 	}
 	checkItemRange(&errs, name, "actions", len(vals.Actions), nextStepsMinActions, nextStepsMaxActions, "(hint: a single action belongs in the takeaway of the previous slide)", "(hint: keep the six that need an owner now; move the rest to an appendix roadmap)")
 	for i, a := range vals.Actions {
-		for _, f := range []struct {
-			field, text string
-			max         int
-			required    bool
-		}{
+		checkTextFields(&errs, name, "actions", i, []textField{
 			{"action", a.Action, nextStepsActionMax, true},
 			{"owner", a.Owner, nextStepsOwnerMax, false},
 			{"date", a.Date, nextStepsDateMax, false},
-		} {
-			path := fmt.Sprintf("actions[%d].%s", i, f.field)
-			switch {
-			case f.required && strings.TrimSpace(f.text) == "":
-				errs = append(errs, errRequired(name, path))
-			case runeLen(f.text) > f.max:
-				errs = append(errs, errMaxLength(name, path, f.max, runeLen(f.text)))
-			}
-		}
+		})
 	}
 	checkMaxItems(&errs, name, "decisions", nextStepsMaxDecisions, len(vals.Decisions), "(hint: ask for the decisions that block the first action)")
 	for i, d := range vals.Decisions {

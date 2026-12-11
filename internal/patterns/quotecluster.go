@@ -247,14 +247,8 @@ func (q *quoteCluster) Validate(values, overrides any, cellOverrides map[int]any
 		func(i int) bool { return v.Quotes[i].Highlight },
 		func(i int) string { return fmt.Sprintf("quotes[%d].highlight", i) })...)
 
-	if len(v.Quotes) < quoteClusterMinQuotes {
-		errs = append(errs, errMinItems(name, "quotes", quoteClusterMinQuotes, len(v.Quotes),
-			"(hint: use `pull-quote` for a single quote)"))
-	}
-	if len(v.Quotes) > quoteClusterMaxQuotes {
-		errs = append(errs, errMaxItems(name, "quotes", quoteClusterMaxQuotes, len(v.Quotes),
-			"(hint: split the quotes across two slides)"))
-	}
+	checkItemRange(&errs, name, "quotes", len(v.Quotes), quoteClusterMinQuotes, quoteClusterMaxQuotes,
+		"(hint: use `pull-quote` for a single quote)", "(hint: split the quotes across two slides)")
 
 	for i, qt := range v.Quotes {
 		textPath := fmt.Sprintf("quotes[%d].text", i)

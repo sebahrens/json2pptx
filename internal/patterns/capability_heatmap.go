@@ -261,8 +261,8 @@ func (p *capabilityHeatmap) Validate(values, overrides any, cellOverrides map[in
 		totalCells += len(col.Cells)
 		for j, cell := range col.Cells {
 			errs = appendRequiredMax(errs, chmName, fmt.Sprintf("%s[%d].text", cellsPath, j), cell.Text, chmCellMax, true)
-			if len(vals.Tiers) > 0 && (cell.Tier < 0 || cell.Tier >= len(vals.Tiers)) {
-				errs = append(errs, errOutOfRange(chmName, fmt.Sprintf("%s[%d].tier", cellsPath, j), 0, len(vals.Tiers)-1, cell.Tier))
+			if len(vals.Tiers) > 0 {
+				checkRange(&errs, chmName, fmt.Sprintf("%s[%d].tier", cellsPath, j), cell.Tier, 0, len(vals.Tiers)-1)
 			}
 		}
 	}

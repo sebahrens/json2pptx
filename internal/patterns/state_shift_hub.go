@@ -211,25 +211,13 @@ func (s *stateShiftHub) Validate(values, overrides any, cellOverrides map[int]an
 
 	checkItemRange(&errs, name, "pairs", len(v.Pairs), sshMinPairs, sshMaxPairs, "(hint: use before-after for a single today/future contrast)", "(hint: merge related stages or split the shift across two slides)")
 	for i, p := range v.Pairs {
-		for _, f := range []struct {
-			field, val string
-			max        int
-			required   bool
-		}{
+		checkTextFields(&errs, name, "pairs", i, []textField{
 			{"before", p.Before, sshBodyMax, true},
 			{"after", p.After, sshBodyMax, true},
 			{"title", p.Title, sshTitleMax, false},
 			{"before_title", p.BeforeTitle, sshTitleMax, false},
 			{"after_title", p.AfterTitle, sshTitleMax, false},
-		} {
-			path := fmt.Sprintf("pairs[%d].%s", i, f.field)
-			switch {
-			case f.required && strings.TrimSpace(f.val) == "":
-				errs = append(errs, errRequired(name, path))
-			case runeLen(f.val) > f.max:
-				errs = append(errs, errMaxLength(name, path, f.max, runeLen(f.val)))
-			}
-		}
+		})
 	}
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,

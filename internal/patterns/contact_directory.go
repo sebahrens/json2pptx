@@ -222,8 +222,8 @@ func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int
 		ovr, ok := overrides.(*ContactDirectoryOverrides)
 		if !ok {
 			errs = append(errs, fmt.Errorf("contact-directory: overrides must be *ContactDirectoryOverrides, got %T", overrides))
-		} else if ovr.Columns != 0 && (ovr.Columns < cdMinColumns || ovr.Columns > cdMaxColumns) {
-			errs = append(errs, errOutOfRange(name, "overrides.columns", cdMinColumns, cdMaxColumns, ovr.Columns))
+		} else {
+			checkNonZeroRange(&errs, name, "overrides.columns", ovr.Columns, cdMinColumns, cdMaxColumns)
 		}
 	}
 
@@ -232,9 +232,7 @@ func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int
 	for g, grp := range v.Groups {
 		gp := fmt.Sprintf("groups[%d]", g)
 		checkText(&errs, name, gp+".name", grp.Name, cdGroupNameMax, textRequiredTrimmed)
-		if len(grp.People) == 0 {
-			errs = append(errs, errMinItems(name, gp+".people", 1, 0, "(hint: drop an empty group)"))
-		}
+		checkMinItems(&errs, name, gp+".people", 1, len(grp.People), "(hint: drop an empty group)")
 		total += len(grp.People)
 		for p, person := range grp.People {
 			pp := fmt.Sprintf("%s.people[%d]", gp, p)
@@ -243,9 +241,7 @@ func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int
 			errs = append(errs, validatePatternPhoto(name, pp+".photo", person.Photo, cdPhotoAltMax)...)
 		}
 	}
-	if total > cdMaxPeople {
-		errs = append(errs, errMaxItems(name, "groups[].people", cdMaxPeople, total, "(hint: split the directory across two slides — each holds up to 24 people)"))
-	}
+	checkMaxItems(&errs, name, "groups[].people", cdMaxPeople, total, "(hint: split the directory across two slides — each holds up to 24 people)")
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,
 			"contact-directory: cell_overrides are not supported (use overrides)", RemoveFieldFix("cell_overrides")))

@@ -285,8 +285,8 @@ func (b *bmcCanvas) Validate(values, overrides any, cellOverrides map[int]any) e
 			bulletPath := fmt.Sprintf("%s.bullets[%d]", c.cellName, i)
 			if bullet == "" {
 				errs = append(errs, errEmptyValue(name, bulletPath))
-			} else if runeLen(bullet) > 200 {
-				errs = append(errs, errMaxLength(name, bulletPath, 200, runeLen(bullet)))
+			} else {
+				checkText(&errs, name, bulletPath, bullet, 200, textOptional)
 			}
 		}
 	}

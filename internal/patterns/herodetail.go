@@ -259,17 +259,12 @@ func (hd *heroDetail) Validate(values, overrides any, cellOverrides map[int]any)
 	checkText(&errs, name, "hero.context", v.Hero.Context, 120, textOptional)
 
 	// Details validation
-	if len(v.Details) < 2 || len(v.Details) > 4 {
-		errs = append(errs, errOutOfRange(name, "details count", 2, 4, len(v.Details)))
-	}
+	checkRange(&errs, name, "details count", len(v.Details), 2, 4)
 
 	for i, d := range v.Details {
 		titlePath := fmt.Sprintf("details[%d].title", i)
 		checkText(&errs, name, titlePath, d.Title, 60, textRequired)
-		if d.Body != "" && runeLen(d.Body) > 200 {
-			bodyPath := fmt.Sprintf("details[%d].body", i)
-			errs = append(errs, errMaxLength(name, bodyPath, 200, runeLen(d.Body)))
-		}
+		checkText(&errs, name, fmt.Sprintf("details[%d].body", i), d.Body, 200, textOptional)
 		if d.Icon != nil {
 			iconPath := fmt.Sprintf("details[%d].icon", i)
 			errs = append(errs, validateIconRef(name, iconPath, *d.Icon)...)

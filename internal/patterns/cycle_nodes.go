@@ -263,12 +263,7 @@ func (c *cycleNodes) Validate(values, overrides any, cellOverrides map[int]any) 
 
 	n := len(v.Steps)
 	if v.Center != nil {
-		switch l := runeLen(v.Center.Label); {
-		case strings.TrimSpace(v.Center.Label) == "":
-			errs = append(errs, errRequired(name, "center.label"))
-		case l > cycleNodesCenterMax:
-			errs = append(errs, errMaxLength(name, "center.label", cycleNodesCenterMax, l))
-		}
+		checkText(&errs, name, "center.label", v.Center.Label, cycleNodesCenterMax, textRequiredTrimmed)
 	}
 	if v.Highlight < 0 || (n >= ringMinItems && v.Highlight > n) {
 		errs = append(errs, newValidationError(name, "highlight", ErrCodeInvalidShape,
@@ -309,12 +304,7 @@ func validateCycleNodesSteps(steps []CycleNodesStep, inside bool) []error {
 	const name = cycleNodesName
 	var errs []error
 	n := len(steps)
-	if n < ringMinItems {
-		errs = append(errs, errMinItems(name, "steps", ringMinItems, n, "(hint: a loop needs at least 3 steps; use before-after or comparison-2col for two states)"))
-	}
-	if n > ringMaxItems {
-		errs = append(errs, errMaxItems(name, "steps", ringMaxItems, n, "(hint: merge related steps, or use numbered-step-strip / process-flow for a long sequence)"))
-	}
+	checkItemRange(&errs, name, "steps", n, ringMinItems, ringMaxItems, "(hint: a loop needs at least 3 steps; use before-after or comparison-2col for two states)", "(hint: merge related steps, or use numbered-step-strip / process-flow for a long sequence)")
 	if inside && n > cycleNodesInsideMaxSteps {
 		errs = append(errs, newValidationError(name, "overrides.labels", ErrCodeInvalidShape,
 			fmt.Sprintf("cycle-nodes: labels \"inside\" holds at most %d steps (got %d): the nodes of a larger ring are too small for a label — use labels \"outside\"", cycleNodesInsideMaxSteps, n),

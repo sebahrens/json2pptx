@@ -200,9 +200,7 @@ func (ir *iconRow) Validate(values, overrides any, cellOverrides map[int]any) er
 		}
 		captionPath := fmt.Sprintf("values[%d].caption", i)
 		checkText(&errs, name, captionPath, item.Caption, 60, textRequired)
-		if n := runeLen(item.Description); n > iconRowDescriptionMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("values[%d].description", i), iconRowDescriptionMax, n))
-		}
+		checkText(&errs, name, fmt.Sprintf("values[%d].description", i), item.Description, iconRowDescriptionMax, textOptional)
 		if item.Secondary != nil {
 			errs = append(errs, validateSecondaryChart(name, fmt.Sprintf("values[%d].secondary", i), item.Secondary)...)
 		}

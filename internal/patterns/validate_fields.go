@@ -1,6 +1,30 @@
 package patterns
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
+
+// textField is one named text field of a list item for checkTextFields.
+type textField struct {
+	Field    string
+	Text     string
+	Max      int
+	Required bool
+}
+
+// checkTextFields checks the text fields of item i of the list at listPath
+// (paths read "<listPath>[i].<field>"). A required field is checked with
+// textRequiredTrimmed, an optional one only for length.
+func checkTextFields(errs *[]error, name, listPath string, i int, fields []textField) {
+	for _, f := range fields {
+		rule := textOptional
+		if f.Required {
+			rule = textRequiredTrimmed
+		}
+		checkText(errs, name, fmt.Sprintf("%s[%d].%s", listPath, i, f.Field), f.Text, f.Max, rule)
+	}
+}
 
 // Field-validation helpers (go-slide-creator-mqez3). Each appends exactly the
 // error the hand-written idiom it replaces appended, built by the same
