@@ -25,7 +25,7 @@ func TestSemanticFlatRangeLocatesOneOfMultipleRegionCharts(t *testing.T) {
 func assertSemanticScaleResponse(t *testing.T, spec map[string]any, wantPath string) {
 	t.Helper()
 	before, _ := json.Marshal(spec)
-	verdict := deckSpecVerdicts(t, semanticTestConfig(t), map[string]any{"spec": spec})
+	verdict := deckSpecVerdicts(t, newTestMC(t), map[string]any{"spec": spec})
 	for name, structured := range map[string]any{"validate": verdict.ValidateStructured, "render": verdict.RenderStructured} {
 		t.Run(name, func(t *testing.T) {
 			var root any
