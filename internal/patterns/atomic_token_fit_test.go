@@ -93,10 +93,7 @@ func TestProcessGrid2RowLabelsNeverBreakMidWord(t *testing.T) {
 		if fit.sizePt < 12 {
 			t.Errorf("font %q: label shrank to %.0fpt", ctx.Theme.BodyFont, fit.sizePt)
 		}
-		grid, err := p.Expand(ctx, vals, tinted, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, vals, tinted)
 		var cols []float64
 		if err := json.Unmarshal(grid.Columns, &cols); err != nil {
 			t.Fatal(err)
