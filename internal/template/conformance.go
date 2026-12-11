@@ -61,6 +61,39 @@ func (r *ConformanceReport) WarnCount() int {
 	return n
 }
 
+// ApplyAllow drops every WARN check the allow list names and returns how many
+// it dropped. An entry matches a check by its exact name or as a prefix of it
+// (so "Mandatory layout" covers every per-role variant), case-insensitively.
+// FAIL checks are never suppressed, so an allow entry cannot hide a real
+// failure that shares a check name with a waived warning.
+func (r *ConformanceReport) ApplyAllow(allow []string) int {
+	if len(allow) == 0 {
+		return 0
+	}
+	kept := r.Checks[:0:0]
+	dropped := 0
+	for _, c := range r.Checks {
+		if c.Status == ConformanceStatusWarn && conformanceAllowed(c.Check, allow) {
+			dropped++
+			continue
+		}
+		kept = append(kept, c)
+	}
+	r.Checks = kept
+	return dropped
+}
+
+func conformanceAllowed(check string, allow []string) bool {
+	lc := strings.ToLower(check)
+	for _, a := range allow {
+		a = strings.ToLower(strings.TrimSpace(a))
+		if a != "" && strings.HasPrefix(lc, a) {
+			return true
+		}
+	}
+	return false
+}
+
 // MandatoryLayout describes the requirements for one of the mandatory layout
 // roles every template must provide.
 type MandatoryLayout struct {

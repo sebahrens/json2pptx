@@ -292,7 +292,11 @@ Run the conformance checker against any template:
 ```bash
 json2pptx template-check <template.pptx>
 json2pptx template-check --json <template.pptx>   # machine-readable output
+json2pptx template-check --strict <template.pptx> # WARNs also exit non-zero
+json2pptx template-check --allow "Mandatory layout" <template.pptx>  # suppress WARNs by check-name prefix
 ```
+
+`--allow <check>` (repeatable, also on `validate-template`) drops WARN checks whose `check` name equals or starts with the given text (case-insensitive); a FAIL is never suppressed, so waiving a warning cannot hide an unrelated failure. The corpus allow-list (`internal/template/testdata/conformance_allowlist.json`) is per check the same way: each entry names the exact `checks` it waives and every other FAIL or WARN on that template still fails the corpus test.
 
 The checker verifies:
 1. All 7 mandatory layouts are present (by name, tag, **or canonical-role classification**); Title Slide and One Content must additionally resolve as `layout_id` `title` / `content` (see Mandatory Layouts notes)
@@ -315,7 +319,7 @@ The checker verifies:
 18. **Content title geometry consistent** — the title placeholder of every One Content, Two Content and Blank + Title layout must match the first One Content layout's title in x, y, width, height (±0.1in) and vertical anchor (WARN). A deck mixes bullet slides, side-by-side slides and pattern canvases; differing title boxes make the headline jump from slide to slide.
 
 Exit codes:
-- **0**: All checks pass (WARN findings do not fail the check)
+- **0**: All checks pass (WARN findings do not fail the check unless `--strict` is given)
 - **1**: One or more mandatory checks failed
 
 ### Known Exceptions
@@ -375,7 +379,11 @@ two fold in every `template-check` FAIL and every error-severity profile diagnos
 `validate-template` likewise folds every `template-check` FAIL into its findings
 as an error-severity `TPL.TEMPLATE_ERROR` (message prefixed `template-check FAIL:`),
 so `valid` is `false` and the command exits non-zero for a template that cannot
-generate; `valid` no longer reflects only the optional metadata JSON.
+generate; `valid` no longer reflects only the optional metadata JSON. Every WARN
+is folded in too, as a warning-severity `TPL.TEMPLATE_ERROR` (prefix
+`template-check WARN:`), so its warning count matches `template-check`;
+`validate-template --strict` sets `valid` to `false` and exits non-zero while any
+unsuppressed conformance WARN remains (`--allow` suppresses as above).
 
 Run the gate locally before opening a template PR:
 

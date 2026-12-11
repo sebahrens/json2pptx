@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -292,5 +293,33 @@ func TestBuildTemplateFindings_CleanTemplate(t *testing.T) {
 	}
 	if env.Summary != "no issues" {
 		t.Errorf("summary = %q, want \"no issues\"", env.Summary)
+	}
+}
+
+func TestConformanceDiagnostics_FoldsWarnsAndAllowKeepsFails(t *testing.T) {
+	report := &template.ConformanceReport{Checks: []template.ConformanceCheck{
+		{Category: "layout", Check: "No conflicting structural tags", Status: template.ConformanceStatusWarn, Detail: "x"},
+		{Category: "layout", Check: "No conflicting structural tags", Status: template.ConformanceStatusFail, Detail: "real failure"},
+		{Category: "geometry", Check: "Text placeholders do not overlap", Status: template.ConformanceStatusWarn},
+		{Category: "slide", Check: "ok", Status: template.ConformanceStatusPass},
+	}}
+	var errs, warns int
+	for _, d := range conformanceDiagnostics(report) {
+		switch d.Severity {
+		case diagnostics.SeverityError:
+			errs++
+		case diagnostics.SeverityWarning:
+			warns++
+		}
+	}
+	if errs != 1 || warns != 2 {
+		t.Fatalf("want 1 error + 2 warnings, got %d + %d", errs, warns)
+	}
+
+	if n := report.ApplyAllow([]string{"no conflicting"}); n != 1 {
+		t.Fatalf("ApplyAllow dropped %d, want 1 WARN", n)
+	}
+	if report.FailCount() != 1 || report.WarnCount() != 1 {
+		t.Fatalf("allow must keep the same-named FAIL and the unrelated WARN: fail=%d warn=%d", report.FailCount(), report.WarnCount())
 	}
 }

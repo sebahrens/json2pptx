@@ -87,6 +87,11 @@ func runValidateTemplate() error {
 	strict := fs.Bool("strict", false, "fail on warnings, not just errors")
 	jsonOutput := fs.Bool("json", false, "output as JSON")
 	verbose := fs.Bool("verbose", false, "show placeholder details")
+	var allow []string
+	fs.Func("allow", "suppress conformance WARN checks whose name starts with this text (repeatable; FAILs are never suppressed)", func(v string) error {
+		allow = append(allow, v)
+		return nil
+	})
 	fs.Usage = cliDefaultUsage(fs, "validate-template [options] <template.pptx>",
 		"Check that a template has the layouts and theme the engine needs.")
 
@@ -96,7 +101,7 @@ func runValidateTemplate() error {
 
 	args := fs.Args()
 	if len(args) != 1 {
-		return fmt.Errorf("usage: json2pptx validate-template [--strict] [--json] [--verbose] <template.pptx>")
+		return fmt.Errorf("usage: json2pptx validate-template [--strict] [--allow <check>] [--json] [--verbose] <template.pptx>")
 	}
 	templatePath := args[0]
 
@@ -131,8 +136,12 @@ func runValidateTemplate() error {
 	if err != nil {
 		return fmt.Errorf("failed to check template conformance: %w", err)
 	}
-	conformanceDiags := conformanceFailDiagnostics(conformance)
-	valid := validationResult.Valid && len(conformanceDiags) == 0
+	conformance.ApplyAllow(allow)
+	conformanceDiags := conformanceDiagnostics(conformance)
+	valid := validationResult.Valid && conformance.FailCount() == 0
+	if *strict && conformance.WarnCount() > 0 {
+		valid = false
+	}
 
 	// Build result
 	result := validateTemplateResult{
@@ -238,21 +247,27 @@ func buildLayoutsOutput(layouts []types.LayoutMetadata, verbose bool) []validate
 	return out
 }
 
-// conformanceFailDiagnostics converts every template-check FAIL into an
-// error-severity TEMPLATE_ERROR diagnostic.
-func conformanceFailDiagnostics(report *template.ConformanceReport) []diagnostics.Diagnostic {
+// conformanceDiagnostics converts every template-check FAIL into an
+// error-severity and every WARN into a warning-severity TEMPLATE_ERROR
+// diagnostic, so validate-template and template-check report the same set.
+func conformanceDiagnostics(report *template.ConformanceReport) []diagnostics.Diagnostic {
 	var ds []diagnostics.Diagnostic
 	for _, c := range report.Checks {
-		if c.Status != template.ConformanceStatusFail {
+		sev, label := diagnostics.SeverityError, "FAIL"
+		switch c.Status {
+		case template.ConformanceStatusFail:
+		case template.ConformanceStatusWarn:
+			sev, label = diagnostics.SeverityWarning, "WARN"
+		default:
 			continue
 		}
-		msg := "template-check FAIL: " + c.Check
+		msg := "template-check " + label + ": " + c.Check
 		if c.Detail != "" {
 			msg += " — " + c.Detail
 		}
 		ds = append(ds, diagnostics.Diagnostic{
 			Code:     diagnostics.CodeTemplateError,
-			Severity: diagnostics.SeverityError,
+			Severity: sev,
 			Message:  msg,
 			Details:  map[string]any{"category": c.Category, "check": c.Check},
 		})
