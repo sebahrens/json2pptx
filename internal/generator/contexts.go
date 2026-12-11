@@ -81,29 +81,20 @@ type tableInsert struct {
 
 // panelShapeInsert tracks a native panel shape group that replaces a placeholder shape.
 type panelShapeInsert struct {
-	fallbackLabel     string
-	placeholderIdx    int               // Shape index to remove
-	bounds            types.BoundingBox // Placeholder EMU bounds
-	panels            []nativePanelData // Parsed panel data
-	groupXML          string            // Populated during finalizePanelGroupXML()
-	altText           string            // Alt text for the group's cNvPr descr (from the DiagramSpec)
-	contentPath       string            // Authored JSON path of the diagram (/slides/N/content/J/diagram_value)
-	diagramType       string            // DiagramSpec.Type the group draws
-	swotMode          bool              // True for SWOT 2x2 grid layout (vs column panels)
-	pestelMode        bool              // True for PESTEL 3x2 grid layout
-	nineBoxMode       bool              // True for Nine Box Talent 3x3 grid layout
-	nineBoxTints      []taxonomyTint    // Semantic score-band fills for Nine Box Talent
-	rowsMode          bool              // True for horizontal rows layout
-	statCardsMode     bool              // True for stat_cards grid layout
-	stylishPanelsMode bool              // True for stylish_panels layout
-	valueChainMode    bool              // True for Value Chain diagram layout
-	valueChainMeta    valueChainMeta    // Metadata for value chain layout (primary/support counts, margin)
-	kpiDashboardMode  bool              // True for KPI Dashboard grid layout
-	portersFiveMode   bool              // True for Porter's Five Forces cross layout
+	fallbackLabel  string
+	placeholderIdx int               // Shape index to remove
+	bounds         types.BoundingBox // Placeholder EMU bounds
+	panels         []nativePanelData // Parsed panel data
+	groupXML       string            // Populated during finalizePanelGroupXML()
+	altText        string            // Alt text for the group's cNvPr descr (from the DiagramSpec)
+	contentPath    string            // Authored JSON path of the diagram (/slides/N/content/J/diagram_value)
+	diagramType    string            // DiagramSpec.Type the group draws
+	kind           nativeKind        // Which native diagram the group is (zero: column panels)
+	nineBoxTints   []taxonomyTint    // Semantic score-band fills for Nine Box Talent
+	valueChainMeta valueChainMeta    // Metadata for value chain layout (primary/support counts, margin)
 	// fitBudget is what the diagram's region holds at the authored size,
 	// measured only for a layout that had to shrink its text; nil otherwise.
 	fitBudget *nativeFitBudget
-	bmcMode   bool // True for Business Model Canvas 9-box layout
 	// taxonomyTints are the per-cell fills for a taxonomy framework (SWOT /
 	// PESTEL / BMC), resolved at registration where the diagram spec — and so
 	// any authored style.colors — is still in hand (go-slide-creator-w0kj).
@@ -112,12 +103,8 @@ type panelShapeInsert struct {
 	// take their surface from nativeSurface (panel family, kpi_dashboard,
 	// value_chain); empty means the neutral default (go-slide-creator-amtkg).
 	authoredTints    []taxonomyTint
-	processFlowMode  bool             // True for Process Flow diagram layout
 	processFlowMeta  processFlowMeta  // Metadata for process flow layout
-	heatmapMode      bool             // True for Heatmap NxM grid layout
 	heatmapMeta      heatmapMeta      // Metadata for heatmap layout (rows, cols)
-	pyramidMode      bool             // True for Pyramid stacked trapezoid layout
-	houseDiagramMode bool             // True for House Diagram (roof/pillars/foundation) layout
 	houseDiagramMeta houseDiagramMeta // Metadata for house diagram layout (floor structure)
 }
 

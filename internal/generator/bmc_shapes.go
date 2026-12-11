@@ -393,24 +393,19 @@ func generateBMCGroupXML(panels []nativePanelData, bounds types.BoundingBox, sha
 	bmcApplyPeerSize(texts, rects, bmcPeerSize(texts, rects))
 	var children [][]byte
 	for i, b := range all[:len(bodies)] {
-		children = append(children, headers[i], []byte(generateBMCBodyShapeXML(b.name, b.rect, b.id, b.tint, b.text)))
+		children = append(children, headers[i], []byte(nativeCardShapeXML(b.name, b.rect, b.id, b.tint, b.text)))
 	}
 	for _, b := range all[len(bodies):] {
-		children = append(children, []byte(generateBMCBodyShapeXML(b.name, b.rect, b.id, nil, b.text)))
+		children = append(children, []byte(nativeCardShapeXML(b.name, b.rect, b.id, nil, b.text)))
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generateBMCGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Business Model Canvas",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generateBMCGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // bmcPeerSizeStep is the step the shared body size comes down in (hundredths
@@ -485,37 +480,16 @@ func bmcApplyPeerSize(texts []*pptx.TextBody, _ []pptx.RectEmu, size int) {
 
 // generateBMCCellHeaderXML produces the header shape of a BMC cell.
 func generateBMCCellHeaderXML(title string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint) string {
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	text := nativeHeaderText(title, bmcHeaderFontSize, pptx.ShapeTextInsets(), tint)
+	return nativeShapeXML("generateBMCCellHeaderXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "BMC " + title,
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
 		Geometry: nativeSurfaceGeometry,
 		Fill:     tint.fill(),
 		Line:     pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()},
-		Text: &pptx.TextBody{
-			Wrap:    "square",
-			Anchor:  "ctr",
-			Insets:  pptx.ShapeTextInsets(),
-			AutoFit: "noAutofit",
-			Paragraphs: []pptx.Paragraph{{
-				Align:    nativeHeaderAlign,
-				NoBullet: true,
-				Runs: []pptx.Run{{
-					Text:     title,
-					Lang:     "en-US",
-					FontSize: bmcHeaderFontSize,
-					Bold:     true,
-					Dirty:    true,
-					Color:    tint.titleFill(),
-				}},
-			}},
-		},
+		Text:     &text,
 	})
-	if err != nil {
-		slog.Warn("generateBMCCellHeaderXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // bmcBulletSpaceAfterAt is the space after a bullet at a body bottom margin of
@@ -525,33 +499,6 @@ func bmcBulletSpaceAfterAt(pad int64) int {
 		return 0
 	}
 	return bmcBulletSpaceAfter
-}
-
-// generateBMCBodyShapeXML produces one text-bearing shape of a section body:
-// the card in the section's tint, or — with no tint — an unfilled text box
-// over it.
-func generateBMCBodyShapeXML(name string, rect pptx.RectEmu, shapeID uint32, tint *taxonomyTint, text pptx.TextBody) string {
-	opts := pptx.ShapeOptions{
-		ID:       shapeID,
-		Name:     name,
-		Bounds:   rect,
-		Geometry: pptx.GeomRect,
-		Fill:     pptx.NoFill(),
-		TxBox:    true,
-		Text:     &text,
-	}
-	if tint != nil {
-		opts.Geometry = nativeSurfaceGeometry
-		opts.Fill = tint.fill()
-		opts.Line = pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()}
-		opts.TxBox = false
-	}
-	b, err := pptx.GenerateShape(opts)
-	if err != nil {
-		slog.Warn("generateBMCBodyShapeXML failed", "name", name, "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // bmcBodyText is the text body of a BMC cell body with a bottom margin of pad.

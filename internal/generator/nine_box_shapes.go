@@ -613,7 +613,7 @@ func generateNineBoxGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 
 			// Label shape: the score band's fill under a bold left-aligned title
 			label := nineBoxLabelText(cell.title, l.pad, tint, env)
-			children = append(children, []byte(generateNineBoxShapeXML(
+			children = append(children, []byte(nativeCardShapeXML(
 				"NineBox "+cell.title, pptx.RectEmu{X: cellX, Y: cellY, CX: l.cellW, CY: l.labelCY}, id(), &tint, label)))
 
 			// Body shape: the same fill, top-aligned names in its first column
@@ -623,10 +623,10 @@ func generateNineBoxGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 			if n > 0 {
 				first = cell.columns[0]
 			}
-			children = append(children, []byte(generateNineBoxShapeXML(
+			children = append(children, []byte(nativeCardShapeXML(
 				"NineBox Body", body, id(), &tint, nineBoxColumnText(first, 0, n, body.CX, l.pad, tint, env))))
 			for j := 1; j < n; j++ {
-				children = append(children, []byte(generateNineBoxShapeXML(
+				children = append(children, []byte(nativeCardShapeXML(
 					"NineBox Names", nativeColumnRect(body, j, n), id(), nil,
 					nineBoxColumnText(cell.columns[j], j, n, body.CX, l.pad, tint, env))))
 			}
@@ -636,17 +636,12 @@ func generateNineBoxGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 	children = append(children, nineBoxAxisShapes(l, bounds, id)...)
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generateNineBoxGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Nine Box Talent",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generateNineBoxGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // nineBoxAxisShapes draws the axes: below the grid the tick labels the author
@@ -704,32 +699,6 @@ func nineBoxAxisShapes(l nineBoxLayout, bounds types.BoundingBox, id func() uint
 	return out
 }
 
-// generateNineBoxShapeXML produces one text-bearing shape of a cell: a card in
-// the cell's tint, or — with no tint — an unfilled text box over one.
-func generateNineBoxShapeXML(name string, rect pptx.RectEmu, shapeID uint32, tint *taxonomyTint, text pptx.TextBody) string {
-	opts := pptx.ShapeOptions{
-		ID:       shapeID,
-		Name:     name,
-		Bounds:   rect,
-		Geometry: pptx.GeomRect,
-		Fill:     pptx.NoFill(),
-		TxBox:    true,
-		Text:     &text,
-	}
-	if tint != nil {
-		opts.Geometry = nativeSurfaceGeometry
-		opts.Fill = tint.fill()
-		opts.Line = pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()}
-		opts.TxBox = false
-	}
-	b, err := pptx.GenerateShape(opts)
-	if err != nil {
-		slog.Warn("generateNineBoxShapeXML failed", "name", name, "error", err)
-		return ""
-	}
-	return string(b)
-}
-
 // generateNineBoxAxisLineXML produces an axis: a straight line with an
 // arrowhead at the end its scale rises toward — the right end of the x-axis,
 // the top of the y-axis.
@@ -766,7 +735,7 @@ func generateNineBoxAxisArrowXML(title string, rect pptx.RectEmu, shapeID uint32
 		name, geom, vert = "Y-Axis", pptx.GeomUpArrow, "vert270"
 		insets = [4]int64{0, pptx.ShapeTextInsetEMU, 0, pptx.ShapeTextInsetEMU}
 	}
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateNineBoxAxisArrowXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     name,
 		Bounds:   rect,
@@ -799,11 +768,6 @@ func generateNineBoxAxisArrowXML(title string, rect pptx.RectEmu, shapeID uint32
 			}},
 		},
 	})
-	if err != nil {
-		slog.Warn("generateNineBoxAxisArrowXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // generateNineBoxAxisLabelXML produces a centred text box for an axis title or
@@ -832,7 +796,7 @@ func generateNineBoxAxisLabelXML(text string, rect pptx.RectEmu, shapeID uint32,
 		body.Vert = "vert270"
 		name = "Y-Axis Label"
 	}
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateNineBoxAxisLabelXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     name,
 		Bounds:   rect,
@@ -841,11 +805,6 @@ func generateNineBoxAxisLabelXML(text string, rect pptx.RectEmu, shapeID uint32,
 		TxBox:    true,
 		Text:     &body,
 	})
-	if err != nil {
-		slog.Warn("generateNineBoxAxisLabelXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // parseNineBoxCells parses cell data from the nine_box_talent diagram data map.

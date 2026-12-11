@@ -281,17 +281,12 @@ func generateHeatmapGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generateHeatmapGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Heatmap",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generateHeatmapGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // heatmapCellFill computes a fill for a heatmap cell.
@@ -435,7 +430,7 @@ func generateHeatmapCellXML(valueText string, x, y, cx, cy int64, shapeID uint32
 		}
 	}
 
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateHeatmapCellXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "Heatmap Cell",
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -444,16 +439,11 @@ func generateHeatmapCellXML(valueText string, x, y, cx, cy int64, shapeID uint32
 		Line:     pptx.Line{Width: 0, Fill: pptx.NoFill()},
 		Text:     text,
 	})
-	if err != nil {
-		slog.Warn("generateHeatmapCellXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // generateHeatmapLabelXML produces a text box shape for a row or column label.
 func generateHeatmapLabelXML(text string, x, y, cx, cy int64, shapeID uint32, fontSize int, align string, bold bool) string {
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateHeatmapLabelXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "Heatmap Label",
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -479,11 +469,6 @@ func generateHeatmapLabelXML(text string, x, y, cx, cy int64, shapeID uint32, fo
 			}},
 		},
 	})
-	if err != nil {
-		slog.Warn("generateHeatmapLabelXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // formatHeatmapVal formats a heatmap cell value for display.
