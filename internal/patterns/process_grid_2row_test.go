@@ -132,7 +132,7 @@ func TestProcessGrid2Row_Expand_LanesDefault(t *testing.T) {
 	for _, n := range []int{3, 4, 5, 6} {
 		v := validProcessGrid2RowValues(n)
 		for _, ovr := range []any{nil, &ProcessGrid2RowOverrides{Style: "lanes"}} {
-			grid, err := p.Expand(fullThemeCtx(), v, ovr, nil)
+			grid, err := p.Expand(themeCtx(), v, ovr, nil)
 			if err != nil {
 				t.Fatalf("n=%d: Expand failed: %v", n, err)
 			}
@@ -194,7 +194,7 @@ func TestProcessGrid2Row_Expand_LanesDefault(t *testing.T) {
 	// An authored row2_color is a second family at the first lane's depths.
 	v := validProcessGrid2RowValues(4)
 	v.Row2Color = "accent5"
-	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
+	grid := mustExpand(t, p, themeCtx(), v, nil)
 	for i, c := range grid.Rows[1].Cells {
 		if !strings.Contains(string(c.Shape.Fill), "accent5") {
 			t.Errorf("row2_color lane cell %d: fill %s", i, c.Shape.Fill)
@@ -215,7 +215,7 @@ func TestProcessGrid2Row_Lanes_HeadersAndOutcomes(t *testing.T) {
 	v.ColumnHeaders = []string{"Segment", "Prospect", "Meet", "Retain"}
 	v.Outcomes = []string{"+5% wallet", "+5% win", "+15% coverage", "-3% attrition"}
 	cellOverrides := map[int]any{0: &CellOverride{AccentBar: true}}
-	grid, err := p.Expand(fullThemeCtx(), v, nil, cellOverrides)
+	grid, err := p.Expand(themeCtx(), v, nil, cellOverrides)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -422,7 +422,7 @@ func TestProcessGrid2Row_HeadersAndOutcomes_Expand(t *testing.T) {
 	v.ColumnHeaders = []string{"Segment", "Prospect", "Meet", "Retain"}
 	v.Outcomes = []string{"+5% wallet", "+5% win", "+15% coverage", "-3% attrition"}
 	cellOverrides := map[int]any{0: &CellOverride{AccentBar: true}}
-	grid, err := p.Expand(fullThemeCtx(), v, &ProcessGrid2RowOverrides{Style: "tinted"}, cellOverrides)
+	grid, err := p.Expand(themeCtx(), v, &ProcessGrid2RowOverrides{Style: "tinted"}, cellOverrides)
 	if err != nil {
 		t.Fatal(err)
 	}
