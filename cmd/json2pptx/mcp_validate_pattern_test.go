@@ -20,7 +20,7 @@ func TestValidatePatternCatchesExpandContentBudgets(t *testing.T) {
 		"values":         map[string]any{"columns": 4, "rows": 3, "cells": cells},
 		"theme_template": "midnight-blue",
 	}
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	validated, err := mc.handleValidatePattern(context.Background(), makeRequest(args))
 	if err != nil || validated.IsError {
 		t.Fatalf("validate_pattern call failed: err=%v result=%+v", err, validated)
@@ -66,7 +66,7 @@ func TestValidatePatternCatchesExpandContentBudgets(t *testing.T) {
 }
 
 func TestValidatePatternSuggestsCellsForDroppedCards(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	result, err := mc.handleValidatePattern(context.Background(), makeRequest(map[string]any{
 		"name": "card-grid",
 		"values": map[string]any{
@@ -136,7 +136,7 @@ func TestExpandAndValidatePatternReportMeasuredInkUnderfill(t *testing.T) {
 		"values":         map[string]any{"columns": 2, "rows": 2, "cells": cells},
 		"theme_template": "midnight-blue",
 	}
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	expanded, err := mc.handleExpandPattern(context.Background(), makeRequest(args))
 	if err != nil || expanded.IsError {
 		t.Fatalf("expand_pattern failed: err=%v result=%+v", err, expanded)
