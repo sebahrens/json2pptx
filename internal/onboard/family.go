@@ -85,8 +85,13 @@ func pickBase(ms []*info) *info {
 		if f.image != "none" {
 			c[2] = 1
 		}
-		if f.existing != nil && f.reviewed && f.existing.VariantOf == "" {
+		// A base declared on an earlier run stays the base, so renumbering the
+		// layouts (which changes the lowest-number tie-break) never moves it.
+		if f.existing != nil && f.existing.VariantOf == "" && f.existing.Family != "" {
 			c[0] = -1
+			if f.reviewed {
+				c[0] = -2
+			}
 		}
 		return c
 	}
@@ -103,6 +108,33 @@ func pickBase(ms []*info) *info {
 		}
 	}
 	return best
+}
+
+// remapStaleRefs rewrites a variant_of an earlier run wrote against a hint key
+// that has since changed (a layout that is only addressable by its slideLayoutN
+// id gets a new key when the file is renumbered): the reference follows the
+// layout it named. Other references, aliases and display names included, are
+// left as they are.
+func remapStaleRefs(infos []*info, hints map[string]types.LayoutHint) {
+	moved := map[string]*info{}
+	for _, f := range infos {
+		if f.prevKey != "" && f.prevKey != f.key {
+			moved[f.prevKey] = f
+		}
+	}
+	if len(moved) == 0 {
+		return
+	}
+	for _, f := range infos {
+		if f.existing == nil {
+			continue
+		}
+		h := hints[f.key]
+		if to, ok := moved[h.VariantOf]; ok && h.VariantOf != "" {
+			h.VariantOf = displayRef(to, hints)
+			hints[f.key] = h
+		}
+	}
 }
 
 // resolveVariantRefs turns the id markers of proposed variant_of values into

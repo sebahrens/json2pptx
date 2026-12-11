@@ -183,6 +183,7 @@ func Build(in Input) *Draft {
 		d.LayoutHints[f.key] = h
 	}
 	resolveVariantRefs(infos, d.LayoutHints)
+	remapStaleRefs(infos, d.LayoutHints)
 
 	for _, f := range infos {
 		h := d.LayoutHints[f.key]

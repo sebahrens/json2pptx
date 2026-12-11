@@ -30,12 +30,19 @@ policy, and layouts bound to semantic kinds. Nothing in it is required.
    theme`); a dark master is confirmed by the identity colour-map WARN. The
    full table is in [TEMPLATE_SPEC.md](TEMPLATE_SPEC.md#conformance-checking).
 2. **Draft the catalog.** `json2pptx onboard-template <template> --out onboarding`.
-   It writes `onboarding/layout_hints.draft.json` and a contact sheet
-   (`onboarding/contact-sheet/index.html`, `index.md`) and changes nothing in the
-   template. `--no-preview` skips the LibreOffice render (the sheet then shows
-   slot wireframes); `--dpi` sets the render density.
-3. **Review against the sheet.** Open it: every layout grouped by family and
-   role, each slot outlined and labelled `slot name · idx N · placeholder id`.
+   It writes `onboarding/layout_hints.draft.json` and a contact sheet under
+   `onboarding/contact-sheet/`: paged PNGs (`sheet-01.png`, ... about nine
+   layouts per page) plus `index.html` and `index.md`, which link the pages and
+   list every layout. It changes nothing in the template. Thumbnails come from
+   the layout-preview renderer (LibreOffice and ImageMagick). Without one, or
+   with `--no-preview`, the pages and the index show slot wireframes and say
+   why; layouts that fail to render are flagged on the sheet, never fatal.
+   `--dpi` sets the render density; the summary (`--json`) lists
+   `contact_sheet_pages`.
+3. **Review against the sheet.** Open the PNG pages: every layout grouped by
+   family (layouts without one under one roles heading), each slot outlined and
+   labelled `slot name idx N [placeholder id]`, the caption naming the layout,
+   alias, family, role, confidence and what needs review.
    Fix aliases, kinds, slot names, `family` / `variant_of` / `selection` in the
    sidecar and set `"reviewed": true` on every entry you checked. Layouts the
    tool could not classify are listed under `unclassified`; describe them by

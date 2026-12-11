@@ -42,6 +42,7 @@ type onboardResult struct {
 	Drift        onboard.Drift        `json:"drift"`
 	Sidecar      string               `json:"sidecar,omitempty"`
 	ContactSheet string               `json:"contact_sheet,omitempty"`
+	SheetPages   []string             `json:"contact_sheet_pages,omitempty"`
 	Previews     int                  `json:"previews_rendered"`
 	PreviewNote  string               `json:"preview_note,omitempty"`
 	Applied      bool                 `json:"applied"`
@@ -154,6 +155,15 @@ func runOnboard(o onboardOptions, stdout io.Writer) error {
 	}
 	res.Previews, res.PreviewNote = renderOnboardPreviews(reader, o, w, h, sheetDir, &sheet)
 	sheet.Note = res.PreviewNote
+	pages, perr := sheet.RenderPages(sheetDir, onboard.PageOptions{BaseDir: sheetDir})
+	if perr != nil {
+		sheet.Note = strings.TrimSpace(sheet.Note + " The PNG pages could not be written (" + perr.Error() + "); use index.html or index.md.")
+		res.PreviewNote = sheet.Note
+	}
+	sheet.Pages = pages
+	for _, p := range pages {
+		res.SheetPages = append(res.SheetPages, filepath.Join(sheetDir, p))
+	}
 	for _, f := range []struct{ name, body string }{{"index.html", sheet.HTML()}, {"index.md", sheet.Markdown()}} {
 		if err := os.WriteFile(filepath.Join(sheetDir, f.name), []byte(f.body), 0o644); err != nil {
 			return err
@@ -240,7 +250,10 @@ func printOnboard(w io.Writer, o onboardOptions, res *onboardResult, _ *onboard.
 		return err
 	}
 	fmt.Fprintf(&b, "%s: %d layouts drafted (%d proposed, %d merged, %d kept as reviewed)\n", res.Template, res.Layouts, res.Proposed, res.Merged, res.KeptReviewed)
-	fmt.Fprintf(&b, "  draft:         %s\n  contact sheet: %s (%d previews rendered)\n", res.Sidecar, res.ContactSheet, res.Previews)
+	fmt.Fprintf(&b, "  draft:         %s\n  contact sheet: %s (%d previews rendered, %d PNG pages)\n", res.Sidecar, res.ContactSheet, res.Previews, len(res.SheetPages))
+	for _, p := range res.SheetPages {
+		fmt.Fprintf(&b, "    page: %s\n", p)
+	}
 	if res.PreviewNote != "" {
 		fmt.Fprintf(&b, "  note: %s\n", res.PreviewNote)
 	}
