@@ -90,10 +90,7 @@ func TestCardGridShortCardsStayContentSized(t *testing.T) {
 	vals := &CardGridValues{Columns: 2, Rows: 1, Cells: []CardGridCell{
 		{Header: "Growth", Body: "12%"}, {Header: "Margin", Body: "42%"},
 	}}
-	grid, err := pat.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, pat, fullThemeCtx(), vals, nil)
 	_, zoneH := sizingAreaPt(fullThemeCtx())
 	// An open card is a heading row, a rule row and a body row; the card is
 	// the three together.
@@ -1004,10 +1001,7 @@ func TestCardGridSoftCardAndSurfaceOverrides(t *testing.T) {
 
 	t.Run("template_surface_wins", func(t *testing.T) {
 		ctx := ExpandContext{Metadata: &types.TemplateMetadata{SurfaceTints: map[string]string{"subtle": "lt2"}}}
-		grid, err := p.Expand(ctx, vals, &CardGridOverrides{Style: "soft-card"}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, vals, &CardGridOverrides{Style: "soft-card"})
 		if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != `"lt2"` {
 			t.Fatalf("explicit subtle surface replaced: %s", got)
 		}
@@ -1135,10 +1129,7 @@ func TestCardGridRecommendedSoftCard(t *testing.T) {
 		{Header: "Build", Body: "Slow"},
 		{Header: "Buy", Body: "Fast", Recommended: true},
 	}}
-	grid, err := p.Expand(ctx, v, &CardGridOverrides{Style: "soft-card"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, v, &CardGridOverrides{Style: "soft-card"})
 	plain := grid.Rows[0].Cells[0].Shape
 	selected := grid.Rows[0].Cells[1].Shape
 	if string(plain.Fill) != neutral4JSON && string(plain.Fill) != `"lt2"` {
@@ -1162,10 +1153,7 @@ func TestCardGridRecommendedSoftCard(t *testing.T) {
 	if err := p.Validate(v, &CardGridOverrides{Style: "filled"}, nil); err == nil || !strings.Contains(err.Error(), "recommended is supported only by soft-card") {
 		t.Fatalf("filled style silently drops recommendation: %v", err)
 	}
-	withFill, err := p.Expand(ctx, v, &CardGridOverrides{Style: "soft-card", CardFill: "#FFF5ED"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	withFill := mustExpand(t, p, ctx, v, &CardGridOverrides{Style: "soft-card", CardFill: "#FFF5ED"})
 	if got := string(withFill.Rows[0].Cells[0].Shape.Fill); got != `"#FFF5ED"` {
 		t.Fatalf("unselected card lost card_fill override: %s", got)
 	}
