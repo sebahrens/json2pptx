@@ -70,7 +70,7 @@ func TestCycleIntakeListKeepsOnePitch(t *testing.T) {
 									v.Loop[0].Description = cycleRingCopy(budget)
 								}
 							}
-							ctx := cycleRingCtx(body.w, body.h)
+							ctx := areaCtx(body.w, body.h)
 							grid := mustExpandTyped(t, &cycleIntake{}, ctx, v, &CycleIntakeOverrides{LoopStyle: style})
 							tops := cycleIntakeListTops(t, grid, body.w, body.h)
 							if len(tops) != nL {
@@ -104,7 +104,7 @@ func TestCycleIntakeRingGivesWidthForOnePitch(t *testing.T) {
 		v.Loop[i].Description = d
 	}
 	const w, h = 828.0, 349.0 // midnight-blue
-	ctx := cycleRingCtx(w, h)
+	ctx := areaCtx(w, h)
 	lay, err := cycleIntakeMeasure(ctx, v, &CycleIntakeOverrides{})
 	if err != nil {
 		t.Fatal(err)
