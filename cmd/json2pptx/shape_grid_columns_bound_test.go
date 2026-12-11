@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // go-slide-creator-4kq5m: shape_grid.columns was parsed as a float64 and
@@ -38,7 +37,7 @@ func TestResolveColumnsDTORejectsOutOfRange(t *testing.T) {
 }
 
 func TestValidateInputRefusesOutOfRangeColumns(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withCacheTTL(0))
 	for _, raw := range outOfRangeColumns {
 		deck := `{"template":"midnight-blue","slides":[{"slide_type":"blank","content":[
 		  {"placeholder_id":"title","type":"text","text_value":"Two cells side by side"}],
