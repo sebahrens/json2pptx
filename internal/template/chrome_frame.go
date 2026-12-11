@@ -367,8 +367,11 @@ func excludeSideDecor(layout *types.LayoutMetadata, left, right, top, bottom, sl
 	padding := min(slideWidth, slideHeight) * 26 / 1000 // about 0.2 in on 16:9
 	origLeft, origRight := left, right
 	for _, decor := range layout.DecorRegions {
-		if decor.Width <= 0 || decor.Height <= 0 || decor.Width*5 >= slideWidth*2 {
-			continue // no-fill/invalid or broad background panel
+		if decor.Width <= 0 || decor.Height <= 0 {
+			continue // no-fill/invalid
+		}
+		if decor.Width*5 >= slideWidth*2 && !isSidePanel(layout, decor, slideWidth) {
+			continue // broad background panel
 		}
 		overlap := min(bottom, decor.Y+decor.Height) - max(top, decor.Y)
 		if overlap*2 < bottom-top {
@@ -386,6 +389,43 @@ func excludeSideDecor(layout *types.LayoutMetadata, left, right, top, bottom, sl
 		return left, right
 	}
 	return excludeEdgeArt(layout, left, right, top, bottom, slideWidth, padding)
+}
+
+// isSidePanel reports whether a decor region at least 40% of the slide wide
+// is a panel covering one side of the slide (a half-slide photo, a colour
+// block) rather than a background: it is flush with one edge, leaves the other
+// side of the slide free, and no title, body, content, picture, chart or table
+// placeholder sits a quarter or more on it (the layout was designed to draw on
+// it: a card or watermark behind the text) (go-slide-creator-nxv5l).
+func isSidePanel(layout *types.LayoutMetadata, decor types.DecorRegion, slideWidth int64) bool {
+	if decor.Width*100 >= slideWidth*85 {
+		return false
+	}
+	edge := slideWidth / 20
+	flushLeft := decor.X <= edge
+	flushRight := decor.X+decor.Width >= slideWidth-edge
+	if flushLeft == flushRight {
+		return false
+	}
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		switch ph.Type {
+		case types.PlaceholderTitle, types.PlaceholderSubtitle, types.PlaceholderBody, types.PlaceholderContent,
+			types.PlaceholderImage, types.PlaceholderChart, types.PlaceholderTable:
+		default:
+			continue
+		}
+		b := ph.Bounds
+		if b.Width <= 0 || b.Height <= 0 {
+			continue
+		}
+		ox := min(b.X+b.Width, decor.X+decor.Width) - max(b.X, decor.X)
+		oy := min(b.Y+b.Height, decor.Y+decor.Height) - max(b.Y, decor.Y)
+		if ox > 0 && oy > 0 && ox*oy*4 >= b.Width*b.Height {
+			return false
+		}
+	}
+	return true
 }
 
 // excludeEdgeArt clears decorative edge art that sits wholly inside a side

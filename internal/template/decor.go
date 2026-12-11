@@ -13,6 +13,31 @@ import (
 type decorDocument struct {
 	Shapes   []decorShape   `xml:"cSld>spTree>sp"`
 	Pictures []decorPicture `xml:"cSld>spTree>pic"`
+	Groups   []decorGroup   `xml:"cSld>spTree>grpSp"`
+}
+
+// decorTree is the drawable content of a shape tree or of a group inside it.
+// Connectors (cxnSp) stay unread: they are lines.
+type decorTree struct {
+	Shapes   []decorShape   `xml:"sp"`
+	Pictures []decorPicture `xml:"pic"`
+	Groups   []decorGroup   `xml:"grpSp"`
+}
+
+// decorGroup is a group shape: its children are placed through the group's
+// xfrm (child space chOff/chExt onto off/ext), as OOXML defines.
+type decorGroup struct {
+	Properties struct {
+		Xfrm *decorGroupXfrm `xml:"xfrm"`
+	} `xml:"grpSpPr"`
+	decorTree
+}
+
+type decorGroupXfrm struct {
+	Off   *offsetXML  `xml:"off"`
+	Ext   *extentsXML `xml:"ext"`
+	ChOff *offsetXML  `xml:"chOff"`
+	ChExt *extentsXML `xml:"chExt"`
 }
 
 type decorPicture struct {
@@ -69,7 +94,22 @@ func parseDecorRegions(data []byte, source string) ([]types.DecorRegion, error) 
 		return nil, fmt.Errorf("parse %s decorative shapes: %w", source, err)
 	}
 	regions := make([]types.DecorRegion, 0, len(doc.Shapes))
-	for _, shape := range doc.Shapes {
+	collectDecorRegions(decorTree{Shapes: doc.Shapes, Pictures: doc.Pictures, Groups: doc.Groups}, nil, source, &regions)
+	return regions, nil
+}
+
+// collectDecorRegions walks a shape tree and its groups, mapping each child
+// through the group transforms above it (innermost first).
+func collectDecorRegions(tree decorTree, parents []*decorGroupXfrm, source string, regions *[]types.DecorRegion) {
+	add := func(name string, x, y, cx, cy int64) {
+		for i := len(parents) - 1; i >= 0; i-- {
+			x, y, cx, cy = mapDecorGroupBox(x, y, cx, cy, parents[i])
+		}
+		if cx > 0 && cy > 0 {
+			*regions = append(*regions, types.DecorRegion{Source: source, Name: name, X: x, Y: y, Width: cx, Height: cy})
+		}
+	}
+	for _, shape := range tree.Shapes {
 		p := shape.Properties
 		if shape.NV.NVP.PH != nil || (p.Solid == nil && p.Gradient == nil) || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
 			continue
@@ -82,20 +122,30 @@ func parseDecorRegions(data []byte, source string) ([]types.DecorRegion, error) 
 				continue
 			}
 		}
-		r := types.DecorRegion{Source: source, Name: shape.NV.CNV.Name, X: p.Xfrm.Off.X, Y: p.Xfrm.Off.Y, Width: p.Xfrm.Ext.CX, Height: p.Xfrm.Ext.CY}
-		if r.Width > 0 && r.Height > 0 {
-			regions = append(regions, r)
-		}
+		add(shape.NV.CNV.Name, p.Xfrm.Off.X, p.Xfrm.Off.Y, p.Xfrm.Ext.CX, p.Xfrm.Ext.CY)
 	}
-	for _, picture := range doc.Pictures {
+	for _, picture := range tree.Pictures {
 		xfrm := picture.Properties.Xfrm
 		if picture.NV.NVP.PH != nil || xfrm == nil || xfrm.Offset == nil || xfrm.Extents == nil {
 			continue
 		}
-		r := types.DecorRegion{Source: source, Name: picture.NV.CNV.Name, X: xfrm.Offset.X, Y: xfrm.Offset.Y, Width: xfrm.Extents.CX, Height: xfrm.Extents.CY}
-		if r.Width > 0 && r.Height > 0 {
-			regions = append(regions, r)
-		}
+		add(picture.NV.CNV.Name, xfrm.Offset.X, xfrm.Offset.Y, xfrm.Extents.CX, xfrm.Extents.CY)
 	}
-	return regions, nil
+	for _, group := range tree.Groups {
+		chain := append(append([]*decorGroupXfrm(nil), parents...), group.Properties.Xfrm)
+		collectDecorRegions(group.decorTree, chain, source, regions)
+	}
+}
+
+// mapDecorGroupBox maps a child box out of one group's child space. A group
+// without a usable transform leaves the box as is (PowerPoint's identity
+// default).
+func mapDecorGroupBox(x, y, cx, cy int64, g *decorGroupXfrm) (int64, int64, int64, int64) {
+	if g == nil || g.Off == nil || g.Ext == nil || g.ChOff == nil || g.ChExt == nil || g.ChExt.CX <= 0 || g.ChExt.CY <= 0 {
+		return x, y, cx, cy
+	}
+	return g.Off.X + (x-g.ChOff.X)*g.Ext.CX/g.ChExt.CX,
+		g.Off.Y + (y-g.ChOff.Y)*g.Ext.CY/g.ChExt.CY,
+		cx * g.Ext.CX / g.ChExt.CX,
+		cy * g.Ext.CY / g.ChExt.CY
 }
