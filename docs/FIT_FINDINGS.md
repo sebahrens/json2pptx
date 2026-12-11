@@ -2637,7 +2637,6 @@ address the pattern object, e.g. `/slides/0/pattern/values/cells/3/header` or
 | `no_autofit_overflow` | `review` | render | Text overflows a `noAutofit` placeholder, so PowerPoint cannot shrink it. Shorten the text or use a layout whose placeholder autofits. |
 | `table_font_scaled` | `review` | render | A table's font was scaled down to the minimum readable floor to fit. Trim rows/columns, or accept the small font. |
 | `column_width_deficit` | `review` | render | Authored table column widths could not be distributed into the available width, so widths fell back to a uniform floor. Make widths sum to the table width, or omit them. |
-| `pagination_default_threshold` | `info` | render | Auto-pagination used a hard-coded default threshold because the template has no capacity hint. Register a capacity hint or split content manually. |
 
 ## Scope Rules
 

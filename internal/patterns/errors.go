@@ -213,7 +213,6 @@ const (
 	// shape_grid cell or compose segment too small for its text to stay
 	// readable (go-slide-creator-3grgs).
 	ErrCodeDiagramRegionTooSmall = "DIAGRAM_REGION_TOO_SMALL"
-	ErrCodePaginationDefault     = "pagination_default_threshold"
 	ErrCodeColumnWidthDeficit    = "column_width_deficit"
 
 	// Preflight predictions for render-time behaviour. These mirror the
@@ -350,7 +349,6 @@ var (
 	ErrDiagramClamped        = errors.New("diagram placeholder dimensions clamped to minimum")
 	ErrDiagramRenderFailed   = errors.New("diagram rendering failed, placeholder image inserted")
 	ErrDiagramRegionTooSmall = errors.New("native diagram region too small for readable text")
-	ErrPaginationDefault     = errors.New("pagination using default threshold, no template capacity")
 	ErrColumnWidthDeficit    = errors.New("column widths fell back to global floor")
 
 	ErrContrastPredicted  = errors.New("text color is predicted to be auto-replaced for WCAG AA contrast")
@@ -438,7 +436,6 @@ var codeSentinel = map[string]error{
 	ErrCodeDiagramClamped:          ErrDiagramClamped,
 	ErrCodeDiagramRenderFailed:     ErrDiagramRenderFailed,
 	ErrCodeDiagramRegionTooSmall:   ErrDiagramRegionTooSmall,
-	ErrCodePaginationDefault:       ErrPaginationDefault,
 	ErrCodeColumnWidthDeficit:      ErrColumnWidthDeficit,
 	ErrCodeContrastPredicted:       ErrContrastPredicted,
 	ErrCodeContrastUnresolved:      ErrContrastUnresolved,
