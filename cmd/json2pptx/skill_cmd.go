@@ -23,10 +23,10 @@ import (
 // The installed skill and the binary (go-slide-creator-4eu2o).
 //
 // The agent-facing skill is a set of Markdown files copied to the host
-// (~/.claude/skills). `make install-skill` was the only way to copy them, so a
-// binary upgraded on its own left the old instructions in place: the skill
-// taught a workflow the binary no longer recommended, cited flags that did not
-// exist, and nothing said so.
+// (~/.claude/skills). A binary upgraded on its own would leave the old
+// instructions in place, teaching a workflow the binary does not recommend and
+// citing flags that do not exist, so the binary installs and checks the skill
+// itself.
 //
 //   - `json2pptx skill install` writes the skills this binary was built with,
 //     and beside them the repository files they link to

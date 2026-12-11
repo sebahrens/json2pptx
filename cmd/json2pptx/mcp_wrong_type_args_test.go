@@ -119,7 +119,7 @@ func TestGetStartedRejectsAWrongTypedTask(t *testing.T) {
 
 // TestListPatternsFieldsErrorMatchesListTemplates pins that the identical
 // mistake on the identical argument comes back in one shape, not two:
-// list_patterns used to answer without the expected_type / example_value /
+// list_patterns answers with the expected_type / example_value /
 // next_tool_call its sibling carries.
 func TestListPatternsFieldsErrorMatchesListTemplates(t *testing.T) {
 	withToolProfile(t, toolProfileCore)

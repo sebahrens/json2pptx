@@ -14,18 +14,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 )
 
-// structuredInto re-encodes a tool result's StructuredContent into v.
-func structuredInto(t *testing.T, sc any, v any) {
-	t.Helper()
-	b, err := json.Marshal(sc)
-	if err != nil {
-		t.Fatalf("marshal StructuredContent: %v", err)
-	}
-	if err := json.Unmarshal(b, v); err != nil {
-		t.Fatalf("unmarshal StructuredContent into %T: %v", v, err)
-	}
-}
-
 // TestSemanticMCP_ValidateDeckSpec exercises validate_deck_spec on a clean spec
 // (passed as a string) and a dirty spec, asserting the shared finding envelope
 // shape and the ok flag.

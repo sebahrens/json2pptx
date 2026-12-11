@@ -13,7 +13,7 @@ import (
 )
 
 // Exercise the real CLI runner and MCP conversion, not just the shared table
-// emitter: a missed resolver at either boundary formerly produced bad tables.
+// emitter: a missed resolver at either boundary produces bad tables.
 func TestTemplateTableInheritanceAcrossGenerationSurfaces(t *testing.T) {
 	path := testutil.TableStyleTemplate(t, true)
 	table := `{"headers":["Phase","Deliverable","Days"],"rows":[["Week 1","Discovery","8"],["Week 1","Design","9"],["Week 2","Build","10"],["Week 2","Review","11"],["Week 3","Test","12"],["Week 3","Train","13"],["Week 4","Launch","14"],["Week 4","Support","15"]]}`

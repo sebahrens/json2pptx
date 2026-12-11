@@ -54,9 +54,9 @@ func generateErr(slide SlideInput) error {
 }
 
 // TestYzbo_MapFormChartInPatternValidatesAndGenerates: the {label: value}
-// chart shorthand (valid for chart_value per examples/charts.json) used to
-// pass validate but abort generate inside chart-insights-split. It must now
-// be normalized so both agree and generation succeeds.
+// chart shorthand (valid for chart_value per examples/charts.json) must not
+// pass validate yet abort generate inside chart-insights-split. It is
+// normalized so both agree and generation succeeds.
 func TestYzbo_MapFormChartInPatternValidatesAndGenerates(t *testing.T) {
 	slide := chartInsightsSlide(t, `{"Q1 2025": 12.0, "Q2 2025": 14.5, "Q3 2025": 15.2, "Q4 2025": 18.0}`)
 

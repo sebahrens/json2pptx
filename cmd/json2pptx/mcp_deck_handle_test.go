@@ -379,7 +379,7 @@ func TestSpecPatchOps(t *testing.T) {
 		{
 			// The inserted divider is new, and the divider after it is now
 			// chapter 3 instead of 2. The two slides that only shifted are
-			// renumbered, which changed_slides no longer lists
+			// renumbered, which changed_slides does not list
 			// (go-slide-creator-v5e9h).
 			name:    "insert a slide: the tail only shifts",
 			ops:     []any{map[string]any{"op": "add", "path": "/slides/2", "value": newSlide}},

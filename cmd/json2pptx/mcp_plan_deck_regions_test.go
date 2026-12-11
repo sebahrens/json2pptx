@@ -18,7 +18,7 @@ import (
 // umev3 regression: plan_deck drafts a regions slide, an author fills only
 // the drafted fields (keeping the arrangement and shares), and the slide
 // validates with no blocking finding on every shipped template — and on the
-// local p-style when present. A stat drafted under a timeline used to get
+// local p-style when present. A stat drafted under a timeline must not get
 // 40% of a modern stack and shrink below the 12pt floor.
 //
 // A chart stacked above a band holding a timeline cannot get the height its

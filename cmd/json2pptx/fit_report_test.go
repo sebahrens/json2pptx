@@ -304,21 +304,35 @@ func TestStrictFit_Off(t *testing.T) {
 
 	templatesDir := filepath.Join("..", "..", "templates")
 	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputPath, TemplatesDir: templatesDir, OutputDir: tmpDir, StrictFit: "off", OutputValidation: "off"})
-	// off mode must not fail due to density; a generation error here was
-	// previously only logged, hiding the regression (go-slide-creator-gdi5r).
+	// off mode must not fail due to density; a generation error here must
+	// fail the test, not only be logged (go-slide-creator-gdi5r).
 	if err != nil {
 		t.Fatalf("strict_fit=off must not refuse a dense deck: %v", err)
 	}
 }
 
-func TestStrictFit_Strict_RefusesUnfittable(t *testing.T) {
-	tmpDir := t.TempDir()
-	jsonPath := filepath.Join(tmpDir, "input.json")
-	outputPath := filepath.Join(tmpDir, "result.json")
+// TestStrictFit_UnfittableTable runs one long-cell table through strict and
+// warn mode: strict refuses it, warn proceeds.
+func TestStrictFit_UnfittableTable(t *testing.T) {
+	tests := []struct {
+		name    string
+		mode    string
+		repeat  int // repeats of the overflowing sentence in the first cell
+		wantErr bool
+	}{
+		// Very long text in a narrow 5-column table should trigger unfittable.
+		{name: "strict_refuses_unfittable", mode: "strict", repeat: 60, wantErr: true},
+		// A long cell (a third of the strict case's) -- warn mode must succeed.
+		{name: "warn_succeeds", mode: "warn", repeat: 20},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tmpDir := t.TempDir()
+			jsonPath := filepath.Join(tmpDir, "input.json")
+			outputPath := filepath.Join(tmpDir, "result.json")
 
-	// Very long text in a narrow 5-column table should trigger unfittable.
-	longText := strings.Repeat("This is very long overflow text that cannot fit. ", 60)
-	input := `{
+			longText := strings.Repeat("This is very long overflow text that cannot fit. ", tt.repeat)
+			input := `{
 		"template": "midnight-blue",
 		"slides": [{
 			"layout_id": "content",
@@ -332,50 +346,26 @@ func TestStrictFit_Strict_RefusesUnfittable(t *testing.T) {
 			}]
 		}]
 	}`
-	if err := os.WriteFile(jsonPath, []byte(input), 0644); err != nil {
-		t.Fatal(err)
-	}
+			if err := os.WriteFile(jsonPath, []byte(input), 0644); err != nil {
+				t.Fatal(err)
+			}
 
-	templatesDir := filepath.Join("..", "..", "templates")
-	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputPath, TemplatesDir: templatesDir, OutputDir: tmpDir, StrictFit: "strict", OutputValidation: "off"})
-	if err == nil {
-		t.Fatal("expected error in strict mode for unfittable content")
-	}
-	if !strings.Contains(err.Error(), "strict-fit") {
-		t.Errorf("error should mention strict-fit, got: %v", err)
-	}
-}
-
-func TestStrictFit_Warn_Succeeds(t *testing.T) {
-	tmpDir := t.TempDir()
-	jsonPath := filepath.Join(tmpDir, "input.json")
-	outputPath := filepath.Join(tmpDir, "result.json")
-
-	// A long cell (a third of the strict test's) — warn mode must succeed.
-	longText := strings.Repeat("This is very long overflow text that cannot fit. ", 20)
-	input := `{
-		"template": "midnight-blue",
-		"slides": [{
-			"layout_id": "content",
-			"content": [{
-				"placeholder_id": "body",
-				"type": "table",
-				"table_value": {
-					"headers": ["A","B","C","D","E"],
-					"rows": [[{"content":"` + longText + `"},{"content":"ok"},{"content":"ok"},{"content":"ok"},{"content":"ok"}]]
+			templatesDir := filepath.Join("..", "..", "templates")
+			_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputPath, TemplatesDir: templatesDir, OutputDir: tmpDir, StrictFit: tt.mode, OutputValidation: "off"})
+			if tt.wantErr {
+				if err == nil {
+					t.Fatal("expected error in strict mode for unfittable content")
 				}
-			}]
-		}]
-	}`
-	if err := os.WriteFile(jsonPath, []byte(input), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	templatesDir := filepath.Join("..", "..", "templates")
-	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputPath, TemplatesDir: templatesDir, OutputDir: tmpDir, StrictFit: "warn", OutputValidation: "off"})
-	// Warn mode should not fail due to fit issues — generation proceeds.
-	if err != nil {
-		t.Fatalf("warn mode should not error on unfittable content: %v", err)
+				if !strings.Contains(err.Error(), "strict-fit") {
+					t.Errorf("error should mention strict-fit, got: %v", err)
+				}
+				return
+			}
+			// Warn mode should not fail due to fit issues -- generation proceeds.
+			if err != nil {
+				t.Fatalf("warn mode should not error on unfittable content: %v", err)
+			}
+		})
 	}
 }
 

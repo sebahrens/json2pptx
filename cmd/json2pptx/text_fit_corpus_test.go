@@ -38,7 +38,7 @@ const textFitAllowlistPath = "testdata/text_fit_levels/allowlist.json"
 // allow-listed by sha256; their failures are logged via t.Logf rather than
 // failing the gate. Acceptance criterion #4 ("All templates green after vqad
 // fixes land") is reified by the allow-list: as each template is repaired its
-// sha256 will no longer match, automatically restoring the gate.
+// sha256 stops matching, which restores the gate automatically.
 //
 // Acceptance: bd go-slide-creator-f5v6.
 func TestTextFitCorpus(t *testing.T) {

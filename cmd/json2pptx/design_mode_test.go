@@ -349,9 +349,9 @@ func TestDesignModeDiagnostics_IncludesNextToolCall(t *testing.T) {
 	if d.NextToolCall.Tool != "generate_presentation" {
 		t.Errorf("NextToolCall.Tool = %q, want generate_presentation", d.NextToolCall.Tool)
 	}
-	// design_mode is a FIELD of the presentation, not a tool argument: the old
-	// suggestion was rejected with UNKNOWN_PARAMETER when followed verbatim
-	// (go-slide-creator-g0er).
+	// design_mode is a FIELD of the presentation, not a tool argument: a
+	// suggestion naming it as an argument is rejected with UNKNOWN_PARAMETER when
+	// followed verbatim (go-slide-creator-g0er).
 	pres, ok := d.NextToolCall.ArgsTemplate["presentation"].(map[string]any)
 	if !ok {
 		t.Fatalf("NextToolCall.ArgsTemplate has no presentation object: %+v", d.NextToolCall.ArgsTemplate)

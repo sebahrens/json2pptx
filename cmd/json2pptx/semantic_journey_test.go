@@ -711,7 +711,7 @@ func twelveFlawJourney(t *testing.T, mc *mcpConfig, tpl string, strict bool, max
 			}
 			// The draft's eight-step process is still one slide of eight steps:
 			// the flow bends onto two rows, and no finding asks for a split
-			// (go-slide-creator-pfyeg — the agent used to halve it).
+			// (go-slide-creator-pfyeg — the agent need not halve it).
 			processes := 0
 			for _, s := range send["slides"].([]any) {
 				slide, _ := s.(map[string]any)

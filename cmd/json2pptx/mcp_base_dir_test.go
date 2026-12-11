@@ -115,7 +115,7 @@ func TestHandleValidate_BaseDirResolvesRelativeAsset(t *testing.T) {
 	mc := newTestMC(t)
 
 	// Run from a CWD that has no relation to baseDir to prove the server's
-	// process CWD is no longer load-bearing.
+	// process CWD is not load-bearing.
 	otherCWD := t.TempDir()
 	origCWD, _ := os.Getwd()
 	if err := os.Chdir(otherCWD); err != nil {

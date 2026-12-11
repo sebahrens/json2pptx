@@ -80,8 +80,7 @@ func TestSlideRequiresTakeaway_ChartContent(t *testing.T) {
 	}
 }
 
-// TestSlideTitleStatesTakeaway covers the suppression: the one slide the old
-// lint did fire on was a matrix titled "Prioritise the four initiatives in the
+// TestSlideTitleStatesTakeaway covers the suppression: a matrix titled "Prioritise the four initiatives in the
 // top-right quadrant", which IS the takeaway — asking for a second sentence
 // saying the same thing reads as a false positive.
 func TestSlideTitleStatesTakeaway(t *testing.T) {

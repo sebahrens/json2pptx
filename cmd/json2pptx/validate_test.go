@@ -184,9 +184,8 @@ func TestValidateJSONFile_ShapeGridBadFillColor(t *testing.T) {
 }
 
 // TestValidateJSONFile_SlideTypeAlternativeToLayoutID is a regression test for
-// go-slide-creator-p13e. The validator previously rejected slides that used
-// slide_type instead of layout_id, but the generator accepts slide_type and
-// auto-selects a layout via heuristic. The validator must mirror that
+// go-slide-creator-p13e. The generator accepts slide_type instead of layout_id
+// and auto-selects a layout via heuristic, so the validator must mirror that
 // behaviour: a slide with slide_type but no layout_id is valid.
 func TestValidateJSONFile_SlideTypeAlternativeToLayoutID(t *testing.T) {
 	input := `{
@@ -354,8 +353,7 @@ func TestFitFindingsForInput_UsesTheSharedCollector(t *testing.T) {
 	for _, f := range fitFindingsForInput(&in, "", "../../templates", true) {
 		codes[f.Code] = true
 	}
-	// A substance finding: reported by score_deck before this change, and by
-	// the CLI fit report only after it.
+	// A substance finding: score_deck and the CLI fit report must both report it.
 	if !codes[patterns.ErrCodeChartOverloaded] {
 		t.Errorf("the CLI fit report is missing the substance collector; codes = %v", codes)
 	}

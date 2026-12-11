@@ -138,8 +138,8 @@ func TestValidateNoEmojiInText_DiagnosticConversion(t *testing.T) {
 }
 
 // TestValidateNoEmojiInText_ExampleDecksAreClean is a regression guard for
-// go-slide-creator-2f8c. It loads the example decks that previously embedded
-// emoji codepoints (which fell through to text rendering and produced
+// go-slide-creator-2f8c. It loads the example decks that must stay free of
+// emoji codepoints (which fall through to text rendering and produce
 // mixed-style icon rows) and asserts the no-emoji validator finds nothing.
 // If a future edit re-introduces emoji into these decks, this test fails
 // loudly before the example ships.

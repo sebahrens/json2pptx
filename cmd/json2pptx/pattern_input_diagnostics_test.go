@@ -192,8 +192,8 @@ func TestPatternFixPathIsDeckAbsolute(t *testing.T) {
 	}
 }
 
-// Several wrong fields means several findings — the old path newline-joined them
-// into one message, so an agent could only fix one per round trip.
+// Several wrong fields means several findings, not one newline-joined message
+// that lets an agent fix only one per round trip.
 func TestPatternFailuresAreOnePerField(t *testing.T) {
 	ds := generatePatternDiagnostics(t, "phase-roadmap",
 		`{"phases":[{"label":"P1","date":"Q1"},{"label":"P2","date":"Q2"},{"label":"P3","date":"Q3"}]}`)

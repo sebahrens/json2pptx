@@ -37,29 +37,14 @@ func callToolViaServer(t *testing.T, s *server.MCPServer, name string, args map[
 	return res
 }
 
-func resultText(res *mcp.CallToolResult) string {
-	var b strings.Builder
-	for _, c := range res.Content {
-		if tc, ok := c.(mcp.TextContent); ok {
-			b.WriteString(tc.Text)
-		}
-	}
-	if res.StructuredContent != nil {
-		if raw, err := json.Marshal(res.StructuredContent); err == nil {
-			b.Write(raw)
-		}
-	}
-	return b.String()
-}
-
 func strictArgsTestServer(t *testing.T) *server.MCPServer {
 	t.Helper()
 	return newMCPServer(newTestMC(t, withoutCache()))
 }
 
-// plan_deck{slide_count} is now ACCEPTED and rewritten to slide_budget
-// (go-slide-creator-r1m3). The did_you_mean error it used to return was good,
-// but the cheapest fix is not to need it. A genuinely unknown argument is still
+// plan_deck{slide_count} is ACCEPTED and rewritten to slide_budget
+// (go-slide-creator-r1m3): a did_you_mean error is good, but the cheapest fix
+// is not to need it. A genuinely unknown argument is still
 // rejected — see TestStrictArgs_AllToolsRejectBogusArgument.
 func TestStrictArgs_PlanDeckAcceptsSlideCount(t *testing.T) {
 	s := strictArgsTestServer(t)

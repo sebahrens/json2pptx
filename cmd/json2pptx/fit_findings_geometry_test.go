@@ -277,8 +277,8 @@ func TestShapeIsFilled(t *testing.T) {
 
 // geomPatternSlide builds a process-flow slide, optionally capped by the author.
 // process-flow's own content-derived band covers 35% of the content zone — under
-// the old flat 45% threshold, so it was flagged for being exactly the height
-// go-slide-creator-7km8 gave it.
+// a flat 45% threshold, so that threshold would flag it for being exactly the
+// height go-slide-creator-7km8 gives it.
 func geomPatternSlide(t *testing.T, maxHeightPct float64) *PresentationInput {
 	t.Helper()
 	cap := ""
@@ -310,10 +310,10 @@ func TestGeometry_CentredContentSizedKPIRowIsNotUnderused(t *testing.T) {
 	}
 }
 
-// stylish-panels bodies are a visible neutral tint since
-// go-slide-creator-95tp7 (they were lt1, invisible on white paper, so only the
-// ribbons and bullet text counted as ink): the panels themselves are the ink,
-// and a sparse three-panel slide is no longer reported as underused.
+// stylish-panels bodies are a visible neutral tint (go-slide-creator-95tp7; lt1
+// would be invisible on white paper, leaving only the ribbons and bullet text
+// as ink): the panels themselves are the ink, and a sparse three-panel slide
+// is not reported as underused.
 func TestGeometry_SparsePanelsNowReportVisibleInk(t *testing.T) {
 	in := geomSlides(t, `[{"layout_id":"content","pattern":{"name":"stylish-panels","values":[{"title":"A","body":["one","two"]},{"title":"B","body":["one","two"]},{"title":"C","body":["one","two"]}]}}]`)
 	if fs := findingsByCode(collectGeometryFindings(in, nil, 0, 0, nil), patterns.ErrCodeSlideUnderused); len(fs) != 0 {

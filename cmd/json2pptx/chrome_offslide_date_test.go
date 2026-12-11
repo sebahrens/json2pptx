@@ -1,11 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -13,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // go-slide-creator-tvy9q: a template whose date placeholder is parked outside
@@ -33,53 +32,15 @@ func writeTemplateWithHiddenDate(t *testing.T, dir, name string) string {
 		stockFtr = `<a:off x="4038600" y="6356350"/><a:ext cx="4114800" cy="365125"/>`
 		wideFtr  = `<a:off x="838200" y="6356350"/><a:ext cx="7315200" cy="365125"/>`
 	)
-	src, err := zip.OpenReader(filepath.Join("..", "..", "templates", "midnight-blue.pptx"))
-	if err != nil {
-		t.Fatal(err)
+	src := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
+	data := testutil.ReadZipEntry(t, src, master)
+	if bytes.Count(data, []byte(stockDt)) != 1 || bytes.Count(data, []byte(stockFtr)) != 1 {
+		t.Fatalf("%s no longer holds the footer placeholders this fixture rewrites", master)
 	}
-	defer func() { _ = src.Close() }()
+	data = bytes.Replace(data, []byte(stockDt), []byte(hiddenDt), 1)
+	data = bytes.Replace(data, []byte(stockFtr), []byte(wideFtr), 1)
 	path := filepath.Join(dir, name+".pptx")
-	out, err := os.Create(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	zw := zip.NewWriter(out)
-	patched := false
-	for _, f := range src.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if f.Name == master {
-			if bytes.Count(data, []byte(stockDt)) != 1 || bytes.Count(data, []byte(stockFtr)) != 1 {
-				t.Fatalf("%s no longer holds the footer placeholders this fixture rewrites", master)
-			}
-			data = bytes.Replace(data, []byte(stockDt), []byte(hiddenDt), 1)
-			data = bytes.Replace(data, []byte(stockFtr), []byte(wideFtr), 1)
-			patched = true
-		}
-		w, err := zw.Create(f.Name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := w.Write(data); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if !patched {
-		t.Fatalf("midnight-blue has no %s", master)
-	}
-	if err := zw.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := out.Close(); err != nil {
-		t.Fatal(err)
-	}
+	testutil.RewriteZip(t, src, path, map[string][]byte{master: data}, nil)
 	return path
 }
 

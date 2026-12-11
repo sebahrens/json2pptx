@@ -111,8 +111,7 @@ func assertGridShapeParity(t *testing.T, generated, predicted [][][]byte) {
 	}
 }
 
-// expansionParityDeck exercises what the two expansion contexts used to
-// disagree on: a semantic role fill resolved from template metadata (the
+// expansionParityDeck exercises what the two expansion contexts must agree on: a semantic role fill resolved from template metadata (the
 // waterfall's negative bars), heading-font numerals sized in the title font
 // (agenda, next-steps), a compose envelope, and a pattern nested in an
 // authored grid cell.

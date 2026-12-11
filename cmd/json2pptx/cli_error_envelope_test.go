@@ -156,7 +156,7 @@ func TestCLICatchAllErrorEnvelope(t *testing.T) {
 
 // TestCLIStrictFitFindingsReportedOnce: a strict-fit refusal carries its
 // findings in the stdout result — with or without a report destination — and
-// no longer repeats them as NDJSON on stderr (go-slide-creator-pikfw).
+// does not repeat them as NDJSON on stderr (go-slide-creator-pikfw).
 func TestCLIStrictFitFindingsReportedOnce(t *testing.T) {
 	dir := t.TempDir()
 	deck := filepath.Join(dir, "deck.json")

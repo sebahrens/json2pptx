@@ -6,9 +6,9 @@ import (
 	"testing"
 )
 
-// A string threshold — the natural RAG rule — used to abort the WHOLE deck at
-// parse time with a Go type error that named TableCellInput, pointed at no
-// path, and offered no fix (go-slide-creator-6hlu).
+// A string threshold — the natural RAG rule — must not abort the WHOLE deck at
+// parse time with a Go type error that names TableCellInput, points at no
+// path, and offers no fix (go-slide-creator-6hlu).
 func TestTableCellAcceptsAnyThresholdShape(t *testing.T) {
 	cases := map[string]string{
 		"string":     `{"content":"On track","conditional":{"rule":"equals","threshold":"On track","fill":"accent3"}}`,

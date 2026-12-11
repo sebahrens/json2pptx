@@ -287,9 +287,8 @@ func isTitleLengthCode(code string) bool {
 }
 
 // TestUnmeasurableTitleFallsBackToWordCount pins what happens when there is no
-// geometry to measure against: the score says nothing (the 60-character rule it
-// used to invent a number with is gone) and the word-count lint is the only
-// verdict left (go-slide-creator-jcph).
+// geometry to measure against: the score says nothing (there is no 60-character rule to invent
+// a number with) and the word-count lint is the only verdict left (go-slide-creator-jcph).
 func TestUnmeasurableTitleFallsBackToWordCount(t *testing.T) {
 	if m := measureTitleInPlaceholder("x", nil); m.OK {
 		t.Error("nil placeholder should not be measurable")

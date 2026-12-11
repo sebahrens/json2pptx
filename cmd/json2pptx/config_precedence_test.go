@@ -18,8 +18,8 @@ func writeTempConfig(t *testing.T, yaml string) string {
 }
 
 // TestLoadRunConfig_EnvAppliesWithoutConfigFile verifies that environment
-// overrides take effect even when no --config file is supplied (regression:
-// the CLI path previously started from DefaultConfig() and skipped Load("")).
+// overrides take effect even when no --config file is supplied (the CLI path
+// must go through Load(""), not start from DefaultConfig()).
 func TestLoadRunConfig_EnvAppliesWithoutConfigFile(t *testing.T) {
 	t.Setenv("OUTPUT_DIR", "/env/output")
 	t.Setenv("TEMPLATES_DIR", "/env/templates")

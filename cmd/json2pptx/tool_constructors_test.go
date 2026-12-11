@@ -647,8 +647,9 @@ func TestHandleListIcons_QualifiedName(t *testing.T) {
 	}
 	// Filled icons must use the qualified form — verify there is at least one
 	// filled icon and its qualified_name starts with "filled:". The first
-	// page is all outline icons, so ask for the filled set explicitly; the old
-	// check skipped whenever the page held none (go-slide-creator-gdi5r).
+	// page is all outline icons, so ask for the filled set explicitly; a check
+	// that skips whenever the page holds none proves nothing
+	// (go-slide-creator-gdi5r).
 	filledRes, err := handleListIcons(context.Background(), makeRequest(map[string]any{
 		"set":       "filled",
 		"page_size": float64(200),

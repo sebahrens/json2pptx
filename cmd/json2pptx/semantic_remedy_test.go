@@ -132,7 +132,7 @@ func TestRefusalNamesTextTheLayoutWrote(t *testing.T) {
 }
 
 // A collapsed finding's remediation carries every item's budget, in the order
-// of paths; it used to carry the first item's alone (go-slide-creator-micna).
+// of paths, not the first item's alone (go-slide-creator-micna).
 func TestCollapsedFindingCarriesEveryItemsBudget(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	draft := twelveFlawDraft(t)

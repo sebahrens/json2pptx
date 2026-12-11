@@ -196,3 +196,95 @@ func WriteZip(t testing.TB, name string, files map[string]string) string {
 	}
 	return path
 }
+
+// ZipEntry is one entry of a zip: its name and uncompressed bytes.
+type ZipEntry struct {
+	Name string
+	Data []byte
+}
+
+// ReadZipEntriesErr returns every entry of the zip at path in archive order.
+// It reports failures as an error rather than failing a test, for callers
+// that have no *testing.T (helpers returning an error to their own caller).
+func ReadZipEntriesErr(path string) ([]ZipEntry, error) {
+	zr, err := zip.OpenReader(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = zr.Close() }()
+	out := make([]ZipEntry, 0, len(zr.File))
+	for _, f := range zr.File {
+		rc, err := f.Open()
+		if err != nil {
+			return nil, err
+		}
+		data, err := io.ReadAll(rc)
+		_ = rc.Close()
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, ZipEntry{Name: f.Name, Data: data})
+	}
+	return out, nil
+}
+
+// RewriteZip writes a copy of the zip at src to dst (creating its directory
+// is the caller's job) with the entries named in exclude dropped and the
+// entries named in replace carrying the given bytes. A replace name absent
+// from src is appended after the copied entries. Entries it leaves alone are
+// copied byte for byte.
+func RewriteZip(t testing.TB, src, dst string, replace map[string][]byte, exclude map[string]bool) {
+	t.Helper()
+	zr, err := zip.OpenReader(src)
+	if err != nil {
+		t.Fatalf("open %s: %v", src, err)
+	}
+	defer func() { _ = zr.Close() }()
+	f, err := os.Create(dst)
+	if err != nil {
+		t.Fatalf("create %s: %v", dst, err)
+	}
+	defer func() { _ = f.Close() }()
+	zw := zip.NewWriter(f)
+	written := map[string]bool{}
+	for _, entry := range zr.File {
+		if exclude[entry.Name] {
+			continue
+		}
+		body, replaced := replace[entry.Name]
+		if !replaced {
+			if err := zw.Copy(entry); err != nil {
+				t.Fatalf("copy zip entry %s: %v", entry.Name, err)
+			}
+			continue
+		}
+		header := entry.FileHeader
+		header.Method = zip.Deflate
+		w, err := zw.CreateHeader(&header)
+		if err != nil {
+			t.Fatalf("create zip entry %s: %v", entry.Name, err)
+		}
+		if _, err := w.Write(body); err != nil {
+			t.Fatalf("write zip entry %s: %v", entry.Name, err)
+		}
+		written[entry.Name] = true
+	}
+	for _, name := range slices.Sorted(maps.Keys(replace)) {
+		if written[name] {
+			continue
+		}
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatalf("create zip entry %s: %v", name, err)
+		}
+		if _, err := w.Write(replace[name]); err != nil {
+			t.Fatalf("write zip entry %s: %v", name, err)
+		}
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatalf("close zip: %v", err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatalf("close %s: %v", dst, err)
+	}
+}

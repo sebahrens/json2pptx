@@ -289,8 +289,8 @@ func TestTimelineChevronGeneratedDeckText(t *testing.T) {
 			dateRuns++
 			// The strip is a sparse block and takes the type step (12 -> 14pt):
 			// measured in the template's Calibri every label holds its line
-			// (go-slide-creator-5x4w4). The Liberation Sans stand-in used to
-			// refuse the step and left the dates at 12pt.
+			// (go-slide-creator-5x4w4); the Liberation Sans stand-in must not
+			// refuse the step and leave the dates at 12pt.
 			if run.Props.Size != 1400 {
 				t.Errorf("chevron date run has %d hundredths of a point, want 1400", run.Props.Size)
 			}

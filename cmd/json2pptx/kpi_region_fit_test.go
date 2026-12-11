@@ -40,8 +40,8 @@ func kpiRegionSpec(pct int, heading string) map[string]any {
 
 // go-slide-creator-uj9zq: a kpis region too short for a value over its
 // caption at the minimum sizes is a blocking finding at the region's path, at
-// validate and at render. It used to render with the number drawn over its
-// label and only an info-level fit_overflow.
+// validate and at render: the number is never drawn over its label under an
+// info-level fit_overflow.
 func TestKPIRegionTooShortIsRefusedAtValidateAndRender(t *testing.T) {
 	ctx := context.Background()
 	for _, tc := range []struct {

@@ -280,7 +280,7 @@ func TestOnboardingPayloadBudgets(t *testing.T) {
 	for _, b := range []struct {
 		name          string
 		got, ceiling  int
-		measuredToday int // on main before this change
+		measuredToday int // measured baseline
 	}{
 		{"initialize instructions", p.Instructions, 1536, 1355},
 		{"tools/list", p.ToolsList, deckSpecToolListByteBudget, 40628},

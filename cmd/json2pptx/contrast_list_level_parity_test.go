@@ -1,12 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"fmt"
-	"io"
-	"os"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -69,59 +66,14 @@ func midnightBlueWithSectionNumberStyle(t *testing.T, replacement string) string
 // directory holding it.
 func midnightBlueWithPatchedPart(t *testing.T, part, shipped, replacement string) string {
 	t.Helper()
-	r, err := zip.OpenReader(filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx"))
-	if err != nil {
-		t.Fatal(err)
+	src := filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx")
+	body := testutil.ReadZipEntry(t, src, part)
+	if bytes.Count(body, []byte(shipped)) != 1 {
+		t.Fatalf("%s no longer carries the markup this fixture patches: %s", part, shipped)
 	}
-	defer r.Close()
+	body = bytes.Replace(body, []byte(shipped), []byte(replacement), 1)
 	dir := t.TempDir()
-	f, err := os.Create(filepath.Join(dir, "midnight-blue.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	w := zip.NewWriter(f)
-	patched := false
-	for _, entry := range r.File {
-		if entry.Name != part {
-			if err := w.Copy(entry); err != nil {
-				t.Fatal(err)
-			}
-			continue
-		}
-		src, err := entry.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		body, err := io.ReadAll(src)
-		_ = src.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if bytes.Count(body, []byte(shipped)) != 1 {
-			t.Fatalf("%s no longer carries the markup this fixture patches: %s", entry.Name, shipped)
-		}
-		body = bytes.Replace(body, []byte(shipped), []byte(replacement), 1)
-		header := entry.FileHeader
-		header.Method = zip.Deflate
-		dst, err := w.CreateHeader(&header)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := dst.Write(body); err != nil {
-			t.Fatal(err)
-		}
-		patched = true
-	}
-	if !patched {
-		t.Fatalf("midnight-blue has no %s", part)
-	}
-	if err := w.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.Close(); err != nil {
-		t.Fatal(err)
-	}
+	testutil.RewriteZip(t, src, filepath.Join(dir, "midnight-blue.pptx"), map[string][]byte{part: body}, nil)
 	return dir
 }
 
@@ -244,8 +196,8 @@ func decisionsSwap(decisions map[contrastDecision]bool) bool {
 
 // TestContrastParityOnUsedDeeperListLevel is go-slide-creator-50xzk: a
 // low-contrast colour on the SECOND list level of a body placeholder, which a
-// sub-bullet does use. Generate swaps it; validate used to model the first
-// level only and said nothing. The colour is stated once by the layout's own
+// sub-bullet does use. Generate swaps it, so validate must model that level
+// too and not stay silent. The colour is stated once by the layout's own
 // list style (the lstStyle pass fixes it) and once by the master's body style
 // (the inherited pass fixes it), and in both the prediction now names the
 // swap. The same templates with no sub-bullet draw neither.

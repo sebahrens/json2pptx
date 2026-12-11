@@ -13,7 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/config"
 )
 
-// go-slide-creator-tcxsq: config allows read_timeout: 0, which used to leave
+// go-slide-creator-tcxsq: config allows read_timeout: 0, which must not leave
 // header reads unbounded (slowloris, gosec G112).
 func TestAPIServerAlwaysBoundsHeaderReads(t *testing.T) {
 	srv := newAPIHTTPServer(config.ServerConfig{Port: 8080}, http.NotFoundHandler())
@@ -22,7 +22,7 @@ func TestAPIServerAlwaysBoundsHeaderReads(t *testing.T) {
 	}
 }
 
-// outputPathLocks used to keep one mutex per distinct path forever.
+// outputPathLocks must not keep one mutex per distinct path forever.
 func TestOutputPathLocksAreReleased(t *testing.T) {
 	before := outputPathLockCount()
 	dir := t.TempDir()
@@ -63,7 +63,7 @@ func TestOutputPathLocksAreReleased(t *testing.T) {
 	}
 }
 
-// deterministicGates used to be a never-evicting sync.Map. It is bounded,
+// deterministicGates is bounded (not a never-evicting sync.Map),
 // and a full store sheds passing gates before blocking ones: losing a
 // blocking record would let a deck with P0 content be called complete.
 func TestDeterministicGatesAreBounded(t *testing.T) {
@@ -104,8 +104,9 @@ func TestDeterministicGatesAreBounded(t *testing.T) {
 	}
 }
 
-// Malformed optional structured arguments used to be dropped by
-// `_ = json.Unmarshal`, so the tool silently answered a different question.
+// Malformed optional structured arguments are an invalid-parameter error, not
+// dropped by `_ = json.Unmarshal`, which would answer a different question
+// silently.
 func TestMalformedOptionalArgsAreInvalidParameter(t *testing.T) {
 	mc := newTestMC(t)
 	cases := []struct {

@@ -11,7 +11,8 @@ import (
 // MCP-to-CLI table: it is generated from the tool classifications, and every
 // tool of every profile either maps to a CLI command that exists, with flags
 // that command accepts, or is marked MCP-only with the reason. The table the
-// installed skill used to carry was wrong for fourteen tools.
+// installed skill carries is generated, not hand-kept (a hand-kept one was
+// wrong for fourteen tools).
 func TestSkillCLIMapNamesRealCommands(t *testing.T) {
 	cache := map[string]map[string]bool{}
 	commandExists := func(row cliMapRow, line string) {

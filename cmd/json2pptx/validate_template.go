@@ -143,9 +143,9 @@ func runValidateTemplate() error {
 	// Run heuristic checks
 	sectionNumberDiags := checkSectionNumberNaming(layouts)
 
-	// Valid used to reflect only the optional metadata JSON, so templates with
-	// no content layout, no theme or dangling relationships reported
-	// Valid: true and then failed to generate. Every template-check FAIL is
+	// Valid must not reflect only the optional metadata JSON, or templates with
+	// no content layout, no theme or dangling relationships report
+	// Valid: true and then fail to generate. Every template-check FAIL is
 	// folded in as an error finding (go-slide-creator-csclk.35).
 	templateName := filepath.Base(templatePath)
 	conformance, err := template.CheckConformanceReader(reader, templateName)

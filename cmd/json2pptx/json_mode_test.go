@@ -619,7 +619,7 @@ func TestComputeQualityScore_GaugeMissingMinMax(t *testing.T) {
 		},
 	}
 	// The svggen gauge validator treats min/max as optional, so a value-only
-	// gauge is no longer scored down (o4t14: one source of data truth).
+	// gauge is not scored down (o4t14: one source of data truth).
 	score := computeQualityScoreWithLayouts(slides, nil, nil)
 	for _, issue := range score.SlideScores[0].Issues {
 		if strings.Contains(issue, "gauge") {

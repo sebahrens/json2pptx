@@ -80,7 +80,7 @@ func TestGridDiagramConverterCLIDryRun(t *testing.T) {
 
 // go-slide-creator-h3x1i: the dry render scales the embedded type model to the
 // viewing mode's floor at the cell's placed size, so a crowded org chart in a
-// narrow cell no longer predicts sub-floor text in either mode.
+// narrow cell does not predict sub-floor text in either mode.
 func TestGridDiagramReadabilityPreflight(t *testing.T) {
 	input := &PresentationInput{Slides: []SlideInput{{ShapeGrid: &ShapeGridInput{
 		Bounds: &GridBoundsInput{X: 10, Y: 10, Width: 25, Height: 40},
@@ -559,9 +559,9 @@ func TestDryRender_NativeDiagramGeometryFindings(t *testing.T) {
 }
 
 // A dry run has to dry-run what actually happens: the render path normalizes an
-// authored chart shorthand before svggen sees it, and the dry run used to skip
-// that step and validate the shorthand instead. Four shipped example decks
-// carried refuse-class findings for charts that render correctly.
+// authored chart shorthand before svggen sees it, so the dry run takes that
+// step too rather than validating the raw shorthand (which gives refuse-class
+// findings for charts that render correctly).
 func TestDryRender_NormalizesAuthoredChartShorthand(t *testing.T) {
 	tests := []struct {
 		name  string

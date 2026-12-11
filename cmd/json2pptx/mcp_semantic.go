@@ -147,7 +147,7 @@ func deckSpecArg(desc string) mcp.ToolOption {
 }
 
 // deckSpecOrHandleArg is deckSpecArg for the tools that also accept a deck_id:
-// spec is no longer strictly required, because naming a stored deck is the
+// spec is not strictly required, because naming a stored deck is the
 // other way to say which deck the call is about (go-slide-creator-voxp). The
 // handler requires exactly one of the two and says so when neither or both
 // arrive.

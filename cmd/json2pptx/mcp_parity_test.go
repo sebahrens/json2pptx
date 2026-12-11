@@ -975,7 +975,7 @@ func TestMCPGetDataFormatHints(t *testing.T) {
 
 // structureOnlyDeckJSON returns a deck payload whose slides are defined
 // entirely via the structure block (cover + sections + closing), exercising
-// the expansion path that previously only ran in the CLI.
+// the expansion path the CLI runs.
 func structureOnlyDeckJSON() string {
 	return `{
 		"template": "midnight-blue",
@@ -1010,13 +1010,13 @@ func structureOnlyDeckJSON() string {
 }
 
 // TestMCPStructureExpansionParity exercises the structure expansion path
-// across every MCP handler that previously short-circuited on
+// across every MCP handler that must not short-circuit on
 // len(input.Slides) == 0. A valid structure-only payload must succeed via
 // generate_presentation, validate_input, preview_presentation_plan, and
 // score_deck — matching CLI behavior.
 //
-// Regression for go-slide-creator-41g5: MCP handlers used to reject
-// structure-only payloads because they checked the unexpanded slides count.
+// Regression for go-slide-creator-41g5: MCP handlers must not reject
+// structure-only payloads by checking the unexpanded slides count.
 func TestMCPStructureExpansionParity(t *testing.T) {
 	deckJSON := structureOnlyDeckJSON()
 

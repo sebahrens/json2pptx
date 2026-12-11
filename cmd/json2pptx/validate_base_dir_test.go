@@ -239,7 +239,7 @@ func TestGenerateRelativeJSONPathResolvesIconPath(t *testing.T) {
 	t.Chdir(deckDir)
 
 	outDir := t.TempDir()
-	// The relative -json path is the crux: filepath.Dir("deck.json") == "." pre-fix.
+	// The relative -json path is the crux: filepath.Dir("deck.json") == ".", which must not become the base dir.
 	_, genErr := runJSONModeDeck(jsonModeRun{JSONPath: "deck.json", JSONOutputPath: filepath.Join(outDir, "out.json"), TemplatesDir: absTemplates, OutputDir: outDir, StrictFit: "off", OutputValidation: "off"})
 	if genErr != nil {
 		t.Fatalf("generate with relative -json path: expected success, got: %v", genErr)

@@ -296,7 +296,7 @@ func softDarkOrangeContext(ctx patterns.ExpandContext) patterns.ExpandContext {
 // uses, and asserts each theme-ink text colour it paints on a filled shape
 // clears the WCAG AA bar for its size. readableTextOn answers the best theme
 // ink even when none reads, so a chevron, arrow or accent block on a template
-// with soft darks used to carry 3.77:1 body text (go-slide-creator-pr5bx).
+// with soft darks must not carry 3.77:1 body text (go-slide-creator-pr5bx).
 //
 // It runs on every local template (the gitignored p-style included when
 // present) and on a committed stand-in for the template that exposed the

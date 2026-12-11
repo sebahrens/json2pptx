@@ -13,8 +13,8 @@ import (
 // object … or a raw YAML/JSON string", and the handler accepts both. The
 // advertised input schema must too, or a host that validates arguments against
 // tools/list rejects the documented YAML before the server sees it. The root
-// oneOf (slides XOR structure) used to reject every string: "required" holds
-// vacuously for a non-object, so both "not required" branches failed.
+// oneOf (slides XOR structure) must not reject every string: "required" holds
+// vacuously for a non-object, so both "not required" branches would fail.
 func TestDeckSpecToolSchemasAcceptDocumentedSpecForms(t *testing.T) {
 	yamlSpec, err := os.ReadFile("../../examples/semantic/qbr.yaml")
 	if err != nil {

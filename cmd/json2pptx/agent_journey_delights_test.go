@@ -10,8 +10,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/testutil"
@@ -196,12 +194,6 @@ var delightChecks = map[string]func(t *testing.T){
 	"unknown_argument_rejected":         delightUnknownArgument,
 	"appendix_and_notes":                delightAppendixAndNotes,
 	"slide_list_in_render":              delightSlideList,
-}
-
-// structuredText is a tool result's structured content as JSON text.
-func structuredText(t *testing.T, res *mcp.CallToolResult) string {
-	t.Helper()
-	return string(structuredBytes(t, res))
 }
 
 // wantAll reports each needle the text lacks.

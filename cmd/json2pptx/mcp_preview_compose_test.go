@@ -358,8 +358,8 @@ var _ = jsonschema.ShapeGridInput{}
 // errString returns an error that wraps msg. Defined here (rather than using
 // errors.New inline) so the test file can keep the import list minimal.
 // go-slide-creator-qu29q: a pattern's text-budget warning on a raw deck sits
-// on the value it names and carries the budget as fix.params.max_chars; it
-// used to sit at /slides/N/pattern with the budget in the sentence only.
+// on the value it names and carries the budget as fix.params.max_chars, not at
+// /slides/N/pattern with the budget in the sentence only.
 func TestPatternWarningFindingPointsAtTheValue(t *testing.T) {
 	const kpi = "BODY_TOO_LONG: kpi-6up values[2].big cannot fit on one line at the 16pt minimum in a 106pt-wide card, which holds about 9 characters like these, so the row's values are written at 14pt — shorten the metric"
 	for _, tc := range []struct {

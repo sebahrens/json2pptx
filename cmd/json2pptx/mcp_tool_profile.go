@@ -312,7 +312,7 @@ func filterCoreTools(tools []mcp.Tool, core map[string]bool) []mcp.Tool {
 }
 
 // withDeckSpecOutlineInput swaps validate_deck_spec's closed per-kind spec
-// schema (~23KB, a quarter of the old default listing) for the same outline the
+// schema (~23KB, a quarter of the default listing) for the same outline the
 // other spec tools carry (go-slide-creator-355t7). The accepted payload is
 // unchanged — the compiler still rejects an unknown field as
 // SEMANTIC_UNKNOWN_FIELD — and list_slide_kinds kinds:[k] fields:[item_schema]

@@ -670,9 +670,8 @@ func TestRecommendVisualResponseSizeStaysInCheck(t *testing.T) {
 		}
 	}
 	t.Logf("recommend_visual response size over %d intents, checkout root removed: mean %d B, largest %d B", n, total/n, largest)
-	// Headroom, not a photo finish: the largest response used to sit within
-	// 30 bytes of the budget on CI, so any added word failed an unrelated
-	// change.
+	// Headroom, not a photo finish: a response within 30 bytes of the budget
+	// would fail an unrelated change on any added word.
 	if headroom := recommendVisualMaxResponseBytes - largest; headroom < recommendVisualMinHeadroomBytes {
 		t.Errorf("largest response for %q is %d bytes, %d under the %d budget; keep at least %d bytes of headroom", largestIntent, largest, headroom, recommendVisualMaxResponseBytes, recommendVisualMinHeadroomBytes)
 	}

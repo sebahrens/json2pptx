@@ -608,8 +608,9 @@ func evaluateSpecFindings(filename string, data []byte, strict semantic.Strictne
 		eval.Diagnostics = collapseDiagnostics(eval.Diagnostics)
 		ds := envelopeDiagnostics(eval.Diagnostics)
 		// A deck whose only slide names an unknown kind cannot be salvaged
-		// (nothing is left to evaluate), so its unknown-kind finding used to
-		// reach the agent with no choices at all (go-slide-creator-ptazs).
+		// (nothing is left to evaluate), so its unknown-kind finding is enriched
+		// to carry the choices rather than reach the agent with none
+		// (go-slide-creator-ptazs).
 		enrichSemanticKindDiagnostics(ds)
 		return eval, ds
 	}

@@ -32,7 +32,7 @@ func bmcMarker(key string) string { return "Marker " + strings.ReplaceAll(key, "
 // acceptance test: every advertised section key — customer_relations
 // included — reaches the PPTX through the native placeholder diagram, the
 // semantic framework kind and the raw bmc-canvas pattern. customer_relations
-// used to render an empty Customer Relationships cell on the native path.
+// fills the Customer Relationships cell on the native path.
 func TestBMCAdvertisedKeysRenderOnEveryPath(t *testing.T) {
 	keys := bmcAdvertisedKeys(t)
 	const tmpl = "midnight-blue"

@@ -1,10 +1,7 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
-	"io"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -13,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -21,39 +19,10 @@ import (
 func writeTemplateWithGrid(t *testing.T, grid map[string]any) string {
 	t.Helper()
 	const name = "midnight-blue"
-	src, err := zip.OpenReader(filepath.Join("..", "..", "templates", name+".pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = src.Close() }()
-	path := filepath.Join(t.TempDir(), name+"-grid.pptx")
-	out, err := os.Create(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	zw := zip.NewWriter(out)
+	src := filepath.Join("..", "..", "templates", name+".pptx")
 	metadata := map[string]any{"version": "1.0"}
-	for _, f := range src.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if f.Name == template.MetadataFilePath {
-			if err := json.Unmarshal(data, &metadata); err != nil {
-				t.Fatal(err)
-			}
-			continue
-		}
-		w, err := zw.Create(f.Name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := w.Write(data); err != nil {
+	if raw, ok := testutil.ReadZipFiles(t, src)[template.MetadataFilePath]; ok {
+		if err := json.Unmarshal(raw, &metadata); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -62,19 +31,8 @@ func writeTemplateWithGrid(t *testing.T, grid map[string]any) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w, err := zw.Create(template.MetadataFilePath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := w.Write(data); err != nil {
-		t.Fatal(err)
-	}
-	if err := zw.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := out.Close(); err != nil {
-		t.Fatal(err)
-	}
+	path := filepath.Join(t.TempDir(), name+"-grid.pptx")
+	testutil.RewriteZip(t, src, path, map[string][]byte{template.MetadataFilePath: data}, nil)
 	return path
 }
 

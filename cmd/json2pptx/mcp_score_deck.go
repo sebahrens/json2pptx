@@ -484,8 +484,8 @@ func (mc *mcpConfig) collectScoreDeckRenderFindings(
 // dropSubsetNumberedDeckFindings removes, from the findings of a subset
 // render, the deck-level ones that name slides (CHROME_TRUNCATED's
 // fix.params.slides and message). The subset was renumbered from 1, so such
-// a finding cites slides that are not the deck's, and its message no longer
-// matches the preflight finding for the same footer line: the two would be
+// a finding cites slides that are not the deck's, and its message does not
+// match the preflight finding for the same footer line: the two would be
 // listed as two findings and cost twice. Preflight runs on the whole deck and
 // states the same fact with the deck's own slide numbers
 // (go-slide-creator-qhgm8).

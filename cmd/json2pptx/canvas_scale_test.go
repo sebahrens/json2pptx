@@ -333,8 +333,8 @@ func TestGridCanvasScale(t *testing.T) {
 }
 
 // validate_deck_spec gives a sparse-slide advisory the advice render gives as
-// its recommended_edit (go-slide-creator-le9d0): it used to report the finding
-// with nothing to do.
+// its recommended_edit (go-slide-creator-le9d0), never a finding with nothing
+// to do.
 func TestValidateDeckSpecCarriesSparseSlideAdvice(t *testing.T) {
 	spec := map[string]any{
 		"meta": map[string]any{"title": "Deck", "template": "midnight-blue"},

@@ -572,7 +572,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"process-flow-compact": 0,
 	// Optional column_headers + outcomes rows (go-slide-creator-s1uvj.10) take
 	// height from the two tracks; the 40-char row labels in the 12% label
-	// column used to autofit to ~10.4pt at 14pt. The labels now step down to
+	// column would autofit to ~10.4pt at 14pt. The labels step down to
 	// 12pt so no word breaks (go-slide-creator-csclk.113), and the maximum
 	// renders with nothing below the floor. Tracks floored at their written
 	// fit, header / outcome rows never below theirs (n1muf): 6.5 -> 9.6.
@@ -589,7 +589,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"risk-heatmap":        3.4, // twenty 40-character names in one cell of a 5 × 5 (go-slide-creator-ec74l)
 	"roadmap-phased":      6.0, // twelve one-period bars per workstream, lanes share the height (go-slide-creator-4a0sm)
 	"scqa-summary":        5.5, // content-weighted rows (k3eb3)
-	"stat-hero":           0.0, // unit is a 40% suffix run, no longer display size (yn2pw)
+	"stat-hero":           0.0, // unit is a 40% suffix run, not display size (yn2pw)
 	"state-shift-hub":     5.8, // rows sized to written fit, hub gives way (k3eb3)
 	"strategy-house":      5.0, // bullet hanging indent measured (vn35f, was 5.3)
 	"stylish-panels":      2.8,

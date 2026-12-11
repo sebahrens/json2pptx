@@ -223,7 +223,7 @@ func TestTemplateAndTemplatePathAreExclusive(t *testing.T) {
 	}
 }
 
-// A path in `template` used to come back as the list of names it is not. It has
+// A path in `template` must not come back as the list of names it is not. It has
 // to name the argument that does take a path.
 func TestTemplateNotFoundRedirectsAPathToTemplatePath(t *testing.T) {
 	_, path := byoTemplate(t)
@@ -252,7 +252,7 @@ func TestTemplateNotFoundRedirectsAPathToTemplatePath(t *testing.T) {
 		t.Error("details do not report templates_dir — the agent cannot find where to install it")
 	}
 
-	// A plain unregistered NAME keeps the old shape: the available list.
+	// A plain unregistered NAME gets the available list.
 	d = templateNotFoundDiagnostic("presentation.template", "presentation.template_path", "no-such-template", "../../templates")
 	if strings.Contains(d.Message, "template_path") {
 		t.Errorf("a bare name should not be redirected to template_path: %s", d.Message)

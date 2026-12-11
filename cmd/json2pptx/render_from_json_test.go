@@ -177,9 +177,9 @@ func TestBuildOverlayWireframeRequest_NoCellsNoFindings(t *testing.T) {
 var _ mcpgo.Tool
 
 // A repeat render of the same slide is served from the cache in the shape of a
-// fresh render — an image block and the PNG's path. It used to answer with the
-// bare image and its base64 inline, which `render-slide-from-json` reported as
-// INTERNAL ("render result names no image file") until --force.
+// fresh render — an image block and the PNG's path — not the bare image with
+// its base64 inline, which `render-slide-from-json` reports as INTERNAL
+// ("render result names no image file") until --force.
 func TestHandleRenderSlideImageFromJSON_CachedAnswerHasTheFreshShape(t *testing.T) {
 	if testing.Short() {
 		t.Skip("render integration skipped in -short mode")

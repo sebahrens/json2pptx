@@ -253,7 +253,7 @@ func TestChartCategoryLabels_ReadsTheStructuredForm(t *testing.T) {
 }
 
 // The slice ceiling applies to the _chart spelling RULES.md mandates: an
-// 8-slice pie_chart / donut_chart used to fall through to the 12-category
+// 8-slice pie_chart / donut_chart must not fall through to the 12-category
 // ceiling and draw no finding (go-slide-creator-ihlsr).
 func TestChartLegibility_PieChartSpellingHitsSliceCeiling(t *testing.T) {
 	for _, typ := range []string{"pie", "pie_chart", "donut_chart", "Donut", "doughnut"} {

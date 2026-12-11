@@ -41,9 +41,9 @@ func blockingFindings(env diagnostics.FindingEnvelope) []string {
 // It takes the compose examples EXACTLY as skill-info emits them (marshalled
 // and decoded the way a consumer reads them), drops each into a deck as its
 // only slide, and requires validate_input(fit_report:true) to report no error
-// or warning and generate_presentation to produce the file. The examples used
-// to carry type:"blank" and {panels:[…]} / {kpis:[…]} wrappers that the live
-// contract rejected while the old test only checked JSON syntax.
+// or warning and generate_presentation to produce the file. Checking JSON syntax
+// alone would pass examples with type:"blank" and {panels:[…]} / {kpis:[…]}
+// wrappers that the live contract rejects.
 func TestComposeExamplesRoundTrip(t *testing.T) {
 	raw, err := json.Marshal(buildComposeEntry())
 	if err != nil {

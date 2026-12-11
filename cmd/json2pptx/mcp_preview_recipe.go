@@ -27,8 +27,8 @@ import (
 // next_tool_call) goes through the compiler and runner render_deck_spec uses,
 // and the slide is converted to an image through the render cache. There is
 // no second drawing path, so a preview cannot show a slide generation would
-// not produce — the defect of the old preview-patterns gallery, which resolved
-// a pattern's grid on its own and drew solid tiles, no title and no chrome.
+// not produce (a gallery that resolved a pattern's grid on its own would draw
+// solid tiles, no title and no chrome).
 //
 // list_slide_kinds(preview:true), recommend_visual(preview:true) and the
 // preview-patterns CLI all call renderSpecPreview.

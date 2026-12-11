@@ -1,10 +1,8 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -117,25 +115,16 @@ func TestPatternExemplarsStoreNoAutofitShrink(t *testing.T) {
 // storedFontScales returns every stored normAutofit fontScale on the deck's
 // slides, as percentages.
 func storedFontScales(pptxPath string) ([]string, error) {
-	zr, err := zip.OpenReader(pptxPath)
+	entries, err := testutil.ReadZipEntriesErr(pptxPath)
 	if err != nil {
 		return nil, err
 	}
-	defer zr.Close()
 	var out []string
-	for _, f := range zr.File {
+	for _, f := range entries {
 		if !strings.HasPrefix(f.Name, "ppt/slides/slide") || !strings.HasSuffix(f.Name, ".xml") {
 			continue
 		}
-		rc, err := f.Open()
-		if err != nil {
-			return nil, err
-		}
-		data, err := io.ReadAll(rc)
-		rc.Close()
-		if err != nil {
-			return nil, err
-		}
+		data := f.Data
 		for _, sp := range strings.Split(string(data), "<p:sp>")[1:] {
 			m := storedFontScaleRe.FindStringSubmatch(sp)
 			if m == nil {
@@ -208,12 +197,11 @@ func slideRunSizes(t *testing.T, pptxPath string, texts ...string) []int {
 }
 
 // A KPI value fitted down to the 16pt floor is written at 16pt over its 12pt
-// caption — the grid's type scale used to settle it onto 14pt, the size of a
-// subhead. A row with a value that does not fit one line even at the floor
+// caption, not settled onto 14pt, the size of a subhead. A row with a value that does not fit one line even at the floor
 // is written at 14pt, and the finding quotes both the 16pt it was held to
 // and the size on the slide (go-slide-creator-a5ogo). A value with no digit is
-// written at its siblings' size: the scale used to keep only digit-bearing
-// figures as measured, so "Unlimited" sat at 18pt beside 21pt values
+// written at its siblings' size: keeping only digit-bearing figures as
+// measured would leave "Unlimited" at 18pt beside 21pt values
 // (go-slide-creator-3hxu6).
 func TestKPIValuesAreWrittenAtTheirFittedSize(t *testing.T) {
 	t.Parallel()

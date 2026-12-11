@@ -9,10 +9,10 @@ import (
 )
 
 // go-slide-creator-e5tm: the one inline pattern example an agent sees first
-// (in generate_presentation's `presentation` parameter description) used to be
-// hand-written and wrong — values: {items:[{label,value}]}, a shape no pattern
-// accepts. It must now be derived from the registry and survive the same
-// validator generate runs.
+// (in generate_presentation's `presentation` parameter description) must not be
+// hand-written and wrong (values: {items:[{label,value}]} is a shape no pattern
+// accepts). It is derived from the registry and survives the same validator
+// generate runs.
 func TestPatternExampleSnippet_IsSchemaTrue(t *testing.T) {
 	snippet := patternExampleSnippet(exampleSnippetPattern)
 

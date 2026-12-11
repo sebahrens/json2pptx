@@ -1,6 +1,10 @@
 package testutil
 
-import "testing"
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+)
 
 func TestZipReaders(t *testing.T) {
 	path := WriteZip(t, "x.pptx", map[string]string{
@@ -28,5 +32,25 @@ func TestZipReaders(t *testing.T) {
 	}
 	if got := ReadZipPartsString(t, path); len(got) != 4 {
 		t.Errorf("ReadZipPartsString = %d entries", len(got))
+	}
+}
+
+func TestRewriteZipAndEntriesErr(t *testing.T) {
+	src := WriteZip(t, "src.pptx", map[string]string{"a": "1", "b": "2", "c": "3"})
+	dst := filepath.Join(t.TempDir(), "dst.pptx")
+	RewriteZip(t, src, dst, map[string][]byte{"a": []byte("one"), "d": []byte("four")}, map[string]bool{"b": true})
+	got, err := ReadZipEntriesErr(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, e := range got {
+		names = append(names, e.Name+"="+string(e.Data))
+	}
+	if want := "a=one c=3 d=four"; strings.Join(names, " ") != want {
+		t.Errorf("RewriteZip entries = %v, want %s", names, want)
+	}
+	if _, err := ReadZipEntriesErr(filepath.Join(t.TempDir(), "missing.zip")); err == nil {
+		t.Error("ReadZipEntriesErr on a missing file returned no error")
 	}
 }
