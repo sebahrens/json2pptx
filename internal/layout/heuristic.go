@@ -1117,6 +1117,11 @@ func calculateConfidence(topScore float64, scored []scoredLayout, secondIdx int)
 
 // isLayoutSuitable checks if layout can handle required content types.
 func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) bool { //nolint:gocyclo
+	// Deprecated layouts and those whose metadata makes them explicit-only or
+	// never are chosen by naming them, not by auto selection (dm4g5, r4afr).
+	if !layout.AutoSelectable() {
+		return false
+	}
 	// Visual slides need a real title slot as well as a media/body slot.
 	// Statement and quote layouts may have generous body bounds but are
 	// intentionally title-less, so they cannot host an automatically selected
@@ -1715,10 +1720,30 @@ func sortPlaceholdersByX(phs []types.PlaceholderInfo) {
 }
 
 // sortScoredLayouts sorts scored layouts by score descending (highest first).
-// Uses stable sort to preserve original order among equal scores for determinism.
+// Equal scores are ordered by base layout before declared variant, then by
+// numeric layout number, so the choice never depends on the order the template
+// archive happens to list its layouts (go-slide-creator-y1vph). Layouts without
+// a number keep their input order after numbered ones.
 func sortScoredLayouts(layouts []scoredLayout) {
 	slices.SortStableFunc(layouts, func(a, b scoredLayout) int {
-		return cmp.Compare(b.score, a.score) // descending
+		if c := cmp.Compare(b.score, a.score); c != 0 { // descending
+			return c
+		}
+		if av, bv := a.layout.IsVariant(), b.layout.IsVariant(); av != bv {
+			if av {
+				return 1
+			}
+			return -1
+		}
+		switch na, nb := layoutNumber(a.layout.ID), layoutNumber(b.layout.ID); {
+		case na >= 0 && nb >= 0:
+			return cmp.Compare(na, nb)
+		case na >= 0:
+			return -1
+		case nb >= 0:
+			return 1
+		}
+		return 0
 	})
 }
 

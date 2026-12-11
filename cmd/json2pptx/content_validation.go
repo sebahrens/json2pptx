@@ -148,7 +148,11 @@ func validateContentPlaceholder(item ContentInput, slideInput SlideInput, i, j i
 		})
 	} else if layoutFound {
 		// Check placeholder_id reference against layout
-		phInfo, phFound := placeholderByID(lm.Placeholders, item.PlaceholderID)
+		lookupID := item.PlaceholderID
+		if slotID, ok := lm.SlotPlaceholderID(lookupID); ok {
+			lookupID = slotID // metadata slot name (layout_hints slots)
+		}
+		phInfo, phFound := placeholderByID(lm.Placeholders, lookupID)
 		if !phFound {
 			available := make([]string, 0, len(lm.Placeholders))
 			for _, ph := range lm.Placeholders {

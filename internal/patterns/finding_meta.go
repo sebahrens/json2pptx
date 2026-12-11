@@ -1546,12 +1546,13 @@ var findingMetaRegistry = map[string]FindingMeta{
 	},
 	"TEMPLATE_LAYOUT_HINT_INVALID": {
 		Code:        "TEMPLATE_LAYOUT_HINT_INVALID",
-		Summary:     "A layout hint in the metadata is malformed (empty key or a negative budget).",
+		Summary:     "A layout hint in the metadata is malformed or contradicts the template's layouts.",
 		Severity:    "review",
-		WhenEmitted: "validate-template finds a layout_hints entry with an empty key, a negative max_bullets, or a negative max_chars. The malformed hint is ignored.",
+		WhenEmitted: "validate-template finds a layout_hints entry with an empty key, a negative max_bullets or max_chars, or one that contradicts the template: a key that matches no layout, a colliding alias, a slot idx the layout lacks, or an unknown variant_of or selection. The contradicting entries fail validation.",
 		RemediationSteps: []string{
 			"Give every layout_hints entry a non-empty layout key.",
 			"Set max_bullets and max_chars to non-negative integers (0 means \"no hint\").",
+			"Key each hint by a layout's slideLayoutN id or display name, keep aliases unique and distinct from canonical layout ids, and point slots and variant_of at things the template has.",
 		},
 		ExampleBefore: `{"layout_hints":{"content":{"max_bullets":-1}}}`,
 		ExampleAfter:  `{"layout_hints":{"content":{"max_bullets":6}}}`,

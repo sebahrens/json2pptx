@@ -134,6 +134,10 @@ json2pptx skill-info --mode=full --template=midnight-blue
 
 The `full` mode output shows normalized placeholder IDs, character limits, and EMU dimensions for each layout. Use `max_chars` to stay within placeholder capacity.
 
+### Layout hints in large templates
+
+A template's metadata can add stable `layout_id` aliases, named slots (usable as `placeholder_id`), an `intended_use` line, a `family` / `variant_of` catalog and a `selection` policy per layout. `examine-template` shows them under each layout's `catalog`. Layouts marked `deprecated`, `explicit-only` or `never` (and declared variants by default) are never auto-selected or chosen by a canonical id; address them by alias, display name or `slideLayoutN`. Authoring rules: [TEMPLATE_SPEC.md](../../docs/TEMPLATE_SPEC.md#layouthints).
+
 ## Example: Selecting a Layout by Canonical ID
 
 > **Important:** prefer canonical IDs in `layout_id` (e.g., `"title"`, `"content"`, `"section"`). Resolution order: exact `slideLayoutN`, canonical id or alias, then a layout display name (`"Six Content"`; case- and whitespace-insensitive). A display name shared by several layouts (multi-master templates repeat them) is an error that lists the candidate ids; use `slideLayoutN` there. An unknown `layout_id` error lists `name (slideLayoutN)` pairs. A canonical id always wins over a display name, and picks the same layout whatever order the template's layouts are stored in: the one with the fewest content slots, then the lowest layout number.
