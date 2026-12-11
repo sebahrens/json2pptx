@@ -256,6 +256,13 @@ func unknownArgumentsError(tool mcp.Tool, args map[string]any) *mcp.CallToolResu
 			Message: fmt.Sprintf("unknown argument %q for tool %s — it would be silently ignored, so the call is rejected. Accepted arguments: %s",
 				k, tool.Name, acceptedList),
 		}
+		if k == "template_path" {
+			// A file path is not a template name: renaming it to template
+			// would only fail TEMPLATE_NOT_FOUND (go-slide-creator-vobk1).
+			d.Message = templatePathUnsupportedMessage(tool.Name, accepted, acceptedList)
+			diags = append(diags, d)
+			continue
+		}
 		if sug := suggestArgName(k, accepted); sug != "" {
 			d.Message = fmt.Sprintf("unknown argument %q for tool %s; did you mean %q? Accepted arguments: %s",
 				k, tool.Name, sug, acceptedList)
@@ -267,6 +274,19 @@ func unknownArgumentsError(tool mcp.Tool, args map[string]any) *mcp.CallToolResu
 		diags = append(diags, d)
 	}
 	return api.MCPDiagnosticsError(diags)
+}
+
+// templatePathUnsupportedMessage explains a template_path sent to a tool that
+// does not declare it: the raw-deck tools carry it inside presentation, the
+// rest take a registered name, and examine_template / list_templates take a file.
+func templatePathUnsupportedMessage(tool string, accepted []string, acceptedList string) string {
+	where := "it takes a registered template name (template); use examine_template or list_templates with template_path to check a local .pptx"
+	for _, n := range accepted {
+		if n == "presentation" {
+			where = "set presentation.template_path inside the deck instead"
+		}
+	}
+	return fmt.Sprintf("tool %s does not take template_path: %s. Accepted arguments: %s", tool, where, acceptedList)
 }
 
 // suggestArgName returns the accepted argument an unknown key most likely

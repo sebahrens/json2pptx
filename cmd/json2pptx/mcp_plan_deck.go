@@ -43,6 +43,7 @@ The plan's slides[] are advisory records, NOT SlideInput objects. For a raw deck
 			mcp.Description("Template name. Every planned slide then carries template_support {status: supported|risky|unsupported, reasons[], required_layout}, and a pattern the template cannot host is replaced with a supported alternative."),
 		),
 		mcp.WithString("template_path"),
+		mcp.WithString("base_dir", mcp.Description("Root for template_path.")),
 	)
 }
 
