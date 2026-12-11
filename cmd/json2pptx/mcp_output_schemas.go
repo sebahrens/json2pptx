@@ -74,14 +74,7 @@ var outputSchemaGenerate = json.RawMessage(`{
         "action":      {"type": "string"},
         "severity":    {"type": "string", "enum": ["error", "warning", "info"], "description": "Derived from action (refuse=error, shrink_or_split=warning, everything else=info). Always present, and the same value the findings envelope reports for this finding."},
         "fix":         {"type": "object"},
-        "next_tool_call": {
-          "type": "object",
-          "properties": {
-            "tool":          {"type": "string"},
-            "args_template": {"type": "object"}
-          },
-          "required": ["tool", "args_template"]
-        }
+        "next_tool_call": ` + nextToolCallSchema + `
       },
       "required": ["code", "message", "action", "severity"]
     }
@@ -1323,6 +1316,38 @@ var outputSchemaApplyDeckPatch = json.RawMessage(`{
   "required": ["patched_deck", "applied_ops", "findings"]
 }`)
 
+// nextToolCallSchema is the plain next_tool_call object: a tool name and its
+// args_template. Sites with their own description or a narrower required list
+// keep an inline object.
+const nextToolCallSchema = `{"type": "object", "properties": {"tool": {"type": "string"}, "args_template": {"type": "object"}}, "required": ["tool", "args_template"]}`
+
+// semanticDiagnosticSchema is the semantic_diagnostic $def shared by
+// compile_deck_spec and render_deck_spec.
+const semanticDiagnosticSchema = `{
+      "type": "object",
+      "properties": {
+        "code":          {"type": "string"},
+        "severity":      {"type": "string", "enum": ["error", "warning", "info"]},
+        "blocking":      {"type": "boolean", "description": "True exactly when severity is error."},
+        "waived":        {"type": "string"},
+        "symptoms":      {"type": "array", "items": {"type": "object"}, "description": "Findings this one is the cause of: {code, path?, message?}."},
+        "message":       {"type": "string"},
+        "path":          {"type": "string", "description": "JSON Pointer (0-based) into the spec that was sent; always resolves there and is usable in a patch."},
+        "missing_path":  {"type": "string", "description": "The field the finding is about when the spec does not have it; path is then its nearest existing parent."},
+        "slide_number":  {"type": "integer", "description": "1-based position in the rendered deck; absent on a deck-level finding and on one that spans slides."},
+        "occurrences":   {"type": "integer", "description": "Findings with this code and cause folded into this entry, when more than one."},
+        "paths":         {"type": "array", "items": {"type": "string"}, "description": "The path of each folded finding; evidence facts that differ per item are lists in this order."},
+        "debug":         {"type": "object", "description": "Compiled-deck locators (raw_path); not addresses in the spec."},
+        "slide_id":      {"type": "string", "description": "Stable id of that slide in a stored deck; usable in a patch path."},
+        "action":        {"type": "string"},
+        "recommended_edit": {"type": "object"},
+        "next_tool_call": {"type": "object", "properties": {"tool": {"type": "string"}, "args_template": {"type": "object"}}, "required": ["tool", "args_template"]},
+        "patch_verified": {"type": "boolean", "description": "True when next_tool_call's patch is complete as written and was applied and validated by the server: this finding is gone and nothing new blocks."},
+        "evidence":      {"type": "object", "description": "A generation refusal's measurement: measured.font_pt against allowed.min_font_pt, role, viewing_mode, measurement_source and the refused paragraph text."}
+      },
+      "required": ["code", "message"]
+    }`
+
 // findingEnvelopeSchema is the JSON Schema fragment for a diagnostics.
 // FindingEnvelope (docs/api/finding-envelope.schema.json). Surfaces that embed
 // the envelope concatenate this fragment so the shape stays in one place.
@@ -1361,14 +1386,7 @@ var outputSchemaRepairSlide = json.RawMessage(`{
           "message":         {"type": "string"},
           "code":            {"type": "string"},
           "supported_kinds": {"type": "array", "items": {"type": "string"}},
-          "next_tool_call": {
-            "type": "object",
-            "properties": {
-              "tool":          {"type": "string"},
-              "args_template": {"type": "object"}
-            },
-            "required": ["tool", "args_template"]
-          }
+          "next_tool_call": ` + nextToolCallSchema + `
         },
         "required": ["kind", "applied"]
       }
@@ -1395,14 +1413,7 @@ var outputSchemaRepairSlidesBatch = json.RawMessage(`{
           "message":         {"type": "string"},
           "code":            {"type": "string"},
           "supported_kinds": {"type": "array", "items": {"type": "string"}},
-          "next_tool_call": {
-            "type": "object",
-            "properties": {
-              "tool":          {"type": "string"},
-              "args_template": {"type": "object"}
-            },
-            "required": ["tool", "args_template"]
-          }
+          "next_tool_call": ` + nextToolCallSchema + `
         },
         "required": ["slide_index", "kind", "applied"]
       }
@@ -2764,30 +2775,7 @@ var outputSchemaCompileDeckSpec = json.RawMessage(`{
   },
   "required": ["ok"],
   "$defs": {
-    "semantic_diagnostic": {
-      "type": "object",
-      "properties": {
-        "code":          {"type": "string"},
-        "severity":      {"type": "string", "enum": ["error", "warning", "info"]},
-        "blocking":      {"type": "boolean", "description": "True exactly when severity is error."},
-        "waived":        {"type": "string"},
-        "symptoms":      {"type": "array", "items": {"type": "object"}, "description": "Findings this one is the cause of: {code, path?, message?}."},
-        "message":       {"type": "string"},
-        "path":          {"type": "string", "description": "JSON Pointer (0-based) into the spec that was sent; always resolves there and is usable in a patch."},
-        "missing_path":  {"type": "string", "description": "The field the finding is about when the spec does not have it; path is then its nearest existing parent."},
-        "slide_number":  {"type": "integer", "description": "1-based position in the rendered deck; absent on a deck-level finding and on one that spans slides."},
-        "occurrences":   {"type": "integer", "description": "Findings with this code and cause folded into this entry, when more than one."},
-        "paths":         {"type": "array", "items": {"type": "string"}, "description": "The path of each folded finding; evidence facts that differ per item are lists in this order."},
-        "debug":         {"type": "object", "description": "Compiled-deck locators (raw_path); not addresses in the spec."},
-        "slide_id":      {"type": "string", "description": "Stable id of that slide in a stored deck; usable in a patch path."},
-        "action":        {"type": "string"},
-        "recommended_edit": {"type": "object"},
-        "next_tool_call": {"type": "object", "properties": {"tool": {"type": "string"}, "args_template": {"type": "object"}}, "required": ["tool", "args_template"]},
-        "patch_verified": {"type": "boolean", "description": "True when next_tool_call's patch is complete as written and was applied and validated by the server: this finding is gone and nothing new blocks."},
-        "evidence":      {"type": "object", "description": "A generation refusal's measurement: measured.font_pt against allowed.min_font_pt, role, viewing_mode, measurement_source and the refused paragraph text."}
-      },
-      "required": ["code", "message"]
-    }
+    "semantic_diagnostic": ` + semanticDiagnosticSchema + `
   }
 }`)
 
@@ -2824,30 +2812,7 @@ var outputSchemaRenderDeckSpec = json.RawMessage(`{
   },
   "required": ["ok", "success"],
   "$defs": {
-    "semantic_diagnostic": {
-      "type": "object",
-      "properties": {
-        "code":          {"type": "string"},
-        "severity":      {"type": "string", "enum": ["error", "warning", "info"]},
-        "blocking":      {"type": "boolean", "description": "True exactly when severity is error."},
-        "waived":        {"type": "string"},
-        "symptoms":      {"type": "array", "items": {"type": "object"}, "description": "Findings this one is the cause of: {code, path?, message?}."},
-        "message":       {"type": "string"},
-        "path":          {"type": "string", "description": "JSON Pointer (0-based) into the spec that was sent; always resolves there and is usable in a patch."},
-        "missing_path":  {"type": "string", "description": "The field the finding is about when the spec does not have it; path is then its nearest existing parent."},
-        "slide_number":  {"type": "integer", "description": "1-based position in the rendered deck; absent on a deck-level finding and on one that spans slides."},
-        "occurrences":   {"type": "integer", "description": "Findings with this code and cause folded into this entry, when more than one."},
-        "paths":         {"type": "array", "items": {"type": "string"}, "description": "The path of each folded finding; evidence facts that differ per item are lists in this order."},
-        "debug":         {"type": "object", "description": "Compiled-deck locators (raw_path); not addresses in the spec."},
-        "slide_id":      {"type": "string", "description": "Stable id of that slide in a stored deck; usable in a patch path."},
-        "action":        {"type": "string"},
-        "recommended_edit": {"type": "object"},
-        "next_tool_call": {"type": "object", "properties": {"tool": {"type": "string"}, "args_template": {"type": "object"}}, "required": ["tool", "args_template"]},
-        "patch_verified": {"type": "boolean", "description": "True when next_tool_call's patch is complete as written and was applied and validated by the server: this finding is gone and nothing new blocks."},
-        "evidence":      {"type": "object", "description": "A generation refusal's measurement: measured.font_pt against allowed.min_font_pt, role, viewing_mode, measurement_source and the refused paragraph text."}
-      },
-      "required": ["code", "message"]
-    }
+    "semantic_diagnostic": ` + semanticDiagnosticSchema + `
   }
 }`)
 
