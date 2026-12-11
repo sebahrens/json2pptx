@@ -174,3 +174,4 @@ tests/quality/slide_images/
 /tests/quality/results/*
 !/tests/quality/results/agent-journey-20261003/
 !/tests/quality/results/native-candidate-blind-audit-20260926.json
+/cmd/json2pptx/json2pptx
