@@ -537,11 +537,11 @@ func (a *authoredPaths) patternCellValue(p *PatternInput, pointer, tail string) 
 	seen := map[string]bool{}
 	for _, text := range texts {
 		matches := findValueStrings(values, "", text)
-		if len(matches) != 1 || seen[matches[0].path] {
+		if len(matches) != 1 || seen[matches[0].Path] {
 			continue
 		}
-		seen[matches[0].path] = true
-		found = append(found, dottedTokens(matches[0].path))
+		seen[matches[0].Path] = true
+		found = append(found, dottedTokens(matches[0].Path))
 	}
 	if len(found) == 0 {
 		return "", false

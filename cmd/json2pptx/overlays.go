@@ -943,28 +943,6 @@ func extractFillHex(raw json.RawMessage, themeColors []types.ThemeColor, clrMap 
 	return ""
 }
 
-// resolveColorRefToHexMapped normalizes a color reference (scheme name,
-// "#RRGGBB", or bare "RRGGBB") to a "#RRGGBB" string, applying the slide
-// master's <p:clrMap> to scheme names (nil = identity; go-slide-creator-xuqbu).
-// Returns empty for "none" / empty.
-func resolveColorRefToHexMapped(s string, themeColors []types.ThemeColor, clrMap map[string]string) string {
-	s = strings.TrimSpace(s)
-	if s == "" || strings.EqualFold(s, "none") {
-		return ""
-	}
-	if strings.HasPrefix(s, "#") {
-		return s
-	}
-	if hex, ok := types.ThemeColorHex(s, themeColors, clrMap); ok {
-		return hex
-	}
-	// Bare hex without '#'.
-	if len(s) == 6 || len(s) == 8 {
-		return "#" + s
-	}
-	return ""
-}
-
 // clamp keeps v inside [lo, hi]; lo wins when the range is empty.
 func clamp[T cmp.Ordered](v, lo, hi T) T {
 	return max(lo, min(v, hi))

@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"strings"
@@ -7,10 +7,10 @@ import (
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
-// themeHexMapped resolves a scheme name or hex literal against the theme
+// ThemeHexMapped resolves a scheme name or hex literal against the theme
 // colours, applying the master's <p:clrMap> to scheme names (nil = identity;
 // go-slide-creator-xuqbu).
-func themeHexMapped(name string, themeColors []types.ThemeColor, clrMap map[string]string) (svggen.Color, bool) {
+func ThemeHexMapped(name string, themeColors []types.ThemeColor, clrMap map[string]string) (svggen.Color, bool) {
 	name = strings.TrimSpace(name)
 	if hex, ok := types.ThemeColorHex(name, themeColors, clrMap); ok {
 		c, err := svggen.ParseColor(hex)

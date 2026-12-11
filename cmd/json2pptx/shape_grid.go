@@ -199,13 +199,6 @@ func layerFieldIndex(field string) (int, bool) {
 	return i, err == nil && i >= 0
 }
 
-// resolvedCellPath is the JSON pointer of a resolved cell under base (a grid's
-// path), by its resolved row and column: the cell itself, or the layer of it
-// the entry stands for (".../cells/<c>/layers/<i>").
-func resolvedCellPath(base string, rc shapegrid.ResolvedCell) string {
-	return fmt.Sprintf("%s/rows/%d/cells/%d%s", base, rc.RowIdx, rc.ColIdx, rc.PathSuffix())
-}
-
 // boxBlockComposed reports whether the grid's own bounds box is one
 // alignRelativeBounds places by the composition policy: a top-anchored,
 // content-relative box with vertical_align "auto" that needs clearly less
@@ -793,22 +786,6 @@ func generateImageCellXML(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAlloca
 		shapes = append(shapes, textXML)
 	}
 	return shapes, imgs, nil
-}
-
-// cloneDiagramSpecForCell returns a shallow clone of spec with an independent
-// Style so callers can mutate render-time fields (Style.ThemeColors,
-// Style.DataPalette, Width, Height) without altering the caller's struct.
-// Data/Warnings slices are shared by reference because they are read-only
-// inside the cell rendering path.
-func cloneDiagramSpecForCell(spec *types.DiagramSpec) *types.DiagramSpec {
-	specCopy := *spec
-	if spec.Style != nil {
-		styleCopy := *spec.Style
-		specCopy.Style = &styleCopy
-	} else {
-		specCopy.Style = &types.DiagramStyle{}
-	}
-	return &specCopy
 }
 
 // generateDiagramCellInserts renders a diagram cell via svggen and returns IconInserts

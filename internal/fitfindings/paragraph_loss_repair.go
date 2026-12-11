@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"github.com/sebahrens/json2pptx/internal/generator"
@@ -9,7 +9,7 @@ import (
 // No media loading, layout conversion or input mutation is needed for this
 // structural split proof. Non-bullet types stay present to reject compound
 // sources that the plain-bullet repair cannot preserve safely.
-func sourcePreservingPreflightParagraphRepairs(findings []patterns.FitFinding, input *PresentationInput) []patterns.FitFinding {
+func SourcePreservingPreflightParagraphRepairs(findings []patterns.FitFinding, input *PresentationInput) []patterns.FitFinding {
 	var sources []generator.SlideSpec
 	for i := range findings {
 		if findings[i].Code != patterns.ErrCodeTextTrimmed && findings[i].Code != patterns.ErrCodeReadabilityTrimmed {

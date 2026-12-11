@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -6,14 +6,13 @@ import (
 	"math"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-type layoutReviewText struct {
+type LayoutReviewText struct {
 	path              string
 	gridGap           float64
 	pattern           string
@@ -29,12 +28,12 @@ type layoutReviewVisual struct {
 	frame    pptx.RectEmu
 	portrait bool
 }
-type layoutReviewPane struct {
+type LayoutReviewPane struct {
 	path  string
 	frame pptx.RectEmu
 }
 
-func (a *geomAccumulator) recordLayoutText(cell shapegrid.ResolvedCell, path string, txt geomText, in [4]int64, widthPt float64) {
+func (a *GeomAccumulator) recordLayoutText(cell shapegrid.ResolvedCell, path string, txt geomText, in [4]int64, widthPt float64) {
 	if len(txt.Paragraphs) == 0 || widthPt <= 0 || txt.Rotated() || cell.Layer {
 		return
 	}
@@ -62,10 +61,10 @@ func (a *geomAccumulator) recordLayoutText(cell shapegrid.ResolvedCell, path str
 	if txt.Align == "right" || txt.Align == "r" {
 		x += int64(math.Max(widthPt-w, 0) * types.EMUPerPoint)
 	}
-	a.reviewText = append(a.reviewText, layoutReviewText{path: path, gridGap: a.reviewGridGap, pattern: a.reviewPattern, figure: reviewFigureText(cell), geometry: cell.ShapeSpec.Geometry, anchor: txt.VAlign, frame: frame, ink: pptx.RectEmu{X: x, Y: int64(y * types.EMUPerPoint), CX: int64(w * types.EMUPerPoint), CY: int64(h * types.EMUPerPoint)}, paragraphs: txt.Paragraphs, baseline: y + txt.Paragraphs[0].SizePt*0.8, widthPt: widthPt})
+	a.reviewText = append(a.reviewText, LayoutReviewText{path: path, gridGap: a.reviewGridGap, pattern: a.reviewPattern, figure: reviewFigureText(cell), geometry: cell.ShapeSpec.Geometry, anchor: txt.VAlign, frame: frame, ink: pptx.RectEmu{X: x, Y: int64(y * types.EMUPerPoint), CX: int64(w * types.EMUPerPoint), CY: int64(h * types.EMUPerPoint)}, paragraphs: txt.Paragraphs, baseline: y + txt.Paragraphs[0].SizePt*0.8, widthPt: widthPt})
 }
 
-func (a *geomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.FitFinding {
+func (a *GeomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.FitFinding {
 	out := a.baselineReviewFindings()
 	out = append(out, a.paneFillReviewFindings()...)
 	var exhibits []layoutReviewVisual
@@ -79,13 +78,13 @@ func (a *geomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.Fit
 		box := intersectRect(v.frame, safe)
 		share := float64(box.CX) * float64(box.CY) / (float64(safe.CX) * float64(safe.CY))
 		if share > 0 && share < 0.35 {
-			out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeExhibitTooSmall, v.path, "review", "The only evidence visual occupies less than 35% of the content area; enlarge its pane or give it a dedicated slide.", map[string]any{"visual_area_share": round1(share*100) / 100, "min_area_share": 0.35}))
+			out = append(out, LayoutReviewFinding(patterns.ErrCodeExhibitTooSmall, v.path, "review", "The only evidence visual occupies less than 35% of the content area; enlarge its pane or give it a dedicated slide.", map[string]any{"visual_area_share": round1(share*100) / 100, "min_area_share": 0.35}))
 		}
 	}
 	for _, text := range a.reviewText {
-		if layoutReviewIsHeading(text) {
+		if LayoutReviewIsHeading(text) {
 			if reason := headingOrphanReason(a.m, text.paragraphs[0], text.widthPt); reason != "" {
-				out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeTitleOrphan, text.path+"/shape/text", "info", reason+"; rewrite the heading or use a non-breaking space between a number and its unit.", nil))
+				out = append(out, LayoutReviewFinding(patterns.ErrCodeTitleOrphan, text.path+"/shape/text", "info", reason+"; rewrite the heading or use a non-breaking space between a number and its unit.", nil))
 			}
 		}
 	}
@@ -94,8 +93,8 @@ func (a *geomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.Fit
 	return out
 }
 
-func (a *geomAccumulator) baselineReviewFindings() []patterns.FitFinding {
-	groups := map[string][]layoutReviewText{}
+func (a *GeomAccumulator) baselineReviewFindings() []patterns.FitFinding {
+	groups := map[string][]LayoutReviewText{}
 	var keys []string
 	for _, text := range a.reviewText {
 		cut := strings.LastIndex(text.path, "/cells/")
@@ -135,16 +134,16 @@ func (a *geomAccumulator) baselineReviewFindings() []patterns.FitFinding {
 		if math.Abs(float64(low.frame.Y-high.frame.Y))/types.EMUPerPoint > 2 || math.Abs(float64(low.frame.CY-high.frame.CY))/types.EMUPerPoint > 2 || high.baseline-low.baseline <= 2 {
 			continue
 		}
-		f := fitfindings.LayoutReviewFinding(patterns.ErrCodeBaselineMisalign, high.path+"/shape/text", "review", "Peer text alignment points differ by more than 2pt; align the peers' text anchors and insets.", map[string]any{"cells": []string{low.path, high.path}, "baseline_spread_pt": round1(high.baseline - low.baseline), "alignment_reference": reference})
+		f := LayoutReviewFinding(patterns.ErrCodeBaselineMisalign, high.path+"/shape/text", "review", "Peer text alignment points differ by more than 2pt; align the peers' text anchors and insets.", map[string]any{"cells": []string{low.path, high.path}, "baseline_spread_pt": round1(high.baseline - low.baseline), "alignment_reference": reference})
 		f.Fix = &patterns.FixSuggestion{Kind: "align_top_insets", Params: f.Fix.Params}
 		out = append(out, f)
 	}
 	return out
 }
 
-func (a *geomAccumulator) paneFillReviewFindings() []patterns.FitFinding {
+func (a *GeomAccumulator) paneFillReviewFindings() []patterns.FitFinding {
 	type fill struct {
-		pane  layoutReviewPane
+		pane  LayoutReviewPane
 		ratio float64
 	}
 	groups := map[string][]fill{}
@@ -184,19 +183,19 @@ func (a *geomAccumulator) paneFillReviewFindings() []patterns.FitFinding {
 			}
 		}
 		if high.ratio-low.ratio > 0.4 {
-			out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodePaneFillImbalance, low.pane.path, "review", "Sibling prose panes differ in measured fill by more than 0.4; rebalance size_pct or distribute the text between the panes.", map[string]any{"cells": []string{low.pane.path, high.pane.path}, "fill_ratios": []float64{low.ratio, high.ratio}}))
+			out = append(out, LayoutReviewFinding(patterns.ErrCodePaneFillImbalance, low.pane.path, "review", "Sibling prose panes differ in measured fill by more than 0.4; rebalance size_pct or distribute the text between the panes.", map[string]any{"cells": []string{low.pane.path, high.pane.path}, "fill_ratios": []float64{low.ratio, high.ratio}}))
 		}
 	}
 	return out
 }
 
-func (a *geomAccumulator) detachedLabelFindings() []patterns.FitFinding {
+func (a *GeomAccumulator) detachedLabelFindings() []patterns.FitFinding {
 	var out []patterns.FitFinding
 	for _, caption := range a.reviewText {
 		if !knownFigurePattern(caption.pattern) || len(caption.paragraphs) != 1 || caption.paragraphs[0].Bold || caption.paragraphs[0].SizePt > 14 {
 			continue
 		}
-		var parent *layoutReviewText
+		var parent *LayoutReviewText
 		for i := range a.reviewText {
 			candidate := &a.reviewText[i]
 			if reviewGridPath(candidate.path) != reviewGridPath(caption.path) || len(candidate.paragraphs) == 0 || candidate.paragraphs[0].SizePt < 18 || (!candidate.figure && !isKPIValueText(candidate.paragraphs[0].Text)) {
@@ -222,13 +221,13 @@ func (a *geomAccumulator) detachedLabelFindings() []patterns.FitFinding {
 			}
 		}
 		if gap > limit {
-			out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeDetachedLabel, caption.path, "review", "A caption is detached from its KPI or hero figure; move it closer to its parent.", map[string]any{"parent": parent.path, "gap_pt": gap, "max_gap_pt": limit}))
+			out = append(out, LayoutReviewFinding(patterns.ErrCodeDetachedLabel, caption.path, "review", "A caption is detached from its KPI or hero figure; move it closer to its parent.", map[string]any{"parent": parent.path, "gap_pt": gap, "max_gap_pt": limit}))
 		}
 	}
 	return out
 }
 
-func (a *geomAccumulator) prosePaneFill(pane layoutReviewPane) (float64, bool) {
+func (a *GeomAccumulator) prosePaneFill(pane LayoutReviewPane) (float64, bool) {
 	area := float64(pane.frame.CX) * float64(pane.frame.CY)
 	if area <= 0 {
 		return 0, false
@@ -269,7 +268,7 @@ func reviewGridPath(path string) string {
 
 // Compare measured heading and prose only within their native grid. KPI
 // figures and card subheads are not slide titles or prose peers.
-func (a *geomAccumulator) gridHierarchyFindings() []patterns.FitFinding {
+func (a *GeomAccumulator) gridHierarchyFindings() []patterns.FitFinding {
 	type sizes struct {
 		heading, body float64
 		path          string
@@ -299,7 +298,7 @@ func (a *geomAccumulator) gridHierarchyFindings() []patterns.FitFinding {
 	var out []patterns.FitFinding
 	for _, g := range groups {
 		if g.heading > 0 && g.body > 0 && g.heading <= g.body+2 {
-			out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, g.path, "review", "The measured grid heading is within 2pt of its prose; increase heading contrast or reduce the body size while retaining readability.", map[string]any{"title_pt": g.heading, "body_pt": g.body}))
+			out = append(out, LayoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, g.path, "review", "The measured grid heading is within 2pt of its prose; increase heading contrast or reduce the body size while retaining readability.", map[string]any{"title_pt": g.heading, "body_pt": g.body}))
 		}
 	}
 	return out
@@ -329,7 +328,7 @@ func reviewFigureText(cell shapegrid.ResolvedCell) bool {
 	return false
 }
 
-func layoutReviewRole(text layoutReviewText) string {
+func layoutReviewRole(text LayoutReviewText) string {
 	if text.figure {
 		return "figure"
 	}
@@ -347,7 +346,7 @@ func layoutReviewRole(text layoutReviewText) string {
 	}
 	return "prose"
 }
-func layoutReviewIsHeading(text layoutReviewText) bool {
+func LayoutReviewIsHeading(text LayoutReviewText) bool {
 	if len(text.paragraphs) == 0 || !text.paragraphs[0].Bold || text.paragraphs[0].SizePt < 18 {
 		return false
 	}
@@ -361,7 +360,7 @@ func layoutReviewIsHeading(text layoutReviewText) bool {
 
 // These native cells deliberately center independent blocks against a photo,
 // node, or process lane. Their block centers, not text lines, are peers.
-func layoutReviewSharedBaseline(text layoutReviewText) bool {
+func layoutReviewSharedBaseline(text LayoutReviewText) bool {
 	if text.anchor == "top" || text.anchor == "t" || text.anchor == "bottom" || text.anchor == "b" {
 		return true
 	}
@@ -373,9 +372,9 @@ func layoutReviewSharedBaseline(text layoutReviewText) bool {
 	}
 }
 
-// layoutReviewFindingsAtAuthoredPaths retains measured advisories while mapping
+// LayoutReviewFindingsAtAuthoredPaths retains measured advisories while mapping
 // generated pattern geometry to the nearest replaceable authored container.
-func layoutReviewFindingsAtAuthoredPaths(input *PresentationInput, findings []patterns.FitFinding) []patterns.FitFinding {
+func LayoutReviewFindingsAtAuthoredPaths(input *PresentationInput, findings []patterns.FitFinding) []patterns.FitFinding {
 	findings = chartFindingsAtAuthoredPaths(input, findings)
 	if len(findings) == 0 {
 		return findings
@@ -412,7 +411,7 @@ func layoutReviewFindingsAtAuthoredPaths(input *PresentationInput, findings []pa
 // Explicitly centered blocks and bottom-aligned labels share centers or final
 // lines, not first lines. Compare the actual ink positions so unequal insets
 // still surface. Implicit/default centering retains the first-line review.
-func peerTextAlignmentReference(group []layoutReviewText) string {
+func peerTextAlignmentReference(group []LayoutReviewText) string {
 	reference := ""
 	for _, text := range group {
 		anchor := "first_baseline"
@@ -430,7 +429,7 @@ func peerTextAlignmentReference(group []layoutReviewText) string {
 	}
 	return reference
 }
-func peerTextAlignmentPosition(text layoutReviewText, reference string) float64 {
+func peerTextAlignmentPosition(text LayoutReviewText, reference string) float64 {
 	switch reference {
 	case "block_center":
 		return (float64(text.ink.Y) + float64(text.ink.CY)/2) / types.EMUPerPoint

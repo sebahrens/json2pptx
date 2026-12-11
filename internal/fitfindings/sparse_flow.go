@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -31,26 +31,26 @@ const (
 	sparseFlowMaxItems = 6
 )
 
-// collectSparseSingleRowFlowFindings emits a SPARSE_SINGLE_ROW_FLOW finding for
+// CollectSparseSingleRowFlowFindings emits a SPARSE_SINGLE_ROW_FLOW finding for
 // each slide whose top-level pattern is a sparse, height-uncapped single-row
 // sequence.
-func collectSparseSingleRowFlowFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectSparseSingleRowFlowFindings(input *PresentationInput) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
 	var findings []patterns.FitFinding
 	for si := range input.Slides {
-		if f := detectSparseSingleRowFlow(input.Slides[si].Pattern, si); f != nil {
+		if f := DetectSparseSingleRowFlow(input.Slides[si].Pattern, si); f != nil {
 			findings = append(findings, *f)
 		}
 	}
 	return findings
 }
 
-// detectSparseSingleRowFlow returns a SPARSE_SINGLE_ROW_FLOW finding for a
+// DetectSparseSingleRowFlow returns a SPARSE_SINGLE_ROW_FLOW finding for a
 // slide-level pattern, or nil when the pattern is not an uncapped sparse
 // single-row flow.
-func detectSparseSingleRowFlow(p *PatternInput, slideIdx int) *patterns.FitFinding {
+func DetectSparseSingleRowFlow(p *PatternInput, slideIdx int) *patterns.FitFinding {
 	if p == nil {
 		return nil
 	}

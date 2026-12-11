@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
@@ -13,14 +13,14 @@ import (
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
-// unrenderableDiagramFindings returns the diagram_render_failed refusals for a
+// UnrenderableDiagramFindings returns the diagram_render_failed refusals for a
 // deck: every chart or diagram the renderer would reject outright (an unknown
 // type such as "stacked-bar" for "stacked_bar", data it cannot draw). It is the
 // one render-projection check plain validation always runs, because its result
 // is not advisory — generation fails on the same input. A missing raster
 // converter is an environment condition, not a defect in the deck, and is left
 // to the full fit report.
-func unrenderableDiagramFindings(input *PresentationInput, analysis *types.TemplateAnalysis) []patterns.FitFinding {
+func UnrenderableDiagramFindings(input *PresentationInput, analysis *types.TemplateAnalysis) []patterns.FitFinding {
 	if input == nil || analysis == nil {
 		return nil
 	}
@@ -28,7 +28,7 @@ func unrenderableDiagramFindings(input *PresentationInput, analysis *types.Templ
 	if theme.Metadata == nil {
 		theme.Metadata = analysis.Metadata
 	}
-	all := collectChartDryRenderFindingsForTheme(input, &theme, "warn",
+	all := CollectChartDryRenderFindingsForTheme(input, &theme, "warn",
 		true, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
 	var failed []patterns.FitFinding
 	for _, f := range all {
@@ -39,9 +39,9 @@ func unrenderableDiagramFindings(input *PresentationInput, analysis *types.Templ
 	return failed
 }
 
-// diagramRenderFailures filters a finding set down to the charts and diagrams
+// DiagramRenderFailures filters a finding set down to the charts and diagrams
 // that failed to render.
-func diagramRenderFailures(findings []patterns.FitFinding) []patterns.FitFinding {
+func DiagramRenderFailures(findings []patterns.FitFinding) []patterns.FitFinding {
 	var failed []patterns.FitFinding
 	for _, f := range findings {
 		if f.Code == patterns.ErrCodeDiagramRenderFailed && f.Action == "refuse" {
@@ -51,7 +51,7 @@ func diagramRenderFailures(findings []patterns.FitFinding) []patterns.FitFinding
 	return failed
 }
 
-// collectChartDryRenderFindingsWithConverter iterates every slide's chart_value /
+// CollectChartDryRenderFindingsWithConverter iterates every slide's chart_value /
 // diagram_value content item AND every diagram surface embedded in a slide's
 // shape_grid (cell diagrams, composite sub_diagrams, and recursively nested
 // sub-grids), invoking svggen.DryRender and converting the returned chart.*
@@ -64,17 +64,17 @@ func diagramRenderFailures(findings []patterns.FitFinding) []patterns.FitFinding
 //
 // It runs with no theme colours or body font (findings affected by geometry,
 // not colour, are emitted) and the "warn" strict-fit mode; the template-aware
-// entry point is collectChartDryRenderFindingsInFrames.
+// entry point is CollectChartDryRenderFindingsInFrames.
 // The explicit availability argument keeps dependency-state tests independent
 // of the host PATH while production still probes the actual converter tools.
-func collectChartDryRenderFindingsWithConverter(input *PresentationInput, converterAvailable bool) []patterns.FitFinding {
-	return collectChartDryRenderFindingsResolved(input, nil, "", "warn", converterAvailable, nil, 0, 0)
+func CollectChartDryRenderFindingsWithConverter(input *PresentationInput, converterAvailable bool) []patterns.FitFinding {
+	return CollectChartDryRenderFindingsResolved(input, nil, "", "warn", converterAvailable, nil, 0, 0)
 }
 
-// collectChartDryRenderFindingsInFrames asks svggen about the frame generation
+// CollectChartDryRenderFindingsInFrames asks svggen about the frame generation
 // will actually render into, not svggen's 800x600 default. A template's layout
 // and post-fit grid cell can both materially change what labels fit.
-func collectChartDryRenderFindingsInFrames(
+func CollectChartDryRenderFindingsInFrames(
 	input *PresentationInput,
 	themeColors []types.ThemeColor,
 	bodyFont, strictFit string,
@@ -82,7 +82,7 @@ func collectChartDryRenderFindingsInFrames(
 	slideWidth, slideHeight int64,
 	tmpl ...chartTemplateStyle,
 ) []patterns.FitFinding {
-	return collectChartDryRenderFindingsResolved(input, themeColors, bodyFont, strictFit,
+	return CollectChartDryRenderFindingsResolved(input, themeColors, bodyFont, strictFit,
 		generator.NewSVGConverter().IsPNGAvailable(), layouts, slideWidth, slideHeight, tmpl...)
 }
 
@@ -96,10 +96,10 @@ type chartTemplateStyle struct {
 	semanticAccents map[string]string
 }
 
-// chartTemplateStyleOf reads the template style from a theme that carries its
+// ChartTemplateStyleOf reads the template style from a theme that carries its
 // template's metadata. A nil theme, or a template without metadata, adds
 // nothing.
-func chartTemplateStyleOf(theme *types.ThemeInfo) chartTemplateStyle {
+func ChartTemplateStyleOf(theme *types.ThemeInfo) chartTemplateStyle {
 	if theme == nil {
 		return chartTemplateStyle{}
 	}
@@ -140,7 +140,7 @@ func (t chartTemplateStyle) apply(spec *types.DiagramSpec, gridSurface bool) *ty
 	return styled
 }
 
-func collectChartDryRenderFindingsResolved(
+func CollectChartDryRenderFindingsResolved(
 	input *PresentationInput,
 	themeColors []types.ThemeColor,
 	bodyFont, strictFit string,
@@ -167,20 +167,20 @@ type chartSlideTheme struct {
 	tmpl     chartTemplateStyle
 }
 
-// collectChartDryRenderFindingsForTheme is the dry render with every slide
+// CollectChartDryRenderFindingsForTheme is the dry render with every slide
 // resolved through the theme of its own layout's master, as generation does
 // (go-slide-creator-m6wue). theme is the template theme carrying the
 // template's metadata.
-func collectChartDryRenderFindingsForTheme(input *PresentationInput, theme *types.ThemeInfo, strictFit string, converterAvailable bool, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
+func CollectChartDryRenderFindingsForTheme(input *PresentationInput, theme *types.ThemeInfo, strictFit string, converterAvailable bool, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
 	return collectChartDryRenderFindingsPerSlide(input, strictFit, converterAvailable, layouts, slideWidth, slideHeight,
-		chartThemeResolver(theme, input, layouts))
+		ChartThemeResolver(theme, input, layouts))
 }
 
-// chartThemeResolver gives each slide's chart theme: the colours, body font and
+// ChartThemeResolver gives each slide's chart theme: the colours, body font and
 // template chart style of the theme of the slide's layout.
-func chartThemeResolver(theme *types.ThemeInfo, input *PresentationInput, layouts []types.LayoutMetadata) func(slideIdx int) chartSlideTheme {
+func ChartThemeResolver(theme *types.ThemeInfo, input *PresentationInput, layouts []types.LayoutMetadata) func(slideIdx int) chartSlideTheme {
 	cache := map[*types.ThemeInfo]chartSlideTheme{}
-	themes, _ := slideLayoutThemes(input, layouts, theme)
+	themes, _ := SlideLayoutThemes(input, layouts, theme)
 	return func(slideIdx int) chartSlideTheme {
 		th := theme
 		if slideIdx >= 0 && slideIdx < len(themes) {
@@ -189,7 +189,7 @@ func chartThemeResolver(theme *types.ThemeInfo, input *PresentationInput, layout
 		st, ok := cache[th]
 		if !ok {
 			if th != nil {
-				st = chartSlideTheme{colors: th.Colors, bodyFont: th.BodyFont, tmpl: chartTemplateStyleOf(th)}
+				st = chartSlideTheme{colors: th.Colors, bodyFont: th.BodyFont, tmpl: ChartTemplateStyleOf(th)}
 			}
 			cache[th] = st
 		}
@@ -236,14 +236,14 @@ func collectChartDryRenderFindingsPerSlide(
 				spec := tmpl.apply(generator.WithoutDuplicateChartTitle(item.ChartValue.ToDiagramSpec(), slideTitle), false)
 				path := slidepath.ContentField(slideIdx, contentIdx, "chart_value")
 				findings = append(findings,
-					dryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
+					DryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
 			case "diagram":
 				if item.DiagramValue == nil {
 					continue
 				}
 				path := slidepath.ContentField(slideIdx, contentIdx, "diagram_value")
 				findings = append(findings,
-					dryRenderSpecInBounds(tmpl.apply(generator.WithoutDuplicateChartTitle(item.DiagramValue, slideTitle), false), themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
+					DryRenderSpecInBounds(tmpl.apply(generator.WithoutDuplicateChartTitle(item.DiagramValue, slideTitle), false), themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
 				// Native diagrams: lay the shapes out in this template's
 				// placeholder and run generation's written-scale scan, so a
 				// refusal generate would raise is an error here first
@@ -273,7 +273,7 @@ func collectChartDryRenderFindingsPerSlide(
 			// charts get the same dry-render as raw shape_grid diagrams
 			// (go-slide-creator-yzbo). Paths are rooted at the pattern.
 			geom, frame := patternExpansionGeometry(slide, layouts, slideWidth, slideHeight, rhythmGrid)
-			pg, _ := expandSlidePatternGridWithWarningsAtBounds(&slide, slideIdx, slideWidth, slideHeight, nil,
+			pg, _ := hooks.ExpandSlidePatternGridWithWarningsAtBounds(&slide, slideIdx, slideWidth, slideHeight, nil,
 				patterns.LayoutBounds{X: frame.X, Y: frame.Y, Width: frame.CX, Height: frame.CY}, geom.Zone)
 			if pg == nil {
 				continue
@@ -382,7 +382,7 @@ func dryRenderGridSpecInBounds(
 	viewingMode tokens.ViewingMode,
 	tmpl chartTemplateStyle,
 ) []patterns.FitFinding {
-	findings := dryRenderSpecInBounds(tmpl.apply(spec, true), themeColors, bodyFont, strictFit, path, true, bounds, viewingMode)
+	findings := DryRenderSpecInBounds(tmpl.apply(spec, true), themeColors, bodyFont, strictFit, path, true, bounds, viewingMode)
 	// A native diagram in a region is laid out at the region's actual size
 	// with the same bounded adapter generate uses; a region too small for
 	// readable text is refused here first (go-slide-creator-3grgs).
@@ -414,7 +414,7 @@ func dryRenderGridSpecInBounds(
 	})
 }
 
-func dryRenderSpecInBounds(
+func DryRenderSpecInBounds(
 	spec *types.DiagramSpec,
 	themeColors []types.ThemeColor,
 	bodyFont, strictFit, path string,
@@ -438,7 +438,7 @@ func dryRenderSpecInBounds(
 	if generator.IsNativeDiagramType(spec) {
 		return generator.NativeDiagramPreflight(spec, bodyFont, path)
 	}
-	req := dryRenderRequest(spec, themeColors, bodyFont, strictFit, gridSurface, bounds, viewingModes...)
+	req := DryRenderRequest(spec, themeColors, bodyFont, strictFit, gridSurface, bounds, viewingModes...)
 	dryFindings, renderErr := svggen.DryRender(req)
 	out := colorFindings
 	if renderErr != nil {
@@ -473,9 +473,9 @@ func dryRenderSpecInBounds(
 	return append(out, generator.SvggenFindingsToFit(dryFindings, spec.Type, path)...)
 }
 
-// dryRenderRequest builds the svggen request the dry render measures: the
+// DryRenderRequest builds the svggen request the dry render measures: the
 // chart generate will draw, at its size, viewing mode, title and palette.
-func dryRenderRequest(
+func DryRenderRequest(
 	spec *types.DiagramSpec,
 	themeColors []types.ThemeColor,
 	bodyFont, strictFit string,

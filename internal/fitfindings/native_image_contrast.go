@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -27,14 +27,14 @@ func authoredNativeImageFrames(slide *SlideInput, layout *types.LayoutMetadata) 
 		if image == nil || (strings.TrimSpace(image.Path) == "" && strings.TrimSpace(image.URL) == "") || generator.ValidateImageFit(image.Fit) != nil {
 			continue
 		}
-		if ph := findContrastPlaceholderByID(content.PlaceholderID, layout); ph != nil {
+		if ph := FindContrastPlaceholderByID(content.PlaceholderID, layout); ph != nil {
 			frames = append(frames, ph.Bounds)
 		}
 	}
 	return frames
 }
 
-func collectNativeImageContrastFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
+func CollectNativeImageContrastFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -49,10 +49,10 @@ func collectNativeImageContrastFindings(input *PresentationInput, layouts []type
 		}
 		frames := authoredNativeImageFrames(slide, layout)
 		for ci, content := range injectSectionNumber(slide.Content, layout, sectionNumbers[si]) {
-			if !nativeImageTextPopulated(&content) {
+			if !NativeImageTextPopulated(&content) {
 				continue
 			}
-			ph := findContrastPlaceholderByID(content.PlaceholderID, layout)
+			ph := FindContrastPlaceholderByID(content.PlaceholderID, layout)
 			if ph == nil || !generator.NativeImageOverlapsText(*ph, frames) {
 				continue
 			}
@@ -68,7 +68,7 @@ func collectNativeImageContrastFindings(input *PresentationInput, layouts []type
 
 // ResolveValue preserves typed-field precedence and legacy input parity without
 // fetching media. Only text-bearing content participates in this diagnostic.
-func nativeImageTextPopulated(content *ContentInput) bool {
+func NativeImageTextPopulated(content *ContentInput) bool {
 	var paragraphs []string
 	value, err := content.ResolveValue()
 	if err != nil {

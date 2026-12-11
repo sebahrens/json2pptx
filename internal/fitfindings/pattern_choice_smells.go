@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -48,12 +48,12 @@ var tocTitleVocab = []string{
 	"what we will cover",
 }
 
-// collectPatternChoiceFindings runs the J2P-VQA-009 visual-quality heuristics
+// CollectPatternChoiceFindings runs the J2P-VQA-009 visual-quality heuristics
 // over every slide and returns the findings. It reads slide.Pattern /
 // slide.ShapeGrid directly, so compose envelopes and nested cell patterns are
 // exempt from the slide-level flow checks by construction (a second zone there
 // already absorbs the slide height / explains the branch).
-func collectPatternChoiceFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectPatternChoiceFindings(input *PresentationInput) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
