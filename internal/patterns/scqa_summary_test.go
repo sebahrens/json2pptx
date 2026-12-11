@@ -207,10 +207,7 @@ func TestSCQASummary_UnmarshalJSON_ArrayForm(t *testing.T) {
 
 func TestSCQASummary_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validSCQAValues(), nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -239,10 +236,7 @@ func TestSCQASummary_Expand_LabelCellsAreAccentTabs(t *testing.T) {
 	}{{"no theme", ExpandContext{}}, {"themed", fullThemeCtx()}} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := tc.ctx
-			grid, err := p.Expand(ctx, validSCQAValues(), nil, nil)
-			if err != nil {
-				t.Fatalf("Expand failed: %v", err)
-			}
+			grid := mustExpand(t, p, ctx, validSCQAValues(), nil)
 			if len(grid.Rows) != 4 {
 				t.Fatalf("rows = %d, want 4", len(grid.Rows))
 			}
@@ -323,10 +317,7 @@ func TestSCQASummary_Expand_LabelCellsAreAccentTabs(t *testing.T) {
 func TestSCQASummary_Expand_ContentCellsOpenExceptAnswerBand(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
 	for _, ctx := range []ExpandContext{{}, fullThemeCtx()} {
-		grid, err := p.Expand(ctx, validSCQAValues(), nil, nil)
-		if err != nil {
-			t.Fatalf("Expand failed: %v", err)
-		}
+		grid := mustExpand(t, p, ctx, validSCQAValues(), nil)
 		if len(grid.Rows) != 4 {
 			t.Fatalf("rows = %d, want 4", len(grid.Rows))
 		}
@@ -357,10 +348,7 @@ func TestSCQASummary_Expand_BulletsRenderForMultiItem(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
 	v := validSCQAValues()
 	v.Answer = []string{"First answer.", "Second answer."}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Row 3 is Answer; cell 1 is the content cell.
 	contentText := string(grid.Rows[3].Cells[1].Shape.Text)
 	// Real bullets (go-slide-creator-zieyk): a bullet field, never a typed glyph.
@@ -377,10 +365,7 @@ func TestSCQASummary_Expand_BulletsRenderForMultiItem(t *testing.T) {
 
 func TestSCQASummary_Expand_NoBulletForSingleItem(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validSCQAValues(), nil)
 	// validSCQAValues has a single-item situation/complication; should not be bulleted.
 	situationText := string(grid.Rows[0].Cells[1].Shape.Text)
 	if strings.Contains(situationText, "•") {
@@ -391,10 +376,7 @@ func TestSCQASummary_Expand_NoBulletForSingleItem(t *testing.T) {
 func TestSCQASummary_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
 	ovr := &SCQASummaryOverrides{Accent: "accent3"}
-	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validSCQAValues(), ovr)
 	// The override moves every accent-derived fill: the three pale tabs, the
 	// solid Answer tab and the Answer band.
 	for i := 0; i < 3; i++ {
