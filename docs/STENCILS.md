@@ -9,9 +9,10 @@ reproduces the designer's exact geometry.
 
 Code: `internal/stencil/` (format, loading, validation, `Render`) and
 `internal/generator/stencil_render.go` (placing the clone). Scope today:
-format, loader, `validate-stencils`, and rendering. Fit and contrast checks
-over slots, the DeckSpec `stencil` kind and MCP `list_stencils` /
-`show_stencil` are separate follow-ups.
+format, loader, `validate-stencils`, rendering, fit and contrast checks over
+slots, the DeckSpec `stencil` kind and the MCP `show_stencil` tool.
+`internal/stencil/frames.go` (`SlotFrames`, `ExampleValues`) feeds them and
+`cmd/json2pptx/stencil_findings.go` / `mcp_stencils.go` are the adapters.
 
 ## The pack file
 
@@ -103,6 +104,43 @@ slot is an error (nothing is silently ignored). Numbers and booleans are
 formatted as text; an array of strings becomes one paragraph each. Errors name
 the slide and the `values.<path>` at fault. Cloned shapes get fresh shape ids
 and keep their `slot:`/`item:` names so later checks can find the slots.
+
+## Fit and contrast findings
+
+`validate -fit-report`, `validate_input(fit_report)` and the DeckSpec tools
+check every filled slot at its value path (`/slides/3/stencil/values/steps/2/body`):
+
+| finding | when |
+|---------|------|
+| `fit_overflow` | the text needs more height than the slot's frame (shape minus insets, at the authored size and weight) and the slot has no `normAutofit`, or not even a 25% shrink fits; `fix.params.max_chars` is an estimate |
+| `TEXT_BELOW_READABLE_MIN` | the authored size, or the size `normAutofit` is predicted to shrink to, is under the viewing-mode floor for the slot's role |
+| `STENCIL_LOW_CONTRAST` | the first run's colour fails WCAG AA against the fill behind the slot (own fill, else the topmost earlier shape under it, else the slide background); nothing recolours stencil shapes. `contrast_check: false` skips it |
+| `INVALID_SLIDE` (refuse) | no pack beside the template, an unknown id, a missing or unknown slot, a wrong item count |
+
+`spAutoFit` slots grow and are not measured; gradient / picture backdrops and
+translucent colours are not measured. DeckSpec findings land on the authored
+`stencil` / `values` fields (the source map resolves to the nearest of those).
+
+## DeckSpec and MCP
+
+```yaml
+- kind: stencil
+  title: How we deliver
+  stencil: process-4-gradient
+  values:
+    steps:
+      - {heading: Plan, body: Scope and staff}
+```
+
+compiles to the raw slide above on `blank-title`. `show_stencil(template)`
+lists the template's pack (id, kind hint, description, item counts);
+`show_stencil(template, id)` returns the slots with their sample text,
+`example_values` and copy-ready `deckspec_slide` / `raw_slide`. It is in the
+core and all tool profiles; the default deckspec profile is at its tool limit,
+so DeckSpec agents call it by name. `plan_deck` with a `template` adds
+`stencils[]` (id, kind, description, matching slide indexes) for stencils whose
+`kind` hint is a word of the brief or part of a planned pattern / kind name.
+There are no stencil thumbnails yet.
 
 ## Validating a pack
 

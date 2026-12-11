@@ -140,7 +140,9 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// hashed authoring structs and enums are unchanged.
 	// 5.1.0 includes the shared image contracts and normalized focal point.
 	// 5.2.0 adds the raw slide-level `stencil` block (go-slide-creator-s8toe).
-	const wantFingerprint = "3f1bb976ab8769ca"
+	// 5.3.0 adds the show_stencil MCP tool and the DeckSpec `stencil` kind; the
+	// tool-name set changes, so the hash advances from 3f1bb976ab8769ca.
+	const wantFingerprint = "840abcb33a0da087"
 
 	got := schemaFingerprint()
 

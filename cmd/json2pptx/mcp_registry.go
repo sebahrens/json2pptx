@@ -12,6 +12,7 @@ import (
 func registerMCPTools(s *server.MCPServer, mc *mcpConfig) {
 	// Annotations are derived from each tool's classification rather than left
 	// at mcp-go's destructive/open-world defaults (go-slide-creator-ccqn).
+	noteStencilTemplatesDir(mc.templatesDir) // stencil fit checks find a pack beside a named template
 	addTool := func(s *server.MCPServer, tool mcp.Tool, handler server.ToolHandlerFunc) {
 		annotateTool(&tool)
 		s.AddTool(tool, handler)
@@ -26,6 +27,7 @@ func registerMCPTools(s *server.MCPServer, mc *mcpConfig) {
 	addTool(s, mcpRecommendVisualTool(), mc.handleRecommendVisual)
 	addTool(s, mcpListPatternsTool(), handleListPatterns)
 	addTool(s, mcpShowPatternTool(), handleShowPattern)
+	addTool(s, mcpShowStencilTool(), mc.handleShowStencil)
 	addTool(s, mcpValidatePatternTool(), mc.handleValidatePattern)
 	addTool(s, mcpExpandPatternTool(), mc.handleExpandPattern)
 	addTool(s, mcpExpandPatternsTool(), mc.handleExpandPatterns)

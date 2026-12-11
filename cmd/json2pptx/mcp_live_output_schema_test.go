@@ -52,6 +52,7 @@ func discoveryLiveOutputFixtures() []liveOutputFixture {
 		{"finding", "describe_finding", map[string]any{"code": "VERTICAL_IMBALANCE"}},
 		{"patterns", "list_patterns", map[string]any{"fields": "full"}},
 		{"pattern", "show_pattern", map[string]any{"name": "cycle-figure-eight"}},
+		{"stencils", "show_stencil", map[string]any{"template": "midnight-blue"}},
 		{"recommend_pattern", "recommend_pattern", map[string]any{"intent": "compare two options"}},
 		{"recommend_visual", "recommend_visual", map[string]any{"intent": "two loops beside explanatory text in half the slide"}},
 		{"icons", "list_icons", map[string]any{"filter": "arrow"}},

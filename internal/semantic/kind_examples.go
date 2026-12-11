@@ -349,6 +349,13 @@ var kindExamples = map[SlideKind]map[string]any{
 	// the example shows one rather than the bullets every other kind already
 	// does (go-slide-creator-4fr1). See SKILL.md's "Patterns DeckSpec cannot
 	// reach" table for the full list.
+	KindStencil: {
+		"kind": "stencil", "title": "How we deliver", "stencil": "process-4-gradient",
+		"values": map[string]any{"steps": []any{
+			map[string]any{"heading": "Plan", "body": "Scope and staff"},
+			map[string]any{"heading": "Build", "body": "Iterate in sprints"},
+		}},
+	},
 	KindRawJSON2pptx: {
 		"kind": "raw_json2pptx",
 		"slide": map[string]any{

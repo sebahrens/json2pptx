@@ -423,13 +423,13 @@ func slideCarriesArgument(slide SlideInput, layouts ...types.LayoutMetadata) boo
 
 func hasArgumentContent(slide SlideInput) bool {
 	return len(slide.Content) > 0 || slide.ShapeGrid != nil || slide.Pattern != nil ||
-		slide.Compose != nil || len(slide.Overlays) > 0 || slide.Background != nil
+		slide.Compose != nil || slide.Stencil != nil || len(slide.Overlays) > 0 || slide.Background != nil
 }
 
 // hasNonTextContent reports whether the slide carries a chart, diagram, table,
 // image or grid — content a word count says nothing about.
 func hasNonTextContent(slide SlideInput) bool {
-	if slide.ShapeGrid != nil || slide.Pattern != nil || slide.Compose != nil {
+	if slide.ShapeGrid != nil || slide.Pattern != nil || slide.Compose != nil || slide.Stencil != nil {
 		return true
 	}
 	for _, item := range slide.Content {

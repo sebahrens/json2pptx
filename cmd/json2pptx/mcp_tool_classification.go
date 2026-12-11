@@ -154,10 +154,14 @@ func toolClassifications() map[string]toolClassification {
 		"preview_icon":             {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "preview-icon"},
 		"list_patterns":            {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "patterns list"},
 		"show_pattern":             {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "patterns show"},
-		"table_density_guide":      {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "tables"},
-		"list_template_settings":   {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "template-settings list"},
-		"examine_template":         {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "examine-template"},
-		"describe_finding":         {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "describe-finding"},
+		"show_stencil": {
+			Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "validate-stencils",
+			MCPOnlyReason: "Discovery of a template's stencil pack for authoring agents; CLI authors read the pack with validate-stencils --json.",
+		},
+		"table_density_guide":    {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "tables"},
+		"list_template_settings": {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "template-settings list"},
+		"examine_template":       {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "examine-template"},
+		"describe_finding":       {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "describe-finding"},
 
 		// --- PLAN (per slide intent) ---
 		"plan_deck":         {Kind: toolKindDiagnostic, Phase: toolPhasePlan, CLICounterpart: "plan-deck"},

@@ -162,6 +162,10 @@ type Result struct {
 	// not honour as asked, each with the reason (go-slide-creator-vae7f).
 	UnsupportedRegions []UnsupportedRegion `json:"unsupported_regions,omitempty"`
 
+	// Stencils lists the template pack's stencils whose kind hint matches the
+	// brief or a planned slide; set only when the plan is template-aware.
+	Stencils []StencilHint `json:"stencils,omitempty"`
+
 	// ResponseFingerprint is a sha256 hex digest of the canonical JSON of this
 	// response with the field zeroed. Agents may use it as a cache key. The
 	// caller (handlePlanDeck) populates it via api.ComputeResponseFingerprint.

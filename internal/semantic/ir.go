@@ -354,6 +354,7 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 		role: RoleEvidence, family: FamilyChart, density: DensityHeavy, layout: "blank-title",
 	},
 	KindRawJSON2pptx: passthroughPlan,
+	KindStencil:      passthroughPlan,
 }
 
 // passthroughPlan is the fallback for unknown or raw escape-hatch slides.

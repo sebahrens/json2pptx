@@ -1,5 +1,9 @@
 # Schema Changelog
 
+- **2026-12-11 — Schema 5.3.0 · Stencils in DeckSpec and MCP.** Input fingerprint: `840abcb33a0da087`.
+  - DeckSpec adds kind `stencil` (`stencil` id, `values` by slot path, optional `title` / `takeaway`), compiled onto a raw slide's `stencil` block. MCP adds `show_stencil(template, id?)`: without `id` it lists the template's pack, with `id` it returns slots, item counts, example values and copy-ready DeckSpec / raw slides. `plan_deck` with a `template` adds `stencils[]` hints for stencils whose `kind` matches the brief or planned patterns.
+  - Fit report: slot text is measured against its stencil frame (`fit_overflow`, `TEXT_BELOW_READABLE_MIN` at `/slides/N/stencil/values/<slot path>`), slot colours against their fill (`STENCIL_LOW_CONTRAST`), and values the pack cannot take are `INVALID_SLIDE` at their value path. See `docs/FIT_FINDINGS.md` and `docs/STENCILS.md`.
+
 - **2026-12-11 — Schema 5.2.0 · Stencils.** Input fingerprint: `3f1bb976ab8769ca`.
   - Raw slides accept `stencil: {id, values}` to clone a native-shape slide from the template's companion pack (`<template>.stencils.pptx`) and fill its named text slots; the CLI adds `validate-stencils`. See `docs/STENCILS.md`.
 

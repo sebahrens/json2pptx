@@ -62,6 +62,9 @@ type DeckSpecPlan struct {
 	// not honour as asked (an unknown visual, or positions outside the
 	// supported arrangements), each with the reason (go-slide-creator-vae7f).
 	UnsupportedRegions []UnsupportedRegion `json:"unsupported_regions,omitempty"`
+	// Stencils lists the template pack's stencils matching the brief or a
+	// planned slide kind; set only when the plan is template-aware.
+	Stencils []StencilHint `json:"stencils,omitempty"`
 	// Budget is how the draft spent the slide budget: content and structural
 	// slides, and what was cut. Always present.
 	Budget Budget `json:"budget"`

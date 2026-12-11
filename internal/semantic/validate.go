@@ -161,6 +161,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"title": shapeString, "members": shapeArray, "people": shapeArray,
 		"team": shapeArray, "takeaway": shapeString,
 	},
+	KindStencil: {"title": shapeString, "stencil": shapeString, "values": shapeObject, "takeaway": shapeString},
 	KindStat: {
 		"title": shapeString, "value": shapeString, "stat": shapeString, "number": shapeString,
 		"metric": shapeString, "label": shapeString, "caption": shapeString, "subtitle": shapeString,

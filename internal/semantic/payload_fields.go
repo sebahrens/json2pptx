@@ -653,6 +653,12 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"regions": {typ: "array", schema: regionsSchema,
 			desc: "2–4 typed regions in reading order: {kind, size_pct?, heading?, source?, …kind fields}. Unset size_pct values share what the set ones leave; every region gets 15–85%."},
 	}, universalFields()),
+	KindStencil: withFields(map[string]payloadField{
+		"title":    strField("Slide title."),
+		"takeaway": strField("One-line takeaway footer."),
+		"stencil":  strField("Stencil id from the template's pack (list_stencils / show_stencil)."),
+		"values":   {typ: "object", desc: "Slot values by path: {steps:[{heading, body}]}; item counts per show_stencil."},
+	}, universalFields()),
 	KindRawJSON2pptx: withFields(map[string]payloadField{
 		"slide": {typ: "object", desc: "A raw json2pptx slide object (validated strictly as PresentationInput.slides[])."},
 	}, universalFields()),

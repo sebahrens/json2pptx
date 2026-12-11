@@ -121,13 +121,19 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 		if analysis == nil {
 			templateName = ""
 		}
-		return planDeckSpecResult(ctx, deckplan.BuildDeckSpecPlan(deckplan.Params{
+		specPlan := deckplan.BuildDeckSpecPlan(deckplan.Params{
 			Brief:          brief,
 			SlideBudget:    slideBudget,
 			BudgetExplicit: budgetExplicit,
 			Audience:       audience,
 			TemplateName:   templateName,
-		}))
+		})
+		var kinds []plannedSlideName
+		for _, sl := range specPlan.Slots {
+			kinds = append(kinds, plannedSlideName{sl.SlideIndex, sl.Kind})
+		}
+		specPlan.Stencils = planStencilHints(templateName, mc.templatesDir, brief, kinds)
+		return planDeckSpecResult(ctx, specPlan)
 	}
 
 	result := deckplan.BuildDeckPlan(reg, deckplan.Params{
@@ -139,6 +145,11 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 		TemplateCtx:    tc,
 		TemplateName:   templateName,
 	}, planPredictor{reg: reg})
+	var planned []plannedSlideName
+	for _, sl := range result.Slides {
+		planned = append(planned, plannedSlideName{sl.SlideIndex, sl.RecommendedPattern})
+	}
+	result.Stencils = planStencilHints(templateName, mc.templatesDir, brief, planned)
 
 	if err := api.ComputeResponseFingerprint(result); err != nil {
 		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to compute response fingerprint: %v", err), nextCallRetry("plan_deck", "brief")), nil

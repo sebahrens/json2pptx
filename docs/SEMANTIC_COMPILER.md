@@ -83,6 +83,7 @@ Initial slide kinds:
 - `next_steps`
 - `closing`
 - `regions`
+- `stencil`
 - `raw_json2pptx`
 
 ### Slide kind → compiled visual
@@ -94,6 +95,7 @@ Each content-bearing kind compiles to the named pattern its plan advertises (the
 | `kpi_snapshot` | `kpi-2up`…`kpi-6up` | `kpis: [{value,label,delta?,comparator?}]` | 2–6 KPIs; `value` ≤12 chars is a hard maximum — on one line five KPIs hold about 11 digits and six about 9 on the narrowest shipped template (`list_slide_kinds` budgets measures `kpis[].value` per template and count; a longer value is `BODY_TOO_LONG` with `max_chars`); `comparator` (alias `vs`, ≤24 chars, "vs plan +4 pts") renders as its own line under the caption |
 | `chart_insight` | `chart-insights-split` | `chart: {type,data,value_format?}`, `insights: [string]`, `insight?: string` | 1–6 bullets or one scalar `insight` rendered as a so-what callout; a usable chart with neither takes the `takeaway` as that so-what callout (the band does not repeat it), so the chart is never silently dropped and the slide is not reported `takeaway_missing` |
 | `comparison` | `comparison-2col` | `columns: [{title, items:[string]}, …]`, `connectors?`, `highlight_column?` (`left` / `right` / a header), `highlight_row?` (0-based index or cell text) | exactly 2 columns with equal, non-empty item counts (≤10 rows); `connectors` and `highlight_column` compile to the pattern's `overrides`, `highlight_row` to `rows[i].highlight` (a row or a column, not both); on 3+ columns the three are `SEMANTIC_PATTERN_NOT_AVAILABLE` |
+| `stencil` | *no pattern: a raw slide's `stencil` block (docs/STENCILS.md)* | `stencil` (id), `values?` (slot paths), `title?`, `takeaway?` | the pack lives beside the template, so slots are checked at validate / render by the fit report (`INVALID_SLIDE` for a slot the stencil lacks, `fit_overflow`, `STENCIL_LOW_CONTRAST`), not by the compiler; plan layout `blank-title`, passthrough rhythm |
 | `stat` | `stat-hero` | `value`, `label` (+ `unit?`, `context?`, `source?`) | the number ≤20 chars, label ≤80, unit ≤10, context ≤120, source ≤80 |
 | `timeline` | `timeline-horizontal` | `milestones: [{label, date?, end_date?, body?}]` | 3–7 milestones; label ≤60 chars, date ≤30, body ≤200; with any `end_date` the dates must be readable as dates (`2026-03`, `Mar 2026`, `Q1 2026`, …) to be drawn to scale |
 | `matrix_2x2` | `matrix-2x2` | `x_axis`, `y_axis`, `quadrants: [{header, body?}] x4` | exactly 4 headed quadrants and both axes named; header ≤80 chars, body ≤200, x axis ≤16, y axis ≤60, axis end ≤11 |

@@ -163,6 +163,7 @@ var coreToolNames = []string{
 	"analyze_deck_rhythm",
 	"list_patterns",
 	"show_pattern",
+	"show_stencil",
 	"expand_pattern",
 	// Raw JSON render
 	"get_input_schema",
