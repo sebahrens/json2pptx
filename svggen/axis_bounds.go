@@ -47,7 +47,7 @@ func parseAxisBounds(data map[string]any) (AxisBounds, error) {
 		if !ok || raw == nil {
 			continue
 		}
-		v, ok := toFloat64Value(raw)
+		v, ok := toFloat64(raw)
 		if !ok || math.IsNaN(v) || math.IsInf(v, 0) {
 			return ab, &ValidationError{
 				Field:   "data." + key,

@@ -185,7 +185,7 @@ func highlightIndex(e any, categories []string) (int, bool) {
 		}
 		return 0, false
 	}
-	v, ok := toFloat64Value(e)
+	v, ok := toFloat64(e)
 	if !ok || v != math.Trunc(v) || v < 0 || int(v) >= len(categories) {
 		return 0, false
 	}

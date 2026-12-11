@@ -392,7 +392,6 @@ func (wc *WaterfallChart) drawAxes(plotArea Rect, xScale *CategoricalScale, ySca
 // step of its own.
 const waterfallMinBarHeight = 2.0
 
-//nolint:gocognit,gocyclo // complex chart rendering logic
 func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plotArea Rect, xScale *CategoricalScale, yScale *LinearScale, isNarrow, labelled bool) {
 	b := wc.builder
 	style := b.StyleGuide()
@@ -464,58 +463,8 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 	for i, p := range points {
 		x := plotArea.X + xScale.Scale(p.Label)
 
-		var barTop, barBottom float64
-		var color Color
-
-		switch p.Type {
-		case WaterfallTypeTotal, WaterfallTypeSubtotal:
-			// Total bars extend from baseline to value
-			barTop = plotArea.Y + yScale.Scale(p.Value)
-			barBottom = baseY
-			color = wc.config.TotalColor
-			if p.Color != nil {
-				color = *p.Color
-			}
-			running = p.Value
-
-		default:
-			// Increase/decrease bars are floating
-			if i == 0 {
-				// First bar: treat as starting value from baseline
-				barTop = plotArea.Y + yScale.Scale(p.Value)
-				barBottom = baseY
-				if p.Value >= 0 {
-					color = wc.config.IncreaseColor
-				} else {
-					color = wc.config.DecreaseColor
-				}
-				running = p.Value
-			} else {
-				prevRunning := running
-				running += p.Value
-
-				if p.Value >= 0 {
-					// Positive: bar floats upward from previous running total
-					barTop = plotArea.Y + yScale.Scale(running)
-					barBottom = plotArea.Y + yScale.Scale(prevRunning)
-					color = wc.config.IncreaseColor
-				} else {
-					// Negative: bar floats downward from previous running total
-					barTop = plotArea.Y + yScale.Scale(prevRunning)
-					barBottom = plotArea.Y + yScale.Scale(running)
-					color = wc.config.DecreaseColor
-				}
-			}
-
-			if p.Color != nil {
-				color = *p.Color
-			}
-		}
-
-		// Handle bar direction (ensure top < bottom)
-		if barTop > barBottom {
-			barTop, barBottom = barBottom, barTop
-		}
+		barTop, barBottom, color, runningNow := wc.barSpan(i, p, running, baseY, plotArea, yScale)
+		running = runningNow
 
 		// A delta that is real but small next to the walk's range — a -0.8 on a
 		// 3,000-unit axis — is a fraction of a pixel tall. Give every non-zero
@@ -563,53 +512,7 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 			showLabel := importantBars[i] || i == 0 || i == numPoints-1 || valueLabelStep <= 1 || i%valueLabelStep == 0
 
 			if showLabel {
-				b.Push()
-				// Use smaller font for value labels on narrow/dense charts to prevent
-				// labels from overlapping adjacent bars and connector lines.
-				// SizeBody (11pt floor) ensures readability; SizeCaption (10pt floor)
-				// for narrow/dense charts keeps labels legible without overlap.
-				valueFontSize := style.Typography.SizeBody
-				if isNarrow || isDense {
-					valueFontSize = style.Typography.SizeCaption
-				}
-				if labelled {
-					valueFontSize = labelledValueFont(style)
-				}
-				b.SetFontSize(valueFontSize)
-				b.SetFontWeight(style.Typography.WeightNormal)
-				// The accent bars carry the story: their labels are bold.
-				if labelled && color == wc.config.DecreaseColor && p.Type != WaterfallTypeTotal && p.Type != WaterfallTypeSubtotal {
-					b.SetFontWeight(style.Typography.WeightBold)
-				}
-
-				label := TrueMinus(waterfallLabel(wc.config.ValueFmt.FormatOr(p.Value, wc.config.ValueFormat)))
-				if p.Value > 0 && p.Type != WaterfallTypeTotal && p.Type != WaterfallTypeSubtotal && i > 0 {
-					label = "+" + label
-				}
-
-				// Use larger spacing to avoid connector line overlap.
-				// Connectors are drawn at bar edges, so we need extra padding.
-				// At high density, increase clearance further since bars are
-				// closer together and connectors span the full inter-bar gap.
-				connectorClearance := wc.config.ConnectorWidth + style.Spacing.SM
-				if isDense {
-					connectorClearance += style.Spacing.XS
-				}
-				labelY := barTop - connectorClearance
-				if p.Value < 0 {
-					labelY = barBottom + valueFontSize + connectorClearance
-				}
-
-				// Clamp to canvas bounds to avoid clipping
-				if labelY < valueFontSize+style.Spacing.XS {
-					labelY = valueFontSize + style.Spacing.XS
-				}
-				if labelY > wc.config.Height-style.Spacing.XS {
-					labelY = wc.config.Height - style.Spacing.XS
-				}
-
-				b.DrawText(label, x, labelY, TextAlignCenter, TextBaselineBottom)
-				b.Pop()
+				wc.drawValueLabel(p, i, x, barTop, barBottom, color, isNarrow, isDense, labelled)
 			}
 		}
 
@@ -620,6 +523,116 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 		prevBarEnd = x + barWidth/2
 		prevRunningY = plotArea.Y + yScale.Scale(running)
 	}
+}
+
+// barSpan returns the vertical extent and color of the bar for point i, and
+// the running total after it. Total bars run from the baseline to their
+// value; deltas float from the previous running total.
+func (wc *WaterfallChart) barSpan(i int, p WaterfallDataPoint, running, baseY float64, plotArea Rect, yScale *LinearScale) (barTop, barBottom float64, color Color, runningOut float64) {
+	switch p.Type {
+	case WaterfallTypeTotal, WaterfallTypeSubtotal:
+		// Total bars extend from baseline to value
+		barTop = plotArea.Y + yScale.Scale(p.Value)
+		barBottom = baseY
+		color = wc.config.TotalColor
+		if p.Color != nil {
+			color = *p.Color
+		}
+		running = p.Value
+
+	default:
+		// Increase/decrease bars are floating
+		if i == 0 {
+			// First bar: treat as starting value from baseline
+			barTop = plotArea.Y + yScale.Scale(p.Value)
+			barBottom = baseY
+			if p.Value >= 0 {
+				color = wc.config.IncreaseColor
+			} else {
+				color = wc.config.DecreaseColor
+			}
+			running = p.Value
+		} else {
+			prevRunning := running
+			running += p.Value
+
+			if p.Value >= 0 {
+				// Positive: bar floats upward from previous running total
+				barTop = plotArea.Y + yScale.Scale(running)
+				barBottom = plotArea.Y + yScale.Scale(prevRunning)
+				color = wc.config.IncreaseColor
+			} else {
+				// Negative: bar floats downward from previous running total
+				barTop = plotArea.Y + yScale.Scale(prevRunning)
+				barBottom = plotArea.Y + yScale.Scale(running)
+				color = wc.config.DecreaseColor
+			}
+		}
+
+		if p.Color != nil {
+			color = *p.Color
+		}
+	}
+
+	// Handle bar direction (ensure top < bottom)
+	if barTop > barBottom {
+		barTop, barBottom = barBottom, barTop
+	}
+	return barTop, barBottom, color, running
+}
+
+// drawValueLabel draws the value label of bar i above (or, for negative
+// values, below) the bar.
+func (wc *WaterfallChart) drawValueLabel(p WaterfallDataPoint, i int, x, barTop, barBottom float64, color Color, isNarrow, isDense, labelled bool) {
+	b := wc.builder
+	style := b.StyleGuide()
+	b.Push()
+	// Use smaller font for value labels on narrow/dense charts to prevent
+	// labels from overlapping adjacent bars and connector lines.
+	// SizeBody (11pt floor) ensures readability; SizeCaption (10pt floor)
+	// for narrow/dense charts keeps labels legible without overlap.
+	valueFontSize := style.Typography.SizeBody
+	if isNarrow || isDense {
+		valueFontSize = style.Typography.SizeCaption
+	}
+	if labelled {
+		valueFontSize = labelledValueFont(style)
+	}
+	b.SetFontSize(valueFontSize)
+	b.SetFontWeight(style.Typography.WeightNormal)
+	// The accent bars carry the story: their labels are bold.
+	if labelled && color == wc.config.DecreaseColor && p.Type != WaterfallTypeTotal && p.Type != WaterfallTypeSubtotal {
+		b.SetFontWeight(style.Typography.WeightBold)
+	}
+
+	label := TrueMinus(waterfallLabel(wc.config.ValueFmt.FormatOr(p.Value, wc.config.ValueFormat)))
+	if p.Value > 0 && p.Type != WaterfallTypeTotal && p.Type != WaterfallTypeSubtotal && i > 0 {
+		label = "+" + label
+	}
+
+	// Use larger spacing to avoid connector line overlap.
+	// Connectors are drawn at bar edges, so we need extra padding.
+	// At high density, increase clearance further since bars are
+	// closer together and connectors span the full inter-bar gap.
+	connectorClearance := wc.config.ConnectorWidth + style.Spacing.SM
+	if isDense {
+		connectorClearance += style.Spacing.XS
+	}
+	labelY := barTop - connectorClearance
+	if p.Value < 0 {
+		labelY = barBottom + valueFontSize + connectorClearance
+	}
+
+	// Clamp to canvas bounds to avoid clipping
+	if labelY < valueFontSize+style.Spacing.XS {
+		labelY = valueFontSize + style.Spacing.XS
+	}
+	if labelY > wc.config.Height-style.Spacing.XS {
+		labelY = wc.config.Height - style.Spacing.XS
+	}
+
+	b.DrawText(label, x, labelY, TextAlignCenter, TextBaselineBottom)
+	b.Pop()
 }
 
 // drawConnectorAdaptive draws a connector line between adjacent bars. When

@@ -629,7 +629,7 @@ const (
 // hue per tile made five unrelated categories of it (go-slide-creator-n978t).
 func (tc *TreemapChart) tileColors(style *StyleGuide, nodes []*TreemapNode) []Color {
 	if len(tc.config.Colors) > 0 {
-		return tc.getColors(style, len(nodes))
+		return resolveColors(tc.config.Colors, style, len(nodes))
 	}
 	order := make([]int, len(nodes))
 	for i := range order {
@@ -673,11 +673,6 @@ func (tc *TreemapChart) childColors(style *StyleGuide, parent Color, children []
 		out[idx] = parent.WithAlpha(keep).BlendOver(style.Palette.Background)
 	}
 	return out
-}
-
-// getColors returns colors for the treemap nodes.
-func (tc *TreemapChart) getColors(style *StyleGuide, count int) []Color {
-	return resolveColors(tc.config.Colors, style, count)
 }
 
 // =============================================================================

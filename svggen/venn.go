@@ -1133,47 +1133,7 @@ func (vc *VennChart) drawVennItemsAligned(items []string, x, startY, maxWidth, f
 // drawVennItemsBudgeted draws items within a vertical height budget.
 // Items that would overflow maxHeight are omitted.
 func (vc *VennChart) drawVennItemsBudgeted(items []string, x, startY, maxWidth, fontSize, maxHeight float64, style *StyleGuide, circleLabel string) {
-	if len(items) == 0 || maxHeight <= 0 {
-		return
-	}
-
-	b := vc.builder
-
-	b.Push()
-	b.SetFontSize(fontSize)
-	b.SetFontWeight(style.Typography.WeightNormal)
-	b.SetTextColor(vc.itemColor(style))
-
-	lineSpacing := fontSize
-	if style.Typography != nil {
-		lineSpacing *= style.Typography.LineHeight
-	}
-
-	drawn := 0
-	y := startY
-	for _, item := range items {
-		block := b.WrapText(item, maxWidth)
-		if len(block.Lines) == 0 {
-			continue
-		}
-		// Check if this item would overflow the budget
-		itemHeight := float64(len(block.Lines)) * lineSpacing
-		if y+itemHeight-startY > maxHeight {
-			break
-		}
-		for _, line := range block.Lines {
-			if line.Text == "" {
-				continue
-			}
-			b.DrawText(line.Text, x, y, TextAlignCenter, TextBaselineTop)
-			y += lineSpacing
-		}
-		y += lineSpacing * 0.15
-		drawn++
-	}
-
-	b.Pop()
-	vc.reportDroppedItems(len(items), drawn, circleLabel)
+	vc.drawVennItemsAligned(items, x, startY, maxWidth, fontSize, maxHeight, TextAlignCenter, style, circleLabel)
 }
 
 // vennMaxCircles is the largest set count a Venn can render readably.

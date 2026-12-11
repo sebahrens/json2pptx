@@ -390,7 +390,12 @@ func (fc *FunnelChart) Draw(data FunnelData) error {
 		if fc.config.ShowConversion {
 			conversion = funnelConversionLabel(data.Points, i)
 		}
-		fc.drawLabel(point, i, centerX, y, topWidth, bottomWidth, segmentHeight, maxValue, plotArea, labelPadding, color, conversion)
+		fc.drawLabel(funnelLabelSpec{
+			point: point, centerX: centerX, y: y,
+			topWidth: topWidth, bottomWidth: bottomWidth, height: segmentHeight,
+			maxValue: maxValue, plotArea: plotArea, labelPadding: labelPadding,
+			bgColor: color, conversion: conversion,
+		})
 	}
 
 	fc.drawHeaderAndFootnote(data)
@@ -789,8 +794,24 @@ func (fc *FunnelChart) drawTrapezoid(centerX, y, topWidth, bottomWidth, height f
 	b.Pop()
 }
 
+// funnelLabelSpec is what drawLabel needs to place one segment's label.
+type funnelLabelSpec struct {
+	point                         FunnelDataPoint
+	centerX, y                    float64 // segment centre line and top
+	topWidth, bottomWidth, height float64 // segment geometry
+	maxValue                      float64
+	plotArea                      Rect
+	labelPadding                  float64
+	bgColor                       Color
+	conversion                    string // conversion line; empty for none
+}
+
 // drawLabel draws the label for a funnel segment.
-func (fc *FunnelChart) drawLabel(point FunnelDataPoint, index int, centerX, y, topWidth, bottomWidth, height, maxValue float64, plotArea Rect, labelPadding float64, bgColor Color, conversion string) {
+func (fc *FunnelChart) drawLabel(spec funnelLabelSpec) {
+	point, centerX, y := spec.point, spec.centerX, spec.y
+	topWidth, bottomWidth, height := spec.topWidth, spec.bottomWidth, spec.height
+	maxValue, plotArea, labelPadding := spec.maxValue, spec.plotArea, spec.labelPadding
+	bgColor, conversion := spec.bgColor, spec.conversion
 	b := fc.builder
 	style := b.StyleGuide()
 

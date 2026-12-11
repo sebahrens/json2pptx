@@ -320,6 +320,29 @@ func LinearAxisLabels(scale *LinearScale, tickCount int, explicitFormat string, 
 	return labels
 }
 
+// AdaptYLabelsParams are the inputs of AdaptYLabels.
+//   - DomainMin, DomainMax: y-axis domain (used to generate ticks).
+//   - TickCount: requested number of ticks (typically 5).
+//   - FontSize: label font size (typically style.Typography.SizeSmall).
+//   - TickSize: tick mark length (typically 6pt).
+//   - TickPadding: label-to-tick gap (drawTick floors this to 3pt).
+//   - HasTitle: true if an axis title is also drawn (consumes additional
+//     horizontal space because the title is rotated 90°).
+//   - TitleFontSize: axis-title font size (only used when HasTitle is true).
+//   - MarginLeft: current MarginLeft to check against.
+//   - ValueFmt: the chart's value formatter, or nil for the historical rule.
+type AdaptYLabelsParams struct {
+	DomainMin, DomainMax float64
+	TickCount            int
+	FontSize             float64
+	TickSize             float64
+	TickPadding          float64
+	HasTitle             bool
+	TitleFontSize        float64
+	MarginLeft           float64
+	ValueFmt             *ValueFormatter
+}
+
 // AdaptYLabels measures the widest formatted y-axis tick label for a linear
 // scale and reports how much MarginLeft must grow to keep the label fully
 // inside the chart viewBox. This mirrors AdaptXLabels.ExtraBottomMargin for
@@ -328,19 +351,11 @@ func LinearAxisLabels(scale *LinearScale, tickCount int, explicitFormat string, 
 // Labels are formatted by LinearAxisLabels, the same function DrawLinearAxis
 // draws with, so the measurement matches what is rendered.
 //
-// Parameters:
-//   - b: SVGBuilder for text measurement.
-//   - domainMin, domainMax: y-axis domain (used to generate ticks).
-//   - tickCount: requested number of ticks (typically 5).
-//   - fontSize: label font size (typically style.Typography.SizeSmall).
-//   - tickSize: tick mark length (typically 6pt).
-//   - tickPadding: label-to-tick gap (drawTick floors this to 3pt).
-//   - hasTitle: true if an axis title is also drawn (consumes additional
-//     horizontal space because the title is rotated 90°).
-//   - titleFontSize: axis-title font size (only used when hasTitle is true).
-//   - marginLeft: current MarginLeft to check against.
-//   - vf: the chart's value formatter, or nil for the historical rule.
-func AdaptYLabels(b *SVGBuilder, domainMin, domainMax float64, tickCount int, fontSize, tickSize, tickPadding float64, hasTitle bool, titleFontSize, marginLeft float64, vf *ValueFormatter) AdaptYLabelsResult {
+// b is the SVGBuilder used for text measurement; see AdaptYLabelsParams.
+func AdaptYLabels(b *SVGBuilder, p AdaptYLabelsParams) AdaptYLabelsResult {
+	domainMin, domainMax, tickCount := p.DomainMin, p.DomainMax, p.TickCount
+	fontSize, tickSize, tickPadding := p.FontSize, p.TickSize, p.TickPadding
+	hasTitle, titleFontSize, marginLeft, vf := p.HasTitle, p.TitleFontSize, p.MarginLeft, p.ValueFmt
 	if tickCount <= 0 {
 		tickCount = 5
 	}
@@ -398,18 +413,17 @@ func AdaptYLabels(b *SVGBuilder, domainMin, domainMax float64, tickCount int, fo
 func EnsureYAxisFits(b *SVGBuilder, config *ChartConfig, domainMin, domainMax float64) AdaptYLabelsResult {
 	style := b.StyleGuide()
 	fontSize := style.Typography.SizeSmall
-	res := AdaptYLabels(
-		b,
-		domainMin, domainMax,
-		5,
-		fontSize,
-		6, // matches DefaultAxisConfig.TickSize
-		4, // matches DefaultAxisConfig.TickPadding
-		config.YAxisTitle != "",
-		style.Typography.SizeBody,
-		config.MarginLeft,
-		config.ValueFmt,
-	)
+	res := AdaptYLabels(b, AdaptYLabelsParams{
+		DomainMin: domainMin, DomainMax: domainMax,
+		TickCount:     5,
+		FontSize:      fontSize,
+		TickSize:      6, // matches DefaultAxisConfig.TickSize
+		TickPadding:   4, // matches DefaultAxisConfig.TickPadding
+		HasTitle:      config.YAxisTitle != "",
+		TitleFontSize: style.Typography.SizeBody,
+		MarginLeft:    config.MarginLeft,
+		ValueFmt:      config.ValueFmt,
+	})
 	if res.ExtraLeftMargin > 0 {
 		config.MarginLeft += res.ExtraLeftMargin
 	}
