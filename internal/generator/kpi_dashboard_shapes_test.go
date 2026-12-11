@@ -379,7 +379,7 @@ func TestAllocatePanelIconRelIDs_KPIDashboardMode(t *testing.T) {
 							{title: "NPS", value: "72", body: "\u25B2 +5"},
 							{title: "Churn", value: "2.1%", body: "\u25BC -0.3%"},
 						},
-						kpiDashboardMode: true,
+						kind: nativeKindKPIDashboard,
 					},
 				},
 			},

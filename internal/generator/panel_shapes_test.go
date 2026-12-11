@@ -1067,9 +1067,9 @@ func TestStatCardGridLayout(t *testing.T) {
 
 func TestAllocatePanelIconRelIDs_RowsMode(t *testing.T) {
 	assertFinalizedPanelMode(t, panelShapeInsert{
-		bounds:   types.BoundingBox{Width: 8000000, Height: 4000000},
-		panels:   []nativePanelData{{title: "Row A", body: "- Item 1"}, {title: "Row B", body: "- Item 2"}},
-		rowsMode: true,
+		bounds: types.BoundingBox{Width: 8000000, Height: 4000000},
+		panels: []nativePanelData{{title: "Row A", body: "- Item 1"}, {title: "Row B", body: "- Item 2"}},
+		kind:   nativeKindRows,
 	}, "Panel Rows")
 }
 
@@ -1092,8 +1092,8 @@ func assertFinalizedPanelMode(t *testing.T, insert panelShapeInsert, wantGroup s
 
 func TestAllocatePanelIconRelIDs_StatCardsMode(t *testing.T) {
 	assertFinalizedPanelMode(t, panelShapeInsert{
-		bounds:        types.BoundingBox{Width: 9000000, Height: 4000000},
-		panels:        []nativePanelData{{title: "Revenue", value: "$1.2M"}, {title: "Users", value: "50K"}},
-		statCardsMode: true,
+		bounds: types.BoundingBox{Width: 9000000, Height: 4000000},
+		panels: []nativePanelData{{title: "Revenue", value: "$1.2M"}, {title: "Users", value: "50K"}},
+		kind:   nativeKindStatCards,
 	}, "Stat Cards")
 }

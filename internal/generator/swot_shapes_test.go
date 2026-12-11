@@ -253,7 +253,7 @@ func TestAllocatePanelIconRelIDs_SWOTMode(t *testing.T) {
 							{title: "Opportunities", body: "- Growth"},
 							{title: "Threats", body: "- Risk"},
 						},
-						swotMode: true,
+						kind: nativeKindSWOT,
 					},
 				},
 			},

@@ -325,7 +325,7 @@ func TestAllocatePanelIconRelIDs_ValueChainMode(t *testing.T) {
 							{title: "Primary B"},
 							{title: "Primary C"},
 						},
-						valueChainMode: true,
+						kind:           nativeKindValueChain,
 						valueChainMeta: meta,
 					},
 				},
