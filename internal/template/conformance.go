@@ -750,6 +750,7 @@ func checkThemeSource(reader *Reader) ([]ConformanceCheck, bool) {
 	masters, _ := reader.ListFiles("ppt/slideMasters/slideMaster*.xml")
 	sort.Strings(masters)
 	var dangling []string
+	themeByMaster := make(map[string]string)
 	for _, master := range masters {
 		relsPath := filepath.ToSlash(filepath.Join(filepath.Dir(master), "_rels", filepath.Base(master)+".rels"))
 		data, err := reader.ReadFile(relsPath)
@@ -767,8 +768,14 @@ func checkThemeSource(reader *Reader) ([]ConformanceCheck, bool) {
 			target := ResolveRelativePath(filepath.Dir(master), rel.Target)
 			if !reader.hasFile(target) {
 				dangling = append(dangling, fmt.Sprintf("%s -> %s", master, target))
+			} else {
+				themeByMaster[master] = target
 			}
 		}
+	}
+	if distinct := distinctMasterThemes(reader, masters, themeByMaster); len(distinct) > 1 {
+		checks = append(checks, ConformanceCheck{Category: "theme", Check: "Theme: all slide masters share one theme", Status: ConformanceStatusWarn,
+			Detail: "the engine resolves colours and fonts from the primary master's theme for every layout; masters reference different themes: " + strings.Join(distinct, "; ")})
 	}
 	if len(dangling) > 0 {
 		checks = append(checks, ConformanceCheck{Category: "theme", Check: "Theme: slide master theme relationship resolves", Status: ConformanceStatusFail,
@@ -780,14 +787,18 @@ func checkThemeSource(reader *Reader) ([]ConformanceCheck, bool) {
 		return append(checks, ConformanceCheck{Category: "theme", Check: "Theme: theme part present", Status: ConformanceStatusFail,
 			Detail: "the package has no ppt/theme/theme*.xml"}), false
 	}
-	data, err := reader.ReadFile(themeFiles[0])
+	themeFile := primaryThemePath(readerParts{reader})
+	if themeFile == "" {
+		themeFile = fallbackThemePath(themeFiles)
+	}
+	data, err := reader.ReadFile(themeFile)
 	var theme pptx.ThemeXML
 	if err == nil {
 		err = xml.Unmarshal(data, &theme)
 	}
 	if err != nil {
 		return append(checks, ConformanceCheck{Category: "theme", Check: "Theme: theme part parses", Status: ConformanceStatusFail,
-			Detail: fmt.Sprintf("%s: %v", themeFiles[0], err)}), false
+			Detail: fmt.Sprintf("%s: %v", themeFile, err)}), false
 	}
 
 	fonts := theme.ThemeElements.FontScheme
@@ -798,7 +809,7 @@ func checkThemeSource(reader *Reader) ([]ConformanceCheck, bool) {
 		c := ConformanceCheck{Category: "theme", Check: f.check, Status: ConformanceStatusPass, Detail: f.typeface}
 		if strings.TrimSpace(f.typeface) == "" {
 			c.Status = ConformanceStatusFail
-			c.Detail = fmt.Sprintf("%s has no a:fontScheme latin typeface", themeFiles[0])
+			c.Detail = fmt.Sprintf("%s has no a:fontScheme latin typeface", themeFile)
 		}
 		checks = append(checks, c)
 	}
@@ -1016,4 +1027,46 @@ func hexLuminance(hex string) float64 {
 		return 0
 	}
 	return color.Luminance()
+}
+
+// distinctMasterThemes lists "master -> theme" for every master when their
+// themes differ in colours or fonts (separate parts with identical values, as a
+// duplicated master leaves behind, are one theme); nil when they agree.
+func distinctMasterThemes(reader *Reader, masters []string, themeByMaster map[string]string) []string {
+	var list []string
+	var first *types.ThemeInfo
+	differ := false
+	for _, m := range masters {
+		t, ok := themeByMaster[m]
+		if !ok {
+			continue
+		}
+		list = append(list, fmt.Sprintf("%s -> %s", m, t))
+		data, err := reader.ReadFile(t)
+		if err != nil {
+			continue
+		}
+		info := parseThemeData(data)
+		if first == nil {
+			first = &info
+		} else if !sameThemeValues(*first, info) {
+			differ = true
+		}
+	}
+	if !differ {
+		return nil
+	}
+	return list
+}
+
+func sameThemeValues(a, b types.ThemeInfo) bool {
+	if a.TitleFont != b.TitleFont || a.BodyFont != b.BodyFont || len(a.Colors) != len(b.Colors) {
+		return false
+	}
+	for i := range a.Colors {
+		if a.Colors[i] != b.Colors[i] {
+			return false
+		}
+	}
+	return true
 }

@@ -1,7 +1,12 @@
 # Template Specification
 
 Template analysis resolves each selected layout through its own
-`slideLayout -> slideMaster -> theme` relationship chain. Layout order and file
+`slideLayout -> slideMaster -> theme` relationship chain for the template
+profile (master and theme paths). Colours and fonts used for layout parsing,
+validation, pattern expansion and rendering come from one theme: the one the
+primary slide master (first in `presentation.xml` `sldMasterIdLst`) names in its
+relationships, never zip order or the file name `theme1.xml`; masters on a
+different theme are reported by `template-check` (check 19). Layout order and file
 names are not role bindings. The reusable profile is keyed by the template's
 content SHA-256 plus the profile parser version and records effective slide
 dimensions, canonical role bindings, inherited placeholder geometry and text
@@ -317,6 +322,7 @@ The checker verifies:
 16. **Image does not cover title** — an image placeholder that overlaps a title must precede it in the layout shape tree. The generator also protects emitted slide order, but source templates should be safe independently.
 17. **Content title/body hierarchy** — a visible title on One Content or Two Content must be larger than first-level body text when both sizes resolve. Layouts named as One / Two Content are judged even when an oversized body font stops the classifier from recognising the role.
 18. **Content title geometry consistent** — the title placeholder of every One Content, Two Content and Blank + Title layout must match the first One Content layout's title in x, y, width, height (±0.1in) and vertical anchor (WARN). A deck mixes bullet slides, side-by-side slides and pattern canvases; differing title boxes make the headline jump from slide to slide.
+19. **All slide masters share one theme** — emits WARN when two masters reference themes with different colours or fonts (identical copies are fine): layouts on a non-primary master are still resolved against the primary master's theme.
 
 Exit codes:
 - **0**: All checks pass (WARN findings do not fail the check unless `--strict` is given)
