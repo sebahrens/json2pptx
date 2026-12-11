@@ -459,7 +459,7 @@ func (p *processGrid2Row) expandLanes(ctx ExpandContext, vals *ProcessGrid2RowVa
 		for _, item := range items {
 			cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 				Text:     text(item),
 			}}
 			applyProcessGrid2RowOverride(cell, cellOverrides, cellIdx, baseAccent)

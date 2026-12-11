@@ -217,7 +217,7 @@ func (p *capabilityHeatmap) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Accent scheme color of the tier ladder (default accent1)").WithDefault("accent1"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent": semanticAccentSchema(),
 		"header_size":     NumberSchema(12, 40).WithDescription("Header title size in points (default 14; shrinks to 12 so no word breaks)"),
 		"cell_size":       NumberSchema(12, 40).WithDescription("Activity cell text size in points (default 12)"),
 		"show_legend":     BooleanSchema().WithDescription("Tier legend under the grid (default true)"),
@@ -721,7 +721,7 @@ func chmLegendCell(ctx ExpandContext, v *CapabilityHeatmapValues, accent string,
 		})
 		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     chmLegendTextJSON(t),
 		}})
 		cols = append(cols, swatchPct, textPct[i])

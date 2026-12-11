@@ -472,8 +472,8 @@ func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellO
 		cell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
-				Line:     json.RawMessage(`"none"`),
+				Fill:     noFill,
+				Line:     noFill,
 				Text:     crLadderText(l, lay, labelInk),
 			},
 		}

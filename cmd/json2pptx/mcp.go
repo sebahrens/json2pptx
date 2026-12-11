@@ -1797,13 +1797,14 @@ func handleShowPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 
 // patternRenderingCapabilities returns rendering capability metadata for a pattern.
 func patternRenderingCapabilities(name string) *renderingCapabilities {
+	if patterns.IsKPINupPattern(name) || name == "kpi-inline" {
+		return &renderingCapabilities{IconSupport: "svg_only"}
+	}
 	switch name {
 	case "icon-row":
 		return &renderingCapabilities{
 			IconSupport: "svg_only",
 		}
-	case "kpi-2up", "kpi-3up", "kpi-4up", "kpi-5up", "kpi-6up", "kpi-inline":
-		return &renderingCapabilities{IconSupport: "svg_only"}
 	case "card-grid":
 		return &renderingCapabilities{IconSupport: "svg_and_text"}
 	case "matrix-2x2":

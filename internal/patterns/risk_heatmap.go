@@ -210,7 +210,7 @@ func (p *riskHeatmap) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Scheme color the bands are a ramp of (default: the template's negative accent)"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set").WithDefault("negative"),
+		"semantic_accent": semanticAccentSchema().WithDefault("negative"),
 		"item_size":       NumberSchema(rhmMinItemPt, rhmMaxItemPt).WithDescription("Risk name size in points (default 14, stepping to 12 when a cell is crowded)"),
 		"show_legend":     BooleanSchema().WithDescription("Band legend under the grid (default true)"),
 	}, nil).WithAdditionalProperties(false)
@@ -218,9 +218,7 @@ func (p *riskHeatmap) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Risk heat map: named risks on a likelihood × impact grid (3 × 3 or 5 × 5) of band-coloured cells")
+	}, []string{"values"}).AsRoot().WithDescription("Risk heat map: named risks on a likelihood × impact grid (3 × 3 or 5 × 5) of band-coloured cells")
 }
 
 // rhmSize is the grid size the values ask for.
@@ -682,7 +680,7 @@ func (p *riskHeatmap) Expand(ctx ExpandContext, values, overrides any, _ map[int
 	n := l.size
 
 	open := func(text json.RawMessage) *jsonschema.GridCellInput {
-		return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: noLine, Text: text}}
+		return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine, Text: text}}
 	}
 
 	rows := make([]jsonschema.GridRowInput, 0, n+3)
@@ -763,7 +761,7 @@ func rhmLegendCell(ctx ExpandContext, l rhmLayout, accent string) *jsonschema.Gr
 		labelW := rhmOneLineWidthPt(ctx, label, 60, 260) + 2*SubGridInsetPt
 		cells = append(cells,
 			&jsonschema.GridCellInput{MaxHeight: rhmLegendSwatchW, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: rhmTierTone(accent, i).fillJSON(), Line: noLine}},
-			&jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: noLine,
+			&jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine,
 				Text: rhmLabelText(label, scaleBodyPt, false, "l", "ctr")}})
 		cols = append(cols, pctOf(rhmLegendSwatchW, areaW), pctOf(labelW, areaW))
 		used += cols[len(cols)-2] + cols[len(cols)-1]

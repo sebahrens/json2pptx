@@ -138,7 +138,7 @@ func (t *textSidebar) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":            StringSchema(0).WithDescription("Accent scheme color for the sidebar panel (default accent1)").WithDefault("accent1"),
-		"semantic_accent":   EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent":   semanticAccentSchema(),
 		"sidebar_side":      EnumSchema("right", "left").WithDescription("Which side the sidebar sits on (default right)").WithDefault("right"),
 		"sidebar_width_pct": NumberSchema(tsMinSidePct, tsMaxSidePct).WithDescription("Sidebar width as a percentage of the grid (default 32)").WithDefault(tsDefaultSidePct),
 		"body_size":         NumberSchema(12, 20).WithDescription("Main-column body / bullet font size in points (default 14 — 16 for short copy, stepped down to 12 for long copy; the heading is 6pt larger)"),
@@ -149,9 +149,7 @@ func (t *textSidebar) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Narrative intro page: prose column beside a sidebar panel with one large key message")
+	}, []string{"values"}).AsRoot().WithDescription("Narrative intro page: prose column beside a sidebar panel with one large key message")
 }
 
 func (t *textSidebar) Validate(values, overrides any, cellOverrides map[int]any) error {
@@ -422,7 +420,7 @@ func tsMainCell(ctx ExpandContext, v *TextSidebarValues, lay tsLayout) *jsonsche
 		vAlign = "ctr"
 	}
 	textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: "l", VerticalAlign: vAlign})
-	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: textJSON}}
+	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}}
 }
 
 // tsSidebarCell builds the key-message panel. tinted: a pale accent surface
@@ -451,7 +449,7 @@ func tsSidebarCell(ctx ExpandContext, message string, lay tsLayout, accent, styl
 	cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     tone.fillJSON(),
-		Line:     json.RawMessage(`"none"`),
+		Line:     noFill,
 		Text:     textJSON,
 	}}
 	if style != "filled" {

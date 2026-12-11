@@ -479,13 +479,6 @@ type FixSuggestion struct {
 	Params map[string]any `json:"params,omitempty"` // kind-specific parameters
 }
 
-// TextFix creates a FixSuggestion with kind "text" wrapping a free-form message.
-// Deprecated: use structured fix kinds (provide_value, reduce_items, etc.) instead.
-// Retained only for external callers; internal constructors use structured kinds.
-func TextFix(msg string) *FixSuggestion {
-	return &FixSuggestion{Kind: "text", Params: map[string]any{"message": msg}}
-}
-
 // ProvideValueFix creates a fix suggestion telling the agent to supply a value.
 func ProvideValueFix(path string) *FixSuggestion {
 	return &FixSuggestion{Kind: "provide_value", Params: map[string]any{"path": path}}
@@ -671,49 +664,29 @@ func errCellOverrideOutOfRange(pattern string, idx, maxIdx int, hint string) *Va
 	}
 }
 
-// errCountMismatch creates a "count_mismatch" validation error.
-func errCountMismatch(pattern, path string, expected, actual int, hint string) *ValidationError {
-	msg := fmt.Sprintf("%s: %s must contain exactly %d items, got %d", pattern, path, expected, actual)
+// errItemCount creates a list-size validation error: msg is the pattern /
+// path prefix plus the requirement ("must contain at least 3 items, got 2").
+func errItemCount(pattern, path, code, requirement string, actual int, hint string, fix *FixSuggestion) *ValidationError {
+	msg := fmt.Sprintf("%s: %s must contain %s items, got %d", pattern, path, requirement, actual)
 	if hint != "" {
 		msg += " " + hint
 	}
-	return &ValidationError{
-		Pattern: pattern,
-		Path:    path,
-		Code:    ErrCodeCountMismatch,
-		Message: msg,
-		Fix:     ResizeListFix(path, expected),
-	}
+	return &ValidationError{Pattern: pattern, Path: path, Code: code, Message: msg, Fix: fix}
+}
+
+// errCountMismatch creates a "count_mismatch" validation error.
+func errCountMismatch(pattern, path string, expected, actual int, hint string) *ValidationError {
+	return errItemCount(pattern, path, ErrCodeCountMismatch, fmt.Sprintf("exactly %d", expected), actual, hint, ResizeListFix(path, expected))
 }
 
 // errMinItems creates a "min_items" validation error.
 func errMinItems(pattern, path string, minCount, actual int, hint string) *ValidationError {
-	msg := fmt.Sprintf("%s: %s must contain at least %d items, got %d", pattern, path, minCount, actual)
-	if hint != "" {
-		msg += " " + hint
-	}
-	return &ValidationError{
-		Pattern: pattern,
-		Path:    path,
-		Code:    ErrCodeMinItems,
-		Message: msg,
-		Fix:     AddItemsFix(path, minCount),
-	}
+	return errItemCount(pattern, path, ErrCodeMinItems, fmt.Sprintf("at least %d", minCount), actual, hint, AddItemsFix(path, minCount))
 }
 
 // errMaxItems creates a "max_items" validation error.
 func errMaxItems(pattern, path string, maxCount, actual int, hint string) *ValidationError {
-	msg := fmt.Sprintf("%s: %s must contain at most %d items, got %d", pattern, path, maxCount, actual)
-	if hint != "" {
-		msg += " " + hint
-	}
-	return &ValidationError{
-		Pattern: pattern,
-		Path:    path,
-		Code:    ErrCodeMaxItems,
-		Message: msg,
-		Fix:     ReduceItemsFix(path, maxCount),
-	}
+	return errItemCount(pattern, path, ErrCodeMaxItems, fmt.Sprintf("at most %d", maxCount), actual, hint, ReduceItemsFix(path, maxCount))
 }
 
 // ErrCalloutUnsupportedFor creates a "callout_unsupported" validation error

@@ -328,8 +328,8 @@ func (m *matrix2x2) Schema() *Schema {
 			"values": valuesSchema,
 			"overrides": ObjectSchema(
 				map[string]*Schema{
-					"accent":          StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-					"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+					"accent":          accentSchema(),
+					"semantic_accent": semanticAccentSchema(),
 					"header_size":     NumberSchema(6, 120).WithDescription("Font size for quadrant headers in points"),
 					"body_size":       NumberSchema(6, 120).WithDescription("Font size for quadrant body text in points"),
 					"label_size":      NumberSchema(6, 120).WithDescription("Font size for axis labels in points"),
@@ -473,7 +473,7 @@ func (m *matrix2x2) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	cornerCell := &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`), // blank corner: the axes carry their own low/high cues
+			Fill:     noFill, // blank corner: the axes carry their own low/high cues
 		},
 	}
 
@@ -608,7 +608,7 @@ func expandMatrix2x2Open(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x2
 	quadrants := []Matrix2x2Quadrant{vals.TopLeft, vals.TopRight, vals.BottomLeft, vals.BottomRight}
 	cells := make([]*jsonschema.GridCellInput, 4)
 	for i, q := range quadrants {
-		shape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: noLine}
+		shape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine}
 		headerInk, bodyInk := accentInkOnLight(ctx, accent, 4.5), "dk1"
 		if q.Highlight {
 			surface := inactiveTintTone(accent)
@@ -664,7 +664,7 @@ func buildMatrix2x2XStrip(label, low, high string, size float64) *jsonschema.Sha
 	endSize := math.Max(size-3, 9)
 	title := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Text:     buildMatrix2x2LabelContent(label, size, "dk1", "ctr", ""),
 	}}
 	return &jsonschema.ShapeGridInput{
@@ -687,7 +687,7 @@ func buildMatrix2x2YStrip(label, low, high string, size float64) *jsonschema.Sha
 	endSize := math.Max(size-3, 9)
 	title := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Text:     buildMatrix2x2LabelContent(label, size, "dk1", "ctr", "vert270"),
 	}}
 	return &jsonschema.ShapeGridInput{
@@ -887,7 +887,7 @@ func matrix2x2AxisEndText(content string, size float64, align, vAlign string) js
 func matrix2x2EndCell(content string, size float64, align, vAlign string) *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Text:     matrix2x2AxisEndText(content, size, align, vAlign),
 	}}
 }
@@ -925,7 +925,7 @@ func buildMatrix2x2XAxis(label, low, high string, size float64, accent string) *
 	}
 	title := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Text:     buildMatrix2x2LabelContent(label, size, "dk1", "ctr", ""),
 	}}
 	center := &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
@@ -963,7 +963,7 @@ func buildMatrix2x2YAxis(label, low, high string, size float64, accent string) *
 	}}
 	title := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Text:     buildMatrix2x2LabelContent(label, size, "dk1", "ctr", "vert270"),
 	}}
 	middle := &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{

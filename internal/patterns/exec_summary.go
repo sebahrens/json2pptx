@@ -243,7 +243,7 @@ func (e *execSummary) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"accent":            StringSchema(0).WithDescription("Accent scheme color for numbers and the bottom-line accent bar (default accent1)").WithDefault("accent1"),
-			"semantic_accent":   EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent":   semanticAccentSchema(),
 			"header_size":       NumberSchema(12, 40).WithDescription("Lead-in font size in points (default 17; 16 with 5 points)"),
 			"body_size":         NumberSchema(12, 40).WithDescription("Support text font size in points (default 14; 13 with 5 points)"),
 			"cell_accent_mode":  EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-point accent rotation for the numbers"),
@@ -524,7 +524,7 @@ func execSummaryTextCell(paras []chartInsightsParagraph, vAlign string, nudge, p
 			// taller row's support grew a step while its neighbours stayed put
 			// and the rows rendered at mixed sizes (go-slide-creator-a47pk).
 			TypeScale: "compact",
-			Fill:      json.RawMessage(`"none"`),
+			Fill:      noFill,
 			Text:      textJSON,
 		},
 	}
