@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -203,7 +202,7 @@ func TestValidateDeckSpecReportsMeasuredTitle(t *testing.T) {
 			if err != nil {
 				t.Fatalf("validate_deck_spec: %v", err)
 			}
-			b, _ := json.Marshal(res.StructuredContent)
+			b := structuredBytes(t, res)
 			if !strings.Contains(string(b), tc.code) {
 				t.Errorf("validate_deck_spec did not report %s:\n%s", tc.code, string(b))
 			}
