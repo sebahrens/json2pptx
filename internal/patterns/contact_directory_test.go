@@ -106,7 +106,7 @@ func TestContactDirectory_ExpandSideBySide(t *testing.T) {
 		{Name: "Americas", People: cdPeople(6)},
 		{Name: "Europe", People: cdPeople(3)},
 	}}
-	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 2*cdDefaultColumns {
 		t.Fatalf("want photo+text column pairs for %d people per row, got %s", cdDefaultColumns, grid.Columns)
@@ -115,7 +115,7 @@ func TestContactDirectory_ExpandSideBySide(t *testing.T) {
 	if len(grid.Rows) != 5 {
 		t.Fatalf("want 5 rows (2 headings + 3 person rows), got %d", len(grid.Rows))
 	}
-	_, areaH := sizingAreaPt(fullThemeCtx())
+	_, areaH := sizingAreaPt(themeCtx())
 	total := grid.RowGap * float64(len(grid.Rows)-1)
 	for i, row := range grid.Rows {
 		if row.MaxHeight <= 0 || row.MinHeight != row.MaxHeight {
@@ -161,7 +161,7 @@ func TestContactDirectory_ExpandSideBySide(t *testing.T) {
 func TestContactDirectory_SparseStacksHeadshots(t *testing.T) {
 	p := contactDirectoryPattern(t)
 	vals := &ContactDirectoryValues{Groups: []ContactDirectoryGroup{{Name: "Leadership", People: cdPeople(3)}}}
-	grid := mustExpand(t, p, fullThemeCtx(), vals, &ContactDirectoryOverrides{Columns: 3})
+	grid := mustExpand(t, p, themeCtx(), vals, &ContactDirectoryOverrides{Columns: 3})
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 3 {
 		t.Fatalf("a sparse directory stacks one column per person, got %s", grid.Columns)
@@ -186,7 +186,7 @@ func TestContactDirectory_PhotosAreCircularImages(t *testing.T) {
 		{Name: "Lila Romero"}, {Name: "Tom Becker"}, {Name: "Ana Souza"}, {Name: "Omar Haddad"},
 		{Name: "Elena Rossi"}, {Name: "Sean Murphy"}, {Name: "Mei Huang"},
 	}}}}
-	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 	photo := grid.Rows[1].Cells[0]
 	if photo.Image == nil || photo.Image.Geometry != "ellipse" || photo.Fit != "contain" {
 		t.Fatalf("headshot should be a contained ellipse image cell, got %+v", photo)
@@ -220,18 +220,18 @@ func TestContactDirectory_WarnsWhenTooDense(t *testing.T) {
 		}
 		groups = append(groups, ContactDirectoryGroup{Name: fmt.Sprintf("Region %d", g), People: people})
 	}
-	warnings := p.PostExpandWarnings(fullThemeCtx(), &ContactDirectoryValues{Groups: groups}, &ContactDirectoryOverrides{Columns: 3})
+	warnings := p.PostExpandWarnings(themeCtx(), &ContactDirectoryValues{Groups: groups}, &ContactDirectoryOverrides{Columns: 3})
 	if len(warnings) == 0 || !strings.HasPrefix(warnings[len(warnings)-1], ErrCodeBodyTooLong+":") {
 		t.Fatalf("an over-full directory should report BODY_TOO_LONG, got %v", warnings)
 	}
-	if got := p.PostExpandWarnings(fullThemeCtx(), p.(Exemplar).ExemplarValues(), nil); len(got) != 0 {
+	if got := p.PostExpandWarnings(themeCtx(), p.(Exemplar).ExemplarValues(), nil); len(got) != 0 {
 		t.Errorf("the exemplar should fit without warnings, got %v", got)
 	}
 }
 
 func TestContactDirectory_Golden(t *testing.T) {
 	p := contactDirectoryPattern(t)
-	grid := mustExpand(t, p, fullThemeCtx(), p.(Exemplar).ExemplarValues(), nil)
+	grid := mustExpand(t, p, themeCtx(), p.(Exemplar).ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "contact-directory", "default.golden.json"))
 }
 
@@ -250,7 +250,7 @@ func TestContactDirectory_Recommend(t *testing.T) {
 func TestContactDirectory_NarrowAreaDoesNotPanic(t *testing.T) {
 	p := contactDirectoryPattern(t)
 	for _, frac := range []float64{0.03, 0.10, 0.25, 0.35, 0.45} {
-		ctx := fullThemeCtx()
+		ctx := themeCtx()
 		ctx.LayoutBounds = LayoutBounds{Width: int64(11277600 * frac), Height: 5029200}
 		_, _ = p.Expand(ctx, p.(Exemplar).ExemplarValues(), nil, nil)
 		_ = p.(PostExpandWarner).PostExpandWarnings(ctx, p.(Exemplar).ExemplarValues(), nil)
