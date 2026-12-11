@@ -82,38 +82,24 @@ func TestAdvisoryFixKindsCarryGuidance(t *testing.T) {
 }
 
 // TestRepairFixKindsMatchApplySwitch pins the advertised executable vocabulary
-// against applyRepairFix's switch: an executable kind with no case would return
+// against the repairKinds table applyRepairFix dispatches through: an executable kind with no case would return
 // kind_not_supported despite being advertised, and a case missing from the
 // registry would be invisible to agents.
 func TestRepairFixKindsMatchApplySwitch(t *testing.T) {
-	src, err := os.ReadFile("mcp_repair.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Cases inside applyRepairFix's switch, which runs from the function header
-	// to the default clause.
-	body := string(src)
-	start := strings.Index(body, "func applyRepairFix(")
-	if start < 0 {
-		t.Fatal("applyRepairFix not found")
-	}
-	end := strings.Index(body[start:], "\tdefault:")
-	if end < 0 {
-		t.Fatal("applyRepairFix default clause not found")
-	}
-	caseRE := regexp.MustCompile(`case ([^:\n]+):`)
-	kindRE := regexp.MustCompile(`"([a-z_]+)"`)
-	var cases []string
-	for _, m := range caseRE.FindAllStringSubmatch(body[start:start+end], -1) {
-		for _, kind := range kindRE.FindAllStringSubmatch(m[1], -1) {
-			cases = append(cases, kind[1])
+	// applyRepairFix dispatches through the repairKinds table, so the table's
+	// keys are the cases.
+	cases := make([]string, 0, len(repairKinds))
+	for kind, k := range repairKinds {
+		if k.apply == nil {
+			t.Errorf("repair kind %q has no applier", kind)
 		}
+		cases = append(cases, kind)
 	}
 	sort.Strings(cases)
 
 	advertised := patterns.ExecutableFixKinds()
 	if strings.Join(cases, ",") != strings.Join(advertised, ",") {
-		t.Errorf("applyRepairFix cases and the executable vocabulary differ:\n  switch:   %v\n  registry: %v", cases, advertised)
+		t.Errorf("repairKinds table and the executable vocabulary differ:\n  table:    %v\n  registry: %v", cases, advertised)
 	}
 	// get_capabilities must advertise exactly the executable set.
 	if strings.Join(repairFixKinds(), ",") != strings.Join(advertised, ",") {
