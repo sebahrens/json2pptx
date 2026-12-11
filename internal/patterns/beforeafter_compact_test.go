@@ -23,10 +23,7 @@ func TestBeforeAfterCompact_ExpandBasic(t *testing.T) {
 		After:  BeforeAfterColumn{Header: "After", Items: []string{"Fast"}},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, &BeforeAfterOverrides{Style: "panels"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, &BeforeAfterOverrides{Style: "panels"})
 
 	// No bounds box: the rows are pinned and the block is placed by the
 	// shared policy (go-slide-creator-yhzxt).
