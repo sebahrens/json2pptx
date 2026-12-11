@@ -325,7 +325,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 				Geometry: journeyMaturityMarkerGeometry,
 				Fill:     noFill,
 				Line:     markerLine,
-				Text:     buildJourneyMaturityMarkerText("We are here", descSize, inkOnLight(ctx, baseAccent, 4.5)),
+				Text:     boldCtrText("We are here", descSize, inkOnLight(ctx, baseAccent, 4.5)),
 			}
 		} else {
 			markerShape = &jsonschema.ShapeSpecInput{
@@ -526,13 +526,3 @@ func buildJourneyMaturityDescriptionText(description string, size float64) json.
 // journeyMaturityMarkerGeometry is an upright callout box with an arrow
 // pointing up at the current stage (never rotated, so its label reads upright).
 const journeyMaturityMarkerGeometry = "upArrowCallout"
-
-func buildJourneyMaturityMarkerText(label string, size float64, color string) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
-}

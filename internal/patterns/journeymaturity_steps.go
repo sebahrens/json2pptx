@@ -252,7 +252,7 @@ func journeyMaturitySteps(ctx ExpandContext, vals *JourneyMaturityValues, ovr *J
 	descNeed = math.Ceil(descNeed)
 
 	markerInk := inkOnLight(ctx, accent, 4.5)
-	markerText := withTextInsets(buildJourneyMaturityMarkerText(journeyMaturityMarkerLabel, nameSize, markerInk), journeyMaturityMarkerLabelInsetPt)
+	markerText := withTextInsets(boldCtrText(journeyMaturityMarkerLabel, nameSize, markerInk), journeyMaturityMarkerLabelInsetPt)
 	labelH := math.Ceil(writtenFitHeightPt(fonts, markerText, colW, 0))
 	markerH := labelH + journeyMaturityPointerHPt + 2*journeyMaturityPointerGapPt
 

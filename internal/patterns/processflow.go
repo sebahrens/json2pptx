@@ -707,29 +707,3 @@ func allStepsPointed(steps []ProcessFlowStep) bool {
 	}
 	return len(steps) > 0
 }
-
-// buildProcessFlowPointedText is a pointed step's label. Chevron and
-// rightArrow presets already reserve their point/notch width in their text
-// rectangle, so the label keeps only the uniform shape text margin inside it;
-// adding the notch again as bodyPr insets leaves almost no room for text in
-// narrow steps. An arrow's text rectangle is also only as tall as its shaft:
-// buildProcessFlowCells tightens its vertical margin.
-func buildProcessFlowPointedText(content string, size float64, ink string) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: true, Color: ink, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
-}
-
-func buildProcessFlowTextContent(content string, size float64, ink string) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: true, Color: ink, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
-}

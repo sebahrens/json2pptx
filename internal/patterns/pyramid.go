@@ -205,7 +205,7 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 		shape := &jsonschema.ShapeSpecInput{
 			Geometry: "trapezoid",
 			Fill:     fill,
-			Text:     buildPyramidTextContent(tier, bodySize, textColor),
+			Text:     boldCtrText(tier, bodySize, textColor),
 		}
 		if adj > 0 {
 			shape.Adjustments = map[string]int64{"adj": adj}
@@ -293,14 +293,4 @@ func pyramidFallbackTextColor(alpha int) string {
 		return "lt1"
 	}
 	return "dk1"
-}
-
-func buildPyramidTextContent(content string, size float64, color string) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: true, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
 }

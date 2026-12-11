@@ -158,9 +158,9 @@ func buildProcessFlowCells(ctx ExpandContext, steps []ProcessFlowStep, ovr *Proc
 		}
 
 		label := pptx.ConvertMarkdownEmphasis(step.Label)
-		text := buildProcessFlowTextContent(label, bodySize, ink)
+		text := boldCtrText(label, bodySize, ink)
 		if pointed {
-			text = buildProcessFlowPointedText(label, bodySize, ink)
+			text = boldCtrText(label, bodySize, ink)
 		}
 		if geometry == "diamond" {
 			text = withTextInsets(text, processFlowDiamondInsetPt)

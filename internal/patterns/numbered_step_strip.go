@@ -881,13 +881,13 @@ func (n *numberedStepStrip) stackedBoxRows(ctx ExpandContext, vals *NumberedStep
 				Geometry: "rect",
 				Fill:     neutralFillJSON(NeutralTint4),
 				Line:     noLine,
-				Text:     buildNumberedStepNumberText(stepNumber(step, i), numberSize, accentInkOnTone(ctx, tip, neutralTone(NeutralTint4), 3.0)),
+				Text:     boldCtrText(stepNumber(step, i), numberSize, accentInkOnTone(ctx, tip, neutralTone(NeutralTint4), 3.0)),
 			},
 		}
 		if solid {
 			numberCell.Shape.Fill = json.RawMessage(fmt.Sprintf(`"%s"`, tip))
 			numberCell.Shape.Line = nil
-			numberCell.Shape.Text = buildNumberedStepNumberText(stepNumber(step, i), numberSize, "lt1")
+			numberCell.Shape.Text = boldCtrText(stepNumber(step, i), numberSize, "lt1")
 		}
 		if badge {
 			// A dark numeral block anchors the row (the tonal system's badge);
@@ -897,7 +897,7 @@ func (n *numberedStepStrip) stackedBoxRows(ctx ExpandContext, vals *NumberedStep
 				tone, ink = accentFillAndInk(ctx, fillTone{Color: tip}, TextContrastThreshold(numberSize, true))
 			}
 			numberCell.Shape.Fill = tone.fillJSON()
-			numberCell.Shape.Text = buildNumberedStepNumberText(stepNumber(step, i), numberSize, ink)
+			numberCell.Shape.Text = boldCtrText(stepNumber(step, i), numberSize, ink)
 		}
 
 		bodyCell := &jsonschema.GridCellInput{
@@ -1378,14 +1378,14 @@ func (n *numberedStepStrip) tocRows(ctx ExpandContext, vals *NumberedStepStripVa
 				Geometry: "rect",
 				Fill:     noFill,
 				Line:     noLine,
-				Text:     buildNumberedStepNumberText(stepNumber(step, i), numberSize, accentInkOnLight(ctx, badge, 3.0)),
+				Text:     boldCtrText(stepNumber(step, i), numberSize, accentInkOnLight(ctx, badge, 3.0)),
 			},
 		}
 		if solid {
 			numberCell.Shape.Geometry = "roundRect"
 			numberCell.Shape.Fill = json.RawMessage(fmt.Sprintf(`"%s"`, badge))
 			numberCell.Shape.Line = nil
-			numberCell.Shape.Text = buildNumberedStepNumberText(stepNumber(step, i), numberSize, "lt1")
+			numberCell.Shape.Text = boldCtrText(stepNumber(step, i), numberSize, "lt1")
 		}
 		if badgeStyle {
 			// A big accent figure standing on the left edge, no tile.
@@ -1423,18 +1423,6 @@ func (n *numberedStepStrip) tocRows(ctx ExpandContext, vals *NumberedStepStripVa
 // ---------------------------------------------------------------------------
 // Text builders
 // ---------------------------------------------------------------------------
-
-// buildNumberedStepNumberText renders a single centered ordinal, used in the
-// number / tip lane of stacked-box and toc styles.
-func buildNumberedStepNumberText(number string, size float64, color string) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: number, Size: size, Bold: true, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
-}
 
 // tocNumeralPadPt is the top and bottom text margin of a big toc numeral. It
 // is a display figure standing beside its label, so it takes a hairline of

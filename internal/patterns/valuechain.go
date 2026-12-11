@@ -220,7 +220,7 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		if step.Highlight {
 			tone, ink = accentFillAndInk(ctx, tone, TextContrastThreshold(labelSize, true))
 		}
-		labelText := buildValueChainLabelText(pptx.ConvertMarkdownEmphasis(step.Label), labelSize, ink)
+		labelText := boldCtrText(pptx.ConvertMarkdownEmphasis(step.Label), labelSize, ink)
 		labelCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
@@ -828,16 +828,6 @@ func valueChainStepFillName(ctx ExpandContext, accent string) string {
 // accent and its own content swatch (tonalEmphasisMin), which every shipped
 // template's primary accent clears.
 const valueChainHighlightMin = tonalEmphasisMin
-
-func buildValueChainLabelText(label string, size float64, color string) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
-}
 
 func buildValueChainDescriptionText(description string, size float64) json.RawMessage {
 	return textBox{

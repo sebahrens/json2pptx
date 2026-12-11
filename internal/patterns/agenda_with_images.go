@@ -418,18 +418,7 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 // ---------------------------------------------------------------------------
 
 func buildAgendaWithImagesBadgeText(num string, size float64) json.RawMessage {
-	return buildAgendaWithImagesNumberText(num, size, "lt1")
-}
-
-// buildAgendaWithImagesNumberText is the centred bold number in the given ink.
-func buildAgendaWithImagesNumberText(num string, size float64, ink string) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: num, Size: size, Bold: true, Color: ink, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return boldCtrText(num, size, "lt1")
 }
 
 func buildAgendaWithImagesTitleText(title, subtitle string, titleSize, subtitleSize float64) json.RawMessage {

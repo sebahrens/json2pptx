@@ -488,7 +488,7 @@ func (b phaseRoadmapBuild) bandRow(fit phaseRoadmapFit) jsonschema.GridRowInput 
 				TypeScale: peerTextTypeScale,
 				Fill:      tone.fillJSON(),
 				Line:      noLine,
-				Text:      withTextInsets(buildPhaseRoadmapHeaderText(pptx.ConvertMarkdownEmphasis(p.Name), chev.labelPt, ink), valueChainArrowInsetPt),
+				Text:      withTextInsets(boldCtrText(pptx.ConvertMarkdownEmphasis(p.Name), chev.labelPt, ink), valueChainArrowInsetPt),
 			},
 		}
 		applyCellOverride(cells[i], b.cellOverrides, b.phaseIdx0+i, accent, "top", 4)
@@ -911,16 +911,6 @@ func phaseRoadmapFallbackText(active bool) string {
 		return "lt1"
 	}
 	return "dk1"
-}
-
-func buildPhaseRoadmapHeaderText(content string, size float64, color string) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: true, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
 }
 
 func buildPhaseRoadmapPlainText(content string, size float64, bold bool, color, align string) json.RawMessage {

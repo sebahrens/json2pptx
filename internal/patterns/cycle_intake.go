@@ -572,7 +572,7 @@ func cycleIntakeLaneCells(ctx ExpandContext, v *CycleIntakeValues, fit valueChai
 	ink := readableInkOn(ctx, tone, "dk1", ringInkContrastMin)
 	cells := make([]*jsonschema.GridCellInput, len(v.Intake))
 	for i, s := range v.Intake {
-		text := buildValueChainLabelText(pptx.ConvertMarkdownEmphasis(strings.TrimSpace(s.Label)), fit.labelPt, ink)
+		text := boldCtrText(pptx.ConvertMarkdownEmphasis(strings.TrimSpace(s.Label)), fit.labelPt, ink)
 		cells[i] = &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: fit.geometry(i),

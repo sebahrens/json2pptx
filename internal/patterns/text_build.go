@@ -60,6 +60,12 @@ func labelText(content string, size float64, bold bool, color, align string) jso
 	return simpleText(content, size, bold, color, align, "ctr")
 }
 
+// boldCtrText is one bold label centred both ways in the given ink: the badge
+// numeral, step name or tab label most patterns draw.
+func boldCtrText(content string, size float64, color string) json.RawMessage {
+	return labelText(content, size, true, color, "ctr")
+}
+
 // optPt returns a pointer to pt, or nil for 0: the inset of a text box that
 // only sets a side when it is non-zero.
 func optPt(pt float64) *float64 {
