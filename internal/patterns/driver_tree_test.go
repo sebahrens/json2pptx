@@ -323,10 +323,7 @@ func TestDriverTree_NodesAreLabelSized(t *testing.T) {
 	v := validDriverTreeValues(3, 2)
 	v.Branches[1].Annotation = "Note on the second branch"
 	ctx := fullThemeCtx()
-	grid, err := p.Expand(ctx, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, v, nil)
 	// 6 leaf rows and a blank row between the three branches' groups.
 	if got := len(grid.Rows); got != 8 {
 		t.Fatalf("rows = %d, want 6 leaf rows + 2 group spacers", got)
@@ -402,10 +399,7 @@ func TestDriverTree_ColumnsFollowLabels(t *testing.T) {
 	ctx := fullThemeCtx()
 	cols := func(v *DriverTreeValues) ([]float64, float64) {
 		t.Helper()
-		grid, err := p.Expand(ctx, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ctx, v, nil)
 		var c []float64
 		if err := json.Unmarshal(grid.Columns, &c); err != nil {
 			t.Fatal(err)
