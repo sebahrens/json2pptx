@@ -1,10 +1,6 @@
 package generator
 
 import (
-	"encoding/xml"
-	"strings"
-
-	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/utils"
@@ -25,20 +21,11 @@ type TitleFitContext struct {
 // masterPathForLayout returns the ZIP path of the slide master a layout
 // inherits from, or "" when it cannot be resolved.
 func (ctx *singlePassContext) masterPathForLayout(layoutID string) string {
-	relsData, err := ctx.readFileWithSyntheticFallback(LayoutRelsPath(layoutID))
+	masterPath, err := template.MasterPathForLayout(ctx.readFileWithSyntheticFallback, layoutID)
 	if err != nil {
 		return ""
 	}
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(relsData, &rels); err != nil {
-		return ""
-	}
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			return template.ResolveRelativePath(strings.TrimSuffix(PathSlideLayouts, "/"), rel.Target)
-		}
-	}
-	return ""
+	return masterPath
 }
 
 // inheritedTitleStyle returns the title text style (size, caps, line spacing,

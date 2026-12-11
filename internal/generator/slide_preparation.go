@@ -373,48 +373,13 @@ func (ctx *singlePassContext) updatePresentationSlideList(presentationData []byt
 // This function delegates to template.ParseSlideMasterPositions for the actual parsing,
 // then converts template.MasterTransform to transformXML for use by resolveEmptyTransforms.
 func (ctx *singlePassContext) getMasterPositionsForLayout(layoutID string, cache map[string]map[string]*transformXML) map[string]*transformXML {
-	// Find the master for this layout by reading the layout's relationships
-	layoutRelsPath := LayoutRelsPath(layoutID)
-	relsData, err := ctx.readFileWithSyntheticFallback(layoutRelsPath)
-	if err != nil {
-		slog.Debug("master position resolution failed: layout rels file not found",
-			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
-			slog.String("error", err.Error()),
-		)
-		return nil // No rels file, can't determine master
-	}
-
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(relsData, &rels); err != nil {
-		slog.Debug("master position resolution failed: layout rels XML parse error",
-			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
-			slog.String("error", err.Error()),
-		)
-		return nil
-	}
-
-	// Find the slideMaster relationship
-	var masterPath string
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			// Target is relative (e.g., "../slideMasters/slideMaster1.xml")
-			// Convert to absolute path within the ZIP using template package's resolver
-			// Note: Must strip trailing slash from PathSlideLayouts for correct "../" resolution
-			basePath := strings.TrimSuffix(PathSlideLayouts, "/")
-			masterPath = template.ResolveRelativePath(basePath, rel.Target)
-			break
-		}
-	}
-
+	masterPath := ctx.masterPathForLayout(layoutID)
 	if masterPath == "" {
 		slog.Debug("master position resolution failed: no slideMaster relationship",
 			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
-			slog.Int("relationship_count", len(rels.Relationships)),
+			slog.String("rels_path", LayoutRelsPath(layoutID)),
 		)
-		return nil // No master relationship found
+		return nil
 	}
 
 	// Check cache

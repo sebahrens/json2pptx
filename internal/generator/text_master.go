@@ -1,68 +1,11 @@
 package generator
 
 import (
-	"encoding/xml"
-	"fmt"
 	"log/slog"
 
-	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
-
-// findMasterPathForLayoutFromZip finds the slide master path for a given layout.
-// layoutID should be the layout filename (e.g., "slideLayout3").
-func findMasterPathForLayoutFromZip(idx utils.ZipIndex, layoutID string) string {
-	layoutRelsPath := fmt.Sprintf("%s_rels/%s.xml.rels", PathSlideLayouts, layoutID)
-
-	relsData, err := utils.ReadFileFromZipIndex(idx, layoutRelsPath)
-	if err != nil {
-		return ""
-	}
-
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(relsData, &rels); err != nil {
-		return ""
-	}
-
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			// Target is relative (e.g., "../slideMasters/slideMaster1.xml")
-			// Use "ppt/slideLayouts" (without trailing slash) as base directory
-			return template.ResolveRelativePath("ppt/slideLayouts", rel.Target)
-		}
-	}
-
-	return ""
-}
-
-// findMasterPathFromSyntheticRels finds the slide master path from synthetic
-// layout rels files. Synthetic layouts (e.g., slideLayout99) aren't in the
-// template ZIP, so their rels files must be read from ctx.syntheticFiles.
-func findMasterPathFromSyntheticRels(syntheticFiles map[string][]byte, layoutID string) string {
-	if len(syntheticFiles) == 0 {
-		return ""
-	}
-
-	relsPath := fmt.Sprintf("%s_rels/%s.xml.rels", PathSlideLayouts, layoutID)
-	relsData, ok := syntheticFiles[relsPath]
-	if !ok {
-		return ""
-	}
-
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(relsData, &rels); err != nil {
-		return ""
-	}
-
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			return template.ResolveRelativePath("ppt/slideLayouts", rel.Target)
-		}
-	}
-
-	return ""
-}
 
 // getFirstBulletLevelForLayout returns the first bullet level for a given layout.
 // This is determined by parsing the slide master's bodyStyle to find the first
@@ -75,13 +18,9 @@ func (ctx *singlePassContext) getFirstBulletLevelForLayout(layoutID string) int 
 		return 0
 	}
 
-	// Find the master path for this layout
-	masterPath := findMasterPathForLayoutFromZip(ctx.templateIndex, layoutID)
-	if masterPath == "" {
-		// Synthetic layouts (e.g., slideLayout99) aren't in the template ZIP.
-		// Try finding the master path from the synthetic rels file instead.
-		masterPath = findMasterPathFromSyntheticRels(ctx.syntheticFiles, layoutID)
-	}
+	// Find the master path for this layout (synthetic layouts resolve through
+	// their synthetic rels).
+	masterPath := ctx.masterPathForLayout(layoutID)
 	if masterPath == "" {
 		slog.Debug("getFirstBulletLevelForLayout: no master path found, returning 0",
 			slog.String("layout_id", layoutID))

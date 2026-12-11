@@ -8,13 +8,13 @@ import (
 	"io"
 	"log/slog"
 	"os"
-	"path"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
@@ -512,18 +512,15 @@ func (ctx *singlePassContext) templateMasterPaths() []string {
 // master the template has goes to the first master, so it is registered once.
 func (ctx *singlePassContext) syntheticLayoutOwner(layoutName string) string {
 	masters := ctx.templateMasterPaths()
-	if relsData, ok := ctx.syntheticFiles["ppt/slideLayouts/_rels/"+layoutName+".rels"]; ok {
-		var rels pptx.RelationshipsXML
-		if xml.Unmarshal(relsData, &rels) == nil {
-			for _, rel := range rels.Relationships {
-				if rel.Type != pptx.RelTypeSlideMaster {
-					continue
-				}
-				target := path.Clean(path.Join("ppt/slideLayouts", rel.Target))
-				if _, ok := ctx.templateIndex[target]; ok {
-					return target
-				}
-			}
+	readSynthetic := func(name string) ([]byte, error) {
+		if data, ok := ctx.syntheticFiles[name]; ok {
+			return data, nil
+		}
+		return nil, os.ErrNotExist
+	}
+	if target, err := template.MasterPathForLayout(readSynthetic, strings.TrimSuffix(layoutName, ".xml")); err == nil {
+		if _, ok := ctx.templateIndex[target]; ok {
+			return target
 		}
 	}
 	if len(masters) > 0 {

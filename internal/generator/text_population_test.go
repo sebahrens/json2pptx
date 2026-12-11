@@ -1663,9 +1663,14 @@ func TestMinSectionTitleFontForHeight(t *testing.T) {
 	}
 }
 
-func TestFindMasterPathFromSyntheticRels(t *testing.T) {
+func TestMasterPathForSyntheticLayout(t *testing.T) {
+	master := func(files map[string][]byte) string {
+		ctx := &singlePassContext{}
+		ctx.syntheticFiles = files
+		return ctx.masterPathForLayout("slideLayout99")
+	}
 	t.Run("nil map returns empty", func(t *testing.T) {
-		if got := findMasterPathFromSyntheticRels(nil, "slideLayout99"); got != "" {
+		if got := master(nil); got != "" {
 			t.Errorf("expected empty, got %q", got)
 		}
 	})
@@ -1674,7 +1679,7 @@ func TestFindMasterPathFromSyntheticRels(t *testing.T) {
 		files := map[string][]byte{
 			"ppt/slideLayouts/slideLayout99.xml": []byte("<xml/>"),
 		}
-		if got := findMasterPathFromSyntheticRels(files, "slideLayout99"); got != "" {
+		if got := master(files); got != "" {
 			t.Errorf("expected empty, got %q", got)
 		}
 	})
@@ -1687,7 +1692,7 @@ func TestFindMasterPathFromSyntheticRels(t *testing.T) {
 		files := map[string][]byte{
 			"ppt/slideLayouts/_rels/slideLayout99.xml.rels": []byte(relsXML),
 		}
-		got := findMasterPathFromSyntheticRels(files, "slideLayout99")
+		got := master(files)
 		want := "ppt/slideMasters/slideMaster1.xml"
 		if got != want {
 			t.Errorf("got %q, want %q", got, want)
