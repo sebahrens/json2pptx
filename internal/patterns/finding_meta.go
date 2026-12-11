@@ -278,6 +278,17 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"type":"image","image_value":{"path":"portrait.jpg","fit":"contain"}}`,
 		RelatedCodes:  []string{ErrCodeTextOverImageUnverified},
 	},
+	ErrCodePlaceholderUnfilled: {
+		Code:        ErrCodePlaceholderUnfilled,
+		Summary:     "A picture, chart, table or media slot of the chosen layout has no content and was dropped, leaving a hole in the slide.",
+		Severity:    "review",
+		WhenEmitted: "Generation finds a placeholder of type pic, chart, tbl, media, clipArt or dgm on the slide's layout that no content item fills (for example one image supplied for a two-picture layout). The slot is removed so the layout's prompt text (\"Click icon to add picture\") never ships; fix.params names the placeholder and its type.",
+		RemediationSteps: []string{
+			"Supply content for the slot (an image_value for a picture slot, a chart or table for the matching one).",
+			"Or choose a layout with exactly as many picture / chart / table slots as you have content.",
+		},
+		RelatedCodes: []string{ErrCodeImageHeavyCrop},
+	},
 	ErrCodeOverlayTargetCropped: {
 		Code:        ErrCodeOverlayTargetCropped,
 		Summary:     "An overlay endpoint targets a source-image point the picture's crop trims away, so its leader was omitted.",

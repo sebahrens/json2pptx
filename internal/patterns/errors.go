@@ -246,6 +246,13 @@ const (
 	// (go-slide-creator-dk5sk). Advisory.
 	ErrCodeImageHeavyCrop = "IMAGE_HEAVY_CROP"
 
+	// ErrCodePlaceholderUnfilled marks a picture / chart / table / media /
+	// clip-art / diagram placeholder of the chosen layout that no content
+	// item fills. The empty slot is dropped from the slide (its layout
+	// prompt text must not ship), so the slide has a hole where the
+	// layout's design expected content (go-slide-creator-rlzgv). Advisory.
+	ErrCodePlaceholderUnfilled = "PLACEHOLDER_UNFILLED"
+
 	// ErrCodeOverlayTargetCropped marks an overlay endpoint on an image
 	// cell's source picture (anchor_image) that the picture's cover crop
 	// trims away. The engine omits the arrow / line / callout leader rather
@@ -362,6 +369,8 @@ var (
 
 	ErrImageHeavyCrop = errors.New("cover fit discards a large share of the picture")
 
+	ErrPlaceholderUnfilled = errors.New("layout picture / chart / table slot left unfilled and dropped")
+
 	ErrOverlayTargetCropped = errors.New("overlay image target is cropped out of the visible picture")
 	ErrChromeOverImage      = errors.New("footer chrome omitted because a picture covers the footer band")
 	ErrChromeTruncated      = errors.New("footer line does not fit the template's footer slot")
@@ -445,6 +454,7 @@ var codeSentinel = map[string]error{
 	ErrCodeTextOverImageUnverified: ErrTextOverImageUnverified,
 	ErrCodeImageAssetUnavailable:   ErrImageAssetUnavailable,
 	ErrCodeImageHeavyCrop:          ErrImageHeavyCrop,
+	ErrCodePlaceholderUnfilled:     ErrPlaceholderUnfilled,
 	ErrCodeOverlayTargetCropped:    ErrOverlayTargetCropped,
 	ErrCodeChromeOverImage:         ErrChromeOverImage,
 	ErrCodeChromeTruncated:         ErrChromeTruncated,

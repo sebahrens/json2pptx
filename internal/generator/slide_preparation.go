@@ -161,7 +161,9 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 	}
 	// Contrast findings must describe visible output, not template prompts that
 	// the final cleanup removes. Preserve mapped shapes and native utility text.
-	clearSlideUnmappedPlaceholders(slide, input.slideSpec.Content)
+	for _, slot := range clearSlideUnmappedPlaceholders(slide, input.slideSpec.Content) {
+		ctx.emitFitFinding(patterns.PlaceholderUnfilled(slidepath.Slide(input.slideIndex), input.slideIndex+1, slot.kind, slot.name))
+	}
 
 	// Enforce WCAG AA text contrast against the layout background.
 	// Some templates (e.g. section dividers) use accent scheme colors for
@@ -789,7 +791,19 @@ func (ctx *singlePassContext) clearUnmappedPlaceholders() {
 	}
 }
 
-func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) {
+// unfilledSlot names a non-text placeholder no content item fills.
+type unfilledSlot struct{ kind, name string }
+
+// slotPlaceholderTypes are the non-text placeholder types that are dropped when
+// no content fills them (go-slide-creator-rlzgv).
+var slotPlaceholderTypes = map[string]bool{
+	"pic": true, "chart": true, "tbl": true, "media": true, "clipArt": true, "dgm": true,
+}
+
+// clearSlideUnmappedPlaceholders empties every unmapped text placeholder and
+// returns the unfilled non-text slots, whose prompt text is cleared so the
+// final empty-placeholder pass drops them.
+func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) []unfilledSlot {
 	// Build resolver to translate idx:N placeholder IDs to canonical shape names.
 	resolver := newPlaceholderResolver(slide.CommonSlideData.ShapeTree.Shapes)
 
@@ -797,6 +811,7 @@ func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) {
 	// Uses ResolveWithFallback so that content using legacy names (e.g.,
 	// "Content Placeholder 2") or idx:N syntax correctly marks the resolved
 	// shape as populated, even when matched via semantic/fuzzy/positional tier.
+	var unfilled []unfilledSlot
 	populated := make(map[string]bool)
 	for _, item := range content {
 		if shapeIdx, _, ok := resolver.ResolveWithFallback(item.PlaceholderID); ok {
@@ -825,8 +840,12 @@ func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) {
 			// the layout's prompt text (e.g., "Click to add title") which
 			// leaks into the visible output.
 			shouldClear = true
+		case "pic", "chart", "tbl", "media", "clipArt", "dgm":
+			// A picture / chart / table slot nothing fills is dropped like an
+			// empty body: its layout prompt must not ship as a literal text run.
+			shouldClear = true
 		default:
-			// dt, ftr, sldNum, pic, chart, tbl, etc. — preserve
+			// dt, ftr, sldNum, etc. — preserve
 		}
 
 		if !shouldClear {
@@ -835,6 +854,9 @@ func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) {
 
 		// After normalization, the canonical shape name is the single lookup key.
 		shapeName := shape.NonVisualProperties.ConnectionNonVisual.Name
+		if slotPlaceholderTypes[ph.Type] && !populated[shapeName] {
+			unfilled = append(unfilled, unfilledSlot{kind: ph.Type, name: shapeName})
+		}
 		if !populated[shapeName] && shape.TextBody != nil && len(shape.TextBody.Paragraphs) > 0 {
 			// Clear text content by replacing with a single empty paragraph.
 			// This preserves the shape XML structure (needed for layout inheritance)
@@ -852,6 +874,7 @@ func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) {
 			}
 		}
 	}
+	return unfilled
 }
 
 // emitPlaceholderNotFound constructs and appends a structured ValidationError
