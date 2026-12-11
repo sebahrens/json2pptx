@@ -164,7 +164,7 @@ func assertAuthoredAddress(t *testing.T, label string, spec any, finding map[str
 // of asking for them again (go-slide-creator-q7cpq). The same test binary
 // makes them, from the same spec and arguments.
 func TestEveryDeckSpecFindingPathResolves(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	templates := []string{shortParityTemplate}
 	shared := map[string]parityResponses{}
 	if testing.Short() {
@@ -235,7 +235,7 @@ type mcpHandler = func(context.Context, mcp.CallToolRequest) (*mcp.CallToolResul
 // wrote it and slide_number its position in the rendered deck — not its index
 // inside the section, which two slides share.
 func TestStructuredSpecFindingAddress(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := decodeSpecObject(t, structuredSpec)
 	parsed, diags := semantic.ParseJSON([]byte(structuredSpec))
 	if parsed == nil || diags.HasErrors() {
@@ -283,7 +283,7 @@ const journeyRT3Spec = `{"meta":{"title":"Cloud cost programme","archetype":"str
 // entry with occurrences and the affected paths, in both tools, and the
 // suggested patch covers every one of them.
 func TestSameCauseFindingsAreOneEntry(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	v := deckSpecVerdicts(t, mc, map[string]any{"spec": decodeSpecObject(t, journeyRT3Spec), "template": "midnight-blue"})
 	assertFindingParity(t, "rt3", v)
 
@@ -360,7 +360,7 @@ func TestCollapseDiagnostics(t *testing.T) {
 // A slide that fell back from its visual carries the fit findings about the
 // fallback as symptoms, and blocks when one of them does.
 func TestFallbackFindingsAreSymptomsOfTheirCause(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	draft := twelveFlawDraft(t)
 	slides := draft["slides"].([]any)
 	spec := map[string]any{
@@ -394,7 +394,7 @@ func TestFallbackFindingsAreSymptomsOfTheirCause(t *testing.T) {
 // response, at its own path, with the length measured and the length that
 // fits.
 func TestEveryOverBudgetItemIsReportedAtOnce(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	draft := twelveFlawDraft(t)
 	slides := draft["slides"].([]any)
 	spec := map[string]any{
@@ -432,7 +432,7 @@ func TestEveryOverBudgetItemIsReportedAtOnce(t *testing.T) {
 // go-slide-creator-ipahe: a slide that compiles is fit-checked although
 // another slide has a spec-level error, in validate and in the refused render.
 func TestCompilingSlidesAreCheckedBesideSpecErrors(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := decodeSpecObject(t, overfullExecSummarySpec)
 	spec["slides"] = append(spec["slides"].([]any), map[string]any{
 		"kind": "funnel", "title": "Savings funnel", "stages": []any{map[string]any{"label": "Identified", "value": "€14.2M"}},
@@ -466,7 +466,7 @@ func TestCompilingSlidesAreCheckedBesideSpecErrors(t *testing.T) {
 // go-slide-creator-t0c1m: an unknown kind names the nearest kind and, for a
 // chart or diagram type, the kind that hosts it.
 func TestUnknownKindNamesTheKindToUse(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	cases := []struct {
 		kind, want, hosted string
 		available          bool
@@ -515,7 +515,7 @@ func TestUnknownKindNamesTheKindToUse(t *testing.T) {
 // cause. With a did_you_mean the content is read under the intended key; with
 // none, the finding that follows is marked caused_by.
 func TestFindingsDownstreamOfADroppedField(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	column := func(key string) map[string]any {
 		return map[string]any{"header": "C: Re-platform", key: []any{"Move to containers", "€12M savings after 24 months", "€6M investment", "High delivery risk"}}
 	}
@@ -582,7 +582,7 @@ func twelveFlawFirstResponse(t *testing.T, mc *mcpConfig) (deckSpecEnvelopeRespo
 // (go-slide-creator-c2j5b). It took 17 findings and 11.5 KB to report the
 // spec-level tier; the fit tier followed in a 21.5 KB response of its own.
 func TestTwelveFlawDraftFirstResponse(t *testing.T) {
-	env, size := twelveFlawFirstResponse(t, refusalTestConfig(t))
+	env, size := twelveFlawFirstResponse(t, newTestMC(t, withDeckHandles()))
 	t.Logf("first response: %d findings, %d bytes of structured content", len(env.Findings), size)
 	if len(env.Findings) > 16 {
 		t.Errorf("%d findings; the draft's twelve flaws used to take 17 for the first tier alone", len(env.Findings))
