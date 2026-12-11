@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
@@ -21,7 +19,7 @@ func callRecommendVisual(t *testing.T, mc *mcpConfig, args map[string]any) patte
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var rec patterns.RecommendVisualResult
 	if err := json.Unmarshal([]byte(text), &rec); err != nil {
 		t.Fatalf("failed to parse recommend_visual result: %v\n%s", err, text)
