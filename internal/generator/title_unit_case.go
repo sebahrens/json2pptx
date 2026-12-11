@@ -112,49 +112,10 @@ func UnitCaseTokens(text string) []string {
 	return tokens
 }
 
-// preserveUnitCase splits title runs so each number-unit token sits in a run
-// carrying cap="none". Runs without such a token are returned untouched.
-func preserveUnitCase(runs []runXML) []runXML {
-	var out []runXML
-	changed := false
-	for _, run := range runs {
-		spans := unitCaseSpans(run.Text)
-		if len(spans) == 0 {
-			out = append(out, run)
-			continue
-		}
-		changed = true
-		piece := func(text string, keepCase bool) {
-			if text == "" {
-				return
-			}
-			props := runPropertiesXML{Lang: "en-US"}
-			if run.RunProperties != nil {
-				props = *run.RunProperties
-			}
-			if keepCase {
-				props.Caps = "none"
-			}
-			out = append(out, runXML{RunProperties: &props, Text: text})
-		}
-		pos := 0
-		for _, s := range spans {
-			piece(run.Text[pos:s[0]], false)
-			piece(run.Text[s[0]:s[1]], true)
-			pos = s[1]
-		}
-		piece(run.Text[pos:], false)
-	}
-	if !changed {
-		return runs
-	}
-	return out
-}
-
 // authoredCaseRuns pins cap="none" on every run that declares no capitalisation
 // of its own, so a title or subtitle renders in the case it was authored in
 // even when the template's master or layout sets cap="all" or cap="small"
-// (go-slide-creator-rq3c7). It supersedes preserveUnitCase for rendering.
+// (go-slide-creator-rq3c7).
 func authoredCaseRuns(runs []runXML) []runXML {
 	for i := range runs {
 		if runs[i].RunProperties == nil {

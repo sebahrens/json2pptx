@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"encoding/xml"
 	"strings"
 	"testing"
 )
@@ -34,45 +33,6 @@ func TestUnitCaseTokens(t *testing.T) {
 		if strings.Join(got, "|") != strings.Join(tc.want, "|") {
 			t.Errorf("UnitCaseTokens(%q) = %q, want %q", tc.title, got, tc.want)
 		}
-	}
-}
-
-func TestPreserveUnitCase(t *testing.T) {
-	base := &runPropertiesXML{Lang: "en-US", FontSize: "2800", Bold: "1"}
-	runs := preserveUnitCase([]runXML{{RunProperties: base, Text: "Savings reach €2.2m in 6 mo"}})
-
-	var texts, kept []string
-	for _, r := range runs {
-		texts = append(texts, r.Text)
-		if r.RunProperties.Caps == "none" {
-			kept = append(kept, r.Text)
-		}
-		if r.RunProperties.FontSize != "2800" || r.RunProperties.Bold != "1" {
-			t.Errorf("run %q lost its formatting: %+v", r.Text, r.RunProperties)
-		}
-	}
-	if strings.Join(texts, "") != "Savings reach €2.2m in 6 mo" {
-		t.Errorf("text changed: %q", texts)
-	}
-	if strings.Join(kept, "|") != "€2.2m|6 mo" {
-		t.Errorf("cap=none runs = %q, want €2.2m and 6 mo", kept)
-	}
-	if base.Caps != "" {
-		t.Error("the template run properties were mutated")
-	}
-
-	out, err := xml.Marshal(runs[1])
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(out), `cap="none"`) {
-		t.Errorf("unit run does not serialise cap=none: %s", out)
-	}
-
-	// A title with no unit is returned as it came: no extra runs.
-	plain := []runXML{{RunProperties: base, Text: "Hub consolidation scores best"}}
-	if got := preserveUnitCase(plain); len(got) != 1 || got[0].RunProperties != base {
-		t.Errorf("a title without units was rewritten: %+v", got)
 	}
 }
 
