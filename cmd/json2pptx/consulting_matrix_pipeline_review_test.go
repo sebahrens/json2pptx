@@ -50,7 +50,7 @@ func TestMeasuredMatricesSurviveSemanticPipeline(t *testing.T) {
 					item["columns"] = []any{"Scope", "Plan", "Cost", "Risk", "Team"}
 					item["rows"] = rows
 				}
-				out := renderDeckSpecCall(t, semanticTestConfig(t), map[string]any{"spec": map[string]any{"meta": map[string]any{"title": "Matrix review", "template": template}, "slides": []any{item}}})
+				out := renderDeckSpecCall(t, newTestMC(t), map[string]any{"spec": map[string]any{"meta": map[string]any{"title": "Matrix review", "template": template}, "slides": []any{item}}})
 				if !out.Success {
 					t.Fatalf("render failed: %s %+v", out.Error, out.Diagnostics)
 				}
