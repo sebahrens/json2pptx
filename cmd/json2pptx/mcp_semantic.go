@@ -298,6 +298,7 @@ func mcpValidateDeckSpecTool() mcp.Tool {
 		mcp.WithString("template",
 			mcp.Description("Template to measure on; overrides meta.template for this call."),
 		),
+		mcp.WithString("template_path"),
 		mcp.WithArray("templates", mcp.WithStringItems(),
 			mcp.Description(`Also measure on these, or ["all"]: template_results[{template, ok, summary, findings}].`),
 		),
@@ -337,6 +338,10 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 	if errRes != nil {
 		return errRes, nil
 	}
+	rawTemplatePath, _, errRes := semanticOptionalString("validate_deck_spec", "template_path", request)
+	if errRes != nil {
+		return errRes, nil
+	}
 
 	parsedSpec, parseDiags := semantic.Parse(filename, data)
 	// Check() sees only the spec. Everything else an agent ships — a wrapped
@@ -347,7 +352,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 	// spec-level errors is still evaluated, with the errors set aside
 	// (go-slide-creator-ipahe).
 	eval, ds := evaluateSpecFindings(filename, data, strictness, func(spec *semantic.DeckSpec, _ []byte) specEvaluation {
-		return mc.evaluateDeckSpec(ctx, request, src, spec, strictness, argTemplate)
+		return mc.evaluateDeckSpec(ctx, request, src, spec, strictness, argTemplate, rawTemplatePath)
 	})
 	envelope := diagnostics.BuildEnvelope(diagnostics.EnvelopeOptions{
 		Subcommand:  "validate_deck_spec",
@@ -362,7 +367,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 	// template a call named for it (go-slide-creator-2dit4).
 	outcome := mc.commitDeck(deckCommit{
 		Tool: "validate_deck_spec", Src: src, Spec: data, Filename: filename,
-		Template:  deckTemplateSource{Template: eval.Choice.Bind},
+		Template:  validateBinding(eval, rawTemplatePath),
 		Store:     parsedSpec != nil && !parseDiags.HasErrors() && !src.DryRun,
 		Evaluated: eval.Identity,
 	})
@@ -372,7 +377,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 	// One remedy per finding; a patch that is complete as written is tried on
 	// the spec before it is offered (go-slide-creator-micna, -vihnl).
 	remedies := newRemedyContext(filename, data, outcome.DeckID)
-	remedies.run = mc.specTrialRunner(ctx, request, src, strictness, argTemplate)
+	remedies.run = mc.specTrialRunner(ctx, request, src, strictness, argTemplate, rawTemplatePath)
 	remedies.before = trialFindingsOfSpecCheck(ds)
 	if eval.Evaluated {
 		remedies.before = trialFindings(eval.Diagnostics)
@@ -437,6 +442,16 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 	return mcpResult, nil
 }
 
+// validateBinding is the template a validate_deck_spec call binds to an
+// unbound deck_id: the named template, or the bring-your-own file a
+// template_path argument measured on.
+func validateBinding(eval specEvaluation, rawTemplatePath string) deckTemplateSource {
+	if rawTemplatePath != "" && eval.TemplatePath != "" && !eval.Choice.OneOff && eval.Choice.Bind == "" {
+		return deckTemplateSource{TemplatePath: eval.TemplatePath, BaseDir: eval.BaseDir}
+	}
+	return deckTemplateSource{Template: eval.Choice.Bind}
+}
+
 // specEvaluation is what validate_deck_spec learned by running the spec.
 type specEvaluation struct {
 	// Evaluated reports that the spec compiled and Diagnostics is its finding
@@ -450,9 +465,13 @@ type specEvaluation struct {
 	// Identity is Template in the form a handle's template identity takes:
 	// the path of a bring-your-own file rather than its base name.
 	Identity string
-	Warnings []string
-	Waivers  []findingWaiver
-	Choice   specTemplateChoice
+	// TemplatePath / BaseDir are the bring-your-own file and the root it was
+	// vetted in, for the deck handle.
+	TemplatePath string
+	BaseDir      string
+	Warnings     []string
+	Waivers      []findingWaiver
+	Choice       specTemplateChoice
 	// CompileFailed reports that the spec did not compile: Diagnostics are the
 	// compile diagnostics and nothing was rendered.
 	CompileFailed bool
@@ -467,8 +486,8 @@ type specEvaluation struct {
 
 // evaluateDeckSpec compiles a parsed spec and runs it exactly as
 // render_deck_spec would, returning that run's diagnostics.
-func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolRequest, src specSource, spec *semantic.DeckSpec, strictness semantic.Strictness, argTemplate string) specEvaluation {
-	choice := resolveSpecTemplateMCP(spec.Meta.Template, argTemplate, "", src)
+func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolRequest, src specSource, spec *semantic.DeckSpec, strictness semantic.Strictness, argTemplate, rawTemplatePath string) specEvaluation {
+	choice := resolveSpecTemplateMCP(spec.Meta.Template, argTemplate, rawTemplatePath, src)
 	spec = choice.evaluated(spec)
 	eval := specEvaluation{Choice: choice, TemplateSource: choice.Source, Warnings: choice.Warnings}
 	eval.Template = explainSpecWithTemplate(spec, choice.Default).Template
@@ -495,7 +514,7 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 		return eval
 	}
 
-	byo := src.TemplatePath != "" && argTemplate == "" && spec.Meta.Template == ""
+	byo := (src.TemplatePath != "" && argTemplate == "" || rawTemplatePath != "") && spec.Meta.Template == ""
 	if input.Template == "" && !byo {
 		// No template anywhere: nothing to render on. Report what does not
 		// depend on one and say that the rest did not run.
@@ -514,13 +533,15 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 	defer removeDir()
 	run := mc.runCompiledDeckSpec(ctx, "validate_deck_spec", request, src, spec, input, compileResult, specRunOptions{
 		ArgTemplate:      argTemplate,
+		RawTemplatePath:  rawTemplatePath,
 		OutputDir:        dir,
 		OutputFilename:   "validate.pptx",
 		OutputValidation: "strict",
 		Start:            time.Now(),
 	})
 	if run.TemplatePath != "" {
-		eval.Template, eval.Identity = filepath.Base(run.TemplatePath), run.TemplatePath
+		eval.Template, eval.Identity = filepath.Base(run.TemplatePath), byoTemplateIdentity(run.TemplatePath)
+		eval.TemplatePath, eval.BaseDir = run.TemplatePath, run.BaseDir
 	}
 	if run.Early != nil {
 		// The run could not start (an unresolvable template): render answers
@@ -602,7 +623,7 @@ func (mc *mcpConfig) templateResults(ctx context.Context, request mcp.CallToolRe
 			continue
 		}
 		eval, ds := evaluateSpecFindings(src.Filename, src.Data, strictness, func(spec *semantic.DeckSpec, _ []byte) specEvaluation {
-			return mc.evaluateDeckSpec(ctx, request, src, spec, strictness, name)
+			return mc.evaluateDeckSpec(ctx, request, src, spec, strictness, name, "")
 		})
 		envelope := diagnostics.BuildEnvelope(diagnostics.EnvelopeOptions{Subcommand: "validate_deck_spec", Template: name}, ds)
 		shapeEnvelopeFindings(&envelope, eval.Diagnostics, doc)
@@ -631,12 +652,12 @@ func summarizeTemplateResult(name string, envelope diagnostics.FindingEnvelope) 
 // specTrialRunner returns the function that validates a variant of the call's
 // spec exactly as the call's own spec is validated: same template choice, same
 // strictness, a scratch render. It stores nothing.
-func (mc *mcpConfig) specTrialRunner(ctx context.Context, request mcp.CallToolRequest, src specSource, strictness semantic.Strictness, argTemplate string) func([]byte) ([]trialFinding, bool) {
+func (mc *mcpConfig) specTrialRunner(ctx context.Context, request mcp.CallToolRequest, src specSource, strictness semantic.Strictness, argTemplate, rawTemplatePath string) func([]byte) ([]trialFinding, bool) {
 	return func(spec []byte) ([]trialFinding, bool) {
 		trial := src
 		trial.Data, trial.Filename = spec, jsonSpecFilename(src.Filename)
 		eval, ds := evaluateSpecFindings(trial.Filename, spec, strictness, func(parsed *semantic.DeckSpec, _ []byte) specEvaluation {
-			return mc.evaluateDeckSpec(ctx, request, trial, parsed, strictness, argTemplate)
+			return mc.evaluateDeckSpec(ctx, request, trial, parsed, strictness, argTemplate, rawTemplatePath)
 		})
 		if eval.Evaluated {
 			return trialFindings(eval.Diagnostics), true
@@ -1047,12 +1068,12 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		// last-render baseline are measured on what was actually rendered.
 		renderIdentity := ""
 		if choice.OneOff {
-			renderIdentity = firstNonEmpty(byoTemplatePath, res.Template)
+			renderIdentity = firstNonEmpty(byoTemplateIdentity(byoTemplatePath), res.Template)
 		}
 		fin := renderDeckSpecFinish{Src: src, Template: stored, RenderIdentity: renderIdentity, TemplateWarnings: choice.Warnings, Verbose: verbose}
-		fin.Evaluated = firstNonEmpty(byoTemplatePath, res.Template)
+		fin.Evaluated = firstNonEmpty(byoTemplateIdentity(byoTemplatePath), res.Template)
 		if rawTemplatePath == "" {
-			fin.Trial = mc.specTrialRunner(ctx, request, src, strictness, argTemplate)
+			fin.Trial = mc.specTrialRunner(ctx, request, src, strictness, argTemplate, "")
 		}
 		return mc.finishRenderDeckSpec(ctx, res, fin)
 	}
@@ -1066,7 +1087,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		// spec-level problem in one pass, and the findings of the slides the
 		// errors do not touch (go-slide-creator-ipahe).
 		eval, ds := evaluateSpecFindings(filename, data, strictness, func(reduced *semantic.DeckSpec, _ []byte) specEvaluation {
-			return mc.evaluateDeckSpec(ctx, request, src, reduced, strictness, argTemplate)
+			return mc.evaluateDeckSpec(ctx, request, src, reduced, strictness, argTemplate, rawTemplatePath)
 		})
 		return specFailureResult(filename, data, eval, ds), nil
 	}
@@ -1077,6 +1098,13 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 	choice = resolveSpecTemplateMCP(spec.Meta.Template, argTemplate, rawTemplatePath, src)
 	spec = choice.evaluated(spec)
 	templateName = choice.Default
+
+	// The handle keeps the guarded template_path and its root even when the
+	// spec does not compile, so the next validate measures on the file and
+	// not on "no template" (go-slide-creator-k2v61).
+	if bd, tp, d := semanticRenderRoots("render_deck_spec", request, src, argTemplate, rawTemplatePath, spec.Meta.Template); d == nil {
+		assetBaseDir, byoTemplatePath = bd, tp
+	}
 
 	mc.logRenderEvent(ctx, mcp.LoggingLevelInfo, "deck render started", map[string]any{
 		"tool": "render_deck_spec", "slide_count": semantic.ExpandedSlideCount(spec), "template": spec.Meta.Template,
@@ -1098,7 +1126,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		// A spec that does not compile still reports the findings of the slides
 		// its errors do not touch, as validate_deck_spec does.
 		if eval, ok := salvagedEvaluation(filename, data, strictness, func(reduced *semantic.DeckSpec, _ []byte) specEvaluation {
-			return mc.evaluateDeckSpec(ctx, request, src, reduced, strictness, argTemplate)
+			return mc.evaluateDeckSpec(ctx, request, src, reduced, strictness, argTemplate, rawTemplatePath)
 		}); ok {
 			failure.Diagnostics = eval.Diagnostics
 			failure.Warnings = append(failure.Warnings, eval.Warnings...)
@@ -1165,6 +1193,8 @@ func mcpExplainDeckSpecTool() mcp.Tool {
 		mcp.WithString("template",
 			mcp.Description("Template to plan for; overrides meta.template for this call. Read-only: it never binds the deck_id (validate_deck_spec / render_deck_spec do)."),
 		),
+		mcp.WithString("template_path"),
+		mcp.WithString("base_dir"),
 	}, deckHandleToolParams("explain_deck_spec"))...))
 }
 
@@ -1179,6 +1209,11 @@ func (mc *mcpConfig) handleExplainDeckSpec(ctx context.Context, request mcp.Call
 		return errRes, nil
 	}
 
+	rawTemplatePath, _, errRes := semanticOptionalString("explain_deck_spec", "template_path", request)
+	if errRes != nil {
+		return errRes, nil
+	}
+
 	spec, parseDiags := semantic.Parse(filename, data)
 	if parseDiags.HasErrors() {
 		return api.MCPDiagnosticsError(parseDiags.ToDiagnostics()), nil
@@ -1187,8 +1222,17 @@ func (mc *mcpConfig) handleExplainDeckSpec(ctx context.Context, request mcp.Call
 	// One template precedence for every DeckSpec tool: the call's template,
 	// then meta.template, then the deck_id's (go-slide-creator-fjuhm). The
 	// explanation is of that call; the deck's binding is left as it is.
-	choice := resolveSpecTemplateMCP(spec.Meta.Template, argTemplate, "", src)
+	choice := resolveSpecTemplateMCP(spec.Meta.Template, argTemplate, rawTemplatePath, src)
 	explanation := explainSpecWithTemplate(choice.evaluated(spec), choice.Default)
+	// A template file (the call's template_path, else the deck_id's) plans the
+	// deck when the spec pins no template of its own (go-slide-creator-vobk1).
+	_, byoPath, byoDiag := semanticRenderRoots("explain_deck_spec", request, src, argTemplate, rawTemplatePath, spec.Meta.Template)
+	if byoDiag != nil {
+		return api.MCPDiagnosticsError([]diagnostics.Diagnostic{*byoDiag}), nil
+	}
+	if byoPath != "" {
+		explanation.Template = filepath.Base(byoPath)
+	}
 	warningsFor := func(deckID string) []string {
 		warnings := append([]string(nil), choice.Warnings...)
 		if w := explainUnboundWarning(spec.Meta.Template, argTemplate, src); w != "" && deckID != "" {
@@ -1220,7 +1264,18 @@ func (mc *mcpConfig) handleExplainDeckSpec(ctx context.Context, request mcp.Call
 	if mc.cache != nil {
 		cache = mc.cache
 	}
-	if layouts, templateDiagnostic := semanticTemplateLayouts(explanation.Template, mc.templatesDir, cache); templateDiagnostic == nil {
+	var layouts []types.LayoutMetadata
+	var templateDiagnostic *diagnostics.Diagnostic
+	if byoPath != "" {
+		analysis, aerr := getOrAnalyzeTemplate(byoPath, cache)
+		if aerr != nil {
+			return mcpErrorWithNext("TEMPLATE_ERROR", fmt.Sprintf("failed to analyze template_path %q: %v", rawTemplatePath, aerr), nextCallListTemplates()), nil
+		}
+		layouts = analysis.Layouts
+	} else {
+		layouts, templateDiagnostic = semanticTemplateLayouts(explanation.Template, mc.templatesDir, cache)
+	}
+	if templateDiagnostic == nil {
 		reconcileExplanationTemplateCoverage(&explanation, layouts)
 	} else {
 		return api.MCPDiagnosticsError([]diagnostics.Diagnostic{*withTemplateRetry(templateDiagnostic, request, "explain_deck_spec", "template")}), nil
@@ -1422,6 +1477,7 @@ func mcpListSlideKindsTool() mcp.Tool {
 		mcp.WithString("template",
 			mcp.Description("Template name; adds budgets measured on it."),
 		),
+		mcp.WithString("template_path"),
 		mcp.WithBoolean("preview",
 			mcp.Description("true: also return an image of each named kind's example (kinds: 1-4) as render_deck_spec renders it on template."),
 		),
@@ -1458,6 +1514,19 @@ func handleListSlideKinds(ctx context.Context, request mcp.CallToolRequest) (*mc
 // are requested without one. wanted is false when the request asks for none.
 func (mc *mcpConfig) slideKindBudgetSource(request mcp.CallToolRequest, budgetsField bool) (measured templateTextBudgets, basis *slideKindBudgetBasis, wanted bool, errRes *mcp.CallToolResult) {
 	name := strings.TrimSpace(request.GetString("template", ""))
+	if rawPath := strings.TrimSpace(request.GetString("template_path", "")); rawPath != "" {
+		path, cleanup, d := mc.resolveTemplateSource(request, "list_slide_kinds", "template", "template_path", name, rawPath)
+		if d != nil {
+			return measured, nil, false, api.MCPDiagnosticsError([]diagnostics.Diagnostic{*d})
+		}
+		defer cleanup()
+		analysis, err := getOrAnalyzeTemplate(path, mc.cache)
+		if err != nil {
+			return measured, nil, false, mcpErrorWithNext("TEMPLATE_ERROR", fmt.Sprintf("failed to analyze template_path %q: %v", rawPath, err), nextCallListTemplates())
+		}
+		return measureTemplateBudgets(analysis), &slideKindBudgetBasis{Template: filepath.Base(path),
+			Note: "measured budgets (title, subtitle, takeaway) are this template's; fixed budgets hold on every template."}, true, nil
+	}
 	if name == "" {
 		if !budgetsField {
 			return measured, nil, false, nil
@@ -1498,6 +1567,10 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	wantPreview, errRes := previewArg("list_slide_kinds", request)
 	if errRes != nil {
 		return errRes, nil
+	}
+	if wantPreview && strings.TrimSpace(request.GetString("template_path", "")) != "" {
+		return argInvalidValue("list_slide_kinds", "INVALID_PARAMETER", "preview",
+			"preview renders on a registered template: drop template_path or preview", "boolean", false, nil), nil
 	}
 	if wantPreview && (len(kindFilter) == 0 || len(kindFilter) > maxPreviewImages) {
 		return argInvalidValue("list_slide_kinds", "INVALID_PARAMETER", "kinds",

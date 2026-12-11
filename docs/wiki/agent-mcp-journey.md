@@ -179,7 +179,7 @@ image_sha256 | path, verdict, findings[]}]}` must cover every slide of the
 current revision with the image you were sent for it; `status:
 "visually_reviewed_current_revision"` is the completion signal. Then render the
 same `deck_id` with `template: "forest-green"` (or the client's `template_path` via
-`examine_template` first): the response forks a new `deck_id`; look at every
+`examine_template` first; `template_path` is also accepted by `validate_deck_spec` and `explain_deck_spec` (with `base_dir`) and by `plan_deck`, `recommend_visual` and `list_slide_kinds` (resolved against the server's working directory), so a file is measured before it is rendered): the response forks a new `deck_id`; look at every
 slide again — titles that fit on one template wrap on another, and chrome that
 fit may truncate. Do not restyle content for the second template; fix the
 spec so it holds on both. `validate_deck_spec(deck_id, templates: ["forest-green",

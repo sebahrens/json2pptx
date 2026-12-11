@@ -1347,6 +1347,7 @@ func mcpRecommendVisualTool() mcp.Tool {
 		mcp.WithString("template",
 			mcp.Description("Template name (list_templates lists them). Each candidate then carries template_support {status: supported|risky|unsupported, reasons[], required_layout}, and candidates the template cannot host are demoted. Recipes and previews render on it."),
 		),
+		mcp.WithString("template_path"),
 		mcp.WithBoolean("preview",
 			mcp.Description("true: also return an image of each leading candidate (max 4): its next_tool_call rendered. previews[] maps name to image."),
 		),
@@ -1386,20 +1387,17 @@ func parseRecommendVisualArgs(request mcp.CallToolRequest) (patterns.VisualHints
 // TemplateAnalysis. It returns (nil, nil) when no template was supplied, or
 // (nil, errResult) when the named template cannot be resolved or analysed. The
 // returned cleanup must be called by the caller when non-nil.
-func (mc *mcpConfig) resolveTemplateAnalysis(request mcp.CallToolRequest) (*types.TemplateAnalysis, func(), *mcp.CallToolResult) {
-	templateName := ""
-	if t, ok := request.GetArguments()["template"]; ok {
-		if s, ok := t.(string); ok {
-			templateName = s
-		}
-	}
-	if templateName == "" {
+func (mc *mcpConfig) resolveTemplateAnalysis(request mcp.CallToolRequest, tool string) (*types.TemplateAnalysis, func(), *mcp.CallToolResult) {
+	templateName, _ := request.GetArguments()["template"].(string)
+	rawPath, _ := request.GetArguments()["template_path"].(string)
+	if templateName == "" && rawPath == "" {
 		return nil, nil, nil
 	}
-	templatePath, cleanup, err := resolveTemplatePath(templateName, mc.templatesDir)
-	if err != nil {
-		return nil, nil, api.MCPSimpleError("TEMPLATE_NOT_FOUND", templateNotFoundError(templateName, mc.templatesDir))
+	templatePath, cleanup, d := mc.resolveTemplateSource(request, tool, "template", "template_path", templateName, rawPath)
+	if d != nil {
+		return nil, nil, api.MCPDiagnosticsError([]diagnostics.Diagnostic{*d})
 	}
+	templateName = firstNonEmpty(templateName, rawPath)
 	analysis, err := getOrAnalyzeTemplate(templatePath, mc.cache)
 	if err != nil {
 		cleanup()
@@ -1425,7 +1423,7 @@ func (mc *mcpConfig) handleRecommendVisual(ctx context.Context, request mcp.Call
 
 	// Optional template context — when supplied, recommendations become
 	// template-aware (per-candidate support + demotion of unsupported visuals).
-	analysis, cleanup, errResult := mc.resolveTemplateAnalysis(request)
+	analysis, cleanup, errResult := mc.resolveTemplateAnalysis(request, "recommend_visual")
 	if errResult != nil {
 		return errResult, nil
 	}
