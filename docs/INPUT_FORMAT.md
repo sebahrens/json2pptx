@@ -147,6 +147,10 @@ Wherever an image takes a local `path` (`image_value`, grid / compose / pattern 
 - An unknown pack or name reports `IMAGE_PATH` (`BACKGROUND_IMAGE_PATH` for a background) at the authored field; `details.did_you_mean` lists close `<pack>:<name>` references. The same size caps as local images apply.
 - Decks without pack references are unaffected. Listing and tag filtering exist as `imagepack.List` (library); a CLI / MCP listing command is not wired yet.
 
+## Stencils (designer graphics from the template's pack)
+
+A slide may carry `"stencil": {"id": "<stencil-id>", "values": {...}}` to clone a native-shape slide from the template's companion pack (`<template>.stencils.pptx`) and fill its named text slots. `values` mirrors the slot paths (`slot:steps[2].heading` is `values.steps[2].heading`); fewer items than drawn are accepted only for droppable collections, every kept slot needs a value, and unknown paths are errors. The slide's layout still supplies title and footer, so give it a `title` content item as usual. Pack format, slot naming and `json2pptx validate-stencils`: `docs/STENCILS.md`. Listing stencils over MCP / DeckSpec is not wired yet.
+
 ## Charts and diagrams
 
 ```json

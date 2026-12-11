@@ -105,6 +105,12 @@ func cliCommandClassifications() map[string]cliCommandClass {
 				"validate-template metadata diagnostics. The boolean valid verdict and the capabilities roll-up are " +
 				"not separately surfaced, so this stays CLI-only.",
 		},
+		"validate-stencils": {
+			AgentFacing: true,
+			CLIOnlyReason: "Authoring/CI check of a stencil pack (<template>.stencils.pptx): slot paths, item groups, " +
+				"scheme colours, relationships. Agents do not author packs; they pick stencils from a template's pack, so " +
+				"the check stays CLI-only.",
+		},
 		"template-check": {
 			AgentFacing: true,
 			CLIOnlyReason: "Checks a template against the conformance spec (internal/template/conformance.go) for " +

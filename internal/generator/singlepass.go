@@ -466,6 +466,11 @@ func (ctx *singlePassContext) scanTemplate() error { //nolint:gocognit,gocyclo
 		if slide.Takeaway != "" {
 			ctx.slideTakeaways[slideNum] = slide.Takeaway
 		}
+		if slide.Stencil != nil {
+			if err := ctx.prepareStencil(slideNum, slide.Stencil); err != nil {
+				return fmt.Errorf("slide %d: %w", slideNum-startSlideNum+1, err)
+			}
+		}
 		// Register icon inserts from shape_grid as native SVG inserts
 		for iconIdx, icon := range slide.IconInserts {
 			sourceID := fmt.Sprintf("icon-s%d-i%d", slideNum, iconIdx)

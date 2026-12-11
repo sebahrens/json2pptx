@@ -134,6 +134,7 @@ type MediaContext struct {
 	mediaFiles      map[string]string  // image path -> media filename
 	usedExtensions  map[string]bool    // image extensions for Content_Types.xml
 	slideRelUpdates map[int][]mediaRel // slideNum -> relationships to add
+	stencils        stencilState       // rendered stencils per slide (stencil_render.go)
 
 	// pictureFrames records the final frame of every authored content image
 	// per slide, so footer chrome can stand down where a photo covers the

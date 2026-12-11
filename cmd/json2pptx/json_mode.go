@@ -883,6 +883,9 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo
 		Build:             slide.Build,
 		ContrastCheck:     slide.ContrastCheck,
 	}
+	if slide.Stencil != nil {
+		spec.Stencil = &generator.StencilInsert{ID: slide.Stencil.ID, Values: slide.Stencil.Values}
+	}
 	if finding, ok := derivedColumnLayoutFinding(slide, i); ok {
 		slideFitFindings = append(slideFitFindings, finding)
 	}

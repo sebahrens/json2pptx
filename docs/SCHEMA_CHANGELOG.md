@@ -1,5 +1,8 @@
 # Schema Changelog
 
+- **2026-12-11 — Schema 5.2.0 · Stencils.** Input fingerprint: `3f1bb976ab8769ca`.
+  - Raw slides accept `stencil: {id, values}` to clone a native-shape slide from the template's companion pack (`<template>.stencils.pptx`) and fill its named text slots; the CLI adds `validate-stencils`. See `docs/STENCILS.md`.
+
 - **2026-10-25 — Schema 5.1.0 · Content-aware composition and creative controls.** Input fingerprint: `51c83e54be34d817`.
   - Raw images, grid images and photo-taking patterns accept optional `focal_point: {x, y}` in source-image fractions [0,1]. Cover cropping moves toward the subject; omitted retains centered cropping. Semantic `image_case`, image regions and people photos retain it. Image callouts share the same transform.
   - Semantic chart objects add closed `value_format: {style?, decimals?, prefix?, suffix?, thousands_sep?, input_scale?}`. `style` is plain/compact/percent/currency; percent `input_scale` is auto/fraction/percentage_points. The shared chart and chart-region compiler forwards it to the renderer's value-axis and data-label format.

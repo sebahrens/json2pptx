@@ -23,7 +23,7 @@ var (
 // Bump the major version when fields are removed or renamed; bump the minor
 // version when new fields are added; bump the patch for documentation-only
 // changes. Agents compare this value across sessions to detect contract drift.
-const SchemaVersion = "5.1.0"
+const SchemaVersion = "5.2.0"
 
 func main() {
 	setupCLILogging()
@@ -96,6 +96,8 @@ func dispatch() error { //nolint:gocyclo
 		return runPreflight()
 	case "validate-template":
 		return runValidateTemplate()
+	case "validate-stencils":
+		return runValidateStencils()
 	case "template-check":
 		return runTemplateCheck()
 	case "examine-template":
@@ -192,6 +194,7 @@ Commands:
   preflight           Run every static check on a deck (stage-based, emits the finding envelope)
   validate-output     Check generated PPTX for OOXML correctness
   validate-template   Check template compatibility
+  validate-stencils   Check a stencil pack (reusable native-shape slides with named slots)
   template-check      Check template conformance against spec
   examine-template    Emit a full template capability report (visual + XML + canonical roles)
   patterns            Discover, validate, and expand named patterns

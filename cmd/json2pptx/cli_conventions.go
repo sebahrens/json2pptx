@@ -73,6 +73,7 @@ func cliConventions() map[string]cliConvention {
 		"validate":          {Positional: true},
 		"preflight":         {Input: "json"},
 		"validate-template": {Positional: true, JSONFlag: "json"},
+		"validate-stencils": {Positional: true, JSONFlag: "json"},
 		"template-check":    {Positional: true, JSONFlag: "json"},
 		"examine-template":  {Positional: true},
 		"validate-output":   {Positional: true, JSONFlag: "json"},
