@@ -249,6 +249,24 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 	return result
 }
 
+// normalizeParsedLayout runs NormalizePlaceholderNames on a copy of the
+// layout's shapes, so a parse shared through Reader.parsedLayoutPart is never
+// mutated. NormalizePlaceholderNames writes only the shape name and the
+// placeholder type, so copying the shape slice and its placeholder elements is
+// a complete isolation.
+func normalizeParsedLayout(layout *slideLayoutXML) NormalizationResult {
+	src := layout.CommonSlideData.ShapeTree.Shapes
+	shapes := make([]shapeXML, len(src))
+	copy(shapes, src)
+	for i := range shapes {
+		if ph := shapes[i].NonVisualProperties.Placeholder; ph != nil {
+			cp := *ph
+			shapes[i].NonVisualProperties.Placeholder = &cp
+		}
+	}
+	return NormalizePlaceholderNames(shapes)
+}
+
 // ApplyNormalizationToBytes applies name renames and type injections to raw
 // layout XML bytes. Returns modified bytes (or the original if no changes).
 //
@@ -526,7 +544,7 @@ func NormalizeLayoutBytes(rawXML []byte) ([]byte, bool) {
 		return rawXML, false
 	}
 
-	normResult := NormalizePlaceholderNames(xmlLayout.CommonSlideData.ShapeTree.Shapes)
+	normResult := normalizeParsedLayout(&xmlLayout)
 	if !normResult.HasChanges() {
 		return rawXML, false
 	}
@@ -547,22 +565,24 @@ func NormalizeLayoutFiles(reader *Reader, layouts []types.LayoutMetadata) (map[s
 		layout := &layouts[i]
 		filename := fmt.Sprintf("ppt/slideLayouts/%s.xml", layout.ID)
 
-		data, err := reader.ReadFile(filename)
-		if err != nil {
+		// The layout was parsed once for ParseLayouts; the normalizer works on
+		// a copy of its shapes (normalizeParsedLayout) so the shared tree
+		// stays untouched.
+		parsed := reader.parsedLayoutPart(filename)
+		if parsed.readErr != nil {
 			// Layout not in template ZIP (e.g., synthetic layout) — skip
 			continue
 		}
-
-		var xmlLayout slideLayoutXML
-		if err := xml.Unmarshal(data, &xmlLayout); err != nil {
+		if parsed.parseErr != nil {
 			slog.Debug("normalization: failed to parse layout",
 				slog.String("file", filename),
-				slog.String("error", err.Error()),
+				slog.String("error", parsed.parseErr.Error()),
 			)
 			continue
 		}
+		data := parsed.data
 
-		normResult := NormalizePlaceholderNames(xmlLayout.CommonSlideData.ShapeTree.Shapes)
+		normResult := normalizeParsedLayout(&parsed.layout)
 		if !normResult.HasChanges() {
 			continue
 		}
@@ -621,7 +641,7 @@ func NormalizeSyntheticLayouts(layouts []types.LayoutMetadata, files map[string]
 		if err := xml.Unmarshal(data, &xmlLayout); err != nil {
 			continue
 		}
-		normResult := NormalizePlaceholderNames(xmlLayout.CommonSlideData.ShapeTree.Shapes)
+		normResult := normalizeParsedLayout(&xmlLayout)
 		if !normResult.HasChanges() {
 			continue
 		}
