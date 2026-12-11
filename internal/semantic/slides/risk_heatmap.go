@@ -48,9 +48,7 @@ func CompileRiskHeatmap(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal risk-heatmap values: %w", err)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "risk-heatmap", Values: encoded}
+	slide, links := patternSlide(in, "risk-heatmap", encoded)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + ".pattern.values.items",
 		SemanticPath: in.semSlide() + ".items",

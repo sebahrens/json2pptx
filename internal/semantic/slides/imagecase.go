@@ -223,9 +223,7 @@ func CompileImageCase(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return nil, nil, fmt.Errorf("marshal image-text-split values: %w", err)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "image-text-split", Values: encoded}
+	slide, links := patternSlide(in, "image-text-split", encoded)
 	if ovr := imageCaseOverridesFor(in.Body); ovr != nil {
 		overrides, oErr := json.Marshal(ovr)
 		if oErr != nil {

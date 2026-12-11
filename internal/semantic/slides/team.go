@@ -55,9 +55,7 @@ func CompileTeam(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return nil, nil, fmt.Errorf("marshal team-bios values: %w", err)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "team-bios", Values: encoded}
+	slide, links := patternSlide(in, "team-bios", encoded)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + ".pattern.values.members",
 		SemanticPath: in.semSlide() + "." + teamMembersField(in.Body),
@@ -84,15 +82,7 @@ func compileTeamFallback(in Input, members []teamMember) (*deckinput.SlideInput,
 		return CompileFallback(in)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
-	links := titleLink(slide, in)
-	idx := appendContent(slide, bulletsContent("body", bullets))
-	links = append(links, SourceLink{
-		RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
-		SemanticPath: in.semSlide() + "." + teamMembersField(in.Body),
-	})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return bulletFallback(in, teamMembersField(in.Body), bullets)
 }
 
 // TeamMembers resolves a team payload's people. A member is a string (a bare

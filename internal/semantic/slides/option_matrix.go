@@ -76,9 +76,7 @@ func CompileOptionMatrix(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 		return compileOptionMatrixFallback(in)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "table-highlight", Values: encoded}
+	slide, links := patternSlide(in, "table-highlight", encoded)
 	links = append(links,
 		SourceLink{RawPath: in.rawSlide() + ".pattern.values.criteria", SemanticPath: in.semSlide() + ".criteria"},
 		SourceLink{RawPath: in.rawSlide() + ".pattern.values.options", SemanticPath: in.semSlide() + ".options"},

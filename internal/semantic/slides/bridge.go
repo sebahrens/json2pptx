@@ -189,9 +189,7 @@ func CompileBridge(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal waterfall-bridge values: %w", err)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "waterfall-bridge", Values: encoded}
+	slide, links := patternSlide(in, "waterfall-bridge", encoded)
 	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.columns", SemanticPath: in.semSlide() + ".columns"})
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
@@ -220,10 +218,5 @@ func compileBridgeFallback(in Input) (*deckinput.SlideInput, []SourceLink, error
 	if len(bullets) == 0 {
 		return CompileFallback(in)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
-	links := titleLink(slide, in)
-	idx := appendContent(slide, bulletsContent("body", bullets))
-	links = append(links, SourceLink{RawPath: fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx), SemanticPath: in.semSlide() + ".columns"})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return bulletFallback(in, "columns", bullets)
 }

@@ -134,38 +134,18 @@ func kpiBudgetReason(pattern string, err error) string {
 // slide when the count is unsupported by the kpi-Nup family, or when a metric
 // does not fit the compact cards.
 func compileKPIFallback(in Input, cells []kpiCell, srcField string) (*deckinput.SlideInput, []SourceLink, error) {
-	slide := &deckinput.SlideInput{SlideType: "content"}
-	var links []SourceLink
-
-	if in.Title != "" {
-		idx := appendContent(slide, textContent("title", in.Title))
-		links = append(links, SourceLink{
-			RawPath:      fmt.Sprintf("%s.content[%d].text_value", in.rawSlide(), idx),
-			SemanticPath: in.semSlide() + ".title",
-		})
-	}
-
-	if len(cells) > 0 {
-		bullets := make([]string, len(cells))
-		for i, c := range cells {
-			if c.Sub != "" {
-				bullets[i] = fmt.Sprintf("%s (%s) — %s", c.Big, c.Sub, c.Small)
-			} else {
-				bullets[i] = fmt.Sprintf("%s — %s", c.Big, c.Small)
-			}
-			if c.Comparator != "" {
-				bullets[i] += " (" + c.Comparator + ")"
-			}
+	bullets := make([]string, len(cells))
+	for i, c := range cells {
+		if c.Sub != "" {
+			bullets[i] = fmt.Sprintf("%s (%s) — %s", c.Big, c.Sub, c.Small)
+		} else {
+			bullets[i] = fmt.Sprintf("%s — %s", c.Big, c.Small)
 		}
-		idx := appendContent(slide, bulletsContent("body", bullets))
-		links = append(links, SourceLink{
-			RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
-			SemanticPath: in.semSlide() + "." + srcField,
-		})
+		if c.Comparator != "" {
+			bullets[i] += " (" + c.Comparator + ")"
+		}
 	}
-
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return contentFallback(in, srcField, bullets)
 }
 
 // kpiCells extracts the KPI cells from the payload's "kpis" (or "metrics")
