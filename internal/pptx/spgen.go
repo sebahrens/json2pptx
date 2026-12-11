@@ -50,10 +50,6 @@ type ShapeOptions struct {
 
 	// FlipV mirrors the shape vertically.
 	FlipV bool
-
-	// Effects is an optional list of DrawingML effects (shadow, glow, soft edge).
-	// When non-empty, an <a:effectLst> is emitted inside p:spPr.
-	Effects []Effect
 }
 
 // GenerateShape generates a complete p:sp XML element for a preset geometry shape.
@@ -169,13 +165,6 @@ func GenerateShape(opts ShapeOptions) ([]byte, error) {
 	if opts.Line.Width > 0 || !opts.Line.Fill.IsZero() {
 		buf.WriteString(`    `)
 		opts.Line.WriteTo(&buf)
-		buf.WriteByte('\n')
-	}
-
-	// Effects
-	if len(opts.Effects) > 0 {
-		buf.WriteString(`    `)
-		WriteEffectList(&buf, opts.Effects)
 		buf.WriteByte('\n')
 	}
 

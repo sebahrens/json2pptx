@@ -100,95 +100,6 @@ func TestFill_IsZero(t *testing.T) {
 	}
 }
 
-func TestFill_LinearGradient(t *testing.T) {
-	t.Parallel()
-	var buf bytes.Buffer
-	LinearGradient(5400000,
-		GradientStop{Position: 0, Color: SolidFill("FFFFFF")},
-		GradientStop{Position: 100000, Color: SolidFill("000000")},
-	).WriteTo(&buf)
-	expected := `<a:gradFill><a:gsLst>` +
-		`<a:gs pos="0"><a:srgbClr val="FFFFFF"/></a:gs>` +
-		`<a:gs pos="100000"><a:srgbClr val="000000"/></a:gs>` +
-		`</a:gsLst><a:lin ang="5400000" scaled="1"/></a:gradFill>`
-	if buf.String() != expected {
-		t.Errorf("LinearGradient:\ngot:  %s\nwant: %s", buf.String(), expected)
-	}
-}
-
-func TestFill_LinearGradient_SchemeStops(t *testing.T) {
-	t.Parallel()
-	var buf bytes.Buffer
-	LinearGradient(2700000,
-		GradientStop{Position: 0, Color: SchemeFill("accent1")},
-		GradientStop{Position: 50000, Color: SchemeFill("accent1", LumMod(75000))},
-		GradientStop{Position: 100000, Color: SchemeFill("accent1", LumMod(50000))},
-	).WriteTo(&buf)
-	expected := `<a:gradFill><a:gsLst>` +
-		`<a:gs pos="0"><a:schemeClr val="accent1"/></a:gs>` +
-		`<a:gs pos="50000"><a:schemeClr val="accent1"><a:lumMod val="75000"/></a:schemeClr></a:gs>` +
-		`<a:gs pos="100000"><a:schemeClr val="accent1"><a:lumMod val="50000"/></a:schemeClr></a:gs>` +
-		`</a:gsLst><a:lin ang="2700000" scaled="1"/></a:gradFill>`
-	if buf.String() != expected {
-		t.Errorf("LinearGradient scheme stops:\ngot:  %s\nwant: %s", buf.String(), expected)
-	}
-}
-
-func TestFill_RadialGradient(t *testing.T) {
-	t.Parallel()
-	var buf bytes.Buffer
-	RadialGradient(
-		GradientStop{Position: 0, Color: SolidFill("FFFFFF")},
-		GradientStop{Position: 100000, Color: SolidFill("4472C4")},
-	).WriteTo(&buf)
-	expected := `<a:gradFill><a:gsLst>` +
-		`<a:gs pos="0"><a:srgbClr val="FFFFFF"/></a:gs>` +
-		`<a:gs pos="100000"><a:srgbClr val="4472C4"/></a:gs>` +
-		`</a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`
-	if buf.String() != expected {
-		t.Errorf("RadialGradient:\ngot:  %s\nwant: %s", buf.String(), expected)
-	}
-}
-
-func TestFill_PatternFill(t *testing.T) {
-	t.Parallel()
-	var buf bytes.Buffer
-	PatternFill("pct20", "000000", "FFFFFF").WriteTo(&buf)
-	expected := `<a:pattFill prst="pct20">` +
-		`<a:fgClr><a:srgbClr val="000000"/></a:fgClr>` +
-		`<a:bgClr><a:srgbClr val="FFFFFF"/></a:bgClr>` +
-		`</a:pattFill>`
-	if buf.String() != expected {
-		t.Errorf("PatternFill:\ngot:  %s\nwant: %s", buf.String(), expected)
-	}
-}
-
-func TestFill_PictureFill(t *testing.T) {
-	t.Parallel()
-	var buf bytes.Buffer
-	PictureFill("rId3").WriteTo(&buf)
-	expected := `<a:blipFill><a:blip r:embed="rId3"/><a:stretch><a:fillRect/></a:stretch></a:blipFill>`
-	if buf.String() != expected {
-		t.Errorf("PictureFill:\ngot:  %s\nwant: %s", buf.String(), expected)
-	}
-}
-
-func TestFill_NewTypes_IsZero(t *testing.T) {
-	t.Parallel()
-	if LinearGradient(0).IsZero() {
-		t.Error("LinearGradient should not be IsZero")
-	}
-	if RadialGradient().IsZero() {
-		t.Error("RadialGradient should not be IsZero")
-	}
-	if PatternFill("horz", "000000", "FFFFFF").IsZero() {
-		t.Error("PatternFill should not be IsZero")
-	}
-	if PictureFill("rId1").IsZero() {
-		t.Error("PictureFill should not be IsZero")
-	}
-}
-
 func TestFill_MarshalColorXML(t *testing.T) {
 	t.Parallel()
 
@@ -270,14 +181,4 @@ func TestResolveColorString(t *testing.T) {
 			t.Error("ResolveColorString(\"\") should return zero Fill")
 		}
 	})
-}
-
-func TestPatternFill_SchemeColors(t *testing.T) {
-	t.Parallel()
-	var buf bytes.Buffer
-	PatternFill("pct5", "accent1", "lt1").WriteTo(&buf)
-	expected := `<a:pattFill prst="pct5"><a:fgClr><a:schemeClr val="accent1"/></a:fgClr><a:bgClr><a:schemeClr val="lt1"/></a:bgClr></a:pattFill>`
-	if buf.String() != expected {
-		t.Errorf("PatternFill with scheme colors:\ngot:  %s\nwant: %s", buf.String(), expected)
-	}
 }

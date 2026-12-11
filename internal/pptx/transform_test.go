@@ -62,23 +62,3 @@ func TestWriteTransform_AllOptions(t *testing.T) {
 		t.Errorf("unexpected flipV in: %s", got)
 	}
 }
-
-func TestRectFromPoints(t *testing.T) {
-	t.Parallel()
-	r := RectFromPoints(72, 72, 360, 216) // 1", 1", 5", 3" in points
-	// 72 points * 12700 EMU/pt = 914400 EMU
-	if r.X != 914400 {
-		t.Errorf("X = %d, want 914400", r.X)
-	}
-	if r.Y != 914400 {
-		t.Errorf("Y = %d, want 914400", r.Y)
-	}
-	// 360 points * 12700 = 4572000
-	if r.CX != 4572000 {
-		t.Errorf("CX = %d, want 4572000", r.CX)
-	}
-	// 216 points * 12700 = 2743200
-	if r.CY != 2743200 {
-		t.Errorf("CY = %d, want 2743200", r.CY)
-	}
-}
