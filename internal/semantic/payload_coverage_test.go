@@ -141,6 +141,9 @@ var payloadFieldCoverage = map[SlideKind]map[string]fieldProbe{
 		"title":    {inject: func(s string) map[string]any { return map[string]any{"title": s} }, rendered: true},
 		"subtitle": {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "subtitle": s} }, rendered: true},
 		"eyebrow":  {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "eyebrow": s} }, rendered: true},
+		"image": {inject: func(s string) map[string]any {
+			return map[string]any{"title": "Filler", "image": map[string]any{"path": "/tmp/" + s + ".png", "alt": s}}
+		}, rendered: true},
 	},
 	KindSection: {
 		"title":    {inject: func(s string) map[string]any { return map[string]any{"title": s} }, rendered: true},
@@ -561,6 +564,9 @@ var payloadFieldCoverage = map[SlideKind]map[string]fieldProbe{
 	KindClosing: {
 		"title":    {inject: func(s string) map[string]any { return map[string]any{"title": s} }, rendered: true},
 		"subtitle": {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "subtitle": s} }, rendered: true},
+		"image": {inject: func(s string) map[string]any {
+			return map[string]any{"title": "Filler", "image": map[string]any{"path": "/tmp/" + s + ".png", "alt": s}}
+		}, rendered: true},
 	},
 	KindRawJSON2pptx: {
 		"slide": {inject: func(s string) map[string]any {

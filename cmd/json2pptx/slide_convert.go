@@ -269,6 +269,8 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 		TransitionSpeed:   slide.TransitionSpeed,
 		Build:             slide.Build,
 		ContrastCheck:     slide.ContrastCheck,
+
+		OptionalPictureSlots: slide.OptionalPictureSlots,
 	}
 	if slide.Stencil != nil {
 		spec.Stencil = &generator.StencilInsert{ID: slide.Stencil.ID, Values: slide.Stencil.Values}

@@ -111,7 +111,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 		Kind:           KindTitle,
 		Summary:        "Opening title slide with a headline and optional subtitle.",
 		RequiredFields: []string{"title"},
-		TypicalFields:  []string{"subtitle", "eyebrow"},
+		TypicalFields:  []string{"subtitle", "eyebrow", "image"},
 	},
 	KindSection: {
 		Kind:           KindSection,
@@ -286,7 +286,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 		Kind:           KindClosing,
 		Summary:        "Plain closing slide on the template's closing layout (a short display title and a subtitle), or a content slide with a few bullets. Consulting decks should close on next_steps; keep this for a Q&A or contact page.",
 		RequiredFields: []string{"title"},
-		TypicalFields:  []string{"subtitle"},
+		TypicalFields:  []string{"subtitle", "image"},
 	},
 	KindRegions: {
 		Kind: KindRegions,

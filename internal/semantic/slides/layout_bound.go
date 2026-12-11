@@ -1,6 +1,7 @@
 package slides
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strconv"
@@ -30,6 +31,15 @@ type KindLayout struct {
 	Slots map[string]int
 }
 
+func (l KindLayout) hasSlot(name string) bool {
+	_, ok := l.Slots[name]
+	return ok
+}
+
+func hasImageField(fields []slotField) bool {
+	return slices.ContainsFunc(fields, func(f slotField) bool { return f.Image != nil })
+}
+
 // KindLayouts lists, per DeckSpec kind, the layouts a template binds to it in
 // a stable order.
 type KindLayouts map[string][]KindLayout
@@ -49,6 +59,13 @@ type slotField struct {
 type kindBinder struct {
 	indexed string
 	extract func(in Input) (fields []slotField, count int, ok bool)
+	// slideType is the slide_type hint of the compiled slide ("content" when
+	// empty).
+	slideType string
+	// coverImage makes a layout that declares an `image` slot fit only a
+	// slide that carries a picture: an empty photo frame would be dropped
+	// and leave a hole (title and closing slides).
+	coverImage bool
 }
 
 var kindBinders = map[string]kindBinder{
@@ -59,6 +76,8 @@ var kindBinders = map[string]kindBinder{
 	"image_case":    {extract: imageCaseSlots},
 	"big_statement": {extract: bigStatementSlots},
 	"photo_grid":    {indexed: "item", extract: photoGridSlots},
+	"title":         {extract: titleSlots, slideType: "title", coverImage: true},
+	"closing":       {extract: closingSlots, slideType: "title", coverImage: true},
 }
 
 // HintKind maps the `kind` a layout hint declares onto the DeckSpec kind it
@@ -75,6 +94,10 @@ func HintKind(hint string) string {
 		return "image_case"
 	case "people":
 		return "team"
+	case "cover", "title_slide":
+		return "title"
+	case "conclusion":
+		return "closing"
 	}
 	if _, ok := kindBinders[k]; ok {
 		return k
@@ -91,6 +114,8 @@ var kindSlotVocabulary = map[string]string{
 	"image_case":    "title, image, eyebrow, heading, body, bullets, caption",
 	"big_statement": "title, statement, context, image",
 	"photo_grid":    "title, item_N.image|heading|body (or item_N.text)",
+	"title":         "title, subtitle, eyebrow, image",
+	"closing":       "title, subtitle, bullets, image",
 }
 
 // KindSlotVocabulary lists the slot names a layout bound to the kind declares
@@ -124,13 +149,16 @@ func CompileOnLayout(kind string, in Input, cat KindLayouts) (slide *deckinput.S
 	for _, l := range candidates {
 		fields := mergeTextSlots(l, authored)
 		why := layoutRefusal(l, fields, binder.indexed, count)
+		if why == "" && binder.coverImage && l.hasSlot("image") && !hasImageField(fields) {
+			why = `the layout has a picture slot ("image") the slide has no picture for`
+		}
 		if why != "" {
 			if reason == "" {
 				reason = fmt.Sprintf("layout %q: %s", l.LayoutID, why)
 			}
 			continue
 		}
-		slide = &deckinput.SlideInput{SlideType: "content", LayoutID: l.LayoutID}
+		slide = &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage}
 		for _, f := range fields {
 			links = append(links, appendSlotField(slide, in, f))
 		}
@@ -220,6 +248,28 @@ func addText(fs []slotField, slot, sem, text string) []slotField {
 		fs = append(fs, f)
 	}
 	return fs
+}
+
+func titleSlots(in Input) ([]slotField, int, bool) {
+	var fs []slotField
+	fs = addText(fs, "subtitle", ".subtitle", strField(in.Body, "subtitle"))
+	fs = addText(fs, "eyebrow", ".eyebrow", strField(in.Body, "eyebrow"))
+	if img := imageCaseImageFrom(in.Body); img != nil {
+		fs = append(fs, slotField{Slot: "image", Sem: ".image", Image: img, Text: in.Title})
+	}
+	return fs, 0, true
+}
+
+func closingSlots(in Input) ([]slotField, int, bool) {
+	var fs []slotField
+	fs = addText(fs, "subtitle", ".subtitle", strField(in.Body, "subtitle"))
+	if bullets, field := closingBullets(in.Body); len(bullets) > 0 {
+		fs = append(fs, slotField{Slot: "bullets", Sem: "." + field, Bullets: bullets})
+	}
+	if img := imageCaseImageFrom(in.Body); img != nil {
+		fs = append(fs, slotField{Slot: "image", Sem: ".image", Image: img, Text: in.Title})
+	}
+	return fs, 0, true
 }
 
 func teamSlots(in Input) ([]slotField, int, bool) {

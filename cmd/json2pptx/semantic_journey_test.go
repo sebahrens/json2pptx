@@ -3,7 +3,6 @@ package main
 import (
 	"bufio"
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -562,39 +561,13 @@ func (a *journeyAgent) inResponse(code, path any) bool {
 
 // journeyClean reports whether a validate response leaves the agent nothing to
 // do: the deck is ok and carries no error and no warning. strict also rules
-// out info-level notes, except the unfilled picture slot of a closing slide:
-// the closing kind has no image field, so a template whose closing layout
-// carries a picture slot (modern) always reports it and no edit clears it
-// (see closingPictureNote).
-func journeyClean(env deckSpecEnvelopeResponse, strict bool, spec map[string]any) bool {
+// out info-level notes.
+func journeyClean(env deckSpecEnvelopeResponse, strict bool) bool {
 	if !env.OK {
 		return false
 	}
 	for _, f := range env.Findings {
-		if closingPictureNote(f, spec) {
-			continue
-		}
 		if strict || f.Severity != diagnostics.SeverityInfo {
-			return false
-		}
-	}
-	return true
-}
-
-// closingPictureNote reports whether f is the info note that a closing
-// slide's layout has a picture slot nobody fills (rlzgv). A note at any other
-// slide kind stays a finding the journey must clear.
-func closingPictureNote(f diagnostics.Finding, spec map[string]any) bool {
-	if f.Severity != diagnostics.SeverityInfo || !strings.HasSuffix(f.Code, "PLACEHOLDER_UNFILLED") || f.Path == nil {
-		return false
-	}
-	slides, _ := spec["slides"].([]any)
-	for _, p := range pathsOf(f) {
-		var idx int
-		if _, err := fmt.Sscanf(p, "/slides/%d", &idx); err != nil || idx < 0 || idx >= len(slides) {
-			return false
-		}
-		if slide, _ := slides[idx].(map[string]any); slide["kind"] != "closing" {
 			return false
 		}
 	}
@@ -703,7 +676,7 @@ func twelveFlawJourney(t *testing.T, mc *mcpConfig, tpl string, strict bool, max
 		for _, f := range env.Findings {
 			t.Logf("  %s %s %v: %s", f.Severity, f.Code, pathsOf(f), f.Message)
 		}
-		if journeyClean(env, strict, send) {
+		if journeyClean(env, strict) {
 			// What validate calls clean, render writes and calls ready.
 			render := renderDeckSpecCall(t, mc, map[string]any{"spec": send, "template": tpl})
 			if !render.Success || render.DeterministicReady == nil || !*render.DeterministicReady {

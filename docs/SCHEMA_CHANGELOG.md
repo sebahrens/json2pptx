@@ -2,6 +2,7 @@
 
 - **2026-12-11 — Schema 5.4.0 · Layout-native kinds.** Input fingerprint: `29dd28f9116dea46` (unchanged).
   - A template's `layout_hints.<layout>.kind` with `slots` now binds the layout to a DeckSpec kind (`team`, `stat`, `quote`, `kpi_snapshot`, `image_case`, `big_statement`, `photo_grid`): a slide of that kind renders into the layout's placeholders when a bound layout fits, and keeps its pattern otherwise. Info finding `SEMANTIC_LAYOUT_ROUTE` (`details.route` `layout` | `pattern`, `layout_id` / `reason`) says which; templates that bind no kind never emit it. See `docs/TEMPLATE_SPEC.md` ("Binding a kind to a layout").
+  - DeckSpec `title` and `closing` take an optional `image` (path / url or `{path|url, alt}`) that fills the layout's picture slot, and both kinds bind to layouts (`layout_hints` `kind` `title` / `closing`, slots `title`, `subtitle`, `eyebrow` / `bullets`, `image`; aliases `cover`, `conclusion`). A closing slide no longer carries a `PLACEHOLDER_UNFILLED` note for a picture slot it did not ask for (go-slide-creator-8lrlz).
   - DeckSpec adds kinds `big_statement` (`statement`, `context?`, `image?`) and `photo_grid` (`items[{image, heading, body?}]`, 2-4). Without a bound layout they render as a pull-quote / shape grid.
 
 - **2026-12-11 — Schema 5.3.0 · Stencils in DeckSpec and MCP.** Input fingerprint: `29dd28f9116dea46`.

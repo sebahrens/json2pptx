@@ -110,7 +110,8 @@ Ranking among candidates, for a canonical id and for auto selection:
 ## Choosing a layout-native kind or a pattern
 
 A catalog entry with `kind` and `slots` binds a DeckSpec kind (`team`,
-`kpi_snapshot`, `stat`, `quote`, `image_case`, `big_statement`, `photo_grid`) to
+`kpi_snapshot`, `stat`, `quote`, `image_case`, `big_statement`, `photo_grid`,
+`title`, `closing`) to
 that layout; a slide the layout fits renders into its placeholders and reports
 the info finding `SEMANTIC_LAYOUT_ROUTE`, any other slide keeps the pattern
 drawing. Rules and slot names: [TEMPLATE_SPEC.md](TEMPLATE_SPEC.md#binding-a-kind-to-a-layout).
