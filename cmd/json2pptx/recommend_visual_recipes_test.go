@@ -100,7 +100,7 @@ func TestRecommendVisualRecipesRenderForEveryType(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders one deck per chart / diagram type")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	type entry struct {
 		cat  patterns.VisualCategory
@@ -177,7 +177,7 @@ func TestRecommendVisualRankingIntentGetsHorizontalBars(t *testing.T) {
 	if testing.Short() {
 		return
 	}
-	verdict := renderRecipe(t, semanticTestConfig(t), c)
+	verdict := renderRecipe(t, newTestMC(t), c)
 	if !verdict.Success {
 		t.Fatalf("ranked bar recipe did not render: %q %+v", verdict.Error, verdict.Diagnostics)
 	}
@@ -214,7 +214,7 @@ func assertDeckHasVisual(t *testing.T, pptxPath string) {
 // default-profile journey: recommend_visual for a gantt / venn / pestel intent
 // ranks the diagram and hands back a runnable spec for it.
 func TestRecommendVisualDiagramIntentsReachRunnableSpec(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	for intent, want := range map[string]string{
 		"Show implementation tasks with start and end dates, overlapping workstreams and dependencies in a project schedule.": "gantt",
 		"Venn diagram of the overlap between customer need and product strengths":                                             "venn",
