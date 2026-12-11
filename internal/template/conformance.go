@@ -312,6 +312,16 @@ func checkMandatoryLayouts(layouts []types.LayoutMetadata) []ConformanceCheck {
 		}
 
 		if !found {
+			if synthesizableRoles[ml.Role] && canSynthesizeFrom(layouts) {
+				checks = append(checks, ConformanceCheck{
+					Category: "layout",
+					Check:    fmt.Sprintf("Mandatory layout: %s", ml.Role),
+					Status:   ConformanceStatusWarn,
+					Detail: fmt.Sprintf("No native layout matching names %v or tags %v; generation synthesizes it from the best content layout "+
+						"(finding layout_synthesized), so it carries no designer styling. Author a native layout to control its look", ml.Names, ml.Tags),
+				})
+				continue
+			}
 			checks = append(checks, ConformanceCheck{
 				Category: "layout",
 				Check:    fmt.Sprintf("Mandatory layout: %s", ml.Role),
@@ -332,6 +342,28 @@ func checkMandatoryLayouts(layouts []types.LayoutMetadata) []ConformanceCheck {
 	}
 
 	return checks
+}
+
+// synthesizableRoles are the mandatory roles SynthesizeIfNeeded builds when a
+// template lacks them (requiredCapabilities: blank-title, two-column).
+var synthesizableRoles = map[string]bool{
+	CanonicalRoleBlankTitle: true,
+	CanonicalRoleTwoContent: true,
+}
+
+// canSynthesizeFrom mirrors SynthesizeIfNeeded's precondition: a content layout
+// with a body placeholder and a title placeholder to derive the layout from.
+func canSynthesizeFrom(layouts []types.LayoutMetadata) bool {
+	idx := findBestContentLayoutIndex(layouts)
+	if idx < 0 {
+		return false
+	}
+	for _, ph := range layouts[idx].Placeholders {
+		if ph.Type == types.PlaceholderTitle {
+			return true
+		}
+	}
+	return false
 }
 
 // unresolvableRoleDetail explains why generation cannot resolve layoutID for a
