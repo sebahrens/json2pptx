@@ -309,8 +309,8 @@ func tsMeasure(ctx ExpandContext, v *TextSidebarValues, ovr *TextSidebarOverride
 // PostExpandWarnings reports a main column or sidebar message that does not
 // fit even at the smallest type step.
 func (t *textSidebar) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*TextSidebarValues)
-	if !ok || v == nil {
+	v := asPtr[TextSidebarValues](values)
+	if v == nil {
 		return nil
 	}
 	ovr := overridesOrZero[TextSidebarOverrides](overrides)

@@ -78,8 +78,8 @@ func beforeAfterCompactBodyLineBudget(before, after string) int {
 }
 
 func (b *beforeAfterCompact) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*BeforeAfterValues)
-	if !ok || v == nil {
+	v := asPtr[BeforeAfterValues](values)
+	if v == nil {
 		return nil
 	}
 	budget := beforeAfterCompactBodyLineBudget(v.Before.Header, v.After.Header)

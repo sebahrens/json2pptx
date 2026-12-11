@@ -253,13 +253,6 @@ type sshLayout struct {
 	nodeR      float64
 }
 
-func sshOverrides(overrides any) *StateShiftHubOverrides {
-	if o, ok := overrides.(*StateShiftHubOverrides); ok && o != nil {
-		return o
-	}
-	return &StateShiftHubOverrides{}
-}
-
 func (v *StateShiftHubValues) hasHeaders() bool {
 	return strings.TrimSpace(v.LeftHeader) != "" || strings.TrimSpace(v.RightHeader) != ""
 }
@@ -508,7 +501,7 @@ func (s *stateShiftHub) PostExpandWarnings(ctx ExpandContext, values, overrides 
 	if !ok || v == nil || len(v.Pairs) == 0 {
 		return nil
 	}
-	lay := sshMeasure(ctx, v, sshOverrides(overrides))
+	lay := sshMeasure(ctx, v, overridesOrZero[StateShiftHubOverrides](overrides))
 	var warnings []string
 	for i, p := range v.Pairs {
 		bt, at := sshTitles(p)
@@ -557,9 +550,9 @@ type sshPlacement struct {
 }
 
 func (s *stateShiftHub) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*StateShiftHubValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("state-shift-hub: values must be *StateShiftHubValues, got %T", values)
+	v, err := valuesAs[StateShiftHubValues]("state-shift-hub", values)
+	if err != nil {
+		return nil, err
 	}
 	if err := overridesTypeError[StateShiftHubOverrides]("state-shift-hub", overrides); err != nil {
 		return nil, err
@@ -567,7 +560,7 @@ func (s *stateShiftHub) Expand(ctx ExpandContext, values, overrides any, _ map[i
 	if len(v.Pairs) == 0 {
 		return nil, fmt.Errorf("state-shift-hub: at least one pair is required")
 	}
-	ovr := sshOverrides(overrides)
+	ovr := overridesOrZero[StateShiftHubOverrides](overrides)
 	lay := sshMeasure(ctx, v, ovr)
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

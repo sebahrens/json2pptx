@@ -205,7 +205,7 @@ func (d *dualOrgLadder) PostExpandWarnings(_ ExpandContext, values, overrides an
 	if !ok || v == nil || len(v.Rows) < dualOrgLadderMaxRows {
 		return nil
 	}
-	ovr, _ := overrides.(*DualOrgLadderOverrides)
+	ovr := asPtr[DualOrgLadderOverrides](overrides)
 	var warnings []string
 	if dualOrgStyle(ovr) == "open" {
 		// Measured on every shipped template (go-slide-creator-kyvk5): four
@@ -296,7 +296,7 @@ func (d *dualOrgLadder) Validate(values, overrides any, cellOverrides map[int]an
 
 	checkItemRange(&errs, name, "rows", len(v.Rows), dualOrgLadderMinRows, dualOrgLadderMaxRows, "(hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)", "(hint: split the team across two slides — each slide supports up to 4 paired rows)")
 
-	if ovr, ok := overrides.(*DualOrgLadderOverrides); ok && ovr != nil && ovr.Style != "" && !slices.Contains(dualOrgStyles, ovr.Style) {
+	if ovr := asPtr[DualOrgLadderOverrides](overrides); ovr != nil && ovr.Style != "" && !slices.Contains(dualOrgStyles, ovr.Style) {
 		errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, dualOrgStyles))
 	}
 	errs = append(errs, singleHighlightErrors(name, "pair", "pairs", len(v.Rows),

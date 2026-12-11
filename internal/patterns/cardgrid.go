@@ -165,8 +165,8 @@ func cardGridHeaderHeight(font string, textW, headerSize float64, style, header 
 // that renders at a few points; this says how much the shape actually holds
 // (go-slide-creator-0g6p).
 func (c *cardGrid) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*CardGridValues)
-	if !ok || v == nil {
+	v := asPtr[CardGridValues](values)
+	if v == nil {
 		return nil
 	}
 	o := overridesOrZero[CardGridOverrides](overrides)
@@ -493,7 +493,7 @@ func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) er
 
 	// Per-cell validation
 	style := ""
-	if ovr, ok := overrides.(*CardGridOverrides); ok && ovr != nil {
+	if ovr := asPtr[CardGridOverrides](overrides); ovr != nil {
 		style = ovr.Style
 	}
 	for i, cell := range vals.Cells {

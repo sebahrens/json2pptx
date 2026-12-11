@@ -127,13 +127,13 @@ func timelineBodyBudget(style string, stops, labelChars int) int {
 }
 
 func (th *timelineHorizontal) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*TimelineHorizontalValues)
-	if !ok || v == nil {
+	v := asPtr[TimelineHorizontalValues](values)
+	if v == nil {
 		return nil
 	}
 	style := "dots"
 	var ovr *TimelineHorizontalOverrides
-	if o, ok := overrides.(*TimelineHorizontalOverrides); ok && o != nil {
+	if o := asPtr[TimelineHorizontalOverrides](overrides); o != nil {
 		ovr = o
 		if o.Style != "" {
 			style = o.Style
@@ -297,8 +297,8 @@ func (th *timelineHorizontal) Schema() *Schema {
 }
 
 func (th *timelineHorizontal) Validate(values, overrides any, cellOverrides map[int]any) error {
-	stops, ok := values.(*TimelineHorizontalValues)
-	if !ok || stops == nil {
+	stops := asPtr[TimelineHorizontalValues](values)
+	if stops == nil {
 		return fmt.Errorf("timeline-horizontal: values must be []TimelineStop, got %T", values)
 	}
 

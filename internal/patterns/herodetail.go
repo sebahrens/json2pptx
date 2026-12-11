@@ -153,8 +153,8 @@ func heroDetailBodyBudget(details, titleChars int, icon bool) int {
 const heroDetailContextBudget = 40
 
 func (hd *heroDetail) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*HeroDetailValues)
-	if !ok || v == nil {
+	v := asPtr[HeroDetailValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string

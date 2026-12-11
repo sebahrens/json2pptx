@@ -96,8 +96,8 @@ func (a *agenda) NewOverrides() any    { return &AgendaOverrides{} }
 func (a *agenda) NewCellOverride() any { return &AgendaCellOverride{} }
 
 func (a *agenda) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*AgendaValues)
-	if !ok || v == nil {
+	v := asPtr[AgendaValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string

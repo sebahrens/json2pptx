@@ -266,13 +266,6 @@ func (l crLayout) halfChord(k, m int, y float64) float64 {
 	return math.Sqrt(math.Max(r*r-dy*dy, 0))
 }
 
-func crOverrides(overrides any) *ConcentricRingsOverrides {
-	if o, ok := overrides.(*ConcentricRingsOverrides); ok && o != nil {
-		return o
-	}
-	return &ConcentricRingsOverrides{}
-}
-
 // crMeasure sizes the ring square and the ladder. The square takes the height
 // of the content area (less in a narrow cell, where the ladder keeps
 // crLadderMinPt), and a ladder row is as tall as a ring's crest. When a row
@@ -375,7 +368,7 @@ func (p *concentricRings) PostExpandWarnings(ctx ExpandContext, values, override
 	if !ok || v == nil || len(v.Layers) == 0 {
 		return nil
 	}
-	lay := crMeasure(ctx, v, crOverrides(overrides))
+	lay := crMeasure(ctx, v, overridesOrZero[ConcentricRingsOverrides](overrides))
 	if lay.fits() {
 		return nil
 	}
@@ -411,9 +404,9 @@ func crDescBudget(ctx ExpandContext, l ConcentricRingsLayer, lay crLayout) int {
 // ---------------------------------------------------------------------------
 
 func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*ConcentricRingsValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("concentric-rings: values must be *ConcentricRingsValues, got %T", values)
+	v, err := valuesAs[ConcentricRingsValues]("concentric-rings", values)
+	if err != nil {
+		return nil, err
 	}
 	if overrides != nil {
 		if _, ok := overrides.(*ConcentricRingsOverrides); !ok {
@@ -424,7 +417,7 @@ func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellO
 	if m == 0 {
 		return nil, fmt.Errorf("concentric-rings: at least one layer is required")
 	}
-	ovr := crOverrides(overrides)
+	ovr := overridesOrZero[ConcentricRingsOverrides](overrides)
 	lay := crMeasure(ctx, v, ovr)
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

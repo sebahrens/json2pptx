@@ -186,8 +186,8 @@ func (jm *journeyMaturity) Validate(values, overrides any, cellOverrides map[int
 // one stage is flagged as current, since the visual marker only makes sense for
 // a single present state.
 func (jm *journeyMaturity) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	vals, ok := values.(*JourneyMaturityValues)
-	if !ok || vals == nil {
+	vals := asPtr[JourneyMaturityValues](values)
+	if vals == nil {
 		return nil
 	}
 	var warnings []string

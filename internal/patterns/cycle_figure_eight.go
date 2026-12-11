@@ -232,13 +232,6 @@ func (p *cycleFigureEight) Schema() *Schema {
 	}, []string{"values"}).AsRoot().WithDescription("Figure-eight loop of 4-8 phases on two coupled lobes; needs a content area at least 580pt wide")
 }
 
-func cfeOverrides(overrides any) *CycleFigureEightOverrides {
-	if o, ok := overrides.(*CycleFigureEightOverrides); ok && o != nil {
-		return o
-	}
-	return &CycleFigureEightOverrides{}
-}
-
 func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[CycleFigureEightValues]("cycle-figure-eight", values)
 	if err != nil {
@@ -546,7 +539,7 @@ func (p *cycleFigureEight) PostExpandWarnings(ctx ExpandContext, values, overrid
 	if !ok || v == nil || len(v.Phases) < cfeMinPhases || len(v.Phases) > cfeMaxPhases {
 		return nil
 	}
-	lay, err := cfeMeasure(ctx, v, cfeOverrides(overrides))
+	lay, err := cfeMeasure(ctx, v, overridesOrZero[CycleFigureEightOverrides](overrides))
 	if err != nil {
 		return nil
 	}
@@ -585,9 +578,9 @@ func (p *cycleFigureEight) PostExpandWarnings(ctx ExpandContext, values, overrid
 // ---------------------------------------------------------------------------
 
 func (p *cycleFigureEight) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*CycleFigureEightValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("cycle-figure-eight: values must be *CycleFigureEightValues, got %T", values)
+	v, err := valuesAs[CycleFigureEightValues]("cycle-figure-eight", values)
+	if err != nil {
+		return nil, err
 	}
 	if err := overridesTypeError[CycleFigureEightOverrides]("cycle-figure-eight", overrides); err != nil {
 		return nil, err
@@ -599,7 +592,7 @@ func (p *cycleFigureEight) Expand(ctx ExpandContext, values, overrides any, _ ma
 	if lo, hi := cfeLeftRange(n); v.LeftCount != 0 && (v.LeftCount < lo || v.LeftCount > hi) {
 		return nil, fmt.Errorf("cycle-figure-eight: left_count %d with %d phases; each lobe holds %d-%d", v.LeftCount, n, cfeMinLobe, cfeMaxLobe)
 	}
-	ovr := cfeOverrides(overrides)
+	ovr := overridesOrZero[CycleFigureEightOverrides](overrides)
 	lay, err := cfeMeasure(ctx, v, ovr)
 	if err != nil {
 		return nil, err

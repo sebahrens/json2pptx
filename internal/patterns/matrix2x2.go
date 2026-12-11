@@ -214,8 +214,8 @@ func matrixBodyRunBudget(header string, headerRun int) int {
 }
 
 func (m *matrix2x2) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*Matrix2x2Values)
-	if !ok || v == nil {
+	v := asPtr[Matrix2x2Values](values)
+	if v == nil {
 		return nil
 	}
 	warnings := matrixRunBudgetWarnings(v)
@@ -396,7 +396,7 @@ func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) e
 	errs = append(errs, singleHighlightErrors(name, "quadrant", "quadrants", len(quads),
 		func(i int) bool { return quads[i].q.Highlight },
 		func(i int) string { return quads[i].name + ".highlight" })...)
-	if ovr, ok := overrides.(*Matrix2x2Overrides); ok && ovr != nil && ovr.Style != "" && !slices.Contains(matrix2x2Styles, ovr.Style) {
+	if ovr := asPtr[Matrix2x2Overrides](overrides); ovr != nil && ovr.Style != "" && !slices.Contains(matrix2x2Styles, ovr.Style) {
 		errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, matrix2x2Styles))
 	}
 

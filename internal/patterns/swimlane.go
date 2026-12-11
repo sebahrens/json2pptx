@@ -167,8 +167,8 @@ func swimlaneSharedColumn(lanes []SwimlaneLane) (col, count int, shared bool) {
 }
 
 func (s *swimlane) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*SwimlaneValues)
-	if !ok || v == nil {
+	v := asPtr[SwimlaneValues](values)
+	if v == nil {
 		return nil
 	}
 	steps := 0
@@ -270,7 +270,7 @@ func (s *swimlane) Validate(values, overrides any, cellOverrides map[int]any) er
 
 	errs = append(errs, validateSwimlaneFlow(name, vals)...)
 	errs = append(errs, validateSwimlaneHighlight(name, vals)...)
-	if ovr, ok := overrides.(*SwimlaneOverrides); ok && ovr != nil && ovr.Style != "" && !slices.Contains(swimlaneStyles, ovr.Style) {
+	if ovr := asPtr[SwimlaneOverrides](overrides); ovr != nil && ovr.Style != "" && !slices.Contains(swimlaneStyles, ovr.Style) {
 		errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, swimlaneStyles))
 	}
 

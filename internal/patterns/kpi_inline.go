@@ -110,8 +110,8 @@ func kpiInlineCaptionBudget(cells, _, subChars int, icon bool) int {
 }
 
 func (k *kpiInline) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*KPINupValues)
-	if !ok || v == nil {
+	v := asPtr[KPINupValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string
@@ -142,14 +142,14 @@ func (k *kpiInline) Schema() *Schema {
 
 func (k *kpiInline) Validate(values, overrides any, cellOverrides map[int]any) error {
 	const name = "kpi-inline"
-	cells, ok := values.(*KPINupValues)
-	if !ok || cells == nil {
+	cells := asPtr[KPINupValues](values)
+	if cells == nil {
 		return fmt.Errorf("%s: values must be []KPICell, got %T", name, values)
 	}
 
 	var errs []error
 
-	if ovr, ok := overrides.(*KPIInlineOverrides); ok && ovr != nil {
+	if ovr := asPtr[KPIInlineOverrides](overrides); ovr != nil {
 		if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
 			errs = append(errs, err)
 		}

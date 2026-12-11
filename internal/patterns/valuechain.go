@@ -754,8 +754,8 @@ func resolveValueChainHighlight(ctx ExpandContext, authored, baseAccent string) 
 // asked for that colour — but nothing else would say that the slide's one
 // semantic signal is invisible.
 func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ValueChainValues)
-	if !ok || v == nil {
+	v := asPtr[ValueChainValues](values)
+	if v == nil {
 		return nil
 	}
 	var out []string
@@ -817,7 +817,7 @@ func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	// Measured against the fill the steps are drawn in: the tint of the
 	// accent the overrides resolve to.
 	baseAccent := ctx.DefaultAccent()
-	if ovr, isOvr := overrides.(*ValueChainOverrides); isOvr && ovr != nil {
+	if ovr := asPtr[ValueChainOverrides](overrides); ovr != nil {
 		baseAccent = ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	}
 	ratio, ok := fillContrast(ctx, valueChainStepTone(ctx, baseAccent), fillTone{Color: v.HighlightColor})

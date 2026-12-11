@@ -527,8 +527,8 @@ func layoutProcessGrid2Row(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr *
 // content area known it also reports tracks whose written fit does not fit
 // the height the header and outcome rows leave (go-slide-creator-n1muf).
 func (p *processGrid2Row) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	vals, ok := values.(*ProcessGrid2RowValues)
-	if !ok || vals == nil {
+	vals := asPtr[ProcessGrid2RowValues](values)
+	if vals == nil {
 		return nil
 	}
 	ovr := overridesOrZero[ProcessGrid2RowOverrides](overrides)

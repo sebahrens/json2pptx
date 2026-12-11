@@ -228,13 +228,6 @@ func (p *radialHub) Schema() *Schema {
 	}).WithDescription("Central hub circle with 4-8 spokes to labelled satellites (hub-and-spoke, no sequence)")
 }
 
-func rhOverrides(overrides any) *RadialHubOverrides {
-	if o, ok := overrides.(*RadialHubOverrides); ok && o != nil {
-		return o
-	}
-	return &RadialHubOverrides{}
-}
-
 func (p *radialHub) Validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[RadialHubValues]("radial-hub", values)
 	if err != nil {
@@ -242,7 +235,7 @@ func (p *radialHub) Validate(values, overrides any, cellOverrides map[int]any) e
 	}
 	var errs []error
 	checkOverridesType[RadialHubOverrides](&errs, "radial-hub", overrides)
-	ovr := rhOverrides(overrides)
+	ovr := overridesOrZero[RadialHubOverrides](overrides)
 
 	checkText(&errs, rhName, "center.label", v.Center.Label, rhHubLabelMax, textRequiredTrimmed)
 	checkText(&errs, rhName, "center.sublabel", v.Center.Sublabel, rhHubSublabelMax, textOptional)
@@ -753,7 +746,7 @@ func (p *radialHub) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	if !ok || v == nil || len(v.Spokes) < rhMinSpokes || len(v.Spokes) > rhMaxSpokes {
 		return nil
 	}
-	lay, err := rhMeasure(ctx, v, rhOverrides(overrides))
+	lay, err := rhMeasure(ctx, v, overridesOrZero[RadialHubOverrides](overrides))
 	if err != nil {
 		return nil
 	}
@@ -793,9 +786,9 @@ func rhDescriptionBudget(lay rhLayout, it rhItem) int {
 // ---------------------------------------------------------------------------
 
 func (p *radialHub) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*RadialHubValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("radial-hub: values must be *RadialHubValues, got %T", values)
+	v, err := valuesAs[RadialHubValues]("radial-hub", values)
+	if err != nil {
+		return nil, err
 	}
 	if err := overridesTypeError[RadialHubOverrides]("radial-hub", overrides); err != nil {
 		return nil, err
@@ -803,7 +796,7 @@ func (p *radialHub) Expand(ctx ExpandContext, values, overrides any, _ map[int]a
 	if len(v.Spokes) < rhMinSpokes || len(v.Spokes) > rhMaxSpokes {
 		return nil, fmt.Errorf("radial-hub: %d spokes; the hub takes %d-%d", len(v.Spokes), rhMinSpokes, rhMaxSpokes)
 	}
-	ovr := rhOverrides(overrides)
+	ovr := overridesOrZero[RadialHubOverrides](overrides)
 	lay, err := rhMeasure(ctx, v, ovr)
 	if err != nil {
 		return nil, err

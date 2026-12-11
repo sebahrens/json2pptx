@@ -185,8 +185,8 @@ func stylishPanelBodyBudget(panels, longestTitle, bullets int) int {
 }
 
 func (sp *stylishPanels) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*StylishPanelsValues)
-	if !ok || v == nil {
+	v := asPtr[StylishPanelsValues](values)
+	if v == nil {
 		return nil
 	}
 	warnings := stylishPanelsBudgetWarnings(v)
@@ -270,8 +270,8 @@ func (sp *stylishPanels) Schema() *Schema {
 }
 
 func (sp *stylishPanels) Validate(values, overrides any, cellOverrides map[int]any) error {
-	items, ok := values.(*StylishPanelsValues)
-	if !ok || items == nil {
+	items := asPtr[StylishPanelsValues](values)
+	if items == nil {
 		return fmt.Errorf("stylish-panels: values must be []StylishPanelsItem, got %T", values)
 	}
 

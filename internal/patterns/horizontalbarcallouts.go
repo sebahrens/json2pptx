@@ -108,8 +108,8 @@ func hbcReadableLabelBudget(bars int) int {
 }
 
 func (h *horizontalBarCallouts) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*HorizontalBarCalloutsValues)
-	if !ok || v == nil {
+	v := asPtr[HorizontalBarCalloutsValues](values)
+	if v == nil {
 		return nil
 	}
 	budget := hbcReadableCalloutBudget(len(v.Bars))

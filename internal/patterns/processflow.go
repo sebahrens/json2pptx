@@ -188,11 +188,11 @@ func processFlowLabelBudget(steps int, pointed bool) (wordLike, unbroken int) {
 }
 
 func (p *processFlow) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ProcessFlowValues)
-	if !ok || v == nil {
+	v := asPtr[ProcessFlowValues](values)
+	if v == nil {
 		return nil
 	}
-	ovr, _ := overrides.(*ProcessFlowOverrides)
+	ovr := asPtr[ProcessFlowOverrides](overrides)
 	lay := processFlowLayoutFor(v.Steps, ovr)
 	var warnings []string
 	for i, step := range v.Steps {
@@ -252,7 +252,7 @@ func (p *processFlow) Validate(values, overrides any, cellOverrides map[int]any)
 
 	// Validate cell_accent_mode
 	errs = append(errs, validateProcessFlowStyle(name, vals.Steps, overrides)...)
-	if ovr, ok := overrides.(*ProcessFlowOverrides); ok && ovr != nil {
+	if ovr := asPtr[ProcessFlowOverrides](overrides); ovr != nil {
 		switch {
 		case ovr.Rows < 0 || ovr.Rows > 2:
 			errs = append(errs, errOutOfRange(name, "overrides.rows", 1, 2, ovr.Rows))

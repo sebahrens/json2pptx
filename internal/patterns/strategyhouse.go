@@ -340,7 +340,7 @@ func strategyHouseBulletWarning(v *StrategyHouseValues) string {
 // below its size. It is how a house placed in a region too small for it —
 // a narrow compose or regions cell — is reported instead of clipped.
 func (sh *strategyHouse) heightWarning(ctx ExpandContext, v *StrategyHouseValues, overrides any) string {
-	ovr, _ := overrides.(*StrategyHouseOverrides)
+	ovr := asPtr[StrategyHouseOverrides](overrides)
 	if ovr == nil {
 		ovr = &StrategyHouseOverrides{}
 	}

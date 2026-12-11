@@ -183,8 +183,8 @@ func roadmapPhasedItemBudget(phases, workstreams int) int {
 }
 
 func (r *roadmapPhased) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*RoadmapPhasedValues)
-	if !ok || v == nil {
+	v := asPtr[RoadmapPhasedValues](values)
+	if v == nil {
 		return nil
 	}
 	var barWarnings []string

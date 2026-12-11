@@ -372,17 +372,9 @@ func labeledRowsBodyText(r LabeledRow, bodySize float64) json.RawMessage {
 }
 
 func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*LabeledRowsValues)
-	if !ok || vals == nil {
-		return nil, fmt.Errorf("labeled-rows: values must be *LabeledRowsValues, got %T", values)
-	}
-	ovr := &LabeledRowsOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*LabeledRowsOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("labeled-rows: overrides must be *LabeledRowsOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTypedNonNil[LabeledRowsValues, LabeledRowsOverrides]("labeled-rows", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

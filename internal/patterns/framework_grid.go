@@ -253,7 +253,7 @@ func (p *frameworkGrid) Validate(values, overrides any, cellOverrides map[int]an
 	}
 	var errs []error
 
-	if ovr, ok := overrides.(*FrameworkGridOverrides); ok && ovr != nil {
+	if ovr := asPtr[FrameworkGridOverrides](overrides); ovr != nil {
 		if err := ValidateCellAccentMode(fgName, ovr.CellAccentMode); err != nil {
 			errs = append(errs, err)
 		}
@@ -315,13 +315,6 @@ type fgLayout struct {
 	tallestRow int
 	padPt      float64 // card padding above and below the text
 	rowGapPt   float64 // gap between dimension rows
-}
-
-func fgResolveOverrides(overrides any) *FrameworkGridOverrides {
-	if ovr, ok := overrides.(*FrameworkGridOverrides); ok && ovr != nil {
-		return ovr
-	}
-	return &FrameworkGridOverrides{}
 }
 
 // fgMeasure picks the layout the framework is written with. Rows never go
@@ -511,9 +504,9 @@ func fgTitleInk(ctx ExpandContext, accent string, card fillTone, sizePt float64,
 // ---------------------------------------------------------------------------
 
 func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*FrameworkGridValues)
-	if !ok || vals == nil {
-		return nil, fmt.Errorf("%s: values must be *FrameworkGridValues, got %T", fgName, values)
+	vals, err := valuesAs[FrameworkGridValues](fgName, values)
+	if err != nil {
+		return nil, err
 	}
 	if err := overridesTypeError[FrameworkGridOverrides](fgName, overrides); err != nil {
 		return nil, err
@@ -521,7 +514,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 	if len(vals.Rows) == 0 {
 		return nil, fmt.Errorf("%s: at least one row is required", fgName)
 	}
-	ovr := fgResolveOverrides(overrides)
+	ovr := overridesOrZero[FrameworkGridOverrides](overrides)
 	base := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	l := fgMeasure(ctx, vals, ovr)
 
@@ -736,7 +729,7 @@ func (p *frameworkGrid) PostExpandWarnings(ctx ExpandContext, values, overrides 
 	if !ok || v == nil || len(v.Rows) == 0 {
 		return nil
 	}
-	l := fgMeasure(ctx, v, fgResolveOverrides(overrides))
+	l := fgMeasure(ctx, v, overridesOrZero[FrameworkGridOverrides](overrides))
 	if l.areaHPt <= 0 || l.neededHPt <= l.areaHPt {
 		return nil
 	}

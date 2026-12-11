@@ -241,7 +241,7 @@ func (p *capabilityHeatmap) Validate(values, overrides any, cellOverrides map[in
 	}
 	var errs []error
 
-	if ovr, ok := overrides.(*CapabilityHeatmapOverrides); ok && ovr != nil {
+	if ovr := asPtr[CapabilityHeatmapOverrides](overrides); ovr != nil {
 		errs = append(errs, chmValidateOverrides(ovr)...)
 	}
 
@@ -326,13 +326,6 @@ type chmLayout struct {
 	unfitHeaders []string
 	neededHPt    float64 // height the block needs at content size
 	areaHPt      float64
-}
-
-func chmResolveOverrides(overrides any) *CapabilityHeatmapOverrides {
-	if ovr, ok := overrides.(*CapabilityHeatmapOverrides); ok && ovr != nil {
-		return ovr
-	}
-	return &CapabilityHeatmapOverrides{}
 }
 
 func chmShowLegend(ovr *CapabilityHeatmapOverrides) bool {
@@ -589,14 +582,14 @@ func (t patternTextObj) json() json.RawMessage {
 }
 
 func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*CapabilityHeatmapValues)
-	if !ok || vals == nil {
-		return nil, fmt.Errorf("%s: values must be *CapabilityHeatmapValues, got %T", chmName, values)
+	vals, err := valuesAs[CapabilityHeatmapValues](chmName, values)
+	if err != nil {
+		return nil, err
 	}
 	if err := overridesTypeError[CapabilityHeatmapOverrides](chmName, overrides); err != nil {
 		return nil, err
 	}
-	ovr := chmResolveOverrides(overrides)
+	ovr := overridesOrZero[CapabilityHeatmapOverrides](overrides)
 	n := len(vals.Columns)
 	if n == 0 {
 		return nil, fmt.Errorf("%s: at least one column is required", chmName)
@@ -748,7 +741,7 @@ func (p *capabilityHeatmap) PostExpandWarnings(ctx ExpandContext, values, overri
 	if !ok || v == nil || len(v.Columns) == 0 {
 		return nil
 	}
-	ovr := chmResolveOverrides(overrides)
+	ovr := overridesOrZero[CapabilityHeatmapOverrides](overrides)
 	l := chmMeasure(ctx, v, ovr)
 	var out []string
 	if len(l.unfitHeaders) > 0 {

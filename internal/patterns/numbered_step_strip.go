@@ -284,8 +284,8 @@ func validateNumberedStep(name, style string, i int, step NumberedStepStripStep)
 // steps, and only the author can fix it — by shortening the word or dropping a
 // step (go-slide-creator-e97v).
 func (n *numberedStepStrip) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	vals, ok := values.(*NumberedStepStripValues)
-	if !ok || vals == nil {
+	vals := asPtr[NumberedStepStripValues](values)
+	if vals == nil {
 		return nil
 	}
 	if vals.Style != numberedStepStripChevron {

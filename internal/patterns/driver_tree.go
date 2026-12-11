@@ -234,8 +234,8 @@ func driverTreeAnnotationBudget(total, span int) int {
 }
 
 func (dt *driverTree) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*DriverTreeValues)
-	if !ok || v == nil {
+	v := asPtr[DriverTreeValues](values)
+	if v == nil {
 		return nil
 	}
 	total, annotated := 0, false

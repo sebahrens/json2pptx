@@ -92,8 +92,8 @@ func (sh *statHero) NewCellOverride() any { return nil }
 const statHeroStackBudget = 120
 
 func (sh *statHero) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*StatHeroValues)
-	if !ok || v == nil {
+	v := asPtr[StatHeroValues](values)
+	if v == nil {
 		return nil
 	}
 	total := runeLen(v.Label) + runeLen(v.Context) + runeLen(v.Source)

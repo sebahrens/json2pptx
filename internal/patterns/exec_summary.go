@@ -170,8 +170,8 @@ func execSummaryBottomLineBudget(points int) int {
 }
 
 func (e *execSummary) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ExecSummaryValues)
-	if !ok || v == nil {
+	v := asPtr[ExecSummaryValues](values)
+	if v == nil {
 		return nil
 	}
 	if len(v.Points) == 0 || ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {

@@ -237,13 +237,6 @@ func (c *cycleNodes) Schema() *Schema {
 	}).WithDescription("Loop of 3-8 numbered circles on a ring joined by curved arrows, labels outside the ring")
 }
 
-func cycleNodesOverrides(overrides any) *CycleNodesOverrides {
-	if o, ok := overrides.(*CycleNodesOverrides); ok && o != nil {
-		return o
-	}
-	return &CycleNodesOverrides{}
-}
-
 func (c *cycleNodes) Validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[CycleNodesValues]("cycle-nodes", values)
 	if err != nil {
@@ -253,7 +246,7 @@ func (c *cycleNodes) Validate(values, overrides any, cellOverrides map[int]any) 
 	var errs []error
 
 	checkOverridesType[CycleNodesOverrides](&errs, "cycle-nodes", overrides)
-	ovr := cycleNodesOverrides(overrides)
+	ovr := overridesOrZero[CycleNodesOverrides](overrides)
 	errs = append(errs, validateCycleNodesOverrides(ovr)...)
 	errs = append(errs, validateCycleNodesSteps(v.Steps, ovr.Labels == cycleNodesLabelsInside)...)
 
@@ -784,7 +777,7 @@ func (c *cycleNodes) PostExpandWarnings(ctx ExpandContext, values, overrides any
 	if !ok || v == nil || len(v.Steps) < ringMinItems || len(v.Steps) > ringMaxItems {
 		return nil
 	}
-	lay, err := cycleNodesMeasure(ctx, v, cycleNodesOverrides(overrides))
+	lay, err := cycleNodesMeasure(ctx, v, overridesOrZero[CycleNodesOverrides](overrides))
 	if err != nil {
 		return nil
 	}
@@ -851,9 +844,9 @@ func (l *cycleNodesLayout) rowWarnings(v *CycleNodesValues) []string {
 // ---------------------------------------------------------------------------
 
 func (c *cycleNodes) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*CycleNodesValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("cycle-nodes: values must be *CycleNodesValues, got %T", values)
+	v, err := valuesAs[CycleNodesValues]("cycle-nodes", values)
+	if err != nil {
+		return nil, err
 	}
 	if err := overridesTypeError[CycleNodesOverrides]("cycle-nodes", overrides); err != nil {
 		return nil, err
@@ -861,7 +854,7 @@ func (c *cycleNodes) Expand(ctx ExpandContext, values, overrides any, _ map[int]
 	if len(v.Steps) < ringMinItems || len(v.Steps) > ringMaxItems {
 		return nil, fmt.Errorf("cycle-nodes: %d steps; the ring holds %d-%d", len(v.Steps), ringMinItems, ringMaxItems)
 	}
-	ovr := cycleNodesOverrides(overrides)
+	ovr := overridesOrZero[CycleNodesOverrides](overrides)
 	lay, err := cycleNodesMeasure(ctx, v, ovr)
 	if err != nil {
 		return nil, err

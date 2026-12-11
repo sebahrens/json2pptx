@@ -146,8 +146,8 @@ func scqaItemBudgets(items int) (single, average int) {
 }
 
 func (s *scqaSummary) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*SCQASummaryValues)
-	if !ok || v == nil {
+	v := asPtr[SCQASummaryValues](values)
+	if v == nil {
 		return nil
 	}
 	warnings := scqaBudgetWarnings(v)

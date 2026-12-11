@@ -148,8 +148,8 @@ func bmcNamedCells(v *BMCCanvasValues) []bmcNamedCell {
 // PostExpandWarnings gives authors a cell-specific copy target. The schema
 // retains the 200-character item maximum because spacious cells can use it.
 func (b *bmcCanvas) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*BMCCanvasValues)
-	if !ok || v == nil {
+	v := asPtr[BMCCanvasValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string

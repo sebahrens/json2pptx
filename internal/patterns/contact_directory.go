@@ -165,8 +165,8 @@ func (c *contactDirectory) NewCellOverride() any { return nil }
 // ImageAssets exposes every headshot so hosts resolve its path / url like a
 // shape_grid image cell.
 func (c *contactDirectory) ImageAssets(values any) []ImageAssetRef {
-	v, ok := values.(*ContactDirectoryValues)
-	if !ok || v == nil {
+	v := asPtr[ContactDirectoryValues](values)
+	if v == nil {
 		return nil
 	}
 	var refs []ImageAssetRef
@@ -618,7 +618,7 @@ func (c *contactDirectory) PostExpandWarnings(ctx ExpandContext, values, overrid
 	if !ok || v == nil || len(v.Groups) == 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*ContactDirectoryOverrides)
+	ovr := asPtr[ContactDirectoryOverrides](overrides)
 	lay := cdMeasure(ctx, v, ovr)
 	var warnings []string
 	w := lay.textW - cdTextInsetLPt - cdTextInsetRPt + 2*sizingInsetLRPt

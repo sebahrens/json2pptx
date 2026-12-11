@@ -93,8 +93,8 @@ func processFlowCompactLabelBudget(steps int, pointed bool) (wordLike, unbroken 
 }
 
 func (p *processFlowCompact) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ProcessFlowValues)
-	if !ok || v == nil {
+	v := asPtr[ProcessFlowValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string
@@ -148,7 +148,7 @@ func (p *processFlowCompact) Validate(values, overrides any, cellOverrides map[i
 
 	errs = append(errs, validateProcessFlowStyle(name, vals.Steps, overrides)...)
 	// The compact flow is one band by definition; rows belongs to process-flow.
-	if ovr, ok := overrides.(*ProcessFlowOverrides); ok && ovr != nil && ovr.Rows != 0 {
+	if ovr := asPtr[ProcessFlowOverrides](overrides); ovr != nil && ovr.Rows != 0 {
 		errs = append(errs, &ValidationError{
 			Pattern: name,
 			Path:    "overrides",

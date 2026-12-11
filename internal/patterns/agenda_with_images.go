@@ -148,8 +148,8 @@ func agendaWithImagesLabelBudget(rows int) int {
 }
 
 func (a *agendaWithImages) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*AgendaWithImagesValues)
-	if !ok || v == nil {
+	v := asPtr[AgendaWithImagesValues](values)
+	if v == nil {
 		return nil
 	}
 	warnings := agendaWithImagesBudgetWarnings(v)
@@ -260,7 +260,7 @@ func (a *agendaWithImages) Validate(values, overrides any, cellOverrides map[int
 		}
 	}
 
-	if ovr, ok := overrides.(*AgendaWithImagesOverrides); ok && ovr != nil {
+	if ovr := asPtr[AgendaWithImagesOverrides](overrides); ovr != nil {
 		if ovr.Style != "" && !slices.Contains(agendaWithImagesStyles, ovr.Style) {
 			errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, agendaWithImagesStyles))
 		}

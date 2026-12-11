@@ -43,14 +43,39 @@ func expandTyped[V, O any](pattern string, values, overrides any) (*V, *O, error
 	if err != nil {
 		return nil, nil, err
 	}
+	o, err := expandOverridesAs[O](pattern, overrides)
+	if err != nil {
+		return nil, nil, err
+	}
+	return v, o, nil
+}
+
+// expandTypedNonNil is expandTyped for patterns whose Expand also rejects a
+// typed-nil values pointer.
+func expandTypedNonNil[V, O any](pattern string, values, overrides any) (*V, *O, error) {
+	v, err := valuesAs[V](pattern, values)
+	if err != nil {
+		return nil, nil, err
+	}
+	o, err := expandOverridesAs[O](pattern, overrides)
+	if err != nil {
+		return nil, nil, err
+	}
+	return v, o, nil
+}
+
+// expandOverridesAs is the Expand shape for overrides: nil yields a zero O, a
+// *O passes through (a typed nil too, as it always did), anything else is an
+// error.
+func expandOverridesAs[O any](pattern string, overrides any) (*O, error) {
 	if overrides == nil {
-		return v, new(O), nil
+		return new(O), nil
 	}
 	o, ok := overrides.(*O)
 	if !ok {
-		return nil, nil, errWrongType[O](pattern, "overrides", overrides)
+		return nil, errWrongType[O](pattern, "overrides", overrides)
 	}
-	return v, o, nil
+	return o, nil
 }
 
 // overridesTypeError reports overrides that are neither nil nor a *O.
@@ -69,6 +94,12 @@ func checkOverridesType[O any](errs *[]error, pattern string, overrides any) {
 	if err := overridesTypeError[O](pattern, overrides); err != nil {
 		*errs = append(*errs, err)
 	}
+}
+
+// asPtr returns x as a *T, or nil when x is another type or a typed nil.
+func asPtr[T any](x any) *T {
+	p, _ := x.(*T)
+	return p
 }
 
 // overridesOrZero returns overrides as a *O, or a zero O when it is nil, a

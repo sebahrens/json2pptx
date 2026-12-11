@@ -267,7 +267,7 @@ func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map
 	checkText(&errs, name, "values.source", v.Source, 120, textOptional)
 
 	errs = append(errs, validateChartInsightsExtras(v)...)
-	if ovr, ok := overrides.(*ChartInsightsSplitOverrides); ok && ovr != nil {
+	if ovr := asPtr[ChartInsightsSplitOverrides](overrides); ovr != nil {
 		if err := validateTakeawayEmphasis(name, ovr.TakeawayEmphasis); err != nil {
 			errs = append(errs, err)
 		}
@@ -292,8 +292,8 @@ func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map
 // pattern. The warning string follows the structured convention used by
 // compose warnings: "<CODE>: <message>".
 func (cis *chartInsightsSplit) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ChartInsightsSplitValues)
-	if !ok || v == nil {
+	v := asPtr[ChartInsightsSplitValues](values)
+	if v == nil {
 		return nil
 	}
 	extras := v.Headline != nil || strings.TrimSpace(v.SoWhat) != ""

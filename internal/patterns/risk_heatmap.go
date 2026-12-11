@@ -277,7 +277,7 @@ func (p *riskHeatmap) Validate(values, overrides any, _ map[int]any) error {
 		return err
 	}
 	var errs []error
-	if ovr, ok := overrides.(*RiskHeatmapOverrides); ok && ovr != nil {
+	if ovr := asPtr[RiskHeatmapOverrides](overrides); ovr != nil {
 		checkNonZeroRange(&errs, rhmName, "overrides.item_size", ovr.ItemSize, rhmMinItemPt, rhmMaxItemPt)
 	}
 
@@ -361,13 +361,6 @@ type rhmLayout struct {
 	legendHPt  float64
 	availPt    float64 // height left for the cell rows
 	unfitNames []string
-}
-
-func rhmResolveOverrides(overrides any) *RiskHeatmapOverrides {
-	if ovr, ok := overrides.(*RiskHeatmapOverrides); ok && ovr != nil {
-		return ovr
-	}
-	return &RiskHeatmapOverrides{}
 }
 
 // rhmTextObj is a paragraphs text object whose top / bottom margins may be
@@ -658,14 +651,14 @@ func rhmAccent(ctx ExpandContext, ovr *RiskHeatmapOverrides) string {
 // ---------------------------------------------------------------------------
 
 func (p *riskHeatmap) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*RiskHeatmapValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("%s: values must be *RiskHeatmapValues, got %T", rhmName, values)
+	v, err := valuesAs[RiskHeatmapValues](rhmName, values)
+	if err != nil {
+		return nil, err
 	}
 	if err := overridesTypeError[RiskHeatmapOverrides](rhmName, overrides); err != nil {
 		return nil, err
 	}
-	ovr := rhmResolveOverrides(overrides)
+	ovr := overridesOrZero[RiskHeatmapOverrides](overrides)
 	accent := rhmAccent(ctx, ovr)
 	l := rhmMeasure(ctx, v, ovr)
 	n := l.size
@@ -784,7 +777,7 @@ func (p *riskHeatmap) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	if !ok || v == nil || len(v.Items) == 0 {
 		return nil
 	}
-	l := rhmMeasure(ctx, v, rhmResolveOverrides(overrides))
+	l := rhmMeasure(ctx, v, overridesOrZero[RiskHeatmapOverrides](overrides))
 	var out []string
 	if len(l.unfitNames) > 0 {
 		out = append(out, fmt.Sprintf(

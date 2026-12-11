@@ -157,8 +157,8 @@ func wbLabelBudget(columns int) int {
 }
 
 func (w *waterfallBridge) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*WaterfallBridgeValues)
-	if !ok || v == nil {
+	v := asPtr[WaterfallBridgeValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string

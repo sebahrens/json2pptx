@@ -115,14 +115,14 @@ func archStackDescriptionBudgets(tiers, _ int) (words, wide int) {
 const archStackRailWideBudget = 26
 
 func (a *archStack) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ArchStackValues)
-	if !ok || v == nil {
+	v := asPtr[ArchStackValues](values)
+	if v == nil {
 		return nil
 	}
 	if archStackHasComponents(v) {
 		// The component layout sizes every band to its content; what can
 		// still be written shrunk is a block's own name.
-		ovr, _ := overrides.(*ArchStackOverrides)
+		ovr := asPtr[ArchStackOverrides](overrides)
 		if ovr == nil {
 			ovr = &ArchStackOverrides{}
 		}

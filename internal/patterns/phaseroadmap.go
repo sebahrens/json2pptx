@@ -209,12 +209,12 @@ func phaseRoadmapNameBudget(phases int) int {
 }
 
 func (pr *phaseRoadmap) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*PhaseRoadmapValues)
-	if !ok || v == nil {
+	v := asPtr[PhaseRoadmapValues](values)
+	if v == nil {
 		return nil
 	}
 	if len(v.Phases) > 0 {
-		ovr, _ := overrides.(*PhaseRoadmapOverrides)
+		ovr := asPtr[PhaseRoadmapOverrides](overrides)
 		if w := phaseRoadmapFitWarnings(newPhaseRoadmapBuild(ctx, v, ovr, nil)); len(w) > 0 {
 			// The height budget is the binding one: it already tells each
 			// field what the area holds, so the per-count budgets below

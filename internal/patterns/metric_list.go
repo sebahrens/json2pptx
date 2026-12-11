@@ -507,17 +507,9 @@ func inkOnFill(ctx ExpandContext, preferred string, tone fillTone, minRatio floa
 }
 
 func (m *metricList) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*MetricListValues)
-	if !ok || vals == nil {
-		return nil, fmt.Errorf("metric-list: values must be *MetricListValues, got %T", values)
-	}
-	ovr := &MetricListOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*MetricListOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("metric-list: overrides must be *MetricListOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTypedNonNil[MetricListValues, MetricListOverrides]("metric-list", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

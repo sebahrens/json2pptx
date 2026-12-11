@@ -169,8 +169,8 @@ func (ir *iconRow) Schema() *Schema {
 }
 
 func (ir *iconRow) Validate(values, overrides any, cellOverrides map[int]any) error {
-	items, ok := values.(*IconRowValues)
-	if !ok || items == nil {
+	items := asPtr[IconRowValues](values)
+	if items == nil {
 		return fmt.Errorf("icon-row: values must be []IconRowItem, got %T", values)
 	}
 

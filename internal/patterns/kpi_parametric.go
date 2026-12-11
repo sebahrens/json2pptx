@@ -114,15 +114,15 @@ func (k *kpiNup) Schema() *Schema {
 
 func (k *kpiNup) Validate(values, overrides any, cellOverrides map[int]any) error {
 	name := k.Name()
-	cells, ok := values.(*KPINupValues)
-	if !ok || cells == nil {
+	cells := asPtr[KPINupValues](values)
+	if cells == nil {
 		return fmt.Errorf("%s: values must be []KPICell, got %T", name, values)
 	}
 
 	// Validate cell_accent_mode and style
 	var accentModeErr error
 	if overrides != nil {
-		if ovr, ok := overrides.(*KPIOverrides); ok && ovr != nil {
+		if ovr := asPtr[KPIOverrides](overrides); ovr != nil {
 			accentModeErr = ValidateCellAccentMode(name, ovr.CellAccentMode)
 			if ovr.Style != "" && !slices.Contains(kpiNupStyles, ovr.Style) {
 				accentModeErr = errors.Join(accentModeErr, errInvalidEnum(name, "overrides.style", ovr.Style, kpiNupStyles))

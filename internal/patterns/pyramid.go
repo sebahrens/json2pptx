@@ -133,7 +133,7 @@ func (p *pyramid) Validate(values, overrides any, cellOverrides map[int]any) err
 	const name = "pyramid"
 	var errs []error
 
-	if ovr, ok := overrides.(*PyramidOverrides); ok && ovr != nil {
+	if ovr := asPtr[PyramidOverrides](overrides); ovr != nil {
 		if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
 			errs = append(errs, err)
 		}

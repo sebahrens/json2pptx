@@ -88,7 +88,7 @@ func processFlowStepSchema(labelDesc string) *Schema {
 // process-flow and process-flow-compact.
 func validateProcessFlowStyle(name string, steps []ProcessFlowStep, overrides any) []error {
 	var errs []error
-	if ovr, ok := overrides.(*ProcessFlowOverrides); ok && ovr != nil {
+	if ovr := asPtr[ProcessFlowOverrides](overrides); ovr != nil {
 		if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
 			errs = append(errs, err)
 		}

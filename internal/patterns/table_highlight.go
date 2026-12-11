@@ -335,8 +335,8 @@ func TableHighlightDetailLimit(options, criteria int) int {
 }
 
 func (p *tableHighlight) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*TableHighlightValues)
-	if !ok || v == nil {
+	v := asPtr[TableHighlightValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string

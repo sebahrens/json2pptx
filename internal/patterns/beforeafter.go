@@ -146,8 +146,8 @@ func (b *beforeAfter) NewCellOverride() any { return &BeforeAfterCellOverride{} 
 // PostExpandWarnings measures the headers and bullets against the template's
 // content area when it is known (go-slide-creator-n1muf).
 func (b *beforeAfter) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*BeforeAfterValues)
-	if !ok || v == nil {
+	v := asPtr[BeforeAfterValues](values)
+	if v == nil {
 		return nil
 	}
 	return beforeAfterAreaWarning(ctx, v, overrides, beforeAfterFullVariant)
@@ -192,9 +192,9 @@ func beforeAfterSchema(v beforeAfterVariant) *Schema {
 
 // beforeAfterValidate checks either variant's values against its limits.
 func beforeAfterValidate(v beforeAfterVariant, values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*BeforeAfterValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("%s: values must be *BeforeAfterValues, got %T", v.name, values)
+	vals, err := valuesAs[BeforeAfterValues](v.name, values)
+	if err != nil {
+		return err
 	}
 
 	name := v.name

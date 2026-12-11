@@ -108,8 +108,8 @@ const (
 // ImageAssets exposes each member's photo so hosts resolve its path / url the
 // way they do for shape_grid image cells (go-slide-creator-hdpq).
 func (t *teamBios) ImageAssets(values any) []ImageAssetRef {
-	v, ok := values.(*TeamBiosValues)
-	if !ok || v == nil {
+	v := asPtr[TeamBiosValues](values)
+	if v == nil {
 		return nil
 	}
 	var refs []ImageAssetRef
@@ -219,8 +219,8 @@ func (t *teamBios) Validate(values, overrides any, cellOverrides map[int]any) er
 
 // PostExpandWarnings reports bios past the measured budget for the card count.
 func (t *teamBios) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*TeamBiosValues)
-	if !ok || v == nil {
+	v := asPtr[TeamBiosValues](values)
+	if v == nil {
 		return nil
 	}
 	warnings := teamBiosBudgetWarnings(v)

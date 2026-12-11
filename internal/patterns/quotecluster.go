@@ -237,7 +237,7 @@ func (q *quoteCluster) Validate(values, overrides any, cellOverrides map[int]any
 	const name = "quote-cluster"
 	var errs []error
 
-	if ovr, ok := overrides.(*QuoteClusterOverrides); ok && ovr != nil && ovr.Style != "" && !slices.Contains(quoteClusterStyles, ovr.Style) {
+	if ovr := asPtr[QuoteClusterOverrides](overrides); ovr != nil && ovr.Style != "" && !slices.Contains(quoteClusterStyles, ovr.Style) {
 		errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, quoteClusterStyles))
 	}
 	errs = append(errs, singleHighlightErrors(name, "quote", "quotes", len(v.Quotes),

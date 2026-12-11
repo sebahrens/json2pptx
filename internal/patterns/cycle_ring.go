@@ -238,13 +238,6 @@ func (p *cycleRing) Schema() *Schema {
 	}, []string{"values"}).AsRoot().WithDescription("Closed ring of 4-8 phase segments with numbered badges and outside labels")
 }
 
-func cycleRingOverrides(overrides any) *CycleRingOverrides {
-	if o, ok := overrides.(*CycleRingOverrides); ok && o != nil {
-		return o
-	}
-	return &CycleRingOverrides{}
-}
-
 func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[CycleRingValues]("cycle-ring", values)
 	if err != nil {
@@ -716,7 +709,7 @@ func (p *cycleRing) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	if !ok || v == nil || len(v.Phases) < cycleRingMinPhases || len(v.Phases) > cycleRingMaxPhases {
 		return nil
 	}
-	lay, err := cycleRingMeasure(ctx, v, cycleRingOverrides(overrides))
+	lay, err := cycleRingMeasure(ctx, v, overridesOrZero[CycleRingOverrides](overrides))
 	if err != nil {
 		return nil
 	}
@@ -760,9 +753,9 @@ func (p *cycleRing) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 // ---------------------------------------------------------------------------
 
 func (p *cycleRing) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*CycleRingValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("cycle-ring: values must be *CycleRingValues, got %T", values)
+	v, err := valuesAs[CycleRingValues]("cycle-ring", values)
+	if err != nil {
+		return nil, err
 	}
 	if err := overridesTypeError[CycleRingOverrides]("cycle-ring", overrides); err != nil {
 		return nil, err
@@ -770,7 +763,7 @@ func (p *cycleRing) Expand(ctx ExpandContext, values, overrides any, _ map[int]a
 	if n := len(v.Phases); n < cycleRingMinPhases || n > cycleRingMaxPhases {
 		return nil, fmt.Errorf("cycle-ring: %d phases; the ring holds %d-%d", n, cycleRingMinPhases, cycleRingMaxPhases)
 	}
-	ovr := cycleRingOverrides(overrides)
+	ovr := overridesOrZero[CycleRingOverrides](overrides)
 	lay, err := cycleRingMeasure(ctx, v, ovr)
 	if err != nil {
 		return nil, err

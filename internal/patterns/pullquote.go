@@ -142,7 +142,7 @@ func (pq *pullQuote) Validate(values, overrides any, cellOverrides map[int]any) 
 	checkText(&errs, name, "values.role", v.Role, 60, textOptional)
 
 	errs = append(errs, validatePatternPhoto(name, "values.image", v.Image, pullQuoteAltMaxChars)...)
-	if ovr, ovrOK := overrides.(*PullQuoteOverrides); ovrOK && ovr != nil {
+	if ovr := asPtr[PullQuoteOverrides](overrides); ovr != nil {
 		errs = append(errs, pullQuoteValidateImageOverrides(ovr)...)
 	}
 

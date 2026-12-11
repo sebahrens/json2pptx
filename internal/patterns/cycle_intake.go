@@ -269,13 +269,6 @@ func (p *cycleIntake) Schema() *Schema {
 	}).WithDescription("1-3 linear intake steps feeding a recurring loop of 3-8 phases")
 }
 
-func cycleIntakeOverrides(overrides any) *CycleIntakeOverrides {
-	if o, ok := overrides.(*CycleIntakeOverrides); ok && o != nil {
-		return o
-	}
-	return &CycleIntakeOverrides{}
-}
-
 func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[CycleIntakeValues]("cycle-intake", values)
 	if err != nil {
@@ -731,7 +724,7 @@ func (p *cycleIntake) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	if !ok || v == nil || !cycleIntakeCountsOK(v) {
 		return nil
 	}
-	lay, err := cycleIntakeMeasure(ctx, v, cycleIntakeOverrides(overrides))
+	lay, err := cycleIntakeMeasure(ctx, v, overridesOrZero[CycleIntakeOverrides](overrides))
 	if err != nil {
 		return nil
 	}
@@ -806,9 +799,9 @@ func cycleIntakeCountsOK(v *CycleIntakeValues) bool {
 // ---------------------------------------------------------------------------
 
 func (p *cycleIntake) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*CycleIntakeValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("cycle-intake: values must be *CycleIntakeValues, got %T", values)
+	v, err := valuesAs[CycleIntakeValues]("cycle-intake", values)
+	if err != nil {
+		return nil, err
 	}
 	if err := overridesTypeError[CycleIntakeOverrides]("cycle-intake", overrides); err != nil {
 		return nil, err
@@ -817,7 +810,7 @@ func (p *cycleIntake) Expand(ctx ExpandContext, values, overrides any, _ map[int
 		return nil, fmt.Errorf("cycle-intake: %d intake steps and %d loop phases; the pattern holds %d-%d and %d-%d",
 			len(v.Intake), len(v.Loop), cycleIntakeMinSteps, cycleIntakeMaxSteps, ringMinItems, ringMaxItems)
 	}
-	ovr := cycleIntakeOverrides(overrides)
+	ovr := overridesOrZero[CycleIntakeOverrides](overrides)
 	lay, err := cycleIntakeMeasure(ctx, v, ovr)
 	if err != nil {
 		return nil, err

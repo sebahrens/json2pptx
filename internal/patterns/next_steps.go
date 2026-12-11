@@ -551,16 +551,9 @@ func nextStepsTextCell(vAlign string, padPt float64, paras ...nextStepsParagraph
 }
 
 func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*NextStepsValues)
-	if !ok || vals == nil {
-		return nil, fmt.Errorf("next-steps: values must be *NextStepsValues, got %T", values)
-	}
-	ovr := &NextStepsOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		if ovr, ovrOk = overrides.(*NextStepsOverrides); !ovrOk {
-			return nil, fmt.Errorf("next-steps: overrides must be *NextStepsOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTypedNonNil[NextStepsValues, NextStepsOverrides]("next-steps", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	lay := layoutNextSteps(ctx, vals, ovr)

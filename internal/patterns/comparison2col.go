@@ -232,14 +232,14 @@ func comparisonBodyBudget(bodyRows int, headers bool) int {
 const comparisonConnectorBudgetPct = 88
 
 func (c *comparison2col) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*Comparison2colValues)
-	if !ok || v == nil {
+	v := asPtr[Comparison2colValues](values)
+	if v == nil {
 		return nil
 	}
 	headers := v.Headers != [2]string{} || v.HeaderLeft != "" || v.HeaderRight != ""
 	budget := comparisonBodyBudget(len(v.Rows), headers)
 	connectors := false
-	if ovr, ok := overrides.(*Comparison2colOverrides); ok && ovr != nil && ovr.Connectors {
+	if ovr := asPtr[Comparison2colOverrides](overrides); ovr != nil && ovr.Connectors {
 		connectors = true
 		budget = budget * comparisonConnectorBudgetPct / 100
 	}
@@ -397,7 +397,7 @@ func comparisonEmphasisErrors(name string, vals *Comparison2colValues, overrides
 	rowPath := func(i int) string { return fmt.Sprintf("rows[%d].highlight", i) }
 	errs := singleHighlightErrors(name, "row", "rows", len(vals.Rows),
 		func(i int) bool { return vals.Rows[i].Highlight }, rowPath)
-	ovr, _ := overrides.(*Comparison2colOverrides)
+	ovr := asPtr[Comparison2colOverrides](overrides)
 	if ovr == nil || ovr.HighlightColumn == "" {
 		return errs
 	}
