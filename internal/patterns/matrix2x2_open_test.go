@@ -20,10 +20,7 @@ func openMatrixValues() *Matrix2x2Values {
 // open quadrants; titles and low / high ends sit in strips along the axes.
 func TestMatrix2x2OpenStyle(t *testing.T) {
 	p := &matrix2x2{}
-	grid, err := p.Expand(testThemeCtx(), openMatrixValues(), &Matrix2x2Overrides{Style: "open"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), openMatrixValues(), &Matrix2x2Overrides{Style: "open"})
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 4 {
 		t.Fatalf("columns = %s, want [y strip, left, axis, right]", grid.Columns)
@@ -93,10 +90,7 @@ func TestMatrix2x2OpenHighlight(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	grid, err := p.Expand(testThemeCtx(), v, &Matrix2x2Overrides{Style: "open"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), v, &Matrix2x2Overrides{Style: "open"})
 	quads := []string{
 		string(grid.Rows[0].Cells[1].Shape.Fill), string(grid.Rows[0].Cells[3].Shape.Fill),
 		string(grid.Rows[2].Cells[0].Shape.Fill), string(grid.Rows[2].Cells[1].Shape.Fill),
