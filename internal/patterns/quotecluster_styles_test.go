@@ -111,10 +111,7 @@ func TestQuoteClusterOpenDefault(t *testing.T) {
 	}
 	// With room to spare the quotes are set a step above the body size under
 	// a 36pt mark.
-	grid, err := p.Expand(testThemeCtx(), validQuoteClusterValues(6), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), validQuoteClusterValues(6), nil)
 	if obj := quoteCellParas(t, quoteOpenRows(t, grid)[0].quotes[0]); obj.Paragraphs[0].Size != sizeQuotePt || obj.Paragraphs[1].Size != scaleSubheadPt {
 		t.Errorf("six short quotes: want a %vpt mark over %vpt quotes, got %+v", sizeQuotePt, scaleSubheadPt, obj.Paragraphs)
 	}
@@ -130,10 +127,7 @@ func TestQuoteClusterHighlightIsTheOnlyAccent(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	grid, err := p.Expand(testThemeCtx(), v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), v, nil)
 	for ri, row := range quoteOpenRows(t, grid) {
 		for ci, cell := range row.quotes {
 			idx := ri*quoteClusterColumns + ci
