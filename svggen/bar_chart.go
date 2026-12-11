@@ -198,14 +198,12 @@ func (bc *BarChart) Draw(data ChartData) error {
 	b.CheckChartCapacity(len(data.Series), len(data.Categories))
 
 	// Compute adaptive x-axis labels without thinning named categories.
-	isNarrow := bc.config.Width < 500
 	prelimPlotW := bc.config.Width - bc.config.MarginLeft - bc.config.MarginRight
-	xLayout := AdaptXLabels(b, data.Categories, prelimPlotW, style.Typography.SizeSmall, isNarrow)
 	// Cap against the actual pre-label plot height, not raw canvas height:
 	// title/footnote/legend reservations make the latter too generous and put
 	// bar labels below their line-chart counterparts on the same canvas.
 	prelimPlotH := ComputeCartesianLayout(bc.config.ChartConfig, style, data.Title, data.Subtitle, data.Footnote, len(data.Series)).PlotArea.H
-	CapXLabelBand(b, &xLayout, prelimPlotH, data.Categories)
+	xLayout := adaptCategoryLabels(b, bc.config.ChartConfig, data.Categories, prelimPlotW, prelimPlotH)
 	axisFontSize := xLayout.FontSize
 	xLabelRotation := xLayout.Rotation
 	labelStep := xLayout.LabelStep

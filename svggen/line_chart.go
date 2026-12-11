@@ -137,14 +137,11 @@ func (lc *LineChart) Draw(data ChartData) error {
 	isTimeSeries := lc.hasTimeSeriesData(data)
 
 	// Adaptive x-axis label layout for categorical data
-	isNarrow := lc.config.Width < 500
 	var xLayout XLabelLayout
 	categories := data.Categories
 
 	if len(data.Categories) > 0 && !isTimeSeries {
-		prelimPlotW := plotArea.W
-		xLayout = AdaptXLabels(b, data.Categories, prelimPlotW, style.Typography.SizeSmall, isNarrow)
-		CapXLabelBand(b, &xLayout, plotArea.H, data.Categories)
+		xLayout = adaptCategoryLabels(b, lc.config.ChartConfig, data.Categories, plotArea.W, plotArea.H)
 		categories = xLayout.Categories
 		if xLayout.ExtraBottomMargin > 0 {
 			plotArea.H -= xLayout.ExtraBottomMargin
