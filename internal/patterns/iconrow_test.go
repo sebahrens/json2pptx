@@ -256,10 +256,7 @@ func TestIconRow(t *testing.T) {
 			{Icon: &IconRef{Name: "trending-up"}, Caption: "Growth"},
 			{Icon: &IconRef{Name: "currency-dollar"}, Caption: "Revenue"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, &IconRowOverrides{Style: "tile"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &IconRowOverrides{Style: "tile"})
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -300,10 +297,7 @@ func TestIconRow(t *testing.T) {
 			{Icon: &IconRef{Name: "target"}, Caption: "Target"},
 			{Icon: &IconRef{Name: "bolt"}, Caption: "Speed"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		if len(grid.Rows[0].Cells) != 5 {
 			t.Fatalf("expected 5 cells, got %d", len(grid.Rows[0].Cells))
 		}
@@ -323,10 +317,7 @@ func TestIconRow(t *testing.T) {
 			{Icon: &IconRef{Name: "currency-dollar"}, Caption: "Revenue"},
 		}
 		ovr := &IconRowOverrides{Accent: "accent3", Style: "tile"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		for i, cell := range grid.Rows[0].Cells {
 			var fill string
 			if err := json.Unmarshal(cell.Shape.Fill, &fill); err != nil {
@@ -370,10 +361,7 @@ func TestIconRow(t *testing.T) {
 			{Icon: &IconRef{Name: "trending-up"}, Caption: "Growth"},
 			{Icon: &IconRef{Name: "currency-dollar"}, Caption: "Revenue"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {
@@ -483,10 +471,7 @@ func TestIconRow_SecondaryChartKeepsTheZone(t *testing.T) {
 		{Icon: &IconRef{Name: "trending-up"}, Caption: "Grow"},
 		{Icon: &IconRef{Name: "shield"}, Caption: "Protect"},
 	}
-	grid, err := p.Expand(ctx, &items, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, &items, nil)
 	if grid.Rows[0].MaxHeight != 0 {
 		t.Errorf("a secondary chart should keep the full zone, got max_height %.0f", grid.Rows[0].MaxHeight)
 	}
