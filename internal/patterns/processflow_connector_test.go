@@ -75,10 +75,7 @@ func TestProcessFlowConnectorHasItsOwnLength(t *testing.T) {
 	for i := range steps {
 		steps[i].Type = "chevron"
 	}
-	grid, err := p.Expand(testThemeCtx(), &ProcessFlowValues{Steps: steps}, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), &ProcessFlowValues{Steps: steps}, nil)
 	if grid.Rows[0].Connector != nil || grid.Gap != processFlowGapPt {
 		t.Errorf("a chevron row has connector %+v and gap %.0fpt, want none and %.0fpt", grid.Rows[0].Connector, grid.Gap, processFlowGapPt)
 	}
@@ -118,10 +115,7 @@ func TestProcessFlowDecisionKeepsItsWordWhole(t *testing.T) {
 		}
 
 		// No decision needs widening: the columns stay the plain count.
-		plain, err := p.Expand(ctx, &ProcessFlowValues{Steps: pfSteps(8)}, ovr, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		plain := mustExpand(t, p, ctx, &ProcessFlowValues{Steps: pfSteps(8)}, ovr)
 		if string(plain.Columns) != "8" {
 			t.Errorf("%s: columns = %s, want 8", name, plain.Columns)
 		}
