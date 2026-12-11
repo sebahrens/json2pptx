@@ -20,9 +20,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"testing"
-	"time"
 
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/visualqa"
 )
 
@@ -122,7 +120,7 @@ func TestSubmitVisualReview_SurvivesSelectedForceRefresh(t *testing.T) {
 	}
 	testutil.RequireRenderTools(t)
 	pptxPath, sha, _ := renderReviewFixture(t)
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(24 * time.Hour)}
+	mc := newTestMC(t)
 
 	first, err := mc.handleRenderDeckThumbnails(context.Background(), makeRequest(map[string]any{"pptx_path": pptxPath, "density": 100, "force": true}))
 	if err != nil {
