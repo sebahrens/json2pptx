@@ -230,7 +230,7 @@ func (gc *GanttChart) Draw(data GanttData) error {
 	// Detect time unit if not specified
 	timeUnit := data.TimeUnit
 	if timeUnit == "" {
-		timeUnit = gc.detectTimeUnit(dateRange)
+		timeUnit = detectTimeUnit(dateRange)
 	}
 	timeUnit = coarsenTimeUnit(gc.builder, dateRange, timeUnit)
 
@@ -365,37 +365,12 @@ func (gc *GanttChart) calculateDateRange(data GanttData) timelineRange {
 	}
 
 	// Add padding (5% on each side)
-	duration := maxDate.Sub(minDate)
-	padding := time.Duration(float64(duration) * 0.05)
-	if padding < 24*time.Hour {
-		padding = 24 * time.Hour
-	}
-
-	minDate = minDate.Add(-padding)
-	maxDate = maxDate.Add(padding)
+	minDate, maxDate = padDateRange(minDate, maxDate)
 
 	return timelineRange{
 		start:    minDate,
 		end:      maxDate,
 		duration: maxDate.Sub(minDate),
-	}
-}
-
-// detectTimeUnit determines the appropriate time unit for the axis.
-func (gc *GanttChart) detectTimeUnit(dateRange timelineRange) string {
-	days := float64(dateRange.duration) / float64(24*time.Hour)
-
-	switch {
-	case days <= 14:
-		return "day"
-	case days <= 60:
-		return "week"
-	case days <= 365:
-		return "month"
-	case days <= 365*3:
-		return "quarter"
-	default:
-		return "year"
 	}
 }
 
@@ -600,23 +575,7 @@ func (r ganttRow) rowLabel() string {
 
 // drawGrid draws vertical grid lines at time intervals.
 func (gc *GanttChart) drawGrid(dateRange timelineRange, timeUnit string, chartArea Rect) {
-	b := gc.builder
-	style := b.StyleGuide()
-
-	// Reuse the timeline's time tick generation logic
-	tc := &TimelineChart{config: TimelineConfig{ChartConfig: gc.config.ChartConfig}}
-	ticks := tc.generateTimeTicks(dateRange, timeUnit)
-
-	b.Push()
-	b.SetStrokeColor(gc.config.GridColor)
-	b.SetStrokeWidth(style.Strokes.WidthThin)
-
-	for _, tick := range ticks {
-		x := dateRange.dateToX(tick, chartArea)
-		b.DrawLine(x, chartArea.Y, x, chartArea.Y+chartArea.H)
-	}
-
-	b.Pop()
+	drawTimeGridLines(gc.builder, dateRange, timeUnit, chartArea, gc.config.GridColor)
 }
 
 // drawTaskBar draws a single task bar.
@@ -1204,9 +1163,7 @@ func (gc *GanttChart) drawTimeAxis(dateRange timelineRange, timeUnit string, axi
 	b := gc.builder
 	style := b.StyleGuide()
 
-	// Reuse the timeline's time tick generation logic
-	tc := &TimelineChart{config: TimelineConfig{ChartConfig: gc.config.ChartConfig}}
-	ticks := tc.generateTimeTicks(dateRange, timeUnit)
+	ticks := generateTimeTicks(dateRange, timeUnit)
 
 	// Draw axis line
 	b.Push()
@@ -1251,7 +1208,7 @@ func (gc *GanttChart) drawTimeAxis(dateRange timelineRange, timeUnit string, axi
 		// Only draw label if this tick passes the thinning filter.
 		// Always show the first and last tick labels.
 		if i == 0 || i == lastIdx || i%labelEvery == 0 {
-			label := tc.formatTickLabel(tick, timeUnit)
+			label := formatTickLabel(tick, timeUnit)
 			b.DrawText(label, x, axisArea.Y+style.Spacing.SM, TextAlignCenter, TextBaselineTop)
 		}
 	}

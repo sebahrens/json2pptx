@@ -483,9 +483,6 @@ func TestTimelineChart_DateRange(t *testing.T) {
 }
 
 func TestTimelineChart_TimeUnitDetection(t *testing.T) {
-	builder := NewSVGBuilder(800, 400)
-	config := DefaultTimelineConfig(800, 400)
-	chart := NewTimelineChart(builder, config)
 
 	tests := []struct {
 		name     string
@@ -508,7 +505,7 @@ func TestTimelineChart_TimeUnitDetection(t *testing.T) {
 				duration: tt.duration,
 			}
 
-			unit := chart.detectTimeUnit(dateRange)
+			unit := detectTimeUnit(dateRange)
 			if unit != tt.expected {
 				t.Errorf("detectTimeUnit() = %v, want %v", unit, tt.expected)
 			}
@@ -517,9 +514,6 @@ func TestTimelineChart_TimeUnitDetection(t *testing.T) {
 }
 
 func TestTimelineChart_TickFormatting(t *testing.T) {
-	builder := NewSVGBuilder(800, 400)
-	config := DefaultTimelineConfig(800, 400)
-	chart := NewTimelineChart(builder, config)
 
 	testDate := time.Date(2024, 6, 15, 0, 0, 0, 0, time.UTC)
 
@@ -536,7 +530,7 @@ func TestTimelineChart_TickFormatting(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.unit, func(t *testing.T) {
-			label := chart.formatTickLabel(testDate, tt.unit)
+			label := formatTickLabel(testDate, tt.unit)
 			if label != tt.expected {
 				t.Errorf("formatTickLabel() = %v, want %v", label, tt.expected)
 			}

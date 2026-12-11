@@ -73,7 +73,7 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 	// Detect time unit if not specified
 	timeUnit := data.TimeUnit
 	if timeUnit == "" {
-		timeUnit = tc.detectTimeUnit(dateRange)
+		timeUnit = detectTimeUnit(dateRange)
 	}
 	timeUnit = coarsenTimeUnit(tc.builder, dateRange, timeUnit)
 

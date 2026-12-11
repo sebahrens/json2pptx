@@ -651,7 +651,6 @@ func TestGanttChart_DateRange(t *testing.T) {
 }
 
 func TestGanttChart_TimeUnitDetection(t *testing.T) {
-	gc := &GanttChart{config: DefaultGanttConfig(900, 500)}
 
 	tests := []struct {
 		name     string
@@ -692,7 +691,7 @@ func TestGanttChart_TimeUnitDetection(t *testing.T) {
 				end:      tt.end,
 				duration: tt.end.Sub(tt.start),
 			}
-			unit := gc.detectTimeUnit(dr)
+			unit := detectTimeUnit(dr)
 			if unit != tt.wantUnit {
 				t.Errorf("detectTimeUnit() = %q, want %q", unit, tt.wantUnit)
 			}

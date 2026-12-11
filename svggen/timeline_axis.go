@@ -8,21 +8,52 @@ import (
 
 // drawTimeGrid draws vertical grid lines at time intervals.
 func (tc *TimelineChart) drawTimeGrid(dateRange timelineRange, timeUnit string, plotArea Rect) {
-	b := tc.builder
-	style := b.StyleGuide()
+	drawTimeGridLines(tc.builder, dateRange, timeUnit, plotArea, tc.config.TimeGridColor)
+}
 
-	ticks := tc.generateTimeTicks(dateRange, timeUnit)
+// drawTimeGridLines draws one vertical grid line per time tick across area.
+// It is shared by the timeline and gantt charts.
+func drawTimeGridLines(b *SVGBuilder, dateRange timelineRange, timeUnit string, area Rect, color Color) {
+	style := b.StyleGuide()
+	ticks := generateTimeTicks(dateRange, timeUnit)
 
 	b.Push()
-	b.SetStrokeColor(tc.config.TimeGridColor)
+	b.SetStrokeColor(color)
 	b.SetStrokeWidth(style.Strokes.WidthThin)
 
 	for _, tick := range ticks {
-		x := dateRange.dateToX(tick, plotArea)
-		b.DrawLine(x, plotArea.Y, x, plotArea.Y+plotArea.H)
+		x := dateRange.dateToX(tick, area)
+		b.DrawLine(x, area.Y, x, area.Y+area.H)
 	}
 
 	b.Pop()
+}
+
+// detectTimeUnit determines the appropriate time unit for the axis.
+func detectTimeUnit(dateRange timelineRange) string {
+	days := float64(dateRange.duration) / float64(24*time.Hour)
+
+	switch {
+	case days <= 14:
+		return "day"
+	case days <= 60:
+		return "week"
+	case days <= 365:
+		return "month"
+	case days <= 365*3:
+		return "quarter"
+	default:
+		return "year"
+	}
+}
+
+// padDateRange widens [minDate, maxDate] by 5% on each side, at least 24h.
+func padDateRange(minDate, maxDate time.Time) (time.Time, time.Time) {
+	padding := time.Duration(float64(maxDate.Sub(minDate)) * 0.05)
+	if padding < 24*time.Hour {
+		padding = 24 * time.Hour
+	}
+	return minDate.Add(-padding), maxDate.Add(padding)
 }
 
 // drawTimeAxis draws the time axis with labels.
@@ -35,7 +66,7 @@ func (tc *TimelineChart) drawTimeAxis(dateRange timelineRange, timeUnit string, 
 	b := tc.builder
 	style := b.StyleGuide()
 
-	ticks := tc.generateTimeTicks(dateRange, timeUnit)
+	ticks := generateTimeTicks(dateRange, timeUnit)
 
 	// Draw axis line
 	b.Push()
@@ -54,7 +85,7 @@ func (tc *TimelineChart) drawTimeAxis(dateRange timelineRange, timeUnit string, 
 		b.SetFontSize(fontSize)
 		var maxLabelW float64
 		for _, tick := range ticks {
-			label := tc.formatTickLabel(tick, timeUnit)
+			label := formatTickLabel(tick, timeUnit)
 			w, _ := b.MeasureText(label)
 			if w > maxLabelW {
 				maxLabelW = w
@@ -139,7 +170,7 @@ func (tc *TimelineChart) drawTimeAxis(dateRange timelineRange, timeUnit string, 
 
 		// Draw label based on computed visibility
 		if showLabel[i] {
-			label := tc.formatTickLabel(tick, timeUnit)
+			label := formatTickLabel(tick, timeUnit)
 			b.DrawText(label, x, axisArea.Y+style.Spacing.SM, TextAlignCenter, TextBaselineTop)
 		}
 	}
@@ -210,7 +241,7 @@ func coarsenTimeUnit(b *SVGBuilder, dateRange timelineRange, timeUnit string) st
 // generateTimeTicks generates tick marks for the time axis.
 // Ticks are limited to the unpadded data range so padding doesn't
 // introduce extra labels beyond the actual data boundaries.
-func (tc *TimelineChart) generateTimeTicks(dateRange timelineRange, timeUnit string) []time.Time {
+func generateTimeTicks(dateRange timelineRange, timeUnit string) []time.Time {
 	var ticks []time.Time
 
 	// Use the unpadded data range for tick boundaries if available
@@ -230,7 +261,7 @@ func (tc *TimelineChart) generateTimeTicks(dateRange timelineRange, timeUnit str
 		}
 	}
 
-	current := tc.roundToTimeUnit(tickStart, timeUnit)
+	current := roundToTimeUnit(tickStart, timeUnit)
 	for current.Before(tickEnd) || current.Equal(tickEnd) {
 		if current.After(tickStart) || current.Equal(tickStart) {
 			ticks = append(ticks, current)
@@ -239,14 +270,14 @@ func (tc *TimelineChart) generateTimeTicks(dateRange timelineRange, timeUnit str
 			current = current.AddDate(yearStride, 0, 0)
 			continue
 		}
-		current = tc.advanceTimeUnit(current, timeUnit)
+		current = advanceTimeUnit(current, timeUnit)
 	}
 
 	return ticks
 }
 
 // roundToTimeUnit rounds a time down to the nearest time unit.
-func (tc *TimelineChart) roundToTimeUnit(t time.Time, timeUnit string) time.Time {
+func roundToTimeUnit(t time.Time, timeUnit string) time.Time {
 	switch timeUnit {
 	case "day":
 		return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location())
@@ -270,7 +301,7 @@ func (tc *TimelineChart) roundToTimeUnit(t time.Time, timeUnit string) time.Time
 }
 
 // advanceTimeUnit advances a time by one time unit.
-func (tc *TimelineChart) advanceTimeUnit(t time.Time, timeUnit string) time.Time {
+func advanceTimeUnit(t time.Time, timeUnit string) time.Time {
 	switch timeUnit {
 	case "day":
 		return t.AddDate(0, 0, 1)
@@ -310,7 +341,7 @@ func tickMatchesTimeUnit(a, b time.Time, timeUnit string) bool {
 }
 
 // formatTickLabel formats a tick mark label.
-func (tc *TimelineChart) formatTickLabel(t time.Time, timeUnit string) string {
+func formatTickLabel(t time.Time, timeUnit string) string {
 	switch timeUnit {
 	case "day":
 		return t.Format("Jan 2")
