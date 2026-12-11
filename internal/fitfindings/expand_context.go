@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -7,7 +7,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// slideExpandContext builds the context a slide's patterns are expanded in:
+// SlideExpandContext builds the context a slide's patterns are expanded in:
 // its slide-level pattern, its compose envelope and the patterns nested in its
 // grid cells. Generation and every read-only pass that predicts generation
 // (validate, the fit report, the contrast preflight, preview) build it here,
@@ -19,7 +19,7 @@ import (
 // metadata nil means "the metadata the theme was parsed with"
 // (types.ThemeInfo.Metadata). zone and bounds are the slide's content zone and
 // content rectangle; both may be zero when the caller has no layouts.
-func slideExpandContext(theme *types.ThemeInfo, metadata *types.TemplateMetadata, zone *shapegrid.ContentZone, bounds patterns.LayoutBounds, slideWidth, slideHeight int64, strategy patterns.AccentStrategy, slideIdx, sectionIdx int) patterns.ExpandContext {
+func SlideExpandContext(theme *types.ThemeInfo, metadata *types.TemplateMetadata, zone *shapegrid.ContentZone, bounds patterns.LayoutBounds, slideWidth, slideHeight int64, strategy patterns.AccentStrategy, slideIdx, sectionIdx int) patterns.ExpandContext {
 	ctx := patterns.ExpandContext{
 		Metadata:       metadata,
 		ContentZone:    zone,
@@ -39,7 +39,7 @@ func slideExpandContext(theme *types.ThemeInfo, metadata *types.TemplateMetadata
 	return ctx
 }
 
-// nestedPatternExpansionCopy returns grid with every cell that authors a
+// NestedPatternExpansionCopy returns grid with every cell that authors a
 // nested pattern — and the grids and rows on the way down to it — replaced by
 // a copy, so expanding those patterns (expandNestedCellPatternsInBounds sets
 // the cell's Grid and clears its Pattern) never rewrites the grid it was
@@ -50,7 +50,7 @@ func slideExpandContext(theme *types.ThemeInfo, metadata *types.TemplateMetadata
 // Generation expands this copy, never the caller's own grid, so a second pass
 // over one parsed input (a preview and then a generate, a retry) renders the
 // same deck as the first (go-slide-creator-8jp05).
-func nestedPatternExpansionCopy(grid *jsonschema.ShapeGridInput) *jsonschema.ShapeGridInput {
+func NestedPatternExpansionCopy(grid *jsonschema.ShapeGridInput) *jsonschema.ShapeGridInput {
 	if !hasNestedCellPattern(grid) {
 		return grid
 	}
@@ -65,7 +65,7 @@ func nestedPatternExpansionCopy(grid *jsonschema.ShapeGridInput) *jsonschema.Sha
 				continue
 			}
 			copied := *cell
-			copied.Grid = nestedPatternExpansionCopy(cell.Grid)
+			copied.Grid = NestedPatternExpansionCopy(cell.Grid)
 			out.Rows[ri].Cells[ci] = &copied
 		}
 	}

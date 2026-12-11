@@ -462,20 +462,6 @@ func nestedPatternCellBounds(grid *jsonschema.ShapeGridInput, ctx patterns.Expan
 	return cellBounds, nil
 }
 
-func hasNestedCellPattern(grid *jsonschema.ShapeGridInput) bool {
-	if grid == nil {
-		return false
-	}
-	for _, row := range grid.Rows {
-		for _, cell := range row.Cells {
-			if cell != nil && (len(cell.Pattern) > 0 || hasNestedCellPattern(cell.Grid)) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 // resolvePatternBounds returns a GridBoundsInput from PatternInput's bounds
 // fields, applying the max_height_pct convenience alias. Returns nil if no
 // bounds override was specified.

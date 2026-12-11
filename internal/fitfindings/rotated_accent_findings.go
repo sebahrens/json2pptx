@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
@@ -9,11 +9,11 @@ import (
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 )
 
-// rotatedAccentDeckPath is where the collapsed ROTATED_ACCENT_UNREADABLE
+// RotatedAccentDeckPath is where the collapsed ROTATED_ACCENT_UNREADABLE
 // finding points: the deck field that caused it, not any one slide.
-const rotatedAccentDeckPath = "/accent_strategy"
+const RotatedAccentDeckPath = "/accent_strategy"
 
-// collapseRotatedAccentFindings folds the per-slide ROTATED_ACCENT_UNREADABLE
+// CollapseRotatedAccentFindings folds the per-slide ROTATED_ACCENT_UNREADABLE
 // findings into one deck-level finding.
 //
 // The reason is a property of the template's palette, not of a slide: every
@@ -22,7 +22,7 @@ const rotatedAccentDeckPath = "/accent_strategy"
 // problems (go-slide-creator-kspkr). The collapsed finding keeps the reason
 // once and lists the affected slides. Order of the remaining findings is
 // preserved.
-func collapseRotatedAccentFindings(findings []patterns.FitFinding) []patterns.FitFinding {
+func CollapseRotatedAccentFindings(findings []patterns.FitFinding) []patterns.FitFinding {
 	first := -1
 	var slides []string
 	seen := map[int]bool{}
@@ -38,11 +38,11 @@ func collapseRotatedAccentFindings(findings []patterns.FitFinding) []patterns.Fi
 			slides = append(slides, strconv.Itoa(si+1))
 		}
 	}
-	if first < 0 || (len(slides) <= 1 && findings[first].Path == rotatedAccentDeckPath) {
+	if first < 0 || (len(slides) <= 1 && findings[first].Path == RotatedAccentDeckPath) {
 		return findings
 	}
 	merged := findings[first]
-	merged.Path = rotatedAccentDeckPath
+	merged.Path = RotatedAccentDeckPath
 	merged.Pattern = ""
 	merged.NextToolCall = nil
 	merged.Message = fmt.Sprintf("accent_strategy \"rotate\" (pattern slides %s): %s",

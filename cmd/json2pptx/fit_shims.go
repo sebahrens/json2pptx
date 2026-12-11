@@ -120,7 +120,6 @@ const subGridInsetEMU = gridgeom.SubGridInsetEMU
 
 var (
 	inferColumnCount          = gridgeom.InferColumnCount
-	imageOnlyGrid             = gridgeom.ImageOnlyGrid
 	extractLayoutDefaults     = gridgeom.ExtractLayoutDefaults
 	gridToContentZone         = gridgeom.GridToContentZone
 	isGridExcludedLayout      = gridgeom.IsGridExcludedLayout
@@ -161,33 +160,30 @@ const patternSourcePrefix = gridgeom.PatternSourcePrefix
 const maxGeomNestingDepth = gridgeom.MaxGeomNestingDepth
 
 var (
-	contentTablePath          = gridgeom.ContentTablePath
-	nestedPeerScope           = gridgeom.NestedPeerScope
-	resolveGridForStructural  = gridgeom.ResolveGridForStructural
-	structuralGrid            = gridgeom.StructuralGrid
-	subGridBounds             = gridgeom.SubGridBounds
-	tablePlaceholderBounds    = gridgeom.TablePlaceholderBounds
-	heroStatementPatterns     = gridgeom.HeroStatementPatterns
-	supportingBandPatterns    = gridgeom.SupportingBandPatterns
-	resolveTableFromContent   = gridgeom.ResolveTableFromContent
-	authoredGridCellPath      = gridgeom.AuthoredGridCellPath
-	defaultFitImageSpecs      = gridgeom.DefaultFitImageSpecs
-	fillDefaultFitImages      = gridgeom.FillDefaultFitImages
-	clipDerivedColumnToChrome = gridgeom.ClipDerivedColumnToChrome
-	cellTextParts             = gridgeom.CellTextParts
-	bandScalesToSquare        = gridgeom.BandScalesToSquare
-	composesSlideBlock        = gridgeom.ComposesSlideBlock
-	convertGridCell           = gridgeom.ConvertGridCell
-	convertGridRows           = gridgeom.ConvertGridRows
-	gridCanvasScale           = gridgeom.GridCanvasScale
-	growsLoneRow              = gridgeom.GrowsLoneRow
-	isLayerOf                 = gridgeom.IsLayerOf
-	resolveColumnsDTO         = gridgeom.ResolveColumnsDTO
-	scalesToBand              = gridgeom.ScalesToBand
-	zoomsSlideBlock           = gridgeom.ZoomsSlideBlock
+	contentTablePath         = gridgeom.ContentTablePath
+	nestedPeerScope          = gridgeom.NestedPeerScope
+	resolveGridForStructural = gridgeom.ResolveGridForStructural
+	structuralGrid           = gridgeom.StructuralGrid
+	subGridBounds            = gridgeom.SubGridBounds
+	tablePlaceholderBounds   = gridgeom.TablePlaceholderBounds
+	heroStatementPatterns    = gridgeom.HeroStatementPatterns
+	supportingBandPatterns   = gridgeom.SupportingBandPatterns
+	resolveTableFromContent  = gridgeom.ResolveTableFromContent
+	authoredGridCellPath     = gridgeom.AuthoredGridCellPath
+	defaultFitImageSpecs     = gridgeom.DefaultFitImageSpecs
+	fillDefaultFitImages     = gridgeom.FillDefaultFitImages
+	cellTextParts            = gridgeom.CellTextParts
+	bandScalesToSquare       = gridgeom.BandScalesToSquare
+	composesSlideBlock       = gridgeom.ComposesSlideBlock
+	convertGridCell          = gridgeom.ConvertGridCell
+	convertGridRows          = gridgeom.ConvertGridRows
+	gridCanvasScale          = gridgeom.GridCanvasScale
+	growsLoneRow             = gridgeom.GrowsLoneRow
+	isLayerOf                = gridgeom.IsLayerOf
+	resolveColumnsDTO        = gridgeom.ResolveColumnsDTO
+	scalesToBand             = gridgeom.ScalesToBand
+	zoomsSlideBlock          = gridgeom.ZoomsSlideBlock
 )
-
-const sparseFlowMaxAvgChars = gridgeom.SparseFlowMaxAvgChars
 
 var (
 	collectLayoutCatalogFindings           = fitfindings.CollectLayoutCatalogFindings
