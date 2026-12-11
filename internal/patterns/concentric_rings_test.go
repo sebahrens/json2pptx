@@ -28,7 +28,7 @@ func crValues(n int) *ConcentricRingsValues {
 // crThemeCtx is a midnight-blue-like theme with the accents the styling
 // tests address, in the given content area (points; 0 = the default area).
 func crThemeCtx(w, h float64) ExpandContext {
-	ctx := panelAuditCtx(w, h)
+	ctx := areaCtx(w, h)
 	ctx.Theme = types.ThemeInfo{Colors: []types.ThemeColor{
 		{Name: "dk1", RGB: "#000000"},
 		{Name: "lt1", RGB: "#FFFFFF"},
@@ -194,7 +194,7 @@ func TestConcentricRings_ExpandLayout(t *testing.T) {
 	for _, area := range panelAuditAreas {
 		for m := crMinLayers; m <= crMaxLayers; m++ {
 			t.Run(fmt.Sprintf("%s/%d", area.name, m), func(t *testing.T) {
-				ctx := panelAuditCtx(area.w, area.h)
+				ctx := areaCtx(area.w, area.h)
 				v := crValues(m)
 				lay := crMeasure(ctx, v, &ConcentricRingsOverrides{})
 				if !lay.fits() {
@@ -360,7 +360,7 @@ func TestConcentricRingsInnerOnTop(t *testing.T) {
 // the base step between the rings gives way so each row holds a label and a
 // one-line description unshrunk.
 func TestConcentricRingsLadderEngagesWhenBandTooThin(t *testing.T) {
-	ctx := panelAuditCtx(687, 294)
+	ctx := areaCtx(687, 294)
 	v := crValues(5)
 	lay := crMeasure(ctx, v, &ConcentricRingsOverrides{})
 	if !lay.fits() {
@@ -386,7 +386,7 @@ func TestConcentricRingsLadderEngagesWhenBandTooThin(t *testing.T) {
 	p := &concentricRings{}
 	for _, area := range panelAuditAreas {
 		for m := crMinLayers; m <= crMaxLayers; m++ {
-			if bad := panelAuditFloorViolations(t, p, panelAuditCtx(area.w, area.h), crValues(m), nil, true); len(bad) > 0 {
+			if bad := panelAuditFloorViolations(t, p, areaCtx(area.w, area.h), crValues(m), nil, true); len(bad) > 0 {
 				t.Errorf("%s m=%d: text written shrunk: %v", area.name, m, bad)
 			}
 		}
@@ -617,7 +617,7 @@ func TestConcentricRingsInkMeasuredPerTint(t *testing.T) {
 func TestConcentricRings_NarrowCell(t *testing.T) {
 	p := &concentricRings{}
 	for _, area := range []struct{ w, h float64 }{{336, 286}, {440, 352}, {330, 140}} {
-		ctx := panelAuditCtx(area.w, area.h)
+		ctx := areaCtx(area.w, area.h)
 		for m := crMinLayers; m <= crMaxLayers; m++ {
 			v := crValues(m)
 			for i := range v.Layers {
@@ -644,12 +644,12 @@ func TestConcentricRings_PostExpandWarnings(t *testing.T) {
 	p := &concentricRings{}
 	for _, area := range panelAuditAreas {
 		for m := crMinLayers; m <= crMaxLayers; m++ {
-			if got := p.PostExpandWarnings(panelAuditCtx(area.w, area.h), crValues(m), nil); len(got) != 0 {
+			if got := p.PostExpandWarnings(areaCtx(area.w, area.h), crValues(m), nil); len(got) != 0 {
 				t.Errorf("%s m=%d: short copy should not warn: %v", area.name, m, got)
 			}
 		}
 	}
-	ctx := panelAuditCtx(687, 294)
+	ctx := areaCtx(687, 294)
 	v := crValues(5)
 	v.Layers[3].Description = auditText(crDescMax) + " and then some more words to run on"
 	got := p.PostExpandWarnings(ctx, v, nil)
@@ -657,7 +657,7 @@ func TestConcentricRings_PostExpandWarnings(t *testing.T) {
 		t.Errorf("want one BODY_TOO_LONG for layers[3].description, got %v", got)
 	}
 	// A label that cannot fit names the label.
-	narrow := panelAuditCtx(300, 130)
+	narrow := areaCtx(300, 130)
 	v = crValues(5)
 	for i := range v.Layers {
 		v.Layers[i].Description = ""
@@ -686,7 +686,7 @@ func TestConcentricRings_CopyBudgets(t *testing.T) {
 			if err := p.Validate(v, nil, nil); err != nil {
 				t.Fatalf("m=%d: %v", m, err)
 			}
-			ctx := panelAuditCtx(area.w, area.h)
+			ctx := areaCtx(area.w, area.h)
 			if got := p.PostExpandWarnings(ctx, v, nil); len(got) != 0 {
 				t.Errorf("%s m=%d: a %d-character description at the documented budget warns: %v", area.name, m, descLen, got)
 			}
