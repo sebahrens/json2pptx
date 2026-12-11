@@ -450,6 +450,36 @@ func TestValidateSlideDesignMode_SingleSlide(t *testing.T) {
 	}
 }
 
+// writePartialDeck writes a midnight-blue deck whose first slide has a raw
+// hex fill (a constrained-mode violation); with two slides the second is a
+// clean title slide.
+func writePartialDeck(t *testing.T, path string, slides int) {
+	t.Helper()
+	deck := map[string]any{
+		"template":        "midnight-blue",
+		"output_filename": "out.pptx",
+		"slides": []any{map[string]any{
+			"layout_id": "title",
+			"shape_grid": map[string]any{"rows": []any{
+				map[string]any{"cells": []any{map[string]any{"shape": map[string]any{"geometry": "rect", "fill": "#FF0000"}}}},
+			}},
+		}},
+	}
+	if slides == 2 {
+		deck["slides"] = append(deck["slides"].([]any), map[string]any{
+			"layout_id": "title",
+			"content":   []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Clean Slide"}},
+		})
+	}
+	data, err := json.Marshal(deck)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatalf("write input: %v", err)
+	}
+}
+
 // TestRunJSONMode_PartialSkipsDesignModeViolations verifies the bug fix:
 // --partial mode should skip slides with constrained-mode violations (raw hex
 // colors / absolute font sizes) and warn, rather than aborting the whole deck.
@@ -459,30 +489,7 @@ func TestRunJSONMode_PartialSkipsDesignModeViolations(t *testing.T) {
 	outputJSON := filepath.Join(tmpDir, "result.json")
 	templatesDir := filepath.Join("..", "..", "templates")
 
-	// Two slides: slide 1 has a raw hex fill (violation), slide 2 is clean.
-	input := `{
-		"template": "midnight-blue",
-		"output_filename": "out.pptx",
-		"slides": [
-			{
-				"layout_id": "title",
-				"shape_grid": {
-					"rows": [
-						{"cells": [{"shape": {"geometry": "rect", "fill": "#FF0000"}}]}
-					]
-				}
-			},
-			{
-				"layout_id": "title",
-				"content": [
-					{"placeholder_id": "title", "type": "text", "text_value": "Clean Slide"}
-				]
-			}
-		]
-	}`
-	if err := os.WriteFile(jsonPath, []byte(input), 0644); err != nil {
-		t.Fatalf("write input: %v", err)
-	}
+	writePartialDeck(t, jsonPath, 2)
 
 	// partial=true: must succeed, skip slide 1, generate slide 2
 	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputJSON, TemplatesDir: templatesDir, OutputDir: tmpDir, StrictFit: "off", Partial: true, OutputValidation: "off"})
@@ -527,29 +534,7 @@ func TestRunJSONMode_PartialDropWarningsSurfacedOnStdout(t *testing.T) {
 
 	// Slide 1 has a raw hex fill (constrained-mode violation -> dropped in partial
 	// mode); slide 2 is clean and renders.
-	input := `{
-		"template": "midnight-blue",
-		"output_filename": "out.pptx",
-		"slides": [
-			{
-				"layout_id": "title",
-				"shape_grid": {
-					"rows": [
-						{"cells": [{"shape": {"geometry": "rect", "fill": "#FF0000"}}]}
-					]
-				}
-			},
-			{
-				"layout_id": "title",
-				"content": [
-					{"placeholder_id": "title", "type": "text", "text_value": "Clean Slide"}
-				]
-			}
-		]
-	}`
-	if err := os.WriteFile(jsonPath, []byte(input), 0644); err != nil {
-		t.Fatalf("write input: %v", err)
-	}
+	writePartialDeck(t, jsonPath, 2)
 
 	// Capture the default logger output (the stdout-summary path logs via slog).
 	var buf bytes.Buffer
@@ -578,23 +563,7 @@ func TestRunJSONMode_NoPartialAbortsOnDesignModeViolation(t *testing.T) {
 	outputJSON := filepath.Join(tmpDir, "result.json")
 	templatesDir := filepath.Join("..", "..", "templates")
 
-	input := `{
-		"template": "midnight-blue",
-		"output_filename": "out.pptx",
-		"slides": [
-			{
-				"layout_id": "title",
-				"shape_grid": {
-					"rows": [
-						{"cells": [{"shape": {"geometry": "rect", "fill": "#FF0000"}}]}
-					]
-				}
-			}
-		]
-	}`
-	if err := os.WriteFile(jsonPath, []byte(input), 0644); err != nil {
-		t.Fatalf("write input: %v", err)
-	}
+	writePartialDeck(t, jsonPath, 1)
 
 	// partial=false: must return error.
 	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputJSON, TemplatesDir: templatesDir, OutputDir: tmpDir, StrictFit: "off", OutputValidation: "off"})

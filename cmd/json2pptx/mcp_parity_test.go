@@ -771,119 +771,87 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 		}
 	})
 
-	t.Run("default warn refuses actual table loss without fit_report", func(t *testing.T) {
-		// Keep the original adverse input: warning mode must not publish
-		// an incomplete deck even when fit_report is absent.
-		longText := strings.Repeat("This is a very long cell that overflows ", 10)
-		row := make([]map[string]string, 10)
-		for i := range row {
-			row[i] = map[string]string{"content": "x"}
+	// A 10-column table with 41 rows whose first cell is very long: more than
+	// the slide can hold, so a fit-aware run refuses it.
+	overflowTableDeck := func(title, cellText string) any {
+		cells := func(first string) []map[string]string {
+			row := make([]map[string]string, 10)
+			for i := range row {
+				row[i] = map[string]string{"content": "x"}
+			}
+			row[0] = map[string]string{"content": first}
+			return row
 		}
-		row[0] = map[string]string{"content": longText}
-		rowJSON, _ := json.Marshal(row)
-		shortRow := make([]map[string]string, 10)
-		for i := range shortRow {
-			shortRow[i] = map[string]string{"content": "x"}
-		}
-		shortRowJSON, _ := json.Marshal(shortRow)
-
-		var rows []string
-		rows = append(rows, string(rowJSON))
+		rows := [][]map[string]string{cells(strings.Repeat(cellText, 10))}
 		for i := 0; i < 40; i++ {
-			rows = append(rows, string(shortRowJSON))
+			rows = append(rows, cells("x"))
 		}
-
-		overflowDeckJSON := `{
+		rowsJSON, _ := json.Marshal(rows)
+		return mustParseJSON(`{
 			"template": "midnight-blue",
 			"slides": [{
 				"layout_id": "slideLayout2",
 				"content": [{
 					"placeholder_id": "title",
 					"type": "text",
-					"text_value": "Warn Test"
+					"text_value": "` + title + `"
 				}, {
 					"placeholder_id": "body",
 					"type": "table",
 					"table_value": {
 						"headers": ["A","B","C","D","E","F","G","H","I","J"],
-						"rows": [` + strings.Join(rows, ",") + `]
+						"rows": ` + string(rowsJSON) + `
 					}
 				}]
 			}]
-		}`
+		}`)
+	}
 
-		// fit_report is intentionally NOT set; strict_fit defaults to "warn".
-		result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
-			"presentation": mustParseJSON(overflowDeckJSON),
-		}))
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		requireStructuredError(t, result, patterns.ErrCodeTableRowsTruncated)
-	})
-
-	t.Run("strict_fit=strict refuses on overflow", func(t *testing.T) {
-		// Build a table with many columns and long cell content to trigger
-		// both TDR density ceiling (cells > 60 at >=18pt is impossible with
-		// small fonts, so we use enough rows/cols) AND individual cell overflow.
-		// 10 cols forces font scaling down; 12 rows + 1 header = 13 rows;
-		// 13*10 = 130 cells, which exceeds the TDR ceiling of 120 at small font.
-		longText := strings.Repeat("This is a very long text that will definitely overflow ", 10)
-		row := make([]map[string]string, 10)
-		for i := range row {
-			row[i] = map[string]string{"content": "x"}
-		}
-		row[0] = map[string]string{"content": longText}
-		rowJSON, _ := json.Marshal(row)
-		shortRow := make([]map[string]string, 10)
-		for i := range shortRow {
-			shortRow[i] = map[string]string{"content": "x"}
-		}
-		shortRowJSON, _ := json.Marshal(shortRow)
-
-		var rows []string
-		rows = append(rows, string(rowJSON))
-		for i := 0; i < 40; i++ {
-			rows = append(rows, string(shortRowJSON))
-		}
-
-		overflowDeckJSON := `{
-			"template": "midnight-blue",
-			"slides": [{
-				"layout_id": "slideLayout2",
-				"content": [{
-					"placeholder_id": "title",
-					"type": "text",
-					"text_value": "Overflow Test"
-				}, {
-					"placeholder_id": "body",
-					"type": "table",
-					"table_value": {
-						"headers": ["A","B","C","D","E","F","G","H","I","J"],
-						"rows": [` + strings.Join(rows, ",") + `]
-					}
-				}]
-			}]
-		}`
-
-		result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
-			"presentation": mustParseJSON(overflowDeckJSON),
-			"strict_fit":   "strict",
-		}))
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		// Should be a tool error (refused generation).
-		if !result.IsError {
-			text := firstText(result)
-			// A strict-fit refusal that stops happening is the regression this
-			// test guards; it must fail, not skip (go-slide-creator-gdi5r).
-			t.Fatalf("expected tool error for strict-fit overflow, got success: %s", text)
-		}
-		// The refusal must identify a concrete fit defect in the structured
-		// envelope, not rely on an unparseable generic strict-fit message.
-		requireStructuredError(t, result, "table_rows_truncated")
-	})
+	for _, tc := range []struct {
+		name string
+		// args are the generate arguments besides the deck; fit_report is
+		// intentionally absent and strict_fit defaults to "warn" unless set.
+		args       map[string]any
+		title      string
+		cellText   string
+		wantToolEr bool
+		wantCode   string
+	}{
+		{
+			// Keep the original adverse input: warning mode must not publish
+			// an incomplete deck even when fit_report is absent.
+			name: "default warn refuses actual table loss without fit_report", title: "Warn Test",
+			cellText: "This is a very long cell that overflows ",
+			wantCode: patterns.ErrCodeTableRowsTruncated,
+		},
+		{
+			// 10 cols forces font scaling down; the 41 rows exceed the TDR
+			// density ceiling AND the long cell overflows.
+			name: "strict_fit=strict refuses on overflow", title: "Overflow Test",
+			args:       map[string]any{"strict_fit": "strict"},
+			cellText:   "This is a very long text that will definitely overflow ",
+			wantToolEr: true, wantCode: "table_rows_truncated",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			args := map[string]any{"presentation": overflowTableDeck(tc.title, tc.cellText)}
+			for k, v := range tc.args {
+				args[k] = v
+			}
+			result, err := mc.handleGenerate(context.Background(), makeRequest(args))
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if tc.wantToolEr && !result.IsError {
+				// A strict-fit refusal that stops happening is the regression this
+				// test guards; it must fail, not skip (go-slide-creator-gdi5r).
+				t.Fatalf("expected tool error for strict-fit overflow, got success: %s", firstText(result))
+			}
+			// The refusal must identify a concrete fit defect in the structured
+			// envelope, not rely on an unparseable generic strict-fit message.
+			requireStructuredError(t, result, tc.wantCode)
+		})
+	}
 }
 
 func TestMCPGetDataFormatHints(t *testing.T) {
