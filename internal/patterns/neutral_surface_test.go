@@ -15,7 +15,7 @@ const (
 )
 
 func TestNeutralToneResolvesToGreyOnBlackInk(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	for pct, want := range map[int]string{4: "#F5F5F5", 8: "#EBEBEB", 16: "#D6D6D6", 60: "#666666"} {
 		got, ok := effectiveFillColor(ctx, neutralTone(pct))
 		if !ok {
