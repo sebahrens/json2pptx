@@ -707,10 +707,10 @@ func TestCheckShapeGridStructural_IncludesVisualCells(t *testing.T) {
 	}
 }
 
-func TestGenerateGridOutput_DiagramNarrowFinding(t *testing.T) {
-	// Create a grid with a complex diagram in a narrow cell and verify that
-	// generateGridOutput produces a structured finding (not just a warning string).
-	grid := &ShapeGridInput{
+// narrowOrgChartGrid is a 3-column grid whose first cell holds a complex org
+// chart: a diagram in a one-third-width cell, below the narrow threshold.
+func narrowOrgChartGrid() *ShapeGridInput {
+	return &ShapeGridInput{
 		Columns: json.RawMessage(`3`),
 		Rows: []GridRowInput{
 			{
@@ -739,271 +739,172 @@ func TestGenerateGridOutput_DiagramNarrowFinding(t *testing.T) {
 				},
 			},
 		},
-	}
-
-	alloc := pptx.NewShapeIDAllocator(nil)
-	diagCtx := &GridDiagramContext{
-		SlideNum: 1,
-	}
-
-	result, err := resolveShapeGrid(grid, alloc, nil, nil, 12192000, 6858000, diagCtx)
-	if err != nil {
-		t.Fatalf("resolveShapeGrid failed: %v", err)
-	}
-	if result == nil {
-		t.Fatal("resolveShapeGrid returned nil result")
-	}
-
-	// The diagram cell occupies ~33% of slide width (one of three columns),
-	// which is well below the narrow threshold. Expect a structured finding.
-	if len(result.FitFindings) == 0 {
-		t.Fatal("expected at least one FitFinding for narrow diagram cell, got 0")
-	}
-
-	found := false
-	for _, f := range result.FitFindings {
-		if f.Code == "grid_diagram_narrow" {
-			found = true
-			if !strings.Contains(f.Path, "/diagram") {
-				t.Errorf("finding path should target diagram field, got: %s", f.Path)
-			}
-			if f.Action != "review" {
-				t.Errorf("expected action 'review', got %q", f.Action)
-			}
-			if f.Fix == nil || f.Fix.Kind != "reshape_grid" {
-				t.Error("expected Fix with kind reshape_grid")
-			}
-			break
-		}
-	}
-	if !found {
-		t.Errorf("expected grid_diagram_narrow finding, got: %v", result.FitFindings)
 	}
 }
 
-// TestCheckShapeGridStructural_PreflightDiagramNarrow verifies that the
-// preflight structural check approximates grid_diagram_narrow for a complex
-// diagram in a narrow cell, matching the render-time finding.
-func TestCheckShapeGridStructural_PreflightDiagramNarrow(t *testing.T) {
-	grid := &ShapeGridInput{
-		Columns: json.RawMessage(`3`),
-		Rows: []GridRowInput{
-			{
-				Cells: []*GridCellInput{
-					{Diagram: &types.DiagramSpec{
-						Type: "org_chart",
-						Data: map[string]any{
-							"root": map[string]any{
-								"name": "CEO",
-								"children": []any{
-									map[string]any{"name": "VP1", "children": []any{
-										map[string]any{"name": "M1"},
-										map[string]any{"name": "M2"},
-										map[string]any{"name": "M3"},
-									}},
-									map[string]any{"name": "VP2", "children": []any{
-										map[string]any{"name": "M4"},
-										map[string]any{"name": "M5"},
-									}},
-								},
-							},
-						},
-					}},
-					nil,
-					nil,
-				},
-			},
-		},
-	}
-
-	slideWidth := int64(12192000)
-	slideHeight := int64(6858000)
-	layout := &types.LayoutMetadata{
-		ID: "blank",
-		Placeholders: []types.PlaceholderInfo{
-			{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 457200, Y: 1600200, Width: 11277600, Height: 4800600}},
-		},
-	}
-
-	findings := checkShapeGridStructural(grid, 0, slideWidth, slideHeight, layout, GridGeometry{}, false)
-
-	found := false
+// requireReshapeGridFinding fails the test unless findings hold one with the
+// given code that targets the diagram field and asks for a review with a
+// reshape_grid fix; it returns whether one was found so the caller can add
+// its own message.
+func requireReshapeGridFinding(t *testing.T, findings []patterns.FitFinding, code string) bool {
+	t.Helper()
 	for _, f := range findings {
-		if f.Code == "grid_diagram_narrow" {
-			found = true
-			if !strings.Contains(f.Path, "/diagram") {
-				t.Errorf("finding path should target diagram field, got: %s", f.Path)
-			}
-			if f.Action != "review" {
-				t.Errorf("expected action 'review', got %q", f.Action)
-			}
-			if f.Fix == nil || f.Fix.Kind != "reshape_grid" {
-				t.Error("expected Fix with kind reshape_grid")
-			}
-			break
+		if f.Code != code {
+			continue
 		}
+		if !strings.Contains(f.Path, "/diagram") {
+			t.Errorf("finding path should target diagram field, got: %s", f.Path)
+		}
+		if f.Action != "review" {
+			t.Errorf("expected action 'review', got %q", f.Action)
+		}
+		if f.Fix == nil || f.Fix.Kind != "reshape_grid" {
+			t.Error("expected Fix with kind reshape_grid")
+		}
+		return true
 	}
-	if !found {
-		t.Errorf("expected preflight grid_diagram_narrow finding; got findings: %v", findings)
-	}
+	return false
 }
 
-// TestCheckShapeGridStructural_PreflightDiagramAspectMismatch verifies that
-// the preflight structural check emits diagram_aspect_mismatch when a grid
-// cell's aspect differs from a diagram's EXPLICIT 4:3 dimensions by more than
-// 25%. Explicit dims pin the rendered aspect, so the mismatch is real; unset
-// dims adapt to the cell and are covered by the *NoDiagramAspectMismatchForUnset
-// regression below.
-func TestCheckShapeGridStructural_PreflightDiagramAspectMismatch(t *testing.T) {
+// TestGridDiagramNarrowFinding verifies that a complex diagram in a narrow
+// cell yields a structured grid_diagram_narrow finding at render time and,
+// matching it, from the preflight structural check.
+func TestGridDiagramNarrowFinding(t *testing.T) {
+	t.Run("generate_grid_output", func(t *testing.T) {
+		// generateGridOutput produces a structured finding (not just a warning string).
+		alloc := pptx.NewShapeIDAllocator(nil)
+		diagCtx := &GridDiagramContext{
+			SlideNum: 1,
+		}
+
+		result, err := resolveShapeGrid(narrowOrgChartGrid(), alloc, nil, nil, 12192000, 6858000, diagCtx)
+		if err != nil {
+			t.Fatalf("resolveShapeGrid failed: %v", err)
+		}
+		if result == nil {
+			t.Fatal("resolveShapeGrid returned nil result")
+		}
+
+		// The diagram cell occupies ~33% of slide width (one of three columns),
+		// which is well below the narrow threshold. Expect a structured finding.
+		if len(result.FitFindings) == 0 {
+			t.Fatal("expected at least one FitFinding for narrow diagram cell, got 0")
+		}
+		if !requireReshapeGridFinding(t, result.FitFindings, "grid_diagram_narrow") {
+			t.Errorf("expected grid_diagram_narrow finding, got: %v", result.FitFindings)
+		}
+	})
+
+	t.Run("preflight_structural", func(t *testing.T) {
+		layout := &types.LayoutMetadata{
+			ID: "blank",
+			Placeholders: []types.PlaceholderInfo{
+				{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 457200, Y: 1600200, Width: 11277600, Height: 4800600}},
+			},
+		}
+
+		findings := checkShapeGridStructural(narrowOrgChartGrid(), 0, 12192000, 6858000, layout, GridGeometry{}, false)
+		if !requireReshapeGridFinding(t, findings, "grid_diagram_narrow") {
+			t.Errorf("expected preflight grid_diagram_narrow finding; got findings: %v", findings)
+		}
+	})
+}
+
+// TestCheckShapeGridStructural_DiagramAspectMismatch verifies when the
+// preflight structural check emits diagram_aspect_mismatch: only when a grid
+// cell's aspect differs from a diagram's EXPLICIT dimensions by more than 25%.
+// Explicit dims pin the rendered aspect, so the mismatch is real; unset dims
+// adapt to the cell, so no mismatch is possible.
+func TestCheckShapeGridStructural_DiagramAspectMismatch(t *testing.T) {
+	barChartData := map[string]any{
+		"categories": []any{"A", "B"},
+		"series":     []any{map[string]any{"name": "S", "values": []any{1.0, 2.0}}},
+	}
 	// Grid has 4 narrow columns; the diagram cell occupies one column, giving
 	// a tall narrow cell aspect that is well below the explicit 4:3 aspect.
-	grid := &ShapeGridInput{
-		Columns: json.RawMessage(`4`),
-		Rows: []GridRowInput{
-			{
-				Height: 100,
-				Cells: []*GridCellInput{
-					{Diagram: &types.DiagramSpec{
-						Type:   "bar_chart",
-						Width:  800,
-						Height: 600,
-						Data: map[string]any{
-							"categories": []any{"A", "B"},
-							"series":     []any{map[string]any{"name": "S", "values": []any{1.0, 2.0}}},
+	narrowColumnGrid := func(width, height int) *ShapeGridInput {
+		return &ShapeGridInput{
+			Columns: json.RawMessage(`4`),
+			Rows: []GridRowInput{
+				{
+					Height: 100,
+					Cells: []*GridCellInput{
+						{Diagram: &types.DiagramSpec{Type: "bar_chart", Width: width, Height: height, Data: barChartData}},
+						nil,
+						nil,
+						nil,
+					},
+				},
+			},
+		}
+	}
+
+	tests := []struct {
+		name string
+		grid *ShapeGridInput
+		want bool
+	}{
+		{
+			name: "explicit_4x3_in_narrow_cell_flags",
+			grid: narrowColumnGrid(800, 600),
+			want: true,
+		},
+		{
+			// Explicit grid bounds yield a deterministic cell aspect. The 16:9
+			// slide (12192000 x 6858000 EMU) is wider than tall, so we scale
+			// width/height percentages so that the resulting cell is ~2:1.
+			// wPct/hPct ~ 1.125 cancels the 16:9 ratio to give cell aspect ~ 2.0.
+			name: "aligned_aspect_does_not_flag",
+			grid: &ShapeGridInput{
+				Bounds:  &GridBoundsInput{X: 5, Y: 10, Width: 90, Height: 80},
+				Columns: json.RawMessage(`1`),
+				Rows: []GridRowInput{
+					{
+						Cells: []*GridCellInput{
+							{Diagram: &types.DiagramSpec{
+								Type:   "bar_chart",
+								Width:  1000,
+								Height: 500, // 2:1, aligned with cell
+								Data:   barChartData,
+							}},
 						},
-					}},
-					nil,
-					nil,
-					nil,
+					},
 				},
 			},
 		},
-	}
-
-	slideWidth := int64(12192000)
-	slideHeight := int64(6858000)
-	layout := &types.LayoutMetadata{
-		ID: "blank",
-		Placeholders: []types.PlaceholderInfo{
-			{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 457200, Y: 1600200, Width: 11277600, Height: 4800600}},
+		{
+			// The renderer derives the size from the cell, so the rendered SVG
+			// adopts the cell aspect: no stale 800x600 finding for adapting
+			// grid diagrams, even in an extreme cell.
+			name: "unset_spec_does_not_flag",
+			grid: narrowColumnGrid(0, 0),
 		},
 	}
-
-	findings := checkShapeGridStructural(grid, 0, slideWidth, slideHeight, layout, GridGeometry{}, false)
-
-	found := false
-	for _, f := range findings {
-		if f.Code == "diagram_aspect_mismatch" {
-			found = true
-			if !strings.Contains(f.Path, "/diagram") {
-				t.Errorf("finding path should target diagram field, got: %s", f.Path)
-			}
-			if f.Action != "review" {
-				t.Errorf("expected action 'review', got %q", f.Action)
-			}
-			if f.Fix == nil || f.Fix.Kind != "reshape_grid" {
-				t.Error("expected Fix with kind reshape_grid")
-			}
-			break
-		}
-	}
-	if !found {
-		codes := make([]string, 0, len(findings))
-		for _, f := range findings {
-			codes = append(codes, f.Code)
-		}
-		t.Errorf("expected preflight diagram_aspect_mismatch finding; got codes: %v", codes)
-	}
-}
-
-// TestCheckShapeGridStructural_NoDiagramAspectMismatchWhenAligned verifies the
-// preflight check does NOT emit diagram_aspect_mismatch when the cell aspect
-// is within 25% of the rendered SVG aspect.
-func TestCheckShapeGridStructural_NoDiagramAspectMismatchWhenAligned(t *testing.T) {
-	// Explicit grid bounds yield a deterministic cell aspect. The 16:9 slide
-	// (12192000 × 6858000 EMU) is wider than tall, so we scale width/height
-	// percentages so that the resulting cell is ~2:1. wPct/hPct ≈ 1.125
-	// cancels the 16:9 ratio to give cell aspect ≈ 2.0.
-	grid := &ShapeGridInput{
-		Bounds:  &GridBoundsInput{X: 5, Y: 10, Width: 90, Height: 80},
-		Columns: json.RawMessage(`1`),
-		Rows: []GridRowInput{
-			{
-				Cells: []*GridCellInput{
-					{Diagram: &types.DiagramSpec{
-						Type:   "bar_chart",
-						Width:  1000,
-						Height: 500, // 2:1, aligned with cell
-						Data: map[string]any{
-							"categories": []any{"A", "B"},
-							"series":     []any{map[string]any{"name": "S", "values": []any{1.0, 2.0}}},
-						},
-					}},
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			layout := &types.LayoutMetadata{
+				ID: "blank",
+				Placeholders: []types.PlaceholderInfo{
+					{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 457200, Y: 1600200, Width: 11277600, Height: 4800600}},
 				},
-			},
-		},
-	}
-
-	slideWidth := int64(12192000)
-	slideHeight := int64(6858000)
-	layout := &types.LayoutMetadata{
-		ID: "blank",
-		Placeholders: []types.PlaceholderInfo{
-			{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 457200, Y: 1600200, Width: 11277600, Height: 4800600}},
-		},
-	}
-
-	findings := checkShapeGridStructural(grid, 0, slideWidth, slideHeight, layout, GridGeometry{}, false)
-	for _, f := range findings {
-		if f.Code == "diagram_aspect_mismatch" {
-			t.Errorf("should not emit diagram_aspect_mismatch for aligned aspect; got finding: %s", f.Message)
-		}
-	}
-}
-
-// TestCheckShapeGridStructural_NoDiagramAspectMismatchForUnsetSpec verifies the
-// preflight check does NOT emit diagram_aspect_mismatch for a diagram with no
-// explicit dimensions, even in an extreme cell: the renderer derives the size
-// from the cell, so the rendered SVG adopts the cell aspect. This guards against
-// the stale 800x600 finding that previously fired for adapting grid diagrams.
-func TestCheckShapeGridStructural_NoDiagramAspectMismatchForUnsetSpec(t *testing.T) {
-	// 4 narrow columns -> a tall narrow cell that would have flagged against the
-	// old 4:3 default.
-	grid := &ShapeGridInput{
-		Columns: json.RawMessage(`4`),
-		Rows: []GridRowInput{
-			{
-				Height: 100,
-				Cells: []*GridCellInput{
-					{Diagram: &types.DiagramSpec{
-						Type: "bar_chart",
-						Data: map[string]any{
-							"categories": []any{"A", "B"},
-							"series":     []any{map[string]any{"name": "S", "values": []any{1.0, 2.0}}},
-						},
-					}},
-					nil,
-					nil,
-					nil,
-				},
-			},
-		},
-	}
-
-	slideWidth := int64(12192000)
-	slideHeight := int64(6858000)
-	layout := &types.LayoutMetadata{
-		ID: "blank",
-		Placeholders: []types.PlaceholderInfo{
-			{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 457200, Y: 1600200, Width: 11277600, Height: 4800600}},
-		},
-	}
-
-	findings := checkShapeGridStructural(grid, 0, slideWidth, slideHeight, layout, GridGeometry{}, false)
-	for _, f := range findings {
-		if f.Code == "diagram_aspect_mismatch" {
-			t.Errorf("should not emit diagram_aspect_mismatch for unset spec; got finding: %s", f.Message)
-		}
+			}
+			findings := checkShapeGridStructural(tt.grid, 0, 12192000, 6858000, layout, GridGeometry{}, false)
+			if tt.want {
+				if !requireReshapeGridFinding(t, findings, "diagram_aspect_mismatch") {
+					codes := make([]string, 0, len(findings))
+					for _, f := range findings {
+						codes = append(codes, f.Code)
+					}
+					t.Errorf("expected preflight diagram_aspect_mismatch finding; got codes: %v", codes)
+				}
+				return
+			}
+			for _, f := range findings {
+				if f.Code == "diagram_aspect_mismatch" {
+					t.Errorf("should not emit diagram_aspect_mismatch; got finding: %s", f.Message)
+				}
+			}
+		})
 	}
 }
 

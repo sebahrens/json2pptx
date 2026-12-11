@@ -37,21 +37,6 @@ func callToolViaServer(t *testing.T, s *server.MCPServer, name string, args map[
 	return res
 }
 
-func resultText(res *mcp.CallToolResult) string {
-	var b strings.Builder
-	for _, c := range res.Content {
-		if tc, ok := c.(mcp.TextContent); ok {
-			b.WriteString(tc.Text)
-		}
-	}
-	if res.StructuredContent != nil {
-		if raw, err := json.Marshal(res.StructuredContent); err == nil {
-			b.Write(raw)
-		}
-	}
-	return b.String()
-}
-
 func strictArgsTestServer(t *testing.T) *server.MCPServer {
 	t.Helper()
 	return newMCPServer(newTestMC(t, withoutCache()))

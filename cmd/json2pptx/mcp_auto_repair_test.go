@@ -344,11 +344,8 @@ func TestAutoRepair_ReturnsFinalPresentation(t *testing.T) {
 func TestAutoRepair_FinalPresentationOnZeroRepairRun(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
 
-	deck := helloTitleDeck("slideLayout1")
-	b, _ := json.Marshal(deck)
-
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
-		"presentation":    mustParseJSON(string(b)),
+		"presentation":    helloTitleDeck("slideLayout1"),
 		"output_filename": "auto_repair_zero_repair.pptx",
 	}))
 	if err != nil {
@@ -565,11 +562,8 @@ func TestAutoRepair_GateFailedFacadeSuccessNotPublishable(t *testing.T) {
 func TestAutoRepair_CleanDeterministicRunStillNeedsVisualReview(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
 
-	deck := helloTitleDeck("slideLayout1")
-	b, _ := json.Marshal(deck)
-
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
-		"presentation":    mustParseJSON(string(b)),
+		"presentation":    helloTitleDeck("slideLayout1"),
 		"output_filename": "auto_repair_publishable.pptx",
 	}))
 	if err != nil {
@@ -620,11 +614,8 @@ func TestAutoRepair_TraceShapeStable(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
 
 	// A single trivially clean slide — no findings, gate passes on pass 1.
-	deck := helloTitleDeck("slideLayout1")
-	b, _ := json.Marshal(deck)
-
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
-		"presentation":    mustParseJSON(string(b)),
+		"presentation":    helloTitleDeck("slideLayout1"),
 		"output_filename": "auto_repair_trivial.pptx",
 	}))
 	if err != nil {

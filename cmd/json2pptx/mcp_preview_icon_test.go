@@ -11,8 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/resource"
 )
 
@@ -66,17 +64,6 @@ func callPreviewIconExpectError(t *testing.T, mc *mcpConfig, args map[string]any
 	if !strings.Contains(text, wantCode) {
 		t.Errorf("expected error to contain code %q, got: %s", wantCode, text)
 	}
-}
-
-func mcpResultText(result *mcp.CallToolResult) (string, bool) {
-	if result == nil || len(result.Content) == 0 {
-		return "", false
-	}
-	tc, ok := result.Content[0].(mcp.TextContent)
-	if !ok {
-		return "", false
-	}
-	return tc.Text, true
 }
 
 func TestPreviewIcon_BundledWithFill(t *testing.T) {

@@ -239,103 +239,61 @@ func TestGridToContentZone(t *testing.T) {
 }
 
 func TestDetectGridViolations(t *testing.T) {
-	sw := shapegrid.DefaultSlideWidthEMU
-	sh := shapegrid.DefaultSlideHeightEMU
-
 	rg := &resolvedGrid{
 		TitleBaselineY: 600000,
 		ContentTopY:    800000,
 		ContentBottomY: 6200000,
 		LeftMarginX:    500000,
 		RightEdgeX:     11500000,
-		SlideWidth:     sw,
-		SlideHeight:    sh,
-	}
-
-	layouts := []types.LayoutMetadata{
-		{
-			ID: "layout1",
-			Placeholders: []types.PlaceholderInfo{
-				{
-					ID:   "title",
-					Type: types.PlaceholderTitle,
-					Bounds: types.BoundingBox{
-						X: 500000, Y: 100000, Width: 10000000,
-						// Height makes bottom = 100000 + 600000 = 700000, which deviates from 600000 by 100000 > threshold
-						Height: 600000,
-					},
-				},
-				{
-					ID:   "body",
-					Type: types.PlaceholderBody,
-					Bounds: types.BoundingBox{
-						X: 500000, Y: 800000, Width: 10000000, Height: 5000000,
-					},
-				},
-			},
-		},
+		SlideWidth:     shapegrid.DefaultSlideWidthEMU,
+		SlideHeight:    shapegrid.DefaultSlideHeightEMU,
 	}
 
 	// Only placeholders the slide fills are measured (go-slide-creator-5ms8c).
 	title := "Quarterly results"
-	slides := []SlideInput{
+	titleFilled := []SlideInput{
 		{LayoutID: "layout1", Content: []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: &title}}},
 	}
 
-	findings := detectGridViolations(rg, layouts, slides)
-
-	// Should flag the title bottom deviation (700000 vs 600000 = 100000 > 45720).
-	var foundTitle bool
-	for _, f := range findings {
-		if f.Code == "grid_violation" {
-			foundTitle = true
-		}
-	}
-	if !foundTitle {
-		t.Error("expected grid_violation finding for title bottom deviation")
-	}
-}
-
-func TestDetectGridViolations_WithinThreshold(t *testing.T) {
-	sw := shapegrid.DefaultSlideWidthEMU
-	sh := shapegrid.DefaultSlideHeightEMU
-
-	rg := &resolvedGrid{
-		TitleBaselineY: 600000,
-		ContentTopY:    800000,
-		ContentBottomY: 6200000,
-		LeftMarginX:    500000,
-		RightEdgeX:     11500000,
-		SlideWidth:     sw,
-		SlideHeight:    sh,
-	}
-
-	// Title bottom = 100000 + 510000 = 610000, deviation = 10000 < 45720 threshold.
-	layouts := []types.LayoutMetadata{
+	tests := []struct {
+		name          string
+		placeholders  []types.PlaceholderInfo
+		slides        []SlideInput
+		wantViolation bool
+	}{
 		{
-			ID: "layout1",
-			Placeholders: []types.PlaceholderInfo{
-				{
-					ID:   "title",
-					Type: types.PlaceholderTitle,
-					Bounds: types.BoundingBox{
-						X: 500000, Y: 100000, Width: 10000000, Height: 510000,
-					},
-				},
+			// Height makes bottom = 100000 + 600000 = 700000, which deviates
+			// from the 600000 baseline by 100000 > 45720 threshold.
+			name: "title_bottom_deviates",
+			placeholders: []types.PlaceholderInfo{
+				{ID: "title", Type: types.PlaceholderTitle, Bounds: types.BoundingBox{X: 500000, Y: 100000, Width: 10000000, Height: 600000}},
+				{ID: "body", Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 500000, Y: 800000, Width: 10000000, Height: 5000000}},
 			},
+			slides:        titleFilled,
+			wantViolation: true,
+		},
+		{
+			// Title bottom = 100000 + 510000 = 610000, deviation = 10000 < 45720 threshold.
+			name: "within_threshold",
+			placeholders: []types.PlaceholderInfo{
+				{ID: "title", Type: types.PlaceholderTitle, Bounds: types.BoundingBox{X: 500000, Y: 100000, Width: 10000000, Height: 510000}},
+			},
+			slides: []SlideInput{{LayoutID: "layout1"}},
 		},
 	}
-
-	slides := []SlideInput{
-		{LayoutID: "layout1"},
-	}
-
-	findings := detectGridViolations(rg, layouts, slides)
-
-	for _, f := range findings {
-		if f.Code == "grid_violation" {
-			t.Error("did not expect grid_violation finding within threshold")
-		}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			layouts := []types.LayoutMetadata{{ID: "layout1", Placeholders: tt.placeholders}}
+			var found bool
+			for _, f := range detectGridViolations(rg, layouts, tt.slides) {
+				if f.Code == "grid_violation" {
+					found = true
+				}
+			}
+			if found != tt.wantViolation {
+				t.Errorf("grid_violation found = %v, want %v", found, tt.wantViolation)
+			}
+		})
 	}
 }
 

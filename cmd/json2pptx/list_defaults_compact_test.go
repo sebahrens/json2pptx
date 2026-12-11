@@ -2,10 +2,7 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"testing"
-
-	mcpgo "github.com/mark3labs/mcp-go/mcp"
 )
 
 // go-slide-creator-dykl. list_templates{} measured 153,266 B on the wire and
@@ -14,17 +11,6 @@ import (
 // list_templates with no arguments and the error-path next_tool_call
 // suggestions use args_template {}, so the expensive default was exactly the
 // one agents hit. The server paid first and advised afterwards.
-
-func structuredJSON(t *testing.T, res *mcpgo.CallToolResult, v any) {
-	t.Helper()
-	if res == nil || res.IsError {
-		t.Fatalf("unexpected tool error: %+v", res)
-	}
-	text := firstText(res)
-	if err := json.Unmarshal([]byte(text), v); err != nil {
-		t.Fatalf("failed to parse response: %v", err)
-	}
-}
 
 func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	// Read-only templates, a private cache and a test-owned output directory.

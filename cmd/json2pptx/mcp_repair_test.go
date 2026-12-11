@@ -7,7 +7,6 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/types"
 
@@ -1614,16 +1613,6 @@ func TestRepairRemoveField_NotFound(t *testing.T) {
 	if result.Applied {
 		t.Error("expected not applied for nonexistent field")
 	}
-}
-
-// textContent extracts the text from the first MCP content block.
-func textContent(result *mcp.CallToolResult) string {
-	for _, c := range result.Content {
-		if tc, ok := c.(mcp.TextContent); ok {
-			return tc.Text
-		}
-	}
-	return ""
 }
 
 // go-slide-creator-28zf: shorten_title byte-sliced at max_length, producing
