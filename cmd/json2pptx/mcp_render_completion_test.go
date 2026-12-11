@@ -57,7 +57,7 @@ func TestSubmitVisualReview_RejectionNamesField(t *testing.T) {
 // go-slide-creator-mn33v: the raw path reports completion state, records its
 // gate for submit_visual_review, and chains to the thumbnails.
 func TestGenerateReportsCompletionState(t *testing.T) {
-	mc := &mcpConfig{templatesDir: testTemplatesDir, outputDir: t.TempDir()}
+	mc := newTestMC(t, withTemplatesDir(testTemplatesDir), withoutCache())
 	req := mcp.CallToolRequest{}
 	req.Params.Arguments = map[string]any{"presentation": map[string]any{
 		"template": "midnight-blue",
@@ -149,7 +149,7 @@ func TestTemplateArgumentWinsOnCompileAndExplain(t *testing.T) {
 		"meta":   map[string]any{"title": "Precedence", "template": "midnight-blue"},
 		"slides": []any{map[string]any{"kind": "title", "title": "One template rule"}},
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	type answer struct {
 		Template string   `json:"template"`
 		Warnings []string `json:"warnings"`
