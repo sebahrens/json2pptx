@@ -12,7 +12,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
-	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func cycleRingValues(n int) *CycleRingValues {
@@ -32,18 +31,7 @@ func cycleRingValues(n int) *CycleRingValues {
 
 // cycleRingBodies are the content areas of the smallest shipped template, a
 // typical one and the local p-style, in points.
-var cycleRingBodies = []struct {
-	name string
-	w, h float64
-}{
-	{"abstract", 687, 294},
-	{"midnight-blue", 828, 349},
-	{"p-style", 899, 360},
-}
-
-func cycleRingCtx(w, h float64) ExpandContext {
-	return ExpandContext{LayoutBounds: LayoutBounds{Width: int64(w * 12700), Height: int64(h * 12700)}}
-}
+var cycleRingBodies = shippedAreas
 
 func TestCycleRing_Metadata(t *testing.T) {
 	p, ok := Default().Get("cycle-ring")
@@ -184,7 +172,7 @@ func TestCycleRing_Validate(t *testing.T) {
 // segment's centreline, and labels split left / right in badge order.
 func TestCycleRing_ExpandLayout(t *testing.T) {
 	for n := cycleRingMinPhases; n <= cycleRingMaxPhases; n++ {
-		grid := mustExpandTyped(t, &cycleRing{}, cycleRingCtx(828, 349), cycleRingValues(n), nil)
+		grid := mustExpandTyped(t, &cycleRing{}, areaCtx(828, 349), cycleRingValues(n), nil)
 		ring := soleLayerCell(t, grid)
 		if ring.Fit != ringSpineFit || ring.Shape != nil {
 			t.Errorf("n=%d: the ring cell is the spine canvas (%s) of layers only, got fit %q shape %v", n, ringSpineFit, ring.Fit, ring.Shape)
@@ -226,7 +214,7 @@ func TestCycleRing_ExpandLayout(t *testing.T) {
 
 		// Labels: phases 1..ceil(n/2) right of the ring (left-aligned), the
 		// rest left of it (right-aligned); 2n text cells beside the ring.
-		lay, err := cycleRingMeasure(cycleRingCtx(828, 349), cycleRingValues(n), &CycleRingOverrides{})
+		lay, err := cycleRingMeasure(areaCtx(828, 349), cycleRingValues(n), &CycleRingOverrides{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -258,7 +246,7 @@ func TestCycleRingNoOverlapForEveryCount(t *testing.T) {
 		for n := cycleRingMinPhases; n <= cycleRingMaxPhases; n++ {
 			for _, style := range []string{"", cycleRingLabelsLegend} {
 				t.Run(fmt.Sprintf("%s/%d/%s", body.name, n, style), func(t *testing.T) {
-					ctx := cycleRingCtx(body.w, body.h)
+					ctx := areaCtx(body.w, body.h)
 					grid := mustExpandTyped(t, &cycleRing{}, ctx, cycleRingValues(n), &CycleRingOverrides{Labels: style})
 					ring := soleLayerCell(t, grid)
 					// A marker shape makes the layers-only ring cell resolve as a box.
@@ -417,10 +405,7 @@ func TestCycleRingHighlightIsTheOnlySolidAccent(t *testing.T) {
 func TestCycleRing_ExpandStyling(t *testing.T) {
 	// DefaultAccent: the template's primary fill, not a hard-coded accent1.
 	// A theme whose accent1 cannot carry white text hands over its next slot.
-	ctx := ExpandContext{Theme: types.ThemeInfo{Colors: []types.ThemeColor{
-		{Name: "dk1", RGB: "#000000"}, {Name: "lt1", RGB: "#FFFFFF"}, {Name: "dk2", RGB: "#1F2937"}, {Name: "lt2", RGB: "#EEEEEE"},
-		{Name: "accent1", RGB: "#FFD54F"}, {Name: "accent2", RGB: "#0B3D91"},
-	}}}
+	ctx := ExpandContext{Theme: lightPrimaryTheme()}
 	raw, _ := json.Marshal(mustExpandTyped(t, &cycleRing{}, ctx, cycleRingValues(4), nil))
 	if want := ctx.DefaultAccent(); want != "accent2" || !strings.Contains(string(raw), `"accent2"`) || strings.Contains(string(raw), `"accent1"`) {
 		t.Errorf("default accent %s not used throughout", want)
@@ -494,10 +479,7 @@ func TestCycleRing_ExpandStyling(t *testing.T) {
 // dark numerals, and a numeral beside a label that the accent cannot carry on
 // the page takes a theme ink.
 func TestCycleRing_InkIsMeasured(t *testing.T) {
-	ctx := ExpandContext{Theme: types.ThemeInfo{Colors: []types.ThemeColor{
-		{Name: "dk1", RGB: "#000000"}, {Name: "lt1", RGB: "#FFFFFF"}, {Name: "dk2", RGB: "#1F2937"}, {Name: "lt2", RGB: "#EEEEEE"},
-		{Name: "accent1", RGB: "#FFD54F"}, {Name: "accent2", RGB: "#0B3D91"},
-	}}}
+	ctx := ExpandContext{Theme: lightPrimaryTheme()}
 	for accent, wantBadgeInk := range map[string]string{"accent1": "dk2", "accent2": "lt1"} {
 		v := cycleRingValues(4)
 		v.Phases[1].Highlight = true
@@ -539,7 +521,7 @@ func TestCycleRing_InkIsMeasured(t *testing.T) {
 func TestCycleRing_Center(t *testing.T) {
 	v := cycleRingValues(4)
 	v.Center = &CycleRingCenter{Label: "Customer lifecycle", Sublabel: "B2B software"}
-	ring := soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, cycleRingCtx(828, 349), v, nil))
+	ring := soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, areaCtx(828, 349), v, nil))
 	centre := ring.Layers[len(ring.Layers)-1]
 	if centre.Name != "centre" || centre.Shape.Geometry != "rect" || string(centre.Shape.Fill) != `"none"` {
 		t.Fatalf("last layer = %s %s fill %s, want the unfilled centre text", centre.Name, centre.Shape.Geometry, centre.Shape.Fill)
@@ -554,7 +536,7 @@ func TestCycleRing_Center(t *testing.T) {
 		}
 	}
 	// The label shrinks towards 12pt before it warns, and never under it.
-	lay, _ := cycleRingMeasure(cycleRingCtx(828, 349), v, &CycleRingOverrides{})
+	lay, _ := cycleRingMeasure(areaCtx(828, 349), v, &CycleRingOverrides{})
 	if lay.centrePt < shapegrid.MinTextSizePt || lay.centrePt > ringCentreMaxPt || !lay.centreFits {
 		t.Errorf("centre label size %.0f fits=%v", lay.centrePt, lay.centreFits)
 	}
@@ -579,7 +561,7 @@ func TestCycleRing_LegendFallback(t *testing.T) {
 		w, h   float64
 		legend bool
 	}{{828, 349, false}, {687, 294, false}, {490, 341, false}, {449, 341, true}, {408, 341, true}, {300, 200, true}} {
-		lay, err := cycleRingMeasure(cycleRingCtx(tc.w, tc.h), cycleRingValues(5), &CycleRingOverrides{})
+		lay, err := cycleRingMeasure(areaCtx(tc.w, tc.h), cycleRingValues(5), &CycleRingOverrides{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -591,7 +573,7 @@ func TestCycleRing_LegendFallback(t *testing.T) {
 		}
 	}
 	// overrides.labels forces either layout.
-	lay, _ := cycleRingMeasure(cycleRingCtx(828, 349), cycleRingValues(5), &CycleRingOverrides{Labels: cycleRingLabelsLegend})
+	lay, _ := cycleRingMeasure(areaCtx(828, 349), cycleRingValues(5), &CycleRingOverrides{Labels: cycleRingLabelsLegend})
 	if !lay.legend || lay.x0 != 0 {
 		t.Errorf("labels legend on a full slide: legend=%v x0=%.0f", lay.legend, lay.x0)
 	}
@@ -602,7 +584,7 @@ func TestCycleRing_LegendFallback(t *testing.T) {
 	}
 
 	p := &cycleRing{}
-	narrow := cycleRingCtx(408, 250)
+	narrow := areaCtx(408, 250)
 	v := cycleRingValues(8)
 	lay, _ = cycleRingMeasure(narrow, v, &CycleRingOverrides{})
 	if lay.showDesc {
@@ -629,7 +611,7 @@ func TestCycleRing_PostExpandWarnings(t *testing.T) {
 	p := &cycleRing{}
 	for _, body := range cycleRingBodies {
 		for n := cycleRingMinPhases; n <= cycleRingMaxPhases; n++ {
-			if w := p.PostExpandWarnings(cycleRingCtx(body.w, body.h), cycleRingValues(n), nil); len(w) != 0 {
+			if w := p.PostExpandWarnings(areaCtx(body.w, body.h), cycleRingValues(n), nil); len(w) != 0 {
 				t.Errorf("%s n=%d: realistic content warned: %v", body.name, n, w)
 			}
 		}
@@ -645,7 +627,7 @@ func TestCycleRing_PostExpandWarnings(t *testing.T) {
 	// A centre label that cannot fit the hole of a small ring.
 	v := cycleRingValues(4)
 	v.Center = &CycleRingCenter{Label: "Institutionalisation", Sublabel: "of continuous improvement"}
-	w := p.PostExpandWarnings(cycleRingCtx(408, 200), v, nil)
+	w := p.PostExpandWarnings(areaCtx(408, 200), v, nil)
 	found := false
 	for _, msg := range w {
 		found = found || (strings.HasPrefix(msg, ErrCodeBodyTooLong) && strings.Contains(msg, "center"))
@@ -659,7 +641,7 @@ func TestCycleRing_PostExpandWarnings(t *testing.T) {
 	for i := range v.Phases {
 		v.Phases[i].Description = "Buyers compare three vendors and two partners"
 	}
-	w = p.PostExpandWarnings(cycleRingCtx(700, 150), v, nil)
+	w = p.PostExpandWarnings(areaCtx(700, 150), v, nil)
 	if len(w) == 0 || !strings.Contains(strings.Join(w, "\n"), "phases[0].description needs") || !strings.Contains(w[0], "label row") {
 		t.Errorf("short-area warnings = %v", w)
 	}
@@ -677,7 +659,7 @@ func TestCycleRing_ExemplarIsClean(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, body := range cycleRingBodies {
-		if w := p.PostExpandWarnings(cycleRingCtx(body.w, body.h), p.ExemplarValues(), nil); len(w) != 0 {
+		if w := p.PostExpandWarnings(areaCtx(body.w, body.h), p.ExemplarValues(), nil); len(w) != 0 {
 			t.Errorf("%s: exemplar warns: %v", body.name, w)
 		}
 	}
@@ -715,7 +697,7 @@ func TestCycleRingLabelsKeepOneGapFromTheRing(t *testing.T) {
 		for n := cycleRingMinPhases; n <= cycleRingMaxPhases; n++ {
 			for _, ovr := range []*CycleRingOverrides{{}, {Direction: cycleRingCCW}, {Thickness: "thick"}} {
 				name := fmt.Sprintf("%s/%d/%s%s", body.name, n, ovr.Direction, ovr.Thickness)
-				ctx, v := cycleRingCtx(body.w, body.h), cycleRingValues(n)
+				ctx, v := areaCtx(body.w, body.h), cycleRingValues(n)
 				lay, err := cycleRingMeasure(ctx, v, ovr)
 				if err != nil || lay.legend {
 					t.Fatalf("%s: legend %v, err %v; want the outside layout", name, lay.legend, err)
@@ -753,7 +735,7 @@ func TestCycleRingLabelsKeepOneGapFromTheRing(t *testing.T) {
 func TestCycleRingShortLabelsLeaveTheRingTheWidth(t *testing.T) {
 	short := &CycleRingValues{Phases: []CycleRingPhase{{Label: "Plan"}, {Label: "Do"}, {Label: "Check"}, {Label: "Act"}}}
 	for _, area := range []struct{ w, h float64 }{{495, 360}, {520, 330}, {899, 360}} {
-		ctx := cycleRingCtx(area.w, area.h)
+		ctx := areaCtx(area.w, area.h)
 		bare, err := cycleRingMeasure(ctx, short, &CycleRingOverrides{})
 		if err != nil {
 			t.Fatal(err)
@@ -782,7 +764,7 @@ func TestCycleRingShortLabelsLeaveTheRingTheWidth(t *testing.T) {
 	}
 	// A long label keeps the column it needs.
 	long := &CycleRingValues{Phases: []CycleRingPhase{{Label: "Performance review cycle"}, {Label: "Do"}, {Label: "Check"}, {Label: "Act"}}}
-	ctx := cycleRingCtx(495, 360)
+	ctx := areaCtx(495, 360)
 	if got := cycleRingLabelReservePt(ctx, long, cycleRingLabelPt, cycleRingDescPt, 150); got < 140 {
 		t.Errorf("reserve for a 24-character label = %.0fpt, want the full column", got)
 	}
