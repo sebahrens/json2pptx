@@ -53,7 +53,7 @@ func TestExamineLayoutIndexIsSmall(t *testing.T) {
 
 // TestMCPExamineTemplateLayoutProjection drives the tool on a bundled template.
 func TestMCPExamineTemplateLayoutProjection(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	call := func(args map[string]any) map[string]any {
 		t.Helper()
 		res, err := mc.handleExamineTemplate(context.Background(), makeRequest(args))
@@ -104,7 +104,7 @@ func TestPreviewStatusReportsFailures(t *testing.T) {
 // TestMCPListTemplatesLayoutProjection covers list_templates fields:"index"
 // and the layouts selector.
 func TestMCPListTemplatesLayoutProjection(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	call := func(args map[string]any) map[string]any {
 		t.Helper()
 		res, err := mc.handleListTemplates(context.Background(), makeRequest(args))
