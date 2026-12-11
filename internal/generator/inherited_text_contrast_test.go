@@ -363,3 +363,27 @@ func TestInheritedTextThreshold(t *testing.T) {
 		})
 	}
 }
+
+// A layout placeholder painted with a gradient is not judged against the
+// slide canvas by either render pass: the validate-time preflight reads the
+// gradient's own stops and never predicts a single-colour swap there
+// (go-slide-creator-al1t5).
+func TestContrastPassesLeaveGradientFilledPlaceholdersAlone(t *testing.T) {
+	layout := []byte(`<p:sldLayout><p:cSld><p:spTree>
+		<p:sp><p:nvSpPr><p:cNvPr id="3" name="Body"/><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr>
+		<p:spPr><a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="1B2A4A"/></a:gs><a:gs pos="100000"><a:srgbClr val="0B1A3A"/></a:gs></a:gsLst></a:gradFill><a:ln><a:noFill/></a:ln></p:spPr>
+		<p:txBody><a:lstStyle/></p:txBody></p:sp>
+	</p:spTree></p:cSld></p:sldLayout>`)
+	styles := template.ParseInheritedTextStyles(layout, []byte(masterWithTx1Body))
+
+	slide := bodySlide("White inherited text on a gradient placeholder")
+	if swaps := enforceInheritedTextContrastExcept(slide, styles, contrastEnv{bgHex: "#FFFFFF", theme: modernLikeTheme()}, 0, nil); len(swaps) != 0 {
+		t.Errorf("inherited pass swapped text on a gradient placeholder: %+v", swaps)
+	}
+
+	slide = bodySlide("Explicit text on a gradient placeholder")
+	slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.Paragraphs[0].Runs[0].RunProperties.Inner = `<a:solidFill><a:schemeClr val="bg1"/></a:solidFill>`
+	if swaps := enforceTextContrastInSlideExcept(slide, "#FFFFFF", modernLikeTheme(), 0, nil, false, nil, styles); len(swaps) != 0 {
+		t.Errorf("explicit pass swapped text on a gradient placeholder: %+v", swaps)
+	}
+}

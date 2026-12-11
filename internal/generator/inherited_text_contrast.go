@@ -66,6 +66,27 @@ func layoutPlaceholderSolidFill(styles *template.InheritedTextStyles, ph *placeh
 	return fill
 }
 
+// layoutPlaceholderGradientFill reports whether the layout paints the
+// placeholder with a gradient area fill. Text on it is not judged against the
+// slide canvas: the preflight reads the gradient's own stops and never
+// predicts a single-colour swap there (go-slide-creator-al1t5), so the render
+// passes leave such text alone too.
+func layoutPlaceholderGradientFill(styles *template.InheritedTextStyles, ph *placeholderXML) bool {
+	if styles == nil || ph == nil {
+		return false
+	}
+	sp := []byte(styles.PlaceholderShape(ph.Type, ph.Index))
+	start, end := bytes.Index(sp, []byte("<p:spPr>")), bytes.Index(sp, []byte("</p:spPr>"))
+	if start < 0 || end <= start {
+		return false
+	}
+	spPr := sp[start:end]
+	if line := shapeLineStartRegexp.FindIndex(spPr); line != nil {
+		spPr = spPr[:line[0]]
+	}
+	return bytes.Contains(spPr, []byte("<a:gradFill"))
+}
+
 // inheritedColorFromRef resolves a colour reference of a resolved level style
 // (a scheme name or a "#RRGGBB" literal) to hex, scheme names going through the
 // layout's colour map.
@@ -173,6 +194,8 @@ func enforceInheritedTextContrastExcept(slide *slideXML, styles *template.Inheri
 		effectiveBG := env.bgHex
 		if ownFill := layoutPlaceholderSolidFill(styles, ph, env.theme, env.bgHex, env.override); ownFill != "" {
 			effectiveBG = ownFill
+		} else if layoutPlaceholderGradientFill(styles, ph) {
+			continue
 		}
 		bg, bgErr := svggen.ParseColor(effectiveBG)
 		if bgErr != nil {

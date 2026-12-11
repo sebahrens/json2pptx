@@ -214,18 +214,34 @@ func fillModifiers(fromFill string) types.BackgroundColorModifiers {
 // match returns the first layout placeholder a slide placeholder inherits
 // from. A placeholder is identified by idx when it has one (several body
 // placeholders differ only by index) and by type otherwise; a title is spelled
-// either way across templates.
+// either way across templates. A layout may repeat one idx on shapes of
+// different types (a subtitle and a body both at idx 1), so an idx match whose
+// type is compatible with the slide placeholder's wins over the first shape
+// sharing the idx, and the idx alone is the fallback (go-slide-creator-cgye5).
 func (s *InheritedTextStyles) match(phType string, phIdx *int) *layoutPlaceholderStyle {
 	if s == nil {
 		return nil
 	}
+	if phIdx != nil {
+		idx := strconv.Itoa(*phIdx)
+		var byIdx *layoutPlaceholderStyle
+		for i := range s.placeholders {
+			p := &s.placeholders[i]
+			if p.idx != idx {
+				continue
+			}
+			if placeholderTypesCompatible(phType, p.typ) {
+				return p
+			}
+			if byIdx == nil {
+				byIdx = p
+			}
+		}
+		return byIdx
+	}
 	for i := range s.placeholders {
 		p := &s.placeholders[i]
 		switch {
-		case phIdx != nil:
-			if p.idx == strconv.Itoa(*phIdx) {
-				return p
-			}
 		case phType != "":
 			if isTitlePlaceholderType(phType) {
 				if isTitlePlaceholderType(p.typ) {
@@ -241,6 +257,23 @@ func (s *InheritedTextStyles) match(phType string, phIdx *int) *layoutPlaceholde
 		}
 	}
 	return nil
+}
+
+// placeholderTypesCompatible reports whether two ph types name the same kind of
+// shape: title and ctrTitle are one, and an absent type, "body" and "obj" are
+// the content placeholder (the OOXML default type is obj).
+func placeholderTypesCompatible(a, b string) bool {
+	return placeholderTypeClass(a) == placeholderTypeClass(b)
+}
+
+func placeholderTypeClass(t string) string {
+	switch t {
+	case "title", "ctrTitle":
+		return "title"
+	case "", "body", "obj":
+		return "body"
+	}
+	return t
 }
 
 func isTitlePlaceholderType(t string) bool { return t == "title" || t == "ctrTitle" }
