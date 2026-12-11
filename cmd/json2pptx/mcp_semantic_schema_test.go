@@ -232,10 +232,7 @@ func TestSemanticMCP_ListSlideKindsProjection(t *testing.T) {
 	if err != nil || compact.IsError {
 		t.Fatalf("compact list failed: %v, %+v", err, compact)
 	}
-	compactJSON, err := json.Marshal(compact.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	compactJSON := structuredBytes(t, compact)
 	if strings.Contains(string(compactJSON), `"item_schema"`) || strings.Contains(string(compactJSON), `"compositions"`) {
 		t.Fatal("default catalog includes opt-in detail fields")
 	}
@@ -274,10 +271,7 @@ func TestSemanticMCP_ListSlideKindsProjection(t *testing.T) {
 	if err != nil || full.IsError {
 		t.Fatalf("full list failed: %v, %+v", err, full)
 	}
-	fullJSON, err := json.Marshal(full.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	fullJSON := structuredBytes(t, full)
 	if len(compactJSON)*2 >= len(fullJSON) {
 		t.Fatalf("compact catalog too large: %d vs full %d bytes", len(compactJSON), len(fullJSON))
 	}
