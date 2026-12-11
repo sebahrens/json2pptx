@@ -23,6 +23,18 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
+// layoutBodyFont is the body font a slide on a layout renders in: that of the
+// theme of the layout's master (go-slide-creator-m6wue). nil without a theme,
+// which measures in no named font.
+func layoutBodyFont(theme *types.ThemeInfo, input *PresentationInput, layouts []types.LayoutMetadata) func(layoutID string) string {
+	if theme == nil {
+		return nil
+	}
+	return func(layoutID string) string {
+		return themeForSlideLayout(theme, input, layouts, layoutID).BodyFont
+	}
+}
+
 // themeWithDeckOverride is the theme the deck renders in: the template's with
 // the deck's theme_override applied, as generation applies it before it
 // expands a pattern or checks a colour. validate and validate_input passed
@@ -74,7 +86,14 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	findings = append(findings, collectTakeawayMissingFindings(input)...)
 	findings = append(findings, collectStorylineFindings(input)...)
 	findings = append(findings, fitfindings.CollectNumberFormatFindings(input)...)
-	findings = append(findings, fitfindings.CollectStatusColorFindings(input, theme, resolveColorRefToHexMapped)...)
+	slideThemes, _ := slideLayoutThemes(input, layouts, theme)
+	statusThemes := func(i int) *types.ThemeInfo {
+		if i >= 0 && i < len(slideThemes) {
+			return slideThemes[i]
+		}
+		return theme
+	}
+	findings = append(findings, fitfindings.CollectStatusColorFindingsFor(input, statusThemes, resolveColorRefToHexMapped)...)
 	findings = append(findings, collectStencilFindings(input, layouts, theme)...)
 	var geometryErrors []patterns.FitFinding
 	input, layouts, geometryErrors = withDerivedFitLayouts(input, layouts, slideWidth, slideHeight, nativeHeadingFont(theme))
@@ -122,7 +141,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 		collectStructuralFindingsWithTheme(input, layouts, slideWidth, slideHeight, theme)...)
 	findings = append(findings, collectChromeCollisionFindings(input, layouts, slideWidth)...)
 	// The left footer line against its slot (CHROME_TRUNCATED).
-	findings = append(findings, collectChromeLineFindings(input, layouts, slideWidth, slideHeight, theme)...)
+	findings = append(findings, fitfindings.CollectChromeLineFindingsFor(input, layouts, slideWidth, slideHeight, layoutBodyFont(theme, input, layouts))...)
 
 	// 2b. Measured title fit (TITLE_OVERFLOW / title_wraps) against the
 	// resolved title placeholder and inherited title style.
@@ -194,15 +213,8 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// svggen's layout/labeling pass per chart/diagram content item and
 	// surfaces render-only findings at validate/preview time, closing the
 	// validate → preview → generate feedback loop for visual chart issues.
-	var chartThemeColors []types.ThemeColor
-	var chartBodyFont string
-	if theme != nil {
-		chartThemeColors = theme.Colors
-		chartBodyFont = theme.BodyFont
-	}
 	findings = append(findings,
-		collectChartDryRenderFindingsInFrames(input, chartThemeColors, chartBodyFont, "warn", layouts, slideWidth, slideHeight,
-			chartTemplateStyleOf(theme))...)
+		collectChartDryRenderFindingsForTheme(input, theme, "warn", generator.NewSVGConverter().IsPNGAvailable(), layouts, slideWidth, slideHeight)...)
 
 	// 8. Content lint: headline word count, body word count, bullet nesting
 	// depth. Advisory findings that flag verbose / over-nested authoring
@@ -1194,11 +1206,19 @@ func formatCodeCounts(counts map[string]int) []string {
 // (go-slide-creator-i1x53). An executable fix is offered only when that
 // element is a raw grid cell whose authored text names the original color.
 func contrastSwapsToFindings(swaps []generator.ContrastSwap, input *PresentationInput, themeColors []types.ThemeColor, clrMap map[string]string) []patterns.FitFinding {
+	return contrastSwapsToFindingsFor(swaps, input, func(int) ([]types.ThemeColor, map[string]string) { return themeColors, clrMap })
+}
+
+// contrastSwapsToFindingsFor is contrastSwapsToFindings with the colours a
+// swap's text colour is resolved through taken from the theme of the swap's own
+// slide layout (go-slide-creator-m6wue).
+func contrastSwapsToFindingsFor(swaps []generator.ContrastSwap, input *PresentationInput, themeOf func(slideIndex int) ([]types.ThemeColor, map[string]string)) []patterns.FitFinding {
 	if len(swaps) == 0 {
 		return nil
 	}
 	findings := make([]patterns.FitFinding, 0, len(swaps))
 	for _, s := range swaps {
+		themeColors, clrMap := themeOf(s.SlideIndex)
 		params := map[string]any{
 			"original_color":        s.OriginalColor,
 			"replacement_color":     s.ReplacedColor,
@@ -1659,9 +1679,34 @@ func collectTextAutofitPreflightFindings(input *PresentationInput, layouts []typ
 // decides the text sizes the contrast pass reads. theme.BodyFont is the template's
 // body font, which a native diagram in a grid cell fits its text with.
 func collectContrastPreflightFindingsAt(input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo, slideWidth, slideHeight int64) []patterns.FitFinding {
-	if theme == nil {
+	if theme == nil || input == nil {
 		return nil
 	}
+	// A slide on a layout of a second master is judged against that master's
+	// theme: its colours, colour map and fonts, not the template's
+	// (go-slide-creator-m6wue). The common deck has one theme and one pass;
+	// otherwise one pass per distinct theme, each keeping the findings of its
+	// own slides.
+	themes, distinct := slideLayoutThemes(input, layouts, theme)
+	if len(distinct) == 0 {
+		distinct = append(distinct, theme)
+	}
+	if len(distinct) == 1 {
+		return collectContrastPreflightFindingsForTheme(input, layouts, distinct[0], slideWidth, slideHeight)
+	}
+	var findings []patterns.FitFinding
+	for _, th := range distinct {
+		for _, f := range collectContrastPreflightFindingsForTheme(input, layouts, th, slideWidth, slideHeight) {
+			si := slidepath.SlideIndex(f.Path)
+			if (si >= 0 && si < len(themes) && themes[si] == th) || (si < 0 && th == distinct[0]) {
+				findings = append(findings, f)
+			}
+		}
+	}
+	return findings
+}
+
+func collectContrastPreflightFindingsForTheme(input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo, slideWidth, slideHeight int64) []patterns.FitFinding {
 	themeColors := theme.Colors
 	if len(themeColors) == 0 {
 		return nil
@@ -2145,4 +2190,46 @@ func expandComposeForPreflightWithTheme(input *PresentationInput, slideWidth, sl
 // field and the render reports it again at the content item.
 func dedupFitFindings(in []patterns.FitFinding) []patterns.FitFinding {
 	return patterns.DedupeFindings(in)
+}
+
+// unresolvedPlaceholderContrastFindingsForTheme is
+// unresolvedPlaceholderContrastFindings with each slide's placeholders judged
+// against the colours of its own layout's theme (go-slide-creator-m6wue).
+func unresolvedPlaceholderContrastFindingsForTheme(input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo) []patterns.FitFinding {
+	if theme == nil {
+		return unresolvedPlaceholderContrastFindings(input, layouts, nil)
+	}
+	themes, distinct := slideLayoutThemes(input, layouts, theme)
+	if len(distinct) == 0 {
+		distinct = append(distinct, theme)
+	}
+	if len(distinct) == 1 {
+		return unresolvedPlaceholderContrastFindings(input, layouts, distinct[0].Colors)
+	}
+	var out []patterns.FitFinding
+	for _, th := range distinct {
+		for _, f := range unresolvedPlaceholderContrastFindings(input, layouts, th.Colors) {
+			if si := slidepath.SlideIndex(f.Path); si >= 0 && si < len(themes) && themes[si] == th {
+				out = append(out, f)
+			}
+		}
+	}
+	return out
+}
+
+// contrastSwapsToFindingsForTheme is contrastSwapsToFindings with the colours
+// and colour map taken from the theme of each swap's own slide layout
+// (go-slide-creator-m6wue).
+func contrastSwapsToFindingsForTheme(swaps []generator.ContrastSwap, input *PresentationInput, layouts []types.LayoutMetadata, theme *types.ThemeInfo) []patterns.FitFinding {
+	themes, _ := slideLayoutThemes(input, layouts, theme)
+	return contrastSwapsToFindingsFor(swaps, input, func(si int) ([]types.ThemeColor, map[string]string) {
+		th := theme
+		if si >= 0 && si < len(themes) {
+			th = themes[si]
+		}
+		if th == nil {
+			return nil, nil
+		}
+		return th.Colors, th.ColorMap
+	})
 }

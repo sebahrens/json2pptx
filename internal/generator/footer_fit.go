@@ -41,6 +41,9 @@ const defaultFooterTextPath = "/footer/left_text"
 type footerLineBox struct {
 	slideIndex int   // 0-based
 	widthEMU   int64 // box width, insets included
+	// fontName is the body font of the slide's layout theme (go-slide-creator-m6wue);
+	// empty measures in the deck font resolveFooterLine is given.
+	fontName string
 }
 
 // footerLineOutcome is one way the line fell short of the full line, and the
@@ -125,6 +128,34 @@ func footerLineMeasure(fontName string) (fits func(text string, widthEMU int64, 
 	}, true
 }
 
+// footerLineMeasures gives each box the measure of its own slide's font
+// (go-slide-creator-m6wue), the deck font for a box that names none. A font
+// without metrics decides nothing: its measure is nil and its slides count as
+// fitting. anyMetrics is false when no box can be decided at all.
+func footerLineMeasures(boxes []footerLineBox, deckFont string) (measureFor func(footerLineBox) func(string, int64, int) bool, anyMetrics bool) {
+	measures := map[string]func(string, int64, int) bool{}
+	measureFor = func(b footerLineBox) func(string, int64, int) bool {
+		name := b.fontName
+		if name == "" {
+			name = deckFont
+		}
+		m, seen := measures[name]
+		if !seen {
+			if f, ok := footerLineMeasure(name); ok {
+				m = f
+			}
+			measures[name] = m
+		}
+		return m
+	}
+	for _, b := range boxes {
+		if measureFor(b) != nil {
+			anyMetrics = true
+		}
+	}
+	return measureFor, anyMetrics
+}
+
 // resolveFooterLine picks the fallback level of every footer slot and records
 // what did not fit. boxes are the slides that carry the footer; a slide with
 // no text at a level fits it by definition.
@@ -133,14 +164,15 @@ func resolveFooterLine(cfg *FooterConfig, boxes []footerLineBox, fontName string
 	if cfg == nil || len(boxes) == 0 {
 		return fit
 	}
-	fits, ok := footerLineMeasure(fontName)
-	if !ok {
+	measureFor, anyMetrics := footerLineMeasures(boxes, fontName)
+	if !anyMetrics {
 		return fit
 	}
 	last := len(cfg.LeftFallbacks)
 	fitsAt := func(level int, b footerLineBox) bool {
 		text := cfg.leftTextAt(level, b.slideIndex)
-		return text == "" || fits(text, b.widthEMU, footerMinFontSize)
+		m := measureFor(b)
+		return text == "" || m == nil || m(text, b.widthEMU, footerMinFontSize)
 	}
 
 	// The level of a slot is the highest any of its slides needs. Its budget
@@ -156,6 +188,7 @@ func resolveFooterLine(cfg *FooterConfig, boxes []footerLineBox, fontName string
 		if fitsAt(0, b) {
 			continue
 		}
+		fits := measureFor(b)
 		level := 1
 		for level < last && !fitsAt(level, b) {
 			level++
@@ -335,7 +368,7 @@ func (ctx *singlePassContext) resolveFooterLineForDeck() {
 		if lay.box == nil {
 			continue
 		}
-		boxes = append(boxes, footerLineBox{slideIndex: i, widthEMU: lay.box.Extent.CX})
+		boxes = append(boxes, footerLineBox{slideIndex: i, widthEMU: lay.box.Extent.CX, fontName: ctx.themeForLayout(spec.LayoutID).bodyFont})
 	}
 	fit := resolveFooterLine(cfg, boxes, ctx.themeFontName)
 	for _, f := range fit.findings(cfg) {
@@ -351,6 +384,9 @@ type FooterLineSlide struct {
 	LayoutID   string
 	Regions    []types.ChromeRegion
 	Frame      template.ChromeFrame
+	// FontName is the body font of the layout's theme; empty uses
+	// FooterLineInput.FontName (go-slide-creator-m6wue).
+	FontName string
 }
 
 // FooterLineInput is what PredictFooterTruncation fits.
@@ -401,11 +437,15 @@ func PredictFooterTruncation(in FooterLineInput) []patterns.FitFinding {
 			positions = resolveFooterPositionsOnSlide(raw, in.SlideWidth, in.SlideHeight)
 		}
 		positions = alignFooterWithInsetContent(positions, s.Frame)
-		lay := layoutFooterSlide(positions, cfg, in.FontName, s.SlideIndex, obstacles, in.SlideWidth)
+		font := s.FontName
+		if font == "" {
+			font = in.FontName
+		}
+		lay := layoutFooterSlide(positions, cfg, font, s.SlideIndex, obstacles, in.SlideWidth)
 		if lay.box == nil {
 			continue
 		}
-		boxes = append(boxes, footerLineBox{slideIndex: s.SlideIndex, widthEMU: lay.box.Extent.CX})
+		boxes = append(boxes, footerLineBox{slideIndex: s.SlideIndex, widthEMU: lay.box.Extent.CX, fontName: font})
 	}
 	return resolveFooterLine(cfg, boxes, in.FontName).findings(cfg)
 }

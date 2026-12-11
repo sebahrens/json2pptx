@@ -13,6 +13,13 @@ import (
 )
 
 func CollectStatusColorFindings(input *deckinput.PresentationInput, theme *types.ThemeInfo, resolve ColorResolver) []patterns.FitFinding {
+	return CollectStatusColorFindingsFor(input, func(int) *types.ThemeInfo { return theme }, resolve)
+}
+
+// CollectStatusColorFindingsFor is CollectStatusColorFindings with the theme
+// resolved per slide: a slide on a layout of a second master measures its
+// status colours through that master's theme (go-slide-creator-m6wue).
+func CollectStatusColorFindingsFor(input *deckinput.PresentationInput, themeFor func(slideIndex int) *types.ThemeInfo, resolve ColorResolver) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -25,15 +32,23 @@ func CollectStatusColorFindings(input *deckinput.PresentationInput, theme *types
 		return nil
 	}
 	var out []patterns.FitFinding
+	slide := -1
 	var walk func(any, string)
 	walk = func(value any, path string) {
 		switch value := value.(type) {
 		case []any:
 			for i, item := range value {
+				if path == "/slides" {
+					slide = i
+				}
 				walk(item, fmt.Sprintf("%s/%d", path, i))
 			}
 		case map[string]any:
 			if p, ok := value["pattern"].(map[string]any); ok {
+				var theme *types.ThemeInfo
+				if themeFor != nil {
+					theme = themeFor(slide)
+				}
 				out = append(out, patternStatusColorFindings(p, path+"/pattern", theme, resolve)...)
 			}
 			keys := make([]string, 0, len(value))

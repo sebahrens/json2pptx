@@ -98,12 +98,14 @@ func collectStencilFindings(input *PresentationInput, layouts []types.LayoutMeta
 	if !resolved {
 		return nil // generation reports an unresolvable template
 	}
-	m := newGeomMeasurer(theme)
+	// Each slide measures and checks contrast through the theme of its own
+	// layout's master (go-slide-creator-m6wue); measurers are built once per
+	// distinct theme.
+	measurers := map[*types.ThemeInfo]*geomMeasurer{}
+	slideThemes, _ := slideLayoutThemes(input, layouts, theme)
 	mode := tokens.ParseViewingMode(input.ViewingMode)
 	var predicted []*types.LayoutMetadata
-	var colors []types.ThemeColor
 	if theme != nil && len(theme.Colors) > 0 {
-		colors = theme.Colors
 		predicted = predictSlideLayouts(input, layouts)
 	}
 	var out []patterns.FitFinding
@@ -116,20 +118,17 @@ func collectStencilFindings(input *PresentationInput, layouts []types.LayoutMeta
 			out = append(out, *bad)
 			continue
 		}
+		colors, m := stencilSlideTheme(measurers, slideThemes, si, theme)
 		st, _ := pack.Get(slide.Stencil.ID)
 		frames := st.SlotFrames(slide.Stencil.Values)
-		slideBg := ""
 		contrastOn := colors != nil && (slide.ContrastCheck == nil || *slide.ContrastCheck)
+		slideBg := ""
 		if contrastOn {
-			inherited, unknown := "", false
-			if si < len(predicted) && predicted[si] != nil {
-				unknown = predicted[si].BackgroundUnknown
-				inherited = predicted[si].BackgroundHex
-				if predicted[si].BackgroundRef != "" {
-					inherited = template.ResolveBackgroundRefHexWithMods(predicted[si].BackgroundRef, predicted[si].BackgroundMods, colors)
-				}
+			var inheritedFrom *types.LayoutMetadata
+			if si < len(predicted) {
+				inheritedFrom = predicted[si]
 			}
-			slideBg = generator.EffectiveGridBackgroundHexKnown(backgroundSpecFor(slide), inherited, unknown, colors)
+			slideBg = stencilSlideBackground(slide, inheritedFrom, colors)
 		}
 		for _, f := range frames {
 			if strings.TrimSpace(f.Text) == "" {
@@ -145,6 +144,38 @@ func collectStencilFindings(input *PresentationInput, layouts []types.LayoutMeta
 		}
 	}
 	return out
+}
+
+// stencilSlideTheme is the theme colours and text measurer of slide si, the
+// measurer built once per distinct theme.
+func stencilSlideTheme(measurers map[*types.ThemeInfo]*geomMeasurer, slideThemes []*types.ThemeInfo, si int, theme *types.ThemeInfo) ([]types.ThemeColor, *geomMeasurer) {
+	if si < len(slideThemes) {
+		theme = slideThemes[si]
+	}
+	var colors []types.ThemeColor
+	if theme != nil && len(theme.Colors) > 0 {
+		colors = theme.Colors
+	}
+	m := measurers[theme]
+	if m == nil {
+		m = newGeomMeasurer(theme)
+		measurers[theme] = m
+	}
+	return colors, m
+}
+
+// stencilSlideBackground is the canvas a stencil slide's text sits on: the
+// authored background, else the predicted layout's, in the slide's theme colours.
+func stencilSlideBackground(slide *SlideInput, layout *types.LayoutMetadata, colors []types.ThemeColor) string {
+	inherited, unknown := "", false
+	if layout != nil {
+		unknown = layout.BackgroundUnknown
+		inherited = layout.BackgroundHex
+		if layout.BackgroundRef != "" {
+			inherited = template.ResolveBackgroundRefHexWithMods(layout.BackgroundRef, layout.BackgroundMods, colors)
+		}
+	}
+	return generator.EffectiveGridBackgroundHexKnown(backgroundSpecFor(slide), inherited, unknown, colors)
 }
 
 // stencilShrinkFloor is how far normAutofit may shrink a slot's text.

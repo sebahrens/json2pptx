@@ -12,14 +12,14 @@ func assembleGenerationFindings(input *PresentationInput, run RenderResult, full
 	if fullPreflight {
 		findings = collectFitFindings(input, run.TemplateLayouts, run.SlideWidth, run.SlideHeight, &run.TemplateTheme)
 	} else {
-		findings = unresolvedPlaceholderContrastFindings(input, run.TemplateLayouts, run.TemplateTheme.Colors)
+		findings = unresolvedPlaceholderContrastFindingsForTheme(input, run.TemplateLayouts, &run.TemplateTheme)
 		findings = append(findings, collectPatternPostExpandFindings(input, run.SlideWidth, run.SlideHeight, &run.TemplateTheme)...)
 		findings = append(findings, fitfindings.CollectDiagramIconFindings(input, expandSlidePatternGridDefault)...)
 	}
 	findings = append(findings, run.SynthesisFindings...)
 	if run.GenResult != nil {
 		findings = append(findings, run.GenResult.FitFindings...)
-		findings = append(findings, contrastSwapsToFindings(run.GenResult.ContrastSwaps, input, run.TemplateTheme.Colors, run.TemplateTheme.ColorMap)...)
+		findings = append(findings, contrastSwapsToFindingsForTheme(run.GenResult.ContrastSwaps, input, run.TemplateLayouts, &run.TemplateTheme)...)
 	}
 	findings = append(findings, validateSlidesChartDiagnostics(input.Slides)...)
 	findings = append(findings, run.GridVisualFindings...)

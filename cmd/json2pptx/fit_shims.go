@@ -58,7 +58,6 @@ var (
 	round1                                 = fitfindings.Round1
 	placeholderByID                        = slideinfer.PlaceholderByID
 	patternName                            = fitfindings.PatternName
-	collectChromeLineFindings              = fitfindings.CollectChromeLineFindings
 	collectContentLintFindings             = fitfindings.CollectContentLintFindings
 	lintContentItem                        = fitfindings.LintContentItem
 	bulletIndentDepth                      = fitfindings.BulletIndentDepth

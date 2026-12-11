@@ -28,8 +28,8 @@ func unrenderableDiagramFindings(input *PresentationInput, analysis *types.Templ
 	if theme.Metadata == nil {
 		theme.Metadata = analysis.Metadata
 	}
-	all := collectChartDryRenderFindingsResolved(input, analysis.Theme.Colors, analysis.Theme.BodyFont, "warn",
-		true, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight, chartTemplateStyleOf(&theme))
+	all := collectChartDryRenderFindingsForTheme(input, &theme, "warn",
+		true, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
 	var failed []patterns.FitFinding
 	for _, f := range all {
 		if f.Code == patterns.ErrCodeDiagramRenderFailed && f.Action == "refuse" {
@@ -149,12 +149,64 @@ func collectChartDryRenderFindingsResolved(
 	slideWidth, slideHeight int64,
 	tmplStyle ...chartTemplateStyle,
 ) []patterns.FitFinding {
-	if input == nil || len(input.Slides) == 0 {
-		return nil
-	}
 	var tmpl chartTemplateStyle
 	if len(tmplStyle) > 0 {
 		tmpl = tmplStyle[0]
+	}
+	st := chartSlideTheme{colors: themeColors, bodyFont: bodyFont, tmpl: tmpl}
+	return collectChartDryRenderFindingsPerSlide(input, strictFit, converterAvailable, layouts, slideWidth, slideHeight,
+		func(int) chartSlideTheme { return st })
+}
+
+// chartSlideTheme is what a chart's dry render takes from the slide's theme:
+// the colours scheme refs resolve through, the body font text is measured in,
+// and the template's chart style (data palette, semantic accents).
+type chartSlideTheme struct {
+	colors   []types.ThemeColor
+	bodyFont string
+	tmpl     chartTemplateStyle
+}
+
+// collectChartDryRenderFindingsForTheme is the dry render with every slide
+// resolved through the theme of its own layout's master, as generation does
+// (go-slide-creator-m6wue). theme is the template theme carrying the
+// template's metadata.
+func collectChartDryRenderFindingsForTheme(input *PresentationInput, theme *types.ThemeInfo, strictFit string, converterAvailable bool, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
+	return collectChartDryRenderFindingsPerSlide(input, strictFit, converterAvailable, layouts, slideWidth, slideHeight,
+		chartThemeResolver(theme, input, layouts))
+}
+
+// chartThemeResolver gives each slide's chart theme: the colours, body font and
+// template chart style of the theme of the slide's layout.
+func chartThemeResolver(theme *types.ThemeInfo, input *PresentationInput, layouts []types.LayoutMetadata) func(slideIdx int) chartSlideTheme {
+	cache := map[*types.ThemeInfo]chartSlideTheme{}
+	themes, _ := slideLayoutThemes(input, layouts, theme)
+	return func(slideIdx int) chartSlideTheme {
+		th := theme
+		if slideIdx >= 0 && slideIdx < len(themes) {
+			th = themes[slideIdx]
+		}
+		st, ok := cache[th]
+		if !ok {
+			if th != nil {
+				st = chartSlideTheme{colors: th.Colors, bodyFont: th.BodyFont, tmpl: chartTemplateStyleOf(th)}
+			}
+			cache[th] = st
+		}
+		return st
+	}
+}
+
+func collectChartDryRenderFindingsPerSlide(
+	input *PresentationInput,
+	strictFit string,
+	converterAvailable bool,
+	layouts []types.LayoutMetadata,
+	slideWidth, slideHeight int64,
+	themeOf func(slideIdx int) chartSlideTheme,
+) []patterns.FitFinding {
+	if input == nil || len(input.Slides) == 0 {
+		return nil
 	}
 	var findings []patterns.FitFinding
 	viewingMode := tokens.ParseViewingMode(input.ViewingMode)
@@ -162,6 +214,8 @@ func collectChartDryRenderFindingsResolved(
 	rhythmGrid := resolvedValidRhythmGrid(input, layouts, slideWidth, slideHeight)
 	for slideIdx, slide := range input.Slides {
 		layout := predictedLayouts[slideIdx]
+		st := themeOf(slideIdx)
+		themeColors, bodyFont, tmpl := st.colors, st.bodyFont, st.tmpl
 		// A placeholder chart is rendered at the deck's viewing mode and
 		// without a title the slide title already carries; the dry render
 		// measures that chart, not one with reading-mode labels under a title
