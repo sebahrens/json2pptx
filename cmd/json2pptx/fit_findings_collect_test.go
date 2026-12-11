@@ -132,7 +132,7 @@ func TestContrastSwapsToFindings(t *testing.T) {
 		},
 	}
 
-	findings := contrastSwapsToFindings(swaps, nil, nil)
+	findings := contrastSwapsToFindings(swaps, nil, nil, nil)
 
 	if len(findings) != 2 {
 		t.Fatalf("expected 2 findings, got %d", len(findings))
@@ -163,7 +163,7 @@ func TestContrastSwapsToFindings(t *testing.T) {
 }
 
 func TestContrastSwapsToFindings_Empty(t *testing.T) {
-	findings := contrastSwapsToFindings(nil, nil, nil)
+	findings := contrastSwapsToFindings(nil, nil, nil, nil)
 	if findings != nil {
 		t.Errorf("expected nil for empty swaps, got %v", findings)
 	}
@@ -187,7 +187,7 @@ func TestContrastSwapsToFindings_RepairsOnlyPreciselyMappedRawText(t *testing.T)
 		{Path: "/slides/0/shape_grid/rows/0/cells/1/shape/text", Text: input.Slides[0].ShapeGrid.Rows[0].Cells[1].Shape.Text},
 	}, 0)
 	swap = swaps[0]
-	findings := contrastSwapsToFindings([]generator.ContrastSwap{swap}, input, theme)
+	findings := contrastSwapsToFindings([]generator.ContrastSwap{swap}, input, theme, nil)
 	if len(findings) != 1 || findings[0].Fix == nil {
 		t.Fatalf("authored cell should have an executable repair: %+v", findings)
 	}
@@ -219,7 +219,7 @@ func TestContrastSwapsToFindings_RepairsOnlyPreciselyMappedRawText(t *testing.T)
 			copyInput.Slides[0].ShapeGrid = &grid
 			copySwap := swap
 			tc.edit(&copyInput, &copySwap)
-			got := contrastSwapsToFindings([]generator.ContrastSwap{copySwap}, &copyInput, theme)
+			got := contrastSwapsToFindings([]generator.ContrastSwap{copySwap}, &copyInput, theme, nil)
 			if len(got) != 1 || got[0].Fix != nil {
 				t.Errorf("unmapped swap offered a repair: %+v", got)
 			}
@@ -254,7 +254,7 @@ func TestRenderedContrastSwapMapsToAuthoredGridCell(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	findings := contrastSwapsToFindings(result.GenResult.ContrastSwaps, input, s7wmhCmdTheme)
+	findings := contrastSwapsToFindings(result.GenResult.ContrastSwaps, input, s7wmhCmdTheme, nil)
 	for _, finding := range findings {
 		if finding.Fix == nil {
 			continue
@@ -1404,10 +1404,7 @@ func TestMarshalValidateResultDeduplicatesErrorFindings(t *testing.T) {
 		}},
 		FitFindings: []patterns.FitFinding{finding},
 	}
-	result, err := marshalValidateResult(context.Background(), out)
-	if err != nil {
-		t.Fatal(err)
-	}
+	result := marshalValidateResult(context.Background(), out)
 	if !result.IsError {
 		t.Fatal("refuse finding must keep validation invalid")
 	}

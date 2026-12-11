@@ -131,8 +131,8 @@ func newServerMCPConfig(cfg config.Config) *mcpConfig {
 		cfg:          cfg,
 		cache:        template.NewMemoryCache(24 * time.Hour),
 		idempotency:  newIdempotencyCache(idempotencyCacheTTL),
-		loopSessions: newLoopSessionStore(loopSessionTTL),
-		deckHandles:  newDeckHandleStore(deckHandleTTL),
+		loopSessions: newLoopSessionStore(),
+		deckHandles:  newDeckHandleStore(),
 	}
 }
 

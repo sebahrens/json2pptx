@@ -44,11 +44,11 @@ func TestValueChainHighlightOnRealTemplates(t *testing.T) {
 
 			base, baseMods := cellFill(t, grid.Rows[0].Cells[0].Shape.Fill)
 			highlight, highlightMods := cellFill(t, grid.Rows[0].Cells[2].Shape.Fill)
-			baseColor, ok := themeHex(base, theme.Colors)
+			baseColor, ok := themeHexMapped(base, theme.Colors, nil)
 			if !ok {
 				t.Fatalf("theme has no colour %q", base)
 			}
-			highlightColor, ok := themeHex(highlight, theme.Colors)
+			highlightColor, ok := themeHexMapped(highlight, theme.Colors, nil)
 			if !ok {
 				t.Fatalf("theme has no colour %q", highlight)
 			}

@@ -118,11 +118,7 @@ func expandCompose(c *ComposeInput, ctx patterns.ExpandContext, reg *patterns.Re
 	var merged *jsonschema.ShapeGridInput
 	switch c.Direction {
 	case "vertical":
-		g, err := mergeVertical(expandedGrids, sizes, composeGapPt(c, ctx))
-		if err != nil {
-			return nil, warnings, err
-		}
-		merged = g
+		merged = mergeVertical(expandedGrids, sizes, composeGapPt(c, ctx))
 	case "horizontal":
 		g, mergeWarnings, err := mergeHorizontalIn(expandedGrids, sizes, composeGapPt(c, ctx), composeBaseBounds(ctx).Width)
 		if err != nil {
@@ -635,7 +631,7 @@ func resolveSegmentSizes(segments []SegmentInput) []float64 {
 // (go-slide-creator-csclk.103) — flattening the segments into one shared grid
 // forced equal columns on every segment and distorted uneven-track patterns
 // (label gutters, connector columns, photo/text pairs).
-func mergeVertical(grids []*jsonschema.ShapeGridInput, sizes []float64, gap float64) (*jsonschema.ShapeGridInput, error) {
+func mergeVertical(grids []*jsonschema.ShapeGridInput, sizes []float64, gap float64) *jsonschema.ShapeGridInput {
 	var mergedRows []jsonschema.GridRowInput
 	for i, g := range grids {
 		if g == nil || len(g.Rows) == 0 {
@@ -654,13 +650,11 @@ func mergeVertical(grids []*jsonschema.ShapeGridInput, sizes []float64, gap floa
 		resolvedGap = 8
 	}
 
-	merged := &jsonschema.ShapeGridInput{
+	return &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(`1`),
 		Rows:    mergedRows,
 		RowGap:  resolvedGap,
 	}
-
-	return merged, nil
 }
 
 // mergeHorizontalIn is mergeHorizontal for an envelope whose width (EMU) is

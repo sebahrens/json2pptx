@@ -380,7 +380,7 @@ func resolveDryRunTemplate(input *PresentationInput, jsonPath, templatesDir stri
 // its existing scope while surfacing the grid raster dependency that would
 // otherwise make the subsequent generation fail.
 func appendGridConverterPreflight(output *dryRunOutput, input *PresentationInput, converterAvailable bool) {
-	for _, finding := range collectChartDryRenderFindingsWithConverter(input, nil, "", "warn", converterAvailable) {
+	for _, finding := range collectChartDryRenderFindingsWithConverter(input, converterAvailable) {
 		if finding.Message != generator.GridDiagramConverterMissingMessage {
 			continue
 		}

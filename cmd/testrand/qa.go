@@ -10,26 +10,17 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/visualqa"
 )
 
-// slideInputForQA mirrors just the fields we need from the JSON input.
-type slideInputForQA struct {
-	LayoutID  string `json:"layout_id,omitempty"`
-	SlideType string `json:"slide_type,omitempty"`
-	Content   []struct {
-		PlaceholderID string          `json:"placeholder_id"`
-		Type          string          `json:"type"`
-		Value         json.RawMessage `json:"value,omitempty"`
-		TextValue     *string         `json:"text_value,omitempty"`
-	} `json:"content"`
-	ShapeGrid json.RawMessage `json:"shape_grid,omitempty"`
-}
-
+// presentationForQA is the slice of the deck JSON the QA command reads. Slides
+// decode into the real deckinput.SlideInput (slide-level decoding is tolerant
+// of split_slide entries, which a whole-deck decode is not).
 type presentationForQA struct {
-	Template    string            `json:"template"`
-	ViewingMode string            `json:"viewing_mode"`
-	Slides      []slideInputForQA `json:"slides"`
+	Template    string                 `json:"template"`
+	ViewingMode string                 `json:"viewing_mode"`
+	Slides      []deckinput.SlideInput `json:"slides"`
 }
 
 func cmdQA(args []string) {
@@ -153,11 +144,11 @@ func loadSlideImages(dir string) ([][]byte, error) {
 }
 
 // inferSlideType determines the slide type from JSON metadata.
-func inferSlideType(s slideInputForQA) string {
+func inferSlideType(s deckinput.SlideInput) string {
 	if s.SlideType != "" {
 		return s.SlideType
 	}
-	if len(s.ShapeGrid) > 0 && string(s.ShapeGrid) != "null" {
+	if s.ShapeGrid != nil {
 		return "content" // shape_grid slides are content-type visually
 	}
 	// Infer from layout ID naming conventions.
@@ -189,7 +180,7 @@ func inferSlideType(s slideInputForQA) string {
 }
 
 // extractTitle gets the title text from a slide's content items.
-func extractTitle(s slideInputForQA) string {
+func extractTitle(s deckinput.SlideInput) string {
 	for _, c := range s.Content {
 		if c.PlaceholderID == "title" || c.PlaceholderID == "ctrTitle" {
 			if c.TextValue != nil {

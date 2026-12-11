@@ -183,9 +183,9 @@ type loopSessionEntry struct {
 	expiresAt  time.Time
 }
 
-func newLoopSessionStore(ttl time.Duration) *loopSessionStore {
+func newLoopSessionStore() *loopSessionStore {
 	return &loopSessionStore{
-		ttl:     ttl,
+		ttl:     loopSessionTTL,
 		entries: make(map[string]loopSessionEntry),
 		now:     time.Now,
 	}

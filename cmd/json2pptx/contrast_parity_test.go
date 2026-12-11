@@ -95,7 +95,7 @@ func TestCompiledGridContrastPreflightMatchesGeneration(t *testing.T) {
 			// validate predicted it — the authored cell text for a single
 			// shape, never the flat /shape_grid/shapes/{n} index — and offers
 			// the fix validate offers.
-			reported := contrastSwapsToFindings(actual, input, theme)
+			reported := contrastSwapsToFindings(actual, input, theme, nil)
 			for i, f := range reported {
 				if f.Path != predicted[i].Path {
 					t.Errorf("generation reports swap %d at %s, validate predicts it at %s", i, f.Path, predicted[i].Path)

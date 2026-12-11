@@ -54,7 +54,7 @@ func TestEmittedChartFindingPathsAreReplaceable(t *testing.T) {
 		Content:   []ContentInput{{Type: "diagram", PlaceholderID: "body", DiagramValue: crowdedNominalDiagram()}},
 		ShapeGrid: &ShapeGridInput{Rows: []GridRowInput{{Cells: []*GridCellInput{{Diagram: crowdedNominalDiagram()}}}}},
 	}}}
-	findings := collectChartDryRenderFindingsWithConverter(input, nil, "", "warn", true)
+	findings := collectChartDryRenderFindingsWithConverter(input, true)
 	if len(findings) == 0 {
 		t.Fatal("stress deck emitted no chart findings")
 	}

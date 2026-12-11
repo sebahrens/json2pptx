@@ -161,8 +161,8 @@ func runWorkflowOutputSchemas(t *testing.T, externalRender bool) {
 	t.Setenv("JSON2PPTX_ALLOW_SETTINGS_WRITE", "1")
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	mc := settingsTestConfig(t)
-	mc.loopSessions = newLoopSessionStore(loopSessionTTL)
-	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
+	mc.loopSessions = newLoopSessionStore()
+	mc.deckHandles = newDeckHandleStore()
 	c := &workflowSchemaContext{server: newMCPServer(mc), deck: minimalScoreDeck(2)}
 	c.rendered = renderDeckSpec(t, mc, map[string]any{"spec": validSemanticSpec, "output_filename": "schema-seed.pptx"})
 	for _, fixture := range workflowLiveOutputFixtures() {

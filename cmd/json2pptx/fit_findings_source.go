@@ -21,11 +21,6 @@ var dataSourcePatterns = map[string]bool{
 	"chart-insights-split":         true,
 	"waterfall-bridge":             true,
 	"horizontal-bar-with-callouts": true,
-	"kpi-2up":                      true,
-	"kpi-3up":                      true,
-	"kpi-4up":                      true,
-	"kpi-5up":                      true,
-	"kpi-6up":                      true,
 	"kpi-inline":                   true,
 	"stat-hero":                    true,
 	"hero-detail":                  true,
@@ -180,7 +175,7 @@ func slideDataKind(slide SlideInput) string {
 // comparison only when it sets figures against each other.
 func patternDataKind(name string, values json.RawMessage) string {
 	switch {
-	case dataSourcePatterns[name]:
+	case dataSourcePatterns[name] || patterns.IsKPINupPattern(name):
 		return "the " + name + " pattern"
 	case name == "table-highlight" && tableHighlightHasFigures(values):
 		return "a matrix of figures"

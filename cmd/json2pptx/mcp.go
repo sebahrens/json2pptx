@@ -826,7 +826,7 @@ func (mc *mcpConfig) handleValidate(ctx context.Context, request mcp.CallToolReq
 	output.Valid = !diagnostics.HasErrors(output.Diagnostics)
 
 	if !output.Valid {
-		return marshalValidateResult(ctx, output)
+		return marshalValidateResult(ctx, output), nil
 	}
 
 	// Resolve and analyze template: a registered name, or a guarded local .pptx.
@@ -836,7 +836,7 @@ func (mc *mcpConfig) handleValidate(ctx context.Context, request mcp.CallToolReq
 		addressDeckTemplateDiagnostic(tplDiag, request)
 		output.Valid = false
 		output.Diagnostics = append(output.Diagnostics, *tplDiag)
-		return marshalValidateResult(ctx, output)
+		return marshalValidateResult(ctx, output), nil
 	}
 	defer templateCleanup()
 
@@ -848,7 +848,7 @@ func (mc *mcpConfig) handleValidate(ctx context.Context, request mcp.CallToolReq
 			Severity:     diagnostics.SeverityError,
 			NextToolCall: nextCallListTemplates(),
 		})
-		return marshalValidateResult(ctx, output)
+		return marshalValidateResult(ctx, output), nil
 	}
 
 	// Resolve canonical layout names before validation so agents can use
@@ -862,7 +862,7 @@ func (mc *mcpConfig) handleValidate(ctx context.Context, request mcp.CallToolReq
 
 	applyValidateFitChecks(&output, &input, templateAnalysis, request)
 
-	return marshalValidateResult(ctx, output)
+	return marshalValidateResult(ctx, output), nil
 }
 
 // applyValidateFitChecks runs validate's render-projection checks: the full
@@ -890,22 +890,22 @@ func applyValidateFitChecks(output *dryRunOutput, input *PresentationInput, anal
 // with the same FindingEnvelope error shape that generate_presentation uses. When
 // validation passes, it returns a success envelope whose warnings/info findings
 // travel in the single Findings envelope (see docs/AGENT_DIAGNOSTICS.md).
-func marshalValidateResult(ctx context.Context, output dryRunOutput) (*mcp.CallToolResult, error) {
+func marshalValidateResult(ctx context.Context, output dryRunOutput) *mcp.CallToolResult {
 	if !output.Valid {
 		// Return the same error envelope shape as generate_presentation.
-		return api.MCPDiagnosticsError(output.authoredFindings()), nil
+		return api.MCPDiagnosticsError(output.authoredFindings())
 	}
 	// Success path: fold the accumulated diagnostics and fit findings into the
 	// single Findings envelope just before serialization.
 	output.buildFindingsEnvelope()
 	if err := api.ComputeResponseFingerprint(&output); err != nil {
-		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to compute response fingerprint: %v", err), nextCallRetry("validate_input", "presentation")), nil
+		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to compute response fingerprint: %v", err), nextCallRetry("validate_input", "presentation"))
 	}
 	mcpResult, err := api.MCPSuccessResult(ctx, output)
 	if err != nil {
-		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err), nextCallRetry("validate_input", "presentation")), nil
+		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err), nextCallRetry("validate_input", "presentation"))
 	}
-	return mcpResult, nil
+	return mcpResult
 }
 
 // --- Pattern tool definitions ---

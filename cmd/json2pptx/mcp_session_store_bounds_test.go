@@ -16,9 +16,9 @@ func TestSessionStoresSweepExpiredEntries(t *testing.T) {
 	now := time.Now()
 	clock := func() time.Time { return now }
 
-	decks := newDeckHandleStore(time.Hour)
+	decks := newDeckHandleStore()
 	decks.now = clock
-	loops := newLoopSessionStore(time.Hour)
+	loops := newLoopSessionStore()
 	loops.now = clock
 	idem := newIdempotencyCache(time.Hour)
 	idem.now = clock
@@ -55,7 +55,7 @@ func TestSessionStoresSweepExpiredEntries(t *testing.T) {
 // TestDeckHandleUpdateIsCompareAndSwap pins go-slide-creator-csclk.123: a
 // patch computed from a stale base must not overwrite a newer stored spec.
 func TestDeckHandleUpdateIsCompareAndSwap(t *testing.T) {
-	store := newDeckHandleStore(time.Hour)
+	store := newDeckHandleStore()
 	id := store.Save(&deckHandle{Spec: []byte(`{"v":0}`)})
 	base := []byte(`{"v":0}`)
 	if !store.Update(id, base, &deckHandle{Spec: []byte(`{"v":1}`)}) {

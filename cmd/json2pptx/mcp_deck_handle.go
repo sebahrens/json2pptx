@@ -108,9 +108,9 @@ type deckHandleEntry struct {
 	expiresAt time.Time
 }
 
-func newDeckHandleStore(ttl time.Duration) *deckHandleStore {
+func newDeckHandleStore() *deckHandleStore {
 	return &deckHandleStore{
-		ttl:     ttl,
+		ttl:     deckHandleTTL,
 		entries: make(map[string]deckHandleEntry),
 		now:     time.Now,
 	}

@@ -12,11 +12,12 @@ import (
 // applyImageAsset resolves one image path field like applyLocalAssetPath and
 // additionally lets a "<pack>:<name>" reference supply the manifest's focal
 // point when the deck sets none. focal may be nil.
-func applyImageAsset(dst *string, focal **types.ImageFocalPoint, baseDir string, code diagnostics.Code, assetKind string, slideIdx int, jsonPath string) []diagnostics.Diagnostic {
+func applyImageAsset(dst *string, focal **types.ImageFocalPoint, baseDir string, slideIdx int, jsonPath string) []diagnostics.Diagnostic {
+	const assetKind = "image"
 	if imagepack.IsRef(*dst) {
-		return applyImagePackRef(dst, focal, code, assetKind, slideIdx, jsonPath)
+		return applyImagePackRef(dst, focal, diagnostics.CodeImagePath, assetKind, slideIdx, jsonPath)
 	}
-	return applyLocalAssetPath(dst, baseDir, code, assetKind, slideIdx, jsonPath)
+	return applyLocalAssetPath(dst, baseDir, diagnostics.CodeImagePath, assetKind, slideIdx, jsonPath)
 }
 
 // applyImagePackRef resolves *dst ("<pack>:<name>") to the pack's image file.
@@ -49,7 +50,7 @@ func applyImagePackRef(dst *string, focal **types.ImageFocalPoint, code diagnost
 		*focal = res.FocalPoint
 	}
 	// A soft-cap warning keeps the resolved path; a hard cap refuses it.
-	if d := checkAssetSize(res.Path, raw, assetKind, slideIdx, jsonPath, code); d != nil {
+	if d := checkAssetSize(res.Path, raw, assetKind, slideIdx, jsonPath); d != nil {
 		if d.Severity == diagnostics.SeverityError {
 			*dst = raw
 		}

@@ -517,7 +517,7 @@ func collectStructuralFindingsWithTheme(input *PresentationInput, layouts []type
 		for i := range layouts {
 			specs[i].LayoutID = layouts[i].ID
 		}
-		applyChromeSkip(specs, input.Chrome, input.Slides, layouts)
+		applyChromeSkip(specs, input.Chrome, layouts)
 		skipFooterByLayout = make(map[string]bool, len(layouts))
 		for i := range specs {
 			skipFooterByLayout[specs[i].LayoutID] = specs[i].SkipFooter
@@ -1464,7 +1464,7 @@ func formatCodeCounts(counts map[string]int) []string {
 // the shape (generator.AttributeGridSwaps) — the path validate predicts it at
 // (go-slide-creator-i1x53). An executable fix is offered only when that
 // element is a raw grid cell whose authored text names the original color.
-func contrastSwapsToFindings(swaps []generator.ContrastSwap, input *PresentationInput, themeColors []types.ThemeColor) []patterns.FitFinding {
+func contrastSwapsToFindings(swaps []generator.ContrastSwap, input *PresentationInput, themeColors []types.ThemeColor, clrMap map[string]string) []patterns.FitFinding {
 	if len(swaps) == 0 {
 		return nil
 	}
@@ -1501,7 +1501,7 @@ func contrastSwapsToFindings(swaps []generator.ContrastSwap, input *Presentation
 			findingPath = rerootPatternPath(findingPath, map[int]bool{s.SlideIndex: true})
 		}
 		var fix *patterns.FixSuggestion
-		if path, from, ok := authoredContrastSwapCell(s, input, themeColors); ok {
+		if path, from, ok := authoredContrastSwapCell(s, input, themeColors, clrMap); ok {
 			params["from"] = from
 			params["to"] = s.ReplacedColor
 			params["target"] = "text"
@@ -1530,7 +1530,7 @@ func contrastSwapsToFindings(swaps []generator.ContrastSwap, input *Presentation
 // shape_grid (not a pattern or compose expansion, where there is no authored
 // cell to edit) and that shape's authored text names the colour that was
 // replaced. validate offers its fix under the same rule.
-func authoredContrastSwapCell(s generator.ContrastSwap, input *PresentationInput, themeColors []types.ThemeColor) (string, string, bool) {
+func authoredContrastSwapCell(s generator.ContrastSwap, input *PresentationInput, themeColors []types.ThemeColor, clrMap map[string]string) (string, string, bool) {
 	if input == nil || s.Authored == nil || s.Source != "shape_grid" || s.Cells > 1 || s.SlideIndex < 0 || s.SlideIndex >= len(input.Slides) {
 		return "", "", false
 	}
@@ -1539,7 +1539,7 @@ func authoredContrastSwapCell(s generator.ContrastSwap, input *PresentationInput
 		return "", "", false
 	}
 	for _, color := range extractShapeTextColors(s.Authored.Text) {
-		resolved, ok := themeHex(color.Color, themeColors)
+		resolved, ok := themeHexMapped(color.Color, themeColors, clrMap)
 		if ok && normalizeColor(resolved.Hex()) == normalizeColor(s.OriginalColor) {
 			return s.Authored.Path, color.Color, true
 		}
@@ -1990,7 +1990,7 @@ func collectContrastPreflightFindingsAt(input *PresentationInput, layouts []type
 			authoredColor := ""
 			if swap.Authored != nil {
 				for _, tc := range extractShapeTextColors(swap.Authored.Text) {
-					resolved, ok := themeHex(tc.Color, themeColors)
+					resolved, ok := themeHexMapped(tc.Color, themeColors, theme.ColorMap)
 					if ok && strings.EqualFold(resolved.Hex(), swap.OriginalColor) {
 						authoredColor = tc.Color
 						break
@@ -2026,7 +2026,7 @@ func collectChromeContrastFindings(input *PresentationInput, layouts []types.Lay
 			}
 		}
 		if input.Chrome != nil {
-			applyChromeSkip(specs, input.Chrome, input.Slides, layouts)
+			applyChromeSkip(specs, input.Chrome, layouts)
 		}
 		for si, layout := range predictedLayouts {
 			if layout == nil || specs[si].SkipFooter || layout.ChromeBackgroundRef == "" {

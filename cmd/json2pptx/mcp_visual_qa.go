@@ -304,9 +304,7 @@ func (mc *mcpConfig) runVisualQALoop(
 	templatePath string,
 	layouts []types.LayoutMetadata,
 	slideWidth, slideHeight int64,
-	syntheticFiles map[string][]byte,
 	templateMetadata *types.TemplateMetadata,
-	dataPalette []string,
 	outputPath string,
 	cfg visualQAConfig,
 ) *visualQAResult {

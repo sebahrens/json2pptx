@@ -338,14 +338,14 @@ type reduceTextBudget struct {
 }
 
 func newReduceTextBudget(params map[string]any) reduceTextBudget {
-	chars := intParam(params, "max_length", 0)
+	chars := intParam(params, "max_length")
 	if chars <= 0 {
 		// Cell and placeholder overflow findings carry max_chars.
-		chars = intParam(params, "max_chars", 0)
+		chars = intParam(params, "max_chars")
 	}
 	return reduceTextBudget{
-		maxItems: intParam(params, "max_items", 0),
-		maxWords: intParam(params, "max_words", 0),
+		maxItems: intParam(params, "max_items"),
+		maxWords: intParam(params, "max_words"),
 		maxChars: chars,
 		confirm:  boolParam(params, "confirm_semantic_change", false),
 	}
@@ -669,9 +669,9 @@ func reduceTextNoTarget(slide *SlideInput, slideIdx int, targetPath string, para
 	if cellPath == "" {
 		return appliedFix{Kind: "reduce_text", Applied: false, Message: "no text content found to reduce on this slide"}
 	}
-	maxChars := intParam(params, "max_chars", 0)
+	maxChars := intParam(params, "max_chars")
 	if maxChars <= 0 {
-		maxChars = intParam(params, "max_length", 0)
+		maxChars = intParam(params, "max_length")
 	}
 	fixParams := map[string]any{"cell_path": cellPath}
 	if maxChars > 0 {
@@ -770,10 +770,10 @@ func applyShortenTitle(input *PresentationInput, slideIdx int, params map[string
 	// max_chars, so accept that alias as well; otherwise a replayed 90-character
 	// budget silently falls back to 50 and needlessly trips the fragment guard
 	// (go-slide-creator-ze9es).
-	maxWords := intParam(params, "max_words", 0)
-	maxLength := intParam(params, "max_length", 0)
+	maxWords := intParam(params, "max_words")
+	maxLength := intParam(params, "max_length")
 	if maxLength <= 0 {
-		maxLength = intParam(params, "max_chars", 0)
+		maxLength = intParam(params, "max_chars")
 	}
 	if maxWords <= 0 && maxLength <= 0 {
 		return appliedFix{
@@ -911,9 +911,9 @@ func applySplitAtRow(input *PresentationInput, slideIdx int, params map[string]a
 		return appliedFix{Kind: "split_at_row", Applied: false, Message: "slide has no table content to split"}
 	}
 
-	groupSize := intParam(params, "row", 0)
+	groupSize := intParam(params, "row")
 	if groupSize <= 0 {
-		groupSize = intParam(params, "group_size", 0)
+		groupSize = intParam(params, "group_size")
 	}
 	if groupSize <= 0 {
 		return appliedFix{Kind: "split_at_row", Applied: false, Message: "row (rows per page) parameter is required and must be > 0"}
@@ -1444,9 +1444,9 @@ func filterFindingsForRepairPages(findings []patterns.FitFinding, first, count i
 	return filtered
 }
 
-// intParam extracts an integer parameter with a default.
-func intParam(params map[string]any, key string, defaultVal int) int {
-	return anyToInt(params[key], defaultVal)
+// intParam extracts an integer parameter (0 when absent).
+func intParam(params map[string]any, key string) int {
+	return anyToInt(params[key], 0)
 }
 
 // stringParam extracts a string parameter with a default.
@@ -1491,7 +1491,7 @@ func applySplitPattern(input *PresentationInput, slideIdx int, params map[string
 		return appliedFix{Kind: "split_pattern", Applied: false, Message: "slide has no shape_grid to split (pass path to split a pattern.values array)"}
 	}
 
-	firstN := intParam(params, "first", 0)
+	firstN := intParam(params, "first")
 	if firstN <= 0 {
 		// Default: split evenly by total filled cells.
 		total := countFilledCells(grid)
@@ -1584,7 +1584,7 @@ func splitPatternValues(input *PresentationInput, slideIdx int, params map[strin
 	if !ok {
 		return appliedFix{Kind: "split_pattern", Applied: false, Message: fmt.Sprintf("field %q is not an array", path)}
 	}
-	firstN := intParam(params, "first", 0)
+	firstN := intParam(params, "first")
 	if firstN <= 0 {
 		firstN = (len(arr) + 1) / 2
 	}
@@ -2210,7 +2210,7 @@ func reshapePatternValues(slide *SlideInput, params map[string]any) appliedFix {
 	modified := false
 
 	// Update rows if specified.
-	if rows := intParam(params, "rows", 0); rows > 0 {
+	if rows := intParam(params, "rows"); rows > 0 {
 		valuesMap["rows"] = rows
 		modified = true
 	}
@@ -2240,8 +2240,8 @@ func reshapePatternValues(slide *SlideInput, params map[string]any) appliedFix {
 // reshapeRawGrid redistributes cells in an existing shape_grid into new row/column layout.
 func reshapeRawGrid(slide *SlideInput, params map[string]any) appliedFix {
 	grid := slide.ShapeGrid
-	newCols := intParam(params, "columns", 0)
-	newRows := intParam(params, "rows", 0)
+	newCols := intParam(params, "columns")
+	newRows := intParam(params, "rows")
 
 	if newCols <= 0 && newRows <= 0 {
 		return appliedFix{Kind: "reshape_grid", Applied: false, Message: "rows or columns parameter is required"}
@@ -2367,7 +2367,7 @@ func applySetMaxHeightPct(input *PresentationInput, slideIdx int, params map[str
 // post-generation repair.
 func applyReduceCellText(input *PresentationInput, slideIdx int, params map[string]any) appliedFix { //nolint:gocyclo // Three compatible text encodings plus semantic safety checks.
 	cellPath := stringParam(params, "cell_path", "")
-	maxChars := intParam(params, "max_chars", 0)
+	maxChars := intParam(params, "max_chars")
 
 	if cellPath == "" {
 		return appliedFix{Kind: "reduce_cell_text", Applied: false, Message: "cell_path parameter is required"}
@@ -2844,7 +2844,7 @@ func renumberBulletList(bullets []string, strip bool) bool {
 // applyReduceItems truncates an array field in pattern values to max_items.
 func applyReduceItems(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
 	path := stringParam(params, "path", "")
-	maxItems := intParam(params, "max_items", 0)
+	maxItems := intParam(params, "max_items")
 
 	if path == "" {
 		return appliedFix{Kind: "reduce_items", Applied: false, Message: "path parameter is required"}
@@ -3005,7 +3005,7 @@ func applyAddItems(input *PresentationInput, slideIdx int, params map[string]any
 // Truncates if too many; returns not-applied if too few (agent must supply items).
 func applyResizeList(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
 	path := stringParam(params, "path", "")
-	count := intParam(params, "count", 0)
+	count := intParam(params, "count")
 
 	if path == "" {
 		return appliedFix{Kind: "resize_list", Applied: false, Message: "path parameter is required"}

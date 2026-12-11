@@ -3013,7 +3013,7 @@ func sectionCrumbFooterLines(base string, slides []SlideInput) []string {
 // default. Any other (caller-supplied, arbitrary) skip value still matches the
 // layout's structural tags, so e.g. ["section-header"] can opt section dividers
 // back out.
-func applyChromeSkip(specs []generator.SlideSpec, chrome *ChromeInput, slides []SlideInput, layouts []types.LayoutMetadata) {
+func applyChromeSkip(specs []generator.SlideSpec, chrome *ChromeInput, layouts []types.LayoutMetadata) {
 	// Canonical layout types to skip (well-known names), and arbitrary tags to
 	// skip (caller-supplied values that aren't well-known names).
 	skipCanonical := map[types.CanonicalLayoutType]bool{

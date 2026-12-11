@@ -12,7 +12,7 @@ import (
 
 func TestRawDeckHandleRevisionLoop(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
-	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
+	mc.deckHandles = newDeckHandleStore()
 	deck := minimalDeck(
 		map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Operating update"},
 		map[string]any{"placeholder_id": "body", "type": "bullets", "bullets_value": []string{"One", "Two", "Three"}},
@@ -100,7 +100,7 @@ func TestRawDeckHandleRevisionLoop(t *testing.T) {
 }
 
 func TestRawDeckHandleRejectsStaleConcurrentRevision(t *testing.T) {
-	store := newDeckHandleStore(deckHandleTTL)
+	store := newDeckHandleStore()
 	initial := []byte(`{"slides":[{"layout_id":"title"}]}`)
 	id := store.Save(&deckHandle{RawPresentation: initial, SlideDigests: slideDigests(initial)})
 	first := []byte(`{"slides":[{"layout_id":"content"}]}`)
@@ -182,7 +182,7 @@ func TestRawDeckToolsPublishPresentationOrHandleChoice(t *testing.T) {
 
 func TestGenerateIdempotencyRejectsRevisedRawHandle(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
-	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
+	mc.deckHandles = newDeckHandleStore()
 	mc.idempotency = newIdempotencyCache(idempotencyCacheTTL)
 	deck := minimalDeck(
 		map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Operating update"},

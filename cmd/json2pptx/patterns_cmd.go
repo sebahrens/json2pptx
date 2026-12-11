@@ -226,15 +226,7 @@ func runPatternsValidate() error {
 		return fmt.Errorf("failed to read %s: %w", valuesFile, err)
 	}
 
-	pi, err := parsePatternInputFile(content, name)
-	if err != nil {
-		if *jsonOut {
-			return emitPatternCLIValidation(name, content, *templateName, true, []diagnostics.Diagnostic{{
-				Code: diagnostics.CodeInvalidParameter, Message: err.Error(), Path: "/values", Severity: diagnostics.SeverityError,
-			}})
-		}
-		return err
-	}
+	pi := parsePatternInputFile(content, name)
 
 	expandCtx, boundsSource, err := resolveExpandContext(*templateName, *templatesDir)
 	if err != nil {
@@ -331,10 +323,7 @@ func runPatternsExpand() error {
 		return fmt.Errorf("failed to read %s: %w", valuesFile, err)
 	}
 
-	pi, err := parsePatternInputFile(content, name)
-	if err != nil {
-		return err
-	}
+	pi := parsePatternInputFile(content, name)
 
 	// Build ExpandContext — template-aware when -template is provided
 	expandCtx, boundsSource, err := resolveExpandContext(*templateName, *templatesDir)
@@ -471,14 +460,14 @@ func layoutBoundsFromLayouts(layouts []types.LayoutMetadata, slideWidth, slideHe
 // parsePatternInputFile parses a values file. It accepts two formats:
 // 1. A full PatternInput object (with "values", "overrides", "cell_overrides" keys)
 // 2. A bare values array/object (treated as the "values" field directly)
-func parsePatternInputFile(content []byte, name string) (*PatternInput, error) {
+func parsePatternInputFile(content []byte, name string) *PatternInput {
 	// Try full PatternInput first
 	var pi PatternInput
 	if err := json.Unmarshal(content, &pi); err == nil && len(pi.Values) > 0 {
 		// The explicit CLI argument wins over an embedded name so validate and
 		// expand cannot silently operate on different patterns for one command.
 		pi.Name = name
-		return &pi, nil
+		return &pi
 	}
 
 	// Fall back to bare values
@@ -486,7 +475,7 @@ func parsePatternInputFile(content []byte, name string) (*PatternInput, error) {
 		Name:   name,
 		Values: json.RawMessage(content),
 	}
-	return &pi, nil
+	return &pi
 }
 
 // patternCalloutSchemaJSON returns the JSON Schema fragment for PatternCallout.

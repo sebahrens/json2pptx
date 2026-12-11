@@ -424,7 +424,7 @@ func (mc *mcpConfig) collectRenderFindings(
 	// Wire footer/chrome configuration.
 	genReq.Footer = footerConfigForInput(input, len(slideSpecs))
 	if input.Chrome != nil {
-		applyChromeSkip(slideSpecs, input.Chrome, input.Slides, layouts)
+		applyChromeSkip(slideSpecs, input.Chrome, layouts)
 		applyChromeTracker(slideSpecs, input.Chrome, input.Slides, layouts)
 		applyChromeSectionCrumb(genReq.Footer, slideSpecs, input.Chrome, input.Slides, layouts)
 	}
@@ -442,7 +442,7 @@ func (mc *mcpConfig) collectRenderFindings(
 	renderFindings = append(renderFindings, result.FitFindings...)
 	// Score-deck can render a slide subset, so generated shape indices do not
 	// map safely back to the caller's raw deck here. Keep swaps informational.
-	renderFindings = append(renderFindings, contrastSwapsToFindings(result.ContrastSwaps, nil, nil)...)
+	renderFindings = append(renderFindings, contrastSwapsToFindings(result.ContrastSwaps, nil, nil, nil)...)
 	return renderFindings, deterministic.RenderEvidence{Complete: true}
 }
 

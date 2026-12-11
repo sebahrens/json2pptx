@@ -309,7 +309,7 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 func titleEdgeHorizontal(title types.BoundingBox, edge template.TitleEdge, sw int64) (left, right int64) {
 	if edge == template.TitleEdgeRight {
 		left = max(sw-(title.X+title.Width), 0)
-		return left, min64(max(title.X, left), sw)
+		return left, min(max(title.X, left), sw)
 	}
 	left = title.X
 	right = sw - title.X // symmetric margin
@@ -332,7 +332,7 @@ func reserveTitleEdgeGridZone(layout *types.LayoutMetadata, zone *shapegrid.Cont
 	gap := zone.SlideHeight * 70 / 10000
 	switch edge {
 	case template.TitleEdgeBottom:
-		zone.FooterTop = min64(zone.FooterTop, title.Y)
+		zone.FooterTop = min(zone.FooterTop, title.Y)
 	case template.TitleEdgeLeft:
 		if l := title.X + title.Width + gap; l > zone.LeftMargin && l < zone.RightEdge {
 			zone.LeftMargin = l
@@ -903,7 +903,7 @@ func alignRelativeBounds(b, content pptx.RectEmu, input *ShapeGridInput, anchorY
 	switch align.AnchoredAuto(anchorY).ResolveAuto(b.CY, content.CY) {
 	case shapegrid.VAlignTop:
 		if anchorY > b.Y {
-			b.Y += min64(anchorY-b.Y, content.Y+content.CY-b.CY-b.Y)
+			b.Y += min(anchorY-b.Y, content.Y+content.CY-b.CY-b.Y)
 		}
 	case shapegrid.VAlignCenter:
 		b.Y = content.Y + (content.CY-b.CY)/2
@@ -1684,7 +1684,7 @@ func generateGridCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocator,
 	var out gridCellOutput
 	switch cell.Kind {
 	case shapegrid.CellKindShape:
-		s, icons, err := generateShapeCellXML(cell, diagCtx.shapesOnly(), overlayThemeColors(diagCtx))
+		s, icons, err := generateShapeCellXML(cell, diagCtx.shapesOnly(), overlayThemeColors(diagCtx), overlayColorMap(diagCtx))
 		if err != nil {
 			return out, err
 		}
@@ -1704,7 +1704,7 @@ func generateGridCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocator,
 		if diagCtx.shapesOnly() {
 			return out, nil
 		}
-		svgData, err := resolveIconSVGThemed(cell.IconSpec, overlayThemeColors(diagCtx))
+		svgData, err := resolveIconSVGThemed(cell.IconSpec, overlayThemeColors(diagCtx), overlayColorMap(diagCtx))
 		if err != nil {
 			return out, fmt.Errorf("icon in grid: %w", err)
 		}
@@ -1868,7 +1868,7 @@ func isLayerOf(c, host shapegrid.ResolvedCell) bool {
 
 // unionRectEMU is the smallest rectangle that holds a and b.
 func unionRectEMU(a, b pptx.RectEmu) pptx.RectEmu {
-	x0, y0 := min64(a.X, b.X), min64(a.Y, b.Y)
+	x0, y0 := min(a.X, b.X), min(a.Y, b.Y)
 	x1, y1 := max(a.X+a.CX, b.X+b.CX), max(a.Y+a.CY, b.Y+b.CY)
 	return pptx.RectEmu{X: x0, Y: y0, CX: x1 - x0, CY: y1 - y0}
 }
@@ -1876,7 +1876,7 @@ func unionRectEMU(a, b pptx.RectEmu) pptx.RectEmu {
 // generateShapeCellXML produces XML and icon inserts for a shape cell.
 // shapeOnly leaves the cell's icon unresolved: it is a picture placed beside
 // the shape, and the shape's XML does not depend on it.
-func generateShapeCellXML(cell shapegrid.ResolvedCell, shapeOnly bool, themeColors []types.ThemeColor) ([][]byte, []generator.IconInsert, error) {
+func generateShapeCellXML(cell shapegrid.ResolvedCell, shapeOnly bool, themeColors []types.ThemeColor, clrMap map[string]string) ([][]byte, []generator.IconInsert, error) {
 	xml, err := shapegrid.GenerateCellShapeXML(cell)
 	if err != nil {
 		return nil, nil, fmt.Errorf("shape id %d: %w", cell.ID, err)
@@ -1884,7 +1884,7 @@ func generateShapeCellXML(cell shapegrid.ResolvedCell, shapeOnly bool, themeColo
 	shapes := [][]byte{xml}
 	var icons []generator.IconInsert
 	if cell.IconSpec != nil && !shapeOnly {
-		svgData, err := resolveIconSVGThemed(cell.IconSpec, themeColors)
+		svgData, err := resolveIconSVGThemed(cell.IconSpec, themeColors, clrMap)
 		if err != nil {
 			return nil, nil, fmt.Errorf("icon overlay on shape id %d: %w", cell.ID, err)
 		}
@@ -2438,7 +2438,7 @@ func resolveSlideAssets(slide *SlideInput, baseDir string, slideIdx int, allowLi
 		}
 		path := slidepath.ContentField(slideIdx, j, "image_value/path")
 		findings = append(findings, applyImageAsset(&c.ImageValue.Path, &c.ImageValue.FocalPoint, baseDir,
-			diagnostics.CodeImagePath, "image", slideIdx, path)...)
+			slideIdx, path)...)
 	}
 	findings = append(findings, resolveComposeAssetPaths(slide.Compose, slidepath.SlideField(slideIdx, "compose"), baseDir, slideIdx, allowList...)...)
 	// Resolve file-path icons inside panel-family diagrams into inline svg_data so
@@ -2465,7 +2465,7 @@ func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideI
 			cellPath := fmt.Sprintf("%s/rows/%d/cells/%d", prefix, j, k)
 			if cell.Image != nil && cell.Image.Path != "" {
 				findings = append(findings, applyImageAsset(&cell.Image.Path, &cell.Image.FocalPoint, baseDir,
-					diagnostics.CodeImagePath, "image", slideIdx, cellPath+"/image/path")...)
+					slideIdx, cellPath+"/image/path")...)
 			}
 			if cell.Grid != nil {
 				findings = append(findings, resolveGridImageAssets(cell.Grid, cellPath+"/grid", baseDir, slideIdx)...)
@@ -2722,7 +2722,7 @@ func resolveLocalAssetPath(rawPath, baseDir string, allowedExts map[string]bool,
 	// unresolved so the caller skips committing it. A soft-cap breach is
 	// advisory: the resolved path is returned, but the warning diagnostic is
 	// surfaced alongside so callers append it to the diagnostic stream.
-	if diag := checkAssetSize(resolved, rawPath, assetKind, slideIdx, jsonPath, code); diag != nil {
+	if diag := checkAssetSize(resolved, rawPath, assetKind, slideIdx, jsonPath); diag != nil {
 		if diag.Severity == diagnostics.SeverityError {
 			return "", diag
 		}
@@ -2985,7 +2985,7 @@ func resolveIconInputPath(icon *IconInput, baseDir string, slideIdx int, jsonPat
 	// but a downstream caller using iconFindingsToError will still treat the
 	// error-severity finding as blocking. A soft-cap breach is advisory and
 	// passes through as a warning so generation proceeds.
-	if diag := checkAssetSize(resolved, icon.Path, "icon", slideIdx, jsonPath, diagnostics.CodeAssetTooLarge); diag != nil {
+	if diag := checkAssetSize(resolved, icon.Path, "icon", slideIdx, jsonPath); diag != nil {
 		return append(findings, *diag)
 	}
 	return findings
@@ -3045,7 +3045,7 @@ func iconFindingsToError(findings []diagnostics.Diagnostic) error {
 // For custom icons (Path set), it reads the SVG file from disk.
 // Fill color override is applied to both bundled and custom SVG icons.
 func resolveIconSVG(spec *shapegrid.IconSpec) ([]byte, error) {
-	return resolveIconSVGThemed(spec, nil)
+	return resolveIconSVGThemed(spec, nil, nil)
 }
 
 // resolveIconSVGThemed is resolveIconSVG with template theme colors available,
@@ -3055,10 +3055,10 @@ func resolveIconSVG(spec *shapegrid.IconSpec) ([]byte, error) {
 // value and every viewer renders the icon as nothing. Fills that cannot be
 // resolved to hex (unknown name, or a scheme name with no theme available)
 // leave the icon's own currentColor paint untouched instead of corrupting it.
-func resolveIconSVGThemed(spec *shapegrid.IconSpec, themeColors []types.ThemeColor) ([]byte, error) {
+func resolveIconSVGThemed(spec *shapegrid.IconSpec, themeColors []types.ThemeColor, clrMap map[string]string) ([]byte, error) {
 	if spec.Fill != "" && spec.SVGData == "" {
 		resolved := *spec
-		resolved.Fill = resolveIconFillHex(spec.Fill, themeColors)
+		resolved.Fill = resolveIconFillHex(spec.Fill, themeColors, clrMap)
 		spec = &resolved
 	}
 	limits := svgSizeLimits()
@@ -3164,8 +3164,8 @@ func generateConnectorXML(conn shapegrid.ResolvedConnector) ([]byte, error) {
 // as "accent1"/"lt1"/"tx1", "#RRGGBB", "#RGB", or bare "RRGGBB") to a
 // "#RRGGBB" string suitable for an SVG paint attribute. Returns "" when the
 // reference cannot be resolved to a valid hex color.
-func resolveIconFillHex(fill string, themeColors []types.ThemeColor) string {
-	return normalizeSVGHexColor(resolveColorRefToHex(fill, themeColors))
+func resolveIconFillHex(fill string, themeColors []types.ThemeColor, clrMap map[string]string) string {
+	return normalizeSVGHexColor(resolveColorRefToHexMapped(fill, themeColors, clrMap))
 }
 
 // normalizeSVGHexColor validates a "#RGB" / "#RRGGBB" / "#RRGGBBAA" string (or
@@ -3284,11 +3284,4 @@ func gridFooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool
 		}
 	}
 	return sh - shapegrid.MinBottomMarginEMU, false
-}
-
-func min64(a, b int64) int64 {
-	if a < b {
-		return a
-	}
-	return b
 }

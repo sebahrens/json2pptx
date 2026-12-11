@@ -644,7 +644,7 @@ func (mc *mcpConfig) runAutoRepairLoop(
 	// recorded notes — so the deterministic deck is always preserved.
 	var vqaResult *visualQAResult
 	if vqa.Enabled {
-		vqaResult = mc.runVisualQALoop(ctx, input, templatePath, layouts, slideWidth, slideHeight, syntheticFiles, templateMetadata, dataPalette, finalPath, vqa)
+		vqaResult = mc.runVisualQALoop(ctx, input, templatePath, layouts, slideWidth, slideHeight, templateMetadata, finalPath, vqa)
 	}
 
 	// Final structural/output validation — the last evidence gate. Runs on the

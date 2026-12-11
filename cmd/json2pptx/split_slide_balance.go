@@ -44,20 +44,13 @@ func balancedTableChunks(rows [][]TableCellInput, ceiling int) [][][]TableCellIn
 		if chosen > high {
 			chosen = high
 		}
-		if chosen > low && absInt(boundaries[chosen-1]-target) < absInt(boundaries[chosen]-target) {
+		if chosen > low && abs(boundaries[chosen-1]-target) < abs(boundaries[chosen]-target) {
 			chosen--
 		}
 		chunks = append(chunks, rows[boundaries[start]:boundaries[chosen]])
 		start = chosen
 	}
 	return chunks
-}
-
-func absInt(value int) int {
-	if value < 0 {
-		return -value
-	}
-	return value
 }
 
 // A boundary is legal once every row_span that started above it has ended.

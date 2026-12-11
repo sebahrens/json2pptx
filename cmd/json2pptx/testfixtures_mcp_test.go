@@ -28,12 +28,12 @@ func newTestMC(t *testing.T, opts ...testMCOption) *mcpConfig {
 
 // withDeckHandles attaches a live deck handle store.
 func withDeckHandles() testMCOption {
-	return func(_ *testing.T, mc *mcpConfig) { mc.deckHandles = newDeckHandleStore(deckHandleTTL) }
+	return func(_ *testing.T, mc *mcpConfig) { mc.deckHandles = newDeckHandleStore() }
 }
 
 // withLoopSessions attaches a resumable loop session store.
 func withLoopSessions() testMCOption {
-	return func(_ *testing.T, mc *mcpConfig) { mc.loopSessions = newLoopSessionStore(loopSessionTTL) }
+	return func(_ *testing.T, mc *mcpConfig) { mc.loopSessions = newLoopSessionStore() }
 }
 
 // withIdempotency attaches an idempotency cache.

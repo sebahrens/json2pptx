@@ -192,7 +192,7 @@ func deckGenerationRequest(input *PresentationInput, specs []generator.SlideSpec
 	req.ViewingMode = input.ViewingMode
 	req.Footer = footerConfigForInput(input, len(specs))
 	if input.Chrome != nil {
-		applyChromeSkip(specs, input.Chrome, input.Slides, layouts)
+		applyChromeSkip(specs, input.Chrome, layouts)
 		applyChromeTracker(specs, input.Chrome, input.Slides, layouts)
 		applyChromeSectionCrumb(req.Footer, specs, input.Chrome, input.Slides, layouts)
 	}

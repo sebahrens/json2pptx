@@ -25,7 +25,7 @@ func TestImagePackRefResolvesWithFocalPoint(t *testing.T) {
 	t.Setenv(imagepack.EnvAssets, root)
 
 	img := &ImageInput{Path: "demo:office-meeting"}
-	if d := applyImageAsset(&img.Path, &img.FocalPoint, t.TempDir(), diagnostics.CodeImagePath, "image", 0, "/slides/0/content/0/image_value/path"); len(d) != 0 {
+	if d := applyImageAsset(&img.Path, &img.FocalPoint, t.TempDir(), 0, "/slides/0/content/0/image_value/path"); len(d) != 0 {
 		t.Fatalf("unexpected findings: %v", d)
 	}
 	if filepath.Base(img.Path) != "m.png" || !filepath.IsAbs(img.Path) {

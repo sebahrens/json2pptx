@@ -234,7 +234,7 @@ func bodyStartTop(titleBottom int64, title *types.PlaceholderInfo, anchor int64)
 	if titleBottom > base {
 		base = titleBottom
 	}
-	return min64(anchor, base+int64(gridChromeGapPt*12700))
+	return min(anchor, base+int64(gridChromeGapPt*12700))
 }
 
 // layoutTitlePlaceholder returns the layout's first title placeholder.

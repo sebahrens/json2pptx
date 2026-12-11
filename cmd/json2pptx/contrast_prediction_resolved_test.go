@@ -291,7 +291,7 @@ func TestContrastAutofixedOnDeckSpecSlideMapsToItsSemanticPath(t *testing.T) {
 	grid := predictedGridShapes(input.Slides[1].ShapeGrid, 1, nil, nil, 0, 0, theme, "")
 	swaps := generator.PredictCompiledGridContrast(grid.Shapes, theme, 1, "#FFFFFF")
 	generator.AttributeGridSwaps(swaps, grid.ShapeSources, 1)
-	fixed := contrastSwapsToFindings(swaps, input, theme)
+	fixed := contrastSwapsToFindings(swaps, input, theme, nil)
 	if len(fixed) != 1 || fixed[0].Path != predicted[0].Path {
 		t.Fatalf("contrast_autofixed = %+v; want it at %s", fixed, predicted[0].Path)
 	}

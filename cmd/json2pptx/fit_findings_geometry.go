@@ -167,7 +167,7 @@ func collectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		if measured == nil {
 			continue
 		}
-		findings = append(findings, layoutReviewFindingsAtAuthoredPaths(input, measured.layoutReviewFindings(safe, patternName))...)
+		findings = append(findings, layoutReviewFindingsAtAuthoredPaths(input, measured.layoutReviewFindings(safe))...)
 		// Sparse overall (SLIDE_UNDERUSED, an airiness advisory) and lopsided
 		// are different facts: a centred hero number is sparse and balanced,
 		// a row of cards over an empty bottom half is lopsided whether or not

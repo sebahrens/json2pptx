@@ -71,7 +71,7 @@ func layoutReviewFinding(code, path, action, hint string, params map[string]any)
 	return patterns.FitFinding{ValidationError: patterns.ValidationError{Code: code, Path: path, Message: hint, Fix: &patterns.FixSuggestion{Kind: "review_layout", Params: params}}, Action: action}
 }
 
-func (a *geomAccumulator) layoutReviewFindings(safe pptx.RectEmu, patternName string) []patterns.FitFinding {
+func (a *geomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.FitFinding {
 	out := a.baselineReviewFindings()
 	out = append(out, a.paneFillReviewFindings()...)
 	var exhibits []layoutReviewVisual

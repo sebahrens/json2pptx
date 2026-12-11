@@ -27,6 +27,15 @@ func overlayThemeColors(diagCtx *GridDiagramContext) []types.ThemeColor {
 	return diagCtx.ThemeColors
 }
 
+// overlayColorMap returns the master <p:clrMap> from the per-slide diagram
+// context, or nil (identity) when none is available.
+func overlayColorMap(diagCtx *GridDiagramContext) map[string]string {
+	if diagCtx == nil {
+		return nil
+	}
+	return diagCtx.ColorMap
+}
+
 // overlayEnvFor builds the overlay context for slide slideIdx.
 func overlayEnvFor(slideIdx int, diagCtx *GridDiagramContext) overlayEnv {
 	env := overlayEnv{SlideIdx: slideIdx, ThemeColors: overlayThemeColors(diagCtx)}
@@ -934,15 +943,10 @@ func extractFillHex(raw json.RawMessage, themeColors []types.ThemeColor, clrMap 
 	return ""
 }
 
-// resolveColorRefToHex normalizes a color reference (scheme name, "#RRGGBB",
-// or bare "RRGGBB") to a "#RRGGBB" string through the identity colour map.
+// resolveColorRefToHexMapped normalizes a color reference (scheme name,
+// "#RRGGBB", or bare "RRGGBB") to a "#RRGGBB" string, applying the slide
+// master's <p:clrMap> to scheme names (nil = identity; go-slide-creator-xuqbu).
 // Returns empty for "none" / empty.
-func resolveColorRefToHex(s string, themeColors []types.ThemeColor) string {
-	return resolveColorRefToHexMapped(s, themeColors, nil)
-}
-
-// resolveColorRefToHexMapped is resolveColorRefToHex with the slide master's
-// <p:clrMap> applied to scheme names (go-slide-creator-xuqbu).
 func resolveColorRefToHexMapped(s string, themeColors []types.ThemeColor, clrMap map[string]string) string {
 	s = strings.TrimSpace(s)
 	if s == "" || strings.EqualFold(s, "none") {

@@ -963,7 +963,7 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 	// Forecast swaps stay contrast_predicted only, as validate reports them.
 	if rr.GenResult != nil {
 		fit = append(fit, unpredictedContrastSwapFindings(
-			contrastSwapsToFindings(rr.GenResult.ContrastSwaps, input, rr.TemplateTheme.Colors), fit)...)
+			contrastSwapsToFindings(rr.GenResult.ContrastSwaps, input, rr.TemplateTheme.Colors, rr.TemplateTheme.ColorMap), fit)...)
 	}
 	fit = collapseRotatedAccentFindings(dedupFitFindings(fit))
 	patterns.SortCanonical(fit, slidepath.SlideIndex)

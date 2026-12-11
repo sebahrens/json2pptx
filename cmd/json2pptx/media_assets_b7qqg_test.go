@@ -82,7 +82,7 @@ func findingCodesAt(findings []patterns.FitFinding, code string) []string {
 func TestURLImageHandleRoundTrip(t *testing.T) {
 	srv := pngServer(t)
 	mc := newTestMC(t)
-	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
+	mc.deckHandles = newDeckHandleStore()
 	mc.resolverOpts = resource.ResolverOptions{HTTPClient: srv.Client()}
 
 	first := mustCall(t, mc.handleGenerate, map[string]any{"presentation": urlMediaDeck(srv.URL)})

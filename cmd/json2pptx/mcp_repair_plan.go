@@ -715,9 +715,9 @@ func retargetGridTextFix(f proposeRepairsFinding, fix *patterns.FixSuggestion) *
 	if cellPath == "" {
 		return fix
 	}
-	maxChars := intParam(fix.Params, "max_chars", 0)
+	maxChars := intParam(fix.Params, "max_chars")
 	if maxChars <= 0 {
-		maxChars = intParam(fix.Params, "max_length", 0)
+		maxChars = intParam(fix.Params, "max_length")
 	}
 	if maxChars <= 1 {
 		return fix

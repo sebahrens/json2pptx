@@ -34,7 +34,7 @@ func collectChromeLineFindings(input *PresentationInput, layouts []types.LayoutM
 	// The same chrome setup a render applies (deckGenerationRequest), so the
 	// line, the skipped slides and the page-number width are generation's.
 	if input.Chrome != nil {
-		applyChromeSkip(specs, input.Chrome, input.Slides, layouts)
+		applyChromeSkip(specs, input.Chrome, layouts)
 		applyChromeSectionCrumb(footer, specs, input.Chrome, input.Slides, layouts)
 	}
 	applyAppendixPageLabels(footer, input.Slides, layouts)
