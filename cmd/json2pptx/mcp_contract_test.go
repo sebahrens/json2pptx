@@ -8,11 +8,9 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/svggen"
 
 	// Ensure all patterns are registered via init().
@@ -36,11 +34,7 @@ import (
 // TestMCPErrorEnvelope_ContractShape verifies that MCP error results carry the
 // shared FindingEnvelope with the exact field names agents expect.
 func TestMCPErrorEnvelope_ContractShape(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Trigger a structured error via invalid JSON.
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
@@ -192,11 +186,7 @@ func TestMCPErrorEnvelope_FixShape(t *testing.T) {
 // TestMCPGenerateSuccess_ContractShape verifies the generate success response
 // has the stable fields agents depend on.
 func TestMCPGenerateSuccess_ContractShape(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	deckJSON := `{
 		"template": "midnight-blue",
@@ -254,11 +244,7 @@ func TestMCPGenerateSuccess_ContractShape(t *testing.T) {
 // TestMCPValidateSuccess_ContractShape verifies the validate success response
 // has the stable fields agents depend on.
 func TestMCPValidateSuccess_ContractShape(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	deckJSON := `{
 		"template": "midnight-blue",
@@ -308,11 +294,7 @@ func TestMCPValidateSuccess_ContractShape(t *testing.T) {
 // validate folds its warnings/info into the single findings envelope (replacing
 // the legacy diagnostics[] array).
 func TestMCPValidateWithDiagnostics_ContractShape(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Unknown key is a warning (deck stays valid), so it surfaces in the success
 	// response's findings envelope.
