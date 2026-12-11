@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
@@ -55,7 +56,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	theme = themeWithDeckOverride(theme, input)
 	// Invisible control characters removed at decode time
 	// (INPUT_CONTROL_CHARS_REMOVED, go-slide-creator-7oz3c).
-	findings := collectControlCharFindings(input)
+	findings := fitfindings.CollectControlCharFindings(input)
 	for i, slide := range input.Slides {
 		if finding, ok := derivedColumnLayoutFinding(slide, i); ok {
 			findings = append(findings, finding)
@@ -65,14 +66,14 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// patterns and compose segments, so it runs before expansion replaces them
 	// with grids (go-slide-creator-cuszt).
 	findings = append(findings, collectDataWithoutSourceFindings(input)...)
-	findings = append(findings, collectComparisonSlideFindings(input)...)
+	findings = append(findings, fitfindings.CollectComparisonSlideFindings(input)...)
 	// Evidence slides without a so-what (takeaway_missing) and the deck-level
 	// storyline gaps — no executive summary, a thank-you closer with no next
 	// steps. Read from the authored slides for the same reason
 	// (go-slide-creator-cti7s, go-slide-creator-kuurd).
 	findings = append(findings, collectTakeawayMissingFindings(input)...)
 	findings = append(findings, collectStorylineFindings(input)...)
-	findings = append(findings, collectNumberFormatFindings(input)...)
+	findings = append(findings, fitfindings.CollectNumberFormatFindings(input)...)
 	findings = append(findings, collectStatusColorFindings(input, theme)...)
 	findings = append(findings, collectStencilFindings(input, layouts, theme)...)
 	var geometryErrors []patterns.FitFinding
@@ -211,7 +212,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// of the content authored into it (go-slide-creator-h339i). Reads
 	// slide.Pattern directly, before expansion erases which pattern was asked
 	// for.
-	findings = append(findings, collectPatternMismatchFindings(input)...)
+	findings = append(findings, fitfindings.CollectPatternMismatchFindings(input)...)
 	// 8c. Bundled icon names in diagram panels that do not resolve. The panel
 	// renders without its icon while its siblings keep theirs, and the only
 	// trace used to be a server log line (go-slide-creator-puki).

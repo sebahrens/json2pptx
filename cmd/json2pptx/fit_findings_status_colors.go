@@ -6,6 +6,7 @@ import (
 	"math"
 	"sort"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
@@ -112,7 +113,7 @@ func patternStatusColorFindings(p map[string]any, path string, theme *types.Them
 			}
 			delta := statusColorDistance(a, b)
 			if delta < 20 {
-				return []patterns.FitFinding{layoutReviewFinding(patterns.ErrCodeStatusColorsIndistinct, palettePath, "review", "Two used status colours have CIE76 deltaE below 20; choose distinct status colours and retain the textual status keys.", map[string]any{"statuses": []string{left, right}, "colors": []string{colors[left], colors[right]}, "delta_e": delta, "minimum_delta_e": 20})}
+				return []patterns.FitFinding{fitfindings.LayoutReviewFinding(patterns.ErrCodeStatusColorsIndistinct, palettePath, "review", "Two used status colours have CIE76 deltaE below 20; choose distinct status colours and retain the textual status keys.", map[string]any{"statuses": []string{left, right}, "colors": []string{colors[left], colors[right]}, "delta_e": delta, "minimum_delta_e": 20})}
 			}
 		}
 	}

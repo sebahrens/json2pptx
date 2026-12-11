@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -106,7 +107,7 @@ func TestLayoutReviewNumberFormatsKeepUnitContextsSeparate(t *testing.T) {
 				v := value
 				input.Slides = append(input.Slides, SlideInput{Content: []ContentInput{{PlaceholderID: "body", Type: "text", TextValue: &v}}})
 			}
-			fs := collectNumberFormatFindings(input)
+			fs := fitfindings.CollectNumberFormatFindings(input)
 			if (len(fs) > 0) != tt.want {
 				t.Fatalf("findings=%+v want=%v", fs, tt.want)
 			}

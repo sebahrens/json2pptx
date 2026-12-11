@@ -1,26 +1,28 @@
 package main
 
 import (
+	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
-	"testing"
 )
 
 func TestLayoutReviewTableHeaderUnitContext(t *testing.T) {
 	input := geomSlides(t, `[{"content":[{"placeholder_id":"body","type":"table","table_value":{"headers":["Revenue (EUR m)","Different USD bn"],"rows":[["1,2","1.2"],["1.3","2.5"]]}}]}]`)
-	fs := collectNumberFormatFindings(input)
+	fs := fitfindings.CollectNumberFormatFindings(input)
 	if len(fs) != 1 || fs[0].Code != patterns.ErrCodeNumberFormatInconsistent {
 		t.Fatalf("header unit context missing: %+v", fs)
 	}
 	input.Slides[0].Content[0].TableValue.Rows[1][0].Content = "1,3"
-	if fs := collectNumberFormatFindings(input); len(fs) != 0 {
+	if fs := fitfindings.CollectNumberFormatFindings(input); len(fs) != 0 {
 		t.Fatalf("different units compared: %+v", fs)
 	}
 }
 
 func TestLayoutReviewMergedHeaderUnitsAreNotGuessed(t *testing.T) {
 	input := geomSlides(t, `[{"content":[{"placeholder_id":"body","type":"table","table_value":{"headers":["Label","EUR m","USD m"],"rows":[[{"content":"Group","col_span":2},"1.2"],["Other","1,2","2.5"]]}}]}]`)
-	if fs := collectNumberFormatFindings(input); len(fs) != 0 {
+	if fs := fitfindings.CollectNumberFormatFindings(input); len(fs) != 0 {
 		t.Fatalf("merged cells assigned to wrong unit: %+v", fs)
 	}
 }

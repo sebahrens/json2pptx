@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 )
@@ -110,9 +111,9 @@ func containsQuantity(text string) bool {
 // stops are too few to tell a timeline from a comparison.
 const minMismatchItems = 3
 
-// collectPatternMismatchFindings reports slide-level patterns whose authored
+// CollectPatternMismatchFindings reports slide-level patterns whose authored
 // content is the wrong shape for them.
-func collectPatternMismatchFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectPatternMismatchFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}

@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
@@ -21,7 +22,7 @@ type numberFormatSample struct {
 	slide             int
 }
 
-func collectNumberFormatFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectNumberFormatFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -56,7 +57,7 @@ func collectNumberFormatFindings(input *PresentationInput) []patterns.FitFinding
 		if !found {
 			continue
 		}
-		out = append(out, layoutReviewFinding(patterns.ErrCodeNumberFormatInconsistent, conflict.path, "info", fmt.Sprintf("Numbers in the %s context use conflicting conventions: %s and %s; choose one number/unit formatter for this context.", unit, base.style, conflict.style), map[string]any{"slides": []int{base.slide, conflict.slide}, "conflicting_formats": []string{base.style, conflict.style}, "formatter_hint": "Use one decimal separator, grouping convention, currency position and unit spelling per unit/locale."}))
+		out = append(out, LayoutReviewFinding(patterns.ErrCodeNumberFormatInconsistent, conflict.path, "info", fmt.Sprintf("Numbers in the %s context use conflicting conventions: %s and %s; choose one number/unit formatter for this context.", unit, base.style, conflict.style), map[string]any{"slides": []int{base.slide, conflict.slide}, "conflicting_formats": []string{base.style, conflict.style}, "formatter_hint": "Use one decimal separator, grouping convention, currency position and unit spelling per unit/locale."}))
 	}
 	return out
 }

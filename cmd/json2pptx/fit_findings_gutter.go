@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
@@ -50,7 +51,7 @@ func collectGutterFindings(input *PresentationInput, layouts []types.LayoutMetad
 		median := gaps[len(gaps)/2]
 		for _, g := range group {
 			if math.Abs(g.gap-median) > 4 {
-				out = append(out, layoutReviewFinding(patterns.ErrCodeGutterInconsistent, slidepath.Slide(g.slide), "info", fmt.Sprintf("The automatic %s gutter is %.1fpt versus the deck median %.1fpt; use a consistent gutter or author an intentional gap.", direction, g.gap, median), map[string]any{"gutter_pt": g.gap, "median_gutter_pt": median, "tolerance_pt": 4, "slide": g.slide}))
+				out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeGutterInconsistent, slidepath.Slide(g.slide), "info", fmt.Sprintf("The automatic %s gutter is %.1fpt versus the deck median %.1fpt; use a consistent gutter or author an intentional gap.", direction, g.gap, median), map[string]any{"gutter_pt": g.gap, "median_gutter_pt": median, "tolerance_pt": 4, "slide": g.slide}))
 			}
 		}
 	}
