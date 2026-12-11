@@ -26,6 +26,26 @@ func (ov *OutputValidator) packageFinding(code, path, message string) Finding {
 	}
 }
 
+// mainContentTypeFindings reports a presentation part declared as a template
+// (.potx / .potm): a deck written with it is not a presentation PowerPoint
+// opens as one (go-slide-creator-eku0k).
+func (ov *OutputValidator) mainContentTypeFindings() []Finding {
+	data, err := ov.pkg.ReadEntry(ContentTypesPath)
+	if err != nil {
+		return nil // reported by the structural validator
+	}
+	ct, err := ParseContentTypes(data)
+	if err != nil {
+		return nil
+	}
+	got := ct.Override("/ppt/presentation.xml")
+	if !IsTemplateMainContentType(got) {
+		return nil
+	}
+	return []Finding{ov.packageFinding("OPC_TEMPLATE_MAIN_CONTENT_TYPE", ContentTypesPath,
+		fmt.Sprintf("/ppt/presentation.xml is declared as %q; a deck must declare %q", got, ContentTypePresentationMain))}
+}
+
 // masterAndLayoutIDFindings reports an id that more than one <p:sldMasterId>
 // (presentation.xml) or <p:sldLayoutId> (a slide master) carries: the two lists
 // share one id space, and a duplicate there is a package PowerPoint repairs

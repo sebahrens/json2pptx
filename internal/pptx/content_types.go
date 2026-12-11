@@ -29,6 +29,19 @@ const (
 	ContentTypeRelationships    = "application/vnd.openxmlformats-package.relationships+xml"
 )
 
+// Template main-part content types: a .potx / .potm package declares its
+// presentation part with one of these instead of ContentTypePresentationMain.
+const (
+	ContentTypeTemplateMain      = "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml"
+	ContentTypeTemplateMainMacro = "application/vnd.ms-powerpoint.template.macroEnabled.main+xml"
+)
+
+// IsTemplateMainContentType reports whether contentType is a PowerPoint
+// template (.potx / .potm) main-part content type.
+func IsTemplateMainContentType(contentType string) bool {
+	return contentType == ContentTypeTemplateMain || contentType == ContentTypeTemplateMainMacro
+}
+
 // ContentTypesPath is the fixed path for the [Content_Types].xml file.
 const ContentTypesPath = "[Content_Types].xml"
 

@@ -19,6 +19,8 @@ aspect ratio.
 
 This document defines what a json2pptx-compatible PPTX template must contain. Templates that conform to this spec work out of the box with the generator, the layout selector, and the MCP agent. Templates that violate mandatory rules will fail `json2pptx template-check`.
 
+A template may be a `.pptx`, `.potx` or `.potm` package; the generated deck is always written as a presentation (`presentation.main+xml`), and a `.potm` macro project is not carried into it.
+
 > **Canonical doc — template *authoring & validation*.** This is the
 > authoritative reference for *building or validating* a template (mandatory
 > layouts, placeholder naming, theme requirements, conformance checks). Other

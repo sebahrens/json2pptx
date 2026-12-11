@@ -17,6 +17,7 @@ const (
 	relTypeThumbnail      = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"
 	relTypeCommentAuthors = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/commentAuthors"
 	relTypeModernAuthors  = "http://schemas.microsoft.com/office/2018/10/relationships/authors"
+	relTypeVBAProject     = "http://schemas.microsoft.com/office/2006/relationships/vbaProject"
 )
 
 // prunablePrefixes are the template part trees that are removed when no
@@ -98,7 +99,12 @@ func (ctx *singlePassContext) readTemplateRels(part string) []pptx.RelationshipX
 // result is ctx.dropParts, a set of ZIP entry names including .rels files.
 func (ctx *singlePassContext) planTemplateParts() {
 	ctx.dropParts = nil
-	if !ctx.excludeTemplateSlides || ctx.templateReader == nil || ctx.templateIndex == nil {
+	if ctx.templateReader == nil || ctx.templateIndex == nil {
+		return
+	}
+	macros := ctx.macroTemplateParts()
+	if !ctx.excludeTemplateSlides {
+		ctx.dropParts = macros
 		return
 	}
 
@@ -168,7 +174,58 @@ func (ctx *singlePassContext) planTemplateParts() {
 			drop[name] = true
 		}
 	}
+	for name := range macros {
+		drop[name] = true
+	}
 	ctx.dropParts = drop
+}
+
+// macroTemplateParts returns the macro project of a macro-enabled template
+// (.potm): the VBA project part, its signature and their .rels. The deck is
+// written as a plain presentation, whose main content type cannot carry
+// them, so they leave with the template's main content type
+// (go-slide-creator-eku0k). nil for any other template.
+func (ctx *singlePassContext) macroTemplateParts() map[string]bool {
+	ctData, err := utils.ReadFileFromZipIndex(ctx.templateIndex, PathContentTypes)
+	if err != nil {
+		return nil
+	}
+	var contentTypes pptx.ContentTypesXML
+	if xml.Unmarshal(ctData, &contentTypes) != nil {
+		return nil
+	}
+	macro := false
+	for _, ovr := range contentTypes.Overrides {
+		if ovr.PartName == "/"+PathPresentationXML && ovr.ContentType == pptx.ContentTypeTemplateMainMacro {
+			macro = true
+		}
+	}
+	if !macro {
+		return nil
+	}
+	drop := map[string]bool{}
+	var walk func(owner string)
+	walk = func(owner string) {
+		for _, rel := range ctx.readTemplateRels(owner) {
+			if owner == PathPresentationXML && rel.Type != relTypeVBAProject {
+				continue
+			}
+			target := resolvePartTarget(owner, rel)
+			if target == "" || drop[target] {
+				continue
+			}
+			if _, ok := ctx.templateIndex[target]; !ok {
+				continue
+			}
+			drop[target] = true
+			if _, ok := ctx.templateIndex[relsPartPath(target)]; ok {
+				drop[relsPartPath(target)] = true
+			}
+			walk(target)
+		}
+	}
+	walk(PathPresentationXML)
+	return drop
 }
 
 // writeRelsWithoutDropped rewrites a surviving template .rels file without

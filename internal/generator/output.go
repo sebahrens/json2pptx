@@ -725,12 +725,12 @@ func (ctx *singlePassContext) writePresentationRelationships() error {
 	}
 
 	// When excluding template slides, filter out slide relationships and
-	// those to other dropped template parts (reviewer authors).
-	if ctx.excludeTemplateSlides {
+	// those to other dropped template parts (reviewer authors, macros).
+	if ctx.excludeTemplateSlides || len(ctx.dropParts) > 0 {
 		filteredRels := make([]pptx.RelationshipXML, 0, len(existingRels.Relationships))
 		for _, rel := range existingRels.Relationships {
 			// Keep non-slide relationships (masters, layouts, themes, etc.)
-			if rel.Type == pptx.RelTypeSlide {
+			if ctx.excludeTemplateSlides && rel.Type == pptx.RelTypeSlide {
 				continue
 			}
 			if t := resolvePartTarget(PathPresentationXML, rel); t != "" && ctx.dropParts[t] {

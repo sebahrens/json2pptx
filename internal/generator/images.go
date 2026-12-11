@@ -55,6 +55,15 @@ func updateContentTypes(idx utils.ZipIndex, usedExtensions map[string]bool) ([]b
 		return nil, fmt.Errorf("failed to parse [Content_Types].xml: %w", err)
 	}
 
+	// A deck is a presentation, whatever the template was: a .potx / .potm
+	// main part is written as presentation.main+xml (go-slide-creator-eku0k).
+	for i := range contentTypes.Overrides {
+		if contentTypes.Overrides[i].PartName == "/"+PathPresentationXML &&
+			pptx.IsTemplateMainContentType(contentTypes.Overrides[i].ContentType) {
+			contentTypes.Overrides[i].ContentType = pptx.ContentTypePresentationMain
+		}
+	}
+
 	// Build set of existing extensions
 	existingExtensions := make(map[string]bool)
 	for _, def := range contentTypes.Defaults {

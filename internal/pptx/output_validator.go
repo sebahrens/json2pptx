@@ -250,6 +250,7 @@ func (ov *OutputValidator) Validate() *Report {
 		})
 	}
 	report.Findings = append(report.Findings, ov.masterAndLayoutIDFindings()...)
+	report.Findings = append(report.Findings, ov.mainContentTypeFindings()...)
 	report.Findings = append(report.Findings, ov.fallbackDPIFindings()...)
 
 	return report

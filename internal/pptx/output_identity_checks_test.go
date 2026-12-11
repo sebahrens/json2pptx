@@ -13,6 +13,30 @@ func findingCodes(r *Report) map[string]Finding {
 	return out
 }
 
+// TestOutputValidator_TemplateMainContentType: a deck whose presentation part
+// is declared as a template is blocking (go-slide-creator-eku0k).
+func TestOutputValidator_TemplateMainContentType(t *testing.T) {
+	for _, tc := range []struct {
+		contentType string
+		flagged     bool
+	}{
+		{ContentTypePresentationMain, false},
+		{ContentTypeTemplateMain, true},
+		{ContentTypeTemplateMainMacro, true},
+	} {
+		files := validPPTXFiles()
+		files["[Content_Types].xml"] = strings.Replace(files["[Content_Types].xml"], ContentTypePresentationMain, tc.contentType, 1)
+		report, err := ValidateOutputBytes(createValidatorTestZIP(files))
+		if err != nil {
+			t.Fatal(err)
+		}
+		f, ok := findingCodes(report)["OPC_TEMPLATE_MAIN_CONTENT_TYPE"]
+		if ok != tc.flagged || (ok && f.Severity != SeverityBlocking) {
+			t.Errorf("%s: flagged=%v (%+v), want %v blocking", tc.contentType, ok, f, tc.flagged)
+		}
+	}
+}
+
 // TestOutputValidator_DuplicateMasterLayoutIDs: a sldMasterId and a sldLayoutId
 // (or two sldLayoutIds in different masters) sharing an id is blocking
 // (go-slide-creator-fj1tv).
