@@ -1067,7 +1067,10 @@ func (c Color) Luminance() float64 {
 	return 0.2126*r + 0.7152*g + 0.0722*b
 }
 
-// toLinear converts an sRGB channel value to linear RGB.
+// toLinear converts an sRGB channel value to linear RGB. The 0.03928 knee is
+// the one the contrast maths was written with; for an 8-bit channel (k/255)
+// it selects the same branch as the 0.04045 of the sRGB spec, because no k/255
+// lies between the two.
 func toLinear(v float64) float64 {
 	if v <= 0.03928 {
 		return v / 12.92
