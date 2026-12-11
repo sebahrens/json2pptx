@@ -830,11 +830,5 @@ func valueChainStepFillName(ctx ExpandContext, accent string) string {
 const valueChainHighlightMin = tonalEmphasisMin
 
 func buildValueChainDescriptionText(description string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: description, Size: size, Color: "dk1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return labelText(description, size, false, "dk1", "ctr")
 }

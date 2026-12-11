@@ -695,24 +695,13 @@ func buildDualOrgRoleCell(memberName, title string, nameSize, titleSize float64)
 // ---------------------------------------------------------------------------
 
 func buildDualOrgHeaderText(orgName string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: orgName, Size: size, Bold: true, Color: "lt1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return boldCtrText(orgName, size, "lt1")
 }
 
 func buildDualOrgRoleText(memberName, title string, nameSize, titleSize float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: memberName, Size: nameSize, Bold: true, Color: "dk1", Align: "ctr"},
-			{Content: title, Size: titleSize, Color: "dk2", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return textOf("ctr", "ctr",
+		textPara{Content: memberName, Size: nameSize, Bold: true, Color: "dk1", Align: "ctr"},
+		textPara{Content: title, Size: titleSize, Color: "dk2", Align: "ctr"})
 }
 
 // barBColor is the right column's accent-bar colour. An accent bar takes a bare

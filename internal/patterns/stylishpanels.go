@@ -505,22 +505,12 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 // ink — bottom-anchored on its rule, or centred in the highlighted column's
 // filled band. It is the ribbon text's size and weight, so both measure alike.
 func buildStylishHeadingText(title string, headerSize float64, ink, vAlign string) json.RawMessage {
-	return textBox{
-		Paragraphs:    []textPara{{Content: title, Size: headerSize, Bold: true, Color: ink, Align: "l"}},
-		Align:         "l",
-		VerticalAlign: vAlign,
-	}.json()
+	return simpleText(title, headerSize, true, ink, "l", vAlign)
 }
 
 // buildStylishHeaderText creates bold centered white text for the accent header band.
 func buildStylishHeaderText(title string, headerSize float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: title, Size: headerSize, Bold: true, Color: "lt1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return boldCtrText(title, headerSize, "lt1")
 }
 
 // buildStylishBodyText creates bullet-list text on a light background.
@@ -535,9 +525,5 @@ func buildStylishBodyText(bullets []string, bodySize float64, accent string) jso
 			Align:   "l",
 		}
 	}
-	return textBox{
-		Paragraphs:    paras,
-		Align:         "l",
-		VerticalAlign: "t",
-	}.json()
+	return textOf("l", "t", paras...)
 }

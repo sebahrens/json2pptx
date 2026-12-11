@@ -709,8 +709,7 @@ func buildTimelineDotsText(paras []timelineDotsPara, vAlign string, noTopInset, 
 	if noBottomInset {
 		obj.InsetBottom = &zero
 	}
-	data, _ := json.Marshal(obj)
-	return data
+	return obj.json()
 }
 
 // expandChevron renders connected homePlate shapes with a gradient tint across the chain.
@@ -1029,10 +1028,5 @@ func buildChevronTextContent(stop TimelineStop, labelSize, bodySize float64, tex
 	if stop.Body != "" {
 		paras = append(paras, textPara{Content: stop.Body, Size: bodySize, Color: textColor, Align: "ctr"})
 	}
-
-	return textBox{
-		Paragraphs:    paras,
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return textOf("ctr", "ctr", paras...)
 }

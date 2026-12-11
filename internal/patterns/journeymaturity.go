@@ -504,23 +504,11 @@ const journeyMaturityMarkerLinePt = 1.5
 // ---------------------------------------------------------------------------
 
 func buildJourneyMaturityHeaderText(number int, label string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: fmt.Sprintf("%d. %s", number, label), Size: size, Bold: true, Color: "lt1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return boldCtrText(fmt.Sprintf("%d. %s", number, label), size, "lt1")
 }
 
 func buildJourneyMaturityDescriptionText(description string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: description, Size: size, Color: "dk1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return labelText(description, size, false, "dk1", "ctr")
 }
 
 // journeyMaturityMarkerGeometry is an upright callout box with an arrow

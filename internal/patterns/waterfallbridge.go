@@ -521,20 +521,12 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 // ---------------------------------------------------------------------------
 
 func buildWaterfallBridgeValueTextAnchored(value string, size float64, bold bool, color, anchor string) json.RawMessage {
-	textObj := textBox{
-		Paragraphs: []textPara{
-			{Content: value, Size: size, Bold: bold, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: anchor,
-	}
 	// A label pushed out of a thin bar is anchored to the spacer edge the bar
 	// sits on and keeps the uniform shape text margin like every other shape;
 	// a spacer too short for one line plus the margin has it clamped by the
 	// writer, which pulls the label back against its bar
 	// (go-slide-creator-2fq1).
-	data, _ := json.Marshal(textObj)
-	return data
+	return simpleText(value, size, bold, color, "ctr", anchor)
 }
 
 const (
@@ -552,26 +544,14 @@ const (
 // top-right corner, detached from the chart it qualifies
 // (go-slide-creator-cuszt).
 func buildWaterfallBridgeCaptionText(caption string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: caption, Size: size, Color: "dk2", Align: "l"},
-		},
-		Align: "l",
-		// The caption band is thin (wbCaptionRowPct): the writer clamps its
-		// top/bottom margin, as a degenerate shape, to what still holds one
-		// line, so autofit never shrinks the scale note below the minimum.
-		VerticalAlign: "ctr",
-	}.json()
+	// The caption band is thin (wbCaptionRowPct): the writer clamps its
+	// top/bottom margin, as a degenerate shape, to what still holds one
+	// line, so autofit never shrinks the scale note below the minimum.
+	return labelText(caption, size, false, "dk2", "l")
 }
 
 func buildWaterfallBridgeLabelText(label string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: label, Size: size, Color: "dk1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return labelText(label, size, false, "dk1", "ctr")
 }
 
 // wbColumnLayout describes one waterfall column's vertical split (percent of

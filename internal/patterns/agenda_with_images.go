@@ -430,11 +430,7 @@ func buildAgendaWithImagesTitleText(title, subtitle string, titleSize, subtitleS
 			Content: subtitle, Size: subtitleSize, Color: "dk1", Align: "l",
 		})
 	}
-	return textBox{
-		Paragraphs:    paras,
-		Align:         "l",
-		VerticalAlign: "ctr",
-	}.json()
+	return textOf("l", "ctr", paras...)
 }
 
 // agendaWithImagesFit picks the title size (the default 18pt, stepping to
@@ -522,13 +518,7 @@ func anyAgendaImageLabel(items []AgendaWithImagesItem) bool {
 }
 
 func buildAgendaWithImagesImageLabelText(label string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: label, Size: size, Color: "dk2", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return labelText(label, size, false, "dk2", "ctr")
 }
 
 // agendaBadgeColumnFrac is the badge column's share of the grid's column units

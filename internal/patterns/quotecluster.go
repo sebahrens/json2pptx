@@ -655,11 +655,7 @@ func buildQuoteClusterBubbleText(qt QuoteClusterItem, quoteSize, nameSize, title
 			Content: qt.Title, Size: titleSize, Color: "dk2", Align: "l",
 		})
 	}
-	return textBox{
-		Paragraphs:    paras,
-		Align:         "l",
-		VerticalAlign: "t",
-	}.json()
+	return textOf("l", "t", paras...)
 }
 
 // buildQuoteClusterInkText is the tile text in one ink, for a highlighted
@@ -670,12 +666,7 @@ func buildQuoteClusterInkText(qt QuoteClusterItem, sizes quoteClusterSizes, ink 
 
 // buildQuoteClusterBubbleQuote is the quote inside a speech bubble.
 func buildQuoteClusterBubbleQuote(qt QuoteClusterItem, quoteSize float64, ink string) json.RawMessage {
-	data, _ := json.Marshal(textBox{
-		Paragraphs:    []textPara{{Content: "“" + qt.Text + "”", Size: quoteSize, Italic: true, Color: ink, Align: "l"}},
-		Align:         "l",
-		VerticalAlign: "ctr",
-	})
-	return data
+	return textOf("l", "ctr", textPara{Content: "“" + qt.Text + "”", Size: quoteSize, Italic: true, Color: ink, Align: "l"})
 }
 
 // buildQuoteClusterAttribution is the attribution set under a bubble: the bold
@@ -685,9 +676,7 @@ func buildQuoteClusterAttribution(qt QuoteClusterItem, sizes quoteClusterSizes, 
 	if title := strings.TrimSpace(qt.Title); title != "" {
 		attribution += ", " + title
 	}
-	paras := []textPara{{Content: attribution, Size: sizes.name, Color: ink, Align: "l"}}
-	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
-	return data
+	return simpleText(attribution, sizes.name, false, ink, "l", "t")
 }
 
 func buildQuoteClusterEmptyCell() *jsonschema.GridCellInput {

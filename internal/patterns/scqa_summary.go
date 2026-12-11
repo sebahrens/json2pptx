@@ -485,9 +485,5 @@ func buildSCQAContentText(items []string, size float64) json.RawMessage {
 			Align:   "l",
 		})
 	}
-	return textBox{
-		Paragraphs:    paras,
-		Align:         "l",
-		VerticalAlign: "ctr",
-	}.json()
+	return textOf("l", "ctr", paras...)
 }

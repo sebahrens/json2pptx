@@ -45,6 +45,13 @@ func (t textBox) json() json.RawMessage {
 	return data
 }
 
+// textOf is a text box of the given paragraphs with the box's default
+// alignment and vertical anchor set: the constructor the per-pattern text
+// builders share.
+func textOf(align, anchor string, ps ...textPara) json.RawMessage {
+	return textBox{Paragraphs: ps, Align: align, VerticalAlign: anchor}.json()
+}
+
 // simpleText is a text box of one paragraph whose alignment is also the
 // box's default: the shape most single-label builders emit.
 func simpleText(content string, size float64, bold bool, color, align, anchor string) json.RawMessage {

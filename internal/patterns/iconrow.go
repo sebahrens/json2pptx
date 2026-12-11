@@ -405,7 +405,7 @@ func buildIconRowOpenText(item IconRowItem, captionSize float64) json.RawMessage
 		paras[0].SpaceAfter = 2
 		paras = append(paras, textPara{Content: d, Size: scaleBodyPt, Color: "dk1", Align: "ctr"})
 	}
-	return textBox{Paragraphs: paras, Align: "ctr", VerticalAlign: "t"}.json()
+	return textOf("ctr", "t", paras...)
 }
 
 const (
@@ -520,20 +520,12 @@ func buildIconRowTileText(item IconRowItem, captionSize float64) json.RawMessage
 	if strings.TrimSpace(item.Description) == "" {
 		return buildIconRowCaptionOnly(item.Caption, captionSize)
 	}
-	paras := []textPara{
-		{Content: item.Caption, Size: captionSize, Bold: true, Color: "lt1", Align: "ctr"},
-		{Content: strings.TrimSpace(item.Description), Size: captionSize, Color: "lt1", Align: "ctr"},
-	}
-	return textBox{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}.json()
+	return textOf("ctr", "ctr",
+		textPara{Content: item.Caption, Size: captionSize, Bold: true, Color: "lt1", Align: "ctr"},
+		textPara{Content: strings.TrimSpace(item.Description), Size: captionSize, Color: "lt1", Align: "ctr"})
 }
 
 // buildIconRowCaptionOnly creates a JSON text object with caption only (for SVG icon mode).
 func buildIconRowCaptionOnly(caption string, captionSize float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: caption, Size: captionSize, Color: "lt1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return labelText(caption, captionSize, false, "lt1", "ctr")
 }
