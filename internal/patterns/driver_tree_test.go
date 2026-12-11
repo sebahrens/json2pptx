@@ -298,7 +298,7 @@ func TestDriverTree_NodesAreLabelSized(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(3, 2)
 	v.Branches[1].Annotation = "Note on the second branch"
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	grid := mustExpand(t, p, ctx, v, nil)
 	// 6 leaf rows and a blank row between the three branches' groups.
 	if got := len(grid.Rows); got != 8 {
@@ -372,7 +372,7 @@ func TestDriverTree_NodesAreLabelSized(t *testing.T) {
 // long labels keep the column widths of the slabs layout.
 func TestDriverTree_ColumnsFollowLabels(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	cols := func(v *DriverTreeValues) ([]float64, float64) {
 		t.Helper()
 		grid := mustExpand(t, p, ctx, v, nil)
