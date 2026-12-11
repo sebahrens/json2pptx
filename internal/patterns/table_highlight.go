@@ -413,7 +413,7 @@ func (p *tableHighlight) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Accent for the highlighted row / column (default accent1)").WithDefault("accent1"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent": semanticAccentSchema(),
 		"header_size":     NumberSchema(11, 28).WithDescription("Header font size in points (default 11, the consulting table header)"),
 		"body_size":       NumberSchema(12, 28).WithDescription("Option name / text cell font size in points (default 12)"),
 		"rag_colors": ObjectSchema(map[string]*Schema{

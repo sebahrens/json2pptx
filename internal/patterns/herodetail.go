@@ -215,8 +215,8 @@ func (hd *heroDetail) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
-			"accent":          StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-			"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"accent":          accentSchema(),
+			"semantic_accent": semanticAccentSchema(),
 			"hero_size":       NumberSchema(40, 200).WithDescription("Font size for the big number in points (default 80)"),
 			"label_size":      NumberSchema(6, 60).WithDescription("Font size for the label in points (default 16)"),
 			"header_size":     NumberSchema(6, 60).WithDescription("Font size for detail titles in points (default 14)"),

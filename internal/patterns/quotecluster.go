@@ -211,7 +211,7 @@ func (q *quoteCluster) Schema() *Schema {
 		map[string]*Schema{
 			"accent":          StringSchema(0).WithDescription("Accent scheme color for the quote marks and the highlighted quote (default accent1)").WithDefault("accent1"),
 			"style":           EnumSchema(quoteClusterStyles...).WithDescription("open (default: unfilled quotes under a quote mark, attribution beneath), bubble (speech-bubble shapes, attribution under the tail) or tile (tinted tiles with accent names)").WithDefault("open"),
-			"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent": semanticAccentSchema(),
 			"quote_size":      NumberSchema(6, 40).WithDescription("Font size for quote text in points (default: open 14, stepping to 12 when the quotes need the height; bubble / tile 10)"),
 			"name_size":       NumberSchema(6, 40).WithDescription("Font size for the attribution in points (default: open 12; bubble / tile 9)"),
 			"title_size":      NumberSchema(6, 40).WithDescription("Font size for speaker title in points (default 8)"),

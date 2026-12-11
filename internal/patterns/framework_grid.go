@@ -229,7 +229,7 @@ func (p *frameworkGrid) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":           StringSchema(0).WithDescription("Accent scheme color for card titles and tints (default accent1)").WithDefault("accent1"),
-		"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent":  semanticAccentSchema(),
 		"label_width_pct":  NumberSchema(fgMinLabelPct, fgMaxLabelPct).WithDescription("Row-label column width as a percent of the grid (default 18)"),
 		"title_size":       NumberSchema(12, 40).WithDescription("Card title and row label size in points (default 14; 18 in the tabs style when the rows have the room)"),
 		"body_size":        NumberSchema(12, 40).WithDescription("Card body size in points (default 12; 14 in the tabs style when the rows have the room)"),

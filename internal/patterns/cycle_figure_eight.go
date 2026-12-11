@@ -229,9 +229,7 @@ func (p *cycleFigureEight) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    values,
 		"overrides": overrides,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Figure-eight loop of 4-8 phases on two coupled lobes; needs a content area at least 580pt wide")
+	}, []string{"values"}).AsRoot().WithDescription("Figure-eight loop of 4-8 phases on two coupled lobes; needs a content area at least 580pt wide")
 }
 
 func cfeOverrides(overrides any) *CycleFigureEightOverrides {

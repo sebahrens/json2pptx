@@ -195,7 +195,7 @@ func (p *imageTextSplit) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Accent for the eyebrow, metric values and rules (default accent1)").WithDefault("accent1"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent": semanticAccentSchema(),
 		"image_side":      EnumSchema("left", "right").WithDescription("Which side the image sits on (default left)").WithDefault("left"),
 		"image_width_pct": NumberSchema(30, 60).WithDescription("Image column width as a percentage of the grid (default 45)").WithDefault(45),
 		"heading_size":    NumberSchema(14, 40).WithDescription("Heading font size in points (default 18)"),
@@ -205,9 +205,7 @@ func (p *imageTextSplit) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Image beside a text column (eyebrow, heading, body, bullets) with optional result metrics")
+	}, []string{"values"}).AsRoot().WithDescription("Image beside a text column (eyebrow, heading, body, bullets) with optional result metrics")
 }
 
 func (p *imageTextSplit) Validate(values, overrides any, cellOverrides map[int]any) error {

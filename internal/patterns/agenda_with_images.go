@@ -215,7 +215,7 @@ func (a *agendaWithImages) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"accent":           StringSchema(0).WithDescription("Accent scheme color for the numerals (default: the template's color_roles.primary_fill)").WithDefault("accent1"),
-			"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent":  semanticAccentSchema(),
 			"number_size":      NumberSchema(6, 60).WithDescription("Font size for the numeral in points (default 28; 18 in a solid badge)"),
 			"title_size":       NumberSchema(6, 60).WithDescription("Font size for row title in points (default 18, stepping to 14 and 12 when the rows need the height)"),
 			"subtitle_size":    NumberSchema(6, 40).WithDescription("Font size for subtitle in points (default 10)"),

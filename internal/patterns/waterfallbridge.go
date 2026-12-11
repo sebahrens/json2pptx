@@ -200,7 +200,7 @@ func (w *waterfallBridge) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"accent":           StringSchema(0).WithDescription("Accent scheme color for the delta bars (default accent1): increases solid, decreases its lighter tint; totals and subtotals are neutral grey").WithDefault("accent1"),
-			"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent":  semanticAccentSchema(),
 			"header_size":      NumberSchema(6, 40).WithDescription("Column label font size (default 9)"),
 			"body_size":        NumberSchema(6, 40).WithDescription("Value label font size (default 10)"),
 			"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent rotation for increase bars (default: the accent)"),

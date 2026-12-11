@@ -178,7 +178,7 @@ func (s *stateShiftHub) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Accent scheme color for the hub, nodes and titles (default accent1)").WithDefault("accent1"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent": semanticAccentSchema(),
 		"title_size":      NumberSchema(12, 28).WithDescription("Stage title font size in points (default 14)"),
 		"body_size":       NumberSchema(12, 20).WithDescription("Description font size in points (default 12)"),
 		"hub_size":        NumberSchema(12, 36).WithDescription("Hub label font size ceiling in points (default 20); the label shrinks until it fits the circle"),
@@ -187,9 +187,7 @@ func (s *stateShiftHub) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Central hub circle with 3-4 numbered today/future stage pairs arranged on an arc around it")
+	}, []string{"values"}).AsRoot().WithDescription("Central hub circle with 3-4 numbered today/future stage pairs arranged on an arc around it")
 }
 
 func (s *stateShiftHub) Validate(values, overrides any, cellOverrides map[int]any) error {

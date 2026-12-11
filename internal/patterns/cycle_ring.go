@@ -235,9 +235,7 @@ func (p *cycleRing) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    values,
 		"overrides": overrides,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Closed ring of 4-8 phase segments with numbered badges and outside labels")
+	}, []string{"values"}).AsRoot().WithDescription("Closed ring of 4-8 phase segments with numbered badges and outside labels")
 }
 
 func cycleRingOverrides(overrides any) *CycleRingOverrides {

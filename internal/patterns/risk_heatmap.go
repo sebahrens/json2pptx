@@ -210,7 +210,7 @@ func (p *riskHeatmap) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Scheme color the bands are a ramp of (default: the template's negative accent)"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set").WithDefault("negative"),
+		"semantic_accent": semanticAccentSchema().WithDefault("negative"),
 		"item_size":       NumberSchema(rhmMinItemPt, rhmMaxItemPt).WithDescription("Risk name size in points (default 14, stepping to 12 when a cell is crowded)"),
 		"show_legend":     BooleanSchema().WithDescription("Band legend under the grid (default true)"),
 	}, nil).WithAdditionalProperties(false)
@@ -218,9 +218,7 @@ func (p *riskHeatmap) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Risk heat map: named risks on a likelihood × impact grid (3 × 3 or 5 × 5) of band-coloured cells")
+	}, []string{"values"}).AsRoot().WithDescription("Risk heat map: named risks on a likelihood × impact grid (3 × 3 or 5 × 5) of band-coloured cells")
 }
 
 // rhmSize is the grid size the values ask for.

@@ -186,7 +186,7 @@ func (m *metricList) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"accent":            StringSchema(0).WithDescription("Accent scheme color for the values, highlight and callout (default accent1)").WithDefault("accent1"),
-			"semantic_accent":   EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent":   semanticAccentSchema(),
 			"value_size":        NumberSchema(16, 72).WithDescription("Value font size in points (default: the largest of 40/36/32/28/24 at which every value fits its column on one line and the list fits its area — never under 24; an authored size still shrinks, down to 16, so the longest value stays on one line)"),
 			"label_size":        NumberSchema(12, 32).WithDescription("Label font size in points (default 18 stepping down to 14 as items are added); the detail line is 4pt smaller, never below 12"),
 			"value_width_pct":   NumberSchema(metricListMinValuePct, metricListMaxValuePct).WithDescription("Width of the right-aligned value column as a percentage of the pattern width (default 28, widening up to 40 for a long value)"),

@@ -214,8 +214,8 @@ func (cis *chartInsightsSplit) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
-			"accent":            StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-			"semantic_accent":   EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"accent":            accentSchema(),
+			"semantic_accent":   semanticAccentSchema(),
 			"title_size":        NumberSchema(6, 40).WithDescription("Font size for insights_title in points (default 12)"),
 			"bullet_size":       NumberSchema(6, 40).WithDescription("Font size for insight bullets in points (default 12)"),
 			"source_size":       NumberSchema(6, 24).WithDescription("Font size for source line in points (default 9)"),
@@ -234,9 +234,7 @@ func (cis *chartInsightsSplit) Schema() *Schema {
 			"overrides": overridesSchema,
 		},
 		[]string{"values"},
-	).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Left chart panel + right insights column with full-width fallback when chart is absent")
+	).AsRoot().WithDescription("Left chart panel + right insights column with full-width fallback when chart is absent")
 }
 
 func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map[int]any) error {

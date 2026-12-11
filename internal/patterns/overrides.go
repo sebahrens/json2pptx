@@ -337,10 +337,10 @@ func textOverridesSchema() *Schema {
 func textOverridesSchemaWithout(omit ...string) *Schema {
 	props := map[string]*Schema{
 		"accent":           StringSchema(0).WithDescription("Accent scheme color (default: the template's color_roles.primary_fill — accent1 unless white text fails on it)").WithDefault("accent1"),
-		"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent":  semanticAccentSchema(),
 		"header_size":      NumberSchema(6, 120).WithDescription("Font size for headers in points"),
 		"body_size":        NumberSchema(6, 120).WithDescription("Font size for body text in points"),
-		"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent variation: uniform (default, all cells same accent), alternate (base/base+1), progressive (walks accent1-6)").WithDefault("uniform"),
+		"cell_accent_mode": cellAccentModeSchema(),
 	}
 	for _, k := range omit {
 		delete(props, k)

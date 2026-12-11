@@ -198,7 +198,7 @@ func (c *contactDirectory) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Accent scheme color for the group headings, rules and initials discs (default accent1)").WithDefault("accent1"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent": semanticAccentSchema(),
 		"columns":         IntegerSchema(cdMinColumns, cdMaxColumns).WithDescription("People per row (default 4)").WithDefault(cdDefaultColumns),
 		"name_size":       NumberSchema(12, 28).WithDescription("Name font size in points (default 14, stepped down to 12 when the directory is dense)"),
 		"title_size":      NumberSchema(12, 20).WithDescription("Title font size in points (default 12)"),
@@ -207,9 +207,7 @@ func (c *contactDirectory) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Key-contacts directory: grouped rows of circular headshots with name and title")
+	}, []string{"values"}).AsRoot().WithDescription("Key-contacts directory: grouped rows of circular headshots with name and title")
 }
 
 func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int]any) error {

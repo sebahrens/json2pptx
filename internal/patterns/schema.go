@@ -303,3 +303,20 @@ func discoverySchema(p Pattern) *Schema {
 func intPtr(v int) *int             { return &v }
 func float64Ptr(v float64) *float64 { return &v }
 func boolPtr(v bool) *bool          { return &v }
+
+// semanticAccentSchema is the shared overrides.semantic_accent property.
+func semanticAccentSchema() *Schema {
+	return EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set")
+}
+
+// accentSchema is the shared overrides.accent property of the patterns that
+// default to accent1.
+func accentSchema() *Schema {
+	return StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1")
+}
+
+// cellAccentModeSchema is the shared overrides.cell_accent_mode property of
+// the grid-shaped patterns.
+func cellAccentModeSchema() *Schema {
+	return EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent variation: uniform (default, all cells same accent), alternate (base/base+1), progressive (walks accent1-6)").WithDefault("uniform")
+}

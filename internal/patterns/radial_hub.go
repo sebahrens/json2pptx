@@ -212,7 +212,7 @@ func (p *radialHub) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":           StringSchema(0).WithDescription("Accent scheme color of the hub and spokes (default: the template's primary fill)").WithDefault("accent1"),
-		"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent":  semanticAccentSchema(),
 		"header_size":      NumberSchema(12, 24).WithDescription("Satellite label font size in points (default 14)"),
 		"body_size":        NumberSchema(12, 20).WithDescription("Description font size in points (default 12)"),
 		"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Satellite fills: uniform (default, accent tint), alternate (accent / next accent), progressive (walks accent1-6)").WithDefault("uniform"),
@@ -224,8 +224,7 @@ func (p *radialHub) Schema() *Schema {
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
 	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"spoke":        spoke,
-		"cellOverride": CellOverrideDefSchema(),
+		"spoke": spoke,
 	}).WithDescription("Central hub circle with 4-8 spokes to labelled satellites (hub-and-spoke, no sequence)")
 }
 
