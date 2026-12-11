@@ -2332,6 +2332,19 @@ func isTitlePlaceholderID(id string) bool {
 // jsonSlideToDefinition builds a types.SlideDefinition from JSON input
 // for the layout heuristic engine. It translates ContentInput items into the
 // SlideContent fields that the heuristic scorer expects.
+// slotContentTypes maps a content item type to its slot content type; types
+// without a slot equivalent map to the zero value.
+var slotContentTypes = map[string]types.SlotContentType{
+	"bullets":          types.SlotContentBullets,
+	"body_and_bullets": types.SlotContentBodyAndBullets,
+	"bullet_groups":    types.SlotContentBulletGroups,
+	"chart":            types.SlotContentChart,
+	"diagram":          types.SlotContentInfographic,
+	"table":            types.SlotContentTable,
+	"image":            types.SlotContentImage,
+	"text":             types.SlotContentText,
+}
+
 func jsonSlideToDefinition(slide SlideInput) types.SlideDefinition { //nolint:gocognit,gocyclo
 	def := types.SlideDefinition{
 		Type: inferSlideType(slide),
@@ -2349,24 +2362,7 @@ func jsonSlideToDefinition(slide SlideInput) types.SlideDefinition { //nolint:go
 				def.Slots = make(map[int]*types.SlotContent)
 			}
 			sc := &types.SlotContent{SlotNumber: slotNum}
-			switch item.Type {
-			case "bullets":
-				sc.Type = types.SlotContentBullets
-			case "body_and_bullets":
-				sc.Type = types.SlotContentBodyAndBullets
-			case "bullet_groups":
-				sc.Type = types.SlotContentBulletGroups
-			case "chart":
-				sc.Type = types.SlotContentChart
-			case "diagram":
-				sc.Type = types.SlotContentInfographic
-			case "table":
-				sc.Type = types.SlotContentTable
-			case "image":
-				sc.Type = types.SlotContentImage
-			case "text":
-				sc.Type = types.SlotContentText
-			}
+			sc.Type = slotContentTypes[item.Type]
 			def.Slots[slotNum] = sc
 		}
 
@@ -2542,24 +2538,7 @@ func synthesizeContentSlots(content []ContentInput) map[int]*types.SlotContent {
 		order[key] = slotNum
 
 		sc := &types.SlotContent{SlotNumber: slotNum}
-		switch item.Type {
-		case "bullets":
-			sc.Type = types.SlotContentBullets
-		case "body_and_bullets":
-			sc.Type = types.SlotContentBodyAndBullets
-		case "bullet_groups":
-			sc.Type = types.SlotContentBulletGroups
-		case "chart":
-			sc.Type = types.SlotContentChart
-		case "diagram":
-			sc.Type = types.SlotContentInfographic
-		case "table":
-			sc.Type = types.SlotContentTable
-		case "image":
-			sc.Type = types.SlotContentImage
-		case "text":
-			sc.Type = types.SlotContentText
-		}
+		sc.Type = slotContentTypes[item.Type]
 		// Attach the diagram spec so width-sensitive scoring (narrow-diagram
 		// penalty) can evaluate this slot's placeholder.
 		if sc.Type == types.SlotContentChart || sc.Type == types.SlotContentInfographic {
