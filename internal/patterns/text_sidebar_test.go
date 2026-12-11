@@ -89,13 +89,13 @@ func TestTextSidebar_Validate(t *testing.T) {
 func TestTextSidebar_ExpandDefault(t *testing.T) {
 	p := textSidebarPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*TextSidebarValues)
-	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 2 || cols[1] != tsDefaultSidePct {
 		t.Fatalf("sidebar should sit right at %v%%, got %s", tsDefaultSidePct, grid.Columns)
 	}
 	row := grid.Rows[0]
-	_, areaH := sizingAreaPt(fullThemeCtx())
+	_, areaH := sizingAreaPt(themeCtx())
 	if row.MaxHeight <= 0 || row.MinHeight != row.MaxHeight || row.MaxHeight > areaH || row.MaxHeight < areaH*tsMinFillPct/100-0.1 {
 		t.Errorf("row should be point-capped between %v%% and 100%% of the area, got %v (area %v)", tsMinFillPct, row.MaxHeight, areaH)
 	}
@@ -131,7 +131,7 @@ func TestTextSidebar_ExpandDefault(t *testing.T) {
 func TestTextSidebar_FilledLeft(t *testing.T) {
 	p := textSidebarPattern(t)
 	vals := &TextSidebarValues{Paragraphs: []string{"Short paragraph."}, Sidebar: "One key message"}
-	grid := mustExpand(t, p, fullThemeCtx(), vals, &TextSidebarOverrides{SidebarSide: "left", SidebarStyle: "filled", SidebarWidthPct: 36, Accent: "accent1"})
+	grid := mustExpand(t, p, themeCtx(), vals, &TextSidebarOverrides{SidebarSide: "left", SidebarStyle: "filled", SidebarWidthPct: 36, Accent: "accent1"})
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || cols[0] != 36 {
 		t.Fatalf("sidebar should be the left 36%% column, got %s", grid.Columns)
@@ -158,18 +158,18 @@ func TestTextSidebar_WarnsWhenTooLong(t *testing.T) {
 		Bullets:    []string{strings.Repeat("b", tsBulletMax), strings.Repeat("b", tsBulletMax), strings.Repeat("b", tsBulletMax)},
 		Sidebar:    "Key message",
 	}
-	warnings := p.PostExpandWarnings(fullThemeCtx(), vals, nil)
+	warnings := p.PostExpandWarnings(themeCtx(), vals, nil)
 	if len(warnings) == 0 || !strings.HasPrefix(warnings[0], ErrCodeBodyTooLong+": text-sidebar paragraphs") {
 		t.Fatalf("an over-long main column should report BODY_TOO_LONG, got %v", warnings)
 	}
-	if got := p.PostExpandWarnings(fullThemeCtx(), textSidebarPattern(t).(Exemplar).ExemplarValues(), nil); len(got) != 0 {
+	if got := p.PostExpandWarnings(themeCtx(), textSidebarPattern(t).(Exemplar).ExemplarValues(), nil); len(got) != 0 {
 		t.Errorf("the exemplar should fit without warnings, got %v", got)
 	}
 }
 
 func TestTextSidebar_Golden(t *testing.T) {
 	p := textSidebarPattern(t)
-	grid := mustExpand(t, p, fullThemeCtx(), p.(Exemplar).ExemplarValues(), nil)
+	grid := mustExpand(t, p, themeCtx(), p.(Exemplar).ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "text-sidebar", "default.golden.json"))
 }
 
