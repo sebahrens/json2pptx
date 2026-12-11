@@ -22,10 +22,7 @@ func TestKPIPeerCardsKeepAccentFigure(t *testing.T) {
 		if err := json.Unmarshal([]byte(raw), values); err != nil {
 			t.Fatal(err)
 		}
-		grid, err := p.Expand(ctx, values, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, values, nil)
 		SoftenPeerFills(ctx, "kpi-3up", grid)
 		ApplyReadableInk(ctx, grid)
 		for _, cell := range grid.Rows[0].Cells {
