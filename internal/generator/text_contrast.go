@@ -158,6 +158,8 @@ func enforceTextContrastInSlideExcept(slide *slideXML, bgHex string, themeColors
 			if ownFill := layoutPlaceholderSolidFill(styles, shape.NonVisualProperties.NvPr.Placeholder, themeColors, bgHex, override); ownFill != "" {
 				effectiveBG = ownFill
 				shapeAuthorBackground = false
+			} else if layoutPlaceholderGradientFill(styles, shape.NonVisualProperties.NvPr.Placeholder) {
+				continue
 			}
 		}
 		if effectiveBG == "" {
