@@ -1,11 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"encoding/json"
 	"image/png"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -13,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -110,36 +109,27 @@ func TestPatternIconsRenderWithHexPaint(t *testing.T) {
 	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: inPath, JSONOutputPath: resPath, TemplatesDir: templatesDir, OutputDir: dir, TemplateOverride: "midnight-blue", StrictFit: "off", OutputValidation: "warn", DesignModeOverride: "free"}); err != nil {
 		t.Fatalf("runJSONMode: %v", err)
 	}
-	zr, err := zip.OpenReader(filepath.Join(dir, "icons.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
 	hexPaint := regexp.MustCompile(`(stroke|fill)="#[0-9A-F]{6}"`)
 	svgCount, pngOK := 0, 0
-	for _, f := range zr.File {
-		if !strings.HasPrefix(f.Name, "ppt/media/") {
+	files, names := testutil.ReadZipOrdered(t, filepath.Join(dir, "icons.pptx"))
+	for _, name := range names {
+		if !strings.HasPrefix(name, "ppt/media/") {
 			continue
 		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, _ := io.ReadAll(rc)
-		rc.Close()
+		data := files[name]
 		switch {
-		case strings.HasSuffix(f.Name, ".svg"):
+		case strings.HasSuffix(name, ".svg"):
 			svgCount++
 			s := string(data)
 			for _, bad := range []string{`="accent`, `="lt1"`, `="dk1"`, `="tx1"`, `="bg1"`} {
 				if strings.Contains(s, bad) {
-					t.Errorf("%s: raw scheme paint %s in SVG", f.Name, bad)
+					t.Errorf("%s: raw scheme paint %s in SVG", name, bad)
 				}
 			}
 			if !hexPaint.MatchString(s) {
-				t.Errorf("%s: no hex paint in icon SVG: %.200s", f.Name, s)
+				t.Errorf("%s: no hex paint in icon SVG: %.200s", name, s)
 			}
-		case strings.HasSuffix(f.Name, ".png"):
+		case strings.HasSuffix(name, ".png"):
 			img, err := png.Decode(bytes.NewReader(data))
 			if err == nil && img.Bounds().Dx() > 1 {
 				pngOK++

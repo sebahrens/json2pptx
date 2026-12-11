@@ -142,7 +142,7 @@ func (mc *mcpConfig) readDeckResource(_ context.Context, request mcp.ReadResourc
 	if info, err := os.Stat(path); err == nil && info.Size() > maxDeckResourceBytes {
 		return nil, fmt.Errorf("deck %q is %d bytes, over the %d-byte resource limit; read it from the output directory instead", name, info.Size(), maxDeckResourceBytes)
 	}
-	data, err := os.ReadFile(path) //nolint:gosec // path is outputDir joined with a base name
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("deck %q not found in the output directory: %w", name, err)
 	}

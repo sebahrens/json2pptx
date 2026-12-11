@@ -22,6 +22,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -1029,7 +1030,7 @@ func validateTableStyleID(table *TableInput, tablePath string, slideIdx int, sty
 		Kind:   "use_one_of",
 		Params: map[string]any{"available": generator.FormatAvailableIDs(availableIDs)},
 	}
-	if match, _ := generator.ClosestMatch(styleID, availableIDs, 10); match != "" {
+	if match, _ := textdist.Within(styleID, availableIDs, 10); match != "" {
 		fix.Params["did_you_mean"] = match
 	}
 
@@ -1207,7 +1208,7 @@ func conditionalRuleDiagnostics(table *TableInput, tablePath string, slideIdx in
 					slideIdx+1, cond.Rule, strings.Join(types.ConditionalRules, ", "))
 				// A typo is the common case, so name the rule the author meant
 				// rather than leaving them to scan the list.
-				if match, _ := generator.ClosestMatch(cond.Rule, types.ConditionalRules, 3); match != "" {
+				if match, _ := textdist.Within(cond.Rule, types.ConditionalRules, 3); match != "" {
 					params["did_you_mean"] = match
 					message = fmt.Sprintf("slide %d: table conditional rule %q is not recognised, so the cell gets no fill; did you mean %q? (allowed: %s)",
 						slideIdx+1, cond.Rule, match, strings.Join(types.ConditionalRules, ", "))

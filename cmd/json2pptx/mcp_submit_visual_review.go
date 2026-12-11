@@ -50,9 +50,8 @@ const (
 // blocking reasons of the render_deck_spec call that wrote that artifact, so
 // submit_visual_review can refuse to call a deck with P0 blockers complete.
 //
-// It is bounded (go-slide-creator-tcxsq): it used to be a sync.Map that never
-// evicted, growing with every render a long-lived MCP server performed.
-// Entries expire after deterministicGateTTL (the render cache drops an
+// It is bounded (go-slide-creator-tcxsq), so a long-lived MCP server does not
+// grow it with every render. Entries expire after deterministicGateTTL (the render cache drops an
 // artifact after 24h unused, so a review of it cannot arrive later), and at
 // maxDeterministicGates passing gates are evicted before blocking ones: losing
 // a passing record costs nothing (an unknown gate is simply not applied),
@@ -576,7 +575,7 @@ func appendReviewSlides(record *visualqa.ReviewRecord, slides []visualReviewSlid
 		}
 		pixelHash := strings.ToLower(s.ImageSHA256)
 		if s.ImagePath != "" {
-			data, rerr := os.ReadFile(s.ImagePath) //nolint:gosec // reviewer-supplied rendered image path
+			data, rerr := os.ReadFile(s.ImagePath)
 			if rerr != nil {
 				return rejectReview(fmt.Sprintf("slides[%d].image_path", i), nil, "slides[%d].image_path: %v", i, rerr)
 			}

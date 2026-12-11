@@ -47,7 +47,7 @@ type SlideQuality struct {
 // when set, otherwise the heuristic selector's choice. Measuring only explicit
 // layout_ids meant the semantic path, which never sets one, always fell back to
 // the character heuristic (go-slide-creator-t64e).
-func computeQualityScoreWithLayouts(slides []SlideInput, warnings []string, layouts []types.LayoutMetadata, findings ...patterns.FitFinding) *QualityScore { //nolint:gocognit,gocyclo
+func computeQualityScoreWithLayouts(slides []SlideInput, warnings []string, layouts []types.LayoutMetadata, findings ...patterns.FitFinding) *QualityScore { //nolint:gocognit,gocyclo // one scoring rule per block, kept in rubric order
 	if len(slides) == 0 {
 		return &QualityScore{
 			Score:  0.0,

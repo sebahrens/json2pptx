@@ -9,8 +9,8 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
 
@@ -72,7 +72,7 @@ func handleDescribeFinding(ctx context.Context, request mcp.CallToolRequest) (*m
 		allowed := diagnostics.AllDescribableCodes()
 		params := map[string]any{}
 		msg := fmt.Sprintf("unknown finding code %q", code)
-		if match, _ := generator.ClosestMatch(code, allowed, 4); match != "" {
+		if match, _ := textdist.Within(code, allowed, 4); match != "" {
 			params["did_you_mean"] = match
 			msg += fmt.Sprintf("; did you mean %q?", match)
 		} else {

@@ -67,7 +67,7 @@ func radialHubSlideXML(t *testing.T, template string, slide SlideInput) string {
 	if err != nil {
 		t.Fatalf("generate: %v", err)
 	}
-	return readSlideXML(t, result.OutputPath, "ppt/slides/slide1.xml")
+	return strings.TrimSpace(testutil.ReadZipEntryString(t, result.OutputPath, "ppt/slides/slide1.xml"))
 }
 
 var radialHubRunRE = regexp.MustCompile(`<a:rPr\b[^>]*\bsz="(\d+)"`)
@@ -336,8 +336,8 @@ func TestRadialHubSpokeRenderCorpus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	xml := readSlideXML(t, result.OutputPath, "ppt/slides/slide1.xml")
-	presXML := readSlideXML(t, result.OutputPath, "ppt/presentation.xml")
+	xml := strings.TrimSpace(testutil.ReadZipEntryString(t, result.OutputPath, "ppt/slides/slide1.xml"))
+	presXML := strings.TrimSpace(testutil.ReadZipEntryString(t, result.OutputPath, "ppt/presentation.xml"))
 	sld := regexp.MustCompile(`<p:sldSz\b[^>]*\bcx="(\d+)"[^>]*\bcy="(\d+)"`).FindStringSubmatch(presXML)
 	if len(sld) != 3 {
 		t.Fatal("no slide size")

@@ -216,8 +216,8 @@ func stencilFitFindings(m *geomMeasurer, mode tokens.ViewingMode, f stencil.Slot
 				}},
 			},
 			Action:        "shrink_or_split",
-			Measured:      &patterns.Extent{HeightEMU: int64(blockH * emuPerPt)},
-			Allowed:       &patterns.Extent{HeightEMU: int64(f.HeightPt * emuPerPt)},
+			Measured:      &patterns.Extent{HeightEMU: int64(blockH * types.EMUPerPoint)},
+			Allowed:       &patterns.Extent{HeightEMU: int64(f.HeightPt * types.EMUPerPoint)},
 			OverflowRatio: overflowRatio(blockH, f.HeightPt),
 		})
 	}

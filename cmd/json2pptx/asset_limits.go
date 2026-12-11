@@ -99,7 +99,7 @@ func assetKindForExt(ext string) string {
 // what was submitted. assetKind, slideIdx, and jsonPath follow the
 // surrounding diagnostic conventions.
 func checkAssetSize(resolvedPath, rawInput, assetKind string, slideIdx int, jsonPath string) *diagnostics.Diagnostic {
-	info, err := os.Stat(resolvedPath)
+	info, err := os.Stat(resolvedPath) //nolint:gosec // callers pass a path already resolved inside the allowed asset roots; only its size is read
 	if err != nil {
 		// A missing or unreadable file is caught upstream by EvalSymlinks;
 		// reaching here means a concurrent change. Don't double-report — the

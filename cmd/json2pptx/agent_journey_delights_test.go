@@ -14,6 +14,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/templates"
 )
 
@@ -339,7 +340,7 @@ func delightExamplesFirstTry(t *testing.T) {
 // looks at it.)
 func delightGoodDefaults(t *testing.T) {
 	render := coldStart.render
-	chartSlide := readZipEntry(t, render.PptxPath, "ppt/slides/slide4.xml")
+	chartSlide := testutil.ReadZipEntryString(t, render.PptxPath, "ppt/slides/slide4.xml")
 	wantAll(t, "the chart slide", chartSlide,
 		"Four straight quarters of growth put FY26 ahead of plan.", // takeaway band
 		"Northwind management accounts, Q3 FY26",                   // meta.source as the source line
@@ -349,7 +350,7 @@ func delightGoodDefaults(t *testing.T) {
 	if media := readZipText(t, render.PptxPath, "ppt/media/"); !strings.Contains(media, "48.2") {
 		t.Error("the chart carries no data label for its last bar (48.2)")
 	}
-	if title := readZipEntry(t, render.PptxPath, "ppt/slides/slide1.xml"); strings.Contains(title, `type="slidenum"`) {
+	if title := testutil.ReadZipEntryString(t, render.PptxPath, "ppt/slides/slide1.xml"); strings.Contains(title, `type="slidenum"`) {
 		t.Error("the title slide carries a page number")
 	}
 }
@@ -755,10 +756,10 @@ func delightAppendixAndNotes(t *testing.T) {
 	if !render.Success || render.SlideCount != 4 {
 		t.Fatalf("render: success=%v, %d slides, %q", render.Success, render.SlideCount, render.Error)
 	}
-	if divider := readZipEntry(t, render.PptxPath, "ppt/slides/slide3.xml"); strings.Contains(divider, `type="slidenum"`) {
+	if divider := testutil.ReadZipEntryString(t, render.PptxPath, "ppt/slides/slide3.xml"); strings.Contains(divider, `type="slidenum"`) {
 		t.Error("the appendix divider carries a page number")
 	}
-	if after := readZipEntry(t, render.PptxPath, "ppt/slides/slide4.xml"); !strings.Contains(after, ">A1<") {
+	if after := testutil.ReadZipEntryString(t, render.PptxPath, "ppt/slides/slide4.xml"); !strings.Contains(after, ">A1<") {
 		t.Error("the slide after the appendix divider is not paged A1")
 	}
 	wantAll(t, "the notes pages", readZipText(t, render.PptxPath, "ppt/notesSlides/"), "Say why the margin moved.", "Detail by cohort.")

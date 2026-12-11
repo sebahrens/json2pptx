@@ -44,7 +44,7 @@ type artifactSpec struct {
 // cannot be read back — a missing file means the preceding write silently
 // failed and the manifest must not claim success.
 func describeArtifact(path, kind string) (WrittenArtifact, error) {
-	f, err := os.Open(path) //nolint:gosec // path is a CLI-provided output target
+	f, err := os.Open(path)
 	if err != nil {
 		return WrittenArtifact{}, fmt.Errorf("stat artifact %q: %w", path, err)
 	}

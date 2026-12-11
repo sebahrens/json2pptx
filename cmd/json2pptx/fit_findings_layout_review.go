@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 type layoutReviewText struct {
@@ -45,8 +46,8 @@ func (a *geomAccumulator) recordLayoutText(cell shapegrid.ResolvedCell, path str
 	}
 	w, h := a.m.textBlockPt(txt, widthPt)
 	frame := cell.Bounds
-	y := float64(frame.Y+in[1]) / emuPerPt
-	available := float64(frame.CY-in[1]-in[3]) / emuPerPt
+	y := float64(frame.Y+in[1]) / types.EMUPerPoint
+	available := float64(frame.CY-in[1]-in[3]) / types.EMUPerPoint
 	switch txt.vAlign {
 	case "top", "t":
 	case "bottom", "b":
@@ -56,12 +57,12 @@ func (a *geomAccumulator) recordLayoutText(cell shapegrid.ResolvedCell, path str
 	}
 	x := frame.X + in[0]
 	if txt.align == "ctr" || txt.align == "center" || txt.align == "" {
-		x += int64(math.Max((widthPt-w)/2, 0) * emuPerPt)
+		x += int64(math.Max((widthPt-w)/2, 0) * types.EMUPerPoint)
 	}
 	if txt.align == "right" || txt.align == "r" {
-		x += int64(math.Max(widthPt-w, 0) * emuPerPt)
+		x += int64(math.Max(widthPt-w, 0) * types.EMUPerPoint)
 	}
-	a.reviewText = append(a.reviewText, layoutReviewText{path: path, gridGap: a.reviewGridGap, pattern: a.reviewPattern, figure: reviewFigureText(cell), geometry: cell.ShapeSpec.Geometry, anchor: txt.vAlign, frame: frame, ink: pptx.RectEmu{X: x, Y: int64(y * emuPerPt), CX: int64(w * emuPerPt), CY: int64(h * emuPerPt)}, paragraphs: txt.paragraphs, baseline: y + txt.paragraphs[0].sizePt*0.8, widthPt: widthPt})
+	a.reviewText = append(a.reviewText, layoutReviewText{path: path, gridGap: a.reviewGridGap, pattern: a.reviewPattern, figure: reviewFigureText(cell), geometry: cell.ShapeSpec.Geometry, anchor: txt.vAlign, frame: frame, ink: pptx.RectEmu{X: x, Y: int64(y * types.EMUPerPoint), CX: int64(w * types.EMUPerPoint), CY: int64(h * types.EMUPerPoint)}, paragraphs: txt.paragraphs, baseline: y + txt.paragraphs[0].sizePt*0.8, widthPt: widthPt})
 }
 
 func (a *geomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.FitFinding {
@@ -105,7 +106,7 @@ func (a *geomAccumulator) baselineReviewFindings() []patterns.FitFinding {
 		if isIndexMarker(p.text) {
 			continue
 		}
-		key := fmt.Sprintf("%s|%.1f|%t|%s|%s|%.0f", text.path[:cut], p.sizePt, p.bold, layoutReviewRole(text), text.geometry, float64(text.frame.CX)/emuPerPt)
+		key := fmt.Sprintf("%s|%.1f|%t|%s|%s|%.0f", text.path[:cut], p.sizePt, p.bold, layoutReviewRole(text), text.geometry, float64(text.frame.CX)/types.EMUPerPoint)
 		if _, ok := groups[key]; !ok {
 			keys = append(keys, key)
 		}
@@ -131,7 +132,7 @@ func (a *geomAccumulator) baselineReviewFindings() []patterns.FitFinding {
 			}
 		}
 		// Different row spans are different regions, not first-line peers.
-		if math.Abs(float64(low.frame.Y-high.frame.Y))/emuPerPt > 2 || math.Abs(float64(low.frame.CY-high.frame.CY))/emuPerPt > 2 || high.baseline-low.baseline <= 2 {
+		if math.Abs(float64(low.frame.Y-high.frame.Y))/types.EMUPerPoint > 2 || math.Abs(float64(low.frame.CY-high.frame.CY))/types.EMUPerPoint > 2 || high.baseline-low.baseline <= 2 {
 			continue
 		}
 		f := fitfindings.LayoutReviewFinding(patterns.ErrCodeBaselineMisalign, high.path+"/shape/text", "review", "Peer text alignment points differ by more than 2pt; align the peers' text anchors and insets.", map[string]any{"cells": []string{low.path, high.path}, "baseline_spread_pt": round1(high.baseline - low.baseline), "alignment_reference": reference})
@@ -201,7 +202,7 @@ func (a *geomAccumulator) detachedLabelFindings() []patterns.FitFinding {
 			if reviewGridPath(candidate.path) != reviewGridPath(caption.path) || len(candidate.paragraphs) == 0 || candidate.paragraphs[0].sizePt < 18 || (!candidate.figure && !isKPIValueText(candidate.paragraphs[0].text)) {
 				continue
 			}
-			if candidate.ink.Y+candidate.ink.CY <= caption.ink.Y && math.Abs(float64(candidate.frame.X-caption.frame.X))/emuPerPt < 2 && candidate.frame.CX == caption.frame.CX {
+			if candidate.ink.Y+candidate.ink.CY <= caption.ink.Y && math.Abs(float64(candidate.frame.X-caption.frame.X))/types.EMUPerPoint < 2 && candidate.frame.CX == caption.frame.CX {
 				if parent == nil || candidate.ink.Y > parent.ink.Y {
 					parent = candidate
 				}
@@ -210,14 +211,14 @@ func (a *geomAccumulator) detachedLabelFindings() []patterns.FitFinding {
 		if parent == nil {
 			continue
 		}
-		gap := float64(caption.ink.Y-parent.ink.Y-parent.ink.CY) / emuPerPt
+		gap := float64(caption.ink.Y-parent.ink.Y-parent.ink.CY) / types.EMUPerPoint
 		limit := 1.5 * caption.gridGap
 		if limit <= 0 {
 			continue
 		}
 		for _, next := range a.reviewText {
 			if reviewGridPath(next.path) == reviewGridPath(caption.path) && next.ink.Y >= caption.ink.Y+caption.ink.CY && next.frame.X == caption.frame.X && next.frame.CX == caption.frame.CX {
-				limit = math.Min(limit, float64(next.ink.Y-caption.ink.Y-caption.ink.CY)/emuPerPt)
+				limit = math.Min(limit, float64(next.ink.Y-caption.ink.Y-caption.ink.CY)/types.EMUPerPoint)
 			}
 		}
 		if gap > limit {
@@ -432,9 +433,9 @@ func peerTextAlignmentReference(group []layoutReviewText) string {
 func peerTextAlignmentPosition(text layoutReviewText, reference string) float64 {
 	switch reference {
 	case "block_center":
-		return (float64(text.ink.Y) + float64(text.ink.CY)/2) / emuPerPt
+		return (float64(text.ink.Y) + float64(text.ink.CY)/2) / types.EMUPerPoint
 	case "block_bottom":
-		return float64(text.ink.Y+text.ink.CY) / emuPerPt
+		return float64(text.ink.Y+text.ink.CY) / types.EMUPerPoint
 	default:
 		return text.baseline
 	}

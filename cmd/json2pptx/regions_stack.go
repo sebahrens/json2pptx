@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/tokens"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // A regions slide's main_left / main_right stack splits its column by shares
@@ -90,8 +91,8 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 	if rowGap == 0 {
 		rowGap = regionsStackDefaultGapPt
 	}
-	widthPt := float64(bounds.CX) / emuPerPt / k
-	availPt := float64(bounds.CY)/emuPerPt/k - rowGap
+	widthPt := float64(bounds.CX) / types.EMUPerPoint / k
+	availPt := float64(bounds.CY)/types.EMUPerPoint/k - rowGap
 	if availPt <= 0 {
 		return
 	}
@@ -121,7 +122,7 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 		if !text.readableIn(share / total * availPt) {
 			return
 		}
-		rest := pptx.RectEmu{CX: bounds.CX, CY: int64((total - share) / total * availPt * k * emuPerPt)}
+		rest := pptx.RectEmu{CX: bounds.CX, CY: int64((total - share) / total * availPt * k * types.EMUPerPoint)}
 		if !regionPatternFits(visual, ctx, rest) {
 			return
 		}
@@ -148,14 +149,14 @@ func regionPatternFits(cell *jsonschema.GridCellInput, ctx patterns.ExpandContex
 		}
 		k := gridCanvasScale(cell.Grid, ctx.SlideWidth, ctx.SlideHeight)
 		for _, row := range cell.Grid.Rows {
-			bounds.CY -= int64(row.MaxHeight * k * emuPerPt)
+			bounds.CY -= int64(row.MaxHeight * k * types.EMUPerPoint)
 			for _, c := range row.Cells {
 				if c != nil && len(c.Pattern) > 0 {
 					raw = c.Pattern
 				}
 			}
 		}
-		bounds.CY -= int64(float64(len(cell.Grid.Rows)-1) * gap * k * emuPerPt)
+		bounds.CY -= int64(float64(len(cell.Grid.Rows)-1) * gap * k * types.EMUPerPoint)
 	}
 	var pi PatternInput
 	if len(raw) == 0 || bounds.CX <= 0 || bounds.CY <= 0 || json.Unmarshal(raw, &pi) != nil {
@@ -268,7 +269,7 @@ func (m regionTextMeasure) readableIn(rowPt float64) bool {
 			}
 		}
 	}
-	scale := pptx.AutofitScaleFor(m.body, pptx.RectEmu{CX: m.widthEM, CY: int64(h * emuPerPt)})
+	scale := pptx.AutofitScaleFor(m.body, pptx.RectEmu{CX: m.widthEM, CY: int64(h * types.EMUPerPoint)})
 	return float64(smallest)/100*scale >= tokens.TypeScaleBodyPt
 }
 
@@ -278,7 +279,7 @@ func measureRegionText(cell *jsonschema.GridCellInput, widthPt float64) (regionT
 	if body == nil {
 		return regionTextMeasure{}, false
 	}
-	insetPt := float64(subGridInsetEMU) / emuPerPt
+	insetPt := float64(subGridInsetEMU) / types.EMUPerPoint
 	fixed := 0.0
 	if body != cell {
 		widthPt -= 2 * insetPt
@@ -299,9 +300,9 @@ func measureRegionText(cell *jsonschema.GridCellInput, widthPt float64) (regionT
 	if err != nil || tb == nil || widthPt <= 0 {
 		return regionTextMeasure{}, false
 	}
-	w := int64(widthPt * emuPerPt)
+	w := int64(widthPt * types.EMUPerPoint)
 	fits := func(h float64) bool {
-		return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: w, CY: int64(h * emuPerPt)})
+		return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: w, CY: int64(h * types.EMUPerPoint)})
 	}
 	const maxPt = 600
 	if !fits(maxPt) {

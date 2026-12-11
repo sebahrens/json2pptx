@@ -480,7 +480,7 @@ func buildInputSchema() map[string]any {
 }
 
 // reflectStructSchema generates a JSON Schema object for a Go struct type.
-func reflectStructSchema(typeName string, t reflect.Type) map[string]any { //nolint:gocognit
+func reflectStructSchema(typeName string, t reflect.Type) map[string]any { //nolint:gocognit // one branch per reflect.Kind, kept together
 	if t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
@@ -678,7 +678,7 @@ var knownTypeRefMap = map[reflect.Type]string{
 	reflect.TypeOf(jsonschema.TableStyleInput{}):    "#/$defs/TableStyleInput",
 	reflect.TypeOf(patterns.PatternCallout{}):       "#/$defs/PatternCallout",
 	reflect.TypeOf(patterns.BannerSpec{}):           "#/$defs/BannerSpec",
-	reflect.TypeOf(types.ChartSpec{}):               "#/$defs/ChartSpec", //nolint:staticcheck
+	reflect.TypeOf(types.ChartSpec{}):               "#/$defs/ChartSpec", //nolint:staticcheck // ChartSpec is still part of the input contract
 	reflect.TypeOf(types.DiagramSpec{}):             "#/$defs/DiagramSpec",
 	reflect.TypeOf(types.ChartStyle{}):              "#/$defs/ChartStyle",
 	reflect.TypeOf(types.ChartStyleOverrides{}):     "#/$defs/ChartStyleOverrides",

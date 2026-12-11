@@ -1,14 +1,14 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // go-slide-creator-b7qqg.13: the copy-ready architecture example on
@@ -89,33 +89,16 @@ var shapeOffRe = regexp.MustCompile(`name="Shape \d+"[\s\S]*?<a:off x="\d+" y="(
 // pattern shapes on slide 1.
 func topmostPatternShapeY(t *testing.T, path string) int64 {
 	t.Helper()
-	zr, err := zip.OpenReader(path)
-	if err != nil {
-		t.Fatal(err)
+	b := testutil.SlideXML(t, path, 1)
+	top := int64(-1)
+	for _, m := range shapeOffRe.FindAllStringSubmatch(b, -1) {
+		y, _ := strconv.ParseInt(m[1], 10, 64)
+		if top < 0 || y < top {
+			top = y
+		}
 	}
-	defer func() { _ = zr.Close() }()
-	for _, f := range zr.File {
-		if f.Name != "ppt/slides/slide1.xml" {
-			continue
-		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		b, _ := io.ReadAll(rc)
-		_ = rc.Close()
-		top := int64(-1)
-		for _, m := range shapeOffRe.FindAllStringSubmatch(string(b), -1) {
-			y, _ := strconv.ParseInt(m[1], 10, 64)
-			if top < 0 || y < top {
-				top = y
-			}
-		}
-		if top < 0 {
-			t.Fatal("no pattern shapes on slide 1")
-		}
-		return top
+	if top < 0 {
+		t.Fatal("no pattern shapes on slide 1")
 	}
-	t.Fatal("slide1.xml missing")
-	return 0
+	return top
 }

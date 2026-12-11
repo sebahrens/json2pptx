@@ -76,7 +76,7 @@ func continuationTableUnderfilled(table *TableInput, bounds types.BoundingBox, p
 	}
 	share := 100 * float64(height) / float64(bounds.Height)
 	return &patterns.FitFinding{ValidationError: patterns.ValidationError{Path: path, Code: patterns.ErrCodeContinuationUnderfilled,
-		Message: fmt.Sprintf("continuation table uses %.0f%% of its available height (%.0f of %.0fpt); merge or rebalance its pages while preserving merged row groups", share, float64(height)/12700, float64(bounds.Height)/12700),
+		Message: fmt.Sprintf("continuation table uses %.0f%% of its available height (%.0f of %.0fpt); merge or rebalance its pages while preserving merged row groups", share, float64(height)/types.EMUPerPoint, float64(bounds.Height)/types.EMUPerPoint),
 		Fix:     &patterns.FixSuggestion{Kind: "review_layout", Params: map[string]any{"suggestion": "merge or rebalance continuation rows", "used_height_pct": share, "preserve_row_spans": true}}}, Action: "review", Measured: &patterns.Extent{HeightEMU: height}, Allowed: &patterns.Extent{HeightEMU: bounds.Height}}
 }
 

@@ -565,11 +565,11 @@ func TestDryRender_NativeDiagramGeometryFindings(t *testing.T) {
 func TestDryRender_NormalizesAuthoredChartShorthand(t *testing.T) {
 	tests := []struct {
 		name  string
-		chart *types.ChartSpec //nolint:staticcheck // the authored chart shape
+		chart *types.ChartSpec
 	}{
 		{
 			name: "waterfall authored as a flat map",
-			chart: &types.ChartSpec{ //nolint:staticcheck
+			chart: &types.ChartSpec{
 				Type:      "waterfall",
 				Data:      map[string]any{"Revenue": 100.0, "Costs": -40.0, "Profit": 60.0},
 				DataOrder: []string{"Revenue", "Costs", "Profit"},
@@ -577,7 +577,7 @@ func TestDryRender_NormalizesAuthoredChartShorthand(t *testing.T) {
 		},
 		{
 			name: "radar authored as a flat map",
-			chart: &types.ChartSpec{ //nolint:staticcheck
+			chart: &types.ChartSpec{
 				Type:      "radar",
 				Data:      map[string]any{"Architecture": 4.0, "Security": 3.0, "Cost": 5.0},
 				DataOrder: []string{"Architecture", "Security", "Cost"},

@@ -1,11 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -77,26 +75,9 @@ func TestTemplateTableInheritanceAcrossGenerationSurfaces(t *testing.T) {
 
 func assertBrandTableOutput(t *testing.T, path string, wantRows int) {
 	t.Helper()
-	archive, err := zip.OpenReader(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer archive.Close()
-	parts := map[string]string{}
-	for _, f := range archive.File {
-		if f.Name != "ppt/slides/slide1.xml" && f.Name != "ppt/tableStyles.xml" {
-			continue
-		}
-		r, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, err := io.ReadAll(r)
-		r.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		parts[f.Name] = string(data)
+	parts := map[string]string{
+		"ppt/slides/slide1.xml": testutil.SlideXML(t, path, 1),
+		"ppt/tableStyles.xml":   testutil.ReadZipEntryString(t, path, "ppt/tableStyles.xml"),
 	}
 	slide := parts["ppt/slides/slide1.xml"]
 	start := strings.Index(slide, "<p:graphicFrame>")

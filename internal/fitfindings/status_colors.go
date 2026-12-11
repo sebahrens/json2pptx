@@ -162,14 +162,7 @@ func (p statusReviewPayload) usedColors(name string) map[string]bool {
 // CIE76 on D65, matching the chart palette's existing perceptual metric.
 func statusColorDistance(a, b svggen.Color) float64 {
 	lab := func(c svggen.Color) [3]float64 {
-		linear := func(v uint8) float64 {
-			f := float64(v) / 255
-			if f <= 0.04045 {
-				return f / 12.92
-			}
-			return math.Pow((f+0.055)/1.055, 2.4)
-		}
-		r, g, b := linear(c.R), linear(c.G), linear(c.B)
+		r, g, b := svggen.SRGBToLinear(c.R), svggen.SRGBToLinear(c.G), svggen.SRGBToLinear(c.B)
 		f := func(t float64) float64 {
 			if t > 0.008856 {
 				return math.Cbrt(t)

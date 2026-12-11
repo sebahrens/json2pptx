@@ -127,5 +127,5 @@ func (mc *mcpConfig) writePatternPreview(ctx context.Context, reg *patterns.Regi
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(outputPNG, data, 0644) //nolint:gosec // a gallery image the caller asked for at this path
+	return os.WriteFile(outputPNG, data, 0644)
 }

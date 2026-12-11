@@ -193,20 +193,7 @@ func generateForSweep(t *testing.T, tpl string, input PresentationInput) string 
 // carries each of texts on the deck's first slide; 0 for a text not found.
 func slideRunSizes(t *testing.T, pptxPath string, texts ...string) []int {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	rc, err := zr.Open("ppt/slides/slide1.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	data, err := io.ReadAll(rc)
-	rc.Close()
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := testutil.ReadZipEntry(t, pptxPath, "ppt/slides/slide1.xml")
 	sizes := make([]int, len(texts))
 	for i, text := range texts {
 		at := strings.Index(string(data), "<a:t>"+text+"</a:t>")

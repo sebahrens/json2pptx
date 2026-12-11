@@ -494,8 +494,8 @@ func convertTextFitFinding(tf fitFinding) patterns.FitFinding {
 		Action: tf.Action,
 	}
 	if tf.RequiredPt > 0 || tf.AllocatedPt > 0 {
-		f.Measured = &patterns.Extent{HeightEMU: int64(tf.RequiredPt * 12700)}
-		f.Allowed = &patterns.Extent{HeightEMU: int64(tf.AllocatedPt * 12700)}
+		f.Measured = &patterns.Extent{HeightEMU: int64(tf.RequiredPt * types.EMUPerPoint)}
+		f.Allowed = &patterns.Extent{HeightEMU: int64(tf.AllocatedPt * types.EMUPerPoint)}
 		if tf.AllocatedPt > 0 {
 			f.OverflowRatio = tf.RequiredPt / tf.AllocatedPt
 		}
@@ -1160,7 +1160,7 @@ func measuredGridContentHeightEMU(grid *ShapeGridInput, resolved *shapegrid.Reso
 			}
 			continue
 		}
-		inkH := int64(math.Round(densities[i].RequiredHeightPt * 12700))
+		inkH := int64(math.Round(densities[i].RequiredHeightPt * types.EMUPerPoint))
 		if cell.Kind != shapegrid.CellKindShape && cell.Kind != shapegrid.CellKindSubGrid || cell.ShapeSpec != nil && sparseVisibleFill(cell.ShapeSpec.Fill) {
 			inkH = visible.CY
 		}

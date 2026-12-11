@@ -690,7 +690,7 @@ func byoTemplateIdentity(path string) string {
 	if path == "" {
 		return ""
 	}
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // path was resolved by resolveGuardedTemplatePath before a deck bound it; only a 12-hex digest leaves here
 	if err != nil {
 		return path
 	}

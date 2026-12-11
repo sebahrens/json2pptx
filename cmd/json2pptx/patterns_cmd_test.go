@@ -22,7 +22,7 @@ func buildJSON2PPTX(t *testing.T) string {
 
 // runBin executes the test binary with the given args.
 func runBin(bin string, args ...string) ([]byte, error) {
-	return exec.Command(bin, args...).CombinedOutput() //nolint:gosec
+	return exec.Command(bin, args...).CombinedOutput() //nolint:gosec // test runs the binary this package builds, with fixed arguments
 }
 
 func writeTestFile(t *testing.T, dir, name, content string) string {

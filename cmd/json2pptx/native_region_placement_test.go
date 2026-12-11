@@ -1,11 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"fmt"
 	"github.com/sebahrens/json2pptx/internal/testutil"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -121,26 +119,15 @@ func TestAdvertisedNativeRegionPlacementsGenerate(t *testing.T) {
 // readPPTXSlides returns the slide XML of a deck in slide order.
 func readPPTXSlides(t *testing.T, path string) []string {
 	t.Helper()
-	zr, err := zip.OpenReader(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
 	byNum := map[int]string{}
-	for _, f := range zr.File {
+	for name, b := range testutil.ReadZipPrefix(t, path, "ppt/slides/slide") {
 		var n int
-		if !strings.HasPrefix(f.Name, "ppt/slides/slide") || !strings.HasSuffix(f.Name, ".xml") {
+		if !strings.HasSuffix(name, ".xml") {
 			continue
 		}
-		if _, err := fmt.Sscanf(f.Name, "ppt/slides/slide%d.xml", &n); err != nil {
+		if _, err := fmt.Sscanf(name, "ppt/slides/slide%d.xml", &n); err != nil {
 			continue
 		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		b, _ := io.ReadAll(rc)
-		_ = rc.Close()
 		byNum[n] = string(b)
 	}
 	out := make([]string, 0, len(byNum))

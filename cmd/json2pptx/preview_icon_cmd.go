@@ -91,7 +91,7 @@ func emitPreviewIcon(stdout io.Writer, resp *previewIconResponse, outSVG, outPNG
 	var specs []artifactSpec
 
 	if outSVG != "" {
-		if err := os.WriteFile(outSVG, []byte(resp.SVGData), 0o644); err != nil { //nolint:gosec
+		if err := os.WriteFile(outSVG, []byte(resp.SVGData), 0o644); err != nil {
 			return fmt.Errorf("write svg: %w", err)
 		}
 		specs = append(specs, artifactSpec{path: outSVG, kind: "svg"})
@@ -102,7 +102,7 @@ func emitPreviewIcon(stdout io.Writer, resp *previewIconResponse, outSVG, outPNG
 		if decodeErr != nil {
 			return fmt.Errorf("decode png_base64: %w", decodeErr)
 		}
-		if err := os.WriteFile(outPNG, pngBytes, 0o644); err != nil { //nolint:gosec
+		if err := os.WriteFile(outPNG, pngBytes, 0o644); err != nil {
 			return fmt.Errorf("write png: %w", err)
 		}
 		specs = append(specs, artifactSpec{path: outPNG, kind: "png"})
@@ -176,7 +176,7 @@ func readPreviewIconBlob(spec string) ([]byte, error) {
 	if spec == "-" {
 		return io.ReadAll(os.Stdin)
 	}
-	return os.ReadFile(spec) //nolint:gosec
+	return os.ReadFile(spec)
 }
 
 // decodePreviewIconResult extracts the typed response from an MCP success

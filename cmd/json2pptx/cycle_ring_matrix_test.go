@@ -1,11 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"math"
 	"regexp"
 	"strconv"
@@ -61,20 +59,7 @@ var cycleRingRunSizeRe = regexp.MustCompile(`<a:rPr[^>]* sz="(\d+)"`)
 // points; 0 when none carries a size.
 func smallestGridRunPt(t *testing.T, pptxPath string) float64 {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	rc, err := zr.Open("ppt/slides/slide1.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	data, err := io.ReadAll(rc)
-	rc.Close()
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := testutil.ReadZipEntry(t, pptxPath, "ppt/slides/slide1.xml")
 	smallest := 0.0
 	for _, sp := range strings.Split(string(data), "<p:sp>")[1:] {
 		if !strings.Contains(sp, "<a:prstGeom") || strings.Contains(sp, "<p:ph") {

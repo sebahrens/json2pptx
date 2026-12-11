@@ -1,12 +1,10 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"errors"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -135,20 +133,7 @@ func TestImageTextSplit_GeneratesCoverCroppedPicture(t *testing.T) {
 	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: resultPath, TemplatesDir: templatesDir, OutputDir: dir, StrictFit: "off", OutputValidation: "strict"}); err != nil {
 		t.Fatalf("generate: %v", err)
 	}
-	zr, err := zip.OpenReader(filepath.Join(dir, "its.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
-	var slideXML string
-	for _, f := range zr.File {
-		if f.Name == "ppt/slides/slide1.xml" {
-			rc, _ := f.Open()
-			b, _ := io.ReadAll(rc)
-			_ = rc.Close()
-			slideXML = string(b)
-		}
-	}
+	slideXML := testutil.SlideXML(t, filepath.Join(dir, "its.pptx"), 1)
 	pic := regexp.MustCompile(`(?s)<p:pic>.*?</p:pic>`).FindString(slideXML)
 	if pic == "" {
 		t.Fatal("no picture on the image-text-split slide")
@@ -326,25 +311,12 @@ func TestComposeSegmentImage_GeneratesPicture(t *testing.T) {
 	if err := generate("assets/console.png"); err != nil {
 		t.Fatalf("generate: %v", err)
 	}
-	zr, err := zip.OpenReader(filepath.Join(dir, "seg.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
-	pictures := 0
-	for _, f := range zr.File {
-		if f.Name == "ppt/slides/slide1.xml" {
-			rc, _ := f.Open()
-			b, _ := io.ReadAll(rc)
-			_ = rc.Close()
-			pictures = strings.Count(string(b), "<p:pic>")
-		}
-	}
+	pictures := strings.Count(testutil.SlideXML(t, filepath.Join(dir, "seg.pptx"), 1), "<p:pic>")
 	if pictures != 1 {
 		t.Errorf("the compose segment's picture should be on the slide, got %d <p:pic>", pictures)
 	}
 
-	err = generate("assets/nope.png")
+	err := generate("assets/nope.png")
 	if err == nil || !strings.Contains(err.Error(), "IMAGE_PATH at /slides/0/compose/segments/0/pattern/values/image/path") {
 		t.Errorf("a missing segment image should refuse generation with IMAGE_PATH at its field, got %v", err)
 	}

@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // go-slide-creator-n3j96: image_case callouts compile to anchored callout
@@ -70,7 +72,7 @@ func TestSemanticImageCaseCallouts(t *testing.T) {
 		1: {labels: 2, leaders: 1}, // the cropped callout keeps its label, no leader
 		2: {labels: 2, leaders: 2},
 	} {
-		xml := readZipEntry(t, out, fmt.Sprintf("ppt/slides/slide%d.xml", slideNum))
+		xml := testutil.ReadZipEntryString(t, out, fmt.Sprintf("ppt/slides/slide%d.xml", slideNum))
 		if got := strings.Count(xml, `name="Overlay callout leader `); got != want.leaders {
 			t.Errorf("slide %d: %d leaders, want %d", slideNum, got, want.leaders)
 		}

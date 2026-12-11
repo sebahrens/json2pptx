@@ -472,7 +472,7 @@ func runSemanticCompile() error {
 		_, err = os.Stdout.Write(raw)
 		return err
 	}
-	if err := os.WriteFile(*output, raw, 0o644); err != nil { //nolint:gosec // generated deck JSON is not sensitive
+	if err := os.WriteFile(*output, raw, 0o644); err != nil {
 		return fmt.Errorf("semantic compile: write %s: %w", *output, err)
 	}
 	fmt.Fprintf(os.Stderr, "Wrote %d slide(s) to %s\n", len(input.Slides), *output)
@@ -590,7 +590,7 @@ type semanticDiagnostic struct {
 // (falling back to the raw path only when no mapping exists), and prints a
 // compact result with a quality summary. Blocking failures print the same
 // compact result (OK=false) to stdout and exit non-zero.
-func runSemanticRender() error { //nolint:gocognit // Orchestrates validation, compilation, rendering, and atomic manifest persistence.
+func runSemanticRender() error {
 	fs := flag.NewFlagSet("semantic render", flag.ContinueOnError)
 	specPath := fs.String("spec", "", "Path to the semantic deck spec (.yaml/.yml/.json); use - for stdin")
 	output := fs.String("output", "", "Output .pptx path (or directory); required")
@@ -1516,7 +1516,7 @@ func writeCompileOutput(output string, v any) error {
 		return fmt.Errorf("marshal JSON: %w", err)
 	}
 	out = append(out, '\n')
-	if err := os.WriteFile(output, out, 0o644); err != nil { //nolint:gosec // generated deck JSON is not sensitive
+	if err := os.WriteFile(output, out, 0o644); err != nil {
 		return fmt.Errorf("semantic compile: write %s: %w", output, err)
 	}
 	return nil

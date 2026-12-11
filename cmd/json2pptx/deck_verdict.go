@@ -15,33 +15,25 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// One verdict (go-slide-creator-9k5fh).
+// One verdict (go-slide-creator-9k5fh, go-slide-creator-ni65k).
 //
-// validate, generate --dry-run, validate_input and generate each decided on
-// their own whether a deck is structurally acceptable: validation ran a list
-// of checks, generation ran its slide conversion, and the two lists were kept
-// alike by hand. They drifted both ways — validation passed a slide carrying
-// both a pattern and a shape_grid, an overlay of an unknown kind and an anchor
-// to a cell that is not there, all of which generation refused; generation
-// rendered a content item without a placeholder_id that validation rejected.
-//
-// Both sides now read the same three steps:
+// validate, generate --dry-run, validate_input and generate decide whether a
+// deck is structurally acceptable by the same three steps, so nothing
+// validation rejects is rendered and nothing generation refuses is reported
+// valid:
 //
 //   - deckStructuralChecks — validation's slide checks and the chart dry
 //     render. Validation reports them; generation runs them before it converts
 //     anything and refuses the deck on the same findings
-//     (deckStructuralRefusal), so nothing validation rejects is rendered.
+//     (deckStructuralRefusal).
 //   - convertPresentationSlidesEach — generation's slide conversion.
 //     Generation stops at its first refusal; validation runs the same function
-//     (without its media) and reports every refusal, so a slide generation
-//     refuses is one validation predicted.
-//   - generator.Generate — the generator itself (go-slide-creator-ni65k).
-//     What it decides while it prepares and writes the slides was generation's
-//     alone: a second block for a placeholder was dropped after validation had
-//     called the deck valid, forty bullets were refused for the paragraphs the
-//     fit would trim. Validation now runs it for a deck the first two steps
-//     accept, with nothing written (generationRefusals), and reports what it
-//     refuses; a render refuses the same deck before it writes a file.
+//     (without its media) and reports every refusal.
+//   - generator.Generate — the generator itself, which decides while it
+//     prepares and writes the slides (a second block for a placeholder, bullets
+//     the fit would trim). Validation runs it for a deck the first two steps
+//     accept, with nothing written (generationRefusals); a render refuses the
+//     same deck before it writes a file.
 //
 // One function turns a conversion refusal into findings
 // (conversionRefusalDiagnostics) and one a generator refusal

@@ -250,7 +250,7 @@ func composeGapPt(c *ComposeInput, ctx patterns.ExpandContext) float64 {
 // content density; the final pass can then size text without circularity.
 func composeSegmentBounds(c *ComposeInput, ctx patterns.ExpandContext, grids []*jsonschema.ShapeGridInput, sizes []float64) []patterns.LayoutBounds {
 	base := composeBaseBounds(ctx)
-	gap := int64(math.Round(composeGapPt(c, ctx) * 12700))
+	gap := int64(math.Round(composeGapPt(c, ctx) * types.EMUPerPoint))
 	units := make([]int, len(grids))
 	totalUnits := 0
 	for i, grid := range grids {
@@ -679,7 +679,7 @@ func mergeHorizontalIn(grids []*jsonschema.ShapeGridInput, sizes []float64, gap 
 	for i, g := range grids {
 		segCols[i] = inferColumnCount(g)
 	}
-	gapEMU := int64(math.Round(resolvedGap * 12700))
+	gapEMU := int64(math.Round(resolvedGap * types.EMUPerPoint))
 	segWidths, exact := horizontalSegmentWidths(widthEMU, gapEMU, segCols, sizes)
 	colWidths := make([]float64, 0, len(grids))
 	for i, g := range grids {
@@ -687,7 +687,7 @@ func mergeHorizontalIn(grids []*jsonschema.ShapeGridInput, sizes []float64, gap 
 		if exact {
 			// The columns' own width: the segment less its inner gaps, in
 			// points (the weights only have to be proportional).
-			share = float64(segWidths[i]-gapEMU*int64(segCols[i]-1)) / 12700
+			share = float64(segWidths[i]-gapEMU*int64(segCols[i]-1)) / types.EMUPerPoint
 		}
 		colWidths = append(colWidths, allocateSegmentColumns(g, segCols[i], share)...)
 	}

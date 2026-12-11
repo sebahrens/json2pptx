@@ -12,11 +12,11 @@ import (
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/internal/visualqa"
 )
 
@@ -270,7 +270,7 @@ func unappliedFix(kind string) appliedFix {
 		out.Code = "advisory_fix_kind"
 		out.Message = info.Guidance
 		out.Alternatives = info.Alternatives
-	} else if match, _ := generator.ClosestMatch(strings.ToLower(kind), patterns.AllFixKinds(), 4); match != "" {
+	} else if match, _ := textdist.Within(strings.ToLower(kind), patterns.AllFixKinds(), 4); match != "" {
 		out.DidYouMean = match
 		out.Message += fmt.Sprintf("; did you mean %q?", match)
 		// A likely typo is fixed by retrying with the corrected kind, not by

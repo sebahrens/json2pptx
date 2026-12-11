@@ -1,13 +1,12 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
-	"io"
 	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // kpiRegionSpec is a regions slide whose kpis row takes pct of the height
@@ -141,7 +140,7 @@ func TestKPIRegionThatFitsRendersUnshrunk(t *testing.T) {
 				t.Errorf("%d%%: render reports fit_overflow: %s", pct, d.Message)
 			}
 		}
-		xml := readZipEntry(t, render.PptxPath, "ppt/slides/slide1.xml")
+		xml := testutil.ReadZipEntryString(t, render.PptxPath, "ppt/slides/slide1.xml")
 		if !strings.Contains(xml, "$4.2M") {
 			t.Fatalf("%d%%: slide does not carry the KPI row", pct)
 		}
@@ -149,30 +148,4 @@ func TestKPIRegionThatFitsRendersUnshrunk(t *testing.T) {
 			t.Errorf("%d%%: a shape is written with an autofit shrink", pct)
 		}
 	}
-}
-
-func readZipEntry(t *testing.T, path, name string) string {
-	t.Helper()
-	zr, err := zip.OpenReader(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
-	for _, f := range zr.File {
-		if f.Name != name {
-			continue
-		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer func() { _ = rc.Close() }()
-		b, err := io.ReadAll(rc)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return string(b)
-	}
-	t.Fatalf("%s has no %s", path, name)
-	return ""
 }

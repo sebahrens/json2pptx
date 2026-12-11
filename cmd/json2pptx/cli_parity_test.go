@@ -121,7 +121,7 @@ func TestCLISubcommandsExist(t *testing.T) {
 		seen[topLevel] = true
 
 		t.Run(topLevel, func(t *testing.T) {
-			cmd := exec.Command(binary, topLevel, "-h") //nolint:gosec
+			cmd := exec.Command(binary, topLevel, "-h") //nolint:gosec // test runs the binary this package builds, with fixed arguments
 			cmd.Env = append(os.Environ(), "HOME=/tmp")
 			out, _ := cmd.CombinedOutput()
 			// -h should produce usage text, not "unknown command".
@@ -145,7 +145,7 @@ func buildTestBinary(t *testing.T) string {
 func TestHelpListsMCPOnlyTools(t *testing.T) {
 	binary := buildTestBinary(t)
 
-	cmd := exec.Command(binary, "help") //nolint:gosec
+	cmd := exec.Command(binary, "help") //nolint:gosec // test runs the binary this package builds, with fixed arguments
 	cmd.Env = append(os.Environ(), "HOME=/tmp")
 	out, _ := cmd.CombinedOutput()
 	outStr := string(out)
@@ -173,7 +173,7 @@ func TestHelpListsMCPOnlyTools(t *testing.T) {
 func TestHelpListsAllMCPOnlyTools(t *testing.T) {
 	binary := buildTestBinary(t)
 
-	cmd := exec.Command(binary, "help") //nolint:gosec
+	cmd := exec.Command(binary, "help") //nolint:gosec // test runs the binary this package builds, with fixed arguments
 	cmd.Env = append(os.Environ(), "HOME=/tmp")
 	out, _ := cmd.CombinedOutput()
 	outStr := string(out)
@@ -196,7 +196,7 @@ func TestHelpListsAllMCPOnlyTools(t *testing.T) {
 func TestHelpListsAllDispatchableSubcommands(t *testing.T) {
 	binary := buildTestBinary(t)
 
-	cmd := exec.Command(binary, "help") //nolint:gosec
+	cmd := exec.Command(binary, "help") //nolint:gosec // test runs the binary this package builds, with fixed arguments
 	cmd.Env = append(os.Environ(), "HOME=/tmp")
 	out, _ := cmd.CombinedOutput()
 	outStr := string(out)
@@ -228,7 +228,7 @@ func TestHelpListsAllDispatchableSubcommands(t *testing.T) {
 func TestResolveThemeCLI_OverrideJSON(t *testing.T) {
 	binary := buildTestBinary(t)
 
-	cmd := exec.Command(binary, "resolve-theme", //nolint:gosec
+	cmd := exec.Command(binary, "resolve-theme", //nolint:gosec // test runs the binary this package builds, with fixed arguments
 		"-template", "midnight-blue",
 		"-templates-dir", "../../templates",
 		"-override", `{"colors":{"accent1":"#336699"}}`,
@@ -261,7 +261,7 @@ func TestResolveThemeCLI_OverrideFile(t *testing.T) {
 		t.Fatalf("failed to write override file: %v", err)
 	}
 
-	cmd := exec.Command(binary, "resolve-theme", //nolint:gosec
+	cmd := exec.Command(binary, "resolve-theme", //nolint:gosec // test runs the binary this package builds, with fixed arguments
 		"-template", "midnight-blue",
 		"-templates-dir", "../../templates",
 		"-override", "@"+overridePath,
@@ -478,7 +478,7 @@ func TestPreviewPatternsCompositionRecipe(t *testing.T) {
 func TestResolveThemeCLI_VariationUnknown(t *testing.T) {
 	binary := buildTestBinary(t)
 
-	cmd := exec.Command(binary, "resolve-theme", //nolint:gosec
+	cmd := exec.Command(binary, "resolve-theme", //nolint:gosec // test runs the binary this package builds, with fixed arguments
 		"-template", "midnight-blue",
 		"-templates-dir", "../../templates",
 		"-variation", "no-such-variation",
@@ -497,7 +497,7 @@ func TestResolveThemeCLI_VariationUnknown(t *testing.T) {
 func TestResolveThemeCLI_OverrideAndVariationMutuallyExclusive(t *testing.T) {
 	binary := buildTestBinary(t)
 
-	cmd := exec.Command(binary, "resolve-theme", //nolint:gosec
+	cmd := exec.Command(binary, "resolve-theme", //nolint:gosec // test runs the binary this package builds, with fixed arguments
 		"-template", "midnight-blue",
 		"-templates-dir", "../../templates",
 		"-override", `{"colors":{"accent1":"#336699"}}`,
@@ -523,7 +523,7 @@ func TestValidateFormatJSON(t *testing.T) {
 		t.Skip("examples/basic-deck.json not available")
 	}
 
-	cmd := exec.Command(binary, "validate", "-format=json", "-templates-dir", "../../templates", examplePath) //nolint:gosec
+	cmd := exec.Command(binary, "validate", "-format=json", "-templates-dir", "../../templates", examplePath) //nolint:gosec // test runs the binary this package builds, with fixed arguments
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("validate -format=json failed: %v\n%s", err, out)

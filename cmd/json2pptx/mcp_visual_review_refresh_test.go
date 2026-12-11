@@ -36,7 +36,7 @@ func withTextChunk(t *testing.T, data []byte, key, value string) []byte {
 	var out bytes.Buffer
 	out.Write(data[:ihdrEnd])
 	var n [4]byte
-	binary.BigEndian.PutUint32(n[:], uint32(len(body)-4)) //nolint:gosec // test data
+	binary.BigEndian.PutUint32(n[:], uint32(len(body)-4))
 	out.Write(n[:])
 	out.Write(body)
 	binary.BigEndian.PutUint32(n[:], crc32.ChecksumIEEE(body))
@@ -64,7 +64,7 @@ func TestSubmitVisualReview_MetadataOnlyDifferenceVerifies(t *testing.T) {
 	}
 	var reviewed []string
 	for i := 0; i < 2; i++ {
-		base := syntheticSlidePNG(t, 64, 36, uint8(10+i)) //nolint:gosec // test seed
+		base := syntheticSlidePNG(t, 64, 36, uint8(10+i))
 		first := withTextChunk(t, base, "date:create", "2026-10-02T11:44:40+00:00")
 		refreshed := withTextChunk(t, base, "date:create", "2026-10-02T11:49:03+00:00")
 		path := filepath.Join(dir, fmt.Sprintf("slide-%d.png", i))
@@ -213,7 +213,7 @@ func TestSubmitVisualReview_SurvivesSelectedForceRefresh(t *testing.T) {
 
 func mustRead(t *testing.T, path string) []byte {
 	t.Helper()
-	data, err := os.ReadFile(path) //nolint:gosec // test path
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}

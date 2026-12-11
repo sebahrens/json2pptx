@@ -13,7 +13,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 )
 
 // ---------------------------------------------------------------------------
@@ -301,7 +301,7 @@ func suggestArgName(key string, accepted []string) string {
 	if len(key) >= 8 {
 		maxDist = 3
 	}
-	if match, dist := generator.ClosestMatch(key, accepted, maxDist); dist >= 0 {
+	if match, dist := textdist.Within(key, accepted, maxDist); dist >= 0 {
 		return match
 	}
 	keyTokens := argTokens(key)

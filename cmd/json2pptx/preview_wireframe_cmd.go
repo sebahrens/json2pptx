@@ -127,7 +127,7 @@ func emitWireframeArtifact(stdout io.Writer, payload []byte, format, outPath str
 		_, err := stdout.Write(payload)
 		return err
 	}
-	if err := os.WriteFile(outPath, payload, 0o644); err != nil { //nolint:gosec // user-specified output path
+	if err := os.WriteFile(outPath, payload, 0o644); err != nil {
 		return err
 	}
 	if !manifest {

@@ -407,7 +407,7 @@ func TestResolveInputNamedSettingsForDir_EmbeddedTemplatesSkipped(t *testing.T) 
 	if err := os.Chdir(emptyDir); err != nil {
 		t.Fatal(err)
 	}
-	defer os.Chdir(origDir) //nolint:errcheck
+	defer os.Chdir(origDir)
 
 	// Default flag value: resolveTemplatesDir will fall through to embedded.
 	resolveInputNamedSettingsForDir("./templates", input)

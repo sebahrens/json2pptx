@@ -53,7 +53,7 @@ func TestMatrixAxisTitleClearsArrow(t *testing.T) {
 				t.Fatal(err)
 			}
 			var titleShape, arrowShape string
-			for _, shape := range matrixRenderedShapeRE.FindAllString(readSlideXML(t, result.OutputPath, "ppt/slides/slide1.xml"), -1) {
+			for _, shape := range matrixRenderedShapeRE.FindAllString(strings.TrimSpace(testutil.ReadZipEntryString(t, result.OutputPath, "ppt/slides/slide1.xml")), -1) {
 				if strings.Contains(shape, "<a:t>"+axisTitle+"</a:t>") {
 					titleShape = shape
 				}

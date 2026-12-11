@@ -1,14 +1,13 @@
 package main
 
 import (
-	"archive/zip"
-	"bytes"
 	"encoding/json"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // go-slide-creator-yomm. Overlays rode along in SlideSpec.RawShapeXML, which is
@@ -84,7 +83,7 @@ func TestOverlaysPaintAboveMedia(t *testing.T) {
 		t.Fatalf("runJSONMode: %v", err)
 	}
 
-	slideXML := readSlideXML(t, filepath.Join(dir, "output.pptx"), "ppt/slides/slide1.xml")
+	slideXML := strings.TrimSpace(testutil.ReadZipEntryString(t, filepath.Join(dir, "output.pptx"), "ppt/slides/slide1.xml"))
 
 	picIdx := strings.Index(slideXML, `name="Picture`)
 	if picIdx < 0 {
@@ -136,7 +135,7 @@ func TestOverlaysStayAboveGridCells(t *testing.T) {
 		t.Fatalf("runJSONMode: %v", err)
 	}
 
-	slideXML := readSlideXML(t, filepath.Join(dir, "output.pptx"), "ppt/slides/slide1.xml")
+	slideXML := strings.TrimSpace(testutil.ReadZipEntryString(t, filepath.Join(dir, "output.pptx"), "ppt/slides/slide1.xml"))
 	badgeIdx := strings.Index(slideXML, `name="Overlay badge 1"`)
 	if badgeIdx < 0 {
 		t.Fatal("overlay badge missing from the slide")
@@ -149,31 +148,4 @@ func TestOverlaysStayAboveGridCells(t *testing.T) {
 	if cellIdx > badgeIdx {
 		t.Error("grid cell is emitted after the overlay — overlays must stay on top")
 	}
-}
-
-// readSlideXML extracts one entry from a generated .pptx.
-func readSlideXML(t *testing.T, pptxPath, entry string) string {
-	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatalf("open %s: %v", pptxPath, err)
-	}
-	defer func() { _ = zr.Close() }()
-	for _, f := range zr.File {
-		if f.Name != entry {
-			continue
-		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatalf("open %s: %v", entry, err)
-		}
-		defer func() { _ = rc.Close() }()
-		data, err := io.ReadAll(rc)
-		if err != nil {
-			t.Fatalf("read %s: %v", entry, err)
-		}
-		return string(bytes.TrimSpace(data))
-	}
-	t.Fatalf("%s not found in %s", entry, pptxPath)
-	return ""
 }

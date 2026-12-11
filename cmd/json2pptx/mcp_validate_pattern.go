@@ -121,34 +121,8 @@ func patternInputFromRequest(tool string, request mcp.CallToolRequest, reg *patt
 		if raw == "" {
 			continue
 		}
-		switch field {
-		case "overrides":
-			pi.Overrides = json.RawMessage(raw)
-		case "cell_overrides":
-			if err := json.Unmarshal([]byte(raw), &pi.CellOverrides); err != nil {
-				return nil, argInvalidJSON(field, fmt.Sprintf("invalid %s JSON: %v", field, err), "object", nil, nil)
-			}
-			if !strict {
-				continue
-			}
-			for key := range pi.CellOverrides {
-				if _, err := strconv.Atoi(key); err != nil {
-					return nil, argInvalidValue(tool, "INVALID_KEY", "cell_overrides."+key,
-						fmt.Sprintf("cell_overrides key %q is not an integer", key), "integer", 0, nil)
-				}
-			}
-		case "callout":
-			var callout patterns.PatternCallout
-			if err := json.Unmarshal([]byte(raw), &callout); err != nil {
-				return nil, argInvalidJSON(field, fmt.Sprintf("invalid %s JSON: %v", field, err), "object", nil, nil)
-			}
-			pi.Callout = &callout
-		case "bounds":
-			var bounds jsonschema.GridBoundsInput
-			if err := json.Unmarshal([]byte(raw), &bounds); err != nil {
-				return nil, argInvalidJSON(field, fmt.Sprintf("invalid %s JSON: %v", field, err), "object", nil, nil)
-			}
-			pi.Bounds = &bounds
+		if result := applyPatternInputField(pi, tool, field, raw, strict); result != nil {
+			return nil, result
 		}
 	}
 	if raw, ok := request.GetArguments()["max_height_pct"]; ok && raw != nil {
@@ -157,6 +131,41 @@ func patternInputFromRequest(tool string, request mcp.CallToolRequest, reg *patt
 		}
 	}
 	return pi, nil
+}
+
+// applyPatternInputField parses one optional object field of the request into
+// pi, returning the tool error for a malformed value.
+func applyPatternInputField(pi *PatternInput, tool, field, raw string, strict bool) *mcp.CallToolResult {
+	switch field {
+	case "overrides":
+		pi.Overrides = json.RawMessage(raw)
+	case "cell_overrides":
+		if err := json.Unmarshal([]byte(raw), &pi.CellOverrides); err != nil {
+			return argInvalidJSON(field, fmt.Sprintf("invalid %s JSON: %v", field, err), "object", nil, nil)
+		}
+		if !strict {
+			return nil
+		}
+		for key := range pi.CellOverrides {
+			if _, err := strconv.Atoi(key); err != nil {
+				return argInvalidValue(tool, "INVALID_KEY", "cell_overrides."+key,
+					fmt.Sprintf("cell_overrides key %q is not an integer", key), "integer", 0, nil)
+			}
+		}
+	case "callout":
+		var callout patterns.PatternCallout
+		if err := json.Unmarshal([]byte(raw), &callout); err != nil {
+			return argInvalidJSON(field, fmt.Sprintf("invalid %s JSON: %v", field, err), "object", nil, nil)
+		}
+		pi.Callout = &callout
+	case "bounds":
+		var bounds jsonschema.GridBoundsInput
+		if err := json.Unmarshal([]byte(raw), &bounds); err != nil {
+			return argInvalidJSON(field, fmt.Sprintf("invalid %s JSON: %v", field, err), "object", nil, nil)
+		}
+		pi.Bounds = &bounds
+	}
+	return nil
 }
 
 func patternExpansionDiagnostics(name string, result patternExpansionResult) []diagnostics.Diagnostic {

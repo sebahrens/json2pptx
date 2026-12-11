@@ -830,7 +830,7 @@ func reserveTakeawayBand(g GridGeometry, slide SlideInput, layouts []types.Layou
 	g.Zone = &adjusted
 
 	if g.OverrideBounds != nil {
-		maxBottom := bandTop - int64(gridChromeGapPt*12700)
+		maxBottom := bandTop - int64(gridChromeGapPt*types.EMUPerPoint)
 		b := *g.OverrideBounds
 		if b.Y+b.CY > maxBottom {
 			b.CY = maxBottom - b.Y
@@ -2155,16 +2155,15 @@ func generateNativeDiagramCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDA
 // displayed inch on its longer side. The generator caps the final raster at
 // 2500px; normal slide-sized cells never approach that limit.
 func diagramFallbackSizePx(widthEMU, heightEMU int64) int {
-	const emuPerInch int64 = 914400
 	const targetDPI int64 = 150
 	longer := max(widthEMU, heightEMU)
 	if longer <= 0 {
 		return 128 // still use the text-capable diagram renderer
 	}
-	if longer >= 2500*emuPerInch/targetDPI {
+	if longer >= 2500*types.EMUPerInch/targetDPI {
 		return 2500
 	}
-	return int((longer*targetDPI + emuPerInch - 1) / emuPerInch)
+	return int((longer*targetDPI + types.EMUPerInch - 1) / types.EMUPerInch)
 }
 
 // resolveColumnsDTO parses the JSON columns field and returns percentage widths.

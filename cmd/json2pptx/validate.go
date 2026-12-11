@@ -22,7 +22,7 @@ import (
 // input against the template without generating PPTX output. Both the human
 // path and the structured-JSON path delegate to mc.handleValidate so the CLI
 // and MCP validate_input tool emit identical findings, codes, and remediations.
-func runValidate() error { //nolint:gocognit
+func runValidate() error { //nolint:gocognit // one pass per validation phase, kept in order
 	fs := flag.NewFlagSet("validate", flag.ContinueOnError)
 	templateName := fs.String("template", "", "Template name for layout validation (optional)")
 	templatesDir := templatesDirFlag(fs)
@@ -210,10 +210,10 @@ func localFitFinding(f patterns.FitFinding) fitFinding {
 		Severity: severity,
 	}
 	if f.Measured != nil {
-		out.RequiredPt = float64(f.Measured.HeightEMU) / 12700
+		out.RequiredPt = float64(f.Measured.HeightEMU) / types.EMUPerPoint
 	}
 	if f.Allowed != nil {
-		out.AllocatedPt = float64(f.Allowed.HeightEMU) / 12700
+		out.AllocatedPt = float64(f.Allowed.HeightEMU) / types.EMUPerPoint
 	}
 	return out
 }

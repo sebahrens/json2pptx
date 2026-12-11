@@ -1,10 +1,8 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -184,31 +182,7 @@ var shapeNameAttr = regexp.MustCompile(`name="([^"]*)"`)
 // shapes, skipping the chrome the band stack is reserved for.
 func lowestNonChromeShape(t *testing.T, pptxPath string) int64 {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatalf("open pptx: %v", err)
-	}
-	defer func() { _ = zr.Close() }()
-
-	var slideXML string
-	for _, f := range zr.File {
-		if f.Name != "ppt/slides/slide1.xml" {
-			continue
-		}
-		rc, oErr := f.Open()
-		if oErr != nil {
-			t.Fatalf("open slide1: %v", oErr)
-		}
-		data, rErr := io.ReadAll(rc)
-		_ = rc.Close()
-		if rErr != nil {
-			t.Fatalf("read slide1: %v", rErr)
-		}
-		slideXML = string(data)
-	}
-	if slideXML == "" {
-		t.Fatal("no slide1.xml in the deck")
-	}
+	slideXML := testutil.SlideXML(t, pptxPath, 1)
 
 	var lowest int64
 	for _, m := range shapeElement.FindAllString(slideXML, -1) {

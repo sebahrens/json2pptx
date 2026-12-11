@@ -1,13 +1,11 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"encoding/xml"
 	"image"
 	"image/color"
 	"image/png"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -109,24 +107,10 @@ func writeRelTestPNG(t *testing.T, path string) {
 
 func assertUniqueSlideRelIDs(t *testing.T, pptxPath string) {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatalf("open pptx: %v", err)
-	}
-	defer func() { _ = zr.Close() }()
 	checked := 0
-	for _, f := range zr.File {
-		if !strings.HasPrefix(f.Name, "ppt/slides/_rels/") || !strings.HasSuffix(f.Name, ".rels") {
+	for name, raw := range testutil.ReadZipPrefix(t, pptxPath, "ppt/slides/_rels/") {
+		if !strings.HasSuffix(name, ".rels") {
 			continue
-		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatalf("open %s: %v", f.Name, err)
-		}
-		raw, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatalf("read %s: %v", f.Name, err)
 		}
 		var rels struct {
 			Rel []struct {
@@ -135,12 +119,12 @@ func assertUniqueSlideRelIDs(t *testing.T, pptxPath string) {
 			} `xml:"Relationship"`
 		}
 		if err := xml.Unmarshal(raw, &rels); err != nil {
-			t.Fatalf("parse %s: %v", f.Name, err)
+			t.Fatalf("parse %s: %v", name, err)
 		}
 		seen := map[string]string{}
 		for _, r := range rels.Rel {
 			if prev, dup := seen[r.ID]; dup {
-				t.Errorf("%s: rId %s used for both %s and %s", f.Name, r.ID, prev, r.Target)
+				t.Errorf("%s: rId %s used for both %s and %s", name, r.ID, prev, r.Target)
 			}
 			seen[r.ID] = r.Target
 		}

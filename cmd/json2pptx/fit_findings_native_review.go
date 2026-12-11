@@ -102,7 +102,7 @@ func nativeTitleLayoutReview(item *ContentInput, ph *types.PlaceholderInfo, path
 	if effective.TextCaps {
 		text = strings.ToUpper(text)
 	}
-	reason := headingOrphanReason(m, geomParagraph{text: text, sizePt: size, bold: effective.TextBold}, float64(ph.Bounds.Width)/emuPerPt-14.4)
+	reason := headingOrphanReason(m, geomParagraph{text: text, sizePt: size, bold: effective.TextBold}, float64(ph.Bounds.Width)/types.EMUPerPoint-14.4)
 	if reason == "" {
 		return size, nil
 	}

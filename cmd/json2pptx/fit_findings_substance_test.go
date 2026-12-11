@@ -232,7 +232,7 @@ func TestChartCategoryLabels_ReadsTheStructuredForm(t *testing.T) {
 		cats[i] = fmt.Sprintf("Site %d", i+1)
 	}
 
-	structured := &types.ChartSpec{ //nolint:staticcheck // the authored chart shape
+	structured := &types.ChartSpec{
 		Type:      "pie",
 		Data:      map[string]any{"categories": cats, "values": []any{1, 2, 3}},
 		DataOrder: []string{"categories", "values"}, // what the decoder records for this shape
@@ -242,7 +242,7 @@ func TestChartCategoryLabels_ReadsTheStructuredForm(t *testing.T) {
 	}
 
 	// The flat map form still works, and its authored order still wins.
-	flat := &types.ChartSpec{ //nolint:staticcheck
+	flat := &types.ChartSpec{
 		Type:      "pie",
 		Data:      map[string]any{"B": 2.0, "A": 1.0},
 		DataOrder: []string{"B", "A"},

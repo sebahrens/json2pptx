@@ -118,7 +118,7 @@ func runOnboard(o onboardOptions, stdout io.Writer) error {
 		return nil
 	}
 
-	if err := os.MkdirAll(o.OutDir, 0o755); err != nil { //nolint:gosec // review artefacts
+	if err := os.MkdirAll(o.OutDir, 0o755); err != nil {
 		return fmt.Errorf("create %s: %w", o.OutDir, err)
 	}
 	sidecar := filepath.Join(o.OutDir, onboardSidecarName)
@@ -149,13 +149,13 @@ func runOnboard(o onboardOptions, stdout io.Writer) error {
 	w, h := template.ParseSlideDimensions(reader)
 	sheet := onboard.Sheet{Draft: draft, Layouts: layouts, SlideW: w, SlideH: h, Previews: map[string]string{}, PreviewFailed: map[string]string{}}
 	sheetDir := filepath.Join(o.OutDir, "contact-sheet")
-	if err := os.MkdirAll(filepath.Join(sheetDir, "previews"), 0o755); err != nil { //nolint:gosec // review artefacts
+	if err := os.MkdirAll(filepath.Join(sheetDir, "previews"), 0o755); err != nil {
 		return err
 	}
 	res.Previews, res.PreviewNote = renderOnboardPreviews(reader, o, w, h, sheetDir, &sheet)
 	sheet.Note = res.PreviewNote
 	for _, f := range []struct{ name, body string }{{"index.html", sheet.HTML()}, {"index.md", sheet.Markdown()}} {
-		if err := os.WriteFile(filepath.Join(sheetDir, f.name), []byte(f.body), 0o644); err != nil { //nolint:gosec // review artefact
+		if err := os.WriteFile(filepath.Join(sheetDir, f.name), []byte(f.body), 0o644); err != nil {
 			return err
 		}
 	}
@@ -203,7 +203,7 @@ func renderOnboardPreviews(reader *template.Reader, o onboardOptions, w, h int64
 	}
 	n := 0
 	for id, src := range res.Paths {
-		data, rerr := os.ReadFile(src) //nolint:gosec // path from the layoutpreview cache
+		data, rerr := os.ReadFile(src)
 		if rerr != nil {
 			continue
 		}

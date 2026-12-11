@@ -1,11 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"encoding/json"
 	"encoding/xml"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -140,29 +138,15 @@ type jtSlide struct {
 func assertNoTitlePatternOverlap(t *testing.T, pptxPath string) {
 	t.Helper()
 
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatalf("open pptx: %v", err)
-	}
-	defer func() { _ = zr.Close() }()
-
 	// Locate the slide that carries the journey title.
 	var slideXML []byte
-	for _, f := range zr.File {
-		if !strings.HasPrefix(f.Name, "ppt/slides/slide") || !strings.HasSuffix(f.Name, ".xml") {
+	files, names := testutil.ReadZipOrdered(t, pptxPath)
+	for _, name := range names {
+		if !strings.HasPrefix(name, "ppt/slides/slide") || !strings.HasSuffix(name, ".xml") {
 			continue
 		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatalf("open %s: %v", f.Name, err)
-		}
-		b, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatalf("read %s: %v", f.Name, err)
-		}
-		if bytes.Contains(b, []byte("journey-maturity-model pattern")) {
-			slideXML = b
+		if bytes.Contains(files[name], []byte("journey-maturity-model pattern")) {
+			slideXML = files[name]
 			break
 		}
 	}

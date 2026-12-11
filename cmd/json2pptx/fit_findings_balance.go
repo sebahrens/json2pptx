@@ -28,7 +28,7 @@ const (
 	verticalImbalanceSkewFrac = 0.30
 	// bodyLineToleranceEMU is how far (6pt) below the template's body line a
 	// block may start and still count as hung from it.
-	bodyLineToleranceEMU = 6 * 12700
+	bodyLineToleranceEMU = 6 * types.EMUPerPoint
 	// hungBlockMaxEmptyFrac is the share of the content zone a block hung
 	// from the body line may leave empty beneath it. Native body text that
 	// stops two thirds of the way down is an ordinary slide; a row of cards
@@ -134,11 +134,11 @@ func verticalImbalanceFinding(si int, patternName string, band int64, where stri
 			Pattern: patternName,
 			Path:    slidepath.Slide(si),
 			Code:    patterns.ErrCodeVerticalImbalance,
-			Message: fmt.Sprintf("content leaves a %.1fin empty band %s (%.0f%% of the content area; %.1fin on the other side) — the slide reads top-heavy or bottom-heavy", float64(band)/914400, where, 100*bandFrac, float64(other)/914400),
+			Message: fmt.Sprintf("content leaves a %.1fin empty band %s (%.0f%% of the content area; %.1fin on the other side) — the slide reads top-heavy or bottom-heavy", float64(band)/types.EMUPerInch, where, 100*bandFrac, float64(other)/types.EMUPerInch),
 			Fix: &patterns.FixSuggestion{
 				Kind: "add_detail_or_resize",
 				Params: map[string]any{
-					"empty_band_in":   round1(float64(band) / 914400),
+					"empty_band_in":   round1(float64(band) / types.EMUPerInch),
 					"empty_band_pct":  math.Round(100 * bandFrac),
 					"empty_band_side": side,
 					"hint":            "centre or stretch the block (pattern vertical_align / shape_grid vertical_align), add a supporting zone in the empty band, or choose a pattern that fills the area with this amount of content",
@@ -195,11 +195,11 @@ func checkHorizontalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *Slid
 			Pattern: patternName,
 			Path:    slidepath.Slide(si),
 			Code:    patterns.ErrCodeHorizontalImbalance,
-			Message: fmt.Sprintf("content leaves a %.1fin empty band %s it (%.0f%% of the content width) — the slide fills one side only", float64(band)/914400, side, 100*bandFrac),
+			Message: fmt.Sprintf("content leaves a %.1fin empty band %s it (%.0f%% of the content width) — the slide fills one side only", float64(band)/types.EMUPerInch, side, 100*bandFrac),
 			Fix: &patterns.FixSuggestion{
 				Kind: "add_detail_or_resize",
 				Params: map[string]any{
-					"empty_band_in":   round1(float64(band) / 914400),
+					"empty_band_in":   round1(float64(band) / types.EMUPerInch),
 					"empty_band_pct":  math.Round(100 * bandFrac),
 					"empty_band_side": strings.TrimSuffix(side, " of"),
 					"hint":            "use the empty side (evidence, a chart, an image or a so-what column via compose), choose a pattern that spreads this content across the width, or write each row as a full sentence",
@@ -269,7 +269,7 @@ func collectSparsePlaceholderFindings(input *PresentationInput, layouts []types.
 				Path: slidepath.ContentIndex(si, ci),
 				Code: patterns.ErrCodeSparsePlaceholder,
 				Message: fmt.Sprintf("%d paragraph(s) fill about %.0f%% of the %.1fin-tall %s placeholder — the text sits at the top of a mostly empty slide",
-					len(paras), 100*frac, float64(ph.Bounds.Height)/914400, item.PlaceholderID),
+					len(paras), 100*frac, float64(ph.Bounds.Height)/types.EMUPerInch, item.PlaceholderID),
 				Fix: &patterns.FixSuggestion{
 					Kind: "add_detail_or_resize",
 					Params: map[string]any{

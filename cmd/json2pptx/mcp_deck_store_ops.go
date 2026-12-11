@@ -106,10 +106,9 @@ func (mc *mcpConfig) commitDeck(c deckCommit) deckOutcome {
 // slides carry the spec's ids (go-slide-creator-o477e).
 //
 // An agent that keeps its deck in a file sends the whole revised spec rather
-// than a patch. Each send used to start a new deck_id, so the response called
-// every slide new, the thumbnails step carried no known_hashes and twelve
-// images came back for an edit to two slides. The match is deliberately
-// narrow: every slide of the spec has an id of its own, and at least half of
+// than a patch. Matching it to its deck keeps the deck_id, so the response does
+// not call every slide new and the thumbnails step carries known_hashes. The
+// match is deliberately narrow: every slide of the spec has an id of its own, and at least half of
 // the larger id set is common to both, so an unrelated deck that happens to
 // share a title is not continued. Among several candidates the one sharing
 // the most ids wins, then the one used last.

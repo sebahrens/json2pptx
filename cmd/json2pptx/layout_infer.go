@@ -148,7 +148,7 @@ var slotContentTypes = map[string]types.SlotContentType{
 	"text":             types.SlotContentText,
 }
 
-func jsonSlideToDefinition(slide SlideInput) types.SlideDefinition { //nolint:gocognit,gocyclo
+func jsonSlideToDefinition(slide SlideInput) types.SlideDefinition { //nolint:gocognit,gocyclo // one branch per slide field, kept in input order
 	def := types.SlideDefinition{
 		Type: inferSlideType(slide),
 	}
@@ -346,6 +346,50 @@ func autoMapPlaceholders(items []ContentInput, selectedLayout types.LayoutMetada
 	result := make([]ContentInput, len(items))
 	copy(result, items)
 
+	targets := newPlaceholderTargets(selectedLayout)
+
+	titleAssigned := false
+	for i := range result {
+		// Resolve virtual placeholder IDs (slots and well-known names).
+		if phID, ok := targets.textSlotMap[result[i].PlaceholderID]; ok && isTextContentType(result[i].Type) {
+			result[i].PlaceholderID = phID
+			continue
+		}
+		if phID, ok := targets.slotMap[result[i].PlaceholderID]; ok {
+			result[i].PlaceholderID = phID
+			continue
+		}
+		if phID, ok := targets.virtualMap[result[i].PlaceholderID]; ok {
+			if result[i].PlaceholderID == "title" {
+				titleAssigned = true
+			}
+			result[i].PlaceholderID = phID
+			continue
+		}
+
+		if result[i].PlaceholderID != "" {
+			continue // Already has explicit placeholder
+		}
+
+		result[i].PlaceholderID = targets.defaultFor(result[i].Type, &titleAssigned)
+	}
+
+	return result
+}
+
+// placeholderTargets are the placeholders a layout offers to content items that
+// name none, and the virtual names ("slotN", "title", "body_2", ...) that
+// resolve to them.
+type placeholderTargets struct {
+	titlePH, bodyPH, subtitlePH, imagePH, chartPH, tablePH *types.PlaceholderInfo
+
+	slotMap     map[string]string
+	textSlotMap map[string]string
+	virtualMap  map[string]string
+}
+
+// newPlaceholderTargets reads selectedLayout's placeholder metadata.
+func newPlaceholderTargets(selectedLayout types.LayoutMetadata) placeholderTargets {
 	// Build slot-to-placeholder mapping for "slot1", "slot2", etc.
 	// This mirrors the logic in generator.BuildSlotContentItems.
 	contentPlaceholders := generator.FilterContentPlaceholders(selectedLayout.Placeholders)
@@ -426,63 +470,49 @@ func autoMapPlaceholders(items []ContentInput, selectedLayout types.LayoutMetada
 		}
 	}
 
-	titleAssigned := false
-	for i := range result {
-		// Resolve virtual placeholder IDs (slots and well-known names).
-		if phID, ok := textSlotMap[result[i].PlaceholderID]; ok && isTextContentType(result[i].Type) {
-			result[i].PlaceholderID = phID
-			continue
-		}
-		if phID, ok := slotMap[result[i].PlaceholderID]; ok {
-			result[i].PlaceholderID = phID
-			continue
-		}
-		if phID, ok := virtualMap[result[i].PlaceholderID]; ok {
-			if result[i].PlaceholderID == "title" {
-				titleAssigned = true
-			}
-			result[i].PlaceholderID = phID
-			continue
-		}
+	return placeholderTargets{
+		titlePH: titlePH, bodyPH: bodyPH, subtitlePH: subtitlePH,
+		imagePH: imagePH, chartPH: chartPH, tablePH: tablePH,
+		slotMap: slotMap, textSlotMap: textSlotMap, virtualMap: virtualMap,
+	}
+}
 
-		if result[i].PlaceholderID != "" {
-			continue // Already has explicit placeholder
+// defaultFor returns the placeholder ID an unplaced content item of
+// contentType takes, or "" when the layout has none for it. The first text item
+// takes the title, once (titleAssigned).
+func (t *placeholderTargets) defaultFor(contentType string, titleAssigned *bool) string {
+	switch contentType {
+	case "text":
+		if !*titleAssigned && t.titlePH != nil {
+			*titleAssigned = true
+			return placeholderIDStr(*t.titlePH)
+		} else if t.bodyPH != nil {
+			return placeholderIDStr(*t.bodyPH)
+		} else if t.subtitlePH != nil {
+			return placeholderIDStr(*t.subtitlePH)
 		}
-
-		switch result[i].Type {
-		case "text":
-			if !titleAssigned && titlePH != nil {
-				result[i].PlaceholderID = placeholderIDStr(*titlePH)
-				titleAssigned = true
-			} else if bodyPH != nil {
-				result[i].PlaceholderID = placeholderIDStr(*bodyPH)
-			} else if subtitlePH != nil {
-				result[i].PlaceholderID = placeholderIDStr(*subtitlePH)
-			}
-		case "table":
-			if tablePH != nil {
-				result[i].PlaceholderID = placeholderIDStr(*tablePH)
-			} else if bodyPH != nil {
-				result[i].PlaceholderID = placeholderIDStr(*bodyPH)
-			}
-		case "bullets", "body_and_bullets", "bullet_groups":
-			if bodyPH != nil {
-				result[i].PlaceholderID = placeholderIDStr(*bodyPH)
-			}
-		case "chart", "diagram":
-			if chartPH != nil {
-				result[i].PlaceholderID = placeholderIDStr(*chartPH)
-			} else if bodyPH != nil {
-				result[i].PlaceholderID = placeholderIDStr(*bodyPH)
-			}
-		case "image":
-			if imagePH != nil {
-				result[i].PlaceholderID = placeholderIDStr(*imagePH)
-			}
+	case "table":
+		if t.tablePH != nil {
+			return placeholderIDStr(*t.tablePH)
+		} else if t.bodyPH != nil {
+			return placeholderIDStr(*t.bodyPH)
+		}
+	case "bullets", "body_and_bullets", "bullet_groups":
+		if t.bodyPH != nil {
+			return placeholderIDStr(*t.bodyPH)
+		}
+	case "chart", "diagram":
+		if t.chartPH != nil {
+			return placeholderIDStr(*t.chartPH)
+		} else if t.bodyPH != nil {
+			return placeholderIDStr(*t.bodyPH)
+		}
+	case "image":
+		if t.imagePH != nil {
+			return placeholderIDStr(*t.imagePH)
 		}
 	}
-
-	return result
+	return ""
 }
 
 // isTextContentType reports whether a content item carries text for a body slot.

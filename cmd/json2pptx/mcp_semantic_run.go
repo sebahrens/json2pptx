@@ -19,13 +19,11 @@ import (
 // The one run behind render_deck_spec and validate_deck_spec
 // (go-slide-creator-3rn3s, go-slide-creator-2dit4).
 //
-// validate_deck_spec used to predict a render's findings from the compiled
-// deck. The prediction drifted: findings only generation produces (a wrapped
-// title, a contrast fix, a collapsed plot area, the refusal itself) appeared
-// at render alone, and predicted shrinkage disagreed with the measured one. It
-// now runs the same function render does, into a scratch directory it removes,
-// and reports that run's diagnostics. One spec revision on one template has
-// one finding set, whichever tool is asked.
+// validate_deck_spec runs the same function render does, into a scratch
+// directory it removes, and reports that run's diagnostics, so findings only
+// generation produces (a wrapped title, a contrast fix, a collapsed plot area,
+// the refusal itself) are never missing from a validate. One spec revision on
+// one template has one finding set, whichever tool is asked.
 
 // specRunOptions are the per-call knobs of one compiled-spec run.
 type specRunOptions struct {
@@ -168,17 +166,15 @@ func (c specTemplateChoice) evaluated(spec *semantic.DeckSpec) *semantic.DeckSpe
 // then meta.template; then a template_path argument; then the template the
 // deck_id is bound to; then the archetype default.
 //
-// A template argument that differs from meta.template used to be ignored with
-// a warning, so trying a finished spec on a second template meant editing the
-// spec (go-slide-creator-ifkxs). It now replaces meta.template for the call,
-// and the response says so; the spec and the deck's binding keep the pin.
+// A template argument that differs from meta.template replaces it for the
+// call, and the response says so; the spec and the deck's binding keep the pin
+// (go-slide-creator-ifkxs).
 //
 // A deck_id is bound by the first call that names a template for it, and the
 // binding then changes only through a patch to /meta/template: a later call
 // naming a different template is evaluated on that template for that call
-// alone and says so. The handle used to adopt whichever template the last
-// render used, so a one-off render on another template silently changed what
-// every later validate measured against.
+// alone and says so, so a one-off render never changes what later validates
+// measure against.
 func resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath string, src specSource) specTemplateChoice {
 	c := specTemplateChoice{Default: argTemplate}
 	bound := cmp.Or(src.Template, src.TemplatePath)

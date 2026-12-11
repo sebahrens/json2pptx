@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/textcapacity"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // cellBudgetEntry is a single cell's text capacity and density in the expand response.
@@ -220,10 +221,10 @@ func gridInkHeightPct(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContex
 		}
 		inkPt := densities[i].RequiredHeightPt
 		if cell.Kind != shapegrid.CellKindShape && cell.Kind != shapegrid.CellKindSubGrid {
-			inkPt = float64(cell.Bounds.CY) / 12700
+			inkPt = float64(cell.Bounds.CY) / types.EMUPerPoint
 		}
 		if cell.IconBounds.CY > 0 {
-			inkPt = math.Max(inkPt, float64(cell.IconBounds.CY)/12700)
+			inkPt = math.Max(inkPt, float64(cell.IconBounds.CY)/types.EMUPerPoint)
 		}
 		rowInkPt[cell.RowIdx] = math.Max(rowInkPt[cell.RowIdx], inkPt)
 	}
@@ -231,7 +232,7 @@ func gridInkHeightPct(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContex
 	for _, h := range rowInkPt {
 		totalInkPt += h
 	}
-	return math.Round(math.Min(100, totalInkPt/(float64(bounds.CY)/12700)*100)*10) / 10
+	return math.Round(math.Min(100, totalInkPt/(float64(bounds.CY)/types.EMUPerPoint)*100)*10) / 10
 }
 
 // inkUnderfillWarning is a grid-level advisory. Low-density patterns are
@@ -354,10 +355,10 @@ func cardGridBudgetContext(ctx patterns.ExpandContext, callout *patterns.Pattern
 	if callout == nil || ctx.LayoutBounds.Height <= 0 {
 		return ctx
 	}
-	areaH := float64(ctx.LayoutBounds.Height) / 12700
+	areaH := float64(ctx.LayoutBounds.Height) / types.EMUPerPoint
 	lines := strings.Count(callout.Text, "\n") + 1
 	reserved := math.Max(areaH*0.08, float64(lines)*tokens.TypeScaleSubheadPt*tokens.LineHeight+2*pptx.ShapeTextInsetPt) + 10
-	remaining := ctx.LayoutBounds.Height - int64(reserved*12700)
+	remaining := ctx.LayoutBounds.Height - int64(reserved*types.EMUPerPoint)
 	if remaining < 1 {
 		remaining = 1
 	}

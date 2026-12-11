@@ -188,7 +188,7 @@ func writeExamination(reader *template.Reader, report *examine.Report, templateP
 	if err := writeJSONFile(filepath.Join(outDir, "report.json"), report); err != nil {
 		return fmt.Errorf("write report.json: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(outDir, "report.md"), []byte(report.Markdown()), 0o644); err != nil { //nolint:gosec // diagnostic output
+	if err := os.WriteFile(filepath.Join(outDir, "report.md"), []byte(report.Markdown()), 0o644); err != nil {
 		return fmt.Errorf("write report.md: %w", err)
 	}
 	if err := writeJSONFile(filepath.Join(outDir, "theme.json"), report.Theme); err != nil {
@@ -209,12 +209,12 @@ func writeExamination(reader *template.Reader, report *examine.Report, templateP
 			return fmt.Errorf("write %s.json: %w", l.AssetBase, err)
 		}
 		if raw, rerr := reader.ReadFile(l.XMLPath); rerr == nil {
-			if err := os.WriteFile(base+".xml", prettyXML(raw), 0o644); err != nil { //nolint:gosec // diagnostic output
+			if err := os.WriteFile(base+".xml", prettyXML(raw), 0o644); err != nil {
 				return fmt.Errorf("write %s.xml: %w", l.AssetBase, err)
 			}
 		}
 		svg := examine.RenderLayoutSVG(*l, report.Slide, report.Theme)
-		if err := os.WriteFile(base+".svg", []byte(svg), 0o644); err != nil { //nolint:gosec // diagnostic output
+		if err := os.WriteFile(base+".svg", []byte(svg), 0o644); err != nil {
 			return fmt.Errorf("write %s.svg: %w", l.AssetBase, err)
 		}
 	}
@@ -223,7 +223,7 @@ func writeExamination(reader *template.Reader, report *examine.Report, templateP
 	for _, m := range report.Masters {
 		base := filepath.Join(masterDir, m.Name)
 		if raw, rerr := reader.ReadFile(m.XMLPath); rerr == nil {
-			if err := os.WriteFile(base+".xml", prettyXML(raw), 0o644); err != nil { //nolint:gosec // diagnostic output
+			if err := os.WriteFile(base+".xml", prettyXML(raw), 0o644); err != nil {
 				return fmt.Errorf("write %s.xml: %w", m.Name, err)
 			}
 		}
@@ -261,7 +261,7 @@ func renderLayoutPNGs(reader *template.Reader, report *examine.Report, templateP
 		if !ok {
 			continue
 		}
-		data, rerr := os.ReadFile(src) //nolint:gosec // path from layoutpreview cache
+		data, rerr := os.ReadFile(src)
 		if rerr != nil {
 			continue
 		}
@@ -370,7 +370,7 @@ func writeJSONFile(path string, v any) error {
 		return err
 	}
 	data = append(data, '\n')
-	return os.WriteFile(path, data, 0o644) //nolint:gosec // diagnostic output to user-specified path
+	return os.WriteFile(path, data, 0o644)
 }
 
 // prettyXML re-indents XML by inserting newlines and indentation between tags

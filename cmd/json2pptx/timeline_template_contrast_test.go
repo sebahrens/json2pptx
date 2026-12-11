@@ -1,7 +1,6 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/json"
 	"encoding/xml"
@@ -253,30 +252,7 @@ func TestTimelineChevronGeneratedDeckText(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	z, err := zip.OpenReader(result.OutputPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer z.Close()
-	var slideXML []byte
-	for _, file := range z.File {
-		if file.Name != "ppt/slides/slide1.xml" {
-			continue
-		}
-		r, err := file.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		slideXML, err = io.ReadAll(r)
-		_ = r.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		break
-	}
-	if len(slideXML) == 0 {
-		t.Fatal("generated deck has no slide1.xml")
-	}
+	slideXML := testutil.ReadZipEntry(t, result.OutputPath, "ppt/slides/slide1.xml")
 	decoder := xml.NewDecoder(strings.NewReader(string(slideXML)))
 	seen := make(map[string]bool)
 	dateRuns := 0

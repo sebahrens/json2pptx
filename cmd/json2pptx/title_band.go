@@ -70,7 +70,7 @@ func reserveMeasuredTitle(g GridGeometry, slide SlideInput, layouts []types.Layo
 	g.Zone = &zone
 
 	if g.OverrideBounds != nil {
-		gap := int64(gridChromeGapPt * 12700)
+		gap := int64(gridChromeGapPt * types.EMUPerPoint)
 		b := *g.OverrideBounds
 		if b.Y >= boxBottom && b.Y <= boxBottom+2*gap {
 			delta := boxBottom - textBottom
@@ -126,7 +126,7 @@ func measuredTitleBottom(title *types.PlaceholderInfo, text string, titleGapPt f
 	// The zone's bounds add gridChromeGapPt below TitleBottom; reserve the
 	// rest of the title gap (the template grid's title_gap_pt, default
 	// types.DefaultGridTitleGapPt) here.
-	safety := int64(max(titleGapPt-gridChromeGapPt, 0) * 12700)
+	safety := int64(max(titleGapPt-gridChromeGapPt, 0) * types.EMUPerPoint)
 	return title.Bounds.Y + h + safety, true
 }
 
@@ -196,7 +196,7 @@ func reserveBodyAnchor(g GridGeometry, slide SlideInput, layouts []types.LayoutM
 	if !ok {
 		return g
 	}
-	gap := int64(gridChromeGapPt * 12700)
+	gap := int64(gridChromeGapPt * types.EMUPerPoint)
 	if anchor >= g.Zone.FooterTop-gap {
 		return g
 	}
@@ -234,7 +234,7 @@ func bodyStartTop(titleBottom int64, title *types.PlaceholderInfo, anchor int64)
 	if titleBottom > base {
 		base = titleBottom
 	}
-	return min(anchor, base+int64(gridChromeGapPt*12700))
+	return min(anchor, base+int64(gridChromeGapPt*types.EMUPerPoint))
 }
 
 // layoutTitlePlaceholder returns the layout's first title placeholder.

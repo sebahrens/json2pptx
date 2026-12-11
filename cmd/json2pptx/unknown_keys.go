@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 )
 
 // ---------------------------------------------------------------------------
@@ -88,7 +88,7 @@ func checkUnknownKeys(raw json.RawMessage, knownKeys []string, path string) []*p
 
 		// Did-you-mean suggestion via Levenshtein distance.
 		const maxDist = 3
-		if match, dist := generator.ClosestMatch(key, knownKeys, maxDist); dist >= 0 {
+		if match, dist := textdist.Within(key, knownKeys, maxDist); dist >= 0 {
 			ve.Message = fmt.Sprintf("unknown field %q at %s (did you mean %q?)", key, fieldPath, match)
 			ve.Fix = &patterns.FixSuggestion{
 				Kind: "rename_field",

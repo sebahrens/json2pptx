@@ -1,14 +1,14 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // chartOverCapSpec is the go-slide-creator-j02x repro: a chart_insight with a
@@ -33,26 +33,12 @@ func chartOverCapSpec(template string) string {
 // the given prefix.
 func readZipText(t *testing.T, path, prefix string) string {
 	t.Helper()
-	zr, err := zip.OpenReader(path)
-	if err != nil {
-		t.Fatalf("open %s: %v", path, err)
-	}
-	defer func() { _ = zr.Close() }()
+	files, names := testutil.ReadZipOrdered(t, path)
 	var sb strings.Builder
-	for _, f := range zr.File {
-		if !strings.HasPrefix(f.Name, prefix) {
-			continue
+	for _, name := range names {
+		if strings.HasPrefix(name, prefix) {
+			sb.Write(files[name])
 		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatalf("open entry %s: %v", f.Name, err)
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatalf("read entry %s: %v", f.Name, err)
-		}
-		sb.Write(data)
 	}
 	return sb.String()
 }

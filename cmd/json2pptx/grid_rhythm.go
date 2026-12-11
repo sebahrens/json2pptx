@@ -128,18 +128,11 @@ func isGridExcludedLayout(layout types.LayoutMetadata) bool {
 // template with no such layout falls back to every non-title/section/closing
 // layout, one sample per placeholder.
 func extractLayoutDefaults(layouts []types.LayoutMetadata) (titleBottom, contentTop, leftMargin, rightEdge int64) {
-	var titleBottoms, contentTops, leftMargins, rightEdges []int64
+	var samples layoutDefaultSamples
 
-	contentRole := func(l *types.LayoutMetadata) bool {
-		switch template.EffectiveCanonicalType(l) {
-		case types.CanonicalLayoutOneContent, types.CanonicalLayoutTwoContent:
-			return l.AutoSelectable()
-		}
-		return false
-	}
 	hasRole := false
 	for i := range layouts {
-		if !isGridExcludedLayout(layouts[i]) && contentRole(&layouts[i]) {
+		if !isGridExcludedLayout(layouts[i]) && isContentRoleLayout(&layouts[i]) {
 			hasRole = true
 			break
 		}
@@ -147,63 +140,83 @@ func extractLayoutDefaults(layouts []types.LayoutMetadata) (titleBottom, content
 
 	for i := range layouts {
 		layout := &layouts[i]
-		if isGridExcludedLayout(*layout) || (hasRole && !contentRole(layout)) {
+		if isGridExcludedLayout(*layout) || (hasRole && !isContentRoleLayout(layout)) {
 			continue
 		}
-		var bodyTop, bodyLeft, bodyRight int64
-		haveBody := false
-		for _, ph := range layout.Placeholders {
-			switch ph.Type {
-			case types.PlaceholderTitle:
-				tb := ph.Bounds.Y + ph.Bounds.Height
-				if tb > 0 {
-					titleBottoms = append(titleBottoms, tb)
-				}
-			case types.PlaceholderBody, types.PlaceholderContent:
-				re := ph.Bounds.X + ph.Bounds.Width
-				if !hasRole {
-					// Fallback: one sample per placeholder.
-					if ph.Bounds.Y > 0 {
-						contentTops = append(contentTops, ph.Bounds.Y)
-					}
-					if ph.Bounds.X > 0 {
-						leftMargins = append(leftMargins, ph.Bounds.X)
-					}
-					if re > 0 {
-						rightEdges = append(rightEdges, re)
-					}
-					continue
-				}
-				if !haveBody || (ph.Bounds.Y > 0 && ph.Bounds.Y < bodyTop) {
-					bodyTop = ph.Bounds.Y
-				}
-				if !haveBody || ph.Bounds.X < bodyLeft {
-					bodyLeft = ph.Bounds.X
-				}
-				if !haveBody || re > bodyRight {
-					bodyRight = re
-				}
-				haveBody = true
-			}
-		}
-		if haveBody {
-			if bodyTop > 0 {
-				contentTops = append(contentTops, bodyTop)
-			}
-			if bodyLeft > 0 {
-				leftMargins = append(leftMargins, bodyLeft)
-			}
-			if bodyRight > 0 {
-				rightEdges = append(rightEdges, bodyRight)
-			}
-		}
+		samples.addLayout(layout, hasRole)
 	}
 
-	titleBottom = medianInt64(titleBottoms)
-	contentTop = medianInt64(contentTops)
-	leftMargin = medianInt64(leftMargins)
-	rightEdge = medianInt64(rightEdges)
+	titleBottom = medianInt64(samples.titleBottoms)
+	contentTop = medianInt64(samples.contentTops)
+	leftMargin = medianInt64(samples.leftMargins)
+	rightEdge = medianInt64(samples.rightEdges)
 	return
+}
+
+// isContentRoleLayout reports whether l is an auto-selectable One Content or
+// Two Content layout, the roles extractLayoutDefaults samples.
+func isContentRoleLayout(l *types.LayoutMetadata) bool {
+	switch template.EffectiveCanonicalType(l) {
+	case types.CanonicalLayoutOneContent, types.CanonicalLayoutTwoContent:
+		return l.AutoSelectable()
+	}
+	return false
+}
+
+// layoutDefaultSamples collects the per-layout samples extractLayoutDefaults
+// takes the medians of.
+type layoutDefaultSamples struct {
+	titleBottoms, contentTops, leftMargins, rightEdges []int64
+}
+
+// addLayout adds one layout's samples: one per measure when the template has
+// content-role layouts (hasRole), else one per body placeholder.
+func (s *layoutDefaultSamples) addLayout(layout *types.LayoutMetadata, hasRole bool) {
+	var bodyTop, bodyLeft, bodyRight int64
+	haveBody := false
+	for _, ph := range layout.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderTitle:
+			tb := ph.Bounds.Y + ph.Bounds.Height
+			if tb > 0 {
+				s.titleBottoms = append(s.titleBottoms, tb)
+			}
+		case types.PlaceholderBody, types.PlaceholderContent:
+			re := ph.Bounds.X + ph.Bounds.Width
+			if !hasRole {
+				// Fallback: one sample per placeholder.
+				s.addBodySample(ph.Bounds.Y, ph.Bounds.X, re)
+				continue
+			}
+			if !haveBody || (ph.Bounds.Y > 0 && ph.Bounds.Y < bodyTop) {
+				bodyTop = ph.Bounds.Y
+			}
+			if !haveBody || ph.Bounds.X < bodyLeft {
+				bodyLeft = ph.Bounds.X
+			}
+			if !haveBody || re > bodyRight {
+				bodyRight = re
+			}
+			haveBody = true
+		}
+	}
+	if haveBody {
+		s.addBodySample(bodyTop, bodyLeft, bodyRight)
+	}
+}
+
+// addBodySample records a body top, left and right edge, skipping each that is
+// not positive.
+func (s *layoutDefaultSamples) addBodySample(top, left, right int64) {
+	if top > 0 {
+		s.contentTops = append(s.contentTops, top)
+	}
+	if left > 0 {
+		s.leftMargins = append(s.leftMargins, left)
+	}
+	if right > 0 {
+		s.rightEdges = append(s.rightEdges, right)
+	}
 }
 
 // medianInt64 returns the median of an int64 slice, or 0 if empty.

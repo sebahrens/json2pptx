@@ -62,7 +62,7 @@ func run() error {
 	return err
 }
 
-func dispatch() error { //nolint:gocyclo
+func dispatch() error { //nolint:gocyclo // one case per subcommand
 	if len(os.Args) < 2 {
 		printUsage()
 		return nil

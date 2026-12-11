@@ -11,7 +11,7 @@ import (
 // drift gate cannot silently no-op when a doc is moved or renamed.
 func readDiscoveryDoc(t *testing.T, relPath string) string {
 	t.Helper()
-	data, err := os.ReadFile(relPath) //nolint:gosec // fixed in-repo doc paths
+	data, err := os.ReadFile(relPath)
 	if err != nil {
 		t.Fatalf("failed to read discovery doc %q: %v", relPath, err)
 	}

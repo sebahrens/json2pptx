@@ -14,6 +14,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/render"
+	"github.com/sebahrens/json2pptx/svggen"
 )
 
 // runAuditPalette implements `json2pptx audit-palette <pptx>`.
@@ -201,7 +202,7 @@ type auditReport struct {
 
 // --- Top-level driver -------------------------------------------------------
 
-func auditPalettePPTX(pptxPath string, opts auditOptions) (*auditReport, error) { //nolint:gocognit,gocyclo
+func auditPalettePPTX(pptxPath string, opts auditOptions) (*auditReport, error) { //nolint:gocognit,gocyclo // one pass per audit phase, kept in order
 	mode := opts.Mode
 	if mode == "" {
 		mode = "theme"
@@ -414,7 +415,7 @@ func emitAuditReport(report *auditReport, format, outputPath string) error {
 		return err
 	}
 	if outputPath != "" {
-		if err := os.WriteFile(outputPath, payload, 0o644); err != nil { //nolint:gosec // user-specified path
+		if err := os.WriteFile(outputPath, payload, 0o644); err != nil {
 			return fmt.Errorf("write %s: %w", outputPath, err)
 		}
 	}
@@ -642,7 +643,7 @@ type auditColorVal struct {
 func copyRenderArtifacts(pngs []string, dir string) ([]string, error) {
 	out := make([]string, 0, len(pngs))
 	for i, src := range pngs {
-		data, err := os.ReadFile(src) //nolint:gosec // paths come from the renderer
+		data, err := os.ReadFile(src)
 		if err != nil {
 			return nil, err
 		}
@@ -658,7 +659,7 @@ func copyRenderArtifacts(pngs []string, dir string) ([]string, error) {
 }
 
 func decodePNG(path string) (image.Image, error) {
-	f, err := os.Open(path) //nolint:gosec // controlled path under tmp dir
+	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
@@ -776,26 +777,18 @@ func dominantColorPx(img image.Image, x0, y0, x1, y1 int, chromaMin uint8) (uint
 // deltaE76Hex is a thin wrapper that does the sRGB→Lab conversion and returns
 // the CIE76 ΔE between two 8-bit sRGB colors.
 func deltaE76Hex(r1, g1, b1, r2, g2, b2 uint8) float64 {
-	l1, a1, bb1 := rgbToLab(uint32(r1), uint32(g1), uint32(b1))
-	l2, a2, bb2 := rgbToLab(uint32(r2), uint32(g2), uint32(b2))
+	l1, a1, bb1 := rgbToLab(r1, g1, b1)
+	l2, a2, bb2 := rgbToLab(r2, g2, b2)
 	dl := l1 - l2
 	da := a1 - a2
 	db := bb1 - bb2
 	return math.Sqrt(dl*dl + da*da + db*db)
 }
 
-func srgbToLinear(v uint32) float64 {
-	c := float64(v) / 255.0
-	if c <= 0.04045 {
-		return c / 12.92
-	}
-	return math.Pow((c+0.055)/1.055, 2.4)
-}
-
-func rgbToLab(r, g, b uint32) (L, a, bb float64) {
-	rl := srgbToLinear(r)
-	gl := srgbToLinear(g)
-	bl := srgbToLinear(b)
+func rgbToLab(r, g, b uint8) (L, a, bb float64) {
+	rl := svggen.SRGBToLinear(r)
+	gl := svggen.SRGBToLinear(g)
+	bl := svggen.SRGBToLinear(b)
 	x := rl*0.4124564 + gl*0.3575761 + bl*0.1804375
 	y := rl*0.2126729 + gl*0.7151522 + bl*0.0721750
 	z := rl*0.0193339 + gl*0.1191920 + bl*0.9503041

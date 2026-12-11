@@ -5,8 +5,8 @@ import (
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 	"strings"
 )
 
@@ -19,7 +19,7 @@ func closestTemplateName(name string, available []string) string {
 	if limit > 4 {
 		limit = 4
 	}
-	match, _ := generator.ClosestMatch(name, available, limit)
+	match, _ := textdist.Within(name, available, limit)
 	return match
 }
 

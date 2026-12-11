@@ -1,8 +1,6 @@
 package main
 
 import (
-	"archive/zip"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -46,28 +44,15 @@ var (
 // slideParagraphs returns, per slide number, each paragraph's text and XML.
 func slideParagraphs(t *testing.T, pptxPath string) map[int][][2]string {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatalf("open %s: %v", pptxPath, err)
-	}
-	defer func() { _ = zr.Close() }()
 	out := map[int][][2]string{}
-	for _, f := range zr.File {
-		m := slideEntryRe.FindStringSubmatch(f.Name)
+	files, names := testutil.ReadZipOrdered(t, pptxPath)
+	for _, name := range names {
+		m := slideEntryRe.FindStringSubmatch(name)
 		if m == nil {
 			continue
 		}
 		n, _ := strconv.Atoi(m[1])
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, p := range paragraphRe.FindAllString(string(data), -1) {
+		for _, p := range paragraphRe.FindAllString(string(files[name]), -1) {
 			var text strings.Builder
 			for _, r := range paraTextRe.FindAllStringSubmatch(p, -1) {
 				text.WriteString(r[1])

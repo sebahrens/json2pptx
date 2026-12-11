@@ -703,19 +703,7 @@ func analyzeTemplateForSkillInfoOpts(templatePath string, cache types.TemplateCa
 	info.CanonicalLayoutIDs = canonicalIDs
 
 	// Always include table_styles (empty array, never null).
-	reader, err := template.OpenTemplate(templatePath)
-	if err == nil {
-		entries := reader.TableStyles()
-		tblStyles := make([]skillTableStyle, len(entries))
-		for i, e := range entries {
-			tblStyles[i] = skillTableStyle{ID: e.ID, Name: e.Name}
-		}
-		info.TableStyles = tblStyles
-		_ = reader.Close()
-	}
-	if info.TableStyles == nil {
-		info.TableStyles = []skillTableStyle{}
-	}
+	info.TableStyles = skillTableStyles(templatePath)
 	// These small, actionable theme fields belong in every projection. Agents
 	// need them to choose readable fills without requesting full layout detail.
 	info.TitleFont = analysis.Theme.TitleFont
@@ -799,14 +787,26 @@ func analyzeTemplateForSkillInfoOpts(templatePath string, cache types.TemplateCa
 		return info, nil
 	}
 
-	layoutNames := make([]string, len(analysis.Layouts))
-	layoutSummaries := make([]skillLayoutSummary, len(analysis.Layouts))
-	for i, l := range analysis.Layouts {
+	info.LayoutNames, info.LayoutSummaries = buildSkillLayoutSummaries(analysis.Layouts, previews)
+
+	if mode == "full" {
+		info.Layouts = buildFullLayoutInfos(analysis.Layouts, previews)
+	}
+
+	return info, nil
+}
+
+// buildSkillLayoutSummaries returns the layout names and the compact summary of
+// each layout, with its preview path when previews has one.
+func buildSkillLayoutSummaries(layouts []types.LayoutMetadata, previews *layoutpreview.Result) ([]string, []skillLayoutSummary) {
+	layoutNames := make([]string, len(layouts))
+	layoutSummaries := make([]skillLayoutSummary, len(layouts))
+	for i, l := range layouts {
 		layoutNames[i] = l.Name
 		summary := skillLayoutSummary{
 			ID:            l.ID,
 			Name:          l.Name,
-			CanonicalType: string(template.EffectiveCanonicalType(&analysis.Layouts[i])),
+			CanonicalType: string(template.EffectiveCanonicalType(&layouts[i])),
 		}
 
 		// Compact and full projections share examine-template's physical
@@ -834,14 +834,23 @@ func analyzeTemplateForSkillInfoOpts(templatePath string, cache types.TemplateCa
 		}
 		layoutSummaries[i] = summary
 	}
-	info.LayoutNames = layoutNames
-	info.LayoutSummaries = layoutSummaries
+	return layoutNames, layoutSummaries
+}
 
-	if mode == "full" {
-		info.Layouts = buildFullLayoutInfos(analysis.Layouts, previews)
+// skillTableStyles lists the table styles the template at templatePath
+// defines: empty (never nil) when it cannot be opened.
+func skillTableStyles(templatePath string) []skillTableStyle {
+	reader, err := template.OpenTemplate(templatePath)
+	if err != nil {
+		return []skillTableStyle{}
 	}
-
-	return info, nil
+	defer func() { _ = reader.Close() }()
+	entries := reader.TableStyles()
+	tblStyles := make([]skillTableStyle, len(entries))
+	for i, e := range entries {
+		tblStyles[i] = skillTableStyle{ID: e.ID, Name: e.Name}
+	}
+	return tblStyles
 }
 
 func canonicalContentBodySizes(layouts []types.LayoutMetadata, contentLayoutID string) (templatePt, effectivePt float64) {
@@ -1572,7 +1581,7 @@ func emuToInches(emu int64) float64 {
 	if emu <= 0 {
 		return 0
 	}
-	return math.Round(float64(emu)/914400*1000) / 1000
+	return math.Round(types.EMU(emu).Inches()*1000) / 1000
 }
 
 // ptrTo returns a pointer to v. SupportedTypes is a pointer so the compact

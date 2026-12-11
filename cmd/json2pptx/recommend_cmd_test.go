@@ -75,7 +75,7 @@ func TestSplitCSVNonEmpty(t *testing.T) {
 func TestRecommendPatternCLI_Parity(t *testing.T) {
 	binary := buildTestBinary(t)
 
-	cmd := exec.Command(binary, "recommend-pattern", //nolint:gosec
+	cmd := exec.Command(binary, "recommend-pattern", //nolint:gosec // test runs the binary this package builds, with fixed arguments
 		"--templates-dir", "../../templates",
 		"--intent", "compare two options",
 		"--content-hints", `{"item_count":2}`,
@@ -119,7 +119,7 @@ func TestRecommendPatternCLI_Parity(t *testing.T) {
 func TestRecommendPatternCLI_HelpDocumentsParity(t *testing.T) {
 	binary := buildTestBinary(t)
 
-	cmd := exec.Command(binary, "recommend-pattern", "-h") //nolint:gosec
+	cmd := exec.Command(binary, "recommend-pattern", "-h") //nolint:gosec // test runs the binary this package builds, with fixed arguments
 	cmd.Env = append(os.Environ(), "HOME=/tmp")
 	out, _ := cmd.CombinedOutput()
 	outStr := string(out)

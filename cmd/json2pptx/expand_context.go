@@ -47,9 +47,9 @@ func slideExpandContext(theme *types.ThemeInfo, metadata *types.TemplateMetadata
 // field is dropped the way a JSON round trip drops the unexported and
 // `json:"-"` ones. A grid without a nested pattern is returned as is.
 //
-// Generation used to expand the caller's own grid in place, so a second pass
-// over one parsed input (a preview and then a generate, a retry) rendered a
-// different deck than the first (go-slide-creator-8jp05).
+// Generation expands this copy, never the caller's own grid, so a second pass
+// over one parsed input (a preview and then a generate, a retry) renders the
+// same deck as the first (go-slide-creator-8jp05).
 func nestedPatternExpansionCopy(grid *jsonschema.ShapeGridInput) *jsonschema.ShapeGridInput {
 	if !hasNestedCellPattern(grid) {
 		return grid

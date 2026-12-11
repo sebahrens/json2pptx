@@ -63,10 +63,10 @@ func horizontalGutter(boxes []pptx.RectEmu) (float64, bool) {
 		return 0, false
 	}
 	sort.Slice(boxes, func(i, j int) bool { return boxes[i].X < boxes[j].X })
-	if math.Abs(float64(boxes[0].Y-boxes[1].Y))/emuPerPt > 2 {
+	if math.Abs(float64(boxes[0].Y-boxes[1].Y))/types.EMUPerPoint > 2 {
 		return 0, false
 	}
-	gap := float64(boxes[1].X-boxes[0].X-boxes[0].CX) / emuPerPt
+	gap := float64(boxes[1].X-boxes[0].X-boxes[0].CX) / types.EMUPerPoint
 	return gap, gap >= 0
 }
 
@@ -75,10 +75,10 @@ func verticalGutter(boxes []pptx.RectEmu) (float64, bool) {
 		return 0, false
 	}
 	sort.Slice(boxes, func(i, j int) bool { return boxes[i].Y < boxes[j].Y })
-	if math.Abs(float64(boxes[0].X-boxes[1].X))/emuPerPt > 2 {
+	if math.Abs(float64(boxes[0].X-boxes[1].X))/types.EMUPerPoint > 2 {
 		return 0, false
 	}
-	gap := float64(boxes[1].Y-boxes[0].Y-boxes[0].CY) / emuPerPt
+	gap := float64(boxes[1].Y-boxes[0].Y-boxes[0].CY) / types.EMUPerPoint
 	return gap, gap >= 0
 }
 

@@ -262,7 +262,7 @@ func TestAltText_ChartAndTableSurfaces(t *testing.T) {
 			content: ContentInput{
 				PlaceholderID: "body",
 				Type:          "chart",
-				ChartValue:    &types.ChartSpec{Type: "bar", Title: "Revenue"}, //nolint:staticcheck // ChartSpec is still part of the input contract
+				ChartValue:    &types.ChartSpec{Type: "bar", Title: "Revenue"},
 			},
 			wantPath: "chart_value",
 			wantKind: "chart",
@@ -314,7 +314,7 @@ func TestAltText_ChartAndTableSurfaces(t *testing.T) {
 func TestAltText_AuthoredVisualAltIsExempt(t *testing.T) {
 	inputs := map[string]ContentInput{
 		"diagram": {PlaceholderID: "body", Type: "diagram", DiagramValue: &types.DiagramSpec{Type: "bar_chart", Alt: "Revenue rises every quarter."}},
-		"chart":   {PlaceholderID: "body", Type: "chart", ChartValue: &types.ChartSpec{Type: "bar", Alt: "Revenue rises every quarter."}}, //nolint:staticcheck // see above
+		"chart":   {PlaceholderID: "body", Type: "chart", ChartValue: &types.ChartSpec{Type: "bar", Alt: "Revenue rises every quarter."}},
 		"table":   {PlaceholderID: "body", Type: "table", TableValue: &TableInput{Headers: []string{"Segment"}, Alt: "Enterprise is 64% of revenue."}},
 		"legacy":  {PlaceholderID: "body", Type: "diagram", Value: []byte(`{"type":"bar_chart","alt":"Revenue rises every quarter."}`)},
 	}

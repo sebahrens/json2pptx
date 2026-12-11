@@ -1,16 +1,16 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // TestTemplateGuideExamplesUseTypedFieldsAndRender guards the copy-ready JSON
@@ -187,29 +187,15 @@ var guideTextRun = regexp.MustCompile(`<a:t>([^<]*)</a:t>`)
 // guideDeckSlideText returns the concatenated run text of each slide in order.
 func guideDeckSlideText(t *testing.T, pptxPath string) []string {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatalf("open pptx: %v", err)
-	}
-	defer func() { _ = zr.Close() }()
 	slideName := regexp.MustCompile(`^ppt/slides/slide(\d+)\.xml$`)
 	texts := map[int]string{}
-	for _, f := range zr.File {
-		sm := slideName.FindStringSubmatch(f.Name)
+	for name, data := range testutil.ReadZipPrefix(t, pptxPath, "ppt/slides/slide") {
+		sm := slideName.FindStringSubmatch(name)
 		if sm == nil {
 			continue
 		}
 		var n int
 		_, _ = fmt.Sscanf(sm[1], "%d", &n)
-		rc, oErr := f.Open()
-		if oErr != nil {
-			t.Fatal(oErr)
-		}
-		data, rErr := io.ReadAll(rc)
-		_ = rc.Close()
-		if rErr != nil {
-			t.Fatal(rErr)
-		}
 		var b strings.Builder
 		for _, m := range guideTextRun.FindAllStringSubmatch(string(data), -1) {
 			b.WriteString(m[1])

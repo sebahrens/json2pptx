@@ -530,7 +530,7 @@ func (ctx *overlayCtx) calloutLabelRect(x, y int64, text string, wPct, hPct floa
 	for _, line := range lines {
 		lw, err := textfit.MeasureStyledLineWidth(line, ctx.env.FontFamily, calloutFontPt, true)
 		if err != nil || lw <= 0 {
-			lw = int64(float64(len([]rune(line))) * calloutFontPt * 0.6 * 12700)
+			lw = int64(float64(len([]rune(line))) * calloutFontPt * 0.6 * types.EMUPerPoint)
 		}
 		textW = max(textW, lw)
 	}
@@ -541,7 +541,7 @@ func (ctx *overlayCtx) calloutLabelRect(x, y int64, text string, wPct, hPct floa
 		nLines += int((w - 1) / maxW)
 		w = maxW
 	}
-	h := int64(float64(nLines)*calloutFontPt*1.2*12700) + 2*calloutInsetYEMU
+	h := int64(float64(nLines)*calloutFontPt*1.2*types.EMUPerPoint) + 2*calloutInsetYEMU
 	if wPct > 0 {
 		w = int64(float64(ctx.slideWidth) * wPct / 100)
 	}

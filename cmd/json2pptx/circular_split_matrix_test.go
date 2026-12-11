@@ -444,7 +444,7 @@ func assertCircularVerdict(t *testing.T, mc *mcpConfig, deckJSON string, p circu
 	if path == "" {
 		t.Fatalf("generate_presentation returned no output_path: %.400s", genText)
 	}
-	return readSlideXML(t, path, "ppt/slides/slide1.xml")
+	return strings.TrimSpace(testutil.ReadZipEntryString(t, path, "ppt/slides/slide1.xml"))
 }
 
 // The matrix covers each member of the registry's circular family: a seventh

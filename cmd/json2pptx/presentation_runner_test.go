@@ -1,12 +1,10 @@
 package main
 
 import (
-	"archive/zip"
+	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"image/png"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,6 +14,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -50,22 +49,12 @@ func TestRunPresentation_ChartPatternFallbackResolution(t *testing.T) {
 			t.Errorf("chart pattern still ships a low-resolution fallback: %+v", finding)
 		}
 	}
-	archive, err := zip.OpenReader(res.OutputPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = archive.Close() }()
 	chartPNGs := 0
-	for _, file := range archive.File {
-		if !strings.HasPrefix(file.Name, "ppt/media/") || !strings.HasSuffix(file.Name, ".png") {
+	for name, data := range testutil.ReadZipPrefix(t, res.OutputPath, "ppt/media/") {
+		if !strings.HasSuffix(name, ".png") {
 			continue
 		}
-		reader, err := file.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		chartImage, decodeErr := png.Decode(reader)
-		_ = reader.Close()
+		chartImage, decodeErr := png.Decode(bytes.NewReader(data))
 		if decodeErr != nil {
 			t.Fatal(decodeErr)
 		}
@@ -87,7 +76,7 @@ func TestRunPresentation_ChartPatternFallbackResolution(t *testing.T) {
 			}
 		}
 		if dark < 20 {
-			t.Errorf("%s has no visible category labels in the PNG fallback", file.Name)
+			t.Errorf("%s has no visible category labels in the PNG fallback", name)
 		}
 	}
 	if chartPNGs != 2 {
@@ -114,34 +103,9 @@ func TestRunPresentation_BlankSlideTitleSurvives(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	archive, err := zip.OpenReader(res.OutputPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = archive.Close() }()
 	for _, slideNo := range []int{1, 2, 4} {
-		path := fmt.Sprintf("ppt/slides/slide%d.xml", slideNo)
-		found := false
-		for _, file := range archive.File {
-			if file.Name != path {
-				continue
-			}
-			found = true
-			reader, openErr := file.Open()
-			if openErr != nil {
-				t.Fatal(openErr)
-			}
-			data, readErr := io.ReadAll(reader)
-			_ = reader.Close()
-			if readErr != nil {
-				t.Fatal(readErr)
-			}
-			if !strings.Contains(string(data), text) {
-				t.Errorf("%s dropped the authored blank-slide title", path)
-			}
-		}
-		if !found {
-			t.Errorf("generated deck has no %s", path)
+		if !strings.Contains(testutil.SlideXML(t, res.OutputPath, slideNo), text) {
+			t.Errorf("%s dropped the authored blank-slide title", testutil.SlidePath(slideNo))
 		}
 	}
 }

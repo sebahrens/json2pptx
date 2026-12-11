@@ -225,7 +225,7 @@ func checkInstalledSkill(dir string) skillStatus {
 		return status
 	}
 	root := filepath.Join(dir, "generate-deck")
-	body, err := os.ReadFile(filepath.Join(root, "SKILL.md")) //nolint:gosec // the skill directory the user configured
+	body, err := os.ReadFile(filepath.Join(root, "SKILL.md"))
 	if err != nil {
 		return status
 	}
@@ -320,7 +320,7 @@ func checkSkillFiles(dir string, status *skillStatus) {
 		}
 		status.FilesChecked++
 		shown := strings.TrimPrefix(f.Path, "generate-deck/")
-		installed, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(f.Path))) //nolint:gosec // a path this binary ships, under the configured skill directory
+		installed, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(f.Path)))
 		switch {
 		case err != nil:
 			status.MissingFiles = append(status.MissingFiles, shown)
@@ -411,7 +411,7 @@ func staleSkillWarning(dir string) string {
 	key := skillWarningKey(status)
 	paths := skillWarningStatePaths(dir)
 	for _, p := range paths {
-		if seen, err := os.ReadFile(p); err == nil && strings.TrimSpace(string(seen)) == key { //nolint:gosec // a state file this binary wrote
+		if seen, err := os.ReadFile(p); err == nil && strings.TrimSpace(string(seen)) == key {
 			return ""
 		}
 	}

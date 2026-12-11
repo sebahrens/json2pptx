@@ -1,10 +1,8 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -98,25 +96,6 @@ func crGenerate(t *testing.T, tpl string, input PresentationInput) JSONOutput {
 		}
 	}
 	return out
-}
-
-func crSlideXML(t *testing.T, pptxPath string) string {
-	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	rc, err := zr.Open("ppt/slides/slide1.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer rc.Close()
-	data, err := io.ReadAll(rc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
 }
 
 var (
@@ -246,7 +225,7 @@ func TestConcentricRingsMatrixAcrossTemplates(t *testing.T) {
 						t.Errorf("in-budget copy reported: %s", f.Message)
 					}
 				}
-				crAssertRings(t, crSlideXML(t, out.OutputPath), n)
+				crAssertRings(t, testutil.SlideXML(t, out.OutputPath, 1), n)
 				crAssertTextAtFloor(t, out, crTexts(n, true)...)
 			})
 		}
@@ -285,7 +264,7 @@ func TestConcentricRingsSplitLayoutsAcrossTemplates(t *testing.T) {
 						{SizePct: 50, Pattern: PatternInput{Name: "labeled-rows", Values: bullets}},
 					}},
 				}}})
-				rings := crAssertRings(t, crSlideXML(t, out.OutputPath), n)
+				rings := crAssertRings(t, testutil.SlideXML(t, out.OutputPath, 1), n)
 				// More than a token: the square keeps at least 120pt.
 				if rings[0].cx < 120*12700 {
 					t.Errorf("outer ring is %.0fpt across in a half-width segment", float64(rings[0].cx)/12700)
@@ -308,7 +287,7 @@ func TestConcentricRingsSplitLayoutsAcrossTemplates(t *testing.T) {
 				Content:   []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: &title}},
 				ShapeGrid: &sg,
 			}}})
-			crAssertRings(t, crSlideXML(t, out.OutputPath), 3)
+			crAssertRings(t, testutil.SlideXML(t, out.OutputPath, 1), 3)
 			crAssertTextAtFloor(t, out, crTexts(3, false)...)
 		})
 	}

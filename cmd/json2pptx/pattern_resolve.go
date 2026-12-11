@@ -12,6 +12,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // PatternInput is the JSON schema for pattern-based slides.
@@ -275,7 +276,7 @@ func reserveCalloutBand(ctx patterns.ExpandContext, callout *patterns.PatternCal
 	}
 	const hostRowGapPt = 8 // the shapegrid default; the pattern sets its own after expansion
 	bandPt := patterns.TakeawayRowHeightPt(ctx, calloutTakeawaySpec(callout), calloutBandWidthPt(ctx), hostRowGapPt)
-	reserve := int64((bandPt + hostRowGapPt) * 12700)
+	reserve := int64((bandPt + hostRowGapPt) * types.EMUPerPoint)
 	ctx.LayoutBounds.Height = max(ctx.LayoutBounds.Height-reserve, ctx.LayoutBounds.Height/2)
 	return ctx
 }
@@ -302,7 +303,7 @@ func calloutBandWidthPt(ctx patterns.ExpandContext) float64 {
 	if widthEMU <= 0 {
 		widthEMU = shapegrid.DefaultBounds(ctx.SlideWidth, ctx.SlideHeight).CX
 	}
-	return float64(widthEMU) / 12700
+	return float64(widthEMU) / types.EMUPerPoint
 }
 
 // buildCalloutTextContent creates a JSON text object for a callout cell.
