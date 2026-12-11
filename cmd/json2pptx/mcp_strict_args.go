@@ -22,8 +22,8 @@ import (
 // Every tool call is checked against the called tool's declared input schema
 // before its handler runs. An argument name the schema does not declare is
 // rejected with UNKNOWN_PARAMETER and a did_you_mean suggestion instead of
-// being silently ignored — e.g. plan_deck{slide_count: 8} used to plan with the
-// default budget while the agent believed it had asked for 8 slides.
+// being silently ignored — e.g. plan_deck{slide_count: 8} must not plan with
+// the default budget while the agent believes it asked for 8 slides.
 //
 // The check lives in one server-level middleware (installed by newMCPServer),
 // so it covers every registered tool — including tools added later — without

@@ -53,10 +53,8 @@ func listFilterParam(request mcp.CallToolRequest) string {
 	return strings.ToLower(strings.TrimSpace(s))
 }
 
-// The "fields parameter omitted" deprecation hint is gone: the default IS
-// compact now, so there is nothing to warn about. The server used to pay for
-// the full payload and advise afterwards — list_templates{} was 153,266 B on
-// the wire, and get_started told the agent to call it with no arguments
+// There is no "fields parameter omitted" hint: the default IS compact, so
+// list_templates{} is cheap and there is nothing to warn about
 // (go-slide-creator-dykl).
 
 // Pagination defaults for MCP list-style tools. The opaque cursor is an

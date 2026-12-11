@@ -224,9 +224,7 @@ func auditPalettePPTX(pptxPath string, opts auditOptions) (*auditReport, error) 
 
 	// Required external tools — fail early with a clear message. The check is
 	// the render package's, so it resolves libreoffice OR soffice and names
-	// whatever is actually missing: this tool used to demand a binary literally
-	// called "libreoffice" plus pdftoppm, and so was dead on every Homebrew
-	// macOS box while every other render tool worked (go-slide-creator-rdql).
+	// whatever is actually missing (go-slide-creator-rdql).
 	if available, missing := render.DependencyStatus(); !available {
 		return nil, fmt.Errorf("palette audit needs the render toolchain; missing: %s", strings.Join(missing, ", "))
 	}

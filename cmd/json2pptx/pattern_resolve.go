@@ -37,9 +37,9 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 	pat, mode := decoded.Pattern, decoded.TypeScale
 	values, overrides, cellOverrides := decoded.Values, decoded.Overrides, decoded.CellOverrides
 
-	// Size content against the rectangle it will actually render into. Author
-	// bounds used to replace only grid.Bounds after expansion, so card heights
-	// and text fit had already been chosen from the full content area.
+	// Size content against the rectangle it will actually render into: author
+	// bounds are applied before expansion so card heights and text fit are
+	// chosen from that rectangle, not the full content area.
 	expandCtx, err := patternAccentContext(ctx, p)
 	if err != nil {
 		return nil, nil, err
@@ -246,14 +246,13 @@ func patternExpansionBounds(ctx patterns.ExpandContext, pct *GridBoundsInput, re
 
 // appendCalloutRow appends the callout as the shared takeaway band
 // (patterns.TakeawayRows): a flush 3pt accent bar beside 14pt bold dk1 text,
-// no fill and no stroke by default, with 16pt of air above it. It used to be
-// a solid accent1 strip with white centred text — one of four different boxes
-// the engine drew for the same job (go-slide-creator-7b5o6).
+// no fill and no stroke by default, with 16pt of air above it, so the callout
+// is the same box as every other takeaway (go-slide-creator-7b5o6).
 // Callout cells are NOT addressable via cell_overrides (D18).
 func appendCalloutRow(grid *jsonschema.ShapeGridInput, callout *patterns.PatternCallout, ctx patterns.ExpandContext) *jsonschema.ShapeGridInput {
-	// The band spans every column of the host grid. Counting the first row's
-	// cells stopped it short wherever that row spans columns (a compose
-	// envelope, driver-tree): the bar's text wrapped early there.
+	// The band spans every column of the host grid, which inferColumnCount
+	// reads through column spans (a compose envelope, driver-tree), not from
+	// the first row's cell count.
 	numCols := inferColumnCount(grid)
 	rowGap := grid.RowGap
 	if rowGap == 0 {

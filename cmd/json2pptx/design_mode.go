@@ -743,11 +743,9 @@ func colorDistance(r1, g1, b1, r2, g2, b2 uint8) float64 {
 
 // designModeFreeSuggestion is the "re-submit with design_mode: free" hop.
 //
-// design_mode is a field of the PRESENTATION, not a tool argument: the
-// suggestion used to read {tool: generate_presentation, args_template:
-// {design_mode: "free"}}, and following it verbatim was rejected with
-// UNKNOWN_PARAMETER — while the word design_mode appeared nowhere in tools/list
-// or get_capabilities, so the only way out was to guess where it belonged
+// design_mode is a field of the PRESENTATION, not a tool argument, so the
+// suggestion names the presentation field rather than an args_template entry
+// that generate_presentation would reject with UNKNOWN_PARAMETER
 // (go-slide-creator-g0er).
 func designModeFreeSuggestion() *patterns.ToolCallSuggestion {
 	return &patterns.ToolCallSuggestion{

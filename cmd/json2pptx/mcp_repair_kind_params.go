@@ -16,10 +16,9 @@ func paramsApply(f func(*PresentationInput, int, map[string]any) appliedFix) fun
 
 // repairKinds is the single table of executable fix kinds: applyRepairFix
 // dispatches through it and repairFixKindParams (the per-kind parameter
-// catalogue) is derived from it. It used to be ~5KB of repair_slide's tool
-// description, paid on every tools/list whether or not the agent ever repaired
-// a raw slide (go-slide-creator-fa3k8); it is now served on demand by
-// get_capabilities sections:["vocabularies"] as repair_fix_kind_params.
+// catalogue) is derived from it. It is served on demand by get_capabilities
+// sections:["vocabularies"] as repair_fix_kind_params, not carried in
+// repair_slide's tool description (go-slide-creator-fa3k8).
 // TestRepairKindsMatchRegistry keeps it in step with patterns.ExecutableFixKinds.
 //
 // Filled by init: applyAutofixVisual re-enters applyRepairFix, which a

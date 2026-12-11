@@ -28,10 +28,10 @@ type patternHost struct {
 	set    func(json.RawMessage)
 }
 
-// slidePatternHosts returns every pattern a slide hosts. Asset resolution
-// used to look at the slide-level pattern only, so a relative image path in
-// a compose segment or a cell pattern reached the generator unresolved and
-// unchecked (go-slide-creator-6tgq9).
+// slidePatternHosts returns every pattern a slide hosts: the slide-level
+// pattern, compose segments and cell patterns, so a relative image path in
+// any of them is resolved and checked before the generator sees it
+// (go-slide-creator-6tgq9).
 func slidePatternHosts(slide *SlideInput, slideIdx int) []patternHost {
 	var hosts []patternHost
 	if p := slide.Pattern; p != nil {

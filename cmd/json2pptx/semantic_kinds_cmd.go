@@ -36,11 +36,9 @@ type semanticKindSummary struct {
 // runSemanticKinds implements "semantic kinds [<kind>]": the CLI counterpart
 // of list_slide_kinds (go-slide-creator-e7jxr).
 //
-// DeckSpec discovery on the CLI used to be `semantic schema` — 172 KB of JSON
-// Schema with no examples — so an agent told to author a DeckSpec filtered it
-// with a script before it could write a slide. `semantic kinds` lists every
-// kind on one line; `semantic kinds <kind>` prints that kind's fields, budgets
-// and a copy-ready example.
+// `semantic kinds` lists every kind on one line; `semantic kinds <kind>` prints
+// that kind's fields, budgets and a copy-ready example, so an agent need not
+// filter the 172 KB `semantic schema` before it can write a slide.
 func runSemanticKinds() error {
 	fs := flag.NewFlagSet("semantic kinds", flag.ContinueOnError)
 	jsonOutput := fs.Bool("json", false, "Output as JSON")
@@ -77,7 +75,7 @@ func runSemanticKinds() error {
 		}
 	}
 	// The template is checked whether or not a kind is named: an unknown
-	// --template beside the bare catalogue used to be ignored.
+	// --template beside the bare catalogue is an error, not ignored.
 	if *templateName != "" {
 		args["template"] = *templateName
 	}
@@ -152,8 +150,7 @@ func oneLineSummary(summary string) string {
 
 // cutSummaryAtWord shortens s to at most limit characters, ellipsis included, ending
 // on a whole word: never inside one, never inside a parenthesis it would leave
-// open, and never on a dangling article or conjunction. The cut used to fall
-// wherever the limit did ("…and a sou…", go-slide-creator-0ae6a).
+// open, and never on a dangling article or conjunction (go-slide-creator-0ae6a).
 func cutSummaryAtWord(s string, limit int) string {
 	r := []rune(s)
 	if len(r) <= limit {

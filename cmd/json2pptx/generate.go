@@ -138,8 +138,8 @@ func runGenerate() error {
 	}
 	deck, runErr := runJSONModeDeck(jsonModeRun{JSONPath: *jsonInput, JSONOutputPath: resolvedJSONOutput, TemplatesDir: effTemplatesDir, OutputDir: effOutputDir, ConfigPath: *configPath, Verbose: *verbose, ChartPNG: *chartPNG, TemplateOverride: *templateName, StrictFit: *strictFit, Partial: *partial, OutputValidation: *outputValidation, DesignModeOverride: *designMode, StrictUnknownKeys: *strictUnknownKeys, Options: generationOptions{FitReport: *fitReport, VerboseFit: *verboseFit, PlaceholderPolicy: *placeholderPolicy, BaseDir: *baseDir}})
 	if runErr != nil && resolvedJSONOutput == "" {
-		// Without a report destination the failure used to be a stderr line
-		// only; the result shape is the same on stdout either way.
+		// Without a report destination the failure result goes to stdout in the
+		// same shape as with one.
 		var findings []patterns.FitFinding
 		var refusal *StrictFitRefusal
 		if errors.As(runErr, &refusal) {

@@ -10,16 +10,11 @@ import (
 // get_started for the default "deckspec" tool profile (go-slide-creator-7bdn6,
 // go-slide-creator-mvdt5).
 //
-// The default profile lists twelve tools and no raw-JSON path, yet get_started
-// answered with the workflow written for the full catalogue: a raw_sequence of
-// tools the agent could not see, three mentions of make_deck, and pointers to
-// SKILL.md, QUALITY.md and WORKFLOW.md that an MCP-only agent does not have.
-// It was also 12 KB of the ~95 KB an agent read before authoring anything.
-//
-// This is the same workflow written for that profile: every step names a
-// listed tool, the rules a file used to carry are stated in the step that
-// needs them, and the tools the profile hides are named once, in
-// hidden_tools, as callable but unlisted.
+// The default profile lists twelve tools and no raw-JSON path, so its workflow
+// names no tool the agent cannot see and no file an MCP-only agent does not
+// have (SKILL.md, QUALITY.md, WORKFLOW.md): every step names a listed tool,
+// states the rules it needs, and the tools the profile hides are named once,
+// in hidden_tools, as callable but unlisted.
 
 // hiddenToolsNote marks tool names a response mentions that tools/list does
 // not carry in the active profile.
@@ -78,7 +73,7 @@ func hiddenToolsIn(text string) *hiddenToolsNote {
 }
 
 // deckSpecThumbnailRubric is the per-slide check an agent applies to each
-// rendered image; it used to be a pointer to WORKFLOW.md.
+// rendered image, stated inline because an MCP-only agent has no WORKFLOW.md.
 const deckSpecThumbnailRubric = "action title of at most two lines, body proves the title, readable text, aligned edges, no orphans, balanced whitespace, meaningful accents, chart units and a source"
 
 // deckSpecReviewStep is the closing step of every DeckSpec sequence.

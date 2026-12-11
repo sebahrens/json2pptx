@@ -85,9 +85,8 @@ func collapseFixlessContrastRecords(in []patterns.FitFinding) []patterns.FitFind
 // forecast (same slide, same from/to/background colours).
 //
 // The DeckSpec render surfaces report the forecast, so that validate and
-// render say the same thing about the same deck; a swap the forecast missed
-// used to be reported by neither — generation recoloured the text and the
-// result said nothing (go-slide-creator-sw78d). A predicted swap is not
+// render say the same thing about the same deck, and a swap the forecast
+// missed is still reported (go-slide-creator-sw78d). A predicted swap is not
 // repeated: the forecast already names it, at the same path.
 func unpredictedContrastSwapFindings(swaps []patterns.FitFinding, predicted []patterns.FitFinding) []patterns.FitFinding {
 	if len(swaps) == 0 {

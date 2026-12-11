@@ -261,8 +261,8 @@ func runJSONDryRunWithOptions(jsonPath, templateOverride, templatesDir, configPa
 	resolveInputNamedSettingsForDir(cfg.Templates.Dir, &input)
 
 	// Expand a structure block into the flat slide list, exactly as the render
-	// does: a dry run used to read a structure deck's empty slides[] as "no
-	// slides", and a deck carrying both as valid (go-slide-creator-9k5fh).
+	// does, so a structure deck's empty slides[] is not read as "no slides" and
+	// a deck carrying both is refused (go-slide-creator-9k5fh).
 	if structDiags := applyStructureExpansion(&input); len(structDiags) > 0 {
 		output.Valid = false
 		output.Diagnostics = append(output.Diagnostics, structDiags...)
@@ -530,10 +530,9 @@ func slideHasChartSoWhat(s SlideInput) bool {
 // diagram_value is a chart-shaped diagram type, or when the slide's pattern is
 // marked DataVisual in its own taxonomy.
 //
-// The pattern half used to be the name prefix "matrix-", which meant the nudge
-// landed on exactly one pattern and never on chart-insights-split — the pattern
-// that literally embeds a chart — nor on waterfall-bridge or
-// horizontal-bar-with-callouts, which are charts drawn as shape grids
+// The pattern half is the taxonomy flag, not a name prefix: it covers
+// chart-insights-split (embeds a chart), waterfall-bridge and
+// horizontal-bar-with-callouts (charts drawn as shape grids)
 // (go-slide-creator-g2cy).
 func slideRequiresTakeaway(s SlideInput) bool {
 	for _, item := range s.Content {

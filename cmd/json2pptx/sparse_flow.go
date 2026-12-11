@@ -11,9 +11,7 @@ import (
 // Sparse single-row flow guard (J2P-FLOW-002).
 //
 // process-flow and the single-row "dots" style of timeline-horizontal expand
-// to one horizontal row sized to its text (go-slide-creator-xb06p made
-// process-flow steps content-sized; they used to stretch over the content
-// area, which is what this guard was written against). When that row carries
+// to one horizontal row sized to its text (go-slide-creator-xb06p). When that row carries
 // only short labels (no descriptions / bodies) and is the slide's only
 // content, the slide is a short band of a few words over an empty page. This
 // guard flags that case at preflight so an agent can swap to a denser layout

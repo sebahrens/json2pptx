@@ -142,13 +142,9 @@ status is "visually_reviewed_current_revision" only when every slide is approved
 	)
 }
 
-// visualReviewSlideItemSchema types one entry of the slides array. The
-// parameter used to be an untyped array with a prose example, so an agent that
-// read the schema and sent [{index, verdict}] for every slide was rejected with
-// "slide 0 is missing role or pixel hash" — naming a field that appears in no
-// schema, in SKILL.md or in get_started, and not naming the one it actually
-// needed. Two failed round-trips to discover a required field
-// (go-slide-creator-g2mc).
+// visualReviewSlideItemSchema types one entry of the slides array, so the
+// schema itself names every required field (index, role, pixel hash) and an
+// agent does not discover them through rejections (go-slide-creator-g2mc).
 func visualReviewSlideItemSchema() map[string]any {
 	return map[string]any{
 		"type": "object",
@@ -296,10 +292,10 @@ type submitVisualReviewOutput struct {
 // (coverage, staleness, malformed slide entry) as opposed to an I/O failure.
 var errVisualReviewRejected = errors.New("visual review rejected")
 
-// visualReviewRejection is a rejection that names the argument at fault. Every
-// rejection used to be reported at path "slides", so a stale pptx_revision
-// read as a slides problem and the agent re-sent the same stale hash
-// (go-slide-creator-6p9mm). Details carries expected_revision /
+// visualReviewRejection is a rejection that names the argument at fault (a
+// stale pptx_revision is reported at pptx_revision, not at "slides"), so the
+// agent does not re-send the same stale hash (go-slide-creator-6p9mm).
+// Details carries expected_revision /
 // missing_slide_indices so the retry needs no second probe.
 type visualReviewRejection struct {
 	Path    string

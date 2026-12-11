@@ -13,18 +13,10 @@ import (
 
 // Pattern input diagnostics (go-slide-creator-20jm).
 //
-// expandPattern used to report every pattern failure as one string, and both
-// callers turned that string into one finding: generate as
-// INPUT.INVALID_SLIDE("invalid slide specification: slide 1: pattern: pattern
-// \"process-flow\": invalid values: json: cannot unmarshal string into Go
-// struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep"),
-// validate as GRID.PATTERN_ERROR with the path /slides/0/pattern. An agent got
-// Go type names, no per-field path, and nothing to act on — and when several
-// fields were wrong it got them newline-joined inside a single message.
-//
-// patternInputError carries the per-field findings instead, so both surfaces
-// report one finding per problem, each addressed at /slides/i/pattern/values/…
-// with a fix and a next_tool_call.
+// A pattern failure is not one string (Go type names, no per-field path, all
+// fields newline-joined): patternInputError carries per-field findings, so both
+// surfaces report one finding per problem, each addressed at
+// /slides/i/pattern/values/… with a fix and a next_tool_call.
 
 // patternInputError is a pattern-input failure decomposed into per-field
 // findings. Its Unwrap() []error makes it transparent to
@@ -204,10 +196,9 @@ func unknownPatternInputError(reg *patterns.Registry, name string) error {
 // ---------------------------------------------------------------------------
 
 // slidePatternError records which slide and which field a pattern failure came
-// from. The generate path used to encode that in the message
-// ("slide 3: pattern: …") and the MCP handler could only pass the whole string
-// through as one INVALID_SLIDE finding; carrying the index lets the handler
-// address each finding at /slides/3/pattern/values/… instead.
+// from. Carrying the index (not encoding it in the message as "slide 3:
+// pattern: …") lets the MCP handler address each finding at
+// /slides/3/pattern/values/….
 type slidePatternError struct {
 	slideIdx int
 	// field is the JSON key the failure belongs to ("pattern", "compose",

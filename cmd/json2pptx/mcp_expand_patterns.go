@@ -15,10 +15,8 @@ import (
 // patternExpansionResult is the per-pattern result emitted by expand_pattern
 // (single) and by each element of expand_patterns (batch).
 //
-// It is the named version of the anonymous struct previously inlined in
-// handleExpandPattern; centralising the type lets the batch handler reuse the
-// same expansion + analysis pipeline without paying a per-pattern template
-// reload.
+// One named type lets the batch handler reuse the single handler's expansion +
+// analysis pipeline without paying a per-pattern template reload.
 type patternExpansionResult struct {
 	Pattern           string                     `json:"pattern"`
 	Version           int                        `json:"version"`
@@ -34,9 +32,9 @@ type patternExpansionResult struct {
 	// Warnings are the pattern's own PostExpandWarnings — the structured
 	// "<CODE>: message" lines a pattern emits about the content it was just
 	// given (BODY_TOO_LONG on a bio over budget, CHART_PLACEHOLDER_EMPTY on a
-	// chart panel with no chart). They used to be discarded here, so the tool
-	// that exists to show what a pattern does with your values was silent about
-	// the pattern's own objection to them (go-slide-creator-wn4v).
+	// chart panel with no chart). The tool that shows what a pattern does with
+	// your values must also show the pattern's own objection to them
+	// (go-slide-creator-wn4v).
 	Warnings []string `json:"warnings,omitempty"`
 }
 

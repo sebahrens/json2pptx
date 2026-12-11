@@ -123,7 +123,6 @@ func resolveURLs(slides []SlideInput, resolver urlResolver) []diagnostics.Diagno
 
 // resolveGridURLs resolves the image / icon URLs of grid's cells and,
 // recursively, of every nested cell grid under the JSON pointer prefix.
-// Nested grids used to be skipped, leaving their URLs unfetched.
 func resolveGridURLs(grid *ShapeGridInput, prefix string, slideIdx int, resolver urlResolver) []diagnostics.Diagnostic {
 	var findings []diagnostics.Diagnostic
 	for j := range grid.Rows {

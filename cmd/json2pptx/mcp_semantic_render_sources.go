@@ -173,9 +173,9 @@ func storedByoTemplatePath(src specSource, argTemplate, rawTemplatePath, metaTem
 
 // withServerSVGConfig fills the SVG knobs from the server's effective config
 // (defaults + config file + SVG_* env overrides), the same values
-// generate_presentation hands the generator. render_deck_spec used to build a
-// fresh config.DefaultConfig() and silently ignored an operator's PNG / EMF
-// strategy, scale, compatibility mode and PNG width (go-slide-creator-b7qqg.11).
+// generate_presentation hands the generator, so an operator's PNG / EMF
+// strategy, scale, compatibility mode and PNG width apply to render_deck_spec
+// too (go-slide-creator-b7qqg.11).
 func (mc *mcpConfig) withServerSVGConfig(opts RenderOptions) RenderOptions {
 	opts.SVGStrategy = string(mc.cfg.SVG.Strategy)
 	opts.SVGScale = mc.cfg.SVG.Scale

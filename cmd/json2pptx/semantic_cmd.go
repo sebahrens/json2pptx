@@ -867,9 +867,9 @@ func writeAuthoringSidecar(res *semanticRenderResult, spec *semantic.DeckSpec, s
 // assignedSlideRefs is the table of contents of a spec rendered from the
 // command line, with the ids MCP render_deck_spec gives the same spec on its
 // first store: an authored id is kept and every other authored slide takes
-// the next free s<N> (withSlideIDs from a fresh counter). The CLI used to
-// assign none, so render-slide --slide-id and render-thumbnails --slides only
-// worked for a deck whose author had written ids (go-slide-creator-cmwmg).
+// the next free s<N> (withSlideIDs from a fresh counter), so render-slide
+// --slide-id and render-thumbnails --slides work for a deck whose author wrote
+// no ids (go-slide-creator-cmwmg).
 // The spec file itself is not rewritten; the ids are recorded in the sidecar.
 func assignedSlideRefs(specPath string, source []byte) []slideRef {
 	canonical, name := canonicalSpec(specPath, source)
@@ -951,12 +951,9 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 	}
 	fit = append(fit, rr.StrictFitFindings...)
 	fit = append(fit, rr.GridVisualFindings...)
-	// The render path used to report only what generation happened to emit, so
-	// the recommended new-deck path was the blindest tool in the server: a deck
-	// whose titles all wrap and whose bullets run to 100 words came back with
-	// diagnostics=null and score 100, while validate_input on the SAME compiled
-	// deck reported eight findings. Run the shared collectors here too
-	// (go-slide-creator-05wn).
+	// The render path reports what validate_input reports for the SAME compiled
+	// deck, not only what generation happened to emit, so run the shared
+	// collectors here too (go-slide-creator-05wn).
 	fit = append(fit, collectFitFindings(input, rr.TemplateLayouts, rr.SlideWidth, rr.SlideHeight, &rr.TemplateTheme)...)
 	// A colour swap generation made that the forecast above did not name is
 	// reported as contrast_autofixed, at the path a forecast would have used.
@@ -1123,8 +1120,8 @@ func semanticDiagFromFit(sm *semantic.SourceMap, f patterns.FitFinding) semantic
 	}
 	// One severity model (go-slide-creator-x9rhq): a finding the quality gate
 	// blocks on is an error, and everything else from the fit pass is an
-	// advisory. A blocking BODY_TOO_LONG used to read "warning" here and "info"
-	// in validate_deck_spec.
+	// advisory, so a blocking BODY_TOO_LONG reads the same here and in
+	// validate_deck_spec.
 	d.Severity, d.Blocking = fitFindingSeverity(f)
 	if mapped.SlideIndex >= 0 {
 		idx := mapped.SlideIndex

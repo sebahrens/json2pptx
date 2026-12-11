@@ -18,12 +18,11 @@ import (
 // Semantic generation refusals (go-slide-creator-b7qqg.4).
 //
 // When the generator refuses a compiled DeckSpec (text below its readable
-// floor, or source it would lose), render_deck_spec used to hand back only the
-// error string, whose locator was a generated shape id such as
-// /slides/0/rendered_shapes/200/paragraphs/1. Nothing in it names the DeckSpec
-// field to edit. semanticRefusalDiagnostic keeps the refusal's code, severity
-// and measurement, traces it back to the authored field, and supplies a patch
-// the agent can run.
+// floor, or source it would lose), its locator is a generated shape id such as
+// /slides/0/rendered_shapes/200/paragraphs/1, which names no DeckSpec field.
+// semanticRefusalDiagnostic keeps the refusal's code, severity and
+// measurement, traces it back to the authored field, and supplies a patch the
+// agent can run.
 
 // semanticRefusalDiagnostic converts a generation refusal carried by err into
 // a semantic diagnostic, or returns nil when err is not a refusal.

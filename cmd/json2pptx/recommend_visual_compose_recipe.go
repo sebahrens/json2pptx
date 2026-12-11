@@ -12,9 +12,8 @@ import (
 
 // Compose recipes (go-slide-creator-okg00).
 //
-// A compose candidate used to carry only placement.composable_with, so the
-// top-ranked composition was harder to act on than a lower-ranked chart with
-// a runnable recipe. attachComposeRecipe turns a candidate's Composition —
+// A compose candidate must be as actionable as a chart with a runnable recipe,
+// not only placement.composable_with. attachComposeRecipe turns a candidate's Composition —
 // the single region representation shared by pattern pairs, heterogeneous
 // chart / KPI / diagram compositions and shortlist round-trips — into:
 //
