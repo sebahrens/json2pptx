@@ -607,6 +607,7 @@ func swapInfeasiblePatterns(reg *patterns.Registry, tc *generator.TemplateSuppor
 // constraints.
 func annotatePlanTemplateSupport(tc *generator.TemplateSupportContext, slides []Slide) {
 	for i := range slides {
+		pinSkeletonLayout(tc, &slides[i])
 		if slides[i].RecommendedPattern == "" {
 			// Structural title/closing slide: vet the layout it needs instead.
 			slides[i].TemplateSupport = tc.Support(patterns.VisualCategoryPlaceholder, slides[i].Layout, nil)
@@ -616,6 +617,34 @@ func annotatePlanTemplateSupport(tc *generator.TemplateSupportContext, slides []
 		for j := range slides[i].Alternatives {
 			slides[i].Alternatives[j].TemplateSupport = tc.Support(patterns.VisualCategoryPattern, slides[i].Alternatives[j].PatternName, nil)
 		}
+	}
+}
+
+// pinSkeletonLayout makes the slide's layout_id addressable on the planned
+// template: a canonical alias the template lacks becomes the concrete layout
+// it repurposes, or is dropped from the skeleton when there is none, so the
+// skeleton validates on the template it was planned for (go-slide-creator-y29r8).
+func pinSkeletonLayout(tc *generator.TemplateSupportContext, s *Slide) {
+	if s.Layout == "" || len(s.Skeleton) == 0 {
+		return
+	}
+	id, ok := tc.ResolveLayoutAlias(s.Layout)
+	if ok && id == s.Layout {
+		return
+	}
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(s.Skeleton, &m); err != nil {
+		return
+	}
+	if ok {
+		s.Layout = id
+		lid, _ := json.Marshal(id)
+		m["layout_id"] = lid
+	} else {
+		delete(m, "layout_id")
+	}
+	if out, err := json.Marshal(m); err == nil {
+		s.Skeleton = out
 	}
 }
 
