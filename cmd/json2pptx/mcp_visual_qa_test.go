@@ -232,7 +232,7 @@ func TestBuildVisualQAImagesExposesPartialCoverage(t *testing.T) {
 // truth-labeled and carries no visual_qa block — the opt-in must be invisible
 // to callers that don't request it.
 func TestVisualQA_DisabledByDefault(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
 		"presentation":    mustParseJSON(trivialDeckJSON()),
@@ -279,7 +279,7 @@ func TestVisualQA_EnabledWithRenderTools(t *testing.T) {
 
 func assertVisualQAEnabledReportsRequirementsAndMode(t *testing.T) {
 	t.Helper()
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
 		"presentation":    mustParseJSON(trivialDeckJSON()),
@@ -419,7 +419,7 @@ func TestVisualQA_AuditPaletteRequested(t *testing.T) {
 		t.Skip("real palette-audit render integration")
 	}
 	testutil.RequireRenderTools(t)
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
 		"presentation":    mustParseJSON(trivialDeckJSON()),
@@ -448,7 +448,7 @@ func TestVisualQA_AuditPaletteRequested(t *testing.T) {
 // TestMakeDeck_VisualQADefault asserts make_deck inherits the deterministic
 // default truth-label and emits no visual_qa block unless requested.
 func TestMakeDeck_VisualQADefault(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleMakeDeck(context.Background(), makeRequest(map[string]any{
 		"outline":         "Quarterly business review",
