@@ -597,10 +597,7 @@ func TestNumberedStepStrip_Chevron_ShrinksToTheReadableFloor(t *testing.T) {
 		{Label: "Internationalisation"}, {Label: "Standardisation"}, {Label: "Commercialisation"},
 		{Label: "Operationalisation"}, {Label: "Professionalisation"}, {Label: "Decommissioning"},
 	}}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 	adj, size := chevronLabelSizes(t, grid)
 	if adj != chevronMinAdj {
 		t.Errorf("adj=%d, want the shallowest notch %d before shrinking type", adj, chevronMinAdj)
