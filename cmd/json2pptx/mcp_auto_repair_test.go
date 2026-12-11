@@ -53,7 +53,7 @@ func autoRepairDeck(n int) string {
 // BODY_TOO_LONG findings into gate-passing state and returns a trace whose
 // score is monotonically improving.
 func TestAutoRepair_ConvergesWithinMaxPasses(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deckJSON := autoRepairDeck(3)
 
@@ -143,7 +143,7 @@ func TestAutoRepair_ConvergesWithinMaxPasses(t *testing.T) {
 }
 
 func TestAutoRepair_RepairsSubstantiveReviewFindings(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(autoRepairDeck(1)),
 		"gate": map[string]any{
@@ -177,7 +177,7 @@ func TestAutoRepair_RepairsSubstantiveReviewFindings(t *testing.T) {
 }
 
 func TestAutoRepair_DoesNotConvergeWithUnrepairedSubstantiveReview(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(autoRepairDeck(1)),
 		"gate": map[string]any{
@@ -259,7 +259,7 @@ func TestAutoRepairAndScoreDeckShareSubstantiveReviewBlocker(t *testing.T) {
 // reflects the applied repairs, and that it round-trips back through
 // validate_input without a caller having to reconstruct state from the trace.
 func TestAutoRepair_ReturnsFinalPresentation(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deckJSON := autoRepairDeck(3)
 
@@ -342,7 +342,7 @@ func TestAutoRepair_ReturnsFinalPresentation(t *testing.T) {
 // even when the deck passes the gate on pass 1 with no repairs applied — the
 // acceptance criterion explicitly covers zero-repair runs.
 func TestAutoRepair_FinalPresentationOnZeroRepairRun(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := map[string]any{
 		"template": "midnight-blue",
@@ -396,7 +396,7 @@ func TestAutoRepair_FinalPresentationOnZeroRepairRun(t *testing.T) {
 // returns gate_passed=false, and records every pass in the trace with
 // explanatory gate_reasons.
 func TestAutoRepair_GateNotMetExhaustsPasses(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	// Set min_score=100 so even a perfectly clean deck would fail (unless we
 	// also force require_takeaway_on_charts=false to make all chart-related
@@ -503,7 +503,7 @@ func TestFacadeOutputSchemasAdvertisePublishability(t *testing.T) {
 // deterministic gate failure with max_passes=1 (one scoring pass, no repair) on a
 // deck that starts below the score threshold.
 func TestAutoRepair_GateFailedFacadeSuccessNotPublishable(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	// Three BODY_TOO_LONG findings are substantive review defects. With
 	// max_passes=1 the loop can propose repairs but cannot apply them, so the
@@ -577,7 +577,7 @@ func TestAutoRepair_GateFailedFacadeSuccessNotPublishable(t *testing.T) {
 // TestAutoRepair_CleanDeterministicRunStillNeedsVisualReview asserts that a
 // structural/deterministic pass cannot stand in for pixel review.
 func TestAutoRepair_CleanDeterministicRunStillNeedsVisualReview(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := map[string]any{
 		"template": "midnight-blue",
@@ -645,7 +645,7 @@ func TestAutoRepair_CleanDeterministicRunStillNeedsVisualReview(t *testing.T) {
 // TestAutoRepair_TraceShapeStable asserts the response carries every required
 // field even on trivial decks so MCP clients can rely on the schema.
 func TestAutoRepair_TraceShapeStable(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	// A single trivially clean slide — no findings, gate passes on pass 1.
 	deck := map[string]any{
