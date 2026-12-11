@@ -36,7 +36,7 @@ func TestGetStartedBriefToolsAreCore(t *testing.T) {
 // get_started's own description at auto_repair / make_deck / read_presentation).
 func TestCoreToolDescriptionsNameOnlyCoreTools(t *testing.T) {
 	withToolProfile(t, toolProfileCore)
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileCore)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileCore)
 	_, advertised := listToolsOverWire(t, s)
 
 	hidden := hiddenToolNames(t)
@@ -64,7 +64,7 @@ func TestCoreToolDescriptionsNameOnlyCoreTools(t *testing.T) {
 // (get_data_format_hints) rather than a shorter name contained in it.
 func hiddenToolNames(t *testing.T) []string {
 	t.Helper()
-	all := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll)
+	all := newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll)
 	_, tools := listToolsOverWire(t, all)
 	core := coreToolSet()
 	var hidden []string
