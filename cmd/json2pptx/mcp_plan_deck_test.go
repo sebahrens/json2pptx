@@ -320,7 +320,7 @@ func TestBuildDeckPlan_SkeletonParsesAsSlideInput(t *testing.T) {
 // (go-slide-creator-kndv): the brief's numbers must surface in the response
 // JSON — in a non-title content_seed / facts entry or in unplaced_facts.
 func TestMCPPlanDeck_CarriesBriefFacts(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	plan := callPlanDeck(t, mc, map[string]any{"brief": "+23% revenue, churn 4%", "slide_budget": 6.0})
 	var body strings.Builder
 	for _, s := range plan.Slides[1:] {
