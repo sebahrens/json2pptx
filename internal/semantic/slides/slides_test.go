@@ -669,9 +669,4 @@ func TestHelpers(t *testing.T) {
 	if got := firstNonEmpty("", "  "); got != "" {
 		t.Errorf("firstNonEmpty all empty = %q, want empty", got)
 	}
-
-	keys := sortedKeys(map[string]any{"c": 1, "a": 1, "b": 1})
-	if !reflect.DeepEqual(keys, []string{"a", "b", "c"}) {
-		t.Errorf("sortedKeys = %v, want [a b c]", keys)
-	}
 }

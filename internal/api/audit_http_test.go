@@ -167,7 +167,7 @@ func TestHTTPAuditTrialValidationTransport(t *testing.T) {
 		t.Fatal("trial validator must respect shared semaphore")
 	}
 	<-sem
-	w = postSemantic(t, SemanticValidateHandler(), "/api/v1/semantic/validate?template=modern", "application/json", validDeckSpecJSON)
+	w = postSemantic(t, semanticValidateHandler(nil, nil), "/api/v1/semantic/validate?template=modern", "application/json", validDeckSpecJSON)
 	if w.Code != 400 {
 		t.Fatal("schema-only handler must not silently ignore template")
 	}

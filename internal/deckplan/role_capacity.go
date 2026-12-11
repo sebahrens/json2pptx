@@ -2,6 +2,7 @@ package deckplan
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -68,7 +69,7 @@ func roleFamilyCapacity(reg *patterns.Registry, role string) int {
 	for _, pat := range reg.List() {
 		tax := pat.Taxonomy()
 		for _, want := range taxRoles {
-			if containsStr(tax.NarrativeRole, want) {
+			if slices.Contains(tax.NarrativeRole, want) {
 				families[patternFamily(pat.Name())] = true
 				break
 			}

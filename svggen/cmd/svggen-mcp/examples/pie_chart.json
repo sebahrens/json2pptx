@@ -1,0 +1,27 @@
+{
+  "description": "Pie chart: parallel 'categories' (slice labels; 'labels' is an alias) and 'values' arrays. There is no 'slices' field.",
+  "minimal": {
+    "categories": [
+      "A",
+      "B"
+    ],
+    "values": [
+      60,
+      40
+    ]
+  },
+  "realistic": {
+    "categories": [
+      "Product A",
+      "Product B",
+      "Product C",
+      "Other"
+    ],
+    "values": [
+      40,
+      30,
+      20,
+      10
+    ]
+  }
+}

@@ -49,9 +49,7 @@ func CompileStat(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return nil, nil, fmt.Errorf("marshal stat-hero values: %w", err)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "stat-hero", Values: encoded}
+	slide, links := patternSlide(in, "stat-hero", encoded)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + ".pattern.values.value",
 		SemanticPath: in.semSlide() + "." + statValueField(in.Body),
@@ -85,15 +83,7 @@ func compileStatFallback(in Input, v statHeroValues) (*deckinput.SlideInput, []S
 	// source to the slide's own attribution band, and a bullet as well printed it
 	// twice (the double-print go-slide-creator-xg48 fixed for chart_insight).
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
-	links := titleLink(slide, in)
-	idx := appendContent(slide, bulletsContent("body", bullets))
-	links = append(links, SourceLink{
-		RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
-		SemanticPath: in.semSlide() + "." + statValueField(in.Body),
-	})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return bulletFallback(in, statValueField(in.Body), bullets)
 }
 
 // statValues resolves a stat payload into the pattern's fields. The label falls
@@ -192,13 +182,4 @@ func StatPattern(body map[string]any) string {
 		return "stat-hero"
 	}
 	return ""
-}
-
-// UsableStatValue reports whether the payload carries a number to show, so
-// validation fails fast on a stat slide with nothing on it.
-func UsableStatValue(body map[string]any) int {
-	if statValues(body).Value == "" {
-		return 0
-	}
-	return 1
 }

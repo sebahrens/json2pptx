@@ -114,12 +114,6 @@ func WaivableFindingCodes() []string {
 	return append([]string(nil), waivableFindingCodes...)
 }
 
-// IsWaivableFindingCode reports whether meta.waivers may name code.
-func IsWaivableFindingCode(code string) bool {
-	_, ok := CanonicalWaivableCode(code)
-	return ok
-}
-
 // CanonicalWaivableCode returns the finding code a waiver names, in the
 // spelling findings carry. Codes are matched without regard to case: the
 // catalogue mixes TITLE_NOT_ACTION with takeaway_missing, and a waiver should

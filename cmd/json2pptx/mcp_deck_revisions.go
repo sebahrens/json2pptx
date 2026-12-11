@@ -2,8 +2,12 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
+	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -673,9 +677,29 @@ func (s *deckState) renderedOn(template string) *deckState {
 
 func (h *deckHandle) templateIdentity() string {
 	if h.TemplatePath != "" {
-		return h.TemplatePath
+		return byoTemplateIdentity(h.TemplatePath)
 	}
 	return h.Template
+}
+
+// byoTemplateIdentity is a bring-your-own template's identity in a deck's
+// change tracking: its path plus a digest of its bytes, so a file rebuilt at
+// the same path reads as a different template and every slide as restyled
+// (go-slide-creator-g6jmm). An unreadable file keeps the bare path.
+func byoTemplateIdentity(path string) string {
+	if path == "" {
+		return ""
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return path
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return path
+	}
+	return path + "#" + hex.EncodeToString(h.Sum(nil))[:12]
 }
 
 // revision returns a kept revision by number.

@@ -2,6 +2,7 @@ package layout
 
 import (
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -118,7 +119,7 @@ func CanonicalNames() []string {
 // tag-based matching against the available template layouts.
 //
 // Resolution order:
-//  1. Pass through concrete slideLayoutN IDs.
+//  1. Pass through concrete slideLayoutN IDs, then resolve metadata aliases.
 //  2. Normalize portable aliases, then prefer native hosts by canonical tags.
 //     Image-side roles may use a native two-column host.
 //  3. Pass through explicit generated IDs, except agenda requires a real host.
@@ -131,6 +132,11 @@ func ResolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata) (stri
 	// Passthrough: slideLayoutN IDs are already concrete
 	if strings.HasPrefix(name, "slideLayout") {
 		return name, true
+	}
+
+	// A metadata alias (layout_hints.<layout>.aliases) addresses its layout.
+	if id, ok := resolveHintAlias(name, layouts); ok {
+		return id, true
 	}
 
 	normalized := strings.ToLower(strings.TrimSpace(name))
@@ -148,13 +154,13 @@ func ResolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata) (stri
 
 	// Check canonical names first — prefer native template layouts over generated ones
 	if rule, ok := canonicalNames[normalized]; ok {
-		if id, found := findBestMatch(layouts, rule); found {
+		if id, found := findBestMatch(layouts, rule, normalized); found {
 			return id, true
 		}
 	}
 
 	if normalized == "image-left" || normalized == "image-right" {
-		if id, ok := findBestMatch(layouts, canonicalNames["two-column"]); ok {
+		if id, ok := findBestMatch(layouts, canonicalNames["two-column"], "two-column"); ok {
 			return id, true
 		}
 	}
@@ -162,6 +168,11 @@ func ResolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata) (stri
 	// Passthrough: generated layout IDs (content-2-50-50, grid-2x2, etc.)
 	if IsGeneratedLayout(name) && normalized != "agenda" {
 		return name, true
+	}
+
+	// three-column / four-column / five-column resolve to a native N-pane layout.
+	if id, ok := NativeColumnLayout(aliasName, layouts); ok {
+		return id, true
 	}
 
 	// Fall back to layout aliases (2-col → content-2-50-50, etc.)
@@ -179,7 +190,88 @@ func ResolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata) (stri
 		return name, false
 	}
 
+	// Last: the layout's display name (<p:cSld name>), when it is unique.
+	if id, candidates := ResolveLayoutDisplayName(name, layouts); id != "" && len(candidates) == 0 {
+		return id, true
+	}
+
 	return name, false
+}
+
+// normalizeLayoutName folds case and collapses runs of whitespace (real
+// templates ship names with trailing spaces such as "Four Content Matrix ").
+func normalizeLayoutName(name string) string {
+	return strings.ToLower(strings.Join(strings.Fields(name), " "))
+}
+
+// ResolveLayoutDisplayName matches name against layout display names, ignoring
+// case and surrounding or repeated whitespace. A unique match returns its ID
+// with no candidates. A name shared by several layouts (multi-master templates
+// repeat most names) returns an empty ID and the sorted candidate IDs, so the
+// caller can report the ambiguity; no match returns empty values.
+func ResolveLayoutDisplayName(name string, layouts []types.LayoutMetadata) (string, []string) {
+	want := normalizeLayoutName(name)
+	if want == "" {
+		return "", nil
+	}
+	var ids []string
+	for _, l := range layouts {
+		if normalizeLayoutName(l.Name) == want {
+			ids = append(ids, l.ID)
+		}
+	}
+	switch len(ids) {
+	case 0:
+		return "", nil
+	case 1:
+		return ids[0], nil
+	}
+	sortLayoutIDs(ids)
+	return "", ids
+}
+
+// FormatLayoutNames renders "Name (id)" pairs ordered by layout number so an
+// unknown layout_id message shows authors the display names they can use.
+func FormatLayoutNames(layouts []types.LayoutMetadata) string {
+	sorted := append([]types.LayoutMetadata(nil), layouts...)
+	sort.SliceStable(sorted, func(i, j int) bool { return layoutNumberLess(sorted[i].ID, sorted[j].ID) })
+	parts := make([]string, 0, len(sorted))
+	for _, l := range sorted {
+		parts = append(parts, strings.TrimSpace(l.Name)+" ("+l.ID+")")
+	}
+	return "[" + strings.Join(parts, ", ") + "]"
+}
+
+// layoutNumber returns N of a slideLayoutN ID, or -1 for any other ID.
+func layoutNumber(id string) int {
+	rest, ok := strings.CutPrefix(id, "slideLayout")
+	if !ok {
+		return -1
+	}
+	n, err := strconv.Atoi(rest)
+	if err != nil {
+		return -1
+	}
+	return n
+}
+
+// layoutNumberLess orders slideLayoutN numerically (slideLayout2 before
+// slideLayout10) and every other ID after them, by string.
+func layoutNumberLess(a, b string) bool {
+	na, nb := layoutNumber(a), layoutNumber(b)
+	switch {
+	case na >= 0 && nb >= 0:
+		return na < nb
+	case na >= 0:
+		return true
+	case nb >= 0:
+		return false
+	}
+	return a < b
+}
+
+func sortLayoutIDs(ids []string) {
+	sort.SliceStable(ids, func(i, j int) bool { return layoutNumberLess(ids[i], ids[j]) })
 }
 
 // ResolveAllCanonicalLayouts resolves every canonical layout name against the
@@ -200,12 +292,55 @@ func ResolveAllCanonicalLayouts(layouts []types.LayoutMetadata) map[string]strin
 	return result
 }
 
+// resolveHintAlias returns the layout whose metadata declares name as an alias
+// (case and surrounding whitespace ignored). Metadata validation rejects
+// duplicate aliases; the lowest layout number wins if one slips through.
+func resolveHintAlias(name string, layouts []types.LayoutMetadata) (string, bool) {
+	want := strings.ToLower(strings.TrimSpace(name))
+	if want == "" {
+		return "", false
+	}
+	best := ""
+	for _, l := range layouts {
+		if l.Hint == nil {
+			continue
+		}
+		for _, alias := range l.Hint.Aliases {
+			if strings.ToLower(strings.TrimSpace(alias)) == want && (best == "" || layoutNumberLess(l.ID, best)) {
+				best = l.ID
+			}
+		}
+	}
+	return best, best != ""
+}
+
+// matchesMetadataRole reports whether the layout's own metadata names the
+// canonical role: a preferred_for entry or its kind equals the canonical name.
+func matchesMetadataRole(l types.LayoutMetadata, canonical string) bool {
+	if l.Hint == nil || canonical == "" {
+		return false
+	}
+	if strings.EqualFold(l.Hint.Kind, canonical) {
+		return true
+	}
+	for _, p := range l.Hint.PreferredFor {
+		if strings.EqualFold(p, canonical) {
+			return true
+		}
+	}
+	return false
+}
+
 // findBestMatch searches layouts for the best match for a canonical rule.
-func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule) (string, bool) {
+// canonical is the (normalized) layout name being resolved, which template
+// metadata can claim through preferred_for / kind.
+func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical string) (string, bool) {
 	var candidates []types.LayoutMetadata
 
 	for _, l := range layouts {
-		if matchesTags(l.Tags, rule.requireTags, rule.excludeTags) {
+		// Deprecated, explicit-only and never layouts are addressed by name,
+		// not chosen for a canonical id (go-slide-creator-dm4g5).
+		if matchesTags(l.Tags, rule.requireTags, rule.excludeTags) && l.AutoSelectable() {
 			candidates = append(candidates, l)
 		}
 	}
@@ -214,18 +349,76 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule) (string, 
 		return "", false
 	}
 
-	// If there's a name hint, prefer candidates whose name or ID contains it
-	if rule.nameHint != "" {
-		hint := strings.ToLower(rule.nameHint)
-		for _, c := range candidates {
-			if strings.Contains(strings.ToLower(c.Name), hint) ||
-				strings.Contains(strings.ToLower(c.ID), hint) {
-				return c.ID, true
-			}
+	// Rank deterministically, independent of archive (zip) order: a layout whose
+	// metadata names the role first, a base layout before a declared variant, a
+	// name hint match next, then the fewest content slots for the role (plain One
+	// Content beats Content Photo 3), then the lowest layout number. Layouts
+	// without a number (generated ones) keep their input order after numbered
+	// ones.
+	hint := strings.ToLower(rule.nameHint)
+	best := candidates[0]
+	bestKey := candidateRank(best, hint, canonical)
+	for _, c := range candidates[1:] {
+		if key := candidateRank(c, hint, canonical); key.less(bestKey) {
+			best, bestKey = c, key
 		}
 	}
+	return best.ID, true
+}
 
-	return candidates[0].ID, true
+// rankKey orders findBestMatch candidates; lower is better.
+type rankKey struct {
+	noMeta  int // 0 when the layout's metadata names the role
+	variant int // 1 for a layout declared a variant of another
+	noHint  int // 0 when the name hint matches
+	slots   int // content slots beyond the title and chrome
+	number  int // slideLayoutN, or a large value for unnumbered IDs
+}
+
+func (a rankKey) less(b rankKey) bool {
+	if a.noMeta != b.noMeta {
+		return a.noMeta < b.noMeta
+	}
+	if a.variant != b.variant {
+		return a.variant < b.variant
+	}
+	if a.noHint != b.noHint {
+		return a.noHint < b.noHint
+	}
+	if a.slots != b.slots {
+		return a.slots < b.slots
+	}
+	return a.number < b.number
+}
+
+// candidateRank scores one candidate. The hint matches display names and
+// generated IDs (content-2-50-50) only: a bare slideLayout50 file stem says
+// nothing about a 50/50 split (go-slide-creator-v5055).
+func candidateRank(c types.LayoutMetadata, hint, canonical string) rankKey {
+	key := rankKey{noMeta: 1, noHint: 1, number: layoutNumber(c.ID)}
+	if matchesMetadataRole(c, canonical) {
+		key.noMeta = 0
+	}
+	if c.IsVariant() {
+		key.variant = 1
+	}
+	if key.number < 0 {
+		key.number = 1 << 30
+	}
+	if hint != "" {
+		if strings.Contains(strings.ToLower(c.Name), hint) ||
+			(!strings.HasPrefix(c.ID, "slideLayout") && strings.Contains(strings.ToLower(c.ID), hint)) {
+			key.noHint = 0
+		}
+	}
+	for _, ph := range c.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderTitle, types.PlaceholderOther:
+		default:
+			key.slots++
+		}
+	}
+	return key
 }
 
 // matchesTags checks if a layout's tags satisfy the require/exclude constraints.
@@ -279,7 +472,7 @@ func ImageColumnFallback(name string, layouts []types.LayoutMetadata) string {
 	if normalized != "image-left" && normalized != "image-right" {
 		return ""
 	}
-	if _, native := findBestMatch(layouts, canonicalNames[normalized]); native {
+	if _, native := findBestMatch(layouts, canonicalNames[normalized], normalized); native {
 		return ""
 	}
 	return strings.TrimPrefix(normalized, "image-")

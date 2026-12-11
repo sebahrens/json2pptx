@@ -168,7 +168,7 @@ func (t *teamBios) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"accent":           StringSchema(0).WithDescription("Accent scheme color for the role text and photo frame (default accent1)").WithDefault("accent1"),
-			"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent":  semanticAccentSchema(),
 			"name_size":        NumberSchema(6, 40).WithDescription("Font size for member name in points (default 14)"),
 			"role_size":        NumberSchema(6, 40).WithDescription("Font size for role/title in points (default 11)"),
 			"bio_size":         NumberSchema(6, 40).WithDescription("Font size for bio paragraph in points (default 10)"),
@@ -622,7 +622,7 @@ func buildTeamBiosTextCell(m TeamBiosMember, accent string, nameSize, roleSize, 
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     buildTeamBiosTextContent(m, nameSize, roleSize, bioSize, accent),
 		},
 	}
@@ -632,7 +632,7 @@ func buildTeamBiosEmptyCell() *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 		},
 	}
 }

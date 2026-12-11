@@ -15,7 +15,8 @@ func singleHighlightErrors(pattern, noun, plural string, n int, highlighted func
 		}
 		if seen {
 			return []error{newValidationError(pattern, path(i), ErrCodeInvalidShape,
-				fmt.Sprintf("%s: at most one %s may set highlight; an emphasis shared by several %s is no emphasis", pattern, noun, plural), nil)}
+				fmt.Sprintf("%s: %s: at most one %s may set highlight; an emphasis shared by several %s is no emphasis", pattern, path(i), noun, plural),
+				RemoveFieldFix(path(i)))}
 		}
 		seen = true
 	}

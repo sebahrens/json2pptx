@@ -1,6 +1,7 @@
 package deckplan
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -48,7 +49,7 @@ func TestPlanEvidenceFollowsFactsWithoutMetricKeywords(t *testing.T) {
 		if slide.RecommendedPattern == "chart-insights-split" {
 			chartSlides++
 			for _, fact := range []string{"North 41%", "South 33%", "West 26%"} {
-				if !containsStr(slide.Facts, fact) {
+				if !slices.Contains(slide.Facts, fact) {
 					t.Errorf("regional split scattered instead of reaching chart: missing %q from %v", fact, slide.Facts)
 				}
 			}

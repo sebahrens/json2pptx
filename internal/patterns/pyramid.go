@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
-	"github.com/sebahrens/json2pptx/internal/shapegrid"
 )
 
 // ---------------------------------------------------------------------------
@@ -307,21 +306,6 @@ func pyramidTrapezoidAdj(ctx ExpandContext, n int, sidePct float64) int64 {
 	}
 	inset := float64(w) * sidePct / 100
 	return int64(inset / rowH * 100000)
-}
-
-// expandContentSize returns the best available estimate of the grid's
-// content-area size in EMU: the explicit layout bounds when the caller set
-// them, otherwise the shape-grid default bounds for the slide size (the
-// generate path expands patterns before the final bounds are known).
-func expandContentSize(ctx ExpandContext) (w, h int64) {
-	if ctx.LayoutBounds.Width > 0 && ctx.LayoutBounds.Height > 0 {
-		return ctx.LayoutBounds.Width, ctx.LayoutBounds.Height
-	}
-	if ctx.SlideWidth > 0 && ctx.SlideHeight > 0 {
-		db := shapegrid.DefaultBounds(ctx.SlideWidth, ctx.SlideHeight)
-		return ctx.gridDefaultArea(db.CX, db.CY, ctx.SlideWidth)
-	}
-	return 0, 0
 }
 
 // pyramidFallbackTextColor is used only when the theme cannot be resolved:

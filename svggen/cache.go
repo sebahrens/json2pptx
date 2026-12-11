@@ -24,7 +24,6 @@ func (realClock) Now() time.Time { return time.Now() }
 // CacheEntry represents a cached render result with metadata.
 type CacheEntry struct {
 	Result    *RenderResult
-	CreatedAt time.Time
 	ExpiresAt time.Time
 	HitCount  uint64
 	key       string // Cache key for this entry (used by eviction list)
@@ -235,7 +234,6 @@ func (c *RenderCache) SetByKey(key string, result *RenderResult) {
 
 	entry := &CacheEntry{
 		Result:    result,
-		CreatedAt: now,
 		ExpiresAt: now.Add(c.config.TTL),
 		HitCount:  0,
 		key:       key,

@@ -345,14 +345,14 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 			markerLine, _ := json.Marshal(map[string]any{"color": baseAccent, "width": journeyMaturityMarkerLinePt})
 			markerShape = &jsonschema.ShapeSpecInput{
 				Geometry: journeyMaturityMarkerGeometry,
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 				Line:     markerLine,
 				Text:     buildJourneyMaturityMarkerText("We are here", descSize, inkOnLight(ctx, baseAccent, 4.5)),
 			}
 		} else {
 			markerShape = &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 			}
 		}
 		markerCells[i] = &jsonschema.GridCellInput{Shape: markerShape}

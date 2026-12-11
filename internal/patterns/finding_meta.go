@@ -278,6 +278,17 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"type":"image","image_value":{"path":"portrait.jpg","fit":"contain"}}`,
 		RelatedCodes:  []string{ErrCodeTextOverImageUnverified},
 	},
+	ErrCodePlaceholderUnfilled: {
+		Code:        ErrCodePlaceholderUnfilled,
+		Summary:     "A picture, chart, table or media slot of the chosen layout has no content and was dropped, leaving a hole in the slide.",
+		Severity:    "review",
+		WhenEmitted: "Generation finds a placeholder of type pic, chart, tbl, media, clipArt or dgm on the slide's layout that no content item fills (for example one image supplied for a two-picture layout). The slot is removed so the layout's prompt text (\"Click icon to add picture\") never ships; fix.params names the placeholder and its type.",
+		RemediationSteps: []string{
+			"Supply content for the slot (an image_value for a picture slot, a chart or table for the matching one).",
+			"Or choose a layout with exactly as many picture / chart / table slots as you have content.",
+		},
+		RelatedCodes: []string{ErrCodeImageHeavyCrop},
+	},
 	ErrCodeOverlayTargetCropped: {
 		Code:        ErrCodeOverlayTargetCropped,
 		Summary:     "An overlay endpoint targets a source-image point the picture's crop trims away, so its leader was omitted.",
@@ -1152,16 +1163,6 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeTextBelowReadableMin, ErrCodeGridDiagramNarrow},
 	},
-	ErrCodePaginationDefault: {
-		Code:        ErrCodePaginationDefault,
-		Summary:     "Pagination fell back to a default threshold because the template lacks capacity hints.",
-		Severity:    "info",
-		WhenEmitted: "Render-time auto-pagination cannot derive a per-template threshold and uses a hard-coded default.",
-		RemediationSteps: []string{
-			"Register a template capacity hint via register_template_setting.",
-			"Or split the content manually to control pagination.",
-		},
-	},
 	ErrCodeColumnWidthDeficit: {
 		Code:        ErrCodeColumnWidthDeficit,
 		Summary:     "Column widths fell back to the global floor because authored widths summed to less than the available space.",
@@ -1546,12 +1547,13 @@ var findingMetaRegistry = map[string]FindingMeta{
 	},
 	"TEMPLATE_LAYOUT_HINT_INVALID": {
 		Code:        "TEMPLATE_LAYOUT_HINT_INVALID",
-		Summary:     "A layout hint in the metadata is malformed (empty key or a negative budget).",
+		Summary:     "A layout hint in the metadata is malformed or contradicts the template's layouts.",
 		Severity:    "review",
-		WhenEmitted: "validate-template finds a layout_hints entry with an empty key, a negative max_bullets, or a negative max_chars. The malformed hint is ignored.",
+		WhenEmitted: "validate-template finds a layout_hints entry with an empty key, a negative max_bullets or max_chars, or one that contradicts the template: a key that matches no layout, a colliding alias, a slot idx the layout lacks, or an unknown variant_of or selection. The contradicting entries fail validation.",
 		RemediationSteps: []string{
 			"Give every layout_hints entry a non-empty layout key.",
 			"Set max_bullets and max_chars to non-negative integers (0 means \"no hint\").",
+			"Key each hint by a layout's slideLayoutN id or display name, keep aliases unique and distinct from canonical layout ids, and point slots and variant_of at things the template has.",
 		},
 		ExampleBefore: `{"layout_hints":{"content":{"max_bullets":-1}}}`,
 		ExampleAfter:  `{"layout_hints":{"content":{"max_bullets":6}}}`,

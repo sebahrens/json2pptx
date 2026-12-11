@@ -471,7 +471,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 	headerCells[0] = &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 		},
 	}
 	// The default "tinted" style keeps the accent for structure: a rule over
@@ -498,7 +498,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 			headerCells[i+1] = &jsonschema.GridCellInput{
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
-					Fill:     json.RawMessage(`"none"`),
+					Fill:     noFill,
 					Text:     buildRoadmapTextContent(phase, headerSize, true, "dk1", "ctr"),
 				},
 				AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt},
@@ -531,7 +531,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 				rowCells[j+1] = &jsonschema.GridCellInput{
 					Shape: &jsonschema.ShapeSpecInput{
 						Geometry: "rect",
-						Fill:     json.RawMessage(`"none"`),
+						Fill:     noFill,
 					},
 				}
 			} else {

@@ -11,6 +11,8 @@ package semantic
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
@@ -123,14 +125,14 @@ func regionFieldNames(kind string) []string {
 	for name := range fields {
 		out = append(out, name)
 	}
-	return sortedCopy(out)
+	return slices.Sorted(slices.Values(out))
 }
 
 // validateRegions checks a regions slide: the arrangement, the region count
 // and shares, and every region against its kind's contract and budgets.
 func validateRegions(path string, slide SlideSpec, s *semDiags) {
 	arrangement := slides.RegionArrangementOf(slide.Body)
-	if !containsString(slides.RegionArrangements, arrangement) {
+	if !slices.Contains(slides.RegionArrangements, arrangement) {
 		s.hard(path+".arrangement", diagnostics.CodeSemanticFieldType,
 			fmt.Sprintf("unknown arrangement %q; expected one of %s", arrangement, joinQuoted(slides.RegionArrangements)))
 		return
@@ -221,7 +223,7 @@ func validateRegion(rpath string, r map[string]any, s *semDiags) bool {
 
 	sizeOK := true
 	where := kind + " region"
-	for _, key := range sortedKeys(r) {
+	for _, key := range slices.Sorted(maps.Keys(r)) {
 		f, ok := fields[key]
 		if !ok {
 			// "callouts" is one edit from "caption", so the generic refusal
@@ -285,17 +287,17 @@ func validateRegionField(rpath, where, key string, f payloadField, v any, s *sem
 			if !isMap {
 				continue
 			}
-			for _, ik := range sortedKeys(m) {
-				if !containsKey(f.itemKeys, ik) {
-					s.unknownField(fmt.Sprintf("%s.%s[%d].%s", rpath, key, j, ik), ik, sortedCopy(f.itemKeys), where+" "+key+" entry")
+			for _, ik := range slices.Sorted(maps.Keys(m)) {
+				if !slices.Contains(f.itemKeys, ik) {
+					s.unknownField(fmt.Sprintf("%s.%s[%d].%s", rpath, key, j, ik), ik, slices.Sorted(slices.Values(f.itemKeys)), where+" "+key+" entry")
 				}
 			}
 		}
 	case f.typ == "object" && len(f.objectKeys) > 0:
 		m, _ := v.(map[string]any)
-		for _, ck := range sortedKeys(m) {
-			if !containsKey(f.objectKeys, ck) {
-				s.unknownField(rpath+"."+key+"."+ck, ck, sortedCopy(f.objectKeys), where+" "+key+" object")
+		for _, ck := range slices.Sorted(maps.Keys(m)) {
+			if !slices.Contains(f.objectKeys, ck) {
+				s.unknownField(rpath+"."+key+"."+ck, ck, slices.Sorted(slices.Values(f.objectKeys)), where+" "+key+" object")
 			}
 		}
 	}

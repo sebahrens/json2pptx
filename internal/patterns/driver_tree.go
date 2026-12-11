@@ -542,7 +542,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 						RowSpan: branchSpan,
 						Shape: &jsonschema.ShapeSpecInput{
 							Geometry: "rect",
-							Fill:     json.RawMessage(`"none"`), // unboxed note: not a connector anchor
+							Fill:     noFill, // unboxed note: not a connector anchor
 							Text:     buildDriverTreeAnnotationText(pptx.ConvertMarkdownEmphasis(annotationText), leafSize),
 						},
 					}
@@ -554,7 +554,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 						RowSpan: branchSpan,
 						Shape: &jsonschema.ShapeSpecInput{
 							Geometry: "rect",
-							Fill:     json.RawMessage(`"none"`),
+							Fill:     noFill,
 						},
 					})
 				}

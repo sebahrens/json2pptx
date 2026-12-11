@@ -3,6 +3,7 @@ package svggen
 import (
 	"fmt"
 	"math"
+	"slices"
 )
 
 // groupedLabelOffsets separates labels whose measured text boxes overlap.
@@ -35,7 +36,7 @@ func (bc *BarChart) groupedLabelOffsets(data ChartData, scale *LinearScale, band
 			}
 			v := series.Values[ci]
 			weight := style.Typography.WeightNormal
-			if (data.SeriesHighlightSet && seriesHighlighted(data, si)) || (data.HighlightSet && containsHighlight(data.Highlight, ci)) {
+			if (data.SeriesHighlightSet && seriesHighlighted(data, si)) || (data.HighlightSet && slices.Contains(data.Highlight, ci)) {
 				weight = style.Typography.WeightBold
 			}
 			b.SetFontWeight(weight)
@@ -57,15 +58,6 @@ func (bc *BarChart) groupedLabelOffsets(data ChartData, scale *LinearScale, band
 		}
 	}
 	return offsets
-}
-
-func containsHighlight(indices []int, i int) bool {
-	for _, h := range indices {
-		if h == i {
-			return true
-		}
-	}
-	return false
 }
 
 // validateGroupedValueLabels refuses a layout whose requested labels cannot

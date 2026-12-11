@@ -513,6 +513,18 @@ func createSlideFromLayout(layoutData []byte, slideNum int, masterPositions map[
 		resolveEmptyTransforms(&layout.CommonSlideData.ShapeTree, masterPositions)
 	}
 
+	// Only placeholders belong on a slide. Layout decoration (labels, rules,
+	// accent shapes) renders from the layout itself; copying it would paint a
+	// degraded duplicate (no fill, rotation or style) over the original.
+	phOnly := layout.CommonSlideData.ShapeTree.Shapes[:0:0]
+	for _, shape := range layout.CommonSlideData.ShapeTree.Shapes {
+		if shape.NonVisualProperties.NvPr.Placeholder != nil {
+			phOnly = append(phOnly, shape)
+		}
+	}
+	layout.CommonSlideData.ShapeTree.Shapes = phOnly
+	attachLayoutFrames(layout.CommonSlideData.ShapeTree.Shapes, layoutData)
+
 	// Create slide XML structure from layout
 	slide := &slideXML{
 		XMLName: xml.Name{Space: "http://schemas.openxmlformats.org/presentationml/2006/main", Local: "sld"},
@@ -547,6 +559,9 @@ func resolveEmptyTransforms(tree *shapeTreeXML, masterPositions map[string]*tran
 					shape.ShapeProperties.Transform = &transformXML{
 						Offset: offsetXML{X: masterXfrm.Offset.X, Y: masterXfrm.Offset.Y},
 						Extent: extentXML{CX: masterXfrm.Extent.CX, CY: masterXfrm.Extent.CY},
+						Rot:    masterXfrm.Rot,
+						FlipH:  masterXfrm.FlipH,
+						FlipV:  masterXfrm.FlipV,
 					}
 					resolved = true
 					resolvedCount++
@@ -692,6 +707,11 @@ type shapeXML struct {
 	NonVisualProperties nonVisualPropertiesXML `xml:"nvSpPr"`
 	ShapeProperties     shapePropertiesXML     `xml:"spPr"`
 	TextBody            *textBodyXML           `xml:"txBody,omitempty"`
+
+	// layoutFrame is the layout's raw geometry / outline for a placeholder;
+	// it never marshals (the slide inherits it) and feeds pictures that fill
+	// the placeholder.
+	layoutFrame *layoutFrame `xml:"-"`
 }
 
 type nonVisualPropertiesXML struct {
@@ -727,6 +747,12 @@ type shapePropertiesXML struct {
 }
 
 type transformXML struct {
+	// Rot (60000ths of a degree), FlipH and FlipV are carried because a slide
+	// xfrm replaces the layout's as a unit: dropping them un-rotates a
+	// placeholder the layout rotates (go-slide-creator-y2le2).
+	Rot    int64     `xml:"rot,attr,omitempty"`
+	FlipH  bool      `xml:"flipH,attr,omitempty"`
+	FlipV  bool      `xml:"flipV,attr,omitempty"`
 	Offset offsetXML `xml:"off"`
 	Extent extentXML `xml:"ext"`
 }

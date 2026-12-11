@@ -1,7 +1,5 @@
 package svggen
 
-import "math"
-
 // Chart text roles (go-slide-creator-vmdfm).
 //
 // Chart text sits on the same type scale as the slide around it, the scale
@@ -65,13 +63,3 @@ const (
 	ChartLabelMaxPt    = ChartStepBodyPt
 	ChartCaptionMaxPt  = ChartStepBodyPt
 )
-
-// OnChartTypeScale reports whether pt is one of the text steps.
-func OnChartTypeScale(pt float64) bool {
-	for _, step := range ChartTypeScaleStepsPt {
-		if math.Abs(pt-step) < 1e-9 {
-			return true
-		}
-	}
-	return false
-}

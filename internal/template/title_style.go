@@ -104,7 +104,8 @@ func inheritedFromLevelProps(lvl *titleLevelPropsXML) InheritedTextStyle {
 	}
 	if r := lvl.DefRPr; r != nil {
 		st.SizeHPt = r.Size
-		st.CapsAll = r.Cap == "all"
+		// cap="all" is neutralised at fill time (authored case), so it is
+		// never measured: CapsAll stays false.
 		st.Bold = xmlBoolAttr(r.Bold)
 		st.SpcHPt = xmlIntAttr(r.Spc)
 		if r.Latin != nil {
@@ -144,7 +145,7 @@ func (st InheritedTextStyle) OverrideFromListStyle(lstStyleInner string) Inherit
 		}
 	}
 	if m := lstCapRegexp.FindStringSubmatch(lvl1); m != nil {
-		st.CapsAll = m[1] == "all"
+		_ = m // cap is neutralised at fill time; CapsAll stays false
 	}
 	if m := lstSzRegexp.FindStringSubmatch(lvl1); m != nil {
 		if v, err := strconv.Atoi(m[1]); err == nil && v > 0 {

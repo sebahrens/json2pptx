@@ -117,16 +117,7 @@ func compileArchitectureFallback(in Input, tiers []archTier) (*deckinput.SlideIn
 		return CompileFallback(in)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
-	var links []SourceLink
-	links = append(links, titleLink(slide, in)...)
-	idx := appendContent(slide, bulletsContent("body", bullets))
-	links = append(links, SourceLink{
-		RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
-		SemanticPath: in.semSlide() + ".tiers",
-	})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return bulletFallback(in, "tiers", bullets)
 }
 
 // ArchitectureTiers resolves an architecture payload's tiers. A tier is a

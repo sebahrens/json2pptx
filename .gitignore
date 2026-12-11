@@ -169,3 +169,8 @@ tests/quality/slide_images/
 
 # Local MCP audits contain generated images and tool transcripts; never publish.
 /tests/quality/results/mcp-quality-audit-*/
+
+# Benchmark run output is not versioned; only the files tests read stay tracked.
+/tests/quality/results/*
+!/tests/quality/results/agent-journey-20261003/
+!/tests/quality/results/native-candidate-blind-audit-20260926.json

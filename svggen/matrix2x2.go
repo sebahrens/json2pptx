@@ -44,12 +44,6 @@ type Matrix2x2Config struct {
 	// ShowGridLines enables grid lines at the axis midpoints.
 	ShowGridLines bool
 
-	// GridLineColor is the color of the grid lines.
-	GridLineColor Color
-
-	// GridLineWidth is the width of the grid lines.
-	GridLineWidth float64
-
 	// GridLineDash enables dashed grid lines.
 	GridLineDash bool
 
@@ -76,6 +70,9 @@ type Matrix2x2Config struct {
 	AxisBars bool
 }
 
+// matrixGridLineWidth is the width of the grid lines.
+const matrixGridLineWidth = 1.5
+
 // DefaultMatrix2x2Config returns default matrix 2x2 configuration.
 func DefaultMatrix2x2Config(width, height float64) Matrix2x2Config {
 	config := Matrix2x2Config{
@@ -94,8 +91,6 @@ func DefaultMatrix2x2Config(width, height float64) Matrix2x2Config {
 		YAxisMin:        0,
 		YAxisMax:        100,
 		ShowGridLines:   true,
-		GridLineColor:   MustParseColor(DefaultThemeTextMutedHex),
-		GridLineWidth:   1.5,
 		GridLineDash:    false,
 		PointSize:       12,
 		PointShape:      MarkerCircle,
@@ -477,8 +472,8 @@ func (mc *Matrix2x2Chart) drawGridLines(plotArea Rect) {
 	midY := plotArea.Y + plotArea.H/2
 
 	b.Push()
-	b.SetStrokeColor(mc.config.GridLineColor)
-	b.SetStrokeWidth(mc.config.GridLineWidth)
+	b.SetStrokeColor(MustParseColor(DefaultThemeTextMutedHex))
+	b.SetStrokeWidth(matrixGridLineWidth)
 
 	if mc.config.GridLineDash {
 		b.SetDashes(6, 3)
@@ -1836,47 +1831,3 @@ func resolvedQuadrantIndex(quadrant map[string]any, listIndex int) (index int, d
 // =============================================================================
 // Convenience Functions
 // =============================================================================
-
-// DrawMatrix2x2FromData creates and draws a matrix 2x2 chart from simple data.
-func DrawMatrix2x2FromData(builder *SVGBuilder, title string, points []Matrix2x2Point) error {
-	config := DefaultMatrix2x2Config(builder.Width(), builder.Height())
-	config.ShowPointLabels = true
-	config.ShowGridLines = true
-
-	chart := NewMatrix2x2Chart(builder, config)
-	return chart.Draw(Matrix2x2Data{
-		Title:  title,
-		Points: points,
-	})
-}
-
-// CreateBCGMatrixConfig returns a config preset for BCG Matrix (Growth-Share Matrix).
-func CreateBCGMatrixConfig(width, height float64) Matrix2x2Config {
-	config := DefaultMatrix2x2Config(width, height)
-	config.XAxisLabel = "Relative Market Share"
-	config.YAxisLabel = "Market Growth Rate"
-	config.QuadrantLabels = [4]string{
-		"Stars",          // high growth, high share
-		"Question Marks", // high growth, low share
-		"Cash Cows",      // low growth, high share
-		"Dogs",           // low growth, low share
-	}
-	// For BCG, x-axis is reversed (high share on left)
-	config.XAxisMin = 100
-	config.XAxisMax = 0
-	return config
-}
-
-// CreateEisenhowerMatrixConfig returns a config preset for Eisenhower Matrix (Urgent-Important).
-func CreateEisenhowerMatrixConfig(width, height float64) Matrix2x2Config {
-	config := DefaultMatrix2x2Config(width, height)
-	config.XAxisLabel = "Urgency"
-	config.YAxisLabel = "Importance"
-	config.QuadrantLabels = [4]string{
-		"Do First",  // important, not urgent
-		"Schedule",  // important, urgent
-		"Delegate",  // not important, not urgent
-		"Eliminate", // not important, urgent
-	}
-	return config
-}

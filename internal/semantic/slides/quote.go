@@ -80,9 +80,7 @@ func compilePullQuote(in Input, q Quote) (*deckinput.SlideInput, []SourceLink, e
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal pull-quote values: %w", err)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "pull-quote", Values: encoded}
+	slide, links := patternSlide(in, "pull-quote", encoded)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + ".pattern.values.quote",
 		SemanticPath: in.semSlide() + "." + quoteFieldName(in.Body),
@@ -100,9 +98,7 @@ func compileQuoteCluster(in Input, quotes []Quote) (*deckinput.SlideInput, []Sou
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal quote-cluster values: %w", err)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "quote-cluster", Values: encoded}
+	slide, links := patternSlide(in, "quote-cluster", encoded)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + ".pattern.values.quotes",
 		SemanticPath: in.semSlide() + "." + quoteFieldName(in.Body),
@@ -129,15 +125,7 @@ func compileQuoteFallback(in Input, quotes []Quote) (*deckinput.SlideInput, []So
 	if len(bullets) == 0 {
 		return CompileFallback(in)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
-	links := titleLink(slide, in)
-	idx := appendContent(slide, bulletsContent("body", bullets))
-	links = append(links, SourceLink{
-		RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
-		SemanticPath: in.semSlide() + "." + quoteFieldName(in.Body),
-	})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return bulletFallback(in, quoteFieldName(in.Body), bullets)
 }
 
 // Quotes extracts the quote list from a payload. It accepts the canonical

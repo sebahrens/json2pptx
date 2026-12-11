@@ -183,15 +183,6 @@ func FromFitFindings(findings []patterns.FitFinding) []Diagnostic {
 	return out
 }
 
-// FromWarning creates a warning-severity Diagnostic from a plain string.
-func FromWarning(code, message string) Diagnostic {
-	return Diagnostic{
-		Code:     code,
-		Message:  message,
-		Severity: SeverityWarning,
-	}
-}
-
 // FromJoinedError splits an errors.Join-ed error into individual Diagnostics.
 // Each unwrapped error is inspected: *patterns.ValidationError gets structured
 // conversion; plain errors become generic diagnostics with the given code.

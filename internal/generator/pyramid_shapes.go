@@ -249,17 +249,12 @@ func generatePyramidGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generatePyramidGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Pyramid",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generatePyramidGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // pyramidLevelWidthRatioApex is a level's width as a fraction of the full

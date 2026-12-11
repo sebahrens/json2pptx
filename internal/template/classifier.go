@@ -82,6 +82,7 @@ type placeholderCounts struct {
 	usableBody    int // Body placeholders large enough for content (MaxChars >= minUsableBodyChars)
 	image         int
 	chart         int
+	table         int // Table placeholders (agenda / data layouts)
 }
 
 // minUsableBodyChars is the minimum character capacity for a body placeholder
@@ -155,6 +156,8 @@ func countPlaceholders(placeholders []types.PlaceholderInfo) placeholderCounts {
 			}
 		case types.PlaceholderImage:
 			counts.image++
+		case types.PlaceholderTable:
+			counts.table++
 		case types.PlaceholderChart:
 			counts.chart++
 			// PlaceholderOther (dt, ftr, sldNum, hdr) - intentionally not counted
@@ -190,8 +193,11 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo
 	}
 
 	// Title slide: Single visible title + optional subtitle, no body
-	// Uses visibleTitle to ensure the title is actually displayed
-	if counts.visibleTitle > 0 && counts.body == 0 && counts.image == 0 && counts.chart == 0 {
+	// Uses visibleTitle to ensure the title is actually displayed. A native
+	// "Title Only" layout is a content canvas, not a cover, so it is excluded.
+	// A layout named "Blank ..." keeps the tag it always carried.
+	titleOnlyLayout := isTitleOnlyLayout(layout) && !isBlankTitleByName(layout.Name)
+	if counts.visibleTitle > 0 && counts.body == 0 && counts.image == 0 && counts.chart == 0 && counts.table == 0 && !titleOnlyLayout {
 		tags = append(tags, "title-slide")
 	}
 
@@ -222,8 +228,13 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo
 	// Two-column and Comparison: At least two body placeholders side-by-side
 	// Note: Many templates have additional placeholders (date, footer, etc.) that inflate body count,
 	// so we check for >= 2 body placeholders with at least one pair positioned side-by-side
-	if counts.body >= 2 && areSideBySide(layout.Placeholders, types.PlaceholderBody, types.PlaceholderContent) {
+	// Exactly two columns is two-column / comparison; three or more are
+	// columns-N (an N-column layout is not a comparison).
+	columns := bodyColumns(layout.Placeholders)
+	if counts.body >= 2 && columns == 2 {
 		tags = append(tags, "two-column", "comparison")
+	} else if columns >= 3 {
+		tags = append(tags, fmt.Sprintf("columns-%d", columns))
 	}
 
 	// Image-left or Image-right: a picture beside a body, subtitle, or
@@ -231,6 +242,11 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo
 	// title + subtitle + picture); require horizontal separation so a
 	// full-bleed picture with text overlaid on it is not misclassified.
 	imageOnLeft, imageBesideText := imageBesideText(layout.Placeholders)
+	if counts.image >= minImageGridCount {
+		// A picture grid is not one picture beside text.
+		imageBesideText = false
+		tags = append(tags, "image-grid", fmt.Sprintf("images-%d", counts.image))
+	}
 	if imageBesideText {
 		if imageOnLeft {
 			tags = append(tags, "image-left")
@@ -249,22 +265,36 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo
 		tags = append(tags, "chart-capable")
 	}
 
+	if counts.table > 0 {
+		tags = append(tags, "table-capable")
+	}
+
+	// Title-only: a native Title Only layout (not one named "Blank ...", which
+	// keeps its established blank-title tagging).
+	if titleOnlyLayout && isBlankTitleStructure(counts) {
+		tags = append(tags, "title-only")
+	}
+
 	// Blank: No placeholders
 	if len(layout.Placeholders) == 0 {
 		tags = append(tags, "blank")
 	}
 
 	// Blank-title: Exactly one visible title, no other content placeholders,
-	// AND the layout name suggests it's a blank variant (not a title/section slide).
-	// Used as base for virtual layouts (grid-based content overlaid via SVG).
-	if counts.visibleTitle == 1 && counts.title == 1 && counts.subtitle == 0 &&
-		counts.body == 0 && counts.image == 0 && counts.chart == 0 &&
-		isBlankTitleByName(layout.Name) {
+	// AND the layout is declared a blank / title-only variant by name or by its
+	// sldLayout type (not a title/section slide). Used as base for virtual
+	// layouts (grid-based content overlaid via SVG).
+	if isBlankTitleStructure(counts) && isBlankTitleLayout(layout) {
 		tags = append(tags, "blank-title")
 	}
 
 	// Semantic tags based on layout name patterns
 	tags = append(tags, semanticTags...)
+
+	// sldLayout type prior: secHead is a section divider whatever it is named.
+	if layout.SlideLayoutType == "secHead" && !slices.Contains(tags, "section-header") {
+		tags = append(tags, "section-header")
+	}
 
 	// Compact-title: a visible title placeholder that is BOTH positioned low on
 	// the slide (title-at-bottom geometry) AND small enough to hold only a short
@@ -282,6 +312,43 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo
 	}
 
 	layout.Tags = tags
+}
+
+// minImageGridCount is the picture-placeholder count from which a layout is a
+// picture grid rather than an image-beside-text layout.
+const minImageGridCount = 3
+
+// bodyColumns returns the largest number of body/content placeholders that sit
+// side by side on one row: 0 or 1 for a single column, 2 for a two-column
+// layout, 3+ for an N-column row. Rows are bands of emuYTolerance; columns are
+// at least emuXMinSeparation apart.
+func bodyColumns(placeholders []types.PlaceholderInfo) int {
+	var bodies []types.PlaceholderInfo
+	for _, ph := range placeholders {
+		if !IsDisclosurePlaceholder(ph) && (ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent) {
+			bodies = append(bodies, ph)
+		}
+	}
+	best := 0
+	for _, anchor := range bodies {
+		var xs []int64
+		for _, ph := range bodies {
+			if math.Abs(float64(ph.Bounds.Y-anchor.Bounds.Y)) < emuYTolerance {
+				xs = append(xs, ph.Bounds.X)
+			}
+		}
+		slices.Sort(xs)
+		n := 0
+		var last int64
+		for i, x := range xs {
+			if i == 0 || x-last > emuXMinSeparation {
+				n++
+				last = x
+			}
+		}
+		best = max(best, n)
+	}
+	return best
 }
 
 // imageBesideText reports whether an image occupies a horizontal region beside
@@ -331,7 +398,13 @@ var layoutClassifications = []layoutClassification{
 	{tag: "statement", keywords: []string{"statement"}},
 
 	// Big number / metric / KPI layouts - for data highlights
-	{tag: "big-number", keywords: []string{"number", "metric", "kpi", "stats", "statistic"}},
+	{tag: "big-number", keywords: []string{"number", "metric", "kpi", "stats", "statistic", "big data"}, wordBoundaryKeys: []string{"stat"}},
+
+	// Team / people layouts - headshots with names and bios
+	{tag: "team", keywords: []string{"team", "people"}, wordBoundaryKeys: []string{"bio", "bios"}},
+
+	// Device mockup layouts - a screenshot framed in a device
+	{tag: "mockup", keywords: []string{"mockup", "mock-up"}},
 
 	// Section header / divider layouts - for transitions between sections
 	{tag: "section-header", keywords: []string{"section", "divider", "break", "transition"}},
@@ -438,6 +511,30 @@ func isBlankTitleByName(name string) bool {
 	return strings.Contains(strings.ToLower(name), "blank")
 }
 
+// isTitleOnlyLayout reports a layout declared "Title Only": the sldLayout
+// type="titleOnly" attribute, or a name that says so.
+func isTitleOnlyLayout(layout *types.LayoutMetadata) bool {
+	if layout.SlideLayoutType == "titleOnly" {
+		return true
+	}
+	name := strings.ToLower(strings.TrimSpace(layout.Name))
+	name = strings.NewReplacer("-", " ", "_", " ").Replace(name)
+	return name == "title only" || strings.HasPrefix(name, "title only ")
+}
+
+// isBlankTitleLayout reports a layout declared a Blank + Title variant: a name
+// containing "blank", or a native Title Only layout.
+func isBlankTitleLayout(layout *types.LayoutMetadata) bool {
+	return isBlankTitleByName(layout.Name) || isTitleOnlyLayout(layout)
+}
+
+// isBlankTitleStructure reports exactly one visible title and nothing else
+// that holds content.
+func isBlankTitleStructure(counts placeholderCounts) bool {
+	return counts.visibleTitle == 1 && counts.title == 1 && counts.subtitle == 0 &&
+		counts.body == 0 && counts.image == 0 && counts.chart == 0
+}
+
 // hasLargeImage checks if any image placeholder takes up significant space.
 func hasLargeImage(placeholders []types.PlaceholderInfo) bool {
 	for _, ph := range placeholders {
@@ -521,8 +618,7 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 	// Two Content: title + at least two body placeholders that sit side-by-side.
 	// Structural fingerprint disambiguates from Title Slide and One Content,
 	// so it can be evaluated before the name-based checks.
-	if counts.visibleTitle > 0 && counts.body >= 2 &&
-		areSideBySide(layout.Placeholders, types.PlaceholderBody, types.PlaceholderContent) {
+	if counts.visibleTitle > 0 && counts.body >= 2 && bodyColumns(layout.Placeholders) == 2 {
 		return CanonicalRoleTwoContent, signature, 0.95
 	}
 
@@ -537,24 +633,22 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 		return CanonicalRoleClosing, signature, 0.9
 	}
 
-	// Section Divider: name-based signal. Section dividers look like Title
-	// Slides structurally, so we rely on the name tag.
-	if tagsSet["section-header"] {
+	// Section Divider: name-based signal (or sldLayout type="secHead").
+	// Section dividers look like Title Slides structurally, so we rely on it.
+	if tagsSet["section-header"] || layout.SlideLayoutType == "secHead" {
 		return CanonicalRoleSectionDivider, signature, 0.9
 	}
 
 	// Blank + Title: single visible title and nothing else, AND a name that
 	// suggests "blank". The strict structural test mirrors ClassifyLayout's
 	// "blank-title" tag.
-	if counts.visibleTitle == 1 && counts.title == 1 && counts.subtitle == 0 &&
-		!hasAnyBody && counts.image == 0 && counts.chart == 0 &&
-		isBlankTitleByName(layout.Name) {
+	if isBlankTitleStructure(counts) && isBlankTitleLayout(layout) {
 		return CanonicalRoleBlankTitle, signature, 0.9
 	}
 
 	// Title Slide: visible title (often paired with subtitle), no body, no
 	// image/chart content. Tightest purely-structural fingerprint.
-	if counts.visibleTitle > 0 && !hasAnyBody && counts.image == 0 && counts.chart == 0 {
+	if counts.visibleTitle > 0 && !hasAnyBody && counts.image == 0 && counts.chart == 0 && counts.table == 0 {
 		// title+subtitle is the strongest signal; title-only is a hero/cover
 		// variant that we still map to Title Slide with slightly lower confidence.
 		if counts.subtitle > 0 {

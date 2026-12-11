@@ -1028,17 +1028,12 @@ func generateProcessFlowGroupXML(panels []nativePanelData, bounds types.Bounding
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generateProcessFlowGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Process Flow",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generateProcessFlowGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // pfGenerateStepShape builds a ShapeOptions for a process flow step.

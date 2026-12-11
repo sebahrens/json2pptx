@@ -73,6 +73,9 @@ func (ctx *singlePassContext) writeOutput() error {
 		return err
 	}
 
+	// Decide which template parts are dropped with the sample slides.
+	ctx.planTemplateParts()
+
 	// Step 1: Copy unchanged template files
 	if err := ctx.writeTemplateFiles(); err != nil {
 		return err
@@ -126,6 +129,12 @@ func (ctx *singlePassContext) writeTemplateFiles() error { //nolint:gocognit,goc
 			continue
 		}
 
+		// Template slides, their notes and the media only they reached, and
+		// the template's thumbnail / reviewer parts (planTemplateParts).
+		if ctx.dropParts[f.Name] {
+			continue
+		}
+
 		// Skip docProps/app.xml when we have an updated version
 		if f.Name == PathDocPropsApp {
 			if _, ok := ctx.modifiedFiles[PathDocPropsApp]; ok {
@@ -140,6 +149,13 @@ func (ctx *singlePassContext) writeTemplateFiles() error { //nolint:gocognit,goc
 
 		// Skip [Content_Types].xml - we'll update it
 		if f.Name == PathContentTypes {
+			continue
+		}
+
+		// Parts rewritten without the template's slide references.
+		if handled, err := ctx.writeRewrittenTemplatePart(f.Name); err != nil {
+			return err
+		} else if handled {
 			continue
 		}
 
@@ -233,6 +249,14 @@ func (ctx *singlePassContext) writeTemplateFiles() error { //nolint:gocognit,goc
 			continue
 		}
 
+		// Relationships to dropped template parts (thumbnail, viewProps slide
+		// list, ...) are removed from surviving .rels files.
+		if wrote, err := ctx.writeRelsWithoutDropped(f.Name); err != nil {
+			return err
+		} else if wrote {
+			continue
+		}
+
 		// Copy unchanged file
 		if err := utils.CopyZipFile(ctx.outputWriter, f); err != nil {
 			return fmt.Errorf("failed to copy %s: %w", f.Name, err)
@@ -307,6 +331,10 @@ func (ctx *singlePassContext) updateAppProperties(slideCount int) {
 	content = replaceOrInsertXMLElement(content, "Paragraphs", fmt.Sprintf("%d", paragraphs))
 	content = replaceOrInsertXMLElement(content, "HiddenSlides", "0")
 	content = replaceOrInsertXMLElement(content, "TotalTime", "0")
+	if ctx.excludeTemplateSlides {
+		// The template's sample slide titles and notes count no longer apply.
+		content = stripTemplateTitles(content)
+	}
 
 	ctx.modifiedFiles[PathDocPropsApp] = []byte(content)
 
@@ -613,14 +641,19 @@ func (ctx *singlePassContext) writePresentationRelationships() error {
 		return fmt.Errorf("failed to parse %s: %w", relsFileName, err)
 	}
 
-	// When excluding template slides, filter out slide relationships
+	// When excluding template slides, filter out slide relationships and
+	// those to other dropped template parts (reviewer authors).
 	if ctx.excludeTemplateSlides {
 		filteredRels := make([]pptx.RelationshipXML, 0, len(existingRels.Relationships))
 		for _, rel := range existingRels.Relationships {
 			// Keep non-slide relationships (masters, layouts, themes, etc.)
-			if rel.Type != "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" {
-				filteredRels = append(filteredRels, rel)
+			if rel.Type == pptx.RelTypeSlide {
+				continue
 			}
+			if t := resolvePartTarget(PathPresentationXML, rel); t != "" && ctx.dropParts[t] {
+				continue
+			}
+			filteredRels = append(filteredRels, rel)
 		}
 		existingRels.Relationships = filteredRels
 	}
@@ -1054,6 +1087,12 @@ func (ctx *singlePassContext) insertMediaPicsPhase(slideNum int, slideData []byt
 			OmitNamespaces: true,
 			SrcRect:        mr.crop,
 			Geometry:       mr.geometry,
+			PlaceholderXML: mr.origin.PlaceholderXML,
+			Rot:            mr.origin.Rot,
+			FlipH:          mr.origin.FlipH,
+			FlipV:          mr.origin.FlipV,
+			GeometryXML:    mr.origin.GeometryXML,
+			LineXML:        mr.origin.LineXML,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("failed to generate p:pic for media: %w", err)
@@ -1219,6 +1258,12 @@ func (ctx *singlePassContext) writeContentTypes() error {
 	ctData, err := updateContentTypes(ctx.templateIndex, ctx.usedExtensions)
 	if err != nil {
 		return fmt.Errorf("failed to update [Content_Types].xml: %w", err)
+	}
+
+	// Drop overrides of template parts that were not copied.
+	ctData, err = removeContentTypeOverrides(ctData, ctx.dropParts)
+	if err != nil {
+		return fmt.Errorf("failed to prune [Content_Types].xml: %w", err)
 	}
 
 	// Add content type overrides for new slides (required by OOXML spec)

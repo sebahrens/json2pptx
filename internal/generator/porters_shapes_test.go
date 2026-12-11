@@ -456,10 +456,10 @@ func TestAllocatePanelIconRelIDs_PortersMode(t *testing.T) {
 			panelShapeInserts: map[int][]panelShapeInsert{
 				1: {
 					{
-						placeholderIdx:  0,
-						bounds:          types.BoundingBox{X: 0, Y: 0, Width: 9000000, Height: 6000000},
-						panels:          panels,
-						portersFiveMode: true,
+						placeholderIdx: 0,
+						bounds:         types.BoundingBox{X: 0, Y: 0, Width: 9000000, Height: 6000000},
+						panels:         panels,
+						kind:           nativeKindPortersFive,
 					},
 				},
 			},

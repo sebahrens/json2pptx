@@ -12,6 +12,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/imagepack"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -56,6 +57,7 @@ type GridDiagramContext struct {
 	SlideWidthEMU      int64
 	TableStyleResolver generator.TableStyleResolver // Template table defaults and definitions
 	ThemeColors        []types.ThemeColor           // Template theme colors for chart styling
+	ColorMap           map[string]string            // Slide master <p:clrMap> (nil = identity), applied to scheme names in overlay colours
 	DataPalette        []string                     // Ordered hex palette for chart series (from TemplateMetadata)
 	FontFamily         string                       // Template body font, injected when a diagram omits style.font_family
 	TitleFont          string                       // Template title font for generated canvas headlines
@@ -238,7 +240,7 @@ func resolveVirtualLayout(layouts []types.LayoutMetadata, slideWidth, slideHeigh
 		zone := fallbackContentZone(&layouts[i], content, slideWidth, slideHeight)
 		return &virtualLayoutResult{
 			LayoutID: layouts[i].ID,
-			Bounds:   shapegrid.BoundsFromPlaceholder(content),
+			Bounds:   content,
 			Zone:     &zone,
 		}
 	}
@@ -301,7 +303,7 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 }
 
 // pickBlankLayout tries the blank (with title) layout first, then blank-title.
-// Both use BoundsFromTitleAndFooter with a 9pt gap.
+// Both place the grid between the title and the footer with a 9pt gap.
 func pickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideHeight int64) *virtualLayoutResult {
 	candidates := []*types.LayoutMetadata{blank, blankTitle}
 	for _, layout := range candidates {
@@ -2384,7 +2386,7 @@ func resolveSlideAssets(slide *SlideInput, baseDir string, slideIdx int, allowLi
 			continue
 		}
 		path := slidepath.ContentField(slideIdx, j, "image_value/path")
-		findings = append(findings, applyLocalAssetPath(&c.ImageValue.Path, baseDir,
+		findings = append(findings, applyImageAsset(&c.ImageValue.Path, &c.ImageValue.FocalPoint, baseDir,
 			diagnostics.CodeImagePath, "image", slideIdx, path)...)
 	}
 	findings = append(findings, resolveComposeAssetPaths(slide.Compose, slidepath.SlideField(slideIdx, "compose"), baseDir, slideIdx, allowList...)...)
@@ -2411,7 +2413,7 @@ func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideI
 			}
 			cellPath := fmt.Sprintf("%s/rows/%d/cells/%d", prefix, j, k)
 			if cell.Image != nil && cell.Image.Path != "" {
-				findings = append(findings, applyLocalAssetPath(&cell.Image.Path, baseDir,
+				findings = append(findings, applyImageAsset(&cell.Image.Path, &cell.Image.FocalPoint, baseDir,
 					diagnostics.CodeImagePath, "image", slideIdx, cellPath+"/image/path")...)
 			}
 			if cell.Grid != nil {
@@ -2428,6 +2430,9 @@ func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideI
 // the resolver produced. Centralizes the writeback so resolveSlideAssets
 // stays linear.
 func applyLocalAssetPath(dst *string, baseDir string, code diagnostics.Code, assetKind string, slideIdx int, jsonPath string) []diagnostics.Diagnostic {
+	if imagepack.IsRef(*dst) { // "<pack>:<name>" (see image_pack_assets.go)
+		return applyImagePackRef(dst, nil, code, assetKind, slideIdx, jsonPath)
+	}
 	resolved, diag := resolveLocalAssetPath(*dst, baseDir, imageAssetExtensions, code, assetKind, slideIdx, jsonPath)
 	if resolved != "" {
 		*dst = resolved

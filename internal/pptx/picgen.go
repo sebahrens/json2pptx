@@ -47,6 +47,19 @@ type PicOptions struct {
 	// Geometry is the preset frame shape (a:prstGeom/@prst). Empty means
 	// "rect". "ellipse" clips a square picture to a circle.
 	Geometry string
+
+	// PlaceholderXML is a verbatim <p:ph .../> element; when set the picture
+	// fills that placeholder (nvPr identity) instead of being free.
+	PlaceholderXML string
+
+	// Rot (60000ths of a degree), FlipH and FlipV go on the xfrm.
+	Rot          int64
+	FlipH, FlipV bool
+
+	// GeometryXML (a:prstGeom / a:custGeom) replaces Geometry when set;
+	// LineXML (a:ln) is written after the geometry. Both verbatim.
+	GeometryXML string
+	LineXML     string
 }
 
 // SrcRect is an a:srcRect crop (1/1000 %, 100000 = the whole image).
@@ -111,13 +124,21 @@ func GeneratePic(opts PicOptions) ([]byte, error) {
 	// cNvPicPr
 	buf.WriteString(`    <p:cNvPicPr>`)
 	buf.WriteByte('\n')
-	buf.WriteString(`      <a:picLocks noChangeAspect="1"/>`)
+	if opts.PlaceholderXML != "" {
+		buf.WriteString(`      <a:picLocks noGrp="1" noChangeAspect="1"/>`)
+	} else {
+		buf.WriteString(`      <a:picLocks noChangeAspect="1"/>`)
+	}
 	buf.WriteByte('\n')
 	buf.WriteString(`    </p:cNvPicPr>`)
 	buf.WriteByte('\n')
 
 	// nvPr (required but can be empty)
-	buf.WriteString(`    <p:nvPr/>`)
+	if opts.PlaceholderXML != "" {
+		buf.WriteString(`    <p:nvPr>` + opts.PlaceholderXML + `</p:nvPr>`)
+	} else {
+		buf.WriteString(`    <p:nvPr/>`)
+	}
 	buf.WriteByte('\n')
 
 	buf.WriteString(`  </p:nvPicPr>`)
@@ -174,7 +195,17 @@ func GeneratePic(opts PicOptions) ([]byte, error) {
 
 	// xfrm (transform) if position/size provided
 	if opts.ExtentCX > 0 || opts.ExtentCY > 0 {
-		buf.WriteString(`    <a:xfrm>`)
+		buf.WriteString(`    <a:xfrm`)
+		if opts.Rot != 0 {
+			fmt.Fprintf(&buf, ` rot="%d"`, opts.Rot)
+		}
+		if opts.FlipH {
+			buf.WriteString(` flipH="1"`)
+		}
+		if opts.FlipV {
+			buf.WriteString(` flipV="1"`)
+		}
+		buf.WriteString(`>`)
 		buf.WriteByte('\n')
 		fmt.Fprintf(&buf, `      <a:off x="%d" y="%d"/>`, opts.OffsetX, opts.OffsetY)
 		buf.WriteByte('\n')
@@ -188,12 +219,21 @@ func GeneratePic(opts PicOptions) ([]byte, error) {
 		if opts.Geometry == "ellipse" {
 			geom = "ellipse"
 		}
-		fmt.Fprintf(&buf, `    <a:prstGeom prst="%s">`, geom)
-		buf.WriteByte('\n')
-		buf.WriteString(`      <a:avLst/>`)
-		buf.WriteByte('\n')
-		buf.WriteString(`    </a:prstGeom>`)
-		buf.WriteByte('\n')
+		if opts.GeometryXML != "" {
+			buf.WriteString(`    ` + opts.GeometryXML)
+			buf.WriteByte('\n')
+		} else {
+			fmt.Fprintf(&buf, `    <a:prstGeom prst="%s">`, geom)
+			buf.WriteByte('\n')
+			buf.WriteString(`      <a:avLst/>`)
+			buf.WriteByte('\n')
+			buf.WriteString(`    </a:prstGeom>`)
+			buf.WriteByte('\n')
+		}
+		if opts.LineXML != "" {
+			buf.WriteString(`    ` + opts.LineXML)
+			buf.WriteByte('\n')
+		}
 	}
 
 	buf.WriteString(`  </p:spPr>`)

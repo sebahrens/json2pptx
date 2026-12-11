@@ -379,41 +379,14 @@ func resolveContrastColor(value string, themeColors []types.ThemeColor) string {
 		}
 		return ""
 	}
-	if len(v) == 6 && isHex(v) {
+	if types.IsHex6(v) {
 		return "#" + strings.ToUpper(v)
 	}
 
-	// Scheme name → theme lookup. Reuses the schemeToThemeName map from
-	// text_contrast.go.
-	themeName, ok := schemeToThemeName[strings.ToLower(v)]
+	// Scheme name → theme lookup.
+	hex, ok := types.ThemeColorHex(strings.ToLower(v), themeColors, nil)
 	if !ok {
 		return ""
 	}
-	for _, tc := range themeColors {
-		if tc.Name == themeName {
-			hex := tc.RGB
-			if !strings.HasPrefix(hex, "#") {
-				hex = "#" + hex
-			}
-			return strings.ToUpper(hex)
-		}
-	}
-	return ""
-}
-
-// isHex returns true when s is a valid 6-character hex digit string.
-func isHex(s string) bool {
-	if len(s) != 6 {
-		return false
-	}
-	for _, c := range s {
-		switch {
-		case c >= '0' && c <= '9':
-		case c >= 'a' && c <= 'f':
-		case c >= 'A' && c <= 'F':
-		default:
-			return false
-		}
-	}
-	return true
+	return strings.ToUpper(hex)
 }

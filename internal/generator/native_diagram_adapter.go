@@ -105,14 +105,19 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 		}
 		mode := panelLayoutMode(spec)
 		ins.panels = panels
-		ins.rowsMode = mode == "rows"
-		ins.statCardsMode = mode == "stat_cards"
-		ins.stylishPanelsMode = mode == "stylish_panels"
+		switch mode {
+		case "rows":
+			ins.kind = nativeKindRows
+		case "stat_cards":
+			ins.kind = nativeKindStatCards
+		case "stylish_panels":
+			ins.kind = nativeKindStylishPanels
+		}
 		out.panelLayout = mode
 
 	case isSWOTDiagram(spec):
 		ins.panels = swotPanels(spec)
-		ins.swotMode = true
+		ins.kind = nativeKindSWOT
 		ins.taxonomyTints = taxonomyPalette(spec, 4, swotTonalTints(surface))
 		fit("swot", ins.panels, houseDiagramMeta{})
 
@@ -123,7 +128,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 		if len(ins.panels) == 0 {
 			return out, fmt.Errorf("pestel: no segments parsed")
 		}
-		ins.pestelMode = true
+		ins.kind = nativeKindPESTEL
 		open := surface.openTint(pestelHeaderFontSize, false)
 		ins.taxonomyTints = taxonomyPalette(spec, len(pestelSegmentColors), func(int) taxonomyTint { return open })
 		fit("pestel", ins.panels, houseDiagramMeta{})
@@ -135,7 +140,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 
 	case isNineBoxDiagram(spec):
 		ins.panels, _ = nineBoxPanels(spec)
-		ins.nineBoxMode = true
+		ins.kind = nativeKindNineBox
 		ins.nineBoxTints = nineBoxLadderTints(surface)
 		// A grid that cannot hold its names at 12pt says what a cell holds.
 		if !layoutNineBox(ins.panels, bounds, ins.nineBoxTints, env).fits {
@@ -149,7 +154,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 			return out, fmt.Errorf("value_chain: no activities parsed")
 		}
 		ins.panels = panels
-		ins.valueChainMode = true
+		ins.kind = nativeKindValueChain
 		ins.valueChainMeta = meta
 		// A chain that cannot hold its items at 12pt says what a chevron holds.
 		if !layoutValueChain(panels, bounds, meta, env.fontName).fits {
@@ -182,7 +187,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 				deltaTone: m.deltaTone(),
 			})
 		}
-		ins.kpiDashboardMode = true
+		ins.kind = nativeKindKPIDashboard
 		fit("kpi_dashboard", ins.panels, houseDiagramMeta{})
 
 	case isPortersFiveForcesDiagram(spec):
@@ -190,7 +195,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 		if len(ins.panels) == 0 {
 			return out, fmt.Errorf("porters_five_forces: no forces parsed")
 		}
-		ins.portersFiveMode = true
+		ins.kind = nativeKindPortersFive
 		// A cross that cannot hold its text at 12pt says what it can hold.
 		if forces := porterForcesFromPanels(ins.panels); !layoutPorter(forces, bounds, env).fits {
 			budget := porterFitBudget(forces, bounds, env)
@@ -203,7 +208,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 			slog.Warn("native bmc: data keys are not canvas sections and are not drawn",
 				"path", site.path, "keys", ignored)
 		}
-		ins.bmcMode = true
+		ins.kind = nativeKindBMC
 		// A canvas that cannot hold its bullets at 12pt says what it holds.
 		if !bmcLayoutCells(ins.panels, bounds, env.fontName).fits {
 			budget := bmcFitBudget(ins.panels, bounds, env.fontName)
@@ -231,7 +236,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 				value: fmt.Sprintf("conn:%s:%s:%s", c.from, c.to, c.style),
 			})
 		}
-		ins.processFlowMode = true
+		ins.kind = nativeKindProcessFlow
 		ins.processFlowMeta = processFlowMeta{
 			themeColors:     env.themeColors,
 			fontName:        env.fontName,
@@ -270,7 +275,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 				ins.panels = append(ins.panels, nativePanelData{title: formatHeatmapVal(v)})
 			}
 		}
-		ins.heatmapMode = true
+		ins.kind = nativeKindHeatmap
 		ins.heatmapMeta = heatmapMeta{numRows: numRows, numCols: numCols, colorScale: parsed.colorScale}
 
 	case isPyramidDiagram(spec):
@@ -282,7 +287,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 			return out, fmt.Errorf("pyramid: no levels parsed")
 		}
 		ins.panels = panels
-		ins.pyramidMode = true
+		ins.kind = nativeKindPyramid
 		// A pyramid that cannot hold its tiers at 12pt says how many it holds.
 		if _, _, _, fits := pyramidLevelLayout(panels, bounds, pyramidLabelFontSize, pyramidDescFontSize, pyramidMeasureFont(env.fontName)); !fits {
 			budget := pyramidFitBudget(panels, bounds, env.fontName)
@@ -298,7 +303,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 			return out, fmt.Errorf("house_diagram: no panels parsed")
 		}
 		ins.panels = panels
-		ins.houseDiagramMode = true
+		ins.kind = nativeKindHouseDiagram
 		ins.houseDiagramMeta = meta
 		fit("house_diagram", panels, meta)
 
@@ -378,98 +383,178 @@ func fitNativeFrameworkAt(kind string, bounds types.BoundingBox, panels []native
 	return fitBoundsToFramework(bounds, size), f
 }
 
+// nativeKind says which native diagram a panelShapeInsert draws. The zero
+// value is the plain column-panel layout.
+type nativeKind string
+
+const (
+	nativeKindColumns       nativeKind = ""
+	nativeKindRows          nativeKind = "rows"
+	nativeKindStatCards     nativeKind = "stat_cards"
+	nativeKindStylishPanels nativeKind = "stylish_panels"
+	nativeKindSWOT          nativeKind = "swot"
+	nativeKindPESTEL        nativeKind = "pestel"
+	nativeKindNineBox       nativeKind = "nine_box"
+	nativeKindValueChain    nativeKind = "value_chain"
+	nativeKindKPIDashboard  nativeKind = "kpi_dashboard"
+	nativeKindPortersFive   nativeKind = "porters_five_forces"
+	nativeKindBMC           nativeKind = "bmc"
+	nativeKindProcessFlow   nativeKind = "process_flow"
+	nativeKindHeatmap       nativeKind = "heatmap"
+	nativeKindPyramid       nativeKind = "pyramid"
+	nativeKindHouseDiagram  nativeKind = "house_diagram"
+)
+
+// nativeKindBuilder is how one native kind renders and how many shape IDs its
+// group consumes (the group plus its children).
+type nativeKindBuilder struct {
+	render   func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, surface nativeSurface) string
+	shapeIDs func(ins *panelShapeInsert) uint32
+}
+
+// nativeKindBuilders is the one table a new native diagram adds an entry to
+// (alongside its parse case in layoutNativeDiagram).
+var nativeKindBuilders = map[nativeKind]nativeKindBuilder{
+	nativeKindColumns: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, surface nativeSurface) string {
+			return generatePanelGroupXML(ins.panels, ins.bounds, base, env.fontName, surface)
+		},
+		// 1 (group) + N×2 (header + body), which covers SWOT too.
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return uint32(len(ins.panels)*2 + 1) },
+	},
+	nativeKindRows: {
+		render: func(ins *panelShapeInsert, base uint32, _ nativeDiagramEnv, surface nativeSurface) string {
+			return generatePanelRowsGroupXML(ins.panels, ins.bounds, base, surface)
+		},
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return uint32(len(ins.panels)*2 + 1) },
+	},
+	nativeKindStatCards: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, surface nativeSurface) string {
+			return generateStatCardsGroupXML(ins.panels, ins.bounds, base, env.fontName, surface)
+		},
+		// 1 (group) + N×1 (single rect per card)
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return uint32(len(ins.panels) + 1) },
+	},
+	nativeKindStylishPanels: {
+		render: func(ins *panelShapeInsert, base uint32, _ nativeDiagramEnv, _ nativeSurface) string {
+			return generateStylishPanelsGroupXML(ins.panels, ins.bounds, base)
+		},
+		// N accents + N bodies + 1 ribbon + N headers + 1 group
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return stylishPanelsEstimateShapeCount(ins.panels) },
+	},
+	nativeKindSWOT: {
+		render: func(ins *panelShapeInsert, base uint32, _ nativeDiagramEnv, _ nativeSurface) string {
+			return generateSWOTGroupXML(ins.panels, ins.bounds, base, ins.taxonomyTints)
+		},
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return uint32(len(ins.panels)*2 + 1) },
+	},
+	nativeKindPESTEL: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, _ nativeSurface) string {
+			return generatePESTELGroupXML(ins.panels, ins.bounds, base, ins.taxonomyTints, env.fontName)
+		},
+		// 1 (group) + N×(header + body + one further bullet column + rule)
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return uint32(len(ins.panels)*4 + 1) },
+	},
+	nativeKindNineBox: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, _ nativeSurface) string {
+			return generateNineBoxGroupXML(ins.panels, ins.bounds, base, ins.nineBoxTints, env)
+		},
+		// 1 (group) + 9×(label + body + 2 further name columns) + 10 axis
+		// shapes (2 lines, 2 titles, 6 tick labels)
+		shapeIDs: func(*panelShapeInsert) uint32 { return 47 },
+	},
+	nativeKindValueChain: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, surface nativeSurface) string {
+			return generateValueChainGroupXML(ins.panels, ins.bounds, base, ins.valueChainMeta, surface, env.fontName)
+		},
+		shapeIDs: func(ins *panelShapeInsert) uint32 {
+			// 1 (group) + N support bars + N primary chevrons + 1 margin (optional)
+			n := uint32(ins.valueChainMeta.supportCount + ins.valueChainMeta.primaryCount + 1)
+			if ins.valueChainMeta.marginLabel != "" {
+				n++
+			}
+			return n
+		},
+	},
+	nativeKindKPIDashboard: {
+		render: func(ins *panelShapeInsert, base uint32, _ nativeDiagramEnv, surface nativeSurface) string {
+			return generateKPIDashboardGroupXML(ins.panels, ins.bounds, base, surface)
+		},
+		// 1 (group) + N metrics + up to N-1 dividers
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return uint32(2 * len(ins.panels)) },
+	},
+	nativeKindPortersFive: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, _ nativeSurface) string {
+			return generatePortersFiveGroupXML(ins.panels, ins.bounds, base, env)
+		},
+		// 1 (group) + 5 force boxes + 2 band factor columns + 4 connectors
+		shapeIDs: func(*panelShapeInsert) uint32 { return 12 },
+	},
+	nativeKindBMC: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, _ nativeSurface) string {
+			return generateBMCGroupXML(ins.panels, ins.bounds, base, ins.taxonomyTints, env.fontName)
+		},
+		// 1 (group) + 9×2 (header+body per cell) + 2 further bullet columns
+		// (one per bottom cell)
+		shapeIDs: func(*panelShapeInsert) uint32 { return 21 },
+	},
+	nativeKindProcessFlow: {
+		render: func(ins *panelShapeInsert, base uint32, _ nativeDiagramEnv, _ nativeSurface) string {
+			return generateProcessFlowGroupXML(ins.panels, ins.bounds, base, ins.processFlowMeta)
+		},
+		// 1 (group) + N steps + M connectors + L labels
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return pfEstimateShapeCount(ins.panels) },
+	},
+	nativeKindHeatmap: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, _ nativeSurface) string {
+			return generateHeatmapGroupXML(ins.panels, ins.bounds, base, ins.heatmapMeta, env.themeColors, env.semanticAccents)
+		},
+		shapeIDs: func(ins *panelShapeInsert) uint32 {
+			// 1 (group) + R*C cells + R row labels + C col labels
+			m := ins.heatmapMeta
+			return uint32(m.numRows*m.numCols + m.numRows + m.numCols + 1)
+		},
+	},
+	nativeKindPyramid: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, _ nativeSurface) string {
+			return generatePyramidGroupXML(ins.panels, ins.bounds, base, env.fontName, env.themeColors...)
+		},
+		// 1 (group) + N level shapes
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return pyramidEstimateShapeCount(ins.panels) },
+	},
+	nativeKindHouseDiagram: {
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, _ nativeSurface) string {
+			return generateHouseDiagramGroupXML(ins.panels, ins.bounds, base, ins.houseDiagramMeta, env)
+		},
+		// 1 (group) + one shape per panel + one accent rule per pillar
+		shapeIDs: func(ins *panelShapeInsert) uint32 { return houseDiagramEstimateShapeCount(ins.panels) },
+	},
+}
+
+// nativeBuilderFor is the builder for ins's kind; an unknown kind draws as
+// column panels.
+func nativeBuilderFor(ins *panelShapeInsert) nativeKindBuilder {
+	if b, ok := nativeKindBuilders[ins.kind]; ok {
+		return b
+	}
+	return nativeKindBuilders[nativeKindColumns]
+}
+
 // renderNativeInsert emits ins as one <p:grpSp> whose shape IDs start at base
 // and stay below base+nativeInsertShapeIDs(ins). The group carries no
 // description; callers apply the alt text.
 func renderNativeInsert(ins *panelShapeInsert, base uint32, env nativeDiagramEnv) string {
-	surface := nativeSurface{colors: env.themeColors, authored: ins.authoredTints}
-	switch {
-	case ins.fallbackLabel != "":
+	if ins.fallbackLabel != "" {
 		return nativeMediaPlaceholderXML(ins, base, env.fontName)
-	case ins.swotMode:
-		return generateSWOTGroupXML(ins.panels, ins.bounds, base, ins.taxonomyTints)
-	case ins.pestelMode:
-		return generatePESTELGroupXML(ins.panels, ins.bounds, base, ins.taxonomyTints, env.fontName)
-	case ins.valueChainMode:
-		return generateValueChainGroupXML(ins.panels, ins.bounds, base, ins.valueChainMeta, surface, env.fontName)
-	case ins.nineBoxMode:
-		return generateNineBoxGroupXML(ins.panels, ins.bounds, base, ins.nineBoxTints, env)
-	case ins.kpiDashboardMode:
-		return generateKPIDashboardGroupXML(ins.panels, ins.bounds, base, surface)
-	case ins.portersFiveMode:
-		return generatePortersFiveGroupXML(ins.panels, ins.bounds, base, env)
-	case ins.bmcMode:
-		return generateBMCGroupXML(ins.panels, ins.bounds, base, ins.taxonomyTints, env.fontName)
-	case ins.processFlowMode:
-		return generateProcessFlowGroupXML(ins.panels, ins.bounds, base, ins.processFlowMeta)
-	case ins.heatmapMode:
-		return generateHeatmapGroupXML(ins.panels, ins.bounds, base, ins.heatmapMeta, env.themeColors, env.semanticAccents)
-	case ins.pyramidMode:
-		return generatePyramidGroupXML(ins.panels, ins.bounds, base, env.fontName, env.themeColors...)
-	case ins.houseDiagramMode:
-		return generateHouseDiagramGroupXML(ins.panels, ins.bounds, base, ins.houseDiagramMeta, env)
-	case ins.stylishPanelsMode:
-		return generateStylishPanelsGroupXML(ins.panels, ins.bounds, base)
-	case ins.rowsMode:
-		return generatePanelRowsGroupXML(ins.panels, ins.bounds, base, surface)
-	case ins.statCardsMode:
-		return generateStatCardsGroupXML(ins.panels, ins.bounds, base, env.fontName, surface)
-	default:
-		return generatePanelGroupXML(ins.panels, ins.bounds, base, env.fontName, surface)
 	}
+	surface := nativeSurface{colors: env.themeColors, authored: ins.authoredTints}
+	return nativeBuilderFor(ins).render(ins, base, env, surface)
 }
 
 // nativeInsertShapeIDs is how many consecutive shape IDs renderNativeInsert
 // consumes for ins: the group plus its children.
 func nativeInsertShapeIDs(ins *panelShapeInsert) uint32 {
-	switch {
-	case ins.valueChainMode:
-		// 1 (group) + N support bars + N primary chevrons + 1 margin (optional)
-		n := uint32(ins.valueChainMeta.supportCount + ins.valueChainMeta.primaryCount + 1)
-		if ins.valueChainMeta.marginLabel != "" {
-			n++
-		}
-		return n
-	case ins.nineBoxMode:
-		// 1 (group) + 9×(label + body + 2 further name columns) + 10 axis
-		// shapes (2 lines, 2 titles, 6 tick labels)
-		return 47
-	case ins.portersFiveMode:
-		// 1 (group) + 5 force boxes + 2 band factor columns + 4 connectors
-		return 12
-	case ins.bmcMode:
-		// 1 (group) + 9×2 (header+body per cell) + 2 further bullet columns
-		// (one per bottom cell)
-		return 21
-	case ins.processFlowMode:
-		// 1 (group) + N steps + M connectors + L labels
-		return pfEstimateShapeCount(ins.panels)
-	case ins.heatmapMode:
-		// 1 (group) + R*C cells + R row labels + C col labels
-		m := ins.heatmapMeta
-		return uint32(m.numRows*m.numCols + m.numRows + m.numCols + 1)
-	case ins.pyramidMode:
-		// 1 (group) + N level shapes
-		return pyramidEstimateShapeCount(ins.panels)
-	case ins.houseDiagramMode:
-		// 1 (group) + one shape per panel + one accent rule per pillar
-		return houseDiagramEstimateShapeCount(ins.panels)
-	case ins.stylishPanelsMode:
-		// N accents + N bodies + 1 ribbon + N headers + 1 group
-		return stylishPanelsEstimateShapeCount(ins.panels)
-	case ins.statCardsMode:
-		// 1 (group) + N×1 (single rect per card)
-		return uint32(len(ins.panels) + 1)
-	case ins.kpiDashboardMode:
-		// 1 (group) + N metrics + up to N-1 dividers
-		return uint32(2 * len(ins.panels))
-	case ins.pestelMode:
-		// 1 (group) + N×(header + body + one further bullet column + rule)
-		return uint32(len(ins.panels)*4 + 1)
-	default:
-		// 1 (group) + N×2 (header + body), which covers SWOT too.
-		return uint32(len(ins.panels)*2 + 1)
-	}
+	return nativeBuilderFor(ins).shapeIDs(ins)
 }
 
 // nativeInsertIDSpan is how many shape IDs from base the rendered group xml
@@ -557,4 +642,70 @@ func nativeMediaPlaceholderXML(ins *panelShapeInsert, id uint32, font string) st
 		return ""
 	}
 	return string(xml)
+}
+
+// nativeShapeXML renders one shape; on a generation error it logs msg and
+// returns "" so the diagram drops that shape rather than failing.
+func nativeShapeXML(msg string, opts pptx.ShapeOptions) string {
+	b, err := pptx.GenerateShape(opts)
+	if err != nil {
+		slog.Warn(msg, "name", opts.Name, "error", err)
+		return ""
+	}
+	return string(b)
+}
+
+// nativeGroupXML renders one group; on a generation error it logs msg and
+// returns "".
+func nativeGroupXML(msg string, opts pptx.GroupOptions) string {
+	b, err := pptx.GenerateGroup(opts)
+	if err != nil {
+		slog.Warn(msg, "name", opts.Name, "error", err)
+		return ""
+	}
+	return string(b)
+}
+
+// nativeHeaderText is the text body of a diagram header band: one bold,
+// centred-anchor title in the tint's title ink, with the given insets.
+func nativeHeaderText(title string, fontSize int, insets [4]int64, tint taxonomyTint) pptx.TextBody {
+	return pptx.TextBody{
+		Wrap:    "square",
+		Anchor:  "ctr",
+		Insets:  insets,
+		AutoFit: "noAutofit",
+		Paragraphs: []pptx.Paragraph{{
+			Align:    nativeHeaderAlign,
+			NoBullet: true,
+			Runs: []pptx.Run{{
+				Text:     title,
+				Lang:     "en-US",
+				FontSize: fontSize,
+				Bold:     true,
+				Dirty:    true,
+				Color:    tint.titleFill(),
+			}},
+		}},
+	}
+}
+
+// nativeCardShapeXML produces one text-bearing shape of a diagram cell: a
+// card in the cell's tint, or — with no tint — an unfilled text box over one.
+func nativeCardShapeXML(name string, rect pptx.RectEmu, shapeID uint32, tint *taxonomyTint, text pptx.TextBody) string {
+	opts := pptx.ShapeOptions{
+		ID:       shapeID,
+		Name:     name,
+		Bounds:   rect,
+		Geometry: pptx.GeomRect,
+		Fill:     pptx.NoFill(),
+		TxBox:    true,
+		Text:     &text,
+	}
+	if tint != nil {
+		opts.Geometry = nativeSurfaceGeometry
+		opts.Fill = tint.fill()
+		opts.Line = pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()}
+		opts.TxBox = false
+	}
+	return nativeShapeXML("nativeCardShapeXML failed", opts)
 }

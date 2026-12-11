@@ -3,6 +3,7 @@ package template
 import (
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -167,26 +168,27 @@ func NormalizeMetadataVersion(metadata *types.TemplateMetadata) string {
 }
 
 // ApplyMetadataHints merges metadata hints into layout analysis results.
-// This updates MaxBullets, MaxChars, and marks deprecated layouts.
+// It updates MaxBullets and MaxChars (layout and body placeholders), adds the
+// preferred_for tags, tags deprecated layouts, and attaches the full hint to
+// LayoutMetadata.Hint for layout resolution and selection.
 func ApplyMetadataHints(layouts []types.LayoutMetadata, metadata *types.TemplateMetadata) {
 	if metadata == nil || metadata.LayoutHints == nil {
 		return
 	}
 
 	for i := range layouts {
-		hint, ok := metadata.LayoutHints[layouts[i].ID]
+		_, hint, ok := lookupLayoutHint(metadata.LayoutHints, layouts[i])
 		if !ok {
-			// Try by layout name as fallback
-			hint, ok = metadata.LayoutHints[layouts[i].Name]
-			if !ok {
-				continue
-			}
+			continue
 		}
+		h := hint
+		layouts[i].Hint = &h
 
 		// Apply hint overrides
 		if hint.MaxBullets > 0 {
 			layouts[i].Capacity.MaxBullets = hint.MaxBullets
 		}
+		applyMaxChars(&layouts[i], hint)
 
 		// Apply preferred content tags
 		if len(hint.PreferredFor) > 0 {
@@ -202,6 +204,74 @@ func ApplyMetadataHints(layouts []types.LayoutMetadata, metadata *types.Template
 		if hint.Deprecated {
 			if !sliceContains(layouts[i].Tags, "deprecated") {
 				layouts[i].Tags = append(layouts[i].Tags, "deprecated")
+			}
+		}
+	}
+}
+
+// normalizeHintName folds case and whitespace so a layout_hints key matches a
+// display name such as "Four Content Matrix " written without the trailing space.
+func normalizeHintName(name string) string {
+	return strings.ToLower(strings.Join(strings.Fields(name), " "))
+}
+
+// lookupLayoutHint finds the layout_hints entry for a layout: its slideLayoutN
+// ID, then its exact display name, then the display name ignoring case and
+// whitespace. It returns the matching key.
+func lookupLayoutHint(hints map[string]types.LayoutHint, l types.LayoutMetadata) (string, types.LayoutHint, bool) {
+	if h, ok := hints[l.ID]; ok {
+		return l.ID, h, true
+	}
+	if l.Name == "" {
+		return "", types.LayoutHint{}, false
+	}
+	if h, ok := hints[l.Name]; ok {
+		return l.Name, h, true
+	}
+	want := normalizeHintName(l.Name)
+	keys := make([]string, 0, len(hints))
+	for k := range hints {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if normalizeHintName(k) == want {
+			return k, hints[k], true
+		}
+	}
+	return "", types.LayoutHint{}, false
+}
+
+// applyMaxChars applies the max_chars hint: the layout-level value is the body
+// text budget of the whole layout, split across its body and content
+// placeholders in proportion to their computed capacity; a slot's own max_chars
+// then overrides its placeholder.
+func applyMaxChars(l *types.LayoutMetadata, hint types.LayoutHint) {
+	if hint.MaxChars > 0 {
+		l.Capacity.MaxChars = hint.MaxChars
+		var bodies []int
+		total := 0
+		for i, ph := range l.Placeholders {
+			if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
+				bodies = append(bodies, i)
+				total += ph.MaxChars
+			}
+		}
+		for _, i := range bodies {
+			share := hint.MaxChars / len(bodies)
+			if total > 0 {
+				share = hint.MaxChars * l.Placeholders[i].MaxChars / total
+			}
+			l.Placeholders[i].MaxChars = max(share, 1)
+		}
+	}
+	for _, slot := range hint.Slots {
+		if slot.MaxChars <= 0 {
+			continue
+		}
+		for i := range l.Placeholders {
+			if l.Placeholders[i].Index == slot.Idx {
+				l.Placeholders[i].MaxChars = slot.MaxChars
 			}
 		}
 	}
@@ -313,6 +383,13 @@ func ValidateTemplateMetadata(reader *Reader, strictMode bool) *ValidationResult
 	// Validate required fields if metadata exists
 	if metadata != nil {
 		validateRequiredFields(metadata, result)
+		// Layout-aware checks (stale keys, aliases, slots, variants) need the
+		// parsed layouts; only templates that declare hints pay for the parse.
+		if len(metadata.LayoutHints) > 0 {
+			if layouts, lerr := ParseLayouts(reader); lerr == nil {
+				validateLayoutHintsAgainstLayouts(metadata, layouts, result)
+			}
+		}
 	}
 
 	// Determine final validity based on mode
@@ -344,8 +421,8 @@ func validateRequiredFields(metadata *types.TemplateMetadata, result *Validation
 		}
 	}
 
-	// Validate layout hints reference valid layouts (this would need layout info)
-	// For now, we just ensure the hints map is well-formed if present
+	// Layout-independent hint checks; validateLayoutHintsAgainstLayouts covers
+	// the checks that need the template's layouts.
 	if metadata.LayoutHints != nil {
 		for key, hint := range metadata.LayoutHints {
 			if key == "" {

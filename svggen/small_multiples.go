@@ -403,23 +403,6 @@ func panelRect(m smMetrics, g smGrid, i int) Rect {
 	}
 }
 
-// panelPoints maps a panel's values onto its plot rectangle.
-func panelPoints(plot Rect, domain [2]float64, categories []string, values []float64) []Point {
-	ys := niceScale(domain)
-	lo, hi := ys.DomainBounds()
-	ys = NewLinearScale(lo, hi).SetRangeLinear(plot.Y+plot.H, plot.Y)
-	xs := NewCategoricalScale(categories)
-	xs.SetRangeCategorical(plot.X, plot.X+plot.W)
-	out := make([]Point, 0, len(values))
-	for i, v := range values {
-		if i >= len(categories) {
-			break
-		}
-		out = append(out, Point{X: xs.Scale(categories[i]), Y: ys.Scale(v)})
-	}
-	return out
-}
-
 func (sm *smallMultiples) draw() error {
 	b := sm.b
 	style := b.StyleGuide()

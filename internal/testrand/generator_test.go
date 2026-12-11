@@ -144,3 +144,28 @@ func TestDiagramDataStructure(t *testing.T) {
 		}
 	}
 }
+
+// TestEveryDiagramTypeHasAFixture pins that diagramTypes and diagramFixtures
+// stay in step and that each fixture provides all three builders; adding a
+// type means one new diagramFixtures entry.
+func TestEveryDiagramTypeHasAFixture(t *testing.T) {
+	g := New(1)
+	r := NewSVGStressRunner(1)
+	for _, dt := range diagramTypes {
+		f, ok := diagramFixtures[dt]
+		if !ok {
+			t.Errorf("diagram type %q has no entry in diagramFixtures", dt)
+			continue
+		}
+		if f.random == nil || f.fixed == nil || f.edge == nil {
+			t.Errorf("diagram type %q: random/fixed/edge builders must all be set", dt)
+			continue
+		}
+		if len(f.random(g)) == 0 || len(f.fixed()) == 0 || len(f.edge(r, dt)) == 0 {
+			t.Errorf("diagram type %q: a builder returned empty data", dt)
+		}
+	}
+	if len(diagramFixtures) != len(diagramTypes) {
+		t.Errorf("diagramFixtures has %d entries, diagramTypes %d", len(diagramFixtures), len(diagramTypes))
+	}
+}

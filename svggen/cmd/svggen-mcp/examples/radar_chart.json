@@ -1,0 +1,51 @@
+{
+  "description": "Radar/spider chart with axes and series.",
+  "minimal": {
+    "axes": [
+      "A",
+      "B",
+      "C"
+    ],
+    "series": [
+      {
+        "name": "S1",
+        "values": [
+          50,
+          60,
+          70
+        ]
+      }
+    ]
+  },
+  "realistic": {
+    "axes": [
+      "Speed",
+      "Power",
+      "Range",
+      "Defense",
+      "Accuracy"
+    ],
+    "series": [
+      {
+        "name": "Player A",
+        "values": [
+          80,
+          70,
+          90,
+          60,
+          85
+        ]
+      },
+      {
+        "name": "Player B",
+        "values": [
+          60,
+          85,
+          70,
+          80,
+          75
+        ]
+      }
+    ]
+  }
+}

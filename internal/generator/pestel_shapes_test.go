@@ -304,7 +304,7 @@ func TestAllocatePanelIconRelIDs_PESTELMode(t *testing.T) {
 						placeholderIdx: 0,
 						bounds:         types.BoundingBox{X: 0, Y: 0, Width: 9000000, Height: 5000000},
 						panels:         panels,
-						pestelMode:     true,
+						kind:           nativeKindPESTEL,
 					},
 				},
 			},

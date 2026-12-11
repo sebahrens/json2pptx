@@ -3,6 +3,7 @@ package template
 import (
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -512,7 +513,7 @@ func titleBottom(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) 
 // ChromeReferenceLayout returns the template's One Content layout — the
 // reference geometry for chrome on layouts that carry no body placeholder.
 // Selection mirrors BuildProfile's role binding: highest canonical confidence,
-// ties broken by layout ID. Returns nil when the template has none.
+// ties broken by LayoutBindingLess. Returns nil when the template has none.
 func ChromeReferenceLayout(layouts []types.LayoutMetadata) *types.LayoutMetadata {
 	var candidates []int
 	for i := range layouts {
@@ -525,12 +526,82 @@ func ChromeReferenceLayout(layouts []types.LayoutMetadata) *types.LayoutMetadata
 	}
 	sort.SliceStable(candidates, func(i, j int) bool {
 		a, b := &layouts[candidates[i]], &layouts[candidates[j]]
-		if a.CanonicalConfidence == b.CanonicalConfidence {
-			return a.ID < b.ID
-		}
-		return a.CanonicalConfidence > b.CanonicalConfidence
+		return LayoutBindingLess(a, b)
 	})
 	return &layouts[candidates[0]]
+}
+
+// LayoutBindingLess orders layouts competing for one canonical role: highest
+// canonical confidence, then a title above the body slots (a title-at-bottom
+// variant would skew the chrome frame), then the fewest content slots (plain
+// One Content beats Content Photo 3), then the lowest layout number, so
+// slideLayout2 precedes slideLayout10. BuildProfile and ChromeReferenceLayout
+// share it so preflight and rendering bind the same layout.
+func LayoutBindingLess(a, b *types.LayoutMetadata) bool {
+	if a.CanonicalConfidence != b.CanonicalConfidence {
+		return a.CanonicalConfidence > b.CanonicalConfidence
+	}
+	if ta, tb := titleAboveBody(a), titleAboveBody(b); ta != tb {
+		return ta
+	}
+	if sa, sb := contentSlotCount(a), contentSlotCount(b); sa != sb {
+		return sa < sb
+	}
+	na, nb := layoutFileNumber(a.ID), layoutFileNumber(b.ID)
+	if na >= 0 && nb >= 0 && na != nb {
+		return na < nb
+	}
+	return a.ID < b.ID
+}
+
+// layoutFileNumber returns N of a slideLayoutN ID, or -1.
+func layoutFileNumber(id string) int {
+	rest, ok := strings.CutPrefix(id, "slideLayout")
+	if !ok {
+		return -1
+	}
+	n, err := strconv.Atoi(rest)
+	if err != nil {
+		return -1
+	}
+	return n
+}
+
+// contentSlotCount counts placeholders beyond the title and footer chrome.
+func contentSlotCount(l *types.LayoutMetadata) int {
+	n := 0
+	for _, ph := range l.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderTitle, types.PlaceholderOther:
+		default:
+			n++
+		}
+	}
+	return n
+}
+
+// titleAboveBody reports whether no body-like placeholder starts above the
+// title. A layout without a title or a body counts as true.
+func titleAboveBody(l *types.LayoutMetadata) bool {
+	titleY, haveTitle := int64(0), false
+	for _, ph := range l.Placeholders {
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 {
+			titleY, haveTitle = ph.Bounds.Y, true
+			break
+		}
+	}
+	if !haveTitle {
+		return true
+	}
+	for _, ph := range l.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderBody, types.PlaceholderContent:
+			if ph.Bounds.Height > 0 && ph.Bounds.Y < titleY {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // FindLayout returns the layout with the given ID, or nil.

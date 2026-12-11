@@ -1168,21 +1168,6 @@ func TestReadNumber(t *testing.T) {
 
 // --- scaleGradientCoords (no-op verification) ---
 
-func TestScaleGradientCoords_IsNoOp(t *testing.T) {
-	// scaleGradientCoords is documented as a no-op; verify it returns input unchanged.
-	inputs := []string{
-		`<linearGradient x1="0" y1="0" x2="100" y2="100"/>`,
-		`anything here`,
-		``,
-	}
-	for _, input := range inputs {
-		result := scaleGradientCoords(input)
-		if result != input {
-			t.Errorf("scaleGradientCoords(%q) = %q, want same as input", input, result)
-		}
-	}
-}
-
 // --- replaceViewBox ---
 
 func TestReplaceViewBox(t *testing.T) {

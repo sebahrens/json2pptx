@@ -5,7 +5,6 @@ import (
 	"math"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
-	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 )
 
@@ -41,8 +40,6 @@ const (
 	// matrix2x2TonalGutterPt is the white cross between the quadrants and the
 	// gap between the quadrants and the axis bars.
 	matrix2x2TonalGutterPt = 6.0
-	// matrix2x2BarPointPt is the depth of an axis bar's point.
-	matrix2x2BarPointPt = 12.0
 	// matrix2x2BarInsetPt is an axis bar's text margin across its thickness.
 	matrix2x2BarInsetPt = 3.0
 	// matrix2x2XEndFrac is each end label's share of the x bar's length.
@@ -98,17 +95,6 @@ func matrix2x2BarText(content string, size float64, bold bool, ink, align, vert 
 	return data
 }
 
-// matrix2x2BarFits reports whether the writer stores text unshrunk in a box
-// of wPt x hPt.
-func matrix2x2BarFits(fonts pptx.ThemeFonts, text json.RawMessage, wPt, hPt float64) bool {
-	tb, err := shapegrid.ResolveTextInput(text)
-	if err != nil || tb == nil {
-		return true
-	}
-	tb.ThemeFonts = fonts
-	return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(wPt * sizingEMUPerPt), CY: int64(hPt * sizingEMUPerPt)})
-}
-
 // layoutMatrix2x2Bars measures the axis bars: the x bar as thick as its
 // title and ends need at their shares of its length, the y bar's end labels
 // as long as their words need and the bar as thick as its title then needs
@@ -133,7 +119,7 @@ func layoutMatrix2x2Bars(ctx ExpandContext, v *Matrix2x2Values, labelSize float6
 		}{
 			{matrix2x2BarText(v.XAxisLabel, labelSize, true, "lt1", "ctr", "", 0), b.matrixW * (1 - 2*matrix2x2XEndFrac)},
 			{matrix2x2BarText(xLow, endSize, false, "lt1", "l", "", 0), b.matrixW * matrix2x2XEndFrac},
-			{matrix2x2BarText(xHigh, endSize, false, "lt1", "r", "", defaultShapeInsetLRPt), b.matrixW*matrix2x2XEndFrac - matrix2x2BarPointPt/2},
+			{matrix2x2BarText(xHigh, endSize, false, "lt1", "r", "", defaultShapeInsetLRPt), b.matrixW*matrix2x2XEndFrac - pentagonTabPointPt/2},
 		} {
 			b.xThickPt = math.Max(b.xThickPt, writtenFitHeightPt(fonts, seg.text, seg.w, 0))
 		}
@@ -143,18 +129,18 @@ func layoutMatrix2x2Bars(ctx ExpandContext, v *Matrix2x2Values, labelSize float6
 	measure()
 
 	// The y bar: end labels first, at one line across the bar.
-	length := (b.availPt + gap - matrix2x2BarPointPt) * matrix2x2LengthSafety
+	length := (b.availPt + gap - pentagonTabPointPt) * matrix2x2LengthSafety
 	b.yEndPt = matrix2x2YEndMinPt
 	maxEnd := math.Max(length*matrix2x2YEndMaxFrac, matrix2x2YEndMinPt)
 	for _, end := range []string{yLow, yHigh} {
 		text := matrix2x2BarText(end, endSize, false, "lt1", "ctr", "vert270", 0)
-		for b.yEndPt < maxEnd && !matrix2x2BarFits(fonts, text, b.yThickPt, b.yEndPt) {
+		for b.yEndPt < maxEnd && !writtenFitsAt(fonts, text, b.yThickPt, b.yEndPt) {
 			b.yEndPt += 4
 		}
 	}
 	b.yEndPt = math.Min(math.Ceil(b.yEndPt), maxEnd)
 	title := matrix2x2BarText(v.YAxisLabel, labelSize, true, "lt1", "ctr", "vert270", 0)
-	for b.yThickPt < matrix2x2BarMaxPt && !matrix2x2BarFits(fonts, title, b.yThickPt, length-2*b.yEndPt) {
+	for b.yThickPt < matrix2x2BarMaxPt && !writtenFitsAt(fonts, title, b.yThickPt, length-2*b.yEndPt) {
 		b.yThickPt += 2
 	}
 	measure()
@@ -211,7 +197,7 @@ func expandMatrix2x2Tonal(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x
 	barTone, barInk := tonalBadge(ctx)
 	// Outlined in its own colour: the segments of a bar sit a hair apart and
 	// the page would show through as seams.
-	barFill, barLine := barTone.fillJSON(), metricListBandLine(barTone)
+	barFill, barLine := barTone.fillJSON(), tonalBandLine(barTone)
 	seg := func(geometry string, text json.RawMessage) *jsonschema.GridCellInput {
 		return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: geometry, Fill: barFill, Line: barLine, Text: text}}
 	}
@@ -231,7 +217,7 @@ func expandMatrix2x2Tonal(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x
 	xTitle := seg("rect", matrix2x2BarText(vals.XAxisLabel, labelSize, true, barInk, "ctr", "", 0))
 	xTitle.ColSpan = 3
 	xHighCell := seg("homePlate", matrix2x2BarText(xHigh, endSize, false, barInk, "r", "", defaultShapeInsetLRPt))
-	xHighCell.Shape.Adjustments = map[string]int64{"adj": swimlanePointAdj(matrix2x2BarPointPt, xEndW, bars.xThickPt)}
+	xHighCell.Shape.Adjustments = map[string]int64{"adj": pointAdj(pentagonTabPointPt, xEndW, bars.xThickPt)}
 
 	fixed := func(h float64, cells ...*jsonschema.GridCellInput) jsonschema.GridRowInput {
 		return jsonschema.GridRowInput{MinHeight: h, MaxHeight: h, Cells: cells}
@@ -239,7 +225,7 @@ func expandMatrix2x2Tonal(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x
 	spacer := func(span int) *jsonschema.GridCellInput { return &jsonschema.GridCellInput{ColSpan: span} }
 	// The low end is as long as the high end and its point together, so the
 	// two quadrant rows stay equal.
-	yLowPt := bars.yEndPt + matrix2x2BarPointPt
+	yLowPt := bars.yEndPt + pentagonTabPointPt
 	top := jsonschema.GridRowInput{Cells: []*jsonschema.GridCellInput{yTitle, spacer(1), spacer(1)}}
 	bottom := jsonschema.GridRowInput{Cells: []*jsonschema.GridCellInput{spacer(1), cells[2], spacer(1), cells[3]}}
 	// The quadrant rows share the height equally unless one pair's written
@@ -252,7 +238,7 @@ func expandMatrix2x2Tonal(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x
 		}
 	}
 	rows := []jsonschema.GridRowInput{
-		fixed(matrix2x2BarPointPt, yCap, spacer(1), cells[0], spacer(1), cells[1]),
+		fixed(pentagonTabPointPt, yCap, spacer(1), cells[0], spacer(1), cells[1]),
 		fixed(bars.yEndPt, yHighCell, spacer(1), spacer(1)),
 		top,
 		fixed(gap, spacer(1), spacer(5)),

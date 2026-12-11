@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -169,10 +170,10 @@ func TestOverrideFieldsAreAdvertised(t *testing.T) {
 		info, _ := LookupKind(kind)
 		names := PayloadFieldNames(kind)
 		for _, f := range fields {
-			if !containsKey(names, f) {
+			if !slices.Contains(names, f) {
 				t.Errorf("%s: %q is not a payload field", kind, f)
 			}
-			if !containsKey(info.TypicalFields, f) {
+			if !slices.Contains(info.TypicalFields, f) {
 				t.Errorf("%s: %q is not a typical field in list_slide_kinds", kind, f)
 			}
 			if desc := kindPayloadFields[kind][f].desc; strings.TrimSpace(desc) == "" {

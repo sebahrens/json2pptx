@@ -1,0 +1,54 @@
+{
+  "description": "Scatter plot with x/y data points.",
+  "minimal": {
+    "series": [
+      {
+        "name": "S1",
+        "points": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          }
+        ]
+      }
+    ]
+  },
+  "realistic": {
+    "series": [
+      {
+        "name": "Group A",
+        "points": [
+          {
+            "x": 10,
+            "y": 20
+          },
+          {
+            "x": 30,
+            "y": 40
+          },
+          {
+            "x": 50,
+            "y": 35
+          }
+        ]
+      },
+      {
+        "name": "Group B",
+        "points": [
+          {
+            "x": 15,
+            "y": 55
+          },
+          {
+            "x": 45,
+            "y": 70
+          }
+        ]
+      }
+    ]
+  }
+}

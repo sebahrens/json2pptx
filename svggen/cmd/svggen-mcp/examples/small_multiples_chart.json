@@ -1,0 +1,77 @@
+{
+  "description": "Small multiples: 2-6 line panels over shared categories, one named series per panel, on one shared y scale (y_scale \"independent\" gives each panel its own, labelled on the chart).",
+  "minimal": {
+    "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "series": [
+      {
+        "name": "North",
+        "values": [
+          10,
+          20,
+          15,
+          25
+        ]
+      },
+      {
+        "name": "South",
+        "values": [
+          100,
+          200,
+          150,
+          250
+        ]
+      }
+    ]
+  },
+  "realistic": {
+    "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "series": [
+      {
+        "name": "North America",
+        "values": [
+          120,
+          135,
+          150,
+          170
+        ]
+      },
+      {
+        "name": "Europe",
+        "values": [
+          90,
+          88,
+          95,
+          101
+        ]
+      },
+      {
+        "name": "Asia-Pacific",
+        "values": [
+          40,
+          52,
+          61,
+          75
+        ]
+      },
+      {
+        "name": "Latin America",
+        "values": [
+          12,
+          14,
+          13,
+          16
+        ]
+      }
+    ]
+  }
+}

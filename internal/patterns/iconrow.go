@@ -151,11 +151,11 @@ func (ir *iconRow) Schema() *Schema {
 			"values": ArraySchema(itemSchema, 3, 5).WithDescription("3–5 icon+caption pairs"),
 			"overrides": ObjectSchema(
 				map[string]*Schema{
-					"accent":           StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-					"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+					"accent":           accentSchema(),
+					"semantic_accent":  semanticAccentSchema(),
 					"icon_size":        NumberSchema(6, 120).WithDescription("Icon height in points for the open style (default: scaled to the content area, 40-88)"),
 					"caption_size":     NumberSchema(6, 120).WithDescription("Font size for caption in points"),
-					"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent variation: uniform (default, all cells same accent), alternate (base/base+1), progressive (walks accent1-6)").WithDefault("uniform"),
+					"cell_accent_mode": cellAccentModeSchema(),
 					"style":            EnumSchema(iconRowStyles...).WithDescription("open (default: accent icons and captions on the slide, no container) or tile (each item in a neutral tile under an accent rule). Items with a secondary chart always render as tiles.").WithDefault("open"),
 				},
 				nil,
@@ -384,7 +384,7 @@ func expandIconRowOpen(ctx ExpandContext, items IconRowValues, ovr *IconRowOverr
 		}
 		captionCells[i] = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Line:     noLine,
 			Text:     buildIconRowOpenText(item, captionSize),
 		}}

@@ -58,30 +58,6 @@ func TestLinearRegression(t *testing.T) {
 	}
 }
 
-func TestIsPeak(t *testing.T) {
-	values := []float64{1, 3, 2, 5, 1}
-
-	// Index 0 and 4 are always peaks (endpoints)
-	if !isPeak(0, values) {
-		t.Error("index 0 should be a peak (endpoint)")
-	}
-	if !isPeak(4, values) {
-		t.Error("index 4 should be a peak (endpoint)")
-	}
-	// Index 1: local max (1 < 3 > 2)
-	if !isPeak(1, values) {
-		t.Error("index 1 should be a peak (local max)")
-	}
-	// Index 2: local min (3 > 2 < 5)
-	if !isPeak(2, values) {
-		t.Error("index 2 should be a peak (local min)")
-	}
-	// Index 3: local max (2 < 5 > 1)
-	if !isPeak(3, values) {
-		t.Error("index 3 should be a peak (local max)")
-	}
-}
-
 func TestDataLabelConfig_FormatValue(t *testing.T) {
 	tests := []struct {
 		format string
@@ -98,35 +74,6 @@ func TestDataLabelConfig_FormatValue(t *testing.T) {
 		got := dlc.FormatValue(tt.value)
 		if got != tt.want {
 			t.Errorf("FormatValue(%f) with format %q = %q, want %q", tt.value, tt.format, got, tt.want)
-		}
-	}
-}
-
-func TestDataLabelConfig_ShouldShow(t *testing.T) {
-	values := []float64{10, 20, 30, 25, 15}
-
-	tests := []struct {
-		showOn string
-		index  int
-		want   bool
-	}{
-		{"all", 0, true},
-		{"all", 2, true},
-		{"last", 0, false},
-		{"last", 4, true},
-		{"first_last", 0, true},
-		{"first_last", 2, false},
-		{"first_last", 4, true},
-		{"peaks", 0, true},  // endpoint
-		{"peaks", 2, true},  // local max
-		{"peaks", 1, false}, // not a peak (10 < 20 < 30)
-	}
-
-	for _, tt := range tests {
-		dlc := DataLabelConfig{ShowOn: tt.showOn}
-		got := dlc.ShouldShow(tt.index, len(values), values)
-		if got != tt.want {
-			t.Errorf("ShouldShow(index=%d, showOn=%q) = %v, want %v", tt.index, tt.showOn, got, tt.want)
 		}
 	}
 }
@@ -300,8 +247,7 @@ func TestExtractAnnotations(t *testing.T) {
 func TestExtractDataLabels(t *testing.T) {
 	data := map[string]any{
 		"data_labels": map[string]any{
-			"format":  "$%.1fM",
-			"show_on": "last",
+			"format": "$%.1fM",
 		},
 	}
 
@@ -311,9 +257,6 @@ func TestExtractDataLabels(t *testing.T) {
 	}
 	if dlc.Format != "$%.1fM" {
 		t.Errorf("Format = %q, want $%%.1fM", dlc.Format)
-	}
-	if dlc.ShowOn != "last" {
-		t.Errorf("ShowOn = %q, want last", dlc.ShowOn)
 	}
 }
 
@@ -393,7 +336,7 @@ func TestChartSchemasAcceptAnnotationsAndDataLabels(t *testing.T) {
 						map[string]any{"kind": "trendline", "series": "Revenue", "method": "linear"},
 						map[string]any{"kind": "callout", "x": 2.0, "y": 160.0, "text": "Supply constrained"},
 					},
-					"data_labels": map[string]any{"format": "$%.0fM", "show_on": "all"},
+					"data_labels": map[string]any{"format": "$%.0fM"},
 				},
 			}
 

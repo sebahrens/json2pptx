@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/svggen"
@@ -163,7 +164,7 @@ func unknownKindMessage(kind string) string {
 	if s := SuggestKind(kind); s.Hint != "" {
 		return fmt.Sprintf("unknown slide kind %q; %s", kind, s.Hint)
 	}
-	return fmt.Sprintf("unknown slide kind %q; expected one of %s", kind, joinKinds())
+	return fmt.Sprintf("unknown slide kind %q; expected one of %s", kind, joinStrings(AllSlideKinds()))
 }
 
 // fieldFamilies groups the names authors use interchangeably for one idea. An
@@ -200,7 +201,7 @@ func suggestKey(key string, known []string) string {
 			continue
 		}
 		for _, word := range family {
-			if word != lower && containsKey(known, word) {
+			if word != lower && slices.Contains(known, word) {
 				return word
 			}
 		}

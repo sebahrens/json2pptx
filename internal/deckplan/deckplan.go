@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 
@@ -607,6 +608,7 @@ func swapInfeasiblePatterns(reg *patterns.Registry, tc *generator.TemplateSuppor
 // constraints.
 func annotatePlanTemplateSupport(tc *generator.TemplateSupportContext, slides []Slide) {
 	for i := range slides {
+		pinSkeletonLayout(tc, &slides[i])
 		if slides[i].RecommendedPattern == "" {
 			// Structural title/closing slide: vet the layout it needs instead.
 			slides[i].TemplateSupport = tc.Support(patterns.VisualCategoryPlaceholder, slides[i].Layout, nil)
@@ -616,6 +618,34 @@ func annotatePlanTemplateSupport(tc *generator.TemplateSupportContext, slides []
 		for j := range slides[i].Alternatives {
 			slides[i].Alternatives[j].TemplateSupport = tc.Support(patterns.VisualCategoryPattern, slides[i].Alternatives[j].PatternName, nil)
 		}
+	}
+}
+
+// pinSkeletonLayout makes the slide's layout_id addressable on the planned
+// template: a canonical alias the template lacks becomes the concrete layout
+// it repurposes, or is dropped from the skeleton when there is none, so the
+// skeleton validates on the template it was planned for (go-slide-creator-y29r8).
+func pinSkeletonLayout(tc *generator.TemplateSupportContext, s *Slide) {
+	if s.Layout == "" || len(s.Skeleton) == 0 {
+		return
+	}
+	id, ok := tc.ResolveLayoutAlias(s.Layout)
+	if ok && id == s.Layout {
+		return
+	}
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(s.Skeleton, &m); err != nil {
+		return
+	}
+	if ok {
+		s.Layout = id
+		lid, _ := json.Marshal(id)
+		m["layout_id"] = lid
+	} else {
+		delete(m, "layout_id")
+	}
+	if out, err := json.Marshal(m); err == nil {
+		s.Skeleton = out
 	}
 }
 
@@ -820,7 +850,7 @@ func placeRemainingMustInclude(slides []Slide, mustInclude []string, mustInclude
 		if bestIdx == -1 {
 			// Use any middle slot.
 			for i := 1; i < len(slides)-1; i++ {
-				if !containsStr(mustInclude, slides[i].RecommendedPattern) || mustIncludeUsed[slides[i].RecommendedPattern] {
+				if !slices.Contains(mustInclude, slides[i].RecommendedPattern) || mustIncludeUsed[slides[i].RecommendedPattern] {
 					bestIdx = i
 					break
 				}
@@ -917,7 +947,7 @@ func planningPatternCompatible(name, role, intent string) bool {
 		// patterns cannot hold a three-vendor comparison without dropping one.
 		return name == "table-highlight"
 	}
-	if role == "comparison" && !containsStr(comparisonFamily, patternFamily(name)) {
+	if role == "comparison" && !slices.Contains(comparisonFamily, patternFamily(name)) {
 		return false
 	}
 	if name == "team-bios" || name == "contact-directory" {
@@ -947,7 +977,7 @@ func substantiveCandidates(rec patterns.RecommendResult) []patterns.Candidate {
 func patternSupportsNarrativeRole(patternList []patInfo, name, role string) bool {
 	for _, pattern := range patternList {
 		if pattern.name == name {
-			return containsStr(pattern.taxonomy.NarrativeRole, role)
+			return slices.Contains(pattern.taxonomy.NarrativeRole, role)
 		}
 	}
 	return false
@@ -1285,7 +1315,7 @@ func findRepeatReplacement(reg *patterns.Registry, slides []Slide, idx int, seen
 		if role != "comparison" {
 			return true
 		}
-		return containsStr(comparisonFamily, name)
+		return slices.Contains(comparisonFamily, name)
 	}
 	usable := func(name string) bool {
 		return inRole(name) && (emphasisRoom || !emphasisPatterns[name])
@@ -1581,15 +1611,6 @@ func normalizeBriefForSeed(brief string) string {
 		}
 	}
 	return strings.Join(strings.Fields(strings.Join(parts, " ")), " ")
-}
-
-func containsStr(slice []string, s string) bool {
-	for _, v := range slice {
-		if v == s {
-			return true
-		}
-	}
-	return false
 }
 
 // --- Prediction (cell budgets, fit findings, alternatives) ---

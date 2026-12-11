@@ -254,38 +254,8 @@ func (r *MasterFontResolver) resolveSchemeColor(schemeName string) string {
 		return ""
 	}
 
-	// Map scheme color names to theme color names
-	colorMap := map[string]string{
-		"tx1":      "dk1",
-		"tx2":      "dk2",
-		"bg1":      "lt1",
-		"bg2":      "lt2",
-		"dk1":      "dk1",
-		"dk2":      "dk2",
-		"lt1":      "lt1",
-		"lt2":      "lt2",
-		"accent1":  "accent1",
-		"accent2":  "accent2",
-		"accent3":  "accent3",
-		"accent4":  "accent4",
-		"accent5":  "accent5",
-		"accent6":  "accent6",
-		"hlink":    "hlink",
-		"folHlink": "folHlink",
-	}
-
-	themeName, ok := colorMap[schemeName]
-	if !ok {
-		return ""
-	}
-
-	for _, color := range r.theme.Colors {
-		if color.Name == themeName {
-			return color.RGB
-		}
-	}
-
-	return ""
+	hex, _ := types.ThemeColorHex(schemeName, r.theme.Colors, r.theme.ColorMap)
+	return hex
 }
 
 // normalizeColorHex ensures color values are in #RRGGBB format.
@@ -305,12 +275,24 @@ func (r *MasterFontResolver) ResolvePlaceholderFonts(
 	masterStyles *MasterFontStyles,
 ) *FontStyle {
 	// First, try to extract from the shape's own txBody/lstStyle
+	master := masterStyleForType(placeholderType, masterStyles)
 	if fonts := r.extractShapeFonts(shape); fonts != nil {
+		// A layout lstStyle that states only a colour or bold must keep the
+		// size and family it inherits (go-slide-creator-nazx1). The colour is
+		// left as stated: it is tracked separately as an inherited colour.
+		if master != nil {
+			if fonts.FontSize == 0 {
+				fonts.FontSize = master.FontSize
+			}
+			if fonts.FontFamily == "" {
+				fonts.FontFamily = master.FontFamily
+			}
+		}
 		return fonts
 	}
 
 	// Fall back to master styles based on placeholder type
-	return masterStyleForType(placeholderType, masterStyles)
+	return master
 }
 
 // masterStyleForType returns the master txStyles entry a placeholder of the

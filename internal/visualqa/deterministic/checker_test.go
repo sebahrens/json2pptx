@@ -516,18 +516,6 @@ func TestQualityGate_ReasonOrderDeterministic(t *testing.T) {
 	}
 }
 
-func TestFormatTopCodes(t *testing.T) {
-	got := FormatTopCodes(nil)
-	if got != "no issues" {
-		t.Errorf("FormatTopCodes(nil) = %q, want 'no issues'", got)
-	}
-
-	got = FormatTopCodes([]CodeCount{{Code: "text_overflow", Count: 3}, {Code: "footer_collision", Count: 1}})
-	if got != "text_overflow(3), footer_collision(1)" {
-		t.Errorf("FormatTopCodes = %q", got)
-	}
-}
-
 // TestQualityGateStorylineCriteria pins go-slide-creator-kuurd's gate
 // criteria: topic titles trip max_topic_title_pct only as a share (one misread
 // title does not block), and the deck-structure findings trip

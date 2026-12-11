@@ -64,27 +64,6 @@ const (
 	processFlowArrowInsetPt = 3.0
 )
 
-// withTextInsets sets all four text insets of a {paragraphs} payload.
-func withTextInsets(text json.RawMessage, pt float64) json.RawMessage {
-	return withTextInsetSides(text, pt, "inset_left", "inset_top", "inset_right", "inset_bottom")
-}
-
-// withTextInsetSides sets the named text insets of a {paragraphs} payload.
-func withTextInsetSides(text json.RawMessage, pt float64, sides ...string) json.RawMessage {
-	var obj map[string]any
-	if json.Unmarshal(text, &obj) != nil || obj == nil {
-		return text
-	}
-	for _, k := range sides {
-		obj[k] = pt
-	}
-	out, err := json.Marshal(obj)
-	if err != nil {
-		return text
-	}
-	return out
-}
-
 // processFlowOverridesSchema is the text overrides minus header_size, plus
 // the step style.
 func processFlowOverridesSchema() *Schema {
@@ -120,19 +99,9 @@ func validateProcessFlowStyle(name string, steps []ProcessFlowStep, overrides an
 			errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, processFlowStyles))
 		}
 	}
-	highlighted := 0
-	for i, st := range steps {
-		if !st.Highlight {
-			continue
-		}
-		highlighted++
-		if highlighted > 1 {
-			path := fmt.Sprintf("steps[%d].highlight", i)
-			errs = append(errs, newValidationError(name, path, ErrCodeOutOfRange,
-				fmt.Sprintf("%s: %s: at most one step may set highlight — a second highlight dilutes the first; keep the one step the slide is about", name, path),
-				RemoveFieldFix(path)))
-		}
-	}
+	errs = append(errs, singleHighlightErrors(name, "step", "steps", len(steps),
+		func(i int) bool { return steps[i].Highlight },
+		func(i int) string { return fmt.Sprintf("steps[%d].highlight", i) })...)
 	return errs
 }
 

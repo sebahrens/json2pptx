@@ -12,9 +12,10 @@ package semantic
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -332,7 +333,7 @@ func (s *semDiags) advisoryFix(path, code, msg string, fix *diagnostics.Fix) {
 // it is a missing-content condition, matching the required-field gate. It
 // returns true only when usable > 0, so callers can gate density/range
 // advisories on real content.
-func (s *semDiags) requireUsableContent(path, field string, body map[string]any, usable int, aliases ...string) bool {
+func (s *semDiags) requireUsableContent(path string, kind SlideKind, field string, body map[string]any, usable int) bool {
 	if usable > 0 {
 		return true
 	}
@@ -340,7 +341,7 @@ func (s *semDiags) requireUsableContent(path, field string, body map[string]any,
 	// field or an accepted alias), so the path points at real payload content.
 	present := field
 	if !hasNonEmpty(body, field) {
-		for _, a := range aliases {
+		for _, a := range slideKindRegistry[kind].RequiredAliases[field] {
 			if hasNonEmpty(body, a) {
 				present = a
 				break
@@ -532,7 +533,7 @@ func validateMeta(spec *DeckSpec, s *semDiags) {
 
 	if spec.Meta.Archetype != "" && !spec.Meta.Archetype.Valid() {
 		s.hard("meta.archetype", diagnostics.CodeSemanticUnknownArchetype,
-			fmt.Sprintf("unknown archetype %q; expected one of %s", spec.Meta.Archetype, joinArchetypes()))
+			fmt.Sprintf("unknown archetype %q; expected one of %s", spec.Meta.Archetype, joinStrings(AllArchetypes())))
 	}
 	validateMetaWaivers(spec, s)
 	validateMetaRequiredLayouts(spec, s)
@@ -588,7 +589,7 @@ func validateSlideAt(path string, slide SlideSpec, s *semDiags) {
 	// be interpreted.
 	if slide.Kind == "" {
 		s.hard(path+".kind", diagnostics.CodeSemanticUnknownKind,
-			fmt.Sprintf("slide is missing the required \"kind\" field; expected one of %s", joinKinds()))
+			fmt.Sprintf("slide is missing the required \"kind\" field; expected one of %s", joinStrings(AllSlideKinds())))
 		scanWeakBody(path, slide.Body, s)
 		return
 	}
@@ -679,7 +680,7 @@ func validateFieldShapes(path string, slide SlideSpec, s *semDiags) {
 	if !ok {
 		return
 	}
-	for _, field := range sortedKeys(slide.Body) {
+	for _, field := range slices.Sorted(maps.Keys(slide.Body)) {
 		want, governed := shapes[field]
 		if !governed {
 			continue
@@ -696,77 +697,9 @@ func validateFieldShapes(path string, slide SlideSpec, s *semDiags) {
 
 // validateKindRules applies the density and richness rules that are specific to
 // individual slide kinds.
-func validateKindRules(path string, slide SlideSpec, s *semDiags) { //nolint:gocyclo // one flat case per slide kind
-	switch slide.Kind {
-	case KindExecutiveSummary:
-		validateExecutiveSummary(path, slide, s)
-	case KindKPISnapshot:
-		validateKPISnapshot(path, slide, s)
-	case KindChartInsight:
-		validateChartInsight(path, slide, s)
-	case KindComparison:
-		validateComparison(path, slide, s)
-	case KindOptionMatrix:
-		validateOptionMatrix(path, slide, s)
-	case KindTable:
-		validateTable(path, slide, s)
-	case KindAgenda:
-		validateAgenda(path, slide, s)
-	case KindQuote:
-		validateQuote(path, slide, s)
-	case KindBridge:
-		validateBridge(path, slide, s)
-	case KindPillars:
-		validatePillars(path, slide, s)
-	case KindOrg:
-		validateOrg(path, slide, s)
-	case KindTeam:
-		validateTeam(path, slide, s)
-	case KindStat:
-		validateStat(path, slide, s)
-	case KindArchitecture:
-		validateArchitecture(path, slide, s)
-	case KindTimeline:
-		validateTimeline(path, slide, s)
-	case KindMatrix2x2:
-		validateMatrix(path, slide, s)
-	case KindRiskHeatmap:
-		validateRiskHeatmap(path, slide, s)
-	case KindDecision:
-		validateDecision(path, slide, s)
-	case KindNextSteps:
-		validateNextSteps(path, slide, s)
-	case KindFramework:
-		validateFramework(path, slide, s)
-	case KindImageCase:
-		validateImageCase(path, slide, s)
-	case KindClosing:
-		validateClosing(path, slide, s)
-	case KindProcess:
-		validateProcess(path, slide, s)
-	case KindRoadmap:
-		validateRoadmap(path, slide, s)
-	case KindRawJSON2pptx:
-		// The escape hatch carries a verbatim raw slide; validate it structurally
-		// so an invalid payload fails fast here instead of compiling to an empty
-		// slide. See validateRawEscapeHatch.
-		validateRawEscapeHatch(path, slide.Body, s)
-	default:
-		validateOtherKind(path, slide, s)
-	}
-}
-
-// validateOtherKind applies the rules of kinds validateKindRules' switch
-// leaves out.
-func validateOtherKind(path string, slide SlideSpec, s *semDiags) {
-	if validateConsultingVisual(path, slide, s) {
-		return
-	}
-	switch slide.Kind {
-	case KindRegions:
-		validateRegions(path, slide, s)
-	case KindCycle:
-		validateCycle(path, slide, s)
+func validateKindRules(path string, slide SlideSpec, s *semDiags) {
+	if spec := kindSpecs[slide.Kind]; spec.validate != nil {
+		spec.validate(path, slide, s)
 	}
 }
 
@@ -776,7 +709,7 @@ func validateOtherKind(path string, slide SlideSpec, s *semDiags) {
 // is lost rather than blocking (go-slide-creator-3rvk).
 func validateAgenda(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsableAgendaSectionCount(slide.Body)
-	if !s.requireUsableContent(path, "sections", slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, "sections", slide.Body, n) {
 		return
 	}
 	if over := slides.AgendaOverBudget(slide.Body); over != "" {
@@ -800,7 +733,7 @@ func validateAgenda(path string, slide SlideSpec, s *semDiags) {
 func validateNextSteps(path string, slide SlideSpec, s *semDiags) {
 	field := slides.NextStepsActionsField(slide.Body)
 	n := slides.UsableNextStepsActionCount(slide.Body)
-	if !s.requireUsableContent(path, field, slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, field, slide.Body, n) {
 		return
 	}
 	reason := slides.NextStepsDegradeReason(slide.Body)
@@ -880,7 +813,7 @@ func validateQuote(path string, slide SlideSpec, s *semDiags) {
 	}
 	validateQuoteItems(path, field, slide.Body[field], s)
 	n := slides.UsableQuoteCount(slide.Body)
-	if !s.requireUsableContent(path, "quotes", slide.Body, n, "testimonials", "voices", "quote", "text") {
+	if !s.requireUsableContent(path, slide.Kind, "quotes", slide.Body, n) {
 		return
 	}
 	if over := slides.QuoteOverBudget(slide.Body); over != "" {
@@ -932,19 +865,49 @@ func validateQuoteItem(path string, item any, s *semDiags) {
 	}
 }
 
-// validateTeam reports a roster outside the team-bios budgets. They are the
-// pattern's own: outside them the roster still renders, as a bullet list, so
-// the advisory names what broke rather than blocking (go-slide-creator-13lj).
-func validateTeam(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableTeamMemberCount(slide.Body)
-	if !s.requireUsableContent(path, "members", slide.Body, n, "people") {
+// budgetRule describes a kind whose required list must hold usable content and
+// whose pattern budgets, once exceeded, degrade the slide to a text fallback
+// that keeps every entry. The advisory names what broke rather than blocking.
+type budgetRule struct {
+	field      string // the required list, as the author writes it
+	usable     func(map[string]any) int
+	overBudget func(map[string]any) string
+	label      string // names the kind in the advisory
+	pattern    string // the visual the slide loses
+	tail       string // what it degrades to, for "otherwise it degrades to ..."
+}
+
+var (
+	// team: the team-bios budgets (go-slide-creator-13lj).
+	teamBudget = budgetRule{"members", slides.UsableTeamMemberCount, slides.TeamOverBudget, "team", "team-bios", "a bullet list"}
+	// architecture: the arch-stack budgets (go-slide-creator-162os).
+	architectureBudget = budgetRule{"tiers", slides.UsableTierCount, slides.ArchitectureOverBudget, "architecture", "arch-stack", "a bullet list"}
+	// timeline: the timeline-horizontal bounds (go-slide-creator-wrsb).
+	timelineBudget = budgetRule{"milestones", slides.UsableTimelineStopCount, slides.TimelineOverBudget, "timeline", "timeline-horizontal", "a dated bullet list"}
+	// matrix: the quadrant visual needs four headed quadrants and two named
+	// axes (go-slide-creator-ykjh).
+	matrixBudget = budgetRule{"quadrants", slides.UsableMatrixQuadrantCount, slides.MatrixOverBudget, "matrix", "matrix-2x2", "a bullet list"}
+	// framework: a named thing with fixed parts, so a missing part is named
+	// rather than drawn as an empty quadrant (go-slide-creator-anzx).
+	frameworkBudget = budgetRule{"sections", slides.UsableFrameworkSectionCount, slides.FrameworkOverBudget, "framework", "", "grouped bullets"}
+)
+
+// validateBudgetRule requires usable content in the rule's list, then reports
+// a payload over the pattern's budgets as a degrade.
+func validateBudgetRule(r budgetRule, path string, slide SlideSpec, s *semDiags) {
+	if !s.requireUsableContent(path, slide.Kind, r.field, slide.Body, r.usable(slide.Body)) {
 		return
 	}
-	if over := slides.TeamOverBudget(slide.Body); over != "" {
-		s.degrade(path+".members",
-			fmt.Sprintf("team %s (otherwise it degrades to a bullet list)", over),
-			"team-bios", degradeToBullets, degradeBudgetExceeded)
+	if over := r.overBudget(slide.Body); over != "" {
+		s.degrade(path+"."+r.field,
+			fmt.Sprintf("%s %s (otherwise it degrades to %s)", r.label, over, r.tail),
+			r.pattern, degradeToBullets, degradeBudgetExceeded)
 	}
+}
+
+// budgetValidator is the kindSpec validator for a budgetRule.
+func budgetValidator(r budgetRule) func(string, SlideSpec, *semDiags) {
+	return func(path string, slide SlideSpec, s *semDiags) { validateBudgetRule(r, path, slide, s) }
 }
 
 // validateStat reports a number or its words outside the stat-hero budgets.
@@ -957,22 +920,6 @@ func validateStat(path string, slide SlideSpec, s *semDiags) {
 		s.degrade(path+"."+issue.Field,
 			fmt.Sprintf("stat %s (otherwise it degrades to a content slide)", issue.Message),
 			"stat-hero", degradeToContent, degradeBudgetExceeded)
-	}
-}
-
-// validateArchitecture reports a stack outside the arch-stack budgets. They are
-// the pattern's own: outside them the slide still renders, as a bullet list, so
-// the advisory says which budget it broke rather than blocking
-// (go-slide-creator-162os).
-func validateArchitecture(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableTierCount(slide.Body)
-	if !s.requireUsableContent(path, "tiers", slide.Body, n) {
-		return
-	}
-	if over := slides.ArchitectureOverBudget(slide.Body); over != "" {
-		s.degrade(path+".tiers",
-			fmt.Sprintf("architecture %s (otherwise it degrades to a bullet list)", over),
-			"arch-stack", degradeToBullets, degradeBudgetExceeded)
 	}
 }
 
@@ -989,7 +936,7 @@ func validateCycle(path string, slide SlideSpec, s *semDiags) {
 		return
 	}
 	n := slides.UsableCyclePhaseCount(slide.Body)
-	if !s.requireUsableContent(path, "phases", slide.Body, n, "steps", "items") {
+	if !s.requireUsableContent(path, slide.Kind, "phases", slide.Body, n) {
 		return
 	}
 	for _, d := range slides.CycleDroppedFields(slide.Body) {
@@ -1018,45 +965,13 @@ func validateCycle(path string, slide SlideSpec, s *semDiags) {
 	}
 }
 
-// validateTimeline reports milestones outside the timeline-horizontal bounds.
-// They are the pattern's own: outside them the dates still render, as a dated
-// bullet list, so the advisory names what broke rather than blocking
-// (go-slide-creator-wrsb).
-func validateTimeline(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableTimelineStopCount(slide.Body)
-	if !s.requireUsableContent(path, "milestones", slide.Body, n, "stops", "events", "timeline") {
-		return
-	}
-	if over := slides.TimelineOverBudget(slide.Body); over != "" {
-		s.degrade(path+".milestones",
-			fmt.Sprintf("timeline %s (otherwise it degrades to a dated bullet list)", over),
-			"timeline-horizontal", degradeToBullets, degradeBudgetExceeded)
-	}
-}
-
-// validateMatrix reports a 2x2 that cannot take the quadrant visual. Short of
-// four headed quadrants and two named axes it still renders, as a bullet list
-// naming each quadrant's position, so the advisory says what broke rather than
-// blocking (go-slide-creator-ykjh).
-func validateMatrix(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableMatrixQuadrantCount(slide.Body)
-	if !s.requireUsableContent(path, "quadrants", slide.Body, n, "cells", "boxes") {
-		return
-	}
-	if over := slides.MatrixOverBudget(slide.Body); over != "" {
-		s.degrade(path+".quadrants",
-			fmt.Sprintf("matrix %s (otherwise it degrades to a bullet list)", over),
-			"matrix-2x2", degradeToBullets, degradeBudgetExceeded)
-	}
-}
-
 // validateRiskHeatmap reports a risk heat map the grid cannot place
 // (go-slide-creator-ec74l). It still renders — as bullets that keep each
 // risk's two ratings — so the rule says what broke rather than blocking.
 func validateRiskHeatmap(path string, slide SlideSpec, s *semDiags) {
 	const field = "items"
 	n := slides.UsableRiskHeatmapItemCount(slide.Body)
-	if !s.requireUsableContent(path, field, slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, field, slide.Body, n) {
 		return
 	}
 	reason := slides.RiskHeatmapDegradeReason(slide.Body)
@@ -1070,21 +985,6 @@ func validateRiskHeatmap(path string, slide SlideSpec, s *semDiags) {
 	s.degrade(path+"."+field,
 		fmt.Sprintf("risk_heatmap places 1–20 risks (name ≤40 chars) whose likelihood and impact are levels of the grid; %s, so it degrades to a bullet list", reason),
 		"risk-heatmap", degradeToBullets, why)
-}
-
-// validateFramework reports a framework the visual cannot draw. A framework is
-// a named thing with fixed parts, so a missing part is named rather than
-// silently rendered as an empty quadrant (go-slide-creator-anzx).
-func validateFramework(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableFrameworkSectionCount(slide.Body)
-	if !s.requireUsableContent(path, "sections", slide.Body, n) {
-		return
-	}
-	if over := slides.FrameworkOverBudget(slide.Body); over != "" {
-		s.degrade(path+".sections",
-			fmt.Sprintf("framework %s (otherwise it degrades to grouped bullets)", over),
-			"", degradeToBullets, degradeBudgetExceeded)
-	}
 }
 
 // validateImageCase reports a case study the split cannot take. An image with
@@ -1283,7 +1183,7 @@ func validateDuplicateConclusion(path, conclusion, takeaway, label string, oneBa
 // a title-only slide, and the 3–8 process-flow range reflects real content.
 func validateProcess(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsableStepCount(slide.Body)
-	if !s.requireUsableContent(path, "steps", slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, "steps", slide.Body, n) {
 		return
 	}
 	if items := slides.ProcessBudgetItems(slide.Body); len(items) > 0 {
@@ -1301,7 +1201,7 @@ func validateProcess(path string, slide SlideSpec, s *semDiags) {
 // at its own path (go-slide-creator-ptazs).
 func validateRoadmap(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsablePhaseCount(slide.Body)
-	if !s.requireUsableContent(path, "phases", slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, "phases", slide.Body, n) {
 		return
 	}
 	if n < 3 || n > 6 {
@@ -1401,7 +1301,7 @@ func validateChartData(chartPath string, chart map[string]any, s *semDiags) {
 	}
 
 	s.degradeFix(dataPath,
-		fmt.Sprintf("chart_insight chart.data declares no data series (found keys %s); expected chart.data as %s", joinQuoted(sortedKeys(data)), shape), fix,
+		fmt.Sprintf("chart_insight chart.data declares no data series (found keys %s); expected chart.data as %s", joinQuoted(slices.Sorted(maps.Keys(data))), shape), fix,
 		"chart-insights-split", degradeToInsightsOnly, degradeChartDataMissing)
 }
 
@@ -1440,7 +1340,7 @@ func describeJSONKind(v any) string {
 		return "null"
 	case map[string]any:
 		if len(val) > 0 {
-			return fmt.Sprintf("an object (keys %s)", joinQuoted(sortedKeys(val)))
+			return fmt.Sprintf("an object (keys %s)", joinQuoted(slices.Sorted(maps.Keys(val))))
 		}
 		return "an empty object"
 	case string:
@@ -1708,7 +1608,7 @@ func firstNonEmptyString(m map[string]any, keys ...string) string {
 
 // scanWeakBody scans a slide payload for placeholder/filler content.
 func scanWeakBody(path string, body map[string]any, s *semDiags) {
-	for _, k := range sortedKeys(body) {
+	for _, k := range slices.Sorted(maps.Keys(body)) {
 		scanWeak(path+"."+k, body[k], s)
 	}
 }
@@ -1728,7 +1628,7 @@ func scanWeak(path string, v any, s *semDiags) {
 				fmt.Sprintf("content looks like a placeholder (%q); replace it with real text", marker))
 		}
 	case map[string]any:
-		for _, k := range sortedKeys(t) {
+		for _, k := range slices.Sorted(maps.Keys(t)) {
 			scanWeak(path+"."+k, t[k], s)
 		}
 	case []any:
@@ -1857,16 +1757,6 @@ func comparisonColumnItemCount(m map[string]any) (int, bool) {
 	return count, found
 }
 
-// sortedKeys returns the keys of a map in sorted order for deterministic walks.
-func sortedKeys(m map[string]any) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
-}
-
 // ToDiagnostics adapts the parser's path-scoped semantic.Diagnostics into the
 // transport-neutral diagnostics.Diagnostic shape so parse findings can be
 // wrapped by diagnostics.BuildEnvelope alongside validation findings. Parser
@@ -1959,10 +1849,10 @@ func validateOptionMatrix(path string, slide SlideSpec, s *semDiags) {
 	criteria, options := slides.UsableOptionMatrixCounts(slide.Body)
 	criteriaField, optionsField := optionMatrixFieldNames(slide.Body)
 
-	if !s.requireUsableContent(path, "criteria", slide.Body, criteria, "columns") {
+	if !s.requireUsableContent(path, slide.Kind, "criteria", slide.Body, criteria) {
 		return
 	}
-	if !s.requireUsableContent(path, "options", slide.Body, options, "rows") {
+	if !s.requireUsableContent(path, slide.Kind, "options", slide.Body, options) {
 		return
 	}
 	if criteria < 2 || criteria > 6 {
@@ -2075,10 +1965,10 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 		headersField = "columns"
 	}
 
-	if !s.requireUsableContent(path, "headers", slide.Body, columns, "columns") {
+	if !s.requireUsableContent(path, slide.Kind, "headers", slide.Body, columns) {
 		return
 	}
-	if !s.requireUsableContent(path, "rows", slide.Body, rows, "") {
+	if !s.requireUsableContent(path, slide.Kind, "rows", slide.Body, rows) {
 		return
 	}
 	if columns > slides.TableMaxColumns {
@@ -2160,7 +2050,7 @@ func validateKPISnapshot(path string, slide SlideSpec, s *semDiags) {
 	// title-only slide. Below 1 usable cell is a blocking error; otherwise the
 	// 2–6 density range is advisory.
 	n := slides.UsableKPICount(slide.Body)
-	if !s.requireUsableContent(path, "kpis", slide.Body, n, "metrics") {
+	if !s.requireUsableContent(path, slide.Kind, "kpis", slide.Body, n) {
 		return
 	}
 	if n < 2 || n > 6 {
@@ -2210,7 +2100,7 @@ func validateCompositionOverride(path string, slide SlideSpec, s *semDiags) {
 		}
 	}
 
-	if requestedPattern != "" && !containsString(patterns, requestedPattern) {
+	if requestedPattern != "" && !slices.Contains(patterns, requestedPattern) {
 		s.advisoryFix(path+".pattern", diagnostics.CodeSemanticPatternNotAvailable,
 			fmt.Sprintf("%q is not one of the patterns a %q slide compiles to, so the override is ignored and the compiler keeps its own choice; available: %s",
 				requestedPattern, slide.Kind, joinOrNone(patterns)),
@@ -2219,7 +2109,7 @@ func validateCompositionOverride(path string, slide SlideSpec, s *semDiags) {
 				Params: map[string]any{"path": path + ".pattern", "allowed": patterns},
 			})
 	}
-	if requestedLayout != "" && !containsString(layouts, requestedLayout) {
+	if requestedLayout != "" && !slices.Contains(layouts, requestedLayout) {
 		s.advisoryFix(path+".layout", diagnostics.CodeSemanticPatternNotAvailable,
 			fmt.Sprintf("%q is not one of the layouts a %q slide compiles to, so the override is ignored and the compiler keeps its own choice; available: %s",
 				requestedLayout, slide.Kind, joinOrNone(layouts)),
@@ -2274,7 +2164,7 @@ func validateDeclinedOverride(path string, slide SlideSpec, alternatives []Compo
 		switch {
 		case field == "pattern" && c.Pattern != "":
 			allowed = append(allowed, c.Pattern)
-		case field == "layout" && c.Pattern == "" && !containsString(allowed, c.Layout):
+		case field == "layout" && c.Pattern == "" && !slices.Contains(allowed, c.Layout):
 			allowed = append(allowed, c.Layout)
 		}
 	}
@@ -2303,16 +2193,6 @@ func compositionLabel(c slides.Composition) string {
 		return "pattern " + c.Pattern
 	}
 	return "layout " + c.Layout
-}
-
-// containsString reports whether list holds v.
-func containsString(list []string, v string) bool {
-	for _, s := range list {
-		if s == v {
-			return true
-		}
-	}
-	return false
 }
 
 // joinOrNone renders a candidate list for a message, naming the empty case

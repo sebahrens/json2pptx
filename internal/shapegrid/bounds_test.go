@@ -132,10 +132,33 @@ func TestBoundsFromTitleAndFooter_SlideWidthZero(t *testing.T) {
 	}
 }
 
-func TestBoundsFromPlaceholder_PassThrough(t *testing.T) {
-	input := pptx.RectEmu{X: 123, Y: 456, CX: 789, CY: 101112}
-	b := BoundsFromPlaceholder(input)
-	if b != input {
-		t.Errorf("expected pass-through, got %+v", b)
+// BoundsFromTitleAndFooter computes grid bounds from title and footer rectangles,
+// placing the grid between them with a gap (in points).
+// slideWidth is the actual slide width in EMU; if > 0, the grid width is computed
+// as slideWidth - 2*title.X (symmetric margins) to avoid inheriting a narrow title width.
+func BoundsFromTitleAndFooter(title, footer pptx.RectEmu, gapPt float64, slideWidth int64) pptx.RectEmu {
+	gapEMU := int64(gapPt * 12700) // points to EMU
+	top := title.Y + title.CY + gapEMU
+	bottom := footer.Y - gapEMU
+
+	height := bottom - top
+	if height < 0 {
+		height = 0
+	}
+
+	// Use slide width with symmetric margins when available, otherwise fall back to title width.
+	cx := title.CX
+	if slideWidth > 0 {
+		w := slideWidth - 2*title.X
+		if w > cx {
+			cx = w
+		}
+	}
+
+	return pptx.RectEmu{
+		X:  title.X,
+		Y:  top,
+		CX: cx,
+		CY: height,
 	}
 }

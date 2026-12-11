@@ -44,12 +44,16 @@ type validateTemplateTheme struct {
 
 // validateTemplateLayout is a single layout in the JSON output.
 type validateTemplateLayout struct {
-	Index        int                              `json:"index"`
-	Name         string                           `json:"name"`
-	ID           string                           `json:"id"`
-	Tags         []string                         `json:"tags"`
-	Placeholders []validateTemplatePlaceholder    `json:"placeholders,omitempty"`
-	Capacity     validateTemplateCapacityEstimate `json:"capacity"`
+	Index int      `json:"index"`
+	Name  string   `json:"name"`
+	ID    string   `json:"id"`
+	Tags  []string `json:"tags"`
+	// PlaceholderCount is the number of placeholders in the layout part,
+	// including the title; Placeholders lists them with --verbose or
+	// --layouts-detail.
+	PlaceholderCount int                              `json:"placeholder_count"`
+	Placeholders     []validateTemplatePlaceholder    `json:"placeholders,omitempty"`
+	Capacity         validateTemplateCapacityEstimate `json:"capacity"`
 }
 
 // validateTemplatePlaceholder is a placeholder in the JSON output.
@@ -59,6 +63,13 @@ type validateTemplatePlaceholder struct {
 	Index           int    `json:"index"`
 	MaxChars        int    `json:"max_chars"`
 	MaxCharsPerLine int    `json:"max_chars_per_line,omitempty"`
+
+	// --layouts-detail only: the authored shape name and the box in points.
+	ShapeName string  `json:"shape_name,omitempty"`
+	XPt       float64 `json:"x_pt,omitempty"`
+	YPt       float64 `json:"y_pt,omitempty"`
+	WidthPt   float64 `json:"width_pt,omitempty"`
+	HeightPt  float64 `json:"height_pt,omitempty"`
 }
 
 // validateTemplateCapacityEstimate is the capacity estimate in the JSON output.
@@ -79,6 +90,10 @@ type validateTemplateCapabilites struct {
 	HasImagePlaceholder bool `json:"has_image_placeholder"`
 	TwoColumn           bool `json:"two-column"`
 	Synthesized         bool `json:"synthesized"`
+	// SynthesizedTwoColumn / SynthesizedBlankTitle say which capability the
+	// engine synthesizes: a native layout supplies the rest.
+	SynthesizedTwoColumn  bool `json:"synthesized_two_column,omitempty"`
+	SynthesizedBlankTitle bool `json:"synthesized_blank_title,omitempty"`
 }
 
 // runValidateTemplate implements the validate-template subcommand.
@@ -87,6 +102,12 @@ func runValidateTemplate() error {
 	strict := fs.Bool("strict", false, "fail on warnings, not just errors")
 	jsonOutput := fs.Bool("json", false, "output as JSON")
 	verbose := fs.Bool("verbose", false, "show placeholder details")
+	detail := fs.Bool("layouts-detail", false, "list every placeholder per layout: canonical id, idx, type, authored shape name, box in points")
+	var allow []string
+	fs.Func("allow", "suppress conformance WARN checks whose name starts with this text (repeatable; FAILs are never suppressed)", func(v string) error {
+		allow = append(allow, v)
+		return nil
+	})
 	fs.Usage = cliDefaultUsage(fs, "validate-template [options] <template.pptx>",
 		"Check that a template has the layouts and theme the engine needs.")
 
@@ -96,7 +117,7 @@ func runValidateTemplate() error {
 
 	args := fs.Args()
 	if len(args) != 1 {
-		return fmt.Errorf("usage: json2pptx validate-template [--strict] [--json] [--verbose] <template.pptx>")
+		return fmt.Errorf("usage: json2pptx validate-template [--strict] [--allow <check>] [--json] [--verbose] [--layouts-detail] <template.pptx>")
 	}
 	templatePath := args[0]
 
@@ -131,8 +152,12 @@ func runValidateTemplate() error {
 	if err != nil {
 		return fmt.Errorf("failed to check template conformance: %w", err)
 	}
-	conformanceDiags := conformanceFailDiagnostics(conformance)
-	valid := validationResult.Valid && len(conformanceDiags) == 0
+	conformance.ApplyAllow(allow)
+	conformanceDiags := conformanceDiagnostics(conformance)
+	valid := validationResult.Valid && conformance.FailCount() == 0
+	if *strict && conformance.WarnCount() > 0 {
+		valid = false
+	}
 
 	// Build result
 	result := validateTemplateResult{
@@ -140,7 +165,7 @@ func runValidateTemplate() error {
 		Template:     templateName,
 		AspectRatio:  aspectRatio,
 		Theme:        buildThemeOutput(theme),
-		Layouts:      buildLayoutsOutput(layouts, *verbose),
+		Layouts:      buildLayoutsOutput(layouts, *verbose || *detail, shapeNamesFor(reader, layouts, *detail)),
 		Capabilities: caps,
 		Findings:     buildTemplateFindings(templateName, append(validationResult.Diagnostics, conformanceDiags...), sectionNumberDiags),
 	}
@@ -149,7 +174,7 @@ func runValidateTemplate() error {
 	if *jsonOutput {
 		return outputJSON(result)
 	}
-	outputText(result, *verbose)
+	outputText(result, *verbose || *detail)
 
 	// Return error for invalid templates so the caller (dispatch) sets exit code
 	if !valid {
@@ -164,8 +189,15 @@ func detectCapabilities(layouts []types.LayoutMetadata, synthesis *types.Synthes
 	// dedicated placeholder types only describe convenient authored slots.
 	caps := validateTemplateCapabilites{ChartCapable: len(layouts) > 0, ImageCapable: len(layouts) > 0}
 	synthesized := synthesis != nil && len(synthesis.LayoutIDs) > 0
+	synthesizedIDs := map[string]bool{}
+	if synthesis != nil {
+		for _, id := range synthesis.LayoutIDs {
+			synthesizedIDs[id] = true
+		}
+	}
 
 	for _, layout := range layouts {
+		isSynthetic := synthesizedIDs[layout.ID]
 		for _, ph := range layout.Placeholders {
 			if ph.Type == types.PlaceholderChart {
 				caps.HasChartPlaceholder = true
@@ -177,6 +209,27 @@ func detectCapabilities(layouts []types.LayoutMetadata, synthesis *types.Synthes
 		for _, tag := range layout.Tags {
 			if tag == "two-column" {
 				caps.TwoColumn = true
+				if isSynthetic {
+					caps.SynthesizedTwoColumn = true
+				}
+			}
+			if tag == "blank-title" && isSynthetic {
+				caps.SynthesizedBlankTitle = true
+			}
+		}
+	}
+	// A native two-column layout wins over a synthesized one: only report the
+	// capability as synthesized when no native layout carries it.
+	for _, layout := range layouts {
+		if synthesizedIDs[layout.ID] {
+			continue
+		}
+		for _, tag := range layout.Tags {
+			if tag == "two-column" {
+				caps.SynthesizedTwoColumn = false
+			}
+			if tag == "blank-title" {
+				caps.SynthesizedBlankTitle = false
 			}
 		}
 	}
@@ -199,15 +252,30 @@ func buildThemeOutput(theme types.ThemeInfo) validateTemplateTheme {
 	}
 }
 
-// buildLayoutsOutput converts layouts to the output format.
-func buildLayoutsOutput(layouts []types.LayoutMetadata, verbose bool) []validateTemplateLayout {
+// shapeNamesFor reads the authored placeholder shape names per layout (by
+// layout id) for --layouts-detail; nil otherwise.
+func shapeNamesFor(reader *template.Reader, layouts []types.LayoutMetadata, detail bool) map[string][]string {
+	if !detail {
+		return nil
+	}
+	names := make(map[string][]string, len(layouts))
+	for _, l := range layouts {
+		names[l.ID] = template.PlaceholderShapeNames(reader, l.ID)
+	}
+	return names
+}
+
+// buildLayoutsOutput converts layouts to the output format. shapeNames, when
+// non-nil, adds the authored shape name and the box in points per placeholder.
+func buildLayoutsOutput(layouts []types.LayoutMetadata, verbose bool, shapeNames map[string][]string) []validateTemplateLayout {
 	out := make([]validateTemplateLayout, len(layouts))
 	for i, l := range layouts {
 		vl := validateTemplateLayout{
-			Index: l.Index,
-			Name:  l.Name,
-			ID:    l.ID,
-			Tags:  l.Tags,
+			Index:            l.Index,
+			Name:             l.Name,
+			ID:               l.ID,
+			Tags:             l.Tags,
+			PlaceholderCount: len(l.Placeholders),
 			Capacity: validateTemplateCapacityEstimate{
 				MaxBullets:    l.Capacity.MaxBullets,
 				MaxTextLines:  l.Capacity.MaxTextLines,
@@ -227,6 +295,16 @@ func buildLayoutsOutput(layouts []types.LayoutMetadata, verbose bool) []validate
 					MaxChars:        generator.ReportedMaxChars(&ph),
 					MaxCharsPerLine: generator.ReportedMaxCharsPerLine(&ph),
 				}
+				if shapeNames != nil {
+					if names := shapeNames[l.ID]; len(names) == len(l.Placeholders) {
+						phs[j].ShapeName = names[j]
+					}
+					const emuPerPt = 12700.0
+					phs[j].XPt = float64(ph.Bounds.X) / emuPerPt
+					phs[j].YPt = float64(ph.Bounds.Y) / emuPerPt
+					phs[j].WidthPt = float64(ph.Bounds.Width) / emuPerPt
+					phs[j].HeightPt = float64(ph.Bounds.Height) / emuPerPt
+				}
 			}
 			vl.Placeholders = phs
 		}
@@ -238,21 +316,27 @@ func buildLayoutsOutput(layouts []types.LayoutMetadata, verbose bool) []validate
 	return out
 }
 
-// conformanceFailDiagnostics converts every template-check FAIL into an
-// error-severity TEMPLATE_ERROR diagnostic.
-func conformanceFailDiagnostics(report *template.ConformanceReport) []diagnostics.Diagnostic {
+// conformanceDiagnostics converts every template-check FAIL into an
+// error-severity and every WARN into a warning-severity TEMPLATE_ERROR
+// diagnostic, so validate-template and template-check report the same set.
+func conformanceDiagnostics(report *template.ConformanceReport) []diagnostics.Diagnostic {
 	var ds []diagnostics.Diagnostic
 	for _, c := range report.Checks {
-		if c.Status != template.ConformanceStatusFail {
+		sev, label := diagnostics.SeverityError, "FAIL"
+		switch c.Status {
+		case template.ConformanceStatusFail:
+		case template.ConformanceStatusWarn:
+			sev, label = diagnostics.SeverityWarning, "WARN"
+		default:
 			continue
 		}
-		msg := "template-check FAIL: " + c.Check
+		msg := "template-check " + label + ": " + c.Check
 		if c.Detail != "" {
 			msg += " — " + c.Detail
 		}
 		ds = append(ds, diagnostics.Diagnostic{
 			Code:     diagnostics.CodeTemplateError,
-			Severity: diagnostics.SeverityError,
+			Severity: sev,
 			Message:  msg,
 			Details:  map[string]any{"category": c.Category, "check": c.Check},
 		})
@@ -315,20 +399,15 @@ func outputText(result validateTemplateResult, verbose bool) {
 		if len(l.Tags) > 0 {
 			tags = " [" + strings.Join(l.Tags, ", ") + "]"
 		}
-		phCount := len(l.Placeholders)
-		if !verbose {
-			// Count from capacity hints when placeholders not included
-			phCount = countPlaceholdersFromCapacity(l.Capacity)
-		}
-		fmt.Printf("  %d. %s%s", i+1, l.Name, tags)
+		fmt.Printf("  %d. %s%s (%s) -- %d placeholders\n", i+1, l.Name, tags, l.ID, l.PlaceholderCount)
 		if verbose {
-			fmt.Printf(" -- %d placeholders\n", len(l.Placeholders))
 			for _, ph := range l.Placeholders {
-				fmt.Printf("       [%s] %s (idx=%d, max_chars=%d)\n",
-					ph.Type, ph.ID, ph.Index, ph.MaxChars)
+				fmt.Printf("       [%s] %s (idx=%d, max_chars=%d)", ph.Type, ph.ID, ph.Index, ph.MaxChars)
+				if ph.WidthPt > 0 || ph.ShapeName != "" {
+					fmt.Printf(" name=%q box=%.0f,%.0f %.0fx%.0fpt", ph.ShapeName, ph.XPt, ph.YPt, ph.WidthPt, ph.HeightPt)
+				}
+				fmt.Println()
 			}
-		} else {
-			fmt.Printf(" -- %d placeholders\n", phCount)
 		}
 	}
 
@@ -340,10 +419,13 @@ func outputText(result validateTemplateResult, verbose bool) {
 	fmt.Printf("  Image-capable: %s\n", boolYesNo(result.Capabilities.ImageCapable))
 	fmt.Printf("  Dedicated image placeholder: %s\n", boolYesNo(result.Capabilities.HasImagePlaceholder))
 	twoCol := boolYesNo(result.Capabilities.TwoColumn)
-	if result.Capabilities.TwoColumn && result.Capabilities.Synthesized {
+	if result.Capabilities.TwoColumn && result.Capabilities.SynthesizedTwoColumn {
 		twoCol += " (synthesized)"
 	}
 	fmt.Printf("  Two-column: %s\n", twoCol)
+	if result.Capabilities.SynthesizedBlankTitle {
+		fmt.Println("  Blank + Title: yes (synthesized)")
+	}
 
 	// Findings — render the envelope's errors and warnings as plain lines,
 	// prefixing each with its coded TPL.* category for agent-readable text.
@@ -381,24 +463,6 @@ func themeColorOrder() []string {
 		"accent1", "accent2", "accent3", "accent4", "accent5", "accent6",
 		"hlink", "folHlink",
 	}
-}
-
-// countPlaceholdersFromCapacity estimates placeholder count from capacity info.
-// This is a rough heuristic used when verbose mode is off and placeholders aren't serialized.
-func countPlaceholdersFromCapacity(cap validateTemplateCapacityEstimate) int {
-	count := 0
-	if cap.MaxBullets > 0 || cap.MaxTextLines > 0 || cap.TextHeavy {
-		count++ // at least one text placeholder
-	}
-	if cap.HasImageSlot {
-		count++
-	}
-	if cap.HasChartSlot {
-		count++
-	}
-	// Title is almost always present
-	count++
-	return count
 }
 
 // boolYesNo returns "yes" or "no" for a boolean value.

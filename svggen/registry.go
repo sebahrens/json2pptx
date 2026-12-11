@@ -21,14 +21,22 @@ import (
 // 2. DiagramWithBuilder - diagrams that expose their builder for format conversion
 // 3. Diagram - basic diagrams (SVG only)
 func RenderMultiFormat(req *RequestEnvelope, formats ...string) (*RenderResult, error) {
-	return renderMultiFormat(DefaultRegistry(), req, formats...)
+	return RegistryRenderMultiFormat(DefaultRegistry(), req, formats...)
 }
 
 // RegistryRenderMultiFormat is like RenderMultiFormat but uses a specific
 // registry instance instead of the default. Use this when you maintain your
 // own registry (e.g., in an API server).
+//
+// It delegates to renderMultiFormatWithFindings so strict-fit severity
+// promotion and refuse semantics apply; Findings are dropped from the
+// result, but a strict-mode refusal still surfaces as an error.
 func RegistryRenderMultiFormat(r *Registry, req *RequestEnvelope, formats ...string) (*RenderResult, error) {
-	return renderMultiFormat(r, req, formats...)
+	out, err := renderMultiFormatWithFindings(r, req, formats...)
+	if out == nil {
+		return nil, err
+	}
+	return out.RenderResult, err
 }
 
 // RenderMultiFormatWithFindings is like RenderMultiFormat but returns a
@@ -37,12 +45,6 @@ func RegistryRenderMultiFormat(r *Registry, req *RequestEnvelope, formats ...str
 // existing RenderMultiFormat signature is unchanged.
 func RenderMultiFormatWithFindings(req *RequestEnvelope, formats ...string) (*RenderOutput, error) {
 	return renderMultiFormatWithFindings(DefaultRegistry(), req, formats...)
-}
-
-// RegistryRenderMultiFormatWithFindings is like RenderMultiFormatWithFindings
-// but uses a specific registry instance.
-func RegistryRenderMultiFormatWithFindings(r *Registry, req *RequestEnvelope, formats ...string) (*RenderOutput, error) {
-	return renderMultiFormatWithFindings(r, req, formats...)
 }
 
 // DryRender executes the diagram's layout and labeling pass and returns the
@@ -85,10 +87,8 @@ func RegistryDryRender(r *Registry, req *RequestEnvelope) ([]Finding, error) {
 // renderMultiFormatWithFindings wraps renderMultiFormatInternal and promotes the
 // result into a RenderOutput with findings from clamping and rendering.
 func renderMultiFormatWithFindings(r *Registry, req *RequestEnvelope, formats ...string) (*RenderOutput, error) {
-	// Collect clamp findings before render (renderMultiFormat also clamps
-	// via the non-findings path, so we pre-clamp here to capture diagnostics
-	// and the subsequent ClampDataValues call inside renderMultiFormat is a no-op
-	// since values are already in range).
+	// Collect clamp findings before render (the render path clamps again,
+	// as a no-op, since values are already in range).
 	var findings []Finding
 	if req.Data != nil {
 		findings = core.ClampDataValuesWithFindings(req.Data)
@@ -126,20 +126,6 @@ func renderMultiFormatWithFindings(r *Registry, req *RequestEnvelope, formats ..
 		RenderResult: result,
 		Findings:     findings,
 	}, nil
-}
-
-// renderMultiFormat implements multi-format rendering for a given registry.
-//
-// It delegates to renderMultiFormatWithFindings so that callers using the
-// legacy non-findings entry point still honor strict-fit severity promotion
-// and refuse semantics. Findings are discarded to preserve the legacy return
-// shape, but a strict-mode refusal still surfaces as an error.
-func renderMultiFormat(r *Registry, req *RequestEnvelope, formats ...string) (*RenderResult, error) {
-	out, err := renderMultiFormatWithFindings(r, req, formats...)
-	if out == nil {
-		return nil, err
-	}
-	return out.RenderResult, err
 }
 
 // renderMultiFormatInternal implements multi-format rendering and returns the

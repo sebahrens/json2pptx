@@ -69,9 +69,6 @@ type Annotation struct {
 type DataLabelConfig struct {
 	// Format is a Go fmt-style format string for values (e.g., "$%.1fM", "%.0f%%").
 	Format string
-
-	// ShowOn controls which data points get labels: "all", "last", "peaks", "first_last".
-	ShowOn string
 }
 
 // FormatValue formats a numeric value using the configured format string.
@@ -81,37 +78,6 @@ func (dlc DataLabelConfig) FormatValue(v float64) string {
 		return fmt.Sprintf("%.0f", v)
 	}
 	return fmt.Sprintf(dlc.Format, v)
-}
-
-// ShouldShow returns true if a data label should be shown for the given index.
-func (dlc DataLabelConfig) ShouldShow(index, count int, values []float64) bool {
-	switch dlc.ShowOn {
-	case "last":
-		return index == count-1
-	case "first_last":
-		return index == 0 || index == count-1
-	case "peaks":
-		return isPeak(index, values)
-	case "all", "":
-		return true
-	default:
-		return true
-	}
-}
-
-// isPeak returns true if the value at index is a local maximum or minimum.
-func isPeak(index int, values []float64) bool {
-	if len(values) < 2 {
-		return true
-	}
-	if index == 0 || index == len(values)-1 {
-		return true
-	}
-	v := values[index]
-	prev := values[index-1]
-	next := values[index+1]
-	// Local max or local min
-	return (v >= prev && v >= next) || (v <= prev && v <= next)
 }
 
 // =============================================================================

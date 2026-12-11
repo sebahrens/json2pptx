@@ -1,6 +1,7 @@
 package deckplan
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -132,7 +133,7 @@ func TestPlanKeepsComparisonSlotInItsFamily(t *testing.T) {
 				if s.NarrativeRole != "comparison" {
 					continue
 				}
-				if !containsStr(comparisonFamily, s.RecommendedPattern) {
+				if !slices.Contains(comparisonFamily, s.RecommendedPattern) {
 					t.Errorf("slide %d: comparison slot holds %q, want one of %v",
 						s.SlideIndex, s.RecommendedPattern, comparisonFamily)
 				}
