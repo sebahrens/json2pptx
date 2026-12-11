@@ -635,9 +635,7 @@ func extractScatterChartData(req *RequestEnvelope) (ChartData, error) {
 	}
 
 	// Parse footnote from data payload.
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		chartData.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &chartData.Footnote)
 
 	// Extract series with x_values support
 	if series, ok := data["series"]; ok {
@@ -650,9 +648,7 @@ func extractScatterChartData(req *RequestEnvelope) (ChartData, error) {
 		for i, s := range seriesSlice {
 			cs := ChartSeries{}
 
-			if name, ok := s["name"].(string); ok {
-				cs.Name = name
-			}
+			opt(s, "name", &cs.Name)
 
 			// Format 1: parallel arrays (values + x_values)
 			if values, ok := s["values"]; ok {
@@ -738,9 +734,7 @@ func toPointSlice(v any) ([]scatterPoint, bool) {
 			return nil, false
 		}
 		points[i] = scatterPoint{x: xVal, y: yVal}
-		if label, ok := m["label"].(string); ok {
-			points[i].label = label
-		}
+		opt(m, "label", &points[i].label)
 	}
 	return points, true
 }
@@ -924,9 +918,7 @@ func extractChartData(req *RequestEnvelope) (ChartData, error) {
 	}
 
 	// Parse footnote from data payload.
-	if footnote, ok := data["footnote"].(string); ok {
-		chartData.Footnote = footnote
-	}
+	opt(data, "footnote", &chartData.Footnote)
 
 	// Extract categories
 	if cats, ok := data["categories"]; ok {
@@ -946,9 +938,7 @@ func extractChartData(req *RequestEnvelope) (ChartData, error) {
 		for i, s := range seriesSlice {
 			cs := ChartSeries{}
 
-			if name, ok := s["name"].(string); ok {
-				cs.Name = name
-			}
+			opt(s, "name", &cs.Name)
 
 			if values, ok := s["values"]; ok {
 				if valSlice, ok := toFloat64Slice(values); ok {
@@ -1047,38 +1037,26 @@ func extractAnnotations(data map[string]any) []Annotation {
 		if kind, ok := m["kind"].(string); ok {
 			ann.Kind = AnnotationKind(kind)
 		}
-		if axis, ok := m["axis"].(string); ok {
-			ann.Axis = axis
-		}
+		opt(m, "axis", &ann.Axis)
 		if v, ok := toFloat64(m["value"]); ok {
 			ann.Value = v
 		}
-		if label, ok := m["label"].(string); ok {
-			ann.Label = label
-		}
-		if style, ok := m["style"].(string); ok {
-			ann.Style = style
-		}
+		opt(m, "label", &ann.Label)
+		opt(m, "style", &ann.Style)
 		if colorStr, ok := m["color"].(string); ok {
 			if c, err := ParseColor(colorStr); err == nil {
 				ann.Color = &c
 			}
 		}
-		if series, ok := m["series"].(string); ok {
-			ann.Series = series
-		}
-		if method, ok := m["method"].(string); ok {
-			ann.Method = method
-		}
+		opt(m, "series", &ann.Series)
+		opt(m, "method", &ann.Method)
 		if x, ok := toFloat64(m["x"]); ok {
 			ann.X = x
 		}
 		if y, ok := toFloat64(m["y"]); ok {
 			ann.Y = y
 		}
-		if text, ok := m["text"].(string); ok {
-			ann.Text = text
-		}
+		opt(m, "text", &ann.Text)
 
 		annotations = append(annotations, ann)
 	}
@@ -1106,9 +1084,7 @@ func extractDataLabels(data map[string]any) *DataLabelConfig {
 	}
 
 	dlc := &DataLabelConfig{}
-	if format, ok := m["format"].(string); ok {
-		dlc.Format = format
-	}
+	opt(m, "format", &dlc.Format)
 	return dlc
 }
 
@@ -1157,9 +1133,7 @@ func extractPieChartData(req *RequestEnvelope) (ChartData, error) {
 	}
 
 	// Parse footnote from data payload.
-	if footnote, ok := data["footnote"].(string); ok {
-		chartData.Footnote = footnote
-	}
+	opt(data, "footnote", &chartData.Footnote)
 
 	// Normalize aliases so "labels" maps to "categories".
 	normalizeCategoryAliases(data)
@@ -1708,9 +1682,7 @@ func extractBubbleChartData(req *RequestEnvelope) (ChartData, error) {
 	}
 
 	// Parse footnote from data payload.
-	if footnote, ok := data["footnote"].(string); ok {
-		chartData.Footnote = footnote
-	}
+	opt(data, "footnote", &chartData.Footnote)
 
 	if series, ok := data["series"]; ok {
 		seriesSlice, ok := toSeriesSlice(series)
@@ -1722,9 +1694,7 @@ func extractBubbleChartData(req *RequestEnvelope) (ChartData, error) {
 		for i, s := range seriesSlice {
 			cs := ChartSeries{}
 
-			if name, ok := s["name"].(string); ok {
-				cs.Name = name
-			}
+			opt(s, "name", &cs.Name)
 
 			if values, ok := s["values"]; ok {
 				if valSlice, ok := toFloat64Slice(values); ok {

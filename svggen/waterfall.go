@@ -1043,9 +1043,7 @@ func parseWaterfallData(req *RequestEnvelope) (WaterfallData, error) {
 	}
 
 	// Parse footnote
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	// Authored value-axis bounds: they may zoom the axis but never cut a bar,
 	// so y_min must sit at or below the lowest running total and y_max at or

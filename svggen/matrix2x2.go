@@ -1382,18 +1382,14 @@ func (d *Matrix2x2Diagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 		} else if xLabel, ok := req.Data["x_label"].(string); ok {
 			config.XAxisLabel = xLabel
 		} else if xAxis, ok := req.Data["x_axis"].(map[string]any); ok {
-			if label, ok := xAxis["label"].(string); ok {
-				config.XAxisLabel = label
-			}
+			opt(xAxis, "label", &config.XAxisLabel)
 		}
 		if yLabel, ok := req.Data["y_axis_label"].(string); ok {
 			config.YAxisLabel = yLabel
 		} else if yLabel, ok := req.Data["y_label"].(string); ok {
 			config.YAxisLabel = yLabel
 		} else if yAxis, ok := req.Data["y_axis"].(map[string]any); ok {
-			if label, ok := yAxis["label"].(string); ok {
-				config.YAxisLabel = label
-			}
+			opt(yAxis, "label", &config.YAxisLabel)
 		}
 		config.QuadrantLabels = defaultMatrixQuadrantLabels(config.XAxisLabel, config.YAxisLabel)
 
@@ -1417,11 +1413,7 @@ func (d *Matrix2x2Diagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 				}
 				idx, _ := resolvedQuadrantIndex(qMap, i)
 				// Prefer "title", fall back to "label"
-				if title, ok := qMap["title"].(string); ok {
-					config.QuadrantLabels[idx] = title
-				} else if label, ok := qMap["label"].(string); ok {
-					config.QuadrantLabels[idx] = label
-				}
+				optFirstStr(qMap, &config.QuadrantLabels[idx], "title", "label")
 			}
 		}
 
@@ -1627,35 +1619,17 @@ func parseMatrix2x2Data(req *RequestEnvelope) (Matrix2x2Data, []Finding, error) 
 			point := Matrix2x2Point{}
 
 			if p, ok := pRaw.(map[string]any); ok {
-				if status, ok := p["status"].(string); ok {
-					point.Status = status
-				}
-				if label, ok := p["label"].(string); ok {
-					point.Label = label
-				}
-				if x, ok := p["x"].(float64); ok {
-					point.X = x
-				} else if x, ok := p["x"].(int); ok {
-					point.X = float64(x)
-				}
-				if y, ok := p["y"].(float64); ok {
-					point.Y = y
-				} else if y, ok := p["y"].(int); ok {
-					point.Y = float64(y)
-				}
-				if size, ok := p["size"].(float64); ok {
-					point.Size = size
-				} else if size, ok := p["size"].(int); ok {
-					point.Size = float64(size)
-				}
+				opt(p, "status", &point.Status)
+				opt(p, "label", &point.Label)
+				optNum(p, "x", &point.X)
+				optNum(p, "y", &point.Y)
+				optNum(p, "size", &point.Size)
 				if colorStr, ok := p["color"].(string); ok {
 					if c, err := ParseColor(colorStr); err == nil {
 						point.Color = &c
 					}
 				}
-				if desc, ok := p["description"].(string); ok {
-					point.Description = desc
-				}
+				opt(p, "description", &point.Description)
 				for _, key := range []string{"series", "group", "category"} {
 					if s, ok := p[key].(string); ok && strings.TrimSpace(s) != "" {
 						point.Series = strings.TrimSpace(s)
@@ -1676,9 +1650,7 @@ func parseMatrix2x2Data(req *RequestEnvelope) (Matrix2x2Data, []Finding, error) 
 	}
 
 	// Parse footnote
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	return data, findings, nil
 }

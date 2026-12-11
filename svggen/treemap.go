@@ -759,12 +759,8 @@ func (d *TreemapDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *
 		config.ShowValueLabels = req.Style.ValuesShown(true) && dataLabelsNotOff(req.Data)
 
 		// Apply custom options
-		if padding, ok := req.Data["padding"].(float64); ok {
-			config.Padding = padding
-		}
-		if cornerRadius, ok := req.Data["corner_radius"].(float64); ok {
-			config.CornerRadius = cornerRadius
-		}
+		opt(req.Data, "padding", &config.Padding)
+		opt(req.Data, "corner_radius", &config.CornerRadius)
 		if labelPos, ok := req.Data["label_position"].(string); ok {
 			config.LabelPosition = TreemapLabelPosition(labelPos)
 		}
@@ -812,9 +808,7 @@ func parseTreemapData(req *RequestEnvelope) (TreemapData, error) {
 	}
 
 	// Parse footnote
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	return data, nil
 }
@@ -860,14 +854,8 @@ func parseTreemapNodes(raw []any) []*TreemapNode {
 		if m, ok := item.(map[string]any); ok {
 			node := &TreemapNode{}
 
-			if label, ok := m["label"].(string); ok {
-				node.Label = label
-			}
-			if value, ok := m["value"].(float64); ok {
-				node.Value = value
-			} else if value, ok := m["value"].(int); ok {
-				node.Value = float64(value)
-			}
+			opt(m, "label", &node.Label)
+			optNum(m, "value", &node.Value)
 			if colorStr, ok := m["color"].(string); ok {
 				if c, err := ParseColor(colorStr); err == nil {
 					node.Color = &c

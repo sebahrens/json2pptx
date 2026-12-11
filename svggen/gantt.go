@@ -1469,18 +1469,10 @@ func (d *GanttDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SV
 		config := DefaultGanttConfig(width, height)
 
 		// Apply custom settings from data
-		if timeUnit, ok := req.Data["time_unit"].(string); ok {
-			data.TimeUnit = timeUnit
-		}
-		if showProgress, ok := req.Data["show_progress"].(bool); ok {
-			config.ShowProgress = showProgress
-		}
-		if showGrid, ok := req.Data["show_grid"].(bool); ok {
-			config.ShowGrid = showGrid
-		}
-		if labelWidth, ok := req.Data["label_width"].(float64); ok {
-			config.LabelWidth = labelWidth
-		}
+		opt(req.Data, "time_unit", &data.TimeUnit)
+		opt(req.Data, "show_progress", &config.ShowProgress)
+		opt(req.Data, "show_grid", &config.ShowGrid)
+		opt(req.Data, "label_width", &config.LabelWidth)
 
 		chart := NewGanttChart(builder, config)
 		return chart.Draw(data)
@@ -1519,14 +1511,10 @@ func parseGanttData(req *RequestEnvelope) (GanttData, error) {
 	}
 
 	// Parse footnote
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	// Parse time unit
-	if timeUnit, ok := req.Data["time_unit"].(string); ok {
-		data.TimeUnit = timeUnit
-	}
+	opt(req.Data, "time_unit", &data.TimeUnit)
 
 	return data, nil
 }
@@ -1678,14 +1666,8 @@ func parseGanttMilestone(raw any, index int) GanttMilestone {
 		return ms
 	}
 
-	if id, ok := m["id"].(string); ok {
-		ms.ID = id
-	}
-	if label, ok := m["label"].(string); ok {
-		ms.Label = label
-	} else if name, ok := m["name"].(string); ok {
-		ms.Label = name
-	}
+	opt(m, "id", &ms.ID)
+	optFirstStr(m, &ms.Label, "label", "name")
 	if dateStr, ok := m["date"].(string); ok {
 		if t, err := parseDate(dateStr); err == nil {
 			ms.Date = t
@@ -1696,11 +1678,7 @@ func parseGanttMilestone(raw any, index int) GanttMilestone {
 			ms.Color = &c
 		}
 	}
-	if swimlane, ok := m["swimlane"].(string); ok {
-		ms.Swimlane = swimlane
-	} else if team, ok := m["team"].(string); ok {
-		ms.Swimlane = team
-	}
+	optFirstStr(m, &ms.Swimlane, "swimlane", "team")
 
 	return ms
 }

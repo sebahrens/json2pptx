@@ -96,21 +96,11 @@ func (d *Timeline) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVGDoc
 		config := DefaultTimelineConfig(width, height)
 
 		// Apply custom settings from data
-		if showToday, ok := req.Data["show_today"].(bool); ok {
-			data.ShowToday = showToday
-		}
-		if todayLabel, ok := req.Data["today_label"].(string); ok {
-			data.TodayLabel = todayLabel
-		}
-		if timeUnit, ok := req.Data["time_unit"].(string); ok {
-			data.TimeUnit = timeUnit
-		}
-		if showProgress, ok := req.Data["show_progress"].(bool); ok {
-			config.ShowProgress = showProgress
-		}
-		if showLabels, ok := req.Data["show_labels"].(bool); ok {
-			config.ShowLabels = showLabels
-		}
+		opt(req.Data, "show_today", &data.ShowToday)
+		opt(req.Data, "today_label", &data.TodayLabel)
+		opt(req.Data, "time_unit", &data.TimeUnit)
+		opt(req.Data, "show_progress", &config.ShowProgress)
+		opt(req.Data, "show_labels", &config.ShowLabels)
 		if labelPos, ok := req.Data["label_position"].(string); ok {
 			config.LabelPosition = labelPos
 			config.LegacyLayout = true
@@ -177,9 +167,7 @@ func parseTimelineData(req *RequestEnvelope) (TimelineData, error) {
 	}
 
 	// Parse footnote
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	// Parse date range overrides
 	if startStr, ok := req.Data["start_date"].(string); ok {
@@ -291,9 +279,7 @@ func parseTimelineActivity(raw any, index int) TimelineActivity {
 		// Simple string form - just a label
 		activity.Label = a
 	case map[string]any:
-		if id, ok := a["id"].(string); ok {
-			activity.ID = id
-		}
+		opt(a, "id", &activity.ID)
 		// Handle "label", "title", and "name" aliases
 		if label, ok := a["label"].(string); ok {
 			activity.Label = label
@@ -304,12 +290,8 @@ func parseTimelineActivity(raw any, index int) TimelineActivity {
 		} else if event, ok := a["event"].(string); ok {
 			activity.Label = event
 		}
-		if desc, ok := a["description"].(string); ok {
-			activity.Description = desc
-		}
-		if icon, ok := a["icon"].(string); ok {
-			activity.Icon = icon
-		}
+		opt(a, "description", &activity.Description)
+		opt(a, "icon", &activity.Icon)
 		if typ, ok := a["type"].(string); ok {
 			activity.Type = TimelineActivityType(typ)
 		}
@@ -321,9 +303,7 @@ func parseTimelineActivity(raw any, index int) TimelineActivity {
 		if row, ok := a["row"].(float64); ok {
 			activity.Row = int(row)
 		}
-		if progress, ok := a["progress"].(float64); ok {
-			activity.Progress = progress
-		}
+		opt(a, "progress", &activity.Progress)
 
 		// Parse dates — accept both "start_date"/"end_date" and the
 		// shorter "start"/"end" aliases used by the gantt format.

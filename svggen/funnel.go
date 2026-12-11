@@ -1061,24 +1061,14 @@ func (d *FunnelDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *S
 		// ShowLegend kept at default true; Draw only renders for multi-series.
 
 		// Apply custom options
-		if neckWidth, ok := req.Data["neck_width"].(float64); ok {
-			config.NeckWidth = neckWidth
-		}
-		if gap, ok := req.Data["gap"].(float64); ok {
-			config.Gap = gap
-		}
-		if showPct, ok := req.Data["show_percentage"].(bool); ok {
-			config.ShowPercentage = showPct
-		}
+		opt(req.Data, "neck_width", &config.NeckWidth)
+		opt(req.Data, "gap", &config.Gap)
+		opt(req.Data, "show_percentage", &config.ShowPercentage)
 		if labelPos, ok := req.Data["label_position"].(string); ok {
 			config.LabelPosition = FunnelLabelPosition(labelPos)
 		}
-		if mode, ok := req.Data["width_mode"].(string); ok {
-			config.WidthMode = mode
-		}
-		if showConv, ok := req.Data["show_conversion"].(bool); ok {
-			config.ShowConversion = showConv
-		}
+		opt(req.Data, "width_mode", &config.WidthMode)
+		opt(req.Data, "show_conversion", &config.ShowConversion)
 		// The side-label positions and an explicit neck belong to the tapered
 		// drawing; asking for either keeps it.
 		_, hasNeck := req.Data["neck_width"]
@@ -1086,9 +1076,7 @@ func (d *FunnelDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *S
 		if hasNeck || hasLabelPos {
 			config.Style = FunnelStyleTapered
 		}
-		if st, ok := req.Data["style"].(string); ok {
-			config.Style = st
-		}
+		opt(req.Data, "style", &config.Style)
 
 		chart := NewFunnelChart(builder, config)
 		if err := chart.Draw(data); err != nil {
@@ -1101,14 +1089,8 @@ func (d *FunnelDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *S
 // parseFunnelPointMap extracts a FunnelDataPoint from a map.
 func parseFunnelPointMap(p map[string]any) FunnelDataPoint {
 	point := FunnelDataPoint{}
-	if label, ok := p["label"].(string); ok {
-		point.Label = label
-	}
-	if value, ok := p["value"].(float64); ok {
-		point.Value = value
-	} else if value, ok := p["value"].(int); ok {
-		point.Value = float64(value)
-	}
+	opt(p, "label", &point.Label)
+	optNum(p, "value", &point.Value)
 	if colorStr, ok := p["color"].(string); ok {
 		if c, err := ParseColor(colorStr); err == nil {
 			point.Color = &c
@@ -1218,9 +1200,7 @@ func parseFunnelData(req *RequestEnvelope) (FunnelData, error) {
 	}
 
 	// Parse footnote
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	return data, nil
 }

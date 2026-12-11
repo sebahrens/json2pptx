@@ -1169,21 +1169,11 @@ func (d *OrgChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, 
 		config := DefaultOrgChartConfig(width, height)
 
 		// Apply custom options
-		if nodeW, ok := req.Data["node_width"].(float64); ok {
-			config.NodeWidth = nodeW
-		}
-		if nodeH, ok := req.Data["node_height"].(float64); ok {
-			config.NodeHeight = nodeH
-		}
-		if hGap, ok := req.Data["horizontal_gap"].(float64); ok {
-			config.HorizontalGap = hGap
-		}
-		if vGap, ok := req.Data["vertical_gap"].(float64); ok {
-			config.VerticalGap = vGap
-		}
-		if radius, ok := req.Data["corner_radius"].(float64); ok {
-			config.CornerRadius = radius
-		}
+		opt(req.Data, "node_width", &config.NodeWidth)
+		opt(req.Data, "node_height", &config.NodeHeight)
+		opt(req.Data, "horizontal_gap", &config.HorizontalGap)
+		opt(req.Data, "vertical_gap", &config.VerticalGap)
+		opt(req.Data, "corner_radius", &config.CornerRadius)
 		if maxSiblings, ok := req.Data["max_visible_siblings"].(float64); ok {
 			config.MaxVisibleSiblings = int(maxSiblings)
 		}
@@ -1267,9 +1257,7 @@ func parseOrgChartData(req *RequestEnvelope) (OrgChartData, error) {
 	}
 	data.Root = root
 
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	return data, nil
 }
@@ -1320,12 +1308,8 @@ func (d *OrgChartDiagram) DataSchema() *DataSchema {
 func parseOrgNode(m map[string]any) (OrgNode, error) {
 	node := OrgNode{}
 
-	if name, ok := m["name"].(string); ok {
-		node.Name = name
-	}
-	if title, ok := m["title"].(string); ok {
-		node.Title = title
-	}
+	opt(m, "name", &node.Name)
+	opt(m, "title", &node.Title)
 
 	if childrenRaw, ok := toAnySlice(m["children"]); ok {
 		for _, cRaw := range childrenRaw {
