@@ -43,7 +43,7 @@ values.intake/empty-object	decode: json: cannot unmarshal object into Go struct 
 values.intake/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
 values.intake/repeat-1	validate=ok expand=grid 7ca3af9f3e6c3590 warnings=[]
 values.intake/repeat-2	validate=ok expand=grid a5778f4a5893fb05 warnings=[]
-values.intake/repeat-3	validate=ok expand=grid ca8decb1cbb57282 warnings=[]
+values.intake/repeat-3	validate=ok expand=grid fd86fcfdc35b7b83 warnings=[]
 values.intake/repeat-5	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 5 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
 values.intake/repeat-7	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 7 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
 values.intake/repeat-9	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 9 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false

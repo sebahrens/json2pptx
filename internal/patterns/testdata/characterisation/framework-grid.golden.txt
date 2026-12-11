@@ -44,7 +44,7 @@ values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct fiel
 values.rows/repeat-1	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 1 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
 values.rows/repeat-2	validate=ok expand=grid 303406f5a8cb7020 warnings=[]
 values.rows/repeat-3	validate=ok expand=grid 805db18d9a52b121 warnings=[]
-values.rows/repeat-5	validate=ok expand=grid c1779f8326142d96 warnings=["BODY_TOO_LONG: framework-grid rows[1] sets a 94pt row height and every row takes it; 5 rows need about 502pt but the content area holds 370pt, so every card shrinks — shorten the card bodies in rows[1], drop a row, or split the framework"]
+values.rows/repeat-5	validate=ok expand=grid 6399c575dea95b47 warnings=[]
 values.rows/repeat-7	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 7 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
 values.rows/repeat-9	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 9 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
 values.rows/repeat-13	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 13 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
@@ -290,8 +290,8 @@ overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct 
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.style of type string
 overrides.style/enum-tabs	validate=ok expand=grid 805db18d9a52b121 warnings=[]
-overrides.style/enum-open	validate=ok expand=grid e517e4854d3044f7 warnings=[]
-overrides.style/enum-tiles	validate=ok expand=grid 08e5089bab5b40e4 warnings=[]
+overrides.style/enum-open	validate=ok expand=grid 504ce52404e97bd2 warnings=[]
+overrides.style/enum-tiles	validate=ok expand=grid ab940f1db5d2eb80 warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/num-neg	validate=VE {"pattern":"framework-grid","path":"overrides.title_size","code":"out_of_range","message":"framework-grid: overrides.title_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.title_size"}}} src="" authored=false

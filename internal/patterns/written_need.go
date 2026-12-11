@@ -19,7 +19,7 @@ func writtenNeedOrOverflowPt(font string, text json.RawMessage, widthPt float64)
 	if h := writtenFitHeightPt(pptx.ThemeFonts{Minor: font}, text, widthPt, 0); h > 0 || len(text) == 0 {
 		return h
 	}
-	return math.Max(writtenFitOverflowPt, legacyShapeTextHeightPt(font, text, widthPt-2*defaultShapeInsetLRPt)+2*defaultShapeInsetTBPt)
+	return math.Max(writtenFitOverflowPt, shapeTextHeightPt(font, text, widthPt-2*defaultShapeInsetLRPt)+2*defaultShapeInsetTBPt)
 }
 
 // writtenFitOverflowPt is the height past writtenFitHeightPt's search window.

@@ -67,34 +67,19 @@ func paragraphLinesIn(bodyFont string, p sizedPara, widthPt float64) int {
 	if font == "" {
 		font = "Arial"
 	}
-	lines := 0
 	m, err := textfit.MeasureRun(text, font, p.sizePt, int64(w*types.EMUPerPoint), 0)
 	if err != nil || m.Lines <= 0 {
 		// Font cache unavailable: fall back to the average-advance estimate
 		// (the frame width excludes the default insets).
-		lines = estimateWrappedLines(text, p.sizePt, textW)
-	} else {
-		lines = m.Lines
+		return estimateWrappedLines(text, p.sizePt, textW)
 	}
-	// The fit report's character-capacity model (internal/textcapacity)
-	// budgets lines × "n"-width characters and flags cells above 110% of
-	// that budget (counting inline markup such as <b> tags). Reserve enough
-	// lines to stay inside it too, so a pattern sized here never ships a
-	// fit_overflow on its own content.
-	cpl := math.Floor((widthPt - 2*defaultShapeInsetLRPt) / (sizingCapacityEm * p.sizePt))
-	if cpl >= 1 {
-		capLines := int(math.Ceil(float64(len([]rune(strings.TrimSpace(p.text)))) / (cpl * sizingCapacitySlack)))
-		if capLines > lines {
-			lines = capLines
-		}
-	}
-	return lines
+	return m.Lines
 }
 
-const (
-	sizingCapacityEm    = 0.556 // advance of "n" in Liberation Sans (the capacity model's probe glyph)
-	sizingCapacitySlack = 1.08  // stay a little inside the 110% overflow band
-)
+// sizingCapacityEm is the advance of "n" in Liberation Sans, the probe glyph
+// of the fit report's character-budget guide. Patterns that budget a character
+// count (not a rendered height) use it for characters per line.
+const sizingCapacityEm = 0.556
 
 // sizedBlockHeightPt estimates the rendered height (points) of paras inside a
 // text frame widthPt wide, including the default top/bottom insets and a small
@@ -124,7 +109,8 @@ func sizedBlockHeightIn(bodyFont string, paras []sizedPara, widthPt float64) flo
 // callers that hold the width inside the shape insets (textW) and add the
 // insets and padding themselves: the height of paras stacked in textW, without
 // the top / bottom insets and the safety slack. It sizes with the same line
-// model as every other row-sizing caller (bold width, capacity-model lines).
+// model as every other row-sizing caller: lines wrapped in the body font
+// (textfit.MeasureRun, bold at 94% of the width) times the line height.
 func sizedTextHeightPt(bodyFont string, textW float64, paras ...textParagraph) float64 {
 	sized := make([]sizedPara, 0, len(paras))
 	for _, p := range paras {

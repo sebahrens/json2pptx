@@ -119,7 +119,7 @@ func placeStakeholderLabel(c *consultingCanvas, text string, circle stakeholderB
 	}
 	width = min(width, float64(measured)/types.EMUPerPoint+2*defaultShapeInsetLRPt+1)
 	raw := textBox{Paragraphs: []textPara{visualP(text, 12, false)}}.json()
-	height := legacyShapeTextHeightPt(c.ctx.Theme.BodyFont, raw, width-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
+	height := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, width-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
 	x, y := circle.x+circle.w/2, circle.y+circle.h/2
 	candidates := []stakeholderBox{{circle.x + circle.w + 3, y - height/2, width, height}, {circle.x - width - 3, y - height/2, width, height}, {x - width/2, circle.y - height - 3, width, height}, {x - width/2, circle.y + circle.h + 3, width, height}}
 	for _, candidate := range candidates {

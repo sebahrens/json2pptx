@@ -328,7 +328,7 @@ func (q *quoteCluster) Expand(ctx ExpandContext, values, overrides any, cellOver
 			// this the rows stretch to fill the content area and every quote is as
 			// tall as the longest one in its row, so "It just works." sat in the
 			// top fifth of a tall tinted box (go-slide-creator-pr3g).
-			rows = append(rows, contentSizedRow(ctx, cells, columns, shapeTextHeightPt))
+			rows = append(rows, contentSizedRow(ctx, cells, columns))
 		default:
 			rows = append(rows, quoteClusterBubbleRow(ctx, cells, quotes, r, columns, sizes, accent))
 		}

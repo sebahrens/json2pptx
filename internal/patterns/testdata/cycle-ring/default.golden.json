@@ -2,12 +2,14 @@
   "col_gap": 0.01,
   "row_gap": 0.01,
   "columns": [
-    27.662,
+    28.056,
     2.424,
-    19.672,
+    19.278,
     0.485,
-    19.672,
-    2.424,
+    19.278,
+    0.394,
+    2.03,
+    0.394,
     27.662
   ],
   "rows": [
@@ -19,7 +21,7 @@
         {},
         {},
         {
-          "row_span": 5,
+          "row_span": 7,
           "fit": "fit-height",
           "layers": [
             {
@@ -259,8 +261,78 @@
       ]
     },
     {
-      "min_height": 55,
-      "max_height": 55,
+      "min_height": 7,
+      "max_height": 7,
+      "cells": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "col_span": 2,
+          "row_span": 3,
+          "shape": {
+            "geometry": "rect",
+            "fill": "none",
+            "line": "none",
+            "text": {
+              "paragraphs": [
+                {
+                  "content": "1",
+                  "size": 14,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "r"
+                }
+              ],
+              "align": "r",
+              "vertical_align": "t",
+              "inset_left": 0,
+              "inset_right": 0,
+              "inset_top": 3,
+              "inset_bottom": 3
+            }
+          }
+        },
+        {
+          "row_span": 3,
+          "shape": {
+            "geometry": "rect",
+            "fill": "none",
+            "line": "none",
+            "text": {
+              "paragraphs": [
+                {
+                  "content": "Plan",
+                  "size": 14,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l",
+                  "space_after": 1
+                },
+                {
+                  "content": "Set the target and the hypothesis to test",
+                  "size": 12,
+                  "color": "dk1",
+                  "align": "l",
+                  "alpha": 70
+                }
+              ],
+              "align": "l",
+              "vertical_align": "t",
+              "inset_left": 6,
+              "inset_right": 2,
+              "inset_top": 3,
+              "inset_bottom": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "min_height": 41,
+      "max_height": 41,
       "cells": [
         {
           "shape": {
@@ -317,77 +389,26 @@
               "inset_bottom": 3
             }
           }
-        },
-        {},
-        {},
-        {
-          "shape": {
-            "geometry": "rect",
-            "fill": "none",
-            "line": "none",
-            "text": {
-              "paragraphs": [
-                {
-                  "content": "1",
-                  "size": 14,
-                  "bold": true,
-                  "color": "dk1",
-                  "align": "r"
-                }
-              ],
-              "align": "r",
-              "vertical_align": "t",
-              "inset_left": 0,
-              "inset_right": 0,
-              "inset_top": 3,
-              "inset_bottom": 3
-            }
-          }
-        },
-        {
-          "shape": {
-            "geometry": "rect",
-            "fill": "none",
-            "line": "none",
-            "text": {
-              "paragraphs": [
-                {
-                  "content": "Plan",
-                  "size": 14,
-                  "bold": true,
-                  "color": "dk1",
-                  "align": "l",
-                  "space_after": 1
-                },
-                {
-                  "content": "Set the target and the hypothesis to test",
-                  "size": 12,
-                  "color": "dk1",
-                  "align": "l",
-                  "alpha": 70
-                }
-              ],
-              "align": "l",
-              "vertical_align": "t",
-              "inset_left": 6,
-              "inset_right": 2,
-              "inset_top": 3,
-              "inset_bottom": 3
-            }
-          }
         }
       ]
     },
     {
-      "min_height": 133.047,
-      "max_height": 133.047,
+      "min_height": 7,
+      "max_height": 7,
       "cells": [
         {}
       ]
     },
     {
-      "min_height": 55,
-      "max_height": 55,
+      "min_height": 140.047,
+      "max_height": 140.047,
+      "cells": [
+        {}
+      ]
+    },
+    {
+      "min_height": 41,
+      "max_height": 41,
       "cells": [
         {
           "shape": {
@@ -448,6 +469,7 @@
         {},
         {},
         {
+          "col_span": 2,
           "shape": {
             "geometry": "rect",
             "fill": "none",
@@ -472,6 +494,7 @@
           }
         },
         {
+          "col_span": 2,
           "shape": {
             "geometry": "rect",
             "fill": "none",
@@ -506,8 +529,8 @@
       ]
     },
     {
-      "min_height": 44.688,
-      "max_height": 44.688,
+      "min_height": 51.688,
+      "max_height": 51.688,
       "cells": [
         {}
       ]
