@@ -119,7 +119,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		return slidePreparationResult{}, err
 	}
 	ctx.shapeGridBackgrounds[input.slideNum] = effectiveGridSlideBackgroundHex(
-		input.slideSpec.Background, layoutData, ctx.masterXMLForLayout(input.slideSpec.LayoutID), ctx.themeColors,
+		input.slideSpec.Background, layoutData, ctx.masterXMLForLayout(input.slideSpec.LayoutID), ctx.themeColors, ctx.slideWidth, ctx.slideHeight,
 	)
 
 	// Two content items that fall back onto the same physical placeholder would
@@ -183,7 +183,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		// palette rather than lerping to the WCAG floor (go-slide-creator-s7wmh).
 		authorBackground := bgHex != ""
 		if bgHex == "" {
-			bgHex = inheritedTemplateBackgroundHex(layoutData, masterData, ctx.themeColors)
+			bgHex = inheritedTemplateBackgroundHex(layoutData, masterData, ctx.themeColors, ctx.slideWidth, ctx.slideHeight)
 		}
 		// The layout's color map override applies to the slide's own scheme
 		// colors too, not just its background (go-slide-creator-hln7).

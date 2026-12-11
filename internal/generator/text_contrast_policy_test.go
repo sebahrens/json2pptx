@@ -22,7 +22,7 @@ func gridTextCell(fill, color string, hundredths int, bold bool) []byte {
 func TestShapeGridContrast_MarginalGainKeepsAuthoredColor(t *testing.T) {
 	theme := []types.ThemeColor{{Name: "dk1", RGB: "#000000"}, {Name: "lt1", RGB: "#FFFFFF"}, {Name: "dk2", RGB: "#1B2A4A"}}
 	cell := gridTextCell("D4463A", "FFFFFF", 1300, true)
-	fixed, swaps := enforceShapeGridContrast([][]byte{cell}, theme, nil, 0, "#FFFFFF")
+	fixed, swaps := enforceShapeGridContrast([][]byte{cell}, theme, nil, 0, canvasOf("#FFFFFF"))
 	if len(swaps) != 0 || string(fixed[0]) != string(cell) {
 		t.Errorf("marginal swap applied: %+v", swaps)
 	}
@@ -40,7 +40,7 @@ func TestShapeGridContrast_OneTextColorPerFill(t *testing.T) {
 	small := gridTextCell("FD5108", "FFFFFF", 1300, true)
 	large := gridTextCell("FD5108", "FFFFFF", 2400, true)
 	other := gridTextCell("2E5090", "FFFFFF", 1300, true)
-	fixed, swaps := enforceShapeGridContrast([][]byte{small, large, other}, theme, nil, 0, "#FFFFFF")
+	fixed, swaps := enforceShapeGridContrast([][]byte{small, large, other}, theme, nil, 0, canvasOf("#FFFFFF"))
 	for i := 0; i < 2; i++ {
 		if !strings.Contains(string(fixed[i]), `val="000000"`) {
 			t.Errorf("cell %d on the orange kept white: %s", i, fixed[i])

@@ -155,7 +155,7 @@ func TestTintedLayoutBackgroundKeepsReadableWhiteText(t *testing.T) {
 			Paragraphs: []paragraphXML{{Runs: []runXML{{Text: "Thank You"}}}},
 		},
 	}}}}}
-	swaps := enforceTextContrastInSlideExcept(slide, bgHex, theme, 0, nil, false, nil)
+	swaps := enforceTextContrastInSlideExcept(slide, bgHex, theme, 0, nil, false, nil, nil)
 	if len(swaps) != 0 {
 		t.Errorf("readable white text was wrongly recolored on dark layout background: %+v", swaps)
 	}
@@ -168,7 +168,7 @@ func TestInheritedTemplateBackgroundFallsBackToTintedMaster(t *testing.T) {
 	theme := []types.ThemeColor{{Name: "accent6", RGB: "#60A2F5"}, {Name: "lt1", RGB: "#FFFFFF"}}
 	layout := []byte(`<p:sldLayout><p:cSld><p:spTree/></p:cSld></p:sldLayout>`)
 	master := []byte(`<p:sldMaster><p:cSld><p:bg><p:bgPr><a:solidFill><a:schemeClr val="accent6"><a:lumMod val="50000"/></a:schemeClr></a:solidFill></p:bgPr></p:bg></p:cSld></p:sldMaster>`)
-	bg := inheritedTemplateBackgroundHex(layout, master, theme)
+	bg := inheritedTemplateBackgroundHex(layout, master, theme, 0, 0)
 	if bg == "" || bg == "#60A2F5" {
 		t.Fatalf("inherited background = %q, want darkened master accent", bg)
 	}
@@ -176,7 +176,7 @@ func TestInheritedTemplateBackgroundFallsBackToTintedMaster(t *testing.T) {
 		t.Errorf("white text on inherited master background %s only reaches %.2f:1", bg, ratio)
 	}
 	withOwnBackground := []byte(`<p:sldLayout><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></p:bgPr></p:bg></p:cSld></p:sldLayout>`)
-	if got := inheritedTemplateBackgroundHex(withOwnBackground, master, theme); got != "#FFFFFF" {
+	if got := inheritedTemplateBackgroundHex(withOwnBackground, master, theme, 0, 0); got != "#FFFFFF" {
 		t.Errorf("layout background lost precedence over master: %s", got)
 	}
 }
@@ -246,7 +246,7 @@ func TestFixSchemeColorsForContrast(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var sw []ContrastSwap
-			got := fixSchemeColorsForContrast(tt.xmlIn, bgColor, "#FFE8D4", tc, &sw, "TestShape", "test", false, svggen.WCAGAALarge, nil, false)
+			got := fixSchemeColorsForContrast(tt.xmlIn, contrastEnv{bg: bgColor, bgHex: "#FFE8D4", theme: tc}, &sw, "TestShape", "test", false, svggen.WCAGAALarge)
 
 			changed := got != tt.xmlIn
 			if changed != tt.wantChange {
@@ -322,7 +322,7 @@ func TestEnforceTextContrastInSlide(t *testing.T) {
 		},
 	}
 
-	enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil)
+	enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil, nil)
 
 	lstInner := slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner
 
@@ -367,7 +367,7 @@ func TestEnforceTextContrastInSlide_NoBackground(t *testing.T) {
 	original := slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner
 
 	// No background = should not change anything
-	enforceTextContrastInSlideExcept(slide, "", tc, 0, nil, false, nil)
+	enforceTextContrastInSlideExcept(slide, "", tc, 0, nil, false, nil, nil)
 
 	after := slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner
 	if after != original {
@@ -397,7 +397,7 @@ func TestEnforceTextContrastInSlide_GoodContrastUnchanged(t *testing.T) {
 	}
 
 	original := slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner
-	enforceTextContrastInSlideExcept(slide, "#FFFFFF", tc, 0, nil, false, nil)
+	enforceTextContrastInSlideExcept(slide, "#FFFFFF", tc, 0, nil, false, nil, nil)
 
 	after := slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner
 	if after != original {
@@ -414,7 +414,7 @@ func TestFixSchemeColorsForContrast_MultipleLevels(t *testing.T) {
 		`<a:lvl2pPr><a:defRPr sz="2000"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:defRPr></a:lvl2pPr>`
 
 	var swaps []ContrastSwap
-	got := fixSchemeColorsForContrast(xmlIn, bgColor, "#FFE8D4", tc, &swaps, "TestShape", "test", false, svggen.WCAGAALarge, nil, false)
+	got := fixSchemeColorsForContrast(xmlIn, contrastEnv{bg: bgColor, bgHex: "#FFE8D4", theme: tc}, &swaps, "TestShape", "test", false, svggen.WCAGAALarge)
 
 	// accent1 should be replaced (low contrast)
 	if strings.Contains(got, `schemeClr val="accent1"`) {
@@ -490,7 +490,7 @@ func TestExtractShapeFillHex(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := extractShapeFillHex([]byte(tt.xml), tc)
+			got := extractShapeFillHex([]byte(tt.xml), tc, slideCanvas{})
 			if got != tt.want {
 				t.Errorf("extractShapeFillHex() = %q, want %q", got, tt.want)
 			}
@@ -510,7 +510,7 @@ func TestEnforceShapeGridContrast_FixesHexFill(t *testing.T) {
 
 	original0 := string(shapes[0])
 	original1 := string(shapes[1])
-	result, _ := enforceShapeGridContrast(shapes, tc, nil, 0)
+	result, _ := enforceShapeGridContrast(shapes, tc, nil, 0, slideCanvas{})
 
 	if len(result) != 2 {
 		t.Fatalf("expected 2 shapes, got %d", len(result))
@@ -528,7 +528,7 @@ func TestEnforceShapeGridContrast_FixesHexFill(t *testing.T) {
 
 func TestEnforceShapeGridContrast_SolidFillWithNoFillOutline(t *testing.T) {
 	shape := []byte(`<p:sp><p:spPr><a:solidFill><a:srgbClr val="1B2A4A"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="1200"><a:solidFill><a:schemeClr val="dk1"/></a:solidFill></a:rPr><a:t>Needs contrast</a:t></a:r></a:p></p:txBody></p:sp>`)
-	fixed, swaps := enforceShapeGridContrast([][]byte{shape}, consultingThemeColors(), nil, 0)
+	fixed, swaps := enforceShapeGridContrast([][]byte{shape}, consultingThemeColors(), nil, 0, slideCanvas{})
 	if len(swaps) != 1 || swaps[0].BackgroundColor != "#1B2A4A" {
 		t.Fatalf("no-fill outline masked the filled cell: %+v", swaps)
 	}
@@ -549,7 +549,7 @@ func TestTransparentGridPreflightMatchesRender(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shape := []byte(`<p:sp><p:spPr><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="1200"><a:solidFill><a:srgbClr val="` + tc.foreground + `"/></a:solidFill></a:rPr><a:t>Caption</a:t></a:r></a:p></p:txBody></p:sp>`)
-			fixed, swaps := enforceShapeGridContrast([][]byte{shape}, consultingThemeColors(), nil, 0, tc.background)
+			fixed, swaps := enforceShapeGridContrast([][]byte{shape}, consultingThemeColors(), nil, 0, canvasOf(tc.background))
 			findings := DetectContrastPreflight([]ContrastPreflightPair{{
 				Foreground: "#" + tc.foreground, Background: tc.background,
 				TextPt: 12, Source: "shape_grid",
@@ -575,12 +575,12 @@ func TestTransparentGridPreflightMatchesRender(t *testing.T) {
 // A scheme colour matching the canvas is template ink, not hiding, and is fixed.
 func TestTransparentGridHiddenTextLeftAlone(t *testing.T) {
 	hidden := []byte(`<p:sp><p:spPr><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="2400" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>1</a:t></a:r></a:p></p:txBody></p:sp>`)
-	fixed, swaps := enforceShapeGridContrast([][]byte{hidden}, consultingThemeColors(), nil, 0, "#FFFFFF")
+	fixed, swaps := enforceShapeGridContrast([][]byte{hidden}, consultingThemeColors(), nil, 0, canvasOf("#FFFFFF"))
 	if len(swaps) != 0 || string(fixed[0]) != string(hidden) {
 		t.Errorf("hidden text was recoloured: swaps=%+v", swaps)
 	}
 	scheme := []byte(`<p:sp><p:spPr><a:noFill/></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="1200"><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>Label</a:t></a:r></a:p></p:txBody></p:sp>`)
-	if _, swaps := enforceShapeGridContrast([][]byte{scheme}, consultingThemeColors(), nil, 0, "#FFFFFF"); len(swaps) != 1 {
+	if _, swaps := enforceShapeGridContrast([][]byte{scheme}, consultingThemeColors(), nil, 0, canvasOf("#FFFFFF")); len(swaps) != 1 {
 		t.Errorf("scheme lt1 on white must still be fixed, swaps=%+v", swaps)
 	}
 }
@@ -596,10 +596,10 @@ func TestAlphaGridFillUsesSlideCanvas(t *testing.T) {
 		{"unknown photo", "", "", 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := extractShapeFillHex(shape, consultingThemeColors(), tc.canvas); got != tc.fill {
+			if got := extractShapeFillHex(shape, consultingThemeColors(), canvasOf(tc.canvas)); got != tc.fill {
 				t.Errorf("extracted fill = %q, want %q", got, tc.fill)
 			}
-			fixed, swaps := enforceShapeGridContrast([][]byte{shape}, consultingThemeColors(), nil, 0, tc.canvas)
+			fixed, swaps := enforceShapeGridContrast([][]byte{shape}, consultingThemeColors(), nil, 0, canvasOf(tc.canvas))
 			if len(swaps) != tc.wantSwaps {
 				t.Fatalf("swaps = %+v, want %d", swaps, tc.wantSwaps)
 			}
@@ -624,10 +624,10 @@ func TestZeroAlphaGridFillUsesCanvas(t *testing.T) {
 		{"unknown photo", "", "", 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := extractShapeFillHex(shape, consultingThemeColors(), tc.canvas); got != tc.fill {
+			if got := extractShapeFillHex(shape, consultingThemeColors(), canvasOf(tc.canvas)); got != tc.fill {
 				t.Errorf("extracted fill = %q, want %q", got, tc.fill)
 			}
-			_, swaps := enforceShapeGridContrast([][]byte{shape}, consultingThemeColors(), nil, 0, tc.canvas)
+			_, swaps := enforceShapeGridContrast([][]byte{shape}, consultingThemeColors(), nil, 0, canvasOf(tc.canvas))
 			if len(swaps) != tc.wantSwaps {
 				t.Fatalf("swaps = %+v, want %d", swaps, tc.wantSwaps)
 			}
@@ -648,7 +648,7 @@ func TestEffectiveGridShapeFillHexDoesNotGuessUnsupportedFill(t *testing.T) {
 		{"picture", `<p:sp><p:spPr><a:blipFill/></p:spPr></p:sp>`, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := effectiveGridShapeFillHex([]byte(tc.shape), consultingThemeColors(), "#FFFFFF"); got != tc.want {
+			if got := effectiveGridShapeFillHex([]byte(tc.shape), consultingThemeColors(), canvasOf("#FFFFFF")); got != tc.want {
 				t.Errorf("effective fill = %q, want %q", got, tc.want)
 			}
 		})
@@ -667,7 +667,7 @@ func TestFixShapeXMLContrast_SemanticFill(t *testing.T) {
 	// Since fill is semantic, text should be auto-fixed
 	input := []byte(`<p:sp><p:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>Fix</a:t></a:r></a:p></p:txBody></p:sp>`)
 
-	result, _ := fixShapeXMLContrast(input, tc, nil)
+	result, _ := fixShapeXMLContrast(input, tc, nil, slideCanvas{})
 
 	if string(result) == string(input) {
 		t.Error("expected low-contrast text to be fixed on semantic fill, but shape was unchanged")
@@ -682,7 +682,7 @@ func TestFixShapeXMLContrast_SemanticFill(t *testing.T) {
 	}
 
 	// Verify the replacement has adequate contrast against accent1
-	fillHex := extractShapeFillHex(result, tc)
+	fillHex := extractShapeFillHex(result, tc, slideCanvas{})
 	bgColor, _ := svggen.ParseColor(fillHex)
 
 	// Extract the replacement color
@@ -710,7 +710,7 @@ func TestFixShapeXMLContrast_GoodContrastUnchanged(t *testing.T) {
 	// dk1 (#000000 = black) fill with lt1 (white) text — excellent contrast
 	input := []byte(`<p:sp><p:spPr><a:solidFill><a:schemeClr val="dk1"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>OK</a:t></a:r></a:p></p:txBody></p:sp>`)
 
-	result, _ := fixShapeXMLContrast(input, tc, nil)
+	result, _ := fixShapeXMLContrast(input, tc, nil, slideCanvas{})
 
 	if string(result) != string(input) {
 		t.Errorf("expected no change for good-contrast text on semantic fill\n  input:  %s\n  output: %s", input, result)
@@ -732,7 +732,7 @@ func TestEnforceShapeGridContrast_FixesBothFillTypes(t *testing.T) {
 		[]byte(`<p:sp><p:spPr><a:solidFill><a:srgbClr val="FFB6C1"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>KPI</a:t></a:r></a:p></p:txBody></p:sp>`),
 	}
 
-	result, _ := enforceShapeGridContrast(shapes, lightTheme, nil, 0)
+	result, _ := enforceShapeGridContrast(shapes, lightTheme, nil, 0, slideCanvas{})
 
 	// First shape (semantic fill): should be modified
 	if string(result[0]) == string([]byte(`<p:sp><p:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>KPI</a:t></a:r></a:p></p:txBody></p:sp>`)) {
@@ -817,7 +817,7 @@ func TestContrastCheckOptOut(t *testing.T) {
 		// nil ContrastCheck → enforce (default behavior)
 		var cc *bool
 		if cc == nil || *cc {
-			enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil)
+			enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil, nil)
 		}
 
 		after := slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner
@@ -835,7 +835,7 @@ func TestContrastCheckOptOut(t *testing.T) {
 
 		cc := boolPtr(true)
 		if cc == nil || *cc {
-			enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil)
+			enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil, nil)
 		}
 
 		after := slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner
@@ -850,7 +850,7 @@ func TestContrastCheckOptOut(t *testing.T) {
 
 		cc := boolPtr(false)
 		if cc == nil || *cc {
-			enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil)
+			enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil, nil)
 		}
 
 		after := slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner
@@ -871,7 +871,7 @@ func TestContrastCheckOptOut_ShapeGrid(t *testing.T) {
 		shapes := [][]byte{shapeXML}
 		var cc *bool
 		if cc == nil || *cc {
-			shapes, _ = enforceShapeGridContrast(shapes, tc, nil, 0)
+			shapes, _ = enforceShapeGridContrast(shapes, tc, nil, 0, slideCanvas{})
 		}
 		if string(shapes[0]) == string(shapeXML) {
 			t.Error("expected shape_grid contrast enforcement to modify low-contrast text")
@@ -882,7 +882,7 @@ func TestContrastCheckOptOut_ShapeGrid(t *testing.T) {
 		shapes := [][]byte{shapeXML}
 		cc := boolPtr(false)
 		if cc == nil || *cc {
-			shapes, _ = enforceShapeGridContrast(shapes, tc, nil, 0)
+			shapes, _ = enforceShapeGridContrast(shapes, tc, nil, 0, slideCanvas{})
 		}
 		if string(shapes[0]) != string(shapeXML) {
 			t.Error("expected no change when contrast_check=false")
@@ -912,7 +912,7 @@ func TestEnforceTextContrastInSlide_ReturnsSwaps(t *testing.T) {
 		},
 	}
 
-	swaps := enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil)
+	swaps := enforceTextContrastInSlideExcept(slide, bgHex, tc, 0, nil, false, nil, nil)
 
 	if len(swaps) == 0 {
 		t.Fatal("expected at least 1 contrast swap, got 0")
@@ -948,7 +948,7 @@ func TestEnforceShapeGridContrast_ReturnsSwaps(t *testing.T) {
 		[]byte(`<p:sp><p:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>Bad2</a:t></a:r></a:p></p:txBody></p:sp>`),
 	}
 
-	fixed, swaps := enforceShapeGridContrast(shapes, lightTheme, nil, 0)
+	fixed, swaps := enforceShapeGridContrast(shapes, lightTheme, nil, 0, slideCanvas{})
 
 	// Shapes 2 and 3 are the same white label on the same fill, written two ways
 	// (schemeClr lt1 and srgbClr FFFFFF). They are siblings, so ONE decision
@@ -1011,7 +1011,7 @@ func TestWhiteTextSafeAllowlistDoesNotBypassSmallTextContrast(t *testing.T) {
 			shape := []byte(fmt.Sprintf(`<p:sp><p:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></p:spPr>`+
 				`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="%d">`+
 				`<a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>Text</a:t></a:r></a:p></p:txBody></p:sp>`, tc.runSize))
-			fixed, swaps := enforceShapeGridContrast([][]byte{shape}, theme, safe, 0)
+			fixed, swaps := enforceShapeGridContrast([][]byte{shape}, theme, safe, 0, slideCanvas{})
 			if adjusted := len(swaps) > 0; adjusted != tc.wantAdjusted {
 				t.Errorf("adjusted = %t, want %t; swaps: %+v", adjusted, tc.wantAdjusted, swaps)
 			}
@@ -1048,7 +1048,7 @@ func TestExtractShapeFillHexAppliesTintAndShade(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			shape := []byte(`<p:sp><p:spPr><a:solidFill><a:schemeClr val="accent1">` + tc.mod + `</a:schemeClr></a:solidFill></p:spPr></p:sp>`)
 			want := strings.ToUpper(patterns.EffectiveColorMods(base, tc.mods, white).Hex())
-			if got := extractShapeFillHex(shape, theme); got != want {
+			if got := extractShapeFillHex(shape, theme, slideCanvas{}); got != want {
 				t.Errorf("fill = %s, want %s", got, want)
 			}
 		})
@@ -1077,7 +1077,7 @@ func TestEnforceShapeGridContrast_WhiteTextSafe(t *testing.T) {
 
 	t.Run("with_allowlist_preserves_white_text", func(t *testing.T) {
 		shapes := [][]byte{append([]byte{}, shapeScheme...), append([]byte{}, shapeHex...)}
-		result, swaps := enforceShapeGridContrast(shapes, tc, safeHex, 0)
+		result, swaps := enforceShapeGridContrast(shapes, tc, safeHex, 0, slideCanvas{})
 
 		if len(swaps) > 0 {
 			t.Errorf("expected no swaps when fill is white-text-safe and text is white, got %d", len(swaps))
@@ -1093,7 +1093,7 @@ func TestEnforceShapeGridContrast_WhiteTextSafe(t *testing.T) {
 	t.Run("without_allowlist_still_passes", func(t *testing.T) {
 		// Without allowlist, these shapes should still pass since contrast IS adequate
 		shapes := [][]byte{append([]byte{}, shapeScheme...), append([]byte{}, shapeHex...)}
-		result, _ := enforceShapeGridContrast(shapes, tc, nil, 0)
+		result, _ := enforceShapeGridContrast(shapes, tc, nil, 0, slideCanvas{})
 
 		// Dark blue (#1B2A4A) vs white has high contrast — should pass WCAG check anyway
 		if string(result[0]) != string(shapeScheme) {
@@ -1107,7 +1107,7 @@ func TestEnforceShapeGridContrast_WhiteTextSafe(t *testing.T) {
 		shapeDarkText := []byte(`<p:sp><p:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr><a:solidFill><a:schemeClr val="dk1"/></a:solidFill></a:rPr><a:t>Bad</a:t></a:r></a:p></p:txBody></p:sp>`)
 
 		shapes := [][]byte{append([]byte{}, shapeDarkText...)}
-		result, swaps := enforceShapeGridContrast(shapes, tc, safeHex, 0)
+		result, swaps := enforceShapeGridContrast(shapes, tc, safeHex, 0, slideCanvas{})
 
 		if len(swaps) == 0 {
 			t.Error("expected dark text on dark fill to be fixed even with allowlist")
@@ -1149,7 +1149,7 @@ func TestEnforceShapeGridContrast_FlipsWhiteOnLightFill(t *testing.T) {
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
 			shapes := [][]byte{append([]byte{}, tt.shape...)}
-			result, swaps := enforceShapeGridContrast(shapes, tc, nil, 0)
+			result, swaps := enforceShapeGridContrast(shapes, tc, nil, 0, slideCanvas{})
 
 			if len(swaps) == 0 {
 				t.Fatalf("expected a contrast swap for white text on light-yellow fill")
@@ -1187,7 +1187,7 @@ func TestEnforceShapeGridContrast_RecordsSwapLocation(t *testing.T) {
 
 	const slideIndex = 3
 	shapes := [][]byte{append([]byte{}, okShape...), append([]byte{}, badShape...)}
-	_, swaps := enforceShapeGridContrast(shapes, tc, nil, slideIndex)
+	_, swaps := enforceShapeGridContrast(shapes, tc, nil, slideIndex, slideCanvas{})
 
 	if len(swaps) != 1 {
 		t.Fatalf("expected exactly 1 swap (for shape 1), got %d", len(swaps))
@@ -1250,7 +1250,7 @@ func TestEnforceTextContrastInSlide_RecordsSwapLocation(t *testing.T) {
 	}
 
 	const slideIndex = 5
-	swaps := enforceTextContrastInSlideExcept(slide, "#FFFFFF", tc, slideIndex, nil, false, nil)
+	swaps := enforceTextContrastInSlideExcept(slide, "#FFFFFF", tc, slideIndex, nil, false, nil, nil)
 
 	if len(swaps) == 0 {
 		t.Fatal("expected at least one swap for accent3 text on white background")

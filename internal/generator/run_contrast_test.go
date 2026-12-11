@@ -30,7 +30,7 @@ func kpiCell(valueColor, labelColor string) string {
 // the 11pt label in the same body is still held to 4.5:1 (go-slide-creator-tinsz).
 func TestShapeGridContrastJudgesBrandRunsAtTheirOwnSize(t *testing.T) {
 	theme := pStyleLikeTheme()
-	fixed, _ := fixShapeXMLContrast([]byte(kpiCell("accent1", "accent1")), theme, nil)
+	fixed, _ := fixShapeXMLContrast([]byte(kpiCell("accent1", "accent1")), theme, nil, slideCanvas{})
 	out := string(fixed)
 	value := out[:strings.Index(out, "Revenue")]
 	value = value[:strings.Index(value, "$2.4B")]
@@ -48,7 +48,7 @@ func TestShapeGridContrastJudgesBrandRunsAtTheirOwnSize(t *testing.T) {
 func TestShapeGridGroupKeepsLargeAccentValues(t *testing.T) {
 	theme := pStyleLikeTheme()
 	shapes := [][]byte{[]byte(kpiCell("accent1", "accent1")), []byte(kpiCell("accent1", "accent1")), []byte(kpiCell("accent1", "accent1"))}
-	fixed, _ := enforceShapeGridContrast(shapes, theme, computeWhiteTextSafeHex(theme), 0)
+	fixed, _ := enforceShapeGridContrast(shapes, theme, computeWhiteTextSafeHex(theme), 0, slideCanvas{})
 	for i, sh := range fixed {
 		out := string(sh)
 		value := out[:strings.Index(out, "$2.4B")]
@@ -65,7 +65,7 @@ func TestShapeGridGroupKeepsLargeAccentValues(t *testing.T) {
 // hue on a light fill, not snapped to dk1 / dk2 black.
 func TestShapeGridLargeBrandRunDarkensInHue(t *testing.T) {
 	theme := pStyleLikeTheme()
-	fixed, _ := fixShapeXMLContrast([]byte(kpiCell("accent2", "dk1")), theme, nil)
+	fixed, _ := fixShapeXMLContrast([]byte(kpiCell("accent2", "dk1")), theme, nil, slideCanvas{})
 	out := string(fixed)
 	m := srgbClrInFillRegexp.FindStringSubmatch(out[strings.Index(out, "<p:txBody>"):])
 	if m == nil {
@@ -87,7 +87,7 @@ func TestShapeGridNeutralInkKeepsBodyBar(t *testing.T) {
 	cell := `<p:sp><p:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/>` +
 		`<a:p><a:r><a:rPr sz="1400" b="1"><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>Head</a:t></a:r></a:p>` +
 		`<a:p><a:r><a:rPr sz="1100"><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>Body</a:t></a:r></a:p></p:txBody></p:sp>`
-	fixed, _ := fixShapeXMLContrast([]byte(cell), theme, nil)
+	fixed, _ := fixShapeXMLContrast([]byte(cell), theme, nil, slideCanvas{})
 	if strings.Contains(string(fixed), `schemeClr val="lt1"`) {
 		t.Errorf("neutral ink split across the cell: %s", fixed)
 	}

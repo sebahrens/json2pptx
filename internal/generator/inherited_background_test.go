@@ -32,11 +32,11 @@ func TestInheritedTemplateBackgroundResolvesWhatRenders(t *testing.T) {
 		{"dark master clrMap", layoutNoBg, darkMasterClr, "#000000", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			hex, unknown := inheritedTemplateBackground([]byte(tc.layout), []byte(tc.master), theme)
+			hex, unknown := inheritedTemplateBackground([]byte(tc.layout), []byte(tc.master), theme, 0, 0)
 			if hex != tc.wantHex || unknown != tc.wantUnknown {
 				t.Errorf("got (%q, %v), want (%q, %v)", hex, unknown, tc.wantHex, tc.wantUnknown)
 			}
-			if got := inheritedTemplateBackgroundHex([]byte(tc.layout), []byte(tc.master), theme); got != tc.wantHex {
+			if got := inheritedTemplateBackgroundHex([]byte(tc.layout), []byte(tc.master), theme, 0, 0); got != tc.wantHex {
 				t.Errorf("inheritedTemplateBackgroundHex = %q, want %q", got, tc.wantHex)
 			}
 		})
@@ -45,10 +45,10 @@ func TestInheritedTemplateBackgroundResolvesWhatRenders(t *testing.T) {
 
 func TestGridBackgroundStaysUnknownOverNonSolidLayout(t *testing.T) {
 	theme := modernLikeTheme()
-	if got := effectiveGridSlideBackgroundHex(nil, []byte(layoutGradient), []byte(whiteMasterBg), theme); got != "" {
+	if got := effectiveGridSlideBackgroundHex(nil, []byte(layoutGradient), []byte(whiteMasterBg), theme, 0, 0); got != "" {
 		t.Errorf("grid background over a gradient layout = %q, want indeterminate", got)
 	}
-	if got := effectiveGridSlideBackgroundHex(nil, []byte(layoutBgRefTx1), []byte(whiteMasterBg), theme); got != "#000000" {
+	if got := effectiveGridSlideBackgroundHex(nil, []byte(layoutBgRefTx1), []byte(whiteMasterBg), theme, 0, 0); got != "#000000" {
 		t.Errorf("grid background over a dark bgRef layout = %q, want #000000", got)
 	}
 }
@@ -58,17 +58,17 @@ func TestGridBackgroundStaysUnknownOverNonSolidLayout(t *testing.T) {
 func TestDarkMasterClrMapKeepsInheritedTextLight(t *testing.T) {
 	theme := modernLikeTheme()
 	layout, master := []byte(layoutNoBg), []byte(masterWithTx1Body+darkMasterClr)
-	bg, _ := inheritedTemplateBackground(layout, master, theme)
+	bg, _ := inheritedTemplateBackground(layout, master, theme, 0, 0)
 	if bg != "#000000" {
 		t.Fatalf("background = %q, want #000000", bg)
 	}
 	clrMap := template.EffectiveColorMap(layout, master)
 	slide := bodySlide("Light text on a dark master")
-	if swaps := enforceInheritedTextContrastExcept(slide, layout, master, bg, theme, 0, clrMap, nil); len(swaps) != 0 {
+	if swaps := enforceInheritedTextContrastExcept(slide, layout, master, bg, theme, 0, clrMap, nil, nil); len(swaps) != 0 {
 		t.Errorf("light inherited text on dark master was swapped: %+v", swaps)
 	}
 	slide = bodySlide("Black text")
-	swaps := enforceInheritedTextContrastExcept(slide, layout, master, bg, theme, 0, nil, nil)
+	swaps := enforceInheritedTextContrastExcept(slide, layout, master, bg, theme, 0, nil, nil, nil)
 	if len(swaps) != 1 {
 		t.Fatalf("control: unmapped tx1 -> dk1 must read as black on black and be swapped, got %+v", swaps)
 	}

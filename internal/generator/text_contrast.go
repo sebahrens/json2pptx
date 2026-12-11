@@ -141,7 +141,7 @@ var schemeClrInFillRegexp = regexp.MustCompile(
 	`(?s)<a:solidFill\b[^>]*>\s*<a:schemeClr\s+val="([^"]+)"(?:\s*/>|\s*>.*?</a:schemeClr>)\s*</a:solidFill>`,
 )
 
-func enforceTextContrastInSlideExcept(slide *slideXML, bgHex string, themeColors []types.ThemeColor, slideIndex int, override map[string]string, authorBackground bool, excluded map[int]bool, layoutXML ...[]byte) []ContrastSwap {
+func enforceTextContrastInSlideExcept(slide *slideXML, bgHex string, themeColors []types.ThemeColor, slideIndex int, override map[string]string, authorBackground bool, excluded map[int]bool, layoutXML []byte) []ContrastSwap {
 	if slide == nil {
 		return nil
 	}
@@ -155,7 +155,7 @@ func enforceTextContrastInSlideExcept(slide *slideXML, bgHex string, themeColors
 		effectiveBG := bgHex
 		shapeAuthorBackground := authorBackground
 		if len(layoutXML) > 0 {
-			if ownFill := layoutPlaceholderSolidFill(layoutXML[0], shape.NonVisualProperties.NvPr.Placeholder, themeColors, bgHex, override); ownFill != "" {
+			if ownFill := layoutPlaceholderSolidFill(layoutXML, shape.NonVisualProperties.NvPr.Placeholder, themeColors, bgHex, override); ownFill != "" {
 				effectiveBG = ownFill
 				shapeAuthorBackground = false
 			}
@@ -178,6 +178,7 @@ func enforceTextContrastInSlideExcept(slide *slideXML, bgHex string, themeColors
 // Recorded swaps are stamped with slideIndex and the slide-level JSON path; the
 // source label distinguishes lstStyle-inherited from run-level replacements.
 func enforceTextContrastInShape(shape *shapeXML, bgColor svggen.Color, bgHex string, themeColors []types.ThemeColor, slideIndex int, override map[string]string, authorBackground bool) []ContrastSwap {
+	env := contrastEnv{bg: bgColor, bgHex: bgHex, theme: themeColors, override: override, authorBackground: authorBackground}
 	if shape.TextBody == nil || !shapeHasText(shape) {
 		return nil
 	}
@@ -192,9 +193,9 @@ func enforceTextContrastInShape(shape *shapeXML, bgColor svggen.Color, bgHex str
 		fix := func(fragment string) string {
 			pt, bold := smallestTextPt(fragment)
 			return fixSchemeColorsForContrast(
-				fragment, bgColor, bgHex, themeColors, &swaps,
+				fragment, env, &swaps,
 				shape.NonVisualProperties.ConnectionNonVisual.Name, "lstStyle", false,
-				contrastThresholdFor(pt, bold), override, authorBackground,
+				contrastThresholdFor(pt, bold),
 			)
 		}
 		shape.TextBody.ListStyle.Inner = rewriteUsedListLevels(shape.TextBody.ListStyle.Inner, used, fix)
@@ -210,9 +211,9 @@ func enforceTextContrastInShape(shape *shapeXML, bgColor svggen.Color, bgHex str
 				start := len(swaps)
 				runPt, runBold := runTextSize(run)
 				run.RunProperties.Inner = fixSchemeColorsForContrast(
-					run.RunProperties.Inner, bgColor, bgHex, themeColors, &swaps,
+					run.RunProperties.Inner, env, &swaps,
 					shape.NonVisualProperties.ConnectionNonVisual.Name, "run", false,
-					contrastThresholdFor(runPt, runBold), override, authorBackground,
+					contrastThresholdFor(runPt, runBold),
 				)
 				annotateContrastSwaps(swaps[start:], slideIndex, slidePath, "run")
 			}
@@ -670,7 +671,7 @@ var shapeLineStartRegexp = regexp.MustCompile(`<a:ln(?:\s|>)`)
 
 // extractShapeFillHex extracts the fill color from a shape's spPr section as a
 // hex string (e.g., "#4472C4"). Returns empty string if no solid fill found.
-func extractShapeFillHex(shapeXML []byte, themeColors []types.ThemeColor, slideBackground ...string) string {
+func extractShapeFillHex(shapeXML []byte, themeColors []types.ThemeColor, canvas slideCanvas) string {
 	// Isolate the spPr section to avoid matching text colors
 	spPrStart := bytes.Index(shapeXML, []byte("<p:spPr>"))
 	spPrEnd := bytes.Index(shapeXML, []byte("</p:spPr>"))
@@ -689,12 +690,12 @@ func extractShapeFillHex(shapeXML []byte, themeColors []types.ThemeColor, slideB
 
 	// Try sRGB first
 	if m := shapeFillSrgbRegexp.FindSubmatch(spPr); len(m) >= 2 {
-		return applyShapeFillModifiers("#"+strings.ToUpper(string(m[1])), spPr, themeColors, slideBackground...)
+		return applyShapeFillModifiers("#"+strings.ToUpper(string(m[1])), spPr, themeColors, canvas)
 	}
 
 	// Try scheme color
 	if m := shapeFillSchemeRegexp.FindSubmatch(spPr); len(m) >= 2 {
-		return applyShapeFillModifiers(resolveSchemeColorToHex(string(m[1]), themeColors), spPr, themeColors, slideBackground...)
+		return applyShapeFillModifiers(resolveSchemeColorToHex(string(m[1]), themeColors), spPr, themeColors, canvas)
 	}
 
 	return ""
@@ -712,7 +713,7 @@ var shapeFillModRegexp = regexp.MustCompile(`<a:(lumMod|lumOff|tint|shade|alpha)
 // shape's solid fill into baseHex so contrast is judged against the colour
 // the viewer actually sees. Without this, a light accent tint is evaluated
 // as the saturated base accent and correct dark text gets "fixed" to white.
-func applyShapeFillModifiers(baseHex string, spPr []byte, themeColors []types.ThemeColor, slideBackground ...string) string {
+func applyShapeFillModifiers(baseHex string, spPr []byte, themeColors []types.ThemeColor, canvas slideCanvas) string {
 	if baseHex == "" {
 		return ""
 	}
@@ -750,11 +751,11 @@ func applyShapeFillModifiers(baseHex string, spPr []byte, themeColors []types.Th
 		return baseHex
 	}
 	bgHex := resolveSchemeColorToHex("lt1", themeColors)
-	if len(slideBackground) > 0 {
-		bgHex = slideBackground[0]
+	if canvas.set {
+		bgHex = canvas.hex
 	}
 	bg := svggen.Color{R: 255, G: 255, B: 255, A: 1}
-	if mods.Alpha < 1 && len(slideBackground) > 0 && bgHex == "" {
+	if mods.Alpha < 1 && canvas.set && bgHex == "" {
 		return "" // A weakly scrimmed photo has no single measurable canvas.
 	}
 	if bgHex != "" {
@@ -789,21 +790,21 @@ func applyShapeFillModifiers(baseHex string, spPr []byte, themeColors []types.Th
 // point back to the specific rendered cell. The flat shape index is used because
 // the original grid row/cell coordinates are not retained on the raw shape XML
 // at render time.
-func enforceShapeGridContrast(shapes [][]byte, themeColors []types.ThemeColor, whiteTextSafeHex map[string]bool, slideIndex int, slideBackground ...string) ([][]byte, []ContrastSwap) {
+func enforceShapeGridContrast(shapes [][]byte, themeColors []types.ThemeColor, whiteTextSafeHex map[string]bool, slideIndex int, canvas slideCanvas) ([][]byte, []ContrastSwap) {
 	// Sibling cells first: a text colour shared by several cells is decided once,
 	// against the worst fill in the group, so a tinted stack does not come out in
 	// three colours (go-slide-creator-tnx3e). Whatever the group settled is
 	// already readable, so the per-shape pass below finds nothing left to do on
 	// those cells.
-	shapes, allSwaps := enforceGridGroupContrast(shapes, themeColors, whiteTextSafeHex, slideIndex, slideBackground...)
+	shapes, allSwaps := enforceGridGroupContrast(shapes, themeColors, whiteTextSafeHex, slideIndex, canvas)
 	gridPath := slidepath.ShapeGrid(slideIndex)
 	for i, shape := range shapes {
 		var swaps []ContrastSwap
-		shapes[i], swaps = fixShapeXMLContrast(shape, themeColors, whiteTextSafeHex, slideBackground...)
+		shapes[i], swaps = fixShapeXMLContrast(shape, themeColors, whiteTextSafeHex, canvas)
 		annotateContrastSwaps(swaps, slideIndex, slidepath.Join(gridPath, fmt.Sprintf("shapes/%d", i)), "shape_grid")
 		allSwaps = append(allSwaps, swaps...)
 	}
-	return harmonizeTextColorPerFill(shapes, allSwaps, themeColors, slideIndex, slideBackground...)
+	return harmonizeTextColorPerFill(shapes, allSwaps, themeColors, slideIndex, canvas)
 }
 
 // harmonizeTextColorPerFill keeps one text colour per fill on a slide. The
@@ -812,7 +813,7 @@ func enforceShapeGridContrast(shapes [][]byte, themeColors []types.ThemeColor, w
 // white. Once any cell's colour X on fill F was replaced by Y, every other cell
 // still showing X on F gets Y too: Y was chosen against the stricter bar on
 // that very fill, so it is readable wherever it lands (go-slide-creator-z668n).
-func harmonizeTextColorPerFill(shapes [][]byte, swaps []ContrastSwap, themeColors []types.ThemeColor, slideIndex int, slideBackground ...string) ([][]byte, []ContrastSwap) {
+func harmonizeTextColorPerFill(shapes [][]byte, swaps []ContrastSwap, themeColors []types.ThemeColor, slideIndex int, canvas slideCanvas) ([][]byte, []ContrastSwap) {
 	type key struct{ fill, orig string }
 	decided := map[key]ContrastSwap{}
 	for _, sw := range swaps {
@@ -829,7 +830,7 @@ func harmonizeTextColorPerFill(shapes [][]byte, swaps []ContrastSwap, themeColor
 	}
 	gridPath := slidepath.ShapeGrid(slideIndex)
 	for i, shape := range shapes {
-		fillHex := strings.ToUpper(gridContrastFillHex(shape, themeColors, slideBackground...))
+		fillHex := strings.ToUpper(gridContrastFillHex(shape, themeColors, canvas))
 		if fillHex == "" {
 			continue
 		}
@@ -867,8 +868,8 @@ func harmonizeTextColorPerFill(shapes [][]byte, swaps []ContrastSwap, themeColor
 // When the fill matches a white-text-safe accent (per whiteTextSafeHex) and the
 // text foreground is white/lt1, the fix is skipped — the template metadata
 // certifies that pairing as safe.
-func fixShapeXMLContrast(shapeXML []byte, themeColors []types.ThemeColor, whiteTextSafeHex map[string]bool, slideBackground ...string) ([]byte, []ContrastSwap) {
-	fillHex := gridContrastFillHex(shapeXML, themeColors, slideBackground...)
+func fixShapeXMLContrast(shapeXML []byte, themeColors []types.ThemeColor, whiteTextSafeHex map[string]bool, canvas slideCanvas) ([]byte, []ContrastSwap) {
+	fillHex := gridContrastFillHex(shapeXML, themeColors, canvas)
 	if fillHex == "" {
 		return shapeXML, nil
 	}
@@ -913,7 +914,7 @@ func fixShapeXMLContrast(shapeXML []byte, themeColors []types.ThemeColor, whiteT
 		if threshold <= svggen.WCAGAALarge && !blockColorIsNeutral(block) && isLightBackground(bgColor) {
 			snap = false
 		}
-		block = fixSchemeColorsForContrast(block, bgColor, fillHex, themeColors, &swaps, "shape_grid", "shape_grid", fillSafe, threshold, nil, snap)
+		block = fixSchemeColorsForContrast(block, contrastEnv{bg: bgColor, bgHex: fillHex, theme: themeColors, authorBackground: snap}, &swaps, "shape_grid", "shape_grid", fillSafe, threshold)
 		return fixSrgbColorsForContrast(block, bgColor, fillHex, themeColors, &swaps, fillSafe, threshold, snap)
 	})
 
@@ -944,12 +945,12 @@ const hiddenTextMaxRatio = 1.1
 // cell whose literal text colour is the canvas colour (white "1" spacer
 // labels on a white slide). Recolouring it would expose stray text the author
 // hid on purpose (go-slide-creator-z668n).
-func gridContrastFillHex(shapeXML []byte, themeColors []types.ThemeColor, slideBackground ...string) string {
-	fillHex := effectiveGridShapeFillHex(shapeXML, themeColors, slideBackground...)
-	if fillHex == "" || extractShapeFillHex(shapeXML, themeColors, slideBackground...) != "" {
+func gridContrastFillHex(shapeXML []byte, themeColors []types.ThemeColor, canvas slideCanvas) string {
+	fillHex := effectiveGridShapeFillHex(shapeXML, themeColors, canvas)
+	if fillHex == "" || extractShapeFillHex(shapeXML, themeColors, canvas) != "" {
 		return fillHex
 	}
-	canvas, err := svggen.ParseColor(fillHex)
+	ground, err := svggen.ParseColor(fillHex)
 	if err != nil {
 		return fillHex
 	}
@@ -962,7 +963,7 @@ func gridContrastFillHex(shapeXML []byte, themeColors []types.ThemeColor, slideB
 			return fillHex
 		}
 		c, cerr := svggen.ParseColor("#" + m[2])
-		if cerr != nil || c.ContrastWith(canvas) >= hiddenTextMaxRatio {
+		if cerr != nil || c.ContrastWith(ground) >= hiddenTextMaxRatio {
 			return fillHex
 		}
 	}
@@ -972,11 +973,11 @@ func gridContrastFillHex(shapeXML []byte, themeColors []types.ThemeColor, slideB
 // effectiveGridShapeFillHex uses the cell's own solid fill when present, then
 // the effective slide canvas for transparent cells. Unknown gradient/picture
 // fills are not treated as transparent: their visible color is indeterminate.
-func effectiveGridShapeFillHex(shapeXML []byte, themeColors []types.ThemeColor, slideBackground ...string) string {
-	if fill := extractShapeFillHex(shapeXML, themeColors, slideBackground...); fill != "" {
+func effectiveGridShapeFillHex(shapeXML []byte, themeColors []types.ThemeColor, canvas slideCanvas) string {
+	if fill := extractShapeFillHex(shapeXML, themeColors, canvas); fill != "" {
 		return fill
 	}
-	if len(slideBackground) == 0 || slideBackground[0] == "" {
+	if canvas.hex == "" {
 		return ""
 	}
 	spPrStart := bytes.Index(shapeXML, []byte("<p:spPr>"))
@@ -989,7 +990,7 @@ func effectiveGridShapeFillHex(shapeXML []byte, themeColors []types.ThemeColor, 
 			}
 		}
 	}
-	return slideBackground[0]
+	return canvas.hex
 }
 
 // srgbClrInFillRegexp matches <a:solidFill><a:srgbClr val="RRGGBB"/></a:solidFill>
@@ -1074,7 +1075,8 @@ func fixSrgbColorsForContrast(xmlFragment string, bgColor svggen.Color, bgHex st
 // When fillSafe is true and the foreground scheme color is lt1/bg1 (white),
 // the fix is skipped — the template metadata certifies that white text on
 // this fill is safe.
-func fixSchemeColorsForContrast(xmlFragment string, bgColor svggen.Color, bgHex string, themeColors []types.ThemeColor, swaps *[]ContrastSwap, shapeName, source string, fillSafe bool, threshold float64, override map[string]string, authorBackground bool) string {
+func fixSchemeColorsForContrast(xmlFragment string, env contrastEnv, swaps *[]ContrastSwap, shapeName, source string, fillSafe bool, threshold float64) string {
+	bgColor, bgHex, themeColors, override, authorBackground := env.bg, env.bgHex, env.theme, env.override, env.authorBackground
 	return schemeClrInFillRegexp.ReplaceAllStringFunc(xmlFragment, func(match string) string {
 		// Extract the scheme color name from the match
 		submatches := schemeClrInFillRegexp.FindStringSubmatch(match)
@@ -1098,7 +1100,7 @@ func fixSchemeColorsForContrast(xmlFragment string, bgColor svggen.Color, bgHex 
 		}
 		// A scheme's lumMod/lumOff/tint/shade/alpha changes the visible text
 		// color. Judge the modified color, not the unmodified theme slot.
-		hexColor = applyShapeFillModifiers(hexColor, []byte(match), themeColors, bgHex)
+		hexColor = applyShapeFillModifiers(hexColor, []byte(match), themeColors, canvasOf(bgHex))
 		if hexColor == "" {
 			return match
 		}
@@ -1167,4 +1169,28 @@ func runTextSize(run *runXML) (float64, bool) {
 		}
 	}
 	return pt, run.RunProperties.Bold == "1"
+}
+
+// slideCanvas is the colour a transparent grid cell or translucent fill sits
+// on. The zero value means the caller names no canvas, which differs from a
+// named but empty (unmeasurable) one: translucent fills then resolve against
+// the theme lt1 instead of being left unmeasured.
+type slideCanvas struct {
+	hex string
+	set bool
+}
+
+// canvasOf names the canvas a slide shows; an empty hex is an unmeasurable one.
+func canvasOf(hex string) slideCanvas { return slideCanvas{hex: hex, set: true} }
+
+// contrastEnv is the background and palette one contrast fix is judged in: the
+// colour the text sits on (as a parsed colour and hex), the theme and layout
+// colour map that resolve scheme names, and whether the background came from
+// the author rather than the template.
+type contrastEnv struct {
+	bg               svggen.Color
+	bgHex            string
+	theme            []types.ThemeColor
+	override         map[string]string
+	authorBackground bool
 }

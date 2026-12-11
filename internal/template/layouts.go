@@ -153,20 +153,17 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 			}
 		}
 	}
-	// A layout that declares its own non-solid background (gradient, photo,
-	// bgRef into a non-solid style) has no measurable canvas and must not fall
-	// through to the master's colour (go-slide-creator-6td35).
-	switch LayoutBackgroundDeclaration(data) {
+	// The canvas is the topmost of a full-bleed layout/master shape, the
+	// layout's <p:bg> and the master's. A gradient, photo, translucent or
+	// bgRef-into-non-solid canvas is unknown and must not fall through to a
+	// colour underneath (go-slide-creator-6td35).
+	slideW, slideH := ParseSlideDimensions(reader)
+	switch canvas := ResolveCanvas(data, masterData, slideW, slideH); canvas.Kind {
 	case BackgroundUnknown:
+		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}
 		layoutMeta.BackgroundUnknown = true
-	case BackgroundNone:
-		switch LayoutBackgroundDeclaration(masterData) {
-		case BackgroundSolid:
-			layoutMeta.BackgroundRef = ResolveBackgroundRefMapped(masterData, colorMap)
-			layoutMeta.BackgroundMods = ResolveLayoutBackgroundModifiers(masterData)
-		case BackgroundUnknown:
-			layoutMeta.BackgroundUnknown = true
-		}
+	case BackgroundSolid:
+		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = canvas.Ref, canvas.Mods
 	}
 	layoutMeta.BackgroundHex = ResolveBackgroundRefHexWithMods(layoutMeta.BackgroundRef, layoutMeta.BackgroundMods, themeColors)
 

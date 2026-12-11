@@ -122,6 +122,12 @@ func ResolveBackgroundRefMapped(xml []byte, clrMap map[string]string) string {
 	if kind != BackgroundSolid {
 		return ""
 	}
+	return refFromFillXML(fill, clrMap)
+}
+
+// refFromFillXML reads the colour element of a solid fill (literal hex or a
+// scheme slot mapped through clrMap).
+func refFromFillXML(fill []byte, clrMap map[string]string) string {
 	if match := layoutColorSrgb.FindSubmatch(fill); len(match) == 2 {
 		return "#" + strings.ToUpper(string(match[1]))
 	}
@@ -180,7 +186,18 @@ func ResolveBackgroundRefHex(ref string, colors []types.ThemeColor) string {
 // separate lets theme_override re-resolve both at preflight time. When the
 // caller supplies a canvas, translucent fills composite over that canvas;
 // an empty canvas means the visible backdrop cannot be measured.
-func ResolveBackgroundRefHexWithMods(ref string, mods types.BackgroundColorModifiers, colors []types.ThemeColor, canvas ...string) string {
+func ResolveBackgroundRefHexWithMods(ref string, mods types.BackgroundColorModifiers, colors []types.ThemeColor) string {
+	return resolveBackgroundRefHex(ref, mods, colors, "", false)
+}
+
+// ResolveBackgroundRefHexOverCanvas is ResolveBackgroundRefHexWithMods with an
+// explicit canvas: translucent fills composite over it, and an empty canvas
+// means the visible backdrop cannot be measured.
+func ResolveBackgroundRefHexOverCanvas(ref string, mods types.BackgroundColorModifiers, colors []types.ThemeColor, canvas string) string {
+	return resolveBackgroundRefHex(ref, mods, colors, canvas, true)
+}
+
+func resolveBackgroundRefHex(ref string, mods types.BackgroundColorModifiers, colors []types.ThemeColor, canvasHex string, hasCanvas bool) string {
 	baseHex := ResolveBackgroundRefHex(ref, colors)
 	if baseHex == "" {
 		return ""
@@ -195,12 +212,12 @@ func ResolveBackgroundRefHexWithMods(ref string, mods types.BackgroundColorModif
 			background = color
 		}
 	}
-	if len(canvas) > 0 {
-		if canvas[0] == "" && mods.HasAlpha && mods.Alpha < 100000 {
+	if hasCanvas {
+		if canvasHex == "" && mods.HasAlpha && mods.Alpha < 100000 {
 			return "" // Transparent fill over a photo has no one measurable color.
 		}
-		if canvas[0] != "" {
-			color, parseErr := svggen.ParseColor(canvas[0])
+		if canvasHex != "" {
+			color, parseErr := svggen.ParseColor(canvasHex)
 			if parseErr != nil && mods.HasAlpha && mods.Alpha < 100000 {
 				return ""
 			}

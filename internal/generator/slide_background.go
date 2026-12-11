@@ -130,16 +130,16 @@ func effectiveSlideBackgroundHex(bg *BackgroundImage, themeColors []types.ThemeC
 // effectiveGridSlideBackgroundHex resolves what a transparent shape-grid cell
 // actually sits on. A photograph without a sufficiently opaque scrim has no
 // single measurable color, so the contrast pass must leave it unguessed.
-func effectiveGridSlideBackgroundHex(bg *BackgroundImage, layoutXML, masterXML []byte, themeColors []types.ThemeColor) string {
-	inherited, unknown := inheritedTemplateBackground(layoutXML, masterXML, themeColors)
+func effectiveGridSlideBackgroundHex(bg *BackgroundImage, layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64) string {
+	inherited, unknown := inheritedTemplateBackground(layoutXML, masterXML, themeColors, slideW, slideH)
 	return EffectiveGridBackgroundHexKnown(bg, inherited, unknown, themeColors)
 }
 
 // inheritedTemplateBackgroundHex resolves a layout's solid background or, when
 // absent, its master's. Text and transparent grid cells must measure against
 // the same visible canvas.
-func inheritedTemplateBackgroundHex(layoutXML, masterXML []byte, themeColors []types.ThemeColor) string {
-	hex, _ := inheritedTemplateBackground(layoutXML, masterXML, themeColors)
+func inheritedTemplateBackgroundHex(layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64) string {
+	hex, _ := inheritedTemplateBackground(layoutXML, masterXML, themeColors, slideW, slideH)
 	return hex
 }
 
@@ -149,16 +149,13 @@ func inheritedTemplateBackgroundHex(layoutXML, masterXML []byte, themeColors []t
 // not fall through to the master's colour. The master's background is read
 // through the colour map the slide renders with (the layout's clrMapOvr, else
 // the master's own clrMap).
-func inheritedTemplateBackground(layoutXML, masterXML []byte, themeColors []types.ThemeColor) (string, bool) {
-	clrMap := template.EffectiveColorMap(layoutXML, masterXML)
-	for _, xml := range [][]byte{layoutXML, masterXML} {
-		switch template.LayoutBackgroundDeclaration(xml) {
-		case template.BackgroundUnknown:
-			return "", true
-		case template.BackgroundSolid:
-			ref := template.ResolveBackgroundRefMapped(xml, clrMap)
-			return template.ResolveBackgroundRefHexWithMods(ref, template.ResolveLayoutBackgroundModifiers(xml), themeColors), false
-		}
+func inheritedTemplateBackground(layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64) (string, bool) {
+	canvas := template.ResolveCanvas(layoutXML, masterXML, slideW, slideH)
+	switch canvas.Kind {
+	case template.BackgroundUnknown:
+		return "", true
+	case template.BackgroundSolid:
+		return template.ResolveBackgroundRefHexWithMods(canvas.Ref, canvas.Mods, themeColors), false
 	}
 	return "", false
 }

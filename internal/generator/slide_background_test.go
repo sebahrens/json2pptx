@@ -41,7 +41,7 @@ func TestEffectiveGridSlideBackgroundHex(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := effectiveGridSlideBackgroundHex(tc.bg, tc.layout, tc.master, bgThemeColors()); got != tc.want {
+			if got := effectiveGridSlideBackgroundHex(tc.bg, tc.layout, tc.master, bgThemeColors(), 0, 0); got != tc.want {
 				t.Errorf("background = %q, want %q", got, tc.want)
 			}
 		})
