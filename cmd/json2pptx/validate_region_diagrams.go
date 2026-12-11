@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
@@ -70,7 +71,7 @@ func regionDiagramValidationDiagnostics(spec *types.DiagramSpec, slideIdx int, l
 		available := regionDiagramTypes()
 		fix := &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"available": available}}
 		msg := fmt.Sprintf("%s: unknown diagram type %q (generate would abort)", prefix, spec.Type)
-		if match, _ := generator.ClosestMatch(spec.Type, available, 3); match != "" {
+		if match, _ := textdist.Within(spec.Type, available, 3); match != "" {
 			fix.Params["did_you_mean"] = match
 			msg += fmt.Sprintf("; did you mean %q?", match)
 		}

@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"regexp"
 	"slices"
@@ -167,7 +168,7 @@ func validateSlideLayout(slideInput SlideInput, i int, analysis *types.TemplateA
 			} else {
 				msg = fmt.Sprintf("slide %d: %s", i+1, generator.LayoutNotFoundError(slideInput.LayoutID, available))
 				fix.Params["available"] = generator.FormatAvailableIDs(available)
-				if match, _ := generator.ClosestMatch(slideInput.LayoutID, available, 3); match != "" {
+				if match, _ := textdist.Within(slideInput.LayoutID, available, 3); match != "" {
 					fix.Params["did_you_mean"] = match
 					fix.Params["value"] = match
 				} else {
@@ -226,7 +227,7 @@ func validateContentPlaceholder(item ContentInput, slideInput SlideInput, i, j i
 				Kind:   "use_one_of",
 				Params: map[string]any{"available": generator.FormatAvailableIDs(available)},
 			}
-			if match, _ := generator.ClosestMatch(item.PlaceholderID, available, 3); match != "" && item.PlaceholderID != "subtitle" {
+			if match, _ := textdist.Within(item.PlaceholderID, available, 3); match != "" && item.PlaceholderID != "subtitle" {
 				fix.Params["did_you_mean"] = match
 			}
 			ve := &patterns.ValidationError{
@@ -307,7 +308,7 @@ func validateContentType(item ContentInput, i, j int) []diagnostics.Diagnostic {
 		return nil
 	}
 	fix := &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"available": validTypes}}
-	if match, _ := generator.ClosestMatch(item.Type, validTypes, 3); match != "" {
+	if match, _ := textdist.Within(item.Type, validTypes, 3); match != "" {
 		fix.Params["did_you_mean"] = match
 	}
 	return []diagnostics.Diagnostic{{Code: diagnostics.CodeUnknownEnum, Path: path, Severity: diagnostics.SeverityError,
