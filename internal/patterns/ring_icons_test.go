@@ -221,7 +221,7 @@ func TestRingIconsParseBothForms(t *testing.T) {
 // only then does the number move beside the label as a cue. A step whose node
 // still shows its numeral is numbered once and gets no cue.
 func TestCycleNodes_IconReplacesTheNumeral(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	for _, mode := range []string{"", CellAccentProgressive} {
 		v := cycleNodesTestValues(5)
 		v.Highlight = 2
