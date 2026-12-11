@@ -54,7 +54,7 @@ func resultText(res *mcp.CallToolResult) string {
 
 func strictArgsTestServer(t *testing.T) *server.MCPServer {
 	t.Helper()
-	return newMCPServer(&mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()})
+	return newMCPServer(newTestMC(t, withoutCache()))
 }
 
 // plan_deck{slide_count} is now ACCEPTED and rewritten to slide_budget
