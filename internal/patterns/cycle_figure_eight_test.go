@@ -237,7 +237,7 @@ func TestCycleFigureEight_ExpandLayout(t *testing.T) {
 				if lobe.Fit != ringSpineFit || lobe.Shape != nil {
 					t.Errorf("n=%d k=%d: lobe %d is the spine canvas (%s) of layers only, got fit %q shape %v", n, k, li, ringSpineFit, lobe.Fit, lobe.Shape)
 				}
-				segments, badges := cycleRingLayers(lobe, prefix+"segment-"), cycleRingLayers(lobe, prefix+"badge-")
+				segments, badges := layersNamed(lobe, prefix+"segment-"), layersNamed(lobe, prefix+"badge-")
 				if len(segments) != want || len(badges) != want {
 					t.Fatalf("n=%d k=%d lobe %d: %d segments and %d badges, want %d", n, k, li, len(segments), len(badges), want)
 				}
@@ -447,7 +447,7 @@ func TestFigureEightCrossingArms(t *testing.T) {
 			spec := lay.lobes[li].spec
 			ends := []float64{lay.lobes[li].items[0].StartDeg, lay.lobes[li].items[len(lay.lobes[li].items)-1].EndDeg}
 			for ai, name := range []string{"arm-in", "arm-out"} {
-				arms := cycleRingLayers(lobe, prefix+name)
+				arms := layersNamed(lobe, prefix+name)
 				if len(arms) != 1 {
 					t.Fatalf("%q %s%s: %d layers", thickness, prefix, name, len(arms))
 				}
@@ -490,7 +490,7 @@ func TestFigureEightCrossingArms(t *testing.T) {
 		// other pair) have the same slope.
 		lobes := cfeLobes(t, grid)
 		for _, pair := range [][2]string{{"left-arm-out", "right-arm-in"}, {"left-arm-in", "right-arm-out"}} {
-			a, b := cycleRingLayers(lobes[0], pair[0])[0], cycleRingLayers(lobes[1], pair[1])[0]
+			a, b := layersNamed(lobes[0], pair[0])[0], layersNamed(lobes[1], pair[1])[0]
 			if d := math.Mod(math.Abs(a.Shape.Rotation-b.Shape.Rotation), 360); math.Abs(d-180) > 1e-6 {
 				t.Errorf("%q: %s (%.2f°) and %s (%.2f°) are not one straight band", thickness, pair[0], a.Shape.Rotation, pair[1], b.Shape.Rotation)
 			}
@@ -514,7 +514,7 @@ func TestFigureEightArmLeavesAGapAtAColouredSegment(t *testing.T) {
 		if ai == 1 {
 			deg = lobe.items[len(lobe.items)-1].EndDeg
 		}
-		arm := cycleRingLayers(cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, v, ovr))[li], lobe.prefix+[]string{"arm-in", "arm-out"}[ai])[0]
+		arm := layersNamed(cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, v, ovr))[li], lobe.prefix+[]string{"arm-in", "arm-out"}[ai])[0]
 		nx, ny := cfeAxisPoint(arm, -arm.Frame.H/2)
 		ex, ey := pointOnCircle(0.5, 0.5, lobe.spec.Radius, deg)
 		tx := []float64{1, 0}[li]
@@ -581,8 +581,8 @@ func TestFigureEightArrowheads(t *testing.T) {
 			prefix := []string{"left-", "right-"}[li]
 			touchX := []float64{1, 0}[li]
 			spec := lay.lobes[li].spec
-			found := cycleRingLayers(lobe, prefix+"arrowhead")
-			in := cycleRingLayers(lobe, prefix+"arm-in")[0]
+			found := layersNamed(lobe, prefix+"arrowhead")
+			in := layersNamed(lobe, prefix+"arm-in")[0]
 			if len(found) != 1 {
 				t.Fatalf("%q %sarrowhead: %d layers, want one", thickness, prefix, len(found))
 			}
@@ -655,7 +655,7 @@ func TestFigureEightBlockArcAdjValuesPinned(t *testing.T) {
 	// Left lobe, counter-clockwise from 321.33°: the preset draws clockwise,
 	// so each segment's adj1 is its END in path order.
 	wantLeft := [][2]int64{{13866634, 19279903}, {8093366, 13506634}}
-	for i, seg := range cycleRingLayers(lobes[0], "left-segment-") {
+	for i, seg := range layersNamed(lobes[0], "left-segment-") {
 		if i >= len(wantLeft) {
 			break
 		}
@@ -664,7 +664,7 @@ func TestFigureEightBlockArcAdjValuesPinned(t *testing.T) {
 			t.Errorf("%s: adj1/adj2 = %d/%d, want %d/%d", seg.Name, a1, a2, wantLeft[i][0], wantLeft[i][1])
 		}
 	}
-	first := cycleRingLayers(lobes[1], "right-segment-")[0]
+	first := layersNamed(lobes[1], "right-segment-")[0]
 	if a1 := first.Shape.Adjustments["adj1"]; a1 != 13120097 { // 180° + 38.67°
 		t.Errorf("right-segment-4 starts at %d, want 13120097", a1)
 	}
@@ -796,12 +796,12 @@ func TestFigureEightHighlightIsTheOnlySolidAccent(t *testing.T) {
 				solid = append(solid, cycleRingSolidAccents(lobe, prefix+"arm-")...)
 				solid = append(solid, cycleRingSolidAccents(lobe, prefix+"arrowhead")...)
 				accentBadges += len(cycleRingSolidAccents(lobe, prefix+"badge-"))
-				for _, b := range cycleRingLayers(lobe, prefix+"badge-") {
+				for _, b := range layersNamed(lobe, prefix+"badge-") {
 					if string(b.Shape.Fill) == `"dk2"` {
 						darkBadges++
 					}
 				}
-				for _, b := range cycleRingLayers(lobe, fmt.Sprintf("%sbadge-%d", prefix, hi+1)) {
+				for _, b := range layersNamed(lobe, fmt.Sprintf("%sbadge-%d", prefix, hi+1)) {
 					if string(b.Shape.Fill) != `"lt1"` {
 						t.Errorf("mode %q: the highlight's badge fill = %s, want lt1", mode, b.Shape.Fill)
 					}
@@ -835,11 +835,11 @@ func TestCycleFigureEight_ExpandStyling(t *testing.T) {
 	// colour as ink whatever the accent, and under a cell accent mode a light
 	// accent takes dark numerals in its badges.
 	lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(4, 0), &CycleFigureEightOverrides{TextOverrides: TextOverrides{Accent: "accent1"}}))
-	if badge := cycleRingLayers(lobes[1], "right-badge-3")[0]; string(badge.Shape.Fill) != `"dk2"` || !strings.Contains(string(badge.Shape.Text), `"color":"lt1"`) {
+	if badge := layersNamed(lobes[1], "right-badge-3")[0]; string(badge.Shape.Fill) != `"dk2"` || !strings.Contains(string(badge.Shape.Text), `"color":"lt1"`) {
 		t.Errorf("default badge: fill %s text %s, want lt1 ink on dk2", badge.Shape.Fill, badge.Shape.Text)
 	}
 	lobes = cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(4, 0), &CycleFigureEightOverrides{TextOverrides: TextOverrides{Accent: "accent1", CellAccentMode: "alternate"}}))
-	if badge := cycleRingLayers(lobes[0], "left-badge-1")[0]; string(badge.Shape.Fill) != `"accent1"` || !strings.Contains(string(badge.Shape.Text), `"color":"dk2"`) {
+	if badge := layersNamed(lobes[0], "left-badge-1")[0]; string(badge.Shape.Fill) != `"accent1"` || !strings.Contains(string(badge.Shape.Text), `"color":"dk2"`) {
 		t.Errorf("badge on a light accent: fill %s text %s, want dk2 ink on accent1", badge.Shape.Fill, badge.Shape.Text)
 	}
 
@@ -871,8 +871,8 @@ func TestCycleFigureEight_ExpandStyling(t *testing.T) {
 			i := 0
 			for li, lobe := range lobes {
 				prefix := []string{"left-", "right-"}[li]
-				segments := cycleRingLayers(lobe, prefix+"segment-")
-				for bi, b := range cycleRingLayers(lobe, prefix+"badge-") {
+				segments := layersNamed(lobe, prefix+"segment-")
+				for bi, b := range layersNamed(lobe, prefix+"badge-") {
 					var fill string
 					_ = json.Unmarshal(b.Shape.Fill, &fill)
 					badgeFills[fill] = true
@@ -894,7 +894,7 @@ func TestCycleFigureEight_ExpandStyling(t *testing.T) {
 				}
 				// The arms that cross between the lobes take the base accent's
 				// swatch in every mode.
-				for _, arm := range cycleRingLayers(lobe, prefix+"arm-") {
+				for _, arm := range layersNamed(lobe, prefix+"arm-") {
 					if got, wantArm := string(arm.Shape.Fill), `{"color":"`+base+`","lumMod":20000,"lumOff":80000}`; got != wantArm {
 						t.Errorf("%s/%s %s fill = %s, want %s", base, mode, arm.Name, got, wantArm)
 					}
@@ -926,7 +926,7 @@ func TestFigureEightThickness(t *testing.T) {
 		lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, cycleRingCtx(899, 360), cfeValues(4, 0), &CycleFigureEightOverrides{Thickness: tc.name}))
 		for li, lobe := range lobes {
 			prefix := []string{"left-", "right-"}[li]
-			if got := cycleRingLayers(lobe, prefix+"segment-")[0].Shape.Adjustments["adj3"]; got != tc.adj3 {
+			if got := layersNamed(lobe, prefix+"segment-")[0].Shape.Adjustments["adj3"]; got != tc.adj3 {
 				t.Errorf("%s lobe %d: adj3 = %d, want %d", tc.name, li, got, tc.adj3)
 			}
 		}
