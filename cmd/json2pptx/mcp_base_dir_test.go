@@ -7,9 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // TestResolveBaseDir_AbsoluteDir accepts an absolute directory and returns it
@@ -115,11 +112,7 @@ func TestHandleValidate_BaseDirResolvesRelativeAsset(t *testing.T) {
 		t.Fatalf("write %s: %v", bgFile, err)
 	}
 
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Run from a CWD that has no relation to baseDir to prove the server's
 	// process CWD is no longer load-bearing.
@@ -175,11 +168,7 @@ func TestHandleValidate_BaseDirResolvesRelativeAsset(t *testing.T) {
 func TestHandleValidate_BaseDirMissingAssetEmitsStructuredFinding(t *testing.T) {
 	baseDir := t.TempDir()
 
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	presentation := map[string]any{
 		"template": "midnight-blue",
@@ -222,11 +211,7 @@ func TestHandleValidate_BaseDirMissingAssetEmitsStructuredFinding(t *testing.T) 
 // emits an INVALID_PARAMETER diagnostic before any per-asset findings — the
 // agent can't fix individual paths until the base directory is correct.
 func TestHandleValidate_InvalidBaseDirShortCircuits(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	presentation := map[string]any{
 		"template": "midnight-blue",
