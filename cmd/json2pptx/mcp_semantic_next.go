@@ -148,15 +148,8 @@ func rewriteHint(code string, params map[string]any) string {
 }
 
 func intFixParam(params map[string]any, key string) (int, bool) {
-	switch v := params[key].(type) {
-	case int:
-		return v, true
-	case int64:
-		return int(v), true
-	case float64:
-		return int(v), true
-	}
-	return 0, false
+	f, ok := numericValue(params[key])
+	return int(f), ok
 }
 
 // semanticFixParams keeps a raw fix's budgets and measurements (max_chars,

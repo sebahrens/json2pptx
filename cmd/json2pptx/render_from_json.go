@@ -49,9 +49,9 @@ Results are cached by (slide JSON content + template content + density) — repe
 			mcp.Description("A single slide JSON object. Same schema as one entry in presentation.slides for generate_presentation. Use get_input_schema to discover the slide shape."),
 		),
 		mcp.WithString("template",
-			mcp.Required(),
-			mcp.Description("Template name (use list_templates to discover available names)."),
+			mcp.Description("Template name (use list_templates to discover available names). Or template_path."),
 		),
+		mcp.WithString("template_path", mcp.Description("Local .pptx inside base_dir; not with template.")),
 		mcp.WithNumber("density",
 			mcp.Description("DPI for rendering. Higher = sharper but larger. Default: 100. Range: 50-300."),
 		),
@@ -86,9 +86,10 @@ func (mc *mcpConfig) handleRenderSlideImageFromJSON(ctx context.Context, request
 		}, nextCallGetInputSchema()), nil
 	}
 
-	// Required: template name.
-	templateName, err := request.RequireString("template")
-	if err != nil || templateName == "" {
+	// Required: a template name or a local template_path.
+	templateName, _ := request.RequireString("template")
+	rawPath, _ := request.GetArguments()["template_path"].(string)
+	if templateName == "" && rawPath == "" {
 		return argRequired(request, "render_slide_image_from_json", "template", "string", "midnight-blue", nextCallListTemplates()), nil
 	}
 
@@ -110,9 +111,9 @@ func (mc *mcpConfig) handleRenderSlideImageFromJSON(ctx context.Context, request
 	}
 
 	// Resolve the template path so we can hash it for the cache key.
-	templatePath, templateCleanup, err := resolveTemplatePath(templateName, mc.templatesDir)
-	if err != nil {
-		return api.MCPSimpleError("TEMPLATE_NOT_FOUND", templateNotFoundError(templateName, mc.templatesDir)), nil
+	templatePath, templateCleanup, tplDiag := mc.resolveTemplateSource(request, "render_slide_image_from_json", "template", "template_path", templateName, rawPath)
+	if tplDiag != nil {
+		return api.MCPDiagnosticsError([]diagnostics.Diagnostic{*tplDiag}), nil
 	}
 	defer templateCleanup()
 
@@ -173,9 +174,13 @@ func (mc *mcpConfig) handleRenderSlideImageFromJSON(ctx context.Context, request
 		return mcpParseError("INVALID_JSON", "slide", fmt.Sprintf("invalid JSON: %v", err)), nil
 	}
 	presentation := map[string]any{
-		"template":        templateName,
 		"output_filename": "single-slide.pptx",
 		"slides":          []any{slideObj},
+	}
+	if rawPath != "" {
+		presentation["template_path"] = rawPath
+	} else {
+		presentation["template"] = templateName
 	}
 
 	// Delegate to handleGenerate via a temp-mc whose outputDir is the temp dir.

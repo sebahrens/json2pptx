@@ -57,16 +57,6 @@ func blockingDiagnosticReasons(diags []semanticDiagnostic) []string {
 	return reasons
 }
 
-// firstNonEmpty returns the first non-empty argument.
-func firstNonEmpty(vals ...string) string {
-	for _, v := range vals {
-		if v != "" {
-			return v
-		}
-	}
-	return ""
-}
-
 // semanticPublicationStatus combines the deterministic verdict with evidence
 // for the *current* artifact. It reuses the facade's two-stage contract:
 // deterministic_ready can be reached on the render call, while publishable

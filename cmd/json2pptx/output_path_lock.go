@@ -72,13 +72,6 @@ func lockOutputPath(path string) func() {
 	}
 }
 
-// outputPathLockCount reports how many paths currently have a lock entry.
-func outputPathLockCount() int {
-	outputPathLocks.mu.Lock()
-	defer outputPathLocks.mu.Unlock()
-	return len(outputPathLocks.locks)
-}
-
 // deckSpecOutputFilename derives a collision-free default filename for a
 // DeckSpec render: a slug of the deck title plus a short digest of the spec and
 // effective template. A retry stays idempotent while a second-template review

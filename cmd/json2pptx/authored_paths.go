@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -948,7 +949,7 @@ func (a *authoredPaths) fact(v any, exactOnly, toolArgs bool) any {
 	case map[string]any:
 		out := make(map[string]any, len(t))
 		for k, e := range t {
-			out[k] = a.fact(e, toolArgs && containsString(pathParamKeys, k), toolArgs)
+			out[k] = a.fact(e, toolArgs && slices.Contains(pathParamKeys, k), toolArgs)
 		}
 		return out
 	case []any:

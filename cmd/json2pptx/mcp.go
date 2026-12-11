@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -1412,7 +1413,7 @@ func (mc *mcpConfig) resolveTemplateAnalysis(request mcp.CallToolRequest, tool s
 	if d != nil {
 		return nil, nil, api.MCPDiagnosticsError([]diagnostics.Diagnostic{*d})
 	}
-	templateName = firstNonEmpty(templateName, rawPath)
+	templateName = cmp.Or(templateName, rawPath)
 	analysis, err := getOrAnalyzeTemplate(templatePath, mc.cache)
 	if err != nil {
 		cleanup()
@@ -1745,10 +1746,6 @@ func patternRenderingCapabilities(name string) *renderingCapabilities {
 	default:
 		return &renderingCapabilities{IconSupport: "none"}
 	}
-}
-
-func handleValidatePattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	return (&mcpConfig{}).handleValidatePattern(ctx, request)
 }
 
 func (mc *mcpConfig) handleExpandPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {

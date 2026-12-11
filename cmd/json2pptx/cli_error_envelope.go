@@ -225,17 +225,6 @@ func cliInvalidJSON(format string, args ...any) error {
 	return cliCoded(diagnostics.CodeInvalidJSON, format, args...)
 }
 
-// cliSlideError is the error for deck content the pipeline cannot place: a
-// content item without a type, an overlay with no target, a layout no slide
-// type can use (INVALID_SLIDE). A wrapped error that states its own code keeps
-// it — "slide 2: shape_grid: <pattern error>" stays a pattern error. The
-// shared pipeline files return these to every command that reads a deck, so
-// the code is stated here rather than by each caller; an untyped one reached
-// the CLI as INTERNAL, whose remediation is "retry" (go-slide-creator-u1c9c).
-func cliSlideError(format string, args ...any) error {
-	return cliCodedUnlessWrapped(diagnostics.CodeInvalidSlide, format, args...)
-}
-
 // cliSlideErrorAt is cliSlideError for a site that knows which deck field it
 // refuses: path is that field's JSON Pointer. A wrapped error that names a
 // field of its own keeps it, as it keeps its code.

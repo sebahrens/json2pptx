@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -368,11 +369,10 @@ func classifySlideChanges(before, after *deckState, movedHint map[string]bool) [
 	if after == nil {
 		return nil
 	}
-	intPtr := func(i int) *int { return &i }
 	out := make([]slideChange, 0)
 	if before == nil {
 		for i, s := range after.Slides {
-			out = append(out, slideChange{ID: s.ID, Index: intPtr(i), SlideNumber: i + 1, Change: slideChangeInserted})
+			out = append(out, slideChange{ID: s.ID, Index: ptrTo(i), SlideNumber: i + 1, Change: slideChangeInserted})
 		}
 		return out
 	}
@@ -394,15 +394,15 @@ func classifySlideChanges(before, after *deckState, movedHint map[string]bool) [
 		if change == "" {
 			continue
 		}
-		c := slideChange{ID: s.ID, Index: intPtr(i), SlideNumber: i + 1, Change: change}
+		c := slideChange{ID: s.ID, Index: ptrTo(i), SlideNumber: i + 1, Change: change}
 		if existed && j != i {
-			c.WasIndex = intPtr(j)
+			c.WasIndex = ptrTo(j)
 		}
 		out = append(out, c)
 	}
 	for j, s := range before.Slides {
 		if !now[s.Key] {
-			out = append(out, slideChange{ID: s.ID, Change: slideChangeRemoved, WasIndex: intPtr(j)})
+			out = append(out, slideChange{ID: s.ID, Change: slideChangeRemoved, WasIndex: ptrTo(j)})
 		}
 	}
 	return out
@@ -552,7 +552,7 @@ func (h *deckHandle) inherit(old *deckHandle, tool, note string, now time.Time) 
 		h.State.setRenderKeys(old.State.renderKeys())
 	}
 	h.pendingRenderKeys = nil
-	evaluated := firstNonEmpty(h.storeEvaluated, h.templateIdentity())
+	evaluated := cmp.Or(h.storeEvaluated, h.templateIdentity())
 	h.storeEvaluated = ""
 	if old != nil && string(old.Spec) == string(h.Spec) {
 		h.reevaluatedOn(evaluated, h.binding())
@@ -831,8 +831,8 @@ func (h *deckHandle) diffRevisions(from, to int) (*deckRevisionDiff, error) {
 	// Each revision is read on the template it was validated or rendered on,
 	// so a template change made by a call's template argument shows as
 	// restyled slides, like one made in meta.template (go-slide-creator-oqu4a).
-	fromTemplate := firstNonEmpty(a.Template, h.templateIdentity())
-	toTemplate := firstNonEmpty(b.Template, h.templateIdentity())
+	fromTemplate := cmp.Or(a.Template, h.templateIdentity())
+	toTemplate := cmp.Or(b.Template, h.templateIdentity())
 	before := specDeckState(h.Filename, a.Spec, fromTemplate)
 	after := specDeckState(h.Filename, b.Spec, toTemplate)
 	if before == nil || after == nil {

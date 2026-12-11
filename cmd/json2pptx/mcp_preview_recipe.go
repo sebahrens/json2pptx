@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -76,7 +77,7 @@ func (mc *mcpConfig) buildSpecPreviewDeck(ctx context.Context, data []byte, outD
 		return "", errors.New(run.EarlyDiagnostics[0].Message)
 	}
 	if !run.Result.OK {
-		return "", errors.New(firstNonEmpty(run.Result.Error, "the recipe did not render"))
+		return "", errors.New(cmp.Or(run.Result.Error, "the recipe did not render"))
 	}
 	return run.Result.OutputPath, nil
 }

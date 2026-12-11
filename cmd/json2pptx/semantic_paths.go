@@ -1,8 +1,10 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -267,7 +269,7 @@ func (d *specDoc) address(dotted string, slideIndex *int) authoredAddress {
 // spec pointer but does not resolve in the authored spec.
 func (d *specDoc) moveInternalPaths(facts map[string]any, debug map[string]any, keep ...string) map[string]any {
 	for key, v := range facts {
-		if containsString(keep, key) || !(internalPathKeys[key] && isText(v)) && !d.namesCompiledObject(v) {
+		if slices.Contains(keep, key) || !(internalPathKeys[key] && isText(v)) && !d.namesCompiledObject(v) {
 			continue
 		}
 		if debug == nil {
@@ -587,7 +589,7 @@ func (d *semanticDiagnostic) UnmarshalJSON(data []byte) error {
 	}
 	*d = semanticDiagnostic{
 		Code: w.Code, Severity: w.Severity, Blocking: w.Blocking, Message: w.Message,
-		SemanticPath: dottedPath(firstNonEmpty(w.MissingPath, w.Path)), SlideID: w.SlideID,
+		SemanticPath: dottedPath(cmp.Or(w.MissingPath, w.Path)), SlideID: w.SlideID,
 		Action: w.Action, RecommendedEdit: w.RecommendedEdit, Evidence: w.Evidence, Waived: w.Waived,
 		patchVerified: w.PatchVerified,
 	}

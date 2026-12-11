@@ -75,11 +75,7 @@ func handleValidateOutput(_ context.Context, request mcp.CallToolRequest) (*mcp.
 		Findings: report.Findings,
 	}
 
-	mcpResult, err := api.MCPSuccessResult(context.Background(), resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(context.Background(), resp)
 }
 
 // outputValidationErrorEnvelope is the structured error payload when strict

@@ -84,6 +84,31 @@ func TestDeckSpecToolsAcceptTemplatePath(t *testing.T) {
 	}
 }
 
+// go-slide-creator-07er1: table_density_guide and score_candidates open a
+// customer template by template_path, and refuse it together with template.
+func TestDensityAndScoreToolsAcceptTemplatePath(t *testing.T) {
+	repoRoot, _ := filepath.Abs("../..")
+	mc := handleTestConfig(t)
+
+	dres := mustCall(t, mc.handleTableDensityGuide, map[string]any{"template_path": byoFixture, "base_dir": repoRoot})
+	if dres.IsError {
+		t.Fatalf("table_density_guide with template_path failed: %s", textContent(dres))
+	}
+	both := mustCall(t, mc.handleTableDensityGuide, map[string]any{"template": "midnight-blue", "template_path": byoFixture, "base_dir": repoRoot})
+	if !both.IsError {
+		t.Error("template together with template_path was not refused")
+	}
+
+	pres := map[string]any{"slides": []any{map[string]any{"layout_id": "title", "content": []any{}}}}
+	sres := mustCall(t, mc.handleScoreCandidates, map[string]any{
+		"presentation": pres, "slide_index": float64(0), "candidates": []any{map[string]any{"layout_id": "title", "content": []any{}}},
+		"template_path": byoFixture, "base_dir": repoRoot,
+	})
+	if sres.IsError {
+		t.Errorf("score_candidates with template_path failed: %s", textContent(sres))
+	}
+}
+
 // go-slide-creator-vobk1: a tool taking template takes template_path.
 func TestTemplateToolsDeclareTemplatePath(t *testing.T) {
 	for name, tool := range map[string]mcp.Tool{
@@ -196,12 +221,7 @@ var templatePathExceptions = map[string]string{
 	"score_deck":            "the deck carries presentation.template_path; template is a registered-name override",
 	"auto_repair":           "the deck carries presentation.template_path; template is a registered-name override",
 	"compile_deck_spec":     "compiles only: the name is a default for meta.template and no template file is read",
-	// Known gaps (go-slide-creator-07er1): these open the template by
-	// registered name only and reject template_path with a pointer.
-	"score_candidates":             "registered name only",
-	"render_slide_image_from_json": "registered name only",
-	"table_density_guide":          "registered name only",
-	"make_deck":                    "skeleton demo on a registered template; a customer template goes through plan_deck / render_deck_spec",
+	"make_deck":             "skeleton demo on a registered template; a customer template goes through plan_deck / render_deck_spec",
 }
 
 // go-slide-creator-vobk1: every MCP tool that takes template also takes

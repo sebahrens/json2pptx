@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -1068,10 +1069,10 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		// last-render baseline are measured on what was actually rendered.
 		renderIdentity := ""
 		if choice.OneOff {
-			renderIdentity = firstNonEmpty(byoTemplateIdentity(byoTemplatePath), res.Template)
+			renderIdentity = cmp.Or(byoTemplateIdentity(byoTemplatePath), res.Template)
 		}
 		fin := renderDeckSpecFinish{Src: src, Template: stored, RenderIdentity: renderIdentity, TemplateWarnings: choice.Warnings, Verbose: verbose}
-		fin.Evaluated = firstNonEmpty(byoTemplateIdentity(byoTemplatePath), res.Template)
+		fin.Evaluated = cmp.Or(byoTemplateIdentity(byoTemplatePath), res.Template)
 		if rawTemplatePath == "" {
 			fin.Trial = mc.specTrialRunner(ctx, request, src, strictness, argTemplate, "")
 		}
@@ -1256,7 +1257,7 @@ func (mc *mcpConfig) handleExplainDeckSpec(ctx context.Context, request mcp.Call
 			DeckExplanation: explanation,
 			DeckID:          outcome.DeckID,
 			ChangedSlides:   outcome.Changed,
-			Warnings:        warningsFor(firstNonEmpty(outcome.DeckID, deckID)),
+			Warnings:        warningsFor(cmp.Or(outcome.DeckID, deckID)),
 		}
 		return api.MCPSuccessResult(ctx, resp)
 	}
@@ -1288,7 +1289,7 @@ func (mc *mcpConfig) handleExplainDeckSpec(ctx context.Context, request mcp.Call
 		DeckExplanation: explanation,
 		DeckID:          outcome.DeckID,
 		ChangedSlides:   outcome.Changed,
-		Warnings:        warningsFor(firstNonEmpty(outcome.DeckID, deckID)),
+		Warnings:        warningsFor(cmp.Or(outcome.DeckID, deckID)),
 	}
 	mcpResult, err := api.MCPSuccessResult(ctx, resp)
 	if err != nil {
@@ -1502,12 +1503,6 @@ func slideKindCompositions(k semantic.SlideKind) []slideKindComposition {
 		out = append(out, slideKindComposition{Pattern: c.Pattern, Layout: c.Layout, Reason: c.Reason})
 	}
 	return out
-}
-
-// handleListSlideKinds serves list_slide_kinds without a server config: the
-// CLI's `semantic kinds` reads the same catalogue through it.
-func handleListSlideKinds(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	return (&mcpConfig{cache: newBudgetTemplateCache()}).handleListSlideKinds(ctx, request)
 }
 
 // slideKindBudgetSource resolves the measured budgets a request asks for: the

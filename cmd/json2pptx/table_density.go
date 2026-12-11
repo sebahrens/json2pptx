@@ -1,9 +1,11 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
@@ -20,6 +22,8 @@ func mcpTableDensityGuideTool() mcp.Tool {
 		mcp.WithString("template",
 			mcp.Description("Template name to get template-specific recommendations and table_styles (optional)."),
 		),
+		mcp.WithString("template_path", mcp.Description("Local .pptx inside base_dir; not with template.")),
+		mcp.WithString("base_dir", mcp.Description("Root for template_path.")),
 		mcp.WithString("style_id",
 			mcp.Description("Table style ID to get density profile for a specific style (optional; requires template, whose table_styles it is looked up in). Use list_templates to discover available style IDs."),
 		),
@@ -97,12 +101,13 @@ func (mc *mcpConfig) handleTableDensityGuide(ctx context.Context, request mcp.Ca
 	}
 
 	templateName, _ := request.RequireString("template")
-	if templateName != "" {
-		resp.Template = templateName
+	rawPath, _ := request.GetArguments()["template_path"].(string)
+	if templateName != "" || rawPath != "" {
+		resp.Template = cmp.Or(templateName, rawPath)
 
-		path, cleanup, err := resolveTemplatePath(templateName, mc.templatesDir)
-		if err != nil {
-			return api.MCPSimpleError("TEMPLATE_NOT_FOUND", templateNotFoundError(templateName, mc.templatesDir)), nil
+		path, cleanup, tplDiag := mc.resolveTemplateSource(request, "table_density_guide", "template", "template_path", templateName, rawPath)
+		if tplDiag != nil {
+			return api.MCPDiagnosticsError([]diagnostics.Diagnostic{*tplDiag}), nil
 		}
 		defer cleanup()
 

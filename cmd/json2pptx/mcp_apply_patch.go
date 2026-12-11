@@ -180,11 +180,7 @@ func (mc *mcpConfig) handleApplyDeckPatch(ctx context.Context, request mcp.CallT
 		}, diags),
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // deckPatchFindings runs the same boundary + structure-expansion checks as

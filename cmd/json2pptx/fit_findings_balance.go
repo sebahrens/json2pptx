@@ -71,8 +71,8 @@ func checkVerticalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideI
 		if r.CY <= 0 {
 			continue
 		}
-		first = minI64(first, r.Y)
-		last = maxI64(last, r.Y+r.CY)
+		first = min(first, r.Y)
+		last = max(last, r.Y+r.CY)
 	}
 	if last <= first {
 		return nil
@@ -94,7 +94,7 @@ func checkVerticalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideI
 		// empty band between them is the same top-heavy slide with its
 		// callout moved down (go-slide-creator-wwmod).
 		if gap := largestInkGap(ink, safe); float64(gap) >= hungBlockMaxEmptyFrac*float64(safe.CY) && gap >= verticalImbalanceMinGapEMU {
-			return verticalImbalanceFinding(si, patternName, gap, "between the content and the band beneath", minI64(top, bottom), safe)
+			return verticalImbalanceFinding(si, patternName, gap, "between the content and the band beneath", min(top, bottom), safe)
 		}
 		return nil
 	}
@@ -102,7 +102,7 @@ func checkVerticalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideI
 	if side == "below" && bodyLine > 0 && first <= max(safe.Y, bodyLine)+bodyLineToleranceEMU && bandFrac < hungBlockMaxEmptyFrac {
 		return nil
 	}
-	return verticalImbalanceFinding(si, patternName, band, side+" it", minI64(top, bottom), safe)
+	return verticalImbalanceFinding(si, patternName, band, side+" it", min(top, bottom), safe)
 }
 
 // largestInkGap is the tallest horizontal band inside the content zone that
@@ -121,7 +121,7 @@ func largestInkGap(ink []pptx.RectEmu, safe pptx.RectEmu) int64 {
 		if i > 0 && s[0]-end > gap {
 			gap = s[0] - end
 		}
-		end = maxI64(end, s[1])
+		end = max(end, s[1])
 	}
 	return gap
 }
@@ -174,8 +174,8 @@ func checkHorizontalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *Slid
 		if r.CX <= 0 {
 			continue
 		}
-		first = minI64(first, r.X)
-		last = maxI64(last, r.X+r.CX)
+		first = min(first, r.X)
+		last = max(last, r.X+r.CX)
 	}
 	if last <= first {
 		return nil

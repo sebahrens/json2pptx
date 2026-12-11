@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -22,7 +23,7 @@ func boundTemplate(t *testing.T, mc *mcpConfig, deckID string) string {
 	if !ok {
 		t.Fatalf("deck_id %q is not stored", deckID)
 	}
-	return firstNonEmpty(h.Template, h.TemplatePath)
+	return cmp.Or(h.Template, h.TemplatePath)
 }
 
 func TestRestoreBringsBackAnArgumentBoundTemplate(t *testing.T) {

@@ -180,11 +180,7 @@ func (mc *mcpConfig) handleRepairSlidesBatch(ctx context.Context, request mcp.Ca
 		}, diagnostics.FromFitFindings(newFindings)),
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // extractBatchFixes reads, parses, and validates the fixes[] array. Each

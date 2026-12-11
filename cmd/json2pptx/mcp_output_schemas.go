@@ -34,21 +34,7 @@ var outputSchemaGenerate = json.RawMessage(`{
     "next_tool_call":    {"type": "object", "properties": {"tool": {"type": "string"}, "args_template": {"type": "object"}}, "required": ["tool", "args_template"], "description": "The first blocking finding's fix when not deterministic_ready, else render_deck_thumbnails for this file."},
     "output_validation_findings": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "code":        {"type": "string"},
-          "severity":    {"type": "string", "enum": ["blocking", "warning"]},
-          "path":        {"type": "string"},
-          "message":     {"type": "string"},
-          "phase":       {"type": "string"},
-          "validator":   {"type": "string"},
-          "slide_index": {"type": "integer"},
-          "source_path": {"type": "string"},
-          "scope":       {"type": "string", "enum": ["source", "template", "generator"]}
-        },
-        "required": ["code", "severity", "message", "phase", "validator", "slide_index", "scope"]
-      }
+      "items": ` + outputValidationFindingSchema + `
     }
   },
   "required": ["success", "ok", "diagnostics"],
@@ -1342,6 +1328,24 @@ var outputSchemaApplyDeckPatch = json.RawMessage(`{
   "required": ["patched_deck", "applied_ops", "findings"]
 }`)
 
+// outputValidationFindingSchema is one output_validation finding, shared by the
+// generate-time validation list and validate_output.
+const outputValidationFindingSchema = `{
+        "type": "object",
+        "properties": {
+          "code":        {"type": "string"},
+          "severity":    {"type": "string", "enum": ["blocking", "warning"]},
+          "path":        {"type": "string"},
+          "message":     {"type": "string"},
+          "phase":       {"type": "string"},
+          "validator":   {"type": "string"},
+          "slide_index": {"type": "integer"},
+          "source_path": {"type": "string"},
+          "scope":       {"type": "string", "enum": ["source", "template", "generator"]}
+        },
+        "required": ["code", "severity", "message", "phase", "validator", "slide_index", "scope"]
+      }`
+
 // nextToolCallSchema is the plain next_tool_call object: a tool name and its
 // args_template. Sites with their own description or a narrower required list
 // keep an inline object.
@@ -1367,7 +1371,7 @@ const semanticDiagnosticSchema = `{
         "slide_id":      {"type": "string", "description": "Stable id of that slide in a stored deck; usable in a patch path."},
         "action":        {"type": "string"},
         "recommended_edit": {"type": "object"},
-        "next_tool_call": {"type": "object", "properties": {"tool": {"type": "string"}, "args_template": {"type": "object"}}, "required": ["tool", "args_template"]},
+        "next_tool_call": ` + nextToolCallSchema + `,
         "patch_verified": {"type": "boolean", "description": "True when next_tool_call's patch is complete as written and was applied and validated by the server: this finding is gone and nothing new blocks."},
         "evidence":      {"type": "object", "description": "A generation refusal's measurement: measured.font_pt against allowed.min_font_pt, role, viewing_mode, measurement_source and the refused paragraph text."}
       },
@@ -2417,21 +2421,7 @@ var outputSchemaValidateOutput = json.RawMessage(`{
     "summary":   {"type": "string"},
     "findings": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "code":        {"type": "string"},
-          "severity":    {"type": "string", "enum": ["blocking", "warning"]},
-          "path":        {"type": "string"},
-          "message":     {"type": "string"},
-          "phase":       {"type": "string"},
-          "validator":   {"type": "string"},
-          "slide_index": {"type": "integer"},
-          "source_path": {"type": "string"},
-          "scope":       {"type": "string", "enum": ["source", "template", "generator"]}
-        },
-        "required": ["code", "severity", "message", "phase", "validator", "slide_index", "scope"]
-      }
+      "items": ` + outputValidationFindingSchema + `
     }
   },
   "required": ["is_valid", "file_path", "summary"]

@@ -6,7 +6,6 @@ import (
 
 	"github.com/mark3labs/mcp-go/mcp"
 
-	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 )
 
@@ -214,9 +213,5 @@ func handleGetShapeCatalog(_ context.Context, request mcp.CallToolRequest) (*mcp
 
 	// structuredContent must be an object, so the list is wrapped
 	// (go-slide-creator-csclk.120).
-	mcpResult, err := api.MCPSuccessResult(context.Background(), map[string]any{"categories": result})
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", "failed to marshal response: "+err.Error()), nil
-	}
-	return mcpResult, nil
+	return mcpOK(context.Background(), map[string]any{"categories": result})
 }

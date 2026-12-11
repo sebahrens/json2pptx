@@ -39,8 +39,8 @@ func applyTemplateGrid(g GridGeometry, layouts []types.LayoutMetadata, slideWidt
 	zone.GutterPt = grid.GutterPt
 	if w := templateGridWidth(zone, slideWidth); grid.MarginPct > 0 && w > 0 {
 		margin := shapegrid.PctToEMU(grid.MarginPct, w)
-		zone.LeftMargin = maxI64(zone.LeftMargin, margin)
-		zone.RightEdge = minI64(zone.RightEdge, w-margin)
+		zone.LeftMargin = max(zone.LeftMargin, margin)
+		zone.RightEdge = min(zone.RightEdge, w-margin)
 		if g.OverrideBounds != nil {
 			b := *g.OverrideBounds
 			if b.X < zone.LeftMargin {
@@ -50,7 +50,7 @@ func applyTemplateGrid(g GridGeometry, layouts []types.LayoutMetadata, slideWidt
 			if b.X+b.CX > zone.RightEdge {
 				b.CX = zone.RightEdge - b.X
 			}
-			b.CX = maxI64(b.CX, 0)
+			b.CX = max(b.CX, 0)
 			g.OverrideBounds = &b
 		}
 	}

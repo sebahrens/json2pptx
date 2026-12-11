@@ -108,7 +108,7 @@ func (mc *mcpConfig) handlePreviewIcon(ctx context.Context, request mcp.CallTool
 
 	sizePx := previewIconDefaultSize
 	if v, ok := args["size_px"].(float64); ok {
-		sizePx = clampInt(int(v), previewIconMinSize, previewIconMaxSize)
+		sizePx = clamp(int(v), previewIconMinSize, previewIconMaxSize)
 	}
 
 	// base_dir only matters for relative paths; resolveBaseDir returns a
@@ -143,11 +143,7 @@ func (mc *mcpConfig) handlePreviewIcon(ctx context.Context, request mcp.CallTool
 		resp.Height = h
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError(diagnostics.CodeInternal, fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 // parsePreviewIconInput unmarshals the raw `icon` argument into an IconInput.
@@ -355,14 +351,4 @@ func hasErrorDiagnostic(diags []diagnostics.Diagnostic) bool {
 		}
 	}
 	return false
-}
-
-func clampInt(v, lo, hi int) int {
-	if v < lo {
-		return lo
-	}
-	if v > hi {
-		return hi
-	}
-	return v
 }

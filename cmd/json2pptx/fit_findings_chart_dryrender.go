@@ -376,17 +376,6 @@ func dryRenderGridSpecInBounds(
 	})
 }
 
-func dryRenderSpec(
-	spec *types.DiagramSpec,
-	themeColors []types.ThemeColor,
-	bodyFont string,
-	strictFit string,
-	path string,
-	gridSurface bool,
-) []patterns.FitFinding {
-	return dryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, gridSurface, types.BoundingBox{})
-}
-
 func dryRenderSpecInBounds(
 	spec *types.DiagramSpec,
 	themeColors []types.ThemeColor,

@@ -185,20 +185,6 @@ type dryRunPlaceholder struct {
 	TruncateAt    int    `json:"truncate_at,omitempty"`
 }
 
-// runJSONDryRun validates JSON input against the template without generating
-// a PPTX file. It checks layout_id references, placeholder_id references,
-// and content types. A non-empty designModeOverride replaces input.DesignMode
-// after parsing so the CLI flag wins over the JSON field. When strictUnknownKeys
-// is true, unknown JSON keys are reported as errors (matching MCP
-// strict_unknown_keys=true semantics) instead of warnings.
-func runJSONDryRun(jsonPath, templateOverride, templatesDir, configPath, designModeOverride string, strictUnknownKeys bool) error {
-	return runJSONDryRunTo(jsonPath, templateOverride, templatesDir, configPath, designModeOverride, strictUnknownKeys, os.Stdout)
-}
-
-func runJSONDryRunTo(jsonPath, templateOverride, templatesDir, configPath, designModeOverride string, strictUnknownKeys bool, writer io.Writer) error {
-	return runJSONDryRunWithOptions(jsonPath, templateOverride, templatesDir, configPath, designModeOverride, strictUnknownKeys, generationOptions{}, writer)
-}
-
 func runJSONDryRunWithOptions(jsonPath, templateOverride, templatesDir, configPath, designModeOverride string, strictUnknownKeys bool, opts generationOptions, writer io.Writer) error {
 	opts = effectiveGenerationOptions([]generationOptions{opts})
 

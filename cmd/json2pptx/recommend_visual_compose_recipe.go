@@ -125,7 +125,7 @@ func composeRecipeEnvelope(comp *patterns.VisualComposition, path string, reg *p
 			label := strings.ReplaceAll(r.Name, "_", " ")
 			seg["diagram"] = map[string]any{
 				"type": r.Name,
-				"data": deepCopyAny(data),
+				"data": deepCopyJSON(data),
 				"alt":  placeholder.RecipeAltText(label),
 			}
 			if h, ok := hints[r.Name]; ok {

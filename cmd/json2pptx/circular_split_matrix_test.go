@@ -314,7 +314,7 @@ func assertCircularCell(t *testing.T, mc *mcpConfig, tpl *circularTemplate, deck
 		t.Logf("ring squares %v, %d round layers, %d text cells", d.squares, len(d.round), len(d.texts))
 	}
 	for _, sq := range d.squares {
-		side := float64(minI64(sq.CX, sq.CY)) / 12700
+		side := float64(min(sq.CX, sq.CY)) / 12700
 		if smallest == 0 || side < smallest {
 			smallest = side
 		}

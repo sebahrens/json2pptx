@@ -50,7 +50,7 @@ func slideBand(t *testing.T, tpl string, slide SlideInput) (span, below float64)
 	first, last := safe.Y+safe.CY, safe.Y
 	for _, r := range acc.ink {
 		if r = intersectRect(r, safe); r.CY > 0 {
-			first, last = minI64(first, r.Y), maxI64(last, r.Y+r.CY)
+			first, last = min(first, r.Y), max(last, r.Y+r.CY)
 		}
 	}
 	return float64(last-first) / float64(safe.CY), float64(safe.Y+safe.CY-last) / float64(safe.CY)

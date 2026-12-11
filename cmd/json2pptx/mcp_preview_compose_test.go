@@ -288,7 +288,7 @@ func TestAttachComposeSegmentIndex(t *testing.T) {
 		// Pre-tagged finding must not be overwritten.
 		{
 			ValidationError: patterns.ValidationError{Path: slidepath.GridCell(0, 0, 0)},
-			SegmentIndex:    intPtr(99),
+			SegmentIndex:    ptrTo(99),
 		},
 	}
 

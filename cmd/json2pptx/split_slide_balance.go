@@ -76,14 +76,3 @@ func tableRowGroupBoundaries(rows [][]TableCellInput) []int {
 	}
 	return boundaries
 }
-
-func tableBoundaryCrossesSpan(rows [][]TableCellInput, boundary int) bool {
-	for i, row := range rows[:boundary] {
-		for _, cell := range row {
-			if cell.RowSpan > 1 && i+cell.RowSpan > boundary {
-				return true
-			}
-		}
-	}
-	return false
-}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -222,7 +223,7 @@ func diagnosticKeys(t *testing.T, label string, diags []semanticDiagnostic) []fi
 	keys := make([]findingKey, 0, len(diags))
 	for _, d := range diags {
 		code := diagnostics.DottedCode(diagnostics.ClassifyCode(d.Code), d.Code)
-		path := firstNonEmpty(d.SemanticPath, d.RawPath)
+		path := cmp.Or(d.SemanticPath, d.RawPath)
 		keys = append(keys, findingKey{code, path, d.Severity})
 		if d.Blocking != (d.Severity == "error") {
 			t.Errorf("%s: diagnostic %s at %s has severity %s but blocking=%v", label, d.Code, path, d.Severity, d.Blocking)

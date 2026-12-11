@@ -200,11 +200,7 @@ func (mc *mcpConfig) handleInspectSlideImages(ctx context.Context, request mcp.C
 		}, diagnosticsFromVisualQAReport(report, pathByIndex)),
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // mergeDeterministicGeometry preserves vision as the primary inspector while
