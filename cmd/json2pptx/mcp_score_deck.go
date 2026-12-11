@@ -424,7 +424,7 @@ func (mc *mcpConfig) collectRenderFindings(
 	// Wire footer/chrome configuration.
 	genReq.Footer = footerConfigForInput(input, len(slideSpecs))
 	if input.Chrome != nil {
-		applyChromeSkip(slideSpecs, input.Chrome, input.Slides, layouts)
+		applyChromeSkip(slideSpecs, input.Chrome, layouts)
 		applyChromeTracker(slideSpecs, input.Chrome, input.Slides, layouts)
 		applyChromeSectionCrumb(genReq.Footer, slideSpecs, input.Chrome, input.Slides, layouts)
 	}

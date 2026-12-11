@@ -32,7 +32,7 @@ func TestExtractLayoutDefaultsFollowsContentLayouts(t *testing.T) {
 	two.Placeholders = append(two.Placeholders, types.PlaceholderInfo{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 6172200, Y: 1825625, Width: 5181600, Height: 4200000}})
 	base = append(base, two)
 
-	tb, ct, lm, re := extractLayoutDefaults(base, 12192000, 6858000)
+	tb, ct, lm, re := extractLayoutDefaults(base)
 	if tb != 1300000 || ct != 1825625 || lm != 838200 || re != 11353800 {
 		t.Fatalf("base defaults = %d %d %d %d", tb, ct, lm, re)
 	}
@@ -45,14 +45,14 @@ func TestExtractLayoutDefaultsFollowsContentLayouts(t *testing.T) {
 		// Statement layouts of another role: a title low on the slide.
 		noisy = append(noisy, rhythmContentLayout(fmt.Sprintf("slideLayout%d", 30+i), types.CanonicalLayoutBlankTitle, 5000000, 3000000, 4000000, 4000000, nil))
 	}
-	tb2, ct2, lm2, re2 := extractLayoutDefaults(noisy, 12192000, 6858000)
+	tb2, ct2, lm2, re2 := extractLayoutDefaults(noisy)
 	if tb2 != tb || ct2 != ct || lm2 != lm || re2 != re {
 		t.Errorf("defaults moved with non-content layouts: %d %d %d %d, want %d %d %d %d", tb2, ct2, lm2, re2, tb, ct, lm, re)
 	}
 
 	// With no content-role layout at all, the fallback still yields a value.
 	only := []types.LayoutMetadata{rhythmContentLayout("slideLayout9", types.CanonicalLayoutBlankTitle, 5000000, 3000000, 4000000, 4000000, nil)}
-	if tb3, _, _, _ := extractLayoutDefaults(only, 12192000, 6858000); tb3 != 5000000 {
+	if tb3, _, _, _ := extractLayoutDefaults(only); tb3 != 5000000 {
 		t.Errorf("fallback title bottom = %d, want 5000000", tb3)
 	}
 }

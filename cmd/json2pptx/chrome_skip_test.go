@@ -80,7 +80,7 @@ func TestApplyChromeSkip_CanonicalTaxonomy(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			specs := chromeSkipSpecs()
-			applyChromeSkip(specs, tt.chrome, nil, chromeSkipLayouts())
+			applyChromeSkip(specs, tt.chrome, chromeSkipLayouts())
 			for i := range tt.want {
 				if specs[i].SkipFooter != tt.want[i] {
 					t.Errorf("layout %s: SkipFooter = %v, want %v",
@@ -96,7 +96,7 @@ func TestApplyChromeSkip_CanonicalTaxonomy(t *testing.T) {
 func TestApplyChromeSkip_EmptySkipListVsNil(t *testing.T) {
 	// nil PageNumbers → default title+closing.
 	specs := chromeSkipSpecs()
-	applyChromeSkip(specs, &ChromeInput{PageNumbers: nil}, nil, chromeSkipLayouts())
+	applyChromeSkip(specs, &ChromeInput{PageNumbers: nil}, chromeSkipLayouts())
 	if !specs[0].SkipFooter || !specs[1].SkipFooter {
 		t.Errorf("nil page_numbers should default-skip title and closing")
 	}

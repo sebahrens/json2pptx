@@ -7,7 +7,7 @@ import (
 
 func TestRawSemanticResponseConventions(t *testing.T) {
 	mc := settingsTestConfig(t)
-	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
+	mc.deckHandles = newDeckHandleStore()
 	s := newMCPServer(mc)
 	deck := minimalScoreDeck(2)
 	deck["template"] = "missing-template-overridden-for-this-call"

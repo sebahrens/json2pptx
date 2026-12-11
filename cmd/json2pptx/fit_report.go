@@ -142,7 +142,7 @@ func generateFitReport(input *PresentationInput, layouts []types.LayoutMetadata,
 				continue
 			}
 			findings = append(findings,
-				measureTable(table, slidepath.ContentIndex(si, ci), contentTablePath(&content, si, ci), si, tablePlaceholderBounds(content.PlaceholderID, findLayoutForSlide(&slide, layouts)))...)
+				measureTable(table, slidepath.ContentIndex(si, ci), contentTablePath(&content, si, ci), tablePlaceholderBounds(content.PlaceholderID, findLayoutForSlide(&slide, layouts)))...)
 		}
 
 		// Walk shape_grid cells using the same layout-aware geometry as
@@ -197,7 +197,7 @@ func resolveTableFromContent(c *ContentInput) *jsonschema.TableInput {
 // pathPrefix addresses the table as a whole (the content block, or a grid
 // cell's table); tablePath is the JSON Pointer of the table object itself,
 // under which its headers and rows resolve.
-func measureTable(table *jsonschema.TableInput, pathPrefix, tablePath string, slideIdx int, bounds types.BoundingBox) []fitFinding {
+func measureTable(table *jsonschema.TableInput, pathPrefix, tablePath string, bounds types.BoundingBox) []fitFinding {
 	if len(table.Headers) == 0 {
 		return nil
 	}
@@ -435,7 +435,7 @@ func (a *gridFitAccum) walk(grid *ShapeGridInput, result *shapegrid.ResolveResul
 		cell := gridCellAtResolved(grid, rc.RowIdx, rc.ColIdx)
 		pathPrefix := resolvedCellPath(base, rc)
 		if cell != nil && cell.Table != nil && !rc.Layer {
-			a.findings = append(a.findings, measureTable(cell.Table, slidepath.Join(pathPrefix, "table"), slidepath.Join(pathPrefix, "table"), a.slideIdx, types.BoundingBox{
+			a.findings = append(a.findings, measureTable(cell.Table, slidepath.Join(pathPrefix, "table"), slidepath.Join(pathPrefix, "table"), types.BoundingBox{
 				X: rc.CellBounds.X, Y: rc.CellBounds.Y, Width: rc.CellBounds.CX, Height: rc.CellBounds.CY,
 			})...)
 		}

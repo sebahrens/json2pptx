@@ -1404,10 +1404,7 @@ func TestMarshalValidateResultDeduplicatesErrorFindings(t *testing.T) {
 		}},
 		FitFindings: []patterns.FitFinding{finding},
 	}
-	result, err := marshalValidateResult(context.Background(), out)
-	if err != nil {
-		t.Fatal(err)
-	}
+	result := marshalValidateResult(context.Background(), out)
 	if !result.IsError {
 		t.Fatal("refuse finding must keep validation invalid")
 	}

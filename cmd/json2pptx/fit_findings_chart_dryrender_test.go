@@ -32,7 +32,7 @@ func TestGridDiagramConverterPreflight(t *testing.T) {
 	for _, available := range []bool{false, true} {
 		t.Run(fmt.Sprintf("converter_available=%t", available), func(t *testing.T) {
 			seen := make(map[string]bool)
-			for _, finding := range collectChartDryRenderFindingsWithConverter(input, nil, "", "warn", available) {
+			for _, finding := range collectChartDryRenderFindingsWithConverter(input, available) {
 				if finding.Message != generator.GridDiagramConverterMissingMessage {
 					continue
 				}
@@ -206,7 +206,7 @@ func TestCollectChartDryRenderFindings_CrowdedNominal(t *testing.T) {
 		},
 	}
 
-	findings := collectChartDryRenderFindingsWithConverter(input, nil, "", "warn", generator.NewSVGConverter().IsPNGAvailable())
+	findings := collectChartDryRenderFindingsWithConverter(input, generator.NewSVGConverter().IsPNGAvailable())
 	if len(findings) == 0 {
 		t.Fatalf("expected at least one finding for 40-cat narrow bar chart, got none")
 	}
@@ -249,7 +249,7 @@ func TestCollectChartDryRenderFindings_EllipsizedCategoryAction(t *testing.T) {
 			Data: map[string]any{"categories": categories, "series": []any{map[string]any{"name": "S", "values": values}}},
 		},
 	}}}}}
-	findings := collectChartDryRenderFindingsWithConverter(input, nil, "", "warn", generator.NewSVGConverter().IsPNGAvailable())
+	findings := collectChartDryRenderFindingsWithConverter(input, generator.NewSVGConverter().IsPNGAvailable())
 	for _, f := range findings {
 		if f.Code == "chart.label_ellipsized" && f.Action == "shrink_or_split" {
 			return
@@ -261,11 +261,11 @@ func TestCollectChartDryRenderFindings_EllipsizedCategoryAction(t *testing.T) {
 // TestCollectChartDryRenderFindings_EmptyInput is a regression guard: passing
 // no slides (or no chart/diagram content) must return nil without panicking.
 func TestCollectChartDryRenderFindings_EmptyInput(t *testing.T) {
-	if got := collectChartDryRenderFindingsWithConverter(nil, nil, "", "warn", generator.NewSVGConverter().IsPNGAvailable()); got != nil {
+	if got := collectChartDryRenderFindingsWithConverter(nil, generator.NewSVGConverter().IsPNGAvailable()); got != nil {
 		t.Errorf("nil input: got %v, want nil", got)
 	}
 	empty := &PresentationInput{}
-	if got := collectChartDryRenderFindingsWithConverter(empty, nil, "", "warn", generator.NewSVGConverter().IsPNGAvailable()); got != nil {
+	if got := collectChartDryRenderFindingsWithConverter(empty, generator.NewSVGConverter().IsPNGAvailable()); got != nil {
 		t.Errorf("empty input: got %v, want nil", got)
 	}
 	textOnly := &PresentationInput{
@@ -277,7 +277,7 @@ func TestCollectChartDryRenderFindings_EmptyInput(t *testing.T) {
 			},
 		},
 	}
-	if got := collectChartDryRenderFindingsWithConverter(textOnly, nil, "", "warn", generator.NewSVGConverter().IsPNGAvailable()); got != nil {
+	if got := collectChartDryRenderFindingsWithConverter(textOnly, generator.NewSVGConverter().IsPNGAvailable()); got != nil {
 		t.Errorf("text-only input: got %d findings, want 0", len(got))
 	}
 }
@@ -432,7 +432,7 @@ func TestCollectChartDryRenderFindings_ShapeGridDiagram(t *testing.T) {
 		},
 	}
 
-	findings := collectChartDryRenderFindingsWithConverter(input, nil, "", "warn", generator.NewSVGConverter().IsPNGAvailable())
+	findings := collectChartDryRenderFindingsWithConverter(input, generator.NewSVGConverter().IsPNGAvailable())
 	const wantPath = "/slides/0/shape_grid/rows/0/cells/0/diagram"
 	assertCrowdedNominalAt(t, findings, wantPath)
 }
@@ -459,7 +459,7 @@ func TestCollectChartDryRenderFindings_CompositeSubDiagram(t *testing.T) {
 		},
 	}
 
-	findings := collectChartDryRenderFindingsWithConverter(input, nil, "", "warn", generator.NewSVGConverter().IsPNGAvailable())
+	findings := collectChartDryRenderFindingsWithConverter(input, generator.NewSVGConverter().IsPNGAvailable())
 	const wantPath = "/slides/0/shape_grid/rows/0/cells/0/composite/sub_diagram"
 	assertCrowdedNominalAt(t, findings, wantPath)
 }
@@ -493,7 +493,7 @@ func TestCollectChartDryRenderFindings_NestedGridDiagram(t *testing.T) {
 		},
 	}
 
-	findings := collectChartDryRenderFindingsWithConverter(input, nil, "", "warn", generator.NewSVGConverter().IsPNGAvailable())
+	findings := collectChartDryRenderFindingsWithConverter(input, generator.NewSVGConverter().IsPNGAvailable())
 	const wantPath = "/slides/0/shape_grid/rows/0/cells/0/grid/rows/0/cells/1/diagram"
 	assertCrowdedNominalAt(t, findings, wantPath)
 }

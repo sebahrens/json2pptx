@@ -96,9 +96,9 @@ func assetKindForExt(ext string) string {
 // warning-severity finding when between soft and hard, and an error-severity
 // finding when above the hard cap. resolvedPath is the on-disk path actually
 // stat'd; rawInput echoes the agent-supplied value so diagnostics can quote
-// what was submitted. assetKind, slideIdx, jsonPath, and code follow the
+// what was submitted. assetKind, slideIdx, and jsonPath follow the
 // surrounding diagnostic conventions.
-func checkAssetSize(resolvedPath, rawInput, assetKind string, slideIdx int, jsonPath string, code diagnostics.Code) *diagnostics.Diagnostic {
+func checkAssetSize(resolvedPath, rawInput, assetKind string, slideIdx int, jsonPath string) *diagnostics.Diagnostic {
 	info, err := os.Stat(resolvedPath)
 	if err != nil {
 		// A missing or unreadable file is caught upstream by EvalSymlinks;
@@ -110,20 +110,20 @@ func checkAssetSize(resolvedPath, rawInput, assetKind string, slideIdx int, json
 	ext := strings.ToLower(filepath.Ext(resolvedPath))
 	limits := limitsForExtension(ext)
 	kind := assetKindForExt(ext)
-	return assetSizeFinding(size, limits, kind, rawInput, assetKind, slideIdx, jsonPath, code)
+	return assetSizeFinding(size, limits, kind, rawInput, assetKind, slideIdx, jsonPath)
 }
 
 // checkAssetSizeBytes is the in-memory equivalent of checkAssetSize for inline
 // SVG markup (icon.svg_data) where no file exists on disk. The kind is forced
 // to "svg" because inline data is always SVG markup.
-func checkAssetSizeBytes(size int64, rawInput, assetKind string, slideIdx int, jsonPath string, code diagnostics.Code) *diagnostics.Diagnostic {
+func checkAssetSizeBytes(size int64, rawInput, assetKind string, slideIdx int, jsonPath string) *diagnostics.Diagnostic {
 	limits := svgSizeLimits()
-	return assetSizeFinding(size, limits, "svg", rawInput, assetKind, slideIdx, jsonPath, code)
+	return assetSizeFinding(size, limits, "svg", rawInput, assetKind, slideIdx, jsonPath)
 }
 
 // assetSizeFinding builds the ASSET_TOO_LARGE diagnostic from a measured size
 // and resolved limits. Returns nil when the size is at or below the soft cap.
-func assetSizeFinding(size int64, limits assetSizeLimits, mediaKind, rawInput, assetKind string, slideIdx int, jsonPath string, code diagnostics.Code) *diagnostics.Diagnostic {
+func assetSizeFinding(size int64, limits assetSizeLimits, mediaKind, rawInput, assetKind string, slideIdx int, jsonPath string) *diagnostics.Diagnostic {
 	if size <= limits.SoftBytes {
 		return nil
 	}
@@ -173,7 +173,7 @@ func checkInlineSVGSize(svgData string, slideIdx int, jsonPath string) (*diagnos
 	if len(preview) > 80 {
 		preview = preview[:80] + "..."
 	}
-	diag := checkAssetSizeBytes(int64(len(svgData)), preview, "icon", slideIdx, jsonPath, diagnostics.CodeAssetTooLarge)
+	diag := checkAssetSizeBytes(int64(len(svgData)), preview, "icon", slideIdx, jsonPath)
 	if diag == nil {
 		return nil, false
 	}

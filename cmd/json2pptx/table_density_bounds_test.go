@@ -88,7 +88,7 @@ func TestTableDensityUsesResolvedFrameWidths(t *testing.T) {
 				}
 			}
 			fitDense := false
-			for _, finding := range measureTable(table, "/table", "/table", 0, bounds) {
+			for _, finding := range measureTable(table, "/table", "/table", bounds) {
 				if finding.Code == patterns.ErrCodeDensityExceeded && strings.Contains(finding.Message, "logical rows") {
 					fitDense = true
 				}

@@ -75,10 +75,7 @@ func TestLayeredCellKeepsItsGeometryInSplitLayouts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	vertical, err := mergeVertical([]*jsonschema.ShapeGridInput{textGrid("Above the ring"), ringCellGrid()}, []float64{30, 70}, 16)
-	if err != nil {
-		t.Fatal(err)
-	}
+	vertical := mergeVertical([]*jsonschema.ShapeGridInput{textGrid("Above the ring"), ringCellGrid()}, []float64{30, 70}, 16)
 	nested := &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(`[35, 65]`),
 		Rows: []jsonschema.GridRowInput{{Cells: []*jsonschema.GridCellInput{

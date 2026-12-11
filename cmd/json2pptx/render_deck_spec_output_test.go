@@ -263,7 +263,7 @@ func TestLockOutputPathSerializes(t *testing.T) {
 // thumbnails and submit_visual_review, and an edit-free retry stays idempotent.
 func TestRenderDeckSpecPreservesSecondTemplateArtifacts(t *testing.T) {
 	mc := newTestMC(t)
-	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
+	mc.deckHandles = newDeckHandleStore()
 	first := renderDeckSpec(t, mc, map[string]any{"spec": renderSpecWithTitle("Second template review")})
 	second := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "template": "modern-template"})
 	retry := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID})

@@ -2438,7 +2438,7 @@ func resolveSlideAssets(slide *SlideInput, baseDir string, slideIdx int, allowLi
 		}
 		path := slidepath.ContentField(slideIdx, j, "image_value/path")
 		findings = append(findings, applyImageAsset(&c.ImageValue.Path, &c.ImageValue.FocalPoint, baseDir,
-			diagnostics.CodeImagePath, "image", slideIdx, path)...)
+			slideIdx, path)...)
 	}
 	findings = append(findings, resolveComposeAssetPaths(slide.Compose, slidepath.SlideField(slideIdx, "compose"), baseDir, slideIdx, allowList...)...)
 	// Resolve file-path icons inside panel-family diagrams into inline svg_data so
@@ -2465,7 +2465,7 @@ func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideI
 			cellPath := fmt.Sprintf("%s/rows/%d/cells/%d", prefix, j, k)
 			if cell.Image != nil && cell.Image.Path != "" {
 				findings = append(findings, applyImageAsset(&cell.Image.Path, &cell.Image.FocalPoint, baseDir,
-					diagnostics.CodeImagePath, "image", slideIdx, cellPath+"/image/path")...)
+					slideIdx, cellPath+"/image/path")...)
 			}
 			if cell.Grid != nil {
 				findings = append(findings, resolveGridImageAssets(cell.Grid, cellPath+"/grid", baseDir, slideIdx)...)
@@ -2722,7 +2722,7 @@ func resolveLocalAssetPath(rawPath, baseDir string, allowedExts map[string]bool,
 	// unresolved so the caller skips committing it. A soft-cap breach is
 	// advisory: the resolved path is returned, but the warning diagnostic is
 	// surfaced alongside so callers append it to the diagnostic stream.
-	if diag := checkAssetSize(resolved, rawPath, assetKind, slideIdx, jsonPath, code); diag != nil {
+	if diag := checkAssetSize(resolved, rawPath, assetKind, slideIdx, jsonPath); diag != nil {
 		if diag.Severity == diagnostics.SeverityError {
 			return "", diag
 		}
@@ -2985,7 +2985,7 @@ func resolveIconInputPath(icon *IconInput, baseDir string, slideIdx int, jsonPat
 	// but a downstream caller using iconFindingsToError will still treat the
 	// error-severity finding as blocking. A soft-cap breach is advisory and
 	// passes through as a warning so generation proceeds.
-	if diag := checkAssetSize(resolved, icon.Path, "icon", slideIdx, jsonPath, diagnostics.CodeAssetTooLarge); diag != nil {
+	if diag := checkAssetSize(resolved, icon.Path, "icon", slideIdx, jsonPath); diag != nil {
 		return append(findings, *diag)
 	}
 	return findings

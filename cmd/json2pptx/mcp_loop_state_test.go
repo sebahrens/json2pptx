@@ -12,7 +12,7 @@ import (
 // TestLoopSessionStore_SaveLoadRoundTrip asserts a saved checkpoint is loadable
 // by its minted token and that the token is non-empty.
 func TestLoopSessionStore_SaveLoadRoundTrip(t *testing.T) {
-	s := newLoopSessionStore(time.Hour)
+	s := newLoopSessionStore()
 	cp := &loopCheckpoint{Tool: "auto_repair", NextPass: 2}
 
 	token := s.Save(cp)
@@ -31,7 +31,7 @@ func TestLoopSessionStore_SaveLoadRoundTrip(t *testing.T) {
 
 // TestLoopSessionStore_LoadUnknownToken asserts unknown tokens miss cleanly.
 func TestLoopSessionStore_LoadUnknownToken(t *testing.T) {
-	s := newLoopSessionStore(time.Hour)
+	s := newLoopSessionStore()
 	if _, ok := s.Load("rs_does-not-exist"); ok {
 		t.Error("Load of an unknown token returned ok=true")
 	}
@@ -43,7 +43,7 @@ func TestLoopSessionStore_LoadUnknownToken(t *testing.T) {
 // TestLoopSessionStore_Expiry asserts an entry past its TTL is treated as a miss
 // and evicted.
 func TestLoopSessionStore_Expiry(t *testing.T) {
-	s := newLoopSessionStore(time.Hour)
+	s := newLoopSessionStore()
 	now := time.Unix(1000, 0)
 	s.now = func() time.Time { return now }
 

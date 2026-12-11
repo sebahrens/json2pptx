@@ -62,29 +62,13 @@ func diagramRenderFailures(findings []patterns.FitFinding) []patterns.FitFinding
 // cost of a full generate — including for the embedded-diagram paths used in
 // complex shape_grid slides (go-slide-creator-kzzl).
 //
-// themeColors is forwarded to svggen so dry-run findings reflect the same
-// palette the renderer will use. Pass nil when theme isn't available — the
-// pipeline still runs (findings affected by geometry, not color, are emitted).
-//
-// bodyFont is the active template body font. It is forwarded to svggen so
-// label-fit findings (chart.label_clipped, chart.label_truncated,
-// chart.tick_thinned, etc.) are measured under the same typeface the renderer
-// injects via resolveDiagramWithMetadata / generateDiagramCellInserts. A
-// diagram's explicit style.font_family still wins. Pass "" when no template
-// font is available.
-//
-// strictFit threads through to svggen's severity promotion ladder so warn /
-// strict modes promote chart findings consistently with the generate path.
+// It runs with no theme colours or body font (findings affected by geometry,
+// not colour, are emitted) and the "warn" strict-fit mode; the template-aware
+// entry point is collectChartDryRenderFindingsInFrames.
 // The explicit availability argument keeps dependency-state tests independent
 // of the host PATH while production still probes the actual converter tools.
-func collectChartDryRenderFindingsWithConverter(
-	input *PresentationInput,
-	themeColors []types.ThemeColor,
-	bodyFont string,
-	strictFit string,
-	converterAvailable bool,
-) []patterns.FitFinding {
-	return collectChartDryRenderFindingsResolved(input, themeColors, bodyFont, strictFit, converterAvailable, nil, 0, 0)
+func collectChartDryRenderFindingsWithConverter(input *PresentationInput, converterAvailable bool) []patterns.FitFinding {
+	return collectChartDryRenderFindingsResolved(input, nil, "", "warn", converterAvailable, nil, 0, 0)
 }
 
 // collectChartDryRenderFindingsInFrames asks svggen about the frame generation

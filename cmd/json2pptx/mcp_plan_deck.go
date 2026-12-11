@@ -133,7 +133,7 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 			kinds = append(kinds, plannedSlideName{sl.SlideIndex, sl.Kind})
 		}
 		specPlan.Stencils = planStencilHints(templateName, mc.templatesDir, brief, kinds)
-		return planDeckSpecResult(ctx, specPlan)
+		return planDeckSpecResult(ctx, specPlan), nil
 	}
 
 	result := deckplan.BuildDeckPlan(reg, deckplan.Params{
@@ -163,15 +163,15 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 }
 
 // planDeckSpecResult fingerprints and wraps a format:"deckspec" plan.
-func planDeckSpecResult(ctx context.Context, plan *deckplan.DeckSpecPlan) (*mcp.CallToolResult, error) {
+func planDeckSpecResult(ctx context.Context, plan *deckplan.DeckSpecPlan) *mcp.CallToolResult {
 	if err := api.ComputeResponseFingerprint(plan); err != nil {
-		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to compute response fingerprint: %v", err), nextCallRetry("plan_deck", "brief")), nil
+		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to compute response fingerprint: %v", err), nextCallRetry("plan_deck", "brief"))
 	}
 	mcpResult, err := api.MCPSuccessResult(ctx, plan)
 	if err != nil {
-		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err), nextCallRetry("plan_deck", "brief")), nil
+		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err), nextCallRetry("plan_deck", "brief"))
 	}
-	return mcpResult, nil
+	return mcpResult
 }
 
 // --- Prediction (cell budgets, fit findings) ---
@@ -192,7 +192,7 @@ func (p planPredictor) CellBudgets(name string) []deckplan.CellBudget {
 }
 
 func (p planPredictor) FitFindings(name string, slideIdx int) []deckplan.Finding {
-	return predictFitFindingsForPattern(p.reg, name, slideIdx)
+	return predictFitFindingsForPattern(p.reg, name)
 }
 
 // predictCellBudgetsForPattern returns the per-configuration cell budgets the
@@ -228,7 +228,7 @@ func predictCellBudgetsForPattern(reg *patterns.Registry, name string) []deckpla
 // shape-grid-resident detectors fire (text overflow, sparse layout, pattern
 // occupancy, table preflight). That is intentional — the plan path must not
 // render.
-func predictFitFindingsForPattern(reg *patterns.Registry, name string, slideIdx int) []deckplan.Finding {
+func predictFitFindingsForPattern(reg *patterns.Registry, name string) []deckplan.Finding {
 	pat, ok := reg.Get(name)
 	if !ok {
 		return nil

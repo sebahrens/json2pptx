@@ -244,10 +244,7 @@ func auditPalettePPTX(pptxPath string, opts auditOptions) (*auditReport, error) 
 		}
 	}
 
-	slideCX, slideCY, err := readSlideDimensionsEMU(pkg)
-	if err != nil {
-		return nil, fmt.Errorf("slide dimensions: %w", err)
-	}
+	slideCX, slideCY := readSlideDimensionsEMU(pkg)
 
 	enum, err := pptx.NewSlideEnumerator(pkg)
 	if err != nil {
@@ -533,14 +530,14 @@ func declaredFillHex(f *auditSolidFill) string {
 
 // readSlideDimensionsEMU pulls cx/cy from ppt/presentation.xml. Falls back to
 // the standard 16:9 widescreen size if the file is missing or malformed.
-func readSlideDimensionsEMU(pkg *pptx.Package) (int64, int64, error) {
+func readSlideDimensionsEMU(pkg *pptx.Package) (int64, int64) {
 	const (
 		fallbackCX = int64(12192000) // 13.33"
 		fallbackCY = int64(6858000)  // 7.5"
 	)
 	data, err := pkg.ReadEntry("ppt/presentation.xml")
 	if err != nil {
-		return fallbackCX, fallbackCY, nil //nolint:nilerr // fallback is intentional
+		return fallbackCX, fallbackCY
 	}
 	var p struct {
 		XMLName xml.Name `xml:"presentation"`
@@ -550,12 +547,12 @@ func readSlideDimensionsEMU(pkg *pptx.Package) (int64, int64, error) {
 		} `xml:"sldSz"`
 	}
 	if err := xml.Unmarshal(data, &p); err != nil {
-		return fallbackCX, fallbackCY, nil //nolint:nilerr
+		return fallbackCX, fallbackCY
 	}
 	if p.SldSz == nil || p.SldSz.CX == 0 || p.SldSz.CY == 0 {
-		return fallbackCX, fallbackCY, nil
+		return fallbackCX, fallbackCY
 	}
-	return p.SldSz.CX, p.SldSz.CY, nil
+	return p.SldSz.CX, p.SldSz.CY
 }
 
 // auditSlideXML is a local minimal slide schema: we need <p:pic> (which the

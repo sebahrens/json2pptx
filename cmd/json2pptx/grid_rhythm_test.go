@@ -447,8 +447,6 @@ func TestMedianInt64_EvenAverage(t *testing.T) {
 }
 
 func TestExtractLayoutDefaults_ExcludesSectionAndTitle(t *testing.T) {
-	sw := shapegrid.DefaultSlideWidthEMU
-	sh := shapegrid.DefaultSlideHeightEMU
 
 	// A content layout with normal positioning.
 	contentLayout := types.LayoutMetadata{
@@ -502,7 +500,7 @@ func TestExtractLayoutDefaults_ExcludesSectionAndTitle(t *testing.T) {
 	}
 
 	layouts := []types.LayoutMetadata{contentLayout, sectionLayout, closingLayout}
-	titleBottom, contentTop, leftMargin, _ := extractLayoutDefaults(layouts, sw, sh)
+	titleBottom, contentTop, leftMargin, _ := extractLayoutDefaults(layouts)
 
 	// Only the content layout should contribute.
 	wantTitleBottom := int64(600000) // 200000 + 400000

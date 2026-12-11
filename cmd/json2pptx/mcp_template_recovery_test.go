@@ -9,7 +9,6 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-	"time"
 )
 
 func templateRecoveryFinding(t *testing.T, result any) diagnostics.Finding {
@@ -90,7 +89,7 @@ func TestTemplateNameRecoveryAcrossDiscoveryAndAuthoring(t *testing.T) {
 
 func TestTemplateRetryPreservesStoredDeckAndRequest(t *testing.T) {
 	mc := newTestMC(t)
-	mc.deckHandles = newDeckHandleStore(time.Hour)
+	mc.deckHandles = newDeckHandleStore()
 	stored := mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": validSemanticSpec})
 	var saved struct {
 		DeckID string `json:"deck_id"`

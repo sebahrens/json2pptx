@@ -517,7 +517,7 @@ func collectStructuralFindingsWithTheme(input *PresentationInput, layouts []type
 		for i := range layouts {
 			specs[i].LayoutID = layouts[i].ID
 		}
-		applyChromeSkip(specs, input.Chrome, input.Slides, layouts)
+		applyChromeSkip(specs, input.Chrome, layouts)
 		skipFooterByLayout = make(map[string]bool, len(layouts))
 		for i := range specs {
 			skipFooterByLayout[specs[i].LayoutID] = specs[i].SkipFooter
@@ -2026,7 +2026,7 @@ func collectChromeContrastFindings(input *PresentationInput, layouts []types.Lay
 			}
 		}
 		if input.Chrome != nil {
-			applyChromeSkip(specs, input.Chrome, input.Slides, layouts)
+			applyChromeSkip(specs, input.Chrome, layouts)
 		}
 		for si, layout := range predictedLayouts {
 			if layout == nil || specs[si].SkipFooter || layout.ChromeBackgroundRef == "" {

@@ -54,7 +54,7 @@ func resolveGrid(cfg *GridConfig, layouts []types.LayoutMetadata, slideWidth, sl
 	// Derive defaults from template layouts if possible.
 	var tmplTitleBottom, tmplContentTop, tmplLeftMargin, tmplRightEdge int64
 	if len(layouts) > 0 {
-		tmplTitleBottom, tmplContentTop, tmplLeftMargin, tmplRightEdge = extractLayoutDefaults(layouts, slideWidth, slideHeight)
+		tmplTitleBottom, tmplContentTop, tmplLeftMargin, tmplRightEdge = extractLayoutDefaults(layouts)
 	}
 
 	// Title baseline.
@@ -127,7 +127,7 @@ func isGridExcludedLayout(layout types.LayoutMetadata) bool {
 // closing variants does not move the defaults (go-slide-creator-wuqen). A
 // template with no such layout falls back to every non-title/section/closing
 // layout, one sample per placeholder.
-func extractLayoutDefaults(layouts []types.LayoutMetadata, slideWidth, slideHeight int64) (titleBottom, contentTop, leftMargin, rightEdge int64) {
+func extractLayoutDefaults(layouts []types.LayoutMetadata) (titleBottom, contentTop, leftMargin, rightEdge int64) {
 	var titleBottoms, contentTops, leftMargins, rightEdges []int64
 
 	contentRole := func(l *types.LayoutMetadata) bool {
