@@ -116,27 +116,15 @@ func ComputeCartesianLayout(config ChartConfig, style *StyleGuide, title, subtit
 	}
 }
 
-// RefineLegendHeight recomputes the legend height using the actual presentation
-// legend config and series names, then adjusts the plotArea and legendHeight if
-// the real height exceeds the initial estimate. This prevents multi-row legends
-// (caused by large PresentationLegendConfig fonts and TextWidthFactor) from
-// being clipped by the SVG viewBox.
+// RefineLegendHeightForced recomputes the legend height using the actual
+// presentation legend config and series names, then adjusts the plotArea and
+// legendHeight if the real height exceeds the initial estimate. This prevents
+// multi-row legends (caused by large PresentationLegendConfig fonts and
+// TextWidthFactor) from being clipped by the SVG viewBox.
 //
-// Single-series charts are skipped by default since they don't render a
-// legend. Callers that have opted into a single-series legend via
-// ChartConfig.ForceLegendSingleSeries should use RefineLegendHeightForced.
-func RefineLegendHeight(b *SVGBuilder, style *StyleGuide, series []ChartSeries, plotArea *Rect, legendHeight *float64) {
-	refineLegendHeight(b, style, series, plotArea, legendHeight, false)
-}
-
-// RefineLegendHeightForced is the force-aware variant of RefineLegendHeight.
-// When force is true, the single-series early return is skipped so the
-// legend height reflects the real measurement even with one series.
+// Single-series charts are skipped unless force is true (callers that opted
+// into a single-series legend via ChartConfig.ForceLegendSingleSeries).
 func RefineLegendHeightForced(b *SVGBuilder, style *StyleGuide, series []ChartSeries, plotArea *Rect, legendHeight *float64, force bool) {
-	refineLegendHeight(b, style, series, plotArea, legendHeight, force)
-}
-
-func refineLegendHeight(b *SVGBuilder, style *StyleGuide, series []ChartSeries, plotArea *Rect, legendHeight *float64, force bool) {
 	if len(series) <= 1 && !force {
 		return
 	}

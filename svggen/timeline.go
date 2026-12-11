@@ -2473,23 +2473,3 @@ func DrawTimelineFromActivities(builder *SVGBuilder, title string, activities []
 		Activities: activities,
 	})
 }
-
-// CreateSimpleTimeline creates a timeline with activities from labels and date ranges.
-func CreateSimpleTimeline(items []struct {
-	Label string
-	Start time.Time
-	End   time.Time
-}) []TimelineActivity {
-	activities := make([]TimelineActivity, len(items))
-	for i, item := range items {
-		activities[i] = TimelineActivity{
-			ID:        fmt.Sprintf("activity_%d", i),
-			Label:     item.Label,
-			Type:      TimelineActivityTypeActivity,
-			StartDate: item.Start,
-			EndDate:   item.End,
-			Row:       -1,
-		}
-	}
-	return activities
-}

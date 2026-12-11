@@ -13,19 +13,6 @@ import (
 // Common Chart Types
 // =============================================================================
 
-// ChartType identifies the type of chart.
-type ChartType string
-
-const (
-	ChartTypeBar     ChartType = "bar"
-	ChartTypeLine    ChartType = "line"
-	ChartTypeArea    ChartType = "area"
-	ChartTypeScatter ChartType = "scatter"
-	ChartTypePie     ChartType = "pie"
-	ChartTypeDonut   ChartType = "donut"
-	ChartTypeRadar   ChartType = "radar"
-)
-
 // ChartData represents the data for a chart.
 type ChartData struct {
 	// Title is the chart title.

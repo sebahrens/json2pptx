@@ -1129,12 +1129,7 @@ func toLinear(v float64) float64 {
 	if v <= 0.03928 {
 		return v / 12.92
 	}
-	return pow((v+0.055)/1.055, 2.4)
-}
-
-// pow computes base^exp using math.Pow.
-func pow(base, exp float64) float64 {
-	return math.Pow(base, exp)
+	return math.Pow((v+0.055)/1.055, 2.4)
 }
 
 // ContrastWith returns the contrast ratio between two colors.

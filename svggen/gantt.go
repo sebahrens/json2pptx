@@ -572,7 +572,7 @@ func (gc *GanttChart) drawAllRows(rows []ganttRow, dateRange timelineRange, char
 	for _, row := range rows {
 		if row.task != nil {
 			if row.task.IsMilestone {
-				gc.drawMilestoneMarker(*row.task, row.y, dateRange, chartArea, categoryColors)
+				gc.drawMilestoneMarker(*row.task, row.y, dateRange, chartArea)
 			} else {
 				gc.drawTaskBar(*row.task, row.y, dateRange, chartArea, categoryColors, labelledRows && row.rowLabel() == row.task.Label)
 			}
@@ -692,9 +692,8 @@ func (gc *GanttChart) drawTaskBar(task GanttTask, rowY float64, dateRange timeli
 }
 
 // drawMilestoneMarker draws a milestone diamond for a task.
-// Milestones use a distinct accent color (Warning/gold) and a thicker stroke
-// so they stand out clearly from regular task bars, even at presentation distance.
-func (gc *GanttChart) drawMilestoneMarker(task GanttTask, rowY float64, dateRange timelineRange, chartArea Rect, categoryColors map[string]Color) {
+// A milestone is the dark anchor ink with a page-coloured hairline.
+func (gc *GanttChart) drawMilestoneMarker(task GanttTask, rowY float64, dateRange timelineRange, chartArea Rect) {
 	b := gc.builder
 	style := b.StyleGuide()
 
@@ -729,7 +728,7 @@ func (gc *GanttChart) drawMilestoneMarker(task GanttTask, rowY float64, dateRang
 }
 
 // drawStandaloneMilestone draws a standalone milestone from the Milestones list.
-// Uses the Warning (gold/orange) accent color and a thick stroke for visibility.
+// Drawn in the same dark anchor ink as task milestones.
 func (gc *GanttChart) drawStandaloneMilestone(ms GanttMilestone, rowY float64, dateRange timelineRange, chartArea Rect) {
 	b := gc.builder
 	style := b.StyleGuide()

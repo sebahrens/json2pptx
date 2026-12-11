@@ -39,12 +39,6 @@ func RenderMultiFormatWithFindings(req *RequestEnvelope, formats ...string) (*Re
 	return renderMultiFormatWithFindings(DefaultRegistry(), req, formats...)
 }
 
-// RegistryRenderMultiFormatWithFindings is like RenderMultiFormatWithFindings
-// but uses a specific registry instance.
-func RegistryRenderMultiFormatWithFindings(r *Registry, req *RequestEnvelope, formats ...string) (*RenderOutput, error) {
-	return renderMultiFormatWithFindings(r, req, formats...)
-}
-
 // DryRender executes the diagram's layout and labeling pass and returns the
 // structured findings WITHOUT emitting SVG/PNG/PDF bytes to the caller. It is
 // intended for validate-time and preview-time previews of render-only findings

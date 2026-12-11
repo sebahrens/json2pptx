@@ -406,46 +406,6 @@ func (f *Footnote) Height() float64 {
 	return fontSize + f.config.Padding*2
 }
 
-// HeightForWidth returns the height needed for the footnote when the text
-// is wrapped to fit within the given width. This accounts for multi-line
-// wrapping of long footnotes.
-func (f *Footnote) HeightForWidth(width float64) float64 {
-	if f.config.Text == "" {
-		return 0
-	}
-
-	b := f.builder
-	style := b.StyleGuide()
-
-	fontSize := style.Typography.SizeCaption
-	fontWeight := style.Typography.WeightNormal
-	if f.config.Style != nil {
-		if f.config.Style.FontSize > 0 {
-			fontSize = f.config.Style.FontSize
-		}
-		if f.config.Style.FontWeight > 0 {
-			fontWeight = f.config.Style.FontWeight
-		}
-	}
-
-	contentWidth := width - f.config.Padding*2
-	if contentWidth <= 0 {
-		return fontSize + f.config.Padding*2
-	}
-
-	// Temporarily set font to measure wrapped text
-	b.Push()
-	b.SetFontSize(fontSize).SetFontWeight(fontWeight)
-	block := b.WrapText(f.config.Text, contentWidth)
-	b.Pop()
-
-	if len(block.Lines) == 0 {
-		return fontSize + f.config.Padding*2
-	}
-
-	return block.TotalHeight + f.config.Padding*2
-}
-
 // =============================================================================
 // Legend Component
 // =============================================================================

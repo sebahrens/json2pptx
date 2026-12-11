@@ -60,8 +60,7 @@ type GaugeChartConfig struct {
 
 // Gauge styles.
 const (
-	GaugeStyleBullet = "bullet"
-	GaugeStyleDial   = "dial"
+	GaugeStyleDial = "dial"
 )
 
 // GaugeThreshold defines a colored zone on the gauge.

@@ -1144,26 +1144,6 @@ func TestChartWithCustomSeriesColors(t *testing.T) {
 	}
 }
 
-func TestChartTypes(t *testing.T) {
-	types := []ChartType{
-		ChartTypeBar,
-		ChartTypeLine,
-		ChartTypeArea,
-		ChartTypeScatter,
-		ChartTypePie,
-		ChartTypeDonut,
-		ChartTypeRadar,
-	}
-
-	expected := []string{"bar", "line", "area", "scatter", "pie", "donut", "radar"}
-
-	for i, ct := range types {
-		if string(ct) != expected[i] {
-			t.Errorf("Expected %s, got %s", expected[i], ct)
-		}
-	}
-}
-
 // =============================================================================
 // Edge Cases
 // =============================================================================

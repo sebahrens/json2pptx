@@ -805,13 +805,6 @@ func (ab *AxisBuilder) DrawCategorical(scale *CategoricalScale, x, y float64) *S
 	return ab.builder
 }
 
-// DrawTime draws the axis for a time scale.
-func (ab *AxisBuilder) DrawTime(scale *TimeScale, x, y float64) *SVGBuilder {
-	axis := NewAxis(ab.builder, ab.config)
-	axis.DrawTimeAxis(scale, x, y)
-	return ab.builder
-}
-
 // axisLabelBlockHeight returns the vertical space an axis's tick labels occupy
 // beyond the axis line plus whatever rotation or wrapping allowance the layout
 // pass measured. Bottom-axis labels are top-anchored, and a top-anchored
