@@ -75,7 +75,7 @@ func TestLabelledSlidesScoreOnTheRightSideOfTheGate(t *testing.T) {
 		{"matrix-weak.json", true}, // one weak slide of three: reported, not blocking
 		{"good.json", true},
 	}
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	for _, tc := range cases {
 		t.Run(tc.file, func(t *testing.T) {
 			deck := loadLabelledDeck(t, tc.file)
