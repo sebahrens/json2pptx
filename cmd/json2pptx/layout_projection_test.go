@@ -3,12 +3,14 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"testing"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/examine"
+	"github.com/sebahrens/json2pptx/internal/layoutpreview"
 )
 
 // syntheticLayoutReport is a 90-layout report with a few placeholders each.
@@ -80,6 +82,22 @@ func TestMCPExamineTemplateLayoutProjection(t *testing.T) {
 	res, _ := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{"template_name": "midnight-blue", "fields": "bogus"}))
 	if !res.IsError {
 		t.Error("invalid fields must be an error")
+	}
+}
+
+// TestPreviewStatusReportsFailures pins go-slide-creator-pr6ab: list_templates
+// says how many previews exist, which layouts failed and why, instead of
+// silently carrying none.
+func TestPreviewStatusReportsFailures(t *testing.T) {
+	res := &layoutpreview.Result{Paths: map[string]string{"a": "/x/a.png"}, Failed: []layoutpreview.Failure{{LayoutID: "b", Reason: "refused"}}}
+	if s := previewStatus(res, nil); s.Generated != 1 || len(s.Failed) != 1 || s.Failed[0].LayoutID != "b" || s.Error != "" {
+		t.Errorf("partial status = %+v", s)
+	}
+	if s := previewStatus(nil, errors.New("boom")); s.Error != "boom" || s.Generated != 0 {
+		t.Errorf("error status = %+v", s)
+	}
+	if s := previewStatus(nil, nil); s.Error == "" {
+		t.Errorf("unavailable renderers must say so, got %+v", s)
 	}
 }
 

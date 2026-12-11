@@ -5,8 +5,8 @@ Use the live `tools/list` descriptions and input schemas for signatures;
 The default `deckspec` profile includes `list_deck_archetypes`,
 `explain_deck_spec` (storyline/rhythm before rendering), and `show_pattern`;
 `--tools core` (alias `raw`) adds the raw-JSON path and `--tools all` the
-rest. `validate_deck_spec {deck_id, read:"spec"}` returns the stored spec. Hidden tools stay callable by name; a response mentioning one
-lists it in `hidden_tools`. Folded aliases are never listed:
+rest. `validate_deck_spec {deck_id, read:"spec"}` returns the stored spec. Hidden tools stay callable by name; one a response
+mentions is in `hidden_tools`. Folded aliases are never listed:
 `recommend_pattern` → `recommend_visual`, `render_slide_image` →
 `render_deck_thumbnails` `slide_indices`, `repair_slides_batch` →
 `repair_slide`, `get_chart_capabilities` / `get_diagram_capabilities` →
@@ -48,12 +48,12 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   with `output_schema:"<tool>"`, a result schema (also available via
   `tools/list` with `--tools all --output-schemas`).
 - `list_templates` defaults to compact data and may write layout-preview
-  cache files; `read_only:true` is side-effect-free. Those and
+  cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` is side-effect-free. Those and
   `list_patterns`, `list_icons` filter, paginate and project compact/full.
   Big template: `examine_template` / `list_templates` `template` with
   `fields:"index"` (`layout_index`: id, name, tags, `"id:type:idx"`
   placeholders); `layouts:[id]`, `tags`, `name_contains` fetch detail;
-  examine pages with `page_size`/`cursor` (`layout_page`).
+  examine pages with `page_size`/`cursor`.
   `show_pattern`, full pattern lists and recommendation `segment_fit`
   expose minima, `narrow_fallback`, `segment_only` and `fit_notes`.
   Check actual content with `expand_pattern`; hints do not guarantee fit.
