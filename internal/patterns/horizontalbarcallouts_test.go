@@ -129,10 +129,7 @@ func TestHorizontalBarCallouts_Validate_CellOverrideOutOfRange(t *testing.T) {
 func TestHorizontalBarCallouts_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("horizontal-bar-with-callouts")
 	v := validHBCValues(5)
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -177,10 +174,7 @@ func TestHorizontalBarCallouts_Expand_BarFillProportional(t *testing.T) {
 			{Label: "Quarter", Value: 25, Callout: "Quarter."},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 	// Each bar row's left cell is a sub-grid with columns [label, fill, (rest?)].
 	// For value=100 there is no "rest" column. For half/quarter there is one.
@@ -212,10 +206,7 @@ func TestHorizontalBarCallouts_Expand_MaxValueDefaultsToMax(t *testing.T) {
 			{Label: "Bot", Value: 21.75, Callout: "Bot."},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Top bar should fill the full available bar area (~70%) since maxValue
 	// defaults to the highest bar value.
 	row0SubGrid := grid.Rows[0].Cells[0].Grid
@@ -232,10 +223,7 @@ func TestHorizontalBarCallouts_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("horizontal-bar-with-callouts")
 	v := validHBCValues(4)
 	overrides := &HorizontalBarCalloutsOverrides{TextOverrides: TextOverrides{Accent: "accent4"}}
-	grid, err := p.Expand(ExpandContext{}, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, overrides)
 	// Bar fill on row 0 should use accent4.
 	fillCell := grid.Rows[0].Cells[0].Grid.Rows[0].Cells[1]
 	if !strings.Contains(string(fillCell.Shape.Fill), "accent4") {
@@ -253,10 +241,7 @@ func TestHorizontalBarCallouts_Expand_AccentOverride(t *testing.T) {
 func TestHorizontalBarCallouts_Expand_CalloutAccentBarPresent(t *testing.T) {
 	p, _ := Default().Get("horizontal-bar-with-callouts")
 	v := validHBCValues(3)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	for i, row := range grid.Rows {
 		if row.Cells[1].AccentBar == nil {
 			t.Errorf("row %d: expected callout accent bar", i)
@@ -278,10 +263,7 @@ func TestHorizontalBarCallouts_Expand_ValueLabelFormatting(t *testing.T) {
 			{Label: "C", Value: 12, Callout: "x"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Inspect the fill cell text (value label) on each row.
 	expected := []string{"50%", "33.5%", "12%"}
 	for i, want := range expected {
@@ -443,10 +425,7 @@ func TestHorizontalBarCallouts_NoCalloutsDropsTheCalloutColumn(t *testing.T) {
 			{Label: "C", Value: 1},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	if got := string(grid.Columns); got != "[100]" {
 		t.Errorf("outer columns = %s, want [100] — the callout column should be gone", got)
 	}
@@ -489,10 +468,7 @@ func TestHorizontalBarCallouts_TickOnlyWhereThereIsACallout(t *testing.T) {
 			{Label: "Vendor C", Value: 64, Callout: "   "},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	if !strings.Contains(string(grid.Columns), "60") {
 		t.Fatalf("one callout should keep the two-column split, got %s", string(grid.Columns))
 	}
