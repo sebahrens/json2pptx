@@ -34,7 +34,7 @@ func TestSemanticPatchCallOnlyForExistingStringFields(t *testing.T) {
 }
 
 func TestDeckSpecFindingPatchRoundTrip(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	bad := strings.Replace(handleTestSpec, `"midnight-blue"`, `"missing-template"`, 1)
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": bad}))
 	if first.OK || first.DeckID == "" {
@@ -62,7 +62,7 @@ func TestDeckSpecFindingPatchRoundTrip(t *testing.T) {
 }
 
 func TestRenderDeckSpecMissingTemplateReturnsFindingEnvelope(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	bad := strings.Replace(handleTestSpec, `"midnight-blue"`, `"missing-template"`, 1)
 	res, err := mc.handleRenderDeckSpec(context.Background(), makeRequest(map[string]any{"spec": bad}))
 	if err != nil {
@@ -81,7 +81,7 @@ func TestRenderDeckSpecMissingTemplateReturnsFindingEnvelope(t *testing.T) {
 }
 
 func TestDeckIDAnalysisAndRawRepairBoundary(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": handleTestSpec}))
 	id := first.DeckID
 	ctx := context.Background()
