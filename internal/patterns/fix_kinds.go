@@ -245,11 +245,6 @@ var fixKindRegistry = map[string]FixKindInfo{
 		Guidance:     "The text needs less of it or a smaller size. Decide whether to cut words (reduce_text) or accept a smaller font on this slide.",
 		Alternatives: []string{"reduce_text", "reduce_cell_text"},
 	},
-	"text": {
-		Kind:     "text",
-		Class:    FixClassAdvisory,
-		Guidance: "Free-form guidance in params.message — read it and decide. (Legacy shape; new findings use a structured kind.)",
-	},
 	"truncation_summary": {
 		Kind:         "truncation_summary",
 		Class:        FixClassAdvisory,
