@@ -488,10 +488,7 @@ func TestCardGrid(t *testing.T) {
 		}
 
 		// The filled tile, on request: one cell per card.
-		grid, err := p.Expand(ExpandContext{}, &vals, &CardGridOverrides{Style: "filled"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &CardGridOverrides{Style: "filled"})
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -531,10 +528,7 @@ func TestCardGrid(t *testing.T) {
 		}
 		// A filled tile takes the accent as its fill.
 		ovr := &CardGridOverrides{TextOverrides: TextOverrides{Accent: "accent5"}, Style: "filled"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		var fill string
 		if err := json.Unmarshal(grid.Rows[0].Cells[0].Shape.Fill, &fill); err != nil {
 			t.Fatalf("fill unmarshal: %v", err)
@@ -656,10 +650,7 @@ func TestCardGrid(t *testing.T) {
 				{Header: "Card 6", Body: "Description 6"},
 			},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {
@@ -700,10 +691,7 @@ func TestCardGridStyles(t *testing.T) {
 	vals := &CardGridValues{Columns: 2, Rows: 2, Cells: cells}
 
 	t.Run("filled", func(t *testing.T) {
-		grid, err := p.Expand(ExpandContext{}, vals, &CardGridOverrides{Style: "filled"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, &CardGridOverrides{Style: "filled"})
 		if len(grid.Rows) != 2 || len(grid.Rows[0].Cells) != 2 {
 			t.Fatalf("filled: want 2 rows of 2 one-cell cards, got %d rows", len(grid.Rows))
 		}
@@ -730,10 +718,7 @@ func TestCardGridStyles(t *testing.T) {
 			if err := p.Validate(vals, o, nil); err != nil {
 				t.Fatalf("Validate(%+v): %v", ovr, err)
 			}
-			grid, err := p.Expand(ExpandContext{}, vals, o, nil)
-			if err != nil {
-				t.Fatalf("Expand: %v", err)
-			}
+			grid := mustExpand(t, p, ExpandContext{}, vals, o)
 			if len(grid.Rows) != 7 {
 				t.Fatalf("open (%+v): rows = %d, want 7", ovr, len(grid.Rows))
 			}
@@ -775,20 +760,14 @@ func TestCardGridStyles(t *testing.T) {
 				t.Errorf("%s with style open: cardGridStyle = %q, want open", tc.name, got)
 			}
 		}
-		grid, err := p.Expand(ExpandContext{}, vals, &CardGridOverrides{CardFill: "#FFF5ED"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, &CardGridOverrides{CardFill: "#FFF5ED"})
 		if len(grid.Rows) != 2 || len(grid.Rows[0].Cells) != 2 {
 			t.Fatalf("card_fill: want 2 rows of 2 one-cell cards, got %d rows", len(grid.Rows))
 		}
 		if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != `"#FFF5ED"` {
 			t.Errorf("card_fill: fill = %s, want the authored surface", got)
 		}
-		bordered, err := p.Expand(ExpandContext{}, vals, &CardGridOverrides{Border: "accent"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		bordered := mustExpand(t, p, ExpandContext{}, vals, &CardGridOverrides{Border: "accent"})
 		if len(bordered.Rows) != 2 {
 			t.Fatalf("border: rows = %d, want the 2 rows of filled cards", len(bordered.Rows))
 		}
@@ -799,10 +778,7 @@ func TestCardGridStyles(t *testing.T) {
 
 	t.Run("accent_stripe", func(t *testing.T) {
 		ovr := &CardGridOverrides{Style: "accent-stripe"}
-		grid, err := p.Expand(ExpandContext{}, vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, ovr)
 		// No white card on white paper: the neutral 4% surface.
 		if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != neutral4JSON {
 			t.Errorf("accent-stripe: fill = %s, want neutral 4%%", got)
@@ -828,10 +804,7 @@ func TestCardGridStyles(t *testing.T) {
 			{Header: "Card 4", Body: "No prefix"},
 		}
 		numberedVals := &CardGridValues{Columns: 2, Rows: 2, Cells: numberedCells}
-		grid, err := p.Expand(ExpandContext{}, numberedVals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, numberedVals, ovr)
 		// No white card on white paper: the neutral 4% surface.
 		if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != neutral4JSON {
 			t.Errorf("numbered-badge: fill = %s, want neutral 4%%", got)
@@ -851,10 +824,7 @@ func TestCardGridStyles(t *testing.T) {
 		if err := p.Validate(iconVals, ovr, nil); err != nil {
 			t.Fatalf("Validate: %v", err)
 		}
-		grid, err := p.Expand(ExpandContext{}, iconVals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, iconVals, ovr)
 		// No white card on white paper: the neutral 4% surface.
 		if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != neutral4JSON {
 			t.Errorf("icon-card: fill = %s, want neutral 4%%", got)
@@ -955,10 +925,7 @@ func TestCardGridStyles(t *testing.T) {
 			t.Errorf("fallback card line = %s, want none", got)
 		}
 		ctx := ExpandContext{Metadata: &types.TemplateMetadata{SurfaceTints: map[string]string{"subtle": "lt2", "paper": "lt1"}}}
-		grid, err := p.Expand(ctx, vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ctx, vals, ovr)
 		// The declared subtle surface is kept; the page-coloured paper role
 		// becomes the neutral 4% step, and no card is outlined
 		// (go-slide-creator-pgdkp).
@@ -1009,10 +976,7 @@ func TestCardGridSoftCardAndSurfaceOverrides(t *testing.T) {
 	// soft-card: neutral 4% surface, explicit no border, dark text.
 	t.Run("soft_card_style", func(t *testing.T) {
 		ovr := &CardGridOverrides{Style: "soft-card"}
-		grid, err := p.Expand(ExpandContext{}, vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, ovr)
 		shape := grid.Rows[0].Cells[0].Shape
 		if got := string(shape.Fill); got != neutral4JSON {
 			t.Errorf("soft-card: fill = %s, want the neutral 4%% surface", got)
@@ -1052,10 +1016,7 @@ func TestCardGridSoftCardAndSurfaceOverrides(t *testing.T) {
 	// card_fill paints a caller-supplied hex surface across styles (#FFF5ED).
 	t.Run("card_fill_override_soft_card", func(t *testing.T) {
 		ovr := &CardGridOverrides{Style: "soft-card", CardFill: "#FFF5ED"}
-		grid, err := p.Expand(ExpandContext{}, vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, ovr)
 		var fill string
 		if err := json.Unmarshal(grid.Rows[0].Cells[0].Shape.Fill, &fill); err != nil {
 			t.Fatalf("fill unmarshal: %v", err)
@@ -1073,10 +1034,7 @@ func TestCardGridSoftCardAndSurfaceOverrides(t *testing.T) {
 		}
 		bv := &CardGridValues{Columns: 2, Rows: 1, Cells: badgeCells}
 		ovr := &CardGridOverrides{Style: "numbered-badge", CardFill: "#FFF5ED"}
-		grid, err := p.Expand(ExpandContext{}, bv, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, bv, ovr)
 		shape := grid.Rows[0].Cells[0].Shape
 		var fill string
 		if err := json.Unmarshal(shape.Fill, &fill); err != nil {
@@ -1102,10 +1060,7 @@ func TestCardGridSoftCardAndSurfaceOverrides(t *testing.T) {
 	// explicit line_color/line_width produces an object line override.
 	t.Run("line_color_width_override", func(t *testing.T) {
 		ovr := &CardGridOverrides{Style: "soft-card", LineColor: "#888888", LineWidth: 0.75}
-		grid, err := p.Expand(ExpandContext{}, vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, ovr)
 		var line struct {
 			Color string  `json:"color"`
 			Width float64 `json:"width"`
@@ -1121,10 +1076,7 @@ func TestCardGridSoftCardAndSurfaceOverrides(t *testing.T) {
 	// border:accent uses the resolved accent color at 1pt.
 	t.Run("border_accent", func(t *testing.T) {
 		ovr := &CardGridOverrides{TextOverrides: TextOverrides{Accent: "accent2"}, Style: "soft-card", Border: "accent"}
-		grid, err := p.Expand(ExpandContext{}, vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, ovr)
 		var line struct {
 			Color string  `json:"color"`
 			Width float64 `json:"width"`
@@ -1235,10 +1187,7 @@ func TestCardGridSoftCardGolden(t *testing.T) {
 		},
 	}
 	ovr := &CardGridOverrides{Style: "soft-card", CardFill: "#FFF5ED"}
-	grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 	got, err := json.MarshalIndent(grid, "", "  ")
 	if err != nil {
 		t.Fatalf("Marshal: %v", err)
@@ -1312,10 +1261,7 @@ func TestCardGrid_HeadersShareABodyBaseline(t *testing.T) {
 			{Header: "C | Exit freight", Body: "Releases capital immediately and removes the loss-making lane."},
 		},
 	}
-	grid, err := p.Expand(ctx, vals, &CardGridOverrides{Style: "filled"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, &CardGridOverrides{Style: "filled"})
 
 	// What must match across the row is the number of rendered LINES before
 	// the body — a wrapping header is one paragraph over two lines, a padded
@@ -1376,10 +1322,7 @@ func TestCardGrid_OpenHeadingsShareARule(t *testing.T) {
 			{Header: "C | Exit freight", Body: "Releases capital immediately and removes the loss-making lane."},
 		},
 	}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 	if len(grid.Rows) != 3 {
 		t.Fatalf("rows = %d, want heading, rule and body", len(grid.Rows))
 	}
@@ -1468,10 +1411,7 @@ func TestCardGrid_EqualHeadersAreNotPadded(t *testing.T) {
 			{Header: "Risk", Body: "One integration team, one cutover."},
 		},
 	}
-	grid, err := p.Expand(ctx, vals, &CardGridOverrides{Style: "filled"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, &CardGridOverrides{Style: "filled"})
 	if len(grid.Rows) != 1 || len(grid.Rows[0].Cells) != 3 {
 		t.Fatalf("want one row of three one-cell cards, got %d rows", len(grid.Rows))
 	}
