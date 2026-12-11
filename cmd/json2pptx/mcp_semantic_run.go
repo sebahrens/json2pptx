@@ -77,7 +77,7 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 	// and a template_path), and a caller-supplied or deck_id-carried .pptx
 	// renders the deck when the spec pins no template of its own
 	// (go-slide-creator-ydbk, b7qqg.1, b7qqg.8).
-	baseDir, resolvedTemplatePath, d := semanticRenderRoots(tool, request, src, opts.ArgTemplate, opts.RawTemplatePath, spec.Meta.Template)
+	baseDir, resolvedTemplatePath, d := semanticRenderRoots(request, src, opts.ArgTemplate, opts.RawTemplatePath, spec.Meta.Template)
 	out.BaseDir, out.TemplatePath = baseDir, resolvedTemplatePath
 	if d != nil {
 		mc.logRenderEvent(ctx, mcp.LoggingLevelWarning, "deck base_dir or template path invalid", map[string]any{"tool": tool})
@@ -194,7 +194,7 @@ func resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath string, src 
 		// it: patching /meta/template is how a deck changes template.
 		c.Source = "meta.template"
 		c.Bind = metaTemplate
-		if w := templatePrecedenceWarning(metaTemplate, argTemplate, argTemplatePath); w != "" {
+		if w := templatePrecedenceWarning(metaTemplate, argTemplatePath); w != "" {
 			c.Warnings = append(c.Warnings, w)
 		}
 	case argTemplatePath != "":

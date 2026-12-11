@@ -224,7 +224,7 @@ func TestExpandedDeckOneVerdict(t *testing.T) {
 			if err := os.WriteFile(path, []byte(tc.deck), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true))
+			verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path))
 			if verdict.Valid {
 				t.Fatalf("the deck is refused by no surface")
 			}

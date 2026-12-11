@@ -148,15 +148,15 @@ func (p *semanticAssetPrep) semanticDiagnostics(cr *semantic.CompileResult) []se
 // no meta.template) vetted against the asset root, else the deck_id's stored
 // file. The returned baseDir is set even when the template fails, so the
 // handle keeps it.
-func semanticRenderRoots(tool string, request mcp.CallToolRequest, src specSource, argTemplate, rawTemplatePath, metaTemplate string) (baseDir, templatePath string, d *diagnostics.Diagnostic) {
+func semanticRenderRoots(request mcp.CallToolRequest, src specSource, argTemplate, rawTemplatePath, metaTemplate string) (baseDir, templatePath string, d *diagnostics.Diagnostic) {
 	baseDir, d = semanticAssetBaseDir(request, src)
 	if d != nil {
 		return "", "", d
 	}
 	if rawTemplatePath != "" && metaTemplate == "" {
-		templatePath, d = resolveGuardedTemplatePath(tool, "template_path", rawTemplatePath, baseDir)
+		templatePath, d = resolveGuardedTemplatePath("template_path", rawTemplatePath, baseDir)
 	} else {
-		templatePath, d = storedByoTemplatePath(tool, src, argTemplate, rawTemplatePath, metaTemplate)
+		templatePath, d = storedByoTemplatePath(src, argTemplate, rawTemplatePath, metaTemplate)
 	}
 	return baseDir, templatePath, d
 }
@@ -164,11 +164,11 @@ func semanticRenderRoots(tool string, request mcp.CallToolRequest, src specSourc
 // storedByoTemplatePath returns the bring-your-own template a deck_id carries,
 // re-vetted against the root it was first vetted in, when this call names no
 // template of its own. "" means the handle has none or the call overrides it.
-func storedByoTemplatePath(tool string, src specSource, argTemplate, rawTemplatePath, metaTemplate string) (string, *diagnostics.Diagnostic) {
+func storedByoTemplatePath(src specSource, argTemplate, rawTemplatePath, metaTemplate string) (string, *diagnostics.Diagnostic) {
 	if src.TemplatePath == "" || argTemplate != "" || rawTemplatePath != "" || metaTemplate != "" {
 		return "", nil
 	}
-	return resolveGuardedTemplatePath(tool, "template_path", src.TemplatePath, src.BaseDir)
+	return resolveGuardedTemplatePath("template_path", src.TemplatePath, src.BaseDir)
 }
 
 // withServerSVGConfig fills the SVG knobs from the server's effective config

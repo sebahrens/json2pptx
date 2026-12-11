@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"io"
 	"os"
@@ -45,16 +44,14 @@ func dryRenderSpec(
 	spec *types.DiagramSpec,
 	themeColors []types.ThemeColor,
 	bodyFont string,
-	strictFit string,
 	path string,
-	gridSurface bool,
 ) []patterns.FitFinding {
-	return dryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, gridSurface, types.BoundingBox{})
+	return dryRenderSpecInBounds(spec, themeColors, bodyFont, "warn", path, false, types.BoundingBox{})
 }
 
 // rememberDeckSource is rememberDeck carrying the full template source, so a
 // bring-your-own template survives on the handle (go-slide-creator-b7qqg.8).
-func (mc *mcpConfig) rememberDeckSource(existingID string, base, spec []byte, filename string, src deckTemplateSource) (string, bool) {
+func (mc *mcpConfig) rememberDeckSource(existingID string, base, spec []byte, filename string, src deckTemplateSource) string {
 	h := newDeckHandleFor(spec, filename, src.Template)
 	h.TemplatePath = src.TemplatePath
 	h.BaseDir = src.BaseDir
@@ -67,12 +64,10 @@ func (mc *mcpConfig) rememberDeckSource(existingID string, base, spec []byte, fi
 			// for an existing deck omission instead means retain its name.
 			h.Filename = ""
 		}
-		if !mc.deckHandles.Update(existingID, base, h) {
-			return existingID, bytes.Equal(h.Spec, base)
-		}
-		return existingID, true
+		mc.deckHandles.Update(existingID, base, h)
+		return existingID
 	}
-	return mc.deckHandles.Save(h), true
+	return mc.deckHandles.Save(h)
 }
 
 func tableBoundaryCrossesSpan(rows [][]TableCellInput, boundary int) bool {

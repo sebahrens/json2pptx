@@ -79,7 +79,7 @@ func postRender(t *testing.T, ts *httptest.Server, query, contentType string, bo
 
 type renderPart struct{ field, filename, content string }
 
-func postRenderMultipart(t *testing.T, ts *httptest.Server, query string, parts ...renderPart) (int, httpRenderResponse) {
+func postRenderMultipart(t *testing.T, ts *httptest.Server, parts ...renderPart) (int, httpRenderResponse) {
 	t.Helper()
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
@@ -91,7 +91,7 @@ func postRenderMultipart(t *testing.T, ts *httptest.Server, query string, parts 
 		_, _ = fw.Write([]byte(p.content))
 	}
 	_ = mw.Close()
-	return postRender(t, ts, query, mw.FormDataContentType(), &buf)
+	return postRender(t, ts, "", mw.FormDataContentType(), &buf)
 }
 
 // downloadDeck fetches the rendered deck through the advertised file_url and
@@ -280,7 +280,7 @@ func TestHTTPSemanticRender_BYOTemplate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	code, res := postRenderMultipart(t, ts, "",
+	code, res := postRenderMultipart(t, ts,
 		renderPart{"spec", "deck.json", httpNoTemplateSpec},
 		renderPart{"template", "brand.pptx", string(tpl)})
 	if code != http.StatusOK || !res.OK || res.Template != "brand.pptx" {
@@ -291,7 +291,7 @@ func TestHTTPSemanticRender_BYOTemplate(t *testing.T) {
 	}
 
 	// A corrupt upload is a refusal, not a server error.
-	code, res = postRenderMultipart(t, ts, "",
+	code, res = postRenderMultipart(t, ts,
 		renderPart{"spec", "deck.json", httpNoTemplateSpec},
 		renderPart{"template", "brand.pptx", "not a zip"})
 	if code == http.StatusOK || res.OK {
@@ -306,7 +306,7 @@ func TestHTTPSemanticRender_Assets(t *testing.T) {
 	ts := newSemanticRenderTestServer(t, semanticRenderTestConfig(t))
 	spec := fmt.Sprintf(rawImageSemanticSpec, "logo.png")
 
-	code, res := postRenderMultipart(t, ts, "",
+	code, res := postRenderMultipart(t, ts,
 		renderPart{"spec", "deck.yaml", spec},
 		renderPart{"assets", "logo.png", testPNG(t)})
 	if code != http.StatusOK || !res.OK {
@@ -316,7 +316,7 @@ func TestHTTPSemanticRender_Assets(t *testing.T) {
 		t.Error("uploaded image was not embedded")
 	}
 
-	code, res = postRenderMultipart(t, ts, "", renderPart{"spec", "deck.yaml", spec})
+	code, res = postRenderMultipart(t, ts, renderPart{"spec", "deck.yaml", spec})
 	if code != http.StatusUnprocessableEntity || res.OK || res.FileURL != "" {
 		t.Fatalf("missing asset: %d %+v", code, res)
 	}

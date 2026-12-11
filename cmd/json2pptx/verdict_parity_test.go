@@ -78,7 +78,7 @@ func envelopeFindings(t *testing.T, doc map[string]any) []any {
 
 // verdictSurfaces runs one deck file through every raw-deck surface and
 // returns each one's verdict by name.
-func verdictSurfaces(t *testing.T, mc *mcpConfig, deckPath string, generate bool) map[string]surfaceVerdict {
+func verdictSurfaces(t *testing.T, mc *mcpConfig, deckPath string) map[string]surfaceVerdict {
 	t.Helper()
 	data, err := os.ReadFile(deckPath)
 	if err != nil {
@@ -121,10 +121,6 @@ func verdictSurfaces(t *testing.T, mc *mcpConfig, deckPath string, generate bool
 	}
 	out["dry-run"] = verdictOf(valid, envelopeFindings(t, doc))
 	assertFindingPointers(t, "dry-run", presentation, answerFindings(t, doc))
-
-	if !generate {
-		return out
-	}
 
 	// generate (CLI).
 	report := filepath.Join(t.TempDir(), "report.json")
@@ -732,7 +728,7 @@ func TestVerdictParityMutationCorpus(t *testing.T) {
 			if err := os.WriteFile(path, data, 0o600); err != nil {
 				t.Fatal(err)
 			}
-			verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true))
+			verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path))
 			t.Logf("verdict: %s", verdict)
 			if verdict.Valid == m.invalid {
 				t.Errorf("verdict = %s, want invalid=%t", verdict, m.invalid)

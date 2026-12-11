@@ -14,7 +14,8 @@ import (
 
 // regionsStackGrid is a main_left stack as the compiler writes it: a stat
 // region (a nested stat-hero pattern) over a text region under its heading.
-func regionsStackGrid(statPct, textPct float64, bullets ...string) *jsonschema.ShapeGridInput {
+func regionsStackGrid(bullets ...string) *jsonschema.ShapeGridInput {
+	const statPct, textPct = 40.0, 60.0
 	paras := make([]string, len(bullets))
 	for i, b := range bullets {
 		paras[i] = fmt.Sprintf(`{"content":%q,"bullet":true}`, b)
@@ -44,7 +45,7 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 	ctx := patterns.ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
 	bounds := pptx.RectEmu{CX: 340 * 12700, CY: 256 * 12700}
 
-	short := regionsStackGrid(40, 60, "Bossard leads with 9.1%", "Market grows 4% a year")
+	short := regionsStackGrid("Bossard leads with 9.1%", "Market grows 4% a year")
 	rebalanceRegionsStack(short, ctx, bounds)
 	if got := short.Rows[1].Height; got >= 50 || got < 25 {
 		t.Errorf("two one-line bullets keep %.1f%% of the stack, want their measured need (about a third)", got)
@@ -63,7 +64,7 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 
 	// Journey f-A12's own bullets: three two-line items miss a 60% share by a
 	// few points and take them from the stat.
-	long := regionsStackGrid(40, 60,
+	long := regionsStackGrid(
 		"Top three: Bossard 9.1%, Wuerth 7.4%, Fabory 3.8%",
 		"Automotive 41%, construction 27%, machinery 22% of revenue",
 		"Market grows about 4% a year; did Nordbolt keep pace?")
@@ -77,7 +78,7 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 
 	// Text the stat cannot make room for keeps the split its author wrote:
 	// the slide holds too much, and the finding belongs on the text.
-	tooLong := regionsStackGrid(40, 60,
+	tooLong := regionsStackGrid(
 		"Top three: Bossard 9.1%, Wuerth 7.4%, Fabory 3.8% and a long tail of regional distributors",
 		"Automotive 41%, construction 27%, machinery 22% of revenue, with aerospace the only growing niche",
 		"Market grows about 4% a year; did Nordbolt keep pace across each of its end markets since 2021?",
@@ -88,14 +89,14 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 	}
 
 	// Any other grid is left alone, as is a stack of two text regions.
-	plain := regionsStackGrid(40, 60, "One", "Two")
+	plain := regionsStackGrid("One", "Two")
 	plain.Source = jsonschema.CompilerSourcePrefix + "regions"
 	rebalanceRegionsStack(plain, ctx, bounds)
 	if plain.Rows[0].Height != 40 || plain.Rows[1].Height != 60 {
 		t.Errorf("a grid that is not a regions stack was re-split: %.1f / %.1f", plain.Rows[0].Height, plain.Rows[1].Height)
 	}
-	twoText := regionsStackGrid(40, 60, "One", "Two")
-	twoText.Rows[0].Cells[0] = regionsStackGrid(40, 60, "Three").Rows[1].Cells[0]
+	twoText := regionsStackGrid("One", "Two")
+	twoText.Rows[0].Cells[0] = regionsStackGrid("Three").Rows[1].Cells[0]
 	rebalanceRegionsStack(twoText, ctx, bounds)
 	if twoText.Rows[0].Height != 40 || twoText.Rows[1].Height != 60 {
 		t.Errorf("a stack of two text regions was re-split: %.1f / %.1f", twoText.Rows[0].Height, twoText.Rows[1].Height)

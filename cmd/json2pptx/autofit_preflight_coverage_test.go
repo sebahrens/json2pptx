@@ -12,7 +12,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func denseBulletsSlide(layoutID string, n int) SlideInput {
+func denseBulletsSlide(layoutID string) SlideInput {
+	const n = 14
 	bullets := make([]string, n)
 	for i := range bullets {
 		bullets[i] = "Revenue grew eighteen percent year over year to forty two million dollars driven mainly by " +
@@ -56,7 +57,7 @@ func TestAutofitPreflightRunsWithoutAnExplicitLayoutID(t *testing.T) {
 		t.Fatal("midnight-blue has no layout with a body placeholder")
 	}
 
-	withLayout := &PresentationInput{Slides: []SlideInput{denseBulletsSlide(named, 14)}}
+	withLayout := &PresentationInput{Slides: []SlideInput{denseBulletsSlide(named)}}
 	pinnedFindings := collectTextAutofitPreflightFindings(withLayout, layouts)
 	pinned := autofitCodes(pinnedFindings)
 	if len(pinned) == 0 {
@@ -69,7 +70,7 @@ func TestAutofitPreflightRunsWithoutAnExplicitLayoutID(t *testing.T) {
 		assertFindingPointerReplaceable(t, withLayout, finding.Path)
 	}
 
-	auto := &PresentationInput{Slides: []SlideInput{denseBulletsSlide("", 14)}}
+	auto := &PresentationInput{Slides: []SlideInput{denseBulletsSlide("")}}
 	got := autofitCodes(collectTextAutofitPreflightFindings(auto, layouts))
 	if len(got) == 0 {
 		t.Errorf("a slide without layout_id drew no autofit prediction; the slide that names the same layout drew %v", pinned)
@@ -93,7 +94,7 @@ func TestAutofitPreflightReportsTrimAndReadabilityTogether(t *testing.T) {
 			Bounds: types.BoundingBox{X: 838200, Y: 1825625, Width: 10515600, Height: 1200000},
 		}},
 	}}
-	input := &PresentationInput{Slides: []SlideInput{denseBulletsSlide("slideLayout2", 14)}}
+	input := &PresentationInput{Slides: []SlideInput{denseBulletsSlide("slideLayout2")}}
 
 	var sawTrim, sawReadable bool
 	for _, code := range autofitCodes(collectTextAutofitPreflightFindings(input, layouts)) {

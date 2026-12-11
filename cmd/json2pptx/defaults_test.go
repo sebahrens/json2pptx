@@ -7,7 +7,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
-func TestApplyDefaults_NilInputNoPanic(t *testing.T) {
+func TestApplyDefaults_NilInputNoPanic(*testing.T) {
 	applyDefaults(nil)
 	applyDefaults(&PresentationInput{})
 	applyDefaults(&PresentationInput{Defaults: &DefaultsInput{}})

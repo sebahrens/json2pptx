@@ -622,8 +622,8 @@ func attachRawChartOrDiagram(c *patterns.VisualCandidate, dataKey, templateName 
 // recipeShapeGrid is the minimal 2×2 grid the shape_grid and blank recipes
 // start from.
 func recipeShapeGrid() map[string]any {
-	cell := func(text, fill string) map[string]any {
-		return map[string]any{"shape": map[string]any{"geometry": "roundRect", "fill": fill, "text": map[string]any{"content": text}}}
+	cell := func(text string) map[string]any {
+		return map[string]any{"shape": map[string]any{"geometry": "roundRect", "fill": "lt2", "text": map[string]any{"content": text}}}
 	}
 	return map[string]any{
 		"columns": 2,
@@ -631,8 +631,8 @@ func recipeShapeGrid() map[string]any {
 		"rows": []any{
 			// Neutral fills: default text ink reads on lt2 on every template,
 			// which it does not on an accent fill.
-			map[string]any{"cells": []any{cell(placeholder.RecipeCopy(placeholder.SlotFirstBlock), "lt2"), cell(placeholder.RecipeCopy(placeholder.SlotSecondBlock), "lt2")}},
-			map[string]any{"cells": []any{cell(placeholder.RecipeCopy(placeholder.SlotThirdBlock), "lt2"), cell(placeholder.RecipeCopy(placeholder.SlotFourthBlock), "lt2")}},
+			map[string]any{"cells": []any{cell(placeholder.RecipeCopy(placeholder.SlotFirstBlock)), cell(placeholder.RecipeCopy(placeholder.SlotSecondBlock))}},
+			map[string]any{"cells": []any{cell(placeholder.RecipeCopy(placeholder.SlotThirdBlock)), cell(placeholder.RecipeCopy(placeholder.SlotFourthBlock))}},
 		},
 	}
 }

@@ -241,7 +241,7 @@ func TestTemplatePrecedenceWarning(t *testing.T) {
 		t.Errorf("unpinned spec: %+v", unpinned)
 	}
 	// A template file does not replace the pin.
-	if w := templatePrecedenceWarning("midnight-blue", "", "brand.pptx"); !strings.Contains(w, "brand.pptx") || !strings.Contains(w, "was ignored") {
+	if w := templatePrecedenceWarning("midnight-blue", "brand.pptx"); !strings.Contains(w, "brand.pptx") || !strings.Contains(w, "was ignored") {
 		t.Errorf("warning = %q", w)
 	}
 }

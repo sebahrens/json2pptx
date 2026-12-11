@@ -131,7 +131,7 @@ func TestDeckHandleValidateThenRenderKeepsChosenTemplate(t *testing.T) {
 
 func TestDeckHandleUpdatePreservesOmittedMetadata(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
-	id, _ := mc.rememberDeckSource("", nil, []byte(unpinnedHandleSpec()), "authored.yaml", deckTemplateSource{Template: "midnight-blue"})
+	id := mc.rememberDeckSource("", nil, []byte(unpinnedHandleSpec()), "authored.yaml", deckTemplateSource{Template: "midnight-blue"})
 	if id == "" {
 		t.Fatal("no deck handle")
 	}
@@ -153,7 +153,7 @@ func TestDeckHandleUpdatePreservesOmittedMetadata(t *testing.T) {
 
 func TestValidateDeckHandleUsesRememberedTemplateForDiagnostics(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
-	id, _ := mc.rememberDeckSource("", nil, []byte(unpinnedHandleSpec()), "authored.yaml", deckTemplateSource{Template: "definitely-not-a-template"})
+	id := mc.rememberDeckSource("", nil, []byte(unpinnedHandleSpec()), "authored.yaml", deckTemplateSource{Template: "definitely-not-a-template"})
 	res := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": id}))
 	if res.OK {
 		t.Fatalf("validation ignored the handle's unavailable template: %+v", res.Findings)
@@ -203,7 +203,7 @@ func TestPinnedTemplateOverridesRememberedOrRequestedTemplate(t *testing.T) {
 
 	// A stale remembered default must not cause a false missing-template
 	// diagnostic when the spec itself pins a valid template.
-	id, _ := mc.rememberDeckSource("", nil, []byte(renderSpecWithTitle("Pinned template")), "pinned.yaml", deckTemplateSource{Template: "definitely-not-a-template"})
+	id := mc.rememberDeckSource("", nil, []byte(renderSpecWithTitle("Pinned template")), "pinned.yaml", deckTemplateSource{Template: "definitely-not-a-template"})
 	validated := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": id}))
 	if !validated.OK {
 		t.Errorf("validation used stale remembered template instead of pin: %+v", validated.Findings)

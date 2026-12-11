@@ -156,16 +156,16 @@ func TestResolveOverlays_CenterArrowsAvoidLabelCenters(t *testing.T) {
 	// (2514600,1600200)→(6720840,3977640) with cx=4206240, cy=2377440.
 	// With routing snapping each endpoint toward the opposite corner with a
 	// 10% inset, both off.x/off.y and ext.cx/ext.cy must shrink noticeably.
-	rawCX, _ := parseInt(extractAttr(string(frags[0]), "<a:ext ", "cx"))
-	rawCY, _ := parseInt(extractAttr(string(frags[0]), "<a:ext ", "cy"))
+	rawCX := parseInt(extractAttr(string(frags[0]), "<a:ext ", "cx"))
+	rawCY := parseInt(extractAttr(string(frags[0]), "<a:ext ", "cy"))
 	if rawCX >= 4206240 {
 		t.Errorf("expected routed arrow cx < 4206240, got %d (arrow still spans full diagonal)", rawCX)
 	}
 	if rawCY >= 2377440 {
 		t.Errorf("expected routed arrow cy < 2377440, got %d (arrow still spans full diagonal)", rawCY)
 	}
-	rawX, _ := parseInt(extractAttr(string(frags[0]), "<a:off ", "x"))
-	rawY, _ := parseInt(extractAttr(string(frags[0]), "<a:off ", "y"))
+	rawX := parseInt(extractAttr(string(frags[0]), "<a:off ", "x"))
+	rawY := parseInt(extractAttr(string(frags[0]), "<a:off ", "y"))
 	if rawX <= 2514600 {
 		t.Errorf("expected routed arrow off.x > 2514600 (start moved toward bottom-right corner of c00), got %d", rawX)
 	}
@@ -255,18 +255,18 @@ func TestResolveOverlays_StrokeColorFlipUsesTheme(t *testing.T) {
 }
 
 // parseInt is a strconv-free helper that parses a non-negative base-10 string.
-func parseInt(s string) (int64, bool) {
+func parseInt(s string) int64 {
 	if s == "" {
-		return 0, false
+		return 0
 	}
 	var n int64
 	for _, c := range s {
 		if c < '0' || c > '9' {
-			return 0, false
+			return 0
 		}
 		n = n*10 + int64(c-'0')
 	}
-	return n, true
+	return n
 }
 
 // TestResolveOverlays_LinePercent verifies percent-of-slide positioning for a

@@ -52,7 +52,7 @@ func writeLayerDeck(t *testing.T, slide string) (string, any) {
 func TestLayerTextOverflowHasOneVerdictAtTheLayerPath(t *testing.T) {
 	mc := newTestMC(t)
 	path, _ := writeLayerDeck(t, layeredSlide("A badge label that is far too long to sit in a small circle on the ring"))
-	verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true))
+	verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path))
 	if verdict.Valid {
 		t.Fatalf("verdict = %s, want the unreadable layer text refused", verdict)
 	}
@@ -74,7 +74,7 @@ func TestLayerTextOverflowHasOneVerdictAtTheLayerPath(t *testing.T) {
 func TestLayeredCellIsValidOnEverySurface(t *testing.T) {
 	mc := newTestMC(t)
 	path, _ := writeLayerDeck(t, layeredSlide("1"))
-	if verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true)); !verdict.Valid {
+	if verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path)); !verdict.Valid {
 		t.Fatalf("verdict = %s, want a layered cell with a one-character badge valid", verdict)
 	}
 }
@@ -259,7 +259,7 @@ func TestLayerFrameOutOfCellHasOneVerdict(t *testing.T) {
 	mc := newTestMC(t)
 	slide := strings.Replace(layeredSlide("1"), `"frame": {"x": 0.72, "y": 0.06, "w": 0.12, "h": 0.12}`, `"frame": {"x": 0.95, "y": 0.06, "w": 0.12, "h": 0.12}`, 1)
 	path, deck := writeLayerDeck(t, slide)
-	if verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true)); verdict.Valid {
+	if verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path)); verdict.Valid {
 		t.Fatalf("verdict = %s, want a frame that leaves its cell refused", verdict)
 	}
 	res, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": deck}))

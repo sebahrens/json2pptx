@@ -9,9 +9,9 @@ import (
 
 // preflightOnJSON runs the preflight core on a deck JSON string against the
 // bundled templates and returns the resulting envelope.
-func preflightOnJSON(t *testing.T, deck string, strict bool) diagnostics.FindingEnvelope {
+func preflightOnJSON(t *testing.T, deck string) diagnostics.FindingEnvelope {
 	t.Helper()
-	return runPreflightCore([]byte(deck), preflightOptions{templatesDir: testTemplatesDir, strict: strict})
+	return runPreflightCore([]byte(deck), preflightOptions{templatesDir: testTemplatesDir})
 }
 
 // stageOfFinding returns the stage tag a preflight finding carries in its
@@ -54,7 +54,7 @@ func TestPreflightCore_CleanDeckExits0(t *testing.T) {
         ]
       }]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	if !env.OK {
 		t.Fatalf("expected ok=true on a clean deck, got findings: %+v", env.Findings)
 	}
@@ -79,7 +79,7 @@ func TestPreflightCore_CleanDeckExits0(t *testing.T) {
 // preflight assigns to it (acceptance criterion: each stage unit-tested).
 
 func TestPreflightCore_InputStage_InvalidJSON(t *testing.T) {
-	env := preflightOnJSON(t, `{not valid json`, false)
+	env := preflightOnJSON(t, `{not valid json`)
 	f := findFindingByStage(env, preflightStageInput)
 	if f == nil {
 		t.Fatalf("expected an INPUT-stage finding for malformed JSON, got: %+v", env.Findings)
@@ -102,7 +102,7 @@ func TestPreflightCore_InputStage_BadEnum(t *testing.T) {
         "content": [{"placeholder_id": "title", "type": "text", "text_value": "Hi"}]
       }]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	f := findFindingByStage(env, preflightStageInput)
 	if f == nil {
 		t.Fatalf("expected an INPUT-stage finding for a bad enum, got: %+v", env.Findings)
@@ -117,7 +117,7 @@ func TestPreflightCore_InputStage_BadEnum(t *testing.T) {
 
 func TestPreflightCore_InputStage_MissingTemplateShortCircuits(t *testing.T) {
 	deck := `{"slides": [{"layout_id": "slideLayout2", "content": []}]}`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	if findFindingByStage(env, preflightStageInput) == nil {
 		t.Fatalf("expected an INPUT-stage required finding, got: %+v", env.Findings)
 	}
@@ -140,7 +140,7 @@ func TestPreflightCore_PolicyStage_Emoji(t *testing.T) {
         "content": [{"placeholder_id": "title", "type": "text", "text_value": "Launch 🚀 plan"}]
       }]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	f := findFindingByStage(env, preflightStagePolicy)
 	if f == nil {
 		t.Fatalf("expected a POLICY-stage finding for emoji, got: %+v", env.Findings)
@@ -158,7 +158,7 @@ func TestPreflightCore_TemplateStage_NotFound(t *testing.T) {
       "template": "does-not-exist",
       "slides": [{"layout_id": "slideLayout2", "content": [{"placeholder_id": "title", "type": "text", "text_value": "x"}]}]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	f := findFindingByStage(env, preflightStageTemplate)
 	if f == nil {
 		t.Fatalf("expected a TEMPLATE-stage finding for a missing template, got: %+v", env.Findings)
@@ -173,7 +173,7 @@ func TestPreflightCore_LayoutStage_UnknownLayout(t *testing.T) {
       "template": "midnight-blue",
       "slides": [{"layout_id": "slideLayoutNope", "content": [{"placeholder_id": "title", "type": "text", "text_value": "x"}]}]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	f := findFindingByStage(env, preflightStageLayout)
 	if f == nil {
 		t.Fatalf("expected a LAYOUT-stage finding for an unknown layout_id, got: %+v", env.Findings)
@@ -198,7 +198,7 @@ func TestPreflightCore_PlaceholderStage_MaxLength(t *testing.T) {
         "content": [{"placeholder_id": "title", "type": "text", "text_value": "` + longTitle + `"}]
       }]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	f := findFindingByStage(env, preflightStagePlaceholder)
 	if f == nil {
 		t.Fatalf("expected a PLACEHOLDER-stage finding for an over-budget title, got: %+v", env.Findings)
@@ -226,7 +226,7 @@ func TestPreflightCore_GridStage_InvalidGeometry(t *testing.T) {
         }
       }]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	f := findFindingByStage(env, preflightStageGrid)
 	if f == nil {
 		t.Fatalf("expected a GRID-stage finding for an invalid geometry, got: %+v", env.Findings)
@@ -241,7 +241,7 @@ func TestPreflightCore_PatternStage_UnknownPattern(t *testing.T) {
       "template": "midnight-blue",
       "slides": [{"layout_id": "slideLayout2", "pattern": {"name": "no-such-pattern", "values": {}}}]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	f := findFindingByStage(env, preflightStagePattern)
 	if f == nil {
 		t.Fatalf("expected a PATTERN-stage finding for an unknown pattern, got: %+v", env.Findings)
@@ -264,7 +264,7 @@ func TestPreflightCore_StrictWarningsExit2(t *testing.T) {
         "content": [{"placeholder_id": "title", "type": "text", "value": "legacy"}]
       }]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	if !env.OK {
 		t.Fatalf("expected ok=true (warnings only), got findings: %+v", env.Findings)
 	}
@@ -302,7 +302,7 @@ func TestPreflightCore_FindingsOrderedByStage(t *testing.T) {
         "content": [{"placeholder_id": "title", "type": "text", "text_value": "` + longTitle + `"}]
       }]
     }`
-	env := preflightOnJSON(t, deck, false)
+	env := preflightOnJSON(t, deck)
 	if findFindingByStage(env, preflightStagePolicy) == nil || findFindingByStage(env, preflightStagePlaceholder) == nil {
 		t.Fatalf("expected both POLICY and PLACEHOLDER findings, got: %+v", env.Findings)
 	}

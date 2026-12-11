@@ -40,11 +40,10 @@ const exampleTemplatePath = "/Users/you/decks/new-template.pptx"
 // resolved absolute path, or a diagnostic naming the failure mode (forbidden
 // traversal/escape, missing file, wrong type/extension).
 //
-// tool names the calling MCP tool so the diagnostic's next_tool_call is
-// executable verbatim; argPath names the argument in that tool's schema
-// ("template_path", or "presentation.template_path" for the deck tools) so the
-// envelope's path field points at what the caller actually wrote.
-func resolveGuardedTemplatePath(tool, argPath, rawPath, baseDir string) (string, *diagnostics.Diagnostic) {
+// argPath names the argument in the calling tool's schema ("template_path", or
+// "presentation.template_path" for the deck tools) so the envelope's path
+// field points at what the caller actually wrote.
+func resolveGuardedTemplatePath(argPath, rawPath, baseDir string) (string, *diagnostics.Diagnostic) {
 	invalid := func(code, msg string, next bool) (string, *diagnostics.Diagnostic) {
 		d := &diagnostics.Diagnostic{
 			Code:         code,
@@ -193,7 +192,7 @@ func (mc *mcpConfig) resolveTemplateSource(request mcp.CallToolRequest, tool, na
 			}
 			return path, noop, nil
 		}
-		path, d := resolveGuardedTemplatePath(tool, pathField, rawPath, baseDir)
+		path, d := resolveGuardedTemplatePath(pathField, rawPath, baseDir)
 		if d != nil {
 			d.Path = pathPath
 			return "", noop, d
@@ -296,12 +295,12 @@ func templatesDirLabel(templatesDir string) string {
 // resolveRequestTemplatePath resolves a tool-level template_path argument
 // against the call's base_dir. It is the thin form for tools that take a
 // template path but no deck struct (render_deck_spec, list_templates).
-func resolveRequestTemplatePath(request mcp.CallToolRequest, tool, rawPath string) (string, *diagnostics.Diagnostic) {
+func resolveRequestTemplatePath(request mcp.CallToolRequest, rawPath string) (string, *diagnostics.Diagnostic) {
 	baseDir, d := resolveBaseDirDiag(request)
 	if d != nil {
 		return "", d
 	}
-	return resolveGuardedTemplatePath(tool, "template_path", rawPath, baseDir)
+	return resolveGuardedTemplatePath("template_path", rawPath, baseDir)
 }
 
 // isTemplatePackageExt reports whether ext names a template package: a
@@ -381,7 +380,7 @@ func listTemplatesSources(request mcp.CallToolRequest, templatesDir, templateNam
 			"set only one of template (a registered name) or template_path (a local .pptx), not both",
 			"string", exampleTemplatePath, nil)
 	}
-	path, d := resolveRequestTemplatePath(request, "list_templates", rawTemplatePath)
+	path, d := resolveRequestTemplatePath(request, rawTemplatePath)
 	if d != nil {
 		return nil, "", api.MCPDiagnosticsError([]diagnostics.Diagnostic{*d})
 	}

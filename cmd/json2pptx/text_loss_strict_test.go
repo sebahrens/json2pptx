@@ -18,7 +18,7 @@ func TestStrictFitBlocksPredictedParagraphLossWithoutChangingSource(t *testing.T
 	layouts := []types.LayoutMetadata{{ID: "slideLayout2", CanonicalType: types.CanonicalLayoutType("content"), Placeholders: []types.PlaceholderInfo{{ID: "body", Type: types.PlaceholderBody, FontSize: 1200, FontFamily: "Calibri", Bounds: types.BoundingBox{X: 838200, Y: 1825625, Width: 10515600, Height: 1200000}}}}}
 	for _, mode := range []string{"strict", "warn", "off"} {
 		t.Run(mode, func(t *testing.T) {
-			input := &PresentationInput{Slides: []SlideInput{denseBulletsSlide("slideLayout2", 14)}}
+			input := &PresentationInput{Slides: []SlideInput{denseBulletsSlide("slideLayout2")}}
 			before, err := json.Marshal(input)
 			if err != nil {
 				t.Fatal(err)

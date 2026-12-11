@@ -146,7 +146,7 @@ func TestNarrowRegionWordBreaksAreReported(t *testing.T) {
 	if err := json.Unmarshal(data, &in); err != nil {
 		t.Fatal(err)
 	}
-	_, _, validate := gateFor(t, &in)
+	_, validate := gateFor(t, &in)
 	predicted := map[string]patterns.FitFinding{}
 	for _, f := range validate {
 		if f.Code == patterns.ErrCodeTextExceedsShape {

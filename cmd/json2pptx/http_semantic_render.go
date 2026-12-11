@@ -99,7 +99,7 @@ func renderSemanticForHTTP(ctx context.Context, cfg config.Config, req api.Seman
 	// template is a meta.template diagnostic, not a bare error string.
 	var resolvedTemplatePath, templateLabel string
 	if req.TemplatePath != "" && spec.Meta.Template == "" {
-		path, d := resolveGuardedTemplatePath("semantic_render", "template", req.TemplatePath, req.WorkDir)
+		path, d := resolveGuardedTemplatePath("template", req.TemplatePath, req.WorkDir)
 		if d != nil {
 			res := semanticRenderResult{OK: false, Error: d.Message}
 			res.Diagnostics = append(res.Diagnostics, semanticDiagFromCompile(*d))
