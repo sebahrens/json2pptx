@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
@@ -105,17 +104,6 @@ func annotateContrastSwaps(swaps []ContrastSwap, slideIndex int, path, source st
 		swaps[i].Path = path
 		swaps[i].Source = source
 	}
-}
-
-// =============================================================================
-// Layout Background Extraction
-// =============================================================================
-
-// extractLayoutBackgroundColor parses the raw layout XML and extracts the
-// background solid fill color as a hex string (e.g., "#FFE8D4").
-// Returns empty string if no background or non-solid fill.
-func extractLayoutBackgroundColor(layoutXML []byte, themeColors []types.ThemeColor) string {
-	return template.ResolveLayoutBackgroundHex(layoutXML, themeColors)
 }
 
 // =============================================================================

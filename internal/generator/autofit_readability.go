@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 )
@@ -199,10 +200,9 @@ func smallestUnroledRunSizeHPt(shape string, roles map[uint32][]tokens.TextRole)
 
 // splitShapeElements returns each <p:sp>…</p:sp> element in a slide.
 func splitShapeElements(slideXML string) []string {
-	return shapeElementRE.FindAllString(slideXML, -1)
+	return pptx.ShapeElementRE.FindAllString(slideXML, -1)
 }
 
-var shapeElementRE = regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`)
 var paragraphElementRE = regexp.MustCompile(`<a:p>`)
 
 // countParagraphs counts the paragraphs in a shape, which decides whether the

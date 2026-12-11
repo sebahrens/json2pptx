@@ -3,7 +3,6 @@ package pptx
 import (
 	"encoding/xml"
 	"math"
-	"regexp"
 	"strconv"
 	"strings"
 	"unicode"
@@ -34,8 +33,6 @@ type UnfitWord struct {
 	// written insets and the paragraph's side margins.
 	NeedEMU, AvailEMU int64
 }
-
-var wordFitShapeRE = regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`)
 
 // wordFitShape is the part of a written <p:sp> the word check reads. Local
 // names only: the fragments carry unbound a: / p: prefixes.
@@ -97,7 +94,7 @@ type wordFitShape struct {
 func UnfitWords(shapesXML, fontName string) []UnfitWord {
 	face := measureFaceFor(fontName).name
 	var out []UnfitWord
-	for _, raw := range wordFitShapeRE.FindAllString(shapesXML, -1) {
+	for _, raw := range ShapeElementRE.FindAllString(shapesXML, -1) {
 		if strings.Contains(raw, "<p:ph") {
 			continue
 		}

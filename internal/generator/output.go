@@ -8,13 +8,13 @@ import (
 	"io"
 	"log/slog"
 	"os"
-	"path"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
@@ -512,18 +512,15 @@ func (ctx *singlePassContext) templateMasterPaths() []string {
 // master the template has goes to the first master, so it is registered once.
 func (ctx *singlePassContext) syntheticLayoutOwner(layoutName string) string {
 	masters := ctx.templateMasterPaths()
-	if relsData, ok := ctx.syntheticFiles["ppt/slideLayouts/_rels/"+layoutName+".rels"]; ok {
-		var rels pptx.RelationshipsXML
-		if xml.Unmarshal(relsData, &rels) == nil {
-			for _, rel := range rels.Relationships {
-				if rel.Type != pptx.RelTypeSlideMaster {
-					continue
-				}
-				target := path.Clean(path.Join("ppt/slideLayouts", rel.Target))
-				if _, ok := ctx.templateIndex[target]; ok {
-					return target
-				}
-			}
+	readSynthetic := func(name string) ([]byte, error) {
+		if data, ok := ctx.syntheticFiles[name]; ok {
+			return data, nil
+		}
+		return nil, os.ErrNotExist
+	}
+	if target, err := template.MasterPathForLayout(readSynthetic, strings.TrimSuffix(layoutName, ".xml")); err == nil {
+		if _, ok := ctx.templateIndex[target]; ok {
+			return target
 		}
 	}
 	if len(masters) > 0 {
@@ -1027,8 +1024,9 @@ func (ctx *singlePassContext) insertGridRawShapes(slideNum int, slideData []byte
 		// Map the 1-based slideNum back to the 0-based input slides index so
 		// contrast swap finding paths align with the rest of the fit report.
 		slideIndex := slideNum - ctx.calculateStartingSlideNum()
+		layoutTheme := ctx.themeForLayout(spec.LayoutID)
 		var gridSwaps []ContrastSwap
-		shapes, gridSwaps = enforceShapeGridContrast(shapes, ctx.themeColors, ctx.whiteTextSafeHex, slideIndex, canvasOf(ctx.shapeGridBackgrounds[slideNum]))
+		shapes, gridSwaps = enforceShapeGridContrast(shapes, layoutTheme.colors, layoutTheme.whiteTextSafeHex, slideIndex, canvasOf(ctx.shapeGridBackgrounds[slideNum]))
 		AttributeGridSwaps(gridSwaps, spec.RawShapeSources, slideIndex)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, gridSwaps...)
 	}
@@ -1084,7 +1082,7 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 	}
 	var err error
 	if hasTakeaway {
-		style := takeawayStyle{FontName: ctx.themeFontName, InkHex: ctx.takeawayInkForLayout(ctx.slideContentMap[slideNum].LayoutID)}
+		style := takeawayStyle{FontName: ctx.themeForSlide(slideNum).bodyFont, InkHex: ctx.takeawayInkForLayout(ctx.slideContentMap[slideNum].LayoutID)}
 		slideData, err = insertStyledTakeaway(slideData, takeawayText, frame.Takeaway.Rect(), style)
 		if err != nil {
 			return nil, fmt.Errorf("failed to insert takeaway for slide %d: %w", slideNum, err)
@@ -1119,7 +1117,7 @@ func (ctx *singlePassContext) insertSlideFooters(slideNum int, slideData []byte)
 	slideIndex := slideNum - ctx.calculateStartingSlideNum()
 	colorHex := ctx.chromeTextColorForLayout(layoutID, slideIndex)
 	obstacles := ctx.footerObstaclesForLayout(layoutID)
-	slideData, err := insertFootersAvoiding(slideData, ctx.footerConfig, footerPositions, ctx.themeFontName, colorHex, slideIndex, obstacles, ctx.slideWidth)
+	slideData, err := insertFootersAvoiding(slideData, ctx.footerConfig, footerPositions, ctx.themeForLayout(layoutID).bodyFont, colorHex, slideIndex, obstacles, ctx.slideWidth)
 	if err != nil {
 		ctx.warnings = append(ctx.warnings, fmt.Sprintf("failed to insert footer for slide %d: %v", slideNum, err))
 	}

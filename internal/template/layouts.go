@@ -33,9 +33,19 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 	// Create a master font resolver for font inheritance
 	fontResolver := NewMasterFontResolver(reader, &theme)
 
+	// A layout whose master names a different theme part than the primary
+	// master resolves colours and fonts through its own theme
+	// (go-slide-creator-m6wue); layouts on the primary theme keep theme.
+	themes := newLayoutThemeResolver(readerParts{reader})
+
 	var layouts []types.LayoutMetadata
 	for i, layoutFile := range layoutFiles {
-		layout, err := parseLayoutFile(reader, layoutFile, i, masterResolver, fontResolver, theme.Colors)
+		layoutColors := theme.Colors
+		master, themePath, own, differs := themes.forLayout(extractLayoutID(layoutFile))
+		if differs {
+			layoutColors = own.Colors
+		}
+		layout, err := parseLayoutFile(reader, layoutFile, i, masterResolver, fontResolver, layoutColors)
 		if err != nil {
 			// Log warning but continue - lenient parsing
 			slog.Debug("failed to parse layout file",
@@ -43,6 +53,10 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 				slog.String("error", err.Error()),
 			)
 			continue
+		}
+		if differs {
+			layout.MasterPath, layout.ThemePath, layout.Theme = master, themePath, own
+			layout.BodyFont = own.BodyFont
 		}
 		layouts = append(layouts, layout)
 	}
@@ -63,7 +77,9 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 	}
 	for i := range layouts {
 		layouts[i].TemplatePath = reader.Path()
-		layouts[i].BodyFont = theme.BodyFont
+		if layouts[i].ThemePath == "" {
+			layouts[i].BodyFont = theme.BodyFont
+		}
 	}
 
 	return layouts, nil

@@ -1335,12 +1335,12 @@ func pfGenerateConnector(connID uint32, src, tgt pptx.ShapeOptions, srcShapeID, 
 
 	if direction == "horizontal" {
 		// Use bent connector if shapes are on different rows.
-		if abs64(srcCY-tgtCY) > src.Bounds.CY/2 {
+		if pptx.Abs64(srcCY-tgtCY) > src.Bounds.CY/2 {
 			geom = pptx.GeomBentConnector3
 		}
 	} else {
 		// Vertical: bent connector if not directly above/below.
-		if abs64(srcCX-tgtCX) > src.Bounds.CX/2 {
+		if pptx.Abs64(srcCX-tgtCX) > src.Bounds.CX/2 {
 			geom = pptx.GeomBentConnector3
 		}
 	}
@@ -1467,7 +1467,7 @@ func pfRectHitsStep(rect, step pptx.RectEmu, kind processFlowStepType) bool {
 	cx, cy := step.X+step.CX/2, step.Y+step.CY/2
 	px := min(max(cx, rect.X), rect.X+rect.CX)
 	py := min(max(cy, rect.Y), rect.Y+rect.CY)
-	return float64(abs64(px-cx))/float64(step.CX/2)+float64(abs64(py-cy))/float64(step.CY/2) < 1
+	return float64(pptx.Abs64(px-cx))/float64(step.CX/2)+float64(pptx.Abs64(py-cy))/float64(step.CY/2) < 1
 }
 
 // pfConnLabelBounds places a labelW x labelH connection label. Vertical flows
@@ -1495,7 +1495,7 @@ func pfConnLabelBounds(src, tgt pptx.RectEmu, direction string, labelW, labelH i
 		}
 		return pptx.RectEmu{X: x, Y: midY - labelH/2, CX: labelW, CY: labelH}
 	}
-	if abs64(srcCY-tgtCY) > src.CY/2 {
+	if pptx.Abs64(srcCY-tgtCY) > src.CY/2 {
 		// A bent connector between rows: keep the label beside its midpoint.
 		return pptx.RectEmu{X: midX - labelW/2, Y: midY - labelH - pfConnLabelClearance, CX: labelW, CY: labelH}
 	}
@@ -1527,14 +1527,6 @@ func pfMax64(a, b int64) int64 {
 		return a
 	}
 	return b
-}
-
-// abs64 returns the absolute value of an int64.
-func abs64(v int64) int64 {
-	if v < 0 {
-		return -v
-	}
-	return v
 }
 
 // pfEstimateShapeCount returns the estimated number of shapes for ID allocation.

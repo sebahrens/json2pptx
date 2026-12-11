@@ -3,10 +3,15 @@
 Template analysis resolves each selected layout through its own
 `slideLayout -> slideMaster -> theme` relationship chain for the template
 profile (master and theme paths). Colours and fonts used for layout parsing,
-validation, pattern expansion and rendering come from one theme: the one the
-primary slide master (first in `presentation.xml` `sldMasterIdLst`) names in its
-relationships, never zip order or the file name `theme1.xml`; masters on a
-different theme are reported by `template-check` (check 19). Layout order and file
+validation, pattern expansion and rendering come from the layout's own theme:
+the one its slide master names in its relationships, never zip order or the
+file name `theme1.xml`. Template-level values (`analysis.Theme`, the fallback
+for a layout whose chain cannot be resolved) come from the primary slide master
+(first in `presentation.xml` `sldMasterIdLst`); a layout on a master with a
+different theme carries its own (`LayoutMetadata.Theme`, `ThemeInfo.ForLayout`),
+which generation, contrast, chart palettes and slide-level pattern expansion
+use. Masters on different themes are still reported by `template-check`
+(check 19). Layout order and file
 names are not role bindings. The reusable profile is keyed by the template's
 content SHA-256 plus the profile parser version and records effective slide
 dimensions, canonical role bindings, inherited placeholder geometry and text

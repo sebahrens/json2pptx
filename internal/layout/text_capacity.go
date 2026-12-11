@@ -55,7 +55,7 @@ func mappedTextCapacity(layout types.LayoutMetadata, slide types.SlideDefinition
 	mappings, _ := buildMappings(layout, slide)
 	for _, mapping := range mappings {
 		for _, ph := range layout.Placeholders {
-			if mapping.PlaceholderID == ph.ID || mapping.PlaceholderID == getUniquePlaceholderID(ph) {
+			if mapping.PlaceholderID == ph.ID {
 				consider(ph, fields[mapping.ContentField])
 				break
 			}

@@ -148,7 +148,7 @@ func TestInheritedTextContrastSeesPastUnusedLevelColours(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
 	override := template.ParseLayoutColorMapOverride(layout)
-	bgHex := extractLayoutBackgroundColor(layout, theme)
+	bgHex := template.ResolveLayoutBackgroundHex(layout, theme)
 
 	slide := bodySlide("Financial Performance Summary")
 	shape := &slide.CommonSlideData.ShapeTree.Shapes[0]
@@ -195,7 +195,7 @@ func TestInheritedTextContrastResolvesEachUsedLevel(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
 	override := template.ParseLayoutColorMapOverride(layout)
-	bgHex := extractLayoutBackgroundColor(layout, theme)
+	bgHex := template.ResolveLayoutBackgroundHex(layout, theme)
 	level := 1
 
 	slide := bodySlide("Revenue grew", "driven by renewals")
@@ -230,7 +230,7 @@ func TestInheritedTextContrastFixesLevelsTheListStyleLeavesAlone(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
 	override := template.ParseLayoutColorMapOverride(layout)
-	bgHex := extractLayoutBackgroundColor(layout, theme)
+	bgHex := template.ResolveLayoutBackgroundHex(layout, theme)
 	level := 1
 
 	slide := bodySlide("Financial Performance Summary", "Detail")

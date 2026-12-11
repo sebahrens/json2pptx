@@ -323,7 +323,7 @@ func pfGenerateDetour(d pfDetour, conn processFlowConnection, nextID uint32) ([]
 			ID:       nextID,
 			Name:     fmt.Sprintf("Flow Connector %d", nextID),
 			Geometry: pptx.GeomStraightConnector1,
-			Bounds:   pptx.RectEmu{X: min(x1, x2), Y: min(y1, y2), CX: abs64(x2 - x1), CY: abs64(y2 - y1)},
+			Bounds:   pptx.RectEmu{X: min(x1, x2), Y: min(y1, y2), CX: pptx.Abs64(x2 - x1), CY: pptx.Abs64(y2 - y1)},
 			Line:     line,
 			FlipH:    x2 < x1,
 			FlipV:    y2 < y1,

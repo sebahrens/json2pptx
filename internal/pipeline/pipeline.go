@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/generator"
@@ -146,6 +147,14 @@ func (p *DefaultPipeline) Convert(ctx context.Context, req ConvertRequest) (*Con
 	if presentation.Metadata.ThemeOverride != nil && req.TemplateAnalysis != nil {
 		analysisCopy := *req.TemplateAnalysis
 		analysisCopy.Theme, themeWarnings = analysisCopy.Theme.ApplyOverride(presentation.Metadata.ThemeOverride)
+		// A layout on a second master carries its own theme; the override
+		// applies to it as it does to the template-level one.
+		analysisCopy.Layouts = slices.Clone(analysisCopy.Layouts)
+		for i := range analysisCopy.Layouts {
+			if len(analysisCopy.Layouts[i].Theme.Colors) > 0 {
+				analysisCopy.Layouts[i].Theme, _ = analysisCopy.Layouts[i].Theme.ApplyOverride(presentation.Metadata.ThemeOverride)
+			}
+		}
 		effectiveAnalysis = &analysisCopy
 	}
 
@@ -449,10 +458,11 @@ func convertSingleSlide(
 			return generator.SlideSpec{}, nil, fmt.Errorf("layout '%s' not found in template for slide %d", selection.LayoutID, index+1)
 		}
 
+		slotTheme := templateAnalysis.Theme.ForLayout(&selectedLayout)
 		slotResult, slotErr := generator.BuildSlotContentItems(
 			slide.Slots,
 			selectedLayout,
-			generator.SlotPopulationConfig{Theme: &templateAnalysis.Theme},
+			generator.SlotPopulationConfig{Theme: &slotTheme},
 		)
 		if slotErr != nil {
 			return generator.SlideSpec{}, nil, fmt.Errorf("failed to route slot content for slide %d: %w", index+1, slotErr)

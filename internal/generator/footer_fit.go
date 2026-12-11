@@ -331,7 +331,7 @@ func (ctx *singlePassContext) resolveFooterLineForDeck() {
 		if len(positions) == 0 {
 			continue
 		}
-		lay := layoutFooterSlide(positions, cfg, ctx.themeFontName, i, ctx.footerObstaclesForLayout(spec.LayoutID), ctx.slideWidth)
+		lay := layoutFooterSlide(positions, cfg, ctx.themeForLayout(spec.LayoutID).bodyFont, i, ctx.footerObstaclesForLayout(spec.LayoutID), ctx.slideWidth)
 		if lay.box == nil {
 			continue
 		}

@@ -142,8 +142,8 @@ func TestEffectiveSlideBackgroundHex(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := effectiveSlideBackgroundHex(tt.bg, bgThemeColors()); got != tt.want {
-				t.Errorf("effectiveSlideBackgroundHex = %q, want %q", got, tt.want)
+			if got := EffectiveSlideBackgroundHex(tt.bg, bgThemeColors()); got != tt.want {
+				t.Errorf("EffectiveSlideBackgroundHex = %q, want %q", got, tt.want)
 			}
 		})
 	}

@@ -7,6 +7,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
@@ -134,9 +135,9 @@ func TestExtractLayoutBackgroundColor(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := extractLayoutBackgroundColor([]byte(tt.xml), consultingThemeColors())
+			got := template.ResolveLayoutBackgroundHex([]byte(tt.xml), consultingThemeColors())
 			if got != tt.want {
-				t.Errorf("extractLayoutBackgroundColor() = %q, want %q", got, tt.want)
+				t.Errorf("template.ResolveLayoutBackgroundHex() = %q, want %q", got, tt.want)
 			}
 		})
 	}
@@ -145,7 +146,7 @@ func TestExtractLayoutBackgroundColor(t *testing.T) {
 func TestTintedLayoutBackgroundKeepsReadableWhiteText(t *testing.T) {
 	theme := []types.ThemeColor{{Name: "accent6", RGB: "#60A2F5"}, {Name: "lt1", RGB: "#FFFFFF"}}
 	layout := []byte(`<p:sldLayout><p:cSld><p:bg><p:bgPr><a:solidFill><a:schemeClr val="accent6"><a:lumMod val="50000"/></a:schemeClr></a:solidFill></p:bgPr></p:cSld></p:sldLayout>`)
-	bgHex := extractLayoutBackgroundColor(layout, theme)
+	bgHex := template.ResolveLayoutBackgroundHex(layout, theme)
 	if bgHex == "#60A2F5" || bgHex == "" {
 		t.Fatalf("contrast pass background = %q, want visible darkened accent", bgHex)
 	}

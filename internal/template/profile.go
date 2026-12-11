@@ -134,7 +134,7 @@ func BuildProfile(reader *Reader) (*TemplateProfile, error) {
 		} else {
 			p.Layouts[i].MasterPath = master
 			p.Layouts[i].ThemePath = themePath
-			if themePath != "" {
+			if themePath != "" && len(p.Layouts[i].Theme.Colors) == 0 {
 				data, readErr := reader.ReadFile(themePath)
 				if readErr == nil {
 					p.Layouts[i].Theme = parseThemeData(data)

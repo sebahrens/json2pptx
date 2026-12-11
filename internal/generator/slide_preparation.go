@@ -117,8 +117,9 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 	if err != nil {
 		return slidePreparationResult{}, err
 	}
+	layoutTheme := ctx.themeForLayout(input.slideSpec.LayoutID)
 	ctx.shapeGridBackgrounds[input.slideNum] = effectiveGridSlideBackgroundHex(
-		input.slideSpec.Background, layoutData, ctx.masterXMLForLayout(input.slideSpec.LayoutID), ctx.themeColors, ctx.slideWidth, ctx.slideHeight,
+		input.slideSpec.Background, layoutData, ctx.masterXMLForLayout(input.slideSpec.LayoutID), layoutTheme.colors, ctx.slideWidth, ctx.slideHeight,
 	)
 
 	// Two content items that fall back onto the same physical placeholder would
@@ -174,7 +175,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		// scrim over a photo — decides what its text sits on; the layout's fill
 		// is underneath it and no longer what the audience sees
 		// (go-slide-creator-uy5s).
-		bgHex := effectiveSlideBackgroundHex(input.slideSpec.Background, ctx.themeColors)
+		bgHex := EffectiveSlideBackgroundHex(input.slideSpec.Background, layoutTheme.colors)
 		masterData := ctx.masterXMLForLayout(input.slideSpec.LayoutID)
 		// Provenance decides how the contrast pass repairs text: a background the
 		// author introduced is not the one the template's text colour was chosen
@@ -182,13 +183,13 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		// palette rather than lerping to the WCAG floor (go-slide-creator-s7wmh).
 		authorBackground := bgHex != ""
 		if bgHex == "" {
-			bgHex = inheritedTemplateBackgroundHex(layoutData, masterData, ctx.themeColors, ctx.slideWidth, ctx.slideHeight)
+			bgHex = inheritedTemplateBackgroundHex(layoutData, masterData, layoutTheme.colors, ctx.slideWidth, ctx.slideHeight)
 		}
 		// The layout's color map override applies to the slide's own scheme
 		// colors too, not just its background (go-slide-creator-hln7).
 		override := template.EffectiveColorMap(layoutData, masterData)
 		textStyles := ctx.inheritedTextStylesForLayout(input.slideSpec.LayoutID, layoutData)
-		swaps := enforceTextContrastInSlideExcept(slide, bgHex, ctx.themeColors, input.slideIndex, override, authorBackground, imageExclusions, textStyles)
+		swaps := enforceTextContrastInSlideExcept(slide, bgHex, layoutTheme.colors, input.slideIndex, override, authorBackground, imageExclusions, textStyles)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, swaps...)
 
 		// Text that names no color at all was invisible to the pass above:
@@ -196,7 +197,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		// section divider drew no fix and no finding. Resolve what the
 		// placeholder INHERITS and fix that too (go-slide-creator-ucmgr).
 		ctx.contrastSwaps = append(ctx.contrastSwaps, enforceInheritedTextContrastExcept(
-			slide, textStyles, contrastEnv{bgHex: bgHex, theme: ctx.themeColors, override: override},
+			slide, textStyles, contrastEnv{bgHex: bgHex, theme: layoutTheme.colors, override: override},
 			input.slideIndex, imageExclusions,
 		)...)
 	}
@@ -372,48 +373,13 @@ func (ctx *singlePassContext) updatePresentationSlideList(presentationData []byt
 // This function delegates to template.ParseSlideMasterPositions for the actual parsing,
 // then converts template.MasterTransform to transformXML for use by resolveEmptyTransforms.
 func (ctx *singlePassContext) getMasterPositionsForLayout(layoutID string, cache map[string]map[string]*transformXML) map[string]*transformXML {
-	// Find the master for this layout by reading the layout's relationships
-	layoutRelsPath := LayoutRelsPath(layoutID)
-	relsData, err := ctx.readFileWithSyntheticFallback(layoutRelsPath)
-	if err != nil {
-		slog.Debug("master position resolution failed: layout rels file not found",
-			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
-			slog.String("error", err.Error()),
-		)
-		return nil // No rels file, can't determine master
-	}
-
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(relsData, &rels); err != nil {
-		slog.Debug("master position resolution failed: layout rels XML parse error",
-			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
-			slog.String("error", err.Error()),
-		)
-		return nil
-	}
-
-	// Find the slideMaster relationship
-	var masterPath string
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			// Target is relative (e.g., "../slideMasters/slideMaster1.xml")
-			// Convert to absolute path within the ZIP using template package's resolver
-			// Note: Must strip trailing slash from PathSlideLayouts for correct "../" resolution
-			basePath := strings.TrimSuffix(PathSlideLayouts, "/")
-			masterPath = template.ResolveRelativePath(basePath, rel.Target)
-			break
-		}
-	}
-
+	masterPath := ctx.masterPathForLayout(layoutID)
 	if masterPath == "" {
 		slog.Debug("master position resolution failed: no slideMaster relationship",
 			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
-			slog.Int("relationship_count", len(rels.Relationships)),
+			slog.String("rels_path", LayoutRelsPath(layoutID)),
 		)
-		return nil // No master relationship found
+		return nil
 	}
 
 	// Check cache
@@ -610,7 +576,7 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 		if item.Link != nil {
 			item.linkMarker = contentLinkMarker(j)
 		}
-		if err := populateShapeText(shape, item, masterBulletLevel, ctx.themeFontName, autofitOpts...); err != nil {
+		if err := populateShapeText(shape, item, masterBulletLevel, ctx.themeForLayout(layoutID).bodyFont, autofitOpts...); err != nil {
 			warnings = append(warnings, err.Error())
 		}
 

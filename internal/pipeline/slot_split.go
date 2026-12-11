@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"slices"
 
+	"github.com/sebahrens/json2pptx/internal/pagination"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -91,7 +92,7 @@ func splitBySlots(slide types.SlideDefinition, maxSlots int) ([]types.SlideDefin
 	for i, chunk := range chunks {
 		page := types.SlideDefinition{
 			SourceLine:      slide.SourceLine,
-			Title:           paginateTitle(slide.Title, i+1, total),
+			Title:           pagination.PaginatedTitle(slide.Title, i+1, total),
 			Type:            slide.Type,
 			RawContent:      slide.RawContent,
 			Transition:      slide.Transition,
@@ -135,13 +136,13 @@ func splitBySlots(slide types.SlideDefinition, maxSlots int) ([]types.SlideDefin
 func splitChartFromBody(slide types.SlideDefinition) ([]types.SlideDefinition, []string) {
 	// Slide 1: text content (body, bullets, etc.) — no chart
 	textSlide := slide // shallow copy
-	textSlide.Title = paginateTitle(slide.Title, 1, 2)
+	textSlide.Title = pagination.PaginatedTitle(slide.Title, 1, 2)
 	textSlide.Content.DiagramSpec = nil
 
 	// Slide 2: chart only — no body text
 	chartSlide := types.SlideDefinition{
 		SourceLine:      slide.SourceLine,
-		Title:           paginateTitle(slide.Title, 2, 2),
+		Title:           pagination.PaginatedTitle(slide.Title, 2, 2),
 		Type:            slide.Type,
 		RawContent:      slide.RawContent,
 		Transition:      slide.Transition,
@@ -167,7 +168,7 @@ func splitChartFromBody(slide types.SlideDefinition) ([]types.SlideDefinition, [
 func maxContentPlaceholders(layouts []types.LayoutMetadata) int {
 	best := 0
 	for _, l := range layouts {
-		count := countContentPHs(l)
+		count := types.CountContentPlaceholders(l)
 		if count > best {
 			best = count
 		}
@@ -186,17 +187,4 @@ func anyLayoutHasChartPlaceholder(layouts []types.LayoutMetadata) bool {
 		}
 	}
 	return false
-}
-
-// countContentPHs counts placeholders that can serve as content slot targets.
-func countContentPHs(layout types.LayoutMetadata) int {
-	return types.CountContentPlaceholders(layout)
-}
-
-// paginateTitle adds a page number suffix to a slide title.
-func paginateTitle(title string, page, total int) string {
-	if total <= 1 {
-		return title
-	}
-	return fmt.Sprintf("%s (%d/%d)", title, page, total)
 }

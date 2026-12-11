@@ -470,19 +470,22 @@ func (ctx *singlePassContext) loadTemplateTheme() {
 	ctx.whiteTextSafeHex = computeWhiteTextSafeHex(themeInfo.Colors)
 	ctx.themeFontName = themeInfo.BodyFont
 	ctx.titleFontName = themeInfo.TitleFont
+	var metadata *types.TemplateMetadata
 	if _, ok := ctx.templateIndex[template.MetadataFilePath]; ok {
 		data, err := utils.ReadFileFromZipIndex(ctx.templateIndex, template.MetadataFilePath)
 		if err != nil {
 			slog.Warn("template semantic accents unavailable", "error", err)
 		} else {
-			var metadata types.TemplateMetadata
-			if err := json.Unmarshal(data, &metadata); err != nil {
+			var parsed types.TemplateMetadata
+			if err := json.Unmarshal(data, &parsed); err != nil {
 				slog.Warn("template semantic accents unavailable", "error", err)
 			} else {
-				ctx.semanticAccents = metadata.SemanticAccents
+				metadata = &parsed
+				ctx.semanticAccents = parsed.SemanticAccents
 			}
 		}
 	}
+	ctx.loadLayoutThemes(metadata)
 }
 
 // registerSlideSpec records one slide's content, notes, stencil and the media
@@ -669,69 +672,28 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 		return positions
 	}
 
-	// Find the master for this layout by reading the layout's relationships
-	layoutRelsPath := LayoutRelsPath(layoutID)
-	relsData, err := ctx.readFileWithSyntheticFallback(layoutRelsPath)
-	if err != nil {
-		slog.Debug("footer: layout rels not found, using default positions",
-			slog.String("layout_id", layoutID),
-		)
+	// Anything the layout's master cannot supply falls back to the default
+	// footer positions, cached like a resolved set.
+	useDefault := func(level slog.Level, reason string, attrs ...any) map[string]*transformXML {
+		slog.Log(context.Background(), level, "footer: "+reason+", using default positions", append([]any{slog.String("layout_id", layoutID)}, attrs...)...)
 		positions := resolveFooterPositions(nil, ctx.slideHeight)
 		ctx.footerPositionsByLayout[layoutID] = positions
 		return positions
 	}
 
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(relsData, &rels); err != nil {
-		slog.Debug("footer: layout rels parse error, using default positions",
-			slog.String("layout_id", layoutID),
-		)
-		positions := resolveFooterPositions(nil, ctx.slideHeight)
-		ctx.footerPositionsByLayout[layoutID] = positions
-		return positions
-	}
-
-	// Find the slideMaster relationship
-	var masterPath string
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			basePath := strings.TrimSuffix(PathSlideLayouts, "/")
-			masterPath = template.ResolveRelativePath(basePath, rel.Target)
-			break
-		}
-	}
-
+	masterPath := ctx.masterPathForLayout(layoutID)
 	if masterPath == "" {
-		slog.Debug("footer: no master relationship for layout, using default positions",
-			slog.String("layout_id", layoutID),
-		)
-		positions := resolveFooterPositions(nil, ctx.slideHeight)
-		ctx.footerPositionsByLayout[layoutID] = positions
-		return positions
+		return useDefault(slog.LevelDebug, "no master relationship for layout")
 	}
 
 	masterData, err := utils.ReadFileFromZipIndex(ctx.templateIndex, masterPath)
 	if err != nil {
-		slog.Warn("footer: failed to read slide master, using default positions",
-			slog.String("layout_id", layoutID),
-			slog.String("master_path", masterPath),
-			slog.String("error", err.Error()),
-		)
-		positions := resolveFooterPositions(nil, ctx.slideHeight)
-		ctx.footerPositionsByLayout[layoutID] = positions
-		return positions
+		return useDefault(slog.LevelWarn, "failed to read slide master", slog.String("master_path", masterPath), slog.String("error", err.Error()))
 	}
 
 	masterTransforms, err := template.ParseSlideMasterPositions(masterData)
 	if err != nil {
-		slog.Warn("footer: failed to parse slide master, using default positions",
-			slog.String("layout_id", layoutID),
-			slog.String("master_path", masterPath),
-			slog.String("error", err.Error()),
-		)
-		positions := resolveFooterPositions(nil, ctx.slideHeight)
-		ctx.footerPositionsByLayout[layoutID] = positions
-		return positions
+		return useDefault(slog.LevelWarn, "failed to parse slide master", slog.String("master_path", masterPath), slog.String("error", err.Error()))
 	}
 
 	allPositions := convertMasterTransformsToXML(masterTransforms)

@@ -594,7 +594,7 @@ func (ctx *singlePassContext) processNativeDiagramShapes(slideNum, contentIdx in
 	shape := &slide.CommonSlideData.ShapeTree.Shapes[shapeIdx]
 	bounds := getPlaceholderBounds(shape, nil)
 
-	layout, err := layoutNativeDiagram(spec, bounds, ctx.nativeDiagramEnv(), nativeDiagramSite{
+	layout, err := layoutNativeDiagram(spec, bounds, ctx.nativeDiagramEnv(slideNum), nativeDiagramSite{
 		slideIndex: slideNum - 1,
 		path:       slidepath.ContentIndex(slideNum-1, contentIdx),
 	})
@@ -624,10 +624,13 @@ func (ctx *singlePassContext) processNativeDiagramShapes(slideNum, contentIdx in
 	}
 }
 
-func (ctx *singlePassContext) nativeDiagramEnv() nativeDiagramEnv {
+// nativeDiagramEnv is the environment for native diagram geometry on the
+// numbered slide: that slide's layout theme.
+func (ctx *singlePassContext) nativeDiagramEnv(slideNum int) nativeDiagramEnv {
+	theme := ctx.themeForSlide(slideNum)
 	return nativeDiagramEnv{
-		fontName:        ctx.themeFontName,
-		themeColors:     ctx.themeColors,
+		fontName:        theme.bodyFont,
+		themeColors:     theme.colors,
 		semanticAccents: ctx.semanticAccents,
 	}
 }

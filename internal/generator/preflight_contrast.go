@@ -1,10 +1,11 @@
-// Package generator: preflight predictor for the contrast-autofix
+// preflight_contrast.go is the preflight predictor for the contrast-autofix
 // render-time finding.
 //
 // The renderer's contrast pass (text_contrast.go) auto-replaces low-contrast
 // text and emits contrast_autofixed findings. This preflight detector
 // predicts where a swap would happen using only theme colors and JSON
 // content — no rendering.
+
 package generator
 
 import (

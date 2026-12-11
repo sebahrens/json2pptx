@@ -147,7 +147,7 @@ func (ctx *singlePassContext) chromeTextColorForLayout(layoutID string, slideInd
 			ctx.chromeColorCache[layoutID] = chromeVerdict{}
 			return ""
 		}
-		verdict = chromeTextColor(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeColors, ctx.slideWidth, ctx.slideHeight, slideIndex)
+		verdict = chromeTextColor(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeForLayout(layoutID).colors, ctx.slideWidth, ctx.slideHeight, slideIndex)
 		ctx.chromeColorCache[layoutID] = verdict
 	}
 	switch {

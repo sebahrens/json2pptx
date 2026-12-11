@@ -63,7 +63,7 @@ func expandPatternsForFit(input *PresentationInput, slideWidth, slideHeight int6
 			bounds = patterns.LayoutBounds{X: b.X, Y: b.Y, Width: b.CX, Height: b.CY}
 			zone = geom.Zone
 		}
-		grid, _ := expandSlidePatternGridWithWarningsForDeck(s, i, slideWidth, slideHeight, theme, bounds, zone, patterns.AccentStrategy(input.AccentStrategy), sectionIndices[i])
+		grid, _ := expandSlidePatternGridWithWarningsForDeck(s, i, slideWidth, slideHeight, themeForSlideLayout(theme, input, layoutSets, s.LayoutID), bounds, zone, patterns.AccentStrategy(input.AccentStrategy), sectionIndices[i])
 		if grid == nil {
 			// Invalid pattern values: the pattern validator reports those.
 			continue
@@ -109,7 +109,7 @@ func collectPatternPostExpandFindings(input *PresentationInput, slideWidth, slid
 			bounds = patterns.LayoutBounds{X: b.X, Y: b.Y, Width: b.CX, Height: b.CY}
 			zone = geom.Zone
 		}
-		_, warnings := expandSlidePatternGridWithWarningsForDeck(&probe, i, slideWidth, slideHeight, theme, bounds, zone, patterns.AccentStrategy(input.AccentStrategy), sectionIndices[i])
+		_, warnings := expandSlidePatternGridWithWarningsForDeck(&probe, i, slideWidth, slideHeight, themeForSlideLayout(theme, input, layoutSets, input.Slides[i].LayoutID), bounds, zone, patterns.AccentStrategy(input.AccentStrategy), sectionIndices[i])
 		for _, w := range warnings {
 			if f := patternWarningFinding(i, p, w); f != nil {
 				out = append(out, *f)

@@ -889,6 +889,9 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo
 	if finding, ok := derivedColumnLayoutFinding(slide, i); ok {
 		slideFitFindings = append(slideFitFindings, finding)
 	}
+	// The slide renders in its layout's theme: a layout on a second master
+	// resolves colours and fonts through that master's theme (go-slide-creator-m6wue).
+	diagCtx = diagCtx.forLayout(layouts, slide.LayoutID, metadata)
 	if strings.TrimSpace(slide.Headline) != "" && isBlankCanvasLayout(slide.LayoutID, layouts) {
 		headlineXML, headlineErr := generateCanvasHeadline(slide.Headline, canvasHeadlineBounds(slideWidth, slideHeight), diagCtx)
 		if headlineErr != nil {

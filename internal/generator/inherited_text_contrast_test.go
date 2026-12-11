@@ -94,7 +94,7 @@ func TestInheritedTextContrast_WhiteOnWhite(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
 	override := template.ParseLayoutColorMapOverride(layout)
-	bgHex := extractLayoutBackgroundColor(layout, theme)
+	bgHex := template.ResolveLayoutBackgroundHex(layout, theme)
 	if bgHex != "#FFFFFF" {
 		t.Fatalf("layout background resolved to %q, want #FFFFFF (tx1 through the override)", bgHex)
 	}
@@ -148,7 +148,7 @@ func TestInheritedTextContrast_ReadableIsLeftAlone(t *testing.T) {
 	layout := []byte(`<p:sldLayout><p:cSld><p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill></p:bgPr></p:bg><p:spTree>
 		<p:sp><p:nvSpPr><p:cNvPr id="3" name="Body"/><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:txBody><a:lstStyle/></p:txBody></p:sp>
 	</p:spTree></p:cSld></p:sldLayout>`)
-	bgHex := extractLayoutBackgroundColor(layout, theme)
+	bgHex := template.ResolveLayoutBackgroundHex(layout, theme)
 
 	slide := bodySlide("Readable already")
 	swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), bgHex, theme, 0, nil, nil)

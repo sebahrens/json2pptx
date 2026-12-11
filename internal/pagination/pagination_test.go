@@ -280,9 +280,9 @@ func TestPaginatedTitle(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		got := paginatedTitle(tt.title, tt.page, tt.total)
+		got := PaginatedTitle(tt.title, tt.page, tt.total)
 		if got != tt.want {
-			t.Errorf("paginatedTitle(%q, %d, %d) = %q, want %q",
+			t.Errorf("PaginatedTitle(%q, %d, %d) = %q, want %q",
 				tt.title, tt.page, tt.total, got, tt.want)
 		}
 	}

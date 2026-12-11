@@ -3,6 +3,8 @@ package generator
 import (
 	"regexp"
 	"strconv"
+
+	"github.com/sebahrens/json2pptx/internal/pptx"
 )
 
 // Footer chrome is drawn as plain text boxes at the template's dt / ftr /
@@ -29,7 +31,6 @@ const (
 )
 
 var (
-	regexSpShape     = regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`)
 	regexFooterPH    = regexp.MustCompile(`<p:ph\b[^>]*\btype="(dt|ftr|sldNum)"`)
 	regexLstStyleSz  = regexp.MustCompile(`(?s)<a:lvl1pPr\b[^>]*>.*?<a:defRPr\b[^>]*\bsz="(\d+)"`)
 	regexAnyRunSz    = regexp.MustCompile(`<a:(?:rPr|defRPr)\b[^>]*\bsz="(\d+)"`)
@@ -44,7 +45,7 @@ var (
 // "type:dt" etc. A placeholder that declares none is absent from the map.
 func footerPlaceholderSizes(partXML []byte) map[string]int {
 	sizes := map[string]int{}
-	for _, sp := range regexSpShape.FindAll(partXML, -1) {
+	for _, sp := range pptx.ShapeElementRE.FindAll(partXML, -1) {
 		ph := regexFooterPH.FindSubmatch(sp)
 		if ph == nil {
 			continue
