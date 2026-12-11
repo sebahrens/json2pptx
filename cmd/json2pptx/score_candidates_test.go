@@ -10,11 +10,6 @@ import (
 	_ "github.com/sebahrens/json2pptx/internal/patterns"
 )
 
-func scoreCandidatesMC(t *testing.T) *mcpConfig {
-	t.Helper()
-	return repairMC(t)
-}
-
 // minimalScoreDeck returns a deck with `count` simple title slides at layout
 // slideLayout1 so the rhythm fingerprint is "title" for each.
 func minimalScoreDeck(count int) map[string]any {
@@ -39,7 +34,7 @@ func minimalScoreDeck(count int) map[string]any {
 }
 
 func TestScoreCandidates_RanksByScore(t *testing.T) {
-	mc := scoreCandidatesMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalScoreDeck(3)
 
@@ -122,7 +117,7 @@ func TestScoreCandidates_RanksByScore(t *testing.T) {
 }
 
 func TestScoreCandidatesRejectsInvalidPatternBeforeRanking(t *testing.T) {
-	mc := scoreCandidatesMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := minimalScoreDeck(1)
 	candidates := []any{
 		map[string]any{
@@ -192,7 +187,7 @@ func TestScoreCandidatesRejectsInvalidPatternBeforeRanking(t *testing.T) {
 }
 
 func TestScoreCandidates_ParseError(t *testing.T) {
-	mc := scoreCandidatesMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalScoreDeck(2)
 
@@ -250,7 +245,7 @@ func TestScoreCandidates_ParseError(t *testing.T) {
 }
 
 func TestScoreCandidates_InvalidSlideIndex(t *testing.T) {
-	mc := scoreCandidatesMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalScoreDeck(2)
 
@@ -268,7 +263,7 @@ func TestScoreCandidates_InvalidSlideIndex(t *testing.T) {
 }
 
 func TestScoreCandidates_EmptyCandidates(t *testing.T) {
-	mc := scoreCandidatesMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalScoreDeck(1)
 
