@@ -125,10 +125,7 @@ func TestKPILongValuesKeepTheValueAboveItsCaption(t *testing.T) {
 		pat, _ := Default().Get("kpi-6up")
 		ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 797 * 12700, Height: 349 * 12700}}
 		ctx.Theme.BodyFont = "Calibri"
-		grid, err := pat.Expand(ctx, &cells, &KPIOverrides{BigSize: 44, SmallSize: 16}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, pat, ctx, &cells, &KPIOverrides{BigSize: 44, SmallSize: 16})
 		var text kpiTextObj
 		if err := json.Unmarshal(grid.Rows[0].Cells[0].Shape.Text, &text); err != nil {
 			t.Fatal(err)
