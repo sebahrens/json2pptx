@@ -103,7 +103,7 @@ func TestRepairSlideSecondTablePathAndMetadataSurviveToolResponse(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := repairMC(t).handleRepairSlide(context.Background(), makeRequest(map[string]any{"presentation": mustParseJSON(string(data)), "slide_index": float64(0), "fixes": []any{map[string]any{"kind": "split_at_row", "params": map[string]any{"path": "/slides/0/content/2", "row": float64(2)}}}}))
+	result, err := newTestMC(t, withLoopSessions()).handleRepairSlide(context.Background(), makeRequest(map[string]any{"presentation": mustParseJSON(string(data)), "slide_index": float64(0), "fixes": []any{map[string]any{"kind": "split_at_row", "params": map[string]any{"path": "/slides/0/content/2", "row": float64(2)}}}}))
 	if err != nil || result.IsError {
 		t.Fatalf("repair tool failed: %v %v", err, result)
 	}
