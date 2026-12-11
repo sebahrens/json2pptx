@@ -21,7 +21,6 @@ import (
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/api"
-	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -532,18 +531,10 @@ func (mc *mcpConfig) runAutoRepairLoop(
 	// lives until the loop returns; the authored URLs are restored before the
 	// final deck is marshaled into final_presentation and the resume
 	// checkpoint, which outlive the cache (go-slide-creator-b7qqg.9).
-	urls, urlErr := mc.materializeURLs(input.Slides)
+	urls, assetErr := mc.prepareDeckAssets(input.Slides, baseDir, nil)
 	defer urls.Cleanup()
-	if urlErr != nil {
-		return nil, api.MCPSimpleError("URL_RESOLVER_INIT", fmt.Sprintf("resource resolver: %v", urlErr))
-	}
-	if len(urls.Findings) > 0 {
-		return nil, api.MCPDiagnosticsError(urls.Findings)
-	}
-	if assetFindings := resolveLocalAssetPaths(input.Slides, baseDir, imageAllowList(mc.cfg.Images.AllowedBasePaths, urls.CacheDir)...); len(assetFindings) > 0 {
-		if assetErrors := diagnostics.FilterBySeverity(assetFindings, diagnostics.SeverityError); len(assetErrors) > 0 {
-			return nil, api.MCPDiagnosticsError(assetErrors)
-		}
+	if assetErr != nil {
+		return nil, assetErr
 	}
 
 	// Resolve template once — reused on every pass.
@@ -553,14 +544,11 @@ func (mc *mcpConfig) runAutoRepairLoop(
 	}
 	defer templateCleanup()
 
-	cachedAnalysis, err := getOrAnalyzeTemplate(templatePath, mc.cache)
-	if err != nil {
-		return nil, mcpErrorWithNext("TEMPLATE_ERROR", fmt.Sprintf("template analysis failed: %v", err), nextCallListTemplates())
+	analysisPtr, tplErrResult := mc.analyzedTemplate(templatePath, input)
+	if tplErrResult != nil {
+		return nil, tplErrResult
 	}
-	analysis := *cachedAnalysis
-	if input.ThemeOverride != nil {
-		analysis.Theme, _ = analysis.Theme.ApplyOverride(input.ThemeOverride.ToThemeOverride())
-	}
+	analysis := *analysisPtr
 	layouts, slideWidth, slideHeight := analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight
 	var syntheticFiles map[string][]byte
 	if analysis.Synthesis != nil {

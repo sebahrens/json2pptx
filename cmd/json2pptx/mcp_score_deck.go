@@ -67,6 +67,47 @@ Use it with a DeckSpec deck_id, or a raw deck / deck_id, for structured feedback
 // recovery tool (get_input_schema, list_templates) without inferring it.
 // scoreDeckModeError rejects unimplemented modes rather than silently
 // downgrading; nil means the mode is supported.
+// prepareDeckAssets is the asset preamble shared by score_deck and auto_repair:
+// materialize URL references through the SSRF-safe resolver, then resolve
+// relative local asset paths against baseDir, short-circuiting on
+// error-severity findings. The caller defers urls.Cleanup() (always non-nil)
+// whatever the outcome. urlRetry, when set, is the next_tool_call hint on a
+// resolver init failure.
+func (mc *mcpConfig) prepareDeckAssets(slides []SlideInput, baseDir string, urlRetry *patterns.ToolCallSuggestion) (*urlMaterialization, *mcp.CallToolResult) {
+	urls, urlErr := mc.materializeURLs(slides)
+	if urlErr != nil {
+		msg := fmt.Sprintf("resource resolver: %v", urlErr)
+		if urlRetry != nil {
+			return urls, mcpErrorWithNext("URL_RESOLVER_INIT", msg, urlRetry)
+		}
+		return urls, api.MCPSimpleError("URL_RESOLVER_INIT", msg)
+	}
+	if len(urls.Findings) > 0 {
+		return urls, api.MCPDiagnosticsError(urls.Findings)
+	}
+	if assetFindings := resolveLocalAssetPaths(slides, baseDir, imageAllowList(mc.cfg.Images.AllowedBasePaths, urls.CacheDir)...); len(assetFindings) > 0 {
+		if assetErrors := diagnostics.FilterBySeverity(assetFindings, diagnostics.SeverityError); len(assetErrors) > 0 {
+			return urls, api.MCPDiagnosticsError(assetErrors)
+		}
+	}
+	return urls, nil
+}
+
+// analyzedTemplate analyzes the template at path (through the shared cache)
+// and returns a private copy with the deck's theme_override applied, or a
+// TEMPLATE_ERROR result pointing at list_templates.
+func (mc *mcpConfig) analyzedTemplate(path string, input *PresentationInput) (*types.TemplateAnalysis, *mcp.CallToolResult) {
+	cached, err := getOrAnalyzeTemplate(path, mc.cache)
+	if err != nil {
+		return nil, mcpErrorWithNext("TEMPLATE_ERROR", fmt.Sprintf("template analysis failed: %v", err), nextCallListTemplates())
+	}
+	analysis := *cached
+	if input.ThemeOverride != nil {
+		analysis.Theme, _ = analysis.Theme.ApplyOverride(input.ThemeOverride.ToThemeOverride())
+	}
+	return &analysis, nil
+}
+
 func scoreDeckModeError(mode string) *mcp.CallToolResult {
 	switch mode {
 	case "deterministic":
@@ -259,19 +300,10 @@ func (mc *mcpConfig) collectScoreDeckEvidence(ctx context.Context, request mcp.C
 	// never a silently empty frame scored 100 (go-slide-creator-b7qqg.10).
 	// Scoring never stores the deck, so the cache only has to outlive the
 	// render pass below.
-	urls, urlErr := mc.materializeURLs(input.Slides)
+	urls, assetErr := mc.prepareDeckAssets(input.Slides, baseDir, nextCallRetry("score_deck", "presentation"))
 	defer urls.Cleanup()
-	if urlErr != nil {
-		return nil, mcpErrorWithNext("URL_RESOLVER_INIT", fmt.Sprintf("resource resolver: %v", urlErr), nextCallRetry("score_deck", "presentation"))
-	}
-	if len(urls.Findings) > 0 {
-		return nil, api.MCPDiagnosticsError(urls.Findings)
-	}
-	mediaAllowList := imageAllowList(mc.cfg.Images.AllowedBasePaths, urls.CacheDir)
-	if assetFindings := resolveLocalAssetPaths(input.Slides, baseDir, mediaAllowList...); len(assetFindings) > 0 {
-		if assetErrors := diagnostics.FilterBySeverity(assetFindings, diagnostics.SeverityError); len(assetErrors) > 0 {
-			return nil, api.MCPDiagnosticsError(assetErrors)
-		}
+	if assetErr != nil {
+		return nil, assetErr
 	}
 
 	// Optional slide_indices: when provided, only those slides are rendered +
@@ -288,14 +320,11 @@ func (mc *mcpConfig) collectScoreDeckEvidence(ctx context.Context, request mcp.C
 	}
 	defer templateCleanup()
 
-	cachedAnalysis, err := getOrAnalyzeTemplate(templatePath, mc.cache)
-	if err != nil {
-		return nil, mcpErrorWithNext("TEMPLATE_ERROR", fmt.Sprintf("template analysis failed: %v", err), nextCallListTemplates())
+	analysisPtr, tplErrResult := mc.analyzedTemplate(templatePath, &input)
+	if tplErrResult != nil {
+		return nil, tplErrResult
 	}
-	analysis := *cachedAnalysis
-	if input.ThemeOverride != nil {
-		analysis.Theme, _ = analysis.Theme.ApplyOverride(input.ThemeOverride.ToThemeOverride())
-	}
+	analysis := *analysisPtr
 	layouts, slideWidth, slideHeight := analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight
 	synthesisFindings := template.AnalysisFindings(&analysis)
 	var syntheticFiles map[string][]byte
