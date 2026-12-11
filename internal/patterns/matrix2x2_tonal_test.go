@@ -33,10 +33,7 @@ func tonalMatrixQuadrants(t *testing.T, grid *jsonschema.ShapeGridInput) [4]*jso
 func TestMatrix2x2TonalDefault(t *testing.T) {
 	p := &matrix2x2{}
 	ctx := testThemeCtx()
-	grid, err := p.Expand(ctx, openMatrixValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, openMatrixValues(), nil)
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 7 {
 		t.Fatalf("columns = %s, want [y bar, gap, x low, left, gutter, right, x high]", grid.Columns)
@@ -109,10 +106,7 @@ func TestMatrix2x2TonalHighlight(t *testing.T) {
 	p := &matrix2x2{}
 	v := openMatrixValues()
 	v.BottomLeft.Highlight = true
-	grid, err := p.Expand(testThemeCtx(), v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), v, nil)
 	for i, q := range tonalMatrixQuadrants(t, grid) {
 		if solid := string(q.Shape.Fill) == `"accent1"`; solid != (i == 2) {
 			t.Errorf("quadrant %d fill = %s", i, q.Shape.Fill)
