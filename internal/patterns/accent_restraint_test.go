@@ -19,22 +19,6 @@ func restraintCtx() ExpandContext {
 	return ctx
 }
 
-func expandFor(t *testing.T, name string, ctx ExpandContext, values, overrides any) *jsonschema.ShapeGridInput {
-	t.Helper()
-	p, ok := Default().Get(name)
-	if !ok {
-		t.Fatalf("%s not registered", name)
-	}
-	if err := p.Validate(values, overrides, nil); err != nil {
-		t.Fatalf("%s: validate: %v", name, err)
-	}
-	grid, err := p.Expand(ctx, values, overrides, nil)
-	if err != nil {
-		t.Fatalf("%s: expand: %v", name, err)
-	}
-	return grid
-}
-
 // solidAccentCells counts shape cells (nested grids included) filled with an
 // unmodified accent slot.
 func solidAccentCells(grid *jsonschema.ShapeGridInput) int {
