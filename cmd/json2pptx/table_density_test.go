@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"path/filepath"
 	"testing"
-
-	"github.com/mark3labs/mcp-go/mcp"
 )
 
 func TestTableDensityGuide_NoArgs(t *testing.T) {
@@ -20,7 +18,7 @@ func TestTableDensityGuide_NoArgs(t *testing.T) {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
 
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp densityGuideResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -59,7 +57,7 @@ func TestTableDensityGuide_WithTemplate(t *testing.T) {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
 
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp densityGuideResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -109,7 +107,7 @@ func TestTableDensityGuide_EmbeddedTemplate(t *testing.T) {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
 
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp densityGuideResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
