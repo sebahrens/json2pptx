@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-
-	mcpgo "github.com/mark3labs/mcp-go/mcp"
 )
 
 // go-slide-creator-5pta. get_started's first step is get_capabilities, and
@@ -27,7 +25,7 @@ func capabilitiesFor(t *testing.T, args map[string]any) (capabilitiesResponse, i
 	if res.IsError {
 		t.Fatalf("unexpected tool error: %+v", res.Content)
 	}
-	text := res.Content[0].(mcpgo.TextContent).Text
+	text := firstText(res)
 	var resp capabilitiesResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -144,7 +142,7 @@ func TestGetCapabilitiesRejectsUnknownSection(t *testing.T) {
 	if !res.IsError {
 		t.Fatal("an unknown section was accepted")
 	}
-	b, _ := json.Marshal(res.StructuredContent)
+	b := structuredBytes(t, res)
 	if !strings.Contains(string(b), "nope") {
 		t.Errorf("the error does not name the offending value: %s", b)
 	}
