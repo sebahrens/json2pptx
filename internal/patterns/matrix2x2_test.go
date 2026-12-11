@@ -554,10 +554,7 @@ func TestMatrix2x2_AxisEndLabels(t *testing.T) {
 		t.Error("raw pattern accepted an axis end that would shrink below readable size")
 	}
 	vals.YHigh = "Major"
-	grid, err := p.Expand(ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"})
 	x := grid.Rows[0].Cells[1].Grid.Rows[0].Cells
 	center := x[1].Grid.Rows[0].Cells
 	if len(center) != 2 || !strings.Contains(string(center[0].Shape.Text), `"Effort"`) || center[1].Shape.Geometry != "rightArrow" || len(center[1].Shape.Text) != 0 {
