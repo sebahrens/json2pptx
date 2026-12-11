@@ -104,8 +104,8 @@ func TestImageTextSplit_PlaceholderExpand(t *testing.T) {
 		t.Fatalf("text column should nest text + metrics rows: %+v", txt)
 	}
 	body := cellText(t, txt.Grid.Rows[0].Cells[0].Shape.Text).Paragraphs
-	if body[0].Content != "CASE STUDY" || !body[0].Bold {
-		t.Errorf("eyebrow should be bold uppercase, got %+v", body[0])
+	if body[0].Content != "Case study" || !body[0].Bold {
+		t.Errorf("eyebrow should be bold, authored case, got %+v", body[0])
 	}
 	for _, para := range body {
 		if para.Size < 12 {

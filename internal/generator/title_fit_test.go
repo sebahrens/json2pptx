@@ -190,8 +190,8 @@ func TestParseMasterTitleStyle_ModernTemplate(t *testing.T) {
 		t.Skip("modern-template not found")
 	}
 	st := template.ParseMasterTitleStyle([]byte(readZipFileString(t, tpl, "ppt/slideMasters/slideMaster1.xml")))
-	if st.SizeHPt != 4500 || !st.CapsAll || st.LineSpacingPct != 80 {
-		t.Errorf("modern-template title style = %+v, want 45pt all-caps 80%% line spacing", st)
+	if st.SizeHPt != 4500 || st.CapsAll || st.LineSpacingPct != 80 {
+		t.Errorf("modern-template title style = %+v, want 45pt, caps not measured (authored case), 80%% line spacing", st)
 	}
 	if st.Typeface != "+mj-lt" {
 		t.Errorf("typeface = %q, want +mj-lt", st.Typeface)

@@ -24,7 +24,7 @@ func TestApplyChromeTrackerRunningSection(t *testing.T) {
 		{ID: "closing", CanonicalType: types.CanonicalLayoutClosing},
 	}
 	eyebrowed := trackerTitled("content", "content", "Authored eyebrow")
-	eyebrowed.Eyebrow = "CASE STUDY"
+	eyebrowed.Eyebrow = "Case study"
 	structured := trackerTitled("content", "content", "From structure")
 	structured.SectionTitle = "Structured section"
 	agenda := trackerTitled("content", "content", "Agenda")

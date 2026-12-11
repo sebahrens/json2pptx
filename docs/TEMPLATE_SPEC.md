@@ -156,6 +156,7 @@ never tagged `content`, even if its tagline body is large enough to hold text.
 ### Title Text
 - Default font size for title placeholders: **28–44pt** (2,800–4,400 hundredths of a point)
 - No strict enforcement — varies by layout role.
+- Capitalisation: the engine renders authored text in the case it was written. A `cap="all"` or `cap="small"` in a master or layout title style is neutralised at fill time (runs carry `cap="none"`) and the title is measured in that case, so templates need not avoid it, but it has no effect on generated slides.
 
 ### Fonts
 - Templates should embed or reference fonts available on the target rendering system

@@ -19,7 +19,7 @@ func (ctx *singlePassContext) placeTitleEyebrow(slide *slideXML, eyebrow, layout
 	return ctx.placeTitleBand(slide, eyebrow, layoutID, fontSize, eyebrowParagraph(eyebrow, fontSize, "l"), "Eyebrow", true)
 }
 
-// Section tracker typography (go-slide-creator-r3gsw): 9pt caps with +8%
+// Section tracker typography (go-slide-creator-r3gsw): 9pt with +8%
 // letter-spacing in accent1, set 6pt above the title.
 const (
 	trackerFontSizeHPt = 900
@@ -45,7 +45,7 @@ func trackerParagraph(section string, alignment string) paragraphXML {
 			RunProperties: &runPropertiesXML{
 				Lang:     "en-US",
 				FontSize: fmt.Sprintf("%d", trackerFontSizeHPt),
-				Caps:     "all",
+				Caps:     "none",
 				Spacing:  fmt.Sprintf("%d", trackerSpacingHPt),
 				Inner:    `<a:solidFill><a:schemeClr val="accent1"/></a:solidFill><a:latin typeface="+mn-lt"/>`,
 			},
@@ -160,7 +160,7 @@ func eyebrowParagraph(eyebrow string, fontSize int, alignment string) paragraphX
 				Lang:     "en-US",
 				FontSize: fmt.Sprintf("%d", fontSize),
 				Bold:     "1",
-				Caps:     "all",
+				Caps:     "none",
 				Inner:    `<a:solidFill><a:schemeClr val="accent1"/></a:solidFill><a:latin typeface="+mn-lt"/>`,
 			},
 		}},

@@ -88,7 +88,7 @@ func TestTitleEyebrowAcrossTemplateCorpus(t *testing.T) {
 			}
 			output := filepath.Join(t.TempDir(), "eyebrow.pptx")
 			slides := []SlideSpec{
-				{LayoutID: layoutID, Eyebrow: "STRATEGY", Content: []ContentItem{
+				{LayoutID: layoutID, Eyebrow: "Strategy", Content: []ContentItem{
 					{PlaceholderID: "title", Type: ContentTitleSlideTitle, Value: "A clear decision"},
 					{PlaceholderID: "subtitle", Type: ContentTitleSlideTitle, Value: "Supporting context"},
 				}},
@@ -139,7 +139,7 @@ func TestTitleEyebrowAcrossTemplateCorpus(t *testing.T) {
 				if strings.Contains(string(data), "ONLY EYEBROW") {
 					eyebrowOnlyFound = true
 				}
-				if !strings.Contains(string(data), "STRATEGY") {
+				if !strings.Contains(string(data), "Strategy") {
 					continue
 				}
 				if err := xml.Unmarshal(data, &slide); err != nil {
@@ -167,7 +167,7 @@ func TestTitleEyebrowAcrossTemplateCorpus(t *testing.T) {
 				for _, p := range shape.Paragraphs {
 					for _, run := range p.Runs {
 						switch run.Text {
-						case "STRATEGY":
+						case "Strategy":
 							ebShape = shape
 						case "A clear decision":
 							titleShape = shape
@@ -191,8 +191,8 @@ func TestTitleEyebrowAcrossTemplateCorpus(t *testing.T) {
 			if got := eb.Runs[0].Properties.FontSize; got < 1200 || got > 1800 {
 				t.Errorf("eyebrow size = %d, want 12–18pt", got)
 			}
-			if eb.Runs[0].Properties.Caps != "all" {
-				t.Errorf("eyebrow cap style = %q, want all", eb.Runs[0].Properties.Caps)
+			if eb.Runs[0].Properties.Caps != "none" {
+				t.Errorf("eyebrow cap style = %q, want none (authored case)", eb.Runs[0].Properties.Caps)
 			}
 			if eb.Runs[0].Properties.Fill.Scheme.Value == "" && eb.Runs[0].Properties.Fill.RGB.Value == "" {
 				t.Error("eyebrow has no independent text color")
