@@ -348,28 +348,12 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 
 		cells := []*jsonschema.GridCellInput{numberCell, titleCell}
 
-		switch {
-		case !withImages:
+		if withImages {
+			cells = append(cells, agendaImageSlot(item, imageLabelSize))
+		} else {
 			// No row has a label, so there is no image column at all: span the
 			// title across columns 1+2.
 			titleCell.ColSpan = 2
-		default:
-			// The column exists, so every row gets a placeholder — a captioned
-			// one where there is a label, an empty one where there is not. A row
-			// that simply skipped its box punched a hole in the column and made
-			// the whole grid read as ragged (go-slide-creator-jodu).
-			// The slot is a dashed outline over a faint tint, the placeholder
-			// vocabulary of image-text-split: a solid grey slab read as a
-			// designed tile, four to a slide (go-slide-creator-ja6oy).
-			imageShape := &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     fillTone{Color: "lt2", Alpha: agendaWithImagesSlotTintAlpha}.fillJSON(),
-				Line:     json.RawMessage(agendaWithImagesSlotLine),
-			}
-			if label := strings.TrimSpace(item.ImageLabel); label != "" {
-				imageShape.Text = labelText(item.ImageLabel, imageLabelSize, false, "dk2", "ctr")
-			}
-			cells = append(cells, &jsonschema.GridCellInput{Shape: imageShape})
 		}
 
 		rows = append(rows, jsonschema.GridRowInput{
@@ -383,16 +367,7 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 		// run under the placeholders it doubled their edges
 		// (go-slide-creator-ja6oy).
 		if i < len(v.Items)-1 {
-			rule := &jsonschema.GridCellInput{
-				ColSpan: 3,
-				Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: noLine},
-			}
-			cells := []*jsonschema.GridCellInput{rule}
-			if withImages {
-				rule.ColSpan = 2
-				cells = append(cells, &jsonschema.GridCellInput{})
-			}
-			rows = append(rows, jsonschema.GridRowInput{MinHeight: agendaRulePt, MaxHeight: agendaRulePt, Cells: cells})
+			rows = append(rows, agendaRuleRow(ruleFill, withImages))
 		}
 	}
 
@@ -411,6 +386,41 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 	}
 
 	return grid, nil
+}
+
+// agendaImageSlot is the image placeholder of a row. The column exists, so
+// every row gets one — a captioned one where there is a label, an empty one
+// where there is not. A row that simply skipped its box punched a hole in the
+// column and made the whole grid read as ragged (go-slide-creator-jodu). The
+// slot is a dashed outline over a faint tint, the placeholder vocabulary of
+// image-text-split: a solid grey slab read as a designed tile, four to a slide
+// (go-slide-creator-ja6oy).
+func agendaImageSlot(item AgendaWithImagesItem, imageLabelSize float64) *jsonschema.GridCellInput {
+	imageShape := &jsonschema.ShapeSpecInput{
+		Geometry: "rect",
+		Fill:     fillTone{Color: "lt2", Alpha: agendaWithImagesSlotTintAlpha}.fillJSON(),
+		Line:     json.RawMessage(agendaWithImagesSlotLine),
+	}
+	if label := strings.TrimSpace(item.ImageLabel); label != "" {
+		imageShape.Text = labelText(item.ImageLabel, imageLabelSize, false, "dk2", "ctr")
+	}
+	return &jsonschema.GridCellInput{Shape: imageShape}
+}
+
+// agendaRuleRow is the hairline rule between two rows. It stops at the text
+// column: run under the placeholders it doubled their edges
+// (go-slide-creator-ja6oy).
+func agendaRuleRow(ruleFill json.RawMessage, withImages bool) jsonschema.GridRowInput {
+	rule := &jsonschema.GridCellInput{
+		ColSpan: 3,
+		Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: noLine},
+	}
+	cells := []*jsonschema.GridCellInput{rule}
+	if withImages {
+		rule.ColSpan = 2
+		cells = append(cells, &jsonschema.GridCellInput{})
+	}
+	return jsonschema.GridRowInput{MinHeight: agendaRulePt, MaxHeight: agendaRulePt, Cells: cells}
 }
 
 // ---------------------------------------------------------------------------
