@@ -23,6 +23,9 @@ type Sheet struct {
 	PreviewFailed map[string]string
 	// Note is shown at the top, e.g. that no renderer was available.
 	Note string
+	// Pages are the PNG contact-sheet pages (see RenderPages), relative to the
+	// sheet; the HTML and Markdown index link them.
+	Pages []string
 }
 
 type sheetGroup struct {
@@ -227,6 +230,13 @@ func (s Sheet) HTML() string {
 		fmt.Fprintf(&b, "<p class=\"note\">Drift since the last run: %d added, %d removed, %d changed.</p>\n",
 			len(s.Draft.Drift.Added), len(s.Draft.Drift.Removed), len(s.Draft.Drift.Changed))
 	}
+	if len(s.Pages) > 0 {
+		b.WriteString("<p>PNG pages:")
+		for _, p := range s.Pages {
+			fmt.Fprintf(&b, " <a href=\"%s\">%s</a>", html.EscapeString(p), html.EscapeString(p))
+		}
+		b.WriteString("</p>\n")
+	}
 	for _, g := range s.groups() {
 		fmt.Fprintf(&b, "<h2>%s (%d)</h2>\n<div class=\"grid\">\n", html.EscapeString(g.title), len(g.ids))
 		for _, id := range g.ids {
@@ -260,6 +270,13 @@ func (s Sheet) Markdown() string {
 		name, s.Draft.LayoutCount, len(s.Draft.Review), len(s.Draft.Unclassified))
 	if s.Note != "" {
 		fmt.Fprintf(&b, "> %s\n\n", s.Note)
+	}
+	if len(s.Pages) > 0 {
+		b.WriteString("## Contact sheet pages\n\n")
+		for _, p := range s.Pages {
+			fmt.Fprintf(&b, "- [%s](%s)\n", p, p)
+		}
+		b.WriteString("\n")
 	}
 	if !s.Draft.Drift.Empty() {
 		b.WriteString("## Drift since the last run\n\n")
