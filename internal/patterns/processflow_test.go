@@ -93,10 +93,7 @@ func TestProcessFlow_ExpandBasic(t *testing.T) {
 		},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, nil)
 	if len(grid.Rows) != 1 {
 		t.Errorf("expected 1 row, got %d", len(grid.Rows))
 	}
@@ -113,10 +110,7 @@ func TestProcessFlow_ExpandBasic(t *testing.T) {
 			t.Errorf("cell %d geometry = %q, want %q", i, got, want)
 		}
 	}
-	flowchart, err := p.Expand(ExpandContext{}, vals, &ProcessFlowOverrides{Style: processFlowStyleTinted}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	flowchart := mustExpand(t, p, ExpandContext{}, vals, &ProcessFlowOverrides{Style: processFlowStyleTinted})
 	if flowchart.Rows[0].Connector == nil {
 		t.Error("expected connector on the flowchart row")
 	}
@@ -146,10 +140,7 @@ func TestProcessFlow_ExpandChevronAndArrowTypes(t *testing.T) {
 		t.Fatalf("Validate: %v", err)
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, nil)
 	if len(grid.Rows[0].Cells) != 3 {
 		t.Fatalf("expected 3 cells, got %d", len(grid.Rows[0].Cells))
 	}
