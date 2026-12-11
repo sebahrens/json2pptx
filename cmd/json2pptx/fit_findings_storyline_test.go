@@ -10,7 +10,6 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/semantic"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
 
@@ -290,7 +289,7 @@ func TestDeckSpecMetaSourceCompilesToDeckDefault(t *testing.T) {
 // summary, a "Thank you" closer) fails score_deck's gate on storyline reasons,
 // and the review's QBR DeckSpec draws none of them.
 func TestStorylineGateCalibration(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withCacheTTL(0))
 	score := func(name string) *deterministic.DeckScore {
 		t.Helper()
 		data, err := os.ReadFile(filepath.Join("testdata", "storyline", name))
