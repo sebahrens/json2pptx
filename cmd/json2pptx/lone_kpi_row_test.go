@@ -44,11 +44,11 @@ func slideBand(t *testing.T, tpl string, slide SlideInput) (span, below float64)
 	if result == nil {
 		t.Fatalf("%s: grid did not resolve", tpl)
 	}
-	acc := &geomAccumulator{m: newGeomMeasurer(&a.Theme), slideArea: a.SlideWidth * a.SlideHeight, slideWidth: a.SlideWidth, slideHeight: a.SlideHeight}
-	acc.walk(grid, result, "/slides/0/pattern", 0)
+	acc := &geomAccumulator{M: newGeomMeasurer(&a.Theme), SlideArea: a.SlideWidth * a.SlideHeight, SlideWidth: a.SlideWidth, SlideHeight: a.SlideHeight}
+	acc.Walk(grid, result, "/slides/0/pattern", 0)
 	safe := contentRelativeBoundsBase(geom.OverrideBounds, geom.Zone, a.SlideWidth, a.SlideHeight)
 	first, last := safe.Y+safe.CY, safe.Y
-	for _, r := range acc.ink {
+	for _, r := range acc.Ink {
 		if r = intersectRect(r, safe); r.CY > 0 {
 			first, last = min(first, r.Y), max(last, r.Y+r.CY)
 		}

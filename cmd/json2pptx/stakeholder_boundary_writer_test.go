@@ -102,11 +102,11 @@ func TestStakeholderPaddingRetainsExhibitCoverage(t *testing.T) {
 			measured := 0
 			collectGeometry(&deck, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme, func(u slideUsage) {
 				measured++
-				if u.frac < u.threshold+exemplarUnderusedMargin {
-					t.Errorf("coverage %.1f%% below unchanged %.1f%% threshold+margin", u.frac*100, (u.threshold+exemplarUnderusedMargin)*100)
+				if u.Frac < u.Threshold+exemplarUnderusedMargin {
+					t.Errorf("coverage %.1f%% below unchanged %.1f%% threshold+margin", u.Frac*100, (u.Threshold+exemplarUnderusedMargin)*100)
 				}
-				if u.lowerBand > slideLowerBandMaxFrac-exemplarLowerBandMargin {
-					t.Errorf("empty lowerband %.1f%%", u.lowerBand*100)
+				if u.LowerBand > slideLowerBandMaxFrac-exemplarLowerBandMargin {
+					t.Errorf("empty lowerband %.1f%%", u.LowerBand*100)
 				}
 			})
 			if measured != 1 {

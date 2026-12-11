@@ -719,9 +719,9 @@ func TestUnderfillExemptRole(t *testing.T) {
 // slide reads fine.
 func TestAggregateUnderfilledFinding_EscalatesOnlyWhenSlideIsEmpty(t *testing.T) {
 	// A cell holding 20 of 200 possible characters: 10% fill.
-	veryEmpty := underfilledCell{path: "/slides/0/shape_grid/rows/0/cells/0/shape/text", chars: 20, maxChars: 200, densityPct: 10}
+	veryEmpty := underfilledCell{Path: "/slides/0/shape_grid/rows/0/cells/0/shape/text", Chars: 20, MaxChars: 200, DensityPct: 10}
 	// A cell holding 110 of 200: sparse by the 60% cell rule, but substantial.
-	airy := underfilledCell{path: "/slides/0/shape_grid/rows/0/cells/1/shape/text", chars: 110, maxChars: 200, densityPct: 55}
+	airy := underfilledCell{Path: "/slides/0/shape_grid/rows/0/cells/1/shape/text", Chars: 110, MaxChars: 200, DensityPct: 55}
 
 	t.Run("a nearly empty grid escalates", func(t *testing.T) {
 		f := aggregateUnderfilledFinding(0, []underfilledCell{veryEmpty, veryEmpty, veryEmpty}, 3, 60, 600)

@@ -563,42 +563,6 @@ func stringParam(params map[string]any, key string, defaultVal string) string {
 	return defaultVal
 }
 
-// valueMatch is one pattern-values string that matches a cell's text.
-type valueMatch struct {
-	path  string // dotted/indexed path within pattern.values
-	value string
-}
-
-// findValueStrings returns every string in a pattern-values tree equal to want
-// (after trimming), with its path.
-func findValueStrings(v any, path, want string) []valueMatch {
-	var out []valueMatch
-	switch t := v.(type) {
-	case string:
-		if strings.TrimSpace(t) == want {
-			out = append(out, valueMatch{path: path, value: t})
-		}
-	case map[string]any:
-		keys := make([]string, 0, len(t))
-		for k := range t {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
-		for _, k := range keys {
-			next := k
-			if path != "" {
-				next = path + "." + k
-			}
-			out = append(out, findValueStrings(t[k], next, want)...)
-		}
-	case []any:
-		for i, e := range t {
-			out = append(out, findValueStrings(e, fmt.Sprintf("%s[%d]", path, i), want)...)
-		}
-	}
-	return out
-}
-
 // setValueAtPath writes a string at a path produced by findValueStrings.
 func setValueAtPath(root any, path string, value string) bool {
 	segs := splitValuePath(path)

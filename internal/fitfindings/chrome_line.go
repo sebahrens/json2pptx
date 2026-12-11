@@ -12,9 +12,9 @@ import (
 // CollectChromeLineFindings predicts CHROME_TRUNCATED: the left footer line
 // (chrome fields, footer.left_text, section crumb) measured against the footer
 // slot of every slide that carries it, with the same fitter generation runs
-// (go-slide-creator-m2tlt). The footer line used to lose its tail to an
-// ellipsis on a narrow slot — a client name cut on every slide — while
-// validation and the score both called the deck clean.
+// (go-slide-creator-m2tlt). A footer line that loses its tail to an ellipsis
+// on a narrow slot (a client name cut on every slide) must not leave
+// validation and the score calling the deck clean.
 //
 // Returns one deck-level finding per distinct shortfall (usually one: the
 // content slides share a footer slot); nil without layouts or a footer.

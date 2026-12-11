@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -20,7 +20,7 @@ import (
 // cell, and handed to the failing paragraph's field it asked an author to
 // rewrite "PILOT DESIGN" in at most 532 characters — no edit at all.
 //
-// fieldRepairBudget instead finds the field whose shortening actually clears
+// FieldRepairBudget instead finds the field whose shortening actually clears
 // the finding: it cuts each candidate paragraph (longest first) in the
 // authored slide, re-runs this check on that slide — re-expanding its
 // pattern, since a content-sized pattern re-lays itself out around shorter
@@ -32,26 +32,26 @@ import (
 // layout — not a character budget on one field.
 
 // fieldRepairMinKeep is the share of a field a single-field cut may keep at
-// the least; a deeper cut is no longer "shorten this field".
+// the least; a deeper cut is not "shorten this field".
 const fieldRepairMinKeep = 0.5
 
 // fieldRepairMaxCandidates bounds how many of a cell's paragraphs are tried.
 const fieldRepairMaxCandidates = 3
 
-// fieldRepairScope is the deck a finding was measured in.
-type fieldRepairScope struct {
-	authored                *PresentationInput
-	slideIdx                int
+// FieldRepairScope is the deck a finding was measured in.
+type FieldRepairScope struct {
+	Authored                *PresentationInput
+	SlideIdx                int
 	layouts                 []types.LayoutMetadata
 	slideWidth, slideHeight int64
 	theme                   *types.ThemeInfo
 }
 
-// fieldRepairBudget annotates a predicted (autofit-shrink) readability fix
+// FieldRepairBudget annotates a predicted (autofit-shrink) readability fix
 // with the field to shorten and its own budget, or marks the repair as
 // composition-level when no single field can clear the finding.
-func fieldRepairBudget(f *patterns.FitFinding, scope fieldRepairScope, paras []cellParagraph) {
-	if f == nil || f.Fix == nil || scope.authored == nil || scope.slideIdx < 0 || scope.slideIdx >= len(scope.authored.Slides) {
+func FieldRepairBudget(f *patterns.FitFinding, scope FieldRepairScope, paras []CellParagraph) {
+	if f == nil || f.Fix == nil || scope.Authored == nil || scope.SlideIdx < 0 || scope.SlideIdx >= len(scope.Authored.Slides) {
 		return
 	}
 	if src, _ := f.Fix.Params["measurement_source"].(string); src != "predicted" {
@@ -94,11 +94,11 @@ func fieldRepairBudget(f *patterns.FitFinding, scope fieldRepairScope, paras []c
 
 // fieldRepairCandidates returns the cell's distinct populated paragraphs,
 // longest first.
-func fieldRepairCandidates(paras []cellParagraph) []string {
+func fieldRepairCandidates(paras []CellParagraph) []string {
 	seen := map[string]bool{}
 	var out []string
 	for _, p := range paras {
-		t := strings.TrimSpace(p.text)
+		t := strings.TrimSpace(p.Text)
 		if utf8.RuneCountInString(t) < 2 || seen[t] {
 			continue
 		}
@@ -114,7 +114,7 @@ func fieldRepairCandidates(paras []cellParagraph) []string {
 // fieldCutThatClears returns the longest length (in runes, shorter than the
 // field and at least fieldRepairMinKeep of it) to which cutting the field
 // that authored text clears every readability finding on cellPath.
-func fieldCutThatClears(scope fieldRepairScope, cellPath, text string) (int, bool) {
+func fieldCutThatClears(scope FieldRepairScope, cellPath, text string) (int, bool) {
 	length := utf8.RuneCountInString(text)
 	lo := int(float64(length)*fieldRepairMinKeep + 0.5)
 	if lo < 1 {
@@ -139,15 +139,15 @@ func fieldCutThatClears(scope fieldRepairScope, cellPath, text string) (int, boo
 
 // cutClears reports whether the slide, with the field that authored text cut
 // to n runes, leaves no readability finding on cellPath.
-func cutClears(scope fieldRepairScope, cellPath, text string, n int) bool {
-	slide, ok := cutAuthoredField(scope.authored.Slides[scope.slideIdx], text, n)
+func cutClears(scope FieldRepairScope, cellPath, text string, n int) bool {
+	slide, ok := CutAuthoredField(scope.Authored.Slides[scope.SlideIdx], text, n)
 	if !ok {
 		return false
 	}
-	single := *scope.authored
+	single := *scope.Authored
 	single.Slides = []SlideInput{slide}
 	want := slideRelativePath(cellPath)
-	for _, f := range collectReadability(&single, scope.layouts, scope.slideWidth, scope.slideHeight, scope.theme, false) {
+	for _, f := range CollectReadability(&single, scope.layouts, scope.slideWidth, scope.slideHeight, scope.theme, false) {
 		if f.Fix == nil {
 			continue
 		}
@@ -167,9 +167,9 @@ func slideRelativePath(p string) string {
 	return p
 }
 
-// cutAtWord shortens text to at most n runes, at a word boundary when one
+// CutAtWord shortens text to at most n runes, at a word boundary when one
 // falls in the second half of the cut.
-func cutAtWord(text string, n int) string {
+func CutAtWord(text string, n int) string {
 	r := []rune(text)
 	if n >= len(r) {
 		return text
@@ -181,9 +181,9 @@ func cutAtWord(text string, n int) string {
 	return strings.TrimSpace(out)
 }
 
-// cutAuthoredField returns a copy of slide whose first string line matching
+// CutAuthoredField returns a copy of slide whose first string line matching
 // text (case-insensitively: patterns upper-case eyebrows) is cut to n runes.
-func cutAuthoredField(slide SlideInput, text string, n int) (SlideInput, bool) {
+func CutAuthoredField(slide SlideInput, text string, n int) (SlideInput, bool) {
 	raw, err := json.Marshal(slide)
 	if err != nil {
 		return slide, false
@@ -203,7 +203,7 @@ func cutAuthoredField(slide SlideInput, text string, n int) (SlideInput, bool) {
 			lines := strings.Split(t, "\n")
 			for i, line := range lines {
 				if strings.EqualFold(strings.TrimSpace(line), text) {
-					lines[i] = cutAtWord(strings.TrimSpace(line), n)
+					lines[i] = CutAtWord(strings.TrimSpace(line), n)
 					replaced = true
 					return strings.Join(lines, "\n")
 				}

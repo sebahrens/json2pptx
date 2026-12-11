@@ -4,27 +4,154 @@ import "github.com/sebahrens/json2pptx/internal/fitfindings"
 
 // Names that moved to internal/fitfindings with the fit-finding engine.
 
+var BudgetFitFindings = fitfindings.BudgetFitFindings
+
+const DefaultFindingBudget = fitfindings.DefaultFindingBudget
+
+var backgroundSpecFor = fitfindings.BackgroundSpecFor
+var budgetLocalFindings = fitfindings.BudgetLocalFindings
+var cellTextRole = fitfindings.CellTextRole
+var cloneDiagramSpecForCell = fitfindings.CloneDiagramSpecForCell
 var collapseRotatedAccentFindings = fitfindings.CollapseRotatedAccentFindings
-var collectChromeCollisionFindings = fitfindings.CollectChromeCollisionFindings
-var collectPatternChoiceFindings = fitfindings.CollectPatternChoiceFindings
-var collectSparseSingleRowFlowFindings = fitfindings.CollectSparseSingleRowFlowFindings
+var collectChartDryRenderFindingsWithConverter = fitfindings.CollectChartDryRenderFindingsWithConverter
+var collectFitFindings = fitfindings.CollectFitFindings
+var collectNestedPatternCells = fitfindings.CollectNestedPatternCells
+var collectPatternPostExpandFindings = fitfindings.CollectPatternPostExpandFindings
+var contrastSwapsToFindings = fitfindings.ContrastSwapsToFindings
+var contrastSwapsToFindingsForTheme = fitfindings.ContrastSwapsToFindingsForTheme
+var dedupFitFindings = fitfindings.DedupFitFindings
 var deriveLayoutMetadata = fitfindings.DeriveLayoutMetadata
 var derivedColumnLayoutFinding = fitfindings.DerivedColumnLayoutFinding
 var derivedColumnLeftPercent = fitfindings.DerivedColumnLeftPercent
-var detectSparseSingleRowFlow = fitfindings.DetectSparseSingleRowFlow
-var fullSlideImageGrid = fitfindings.FullSlideImageGrid
+var diagramRenderFailures = fitfindings.DiagramRenderFailures
+var expandPatternsForFit = fitfindings.ExpandPatternsForFit
+var findValueStrings = fitfindings.FindValueStrings
+var gridWithNestedPatternsExpanded = fitfindings.GridWithNestedPatternsExpanded
 var hasNativeHeadings = fitfindings.HasNativeHeadings
 var hasNestedCellPattern = fitfindings.HasNestedCellPattern
+var inferGridColumns = fitfindings.InferGridColumns
 var nativeHeadingFont = fitfindings.NativeHeadingFont
+
+type nestedPatternCells = fitfindings.NestedPatternCells
+
 var nestedPatternExpansionCopy = fitfindings.NestedPatternExpansionCopy
+var normalizeColor = fitfindings.NormalizeColor
+var occupiedGridSlots = fitfindings.OccupiedGridSlots
+var originalParagraphSizes = fitfindings.OriginalParagraphSizes
+var overflowRatio = fitfindings.OverflowRatio
+var patternCellReadabilityRole = fitfindings.PatternCellReadabilityRole
+var populatedCellParagraphs = fitfindings.PopulatedCellParagraphs
+var resolveColorRefToHexMapped = fitfindings.ResolveColorRefToHexMapped
+var resolvePatternBounds = fitfindings.ResolvePatternBounds
+var resolvedCellTextRoles = fitfindings.ResolvedCellTextRoles
 
 const rotatedAccentDeckPath = fitfindings.RotatedAccentDeckPath
 
-var sideArtworkOverlaps = fitfindings.SideArtworkOverlaps
 var slideExpandContext = fitfindings.SlideExpandContext
 var slideLayoutThemes = fitfindings.SlideLayoutThemes
-var sourcePreservingPreflightParagraphRepairs = fitfindings.SourcePreservingPreflightParagraphRepairs
+var slideSectionIndices = fitfindings.SlideSectionIndices
+var splitCellParagraphs = fitfindings.SplitCellParagraphs
+
+const textExceedsTolerance = fitfindings.TextExceedsTolerance
+
 var themeForSlideLayout = fitfindings.ThemeForSlideLayout
+var unrenderableDiagramFindings = fitfindings.UnrenderableDiagramFindings
+var unresolvedPlaceholderContrastFindingsForTheme = fitfindings.UnresolvedPlaceholderContrastFindingsForTheme
+
+type valueMatch = fitfindings.ValueMatch
+
+var aggregateUnderfilledFinding = fitfindings.AggregateUnderfilledFinding
+var authoredContrastSwapCell = fitfindings.AuthoredContrastSwapCell
+var bandCapSource = fitfindings.BandCapSource
+var boundsConstrainArea = fitfindings.BoundsConstrainArea
+
+type cellParagraph = fitfindings.CellParagraph
+
+var chartTemplateStyleOf = fitfindings.ChartTemplateStyleOf
+var chartThemeResolver = fitfindings.ChartThemeResolver
+var checkChromeBandFit = fitfindings.CheckChromeBandFit
+var checkPlaceholderFindings = fitfindings.CheckPlaceholderFindings
+var checkShapeGridStructural = fitfindings.CheckShapeGridStructural
+var checkSlideUnderused = fitfindings.CheckSlideUnderused
+var collectChartDryRenderFindingsForTheme = fitfindings.CollectChartDryRenderFindingsForTheme
+var collectChartDryRenderFindingsInFrames = fitfindings.CollectChartDryRenderFindingsInFrames
+var collectChartDryRenderFindingsResolved = fitfindings.CollectChartDryRenderFindingsResolved
+var collectChromeCollisionFindings = fitfindings.CollectChromeCollisionFindings
+var collectContrastPreflightFindingsAt = fitfindings.CollectContrastPreflightFindingsAt
+var collectGeometry = fitfindings.CollectGeometry
+var collectGeometryFindings = fitfindings.CollectGeometryFindings
+var collectGridOccupancyFindings = fitfindings.CollectGridOccupancyFindings
+var collectGridTablePreflightResolved = fitfindings.CollectGridTablePreflightResolved
+var collectNativeImageContrastFindings = fitfindings.CollectNativeImageContrastFindings
+var collectPatternChoiceFindings = fitfindings.CollectPatternChoiceFindings
+var collectReadability = fitfindings.CollectReadability
+var collectReadabilityFindingsWithTheme = fitfindings.CollectReadabilityFindingsWithTheme
+var collectSparseSingleRowFlowFindings = fitfindings.CollectSparseSingleRowFlowFindings
+var collectStructuralFindingsWithTheme = fitfindings.CollectStructuralFindingsWithTheme
+var collectTextAutofitPreflightFindings = fitfindings.CollectTextAutofitPreflightFindings
+var convertTextFitFinding = fitfindings.ConvertTextFitFinding
+var cutAtWord = fitfindings.CutAtWord
+var cutAuthoredField = fitfindings.CutAuthoredField
+var declaredFindingAction = fitfindings.DeclaredFindingAction
+var detectSparseLayoutForGrid = fitfindings.DetectSparseLayoutForGrid
+var detectSparseSingleRowFlow = fitfindings.DetectSparseSingleRowFlow
+var dryRenderRequest = fitfindings.DryRenderRequest
+var dryRenderSpecInBounds = fitfindings.DryRenderSpecInBounds
+var expandComposeForPreflightWithTheme = fitfindings.ExpandComposeForPreflightWithTheme
+var fieldRepairBudget = fitfindings.FieldRepairBudget
+
+type fieldRepairScope = fitfindings.FieldRepairScope
+
+var figureCellBounds = fitfindings.FigureCellBounds
+var findContrastPlaceholderByID = fitfindings.FindContrastPlaceholderByID
+var findingCodeHistogram = fitfindings.FindingCodeHistogram
+var fullSlideImageGrid = fitfindings.FullSlideImageGrid
+var generateFitReport = fitfindings.GenerateFitReport
+
+type geomAccumulator = fitfindings.GeomAccumulator
+
+var geometryOverflowRatio = fitfindings.GeometryOverflowRatio
+var inkCoverageFraction = fitfindings.InkCoverageFraction
+var layoutBodyFont = fitfindings.LayoutBodyFont
+var layoutReviewFindingsAtAuthoredPaths = fitfindings.LayoutReviewFindingsAtAuthoredPaths
+var layoutReviewIsHeading = fitfindings.LayoutReviewIsHeading
+
+type layoutReviewPane = fitfindings.LayoutReviewPane
+type layoutReviewText = fitfindings.LayoutReviewText
+
+var measureTable = fitfindings.MeasureTable
+var nativeImageTextPopulated = fitfindings.NativeImageTextPopulated
+
+type nestedExpansionGeometry = fitfindings.NestedExpansionGeometry
+
+var parseCellParagraphs = fitfindings.ParseCellParagraphs
+var patternCellFix = fitfindings.PatternCellFix
+var placeholderContrastPairs = fitfindings.PlaceholderContrastPairs
+var predictedSlideGridShapes = fitfindings.PredictedSlideGridShapes
+var readabilityGridCells = fitfindings.ReadabilityGridCells
+
+const renderDefaultCellPt = fitfindings.RenderDefaultCellPt
+
+var resolveGridContext = fitfindings.ResolveGridContext
+var sideArtworkOverlaps = fitfindings.SideArtworkOverlaps
+
+const slideLowerBandMaxFrac = fitfindings.SlideLowerBandMaxFrac
+const slideUnderusedMaxFrac = fitfindings.SlideUnderusedMaxFrac
+const slideUnderusedPatternMaxFrac = fitfindings.SlideUnderusedPatternMaxFrac
+
+type slideUsage = fitfindings.SlideUsage
+
+var sourcePreservingPreflightParagraphRepairs = fitfindings.SourcePreservingPreflightParagraphRepairs
+
+type textExceedsHit = fitfindings.TextExceedsHit
+
 var themeHexMapped = fitfindings.ThemeHexMapped
-var timelineHorizontalStyle = fitfindings.TimelineHorizontalStyle
+var underfillExemptRole = fitfindings.UnderfillExemptRole
+
+type underfilledCell = fitfindings.UnderfilledCell
+
+var unresolvedPlaceholderContrastFindings = fitfindings.UnresolvedPlaceholderContrastFindings
+var walkShapeGrid = fitfindings.WalkShapeGrid
 var withDerivedFitLayouts = fitfindings.WithDerivedFitLayouts
+var worstReadability = fitfindings.WorstReadability
+var writtenCellAutofitScale = fitfindings.WrittenCellAutofitScale

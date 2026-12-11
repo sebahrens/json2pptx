@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"cmp"
@@ -20,7 +20,7 @@ import (
 // geometry (the same resolver generation uses) — including the grids named
 // patterns expand to — and measure text with real font metrics, so a slide
 // that "validates clean" but renders with clipped chevron labels, huge empty
-// boxes or 70% blank space no longer scores as perfect.
+// boxes or 70% blank space does not score as perfect.
 
 const (
 	// sparseFillMinShapeSlideFrac: only filled shapes larger than this share
@@ -29,15 +29,15 @@ const (
 	// sparseFillMaxTextFrac: SPARSE_FILL fires when the estimated text block
 	// covers less than this share of the filled shape.
 	sparseFillMaxTextFrac = 0.20
-	// slideUnderusedMaxFrac: SLIDE_UNDERUSED fires when the content ink
+	// SlideUnderusedMaxFrac: SLIDE_UNDERUSED fires when the content ink
 	// bounding box covers less than this share of the safe content area. It
 	// applies to a band the AUTHOR capped (bounds / max_height_pct): they chose
 	// the height, so "the cap is too tight" is advice they can act on.
-	slideUnderusedMaxFrac = 0.45
+	SlideUnderusedMaxFrac = 0.45
 	// Pattern-owned bands are measured by their actual ink, not the enclosing
 	// grid bounds. A 29% threshold catches sparse cards and empty columns while
 	// leaving deliberately compact but well-populated bands alone.
-	slideUnderusedPatternMaxFrac = 0.29
+	SlideUnderusedPatternMaxFrac = 0.29
 	// slideUnderusedBoxPatternMaxFrac is the threshold for patterns whose
 	// cards / panels are content-sized and middle-anchored by policy
 	// (contentSizedBoxPatterns): a row of four KPI cards at their natural
@@ -52,22 +52,22 @@ const (
 	// statement (heroStatementPatterns): a figure and its label cover 17-25%
 	// of the zone at their designed sizes.
 	slideUnderusedHeroPatternMaxFrac = 0.15
-	// textExceedsTolerance absorbs rounding/kerning noise before flagging.
-	textExceedsTolerance = 1.02
+	// TextExceedsTolerance absorbs rounding/kerning noise before flagging.
+	TextExceedsTolerance = 1.02
 )
 
-// collectGeometryFindings walks every slide's resolved grid geometry and
+// CollectGeometryFindings walks every slide's resolved grid geometry and
 // emits TEXT_EXCEEDS_SHAPE, SPARSE_FILL and SLIDE_UNDERUSED findings. Shape
 // findings are aggregated to one per code per slide (params.cells lists every
 // offending cell path) so a row of identical cards does not flood the budget.
-func collectGeometryFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
-	return collectGeometry(input, layouts, slideWidth, slideHeight, theme, nil)
+func CollectGeometryFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
+	return CollectGeometry(input, layouts, slideWidth, slideHeight, theme, nil)
 }
 
-// collectGeometry is collectGeometryFindings; usage, when set, is told how
+// CollectGeometry is CollectGeometryFindings; usage, when set, is told how
 // much of its content area every measured slide covers and the share
 // SLIDE_UNDERUSED holds it to (TestExemplarsClearTheUnderusedThreshold).
-func collectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo, usage func(slideUsage)) []patterns.FitFinding {
+func CollectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo, usage func(SlideUsage)) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -90,7 +90,7 @@ func collectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 			patternName = slide.Pattern.Name
 		}
 		if grid == nil {
-			grid = expandSlidePatternGrid(&slide, si, slideWidth, slideHeight, theme)
+			grid = hooks.ExpandSlidePatternGrid(&slide, si, slideWidth, slideHeight, theme)
 			if grid == nil {
 				continue
 			}
@@ -102,10 +102,10 @@ func collectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		if result == nil {
 			continue
 		}
-		acc := &geomAccumulator{m: m, slideArea: slideWidth * slideHeight, slideWidth: slideWidth, slideHeight: slideHeight, slotInk: openColumnPatterns[patternName]}
-		acc.walk(grid, result, basePath, 0)
+		acc := &GeomAccumulator{M: m, SlideArea: slideWidth * slideHeight, SlideWidth: slideWidth, SlideHeight: slideHeight, slotInk: openColumnPatterns[patternName]}
+		acc.Walk(grid, result, basePath, 0)
 		explicitPatternBounds := slide.Pattern != nil && slide.Pattern.Bounds != nil
-		findings = append(findings, acc.findings(patternName, explicitPatternBounds)...)
+		findings = append(findings, acc.Findings(patternName, explicitPatternBounds)...)
 		if f := acc.narrowWrapFinding(patternName, &input.Slides[si], si); f != nil {
 			findings = append(findings, *f)
 		}
@@ -120,18 +120,18 @@ func collectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		if measured == nil {
 			continue
 		}
-		findings = append(findings, layoutReviewFindingsAtAuthoredPaths(input, measured.layoutReviewFindings(safe))...)
+		findings = append(findings, LayoutReviewFindingsAtAuthoredPaths(input, measured.layoutReviewFindings(safe))...)
 		// Sparse overall (SLIDE_UNDERUSED, an airiness advisory) and lopsided
 		// are different facts: a centred hero number is sparse and balanced,
 		// a row of cards over an empty bottom half is lopsided whether or not
 		// it is sparse. One imbalance finding per slide: top-to-bottom, else
 		// left-to-right.
-		underused := checkSlideUnderused(measured.ink, safe, &slide, si, patternName, acc.heightSensitiveOverflow())
+		underused := CheckSlideUnderused(measured.Ink, safe, &slide, si, patternName, acc.heightSensitiveOverflow())
 		if underused != nil {
 			findings = append(findings, *underused)
 		}
 		if usage != nil {
-			if u, ok := measureSlideUsage(measured.ink, safe, &slide, patternName); ok {
+			if u, ok := measureSlideUsage(measured.Ink, safe, &slide, patternName); ok {
 				u.slide = si
 				usage(u)
 			}
@@ -146,8 +146,8 @@ func collectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		// policy, so where it sits says nothing about the rendered slide. A
 		// flow SPARSE_SINGLE_ROW_FLOW already names is not reported twice.
 		if geom.Zone != nil && underused == nil && (imbalance == nil || imbalance.Code != patterns.ErrCodeVerticalImbalance) &&
-			detectSparseSingleRowFlow(input.Slides[si].Pattern, si) == nil {
-			if f := lowerBandFinding(measured.ink, safe, &slide, si, patternName); f != nil {
+			DetectSparseSingleRowFlow(input.Slides[si].Pattern, si) == nil {
+			if f := lowerBandFinding(measured.Ink, safe, &slide, si, patternName); f != nil {
 				findings = append(findings, *f)
 			}
 		}
@@ -173,7 +173,7 @@ type balanceContext struct {
 // has no shapes and reads as empty: a slide half filled by a card-grid
 // reported 5% coverage. nil when a nested pattern cannot be expanded: an
 // empty band that is really a KPI row is not a finding.
-func (c balanceContext) expandedAccumulator(acc *geomAccumulator, slide SlideInput, si int, grid *ShapeGridInput, geom GridGeometry, basePath, patternName string) *geomAccumulator {
+func (c balanceContext) expandedAccumulator(acc *GeomAccumulator, slide SlideInput, si int, grid *ShapeGridInput, geom GridGeometry, basePath, patternName string) *GeomAccumulator {
 	if !hasNestedCellPattern(grid) {
 		return acc
 	}
@@ -181,7 +181,7 @@ func (c balanceContext) expandedAccumulator(acc *geomAccumulator, slide SlideInp
 	if si < len(c.sectionIndices) {
 		sectionIdx = c.sectionIndices[si]
 	}
-	expanded := gridWithNestedPatternsExpanded(slide, si, basePath, c.layouts, c.slideWidth, c.slideHeight, c.theme, c.rhythmGrid, patterns.AccentStrategy(c.input.AccentStrategy), sectionIdx)
+	expanded := GridWithNestedPatternsExpanded(slide, si, basePath, c.layouts, c.slideWidth, c.slideHeight, c.theme, c.rhythmGrid, patterns.AccentStrategy(c.input.AccentStrategy), sectionIdx)
 	if expanded == nil {
 		return nil
 	}
@@ -189,25 +189,25 @@ func (c balanceContext) expandedAccumulator(acc *geomAccumulator, slide SlideInp
 	if res == nil {
 		return nil
 	}
-	measured := &geomAccumulator{m: acc.m, slideArea: c.slideWidth * c.slideHeight, slideWidth: c.slideWidth, slideHeight: c.slideHeight, slotInk: openColumnPatterns[patternName]}
-	measured.walk(expanded, res, basePath, 0)
+	measured := &GeomAccumulator{M: acc.M, SlideArea: c.slideWidth * c.slideHeight, SlideWidth: c.slideWidth, SlideHeight: c.slideHeight, slotInk: openColumnPatterns[patternName]}
+	measured.Walk(expanded, res, basePath, 0)
 	return measured
 }
 
-// gridWithNestedPatternsExpanded returns the slide's grid with the patterns
+// GridWithNestedPatternsExpanded returns the slide's grid with the patterns
 // nested in its cells expanded in the cells generation gives them
 // (expandNestedPatternsForReadability): the grid itself when nothing is
 // nested, nil when a nested pattern cannot be expanded. The slide's grid is
 // never mutated.
-func gridWithNestedPatternsExpanded(slide SlideInput, si int, basePath string, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo, rhythmGrid *resolvedGrid, strategy patterns.AccentStrategy, sectionIdx int) *ShapeGridInput {
+func GridWithNestedPatternsExpanded(slide SlideInput, si int, basePath string, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo, rhythmGrid *resolvedGrid, strategy patterns.AccentStrategy, sectionIdx int) *ShapeGridInput {
 	grid := slide.ShapeGrid
 	if !hasNestedCellPattern(grid) {
 		return grid
 	}
 	g, contentBounds := patternExpansionGeometry(slide, layouts, slideWidth, slideHeight, rhythmGrid)
-	expanded, _, err := expandNestedPatternsForReadability(grid, basePath, nestedExpansionGeometry{
-		geom: g, contentBounds: contentBounds, slideWidth: slideWidth, slideHeight: slideHeight,
-		theme: theme, strategy: strategy, slideIdx: si, sectionIdx: sectionIdx,
+	expanded, _, err := expandNestedPatternsForReadability(grid, basePath, NestedExpansionGeometry{
+		Geom: g, ContentBounds: contentBounds, SlideWidth: slideWidth, SlideHeight: slideHeight,
+		Theme: theme, Strategy: strategy, SlideIdx: si, SectionIdx: sectionIdx,
 	})
 	if err != nil || expanded == nil || hasNestedCellPattern(expanded) {
 		return nil
@@ -217,8 +217,8 @@ func gridWithNestedPatternsExpanded(slide SlideInput, si int, basePath string, l
 
 // imbalanceFinding returns the slide's one imbalance finding: top-to-bottom,
 // else left-to-right, measured on balance (expandedAccumulator).
-func (c balanceContext) imbalanceFinding(balance *geomAccumulator, slide SlideInput, si int, geom GridGeometry, patternName string, safe pptx.RectEmu) *patterns.FitFinding {
-	if f := checkVerticalImbalance(balance.ink, safe, &slide, si, patternName, zoneBodyTop(geom.Zone), true); f != nil {
+func (c balanceContext) imbalanceFinding(balance *GeomAccumulator, slide SlideInput, si int, geom GridGeometry, patternName string, safe pptx.RectEmu) *patterns.FitFinding {
+	if f := checkVerticalImbalance(balance.Ink, safe, &slide, si, patternName, zoneBodyTop(geom.Zone), true); f != nil {
 		if balance.tables > 0 && f.Fix != nil {
 			// A table is written at its row heights: vertical_align does not
 			// stretch it, so the generic hint names nothing an author can do.
@@ -234,12 +234,12 @@ func (c balanceContext) imbalanceFinding(balance *geomAccumulator, slide SlideIn
 	return checkHorizontalImbalance(balance.textInk, safe, &slide, si, patternName)
 }
 
-// textExceedsHit / sparseFillHit record one offending cell.
-type textExceedsHit struct {
-	path            string
-	word, geometry  string
-	wordPt, availPt float64
-	minGlyphPt      float64
+// TextExceedsHit / sparseFillHit record one offending cell.
+type TextExceedsHit struct {
+	Path            string
+	Word, Geometry  string
+	WordPt, AvailPt float64
+	MinGlyphPt      float64
 }
 
 type sparseFillHit struct {
@@ -247,17 +247,17 @@ type sparseFillHit struct {
 	textFrac, areaFrac float64
 }
 
-// geomAccumulator walks a resolved grid (recursing into nested sub-grids the
+// GeomAccumulator walks a resolved grid (recursing into nested sub-grids the
 // way renderNestedSubGrids does) and gathers per-cell measurements.
-type geomAccumulator struct {
-	m                       *geomMeasurer
-	slideArea               int64
-	slideWidth, slideHeight int64
-	ink                     []pptx.RectEmu
+type GeomAccumulator struct {
+	M                       *geomMeasurer
+	SlideArea               int64
+	SlideWidth, SlideHeight int64
+	Ink                     []pptx.RectEmu
 	// slotInk counts an unfilled text cell (and a standalone icon) by its
 	// content-sized grid slot instead of its glyph block (openColumnPatterns).
 	slotInk bool
-	exceeds []textExceedsHit
+	Exceeds []TextExceedsHit
 	sparse  []sparseFillHit
 	// narrow lists the boxes whose text wraps into a tall column of very
 	// short lines (TEXT_WRAPS_NARROW).
@@ -283,17 +283,17 @@ type geomAccumulator struct {
 	// tables counts the table cells walked: an imbalance finding on a slide
 	// that holds one names the table's own remedies.
 	tables        int
-	reviewText    []layoutReviewText
+	ReviewText    []LayoutReviewText
 	reviewVisuals []layoutReviewVisual
-	reviewPanes   []layoutReviewPane
+	ReviewPanes   []LayoutReviewPane
 	reviewGridGap float64
 	reviewPattern string
 }
 
 // addInk records a rectangle that is content in both views: coverage (ink)
 // and left-to-right position (textInk).
-func (a *geomAccumulator) addInk(r pptx.RectEmu) {
-	a.ink = append(a.ink, r)
+func (a *GeomAccumulator) addInk(r pptx.RectEmu) {
+	a.Ink = append(a.Ink, r)
 	a.textInk = append(a.textInk, r)
 }
 
@@ -312,7 +312,7 @@ func isKPIStripGrid(grid *ShapeGridInput) bool {
 	return grid != nil && strings.HasPrefix(grid.Source, patternSourcePrefix+"kpi-")
 }
 
-func (a *geomAccumulator) walk(input *ShapeGridInput, result *shapegrid.ResolveResult, basePath string, depth int) {
+func (a *GeomAccumulator) Walk(input *ShapeGridInput, result *shapegrid.ResolveResult, basePath string, depth int) {
 	outerGap, outerPattern := a.reviewGridGap, a.reviewPattern
 	a.reviewGridGap, a.reviewPattern = 8, outerPattern
 	if input != nil {
@@ -341,7 +341,7 @@ func (a *geomAccumulator) walk(input *ShapeGridInput, result *shapegrid.ResolveR
 	}
 	ruled := input != nil && ruledColumnPatterns[strings.TrimPrefix(input.Source, patternSourcePrefix)]
 	if input != nil && figureCellPatterns[strings.TrimPrefix(input.Source, patternSourcePrefix)] {
-		for _, r := range figureCellBounds(result.Cells) {
+		for _, r := range FigureCellBounds(result.Cells) {
 			a.addInk(r)
 		}
 	}
@@ -365,7 +365,7 @@ func (a *geomAccumulator) walk(input *ShapeGridInput, result *shapegrid.ResolveR
 			a.addInk(cell.Bounds)
 			a.reviewVisuals = append(a.reviewVisuals, layoutReviewVisual{path: cellPath, frame: cell.Bounds, portrait: cell.Kind == shapegrid.CellKindImage && (a.reviewPattern == "team-bios" || a.reviewPattern == "contact-directory")})
 		case shapegrid.CellKindSubGrid:
-			a.reviewPanes = append(a.reviewPanes, layoutReviewPane{path: cellPath, frame: cell.Bounds})
+			a.ReviewPanes = append(a.ReviewPanes, LayoutReviewPane{Path: cellPath, Frame: cell.Bounds})
 			a.subGrid(input, cell, cellPath, depth, result.SubGridPeers)
 		}
 	}
@@ -384,18 +384,18 @@ func (a *geomAccumulator) walk(input *ShapeGridInput, result *shapegrid.ResolveR
 const shortTableHint = "the table's rows end here and are not stretched: add the rows that complete the picture (a totals row, the next items), set the table beside a text or chart region that uses the band (the regions kind / compose), or move a table this short onto a slide with other content"
 
 // shortTableBandFinding reports a table slide whose content ends with the
-// lower third or more of the content area (slideLowerBandMaxFrac) empty
+// lower third or more of the content area (SlideLowerBandMaxFrac) empty
 // beneath it. A block hung from the body line is allowed 40% before
 // VERTICAL_IMBALANCE reports it; a table has no other placement — its rows
 // are not stretched and it is not composed at the optical centre — so the
 // band under it is the whole of the slide's spare height, and a third of the
 // area is where it reads as half a slide.
-func shortTableBandFinding(acc *geomAccumulator, safe pptx.RectEmu, slide *SlideInput, si int, patternName string) *patterns.FitFinding {
+func shortTableBandFinding(acc *GeomAccumulator, safe pptx.RectEmu, slide *SlideInput, si int, patternName string) *patterns.FitFinding {
 	if acc.tables == 0 || safe.CY <= 0 || hasBodyPlaceholderContent(slide) {
 		return nil
 	}
-	first, band := lowerBand(acc.ink, safe)
-	if band < verticalImbalanceMinGapEMU || float64(band) < slideLowerBandMaxFrac*float64(safe.CY) {
+	first, band := lowerBand(acc.Ink, safe)
+	if band < verticalImbalanceMinGapEMU || float64(band) < SlideLowerBandMaxFrac*float64(safe.CY) {
 		return nil
 	}
 	f := verticalImbalanceFinding(si, patternName, band, "below it", first-safe.Y, safe)
@@ -446,7 +446,7 @@ func tableInk(cell shapegrid.ResolvedCell) pptx.RectEmu {
 // subGrid resolves a nested grid inside its placeholder bounds (same inset as
 // renderNestedSubGrids) and walks it; when it cannot be resolved the
 // placeholder rectangle counts as ink so SLIDE_UNDERUSED stays conservative.
-func (a *geomAccumulator) subGrid(input *ShapeGridInput, cell shapegrid.ResolvedCell, cellPath string, depth int, peers *shapegrid.PeerScope) {
+func (a *GeomAccumulator) subGrid(input *ShapeGridInput, cell shapegrid.ResolvedCell, cellPath string, depth int, peers *shapegrid.PeerScope) {
 	var src *GridCellInput
 	if input != nil && cell.RowIdx >= 0 && cell.RowIdx < len(input.Rows) {
 		src = gridCellAtResolved(input, cell.RowIdx, cell.ColIdx)
@@ -459,15 +459,15 @@ func (a *geomAccumulator) subGrid(input *ShapeGridInput, cell shapegrid.Resolved
 	if inset.CX <= 0 || inset.CY <= 0 {
 		inset = cell.Bounds
 	}
-	sub := resolveGridForStructural(src.Grid, &inset, nil, a.slideWidth, a.slideHeight, peers)
+	sub := resolveGridForStructural(src.Grid, &inset, nil, a.SlideWidth, a.SlideHeight, peers)
 	if sub == nil {
 		a.addInk(cell.Bounds)
 		return
 	}
-	a.walk(src.Grid, sub, cellPath+"/grid", depth+1)
+	a.Walk(src.Grid, sub, cellPath+"/grid", depth+1)
 }
 
-func (a *geomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string) {
+func (a *GeomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string) {
 	if cell.ShapeSpec == nil {
 		return
 	}
@@ -478,8 +478,8 @@ func (a *geomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 		// A fill-only shape with no text field can still be deliberate chrome.
 		if filled && len(cell.ShapeSpec.Text) > 0 {
 			shapeArea := float64(cell.Bounds.CX) * float64(cell.Bounds.CY)
-			if a.slideArea > 0 && shapeArea > float64(a.slideArea)*sparseFillMinShapeSlideFrac {
-				a.sparse = append(a.sparse, sparseFillHit{path: cellPath + "/shape", textFrac: 0, areaFrac: shapeArea / float64(a.slideArea)})
+			if a.SlideArea > 0 && shapeArea > float64(a.SlideArea)*sparseFillMinShapeSlideFrac {
+				a.sparse = append(a.sparse, sparseFillHit{path: cellPath + "/shape", textFrac: 0, areaFrac: shapeArea / float64(a.SlideArea)})
 			}
 			return
 		}
@@ -502,18 +502,18 @@ func (a *geomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 	availPt := math.Max(float64(availW)/types.EMUPerPoint, 0)
 	// A word the writer shrinks onto one line (pptx.WordShrinkRescues) is
 	// written whole, not broken (go-slide-creator-v74wv).
-	if word, wordPt, minGlyphPt := a.m.WidestWord(txt); word != "" && wordPt > availPt*textExceedsTolerance &&
+	if word, wordPt, minGlyphPt := a.M.WidestWord(txt); word != "" && wordPt > availPt*TextExceedsTolerance &&
 		!pptx.WordShrinkRescues(txt.Body, wordPt, availPt) {
 		geometry := cell.ShapeSpec.Geometry
 		if geometry == "" {
 			geometry = "rect"
 		}
-		a.exceeds = append(a.exceeds, textExceedsHit{path: cellPath + "/shape/text", word: word, geometry: geometry, wordPt: wordPt, availPt: availPt, minGlyphPt: minGlyphPt})
+		a.Exceeds = append(a.Exceeds, TextExceedsHit{Path: cellPath + "/shape/text", Word: word, Geometry: geometry, WordPt: wordPt, AvailPt: availPt, MinGlyphPt: minGlyphPt})
 	}
 	if !txt.Rotated() {
 		a.noteNarrowWrap(cellPath+"/shape/text", txt, availPt, cell)
 	}
-	blockW, blockH := a.m.TextBlockPt(txt, math.Max(availPt, 1))
+	blockW, blockH := a.M.TextBlockPt(txt, math.Max(availPt, 1))
 	a.recordLayoutText(cell, cellPath, txt, in, availPt)
 	if txt.Rotated() {
 		// The block was measured along the text's own axis; on the slide it
@@ -528,10 +528,10 @@ func (a *geomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 			return
 		}
 		if a.ruledCell && cell.CellBounds.CX > 0 && cell.CellBounds.CY > 0 {
-			a.ink = append(a.ink, cell.CellBounds)
+			a.Ink = append(a.Ink, cell.CellBounds)
 			return
 		}
-		a.ink = append(a.ink, a.slotOr(cell, block))
+		a.Ink = append(a.Ink, a.slotOr(cell, block))
 		return
 	}
 	shapeArea := float64(cell.Bounds.CX) * float64(cell.Bounds.CY)
@@ -543,11 +543,11 @@ func (a *geomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 		// against.
 		shapeArea = float64(tw) * float64(th)
 	}
-	if a.slideArea <= 0 || shapeArea <= float64(a.slideArea)*sparseFillMinShapeSlideFrac {
+	if a.SlideArea <= 0 || shapeArea <= float64(a.SlideArea)*sparseFillMinShapeSlideFrac {
 		return
 	}
 	if frac := blockW * blockH / (shapeArea / (types.EMUPerPoint * types.EMUPerPoint)); frac < sparseFillMaxTextFrac {
-		a.sparse = append(a.sparse, sparseFillHit{path: cellPath + "/shape", textFrac: frac, areaFrac: shapeArea / float64(a.slideArea)})
+		a.sparse = append(a.sparse, sparseFillHit{path: cellPath + "/shape", textFrac: frac, areaFrac: shapeArea / float64(a.SlideArea)})
 	}
 }
 
@@ -581,8 +581,8 @@ var openColumnPatterns = map[string]bool{
 	// (go-slide-creator-ja6oy).
 	"agenda-with-images": true,
 	// overrides.style "tiles": lanes are bands between full-width hairline
-	// rules; the actor label stands in its band where a filled lane tile
-	// used to be (the default look paints the band itself, a row band)
+	// rules; the actor label stands in its band instead of a filled lane tile
+	// (the default look paints the band itself, a row band)
 	// (go-slide-creator-jz5r9).
 	"swimlane": true,
 	// Numbered rows of a list — action / owner / date between hairline rules,
@@ -631,7 +631,7 @@ var openColumnPatterns = map[string]bool{
 // a round drawing in a square frame. The figure is the unit — the eye reads a
 // ring of six nodes as one shape the size of its circle, not as six discs —
 // so the cell counts as the bounding rectangle of its layers
-// (figureCellBounds), the way a pyramid counts as its tiers and a
+// (FigureCellBounds), the way a pyramid counts as its tiers and a
 // state-shift-hub as the frames of its arcs. Counted disc by disc, a hub of
 // six satellites beside its labels covered 24–28% of a content area it
 // visibly fills and reported as underused, and 27% of a compose envelope it
@@ -648,9 +648,9 @@ var figureCellPatterns = map[string]bool{
 	"concentric-rings":   true,
 }
 
-// figureCellBounds returns, for every cell of a resolved grid that holds
+// FigureCellBounds returns, for every cell of a resolved grid that holds
 // layers, the bounding rectangle of those layers, in cell order.
-func figureCellBounds(cells []shapegrid.ResolvedCell) []pptx.RectEmu {
+func FigureCellBounds(cells []shapegrid.ResolvedCell) []pptx.RectEmu {
 	var out []pptx.RectEmu
 	at := map[[2]int]int{}
 	for _, cell := range cells {
@@ -688,71 +688,71 @@ var ruledColumnPatterns = map[string]bool{
 
 // slotOr returns the cell's grid slot when the slide's pattern counts ink by
 // slot, else rect.
-func (a *geomAccumulator) slotOr(cell shapegrid.ResolvedCell, rect pptx.RectEmu) pptx.RectEmu {
+func (a *GeomAccumulator) slotOr(cell shapegrid.ResolvedCell, rect pptx.RectEmu) pptx.RectEmu {
 	if a.slotInk && cell.CellBounds.CX > 0 && cell.CellBounds.CY > 0 {
 		return cell.CellBounds
 	}
 	return rect
 }
 
-// findings converts the accumulated hits into (at most) one
+// Findings converts the accumulated hits into (at most) one
 // TEXT_EXCEEDS_SHAPE and one SPARSE_FILL finding for the slide.
-func (a *geomAccumulator) findings(patternName string, explicitPatternBounds bool) []patterns.FitFinding {
+func (a *GeomAccumulator) Findings(patternName string, explicitPatternBounds bool) []patterns.FitFinding {
 	var out []patterns.FitFinding
-	if len(a.exceeds) > 0 {
-		worst := a.exceeds[0]
-		cells := make([]string, len(a.exceeds))
-		words := make([]string, len(a.exceeds))
-		for i, h := range a.exceeds {
-			cells[i], words[i] = h.path, h.word
-			if geometryOverflowRatio(h) > geometryOverflowRatio(worst) {
+	if len(a.Exceeds) > 0 {
+		worst := a.Exceeds[0]
+		cells := make([]string, len(a.Exceeds))
+		words := make([]string, len(a.Exceeds))
+		for i, h := range a.Exceeds {
+			cells[i], words[i] = h.Path, h.Word
+			if GeometryOverflowRatio(h) > GeometryOverflowRatio(worst) {
 				worst = h
 			}
 		}
-		ratio := geometryOverflowRatio(worst)
+		ratio := GeometryOverflowRatio(worst)
 		action := "review"
 		if ratio >= 2 {
 			action = "shrink_or_split"
 		}
 		hint := "shorten the label, lower its text size, or give this cell more width; check the next fit report"
-		if worst.availPt < worst.minGlyphPt {
+		if worst.AvailPt < worst.MinGlyphPt {
 			hint = "even one glyph cannot fit: widen the text area or change the shape geometry; shortening the label alone cannot work"
-			if heightSensitiveGeometry(worst.geometry) {
+			if heightSensitiveGeometry(worst.Geometry) {
 				hint = "even one glyph cannot fit: widen the text area by reducing the height of this pointed shape or changing its geometry; shortening the label alone cannot work"
 			}
 		}
 		params := map[string]any{
-			"cells": cells, "word": worst.word, "required_pt": round1(worst.wordPt),
-			"available_pt": round1(worst.availPt), "geometry": worst.geometry, "hint": hint,
+			"cells": cells, "word": worst.Word, "required_pt": round1(worst.WordPt),
+			"available_pt": round1(worst.AvailPt), "geometry": worst.Geometry, "hint": hint,
 		}
-		if worst.availPt < worst.minGlyphPt {
-			params["minimum_glyph_pt"] = round1(worst.minGlyphPt)
-			if patternName != "" && heightSensitiveGeometry(worst.geometry) {
+		if worst.AvailPt < worst.MinGlyphPt {
+			params["minimum_glyph_pt"] = round1(worst.MinGlyphPt)
+			if patternName != "" && heightSensitiveGeometry(worst.Geometry) {
 				patchField := "max_height_pct"
 				if explicitPatternBounds {
 					patchField = "bounds/height"
 				}
-				params["patch_path"] = fmt.Sprintf("/slides/%d/pattern/%s", slidepath.SlideIndex(worst.path), patchField)
+				params["patch_path"] = fmt.Sprintf("/slides/%d/pattern/%s", slidepath.SlideIndex(worst.Path), patchField)
 				params["alternative_patch"] = "change the affected pattern geometry or style to one with a wider text area"
 				if patternName == "process-flow" || patternName == "process-flow-compact" {
 					params["alternative_patch"] = "change the affected pattern step type from a pointed geometry to step"
 				}
 			} else if patternName != "" {
-				params["patch_path"] = fmt.Sprintf("/slides/%d/pattern/values", slidepath.SlideIndex(worst.path))
+				params["patch_path"] = fmt.Sprintf("/slides/%d/pattern/values", slidepath.SlideIndex(worst.Path))
 				params["alternative_patch"] = "give the affected steps more width or use a wider geometry"
 			} else {
-				params["patch_path"] = strings.TrimSuffix(worst.path, "/text") + "/geometry"
+				params["patch_path"] = strings.TrimSuffix(worst.Path, "/text") + "/geometry"
 				params["alternative_patch"] = "change the affected shape geometry to rect or use fewer columns"
 			}
 		}
-		msg := fmt.Sprintf("%q needs %.0fpt but the %s shape leaves %.0fpt of text width after geometry and insets — it will break mid-word or be clipped", worst.word, worst.wordPt, worst.geometry, worst.availPt)
-		if len(a.exceeds) > 1 {
-			msg = fmt.Sprintf("%d shapes have words wider than their text area (%s); worst: %s", len(a.exceeds), strings.Join(words, ", "), msg)
+		msg := fmt.Sprintf("%q needs %.0fpt but the %s shape leaves %.0fpt of text width after geometry and insets — it will break mid-word or be clipped", worst.Word, worst.WordPt, worst.Geometry, worst.AvailPt)
+		if len(a.Exceeds) > 1 {
+			msg = fmt.Sprintf("%d shapes have words wider than their text area (%s); worst: %s", len(a.Exceeds), strings.Join(words, ", "), msg)
 		}
 		out = append(out, patterns.FitFinding{
 			ValidationError: patterns.ValidationError{
 				Pattern: patternName,
-				Path:    a.exceeds[0].path,
+				Path:    a.Exceeds[0].Path,
 				Code:    patterns.ErrCodeTextExceedsShape,
 				Message: msg,
 				Fix: &patterns.FixSuggestion{
@@ -761,8 +761,8 @@ func (a *geomAccumulator) findings(patternName string, explicitPatternBounds boo
 				},
 			},
 			Action:        action,
-			Measured:      &patterns.Extent{WidthEMU: int64(worst.wordPt * types.EMUPerPoint)},
-			Allowed:       &patterns.Extent{WidthEMU: int64(worst.availPt * types.EMUPerPoint)},
+			Measured:      &patterns.Extent{WidthEMU: int64(worst.WordPt * types.EMUPerPoint)},
+			Allowed:       &patterns.Extent{WidthEMU: int64(worst.AvailPt * types.EMUPerPoint)},
 			OverflowRatio: ratio,
 		})
 	}
@@ -794,14 +794,14 @@ func (a *geomAccumulator) findings(patternName string, explicitPatternBounds boo
 	return out
 }
 
-func geometryOverflowRatio(h textExceedsHit) float64 {
+func GeometryOverflowRatio(h TextExceedsHit) float64 {
 	// Zero usable width is the most severe case, not a zero overflow ratio.
-	return overflowRatio(h.wordPt, math.Max(h.availPt, 0.1))
+	return OverflowRatio(h.WordPt, math.Max(h.AvailPt, 0.1))
 }
 
-func (a *geomAccumulator) heightSensitiveOverflow() bool {
-	for _, h := range a.exceeds {
-		if heightSensitiveGeometry(h.geometry) {
+func (a *GeomAccumulator) heightSensitiveOverflow() bool {
+	for _, h := range a.Exceeds {
+		if heightSensitiveGeometry(h.Geometry) {
 			return true
 		}
 	}
@@ -847,53 +847,53 @@ var contentSizedStripPatterns = map[string]bool{
 	"timeline-horizontal": true,
 }
 
-// slideUsage is how much of its safe content area a slide's ink covers
+// SlideUsage is how much of its safe content area a slide's ink covers
 // (frac) against the share SLIDE_UNDERUSED holds it to (threshold), for the
 // band-cap source that chose the threshold.
-type slideUsage struct {
+type SlideUsage struct {
 	slide     int
-	pattern   string
-	frac      float64
-	threshold float64
+	Pattern   string
+	Frac      float64
+	Threshold float64
 	source    string
-	// lowerBand is the share of the content area left empty beneath the
-	// slide's last ink (the lower-third rule, slideLowerBandMaxFrac).
-	lowerBand float64
+	// LowerBand is the share of the content area left empty beneath the
+	// slide's last ink (the lower-third rule, SlideLowerBandMaxFrac).
+	LowerBand float64
 }
 
 // measureSlideUsage is the measurement behind SLIDE_UNDERUSED; ok is false
 // for a slide the finding does not judge.
-func measureSlideUsage(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, patternName string) (slideUsage, bool) {
+func measureSlideUsage(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, patternName string) (SlideUsage, bool) {
 	if safe.CX <= 0 || safe.CY <= 0 || hasBodyPlaceholderContent(slide) {
-		return slideUsage{}, false
+		return SlideUsage{}, false
 	}
 	// A restrictive author cap uses the stricter threshold. An uncapped raw
 	// grid needs different advice from a content-sized pattern.
-	u := slideUsage{pattern: patternName, frac: inkCoverageFraction(ink, safe), source: bandCapSource(slide), threshold: slideUnderusedPatternMaxFrac}
+	u := SlideUsage{Pattern: patternName, Frac: InkCoverageFraction(ink, safe), source: BandCapSource(slide), Threshold: SlideUnderusedPatternMaxFrac}
 	_, band := lowerBand(ink, safe)
-	u.lowerBand = float64(band) / float64(safe.CY)
+	u.LowerBand = float64(band) / float64(safe.CY)
 	switch u.source {
 	case "author":
-		u.threshold = slideUnderusedMaxFrac
+		u.Threshold = SlideUnderusedMaxFrac
 	case "pattern":
 		switch {
 		case contentSizedBoxPatterns[patternName] || strings.HasPrefix(patternName, "kpi-"):
-			u.threshold = slideUnderusedBoxPatternMaxFrac
+			u.Threshold = slideUnderusedBoxPatternMaxFrac
 		case contentSizedStripPatterns[patternName]:
-			u.threshold = slideUnderusedStripPatternMaxFrac
+			u.Threshold = slideUnderusedStripPatternMaxFrac
 		case heroStatementPatterns[patternName]:
-			u.threshold = slideUnderusedHeroPatternMaxFrac
+			u.Threshold = slideUnderusedHeroPatternMaxFrac
 		}
 	}
 	return u, true
 }
 
-func checkSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName string, heightSensitiveOverflow bool) *patterns.FitFinding {
+func CheckSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName string, heightSensitiveOverflow bool) *patterns.FitFinding {
 	u, ok := measureSlideUsage(ink, safe, slide, patternName)
 	if !ok {
 		return nil
 	}
-	frac, threshold, source := u.frac, u.threshold, u.source
+	frac, threshold, source := u.Frac, u.Threshold, u.source
 	hint := "add detail to the grid, pair it with supporting content, or merge with another slide"
 	switch source {
 	case "author":
@@ -943,7 +943,7 @@ func checkSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInpu
 	}
 }
 
-// slideLowerBandMaxFrac is the share of the content area a slide's block may
+// SlideLowerBandMaxFrac is the share of the content area a slide's block may
 // leave empty beneath it: the lower third. The owner's rule is general — a
 // slide whose lower third or more is an empty band must not score 100
 // silently — and so is the check: every pattern, compose block and raw grid
@@ -959,10 +959,10 @@ func checkSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInpu
 // rows grown to the same 28% when 1.6x their height reaches it (ComposeBand).
 // Tiles, which keep their content height, and the supporting bands
 // (supportingBandPatterns) do not grow and report.
-const slideLowerBandMaxFrac = 1.0 / 3
+const SlideLowerBandMaxFrac = 1.0 / 3
 
 // lowerBandHint is the remedy of a lower-third finding for a pattern and the
-// source of the block's height cap (bandCapSource).
+// source of the block's height cap (BandCapSource).
 func lowerBandHint(patternName, source string) string {
 	switch {
 	case isKPINupPattern(patternName):
@@ -979,7 +979,7 @@ func lowerBandHint(patternName, source string) string {
 	return "use the band: add rows or detail to the grid, or pair it with supporting content in the lower third"
 }
 
-// lowerBandFinding reports a slide whose block leaves slideLowerBandMaxFrac
+// lowerBandFinding reports a slide whose block leaves SlideLowerBandMaxFrac
 // or more of the content area empty beneath it. The hero statements
 // (stat-hero, pull-quote) are not held to it: the white space around one
 // figure or quote is the composition.
@@ -989,10 +989,10 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 	}
 	_, band := lowerBand(ink, safe)
 	bandFrac := float64(band) / float64(safe.CY)
-	if band < verticalImbalanceMinGapEMU || bandFrac < slideLowerBandMaxFrac {
+	if band < verticalImbalanceMinGapEMU || bandFrac < SlideLowerBandMaxFrac {
 		return nil
 	}
-	source := bandCapSource(slide)
+	source := BandCapSource(slide)
 	subject := "the content"
 	if strings.HasPrefix(patternName, "kpi-") {
 		subject = "the KPI row"
@@ -1002,14 +1002,14 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 			Pattern: patternName,
 			Path:    slidepath.Slide(si),
 			Code:    patterns.ErrCodeSlideUnderused,
-			Message: fmt.Sprintf("%s leaves the lower %.0f%% of the content area empty (%.1fin; limit %.0f%%) — the slide reads as a strip over a blank band", subject, 100*bandFrac, float64(band)/types.EMUPerInch, 100*slideLowerBandMaxFrac),
+			Message: fmt.Sprintf("%s leaves the lower %.0f%% of the content area empty (%.1fin; limit %.0f%%) — the slide reads as a strip over a blank band", subject, 100*bandFrac, float64(band)/types.EMUPerInch, 100*SlideLowerBandMaxFrac),
 			Fix: &patterns.FixSuggestion{
 				Kind: "add_detail_or_resize",
 				Params: map[string]any{
 					"empty_band_in":   round1(float64(band) / types.EMUPerInch),
 					"empty_band_pct":  math.Round(100 * bandFrac),
 					"empty_band_side": "below",
-					"threshold_pct":   math.Round(100 * slideLowerBandMaxFrac),
+					"threshold_pct":   math.Round(100 * SlideLowerBandMaxFrac),
 					"band_capped_by":  source,
 					"hint":            lowerBandHint(patternName, source),
 				},
@@ -1019,11 +1019,11 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 	}
 }
 
-// inkCoverageFraction measures the union of *visible* rectangles inside the
+// InkCoverageFraction measures the union of *visible* rectangles inside the
 // content zone. A bounding box reports a full slide when two small labels sit
 // at opposite corners, and summing areas double-counts overlapping card/text
 // rectangles. The x-sweep is exact for axis-aligned resolved ink rectangles.
-func inkCoverageFraction(ink []pptx.RectEmu, safe pptx.RectEmu) float64 {
+func InkCoverageFraction(ink []pptx.RectEmu, safe pptx.RectEmu) float64 {
 	if safe.CX <= 0 || safe.CY <= 0 {
 		return 0
 	}
@@ -1068,15 +1068,15 @@ func inkCoverageFraction(ink []pptx.RectEmu, safe pptx.RectEmu) float64 {
 	return area / (float64(safe.CX) * float64(safe.CY))
 }
 
-// bandCapSource identifies a restrictive authored bound, a pattern-owned
+// BandCapSource identifies a restrictive authored bound, a pattern-owned
 // content-sized band, or a raw/full-area grid with no effective cap.
-func bandCapSource(slide *SlideInput) string {
+func BandCapSource(slide *SlideInput) string {
 	if slide == nil {
 		return "none"
 	}
 	if slide.Pattern != nil {
 		if b, _ := resolvePatternBounds(slide.Pattern); b != nil {
-			if boundsConstrainArea(b) {
+			if BoundsConstrainArea(b) {
 				return "author"
 			}
 			return "none"
@@ -1085,23 +1085,23 @@ func bandCapSource(slide *SlideInput) string {
 		// Its grid bounds are pattern-owned, never an author cap.
 		return "pattern"
 	}
-	if slide.ShapeGrid != nil && boundsConstrainArea(slide.ShapeGrid.Bounds) {
+	if slide.ShapeGrid != nil && BoundsConstrainArea(slide.ShapeGrid.Bounds) {
 		return "author"
 	}
 	return "none"
 }
 
-// boundsConstrainArea excludes explicit full-slide bounds: x/y may be shifted
+// BoundsConstrainArea excludes explicit full-slide bounds: x/y may be shifted
 // or width/height expanded and still cover the whole slide, but a missing edge
 // is a real author-imposed restriction that can make the grid underuse it.
-func boundsConstrainArea(b *GridBoundsInput) bool {
+func BoundsConstrainArea(b *GridBoundsInput) bool {
 	if b == nil {
 		return false
 	}
 	return b.X > 0 || b.Y > 0 || b.X+b.Width < 100 || b.Y+b.Height < 100
 }
 
-func overflowRatio(measured, allowed float64) float64 {
+func OverflowRatio(measured, allowed float64) float64 {
 	if allowed <= 0 {
 		return 0
 	}

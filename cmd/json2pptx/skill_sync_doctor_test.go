@@ -41,8 +41,8 @@ var validationOnlyAllowlist = map[string]string{
 // than via patterns.ErrCode* or svggen.Finding* constants. The value is the
 // source file where the literal lives.
 var stringLiteralCodes = map[string]string{
-	"findings_truncated": "fit_findings_collect.go",
-	"contrast_autofixed": "fit_findings_collect.go",
+	"findings_truncated": "../../internal/fitfindings/collect_fit.go",
+	"contrast_autofixed": "../../internal/fitfindings/collect_fit.go",
 }
 
 // knownFitDocDrift lists codes emitted in Go but not yet documented in

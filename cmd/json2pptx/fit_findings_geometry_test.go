@@ -142,14 +142,14 @@ func TestGeometry_PointyOverflowSuppressesRaiseBandAdvice(t *testing.T) {
 }
 
 func TestGeometry_OverflowRatioControlsWorstHitAndPatternPatch(t *testing.T) {
-	if got := geometryOverflowRatio(textExceedsHit{wordPt: 49, availPt: 0}); got < 2 {
+	if got := geometryOverflowRatio(textExceedsHit{WordPt: 49, AvailPt: 0}); got < 2 {
 		t.Fatalf("zero usable width must be severe, got ratio %g", got)
 	}
-	acc := &geomAccumulator{exceeds: []textExceedsHit{
-		{path: "/slides/2/pattern/rows/0/cells/0/shape/text", word: "Longer", geometry: "rect", wordPt: 80, availPt: 40, minGlyphPt: 5},
-		{path: "/slides/2/pattern/rows/0/cells/1/shape/text", word: "Baseline", geometry: "chevron", wordPt: 49.4, availPt: 3.3, minGlyphPt: 7},
+	acc := &geomAccumulator{Exceeds: []textExceedsHit{
+		{Path: "/slides/2/pattern/rows/0/cells/0/shape/text", Word: "Longer", Geometry: "rect", WordPt: 80, AvailPt: 40, MinGlyphPt: 5},
+		{Path: "/slides/2/pattern/rows/0/cells/1/shape/text", Word: "Baseline", Geometry: "chevron", WordPt: 49.4, AvailPt: 3.3, MinGlyphPt: 7},
 	}}
-	fs := acc.findings("process-flow-compact", false)
+	fs := acc.Findings("process-flow-compact", false)
 	if len(fs) != 1 {
 		t.Fatalf("want one finding, got %+v", fs)
 	}
@@ -163,7 +163,7 @@ func TestGeometry_OverflowRatioControlsWorstHitAndPatternPatch(t *testing.T) {
 	if hint, _ := f.Fix.Params["hint"].(string); !strings.Contains(hint, "one glyph") {
 		t.Errorf("non-convergent text shortening not explained: %q", hint)
 	}
-	if got := acc.findings("process-flow-compact", true)[0].Fix.Params["patch_path"]; got != "/slides/2/pattern/bounds/height" {
+	if got := acc.Findings("process-flow-compact", true)[0].Fix.Params["patch_path"]; got != "/slides/2/pattern/bounds/height" {
 		t.Errorf("explicit bounds must take priority over max_height_pct: %v", got)
 	}
 }

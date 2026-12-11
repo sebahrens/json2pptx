@@ -102,20 +102,6 @@ func convertPresentationSlides(slides []SlideInput, conv slideConversion) ([]gen
 	return specs, gridWarnings, gridFitFindings, nil
 }
 
-// slideSectionIndices is shared by rendering and preflight pattern expansion;
-// section-keyed accents must not depend on which path asks for the slide.
-func slideSectionIndices(slides []SlideInput, layouts []types.LayoutMetadata) []int {
-	indices := make([]int, len(slides))
-	section := 0
-	for i := range slides {
-		if i > 0 && isSectionSlideInput(slides[i], layouts) {
-			section++
-		}
-		indices[i] = section
-	}
-	return indices
-}
-
 // convertSinglePresentationSlide converts a single slide input into a generator SlideSpec.
 // Returns the spec, any warnings, any structured fit findings, and an error if the slide cannot be converted.
 func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per slide-conversion phase, kept in order
@@ -435,7 +421,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 			// ShapeSources carries slide-indexed paths only when the grid was
 			// resolved with its slide number.
 			if slideDiagCtx != nil {
-				spec.RawShapeSources = nestedCells.shapeSources(gridResult.ShapeSources)
+				spec.RawShapeSources = nestedCells.ShapeSources(gridResult.ShapeSources)
 			}
 			spec.GridTextRoles = make(map[uint32][]tokens.TextRole)
 			for _, cell := range gridResult.Cells {

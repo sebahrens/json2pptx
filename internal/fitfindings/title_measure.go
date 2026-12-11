@@ -206,9 +206,9 @@ type measuredTitleKey struct {
 // MeasuredTitleSet is the set of titles the measured check owns. Every
 // character- and word-count title heuristic stands down for a title in this
 // set, so one over-long headline is reported once, by one code, from every
-// surface — the three contradictory numbers an agent used to see on one deck
-// (60-char score fallback, 12-word HEADLINE_TOO_LONG, a geometric max_chars)
-// were all guesses at what this measurement answers exactly
+// surface, instead of three contradictory numbers on one deck (60-char score
+// fallback, 12-word HEADLINE_TOO_LONG, a geometric max_chars), all of them
+// guesses at what this measurement answers exactly
 // (go-slide-creator-jcph).
 type MeasuredTitleSet map[measuredTitleKey]bool
 

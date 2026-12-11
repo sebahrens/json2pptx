@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -54,19 +54,19 @@ type narrowWrapHit struct {
 // narrowWrapMinLines or more lines of at most narrowWrapMaxWordsPerLine
 // words. A list of short bullets is many paragraphs of one line each and is
 // not a hit; neither is a long paragraph in a wide column.
-func (a *geomAccumulator) noteNarrowWrap(path string, txt geomText, availPt float64, cell shapegrid.ResolvedCell) {
-	if a.m == nil || a.m.Family == nil || availPt <= 0 {
+func (a *GeomAccumulator) noteNarrowWrap(path string, txt geomText, availPt float64, cell shapegrid.ResolvedCell) {
+	if a.M == nil || a.M.Family == nil || availPt <= 0 {
 		return
 	}
 	for _, p := range txt.Paragraphs {
-		lines, words := a.m.ParagraphLines(p, availPt)
+		lines, words := a.M.ParagraphLines(p, availPt)
 		if lines < narrowWrapMinLines || float64(words)/float64(lines) > narrowWrapMaxWordsPerLine {
 			continue
 		}
 		a.narrow = append(a.narrow, narrowWrapHit{
 			path: path, lines: lines, words: words, availPt: availPt, text: p.Text,
-			maxWords: a.m.WordsFittingLines(p, availPt, narrowWrapFitLines),
-			maxBoxes: a.m.MaxBoxesFor(p, availPt, float64(cell.Bounds.CX)/types.EMUPerPoint, rowBoxesOf(a.gridCells, cell)),
+			maxWords: a.M.WordsFittingLines(p, availPt, narrowWrapFitLines),
+			maxBoxes: a.M.MaxBoxesFor(p, availPt, float64(cell.Bounds.CX)/types.EMUPerPoint, rowBoxesOf(a.gridCells, cell)),
 		})
 		return
 	}
@@ -75,7 +75,7 @@ func (a *geomAccumulator) noteNarrowWrap(path string, txt geomText, availPt floa
 // narrowWrapFinding aggregates the slide's narrow boxes into one finding.
 // slide is the authored slide: its pattern values locate the field behind
 // each box (params.paths), where a cell path names only the expanded grid.
-func (a *geomAccumulator) narrowWrapFinding(patternName string, slide *SlideInput, slideIdx int) *patterns.FitFinding {
+func (a *GeomAccumulator) narrowWrapFinding(patternName string, slide *SlideInput, slideIdx int) *patterns.FitFinding {
 	if len(a.narrow) == 0 {
 		return nil
 	}
@@ -145,7 +145,7 @@ func narrowWrapAuthoredPaths(slide *SlideInput, slideIdx int, cells, texts []str
 	base := slidepath.SlideField(slideIdx, "pattern") + "/values"
 	for i, text := range texts {
 		if matches := findValueStrings(values, "", strings.TrimSpace(text)); len(matches) == 1 {
-			out[i] = base + specPointer(matches[0].path)
+			out[i] = base + hooks.SpecPointer(matches[0].Path)
 		}
 	}
 	return out
@@ -192,12 +192,12 @@ func siblingSizeFindings(m *geomMeasurer, grid *ShapeGridInput, result *shapegri
 	}
 	groups := map[string]*group{}
 	var order []string
-	for _, rc := range readabilityGridCells(grid, result, basePath, slideWidth, slideHeight, 0) {
-		cell := rc.cell
+	for _, rc := range ReadabilityGridCells(grid, result, basePath, slideWidth, slideHeight, 0) {
+		cell := rc.Cell
 		if cell.Kind != shapegrid.CellKindShape || cell.ShapeSpec == nil || cell.Bounds.CX <= 0 || cell.Bounds.CY <= 0 {
 			continue
 		}
-		paras := parseCellParagraphs(cell.ShapeSpec.Text)
+		paras := ParseCellParagraphs(cell.ShapeSpec.Text)
 		if len(paras) == 0 {
 			continue
 		}
@@ -208,7 +208,7 @@ func siblingSizeFindings(m *geomMeasurer, grid *ShapeGridInput, result *shapegri
 		var sig strings.Builder
 		sig.WriteString(rc.path[:cut])
 		for _, p := range paras {
-			fmt.Fprintf(&sig, "|%.1f/%t", p.sizePt, p.bold)
+			fmt.Fprintf(&sig, "|%.1f/%t", p.SizePt, p.Bold)
 		}
 		key := sig.String()
 		g, ok := groups[key]
@@ -293,12 +293,12 @@ func siblingSizeFindings(m *geomMeasurer, grid *ShapeGridInput, result *shapegri
 // the text fit its box when the renderer's font runs siblingRenderSlack
 // wider than the measured one.
 func siblingRenderedSize(m *geomMeasurer, cell shapegrid.ResolvedCell, path string) (siblingCell, bool) {
-	paras := parseCellParagraphs(cell.ShapeSpec.Text)
-	scale, err := writtenCellAutofitScale(cell)
+	paras := ParseCellParagraphs(cell.ShapeSpec.Text)
+	scale, err := WrittenCellAutofitScale(cell)
 	if err != nil || scale <= 0 || len(paras) == 0 {
 		return siblingCell{}, false
 	}
-	sc := siblingCell{path: path, label: truncateForMessage(paras[0].text, 32), authored: paras[0].sizePt, written: paras[0].sizePt * scale, rendered: paras[0].sizePt * scale, shrunk: scale < 1}
+	sc := siblingCell{path: path, label: truncateForMessage(paras[0].Text, 32), authored: paras[0].SizePt, written: paras[0].SizePt * scale, rendered: paras[0].SizePt * scale, shrunk: scale < 1}
 	if sc.shrunk || m == nil || m.Family == nil {
 		return sc, true
 	}

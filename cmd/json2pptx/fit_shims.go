@@ -24,7 +24,6 @@ var (
 	collectDataWithoutSourceFindings       = fitfindings.CollectDataWithoutSourceFindings
 	collectTakeawayFitFindings             = fitfindings.CollectTakeawayFitFindings
 	chartFindingsAtAuthoredPaths           = fitfindings.ChartFindingsAtAuthoredPaths
-	deepestAuthoredPointer                 = fitfindings.DeepestAuthoredPointer
 	extractTitleText                       = slideinfer.ExtractTitleText
 	duplicateTitleSummary                  = fitfindings.DuplicateTitleSummary
 	takeawayBandBudget                     = fitfindings.TakeawayBandBudget
@@ -44,18 +43,13 @@ var (
 	applyChromeSkip                        = slideinfer.ApplyChromeSkip
 	applyChromeTracker                     = slideinfer.ApplyChromeTracker
 	applyChromeSectionCrumb                = slideinfer.ApplyChromeSectionCrumb
-	findLayoutForSlide                     = fitfindings.FindLayoutForSlide
 	findPlaceholderByID                    = slideinfer.FindPlaceholderByID
 	extractContentParagraphs               = fitfindings.ExtractContentParagraphs
-	authoredOrTemplateFontSizeHPt          = fitfindings.AuthoredOrTemplateFontSizeHPt
-	contentUsesBodyTypography              = fitfindings.ContentUsesBodyTypography
 	effectivePlaceholderFontSizeHPt        = fitfindings.EffectivePlaceholderFontSizeHPt
 	slideRequiresTakeaway                  = fitfindings.SlideRequiresTakeaway
 	slideTitleStatesTakeaway               = fitfindings.SlideTitleStatesTakeaway
 	maxShortenedTitleWordLossFrac          = fitfindings.MaxShortenedTitleWordLossFrac
-	hasBodyPlaceholderContent              = fitfindings.HasBodyPlaceholderContent
 	intersectRect                          = fitfindings.IntersectRect
-	round1                                 = fitfindings.Round1
 	placeholderByID                        = slideinfer.PlaceholderByID
 	patternName                            = fitfindings.PatternName
 	collectContentLintFindings             = fitfindings.CollectContentLintFindings
@@ -85,7 +79,6 @@ var (
 	chartCategoryCeiling                   = fitfindings.ChartCategoryCeiling
 	chartCategoryLabels                    = fitfindings.ChartCategoryLabels
 	checkVerticalImbalance                 = fitfindings.CheckVerticalImbalance
-	verticalImbalanceFinding               = fitfindings.VerticalImbalanceFinding
 	checkHorizontalImbalance               = fitfindings.CheckHorizontalImbalance
 	collectSparsePlaceholderFindings       = fitfindings.CollectSparsePlaceholderFindings
 	collectTitleNotActionFindings          = fitfindings.CollectTitleNotActionFindings
@@ -102,8 +95,6 @@ var (
 type fitFinding = fitfindings.LocalFinding
 
 type measuredTitleSet = fitfindings.MeasuredTitleSet
-
-const verticalImbalanceMinGapEMU = fitfindings.VerticalImbalanceMinGapEMU
 
 const (
 	bodyLineToleranceEMU     = fitfindings.BodyLineToleranceEMU
@@ -135,9 +126,7 @@ var (
 	contentZoneFromLayout     = gridgeom.ContentZoneFromLayout
 	firstBodyOrContentBounds  = gridgeom.FirstBodyOrContentBounds
 	gridCellAtResolved        = gridgeom.GridCellAtResolved
-	gridCellResolvedColumn    = gridgeom.GridCellResolvedColumn
 	gridFooterTop             = gridgeom.GridFooterTop
-	isKPINupPattern           = gridgeom.IsKPINupPattern
 	needsVirtualLayout        = gridgeom.NeedsVirtualLayout
 	patternExpansionGeometry  = gridgeom.PatternExpansionGeometry
 	pickBlankLayout           = gridgeom.PickBlankLayout
@@ -199,20 +188,10 @@ type geomText = fitfindings.GeomText
 
 type geomMeasurer = fitfindings.GeomMeasurer
 
-const geometryLineHeight = fitfindings.GeometryLineHeight
-
 var (
 	newGeomMeasurer                   = fitfindings.NewGeomMeasurer
-	parseGeomText                     = fitfindings.ParseGeomText
-	placeTextBlock                    = fitfindings.PlaceTextBlock
 	geometryTextWidthEMU              = fitfindings.GeometryTextWidthEMU
 	shapeIsFilled                     = fitfindings.ShapeIsFilled
 	headingOrphanReason               = fitfindings.HeadingOrphanReason
 	collectNativeLayoutReviewFindings = fitfindings.CollectNativeLayoutReviewFindings
-)
-
-const narrowWrapFitLines = fitfindings.NarrowWrapFitLines
-
-var (
-	rowBoxesOf = fitfindings.RowBoxesOf
 )

@@ -145,11 +145,10 @@ func slideHasChartSoWhat(s deckinput.SlideInput) bool {
 // diagram_value is a chart-shaped diagram type, or when the slide's pattern is
 // marked DataVisual in its own taxonomy.
 //
-// The pattern half used to be the name prefix "matrix-", which meant the nudge
-// landed on exactly one pattern and never on chart-insights-split — the pattern
-// that literally embeds a chart — nor on waterfall-bridge or
-// horizontal-bar-with-callouts, which are charts drawn as shape grids
-// (go-slide-creator-g2cy).
+// The pattern half is not a name prefix: a "matrix-" test would reach exactly
+// one pattern and miss chart-insights-split — the pattern that literally embeds
+// a chart — and waterfall-bridge or horizontal-bar-with-callouts, which are
+// charts drawn as shape grids (go-slide-creator-g2cy).
 func SlideRequiresTakeaway(s deckinput.SlideInput) bool {
 	for _, item := range s.Content {
 		switch item.Type {
@@ -179,8 +178,8 @@ func SlideRequiresTakeaway(s deckinput.SlideInput) bool {
 const takeawayTitleMinWords = 6
 
 // SlideTitleStatesTakeaway reports whether the slide's title already makes the
-// argument, in which case asking for a separate takeaway is noise: the one
-// place the old lint fired was a matrix-2x2 titled "Prioritise the four
+// argument, in which case asking for a separate takeaway is noise: for example
+// a matrix-2x2 titled "Prioritise the four
 // initiatives in the top-right quadrant", which is the takeaway
 // (go-slide-creator-g2cy).
 //

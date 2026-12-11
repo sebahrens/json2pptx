@@ -110,7 +110,7 @@ func TestReadability_KPILongLabelPresentMode(t *testing.T) {
 }
 
 func TestAuthoredSmallGridTextCarriesExactSource(t *testing.T) {
-	f := worstReadability([]cellParagraph{{text: "Small label", sizePt: 8}}, 1,
+	f := worstReadability([]cellParagraph{{Text: "Small label", SizePt: 8}}, 1,
 		tokens.ViewingModePresentation, "/slides/0/shape_grid/rows/0/cells/0/shape/text", "")
 	if f == nil || f.Fix == nil || f.Fix.Params["measurement_source"] != "authored" {
 		t.Fatalf("8pt authored text must be marked exact: %+v", f)
@@ -236,13 +236,13 @@ func TestCellTextRole(t *testing.T) {
 			t.Errorf("cellTextRole(%v,%v,%q,%d) = %s, want %s", c.pt, c.bold, c.text, c.populated, got, c.want)
 		}
 	}
-	if ps := parseCellParagraphs(json.RawMessage(`{"content":"a\nb","bold":true,"size":10}`)); len(ps) != 2 || !ps[0].bold || ps[0].sizePt != 12 {
+	if ps := parseCellParagraphs(json.RawMessage(`{"content":"a\nb","bold":true,"size":10}`)); len(ps) != 2 || !ps[0].Bold || ps[0].SizePt != 12 {
 		t.Errorf("parseCellParagraphs object = %+v (size 10 floors to 12)", ps)
 	}
-	if ps := parseCellParagraphs(json.RawMessage(`{"paragraphs":[{"content":"$52M","size":36,"bold":true},{"content":"ARR","size":14}]}`)); len(ps) != 2 || ps[0].sizePt != 36 || ps[1].bold {
+	if ps := parseCellParagraphs(json.RawMessage(`{"paragraphs":[{"content":"$52M","size":36,"bold":true},{"content":"ARR","size":14}]}`)); len(ps) != 2 || ps[0].SizePt != 36 || ps[1].Bold {
 		t.Errorf("parseCellParagraphs paragraphs = %+v", ps)
 	}
-	if ps := parseCellParagraphs(json.RawMessage(`"x"`)); len(ps) != 1 || ps[0].bold || ps[0].sizePt != renderDefaultCellPt {
+	if ps := parseCellParagraphs(json.RawMessage(`"x"`)); len(ps) != 1 || ps[0].Bold || ps[0].SizePt != renderDefaultCellPt {
 		t.Errorf("parseCellParagraphs string = %+v", ps)
 	}
 }
@@ -288,19 +288,19 @@ func TestPullQuoteReadabilityUsesProseFloor(t *testing.T) {
 		})
 	}
 
-	quote := cellParagraph{text: strings.Repeat("quoted prose ", 12), sizePt: 36}
+	quote := cellParagraph{Text: strings.Repeat("quoted prose ", 12), SizePt: 36}
 	if finding := worstReadability([]cellParagraph{quote}, 0.25, tokens.ViewingModePresentation, "/quote", tokens.TextRoleBody); finding == nil {
 		t.Fatal("a quote fitted to 9pt must still be reported below the 12pt prose floor")
 	}
-	shortQuote := cellParagraph{text: "Make it simple.", sizePt: 36}
+	shortQuote := cellParagraph{Text: "Make it simple.", SizePt: 36}
 	if finding := worstReadability([]cellParagraph{shortQuote}, 0.4, tokens.ViewingModePresentation, "/short-quote", tokens.TextRoleBody); finding != nil {
 		t.Fatalf("a 14.4pt quote should clear the 12pt prose floor: %+v", finding)
 	}
-	kpi := cellParagraph{text: "$12.4M", sizePt: 36}
+	kpi := cellParagraph{Text: "$12.4M", SizePt: 36}
 	if finding := worstReadability([]cellParagraph{kpi}, 0.4, tokens.ViewingModePresentation, "/kpi", ""); finding == nil || !strings.Contains(finding.Message, "kpi-value") {
 		t.Fatalf("non-italic KPI lost its 18pt floor: %+v", finding)
 	}
-	longKPI := cellParagraph{text: "Revenue $12.4M in Q4, up 30% year-over-year", sizePt: 36}
+	longKPI := cellParagraph{Text: "Revenue $12.4M in Q4, up 30% year-over-year", SizePt: 36}
 	if finding := worstReadability([]cellParagraph{longKPI}, 0.4, tokens.ViewingModePresentation, "/long-kpi", ""); finding == nil || !strings.Contains(finding.Message, "kpi-value") {
 		t.Fatalf("long display KPI lost its 18pt floor: %+v", finding)
 	}

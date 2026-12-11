@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -27,18 +27,18 @@ import (
 // paragraph spacing) and reports the paragraph that lands
 // furthest below the deck viewing_mode floor for its text role.
 
-// collectReadabilityFindingsWithTheme is collectReadabilityFindings with the
+// CollectReadabilityFindingsWithTheme is collectReadabilityFindings with the
 // template theme the renderer hands nested patterns: their content sizing
 // measures text in the theme body font.
-func collectReadabilityFindingsWithTheme(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
-	return collectReadability(input, layouts, slideWidth, slideHeight, theme, true)
+func CollectReadabilityFindingsWithTheme(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
+	return CollectReadability(input, layouts, slideWidth, slideHeight, theme, true)
 }
 
-// collectReadability is collectReadabilityFindingsWithTheme; budgets says
+// CollectReadability is CollectReadabilityFindingsWithTheme; budgets says
 // whether to search each shared-cell finding for its field-level repair
 // budget, which re-runs this check (without budgets) on a cut copy of the
 // slide.
-func collectReadability(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo, budgets bool) []patterns.FitFinding {
+func CollectReadability(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo, budgets bool) []patterns.FitFinding {
 	authored := input
 	mode := tokens.ParseViewingMode(input.ViewingMode)
 	rhythm := resolvedValidRhythmGrid(input, layouts, slideWidth, slideHeight)
@@ -53,7 +53,7 @@ func collectReadability(input *PresentationInput, layouts []types.LayoutMetadata
 	// slide was ever evaluated — and "6pt KPI deltas and 9pt chevron
 	// descriptions", the motivating examples for this check, are pattern output
 	// (go-slide-creator-adur).
-	input, fromPattern := expandPatternsForFit(input, slideWidth, slideHeight, theme, layouts...)
+	input, fromPattern := ExpandPatternsForFit(input, slideWidth, slideHeight, theme, layouts...)
 	sectionIndices := slideSectionIndices(input.Slides, layouts)
 
 	var findings []patterns.FitFinding
@@ -62,35 +62,35 @@ func collectReadability(input *PresentationInput, layouts []types.LayoutMetadata
 			continue
 		}
 		geom, contentBounds := patternExpansionGeometry(slide, layouts, slideWidth, slideHeight, rhythm)
-		grid, nested, nestedErr := expandNestedPatternsForReadability(slide.ShapeGrid, slidepath.ShapeGrid(si), nestedExpansionGeometry{
-			geom: geom, contentBounds: contentBounds, slideWidth: slideWidth, slideHeight: slideHeight,
-			theme: theme, strategy: patterns.AccentStrategy(input.AccentStrategy), slideIdx: si, sectionIdx: sectionIndices[si],
+		grid, nested, nestedErr := expandNestedPatternsForReadability(slide.ShapeGrid, slidepath.ShapeGrid(si), NestedExpansionGeometry{
+			Geom: geom, ContentBounds: contentBounds, SlideWidth: slideWidth, SlideHeight: slideHeight,
+			Theme: theme, Strategy: patterns.AccentStrategy(input.AccentStrategy), SlideIdx: si, SectionIdx: sectionIndices[si],
 		})
 		// A nested pattern that refuses the cell it was given (a kpis region
 		// too short for a value over its caption) stops generation; report it
 		// here so validate does not approve the slide
 		// (go-slide-creator-uj9zq).
-		findings = append(findings, patternAreaRefusals(nestedErr, slidepath.ShapeGrid(si))...)
+		findings = append(findings, hooks.PatternAreaRefusals(nestedErr, slidepath.ShapeGrid(si))...)
 		result := resolveGridForStructural(grid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight)
 		if result == nil {
 			continue
 		}
 		var refit refitCells
-		cells := readabilityGridCells(grid, result, slidepath.ShapeGrid(si), slideWidth, slideHeight, 0)
+		cells := ReadabilityGridCells(grid, result, slidepath.ShapeGrid(si), slideWidth, slideHeight, 0)
 		byPath := make(map[string]readabilityGridCell, len(cells))
 		for _, rc := range cells {
 			byPath[rc.path] = rc
 		}
 		for _, rc := range cells {
-			cell := rc.cell
+			cell := rc.Cell
 			if cell.Kind != shapegrid.CellKindShape || cell.ShapeSpec == nil || cell.Bounds.CX <= 0 || cell.Bounds.CY <= 0 {
 				continue
 			}
-			paras := parseCellParagraphs(cell.ShapeSpec.Text)
+			paras := ParseCellParagraphs(cell.ShapeSpec.Text)
 			if len(paras) == 0 {
 				continue
 			}
-			scale, err := writtenCellAutofitScale(cell)
+			scale, err := WrittenCellAutofitScale(cell)
 			if err != nil {
 				// Generation will report the invalid shape; do not invent a
 				// readability measurement for XML that cannot be produced.
@@ -98,8 +98,8 @@ func collectReadability(input *PresentationInput, layouts []types.LayoutMetadata
 			}
 			cellPath := rc.path
 			path := slidepath.Join(cellPath, "shape/text")
-			roleOverride := patternCellReadabilityRole(slide, cell.RowIdx)
-			f := worstReadabilityWithOriginal(paras, parseCellParagraphs(cell.AutofitOriginalText()), scale, mode, path, roleOverride)
+			roleOverride := PatternCellReadabilityRole(slide, cell.RowIdx)
+			f := worstReadabilityWithOriginal(paras, ParseCellParagraphs(cell.AutofitOriginalText()), scale, mode, path, roleOverride)
 			refit.note(f, cell, cellPath, paras, scale)
 			if f != nil {
 				cell, cellPath, paras = attributeSharedReadability(f, rc, byPath, mode, path, roleOverride, paras)
@@ -125,8 +125,8 @@ func collectReadability(input *PresentationInput, layouts []types.LayoutMetadata
 					// max_chars is the whole cell's budget; name the paragraph
 					// whose cut actually clears the floor, with its own budget
 					// (go-slide-creator-ifcng).
-					fieldRepairBudget(f, fieldRepairScope{
-						authored: authored, slideIdx: si, layouts: layouts,
+					FieldRepairBudget(f, FieldRepairScope{
+						Authored: authored, SlideIdx: si, layouts: layouts,
 						slideWidth: slideWidth, slideHeight: slideHeight, theme: theme,
 					}, paras)
 				}
@@ -142,26 +142,26 @@ func collectReadability(input *PresentationInput, layouts []types.LayoutMetadata
 }
 
 // Attribute only inherited loss that restoring the authored size can repair.
-func attributeSharedReadability(f *patterns.FitFinding, rc readabilityGridCell, byPath map[string]readabilityGridCell, mode tokens.ViewingMode, path string, role tokens.TextRole, paras []cellParagraph) (shapegrid.ResolvedCell, string, []cellParagraph) {
-	cell := rc.cell
-	original := parseCellParagraphs(cell.AutofitOriginalText())
-	if len(rc.causes) == 0 || len(original) == 0 || worstReadability(original, 1, mode, path, role) != nil {
+func attributeSharedReadability(f *patterns.FitFinding, rc readabilityGridCell, byPath map[string]readabilityGridCell, mode tokens.ViewingMode, path string, role tokens.TextRole, paras []CellParagraph) (shapegrid.ResolvedCell, string, []CellParagraph) {
+	cell := rc.Cell
+	original := ParseCellParagraphs(cell.AutofitOriginalText())
+	if len(rc.causes) == 0 || len(original) == 0 || WorstReadability(original, 1, mode, path, role) != nil {
 		return cell, rc.path, paras
 	}
 	cause, ok := byPath[rc.causes[0]]
-	if !ok || cause.cell.ShapeSpec == nil || f == nil || f.Fix == nil {
+	if !ok || cause.Cell.ShapeSpec == nil || f == nil || f.Fix == nil {
 		return cell, rc.path, paras
 	}
 	f.Message += fmt.Sprintf("; shared autofit from %s affects %s", strings.Join(rc.causes, ", "), rc.path)
 	f.Path = slidepath.Join(cause.path, "shape/text")
-	paras = parseCellParagraphs(cause.cell.ShapeSpec.Text)
+	paras = ParseCellParagraphs(cause.Cell.ShapeSpec.Text)
 	f.Fix.Params["measurement_source"] = "predicted"
 	if candidates := fieldRepairCandidates(paras); len(candidates) > 0 {
 		f.Fix.Params["paragraph_text"] = candidates[0]
 	}
 	f.Fix.Params["shared_autofit_sources"] = rc.causes
 	f.Fix.Params["affected_cell_path"] = rc.path
-	return cause.cell, cause.path, paras
+	return cause.Cell, cause.path, paras
 }
 
 // Text left to a stored autofit scale (go-slide-creator-217cd).
@@ -188,7 +188,7 @@ type refitCells struct {
 
 // note records a measured cell: readability is its TEXT_BELOW_READABLE_MIN
 // finding, nil when it stays readable.
-func (r *refitCells) note(readability *patterns.FitFinding, cell shapegrid.ResolvedCell, path string, paras []cellParagraph, scale float64) {
+func (r *refitCells) note(readability *patterns.FitFinding, cell shapegrid.ResolvedCell, path string, paras []CellParagraph, scale float64) {
 	switch {
 	case readability != nil:
 		r.refused = true
@@ -213,11 +213,11 @@ type refitCell struct {
 	maxChars int     // characters the cell holds unshrunk; 0 when unknown
 }
 
-func newRefitCell(cell shapegrid.ResolvedCell, path string, paras []cellParagraph, scale float64) refitCell {
+func newRefitCell(cell shapegrid.ResolvedCell, path string, paras []CellParagraph, scale float64) refitCell {
 	rc := refitCell{path: path, scale: scale}
 	for _, p := range paras {
-		if p.sizePt > 0 && (rc.sizePt == 0 || p.sizePt < rc.sizePt) {
-			rc.sizePt = p.sizePt
+		if p.SizePt > 0 && (rc.sizePt == 0 || p.SizePt < rc.sizePt) {
+			rc.sizePt = p.SizePt
 		}
 	}
 	if maxChars, usable := populatedCellBudget(cell); usable {
@@ -273,10 +273,10 @@ func rendererRefitFinding(cells []refitCell) *patterns.FitFinding {
 // rerootReadabilityFinding points a finding measured on an expanded pattern
 // (slide-level or nested in a grid cell) at the authored pattern and tags its
 // fix with the pattern name.
-func rerootReadabilityFinding(f *patterns.FitFinding, slide SlideInput, slideFromPattern bool, fromPattern map[int]bool, nested nestedPatternCells) {
+func rerootReadabilityFinding(f *patterns.FitFinding, slide SlideInput, slideFromPattern bool, fromPattern map[int]bool, nested NestedPatternCells) {
 	if path, name, ok := nested.reroot(f.Path); ok {
 		f.Path = path
-		f.Fix = patternCellFix(f.Fix, name)
+		f.Fix = PatternCellFix(f.Fix, name)
 		return
 	}
 	if !slideFromPattern {
@@ -287,18 +287,18 @@ func rerootReadabilityFinding(f *patterns.FitFinding, slide SlideInput, slideFro
 		patternName = slide.Pattern.Name
 	}
 	f.Path = rerootPatternPath(f.Path, fromPattern)
-	f.Fix = patternCellFix(f.Fix, patternName)
+	f.Fix = PatternCellFix(f.Fix, patternName)
 }
 
-// nestedPatternCells maps the JSON pointer of each grid cell that authored a
+// NestedPatternCells maps the JSON pointer of each grid cell that authored a
 // nested pattern to that pattern's name.
-type nestedPatternCells map[string]string
+type NestedPatternCells map[string]string
 
 // reroot rewrites a finding path inside an expanded nested pattern
 // (<cell>/grid/...) to the authored pattern (<cell>/pattern/...), the way
 // rerootPatternPath does for a slide-level pattern, and returns the pattern
 // name. The deepest matching cell wins.
-func (n nestedPatternCells) reroot(path string) (string, string, bool) {
+func (n NestedPatternCells) reroot(path string) (string, string, bool) {
 	best := ""
 	for cell := range n {
 		if strings.HasPrefix(path, cell+"/grid/") && len(cell) > len(best) {
@@ -316,7 +316,7 @@ func (n nestedPatternCells) reroot(path string) (string, string, bool) {
 // expanded to, and without a text spec: the author wrote the pattern's
 // values, not that text, so no cell-level colour repair applies. sources is
 // not modified.
-func (n nestedPatternCells) shapeSources(sources []gridShapeSource) []gridShapeSource {
+func (n NestedPatternCells) ShapeSources(sources []gridShapeSource) []gridShapeSource {
 	if len(n) == 0 {
 		return sources
 	}
@@ -336,15 +336,15 @@ func (n nestedPatternCells) shapeSources(sources []gridShapeSource) []gridShapeS
 	return out
 }
 
-// nestedExpansionGeometry is the expansion context generation hands patterns
+// NestedExpansionGeometry is the expansion context generation hands patterns
 // nested in a slide grid's cells.
-type nestedExpansionGeometry struct {
-	geom                    GridGeometry
-	contentBounds           pptx.RectEmu
-	slideWidth, slideHeight int64
-	theme                   *types.ThemeInfo
-	strategy                patterns.AccentStrategy
-	slideIdx, sectionIdx    int
+type NestedExpansionGeometry struct {
+	Geom                    GridGeometry
+	ContentBounds           pptx.RectEmu
+	SlideWidth, SlideHeight int64
+	Theme                   *types.ThemeInfo
+	Strategy                patterns.AccentStrategy
+	SlideIdx, SectionIdx    int
 }
 
 // expandNestedPatternsForReadability expands patterns nested in a slide grid's
@@ -356,25 +356,25 @@ type nestedExpansionGeometry struct {
 // (go-slide-creator-fn2ka). The source grid is never mutated. When nothing is
 // nested, or expansion fails, the source grid is returned with no nested
 // cells; the expansion error is returned for the caller to report.
-func expandNestedPatternsForReadability(grid *ShapeGridInput, base string, g nestedExpansionGeometry) (*ShapeGridInput, nestedPatternCells, error) {
+func expandNestedPatternsForReadability(grid *ShapeGridInput, base string, g NestedExpansionGeometry) (*ShapeGridInput, NestedPatternCells, error) {
 	if !hasNestedCellPattern(grid) {
 		return grid, nil, nil
 	}
-	cloned := nestedPatternExpansionCopy(grid)
-	ctx := slideExpandContext(g.theme, nil, g.geom.Zone,
-		patterns.LayoutBounds{X: g.contentBounds.X, Y: g.contentBounds.Y, Width: g.contentBounds.CX, Height: g.contentBounds.CY},
-		g.slideWidth, g.slideHeight, g.strategy, g.slideIdx, g.sectionIdx)
-	if err := expandNestedCellPatternsInBounds(cloned, ctx, g.contentBounds, patterns.Default(), true); err != nil {
+	cloned := NestedPatternExpansionCopy(grid)
+	ctx := SlideExpandContext(g.Theme, nil, g.Geom.Zone,
+		patterns.LayoutBounds{X: g.ContentBounds.X, Y: g.ContentBounds.Y, Width: g.ContentBounds.CX, Height: g.ContentBounds.CY},
+		g.SlideWidth, g.SlideHeight, g.Strategy, g.SlideIdx, g.SectionIdx)
+	if err := hooks.ExpandNestedCellPatternsInBounds(cloned, ctx, g.ContentBounds, patterns.Default(), true); err != nil {
 		return grid, nil, err
 	}
-	nested := nestedPatternCells{}
-	if err := collectNestedPatternCells(grid, base, nested, 0); err != nil {
+	nested := NestedPatternCells{}
+	if err := CollectNestedPatternCells(grid, base, nested, 0); err != nil {
 		return grid, nil, err
 	}
 	return cloned, nested, nil
 }
 
-func collectNestedPatternCells(grid *ShapeGridInput, base string, out nestedPatternCells, depth int) error {
+func CollectNestedPatternCells(grid *ShapeGridInput, base string, out NestedPatternCells, depth int) error {
 	if grid == nil || depth > maxGeomNestingDepth {
 		return nil
 	}
@@ -391,7 +391,7 @@ func collectNestedPatternCells(grid *ShapeGridInput, base string, out nestedPatt
 				}
 				out[path] = name
 			}
-			if err := collectNestedPatternCells(cell.Grid, path+"/grid", out, depth+1); err != nil {
+			if err := CollectNestedPatternCells(cell.Grid, path+"/grid", out, depth+1); err != nil {
 				return err
 			}
 		}
@@ -401,18 +401,18 @@ func collectNestedPatternCells(grid *ShapeGridInput, base string, out nestedPatt
 
 // readabilityGridCell is one resolved grid cell with its JSON-pointer path.
 type readabilityGridCell struct {
-	cell   shapegrid.ResolvedCell
+	Cell   shapegrid.ResolvedCell
 	path   string
 	causes []string
 }
 
-// readabilityGridCells flattens a resolved grid the way generation does
+// ReadabilityGridCells flattens a resolved grid the way generation does
 // (renderNestedSubGrids): nested sub-grids resolve inside their placeholder
 // bounds less subGridInsetEMU, and their shape cells are checked too.
 // Generation refuses unreadable text in a nested cell (a stacked
 // chart-insights-split column, for example), so the fit report must predict
 // it there as well (go-slide-creator-bzh34).
-func readabilityGridCells(grid *ShapeGridInput, result *shapegrid.ResolveResult, base string, slideWidth, slideHeight int64, depth int) []readabilityGridCell {
+func ReadabilityGridCells(grid *ShapeGridInput, result *shapegrid.ResolveResult, base string, slideWidth, slideHeight int64, depth int) []readabilityGridCell {
 	var out []readabilityGridCell
 	for _, rc := range result.Cells {
 		path := authoredGridCellPath(base, grid, rc.RowIdx, rc.ColIdx) + rc.PathSuffix()
@@ -421,7 +421,7 @@ func readabilityGridCells(grid *ShapeGridInput, result *shapegrid.ResolveResult,
 			for _, cause := range rc.AutofitCauses() {
 				causes = append(causes, authoredGridCellPath(base, grid, cause.RowIdx, cause.ColIdx))
 			}
-			out = append(out, readabilityGridCell{cell: rc, path: path, causes: causes})
+			out = append(out, readabilityGridCell{Cell: rc, path: path, causes: causes})
 			continue
 		}
 		src := gridCellAtResolved(grid, rc.RowIdx, rc.ColIdx)
@@ -433,7 +433,7 @@ func readabilityGridCells(grid *ShapeGridInput, result *shapegrid.ResolveResult,
 			inset = rc.Bounds
 		}
 		if sub := resolveGridForStructural(src.Grid, &inset, nil, slideWidth, slideHeight, result.SubGridPeers); sub != nil {
-			out = append(out, readabilityGridCells(src.Grid, sub, path+"/grid", slideWidth, slideHeight, depth+1)...)
+			out = append(out, ReadabilityGridCells(src.Grid, sub, path+"/grid", slideWidth, slideHeight, depth+1)...)
 		}
 	}
 	return out
@@ -448,7 +448,7 @@ func populatedCellBudget(cell shapegrid.ResolvedCell) (int, bool) {
 // already subtracted authored padding, so measuring it through textcapacity
 // subtracts default padding a second time. Reusing the shape emitter also
 // preserves paragraph spacing, overlay insets and the final resolved bounds.
-func writtenCellAutofitScale(cell shapegrid.ResolvedCell) (float64, error) {
+func WrittenCellAutofitScale(cell shapegrid.ResolvedCell) (float64, error) {
 	data, err := shapegrid.GenerateCellShapeXML(cell)
 	if err != nil {
 		return 0, err
@@ -473,7 +473,7 @@ func writtenCellAutofitScale(cell shapegrid.ResolvedCell) (float64, error) {
 
 // Resolve the same paragraphs as the writer, retaining blank paragraphs and
 // inline run boundaries so roles cannot slide onto a neighbouring paragraph.
-func resolvedCellTextRoles(cell shapegrid.ResolvedCell, override tokens.TextRole) []tokens.TextRole {
+func ResolvedCellTextRoles(cell shapegrid.ResolvedCell, override tokens.TextRole) []tokens.TextRole {
 	if cell.ShapeSpec == nil || len(cell.ShapeSpec.Text) == 0 {
 		return nil
 	}
@@ -510,7 +510,7 @@ func resolvedCellTextRoles(cell shapegrid.ResolvedCell, override tokens.TextRole
 		if text.Len() == 0 {
 			continue
 		}
-		roles[i] = cellTextRole(float64(size)/100, bold, text.String(), populated)
+		roles[i] = CellTextRole(float64(size)/100, bold, text.String(), populated)
 		if override != "" {
 			roles[i] = override
 		}
@@ -518,34 +518,34 @@ func resolvedCellTextRoles(cell shapegrid.ResolvedCell, override tokens.TextRole
 	return roles
 }
 
-// patternCellReadabilityRole applies a pattern's semantic role when font size
+// PatternCellReadabilityRole applies a pattern's semantic role when font size
 // alone is misleading. The pull-quote's 36pt quote row is prose, not a KPI;
 // both named and editable expanded patterns carry the source stamp.
-func patternCellReadabilityRole(slide SlideInput, row int) tokens.TextRole {
+func PatternCellReadabilityRole(slide SlideInput, row int) tokens.TextRole {
 	if row == 0 && slide.ShapeGrid != nil && slide.ShapeGrid.Source == "pattern:pull-quote" {
 		return tokens.TextRoleBody
 	}
 	return ""
 }
 
-// cellParagraph is one paragraph of shape_grid cell text at its rendered
+// CellParagraph is one paragraph of shape_grid cell text at its rendered
 // (floored) size.
-type cellParagraph struct {
-	text   string
-	sizePt float64
-	bold   bool
+type CellParagraph struct {
+	Text   string
+	SizePt float64
+	Bold   bool
 }
 
-// renderDefaultCellPt mirrors the shape_grid renderer's default text size
+// RenderDefaultCellPt mirrors the shape_grid renderer's default text size
 // (shapegrid defaultTextSizeHPt) for text without an authored size.
-const renderDefaultCellPt = 14.0
+const RenderDefaultCellPt = 14.0
 
-// parseCellParagraphs reads a shape_grid text payload (string shorthand,
+// ParseCellParagraphs reads a shape_grid text payload (string shorthand,
 // object, or paragraphs array) into paragraphs at their rendered sizes.
-func parseCellParagraphs(raw json.RawMessage) []cellParagraph {
+func ParseCellParagraphs(raw json.RawMessage) []CellParagraph {
 	var s string
 	if json.Unmarshal(raw, &s) == nil {
-		return splitCellParagraphs(s, renderDefaultCellPt, false)
+		return SplitCellParagraphs(s, RenderDefaultCellPt, false)
 	}
 	var obj struct {
 		Content    string  `json:"content"`
@@ -560,14 +560,14 @@ func parseCellParagraphs(raw json.RawMessage) []cellParagraph {
 	if json.Unmarshal(raw, &obj) != nil {
 		return nil
 	}
-	base := renderDefaultCellPt
+	base := RenderDefaultCellPt
 	if obj.Size > 0 {
 		base = shapegrid.EffectiveTextSizePt(obj.Size)
 	}
 	if len(obj.Paragraphs) == 0 {
-		return splitCellParagraphs(obj.Content, base, obj.Bold)
+		return SplitCellParagraphs(obj.Content, base, obj.Bold)
 	}
-	var out []cellParagraph
+	var out []CellParagraph
 	for _, p := range obj.Paragraphs {
 		size := base
 		if p.Size > 0 {
@@ -577,27 +577,27 @@ func parseCellParagraphs(raw json.RawMessage) []cellParagraph {
 		if p.Bold != nil {
 			bold = *p.Bold
 		}
-		out = append(out, splitCellParagraphs(p.Content, size, bold)...)
+		out = append(out, SplitCellParagraphs(p.Content, size, bold)...)
 	}
 	return out
 }
 
-func splitCellParagraphs(content string, sizePt float64, bold bool) []cellParagraph {
-	var out []cellParagraph
+func SplitCellParagraphs(content string, sizePt float64, bold bool) []CellParagraph {
+	var out []CellParagraph
 	for _, line := range strings.Split(content, "\n") {
 		if strings.TrimSpace(line) == "" {
 			continue
 		}
-		out = append(out, cellParagraph{text: line, sizePt: sizePt, bold: bold})
+		out = append(out, CellParagraph{Text: line, SizePt: sizePt, Bold: bold})
 	}
 	return out
 }
 
-// worstReadability returns the TEXT_BELOW_READABLE_MIN finding for the
+// WorstReadability returns the TEXT_BELOW_READABLE_MIN finding for the
 // paragraph furthest below its role's floor after the predicted autofit
 // scale, or nil when every paragraph stays readable.
 // Keep paragraph indexes (including blanks) aligned with generated OOXML.
-func originalParagraphSizes(raw json.RawMessage) []int {
+func OriginalParagraphSizes(raw json.RawMessage) []int {
 	if len(raw) == 0 {
 		return nil
 	}
@@ -617,9 +617,9 @@ func originalParagraphSizes(raw json.RawMessage) []int {
 }
 
 // Shared shrink changes sizes, never the authored paragraph roles.
-func worstReadabilityWithOriginal(paras, original []cellParagraph, scale float64, mode tokens.ViewingMode, path string, override tokens.TextRole) *patterns.FitFinding {
+func worstReadabilityWithOriginal(paras, original []CellParagraph, scale float64, mode tokens.ViewingMode, path string, override tokens.TextRole) *patterns.FitFinding {
 	if len(original) != len(paras) || len(original) == 0 {
-		return worstReadability(paras, scale, mode, path, override)
+		return WorstReadability(paras, scale, mode, path, override)
 	}
 	var worst *patterns.FitFinding
 	ratio := 1.0
@@ -627,9 +627,9 @@ func worstReadabilityWithOriginal(paras, original []cellParagraph, scale float64
 		role := override
 		if role == "" {
 			o := original[i]
-			role = cellTextRole(o.sizePt, o.bold, o.text, populatedCellParagraphs(original))
+			role = CellTextRole(o.SizePt, o.Bold, o.Text, PopulatedCellParagraphs(original))
 		}
-		f := worstReadability([]cellParagraph{p}, scale, mode, path, role)
+		f := WorstReadability([]CellParagraph{p}, scale, mode, path, role)
 		if f != nil {
 			actual, actualOK := f.Fix.Params["actual_pt"].(float64)
 			minimum, minimumOK := f.Fix.Params["min_pt"].(float64)
@@ -645,29 +645,29 @@ func worstReadabilityWithOriginal(paras, original []cellParagraph, scale float64
 	return worst
 }
 
-func worstReadability(paras []cellParagraph, scale float64, mode tokens.ViewingMode, path string, roleOverride tokens.TextRole) *patterns.FitFinding {
+func WorstReadability(paras []CellParagraph, scale float64, mode tokens.ViewingMode, path string, roleOverride tokens.TextRole) *patterns.FitFinding {
 	var worst *patterns.FitFinding
 	worstRatio := 1.0
-	populated := populatedCellParagraphs(paras)
+	populated := PopulatedCellParagraphs(paras)
 	for _, p := range paras {
-		role := cellTextRole(p.sizePt, p.bold, p.text, populated)
+		role := CellTextRole(p.SizePt, p.Bold, p.Text, populated)
 		if roleOverride != "" {
 			role = roleOverride
 		}
 		// The same integer arithmetic generation uses on the written run size
 		// and stored fontScale (generator.reportGridReadability), so a
 		// paragraph a hair under its floor is refused by both or neither.
-		effectiveHPt := int(math.Round(p.sizePt*100) * math.Round(scale*100000) / 100000)
+		effectiveHPt := int(math.Round(p.SizePt*100) * math.Round(scale*100000) / 100000)
 		effective := float64(effectiveHPt) / 100
 		minPt := float64(tokens.MinReadableHPt(mode, role)) / 100.0
 		ratio := effective / minPt
 		if ratio >= worstRatio {
 			continue
 		}
-		ctx := fmt.Sprintf("authored %.0fpt", p.sizePt)
+		ctx := fmt.Sprintf("authored %.0fpt", p.SizePt)
 		measurementSource := "authored"
 		if scale < 1 {
-			ctx = fmt.Sprintf("cell text overflows; autofit shrinks %.0fpt to ~%.1fpt", p.sizePt, effective)
+			ctx = fmt.Sprintf("cell text overflows; autofit shrinks %.0fpt to ~%.1fpt", p.SizePt, effective)
 			measurementSource = "predicted"
 		}
 		f := generator.NewReadabilityFinding(generator.ReadabilityFindingInput{
@@ -682,7 +682,7 @@ func worstReadability(paras []cellParagraph, scale float64, mode tokens.ViewingM
 		if f != nil {
 			// The paragraph text lets a DeckSpec caller name the authored
 			// field behind a generated cell (go-slide-creator-b7qqg.3).
-			f.Fix.Params["paragraph_text"] = strings.TrimSpace(p.text)
+			f.Fix.Params["paragraph_text"] = strings.TrimSpace(p.Text)
 			worst, worstRatio = f, ratio
 		}
 	}
@@ -706,12 +706,12 @@ func retargetCellReadabilityFix(f *patterns.FitFinding, cellPath string, maxChar
 	f.Fix = &patterns.FixSuggestion{Kind: "reduce_cell_text", Params: params}
 }
 
-// cellTextRole infers the text role of a shape_grid paragraph from its style:
+// CellTextRole infers the text role of a shape_grid paragraph from its style:
 // display-size text stating a figure is a KPI value, a lone index marker an
 // axis/step caption, bold text a card title, short text a caption (KPI
 // labels, deltas, chips), anything else card body copy. populated counts the
 // cell's non-blank paragraphs.
-func cellTextRole(fontPt float64, bold bool, text string, populated int) tokens.TextRole {
+func CellTextRole(fontPt float64, bold bool, text string, populated int) tokens.TextRole {
 	switch {
 	case populated == 1 && isIndexMarker(strings.TrimSpace(text)):
 		return tokens.TextRoleCaption
@@ -729,7 +729,7 @@ func cellTextRole(fontPt float64, bold bool, text string, populated int) tokens.
 // isKPIValueText reports whether display-size text states a figure. Size
 // alone also matches display words ("Domestic" at 28pt is a heading) and lone
 // index markers such as the sovereign-ai-strategy matrix axis numbers, which
-// cellTextRole classifies as captions first. A marker accompanied by a caption
+// CellTextRole classifies as captions first. A marker accompanied by a caption
 // paragraph ("4" over "new markets") is a KPI however short.
 func isKPIValueText(text string) bool {
 	return strings.ContainsAny(text, "0123456789")
@@ -751,11 +751,11 @@ func isIndexMarker(t string) bool {
 	return true
 }
 
-// populatedCellParagraphs counts paragraphs carrying visible text.
-func populatedCellParagraphs(paras []cellParagraph) int {
+// PopulatedCellParagraphs counts paragraphs carrying visible text.
+func PopulatedCellParagraphs(paras []CellParagraph) int {
 	n := 0
 	for _, p := range paras {
-		if strings.TrimSpace(p.text) != "" {
+		if strings.TrimSpace(p.Text) != "" {
 			n++
 		}
 	}

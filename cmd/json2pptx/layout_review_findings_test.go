@@ -45,12 +45,12 @@ func TestLayoutReviewExhibitShareUsesResolvedFrame(t *testing.T) {
 func TestLayoutReviewProsePaneFillAndDifferentRoles(t *testing.T) {
 	frame := func(x int64) pptx.RectEmu { return pptx.RectEmu{X: x, CX: 2000000, CY: 1000000} }
 	left, right := frame(0), frame(2100000)
-	a := geomAccumulator{reviewPanes: []layoutReviewPane{{path: "/rows/0/cells/0", frame: left}, {path: "/rows/0/cells/1", frame: right}}, reviewText: []layoutReviewText{{path: "/rows/0/cells/0/grid/rows/0/cells/0", ink: pptx.RectEmu{CX: 1900000, CY: 900000}, paragraphs: []geomParagraph{{Text: "Dense supporting prose", SizePt: 12}}}, {path: "/rows/0/cells/1/grid/rows/0/cells/0", ink: pptx.RectEmu{X: 2100000, CX: 900000, CY: 120000}, paragraphs: []geomParagraph{{Text: "Short prose", SizePt: 12}}}}}
-	if fs := a.paneFillReviewFindings(); len(fs) != 1 {
+	a := geomAccumulator{ReviewPanes: []layoutReviewPane{{Path: "/rows/0/cells/0", Frame: left}, {Path: "/rows/0/cells/1", Frame: right}}, ReviewText: []layoutReviewText{{Path: "/rows/0/cells/0/grid/rows/0/cells/0", Ink: pptx.RectEmu{CX: 1900000, CY: 900000}, Paragraphs: []geomParagraph{{Text: "Dense supporting prose", SizePt: 12}}}, {Path: "/rows/0/cells/1/grid/rows/0/cells/0", Ink: pptx.RectEmu{X: 2100000, CX: 900000, CY: 120000}, Paragraphs: []geomParagraph{{Text: "Short prose", SizePt: 12}}}}}
+	if fs := a.PaneFillReviewFindings(); len(fs) != 1 {
 		t.Fatalf("uneven prose panes not flagged: %+v", fs)
 	}
-	a.reviewText[1].paragraphs = []geomParagraph{{Text: "42%", SizePt: 40}}
-	if fs := a.paneFillReviewFindings(); len(fs) != 0 {
+	a.ReviewText[1].Paragraphs = []geomParagraph{{Text: "42%", SizePt: 40}}
+	if fs := a.PaneFillReviewFindings(); len(fs) != 0 {
 		t.Fatalf("KPI figure treated as empty prose: %+v", fs)
 	}
 }
