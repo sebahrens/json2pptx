@@ -58,7 +58,7 @@ func TestParseLayoutColorMapOverride(t *testing.T) {
 // actually renders white. Everything downstream that picks a text color against
 // the background was working from the wrong color.
 func TestExtractLayoutBackgroundHonoursColorMapOverride(t *testing.T) {
-	got := extractLayoutBackgroundColor([]byte(invertedLayoutXML), modernThemeColors())
+	got := template.ResolveLayoutBackgroundHex([]byte(invertedLayoutXML), modernThemeColors())
 	if got != "#FFFFFF" {
 		t.Errorf("background = %q, want #FFFFFF (tx1 renamed to lt1 by the layout's color map)", got)
 	}

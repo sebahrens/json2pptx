@@ -97,12 +97,15 @@ func backgroundScrimXML(overlay *BackgroundOverlay, slideWidth, slideHeight int6
 	return xml, nil
 }
 
-// effectiveSlideBackgroundHex returns the colour text contrast should be judged
+// EffectiveSlideBackgroundHex returns the colour text contrast should be judged
 // against for a slide: its own background colour when it sets one, otherwise
 // the scrim colour when it dims a photo, otherwise "" so the caller falls back
 // to the layout's fill. A scheme name is resolved through the theme, because
-// the contrast check compares luminance, not names.
-func effectiveSlideBackgroundHex(bg *BackgroundImage, themeColors []types.ThemeColor) string {
+// the contrast check compares luminance, not names. Validate resolves the
+// colour with this function too: a contrast prediction made against a
+// different background than the renderer uses is worse than none
+// (go-slide-creator-s7wmh).
+func EffectiveSlideBackgroundHex(bg *BackgroundImage, themeColors []types.ThemeColor) string {
 	if bg == nil {
 		return ""
 	}
@@ -160,16 +163,11 @@ func inheritedTemplateBackground(layoutXML, masterXML []byte, themeColors []type
 	return "", false
 }
 
-// EffectiveGridBackgroundHex is shared by generate and validate for
+// EffectiveGridBackgroundHexKnown is shared by generate and validate for
 // transparent shape-grid cells. inheritedHex is the selected layout/master
-// background when known; a weakly scrimmed photo remains indeterminate.
-func EffectiveGridBackgroundHex(bg *BackgroundImage, inheritedHex string, themeColors []types.ThemeColor) string {
-	return EffectiveGridBackgroundHexKnown(bg, inheritedHex, false, themeColors)
-}
-
-// EffectiveGridBackgroundHexKnown is EffectiveGridBackgroundHex with the
-// layout's unknown-canvas flag: a gradient or photo layout leaves the grid
-// background indeterminate ("") instead of assuming the theme's lt1.
+// background when known; a weakly scrimmed photo remains indeterminate. A
+// layout with an unknown canvas (gradient or photo; inheritedUnknown) leaves
+// the grid background indeterminate ("") instead of assuming the theme's lt1.
 func EffectiveGridBackgroundHexKnown(bg *BackgroundImage, inheritedHex string, inheritedUnknown bool, themeColors []types.ThemeColor) string {
 	if bg != nil && bg.Path != "" {
 		if bg.Overlay == nil {
@@ -183,7 +181,7 @@ func EffectiveGridBackgroundHexKnown(bg *BackgroundImage, inheritedHex string, i
 			return ""
 		}
 	}
-	if hex := effectiveSlideBackgroundHex(bg, themeColors); hex != "" {
+	if hex := EffectiveSlideBackgroundHex(bg, themeColors); hex != "" {
 		return hex
 	}
 	if inheritedUnknown {
@@ -218,13 +216,4 @@ func resolveBackgroundHex(color string, themeColors []types.ThemeColor) string {
 		return "#" + strings.ToUpper(trimmed)
 	}
 	return ""
-}
-
-// EffectiveSlideBackgroundHex exposes the rule above to preflight callers. A
-// contrast prediction made against a different background than the renderer
-// uses is worse than none, so validate resolves the colour with this function
-// rather than re-deriving it (go-slide-creator-s7wmh). An empty result means
-// the slide sets no background of its own and the layout's fill decides.
-func EffectiveSlideBackgroundHex(bg *BackgroundImage, themeColors []types.ThemeColor) string {
-	return effectiveSlideBackgroundHex(bg, themeColors)
 }

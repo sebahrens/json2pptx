@@ -75,15 +75,6 @@ var (
 	blipFillOpenRegex        = regexp.MustCompile(`<([ap]):blipFill\b[^>]*>`)
 )
 
-// NewOOXMLValidator creates an OOXML content validator from PPTX bytes.
-func NewOOXMLValidator(data []byte) (*OOXMLValidator, error) {
-	pkg, err := OpenFromBytes(data)
-	if err != nil {
-		return nil, fmt.Errorf("failed to open PPTX: %w", err)
-	}
-	return &OOXMLValidator{pkg: pkg}, nil
-}
-
 // NewOOXMLValidatorFromPackage creates an OOXML content validator from an existing Package.
 func NewOOXMLValidatorFromPackage(pkg *Package) *OOXMLValidator {
 	return &OOXMLValidator{pkg: pkg}

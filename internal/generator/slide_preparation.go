@@ -175,7 +175,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		// scrim over a photo — decides what its text sits on; the layout's fill
 		// is underneath it and no longer what the audience sees
 		// (go-slide-creator-uy5s).
-		bgHex := effectiveSlideBackgroundHex(input.slideSpec.Background, layoutTheme.colors)
+		bgHex := EffectiveSlideBackgroundHex(input.slideSpec.Background, layoutTheme.colors)
 		masterData := ctx.masterXMLForLayout(input.slideSpec.LayoutID)
 		// Provenance decides how the contrast pass repairs text: a background the
 		// author introduced is not the one the template's text colour was chosen

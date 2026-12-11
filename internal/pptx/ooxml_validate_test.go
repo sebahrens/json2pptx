@@ -1,6 +1,7 @@
 package pptx
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -24,9 +25,9 @@ func TestOOXMLValidator_ValidSlide(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err != nil {
@@ -48,9 +49,9 @@ func TestOOXMLValidator_InvalidSrgbClr(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	err = v.Validate()
@@ -84,9 +85,9 @@ func TestOOXMLValidator_InvalidSchemeClr(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	err = v.Validate()
@@ -113,9 +114,9 @@ func TestOOXMLValidator_DuplicateShapeID(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	err = v.Validate()
@@ -154,9 +155,9 @@ func TestOOXMLValidator_TableGridMismatch(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	err = v.Validate()
@@ -193,9 +194,9 @@ func TestOOXMLValidator_ZeroExtent(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	err = v.Validate()
@@ -234,9 +235,9 @@ func TestOOXMLValidator_P0_1_Regression_SchemeNameInSrgbClr(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	err = v.Validate()
@@ -265,9 +266,9 @@ func TestOOXMLValidator_IllegalXMLChar(t *testing.T) {
 		"ppt/slides/slide1.xml": slideXML,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err == nil {
@@ -296,9 +297,9 @@ func TestOOXMLValidator_LegalXMLChars_NoFalsePositive(t *testing.T) {
 		"ppt/slides/slide1.xml": slideXML,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err != nil {
@@ -318,9 +319,9 @@ func TestOOXMLValidator_SlideCountMismatch(t *testing.T) {
 			`<p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst></p:presentation>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err == nil {
@@ -353,9 +354,9 @@ func TestOOXMLValidator_EmptySchemeClrVal(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err == nil {
@@ -390,9 +391,9 @@ func TestOOXMLValidator_EmptySrgbClrVal(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err == nil {
@@ -429,9 +430,9 @@ func TestOOXMLValidator_EmptyBlipEmbed(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err == nil {
@@ -462,9 +463,9 @@ func TestOOXMLValidator_EmptyCNvPrID(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err == nil {
@@ -498,9 +499,9 @@ func TestOOXMLValidator_BlipFillSelfClosing_MissingBlip(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err == nil {
@@ -534,9 +535,9 @@ func TestOOXMLValidator_BlipFillEmptyBody_MissingBlip(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	if err := v.Validate(); err == nil {
@@ -571,9 +572,9 @@ func TestOOXMLValidator_BlipFillWithBlip_NoFalsePositive(t *testing.T) {
 </p:sld>`,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	_ = v.Validate()
@@ -593,9 +594,9 @@ func TestOOXMLValidator_SlideCountMatch_NoError(t *testing.T) {
 		"ppt/slides/slide1.xml": slideXML,
 	})
 
-	v, err := NewOOXMLValidator(data)
+	v, err := newOOXMLValidatorFromBytes(data)
 	if err != nil {
-		t.Fatalf("NewOOXMLValidator: %v", err)
+		t.Fatalf("newOOXMLValidatorFromBytes: %v", err)
 	}
 
 	_ = v.Validate()
@@ -604,4 +605,13 @@ func TestOOXMLValidator_SlideCountMatch_NoError(t *testing.T) {
 			t.Errorf("false positive: slide count matched but SLIDE_COUNT_MISMATCH emitted")
 		}
 	}
+}
+
+// newOOXMLValidatorFromBytes opens PPTX bytes as a package and validates it.
+func newOOXMLValidatorFromBytes(data []byte) (*OOXMLValidator, error) {
+	pkg, err := OpenFromBytes(data)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open PPTX: %w", err)
+	}
+	return NewOOXMLValidatorFromPackage(pkg), nil
 }

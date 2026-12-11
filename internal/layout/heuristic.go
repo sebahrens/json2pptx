@@ -1420,7 +1420,7 @@ func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]
 			if len(slide.Content.Left) > 0 {
 				mb.mappings = append(mb.mappings, ContentMapping{
 					ContentField:  "left",
-					PlaceholderID: getUniquePlaceholderID(bodyPlaceholders[0]),
+					PlaceholderID: bodyPlaceholders[0].ID,
 					Truncated:     false,
 				})
 			}
@@ -1428,7 +1428,7 @@ func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]
 			if len(slide.Content.Right) > 0 {
 				mb.mappings = append(mb.mappings, ContentMapping{
 					ContentField:  "right",
-					PlaceholderID: getUniquePlaceholderID(bodyPlaceholders[1]),
+					PlaceholderID: bodyPlaceholders[1].ID,
 					Truncated:     false,
 				})
 			}
@@ -1540,7 +1540,7 @@ func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]
 			if len(bodyPHs) >= 1 {
 				mb.mappings = append(mb.mappings, ContentMapping{
 					ContentField:  "image",
-					PlaceholderID: getUniquePlaceholderID(bodyPHs[0]),
+					PlaceholderID: bodyPHs[0].ID,
 					Truncated:     false,
 				})
 				mb.addWarning("No image placeholder found; image placed in body placeholder")
@@ -1577,21 +1577,21 @@ func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]
 					// Left text in bodyPHs[0], chart goes in bodyPHs[1]
 					mb.mappings = append(mb.mappings, ContentMapping{
 						ContentField:  "diagram",
-						PlaceholderID: getUniquePlaceholderID(bodyPHs[1]),
+						PlaceholderID: bodyPHs[1].ID,
 						Truncated:     false,
 					})
 				} else if !leftUsed && rightUsed {
 					// Right text in bodyPHs[1], chart goes in bodyPHs[0]
 					mb.mappings = append(mb.mappings, ContentMapping{
 						ContentField:  "diagram",
-						PlaceholderID: getUniquePlaceholderID(bodyPHs[0]),
+						PlaceholderID: bodyPHs[0].ID,
 						Truncated:     false,
 					})
 				} else {
 					// Both sides have text — chart must share a placeholder
 					mb.mappings = append(mb.mappings, ContentMapping{
 						ContentField:  "diagram",
-						PlaceholderID: getUniquePlaceholderID(bodyPHs[0]),
+						PlaceholderID: bodyPHs[0].ID,
 						Truncated:     false,
 					})
 					mb.addWarning("No chart placeholder found; chart shares placeholder with two-column text")
@@ -1599,7 +1599,7 @@ func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]
 			} else if len(bodyPHs) >= 1 {
 				mb.mappings = append(mb.mappings, ContentMapping{
 					ContentField:  "diagram",
-					PlaceholderID: getUniquePlaceholderID(bodyPHs[0]),
+					PlaceholderID: bodyPHs[0].ID,
 					Truncated:     false,
 				})
 				if hasBodyText {
@@ -1772,13 +1772,6 @@ func layoutRoleMatches(layout types.LayoutMetadata, slide types.SlideDefinition)
 		return slices.Contains(layout.Tags, "content") || layout.CanonicalType.Family() == types.LayoutFamilyOneContent
 	}
 	return false
-}
-
-// getUniquePlaceholderID returns the placeholder's canonical ID.
-// After normalization, placeholder IDs are unique within a layout
-// (e.g., "body", "body_2"), so the name is always sufficient.
-func getUniquePlaceholderID(ph types.PlaceholderInfo) string {
-	return ph.ID
 }
 
 // checkTruncation determines if content will be truncated.

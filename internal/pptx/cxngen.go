@@ -329,7 +329,7 @@ func Route(source, target ShapeOptions, horizontal bool) ConnectorRoute {
 	dy := tgtCY - srcCY
 
 	var r ConnectorRoute
-	if horizontal || abs64(dx) >= abs64(dy) {
+	if horizontal || Abs64(dx) >= Abs64(dy) {
 		if dx >= 0 {
 			r.StartSite = ConnectionSiteIndex(source.Geometry, SideRight)
 			r.EndSite = ConnectionSiteIndex(target.Geometry, SideLeft)
@@ -371,8 +371,8 @@ func Route(source, target ShapeOptions, horizontal bool) ConnectorRoute {
 		r.EndX = tgtCX
 	}
 
-	w := abs64(r.StartX - r.EndX)
-	h := abs64(r.StartY - r.EndY)
+	w := Abs64(r.StartX - r.EndX)
+	h := Abs64(r.StartY - r.EndY)
 	if w == 0 {
 		w = 1
 	}
@@ -406,7 +406,7 @@ func RouteOutline(source, target ShapeOptions, horizontal bool) ConnectorRoute {
 
 	srcSide, tgtSide := SideBottom, SideTop
 	switch {
-	case horizontal || abs64(dx) >= abs64(dy):
+	case horizontal || Abs64(dx) >= Abs64(dy):
 		srcSide, tgtSide = SideRight, SideLeft
 		if dx < 0 {
 			srcSide, tgtSide = SideLeft, SideRight
@@ -418,8 +418,8 @@ func RouteOutline(source, target ShapeOptions, horizontal bool) ConnectorRoute {
 	var r ConnectorRoute
 	r.StartX, r.StartY, r.StartSite = outlineAnchor(source, srcSide)
 	r.EndX, r.EndY, r.EndSite = outlineAnchor(target, tgtSide)
-	w := abs64(r.StartX - r.EndX)
-	h := abs64(r.StartY - r.EndY)
+	w := Abs64(r.StartX - r.EndX)
+	h := Abs64(r.StartY - r.EndY)
 	if w == 0 {
 		w = 1
 	}
@@ -521,7 +521,8 @@ func outlineAnchor(o ShapeOptions, side ConnectionSide) (x, y int64, site int) {
 	return x, y, site
 }
 
-func abs64(v int64) int64 {
+// Abs64 returns the absolute value of an int64.
+func Abs64(v int64) int64 {
 	if v < 0 {
 		return -v
 	}
