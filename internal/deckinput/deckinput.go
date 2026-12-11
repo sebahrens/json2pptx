@@ -305,6 +305,7 @@ type SlideInput struct {
 	ShapeGrid          *ShapeGridInput      `json:"shape_grid,omitempty"`
 	Pattern            *PatternInput        `json:"pattern,omitempty"`
 	Compose            *ComposeInput        `json:"compose,omitempty"`
+	Stencil            *StencilInput        `json:"stencil,omitempty"`  // Clone a stencil of the template's pack onto the slide and fill its slots (docs/STENCILS.md)
 	Overlays           []*OverlayShapeInput `json:"overlays,omitempty"` // Free-floating shapes (arrows, lines, badges) rendered on top of the grid. See OverlayShapeInput for positioning.
 	SpeakerNotes       string               `json:"speaker_notes,omitempty"`
 	Source             string               `json:"source,omitempty"`
@@ -338,6 +339,14 @@ type SlideInput struct {
 	// engine sets it on the divider of a structure.sections[] entry marked
 	// appendix: true and on a DeckSpec section kind with appendix: true.
 	Appendix bool `json:"appendix,omitempty"`
+}
+
+// StencilInput selects a stencil from the template's stencil pack
+// (<template>.stencils.pptx) and supplies its slot values. Values is addressed
+// by slot path: slot "steps[2].heading" is values.steps[2].heading.
+type StencilInput struct {
+	ID     string         `json:"id"`
+	Values map[string]any `json:"values,omitempty"`
 }
 
 // BackgroundInput defines a slide background image.

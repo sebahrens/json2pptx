@@ -831,6 +831,12 @@ func (ctx *singlePassContext) writeSingleSlide(slideNum int, slide *slideXML) er
 		}
 	}
 
+	// Cloned stencil shapes (stencil_render.go), with their own ids and rIds.
+	slideData, err = ctx.insertStencilShapes(slideNum, slideData)
+	if err != nil {
+		return fmt.Errorf("failed to insert stencil shapes for slide %d: %w", slideNum, err)
+	}
+
 	// Deferred base pictures are inserted after grid XML so InsertAtStart
 	// places them below their native overlays and layers.
 	if hasMedia {

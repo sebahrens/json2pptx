@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/stencil"
 	"github.com/sebahrens/json2pptx/internal/templatesettings"
 	"github.com/sebahrens/json2pptx/templates"
 )
@@ -203,7 +204,7 @@ func listAvailableTemplates(flagTemplatesDir string) []string {
 			return
 		}
 		for _, e := range entries {
-			if !e.IsDir() && strings.HasSuffix(strings.ToLower(e.Name()), ".pptx") {
+			if !e.IsDir() && strings.HasSuffix(strings.ToLower(e.Name()), ".pptx") && !strings.HasSuffix(strings.ToLower(e.Name()), stencil.PackSuffix) {
 				name := strings.TrimSuffix(e.Name(), ".pptx")
 				if !seen[name] {
 					seen[name] = true

@@ -115,6 +115,7 @@ var fieldScopeMap = map[string]map[string]string{
 		"shape_grid":       "slide",
 		"pattern":          "slide",
 		"compose":          "slide",
+		"stencil":          "slide",
 		"speaker_notes":    "slide",
 		"source":           "slide",
 		"takeaway":         "slide",
