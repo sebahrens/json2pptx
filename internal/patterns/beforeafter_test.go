@@ -46,10 +46,7 @@ func TestBeforeAfter_ExpandBasic(t *testing.T) {
 		After:  BeforeAfterColumn{Header: "After", Items: []string{"Fast", "Automated"}},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, &BeforeAfterOverrides{Style: "panels"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, &BeforeAfterOverrides{Style: "panels"})
 	if len(grid.Rows) != 2 {
 		t.Errorf("expected 2 rows (header + body), got %d", len(grid.Rows))
 	}
