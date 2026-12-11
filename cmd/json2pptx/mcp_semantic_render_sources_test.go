@@ -101,7 +101,7 @@ func TestRenderDeckSpec_RelativeImageResolvesAgainstBaseDir(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "photo.png"), pngBytes, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	out := renderDeckSpecCall(t, mc, map[string]any{
 		"spec":     imageCaseSpec(map[string]any{"path": "photo.png"}),
 		"base_dir": dir,
@@ -122,7 +122,7 @@ func TestRenderDeckSpec_RelativeImageResolvesAgainstBaseDir(t *testing.T) {
 // A missing relative image is refused with a structured, semantic-path
 // diagnostic — the same guard generate_presentation applies.
 func TestRenderDeckSpec_MissingRelativeImageIsRefused(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	out := renderDeckSpecCall(t, mc, map[string]any{
 		"spec":     imageCaseSpec(map[string]any{"path": "absent.png"}),
 		"base_dir": t.TempDir(),
@@ -154,7 +154,7 @@ func TestRenderDeckSpec_ImageURLResolvesThroughResolver(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	mc.resolverOpts = resource.ResolverOptions{HTTPClient: server.Client()}
 	out := renderDeckSpecCall(t, mc, map[string]any{
 		"spec": imageCaseSpec(map[string]any{"url": server.URL + "/photo.png"}),
@@ -225,7 +225,7 @@ func mediaExtensions(parts map[string][]byte) []string {
 func TestRenderDeckSpec_HonorsServerSVGStrategyLikeRaw(t *testing.T) {
 	for _, strategy := range []types.SVGConversionStrategy{types.SVGStrategyPNG, types.SVGStrategyNative} {
 		t.Run(string(strategy), func(t *testing.T) {
-			mc := semanticTestConfig(t)
+			mc := newTestMC(t)
 			mc.cfg.SVG.Strategy = strategy
 			out := renderDeckSpecCall(t, mc, map[string]any{"spec": svgConfigSpec})
 			if !out.Success {
@@ -292,7 +292,7 @@ func TestRenderDeckSpec_BYOTemplateSurvivesDeckID(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpecCall(t, mc, map[string]any{
 		"spec": map[string]any{
 			"meta":   map[string]any{"title": "Bring your own template review"},
