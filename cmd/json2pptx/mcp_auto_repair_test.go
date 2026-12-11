@@ -344,21 +344,7 @@ func TestAutoRepair_ReturnsFinalPresentation(t *testing.T) {
 func TestAutoRepair_FinalPresentationOnZeroRepairRun(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
 
-	deck := map[string]any{
-		"template": "midnight-blue",
-		"slides": []any{
-			map[string]any{
-				"layout_id": "slideLayout1",
-				"content": []any{
-					map[string]any{
-						"placeholder_id": "title",
-						"type":           "text",
-						"text_value":     "Hello",
-					},
-				},
-			},
-		},
-	}
+	deck := helloTitleDeck("slideLayout1")
 	b, _ := json.Marshal(deck)
 
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
@@ -579,21 +565,7 @@ func TestAutoRepair_GateFailedFacadeSuccessNotPublishable(t *testing.T) {
 func TestAutoRepair_CleanDeterministicRunStillNeedsVisualReview(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
 
-	deck := map[string]any{
-		"template": "midnight-blue",
-		"slides": []any{
-			map[string]any{
-				"layout_id": "slideLayout1",
-				"content": []any{
-					map[string]any{
-						"placeholder_id": "title",
-						"type":           "text",
-						"text_value":     "Hello",
-					},
-				},
-			},
-		},
-	}
+	deck := helloTitleDeck("slideLayout1")
 	b, _ := json.Marshal(deck)
 
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
@@ -648,21 +620,7 @@ func TestAutoRepair_TraceShapeStable(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
 
 	// A single trivially clean slide — no findings, gate passes on pass 1.
-	deck := map[string]any{
-		"template": "midnight-blue",
-		"slides": []any{
-			map[string]any{
-				"layout_id": "slideLayout1",
-				"content": []any{
-					map[string]any{
-						"placeholder_id": "title",
-						"type":           "text",
-						"text_value":     "Hello",
-					},
-				},
-			},
-		},
-	}
+	deck := helloTitleDeck("slideLayout1")
 	b, _ := json.Marshal(deck)
 
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
