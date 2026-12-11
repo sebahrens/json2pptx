@@ -45,7 +45,7 @@ func TestCycleNodesBudgets(t *testing.T) {
 			for _, direction := range []string{"clockwise", "counter_clockwise"} {
 				labelLen, descLen := cycleNodesFullSlideBudget(n)
 				v := cycleNodesBudgetValues(n, labelLen, descLen)
-				ctx := cycleNodesAreaCtx(area.w, area.h)
+				ctx := areaCtx(area.w, area.h)
 				if w := p.PostExpandWarnings(ctx, v, &CycleNodesOverrides{Direction: direction}); len(w) != 0 {
 					t.Errorf("%s n=%d %s at %d / %d characters: %v", area.name, n, direction, labelLen, descLen, w)
 				}
@@ -70,7 +70,7 @@ func TestCycleNodesBudgets(t *testing.T) {
 // what one column beside the ring holds per count.
 func TestCycleNodesLegendBudgets(t *testing.T) {
 	p := &cycleNodes{}
-	ctx := cycleNodesAreaCtx(330, 290)
+	ctx := areaCtx(330, 290)
 	budgets := map[int]struct{ label, description int }{
 		3: {28, 70},
 		4: {28, 50},
@@ -110,7 +110,7 @@ func TestCycleNodesLegendBudgets(t *testing.T) {
 // while the rows fit and steps to the 12pt floor when they do not; an authored
 // header_size is not stepped.
 func TestCycleNodesLabelSizeStepsDownBeforeTextShrinks(t *testing.T) {
-	roomy, err := cycleNodesMeasure(cycleNodesAreaCtx(899, 360), cycleNodesTestValues(4), &CycleNodesOverrides{})
+	roomy, err := cycleNodesMeasure(areaCtx(899, 360), cycleNodesTestValues(4), &CycleNodesOverrides{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,13 +120,13 @@ func TestCycleNodesLabelSizeStepsDownBeforeTextShrinks(t *testing.T) {
 	stepped := false
 	for h := 290.0; h >= 150; h -= 10 {
 		v := cycleNodesBudgetValues(8, 22, 40)
-		lay, err := cycleNodesMeasure(cycleNodesAreaCtx(687, h), v, &CycleNodesOverrides{})
+		lay, err := cycleNodesMeasure(areaCtx(687, h), v, &CycleNodesOverrides{})
 		if err != nil {
 			t.Fatal(err)
 		}
 		if lay.rowsFit && lay.labelSize == cycleNodesFloorPt {
 			stepped = true
-			authored, _ := cycleNodesMeasure(cycleNodesAreaCtx(687, h), v, &CycleNodesOverrides{TextOverrides: TextOverrides{HeaderSize: 14}})
+			authored, _ := cycleNodesMeasure(areaCtx(687, h), v, &CycleNodesOverrides{TextOverrides: TextOverrides{HeaderSize: 14}})
 			if authored.labelSize != 14 {
 				t.Errorf("authored header_size stepped to %.0fpt", authored.labelSize)
 			}
@@ -148,7 +148,7 @@ func TestCycleNodesNumeralSize(t *testing.T) {
 	}
 	for n := ringMinItems; n <= ringMaxItems; n++ {
 		for _, area := range cycleNodesAreas {
-			lay, err := cycleNodesMeasure(cycleNodesAreaCtx(area.w, area.h), cycleNodesTestValues(n), &CycleNodesOverrides{})
+			lay, err := cycleNodesMeasure(areaCtx(area.w, area.h), cycleNodesTestValues(n), &CycleNodesOverrides{})
 			if err != nil {
 				t.Fatal(err)
 			}
