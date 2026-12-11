@@ -2,18 +2,18 @@
   "schema_version": 1,
   "recipe": "native-layout-thumbnail-v2",
   "template_sha256": "e11cdf6195c9c88a92d59f7a28e20df5275581aff2902f8ef2763133eceae2fa",
-  "rendering_source_sha256": "c7944bf9dcf0d1ce9b0a9de2f4dfd56ac5702129c4506df47c22c13bced24ba4",
-  "render_cache_identity": "477a74aeb011c6b3cb24f5a6d5b687b7183769c1f0c338aa058661036685d8a8",
+  "rendering_source_sha256": "3af6ca5bad440487cc9b5671c4d70e606f51e2e2b6af44165c79bf64f751a5dd",
+  "render_cache_identity": "e007300c024dcb32feff89b00cce6ff7d6d95a39a0037d41182a67ac6cf41c6c",
   "width": 320,
   "dpi": 60,
   "png_sha256": {
-    "slideLayout1": "09c2c262f45022e44d2ab0e6ddaba6abd4de06fa6d849e3cc2d78f35add4fd78",
-    "slideLayout2": "f16fac6df86bdf74dc5bd45d3cc4824adc92741bf7ec53fdb7e561bc384fe567",
-    "slideLayout3": "55fd34e37e8936027da1a0d99d6e497e8e50e4668b45ceffcb7e32b9a1b327c9",
-    "slideLayout4": "3449553eaf2b527c5eb63423857f9c7b029b79f13ac8aa211c19b5f847f70fc7",
-    "slideLayout5": "1101ba40f69ebcd83b05fc167635efae2d9112f4e86f3e9e3bca044e840b2c32",
+    "slideLayout1": "13d0aca1d804c6c41b0d11caa91c4815dd89c02e19f93c6e6058b95cdbbc027d",
+    "slideLayout2": "555eef577012f28deff8d0f3318110a0562bc0475f2a09510ca741948a870141",
+    "slideLayout3": "6b22ffe21f4976a9aef3737f4c143ad64417e7bf9d6da96f5d8d2e91ae72b232",
+    "slideLayout4": "a7ad4a81a969366989d55556dab6f6aac9e19e2c3701989713e20bcada3c7b89",
+    "slideLayout5": "0da54699869c4db47b235a0613464a4d885ef6498d0539a43fdaa40408334ae0",
     "slideLayout6": "39da2706e5eba5abaef2ef3c59abad774e93ffac679a19f51112c6ddac4e273b",
-    "slideLayout7": "9e6048308a813ca3cc3ca98e2ddeb4c77fd2da171f7fc3215cbe1ef5d3d2f77e"
+    "slideLayout7": "2dbb3f3a936d3237840963d287a3e57f047d32ccb83a3c4b410ebd8bfe5af3da"
   },
   "source_content": {
     "slideLayout1": [

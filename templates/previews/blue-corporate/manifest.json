@@ -2,18 +2,18 @@
   "schema_version": 1,
   "recipe": "native-layout-thumbnail-v2",
   "template_sha256": "abc8b0a2ee7d57768367c2096723872de2c264daee5578db09957011373179fe",
-  "rendering_source_sha256": "c7944bf9dcf0d1ce9b0a9de2f4dfd56ac5702129c4506df47c22c13bced24ba4",
-  "render_cache_identity": "f45323e4be4f1482899de87573e662b62c16cc2f033491b188c19fcd6f918eb9",
+  "rendering_source_sha256": "3af6ca5bad440487cc9b5671c4d70e606f51e2e2b6af44165c79bf64f751a5dd",
+  "render_cache_identity": "973e52b1bc27a908b7c424cd404c101ebf1e7f126a164c8a7e5433f8b1f720b4",
   "width": 320,
   "dpi": 60,
   "png_sha256": {
-    "slideLayout1": "24b4b14f6f7564c66ad2616e14dc7bc8db3feedff9da27086f07032b378b19f2",
-    "slideLayout2": "91718de177efe64470720037610747d74304a0d440e2352022c6949935aca958",
-    "slideLayout3": "fccf8f2d988f1978f52d8e8665afb5b3210d931397a84fc454d12fdda17f8cd5",
-    "slideLayout4": "d166dd8916a6edfc309ff14b8eb271f83f3a345fd933ec9ee03d2a18cde3bd2a",
-    "slideLayout5": "f6f329a08d8be60fd673e0964a5e8b5eb11847fe0c8500ec014fe1e2749724b9",
+    "slideLayout1": "4f51f14d8dadcbee30a6beb798f9776aeafc1ccdb1671bea31ff49addb287cf2",
+    "slideLayout2": "1144ef55187c787f0dbb1e61bc407f78696f8b1aac143e50af2f28f7c339d4f2",
+    "slideLayout3": "9060499995a76813fe0c10532edf90ce44c7d967019fdd2ea4af48ffa4a53cfd",
+    "slideLayout4": "27f1be3d721a95e2ce5386a1e4a643ac22c8dc831c4c583e9b8f913608411a73",
+    "slideLayout5": "f6a7a05c031e4dbcc892ee1b271b4ea28e4ca532e36fef4729744a334073e3f0",
     "slideLayout6": "c77565669f1dbde44ff10b681783dbd2b1962c9f192815b4a8ea6512c7e0f3bb",
-    "slideLayout7": "8aa5afa25bfff0ab794de706b8440e48d1cfa4981bf4be9a6aec73575e4a7039"
+    "slideLayout7": "1144fd52fc152e9b427aae6163468818add264181aebd441260d096750c1867c"
   },
   "source_content": {
     "slideLayout1": [
