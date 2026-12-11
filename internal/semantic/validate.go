@@ -864,19 +864,49 @@ func validateQuoteItem(path string, item any, s *semDiags) {
 	}
 }
 
-// validateTeam reports a roster outside the team-bios budgets. They are the
-// pattern's own: outside them the roster still renders, as a bullet list, so
-// the advisory names what broke rather than blocking (go-slide-creator-13lj).
-func validateTeam(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableTeamMemberCount(slide.Body)
-	if !s.requireUsableContent(path, slide.Kind, "members", slide.Body, n) {
+// budgetRule describes a kind whose required list must hold usable content and
+// whose pattern budgets, once exceeded, degrade the slide to a text fallback
+// that keeps every entry. The advisory names what broke rather than blocking.
+type budgetRule struct {
+	field      string // the required list, as the author writes it
+	usable     func(map[string]any) int
+	overBudget func(map[string]any) string
+	label      string // names the kind in the advisory
+	pattern    string // the visual the slide loses
+	tail       string // what it degrades to, for "otherwise it degrades to ..."
+}
+
+var (
+	// team: the team-bios budgets (go-slide-creator-13lj).
+	teamBudget = budgetRule{"members", slides.UsableTeamMemberCount, slides.TeamOverBudget, "team", "team-bios", "a bullet list"}
+	// architecture: the arch-stack budgets (go-slide-creator-162os).
+	architectureBudget = budgetRule{"tiers", slides.UsableTierCount, slides.ArchitectureOverBudget, "architecture", "arch-stack", "a bullet list"}
+	// timeline: the timeline-horizontal bounds (go-slide-creator-wrsb).
+	timelineBudget = budgetRule{"milestones", slides.UsableTimelineStopCount, slides.TimelineOverBudget, "timeline", "timeline-horizontal", "a dated bullet list"}
+	// matrix: the quadrant visual needs four headed quadrants and two named
+	// axes (go-slide-creator-ykjh).
+	matrixBudget = budgetRule{"quadrants", slides.UsableMatrixQuadrantCount, slides.MatrixOverBudget, "matrix", "matrix-2x2", "a bullet list"}
+	// framework: a named thing with fixed parts, so a missing part is named
+	// rather than drawn as an empty quadrant (go-slide-creator-anzx).
+	frameworkBudget = budgetRule{"sections", slides.UsableFrameworkSectionCount, slides.FrameworkOverBudget, "framework", "", "grouped bullets"}
+)
+
+// validateBudgetRule requires usable content in the rule's list, then reports
+// a payload over the pattern's budgets as a degrade.
+func validateBudgetRule(r budgetRule, path string, slide SlideSpec, s *semDiags) {
+	if !s.requireUsableContent(path, slide.Kind, r.field, slide.Body, r.usable(slide.Body)) {
 		return
 	}
-	if over := slides.TeamOverBudget(slide.Body); over != "" {
-		s.degrade(path+".members",
-			fmt.Sprintf("team %s (otherwise it degrades to a bullet list)", over),
-			"team-bios", degradeToBullets, degradeBudgetExceeded)
+	if over := r.overBudget(slide.Body); over != "" {
+		s.degrade(path+"."+r.field,
+			fmt.Sprintf("%s %s (otherwise it degrades to %s)", r.label, over, r.tail),
+			r.pattern, degradeToBullets, degradeBudgetExceeded)
 	}
+}
+
+// budgetValidator is the kindSpec validator for a budgetRule.
+func budgetValidator(r budgetRule) func(string, SlideSpec, *semDiags) {
+	return func(path string, slide SlideSpec, s *semDiags) { validateBudgetRule(r, path, slide, s) }
 }
 
 // validateStat reports a number or its words outside the stat-hero budgets.
@@ -889,22 +919,6 @@ func validateStat(path string, slide SlideSpec, s *semDiags) {
 		s.degrade(path+"."+issue.Field,
 			fmt.Sprintf("stat %s (otherwise it degrades to a content slide)", issue.Message),
 			"stat-hero", degradeToContent, degradeBudgetExceeded)
-	}
-}
-
-// validateArchitecture reports a stack outside the arch-stack budgets. They are
-// the pattern's own: outside them the slide still renders, as a bullet list, so
-// the advisory says which budget it broke rather than blocking
-// (go-slide-creator-162os).
-func validateArchitecture(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableTierCount(slide.Body)
-	if !s.requireUsableContent(path, slide.Kind, "tiers", slide.Body, n) {
-		return
-	}
-	if over := slides.ArchitectureOverBudget(slide.Body); over != "" {
-		s.degrade(path+".tiers",
-			fmt.Sprintf("architecture %s (otherwise it degrades to a bullet list)", over),
-			"arch-stack", degradeToBullets, degradeBudgetExceeded)
 	}
 }
 
@@ -950,38 +964,6 @@ func validateCycle(path string, slide SlideSpec, s *semDiags) {
 	}
 }
 
-// validateTimeline reports milestones outside the timeline-horizontal bounds.
-// They are the pattern's own: outside them the dates still render, as a dated
-// bullet list, so the advisory names what broke rather than blocking
-// (go-slide-creator-wrsb).
-func validateTimeline(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableTimelineStopCount(slide.Body)
-	if !s.requireUsableContent(path, slide.Kind, "milestones", slide.Body, n) {
-		return
-	}
-	if over := slides.TimelineOverBudget(slide.Body); over != "" {
-		s.degrade(path+".milestones",
-			fmt.Sprintf("timeline %s (otherwise it degrades to a dated bullet list)", over),
-			"timeline-horizontal", degradeToBullets, degradeBudgetExceeded)
-	}
-}
-
-// validateMatrix reports a 2x2 that cannot take the quadrant visual. Short of
-// four headed quadrants and two named axes it still renders, as a bullet list
-// naming each quadrant's position, so the advisory says what broke rather than
-// blocking (go-slide-creator-ykjh).
-func validateMatrix(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableMatrixQuadrantCount(slide.Body)
-	if !s.requireUsableContent(path, slide.Kind, "quadrants", slide.Body, n) {
-		return
-	}
-	if over := slides.MatrixOverBudget(slide.Body); over != "" {
-		s.degrade(path+".quadrants",
-			fmt.Sprintf("matrix %s (otherwise it degrades to a bullet list)", over),
-			"matrix-2x2", degradeToBullets, degradeBudgetExceeded)
-	}
-}
-
 // validateRiskHeatmap reports a risk heat map the grid cannot place
 // (go-slide-creator-ec74l). It still renders — as bullets that keep each
 // risk's two ratings — so the rule says what broke rather than blocking.
@@ -1002,21 +984,6 @@ func validateRiskHeatmap(path string, slide SlideSpec, s *semDiags) {
 	s.degrade(path+"."+field,
 		fmt.Sprintf("risk_heatmap places 1–20 risks (name ≤40 chars) whose likelihood and impact are levels of the grid; %s, so it degrades to a bullet list", reason),
 		"risk-heatmap", degradeToBullets, why)
-}
-
-// validateFramework reports a framework the visual cannot draw. A framework is
-// a named thing with fixed parts, so a missing part is named rather than
-// silently rendered as an empty quadrant (go-slide-creator-anzx).
-func validateFramework(path string, slide SlideSpec, s *semDiags) {
-	n := slides.UsableFrameworkSectionCount(slide.Body)
-	if !s.requireUsableContent(path, slide.Kind, "sections", slide.Body, n) {
-		return
-	}
-	if over := slides.FrameworkOverBudget(slide.Body); over != "" {
-		s.degrade(path+".sections",
-			fmt.Sprintf("framework %s (otherwise it degrades to grouped bullets)", over),
-			"", degradeToBullets, degradeBudgetExceeded)
-	}
 }
 
 // validateImageCase reports a case study the split cannot take. An image with

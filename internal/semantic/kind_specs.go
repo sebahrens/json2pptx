@@ -103,7 +103,7 @@ func init() {
 		},
 		KindArchitecture: {
 			compile:  slides.CompileArchitecture,
-			validate: validateArchitecture,
+			validate: budgetValidator(architectureBudget),
 			candidates: func(_ string) []CompositionCandidate {
 				return []CompositionCandidate{
 					visualCandidate("arch-stack", "3-6 tiers with up to 3 cross-cutting rails"),
@@ -139,7 +139,7 @@ func init() {
 		},
 		KindTeam: {
 			compile:  slides.CompileTeam,
-			validate: validateTeam,
+			validate: budgetValidator(teamBudget),
 			candidates: func(_ string) []CompositionCandidate {
 				return []CompositionCandidate{
 					visualCandidate("team-bios", "1-8 people as cards with a photo badge, role and short bio"),
@@ -159,7 +159,7 @@ func init() {
 		},
 		KindTimeline: {
 			compile:  slides.CompileTimeline,
-			validate: validateTimeline,
+			validate: budgetValidator(timelineBudget),
 			candidates: func(_ string) []CompositionCandidate {
 				return []CompositionCandidate{
 					visualCandidate("timeline-horizontal", "3-7 dated milestones on one line"),
@@ -169,7 +169,7 @@ func init() {
 		},
 		KindMatrix2x2: {
 			compile:  slides.CompileMatrix,
-			validate: validateMatrix,
+			validate: budgetValidator(matrixBudget),
 			candidates: func(_ string) []CompositionCandidate {
 				return []CompositionCandidate{
 					visualCandidate("matrix-2x2", "four quadrants against two named axes"),
@@ -183,7 +183,7 @@ func init() {
 		},
 		KindFramework: {
 			compile:  slides.CompileFramework,
-			validate: validateFramework,
+			validate: budgetValidator(frameworkBudget),
 			candidates: func(_ string) []CompositionCandidate {
 				return []CompositionCandidate{
 					visualCandidate("bmc-canvas", "the 9-cell Business Model Canvas (framework: bmc)"),
