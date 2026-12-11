@@ -119,10 +119,7 @@ func TestProcessFlowCompact_ExpandBasic(t *testing.T) {
 		},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, nil)
 
 	// The band is content-sized at or below the compact cap
 	// (go-slide-creator-xb06p), as a pinned row (go-slide-creator-yhzxt).
@@ -153,10 +150,7 @@ func TestProcessFlowCompact_ExpandBasic(t *testing.T) {
 			t.Errorf("compact cell %d has %d paragraphs, want the bare label (no numeral)", i, n)
 		}
 	}
-	flowchart, err := p.Expand(ExpandContext{}, vals, &ProcessFlowOverrides{Style: processFlowStyleTinted}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	flowchart := mustExpand(t, p, ExpandContext{}, vals, &ProcessFlowOverrides{Style: processFlowStyleTinted})
 	if flowchart.Rows[0].Connector == nil {
 		t.Error("expected connector on the flowchart row")
 	}
