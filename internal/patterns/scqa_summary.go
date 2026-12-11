@@ -464,7 +464,7 @@ func buildSCQALabelText(label string, size float64, ink string) json.RawMessage 
 		Align:         "ctr",
 		VerticalAlign: "ctr",
 	}
-	data, _ := json.Marshal(textObj)
+	data := textObj.json()
 	// The tab's own text rectangle keeps half the point clear; the right
 	// inset gives that half back, so a label has the width a block gave it.
 	return withTextInsetSides(data, defaultShapeInsetLRPt-pentagonTabPointPt/2, "inset_right")

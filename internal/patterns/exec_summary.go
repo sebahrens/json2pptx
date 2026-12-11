@@ -483,7 +483,7 @@ func execSummaryTextCell(paras []textPara, vAlign string, nudge, padPt float64) 
 	if top, bottom := rowPadInsets(padPt, nudge); top != nil {
 		insetTop, insetBottom = *top, *bottom
 	}
-	textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: vAlign, InsetTop: optPt(insetTop), InsetBottom: optPt(insetBottom)})
+	textJSON := textBox{Paragraphs: paras, Align: "l", VerticalAlign: vAlign, InsetTop: optPt(insetTop), InsetBottom: optPt(insetBottom)}.json()
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",

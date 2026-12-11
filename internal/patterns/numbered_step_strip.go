@@ -1057,11 +1057,11 @@ func numberedStepDetailCell(labelCell *jsonschema.GridCellInput, step NumberedSt
 	if body == "" {
 		return &jsonschema.GridCellInput{}
 	}
-	text, _ := json.Marshal(textBox{
+	text := textBox{
 		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk2", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "ctr",
-	})
+	}.json()
 	cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: text}}
 	if co, ok := cellOverrides[idx].(*CellOverride); ok {
 		applyCellTextOverride(cell, co)
@@ -1457,6 +1457,5 @@ func buildNumberedStepRecommendedBody(label string, labelSize float64, body stri
 	if body != "" {
 		paras = append(paras, textPara{Content: body, Size: bodySize, Color: ink, Align: "l"})
 	}
-	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"})
-	return data
+	return textOf("l", "ctr", paras...)
 }

@@ -383,7 +383,7 @@ func tsMainCell(ctx ExpandContext, v *TextSidebarValues, lay tsLayout) *jsonsche
 	if lay.mainPt < lay.heightPt*0.8 {
 		vAlign = "ctr"
 	}
-	textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: vAlign})
+	textJSON := textBox{Paragraphs: paras, Align: "l", VerticalAlign: vAlign}.json()
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}}
 }
 
@@ -400,16 +400,7 @@ func tsSidebarCell(ctx ExpandContext, message string, lay tsLayout, accent, styl
 	// The message is large bold type, so the 3:1 large-text bar applies —
 	// the same bar the generator's contrast pass holds it to.
 	ink := readableInkOn(ctx, tone, fallback, svggen.WCAGAALarge)
-	text := struct {
-		Paragraphs    []textPara `json:"paragraphs"`
-		Align         string     `json:"align"`
-		VerticalAlign string     `json:"vertical_align"`
-	}{
-		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(message), Size: lay.sidebarSize, Bold: true, Color: ink, Align: "l"}},
-		Align:         "l",
-		VerticalAlign: "ctr",
-	}
-	textJSON, _ := json.Marshal(text)
+	textJSON := simpleText(pptx.ConvertMarkdownEmphasis(message), lay.sidebarSize, true, ink, "l", "ctr")
 	cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     tone.fillJSON(),

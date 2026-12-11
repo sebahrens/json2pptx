@@ -430,11 +430,11 @@ func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *
 			paras[0].SpaceAfter = 4
 			paras = append(paras, textPara{Content: label, Size: scaleBodyPt, Color: "dk1", Align: "ctr"})
 		}
-		textJSON, _ := json.Marshal(textBox{
+		textJSON := textBox{
 			Paragraphs:    paras,
 			Align:         "ctr",
 			VerticalAlign: "ctr",
-		})
+		}.json()
 		picture = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			// A faint tint under the 20% "filled" threshold plus a dashed
@@ -447,11 +447,11 @@ func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *
 	if lay.captionPt <= 0 {
 		return picture
 	}
-	capJSON, _ := json.Marshal(textBox{
+	capJSON := textBox{
 		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(v.Caption), Size: scaleBodyPt, Italic: true, Color: "dk1", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "t",
-	})
+	}.json()
 	caption := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: capJSON}}
 	capPct := pctOf(lay.captionPt, lay.heightPt-ctx.Gap(itsRowGapPt))
 	return &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
@@ -486,8 +486,7 @@ func itsTextJSON(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, acce
 	if n := len(paras); n > 0 {
 		paras[n-1].SpaceAfter = 0
 	}
-	textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
-	return textJSON
+	return textOf("l", "t", paras...)
 }
 
 // itsTextColumn builds the text cell, stacking the metric row underneath
@@ -501,14 +500,14 @@ func itsTextColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, ac
 	valueInk := inkOnLight(ctx, accent, 3.0)
 	metricCells := make([]*jsonschema.GridCellInput, 0, len(v.Metrics))
 	for _, m := range v.Metrics {
-		mJSON, _ := json.Marshal(textBox{
+		mJSON := textBox{
 			Paragraphs: []textPara{
 				{Content: m.Value, Size: itsMetricValuePt, Bold: true, Color: valueInk, Align: "l"},
 				{Content: pptx.ConvertMarkdownEmphasis(m.Label), Size: itsMetricLabelPt, Color: "dk1", Align: "l"},
 			},
 			Align:         "l",
 			VerticalAlign: "t",
-		})
+		}.json()
 		metricCells = append(metricCells, &jsonschema.GridCellInput{
 			Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: mJSON},
 			AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: 2},

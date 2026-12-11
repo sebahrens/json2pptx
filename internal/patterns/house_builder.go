@@ -754,8 +754,7 @@ func houseTextPad(text json.RawMessage, padPt float64) json.RawMessage {
 }
 
 func houseText(paras []textPara, align, vAlign string) json.RawMessage {
-	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: align, VerticalAlign: vAlign})
-	return data
+	return textOf(align, vAlign, paras...)
 }
 
 // houseBadgeSeparator joins roof badges on one line.

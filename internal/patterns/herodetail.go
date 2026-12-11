@@ -451,7 +451,7 @@ func (hd *heroDetail) measure(ctx ExpandContext, v *HeroDetailValues, ovr *HeroD
 			var text textBox
 			_ = json.Unmarshal(detailCells[i].Shape.Text, &text)
 			text.Paragraphs[0].Color = v.DetailTitleColor
-			detailCells[i].Shape.Text, _ = json.Marshal(text)
+			detailCells[i].Shape.Text = text.json()
 		}
 		// Apply cell overrides (detail cells are 1-indexed since cell 0 is the hero)
 		applyCellOverride(detailCells[i], cellOverrides, i+1, accent, "top", 3)
@@ -545,7 +545,7 @@ func (hd *heroDetail) buildHeroCell(hero HeroDetailHero, accent string, heroSize
 		Align:         "ctr",
 		VerticalAlign: "ctr",
 	}
-	textJSON, _ := json.Marshal(textObj)
+	textJSON := textObj.json()
 
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
@@ -571,7 +571,7 @@ func (hd *heroDetail) buildCardDetailCell(ctx ExpandContext, d HeroDetailItem, a
 		Align:         "l",
 		VerticalAlign: "t",
 	}
-	textJSON, _ := json.Marshal(textObj)
+	textJSON := textObj.json()
 
 	gc := &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
@@ -607,7 +607,7 @@ func (hd *heroDetail) buildMinimalDetailCell(ctx ExpandContext, d HeroDetailItem
 		Align:         "l",
 		VerticalAlign: "t",
 	}
-	textJSON, _ := json.Marshal(textObj)
+	textJSON := textObj.json()
 
 	gc := &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{

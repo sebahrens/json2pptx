@@ -577,11 +577,11 @@ func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, acc
 // buildDualOrgHeadingCell is one org heading: bold text standing on the rule
 // under it, on the same left edge as the names of its column.
 func buildDualOrgHeadingCell(orgName string, size float64) *jsonschema.GridCellInput {
-	text, _ := json.Marshal(textBox{
+	text := textBox{
 		Paragraphs:    []textPara{{Content: orgName, Size: size, Bold: true, Color: "dk1", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "b",
-	})
+	}.json()
 	// An explicit left inset keeps both headings on their names' edge: the
 	// first column's would otherwise move out to the slide title's text line.
 	text = withTextInsetSides(withInsetLeft(text, defaultShapeInsetLRPt), dualOrgHeadingGapPt, "inset_bottom")
@@ -593,14 +593,14 @@ func buildDualOrgHeadingCell(orgName string, size float64) *jsonschema.GridCellI
 // left-aligned, on the band's fill (outlined in its own colour so the band
 // shows no seams).
 func buildDualOrgBandCell(memberName, title string, nameSize, titleSize float64, nameInk, titleInk string, tone fillTone, padPt float64) *jsonschema.GridCellInput {
-	text, _ := json.Marshal(textBox{
+	text := textBox{
 		Paragraphs: []textPara{
 			{Content: memberName, Size: nameSize, Bold: true, Color: nameInk, Align: "l"},
 			{Content: title, Size: titleSize, Color: titleInk, Align: "l"},
 		},
 		Align:         "l",
 		VerticalAlign: "ctr",
-	})
+	}.json()
 	if padPt != defaultShapeInsetTBPt {
 		text = withTextInsetSides(text, padPt, "inset_top", "inset_bottom")
 	}

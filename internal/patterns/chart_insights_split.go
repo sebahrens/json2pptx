@@ -546,7 +546,7 @@ func buildInsightsPanel(title string, insights []string, accent string, titleSiz
 		Align:         "l",
 		VerticalAlign: "t",
 	}
-	textJSON, _ := json.Marshal(textObj)
+	textJSON := textObj.json()
 
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
@@ -566,7 +566,7 @@ func buildSourceCell(source string, sourceSize float64) *jsonschema.GridCellInpu
 		Align:         SourceNoteAlign,
 		VerticalAlign: "ctr",
 	}
-	textJSON, _ := json.Marshal(textObj)
+	textJSON := textObj.json()
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
@@ -775,11 +775,11 @@ const cisCaptionPt = 26.0
 
 // buildChartWithCaption stacks a small bold caption above the chart cell.
 func buildChartWithCaption(ctx ExpandContext, chart *jsonschema.GridCellInput, label string) *jsonschema.GridCellInput {
-	textJSON, _ := json.Marshal(textBox{
+	textJSON := textBox{
 		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(label), Size: scaleBodyPt, Bold: true, Color: inkOnLight(ctx, "dk2", 4.5), Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "b",
-	})
+	}.json()
 	_, areaH := sizingAreaPt(ctx)
 	capPct := pctOf(cisCaptionPt, areaH)
 	return &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
@@ -900,7 +900,7 @@ func stackInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 			paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(v.Headline.Label), Size: scaleBodyPt, Color: "dk1", Align: "l"})
 			sized = append(sized, sizedPara{text: v.Headline.Label, sizePt: scaleBodyPt})
 		}
-		textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
+		textJSON := textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"}.json()
 		h := math.Max(sizedBlockHeightPt(ctx, sized, colW), writtenFitHeightPt(ctx.themeFonts(), textJSON, colW, 0))
 		rows = append(rows, jsonschema.GridRowInput{MinHeight: h, MaxHeight: h, Cells: []*jsonschema.GridCellInput{{
 			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON},

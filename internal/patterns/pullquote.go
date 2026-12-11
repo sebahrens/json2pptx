@@ -413,11 +413,11 @@ func pullQuoteTextAlign(accentSide string) string {
 // anchor and horizontal alignment; the cell keeps the uniform shape text
 // margin.
 func pullQuoteCell(paras []textPara, vAlign, align string) *jsonschema.GridCellInput {
-	textJSON, _ := json.Marshal(textBox{
+	textJSON := textBox{
 		Paragraphs:    paras,
 		Align:         align,
 		VerticalAlign: vAlign,
-	})
+	}.json()
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",

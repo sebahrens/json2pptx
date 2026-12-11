@@ -544,7 +544,7 @@ func quoteClusterOpenQuoteText(ctx ExpandContext, qt QuoteClusterItem, sc quoteC
 		}
 		paras = append([]textPara{mark}, paras...)
 	}
-	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
+	data := textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"}.json()
 	if sc.mark <= 0 {
 		return withTextInsetSides(withTextInsetSides(data, quoteClusterDenseMarginPt, "inset_top"), 0.01, "inset_bottom")
 	}
@@ -566,7 +566,7 @@ func quoteClusterOpenAttributionText(qt QuoteClusterItem, sc quoteClusterOpenSca
 		paras = append([]textPara{{Content: quoteClusterOpenRule, Size: size, Color: ink, Align: "l", SpaceAfter: quoteClusterOpenRuleGapPt}}, paras...)
 		bottom = quoteClusterOpenAttrBottomPt
 	}
-	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
+	data := textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"}.json()
 	return withTextInsetSides(withTextInsetSides(data, 0.01, "inset_top"), bottom, "inset_bottom")
 }
 

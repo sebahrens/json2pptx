@@ -1,7 +1,6 @@
 package patterns
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -117,11 +116,11 @@ func headshotCell(photo *jsonschema.GridImageInput, alt, label string, disc fill
 		cell.Image.Geometry = "ellipse"
 		return cell
 	}
-	textJSON, _ := json.Marshal(textBox{
+	textJSON := textBox{
 		Paragraphs:    []textPara{{Content: label, Size: labelSize, Bold: true, Color: ink, Align: "ctr"}},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	})
+	}.json()
 	return &jsonschema.GridCellInput{
 		Fit: "contain",
 		Shape: &jsonschema.ShapeSpecInput{
