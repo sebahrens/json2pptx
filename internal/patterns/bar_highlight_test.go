@@ -16,10 +16,7 @@ func hbcBarFills(t *testing.T, v *HorizontalBarCalloutsValues, ovr *HorizontalBa
 	if ovr != nil {
 		o = ovr
 	}
-	grid, err := p.Expand(ExpandContext{}, v, o, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, o)
 	fills := make([]string, len(grid.Rows))
 	for i, row := range grid.Rows {
 		fills[i] = string(row.Cells[0].Grid.Rows[0].Cells[1].Shape.Fill)
@@ -89,10 +86,7 @@ func TestHorizontalBarCallouts_ExplicitHighlight(t *testing.T) {
 // highlighted bar's label is bold.
 func TestHorizontalBarCallouts_HighlightLabelWeight(t *testing.T) {
 	p, _ := Default().Get("horizontal-bar-with-callouts")
-	grid, err := p.Expand(ExpandContext{}, &HorizontalBarCalloutsValues{Bars: sdxiiBars()}, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &HorizontalBarCalloutsValues{Bars: sdxiiBars()}, nil)
 	for i, row := range grid.Rows {
 		fill := row.Cells[0].Grid.Rows[0].Cells[1].Shape
 		if len(fill.Text) == 0 {
@@ -107,7 +101,7 @@ func TestHorizontalBarCallouts_HighlightLabelWeight(t *testing.T) {
 
 func TestWaterfallBridge_AccentLabelsBold(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, &WaterfallBridgeValues{
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, &WaterfallBridgeValues{
 		Unit: "$",
 		Columns: []WaterfallBridgeColumn{
 			{Label: "Human", Value: 12, Type: "total"},
@@ -115,10 +109,7 @@ func TestWaterfallBridge_AccentLabelsBold(t *testing.T) {
 			{Label: "Review", Value: 1.5, Type: "delta"},
 			{Label: "AI", Type: "subtotal"},
 		},
-	}, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	}, nil)
 	raw, _ := json.Marshal(grid)
 	out := string(raw)
 	if !strings.Contains(out, "−$8.5") {
