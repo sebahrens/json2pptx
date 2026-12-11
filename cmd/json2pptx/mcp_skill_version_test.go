@@ -70,10 +70,7 @@ func TestGetStartedSkillVersionWarning(t *testing.T) {
 				return
 			}
 			var payload getStartedResponse
-			encoded, err := json.Marshal(res.StructuredContent)
-			if err != nil {
-				t.Fatal(err)
-			}
+			encoded := structuredBytes(t, res)
 			if err := json.Unmarshal(encoded, &payload); err != nil {
 				t.Fatal(err)
 			}
@@ -149,10 +146,7 @@ func TestDiscoveryDefaultResponsesMatchProjectionSchemas(t *testing.T) {
 			if res.IsError {
 				t.Fatal(resultText(res))
 			}
-			wire, err := json.Marshal(res.StructuredContent)
-			if err != nil {
-				t.Fatal(err)
-			}
+			wire := structuredBytes(t, res)
 			var payload map[string]any
 			if err := json.Unmarshal(wire, &payload); err != nil {
 				t.Fatal(err)
