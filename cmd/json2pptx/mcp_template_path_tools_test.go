@@ -11,6 +11,8 @@ import (
 	"testing"
 
 	"github.com/mark3labs/mcp-go/mcp"
+
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
 )
 
 const byoFixture = "tests/quality/fixtures/portability/templates/portability-4x3.pptx"
@@ -182,5 +184,125 @@ func TestChangedSlidesAfterBoundTemplateRebuilt(t *testing.T) {
 	}
 	if len(second.ChangedSlides) != 1 || second.ChangedSlides[0] != 0 {
 		t.Errorf("changed_slides = %v after the template was rebuilt, want [0]", second.ChangedSlides)
+	}
+}
+
+// templatePathExceptions are the tools that take a template NAME but no
+// top-level template_path, with the reason each is correct. A tool that reads
+// a template file must not be added here: it takes template_path (+ base_dir).
+var templatePathExceptions = map[string]string{
+	"generate_presentation": "the deck carries presentation.template_path; template is a registered-name override",
+	"validate_input":        "the deck carries presentation.template_path; template is a registered-name override",
+	"score_deck":            "the deck carries presentation.template_path; template is a registered-name override",
+	"auto_repair":           "the deck carries presentation.template_path; template is a registered-name override",
+	"compile_deck_spec":     "compiles only: the name is a default for meta.template and no template file is read",
+	// Known gaps (go-slide-creator-07er1): these open the template by
+	// registered name only and reject template_path with a pointer.
+	"score_candidates":             "registered name only",
+	"render_slide_image_from_json": "registered name only",
+	"table_density_guide":          "registered name only",
+	"make_deck":                    "skeleton demo on a registered template; a customer template goes through plan_deck / render_deck_spec",
+}
+
+// go-slide-creator-vobk1: every MCP tool that takes template also takes
+// template_path (with base_dir to resolve it), or is on the justified list.
+func TestEveryTemplateToolTakesTemplatePath(t *testing.T) {
+	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll)
+	_, tools := listToolsOverWire(t, s)
+	seen := map[string]bool{}
+	for _, tool := range tools {
+		props := tool.InputSchema.Properties
+		_, hasTemplate := props["template"]
+		_, hasPath := props["template_path"]
+		_, hasBase := props["base_dir"]
+		reason, excepted := templatePathExceptions[tool.Name]
+		if excepted {
+			seen[tool.Name] = true
+			if !hasTemplate || hasPath {
+				t.Errorf("%s is excepted (%s) but declares template=%v template_path=%v: drop it from the list", tool.Name, reason, hasTemplate, hasPath)
+			}
+			continue
+		}
+		if hasTemplate && !hasPath {
+			t.Errorf("%s takes template but not template_path: add template_path + base_dir, or justify it in templatePathExceptions", tool.Name)
+		}
+		if hasPath && !hasBase {
+			t.Errorf("%s takes template_path but not base_dir to resolve it", tool.Name)
+		}
+	}
+	for name := range templatePathExceptions {
+		if !seen[name] {
+			t.Errorf("templatePathExceptions names %s, which is not a registered tool", name)
+		}
+	}
+}
+
+// go-slide-creator-vobk1: a tool without template_path says what to do with a
+// local .pptx instead of suggesting the registered-name argument.
+func TestUnknownTemplatePathExplainsTheAlternative(t *testing.T) {
+	tool := mcpCompileDeckSpecTool()
+	res := unknownArgumentsError(tool, map[string]any{"template_path": "tpl/big.pptx"})
+	if res == nil {
+		t.Fatal("template_path on compile_deck_spec was not rejected")
+	}
+	text := textContent(res)
+	if strings.Contains(text, "did you mean") || strings.Contains(text, "rename_field") {
+		t.Errorf("template_path must not be renamed to template: %s", text)
+	}
+	if !strings.Contains(text, "registered template name") {
+		t.Errorf("no pointer to the registered-name argument: %s", text)
+	}
+}
+
+// go-slide-creator-vobk1: `semantic render|validate|explain --template-path`
+// use a local .pptx (relative to the spec's directory) when the spec pins no
+// meta.template, and refuse it together with --template.
+func TestSemanticCLITemplatePath(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", byoFixture))
+	if err != nil {
+		t.Skipf("fixture missing: %v", err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "brand.pptx"), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	spec := filepath.Join(dir, "deck.yaml")
+	body := "meta:\n  title: Bring your own template review\nslides:\n  - kind: title\n    title: Bring your own template review\n    subtitle: Native four by three layout\n"
+	if err := os.WriteFile(spec, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	out := filepath.Join(dir, "out.pptx")
+	stdout, err := runSemanticArgs(t, "render", "--spec", spec, "--output", out, "--template-path", "brand.pptx")
+	if err != nil {
+		t.Fatalf("render with --template-path: %v\n%s", err, stdout)
+	}
+	var res semanticRenderResult
+	if jerr := json.Unmarshal([]byte(stdout), &res); jerr != nil || !res.OK {
+		t.Fatalf("render result: ok=%v err=%v\n%s", res.OK, jerr, stdout)
+	}
+	if res.Template != "brand.pptx" {
+		t.Errorf("render template = %q, want brand.pptx", res.Template)
+	}
+
+	vout, err := runSemanticArgs(t, "validate", "--spec", spec, "--template-path", "brand.pptx")
+	if err != nil {
+		t.Fatalf("validate with --template-path: %v\n%s", err, vout)
+	}
+	var env diagnostics.FindingEnvelope
+	if jerr := json.Unmarshal([]byte(vout), &env); jerr != nil {
+		t.Fatalf("validate output: %v\n%s", jerr, vout)
+	}
+	if env.Template != "brand.pptx" {
+		t.Errorf("validate measured on %q, want brand.pptx", env.Template)
+	}
+
+	eout, err := runSemanticArgs(t, "explain", "--spec", spec, "--template-path", "brand.pptx")
+	if err != nil || !strings.Contains(eout, `"template": "brand.pptx"`) {
+		t.Errorf("explain did not plan for the file: %v\n%s", err, eout)
+	}
+
+	if _, err := runSemanticArgs(t, "validate", "--spec", spec, "--template", "midnight-blue", "--template-path", "brand.pptx"); err == nil {
+		t.Error("--template with --template-path was accepted")
 	}
 }

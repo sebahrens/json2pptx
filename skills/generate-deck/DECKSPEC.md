@@ -44,7 +44,7 @@ compatible *narrative* slide for each missing layout, never an empty or
 unrelated one. Template precedence is the same on every DeckSpec tool
 (validate, render, compile, explain; CLI `semantic … --template`): the
 call's `template` > `meta.template` > `template_path` > the `deck_id`'s
-bound > archetype default. `template_path` also works on explain, plan_deck, recommend_visual, list_slide_kinds (server CWD without `base_dir`). A `template` that differs from
+bound > archetype default. `template_path` + `base_dir` work on every tool here (CLI: `semantic validate|render|explain --template-path`). A `template` that differs from
 `meta.template` replaces it for that call only (`warnings[]` says so);
 patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans on that template without

@@ -1383,6 +1383,7 @@ func mcpRecommendVisualTool() mcp.Tool {
 			mcp.Description("Template name (list_templates lists them). Each candidate then carries template_support {status: supported|risky|unsupported, reasons[], required_layout}, and candidates the template cannot host are demoted. Recipes and previews render on it."),
 		),
 		mcp.WithString("template_path"),
+		mcp.WithString("base_dir", mcp.Description("Root for template_path.")),
 		mcp.WithBoolean("preview",
 			mcp.Description("true: also return an image of each leading candidate (max 4): its next_tool_call rendered. previews[] maps name to image."),
 		),

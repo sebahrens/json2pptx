@@ -44,7 +44,7 @@ func TestBundledSemanticExamplesRenderCorpus(t *testing.T) {
 				if spec.Meta.Template == "" {
 					fallback = "midnight-blue"
 				}
-				e, err := evaluateSpecCLI(path, spec, semantic.StrictnessWarn, fallback, testutil.TemplatesDir())
+				e, err := evaluateSpecCLI(path, spec, semantic.StrictnessWarn, fallback, "", testutil.TemplatesDir())
 				evalErr = err
 				return e
 			})
