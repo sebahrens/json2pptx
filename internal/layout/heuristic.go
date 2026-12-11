@@ -1105,11 +1105,37 @@ func calculateConfidence(topScore float64, scored []scoredLayout, secondIdx int)
 }
 
 // isLayoutSuitable checks if layout can handle required content types.
-func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) bool { //nolint:gocyclo
+func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) bool {
+	if layoutRejectedForSlide(layout, slide) {
+		return false
+	}
+	switch slide.Type {
+	case types.SlideTypeChart, types.SlideTypeDiagram:
+		return chartLayoutSuitable(layout)
+	case types.SlideTypeImage:
+		// Images need a picture slot or one full-width body; never a column
+		// of a two-column layout or a divider / cover / closer (go-slide-creator-f0l85).
+		if imageSlideLayoutUnsuitable(layout, slide) {
+			return false
+		}
+		return layout.Capacity.HasImageSlot || len(layout.Placeholders) > 0
+	case types.SlideTypeTwoColumn:
+		return twoColumnLayoutSuitable(layout, slide)
+	case types.SlideTypeContent:
+		return contentLayoutSuitable(layout, slide)
+	default:
+		return true
+	}
+}
+
+// layoutRejectedForSlide reports the rejections that hold whatever the slide
+// type: layouts that are not auto-selectable, title-less layouts for slides
+// that need a title, and layouts with special-purpose title positioning.
+func layoutRejectedForSlide(layout types.LayoutMetadata, slide types.SlideDefinition) bool {
 	// Deprecated layouts and those whose metadata makes them explicit-only or
 	// never are chosen by naming them, not by auto selection (dm4g5, r4afr).
 	if !layout.AutoSelectable() {
-		return false
+		return true
 	}
 	// Visual slides need a real title slot as well as a media/body slot.
 	// Statement and quote layouts may have generous body bounds but are
@@ -1119,23 +1145,23 @@ func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) 
 		slide.Content.DiagramSpec != nil || slide.Content.TableRaw != "" || slide.Content.Table != nil
 	if visual && (findPlaceholder(layout, types.PlaceholderTitle) == nil ||
 		slices.Contains(layout.Tags, "statement") || slices.Contains(layout.Tags, "quote")) {
-		return false
+		return true
 	}
 	// A titled image slide on a title-less layout loses its headline: the
 	// title falls back to the only body shape, which the picture then
 	// replaces (go-slide-creator-2hkgy). Never choose such a layout.
 	if (slide.Type == types.SlideTypeImage || slide.Content.ImagePath != "") && slide.Title != "" &&
 		findPlaceholder(layout, types.PlaceholderTitle) == nil {
-		return false
+		return true
 	}
 	// A section divider's body-shaped slots are decorative (often a large
 	// section number), even when the template accidentally labels them content.
 	// Never route an ordinary slide into one merely because it has body capacity.
 	if slices.Contains(layout.Tags, "section-header") && slide.Type != types.SlideTypeSection {
-		return false
+		return true
 	}
 	if slide.Type == types.SlideTypeBlank && slide.Title != "" && findPlaceholder(layout, types.PlaceholderTitle) == nil {
-		return false
+		return true
 	}
 	// Reject layouts with non-standard title positioning when slide has a title.
 	// These layouts have title placeholders positioned either:
@@ -1150,136 +1176,136 @@ func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) 
 	// the title in the lower half of the slide as an intentional design choice).
 	if slide.Title != "" && slide.Type != types.SlideTypeSection {
 		if slices.Contains(layout.Tags, "title-hidden") || slices.Contains(layout.Tags, "title-at-bottom") {
-			return false
+			return true
 		}
 	}
+	return false
+}
 
-	switch slide.Type {
-	case types.SlideTypeChart, types.SlideTypeDiagram:
-		// Charts/diagrams need full-area placeholders. Section-header, closing,
-		// and two-column layouts have narrow or off-center body placeholders that
-		// squeeze charts into a fraction of the slide. Reject them outright so
-		// variety scoring cannot override the preference for full-width content
-		// layouts. Two-column layouts are designed for side-by-side content and
-		// their body placeholders are 40-60% of slide width, producing
-		// thumbnail-sized charts when a full-width chart is placed in one column.
-		if slices.Contains(layout.Tags, "section-header") || slices.Contains(layout.Tags, "closing") || slices.Contains(layout.Tags, "two-column") {
+// chartLayoutSuitable reports whether a layout can host a chart or diagram
+// slide.
+func chartLayoutSuitable(layout types.LayoutMetadata) bool {
+	// Charts/diagrams need full-area placeholders. Section-header, closing,
+	// and two-column layouts have narrow or off-center body placeholders that
+	// squeeze charts into a fraction of the slide. Reject them outright so
+	// variety scoring cannot override the preference for full-width content
+	// layouts. Two-column layouts are designed for side-by-side content and
+	// their body placeholders are 40-60% of slide width, producing
+	// thumbnail-sized charts when a full-width chart is placed in one column.
+	if slices.Contains(layout.Tags, "section-header") || slices.Contains(layout.Tags, "closing") || slices.Contains(layout.Tags, "two-column") {
+		return false
+	}
+	// Charts/diagrams can use chart slots or body/content placeholders (rendered as embedded images)
+	if layout.Capacity.HasChartSlot {
+		return true
+	}
+	// Fall back to body placeholder for chart/diagram embedding.
+	// Reject layouts whose body placeholder is too small for visual content.
+	// Check both height (thin text strips < 2 inches) and width (narrow
+	// columns < 55% of slide width). Without these guards, a layout with
+	// a tiny body placeholder can outscore full-size content layouts and
+	// render charts at thumbnail scale.
+	//
+	// Also reject placeholders with zero bounds (Width==0 or Height==0).
+	// Zero bounds indicate unresolved master inheritance — the placeholder's
+	// true size is unknown. Allowing such placeholders produces thumbnail
+	// charts rendered at (0,0) with no visible area, which was the root
+	// cause of SVG thumbnailing bugs on non-standard templates.
+	bodyPH := findPlaceholder(layout, types.PlaceholderBody)
+	if bodyPH == nil {
+		return false
+	}
+	if bodyPH.Bounds.Height == 0 || bodyPH.Bounds.Width == 0 {
+		return false
+	}
+	if bodyPH.Bounds.Height < minChartPlaceholderHeight {
+		return false
+	}
+	if bodyPH.Bounds.Width < minChartPlaceholderWidth {
+		return false
+	}
+	return true
+}
+
+// twoColumnLayoutSuitable reports whether a layout can host a two-column slide.
+func twoColumnLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) bool {
+	// Two-column slides with explicit ::slot1::/::slot2:: markers need layouts
+	// with enough content placeholders to host each slot's content. Accepting
+	// a 1-placeholder layout would silently merge or drop slot content.
+	if slide.HasSlots() {
+		if countContentPlaceholders(layout) < len(slide.Slots) {
 			return false
 		}
-		// Charts/diagrams can use chart slots or body/content placeholders (rendered as embedded images)
-		if layout.Capacity.HasChartSlot {
-			return true
-		}
-		// Fall back to body placeholder for chart/diagram embedding.
-		// Reject layouts whose body placeholder is too small for visual content.
-		// Check both height (thin text strips < 2 inches) and width (narrow
-		// columns < 55% of slide width). Without these guards, a layout with
-		// a tiny body placeholder can outscore full-size content layouts and
-		// render charts at thumbnail scale.
-		//
-		// Also reject placeholders with zero bounds (Width==0 or Height==0).
-		// Zero bounds indicate unresolved master inheritance — the placeholder's
-		// true size is unknown. Allowing such placeholders produces thumbnail
-		// charts rendered at (0,0) with no visible area, which was the root
-		// cause of SVG thumbnailing bugs on non-standard templates.
-		bodyPH := findPlaceholder(layout, types.PlaceholderBody)
-		if bodyPH == nil {
-			return false
-		}
-		if bodyPH.Bounds.Height == 0 || bodyPH.Bounds.Width == 0 {
-			return false
-		}
-		if bodyPH.Bounds.Height < minChartPlaceholderHeight {
-			return false
-		}
-		if bodyPH.Bounds.Width < minChartPlaceholderWidth {
-			return false
+		// Apply minimum-height guard for chart/diagram slots (same logic as
+		// SlideTypeChart suitability check). Two-column layouts can have body
+		// placeholders with tiny inherited heights that produce thumbnail charts.
+		contentPHs := contentPlaceholdersFromLayout(layout)
+		for _, slot := range slide.Slots {
+			if slot == nil || slot.DiagramSpec == nil {
+				continue
+			}
+			phIdx := slot.SlotNumber - 1
+			if phIdx >= 0 && phIdx < len(contentPHs) {
+				ph := contentPHs[phIdx]
+				if ph.Bounds.Height > 0 && ph.Bounds.Height < minChartPlaceholderHeight {
+					return false
+				}
+			}
 		}
 		return true
-	case types.SlideTypeImage:
-		// Images need a picture slot or one full-width body; never a column
-		// of a two-column layout or a divider / cover / closer (go-slide-creator-f0l85).
-		if imageSlideLayoutUnsuitable(layout, slide) {
-			return false
-		}
-		return layout.Capacity.HasImageSlot || len(layout.Placeholders) > 0
-	case types.SlideTypeTwoColumn:
-		// Two-column slides with explicit ::slot1::/::slot2:: markers need layouts
-		// with enough content placeholders to host each slot's content. Accepting
-		// a 1-placeholder layout would silently merge or drop slot content.
-		if slide.HasSlots() {
-			if countContentPlaceholders(layout) < len(slide.Slots) {
-				return false
-			}
-			// Apply minimum-height guard for chart/diagram slots (same logic as
-			// SlideTypeChart suitability check). Two-column layouts can have body
-			// placeholders with tiny inherited heights that produce thumbnail charts.
-			contentPHs := contentPlaceholdersFromLayout(layout)
-			for _, slot := range slide.Slots {
-				if slot == nil || slot.DiagramSpec == nil {
-					continue
-				}
-				phIdx := slot.SlotNumber - 1
-				if phIdx >= 0 && phIdx < len(contentPHs) {
-					ph := contentPHs[phIdx]
-					if ph.Bounds.Height > 0 && ph.Bounds.Height < minChartPlaceholderHeight {
-						return false
-					}
-				}
-			}
-			return true
-		}
-		// Legacy two-column slides (Left/Right fields without slot markers):
-		// accept 1-placeholder layouts as a fallback — buildMappings will
-		// merge left/right content into a single column.
-		bodyPHs := findBodyPlaceholders(layout)
-		return len(bodyPHs) >= 1
-	case types.SlideTypeContent:
-		// Tables need full-width body placeholders. Only layouts tagged
-		// "content" have proper body areas; section-header and closing
-		// layouts have narrow or off-center placeholders that misalign tables.
-		if slide.Content.TableRaw != "" {
-			return slices.Contains(layout.Tags, "content")
-		}
-		// Content slides with body text or bullets need a layout with usable
-		// body/content placeholder. Layouts tagged only as title-slide/closing
-		// but NOT "content" lack body placeholders and cannot display bullet content.
-		hasBodyContent := len(slide.Content.Bullets) > 0 || len(slide.Content.BulletGroups) > 0 || slide.Content.Body != ""
-		if hasBodyContent {
-			// Bullet groups require an actual body/content placeholder for
-			// buildMappings to create a bullets mapping. Without one, the
-			// bullet_groups content is silently skipped, producing a blank slide.
-			// Verify the placeholder exists even for "content"-tagged layouts to
-			// guard against templates where the body placeholder was removed or
-			// reclassified (e.g., as image).
-			if len(slide.Content.BulletGroups) > 0 {
-				bodyPH := findPlaceholder(layout, types.PlaceholderBody)
-				return bodyPH != nil
-			}
-			// Need a layout with content capability
-			if slices.Contains(layout.Tags, "content") {
-				return true
-			}
-			// Also accept layouts with adequate bullet capacity
-			return layout.Capacity.MaxBullets > 0
-		}
-		// Content slide with media (chart/diagram) but no body text — needs a
-		// layout with an adequate body/content placeholder. Title-slide,
-		// section-header, and closing layouts have tiny subtitle placeholders
-		// that squeeze media to unusable thumbnail size.
-		if slide.Content.DiagramSpec != nil {
-			if slices.Contains(layout.Tags, "title-slide") || slices.Contains(layout.Tags, "section-header") || slices.Contains(layout.Tags, "closing") {
-				return false
-			}
-			// Need a body placeholder to embed the media
+	}
+	// Legacy two-column slides (Left/Right fields without slot markers):
+	// accept 1-placeholder layouts as a fallback — buildMappings will
+	// merge left/right content into a single column.
+	bodyPHs := findBodyPlaceholders(layout)
+	return len(bodyPHs) >= 1
+}
+
+// contentLayoutSuitable reports whether a layout can host a plain content
+// slide (table, bullets, body text or media).
+func contentLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) bool {
+	// Tables need full-width body placeholders. Only layouts tagged
+	// "content" have proper body areas; section-header and closing
+	// layouts have narrow or off-center placeholders that misalign tables.
+	if slide.Content.TableRaw != "" {
+		return slices.Contains(layout.Tags, "content")
+	}
+	// Content slides with body text or bullets need a layout with usable
+	// body/content placeholder. Layouts tagged only as title-slide/closing
+	// but NOT "content" lack body placeholders and cannot display bullet content.
+	hasBodyContent := len(slide.Content.Bullets) > 0 || len(slide.Content.BulletGroups) > 0 || slide.Content.Body != ""
+	if hasBodyContent {
+		// Bullet groups require an actual body/content placeholder for
+		// buildMappings to create a bullets mapping. Without one, the
+		// bullet_groups content is silently skipped, producing a blank slide.
+		// Verify the placeholder exists even for "content"-tagged layouts to
+		// guard against templates where the body placeholder was removed or
+		// reclassified (e.g., as image).
+		if len(slide.Content.BulletGroups) > 0 {
 			bodyPH := findPlaceholder(layout, types.PlaceholderBody)
 			return bodyPH != nil
 		}
-		// Content slide without body content or media can use any layout
-		return true
-	default:
-		return true
+		// Need a layout with content capability
+		if slices.Contains(layout.Tags, "content") {
+			return true
+		}
+		// Also accept layouts with adequate bullet capacity
+		return layout.Capacity.MaxBullets > 0
 	}
+	// Content slide with media (chart/diagram) but no body text — needs a
+	// layout with an adequate body/content placeholder. Title-slide,
+	// section-header, and closing layouts have tiny subtitle placeholders
+	// that squeeze media to unusable thumbnail size.
+	if slide.Content.DiagramSpec != nil {
+		if slices.Contains(layout.Tags, "title-slide") || slices.Contains(layout.Tags, "section-header") || slices.Contains(layout.Tags, "closing") {
+			return false
+		}
+		// Need a body placeholder to embed the media
+		bodyPH := findPlaceholder(layout, types.PlaceholderBody)
+		return bodyPH != nil
+	}
+	// Content slide without body content or media can use any layout
+	return true
 }
 
 // hostsEveryTextBlock reports whether a layout has a separate slot for the
@@ -1377,7 +1403,7 @@ func (mb *mappingBuilder) addBulletMapping(field string, totalLen int, ph *types
 }
 
 // buildMappings creates content-to-placeholder mappings.
-func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]ContentMapping, []string) { //nolint:gocyclo
+func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]ContentMapping, []string) {
 	mb := &mappingBuilder{
 		mappings: []ContentMapping{},
 		warnings: []string{},
@@ -1388,6 +1414,25 @@ func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]
 	imagePH := findPlaceholder(layout, types.PlaceholderImage)
 	chartPH := findPlaceholder(layout, types.PlaceholderChart)
 
+	mb.mapTitle(layout, slide, titlePH)
+
+	// Check if this is a two-column slide with left/right content
+	hasTwoColumnContent := len(slide.Content.Left) > 0 || len(slide.Content.Right) > 0
+	if hasTwoColumnContent {
+		mb.mapTwoColumnBody(layout, slide)
+	} else {
+		mb.mapStandardBody(layout, slide, titlePH)
+	}
+
+	mb.mapImage(layout, slide, imagePH)
+	mb.mapChart(layout, slide, chartPH, hasTwoColumnContent)
+
+	return mb.mappings, mb.warnings
+}
+
+// mapTitle maps the slide title to the title placeholder, or to a
+// body/subtitle/content placeholder on layouts that have none.
+func (mb *mappingBuilder) mapTitle(layout types.LayoutMetadata, slide types.SlideDefinition, titlePH *types.PlaceholderInfo) {
 	// Map title — fall back to body/subtitle placeholder for section divider layouts
 	// that have no title placeholder (e.g. template_2's "Section Devider" layout
 	// uses a body placeholder at idx 13 for the section title text).
@@ -1407,123 +1452,129 @@ func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]
 	} else {
 		mb.addTextMapping("title", slide.Title, titlePH, true, "No title placeholder found")
 	}
+}
 
-	// Check if this is a two-column slide with left/right content
-	hasTwoColumnContent := len(slide.Content.Left) > 0 || len(slide.Content.Right) > 0
-
-	if hasTwoColumnContent {
-		// Two-column content: find multiple body placeholders
-		bodyPlaceholders := findBodyPlaceholders(layout)
-		if len(bodyPlaceholders) >= 2 {
-			// Map left content to first body placeholder (typically positioned on left)
-			// Use unique placeholder identifier (index preferred over name to handle duplicates)
-			if len(slide.Content.Left) > 0 {
-				mb.mappings = append(mb.mappings, ContentMapping{
-					ContentField:  "left",
-					PlaceholderID: bodyPlaceholders[0].ID,
-					Truncated:     false,
-				})
-			}
-			// Map right content to second body placeholder (typically positioned on right)
-			if len(slide.Content.Right) > 0 {
-				mb.mappings = append(mb.mappings, ContentMapping{
-					ContentField:  "right",
-					PlaceholderID: bodyPlaceholders[1].ID,
-					Truncated:     false,
-				})
-			}
-		} else if len(bodyPlaceholders) == 1 {
-			// Only one body placeholder - combine left and right content
-			mb.addWarning("Two-column content but only one body placeholder found; content will be combined")
-			combined := append(slide.Content.Left, slide.Content.Right...)
-			if len(combined) > 0 {
-				mb.mappings = append(mb.mappings, ContentMapping{
-					ContentField:  "bullets",
-					PlaceholderID: bodyPlaceholders[0].ID,
-					Truncated:     false,
-				})
-			}
-		} else {
-			mb.addWarning("No body placeholders found for two-column content")
-		}
-	} else {
-		// Standard content: use single body placeholder
-		bodyPH := findPlaceholder(layout, types.PlaceholderBody)
-		if slide.AutoSectionNumber {
-			for i := range layout.Placeholders {
-				if layout.Placeholders[i].Role == types.PlaceholderRoleSectionNumber {
-					bodyPH = &layout.Placeholders[i]
-					break
-				}
-			}
-		}
-
-		// For title-only layouts (like "Title Slide"), fall back to subtitle placeholder
-		// when body placeholder is not available. This allows content like "Questions and
-		// Discussion" on Thank You slides to render in the subtitle position.
-		//
-		// However, skip subtitle placeholders with very small fonts (< 14pt / 1400 hPt).
-		// Some templates (e.g. closing layouts) use the subtitle as a legal
-		// disclaimer area (11pt, bottom-right corner). Routing body content there
-		// renders it in the wrong position with illegible font size.
-		// In that case, fall back to the title placeholder so BuildContentItems can
-		// combine title and body text in a single placeholder.
-		if bodyPH == nil {
-			subtitlePH := findPlaceholder(layout, types.PlaceholderSubtitle)
-			if subtitlePH != nil && (subtitlePH.FontSize == 0 || subtitlePH.FontSize >= 1400) {
-				// FontSize=0 means unresolved — assume usable; >= 14pt is adequate.
-				bodyPH = subtitlePH
-			} else if subtitlePH != nil && slide.Content.Body != "" && titlePH != nil {
-				// Subtitle too small for body content — route body to title placeholder.
-				// BuildContentItems merges title + body when they share a placeholder.
-				bodyPH = titlePH
-			}
-		}
-
-		hasBody := slide.Content.Body != ""
-		hasTable := slide.Content.TableRaw != ""
-		hasBullets := len(slide.Content.Bullets) > 0
-		hasBulletGroups := len(slide.Content.BulletGroups) > 0
-
-		// Standalone table: create a body mapping so BuildContentItems can
-		// route it to ContentTable. The table replaces body content.
-		if hasTable && !hasBody && bodyPH != nil {
+// mapTwoColumnBody maps left/right content onto the layout's body placeholders.
+func (mb *mappingBuilder) mapTwoColumnBody(layout types.LayoutMetadata, slide types.SlideDefinition) {
+	// Two-column content: find multiple body placeholders
+	bodyPlaceholders := findBodyPlaceholders(layout)
+	if len(bodyPlaceholders) >= 2 {
+		// Map left content to first body placeholder (typically positioned on left)
+		// Use unique placeholder identifier (index preferred over name to handle duplicates)
+		if len(slide.Content.Left) > 0 {
 			mb.mappings = append(mb.mappings, ContentMapping{
-				ContentField:  "body",
-				PlaceholderID: bodyPH.ID,
+				ContentField:  "left",
+				PlaceholderID: bodyPlaceholders[0].ID,
+				Truncated:     false,
 			})
 		}
-
-		// Prefer BulletGroups over flat bullets (hierarchical structure with section headers)
-		if hasBulletGroups && bodyPH == nil {
-			mb.addWarning("No body placeholder found for bullet_groups content; slide will render blank")
+		// Map right content to second body placeholder (typically positioned on right)
+		if len(slide.Content.Right) > 0 {
+			mb.mappings = append(mb.mappings, ContentMapping{
+				ContentField:  "right",
+				PlaceholderID: bodyPlaceholders[1].ID,
+				Truncated:     false,
+			})
 		}
-		if hasBulletGroups && bodyPH != nil {
-			// If there's also body text, add a body mapping first so that
-			// BuildContentItems can combine it with the bullet groups
-			if hasBody {
-				mb.addTextMapping("body", slide.Content.Body, bodyPH, false, "")
-			}
-			totalLen := calculateBulletGroupsLength(slide.Content.BulletGroups)
-			if hasBody {
-				totalLen += len(slide.Content.Body)
-			}
-			mb.addBulletMapping("bullets", totalLen, bodyPH, len(slide.Content.Bullets), layout.Capacity.MaxBullets)
-		} else if hasBody && hasBullets && bodyPH != nil {
-			// When both body and bullets are present, combine them into a single mapping
-			totalLen := len(slide.Content.Body) + calculateBulletLength(slide.Content.Bullets) + len(slide.Content.BodyAfterBullets)
-			mb.addBulletMapping("body_and_bullets", totalLen, bodyPH, len(slide.Content.Bullets), layout.Capacity.MaxBullets)
-		} else {
-			// Map body text only if no bullets
-			mb.addTextMapping("body", slide.Content.Body, bodyPH, false, "")
-			// Map bullets only if no body
-			if hasBullets && bodyPH != nil {
-				totalLen := calculateBulletLength(slide.Content.Bullets)
-				mb.addBulletMapping("bullets", totalLen, bodyPH, len(slide.Content.Bullets), layout.Capacity.MaxBullets)
+	} else if len(bodyPlaceholders) == 1 {
+		// Only one body placeholder - combine left and right content
+		mb.addWarning("Two-column content but only one body placeholder found; content will be combined")
+		combined := append(slide.Content.Left, slide.Content.Right...)
+		if len(combined) > 0 {
+			mb.mappings = append(mb.mappings, ContentMapping{
+				ContentField:  "bullets",
+				PlaceholderID: bodyPlaceholders[0].ID,
+				Truncated:     false,
+			})
+		}
+	} else {
+		mb.addWarning("No body placeholders found for two-column content")
+	}
+}
+
+// mapStandardBody maps body text, bullets, bullet groups and a standalone
+// table onto the layout's single body placeholder.
+func (mb *mappingBuilder) mapStandardBody(layout types.LayoutMetadata, slide types.SlideDefinition, titlePH *types.PlaceholderInfo) {
+	// Standard content: use single body placeholder
+	bodyPH := findPlaceholder(layout, types.PlaceholderBody)
+	if slide.AutoSectionNumber {
+		for i := range layout.Placeholders {
+			if layout.Placeholders[i].Role == types.PlaceholderRoleSectionNumber {
+				bodyPH = &layout.Placeholders[i]
+				break
 			}
 		}
 	}
 
+	// For title-only layouts (like "Title Slide"), fall back to subtitle placeholder
+	// when body placeholder is not available. This allows content like "Questions and
+	// Discussion" on Thank You slides to render in the subtitle position.
+	//
+	// However, skip subtitle placeholders with very small fonts (< 14pt / 1400 hPt).
+	// Some templates (e.g. closing layouts) use the subtitle as a legal
+	// disclaimer area (11pt, bottom-right corner). Routing body content there
+	// renders it in the wrong position with illegible font size.
+	// In that case, fall back to the title placeholder so BuildContentItems can
+	// combine title and body text in a single placeholder.
+	if bodyPH == nil {
+		subtitlePH := findPlaceholder(layout, types.PlaceholderSubtitle)
+		if subtitlePH != nil && (subtitlePH.FontSize == 0 || subtitlePH.FontSize >= 1400) {
+			// FontSize=0 means unresolved — assume usable; >= 14pt is adequate.
+			bodyPH = subtitlePH
+		} else if subtitlePH != nil && slide.Content.Body != "" && titlePH != nil {
+			// Subtitle too small for body content — route body to title placeholder.
+			// BuildContentItems merges title + body when they share a placeholder.
+			bodyPH = titlePH
+		}
+	}
+
+	hasBody := slide.Content.Body != ""
+	hasTable := slide.Content.TableRaw != ""
+	hasBullets := len(slide.Content.Bullets) > 0
+	hasBulletGroups := len(slide.Content.BulletGroups) > 0
+
+	// Standalone table: create a body mapping so BuildContentItems can
+	// route it to ContentTable. The table replaces body content.
+	if hasTable && !hasBody && bodyPH != nil {
+		mb.mappings = append(mb.mappings, ContentMapping{
+			ContentField:  "body",
+			PlaceholderID: bodyPH.ID,
+		})
+	}
+
+	// Prefer BulletGroups over flat bullets (hierarchical structure with section headers)
+	if hasBulletGroups && bodyPH == nil {
+		mb.addWarning("No body placeholder found for bullet_groups content; slide will render blank")
+	}
+	if hasBulletGroups && bodyPH != nil {
+		// If there's also body text, add a body mapping first so that
+		// BuildContentItems can combine it with the bullet groups
+		if hasBody {
+			mb.addTextMapping("body", slide.Content.Body, bodyPH, false, "")
+		}
+		totalLen := calculateBulletGroupsLength(slide.Content.BulletGroups)
+		if hasBody {
+			totalLen += len(slide.Content.Body)
+		}
+		mb.addBulletMapping("bullets", totalLen, bodyPH, len(slide.Content.Bullets), layout.Capacity.MaxBullets)
+	} else if hasBody && hasBullets && bodyPH != nil {
+		// When both body and bullets are present, combine them into a single mapping
+		totalLen := len(slide.Content.Body) + calculateBulletLength(slide.Content.Bullets) + len(slide.Content.BodyAfterBullets)
+		mb.addBulletMapping("body_and_bullets", totalLen, bodyPH, len(slide.Content.Bullets), layout.Capacity.MaxBullets)
+	} else {
+		// Map body text only if no bullets
+		mb.addTextMapping("body", slide.Content.Body, bodyPH, false, "")
+		// Map bullets only if no body
+		if hasBullets && bodyPH != nil {
+			totalLen := calculateBulletLength(slide.Content.Bullets)
+			mb.addBulletMapping("bullets", totalLen, bodyPH, len(slide.Content.Bullets), layout.Capacity.MaxBullets)
+		}
+	}
+}
+
+// mapImage maps image content to the image placeholder, falling back to a
+// body placeholder.
+func (mb *mappingBuilder) mapImage(layout types.LayoutMetadata, slide types.SlideDefinition, imagePH *types.PlaceholderInfo) {
 	// Map image
 	// First try dedicated image placeholder, then fall back to body/content placeholder.
 	// This prevents blank slides when a layout has no image placeholder but the slide has image content.
@@ -1549,7 +1600,11 @@ func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]
 			}
 		}
 	}
+}
 
+// mapChart maps a chart or diagram to the chart placeholder, falling back to
+// a body placeholder (the unused one on a two-column slide).
+func (mb *mappingBuilder) mapChart(layout types.LayoutMetadata, slide types.SlideDefinition, chartPH *types.PlaceholderInfo, hasTwoColumnContent bool) {
 	// Map chart or diagram
 	// First try dedicated chart placeholder, then fall back to body/content placeholder.
 	// For two-column slides with charts, route to the unused body placeholder.
@@ -1612,8 +1667,6 @@ func buildMappings(layout types.LayoutMetadata, slide types.SlideDefinition) ([]
 			}
 		}
 	}
-
-	return mb.mappings, mb.warnings
 }
 
 // calculateBulletLength calculates the total character length of all bullets.
