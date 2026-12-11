@@ -58,7 +58,7 @@ func TestNumberedStepRowsReadableOrReportedUnderChromeBands(t *testing.T) {
 		}
 		for _, a := range areas {
 			t.Run(fmt.Sprintf("%s/%dx%d/%s", tc.style, tc.steps, tc.bodyLen, a.name), func(t *testing.T) {
-				ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+				ctx := areaCtx(a.w, a.h)
 				warned := ""
 				for _, msg := range p.PostExpandWarnings(ctx, vals, nil) {
 					if strings.HasPrefix(msg, ErrCodeBodyTooLong) {
