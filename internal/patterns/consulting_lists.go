@@ -36,7 +36,7 @@ func drawConsultingChecklist(c *consultingCanvas, v map[string]any) error {
 	if columns == 2 {
 		width = (c.w - 20) / 2
 	}
-	colors := map[string]string{"done": "#2E7D32", "open": "#6B7280", "blocked": "#B71C1C"}
+	colors := map[string]string{"done": statusPalette.Green, "open": statusPalette.Neutral, "blocked": statusPalette.Red}
 	for i, raw := range items {
 		item := visualObj(raw)
 		row, column := i%rows, i/rows

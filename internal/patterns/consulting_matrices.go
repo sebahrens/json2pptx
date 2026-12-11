@@ -122,7 +122,7 @@ func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 	return nil
 }
 func consultingStatusInk(ctx ExpandContext, status string, overrides map[string]any) (string, error) {
-	palette := map[string]string{"red": "#B71C1C", "amber": "#946200", "green": "#2E7D32"}
+	palette := map[string]string{"red": statusPalette.Red, "amber": statusPalette.Amber, "green": statusPalette.Green}
 	color := palette[status]
 	if raw, ok := overrides[status].(string); ok && raw != "" {
 		color = raw

@@ -77,7 +77,7 @@ func drawConsultingStakeholder(c *consultingCanvas, v map[string]any) error {
 			}
 		}
 	}
-	colors := map[string]string{"supporter": "#2E7D32", "neutral": "#6B7280", "blocker": "#B71C1C"}
+	colors := map[string]string{"supporter": statusPalette.Green, "neutral": statusPalette.Neutral, "blocker": statusPalette.Red}
 	placed := []stakeholderBox{}
 	for i, raw := range points {
 		p := visualObj(raw)
