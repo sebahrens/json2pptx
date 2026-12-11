@@ -1,0 +1,31 @@
+# big_statement and photo_grid slides. On a template whose layout_hints bind a
+# layout to either kind (docs/TEMPLATE_SPEC.md, "Binding a kind to a layout")
+# they render into that layout's placeholders; on every other template they
+# draw a shape grid.
+# Validate:  json2pptx semantic validate --spec examples/semantic/layout_kinds.yaml
+# Render:    json2pptx semantic render --spec examples/semantic/layout_kinds.yaml --output layout_kinds.pptx
+meta:
+  title: Who we are
+  template: midnight-blue
+slides:
+  - kind: title
+    title: Who we are
+    subtitle: Operating principles and where we work
+
+  - kind: big_statement
+    title: We treat delivery as a habit, not a heroic effort
+    statement: Great delivery is a habit, not a heroic effort.
+    context: Our operating principle since day one
+
+  - kind: photo_grid
+    title: We deliver from three hubs on three continents
+    items:
+      - image: ../images/site-photo-sample.png
+        heading: Zurich
+        body: Treasury and payments hub
+      - image: ../images/ops-console.png
+        heading: Singapore
+        body: Asia-Pacific delivery centre
+      - image: ../images/headshot-sample.png
+        heading: Austin
+        body: Product engineering

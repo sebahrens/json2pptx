@@ -349,6 +349,19 @@ var kindExamples = map[SlideKind]map[string]any{
 	// the example shows one rather than the bullets every other kind already
 	// does (go-slide-creator-4fr1). See SKILL.md's "Patterns DeckSpec cannot
 	// reach" table for the full list.
+	KindBigStatement: {
+		"kind": "big_statement", "title": "What we believe",
+		"statement": "Great delivery is a habit, not a heroic effort.",
+		"context":   "Our operating principle since day one",
+	},
+	KindPhotoGrid: {
+		"kind": "photo_grid", "title": "Where we work",
+		"items": []any{
+			map[string]any{"heading": "Zurich", "body": "Treasury and payments hub"},
+			map[string]any{"heading": "Singapore", "body": "Asia-Pacific delivery centre"},
+			map[string]any{"heading": "Austin", "body": "Product engineering"},
+		},
+	},
 	KindStencil: {
 		"kind": "stencil", "title": "How we deliver", "stencil": "process-4-gradient",
 		"values": map[string]any{"steps": []any{

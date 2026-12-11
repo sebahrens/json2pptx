@@ -169,37 +169,7 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 			}
 		}
 		outputIndex := len(input.Slides)
-		if si.SourcePath != "" {
-			ir.SourceMap.SetSlidePath(outputIndex, si.SourcePath)
-		}
-		for _, l := range links {
-			registerSourceLink(ir.SourceMap, compiled, l, outputIndex, si.SourceIndex)
-			if si.Kind == KindRegions {
-				// Grid findings (a nested pattern's budget, a cell's fit)
-				// address a region's cell by JSON Pointer; register that
-				// spelling so they resolve to the region, not the slide
-				// (go-slide-creator-fn2ka).
-				ir.SourceMap.Add(dottedToPointer(l.RawPath), l.SemanticPath, si.SourceIndex)
-			}
-		}
-		// Universal per-slide fields every kind accepts: speaker notes and a
-		// source/footnote line. They are plain strings with no layout impact,
-		// and before go-slide-creator-zmjs only chart_insight could carry a
-		// source — an option matrix or financial case could not cite anything.
-		applyUniversalSlideFields(compiled, si, ir.SourceMap)
-		// meta.source reaches every data slide through the raw pipeline's
-		// deck-source default, which reads shape-grid cells too, so a table,
-		// regions or option-matrix slide needs no per-kind copy here
-		// (go-slide-creator-fn2ka, go-slide-creator-q2emv).
-		// DATA_WITHOUT_SOURCE addresses the slide's source field, which a
-		// data slide without one never set; map its pointer to the DeckSpec
-		// field the author fills (go-slide-creator-cuszt).
-		semSlide := si.SourcePath
-		if semSlide == "" {
-			semSlide = fmt.Sprintf("slides[%d]", si.SourceIndex)
-		}
-		ir.SourceMap.Add(slidepath.SlideField(outputIndex, "source"), semSlide+".source", si.SourceIndex)
-		applySectionTitle(compiled, si.SectionTitle)
+		finishCompiledSlide(ir, si, compiled, links, outputIndex)
 		input.Slides = append(input.Slides, *compiled)
 	}
 
@@ -217,6 +187,43 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 	}
 
 	return input, result, nil
+}
+
+// finishCompiledSlide registers a compiled slide's source links and applies the
+// universal per-slide fields. Compile and BindKindLayouts share it, so a slide
+// compiled either way reads the same.
+func finishCompiledSlide(ir *DeckIR, si *SlideIR, compiled *deckinput.SlideInput, links []slides.SourceLink, outputIndex int) {
+	if si.SourcePath != "" {
+		ir.SourceMap.SetSlidePath(outputIndex, si.SourcePath)
+	}
+	for _, l := range links {
+		registerSourceLink(ir.SourceMap, compiled, l, outputIndex, si.SourceIndex)
+		if si.Kind == KindRegions {
+			// Grid findings (a nested pattern's budget, a cell's fit)
+			// address a region's cell by JSON Pointer; register that
+			// spelling so they resolve to the region, not the slide
+			// (go-slide-creator-fn2ka).
+			ir.SourceMap.Add(dottedToPointer(l.RawPath), l.SemanticPath, si.SourceIndex)
+		}
+	}
+	// Universal per-slide fields every kind accepts: speaker notes and a
+	// source/footnote line. They are plain strings with no layout impact,
+	// and before go-slide-creator-zmjs only chart_insight could carry a
+	// source — an option matrix or financial case could not cite anything.
+	applyUniversalSlideFields(compiled, si, ir.SourceMap)
+	// meta.source reaches every data slide through the raw pipeline's
+	// deck-source default, which reads shape-grid cells too, so a table,
+	// regions or option-matrix slide needs no per-kind copy here
+	// (go-slide-creator-fn2ka, go-slide-creator-q2emv).
+	// DATA_WITHOUT_SOURCE addresses the slide's source field, which a
+	// data slide without one never set; map its pointer to the DeckSpec
+	// field the author fills (go-slide-creator-cuszt).
+	semSlide := si.SourcePath
+	if semSlide == "" {
+		semSlide = fmt.Sprintf("slides[%d]", si.SourceIndex)
+	}
+	ir.SourceMap.Add(slidepath.SlideField(outputIndex, "source"), semSlide+".source", si.SourceIndex)
+	applySectionTitle(compiled, si.SectionTitle)
 }
 
 // NativeLayoutAlternative returns the layout override (e.g. "content") that

@@ -77,6 +77,11 @@ const (
 	// KindStencil is a designer's native-shape slide from the template's
 	// stencil pack, filled by slot (go-slide-creator-5hdh9).
 	KindStencil SlideKind = "stencil"
+	// KindBigStatement is one large sentence with a line of context
+	// (go-slide-creator-e7e9k).
+	KindBigStatement SlideKind = "big_statement"
+	// KindPhotoGrid is two to four pictures, each with a heading and a line.
+	KindPhotoGrid SlideKind = "photo_grid"
 )
 
 // KindInfo describes a slide kind for discrimination, schema export, and
@@ -294,6 +299,18 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 			"gap sets nonnegative point spacing; divider adds vertical column-seam rules. Region sources join the slide's source line.",
 		RequiredFields: []string{"regions"},
 		TypicalFields:  []string{"title", "arrangement", "gap", "divider", "takeaway", "source"},
+	},
+	KindBigStatement: {
+		Kind:           KindBigStatement,
+		Summary:        "One large sentence with a context line, optionally beside a picture.",
+		RequiredFields: []string{"statement"},
+		TypicalFields:  []string{"title", "context", "image", "takeaway"},
+	},
+	KindPhotoGrid: {
+		Kind:           KindPhotoGrid,
+		Summary:        "2–4 pictures, each with a heading and a short line beneath.",
+		RequiredFields: []string{"items"},
+		TypicalFields:  []string{"title", "takeaway"},
 	},
 	KindStencil: {
 		Kind:           KindStencil,

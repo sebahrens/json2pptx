@@ -143,6 +143,9 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// and the list_assets MCP tool.
 	// 5.3.0 adds the show_stencil MCP tool and the DeckSpec `stencil` kind; the
 	// tool-name set changes.
+	// 5.4.0 adds the DeckSpec kinds `big_statement` and `photo_grid`, template
+	// layout_hints kind binding for rendering and the SEMANTIC_LAYOUT_ROUTE
+	// finding; none of it is in the hashed set, so the hash is unchanged.
 	const wantFingerprint = "29dd28f9116dea46"
 
 	got := schemaFingerprint()

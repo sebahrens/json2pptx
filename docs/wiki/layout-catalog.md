@@ -77,6 +77,8 @@ field that caused it.
 | `closing` | the template's closing layout: short title + subtitle, or a few bullets | — | — |
 | `regions` | one title over 2–4 typed regions (`chart`, `stat`, `kpis`, `table`, `timeline`, `image`, `text`, `cycle`, `process`), `arrangement` one of ten | see [slide-estate-and-segments.md](slide-estate-and-segments.md) | — |
 | `stencil` | `stencil` id from the template's pack + `values` by slot path (`steps[{heading, body}]`); `show_stencil` lists ids, slots, item counts and an example | the designer's native-shape slide; slots checked for fit and contrast | refused on a bad slot or item count |
+| `big_statement` | `statement` ≤220 + `context` ≤60 + optional `image`; a template layout bound to the kind (`layout_hints` `kind` + `slots`) takes the slide it fits, else a pull quote | `SEMANTIC_LAYOUT_ROUTE` (info) names the route | bullets |
+| `photo_grid` | 2–4 `items[{image, heading, body?}]`; a bound layout holding exactly that many takes it, else a row of pictures over captions | `SEMANTIC_IMAGE_MISSING` for an item without a picture | bullets |
 | `raw_json2pptx` | a raw slide verbatim: a `pattern`, a `compose` envelope or a `shape_grid` | the escape hatch for raw-only patterns and the svggen / native diagrams | — |
 
 Additional kinds use measured fit refusals rather than degrading to bullets.

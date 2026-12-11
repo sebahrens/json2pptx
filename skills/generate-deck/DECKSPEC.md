@@ -47,12 +47,12 @@ bound > archetype default. `template_path` + `base_dir` work on every tool here 
 `meta.template` replaces it for that call only (`warnings[]` says so);
 patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans on that template without
-binding the deck (`warnings[]` says so); validate / render bind it. With
+binding the deck; validate / render bind it. With
 no template and no `meta.archetype` it omits `template` and warns; a render
 then fails `TEMPLATE_NOT_FOUND`.
 `meta.waivers: [{code, reason}]` waives
 `NO_EXECUTIVE_SUMMARY`, `CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION` or
-`takeaway_missing` (a waived finding is an `info`). Discover archetypes with
+`takeaway_missing`. Discover archetypes with
 `list_deck_archetypes`.
 
 `meta.chrome.sticker` (≤20 chars), or slide `sticker`, adds a title-safe tag.
@@ -103,17 +103,18 @@ numbers do not say:
 | Kind | Authoring consequence |
 |---|---|
 | `executive_summary` | 3–5 points `{lead, support}`; a plain string spans the width. Conclusion band: `bottom_line`. Past the budgets it degrades to bullets. |
-| `kpi_snapshot` | 2–6 KPIs with a `comparator` (alias `vs`, e.g. "vs plan +4 pts"). 2–3 accept ≤16 characters if they fit at ≥18pt; 4–6 accept ≤12. Narrow templates: five hold ~11 digits, six ~9. `BODY_TOO_LONG` gives `max_chars`: shorten or show fewer. |
-| `chart_insight` | One implication: `insights[]` (1–6; more use a native chart), scalar `insight`, else `takeaway` as an 18pt so-what beside a 75%-wide chart, without a duplicate band. Every series needs one unquoted number per category (`CHART_SERIES_LENGTH_MISMATCH`, `CHART_VALUE_NOT_NUMERIC`). Short chart types (`bar`, `line`) accept `_chart` aliases. `chart.value_format` sets shared ticks/labels: plain/compact/percent/currency, decimals 0–3; percent `input_scale`: auto/fraction/percentage_points. |
+| `kpi_snapshot` | 2–6 KPIs with a `comparator` (alias `vs`, e.g. "vs plan +4 pts"). 2–3 accept ≤16 characters if they fit at ≥18pt; 4–6 accept ≤12. Narrow templates: five hold ~11 digits, six ~9. |
+| `chart_insight` | One implication: `insights[]` (1–6; more use a native chart), scalar `insight`, else `takeaway` as an 18pt so-what beside a 75%-wide chart, without a duplicate band. Every series needs one unquoted number per category (`CHART_SERIES_LENGTH_MISMATCH`, `CHART_VALUE_NOT_NUMERIC`). `chart.value_format` sets shared ticks/labels: plain/compact/percent/currency, decimals 0–3; percent `input_scale`: auto/fraction/percentage_points. |
 | `comparison` | 2 balanced columns of ≤10 rows compare; 3–5 columns are panels; 6–12 cards; beyond that, bullets. Two columns take `connectors: true` (a per-row today → target badge), `highlight_column` (`left` / `right` / a header) or `highlight_row` (0-based index or cell text) — one highlight, not both; 3+ columns ignore them. |
-| `table` | ≤6 headers × 9 body rows (10 logical rows with the header); `column_widths: [1, 3]` gives relative widths; one positive weight per column. Dense rows use a compact pitch. A row that cannot fit is `table_rows_truncated` (error): split at its `split_at_row`, titles `… (1/2)` / `… (2/2)`. |
+| `table` | ≤6 headers × 9 body rows (10 logical rows with the header); `column_widths: [1, 3]` gives relative widths; one positive weight per column. A row that cannot fit is `table_rows_truncated` (error): split at its `split_at_row`, titles `… (1/2)` / `… (2/2)`. |
 | `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`) — a status board is `rag` + `text` columns. `recommended` takes one option (name or 0-based index) or a list; a higher-scoring rival is `SEMANTIC_RECOMMENDATION_OUTSCORED`. One-line `detail`s fit at 5 options on every template; 6 need ~271pt. |
 | `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. The ask goes in `recommendation`. |
 | `team` | 1–8 people, each with a role; a `photo` (path / url, or `{path|url, alt}`) or an initials `photo_label`. |
-| `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` (source fractions) or `fit: "contain"`. `image_width_pct` 30–60 (default 45): a wide `contain` screenshot wants 55–60, else it is letterboxed. No image: a draft renders, but `SEMANTIC_IMAGE_MISSING` blocks readiness. `regions` images have no callouts. |
+| `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` (source fractions) or `fit: "contain"`. `image_width_pct` 30–60 (default 45; a wide `contain` screenshot: 55–60). No image: a draft renders, but `SEMANTIC_IMAGE_MISSING` blocks readiness. |
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–7 milestones; one with an `end_date` turns the line into bars drawn to scale. A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); workstreams go in `parallel_tracks` (0–4, ≤90 each; `parallel_label` ≤24): bars under the phases. |
+| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤60 (a pull quote); 2–4 `items` `{image, heading, body?}`. A `layout_hints` layout bound to the kind takes the slide it fits: `SEMANTIC_LAYOUT_ROUTE` (info) names the route. |
 | `stencil` | `stencil` id + `values` by slot path, from `show_stencil` (hidden: call by name). Slot text is fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` renders at 40% of its size on the baseline. |
 | `agenda` | 2–10 sections; `current` bolds one section and dims the rest. |

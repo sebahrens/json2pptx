@@ -265,13 +265,26 @@ func catalogue(o Options) []layoutDef {
 
 	// Picture / content mixed layouts: the pic placeholder has a LOWER idx than the bodies.
 	half := (contW - gutter) / 2
-	add(layoutDef{key: "picture-left", name: "Picture Left", typ: "cust", phs: []ph{title("Title 1"), pic("Picture Placeholder 2", 10, left, top, half, contH), body("Text Placeholder 3", 11, left+half+gutter, top, half, contH)}, alias: "photo-left", hint: map[string]any{"family": "picture-text", "variant": map[string]any{"image": "left"}}})
+	add(layoutDef{key: "picture-left", name: "Picture Left", typ: "cust", phs: []ph{title("Title 1"), pic("Picture Placeholder 2", 10, left, top, half, contH), body("Text Placeholder 3", 11, left+half+gutter, top, half, contH)}, alias: "photo-left", hint: map[string]any{"family": "picture-text", "variant": map[string]any{"image": "left"}, "kind": "image_case", "slots": map[string]any{"title": map[string]any{"idx": 0}, "image": map[string]any{"idx": 10}, "body": map[string]any{"idx": 11}}}})
 	add(layoutDef{key: "picture-right", name: "Picture Right", typ: "cust", phs: []ph{title("Title 1"), body("Text Placeholder 3", 11, left, top, half, contH), pic("Picture Placeholder 2", 10, left+half+gutter, top, half, contH)}, hint: map[string]any{"family": "picture-text", "variant_of": "photo-left", "variant": map[string]any{"image": "right"}}})
 	add(layoutDef{key: "picture-full", name: "Picture Full Bleed", typ: "cust", phs: []ph{pic("Picture Placeholder 1", 10, 0, 0, slideW, slideH), title("Title 2")}})
 	add(layoutDef{key: "picture-top", name: "Picture Top", typ: "cust", phs: []ph{pic("Picture Placeholder 1", 10, left, 365125, contW, 2400000), title("Title 2"), body("Text Placeholder 3", 11, left, 3600000, contW, 2500000)}})
 	add(layoutDef{key: "picture-circle", name: "Circle Photo", typ: "cust", phs: []ph{title("Title 1"), {name: "Picture Placeholder 2", typ: "pic", idx: 10, hasIdx: true, x: left, y: top, w: 3200000, h: 3200000, geom: "ellipse"}, body("Text Placeholder 3", 11, 4600000, top, 6700000, contH)}})
 	add(layoutDef{key: "picture-rotated", name: "Tilted Photo", typ: "cust", phs: []ph{title("Title 1"), {name: "Picture Placeholder 2", typ: "pic", idx: 10, hasIdx: true, x: 6400000, y: top, w: 4600000, h: 3400000, rot: 300000}, body("Text Placeholder 3", 11, left, top, 5200000, contH)}})
-	add(layoutDef{key: "picture-grid-4", name: "Picture Grid 4", typ: "cust", phs: []ph{title("Title 1"), pic("Picture Placeholder 2", 10, left, top, half, 2100000), pic("Picture Placeholder 3", 11, left+half+gutter, top, half, 2100000), pic("Picture Placeholder 4", 12, left, top+2250000, half, 2100000), pic("Picture Placeholder 5", 13, left+half+gutter, top+2250000, half, 2100000)}})
+	add(layoutDef{key: "picture-grid-4", name: "Picture Grid 4", typ: "cust", phs: func() []ph {
+		out := []ph{title("Title 1")}
+		for i := 0; i < 4; i++ {
+			x, y := left+(i%2)*(half+gutter), top+(i/2)*2250000
+			out = append(out, pic(fmt.Sprintf("Picture Placeholder %d", i+2), 10+i, x, y, half, 1500000), body(fmt.Sprintf("Caption Placeholder %d", i+1), 20+i, x, y+1550000, half, 600000))
+		}
+		return out
+	}(), hint: map[string]any{"kind": "photo_grid", "slots": map[string]any{
+		"title":        map[string]any{"idx": 0},
+		"item_1.image": map[string]any{"idx": 10}, "item_1.text": map[string]any{"idx": 20},
+		"item_2.image": map[string]any{"idx": 11}, "item_2.text": map[string]any{"idx": 21},
+		"item_3.image": map[string]any{"idx": 12}, "item_3.text": map[string]any{"idx": 22},
+		"item_4.image": map[string]any{"idx": 13}, "item_4.text": map[string]any{"idx": 23},
+	}}})
 	add(layoutDef{key: "picture-grid-6", name: "Picture Grid 6", typ: "cust", phs: func() []ph {
 		out := []ph{title("Title 1")}
 		w := (contW - 2*gutter) / 3
@@ -289,7 +302,12 @@ func catalogue(o Options) []layoutDef {
 			x := left + i*(w+gutter)
 			phs = append(phs, pic("", 10+i, x, top, w, 2400000), body("", 20+i, x, top+2500000, w, 1700000))
 		}
-		add(layoutDef{key: fmt.Sprintf("team-%d", n), name: fmt.Sprintf("Team %d", n), typ: "cust", phs: phs})
+		slots := map[string]any{"title": map[string]any{"idx": 0}}
+		for i := 0; i < n; i++ {
+			slots[fmt.Sprintf("member_%d.photo", i+1)] = map[string]any{"idx": 10 + i}
+			slots[fmt.Sprintf("member_%d.text", i+1)] = map[string]any{"idx": 20 + i}
+		}
+		add(layoutDef{key: fmt.Sprintf("team-%d", n), name: fmt.Sprintf("Team %d", n), typ: "cust", phs: phs, hint: map[string]any{"kind": "team", "slots": slots}})
 	}
 	statPhs := []ph{title("Title 1")}
 	for i := 0; i < 3; i++ {
@@ -299,8 +317,8 @@ func catalogue(o Options) []layoutDef {
 	}
 	add(layoutDef{key: "stat-3", name: "Stat 3-up", typ: "cust", phs: statPhs, alias: "stat-3up", hint: map[string]any{"kind": "stat", "intended_use": "Three headline numbers with captions", "slots": map[string]any{"stat_1.value": map[string]any{"idx": 10, "role": "value", "max_chars": 8}, "stat_1.caption": map[string]any{"idx": 11}}}})
 	add(layoutDef{key: "stat-hero", name: "Stat Hero", typ: "cust", phs: []ph{title("Title 1"), body("Text Placeholder", 10, left, top, contW, 2000000), body("Text Placeholder", 11, left, top+2100000, contW, 900000)}})
-	add(layoutDef{key: "statement", name: "Statement", typ: "cust", bg: "bgref", phs: []ph{body("Text Placeholder 1", 10, left, 1600000, contW, 3400000)}, hint: map[string]any{"kind": "statement"}})
-	add(layoutDef{key: "quote", name: "Quote", typ: "cust", phs: []ph{body("Quote Placeholder", 10, left, 1600000, contW, 2600000), body("Attribution Placeholder", 11, left, 4400000, contW, 600000)}})
+	add(layoutDef{key: "statement", name: "Statement", typ: "cust", bg: "bgref", phs: []ph{body("Text Placeholder 1", 10, left, 1600000, contW, 3400000)}, hint: map[string]any{"kind": "statement", "slots": map[string]any{"statement": map[string]any{"idx": 10}}}})
+	add(layoutDef{key: "quote", name: "Quote", typ: "cust", phs: []ph{body("Quote Placeholder", 10, left, 1600000, contW, 2600000), body("Attribution Placeholder", 11, left, 4400000, contW, 600000)}, hint: map[string]any{"kind": "quote", "slots": map[string]any{"quote": map[string]any{"idx": 10}, "attribution": map[string]any{"idx": 11}}}})
 	add(layoutDef{key: "agenda", name: "Agenda", typ: "cust", phs: []ph{title("Title 1"), body("Text Placeholder 2", 10, left, top, contW, contH)}})
 
 	// Table / chart / object layouts.
