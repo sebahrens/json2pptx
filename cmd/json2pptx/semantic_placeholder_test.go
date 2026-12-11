@@ -166,7 +166,7 @@ func assertRecipeIsBlockedAsExemplar(t *testing.T, mc *mcpConfig, c patterns.Vis
 // diagram type, and the compose recipes — rendered exactly as handed out, hits
 // the exemplar-content blocker. Short mode renders one recipe of each family.
 func TestRecipesVerbatimAreBlockedAsExemplarContent(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	type entry struct {
 		cat  patterns.VisualCategory
 		name string
@@ -208,7 +208,7 @@ func TestRecipesVerbatimAreBlockedAsExemplarContent(t *testing.T) {
 // A plan_deck draft is scaffolding too: validated unmodified it is refused, and
 // every __FILL__ it carries — meta.date included — is a blocking finding.
 func TestPlanDraftIsBlockedOnEveryFillToken(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res, err := mc.handlePlanDeck(context.Background(), makeRequest(map[string]any{
 		"brief":        "Board update on SMB churn. Churn rose to 4.2% in Q2, NRR fell to 108%, and the EU expansion slipped a quarter. We propose a dedicated success pod.",
 		"slide_budget": float64(9), "format": "deckspec",
@@ -280,7 +280,7 @@ func collectFillPaths(v any, pointer string, out map[string]bool) {
 // in turn, so every marker and every field is still read; the integration
 // corpus job runs the whole product (go-slide-creator-efhg2).
 func TestProductPlaceholdersAreDetectedInAnyField(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	samples := map[string]string{
 		placeholder.NameFillToken:          "Q3 __FILL__ results",
 		placeholder.NameRecipeTitle:        placeholder.RecipeActionTitle("bar chart"),
