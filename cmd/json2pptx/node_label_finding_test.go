@@ -77,7 +77,7 @@ func decodeAnswer(t *testing.T, surface, text string) map[string]any {
 // same code at the value's own pointer, with the same executable fix, and no
 // BODY_TOO_LONG beside it.
 func TestNodeLabelTooLongReachesValidateAndGenerateAlike(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	deck := nodeLabelDeck()
 	want := []string{
 		"/slides/1/pattern/values/steps/1/label | review | repair_slide | 1 | remove_key | labels",
@@ -146,7 +146,7 @@ func TestDescribeFindingKnowsNodeLabelTooLong(t *testing.T) {
 // repair_slide applies the finding's fix as written: the labels override is
 // gone, the labels stand outside the ring, and the finding does not come back.
 func TestRepairSlideAppliesTheNodeLabelFix(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := nodeLabelDeck()
 	fix := patterns.OutsideLabelsFix()
 	for slideIdx, name := range map[int]string{1: "cycle-nodes", 2: "radial-hub"} {
