@@ -7,9 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/templatesettings"
 )
 
@@ -25,11 +23,7 @@ func settingsTestConfig(t *testing.T) *mcpConfig {
 	if err := os.WriteFile(filepath.Join(tmpDir, "midnight-blue.pptx"), data, 0644); err != nil {
 		t.Fatalf("write template: %v", err)
 	}
-	return &mcpConfig{
-		templatesDir: tmpDir,
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	return newTestMC(t, withTemplatesDir(tmpDir))
 }
 
 func TestMCPListTemplateSettings_Empty(t *testing.T) {
