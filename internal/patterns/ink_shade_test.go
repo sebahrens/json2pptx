@@ -64,7 +64,7 @@ var midToneAccents = map[string]string{
 }
 
 func ctxWithAccent1(rgb string) ExpandContext {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	for i := range ctx.Theme.Colors {
 		if ctx.Theme.Colors[i].Name == "accent1" {
 			ctx.Theme.Colors[i].RGB = rgb
@@ -101,7 +101,7 @@ func TestAccentFillAndInkShadesInsteadOfBlack(t *testing.T) {
 // Hex fills get the shaded hex (the shape-grid resolver ignores modifiers on
 // hex colours), tints and pale accents are left to the ink swap.
 func TestShadeForLightInkScope(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	if tone, ok := shadeForLightInk(ctx, fillTone{Color: "#FD5108"}, 4.5); !ok || !isHexColor(tone.Color) || tone.Shade != 0 {
 		t.Errorf("hex accent: got %+v ok=%v, want a shaded hex", tone, ok)
 	}
