@@ -25,6 +25,7 @@
 package main
 
 import (
+	"errors"
 	"context"
 	"fmt"
 	"os"
@@ -330,25 +331,45 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	// disk — which makes submit_visual_review and the thumbnail cache
 	// unsatisfiable (go-slide-creator-tngh).
 	res.Overwrote = fileExists(outputPath)
+	// Output validation reads the finished temporary archive, before it is
+	// renamed onto the output path: a deck strict mode rejects never replaces
+	// a good deck there and is never left behind (go-slide-creator-kw2tq).
+	var (
+		outputReport *pptx.Report
+		outputValErr error
+		outputReject *OutputValidationFailure
+	)
+	if outputValidation != "off" {
+		genReq.BeforeCommit = func(tempPath string) error {
+			report, err := pptx.ValidateOutputFile(tempPath)
+			if err != nil {
+				outputValErr = fmt.Errorf("output validation failed: %w", err)
+				return outputValErr
+			}
+			outputReport = report
+			if outputValidation == "strict" && !report.IsValid() {
+				outputReject = &OutputValidationFailure{Report: report}
+				return outputReject
+			}
+			return nil
+		}
+	}
 	unlock := lockOutputPath(outputPath)
 	genResult, genErr := generateSkippingRefusedSlides(ctx, input, &genReq, templateLayouts, gridVisualFindings, opts.Partial, &res)
 	unlock()
 	if genErr != nil {
+		switch {
+		case outputReject != nil && errors.Is(genErr, outputReject):
+			res.OutputValidationFindings = outputReject.Report.Findings
+			return res, cleanup, outputReject
+		case outputValErr != nil && errors.Is(genErr, outputValErr):
+			return res, cleanup, outputValErr
+		}
 		return res, cleanup, genErr
 	}
 	res.GenResult = genResult
-
-	// Post-generation output validation (default: strict).
-	if outputValidation != "off" {
-		report, valErr := pptx.ValidateOutputFile(outputPath)
-		if valErr != nil {
-			return res, cleanup, fmt.Errorf("output validation failed: %w", valErr)
-		}
-		res.OutputValidationFindings = report.Findings
-
-		if outputValidation == "strict" && !report.IsValid() {
-			return res, cleanup, &OutputValidationFailure{Report: report}
-		}
+	if outputReport != nil {
+		res.OutputValidationFindings = outputReport.Findings
 	}
 
 	return res, cleanup, nil

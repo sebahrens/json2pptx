@@ -277,6 +277,16 @@ func (ctx *singlePassContext) finalizePPTX(slideCount int) (*GenerationResult, e
 	}
 	ctx.outputFile = nil // prevent double-close in deferred cleanup
 
+	if ctx.beforeCommit != nil {
+		if err := ctx.beforeCommit(ctx.tmpPath); err != nil {
+			return nil, err // deferred cleanup removes the temporary file
+		}
+	}
+	if ctx.beforeCommit != nil {
+		if err := ctx.beforeCommit(ctx.tmpPath); err != nil {
+			return nil, err // deferred cleanup removes the temporary file
+		}
+	}
 	if err := os.Rename(ctx.tmpPath, ctx.outputPath); err != nil {
 		return nil, fmt.Errorf("failed to finalize output: %w", err)
 	}
@@ -328,6 +338,8 @@ func generateSinglePass(goCtx context.Context, req GenerationRequest) (*Generati
 	ctx.strictFit = req.StrictFit
 	ctx.dataPalette = req.DataPalette
 	ctx.noWrite = req.NoWrite
+	ctx.beforeCommit = req.BeforeCommit
+	ctx.beforeCommit = req.BeforeCommit
 
 	cleanup, err := ctx.initializeContext(req.TemplatePath)
 	if err != nil {

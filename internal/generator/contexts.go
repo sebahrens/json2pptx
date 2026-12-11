@@ -31,6 +31,8 @@ type ZipContext struct {
 	// noWrite discards the archive instead of creating a file
 	// (GenerationRequest.NoWrite).
 	noWrite bool
+	// beforeCommit vets the finished temporary archive before the rename.
+	beforeCommit func(tempPath string) error
 }
 
 // LogoZone describes a rectangular area occupied by a template logo.
