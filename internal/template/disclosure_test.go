@@ -9,9 +9,9 @@ import (
 )
 
 func TestDisclosureRemainsDistinctFromSubtitle(t *testing.T) {
-	raw := []byte(`<root><sp><nvSpPr><cNvPr name="Legal disclosure"/><nvPr><ph type="subTitle" idx="1"/></nvPr></nvSpPr><txBody><lstStyle><lvl1pPr><defRPr sz="1100"/></lvl1pPr></lstStyle></txBody></sp><sp><nvSpPr><cNvPr name="Main Subtitle"/><nvPr><ph type="subTitle" idx="2"/></nvPr></nvSpPr></sp></root>`)
+	raw := []byte(`<root><cSld><spTree><sp><nvSpPr><cNvPr name="Legal disclosure"/><nvPr><ph type="subTitle" idx="1"/></nvPr></nvSpPr><txBody><lstStyle><lvl1pPr><defRPr sz="1100"/></lvl1pPr></lstStyle></txBody></sp><sp><nvSpPr><cNvPr name="Main Subtitle"/><nvPr><ph type="subTitle" idx="2"/></nvPr></nvSpPr></sp></spTree></cSld></root>`)
 	var doc struct {
-		Shapes []shapeXML `xml:"sp"`
+		Shapes []shapeXML `xml:"cSld>spTree>sp"`
 	}
 	if err := xml.Unmarshal(raw, &doc); err != nil {
 		t.Fatal(err)

@@ -71,6 +71,9 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 		analysis.TableStyles = append(analysis.TableStyles, types.TableStyleInfo{ID: style.ID, Name: style.Name})
 	}
 	SynthesizeIfNeeded(reader, analysis)
+	if analysis.Synthesis != nil {
+		NormalizeSyntheticLayouts(analysis.Layouts, analysis.Synthesis.SyntheticFiles)
+	}
 	normalized, err := NormalizeLayoutFiles(reader, analysis.Layouts)
 	if err != nil {
 		return nil, fmt.Errorf("normalize template layouts: %w", err)
