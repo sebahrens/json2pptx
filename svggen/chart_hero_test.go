@@ -70,15 +70,12 @@ func TestPresentationChartTextAtBodyStep(t *testing.T) {
 	for chartType, data := range charts {
 		t.Run(chartType, func(t *testing.T) {
 			render := func(mode string) string {
-				doc, err := Render(&RequestEnvelope{
+				doc := mustRender(t, &RequestEnvelope{
 					Type:   chartType,
 					Data:   data,
 					Output: OutputSpec{Width: 899, Height: 315},
 					Style:  StyleSpec{ViewingMode: mode},
 				})
-				if err != nil {
-					t.Fatalf("render %s: %v", chartType, err)
-				}
 				return string(doc.Content)
 			}
 			sizes := drawnFontSizesPt(t, render("live-presentation"))

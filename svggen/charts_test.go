@@ -3,8 +3,6 @@ package svggen
 import (
 	"fmt"
 	"math"
-	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -533,43 +531,27 @@ func TestLineChartDraw(t *testing.T) {
 	requireNonEmptySVG(t, b)
 }
 
-func TestLineChartSmooth(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultLineChartConfig(400, 300)
-	config.Smooth = true
-	config.Tension = 0.5
-	chart := NewLineChart(b, config)
-
-	data := ChartData{
-		Categories: []string{"A", "B", "C", "D", "E"},
-		Series: []ChartSeries{
-			{Name: "S", Values: []float64{10, 30, 20, 40, 25}},
-		},
+func TestLineChartStyles(t *testing.T) {
+	tests := []struct {
+		name  string
+		apply func(*LineChartConfig)
+		cats  []string
+		vals  []float64
+	}{
+		{"Smooth", func(c *LineChartConfig) { c.Smooth = true; c.Tension = 0.5 }, []string{"A", "B", "C", "D", "E"}, []float64{10, 30, 20, 40, 25}},
+		{"WithFill", func(c *LineChartConfig) { c.FillArea = true; c.FillOpacity = 0.3 }, []string{"A", "B", "C"}, []float64{20, 40, 30}},
 	}
-
-	err := chart.Draw(data)
-	if err != nil {
-		t.Fatalf("Failed to draw smooth line chart: %v", err)
-	}
-}
-
-func TestLineChartWithFill(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultLineChartConfig(400, 300)
-	config.FillArea = true
-	config.FillOpacity = 0.3
-	chart := NewLineChart(b, config)
-
-	data := ChartData{
-		Categories: []string{"A", "B", "C"},
-		Series: []ChartSeries{
-			{Name: "S", Values: []float64{20, 40, 30}},
-		},
-	}
-
-	err := chart.Draw(data)
-	if err != nil {
-		t.Fatalf("Failed to draw filled line chart: %v", err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := NewSVGBuilder(400, 300)
+			config := DefaultLineChartConfig(400, 300)
+			tt.apply(&config)
+			chart := NewLineChart(b, config)
+			data := ChartData{Categories: tt.cats, Series: []ChartSeries{{Name: "S", Values: tt.vals}}}
+			if err := chart.Draw(data); err != nil {
+				t.Fatalf("Failed to draw line chart: %v", err)
+			}
+		})
 	}
 }
 
@@ -879,40 +861,29 @@ func TestRadarChartDraw(t *testing.T) {
 	requireNonEmptySVG(t, b)
 }
 
-func TestRadarChartSingleSeries(t *testing.T) {
-	b := NewSVGBuilder(400, 400)
-	config := DefaultRadarChartConfig(400, 400)
-	chart := NewRadarChart(b, config)
-
-	data := ChartData{
-		Categories: []string{"A", "B", "C", "D"},
-		Series: []ChartSeries{
-			{Name: "Data", Values: []float64{50, 70, 60, 80}},
-		},
+func TestRadarChartDrawVariants(t *testing.T) {
+	tests := []struct {
+		name     string
+		maxValue float64
+		cats     []string
+		vals     []float64
+	}{
+		{"SingleSeries", 0, []string{"A", "B", "C", "D"}, []float64{50, 70, 60, 80}},
+		{"WithMaxValue", 100, []string{"A", "B", "C"}, []float64{80, 60, 70}},
 	}
-
-	err := chart.Draw(data)
-	if err != nil {
-		t.Fatalf("Failed to draw radar chart: %v", err)
-	}
-}
-
-func TestRadarChartWithMaxValue(t *testing.T) {
-	b := NewSVGBuilder(400, 400)
-	config := DefaultRadarChartConfig(400, 400)
-	config.MaxValue = 100
-	chart := NewRadarChart(b, config)
-
-	data := ChartData{
-		Categories: []string{"A", "B", "C"},
-		Series: []ChartSeries{
-			{Name: "Data", Values: []float64{80, 60, 70}},
-		},
-	}
-
-	err := chart.Draw(data)
-	if err != nil {
-		t.Fatalf("Failed to draw radar chart with max value: %v", err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := NewSVGBuilder(400, 400)
+			config := DefaultRadarChartConfig(400, 400)
+			if tt.maxValue != 0 {
+				config.MaxValue = tt.maxValue
+			}
+			chart := NewRadarChart(b, config)
+			data := ChartData{Categories: tt.cats, Series: []ChartSeries{{Name: "Data", Values: tt.vals}}}
+			if err := chart.Draw(data); err != nil {
+				t.Fatalf("Failed to draw radar chart: %v", err)
+			}
+		})
 	}
 }
 
@@ -1513,13 +1484,6 @@ type rotatedLabel struct {
 	tx, ty, angle, tspanX float64
 }
 
-// rotatedLabelRe matches the canvas library's emission for rotated text:
-//
-//	<text transform="translate(TX,TY) rotate(A)" ...><tspan x="X" y="Y">LABEL</tspan></text>
-var rotatedLabelRe = regexp.MustCompile(
-	`<text transform="translate\(([0-9.\-]+),([0-9.\-]+)\) rotate\(([0-9.\-]+)\)"[^>]*><tspan x="([0-9.\-]+)" y="[0-9.\-]+">([^<]+)</tspan></text>`,
-)
-
 // TestBarLineRotatedLabelParity is the regression test for
 // go-slide-creator-5wun. It renders a BarChart and a LineChart with the same
 // many-long-category data on the same canvas, forcing AdaptXLabels into the
@@ -1585,15 +1549,14 @@ func TestBarLineRotatedLabelParity(t *testing.T) {
 	// so we compare by document order rather than label string.
 	xTickFilterOrdered := func(svg string) []rotatedLabel {
 		out := make([]rotatedLabel, 0)
-		for _, m := range rotatedLabelRe.FindAllStringSubmatch(svg, -1) {
-			tx, _ := strconv.ParseFloat(m[1], 64)
-			ty, _ := strconv.ParseFloat(m[2], 64)
-			ang, _ := strconv.ParseFloat(m[3], 64)
-			tspan, _ := strconv.ParseFloat(m[4], 64)
-			if ang != -45 && ang != -60 && ang != -90 {
+		for _, el := range parseSVGTexts(svg) {
+			if !el.HasRotate || len(el.Tspans) != 1 || !el.HasTspanX {
 				continue
 			}
-			out = append(out, rotatedLabel{tx: tx, ty: ty, angle: ang, tspanX: tspan})
+			if el.Rotation != -45 && el.Rotation != -60 && el.Rotation != -90 {
+				continue
+			}
+			out = append(out, rotatedLabel{tx: el.TranslateX, ty: el.TranslateY, angle: el.Rotation, tspanX: el.TspanX})
 		}
 		return out
 	}

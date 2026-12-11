@@ -75,16 +75,13 @@ func TestRenderFlatSeries_NoFormatErrorInSVG(t *testing.T) {
 					// grouped_bar_chart requires at least 2 series.
 					series = append(series, map[string]any{"name": "s2", "values": values})
 				}
-				doc, err := Render(&RequestEnvelope{
+				doc := mustRender(t, &RequestEnvelope{
 					Type: ct,
 					Data: map[string]any{
 						"categories": categories,
 						"series":     series,
 					},
 				})
-				if err != nil {
-					t.Fatalf("render: %v", err)
-				}
 				svg := string(doc.Content)
 				if strings.Contains(svg, "NOVERB") || strings.Contains(svg, "%!(EXTRA") {
 					t.Errorf("rendered SVG carries a Go format error string")

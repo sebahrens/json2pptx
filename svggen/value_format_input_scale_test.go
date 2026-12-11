@@ -32,16 +32,13 @@ func TestValueFormatter_InputScale(t *testing.T) {
 
 func TestValueFormat_InputScaleRendersLabelsAndTicks(t *testing.T) {
 	render := func(scale string, values []any) (string, []Finding) {
-		out, err := RenderMultiFormatWithFindings(&RequestEnvelope{
+		out := mustRenderFindings(t, &RequestEnvelope{
 			Type: "bar_chart",
 			Data: map[string]any{"categories": []any{"Savings", "Checking"}, "series": []any{
 				map[string]any{"name": "Deposit rate", "values": values},
 			}},
 			Style: StyleSpec{ShowValues: true, ValueFormat: &ValueFormatSpec{Style: "percent", InputScale: scale}},
-		}, "svg")
-		if err != nil {
-			t.Fatalf("render %s: %v", scale, err)
-		}
+		})
 		return string(out.SVG.Content), out.Findings
 	}
 

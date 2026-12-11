@@ -28,10 +28,7 @@ func requestFromInput(t *testing.T, input map[string]any) *svggen.RequestEnvelop
 // test when rendering errors or the SVG carries a NaN or Inf coordinate.
 func renderWithoutNaNOrInf(t *testing.T, input map[string]any) {
 	t.Helper()
-	doc, err := svggen.Render(requestFromInput(t, input))
-	if err != nil {
-		t.Fatalf("render failed: %v", err)
-	}
+	doc := svggen.MustRender(t, requestFromInput(t, input))
 	hasNaN, hasInf := svgHasNaNOrInf(doc.String())
 	if hasNaN {
 		t.Error("SVG output contains NaN coordinates")

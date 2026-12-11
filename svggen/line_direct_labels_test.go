@@ -2,8 +2,6 @@ package svggen
 
 import (
 	"math"
-	"regexp"
-	"strconv"
 	"testing"
 )
 
@@ -91,13 +89,16 @@ func TestLineChartConvergingSeriesLabelsDoNotOverlap(t *testing.T) {
 
 	// Collect the y positions of the three series labels.
 	svg := string(doc.Content)
-	tspan := regexp.MustCompile(`<tspan x="([\d.-]+)" y="([\d.-]+)"[^>]*>([^<]*)</tspan>`)
 	ys := map[string]float64{}
-	for _, m := range tspan.FindAllStringSubmatch(svg, -1) {
-		switch m[3] {
-		case "Real-time platform", "Hybrid streaming layer", "Batch reporting pipeline":
-			y, _ := strconv.ParseFloat(m[2], 64)
-			ys[m[3]] = y
+	for _, el := range parseSVGTexts(svg) {
+		for _, ts := range el.Tspans {
+			if !ts.HasX || !ts.HasY {
+				continue
+			}
+			switch ts.Content {
+			case "Real-time platform", "Hybrid streaming layer", "Batch reporting pipeline":
+				ys[ts.Content] = ts.Y
+			}
 		}
 	}
 	if len(ys) == 0 {

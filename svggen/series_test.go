@@ -762,45 +762,40 @@ func TestArcSeriesExploded(t *testing.T) {
 	requireNonEmptySVG(t, b)
 }
 
-func TestArcSeriesWithCustomColors(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultArcSeriesConfig(200, 150, 100)
-	config.Colors = []Color{
-		MustParseColor("#FF6B6B"),
-		MustParseColor("#4ECDC4"),
-		MustParseColor("#45B7D1"),
-		MustParseColor("#96CEB4"),
-	}
-
-	as := NewArcSeries(b, config)
-
-	slices := []ArcSlice{
-		{Value: 25},
-		{Value: 25},
-		{Value: 25},
-		{Value: 25},
-	}
-
-	as.Draw(slices)
-
-	requireNonEmptySVG(t, b)
-}
-
-func TestArcSeriesWithSliceColors(t *testing.T) {
-	b := NewSVGBuilder(400, 300)
-	config := DefaultArcSeriesConfig(200, 150, 100)
-
-	as := NewArcSeries(b, config)
-
+func TestArcSeriesColors(t *testing.T) {
 	customColor := MustParseColor("#FF0000")
-	slices := []ArcSlice{
-		{Value: 50, Color: &customColor}, // Custom color for this slice
-		{Value: 50},                      // Uses default palette
+	tests := []struct {
+		name   string
+		colors []Color
+		slices []ArcSlice
+	}{
+		{
+			name: "WithCustomColors",
+			colors: []Color{
+				MustParseColor("#FF6B6B"),
+				MustParseColor("#4ECDC4"),
+				MustParseColor("#45B7D1"),
+				MustParseColor("#96CEB4"),
+			},
+			slices: []ArcSlice{{Value: 25}, {Value: 25}, {Value: 25}, {Value: 25}},
+		},
+		{
+			name: "WithSliceColors",
+			slices: []ArcSlice{
+				{Value: 50, Color: &customColor}, // Custom color for this slice
+				{Value: 50},                      // Uses default palette
+			},
+		},
 	}
-
-	as.Draw(slices)
-
-	requireNonEmptySVG(t, b)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := NewSVGBuilder(400, 300)
+			config := DefaultArcSeriesConfig(200, 150, 100)
+			config.Colors = tt.colors
+			NewArcSeries(b, config).Draw(tt.slices)
+			requireNonEmptySVG(t, b)
+		})
+	}
 }
 
 func TestArcSeriesLabelPositions(t *testing.T) {

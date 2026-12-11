@@ -67,7 +67,7 @@ func TestRenderedFilledCharts_HaveZeroTick(t *testing.T) {
 	// which is what made the area inconsistency a bug rather than a choice.
 	for _, ct := range []string{"area_chart", "stacked_area_chart", "stacked_bar_chart"} {
 		t.Run(ct, func(t *testing.T) {
-			doc, err := Render(&RequestEnvelope{
+			doc := mustRender(t, &RequestEnvelope{
 				Type: ct,
 				Data: map[string]any{
 					"categories": []any{"FY21", "FY22", "FY23", "FY24"},
@@ -77,9 +77,6 @@ func TestRenderedFilledCharts_HaveZeroTick(t *testing.T) {
 					},
 				},
 			})
-			if err != nil {
-				t.Fatalf("render: %v", err)
-			}
 			if !hasAxisTick(string(doc.Content), "0") {
 				t.Errorf("%s does not render a zero tick — the filled bands are truncated", ct)
 			}
@@ -114,7 +111,7 @@ func TestFilledCharts_ConstantValuesBaselineAtZero(t *testing.T) {
 
 	for _, ct := range []string{"area_chart", "stacked_area_chart"} {
 		t.Run(ct, func(t *testing.T) {
-			doc, err := Render(&RequestEnvelope{
+			doc := mustRender(t, &RequestEnvelope{
 				Type: ct,
 				// Unlabelled: a labelled single-series area drops its value
 				// axis (go-slide-creator-oocqj), and this test reads the axis.
@@ -126,9 +123,6 @@ func TestFilledCharts_ConstantValuesBaselineAtZero(t *testing.T) {
 					},
 				},
 			})
-			if err != nil {
-				t.Fatalf("render: %v", err)
-			}
 			if !hasAxisTick(string(doc.Content), "0") {
 				t.Errorf("%s with constant values does not render a zero tick", ct)
 			}

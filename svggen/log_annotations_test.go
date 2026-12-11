@@ -15,10 +15,7 @@ func TestLogBarAnnotationsSurviveRender(t *testing.T) {
 		if _, err := DryRender(req); err != nil {
 			t.Fatalf("%s dry: %v", typ, err)
 		}
-		out, err := Render(req)
-		if err != nil {
-			t.Fatalf("%s render: %v", typ, err)
-		}
+		out := mustRender(t, req)
 		for _, label := range []string{"Target milestone", "Customer launch"} {
 			if !strings.Contains(string(out.Content), label) {
 				t.Errorf("%s lost %s", typ, label)
@@ -33,7 +30,7 @@ func TestLogBarAnnotationsSurviveRender(t *testing.T) {
 			for _, render := range []func(*RequestEnvelope) error{
 				func(r *RequestEnvelope) error { _, e := DryRender(r); return e }, func(r *RequestEnvelope) error { _, e := Render(r); return e },
 			} {
-				err = render(req)
+				err := render(req)
 				var invalid *ValidationError
 				if !errors.As(err, &invalid) || !strings.HasPrefix(invalid.Field, "data.annotations[0].") {
 					t.Errorf("%s accepted/dropped invalid annotation: %v", typ, err)

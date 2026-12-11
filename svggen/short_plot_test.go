@@ -56,10 +56,7 @@ func TestShortChartKeepsLabelsAndReportsCollapse(t *testing.T) {
 		{"stacked_bar_chart", mixSeries},
 	} {
 		t.Run(tc.chartType, func(t *testing.T) {
-			out, err := RenderMultiFormatWithFindings(shortChartRequest(tc.chartType, 100, tc.series), "svg")
-			if err != nil {
-				t.Fatal(err)
-			}
+			out := mustRenderFindings(t, shortChartRequest(tc.chartType, 100, tc.series))
 			for _, el := range ParseSVGTexts(t, string(out.SVG.Content)) {
 				if !el.HasY || el.FontSize() == 0 {
 					continue

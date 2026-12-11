@@ -65,16 +65,13 @@ func TestBubbleSizeScale_ChartWideDomain(t *testing.T) {
 // End to end: in the review specimen (Region A sizes [5,10], Region B [10,20])
 // the two size-10 bubbles must be identical and areas proportional.
 func TestBubbleChart_RenderedRadiiShareOneAreaScale(t *testing.T) {
-	doc, err := Render(&RequestEnvelope{
+	doc := mustRender(t, &RequestEnvelope{
 		Type: "bubble_chart",
 		Data: map[string]any{"series": []any{
 			map[string]any{"name": "Region A", "values": []any{10.0, 20.0}, "x_values": []any{1.0, 2.0}, "bubble_values": []any{5.0, 10.0}},
 			map[string]any{"name": "Region B", "values": []any{15.0, 25.0}, "x_values": []any{3.0, 4.0}, "bubble_values": []any{10.0, 20.0}},
 		}},
 	})
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
 	// Circles are drawn as two half arcs "A r r ...".
 	re := regexp.MustCompile(`A([0-9.]+) ([0-9.]+)`)
 	counts := map[float64]int{}

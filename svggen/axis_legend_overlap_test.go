@@ -33,7 +33,7 @@ func TestLegendDoesNotOverlapXAxisTitle(t *testing.T) {
 
 	for _, ct := range chartTypes {
 		t.Run(ct, func(t *testing.T) {
-			doc, err := Render(&RequestEnvelope{
+			doc := mustRender(t, &RequestEnvelope{
 				Type: ct,
 				Data: map[string]any{
 					"categories": []any{"Q1", "Q2", "Q3", "Q4"},
@@ -45,9 +45,6 @@ func TestLegendDoesNotOverlapXAxisTitle(t *testing.T) {
 					},
 				},
 			})
-			if err != nil {
-				t.Fatalf("render: %v", err)
-			}
 			svg := string(doc.Content)
 
 			titleY, ok := textNodeY(svg, "Quarter")
