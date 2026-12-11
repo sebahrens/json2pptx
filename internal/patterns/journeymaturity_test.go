@@ -131,10 +131,7 @@ func TestJourneyMaturity_Validate_CellOverrideOutOfRange(t *testing.T) {
 func TestJourneyMaturity_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("journey-maturity-model")
 	v := validJourneyMaturityValues(4)
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, journeyFlat, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, journeyFlat)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -181,10 +178,7 @@ func TestJourneyMaturity_Expand_CurrentStageMarker(t *testing.T) {
 	p, _ := Default().Get("journey-maturity-model")
 	v := validJourneyMaturityValues(5)
 	v.Stages[2].Current = true
-	grid, err := p.Expand(ExpandContext{}, v, journeyFlat, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, journeyFlat)
 
 	currentMarker := grid.Rows[2].Cells[2]
 	if currentMarker.Shape == nil {
@@ -238,10 +232,7 @@ func TestJourneyMaturity_Expand_CurrentStageMarker(t *testing.T) {
 func TestJourneyMaturity_Expand_NoCurrentMarker(t *testing.T) {
 	p, _ := Default().Get("journey-maturity-model")
 	v := validJourneyMaturityValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, journeyFlat, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, journeyFlat)
 	for i, cell := range grid.Rows[2].Cells {
 		if cell.Shape == nil {
 			t.Fatalf("marker cell %d: expected non-nil shape, got nil", i)
@@ -255,10 +246,7 @@ func TestJourneyMaturity_Expand_NoCurrentMarker(t *testing.T) {
 func TestJourneyMaturity_Expand_AutoNumbersStages(t *testing.T) {
 	p, _ := Default().Get("journey-maturity-model")
 	v := validJourneyMaturityValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, journeyFlat, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, journeyFlat)
 	for i, cell := range grid.Rows[0].Cells {
 		want := []string{"1. Initial", "2. Developing", "3. Defined", "4. Managed"}[i]
 		if !strings.Contains(string(cell.Shape.Text), want) {
@@ -273,10 +261,7 @@ func TestJourneyMaturity_Expand_RespectsExplicitNumber(t *testing.T) {
 	v.Stages[0].Number = 5
 	v.Stages[1].Number = 6
 	v.Stages[2].Number = 7
-	grid, err := p.Expand(ExpandContext{}, v, journeyFlat, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, journeyFlat)
 	if !strings.Contains(string(grid.Rows[0].Cells[0].Shape.Text), "5. Initial") {
 		t.Errorf("expected header text to start with '5. Initial', got %q", string(grid.Rows[0].Cells[0].Shape.Text))
 	}
@@ -287,10 +272,7 @@ func TestJourneyMaturity_Expand_AccentOverride(t *testing.T) {
 	v := validJourneyMaturityValues(4)
 	v.Stages[1].Current = true
 	overrides := &JourneyMaturityOverrides{TextOverrides: TextOverrides{Accent: "accent4"}, Style: "flat"}
-	grid, err := p.Expand(ExpandContext{}, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, overrides)
 	if grid.Rows[0].Connector == nil || grid.Rows[0].Connector.Color != "accent4" {
 		t.Errorf("expected connector color accent4 from override, got %+v", grid.Rows[0].Connector)
 	}
