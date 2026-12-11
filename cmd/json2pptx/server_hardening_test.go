@@ -107,7 +107,7 @@ func TestDeterministicGatesAreBounded(t *testing.T) {
 // Malformed optional structured arguments used to be dropped by
 // `_ = json.Unmarshal`, so the tool silently answered a different question.
 func TestMalformedOptionalArgsAreInvalidParameter(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	cases := []struct {
 		tool string
 		call func(map[string]any) (string, bool)
