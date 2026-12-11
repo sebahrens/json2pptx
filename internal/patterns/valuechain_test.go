@@ -37,22 +37,6 @@ func TestValueChainDenseUnbrokenDescriptionWarning(t *testing.T) {
 	}
 }
 
-func TestValueChain_Registration(t *testing.T) {
-	p, ok := Default().Get("value-chain")
-	if !ok {
-		t.Fatal("expected value-chain to be registered in default registry")
-	}
-	if p.Name() != "value-chain" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "value-chain")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validValueChainValues(n int) *ValueChainValues {
 	steps := make([]ValueChainStep, n)
 	labels := []string{"Extraction", "Processing", "Manufacturing", "Distribution", "Retail", "Service", "Recycling", "Disposal", "Recovery", "Renewal"}
@@ -145,10 +129,7 @@ func TestValueChain_Validate_CellOverrideOutOfRange(t *testing.T) {
 func TestValueChain_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(8)
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -194,10 +175,7 @@ func TestValueChain_Expand_HighlightDefaultColor(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(5)
 	v.Steps[2].Highlight = true
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Step 2 (highlighted) fills with accent1, the slide's one emphasis.
 	highlighted := grid.Rows[0].Cells[2]
 	if highlighted.Shape == nil {
@@ -230,10 +208,7 @@ func TestValueChain_Expand_HighlightCustomColor(t *testing.T) {
 	v.HighlightColor = "accent3"
 	v.Steps[0].Highlight = true
 	v.Steps[3].Highlight = true
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	for _, idx := range []int{0, 3} {
 		cell := grid.Rows[0].Cells[idx]
 		if !strings.Contains(string(cell.Shape.Fill), "accent3") {
@@ -245,10 +220,7 @@ func TestValueChain_Expand_HighlightCustomColor(t *testing.T) {
 func TestValueChain_Expand_DescriptionFillIsBg1(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	for i, cell := range grid.Rows[1].Cells {
 		if cell.Shape == nil {
 			t.Fatalf("description cell %d: expected shape", i)
@@ -263,10 +235,7 @@ func TestValueChain_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(4)
 	overrides := &ValueChainOverrides{TextOverrides: TextOverrides{Accent: "accent4"}, Style: "boxes"}
-	grid, err := p.Expand(ExpandContext{}, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, overrides)
 	// The boxes style joins its steps with connectors in the accent.
 	if grid.Rows[0].Connector == nil {
 		t.Fatal("expected connector on label row")
@@ -306,40 +275,14 @@ func TestValueChain_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want %q", tax.DensityClass, "medium")
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected NarrativeRole to be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("expected PairsWith to be non-empty")
-	}
 }
 
 func TestValueChain_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "value-chain", []recommendCase{
 		{"porter value chain", "Porter value chain across primary activities", &ContentHints{ItemCount: 6}},
 		{"supply chain mapping", "supply chain mapping with 5 steps", &ContentHints{ItemCount: 5}},
 		{"operations chain", "operations chain from raw to retail", &ContentHints{ItemCount: 4}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "value-chain" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected value-chain in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 // TestValueChain_DescriptionRowIsContentSized pins the fix for
@@ -355,10 +298,7 @@ func TestValueChain_DescriptionRowIsContentSized(t *testing.T) {
 		{Label: "Manufacturing", Description: "Converting inputs into finished goods."},
 		{Label: "Distribution", Description: "Moving product through wholesale channels."},
 	}}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 	if grid.VerticalAlign != GridVerticalAlignDefault {
 		t.Errorf("vertical_align = %q, want %q", grid.VerticalAlign, GridVerticalAlignDefault)
 	}

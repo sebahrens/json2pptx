@@ -119,10 +119,7 @@ func TestPyramid_TierWidthsStrictlyIncrease(t *testing.T) {
 func TestPyramid_TierTextContrast(t *testing.T) {
 	p, _ := Default().Get("pyramid")
 	ctx := testThemeCtx()
-	grid, err := p.Expand(ctx, &PyramidValues{Tiers: []string{"A", "B", "C", "D", "E"}}, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, &PyramidValues{Tiers: []string{"A", "B", "C", "D", "E"}}, nil)
 	for i, row := range grid.Rows {
 		shape := row.Cells[len(row.Cells)-1].Shape
 		var fill struct {
@@ -181,10 +178,7 @@ func TestPyramid_ExpandBasic(t *testing.T) {
 		Tiers: []string{"Strategy", "Tactics", "Execution"},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, nil)
 	if len(grid.Rows) != 3 {
 		t.Errorf("expected 3 rows, got %d", len(grid.Rows))
 	}
@@ -226,10 +220,7 @@ func TestPyramid_CellAccentModeColoursTiers(t *testing.T) {
 	if err := p.Validate(vals, ovr, nil); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	grid, err := p.Expand(testThemeCtx(), vals, ovr, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), vals, ovr)
 	seen := map[string]bool{}
 	for i, row := range grid.Rows {
 		shape := row.Cells[len(row.Cells)-1].Shape

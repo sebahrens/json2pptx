@@ -28,7 +28,7 @@ func crValues(n int) *ConcentricRingsValues {
 // crThemeCtx is a midnight-blue-like theme with the accents the styling
 // tests address, in the given content area (points; 0 = the default area).
 func crThemeCtx(w, h float64) ExpandContext {
-	ctx := panelAuditCtx(w, h)
+	ctx := areaCtx(w, h)
 	ctx.Theme = types.ThemeInfo{Colors: []types.ThemeColor{
 		{Name: "dk1", RGB: "#000000"},
 		{Name: "lt1", RGB: "#FFFFFF"},
@@ -66,29 +66,6 @@ func crParts(t *testing.T, grid *jsonschema.ShapeGridInput) (ring *jsonschema.Gr
 		t.Fatal("no ring cell")
 	}
 	return ring, ladder
-}
-
-func crLayersNamed(ring *jsonschema.GridCellInput, prefix string) []jsonschema.LayerInput {
-	var out []jsonschema.LayerInput
-	for _, l := range ring.Layers {
-		if strings.HasPrefix(l.Name, prefix) {
-			out = append(out, l)
-		}
-	}
-	return out
-}
-
-func crExpand(t *testing.T, ctx ExpandContext, v *ConcentricRingsValues, ovr *ConcentricRingsOverrides) *jsonschema.ShapeGridInput {
-	t.Helper()
-	var overrides any
-	if ovr != nil {
-		overrides = ovr
-	}
-	grid, err := (&concentricRings{}).Expand(ctx, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
-	return grid
 }
 
 func TestConcentricRings_Metadata(t *testing.T) {
@@ -217,7 +194,7 @@ func TestConcentricRings_ExpandLayout(t *testing.T) {
 	for _, area := range panelAuditAreas {
 		for m := crMinLayers; m <= crMaxLayers; m++ {
 			t.Run(fmt.Sprintf("%s/%d", area.name, m), func(t *testing.T) {
-				ctx := panelAuditCtx(area.w, area.h)
+				ctx := areaCtx(area.w, area.h)
 				v := crValues(m)
 				lay := crMeasure(ctx, v, &ConcentricRingsOverrides{})
 				if !lay.fits() {
@@ -236,7 +213,7 @@ func TestConcentricRings_ExpandLayout(t *testing.T) {
 					t.Errorf("crest %v base %v", lay.crest, lay.base)
 				}
 
-				grid := crExpand(t, ctx, v, nil)
+				grid := mustExpandTypedRaw(t, &concentricRings{}, ctx, v, nil)
 				ring, ladder := crParts(t, grid)
 				if ring.Fit != "contain" || ring.Shape != nil {
 					t.Errorf("ring cell must be a fit:contain canvas of layers only: fit %q shape %v", ring.Fit, ring.Shape)
@@ -244,7 +221,7 @@ func TestConcentricRings_ExpandLayout(t *testing.T) {
 				if len(ladder) != m {
 					t.Fatalf("%d ladder cells, want %d", len(ladder), m)
 				}
-				rings := crLayersNamed(ring, "ring-")
+				rings := layersNamed(ring, "ring-")
 				if len(rings) != m {
 					t.Fatalf("%d ring layers, want %d", len(rings), m)
 				}
@@ -281,7 +258,7 @@ func TestConcentricRings_ExpandLayout(t *testing.T) {
 				}
 				// Every dot sits at the middle of its row and inside its own ring.
 				for k := 1; k <= m; k++ {
-					dots := crLayersNamed(ring, fmt.Sprintf("dot-%d", k))
+					dots := layersNamed(ring, fmt.Sprintf("dot-%d", k))
 					if len(dots) != 1 {
 						t.Fatalf("ring %d: %d dots", k, len(dots))
 					}
@@ -352,7 +329,7 @@ func crAssertLadderAligned(t *testing.T, grid *jsonschema.ShapeGridInput, lay cr
 // leader and dot after the last ring.
 func TestConcentricRingsInnerOnTop(t *testing.T) {
 	for m := crMinLayers; m <= crMaxLayers; m++ {
-		ring, _ := crParts(t, crExpand(t, ExpandContext{}, crValues(m), nil))
+		ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, ExpandContext{}, crValues(m), nil))
 		for i := 0; i < m; i++ {
 			l := ring.Layers[i]
 			if want := fmt.Sprintf("ring-%d", m-i); l.Name != want || l.Shape.Geometry != "ellipse" {
@@ -383,7 +360,7 @@ func TestConcentricRingsInnerOnTop(t *testing.T) {
 // the base step between the rings gives way so each row holds a label and a
 // one-line description unshrunk.
 func TestConcentricRingsLadderEngagesWhenBandTooThin(t *testing.T) {
-	ctx := panelAuditCtx(687, 294)
+	ctx := areaCtx(687, 294)
 	v := crValues(5)
 	lay := crMeasure(ctx, v, &ConcentricRingsOverrides{})
 	if !lay.fits() {
@@ -396,7 +373,7 @@ func TestConcentricRingsLadderEngagesWhenBandTooThin(t *testing.T) {
 	if lay.base >= designed*crBaseStepFrac {
 		t.Errorf("base step %v did not give way", lay.base)
 	}
-	_, ladder := crParts(t, crExpand(t, ctx, v, nil))
+	_, ladder := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, ctx, v, nil))
 	if len(ladder) != 5 {
 		t.Fatalf("%d ladder rows", len(ladder))
 	}
@@ -409,7 +386,7 @@ func TestConcentricRingsLadderEngagesWhenBandTooThin(t *testing.T) {
 	p := &concentricRings{}
 	for _, area := range panelAuditAreas {
 		for m := crMinLayers; m <= crMaxLayers; m++ {
-			if bad := panelAuditFloorViolations(t, p, panelAuditCtx(area.w, area.h), crValues(m), nil, true); len(bad) > 0 {
+			if bad := panelAuditFloorViolations(t, p, areaCtx(area.w, area.h), crValues(m), nil, true); len(bad) > 0 {
 				t.Errorf("%s m=%d: text written shrunk: %v", area.name, m, bad)
 			}
 		}
@@ -447,8 +424,8 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 		t.Errorf("tint ladder = %v, want Lighter 90 / 80 / 68 / 56 / 44%%", crTintLadder)
 	}
 	for m := crMinLayers; m <= crMaxLayers; m++ {
-		ring, _ := crParts(t, crExpand(t, crThemeCtx(0, 0), crValues(m), nil))
-		rings := crLayersNamed(ring, "ring-")
+		ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(0, 0), crValues(m), nil))
+		rings := layersNamed(ring, "ring-")
 		solid, prev := 0, 0
 		for i, l := range rings { // outermost first
 			tone := crFillOf(t, l)
@@ -478,9 +455,9 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 	// the accent ink and every other label stays dk1.
 	v := crValues(4)
 	v.Highlight = 3
-	grid := crExpand(t, crThemeCtx(0, 0), v, &ConcentricRingsOverrides{Accent: "accent3"})
+	grid := mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(0, 0), v, &ConcentricRingsOverrides{Accent: "accent3"})
 	ring, ladder := crParts(t, grid)
-	for _, l := range crLayersNamed(ring, "ring-") {
+	for _, l := range layersNamed(ring, "ring-") {
 		tone := crFillOf(t, l)
 		if want := l.Name == "ring-3"; crIsTint(tone, "accent3") == want {
 			t.Errorf("%s: fill %+v (highlight is ring 3: the only solid, the others tints of accent3)", l.Name, tone)
@@ -503,8 +480,8 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 	// alternate and progressive paint every ring the accent of its index.
 	for _, base := range []string{"accent1", "accent3"} {
 		for _, mode := range []string{CellAccentUniform, CellAccentAlternate, CellAccentProgressive} {
-			ring, _ := crParts(t, crExpand(t, crThemeCtx(0, 0), crValues(4), &ConcentricRingsOverrides{Accent: base, CellAccentMode: mode}))
-			for _, l := range crLayersNamed(ring, "ring-") {
+			ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, crThemeCtx(0, 0), crValues(4), &ConcentricRingsOverrides{Accent: base, CellAccentMode: mode}))
+			for _, l := range layersNamed(ring, "ring-") {
 				var k int
 				if _, err := fmt.Sscanf(l.Name, "ring-%d", &k); err != nil {
 					t.Fatal(err)
@@ -534,15 +511,15 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 	// header_size / body_size; semantic_accent resolves through the theme.
 	ctx := crThemeCtx(0, 0)
 	ctx.Theme.SemanticAccents = map[string]string{"positive": "accent6"}
-	grid = crExpand(t, ctx, crValues(3), &ConcentricRingsOverrides{SemanticAccent: "positive", HeaderSize: 16, BodySize: 13})
+	grid = mustExpandTypedRaw(t, &concentricRings{}, ctx, crValues(3), &ConcentricRingsOverrides{SemanticAccent: "positive", HeaderSize: 16, BodySize: 13})
 	raw, _ = json.Marshal(grid)
 	for _, want := range []string{`"accent6"`, `"size":16`, `"size":13`} {
 		if !strings.Contains(string(raw), want) {
 			t.Errorf("expansion missing %s", want)
 		}
 	}
-	ring, _ = crParts(t, crExpand(t, ExpandContext{}, crValues(3), nil))
-	if tone := crFillOf(t, crLayersNamed(ring, "ring-1")[0]); tone.Color != (ExpandContext{}).DefaultAccent() {
+	ring, _ = crParts(t, mustExpandTypedRaw(t, &concentricRings{}, ExpandContext{}, crValues(3), nil))
+	if tone := crFillOf(t, layersNamed(ring, "ring-1")[0]); tone.Color != (ExpandContext{}).DefaultAccent() {
 		t.Errorf("core fill %+v, want the default accent", tone)
 	}
 
@@ -579,9 +556,9 @@ func TestConcentricRingsInkMeasuredPerTint(t *testing.T) {
 			v := crValues(5)
 			v.Highlight = hl
 			lay := crMeasure(ctx, v, &ConcentricRingsOverrides{})
-			ring, _ := crParts(t, crExpand(t, ctx, v, &ConcentricRingsOverrides{Accent: "accent1"}))
+			ring, _ := crParts(t, mustExpandTypedRaw(t, &concentricRings{}, ctx, v, &ConcentricRingsOverrides{Accent: "accent1"}))
 			tones := make([]fillTone, 6) // by ring number
-			for _, l := range crLayersNamed(ring, "ring-") {
+			for _, l := range layersNamed(ring, "ring-") {
 				var k int
 				fmt.Sscanf(l.Name, "ring-%d", &k)
 				tones[k] = crFillOf(t, l)
@@ -624,8 +601,8 @@ func TestConcentricRingsInkMeasuredPerTint(t *testing.T) {
 			// The navy highlight takes light ink, its tinted neighbours dark:
 			// the choice is per fill, not one colour for the drawing.
 			if name == "navy accent" {
-				dot := crLayersNamed(ring, fmt.Sprintf("dot-%d", hl))[0]
-				other := crLayersNamed(ring, "dot-5")[0]
+				dot := layersNamed(ring, fmt.Sprintf("dot-%d", hl))[0]
+				other := layersNamed(ring, "dot-5")[0]
 				if string(dot.Shape.Fill) != `"lt1"` || string(other.Shape.Fill) == `"lt1"` {
 					t.Errorf("hl=%d: dot on the accent %s, dot on the outer tint %s", hl, dot.Shape.Fill, other.Shape.Fill)
 				}
@@ -640,7 +617,7 @@ func TestConcentricRingsInkMeasuredPerTint(t *testing.T) {
 func TestConcentricRings_NarrowCell(t *testing.T) {
 	p := &concentricRings{}
 	for _, area := range []struct{ w, h float64 }{{336, 286}, {440, 352}, {330, 140}} {
-		ctx := panelAuditCtx(area.w, area.h)
+		ctx := areaCtx(area.w, area.h)
 		for m := crMinLayers; m <= crMaxLayers; m++ {
 			v := crValues(m)
 			for i := range v.Layers {
@@ -667,12 +644,12 @@ func TestConcentricRings_PostExpandWarnings(t *testing.T) {
 	p := &concentricRings{}
 	for _, area := range panelAuditAreas {
 		for m := crMinLayers; m <= crMaxLayers; m++ {
-			if got := p.PostExpandWarnings(panelAuditCtx(area.w, area.h), crValues(m), nil); len(got) != 0 {
+			if got := p.PostExpandWarnings(areaCtx(area.w, area.h), crValues(m), nil); len(got) != 0 {
 				t.Errorf("%s m=%d: short copy should not warn: %v", area.name, m, got)
 			}
 		}
 	}
-	ctx := panelAuditCtx(687, 294)
+	ctx := areaCtx(687, 294)
 	v := crValues(5)
 	v.Layers[3].Description = auditText(crDescMax) + " and then some more words to run on"
 	got := p.PostExpandWarnings(ctx, v, nil)
@@ -680,7 +657,7 @@ func TestConcentricRings_PostExpandWarnings(t *testing.T) {
 		t.Errorf("want one BODY_TOO_LONG for layers[3].description, got %v", got)
 	}
 	// A label that cannot fit names the label.
-	narrow := panelAuditCtx(300, 130)
+	narrow := areaCtx(300, 130)
 	v = crValues(5)
 	for i := range v.Layers {
 		v.Layers[i].Description = ""
@@ -709,7 +686,7 @@ func TestConcentricRings_CopyBudgets(t *testing.T) {
 			if err := p.Validate(v, nil, nil); err != nil {
 				t.Fatalf("m=%d: %v", m, err)
 			}
-			ctx := panelAuditCtx(area.w, area.h)
+			ctx := areaCtx(area.w, area.h)
 			if got := p.PostExpandWarnings(ctx, v, nil); len(got) != 0 {
 				t.Errorf("%s m=%d: a %d-character description at the documented budget warns: %v", area.name, m, descLen, got)
 			}
@@ -722,10 +699,7 @@ func TestConcentricRings_CopyBudgets(t *testing.T) {
 
 func TestConcentricRings_Golden(t *testing.T) {
 	p := &concentricRings{}
-	grid, err := p.Expand(ExpandContext{}, p.ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, p.ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "concentric-rings", "default.golden.json"))
 }
 

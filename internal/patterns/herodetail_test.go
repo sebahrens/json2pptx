@@ -43,27 +43,6 @@ func TestHeroDetail(t *testing.T) {
 		}
 	})
 
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
-		}
-	})
-
 	t.Run("validate_happy_path", func(t *testing.T) {
 		v := &HeroDetailValues{
 			Hero: HeroDetailHero{Value: "$2.4B", Label: "TAM by FY27"},
@@ -215,10 +194,7 @@ func TestHeroDetail(t *testing.T) {
 				{Title: "Outlook", Body: "Strong tailwinds"},
 			},
 		}
-		grid, err := p.Expand(ExpandContext{}, v, &HeroDetailOverrides{Style: "cards"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, &HeroDetailOverrides{Style: "cards"})
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -260,10 +236,7 @@ func TestHeroDetail(t *testing.T) {
 			},
 		}
 		ovr := &HeroDetailOverrides{Style: "minimal"}
-		grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		// Minimal style has no fill (no white box on a tinted slide) and
 		// an accent bar (go-slide-creator-19pp9).
 		fillStr := string(grid.Rows[1].Cells[0].Shape.Fill)
@@ -283,10 +256,7 @@ func TestHeroDetail(t *testing.T) {
 				{Title: "Margin", Body: "Healthy"},
 			},
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		// First detail cell should have an icon
 		if grid.Rows[1].Cells[0].Shape.Icon == nil {
 			t.Error("first detail cell should have icon")
@@ -311,10 +281,7 @@ func TestHeroDetail(t *testing.T) {
 				{Title: "A"}, {Title: "B"},
 			},
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		heroText := string(grid.Rows[0].Cells[0].Shape.Text)
 		if !strings.Contains(heroText, "McKinsey") {
 			t.Errorf("hero text should contain context: %s", heroText)
@@ -327,10 +294,7 @@ func TestHeroDetail(t *testing.T) {
 			Details: []HeroDetailItem{{Title: "A"}, {Title: "B"}},
 		}
 		ovr := &HeroDetailOverrides{Accent: "accent3"}
-		grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		heroText := string(grid.Rows[0].Cells[0].Shape.Text)
 		if !strings.Contains(heroText, "accent3") {
 			t.Errorf("hero text should use accent3: %s", heroText)
@@ -342,10 +306,7 @@ func TestHeroDetail(t *testing.T) {
 			Hero:    HeroDetailHero{Value: "$1B", Label: "Revenue"},
 			Details: []HeroDetailItem{{Title: "A"}, {Title: "B"}},
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		// Content-sized rows (go-slide-creator-3i7c): both rows carry a
 		// max_height in points and the block is centred.
 		if grid.Rows[0].Height != 0 || grid.Rows[0].MaxHeight <= 0 {
@@ -368,10 +329,7 @@ func TestHeroDetail(t *testing.T) {
 				{Title: "Outlook", Body: "Projected to reach $5.1B by FY30"},
 			},
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {

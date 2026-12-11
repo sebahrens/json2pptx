@@ -46,10 +46,7 @@ func TestBeforeAfter_ExpandBasic(t *testing.T) {
 		After:  BeforeAfterColumn{Header: "After", Items: []string{"Fast", "Automated"}},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, &BeforeAfterOverrides{Style: "panels"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, &BeforeAfterOverrides{Style: "panels"})
 	if len(grid.Rows) != 2 {
 		t.Errorf("expected 2 rows (header + body), got %d", len(grid.Rows))
 	}
@@ -65,11 +62,8 @@ func TestBeforeAfterFullPanelsHugContent(t *testing.T) {
 		Before: BeforeAfterColumn{Header: "Today", Items: []string{"Manual", "Slow"}},
 		After:  BeforeAfterColumn{Header: "Target", Items: []string{"Automated", "Fast"}},
 	}
-	grid, err := pat.Expand(fullThemeCtx(), vals, &BeforeAfterOverrides{Style: "panels"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, zoneH := sizingAreaPt(fullThemeCtx())
+	grid := mustExpand(t, pat, themeCtx(), vals, &BeforeAfterOverrides{Style: "panels"})
+	_, zoneH := sizingAreaPt(themeCtx())
 	// Content-sized (go-slide-creator-wntyw): two bullets per side must not
 	// be stretched into tall panels.
 	if got := grid.Rows[0].MaxHeight + grid.Rows[1].MaxHeight + grid.Gap; got > zoneH*0.45 {
@@ -95,7 +89,7 @@ func TestBeforeAfterFullPanelsHaveHalfCentimeterTextMargins(t *testing.T) {
 		Before: BeforeAfterColumn{Header: "Today", Items: []string{"Manual handoffs"}},
 		After:  BeforeAfterColumn{Header: "Target", Items: []string{"Automated routing"}},
 	}
-	grid, err := (&beforeAfter{}).Expand(fullThemeCtx(), vals, &BeforeAfterOverrides{Style: "panels"}, nil)
+	grid, err := (&beforeAfter{}).Expand(themeCtx(), vals, &BeforeAfterOverrides{Style: "panels"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,7 +122,7 @@ func TestBeforeAfterPanelsAreNeutralForEveryAccent(t *testing.T) {
 		"hex":       {TextOverrides: TextOverrides{Accent: "#2E5090"}, Style: "panels"},
 		"alternate": {TextOverrides: TextOverrides{CellAccentMode: "alternate"}, Style: "panels"},
 	} {
-		grid, err := (&beforeAfter{}).Expand(fullThemeCtx(), vals, ovr, nil)
+		grid, err := (&beforeAfter{}).Expand(themeCtx(), vals, ovr, nil)
 		if err != nil {
 			t.Fatal(err)
 		}

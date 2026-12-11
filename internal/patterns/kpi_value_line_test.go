@@ -25,7 +25,7 @@ func TestKPIValueWithoutRoomPinsItsRow(t *testing.T) {
 	// The semantic compiler authors these sizes on a kpi_snapshot slide.
 	ovr := &KPIOverrides{BigSize: 44, SmallSize: 16}
 	for _, area := range writtenFitAreas {
-		ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(area.w * 12700), Height: int64(area.h * 12700)}}
+		ctx := areaCtx(area.w, area.h)
 		ctx.Theme.BodyFont = area.font
 		grid, err := pat.Expand(ctx, &long, ovr, nil)
 		if err != nil {
@@ -89,7 +89,7 @@ func TestKPIValueTooLongNamesItsBudget(t *testing.T) {
 // and the finding quotes the same count.
 func TestKPIValueLineBudgetAgreesWithTheFinding(t *testing.T) {
 	for _, area := range writtenFitAreas {
-		ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(area.w * 12700), Height: int64(area.h * 12700)}}
+		ctx := areaCtx(area.w, area.h)
 		ctx.Theme.BodyFont = area.font
 		for n := 2; n <= 6; n++ {
 			budget := KPIValueLineBudget(ctx, n)
@@ -125,10 +125,7 @@ func TestKPILongValuesKeepTheValueAboveItsCaption(t *testing.T) {
 		pat, _ := Default().Get("kpi-6up")
 		ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 797 * 12700, Height: 349 * 12700}}
 		ctx.Theme.BodyFont = "Calibri"
-		grid, err := pat.Expand(ctx, &cells, &KPIOverrides{BigSize: 44, SmallSize: 16}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, pat, ctx, &cells, &KPIOverrides{BigSize: 44, SmallSize: 16})
 		var text kpiTextObj
 		if err := json.Unmarshal(grid.Rows[0].Cells[0].Shape.Text, &text); err != nil {
 			t.Fatal(err)

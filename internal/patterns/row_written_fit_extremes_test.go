@@ -45,7 +45,7 @@ func TestExtremePayloadsWriteAboveFloorOrWarn(t *testing.T) {
 		}
 		for _, a := range areas {
 			t.Run(tc.name+"/"+a.name, func(t *testing.T) {
-				ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+				ctx := areaCtx(a.w, a.h)
 				warned := ""
 				if w, ok := p.(PostExpandWarner); ok {
 					for _, msg := range w.PostExpandWarnings(ctx, values, nil) {
@@ -54,10 +54,7 @@ func TestExtremePayloadsWriteAboveFloorOrWarn(t *testing.T) {
 						}
 					}
 				}
-				grid, err := p.Expand(ctx, values, nil, nil)
-				if err != nil {
-					t.Fatal(err)
-				}
+				grid := mustExpand(t, p, ctx, values, nil)
 				ApplyGridDefaults(grid)
 				bounds := pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height}
 				shrunk := writtenBelowFloor(t, grid, bounds)

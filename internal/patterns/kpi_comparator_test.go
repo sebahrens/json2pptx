@@ -24,10 +24,7 @@ func TestKPIComparatorRendered(t *testing.T) {
 	if err := p.Validate(&cells, nil, nil); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	grid, err := p.Expand(ExpandContext{}, &cells, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &cells, nil)
 	type para struct {
 		Content string  `json:"content"`
 		Size    float64 `json:"size"`

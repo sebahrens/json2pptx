@@ -23,27 +23,6 @@ func TestTimelineHorizontal(t *testing.T) {
 		}
 	})
 
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
-		}
-	})
-
 	tests := []struct {
 		name      string
 		values    TimelineHorizontalValues
@@ -180,18 +159,7 @@ func TestTimelineHorizontal(t *testing.T) {
 				ovr = tc.overrides
 			}
 			err := p.Validate(&tc.values, ovr, tc.cellOvr)
-			if tc.wantNoErr {
-				if err != nil {
-					t.Errorf("unexpected error: %v", err)
-				}
-			} else {
-				if err == nil {
-					t.Fatal("expected error, got nil")
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q does not contain %q", err.Error(), tc.wantErr)
-				}
-			}
+			assertValidateResult(t, err, tc.wantNoErr, tc.wantErr)
 		})
 	}
 
@@ -202,10 +170,7 @@ func TestTimelineHorizontal(t *testing.T) {
 			{Label: "Phase 2", Date: "Q2 2025", Body: "Development"},
 			{Label: "Phase 3", Date: "Q3 2025", Body: "Launch"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -265,10 +230,7 @@ func TestTimelineHorizontal(t *testing.T) {
 			{Label: "S1"}, {Label: "S2"}, {Label: "S3"}, {Label: "S4"},
 			{Label: "S5"}, {Label: "S6"}, {Label: "S7"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		if len(grid.Rows) != 2 {
 			t.Fatalf("labels-only stops: expected 2 rows (axis, labels), got %d", len(grid.Rows))
 		}
@@ -291,10 +253,7 @@ func TestTimelineHorizontal(t *testing.T) {
 			{Label: "Phase 3"},
 		}
 		ovr := &TimelineHorizontalOverrides{Accent: "accent4"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		// No dates: row 0 is the axis of dots.
 		for i, cell := range grid.Rows[0].Cells {
 			var fill string
@@ -343,10 +302,7 @@ func TestTimelineHorizontal(t *testing.T) {
 			{Label: "Middle"},
 			{Label: "End"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		// Check that text only contains 1 paragraph (label only, no date/body)
 		if len(grid.Rows) != 2 {
 			t.Fatalf("no dates: expected axis + label rows, got %d", len(grid.Rows))
@@ -375,10 +331,7 @@ func TestTimelineHorizontal(t *testing.T) {
 			{Label: "Scale", Date: "30 Sep"},
 		}
 		ovr := &TimelineHorizontalOverrides{Style: "chevron", Accent: "accent2"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		// Should have 2 rows: chevrons + dates
 		if len(grid.Rows) != 2 {
 			t.Fatalf("expected 2 rows, got %d", len(grid.Rows))
@@ -445,10 +398,7 @@ func TestTimelineHorizontal(t *testing.T) {
 			{Label: "End", Date: "Dec"},
 		}
 		ovr := &TimelineHorizontalOverrides{Style: "chevron"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		// Middle cell (index 1) should be plain accent (no modifiers)
 		var midFill string
 		if err := json.Unmarshal(grid.Rows[0].Cells[1].Shape.Fill, &midFill); err != nil {
@@ -467,10 +417,7 @@ func TestTimelineHorizontal(t *testing.T) {
 			{Label: "Build", Date: "Jun 01", EndDate: "Jul 15"},
 		}
 		ovr := &TimelineHorizontalOverrides{Style: "gantt"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		// Two axis rows (unit labels, rule) head one row per stop.
 		if len(grid.Rows) != 5 {
 			t.Fatalf("expected 5 rows, got %d", len(grid.Rows))
@@ -542,10 +489,7 @@ func TestTimelineHorizontal(t *testing.T) {
 			{Label: "Phase 2", Date: "Q2 2025", Body: "Development"},
 			{Label: "Phase 3", Date: "Q3 2025", Body: "Launch"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {

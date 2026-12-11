@@ -20,10 +20,7 @@ func TestArchStack_ExpandBasic(t *testing.T) {
 		SideRails: []string{"Security"},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, nil)
 	if len(grid.Rows) != 3 {
 		t.Errorf("expected 3 rows, got %d", len(grid.Rows))
 	}
@@ -47,10 +44,7 @@ func TestArchStack_ExpandNoRails(t *testing.T) {
 		},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, nil)
 	if len(grid.Rows) != 3 {
 		t.Errorf("expected 3 rows, got %d", len(grid.Rows))
 	}
@@ -92,10 +86,7 @@ func TestArchStack_RailsAreThinRotatedBands(t *testing.T) {
 		},
 		SideRails: []string{"Security", "Monitoring"},
 	}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil {

@@ -48,10 +48,7 @@ func TestKPISubRendered(t *testing.T) {
 		{Big: "127%", Small: "NRR", Sub: "+3%"},
 		{Big: "2.1%", Small: "Churn"}, // no sub
 	}
-	grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 	type para struct {
 		Content string `json:"content"`
@@ -141,10 +138,7 @@ func TestKPIRowHeightInvariant(t *testing.T) {
 		} {
 			t.Run(name+"/"+c.label, func(t *testing.T) {
 				vals := c.vals
-				grid, err := p.Expand(ctx, &vals, nil, nil)
-				if err != nil {
-					t.Fatalf("Expand: %v", err)
-				}
+				grid := mustExpand(t, p, ctx, &vals, nil)
 				got := grid.Rows[0].MaxHeight
 				if got > contentH+0.5 {
 					t.Errorf("row max_height %.1fpt exceeds the %.1fpt content box", got, contentH)

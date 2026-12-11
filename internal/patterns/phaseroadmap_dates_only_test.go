@@ -16,10 +16,7 @@ func TestPhaseRoadmap_DatesOnlyPanelsAreContentSized(t *testing.T) {
 	ctx := ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
 	panelRow := func(vals *PhaseRoadmapValues) jsonschema.GridRowInput {
 		t.Helper()
-		grid, err := p.Expand(ctx, vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ctx, vals, nil)
 		row := grid.Rows[1] // band, panels (no milestones in these fixtures)
 		if row.MinHeight <= 0 || row.MinHeight != row.MaxHeight {
 			t.Fatalf("panel row must be pinned to one height, got min=%v max=%v", row.MinHeight, row.MaxHeight)

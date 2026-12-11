@@ -7,22 +7,6 @@ import (
 	"testing"
 )
 
-func TestDriverTree_Registration(t *testing.T) {
-	p, ok := Default().Get("driver-tree")
-	if !ok {
-		t.Fatal("expected driver-tree to be registered in default registry")
-	}
-	if p.Name() != "driver-tree" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "driver-tree")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validDriverTreeValues(branches, leavesPerBranch int) *DriverTreeValues {
 	v := &DriverTreeValues{
 		Root: DriverTreeNode{Label: "Net Benefits", Unit: "($m USD)"},
@@ -136,10 +120,7 @@ var driverTreeSlabs = &DriverTreeOverrides{Style: "slabs"}
 func TestDriverTree_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(3, 2)
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, driverTreeSlabs)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -156,10 +137,7 @@ func TestDriverTree_Expand_DefaultLayout(t *testing.T) {
 func TestDriverTree_Expand_RootSpansAllRows(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 3) // 6 total leaves
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	// Root cell lives at the very first slot of row 0 with rowspan = totalLeaves.
 	rootCell := grid.Rows[0].Cells[0]
 	if rootCell == nil {
@@ -173,10 +151,7 @@ func TestDriverTree_Expand_RootSpansAllRows(t *testing.T) {
 func TestDriverTree_Expand_BranchSpansLeaves(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 3)
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	// Row 0 cells: [root(rs=6), branch1(rs=3), leaf, …]
 	if len(grid.Rows[0].Cells) < 3 {
 		t.Fatalf("row 0 expected at least 3 cells, got %d", len(grid.Rows[0].Cells))
@@ -203,10 +178,7 @@ func TestDriverTree_Expand_AnnotationColumnPresent(t *testing.T) {
 	v := validDriverTreeValues(2, 2)
 	v.Branches[0].Annotation = "Primary value driver"
 	v.Branches[1].Annotation = "Secondary value driver"
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	// Row 0 holds root + branch1 + leaf + annot1 (4 cells).
 	if got := len(grid.Rows[0].Cells); got != 4 {
 		t.Errorf("row 0: expected 4 cells (root+branch+leaf+annot), got %d", got)
@@ -227,10 +199,7 @@ func TestDriverTree_Expand_AnnotationColumnPresent(t *testing.T) {
 func TestDriverTree_Expand_AnnotationColumnAbsent(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	// Row 0: root + branch1 + leaf (3 cells, no annotation column).
 	if got := len(grid.Rows[0].Cells); got != 3 {
 		t.Errorf("row 0: expected 3 cells, got %d", got)
@@ -244,10 +213,7 @@ func TestDriverTree_Expand_AnnotationColumnAbsent(t *testing.T) {
 func TestDriverTree_Expand_ConnectorPresent(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	for i, row := range grid.Rows {
 		if row.Connector == nil {
 			t.Errorf("row %d: expected connector spec for visible tree lines", i)
@@ -258,10 +224,7 @@ func TestDriverTree_Expand_ConnectorPresent(t *testing.T) {
 func TestDriverTree_Expand_RootFillIsAccent(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	root := grid.Rows[0].Cells[0]
 	if root.Shape == nil {
 		t.Fatal("expected root cell to have shape")
@@ -275,10 +238,7 @@ func TestDriverTree_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
 	ovr := &DriverTreeOverrides{TextOverrides: TextOverrides{Accent: "accent4"}, Style: "slabs"}
-	grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 	root := grid.Rows[0].Cells[0]
 	if !strings.Contains(string(root.Shape.Fill), "accent4") {
 		t.Errorf("expected root fill to honour accent override, got %q", string(root.Shape.Fill))
@@ -321,37 +281,14 @@ func TestDriverTree_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want medium", tax.DensityClass)
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected non-empty NarrativeRole")
-	}
 }
 
 func TestDriverTree_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "driver-tree", []recommendCase{
 		{"value driver tree", "value driver tree showing benefit decomposition", &ContentHints{ItemCount: 3}},
 		{"cost driver tree", "cost driver tree across 3 categories", &ContentHints{ItemCount: 3}},
 		{"metric decomposition", "decompose net benefits into revenue and cost drivers", &ContentHints{ItemCount: 2}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "driver-tree" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected driver-tree in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 // go-slide-creator-xj2sl: by default every node is sized to its label — the
@@ -361,11 +298,8 @@ func TestDriverTree_NodesAreLabelSized(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(3, 2)
 	v.Branches[1].Annotation = "Note on the second branch"
-	ctx := fullThemeCtx()
-	grid, err := p.Expand(ctx, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	ctx := themeCtx()
+	grid := mustExpand(t, p, ctx, v, nil)
 	// 6 leaf rows and a blank row between the three branches' groups.
 	if got := len(grid.Rows); got != 8 {
 		t.Fatalf("rows = %d, want 6 leaf rows + 2 group spacers", got)
@@ -438,13 +372,10 @@ func TestDriverTree_NodesAreLabelSized(t *testing.T) {
 // long labels keep the column widths of the slabs layout.
 func TestDriverTree_ColumnsFollowLabels(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	cols := func(v *DriverTreeValues) ([]float64, float64) {
 		t.Helper()
-		grid, err := p.Expand(ctx, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ctx, v, nil)
 		var c []float64
 		if err := json.Unmarshal(grid.Columns, &c); err != nil {
 			t.Fatal(err)

@@ -10,7 +10,7 @@ import (
 )
 
 func TestOpenCardAdviceAndAutoShapeUseWrittenFit(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{Width: 800 * 12700, Height: 180 * 12700}
 	vals := &CardGridValues{Cells: make([]CardGridCell, 4)}
 	for i := range vals.Cells {
@@ -19,10 +19,7 @@ func TestOpenCardAdviceAndAutoShapeUseWrittenFit(t *testing.T) {
 	pat := &cardGrid{}
 	for _, columns := range []int{0, 4} {
 		vals.Columns = columns
-		grid, err := pat.Expand(ctx, vals, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, pat, ctx, vals, nil)
 		var gotColumns int
 		if err := json.Unmarshal(grid.Columns, &gotColumns); err != nil {
 			t.Fatal(err)
@@ -49,10 +46,7 @@ func TestOpenCardAdviceAndAutoShapeUseWrittenFit(t *testing.T) {
 	}
 	// Authored dimensions stand even when a different arrangement fits better.
 	vals.Columns = 2
-	grid, err := pat.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, pat, ctx, vals, nil)
 	if string(grid.Columns) != "2" {
 		t.Fatalf("explicit columns changed: %s", grid.Columns)
 	}
@@ -67,10 +61,7 @@ func TestOpenCardAdviceAndAutoShapeUseWrittenFit(t *testing.T) {
 func TestPairedQuotesUseTwoCompleteEditableColumns(t *testing.T) {
 	for _, style := range quoteClusterStyles {
 		pat := &quoteCluster{}
-		grid, err := pat.Expand(fullThemeCtx(), validQuoteClusterValues(2), &QuoteClusterOverrides{Style: style}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, pat, themeCtx(), validQuoteClusterValues(2), &QuoteClusterOverrides{Style: style})
 		if string(grid.Columns) != "2" {
 			t.Fatalf("%s pair: columns=%s", style, grid.Columns)
 		}
@@ -90,7 +81,7 @@ func TestCardGridFitAcrossAspectFontsAndDecoration(t *testing.T) {
 	for _, font := range []string{"Liberation Sans", "Segoe UI"} {
 		for _, style := range []string{"open", "filled"} {
 			t.Run(font+"/"+style, func(t *testing.T) {
-				ctx := fullThemeCtx()
+				ctx := themeCtx()
 				ctx.Theme.BodyFont = font
 				ctx.LayoutBounds = LayoutBounds{Width: 200 * 12700, Height: 800 * 12700}
 				vals := &CardGridValues{Cells: make([]CardGridCell, 4)}
@@ -99,10 +90,7 @@ func TestCardGridFitAcrossAspectFontsAndDecoration(t *testing.T) {
 				}
 				pat := &cardGrid{}
 				ovr := &CardGridOverrides{Style: style}
-				grid, err := pat.Expand(ctx, vals, ovr, nil)
-				if err != nil {
-					t.Fatal(err)
-				}
+				grid := mustExpand(t, pat, ctx, vals, ovr)
 				if (style == "open" && string(grid.Columns) != "1") || cardGridHeight(grid) > 800 {
 					t.Fatalf("tall narrow grid: columns=%s height=%.1f", grid.Columns, cardGridHeight(grid))
 				}

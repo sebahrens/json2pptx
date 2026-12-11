@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -121,27 +120,6 @@ func TestKpi3up(t *testing.T) {
 		}
 		if p.Version() != 2 {
 			t.Errorf("Version() = %d, want 2", p.Version())
-		}
-	})
-
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
 		}
 	})
 
@@ -311,18 +289,7 @@ func TestKpi3up(t *testing.T) {
 				ovr = tc.overrides
 			}
 			err := p.Validate(&tc.values, ovr, tc.cellOvr)
-			if tc.wantNoErr {
-				if err != nil {
-					t.Errorf("unexpected error: %v", err)
-				}
-			} else {
-				if err == nil {
-					t.Fatal("expected error, got nil")
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q does not contain %q", err.Error(), tc.wantErr)
-				}
-			}
+			assertValidateResult(t, err, tc.wantNoErr, tc.wantErr)
 		})
 	}
 
@@ -335,10 +302,7 @@ func TestKpi3up(t *testing.T) {
 		}
 		// The accent fill is the tiles style; plain cells are an open strip by
 		// default (TestKPIOpenStripIsDefaultForPlainCells).
-		grid, err := p.Expand(ExpandContext{}, &vals, &Kpi3upOverrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &Kpi3upOverrides{Style: "tiles"})
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -370,10 +334,7 @@ func TestKpi3up(t *testing.T) {
 			{Big: "12d", Small: "Sales cycle"},
 		}
 		ovr := &Kpi3upOverrides{Accent: "accent3", Style: "tiles"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		for i, cell := range grid.Rows[0].Cells {
 			var fill string
 			if err := json.Unmarshal(cell.Shape.Fill, &fill); err != nil {
@@ -474,10 +435,7 @@ func TestKpi3up(t *testing.T) {
 			{Big: "127%", Small: "NRR"},
 			{Big: "12d", Small: "Sales cycle"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {

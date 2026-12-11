@@ -14,10 +14,7 @@ func TestProcessFlowTwoRows(t *testing.T) {
 	// rowLabels reads each grid row's labels left to right ("" for a spacer).
 	rowLabels := func(t *testing.T, steps []ProcessFlowStep, ovr any) ([]string, [][4]int) {
 		t.Helper()
-		grid, err := p.Expand(testThemeCtx(), &ProcessFlowValues{Steps: steps}, ovr, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, testThemeCtx(), &ProcessFlowValues{Steps: steps}, ovr)
 		var rows []string
 		for _, row := range grid.Rows {
 			var cells []string
@@ -57,10 +54,7 @@ func TestProcessFlowTwoRows(t *testing.T) {
 		if strings.Join(rows, " / ") != strings.Join(want, " / ") || len(links) != 0 {
 			t.Errorf("rows = %q links = %v, want %q and no links", rows, links, want)
 		}
-		grid, err := p.Expand(processFlowChevronCtx(), &ProcessFlowValues{Steps: pfSteps(8)}, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, processFlowChevronCtx(), &ProcessFlowValues{Steps: pfSteps(8)}, nil)
 		if grid.Rows[0].Cells[0].Shape.Geometry != "homePlate" {
 			t.Errorf("the flow opens with %q, want a pentagon", grid.Rows[0].Cells[0].Shape.Geometry)
 		}
@@ -211,7 +205,7 @@ func TestProcessFlowTwoRows(t *testing.T) {
 			steps[i].Label = strings.TrimSpace(strings.Repeat("word ", 16))
 		}
 		for _, area := range writtenFitAreas {
-			ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(area.w * 12700), Height: int64(area.h * 12700)}}
+			ctx := areaCtx(area.w, area.h)
 			ctx.Theme.BodyFont = area.font
 			if w := p.PostExpandWarnings(ctx, &ProcessFlowValues{Steps: steps}, nil); len(w) != 0 {
 				t.Errorf("%s: eight 79-character steps were reported: %v", area.name, w)

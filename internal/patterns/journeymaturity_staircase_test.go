@@ -86,10 +86,7 @@ func TestJourneyMaturityColumnsAscend(t *testing.T) {
 // Without a current stage there is no marker row.
 func TestJourneyMaturityColumnsWithoutMarker(t *testing.T) {
 	p, _ := Default().Get("journey-maturity-model")
-	grid, err := p.Expand(testThemeCtx(), validJourneyMaturityValues(4), journeyColumns, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), validJourneyMaturityValues(4), journeyColumns)
 	if len(grid.Rows) != 2 {
 		t.Errorf("%d rows, want headers and descriptions only", len(grid.Rows))
 	}

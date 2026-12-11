@@ -40,7 +40,7 @@ func TestCycleFigureEightMeasuredBudgets(t *testing.T) {
 			}
 			for _, body := range cycleRingBodies {
 				t.Run(fmt.Sprintf("%d/%d/%s", n, k, body.name), func(t *testing.T) {
-					ctx := cycleRingCtx(body.w, body.h)
+					ctx := areaCtx(body.w, body.h)
 					v := budgetCFE(n, k, cfeLabelMax, wantDesc[busiest])
 					if l, d := runeLen(v.Phases[0].Label), runeLen(v.Phases[0].Description); l != cfeLabelMax || d != wantDesc[busiest] {
 						t.Fatalf("probe copy is %d / %d characters, want %d / %d", l, d, cfeLabelMax, wantDesc[busiest])
@@ -74,7 +74,7 @@ func TestCycleFigureEightMeasuredBudgets(t *testing.T) {
 func TestCycleFigureEightLobesKeepTheirSizeAtBudget(t *testing.T) {
 	for _, body := range cycleRingBodies {
 		for n := 4; n <= 6; n++ {
-			ctx := cycleRingCtx(body.w, body.h)
+			ctx := areaCtx(body.w, body.h)
 			empty, err := cfeMeasure(ctx, budgetCFE(n, 0, 4, 0), &CycleFigureEightOverrides{})
 			if err != nil {
 				t.Fatal(err)
@@ -108,7 +108,7 @@ func TestCycleFigureEightWarningsNameTheBindingContent(t *testing.T) {
 		}
 	}
 	for _, tc := range []struct{ n, k int }{{4, 0}, {5, 0}, {5, 2}, {6, 0}} {
-		if w := p.PostExpandWarnings(cycleRingCtx(687, 294), budgetCFE(tc.n, tc.k, cfeLabelMax, cfeDescMax), nil); len(w) != 0 {
+		if w := p.PostExpandWarnings(areaCtx(687, 294), budgetCFE(tc.n, tc.k, cfeLabelMax, cfeDescMax), nil); len(w) != 0 {
 			t.Errorf("n=%d k=%d at the schema maxima on the smallest body warned: %v", tc.n, tc.k, w)
 		}
 	}

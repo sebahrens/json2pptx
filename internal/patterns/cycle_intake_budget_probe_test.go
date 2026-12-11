@@ -22,7 +22,7 @@ func TestCycleIntakeBudgetProbe(t *testing.T) {
 			ok := true
 			for _, body := range cycleRingBodies {
 				for _, style := range cycleIntakeStyles {
-					if clean, _ := cycleIntakeClean(cycleRingCtx(body.w, body.h), mk(n), &CycleIntakeOverrides{LoopStyle: style}); !clean {
+					if clean, _ := cycleIntakeClean(areaCtx(body.w, body.h), mk(n), &CycleIntakeOverrides{LoopStyle: style}); !clean {
 						ok = false
 					}
 				}

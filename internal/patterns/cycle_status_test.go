@@ -61,7 +61,7 @@ func TestFigureEightRightLoopPlanned(t *testing.T) {
 			v.Phases[i].Status = "planned"
 		}
 	}
-	grid := cfeExpand(t, kpiTestCtx(), v, nil)
+	grid := mustExpandTyped(t, &cycleFigureEight{}, kpiTestCtx(), v, nil)
 	lobes := cfeLobes(t, grid)
 	planned := 0
 	for li, lobe := range lobes {

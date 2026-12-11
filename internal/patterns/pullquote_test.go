@@ -23,27 +23,6 @@ func TestPullQuote(t *testing.T) {
 		}
 	})
 
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
-		}
-	})
-
 	t.Run("validate_happy_path", func(t *testing.T) {
 		v := &PullQuoteValues{Quote: "The future is already here.", Attribution: "William Gibson"}
 		if err := p.Validate(v, nil, nil); err != nil {
@@ -109,10 +88,7 @@ func TestPullQuote(t *testing.T) {
 			Attribution: "Alan Kay",
 			Role:        "Computer Scientist",
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -170,10 +146,7 @@ func TestPullQuote(t *testing.T) {
 			Attribution: "Author",
 			AccentSide:  "none",
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if len(grid.Rows[0].Cells) != 1 {
 			t.Fatalf("accent_side=none must draw no rule column, got %d cells", len(grid.Rows[0].Cells))
 		}
@@ -185,10 +158,7 @@ func TestPullQuote(t *testing.T) {
 	t.Run("expand_accent_override", func(t *testing.T) {
 		v := &PullQuoteValues{Quote: "Test.", Attribution: "Author"}
 		ovr := &PullQuoteOverrides{Accent: "accent4"}
-		grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		rule := grid.Rows[0].Cells[0]
 		if rule.Shape == nil {
 			t.Fatal("expected an accent rule column")
@@ -204,10 +174,7 @@ func TestPullQuote(t *testing.T) {
 			Attribution: "Alan Kay",
 			Role:        "Computer Scientist",
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {

@@ -6,22 +6,6 @@ import (
 	"testing"
 )
 
-func TestProcessGrid2Row_Registration(t *testing.T) {
-	p, ok := Default().Get("process-grid-2row")
-	if !ok {
-		t.Fatal("expected process-grid-2row to be registered in default registry")
-	}
-	if p.Name() != "process-grid-2row" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "process-grid-2row")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validProcessGrid2RowValues(n int) *ProcessGrid2RowValues {
 	row1 := []string{"DESIGN", "EDIT", "ASSETS", "UX / UI", "QA", "RELEASE"}
 	row2 := []string{"PROTOTYPE", "DEVELOP", "USER TESTING", "RELEASE", "MONITOR", "ITERATE"}
@@ -126,10 +110,7 @@ func TestProcessGrid2Row_Validate_CellOverrideOutOfRange(t *testing.T) {
 func TestProcessGrid2Row_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("process-grid-2row")
 	v := validProcessGrid2RowValues(4)
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -151,7 +132,7 @@ func TestProcessGrid2Row_Expand_LanesDefault(t *testing.T) {
 	for _, n := range []int{3, 4, 5, 6} {
 		v := validProcessGrid2RowValues(n)
 		for _, ovr := range []any{nil, &ProcessGrid2RowOverrides{Style: "lanes"}} {
-			grid, err := p.Expand(fullThemeCtx(), v, ovr, nil)
+			grid, err := p.Expand(themeCtx(), v, ovr, nil)
 			if err != nil {
 				t.Fatalf("n=%d: Expand failed: %v", n, err)
 			}
@@ -213,10 +194,7 @@ func TestProcessGrid2Row_Expand_LanesDefault(t *testing.T) {
 	// An authored row2_color is a second family at the first lane's depths.
 	v := validProcessGrid2RowValues(4)
 	v.Row2Color = "accent5"
-	grid, err := p.Expand(fullThemeCtx(), v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, themeCtx(), v, nil)
 	for i, c := range grid.Rows[1].Cells {
 		if !strings.Contains(string(c.Shape.Fill), "accent5") {
 			t.Errorf("row2_color lane cell %d: fill %s", i, c.Shape.Fill)
@@ -237,7 +215,7 @@ func TestProcessGrid2Row_Lanes_HeadersAndOutcomes(t *testing.T) {
 	v.ColumnHeaders = []string{"Segment", "Prospect", "Meet", "Retain"}
 	v.Outcomes = []string{"+5% wallet", "+5% win", "+15% coverage", "-3% attrition"}
 	cellOverrides := map[int]any{0: &CellOverride{AccentBar: true}}
-	grid, err := p.Expand(fullThemeCtx(), v, nil, cellOverrides)
+	grid, err := p.Expand(themeCtx(), v, nil, cellOverrides)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -273,10 +251,7 @@ func TestProcessGrid2Row_Lanes_HeadersAndOutcomes(t *testing.T) {
 func TestProcessGrid2Row_Expand_TintedStyle(t *testing.T) {
 	p, _ := Default().Get("process-grid-2row")
 	v := validProcessGrid2RowValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, &ProcessGrid2RowOverrides{Style: "tinted"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &ProcessGrid2RowOverrides{Style: "tinted"})
 	for r := 0; r < 2; r++ {
 		for i := 1; i < len(grid.Rows[r].Cells); i++ {
 			cell := grid.Rows[r].Cells[i]
@@ -299,10 +274,7 @@ func TestProcessGrid2Row_Expand_TintedStyle(t *testing.T) {
 func TestProcessGrid2Row_Expand_DefaultColorsAreAccent1Accent3(t *testing.T) {
 	p, _ := Default().Get("process-grid-2row")
 	v := validProcessGrid2RowValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, &ProcessGrid2RowOverrides{Style: "solid"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &ProcessGrid2RowOverrides{Style: "solid"})
 	// Row label cells (col 0 of each row) should be dk2 (never dk1 black).
 	for i, row := range grid.Rows {
 		labelCell := row.Cells[0]
@@ -342,10 +314,7 @@ func TestProcessGrid2Row_Expand_CustomColors(t *testing.T) {
 	v := validProcessGrid2RowValues(4)
 	v.Row1Color = "accent2"
 	v.Row2Color = "accent5"
-	grid, err := p.Expand(ExpandContext{}, v, &ProcessGrid2RowOverrides{Style: "solid"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &ProcessGrid2RowOverrides{Style: "solid"})
 	for i := 1; i < len(grid.Rows[0].Cells); i++ {
 		if !strings.Contains(string(grid.Rows[0].Cells[i].Shape.Fill), "accent2") {
 			t.Errorf("row 1 phase %d: expected accent2 fill, got %q", i, string(grid.Rows[0].Cells[i].Shape.Fill))
@@ -407,9 +376,6 @@ func TestProcessGrid2Row_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want %q", tax.DensityClass, "medium")
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected NarrativeRole to be non-empty")
-	}
 }
 
 func TestProcessGrid2Row_HeadersAndOutcomes_Validate(t *testing.T) {
@@ -447,10 +413,7 @@ func TestProcessGrid2Row_HeadersAndOutcomes_Validate(t *testing.T) {
 
 func TestProcessGrid2Row_HeadersAndOutcomes_Expand(t *testing.T) {
 	p, _ := Default().Get("process-grid-2row")
-	plain, err := p.Expand(ExpandContext{}, validProcessGrid2RowValues(4), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	plain := mustExpand(t, p, ExpandContext{}, validProcessGrid2RowValues(4), nil)
 	if len(plain.Rows) != 2 {
 		t.Fatalf("without headers/outcomes want 2 rows, got %d", len(plain.Rows))
 	}
@@ -459,7 +422,7 @@ func TestProcessGrid2Row_HeadersAndOutcomes_Expand(t *testing.T) {
 	v.ColumnHeaders = []string{"Segment", "Prospect", "Meet", "Retain"}
 	v.Outcomes = []string{"+5% wallet", "+5% win", "+15% coverage", "-3% attrition"}
 	cellOverrides := map[int]any{0: &CellOverride{AccentBar: true}}
-	grid, err := p.Expand(fullThemeCtx(), v, &ProcessGrid2RowOverrides{Style: "tinted"}, cellOverrides)
+	grid, err := p.Expand(themeCtx(), v, &ProcessGrid2RowOverrides{Style: "tinted"}, cellOverrides)
 	if err != nil {
 		t.Fatal(err)
 	}

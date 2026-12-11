@@ -14,7 +14,7 @@ import (
 // 50% region was written "Monthl / y" where the template's face is
 // substituted.
 func TestRingCentreFitLeavesRoomForAWiderFace(t *testing.T) {
-	ctx := cycleRingCtx(828, 349)
+	ctx := areaCtx(828, 349)
 	spec := newRingSpec(4).withBand(1, ringBandFrac(ringDefaultThickness, 200))
 	stepped := false
 	for _, label := range []string{"Monthly", "Quarterly", "Continuous improvement", "Run"} {

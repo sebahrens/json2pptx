@@ -124,10 +124,7 @@ func TestWaterfallBridge_Expand_ThinBarLabelsAndBridgeLines(t *testing.T) {
 			{Label: "FY26", Value: 244, Type: "total"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	mix := grid.Rows[0].Cells[2].Grid
 	var barText, outsideText string
 	for _, r := range mix.Rows {
@@ -160,22 +157,6 @@ func TestWaterfallBridge_Expand_ThinBarLabelsAndBridgeLines(t *testing.T) {
 		if lines == 0 {
 			t.Errorf("column %d has no bridge line", i)
 		}
-	}
-}
-
-func TestWaterfallBridge_Registration(t *testing.T) {
-	p, ok := Default().Get("waterfall-bridge")
-	if !ok {
-		t.Fatal("expected waterfall-bridge to be registered in default registry")
-	}
-	if p.Name() != "waterfall-bridge" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "waterfall-bridge")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
 	}
 }
 
@@ -280,10 +261,7 @@ func TestWaterfallBridge_Validate_CellOverrideOutOfRange(t *testing.T) {
 func TestWaterfallBridge_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	v := validWaterfallBridgeValues()
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -307,10 +285,7 @@ func TestWaterfallBridge_Expand_DefaultLayout(t *testing.T) {
 func TestWaterfallBridge_Expand_FloatingBars(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	v := validWaterfallBridgeValues()
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 	// Column 0 = Revenue (total, value 120). Bar should anchor to baseline:
 	// the sub-grid should have a top spacer and a bar; no meaningful bottom
@@ -358,10 +333,7 @@ func TestWaterfallBridge_Expand_SubtotalAutoComputed(t *testing.T) {
 	if v.Columns[2].Value != 0 {
 		t.Fatalf("test precondition: subtotal value should be 0 in input, got %v", v.Columns[2].Value)
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Running total after Revenue (120) + COGS (-45) = 75.
 	// The subtotal bar's value label should read "75" (no sign for subtotals).
 	gross := grid.Rows[0].Cells[2]
@@ -398,10 +370,7 @@ func TestWaterfallBridge_Expand_NegativeDeltaFill(t *testing.T) {
 			{Label: "End", Value: 110, Type: "total"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 	// Helper: pull the bar shape (the cell with bold text) out of a column.
 	barFill := func(col int) string {
@@ -421,10 +390,7 @@ func TestWaterfallBridge_Expand_NegativeDeltaFill(t *testing.T) {
 // neutral bar grey (dk1 at 38%), like totals, unless subtotal_accent is set.
 func TestWaterfallBridge_Expand_SubtotalFill(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
-	grid, err := p.Expand(ExpandContext{}, validWaterfallBridgeValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validWaterfallBridgeValues(), nil)
 	c := grid.Rows[0].Cells[2] // Gross Profit subtotal
 	fill := wbBarFill(c.Grid)
 	if fill != `{"color":"dk1","lumMod":38000,"lumOff":62000}` {
@@ -436,10 +402,7 @@ func TestWaterfallBridge_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	v := validWaterfallBridgeValues()
 	overrides := &WaterfallBridgeOverrides{TextOverrides: TextOverrides{Accent: "accent4"}}
-	grid, err := p.Expand(ExpandContext{}, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, overrides)
 	// The accent override recolours the decreases (column 1, COGS); the
 	// Revenue total stays neutral.
 	if fill := waterfallBarFillForLabel(t, grid, "$120m"); fill == "accent4" {
@@ -462,10 +425,7 @@ func TestWaterfallBridge_Expand_NegativeAccentOverride(t *testing.T) {
 		},
 	}
 	overrides := &WaterfallBridgeOverrides{NegativeAccent: "accent5"}
-	grid, err := p.Expand(ExpandContext{}, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, overrides)
 	c := grid.Rows[0].Cells[1] // negative delta
 	fill := wbBarFill(c.Grid)
 	if !strings.Contains(fill, "accent5") {
@@ -497,10 +457,7 @@ func TestWaterfallBridge_Expand_DeltaValueSign(t *testing.T) {
 			{Label: "End", Value: 60, Type: "total"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 	barText := func(col int) string {
 		c := grid.Rows[0].Cells[col]
@@ -548,40 +505,14 @@ func TestWaterfallBridge_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want %q", tax.DensityClass, "medium")
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected NarrativeRole to be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("expected PairsWith to be non-empty")
-	}
 }
 
 func TestWaterfallBridge_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "waterfall-bridge", []recommendCase{
 		{"p&l walk", "P&L walk from revenue to EBITDA", &ContentHints{ItemCount: 5}},
 		{"cost bridge", "cost driver bridge showing components of cost variance", &ContentHints{ItemCount: 6}},
 		{"gap to target", "gap to target waterfall with subtotals", &ContentHints{ItemCount: 5}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "waterfall-bridge" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected waterfall-bridge in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 // go-slide-creator-n978t: the bridge's story is its deltas, so increases take
@@ -706,10 +637,7 @@ func TestWaterfallBridge_ThinBarLabelHugsItsBar(t *testing.T) {
 			{Label: "FY25", Type: wbTypeTotal, Value: 224},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 
 	// The −4 column's label cannot fit its bar, so it lands in a spacer.
 	var outside json.RawMessage
@@ -753,10 +681,7 @@ func TestWaterfallBridge_CaptionStatesTheScale(t *testing.T) {
 	ctx := ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
 
 	// No caption: two bands, exactly as before.
-	plain, err := p.Expand(ctx, base(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	plain := mustExpand(t, p, ctx, base(), nil)
 	if len(plain.Rows) != 2 {
 		t.Fatalf("without a caption the grid should keep its two bands, got %d rows", len(plain.Rows))
 	}
@@ -767,10 +692,7 @@ func TestWaterfallBridge_CaptionStatesTheScale(t *testing.T) {
 	// With a caption: a band is taken off the bars, never off the labels.
 	v := base()
 	v.Caption = "EUR millions, constant FX"
-	grid, err := p.Expand(ctx, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, v, nil)
 	if len(grid.Rows) != 3 {
 		t.Fatalf("expected caption + bars + labels, got %d rows", len(grid.Rows))
 	}
@@ -798,10 +720,7 @@ func TestWaterfallBridge_CaptionStatesTheScale(t *testing.T) {
 	// Whitespace-only is not a caption.
 	blank := base()
 	blank.Caption = "   "
-	blankGrid, err := p.Expand(ctx, blank, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	blankGrid := mustExpand(t, p, ctx, blank, nil)
 	if len(blankGrid.Rows) != 2 {
 		t.Errorf("a blank caption should not take a band, got %d rows", len(blankGrid.Rows))
 	}
@@ -830,10 +749,7 @@ func TestWaterfallBridge_CaptionTooLong(t *testing.T) {
 func TestWaterfallBridge_HeadroomAndOutsideLabels(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	ctx := ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
-	grid, err := p.Expand(ctx, validWaterfallBridgeValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, validWaterfallBridgeValues(), nil)
 	areaPt := waterfallBarAreaPt(ctx)
 	for col := range grid.Rows[0].Cells {
 		rows := wbColumnRows(t, grid, 0, col)

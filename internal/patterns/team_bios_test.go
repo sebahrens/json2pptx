@@ -6,33 +6,6 @@ import (
 	"testing"
 )
 
-func TestTeamBios_Registration(t *testing.T) {
-	p, ok := Default().Get("team-bios")
-	if !ok {
-		t.Fatal("expected team-bios to be registered in default registry")
-	}
-	if p.Name() != "team-bios" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "team-bios")
-	}
-	if p.Version() != 2 {
-		t.Errorf("Version() = %d, want 2", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
-func TestTeamBios_Taxonomy(t *testing.T) {
-	p, _ := Default().Get("team-bios")
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" {
-		t.Errorf("taxonomy fields must be populated: %+v", tx)
-	}
-	if len(tx.NarrativeRole) == 0 {
-		t.Errorf("narrative role must have at least one value")
-	}
-}
-
 func validTeamBiosValues(n int) *TeamBiosValues {
 	pool := []TeamBiosMember{
 		{Name: "Jane Smith", Role: "Project Lead", Bio: "10 years in supply-chain strategy."},
@@ -109,10 +82,7 @@ func TestTeamBios_Validate_PhotoLabelTooLong(t *testing.T) {
 func TestTeamBios_Expand_FourMembers_SingleRowPair(t *testing.T) {
 	p, _ := Default().Get("team-bios")
 	v := validTeamBiosValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if len(grid.Rows) != 2 {
 		t.Fatalf("expected 2 grid rows (photo + text) for 4 members, got %d", len(grid.Rows))
 	}
@@ -125,10 +95,7 @@ func TestTeamBios_Expand_FourMembers_SingleRowPair(t *testing.T) {
 func TestTeamBios_Expand_FiveMembers_TwoRowPairs(t *testing.T) {
 	p, _ := Default().Get("team-bios")
 	v := validTeamBiosValues(5)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if len(grid.Rows) != 4 {
 		t.Fatalf("expected 4 rows (2 photo + 2 text) for 5 members, got %d", len(grid.Rows))
 	}
@@ -153,10 +120,7 @@ func TestTeamBios_Expand_FiveMembers_TwoRowPairs(t *testing.T) {
 func TestTeamBios_Expand_EightMembers_FullSecondRow(t *testing.T) {
 	p, _ := Default().Get("team-bios")
 	v := validTeamBiosValues(8)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if len(grid.Rows) != 4 {
 		t.Fatalf("expected 4 rows for 8 members, got %d", len(grid.Rows))
 	}
@@ -179,10 +143,7 @@ func TestTeamBios_Expand_DerivesInitialsWhenPhotoLabelOmitted(t *testing.T) {
 			{Name: "Madonna", Role: "Lead"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	photoRow := grid.Rows[0]
 	wantInitials := []string{"JS", "MG", "M"}
 	for i, want := range wantInitials {
@@ -207,10 +168,7 @@ func TestTeamBios_Expand_HonorsExplicitPhotoLabel(t *testing.T) {
 			{Name: "Jane Smith", Role: "PM", PhotoLabel: "JSm"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	var obj struct {
 		Paragraphs []struct {
 			Content string `json:"content"`
@@ -228,10 +186,7 @@ func TestTeamBios_Expand_RoleUsesAccentColor(t *testing.T) {
 	p, _ := Default().Get("team-bios")
 	v := validTeamBiosValues(2)
 	ovr := &TeamBiosOverrides{Accent: "accent3"}
-	grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 	textCell := grid.Rows[1].Cells[0]
 	var obj struct {
 		Paragraphs []struct {

@@ -153,10 +153,7 @@ func TestTimelineGradientWithoutThemeUsesDarkInkOnTintedStops(t *testing.T) {
 					stops[i].Body, stops[i].EndDate = "", "Q4"
 				}
 			}
-			grid, err := p.Expand(ExpandContext{}, &stops, &TimelineHorizontalOverrides{Style: style}, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
+			grid := mustExpand(t, p, ExpandContext{}, &stops, &TimelineHorizontalOverrides{Style: style})
 			for i := 4; i < 7; i++ {
 				var cell *jsonschema.GridCellInput
 				if style == "gantt" {

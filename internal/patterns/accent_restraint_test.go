@@ -14,25 +14,9 @@ import (
 
 // restraintCtx is a full theme over a 16:9 content area below a title.
 func restraintCtx() ExpandContext {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{X: 457200, Y: 1400000, Width: 11277600, Height: 4700000}
 	return ctx
-}
-
-func expandFor(t *testing.T, name string, ctx ExpandContext, values, overrides any) *jsonschema.ShapeGridInput {
-	t.Helper()
-	p, ok := Default().Get(name)
-	if !ok {
-		t.Fatalf("%s not registered", name)
-	}
-	if err := p.Validate(values, overrides, nil); err != nil {
-		t.Fatalf("%s: validate: %v", name, err)
-	}
-	grid, err := p.Expand(ctx, values, overrides, nil)
-	if err != nil {
-		t.Fatalf("%s: expand: %v", name, err)
-	}
-	return grid
 }
 
 // solidAccentCells counts shape cells (nested grids included) filled with an

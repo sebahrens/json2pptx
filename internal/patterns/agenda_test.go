@@ -204,10 +204,7 @@ func TestAgenda_Expand_Basic(t *testing.T) {
 	}
 	ctx := ExpandContext{}
 
-	grid, err := a.Expand(ctx, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, a, ctx, v, nil)
 
 	if len(grid.Rows) != 5 {
 		t.Fatalf("expected 3 items + 2 rules, got %d rows", len(grid.Rows))
@@ -230,10 +227,7 @@ func TestAgenda_Expand_WithHighlight(t *testing.T) {
 	ovr := &AgendaOverrides{Highlight: 2}
 	ctx := ExpandContext{}
 
-	grid, err := a.Expand(ctx, v, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, a, ctx, v, ovr)
 
 	if len(grid.Rows) != 5 {
 		t.Fatalf("expected 3 items + 2 rules, got %d rows", len(grid.Rows))

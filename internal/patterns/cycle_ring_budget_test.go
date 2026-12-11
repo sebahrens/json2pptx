@@ -36,7 +36,7 @@ func TestCycleRingMeasuredBudgets(t *testing.T) {
 		}
 		for _, body := range cycleRingBodies {
 			t.Run(fmt.Sprintf("%d/%s", n, body.name), func(t *testing.T) {
-				ctx := cycleRingCtx(body.w, body.h)
+				ctx := areaCtx(body.w, body.h)
 				v := budgetCycleRing(n, want[n][0], want[n][1])
 				if l := runeLen(v.Phases[0].Label); l != want[n][0] {
 					t.Fatalf("probe label is %d characters, want %d", l, want[n][0])
@@ -92,7 +92,7 @@ func TestCycleRingWarningsNameTheBindingContent(t *testing.T) {
 		}
 	}
 	// 4 phases: the schema maxima are the budget.
-	if w := p.PostExpandWarnings(cycleRingCtx(687, 294), budgetCycleRing(4, cycleRingLabelMax, cycleRingDescMax), nil); len(w) != 0 {
+	if w := p.PostExpandWarnings(areaCtx(687, 294), budgetCycleRing(4, cycleRingLabelMax, cycleRingDescMax), nil); len(w) != 0 {
 		t.Errorf("4 phases at the schema maxima on the smallest body warned: %v", w)
 	}
 }

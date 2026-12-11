@@ -20,18 +20,12 @@ import (
 // ringWrapBodies are the content areas the rule is checked in: the three of
 // ringGapBodies and the narrower areas a split layout or a compose segment
 // hands a ring.
-var ringWrapBodies = []struct {
-	name string
-	w, h float64
-}{
-	{"abstract", 687, 294},
-	{"midnight-blue", 828, 349},
-	{"p-style", 899, 360},
-	{"two-thirds", 600, 349},
-	{"sixty", 540, 349},
-	{"half", 440, 349},
-	{"narrow half", 340, 294},
-}
+var ringWrapBodies = append(append([]contentArea{}, shippedAreas...),
+	contentArea{"two-thirds", 600, 349},
+	contentArea{"sixty", 540, 349},
+	contentArea{"half", 440, 349},
+	contentArea{"narrow half", 340, 294},
+)
 
 // ringWrapWords are one-word labels from the shortest to the longest a deck
 // plausibly carries; item i takes word i modulo their number, so the long
@@ -115,7 +109,7 @@ func TestRingOneWordLabelsNeverWrap(t *testing.T) {
 						hub.Spokes = append(hub.Spokes, RadialHubSpoke{Label: l, Description: desc})
 						eight.Phases = append(eight.Phases, CycleRingPhase{Label: l, Description: desc})
 					}
-					ctx := cycleRingCtx(body.w, body.h)
+					ctx := areaCtx(body.w, body.h)
 					cases := []struct {
 						pattern Pattern
 						values  any

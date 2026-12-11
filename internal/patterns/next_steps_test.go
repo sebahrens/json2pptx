@@ -113,7 +113,7 @@ func TestNextStepsDropsEmptyColumns(t *testing.T) {
 // alone. The column widens for it, short owners keep 22%, and a label too
 // long for the 30% cap leaves the column alone and gets a row for its wrap.
 func TestNextStepsOwnerColumnHoldsItsLongestLabel(t *testing.T) {
-	ctx := panelAuditCtx(824, 325) // modern-template's content area
+	ctx := areaCtx(824, 325) // modern-template's content area
 	ownerPct := func(owners ...string) (float64, []float64) {
 		t.Helper()
 		vals := &NextStepsValues{}

@@ -43,36 +43,6 @@ func TestDualOrgLadderDenseTitleWarning(t *testing.T) {
 	}
 }
 
-func TestDualOrgLadder_Registration(t *testing.T) {
-	p, ok := Default().Get("dual-org-ladder")
-	if !ok {
-		t.Fatal("expected dual-org-ladder to be registered in default registry")
-	}
-	if p.Name() != "dual-org-ladder" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "dual-org-ladder")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
-func TestDualOrgLadder_Taxonomy(t *testing.T) {
-	p, _ := Default().Get("dual-org-ladder")
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" {
-		t.Errorf("taxonomy fields must be populated: %+v", tx)
-	}
-	if len(tx.NarrativeRole) == 0 {
-		t.Errorf("narrative role must have at least one value")
-	}
-	if len(tx.PairsWith) == 0 {
-		t.Errorf("PairsWith must have at least one sibling")
-	}
-}
-
 func validDualOrgLadderValues(n int) *DualOrgLadderValues {
 	pool := []DualOrgLadderRow{
 		{ANameField: "Bob Jones", ATitle: "Executive Sponsor", BNameField: "Betty Smith", BTitle: "Engagement Partner"},
@@ -180,10 +150,7 @@ func TestDualOrgLadder_Validate_CellOverrideOutOfRange(t *testing.T) {
 func TestDualOrgLadder_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -217,10 +184,7 @@ func TestDualOrgLadder_Expand_BoundaryRowCounts(t *testing.T) {
 func TestDualOrgLadder_Expand_HeaderCellsUseAccentFill(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(3)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	header := grid.Rows[0]
 	if !strings.Contains(string(header.Cells[0].Shape.Fill), "accent1") {
 		t.Errorf("left header fill should default to accent1, got %q", string(header.Cells[0].Shape.Fill))
@@ -248,10 +212,7 @@ func TestDualOrgLadder_Expand_HeaderCellsUseAccentFill(t *testing.T) {
 func TestDualOrgLadder_Expand_AuthoredAccentBWins(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(3)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{AccentB: "accent4", Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{AccentB: "accent4", Style: "tiles"})
 	if got := string(grid.Rows[0].Cells[1].Shape.Fill); got != `"accent4"` {
 		t.Errorf("right header fill = %q, want the authored accent4 verbatim", got)
 	}
@@ -260,10 +221,7 @@ func TestDualOrgLadder_Expand_AuthoredAccentBWins(t *testing.T) {
 func TestDualOrgLadder_Expand_HeaderTextIsWhiteAndBold(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(2)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	var obj struct {
 		Paragraphs []struct {
 			Content string `json:"content"`
@@ -293,10 +251,7 @@ func TestDualOrgLadder_Expand_HeaderTextIsWhiteAndBold(t *testing.T) {
 func TestDualOrgLadder_Expand_BodyCellsAreTintedNotOutlined(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(2)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	body := grid.Rows[1]
 	for i, cell := range body.Cells {
 		if got := string(cell.Shape.Fill); got != neutral4JSON {
@@ -311,10 +266,7 @@ func TestDualOrgLadder_Expand_BodyCellsAreTintedNotOutlined(t *testing.T) {
 func TestDualOrgLadder_Expand_ConnectorsDefaultOn(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(3)
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	// Header row should NOT have a connector — only body rows.
 	if grid.Rows[0].Connector != nil {
 		t.Error("header row should not have a connector")
@@ -338,10 +290,7 @@ func TestDualOrgLadder_Expand_ConnectorsExplicitlyDisabled(t *testing.T) {
 	v := validDualOrgLadderValues(3)
 	off := false
 	v.ShowConnectors = &off
-	grid, err := p.Expand(ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &DualOrgLadderOverrides{Style: "tiles"})
 	for i := 1; i < len(grid.Rows); i++ {
 		if grid.Rows[i].Connector != nil {
 			t.Errorf("body row %d: expected no connector when show_connectors=false", i)
@@ -353,10 +302,7 @@ func TestDualOrgLadder_Expand_AccentOverrides(t *testing.T) {
 	p, _ := Default().Get("dual-org-ladder")
 	v := validDualOrgLadderValues(3)
 	ovr := &DualOrgLadderOverrides{AccentA: "accent4", AccentB: "accent5", Style: "tiles"}
-	grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 	if !strings.Contains(string(grid.Rows[0].Cells[0].Shape.Fill), "accent4") {
 		t.Errorf("left header should use accent4, got %q", string(grid.Rows[0].Cells[0].Shape.Fill))
 	}
@@ -419,29 +365,9 @@ func TestDualOrgLadder_ExemplarValues_ExpandsCleanly(t *testing.T) {
 }
 
 func TestDualOrgLadder_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "dual-org-ladder", []recommendCase{
 		{"joint venture team", "joint venture engagement team", &ContentHints{ItemCount: 4}},
 		{"dual org ladder", "dual org ladder for client/consultant pairs", &ContentHints{ItemCount: 5}},
 		{"client team pairs", "client and consulting partner team pairs", &ContentHints{ItemCount: 3}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "dual-org-ladder" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected dual-org-ladder in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }

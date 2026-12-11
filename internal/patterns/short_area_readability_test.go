@@ -33,17 +33,14 @@ func TestShortContentAreaExemplarsStayAboveFloor(t *testing.T) {
 		}
 		for _, a := range areas {
 			t.Run(name+"/"+a.name, func(t *testing.T) {
-				ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+				ctx := areaCtx(a.w, a.h)
 				values := p.(Exemplar).ExemplarValues()
 				if w, ok := p.(PostExpandWarner); ok {
 					for _, msg := range w.PostExpandWarnings(ctx, values, nil) {
 						t.Errorf("exemplar reports %s", msg)
 					}
 				}
-				grid, err := p.Expand(ctx, values, nil, nil)
-				if err != nil {
-					t.Fatal(err)
-				}
+				grid := mustExpand(t, p, ctx, values, nil)
 				ApplyGridDefaults(grid)
 				res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 				for _, c := range res.Cells {

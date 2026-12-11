@@ -9,7 +9,7 @@ import (
 // current-section highlight; each subtitle is a smaller muted line under its
 // title, dimmed with its row.
 func TestAgendaSubtitlesRenderUnderTheirTitles(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{Width: int64(796 * 12700), Height: int64(330 * 12700)}
 	v := &AgendaValues{
 		Items:     []string{"Where we are", "What we found", "What we recommend", "What happens next"},
@@ -22,10 +22,7 @@ func TestAgendaSubtitlesRenderUnderTheirTitles(t *testing.T) {
 	if w := p.PostExpandWarnings(ctx, v, &AgendaOverrides{Highlight: 2}); len(w) != 0 {
 		t.Fatalf("warnings: %v", w)
 	}
-	grid, err := p.Expand(ctx, v, &AgendaOverrides{Highlight: 2}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, v, &AgendaOverrides{Highlight: 2})
 	var rows int
 	for _, row := range grid.Rows {
 		if len(row.Cells) != 2 {
@@ -55,7 +52,7 @@ func TestAgendaSubtitlesRenderUnderTheirTitles(t *testing.T) {
 // Subtitles the area cannot hold at a readable size are left off with a
 // warning rather than shrinking every title below the floor.
 func TestAgendaDropsSubtitlesThatDoNotFit(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{Width: int64(687 * 12700), Height: int64(294 * 12700)}
 	v := &AgendaValues{}
 	for i := 0; i < 10; i++ {

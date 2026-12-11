@@ -26,22 +26,6 @@ func validNumberedStepStripValues(style string, n int) *NumberedStepStripValues 
 	return &NumberedStepStripValues{Style: style, Steps: steps}
 }
 
-func TestNumberedStepStrip_Registration(t *testing.T) {
-	p, ok := Default().Get("numbered-step-strip")
-	if !ok {
-		t.Fatal("expected numbered-step-strip to be registered")
-	}
-	if p.Name() != "numbered-step-strip" {
-		t.Errorf("Name() = %q, want numbered-step-strip", p.Name())
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Error("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func TestNumberedStepStrip_Validate_Valid(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	for _, style := range []string{"", "chevron", "stacked-box", "toc"} {
@@ -112,10 +96,7 @@ func TestNumberedStepStrip_Validate_CellOverrideOutOfRange(t *testing.T) {
 // decision diamond — the defining contract of this pattern vs process-flow.
 func assertNoDiamonds(t *testing.T, p Pattern, v *NumberedStepStripValues) {
 	t.Helper()
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	for _, row := range grid.Rows {
 		for _, cell := range row.Cells {
 			if cell.Shape != nil && cell.Shape.Geometry == "diamond" {
@@ -142,10 +123,7 @@ func TestNumberedStepStrip_Expand_ChevronCompactNoBody(t *testing.T) {
 			{Label: "Plan"}, {Label: "Build"}, {Label: "Ship"}, {Label: "Learn"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if len(grid.Rows) != 1 {
 		t.Fatalf("expected a single chevron row when no body present, got %d rows", len(grid.Rows))
 	}
@@ -165,10 +143,7 @@ func TestNumberedStepStrip_Expand_ChevronCompactNoBody(t *testing.T) {
 func TestNumberedStepStrip_Expand_ChevronWithBodyAddsDetailRow(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("chevron", 4)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if len(grid.Rows) != 2 {
 		t.Fatalf("expected chevron row + detail row when body present, got %d rows", len(grid.Rows))
 	}
@@ -252,10 +227,7 @@ func TestEstimateWrappedLines(t *testing.T) {
 func TestNumberedStepStrip_Expand_StackedBoxShape(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("stacked-box", 4)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if len(grid.Rows) != 4 {
 		t.Fatalf("expected one row per step, got %d", len(grid.Rows))
 	}
@@ -280,16 +252,13 @@ func TestNumberedStepStripRecommendedRow(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("stacked-box", 3)
 	v.Steps[1].Recommended = true
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	for i := range ctx.Theme.Colors {
 		if ctx.Theme.Colors[i].Name == "accent1" {
 			ctx.Theme.Colors[i].RGB = "#FD5108"
 		}
 	}
-	grid, err := p.Expand(ctx, v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, v, nil)
 	selected := grid.Rows[1].Cells[1].Shape
 	if string(selected.Fill) == `"none"` {
 		t.Fatalf("selected row has no accent fill: %s", selected.Fill)
@@ -319,10 +288,7 @@ func TestNumberedStepStrip_Expand_StackedBoxTipColor(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("stacked-box", 3)
 	v.Steps[1].TipColor = "accent4"
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Badge style (default): the step the author coloured carries its colour
 	// as the numeral block; the others keep the neutral dark badge.
 	if lane := grid.Rows[1].Cells[0].Shape; !strings.Contains(string(lane.Fill), "accent4") {
@@ -332,18 +298,12 @@ func TestNumberedStepStrip_Expand_StackedBoxTipColor(t *testing.T) {
 		t.Errorf("an uncoloured step's badge must stay neutral, got fill %s", lane.Fill)
 	}
 	// Tinted lane: the tip colour is the numeral's ink.
-	tinted, err := p.Expand(ExpandContext{}, v, &NumberedStepStripOverrides{Style: "tinted"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	tinted := mustExpand(t, p, ExpandContext{}, v, &NumberedStepStripOverrides{Style: "tinted"})
 	lane := tinted.Rows[1].Cells[0].Shape
 	if strings.Contains(string(lane.Fill), "accent") || !strings.Contains(string(lane.Text), "accent4") {
 		t.Errorf("expected a neutral lane with an accent4 numeral, got fill %s text %s", lane.Fill, lane.Text)
 	}
-	solid, err := p.Expand(ExpandContext{}, v, &NumberedStepStripOverrides{Style: "solid"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	solid := mustExpand(t, p, ExpandContext{}, v, &NumberedStepStripOverrides{Style: "solid"})
 	if !strings.Contains(string(solid.Rows[1].Cells[0].Shape.Fill), "accent4") {
 		t.Errorf("style solid: expected per-step tip_color accent4 on number lane, got %q", string(solid.Rows[1].Cells[0].Shape.Fill))
 	}
@@ -358,10 +318,7 @@ func TestNumberedStepStrip_BadgeStyleIsTheDefault(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	ctx := testThemeCtx()
 
-	stacked, err := p.Expand(ctx, validNumberedStepStripValues("stacked-box", 4), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	stacked := mustExpand(t, p, ctx, validNumberedStepStripValues("stacked-box", 4), nil)
 	badgeTone, _ := tonalBadge(ctx)
 	for i, row := range stacked.Rows {
 		if len(row.Band) == 0 {
@@ -371,18 +328,12 @@ func TestNumberedStepStrip_BadgeStyleIsTheDefault(t *testing.T) {
 			t.Errorf("stacked-box row %d: numeral block fill %s, want the neutral dark %s", i, got, badgeTone.fillJSON())
 		}
 	}
-	tinted, err := p.Expand(ctx, validNumberedStepStripValues("stacked-box", 4), &NumberedStepStripOverrides{Style: "tinted"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	tinted := mustExpand(t, p, ctx, validNumberedStepStripValues("stacked-box", 4), &NumberedStepStripOverrides{Style: "tinted"})
 	if len(tinted.Rows[0].Band) != 0 || string(tinted.Rows[0].Cells[0].Shape.Fill) != string(neutralFillJSON(NeutralTint4)) || !strings.HasPrefix(string(tinted.Columns), "[1, ") {
 		t.Errorf("style tinted must keep the earlier lane: band %s fill %s columns %s", tinted.Rows[0].Band, tinted.Rows[0].Cells[0].Shape.Fill, tinted.Columns)
 	}
 
-	toc, err := p.Expand(ctx, validNumberedStepStripValues("toc", 4), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	toc := mustExpand(t, p, ctx, validNumberedStepStripValues("toc", 4), nil)
 	for i, row := range toc.Rows {
 		wantRule := "below"
 		if i == len(toc.Rows)-1 {
@@ -399,10 +350,7 @@ func TestNumberedStepStrip_BadgeStyleIsTheDefault(t *testing.T) {
 	// Six or seven rows keep the smaller numeral so the list fits.
 	seven := validNumberedStepStripValues("toc", 6)
 	seven.Steps = append(seven.Steps, NumberedStepStripStep{Label: "Renew"})
-	long, err := p.Expand(ctx, seven, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	long := mustExpand(t, p, ctx, seven, nil)
 	if !strings.Contains(string(long.Rows[0].Cells[0].Shape.Text), `"size":20`) {
 		t.Errorf("a seven-row toc keeps the 20pt numeral: %s", long.Rows[0].Cells[0].Shape.Text)
 	}
@@ -416,17 +364,11 @@ func TestNumberedStepStrip_BadgeStyleIsTheDefault(t *testing.T) {
 		t.Errorf("label column takes %.0f%% of label + detail; short labels must not hold the old fixed third", share*100)
 	}
 
-	chev, err := p.Expand(ctx, validNumberedStepStripValues("chevron", 4), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	chev := mustExpand(t, p, ctx, validNumberedStepStripValues("chevron", 4), nil)
 	if got, want := string(chev.Rows[0].Cells[0].Shape.Fill), string(tonalContent(ctx, ctx.DefaultAccent()).fillJSON()); got != want {
 		t.Errorf("chevron fill %s, want the accent's content swatch %s", got, want)
 	}
-	solid, err := p.Expand(ctx, validNumberedStepStripValues("chevron", 4), &NumberedStepStripOverrides{Style: "solid"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	solid := mustExpand(t, p, ctx, validNumberedStepStripValues("chevron", 4), &NumberedStepStripOverrides{Style: "solid"})
 	if got := string(solid.Rows[0].Cells[0].Shape.Fill); got != `"`+ctx.DefaultAccent()+`"` {
 		t.Errorf("style solid: chevron fill %s, want the solid accent", got)
 	}
@@ -445,10 +387,7 @@ func TestNumberedStepStrip_Expand_NumberOverride(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("stacked-box", 3)
 	v.Steps[0].Number = "A"
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if !strings.Contains(string(grid.Rows[0].Cells[0].Shape.Text), "\"A\"") {
 		t.Errorf("expected explicit number override 'A' in number lane, got %q", string(grid.Rows[0].Cells[0].Shape.Text))
 	}
@@ -461,10 +400,7 @@ func TestNumberedStepStrip_Expand_NumberOverride(t *testing.T) {
 func TestNumberedStepStrip_Expand_TOCMirrorsAgenda(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("toc", 4)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if len(grid.Rows) != 4 {
 		t.Fatalf("expected one row per item, got %d", len(grid.Rows))
 	}
@@ -474,10 +410,7 @@ func TestNumberedStepStrip_Expand_TOCMirrorsAgenda(t *testing.T) {
 	if string(badge.Shape.Fill) != `"none"` || !strings.Contains(string(badge.Shape.Text), "accent") {
 		t.Errorf("expected an unfilled accent numeral, got fill %s text %s", badge.Shape.Fill, badge.Shape.Text)
 	}
-	solid, err := p.Expand(ExpandContext{}, v, &NumberedStepStripOverrides{Style: "solid"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	solid := mustExpand(t, p, ExpandContext{}, v, &NumberedStepStripOverrides{Style: "solid"})
 	if solid.Rows[0].Cells[0].Shape.Geometry != "roundRect" {
 		t.Errorf("style solid: expected rounded number badge, got %q", solid.Rows[0].Cells[0].Shape.Geometry)
 	}
@@ -489,10 +422,7 @@ func TestNumberedStepStrip_Expand_TOCMirrorsAgenda(t *testing.T) {
 func TestNumberedStepStrip_Expand_DefaultStyleIsStackedBox(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("", 4)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// stacked-box is one row per step: number, label and (one-line bodies)
 	// the detail column.
 	if len(grid.Rows) != 4 || len(grid.Rows[0].Cells) != 3 {
@@ -526,40 +456,14 @@ func TestNumberedStepStrip_Taxonomy(t *testing.T) {
 	if tax.Category != "structural" {
 		t.Errorf("Category = %q, want structural", tax.Category)
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected non-empty NarrativeRole")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("expected non-empty PairsWith")
-	}
 }
 
 func TestNumberedStepStrip_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "numbered-step-strip", []recommendCase{
 		{"ordered steps", "our approach in four ordered steps", &ContentHints{ItemCount: 4}},
 		{"numbered steps", "the process in numbered steps", &ContentHints{ItemCount: 5}},
 		{"toc with detail", "annotated agenda with descriptions", &ContentHints{ItemCount: 4}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "numbered-step-strip" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected numbered-step-strip in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 // chevronLabelSizes reads the label paragraph size and the adjustment value out
@@ -639,10 +543,7 @@ func TestNumberedStepStrip_Chevron_ShrinksToTheReadableFloor(t *testing.T) {
 		{Label: "Internationalisation"}, {Label: "Standardisation"}, {Label: "Commercialisation"},
 		{Label: "Operationalisation"}, {Label: "Professionalisation"}, {Label: "Decommissioning"},
 	}}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 	adj, size := chevronLabelSizes(t, grid)
 	if adj != chevronMinAdj {
 		t.Errorf("adj=%d, want the shallowest notch %d before shrinking type", adj, chevronMinAdj)
@@ -848,10 +749,7 @@ func TestNumberedStepStrip_DetailColumnForOneLineBodies(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	for _, style := range []string{"stacked-box", "toc"} {
 		short := validNumberedStepStripValues(style, 4)
-		grid, err := p.Expand(ExpandContext{}, short, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, short, nil)
 		for i, row := range grid.Rows {
 			if len(row.Cells) != 3 {
 				t.Fatalf("%s row %d: %d cells, want number + label + detail", style, i, len(row.Cells))
@@ -877,10 +775,7 @@ func TestNumberedStepStrip_DetailColumnForOneLineBodies(t *testing.T) {
 
 		long := validNumberedStepStripValues(style, 4)
 		long.Steps[2].Body = strings.Repeat("Stand up the capability and migrate the workload. ", 3)
-		grid, err = p.Expand(ExpandContext{}, long, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid = mustExpand(t, p, ExpandContext{}, long, nil)
 		if len(grid.Rows[0].Cells) != 2 {
 			t.Errorf("%s with a multi-line body: %d cells, want the stacked number + body", style, len(grid.Rows[0].Cells))
 		}
@@ -889,20 +784,14 @@ func TestNumberedStepStrip_DetailColumnForOneLineBodies(t *testing.T) {
 		for i := range bare.Steps {
 			bare.Steps[i].Body = ""
 		}
-		grid, err = p.Expand(ExpandContext{}, bare, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid = mustExpand(t, p, ExpandContext{}, bare, nil)
 		if len(grid.Rows[0].Cells) != 2 {
 			t.Errorf("%s without bodies: %d cells, want number + label", style, len(grid.Rows[0].Cells))
 		}
 	}
 	rec := validNumberedStepStripValues("stacked-box", 3)
 	rec.Steps[1].Recommended = true
-	grid, err := p.Expand(ExpandContext{}, rec, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, rec, nil)
 	if len(grid.Rows[1].Cells) != 2 {
 		t.Errorf("recommended row: %d cells, want the stacked tile", len(grid.Rows[1].Cells))
 	}

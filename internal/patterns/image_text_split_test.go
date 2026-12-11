@@ -79,15 +79,12 @@ func TestImageTextSplit_Validate(t *testing.T) {
 func TestImageTextSplit_PlaceholderExpand(t *testing.T) {
 	p := imageTextSplitPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*ImageTextSplitValues)
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 	if len(grid.Rows) != 1 || len(grid.Rows[0].Cells) != 2 {
 		t.Fatalf("want one row with image + text columns, got %+v", grid.Rows)
 	}
 	row := grid.Rows[0]
-	_, areaH := sizingAreaPt(fullThemeCtx())
+	_, areaH := sizingAreaPt(themeCtx())
 	if row.MaxHeight <= 0 || row.MinHeight != row.MaxHeight || row.MaxHeight > areaH {
 		t.Errorf("row should be point-capped within the content area, got min=%v max=%v (area %v)", row.MinHeight, row.MaxHeight, areaH)
 	}
@@ -130,10 +127,7 @@ func TestImageTextSplit_ImageRightAndCaption(t *testing.T) {
 		Heading: "Heading",
 		Body:    "Body copy.",
 	}
-	grid, err := p.Expand(fullThemeCtx(), vals, &ImageTextSplitOverrides{ImageSide: "right", ImageWidthPct: 40}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, themeCtx(), vals, &ImageTextSplitOverrides{ImageSide: "right", ImageWidthPct: 40})
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 2 || cols[1] != 40 {
 		t.Fatalf("image column should be on the right at 40%%, got %s", grid.Columns)
@@ -169,10 +163,7 @@ func TestImageTextSplit_ImageFitPassthrough(t *testing.T) {
 		if err := p.Validate(vals, nil, nil); err != nil {
 			t.Fatalf("fit %q: %v", fit, err)
 		}
-		grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, themeCtx(), vals, nil)
 		pic := grid.Rows[0].Cells[0].Grid.Rows[0].Cells[0]
 		if pic.Image == nil || pic.Image.Fit != fit || pic.Image.Alt != "Queue dashboard" {
 			t.Errorf("fit %q: image cell = %+v", fit, pic.Image)
@@ -196,10 +187,7 @@ func TestImageTextSplit_DenseStepsDownTypeScale(t *testing.T) {
 		bullets[i] = strings.Repeat("Evidence words ", 9)[:130]
 	}
 	vals := &ImageTextSplitValues{Heading: strings.Repeat("Heading words ", 6)[:78], Body: strings.Repeat("Body sentence words. ", 14)[:290], Bullets: bullets}
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 	paras := cellText(t, grid.Rows[0].Cells[1].Shape.Text).Paragraphs
 	if paras[0].Size >= 20 {
 		t.Errorf("dense text should step the heading below 20pt, got %v", paras[0].Size)

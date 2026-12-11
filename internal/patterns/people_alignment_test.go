@@ -35,21 +35,15 @@ func decodeAlignProbe(t *testing.T, cell *jsonschema.GridCellInput) alignProbe {
 func TestPeoplePatternsShareHeadshotPrimitive(t *testing.T) {
 	ctx := ExpandContext{}
 	tb, _ := Default().Get("team-bios")
-	tbGrid, err := tb.Expand(ctx, &TeamBiosValues{Members: []TeamBiosMember{
+	tbGrid := mustExpand(t, tb, ctx, &TeamBiosValues{Members: []TeamBiosMember{
 		{Name: "Jane Smith", Role: "Partner", Bio: "Leads retail transformations."},
 		{Name: "Raj Patel", Role: "Data lead", Bio: "Builds pricing engines."},
-	}}, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	}}, nil)
 	cd, _ := Default().Get("contact-directory")
-	cdGrid, err := cd.Expand(ctx, &ContactDirectoryValues{Groups: []ContactDirectoryGroup{{
+	cdGrid := mustExpand(t, cd, ctx, &ContactDirectoryValues{Groups: []ContactDirectoryGroup{{
 		Name:   "Europe",
 		People: []ContactDirectoryPerson{{Name: "Jane Smith", Title: "Partner"}, {Name: "Raj Patel", Title: "Director"}},
-	}}}, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	}}}, nil)
 	var cdDisc *jsonschema.GridCellInput
 	for _, row := range cdGrid.Rows {
 		for _, c := range row.Cells {

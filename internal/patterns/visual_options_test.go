@@ -62,10 +62,7 @@ func TestHeroDetailHeadingColor(t *testing.T) {
 				if err := p.Validate(v, &HeroDetailOverrides{Style: style}, nil); err != nil {
 					t.Fatal(err)
 				}
-				grid, err := p.Expand(ExpandContext{}, v, &HeroDetailOverrides{Style: style}, nil)
-				if err != nil {
-					t.Fatal(err)
-				}
+				grid := mustExpand(t, p, ExpandContext{}, v, &HeroDetailOverrides{Style: style})
 				want := color
 				if want == "" {
 					want = "accent1"

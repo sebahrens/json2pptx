@@ -9,33 +9,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func TestQuoteCluster_Registration(t *testing.T) {
-	p, ok := Default().Get("quote-cluster")
-	if !ok {
-		t.Fatal("expected quote-cluster to be registered in default registry")
-	}
-	if p.Name() != "quote-cluster" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "quote-cluster")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty")
-	}
-}
-
-func TestQuoteCluster_Taxonomy(t *testing.T) {
-	p, _ := Default().Get("quote-cluster")
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" {
-		t.Errorf("taxonomy fields must be populated: %+v", tx)
-	}
-	if len(tx.NarrativeRole) == 0 {
-		t.Errorf("narrative role must have at least one value")
-	}
-}
-
 func validQuoteClusterValues(n int) *QuoteClusterValues {
 	pool := []QuoteClusterItem{
 		{Text: "The new platform cut our cycle time in half.", Name: "J. Lin", Title: "Head of Operations"},
@@ -163,10 +136,7 @@ func TestQuoteCluster_Validate_TextTooLong(t *testing.T) {
 func TestQuoteCluster_Expand_SixQuotes_TwoFullRows(t *testing.T) {
 	p, _ := Default().Get("quote-cluster")
 	v := validQuoteClusterValues(6)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	rows := quoteOpenRows(t, grid)
 	if len(rows) != 2 {
 		t.Fatalf("expected 2 rows for 6 quotes, got %d", len(rows))
@@ -187,10 +157,7 @@ func TestQuoteCluster_Expand_SixQuotes_TwoFullRows(t *testing.T) {
 func TestQuoteCluster_Expand_EightQuotes_ThreeRowsLeftAligned(t *testing.T) {
 	p, _ := Default().Get("quote-cluster")
 	v := validQuoteClusterValues(8)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	rows := quoteOpenRows(t, grid)
 	if len(rows) != 3 {
 		t.Fatalf("expected 3 rows for 8 quotes, got %d", len(rows))
@@ -209,10 +176,7 @@ func TestQuoteCluster_Expand_EightQuotes_ThreeRowsLeftAligned(t *testing.T) {
 func TestQuoteCluster_Expand_FourQuotes_SecondRowSingleQuote(t *testing.T) {
 	p, _ := Default().Get("quote-cluster")
 	v := validQuoteClusterValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	rows := quoteOpenRows(t, grid)
 	if len(rows) != 2 {
 		t.Fatalf("expected 2 rows for 4 quotes, got %d", len(rows))
@@ -232,10 +196,7 @@ func TestQuoteCluster_Expand_AlternatingFills(t *testing.T) {
 	p, _ := Default().Get("quote-cluster")
 	v := validQuoteClusterValues(6)
 	ctx := ExpandContext{Metadata: &types.TemplateMetadata{SurfaceTints: map[string]string{"subtle": "lt2", "paper": "lt1"}}}
-	grid, err := p.Expand(ctx, v, &QuoteClusterOverrides{Style: "tile"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, v, &QuoteClusterOverrides{Style: "tile"})
 	for ri, row := range grid.Rows {
 		// Declared lt2 kept, page-coloured paper as the 4% step, no outlines
 		// (go-slide-creator-pgdkp).
@@ -259,10 +220,7 @@ func TestQuoteCluster_Expand_QuoteUsesAccentColorForName(t *testing.T) {
 	p, _ := Default().Get("quote-cluster")
 	v := validQuoteClusterValues(3)
 	ovr := &QuoteClusterOverrides{Accent: "accent3", Style: "tile"}
-	grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 	var obj struct {
 		Paragraphs []struct {
 			Content string `json:"content"`
@@ -284,10 +242,7 @@ func TestQuoteCluster_Expand_QuoteUsesAccentColorForName(t *testing.T) {
 func TestQuoteCluster_Expand_QuoteIsItalicized(t *testing.T) {
 	p, _ := Default().Get("quote-cluster")
 	v := validQuoteClusterValues(3)
-	grid, err := p.Expand(ExpandContext{}, v, &QuoteClusterOverrides{Style: "tile"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &QuoteClusterOverrides{Style: "tile"})
 	var obj struct {
 		Paragraphs []struct {
 			Content string `json:"content"`
@@ -314,10 +269,7 @@ func TestQuoteCluster_Expand_OmittedTitleDropsParagraph(t *testing.T) {
 			{Text: "Three.", Name: "C. Solo"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, &QuoteClusterOverrides{Style: "tile"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &QuoteClusterOverrides{Style: "tile"})
 	var obj struct {
 		Paragraphs []struct {
 			Content string `json:"content"`
@@ -392,10 +344,7 @@ func TestQuoteCluster_RowsAreContentSized(t *testing.T) {
 		{Text: "The reconciliation model saved us a full week every month, and the finance team noticed within the first cycle.", Name: "CFO", Title: "logistics"},
 		{Text: "Onboarding was fast.", Name: "IT director", Title: "healthcare"},
 	}}
-	grid, err := p.Expand(ctx, vals, &QuoteClusterOverrides{Style: "tile"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, &QuoteClusterOverrides{Style: "tile"})
 	if grid.VerticalAlign != GridVerticalAlignDefault {
 		t.Errorf("vertical_align = %q, want %q", grid.VerticalAlign, GridVerticalAlignDefault)
 	}

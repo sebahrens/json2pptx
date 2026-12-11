@@ -23,14 +23,7 @@ import (
 
 // ringGapBodies are the content areas the rule is checked in: the smallest
 // shipped body, a mid-sized one and the local p-style.
-var ringGapBodies = []struct {
-	name string
-	w, h float64
-}{
-	{"abstract", 687, 294},
-	{"midnight-blue", 828, 349},
-	{"p-style", 899, 360},
-}
+var ringGapBodies = shippedAreas
 
 const (
 	ringGapTolPt = 1.0

@@ -23,10 +23,7 @@ func TestBeforeAfterCompact_ExpandBasic(t *testing.T) {
 		After:  BeforeAfterColumn{Header: "After", Items: []string{"Fast"}},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, &BeforeAfterOverrides{Style: "panels"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, &BeforeAfterOverrides{Style: "panels"})
 
 	// No bounds box: the rows are pinned and the block is placed by the
 	// shared policy (go-slide-creator-yhzxt).
@@ -52,7 +49,7 @@ func TestBeforeAfterCompact_LightPanelsTallChevronAndMargins(t *testing.T) {
 		Before: BeforeAfterColumn{Header: "Today", Items: []string{"Manual handoffs"}},
 		After:  BeforeAfterColumn{Header: "Target", Items: []string{"Automated routing"}},
 	}
-	grid, err := (&beforeAfterCompact{}).Expand(fullThemeCtx(), vals, &BeforeAfterOverrides{Style: "panels"}, nil)
+	grid, err := (&beforeAfterCompact{}).Expand(themeCtx(), vals, &BeforeAfterOverrides{Style: "panels"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

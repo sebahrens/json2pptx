@@ -53,22 +53,6 @@ func TestStrategyHouseDenseSharedBulletBudget(t *testing.T) {
 	}
 }
 
-func TestStrategyHouse_Registration(t *testing.T) {
-	p, ok := Default().Get("strategy-house")
-	if !ok {
-		t.Fatal("expected strategy-house to be registered in default registry")
-	}
-	if p.Name() != "strategy-house" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "strategy-house")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validStrategyHouseValues() *StrategyHouseValues {
 	return &StrategyHouseValues{
 		Objective: "Become the trusted platform for global commerce",
@@ -169,10 +153,7 @@ func TestStrategyHouse_Validate_CellOverrideOutOfRange(t *testing.T) {
 
 func TestStrategyHouse_Expand_Default(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validStrategyHouseValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validStrategyHouseValues(), nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -198,10 +179,7 @@ func TestStrategyHouse_Expand_WithRoof(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
 	v := validStrategyHouseValues()
 	v.RoofBadges = []string{"Vision", "Mission"}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	// Badges sit inside the roof with the objective: still 3 rows
 	// (go-slide-creator-vlef3).
 	if got := len(grid.Rows); got != 3 {
@@ -218,10 +196,7 @@ func TestStrategyHouse_Expand_WithRoof(t *testing.T) {
 func TestStrategyHouse_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
 	overrides := &StrategyHouseOverrides{Accent: "accent3"}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validStrategyHouseValues(), overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validStrategyHouseValues(), overrides)
 	// Banner fill should reference the overridden accent.
 	banner := grid.Rows[0].Cells[0]
 	if banner.Shape == nil {
@@ -263,40 +238,14 @@ func TestStrategyHouse_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want %q", tax.DensityClass, "medium")
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected NarrativeRole to be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("expected PairsWith to be non-empty")
-	}
 }
 
 func TestStrategyHouse_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "strategy-house", []recommendCase{
 		{"strategy", "strategy framework with objective and pillars", &ContentHints{ItemCount: 3}},
 		{"pillars and foundation", "pillars and foundation supporting our goal", &ContentHints{ItemCount: 4}},
 		{"house diagram", "house diagram with strategic objective", &ContentHints{ItemCount: 3}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "strategy-house" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected strategy-house in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 func TestStrategyHouse_RecommendVisual(t *testing.T) {
@@ -330,10 +279,7 @@ func TestStrategyHouse_PillarsAreVisible(t *testing.T) {
 		},
 		Foundation: "People · Technology · Data",
 	}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 
 	// Rows: (roof?) banner, pillars, foundation — the pillar row is the one
 	// with one cell per pillar.

@@ -129,10 +129,7 @@ func TestCapabilityHeatmap_Validate(t *testing.T) {
 func TestCapabilityHeatmap_ExpandStructure(t *testing.T) {
 	p, _ := Default().Get("capability-heatmap")
 	v := heatmapValues(t)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	maxCells := 0
 	for _, c := range v.Columns {
 		maxCells = max(maxCells, len(c.Cells))
@@ -171,10 +168,7 @@ func TestCapabilityHeatmap_ExpandStructure(t *testing.T) {
 	if got := string(header.Fill); strings.Contains(got, "accent") {
 		t.Errorf("default header fill = %s, want the neutral dark", got)
 	}
-	accentHdr, err := p.Expand(ExpandContext{}, v, &CapabilityHeatmapOverrides{HeaderFill: "accent"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	accentHdr := mustExpand(t, p, ExpandContext{}, v, &CapabilityHeatmapOverrides{HeaderFill: "accent"})
 	if got := string(accentHdr.Rows[0].Cells[0].Shape.Fill); !strings.Contains(got, "accent1") {
 		t.Errorf("header_fill accent: header fill = %s", got)
 	}
@@ -226,10 +220,7 @@ func TestCapabilityHeatmap_TierInkIsMeasured(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			ctx := ExpandContext{Theme: types.ThemeInfo{Colors: colors}}
 			v := heatmapValues(t)
-			grid, err := p.Expand(ctx, v, nil, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
+			grid := mustExpand(t, p, ctx, v, nil)
 			for r := 1; r <= 3; r++ {
 				for _, cell := range grid.Rows[r].Cells {
 					if cell.Shape == nil {
@@ -316,9 +307,6 @@ func TestCapabilityHeatmap_Warnings(t *testing.T) {
 
 func TestCapabilityHeatmap_Golden(t *testing.T) {
 	p, _ := Default().Get("capability-heatmap")
-	grid, err := p.Expand(ExpandContext{}, heatmapValues(t), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, heatmapValues(t), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "capability-heatmap", "default.golden.json"))
 }

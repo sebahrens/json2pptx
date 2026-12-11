@@ -41,25 +41,6 @@ func TestSCQASummarySharedRowBudget(t *testing.T) {
 	}
 }
 
-func TestSCQASummary_Registration(t *testing.T) {
-	p, ok := Default().Get("scqa-summary")
-	if !ok {
-		t.Fatal("expected scqa-summary to be registered in default registry")
-	}
-	if p.Name() != "scqa-summary" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "scqa-summary")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-	if !strings.Contains(p.UseWhen(), "prefer") {
-		t.Errorf("UseWhen() should contain contrastive language: %q", p.UseWhen())
-	}
-}
-
 func validSCQAValues() *SCQASummaryValues {
 	return &SCQASummaryValues{
 		Situation:    SCQAText{"Cloud spend grew 38% YoY in FY25."},
@@ -226,10 +207,7 @@ func TestSCQASummary_UnmarshalJSON_ArrayForm(t *testing.T) {
 
 func TestSCQASummary_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validSCQAValues(), nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -255,13 +233,10 @@ func TestSCQASummary_Expand_LabelCellsAreAccentTabs(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		ctx  ExpandContext
-	}{{"no theme", ExpandContext{}}, {"themed", fullThemeCtx()}} {
+	}{{"no theme", ExpandContext{}}, {"themed", themeCtx()}} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := tc.ctx
-			grid, err := p.Expand(ctx, validSCQAValues(), nil, nil)
-			if err != nil {
-				t.Fatalf("Expand failed: %v", err)
-			}
+			grid := mustExpand(t, p, ctx, validSCQAValues(), nil)
 			if len(grid.Rows) != 4 {
 				t.Fatalf("rows = %d, want 4", len(grid.Rows))
 			}
@@ -341,11 +316,8 @@ func TestSCQASummary_Expand_LabelCellsAreAccentTabs(t *testing.T) {
 // tab.
 func TestSCQASummary_Expand_ContentCellsOpenExceptAnswerBand(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	for _, ctx := range []ExpandContext{{}, fullThemeCtx()} {
-		grid, err := p.Expand(ctx, validSCQAValues(), nil, nil)
-		if err != nil {
-			t.Fatalf("Expand failed: %v", err)
-		}
+	for _, ctx := range []ExpandContext{{}, themeCtx()} {
+		grid := mustExpand(t, p, ctx, validSCQAValues(), nil)
 		if len(grid.Rows) != 4 {
 			t.Fatalf("rows = %d, want 4", len(grid.Rows))
 		}
@@ -376,10 +348,7 @@ func TestSCQASummary_Expand_BulletsRenderForMultiItem(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
 	v := validSCQAValues()
 	v.Answer = []string{"First answer.", "Second answer."}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Row 3 is Answer; cell 1 is the content cell.
 	contentText := string(grid.Rows[3].Cells[1].Shape.Text)
 	// Real bullets (go-slide-creator-zieyk): a bullet field, never a typed glyph.
@@ -396,10 +365,7 @@ func TestSCQASummary_Expand_BulletsRenderForMultiItem(t *testing.T) {
 
 func TestSCQASummary_Expand_NoBulletForSingleItem(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validSCQAValues(), nil)
 	// validSCQAValues has a single-item situation/complication; should not be bulleted.
 	situationText := string(grid.Rows[0].Cells[1].Shape.Text)
 	if strings.Contains(situationText, "•") {
@@ -410,10 +376,7 @@ func TestSCQASummary_Expand_NoBulletForSingleItem(t *testing.T) {
 func TestSCQASummary_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
 	ovr := &SCQASummaryOverrides{Accent: "accent3"}
-	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validSCQAValues(), ovr)
 	// The override moves every accent-derived fill: the three pale tabs, the
 	// solid Answer tab and the Answer band.
 	for i := 0; i < 3; i++ {
@@ -486,32 +449,9 @@ func TestSCQASummary_Schema(t *testing.T) {
 	}
 }
 
-func TestSCQASummary_Taxonomy(t *testing.T) {
-	p, _ := Default().Get("scqa-summary")
-	tax := p.Taxonomy()
-	if tax.Category == "" {
-		t.Error("Category should be set")
-	}
-	if tax.DensityClass == "" {
-		t.Error("DensityClass should be set")
-	}
-	if tax.AccentWeight == "" {
-		t.Error("AccentWeight should be set")
-	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("NarrativeRole should be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("PairsWith should be non-empty")
-	}
-}
-
 func TestSCQASummary_Golden_Default(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validSCQAValues(), nil)
 
 	assertPatternGolden(t, grid, filepath.Join("testdata", "scqa-summary", "default.golden.json"))
 }
@@ -530,7 +470,7 @@ func TestSCQASummaryLabelsNeverBreakMidWord(t *testing.T) {
 	for _, font := range []string{"Tenorite", "Segoe UI", "Arial", ""} {
 		for _, a := range areas {
 			for _, header := range []float64{0, 28} {
-				ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+				ctx := areaCtx(a.w, a.h)
 				ctx.Theme.BodyFont = font
 				var ovr any
 				if header > 0 {
@@ -561,5 +501,14 @@ func TestSCQASummaryLabelsNeverBreakMidWord(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// UseWhen must steer away from siblings with the word "prefer" (stronger than
+// the registry-wide contrastive-keyword check in TestUseWhenContrastive).
+func TestSCQASummary_UseWhenPrefers(t *testing.T) {
+	p, _ := Default().Get("scqa-summary")
+	if !strings.Contains(p.UseWhen(), "prefer") {
+		t.Errorf("UseWhen() should contain contrastive language: %q", p.UseWhen())
 	}
 }

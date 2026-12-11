@@ -16,7 +16,7 @@ func TestSegmentFitMatchesLayoutTransitions(t *testing.T) {
 			{fit.MinContentWidthPt - 2, fit.MinContentHeightPt, true},
 			{fit.MinContentWidthPt, fit.MinContentHeightPt - 2, true},
 		} {
-			_, err := p.Expand(cycleRingCtx(tc.w, tc.h), cfeValues(4, 0), nil, nil)
+			_, err := p.Expand(areaCtx(tc.w, tc.h), cfeValues(4, 0), nil, nil)
 			if (err != nil) != tc.refused {
 				t.Errorf("%.0f x %.0f: error %v, want refused %v", tc.w, tc.h, err, tc.refused)
 			}
@@ -33,7 +33,7 @@ func TestSegmentFitMatchesLayoutTransitions(t *testing.T) {
 			{fit.FallbackBelowWidthPt, "", false},
 			{fit.FallbackBelowWidthPt - 1, cycleRingLabelsOutside, false},
 		} {
-			lay, err := cycleRingMeasure(cycleRingCtx(tc.w, 400), cycleRingValues(4), &CycleRingOverrides{Labels: tc.labels})
+			lay, err := cycleRingMeasure(areaCtx(tc.w, 400), cycleRingValues(4), &CycleRingOverrides{Labels: tc.labels})
 			if err != nil {
 				t.Fatal(err)
 			}

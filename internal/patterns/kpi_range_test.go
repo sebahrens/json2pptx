@@ -16,10 +16,7 @@ func TestKPIWideCardsFitRangeValues(t *testing.T) {
 		if err := p.Validate(&cells, nil, nil); err != nil {
 			t.Fatal(err)
 		}
-		grid, err := p.Expand(kpiTestCtx(), &cells, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, kpiTestCtx(), &cells, nil)
 		var text kpiTextObj
 		if err := json.Unmarshal(grid.Rows[0].Cells[0].Shape.Text, &text); err != nil {
 			t.Fatal(err)

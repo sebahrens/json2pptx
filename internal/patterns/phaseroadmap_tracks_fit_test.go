@@ -68,12 +68,9 @@ func TestPhaseRoadmapTracksFitTakeawayAreas(t *testing.T) {
 func TestPhaseRoadmapTrackedRowsArePinnedInsideTheArea(t *testing.T) {
 	p, _ := Default().Get("phase-roadmap")
 	for _, a := range phaseRoadmapTakeawayAreas {
-		ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+		ctx := areaCtx(a.w, a.h)
 		ctx.Theme.BodyFont = a.font
-		grid, err := p.Expand(ctx, x1124Roadmap(true), nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, x1124Roadmap(true), nil)
 		total := float64(len(grid.Rows)-1) * grid.RowGap
 		for i, r := range grid.Rows {
 			if r.Height != 0 || r.MinHeight <= 0 || r.MinHeight != r.MaxHeight {
@@ -93,10 +90,7 @@ func TestPhaseRoadmapTrackBarsAreOneLineBars(t *testing.T) {
 	p, _ := Default().Get("phase-roadmap")
 	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 899 * 12700, Height: 360 * 12700}}
 	ctx.Theme.BodyFont = "Arial"
-	grid, err := p.Expand(ctx, x1124Roadmap(false), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, x1124Roadmap(false), nil)
 	header := grid.Rows[0].MinHeight
 	block := grid.Rows[len(grid.Rows)-1].Cells[0].Grid
 	for i, r := range block.Rows {

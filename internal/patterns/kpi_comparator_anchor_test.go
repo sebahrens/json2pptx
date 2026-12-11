@@ -43,10 +43,7 @@ func TestKPIComparatorSitsUnderItsLabel(t *testing.T) {
 		{Big: "60%", Small: "of 4 FTE's time spent on reconciliations"},
 	}
 	p, _ := Default().Get("kpi-6up")
-	grid, err := p.Expand(ctx, &six, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, &six, nil)
 	got := kpiParagraphsOf(t, grid.Rows[0].Cells[2].Shape.Text)
 	if want := []string{"9.5 h", "nightly load window", "SLA is 6 am"}; strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("the only comparator of the row must follow its caption directly: got %q, want %q", got, want)
@@ -59,10 +56,7 @@ func TestKPIComparatorSitsUnderItsLabel(t *testing.T) {
 		{Big: "30 Jun 2027", Small: "Remediation deadline", Comparator: "9 months from today"},
 	}
 	p, _ = Default().Get("kpi-4up")
-	grid, err = p.Expand(ctx, &four, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid = mustExpand(t, p, ctx, &four, nil)
 	for i, want := range [][]string{
 		{"14", "Findings raised", "3 high / 6 med / 5 low"},
 		{"3", "High findings", kpiBlankLine},

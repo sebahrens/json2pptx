@@ -94,27 +94,6 @@ func TestIconRow(t *testing.T) {
 		}
 	})
 
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
-		}
-	})
-
 	// inlineSVG and remoteURL are valid non-bundled icon forms accepted by Validate.
 	const inlineSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>`
 	const remoteURL = "https://example.com/icons/rocket.svg"
@@ -266,18 +245,7 @@ func TestIconRow(t *testing.T) {
 				ovr = tc.overrides
 			}
 			err := p.Validate(&tc.values, ovr, tc.cellOvr)
-			if tc.wantNoErr {
-				if err != nil {
-					t.Errorf("unexpected error: %v", err)
-				}
-			} else {
-				if err == nil {
-					t.Fatal("expected error, got nil")
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q does not contain %q", err.Error(), tc.wantErr)
-				}
-			}
+			assertValidateResult(t, err, tc.wantNoErr, tc.wantErr)
 		})
 	}
 
@@ -288,10 +256,7 @@ func TestIconRow(t *testing.T) {
 			{Icon: &IconRef{Name: "trending-up"}, Caption: "Growth"},
 			{Icon: &IconRef{Name: "currency-dollar"}, Caption: "Revenue"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, &IconRowOverrides{Style: "tile"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &IconRowOverrides{Style: "tile"})
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -332,10 +297,7 @@ func TestIconRow(t *testing.T) {
 			{Icon: &IconRef{Name: "target"}, Caption: "Target"},
 			{Icon: &IconRef{Name: "bolt"}, Caption: "Speed"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		if len(grid.Rows[0].Cells) != 5 {
 			t.Fatalf("expected 5 cells, got %d", len(grid.Rows[0].Cells))
 		}
@@ -355,10 +317,7 @@ func TestIconRow(t *testing.T) {
 			{Icon: &IconRef{Name: "currency-dollar"}, Caption: "Revenue"},
 		}
 		ovr := &IconRowOverrides{Accent: "accent3", Style: "tile"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		for i, cell := range grid.Rows[0].Cells {
 			var fill string
 			if err := json.Unmarshal(cell.Shape.Fill, &fill); err != nil {
@@ -402,10 +361,7 @@ func TestIconRow(t *testing.T) {
 			{Icon: &IconRef{Name: "trending-up"}, Caption: "Growth"},
 			{Icon: &IconRef{Name: "currency-dollar"}, Caption: "Revenue"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {
@@ -515,10 +471,7 @@ func TestIconRow_SecondaryChartKeepsTheZone(t *testing.T) {
 		{Icon: &IconRef{Name: "trending-up"}, Caption: "Grow"},
 		{Icon: &IconRef{Name: "shield"}, Caption: "Protect"},
 	}
-	grid, err := p.Expand(ctx, &items, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, &items, nil)
 	if grid.Rows[0].MaxHeight != 0 {
 		t.Errorf("a secondary chart should keep the full zone, got max_height %.0f", grid.Rows[0].MaxHeight)
 	}

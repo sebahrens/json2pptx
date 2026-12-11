@@ -58,17 +58,14 @@ func TestNumberedStepRowsReadableOrReportedUnderChromeBands(t *testing.T) {
 		}
 		for _, a := range areas {
 			t.Run(fmt.Sprintf("%s/%dx%d/%s", tc.style, tc.steps, tc.bodyLen, a.name), func(t *testing.T) {
-				ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+				ctx := areaCtx(a.w, a.h)
 				warned := ""
 				for _, msg := range p.PostExpandWarnings(ctx, vals, nil) {
 					if strings.HasPrefix(msg, ErrCodeBodyTooLong) {
 						warned = msg
 					}
 				}
-				grid, err := p.Expand(ctx, vals, nil, nil)
-				if err != nil {
-					t.Fatal(err)
-				}
+				grid := mustExpand(t, p, ctx, vals, nil)
 				ApplyGridDefaults(grid)
 				shrunk := writtenBelowFloor(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 				if len(shrunk) > 0 && warned == "" {

@@ -24,18 +24,9 @@ func TestNextStepsDecisionsBarOverride(t *testing.T) {
 		t.Errorf("takeaway_emphasis subtle must be refused with the allowed value, got %v", err)
 	}
 
-	band, err := p.Expand(ctx, vals, &NextStepsOverrides{TakeawayEmphasis: "band"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	bar, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	named, err := p.Expand(ctx, vals, &NextStepsOverrides{TakeawayEmphasis: "bar"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	band := mustExpand(t, p, ctx, vals, &NextStepsOverrides{TakeawayEmphasis: "band"})
+	bar := mustExpand(t, p, ctx, vals, nil)
+	named := mustExpand(t, p, ctx, vals, &NextStepsOverrides{TakeawayEmphasis: "bar"})
 	if a, b := mustJSON(t, bar), mustJSON(t, named); a != b {
 		t.Errorf("takeaway_emphasis bar should be the default look")
 	}

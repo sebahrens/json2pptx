@@ -182,27 +182,6 @@ func TestComparison2col(t *testing.T) {
 		}
 	})
 
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
-		}
-	})
-
 	tests := []struct {
 		name      string
 		values    Comparison2colValues
@@ -324,18 +303,7 @@ func TestComparison2col(t *testing.T) {
 				ovr = tc.overrides
 			}
 			err := p.Validate(&tc.values, ovr, tc.cellOvr)
-			if tc.wantNoErr {
-				if err != nil {
-					t.Errorf("unexpected error: %v", err)
-				}
-			} else {
-				if err == nil {
-					t.Fatal("expected error, got nil")
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q does not contain %q", err.Error(), tc.wantErr)
-				}
-			}
+			assertValidateResult(t, err, tc.wantNoErr, tc.wantErr)
 		})
 	}
 
@@ -349,10 +317,7 @@ func TestComparison2col(t *testing.T) {
 				{Left: "Reliable", Right: "Complex"},
 			},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, &Comparison2colOverrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &Comparison2colOverrides{Style: "tiles"})
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -386,10 +351,7 @@ func TestComparison2col(t *testing.T) {
 				{Left: "Before", Right: "After"},
 			},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		// No headers -> just 1 body row
 		if len(grid.Rows) != 1 {
 			t.Fatalf("expected 1 row, got %d", len(grid.Rows))
@@ -405,10 +367,7 @@ func TestComparison2col(t *testing.T) {
 			},
 		}
 		ovr := &Comparison2colOverrides{TextOverrides: TextOverrides{Accent: "accent5"}, Style: "tiles"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		var fill string
 		if err := json.Unmarshal(grid.Rows[0].Cells[0].Shape.Fill, &fill); err != nil {
 			t.Fatalf("fill unmarshal: %v", err)
@@ -455,10 +414,7 @@ func TestComparison2col(t *testing.T) {
 			},
 		}
 		ovr := &Comparison2colOverrides{RowFill: "lt2", Style: "tiles"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		// Header row (index 0) should still use accent fill, not row_fill
 		var headerFill string
 		if err := json.Unmarshal(grid.Rows[0].Cells[0].Shape.Fill, &headerFill); err != nil {
@@ -487,10 +443,7 @@ func TestComparison2col(t *testing.T) {
 				{Left: "A", Right: "B"},
 			},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, &Comparison2colOverrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &Comparison2colOverrides{Style: "tiles"})
 		if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != neutral4JSON {
 			t.Errorf("default body fill = %s, want neutral 4%%", got)
 		}
@@ -507,10 +460,7 @@ func TestComparison2col(t *testing.T) {
 			},
 		}
 		ctx := ExpandContext{Metadata: &types.TemplateMetadata{SurfaceTints: map[string]string{"subtle": "lt2", "paper": "lt1"}}}
-		grid, err := p.Expand(ctx, &vals, &Comparison2colOverrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ctx, &vals, &Comparison2colOverrides{Style: "tiles"})
 		if len(grid.Rows) != 3 {
 			t.Fatalf("expected 3 body rows, got %d", len(grid.Rows))
 		}
@@ -541,10 +491,7 @@ func TestComparison2col(t *testing.T) {
 				{Left: "Reliable", Right: "Complex"},
 			},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {
@@ -586,14 +533,8 @@ func TestComparison2colConnectors(t *testing.T) {
 	}
 
 	t.Run("off_is_unchanged", func(t *testing.T) {
-		plain, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
-		off, err := p.Expand(ExpandContext{}, &vals, &Comparison2colOverrides{Connectors: false}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		plain := mustExpand(t, p, ExpandContext{}, &vals, nil)
+		off := mustExpand(t, p, ExpandContext{}, &vals, &Comparison2colOverrides{Connectors: false})
 		a, _ := json.Marshal(plain)
 		b, _ := json.Marshal(off)
 		if string(a) != string(b) {
@@ -601,10 +542,7 @@ func TestComparison2colConnectors(t *testing.T) {
 		}
 	})
 
-	grid, err := p.Expand(ExpandContext{}, &vals, &Comparison2colOverrides{Connectors: true, Style: "tiles"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &vals, &Comparison2colOverrides{Connectors: true, Style: "tiles"})
 	if got := string(grid.Columns); got != "[45, 10, 45]" {
 		t.Errorf("columns = %s, want [45, 10, 45]", got)
 	}

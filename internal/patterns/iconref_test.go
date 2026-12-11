@@ -223,10 +223,7 @@ func TestCardGrid_ExpandPassesThroughRichIcon(t *testing.T) {
 	// The open default: three rows (heading, rule, body) of 2 cells; the icon
 	// sits on the heading cell, above the heading, in a reserved icon zone.
 	t.Run("open_default", func(t *testing.T) {
-		grid, err := p.Expand(ExpandContext{}, vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, nil)
 		if len(grid.Rows) != 3 {
 			t.Fatalf("expected 3 rows (heading, rule, body), got %d rows", len(grid.Rows))
 		}
@@ -264,10 +261,7 @@ func TestCardGrid_ExpandPassesThroughRichIcon(t *testing.T) {
 
 	// The filled tile: one cell per card, the icon on the card.
 	t.Run("filled", func(t *testing.T) {
-		grid, err := p.Expand(ExpandContext{}, vals, &CardGridOverrides{Style: "filled"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, vals, &CardGridOverrides{Style: "filled"})
 		if len(grid.Rows) != 1 || len(grid.Rows[0].Cells) != 2 {
 			t.Fatalf("expected 1 row × 2 cells, got %d rows", len(grid.Rows))
 		}

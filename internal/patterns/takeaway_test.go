@@ -78,7 +78,7 @@ func assertTakeawayFilledBand(t *testing.T, ctx ExpandContext, cell *jsonschema.
 // above it (a nested grid would stand 4pt in on each side). The default is
 // the bar.
 func TestTakeawayRows_Band(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	spec := TakeawaySpec{Text: "Fund the build-out now.", Emphasis: TakeawayEmphasisBand}
 	rows := TakeawayRows(ctx, spec, 3, 800, 2)
 	if len(rows) != 2 {
@@ -122,7 +122,7 @@ func TestTakeawayRows_Band(t *testing.T) {
 }
 
 func TestTakeawayRow_Bar(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	spec := TakeawaySpec{Text: "Fund the build-out now.", Emphasis: TakeawayEmphasisBar}
 	row := TakeawayRow(ctx, spec, 3, 800, 8)
 	if row.Cells[0].ColSpan != 3 || row.Cells[0].Grid == nil {
@@ -149,7 +149,7 @@ func TestTakeawayRow_Bar(t *testing.T) {
 }
 
 func TestTakeawayRow_Emphasis(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	subtle := TakeawayGrid(ctx, TakeawaySpec{Text: "x", Emphasis: TakeawayEmphasisSubtle}, 800, 0, 30)
 	fill := string(subtle.Rows[0].Cells[1].Shape.Fill)
 	if !strings.Contains(fill, `"dk1"`) || !strings.Contains(fill, `"alpha":5`) {
@@ -171,7 +171,7 @@ func TestTakeawayRow_Emphasis(t *testing.T) {
 }
 
 func TestTakeawayRow_WrapsToTwoLines(t *testing.T) {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	one := TakeawayBandHeightPt(ctx, TakeawaySpec{Text: "Short."}, 800)
 	two := TakeawayBandHeightPt(ctx, TakeawaySpec{Text: strings.Repeat("A long recommendation that wraps. ", 5)}, 800)
 	if two-one < TakeawaySizePt {

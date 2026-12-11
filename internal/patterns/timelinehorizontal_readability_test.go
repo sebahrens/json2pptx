@@ -11,10 +11,7 @@ import (
 
 // writtenFloorAreas are the short content areas of the shipped templates
 // (TestShortContentAreaExemplarsStayAboveFloor) plus the local p-style area.
-var writtenFloorAreas = []struct {
-	name string
-	w, h float64
-}{
+var writtenFloorAreas = []contentArea{
 	{"abstract", 687, 294},
 	{"modern", 851, 311},
 	{"warm-coral", 828, 349},
@@ -36,10 +33,7 @@ func patternWrittenBelowFloor(t *testing.T, p Pattern, ctx ExpandContext, w, h f
 			}
 		}
 	}
-	grid, err := p.Expand(ctx, values, overrides, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, values, overrides)
 	ApplyGridDefaults(grid)
 	res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 	for _, c := range res.Cells {
@@ -132,11 +126,8 @@ func timelineDotsAt(t *testing.T, w, h float64, v *TimelineHorizontalValues) (re
 	t.Helper()
 	p := &timelineHorizontal{}
 	below, warnings := patternWrittenBelowFloor(t, p, ExpandContext{}, w, h, v, &TimelineHorizontalOverrides{})
-	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(w * 12700), Height: int64(h * 12700)}}
-	grid, err := p.Expand(ctx, v, &TimelineHorizontalOverrides{}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	ctx := areaCtx(w, h)
+	grid := mustExpand(t, p, ctx, v, &TimelineHorizontalOverrides{})
 	ApplyGridDefaults(grid)
 	for _, c := range resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height}).Cells {
 		if c.Kind == shapegrid.CellKindShape && c.ShapeSpec != nil && len(c.ShapeSpec.Text) > 0 && c.Bounds.CY <= 0 {

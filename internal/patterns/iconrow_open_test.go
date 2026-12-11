@@ -57,10 +57,7 @@ func TestIconRowOpenIconScalesWithArea(t *testing.T) {
 		if ovr != nil {
 			o = ovr
 		}
-		grid, err := p.Expand(ctx, &items, o, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, &items, o)
 		return grid.Rows[0].MaxHeight
 	}
 	ctx := testThemeCtx()
@@ -114,10 +111,7 @@ func TestIconRowStyleValidatedAndSecondaryKeepsTiles(t *testing.T) {
 		t.Fatalf("want an overrides.style enum error, got %v", err)
 	}
 	items[0].Secondary = &SecondaryChart{Type: "sparkline", Values: []float64{1, 2, 3}}
-	grid, err := p.Expand(testThemeCtx(), &items, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), &items, nil)
 	if len(grid.Rows) != 1 {
 		t.Errorf("a secondary chart keeps the tile layout, got %d rows", len(grid.Rows))
 	}

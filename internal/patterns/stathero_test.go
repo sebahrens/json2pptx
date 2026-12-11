@@ -48,10 +48,7 @@ func TestStatHeroSizesToItsCell(t *testing.T) {
 	}
 	sizes := func(ctx ExpandContext) (value, label float64, fits bool) {
 		t.Helper()
-		grid, err := p.Expand(ctx, v, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, v, nil)
 		text := grid.Rows[0].Cells[0].Shape.Text
 		tb, err := shapegrid.ResolveTextInput(text)
 		if err != nil {
@@ -98,20 +95,14 @@ func TestStatHeroSizesToItsCell(t *testing.T) {
 
 	// A figure wider than its cell shrinks rather than breaking mid-number.
 	wide := &StatHeroValues{Value: "€1,234,567", Label: "Savings"}
-	grid, err := p.Expand(cell(220, 300), wide, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, cell(220, 300), wide, nil)
 	tb, _ := shapegrid.ResolveTextInput(grid.Rows[0].Cells[0].Shape.Text)
 	if got := float64(tb.Paragraphs[0].Runs[0].FontSize) / 100; got >= sizeHeroFigurePt || !statHeroValueUnbroken("", wide.Value, got, 220-2*defaultShapeInsetLRPt) {
 		t.Errorf("wide figure in a narrow cell kept %.0fpt", got)
 	}
 
 	// Authored sizes are kept.
-	grid, err = p.Expand(cell(290, 120), v, &StatHeroOverrides{ValueSize: 60}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid = mustExpand(t, p, cell(290, 120), v, &StatHeroOverrides{ValueSize: 60})
 	tb, _ = shapegrid.ResolveTextInput(grid.Rows[0].Cells[0].Shape.Text)
 	if got := tb.Paragraphs[0].Runs[0].FontSize; got != 6000 {
 		t.Errorf("authored value_size 60 became %d (pt×100)", got)
@@ -134,27 +125,6 @@ func TestStatHero(t *testing.T) {
 		}
 		if p.CellsHint() != "1" {
 			t.Errorf("CellsHint() = %q, want %q", p.CellsHint(), "1")
-		}
-	})
-
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
 		}
 	})
 
@@ -213,10 +183,7 @@ func TestStatHero(t *testing.T) {
 
 	t.Run("expand_minimal", func(t *testing.T) {
 		v := &StatHeroValues{Value: "$2.4B", Label: "Addressable market"}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -242,10 +209,7 @@ func TestStatHero(t *testing.T) {
 
 	t.Run("expand_with_unit", func(t *testing.T) {
 		v := &StatHeroValues{Value: "$2.4B", Unit: "TAM", Label: "By FY27"}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		// The unit is a smaller trailing run on the value's baseline, not
 		// part of the display-size figure (go-slide-creator-yn2pw).
 		tb, err := shapegrid.ResolveTextInput(grid.Rows[0].Cells[0].Shape.Text)
@@ -268,10 +232,7 @@ func TestStatHero(t *testing.T) {
 	t.Run("expand_accent_override", func(t *testing.T) {
 		v := &StatHeroValues{Value: "42%", Label: "Growth"}
 		ovr := &StatHeroOverrides{Accent: "accent3"}
-		grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		textStr := string(grid.Rows[0].Cells[0].Shape.Text)
 		if !strings.Contains(textStr, "accent3") {
 			t.Errorf("text should use accent3 color: %s", textStr)
@@ -280,10 +241,7 @@ func TestStatHero(t *testing.T) {
 
 	t.Run("golden_default", func(t *testing.T) {
 		v := &StatHeroValues{Value: "$2.4B", Label: "Addressable AI consulting market by FY27"}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {

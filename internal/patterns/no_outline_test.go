@@ -28,7 +28,7 @@ func TestNoPatternOutlinesAFilledShape(t *testing.T) {
 			if err := json.Unmarshal(data, vals); err != nil {
 				t.Fatal(err)
 			}
-			grid, err := pat.Expand(fullThemeCtx(), vals, nil, nil)
+			grid, err := pat.Expand(themeCtx(), vals, nil, nil)
 			if err != nil {
 				t.Skipf("exemplar does not expand in the test context: %v", err)
 			}

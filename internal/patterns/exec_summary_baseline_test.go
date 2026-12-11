@@ -53,10 +53,7 @@ func TestExecSummaryRowsShareAFirstBaseline(t *testing.T) {
 			}
 
 			es := &execSummary{}
-			grid, err := es.Expand(ExpandContext{}, vals, ovr, nil)
-			if err != nil {
-				t.Fatalf("Expand: %v", err)
-			}
+			grid := mustExpand(t, es, ExpandContext{}, vals, ovr)
 
 			rows := 0
 			for _, row := range grid.Rows {

@@ -40,27 +40,6 @@ func TestBMCCanvas(t *testing.T) {
 		}
 	})
 
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
-		}
-	})
-
 	// Validation tests
 	tests := []struct {
 		name      string
@@ -174,28 +153,14 @@ func TestBMCCanvas(t *testing.T) {
 				ovr = tc.overrides
 			}
 			err := p.Validate(&tc.values, ovr, tc.cellOvr)
-			if tc.wantNoErr {
-				if err != nil {
-					t.Errorf("unexpected error: %v", err)
-				}
-			} else {
-				if err == nil {
-					t.Fatal("expected error, got nil")
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q does not contain %q", err.Error(), tc.wantErr)
-				}
-			}
+			assertValidateResult(t, err, tc.wantNoErr, tc.wantErr)
 		})
 	}
 
 	// Expand tests
 	t.Run("expand_default", func(t *testing.T) {
 		vals := defaultBMCValues()
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -247,10 +212,7 @@ func TestBMCCanvas(t *testing.T) {
 		// (go-slide-creator-pgdkp, superseding the go-slide-creator-kkcc
 		// borders).
 		vals := defaultBMCValues()
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		var cellCount int
 		for ri, row := range grid.Rows {
 			for ci, c := range row.Cells {
@@ -274,10 +236,7 @@ func TestBMCCanvas(t *testing.T) {
 	t.Run("expand_accent_override", func(t *testing.T) {
 		vals := defaultBMCValues()
 		ovr := &BMCCanvasOverrides{Accent: "accent5"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		// Header color in text should reference accent5
 		var textObj struct {
 			Paragraphs []struct {
@@ -397,10 +356,7 @@ func TestBMCCanvas(t *testing.T) {
 	// Golden file test
 	t.Run("golden_default", func(t *testing.T) {
 		vals := defaultBMCValues()
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {

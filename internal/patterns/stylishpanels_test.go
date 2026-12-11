@@ -4,19 +4,6 @@ import (
 	"testing"
 )
 
-func TestStylishPanels_Registration(t *testing.T) {
-	p, ok := Default().Get("stylish-panels")
-	if !ok {
-		t.Fatal("expected stylish-panels to be registered in default registry")
-	}
-	if p.Name() != "stylish-panels" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "stylish-panels")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-}
-
 func TestStylishPanels_Validate_Valid(t *testing.T) {
 	p, _ := Default().Get("stylish-panels")
 	vals := &StylishPanelsValues{
@@ -94,10 +81,7 @@ func TestStylishPanels_Expand(t *testing.T) {
 		SlideWidth:  12192000,
 		SlideHeight: 6858000,
 	}
-	grid, err := p.Expand(ctx, vals, &StylishPanelsOverrides{Style: "ribbon"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, &StylishPanelsOverrides{Style: "ribbon"})
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}

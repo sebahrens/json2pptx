@@ -55,10 +55,7 @@ func TestStylishPanelsOpenDefault(t *testing.T) {
 
 		// The open block is as tall as the ribbon block: the rule and its two
 		// half gaps replace the one gap between ribbon and tile.
-		ribbon, err := p.Expand(ctx, &items, &StylishPanelsOverrides{Style: "ribbon"}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		ribbon := mustExpand(t, p, ctx, &items, &StylishPanelsOverrides{Style: "ribbon"})
 		if a, b := blockHeightPt(grid), blockHeightPt(ribbon); math.Abs(a-b) > 0.5 {
 			t.Errorf("n=%d: open block %.1fpt vs ribbon block %.1fpt", n, a, b)
 		}
@@ -76,10 +73,7 @@ func TestStylishPanelsHighlight(t *testing.T) {
 	if err := p.Validate(&items, nil, nil); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	grid, err := p.Expand(testThemeCtx(), &items, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), &items, nil)
 	for i, c := range grid.Rows[0].Cells {
 		if filled := strings.Contains(string(c.Shape.Fill), "accent1"); filled != (i == 1) {
 			t.Errorf("heading %d accent fill = %t", i, filled)
@@ -116,10 +110,7 @@ func TestStylishPanelsStyleSelection(t *testing.T) {
 		if tc.ovr != nil {
 			o = tc.ovr
 		}
-		grid, err := p.Expand(testThemeCtx(), items, o, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, testThemeCtx(), items, o)
 		if len(grid.Rows) != tc.rows {
 			t.Errorf("%+v: %d rows, want %d", tc.ovr, len(grid.Rows), tc.rows)
 		}
@@ -165,10 +156,7 @@ func TestBeforeAfterOpenDefault(t *testing.T) {
 			t.Errorf("%s: rules = %s / %s, want neutral before and accent after", pat.Name(), rules[0].Shape.Fill, rules[1].Shape.Fill)
 		}
 
-		panels, err := pat.Expand(testThemeCtx(), openBeforeAfterValues(), &BeforeAfterOverrides{Style: "panels"}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		panels := mustExpand(t, pat, testThemeCtx(), openBeforeAfterValues(), &BeforeAfterOverrides{Style: "panels"})
 		if len(panels.Rows) != 2 {
 			t.Errorf("%s: panels style has %d rows, want 2", pat.Name(), len(panels.Rows))
 		}
@@ -185,10 +173,7 @@ func TestBeforeAfterEmphasis(t *testing.T) {
 	if err := p.Validate(openBeforeAfterValues(), ovr, nil); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	grid, err := p.Expand(testThemeCtx(), openBeforeAfterValues(), ovr, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), openBeforeAfterValues(), ovr)
 	if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != `"none"` {
 		t.Errorf("before heading fill = %s", got)
 	}

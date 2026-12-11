@@ -136,10 +136,7 @@ func TestChartInsightsSplit(t *testing.T) {
 		if err := p.Validate(v, nil, nil); err != nil {
 			t.Errorf("callout-only insight should be valid: %v", err)
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if len(grid.Rows) == 0 || len(grid.Rows[0].Cells) == 0 {
 			t.Fatal("callout-only expansion is empty")
 		}
@@ -159,10 +156,7 @@ func TestChartInsightsSplit(t *testing.T) {
 		if err := p.Validate(v, nil, nil); err != nil {
 			t.Fatal(err)
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		panel := grid.Rows[0].Cells[0]
 		if panel.Grid == nil || len(panel.Grid.Rows) != 2 {
 			t.Errorf("expected headline and callout rows without an empty insights row, got %+v", panel.Grid)
@@ -223,10 +217,7 @@ func TestChartInsightsSplit(t *testing.T) {
 			},
 			Insights: []string{"Insight 1", "Insight 2"},
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -273,10 +264,7 @@ func TestChartInsightsSplit(t *testing.T) {
 			},
 			Insights: []string{"First takeaway.", "Second takeaway.", "Third takeaway."},
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		var panel struct {
 			Paragraphs []struct {
 				Content    string  `json:"content"`
@@ -307,10 +295,7 @@ func TestChartInsightsSplit(t *testing.T) {
 		v := &ChartInsightsSplitValues{
 			Insights: []string{"Only insight."},
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -345,10 +330,7 @@ func TestChartInsightsSplit(t *testing.T) {
 			Insights: []string{"i1"},
 			Source:   "Source: ACME (2025)",
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if len(grid.Rows) != 2 {
 			t.Fatalf("expected 2 rows (split + source), got %d", len(grid.Rows))
 		}
@@ -367,10 +349,7 @@ func TestChartInsightsSplit(t *testing.T) {
 			Insights: []string{"x"},
 		}
 		ovr := &ChartInsightsSplitOverrides{ChartWidthPct: 70}
-		grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		var cols []float64
 		if err := json.Unmarshal(grid.Columns, &cols); err != nil {
 			t.Fatalf("columns unmarshal: %v", err)
@@ -392,10 +371,7 @@ func TestChartInsightsSplit(t *testing.T) {
 			Insights: []string{"x"},
 		}
 		ovr := &ChartInsightsSplitOverrides{ChartWidthPct: 95} // above 80 → clamped
-		grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		var cols []float64
 		if err := json.Unmarshal(grid.Columns, &cols); err != nil {
 			t.Fatalf("columns unmarshal: %v", err)
@@ -415,10 +391,7 @@ func TestChartInsightsSplit(t *testing.T) {
 		}
 		off := false
 		ovr := &ChartInsightsSplitOverrides{ShowDivider: &off}
-		grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		if grid.Rows[0].Cells[1].AccentBar != nil {
 			t.Error("expected no accent divider when show_divider=false")
 		}

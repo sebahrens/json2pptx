@@ -166,10 +166,7 @@ func TestFrameworkGrid_CellAccentModes(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.mode+"/"+tc.base, func(t *testing.T) {
-			grid, err := p.Expand(ExpandContext{}, frameworkValues(t), &FrameworkGridOverrides{Accent: tc.base, CellAccentMode: tc.mode, Style: "tiles"}, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
+			grid := mustExpand(t, p, ExpandContext{}, frameworkValues(t), &FrameworkGridOverrides{Accent: tc.base, CellAccentMode: tc.mode, Style: "tiles"})
 			// The per-card accent colours the card title; the surface stays
 			// neutral (go-slide-creator-8xsj3).
 			for j, want := range tc.want {
@@ -192,10 +189,7 @@ func TestFrameworkGrid_TitleInkIsMeasured(t *testing.T) {
 	for name, colors := range bundledThemeColors {
 		t.Run(name, func(t *testing.T) {
 			ctx := ExpandContext{Theme: types.ThemeInfo{Colors: colors}}
-			grid, err := p.Expand(ctx, frameworkValues(t), nil, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
+			grid := mustExpand(t, p, ctx, frameworkValues(t), nil)
 			for _, row := range grid.Rows {
 				for _, cell := range row.Cells[1:] {
 					if cell.Shape == nil || len(cell.Shape.Text) == 0 {
@@ -239,9 +233,6 @@ func TestFrameworkGrid_Warnings(t *testing.T) {
 
 func TestFrameworkGrid_Golden(t *testing.T) {
 	p, _ := Default().Get("framework-grid")
-	grid, err := p.Expand(ExpandContext{}, frameworkValues(t), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, frameworkValues(t), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "framework-grid", "default.golden.json"))
 }

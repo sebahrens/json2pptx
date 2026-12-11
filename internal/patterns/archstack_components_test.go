@@ -30,10 +30,7 @@ func TestArchStack_ComponentsRenderAsBlocks(t *testing.T) {
 	if err := p.Validate(vals, nil, nil); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 	if got := len(grid.Rows); got != 4 {
 		t.Fatalf("rows = %d, want one per tier", got)
 	}
@@ -114,7 +111,7 @@ func TestArchStack_ComponentsRenderAsBlocks(t *testing.T) {
 // its air, and grows its lanes towards the lower third.
 func TestArchStack_ComponentScale(t *testing.T) {
 	pat := &archStack{}
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	_, contentH := contentAreaPt(ctx)
 	lay := layoutArchStackComponents(ctx, pat.ExemplarValues().(*ArchStackValues), &ArchStackOverrides{})
 	if lay.headerSize != archStackLeadScale[0] || lay.bodySize != archStackLeadScale[1] {
@@ -151,10 +148,7 @@ func TestArchStack_DescriptionOnlyUnchanged(t *testing.T) {
 		Tiers:     []ArchStackTier{{Label: "A", Description: "x, y"}, {Label: "B", Description: "z"}, {Label: "C"}},
 		SideRails: []string{"Security"},
 	}
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 	if len(grid.Rows) != 3 || len(grid.Rows[0].Cells) != 2 || grid.Rows[0].Cells[0].AccentBar == nil {
 		t.Fatalf("description-only stack: %d rows, %d cells in row 0; want the one-cell-per-tier layout", len(grid.Rows), len(grid.Rows[0].Cells))
 	}
@@ -185,7 +179,7 @@ func TestArchStack_ComponentValidation(t *testing.T) {
 // A component whose name cannot be written readably in its block is reported.
 func TestArchStack_ComponentWarnings(t *testing.T) {
 	pat := &archStack{}
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	if got := pat.PostExpandWarnings(ctx, archComponentValues(), nil); len(got) != 0 {
 		t.Fatalf("fitting stack warned: %v", got)
 	}
