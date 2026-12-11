@@ -485,7 +485,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     json.RawMessage(`"lt2"`),
-					Text:     buildDriverTreeLeafText(pptx.ConvertMarkdownEmphasis(leaf), leafSize),
+					Text:     labelText(pptx.ConvertMarkdownEmphasis(leaf), leafSize, false, "dk1", "l"),
 				},
 			}
 			applyCellOverride(leafCell, cellOverrides, leafIdx0+leafCounter, branchAccent, "left", 4)
@@ -572,10 +572,6 @@ func driverTreeUnitSize(size float64) float64 {
 		return scaleSubheadPt
 	}
 	return scaleBodyPt
-}
-
-func buildDriverTreeLeafText(content string, size float64) json.RawMessage {
-	return labelText(content, size, false, "dk1", "l")
 }
 
 func buildDriverTreeAnnotationText(content string, size float64) json.RawMessage {

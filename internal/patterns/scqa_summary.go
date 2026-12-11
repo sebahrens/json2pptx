@@ -457,17 +457,14 @@ func scqaRowNeeds(ctx ExpandContext, specs []struct {
 
 // buildSCQALabelText builds the centred row label in the given ink.
 func buildSCQALabelText(label string, size float64, ink string) json.RawMessage {
-	textObj := textBox{
-		Paragraphs: []textPara{
-			{Content: label, Size: size, Bold: true, Color: ink, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}
-	data := textObj.json()
 	// The tab's own text rectangle keeps half the point clear; the right
 	// inset gives that half back, so a label has the width a block gave it.
-	return withTextInsetSides(data, defaultShapeInsetLRPt-pentagonTabPointPt/2, "inset_right")
+	return textBox{
+		Paragraphs:    []textPara{{Content: label, Size: size, Bold: true, Color: ink, Align: "ctr"}},
+		Align:         "ctr",
+		VerticalAlign: "ctr",
+		InsetRight:    ptr(defaultShapeInsetLRPt - pentagonTabPointPt/2),
+	}.json()
 }
 
 // buildSCQAContentText builds the right-column body text. A single-item list

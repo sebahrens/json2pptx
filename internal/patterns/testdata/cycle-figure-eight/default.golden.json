@@ -49,15 +49,15 @@
                   "content": "Rank the backlog by customer value",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "r"
+                  "align": "r",
+                  "alpha": 70
                 }
               ],
               "align": "r",
               "vertical_align": "t",
               "inset_left": 2,
-              "inset_top": 3,
               "inset_right": 6,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -82,8 +82,8 @@
               "align": "l",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -113,8 +113,8 @@
               "align": "r",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -140,15 +140,15 @@
                   "content": "Ship behind a feature flag",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "l"
+                  "align": "l",
+                  "alpha": 70
                 }
               ],
               "align": "l",
               "vertical_align": "t",
               "inset_left": 6,
-              "inset_top": 3,
               "inset_right": 2,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -396,8 +396,8 @@
                   "align": "ctr",
                   "vertical_align": "ctr",
                   "inset_left": 2,
-                  "inset_top": 2,
                   "inset_right": 2,
+                  "inset_top": 2,
                   "inset_bottom": 2
                 }
               },
@@ -642,8 +642,8 @@
                   "align": "ctr",
                   "vertical_align": "ctr",
                   "inset_left": 2,
-                  "inset_top": 2,
                   "inset_right": 2,
+                  "inset_top": 2,
                   "inset_bottom": 2
                 }
               },
@@ -683,15 +683,15 @@
                   "content": "Small changes, reviewed in a day",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "r"
+                  "align": "r",
+                  "alpha": 70
                 }
               ],
               "align": "r",
               "vertical_align": "t",
               "inset_left": 2,
-              "inset_top": 3,
               "inset_right": 6,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -715,8 +715,8 @@
               "align": "l",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -745,8 +745,8 @@
               "align": "r",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -770,15 +770,15 @@
                   "content": "On-call owns the service level",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "l"
+                  "align": "l",
+                  "alpha": 70
                 }
               ],
               "align": "l",
               "vertical_align": "t",
               "inset_left": 6,
-              "inset_top": 3,
               "inset_right": 2,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -817,15 +817,15 @@
                   "content": "Automated checks gate every merge",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "r"
+                  "align": "r",
+                  "alpha": 70
                 }
               ],
               "align": "r",
               "vertical_align": "t",
               "inset_left": 2,
-              "inset_top": 3,
               "inset_right": 6,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -850,8 +850,8 @@
               "align": "l",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -879,8 +879,8 @@
               "align": "r",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -906,15 +906,15 @@
                   "content": "Usage and incidents feed the plan",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "l"
+                  "align": "l",
+                  "alpha": 70
                 }
               ],
               "align": "l",
               "vertical_align": "t",
               "inset_left": 6,
-              "inset_top": 3,
               "inset_right": 2,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }

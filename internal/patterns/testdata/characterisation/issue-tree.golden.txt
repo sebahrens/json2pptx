@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 890004cf13182fac
-exemplar+empty-overrides	validate=ok expand=grid 890004cf13182fac
+exemplar	validate=ok expand=grid e52c51e46b23a515
+exemplar+empty-overrides	validate=ok expand=grid e52c51e46b23a515
 zero-values	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values': missing property 'nodes'"} src="" authored=false
 values-nil/validate	ERR issue-tree: values must be an object
 values-nil/expand	expand-err ERR issue-tree: values must be an object
@@ -43,7 +43,7 @@ values.nodes/empty-object	validate=VE {"pattern":"issue-tree","path":"values","c
 values.nodes/bogus-enum	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes': got string, want array"} src="" authored=false
 values.nodes/repeat-1	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes': minItems: got 1, want 3"} src="" authored=false
 values.nodes/repeat-2	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes': minItems: got 2, want 3"} src="" authored=false
-values.nodes/repeat-3	validate=ok expand=grid 890004cf13182fac
+values.nodes/repeat-3	validate=ok expand=grid e52c51e46b23a515
 values.nodes/repeat-5	validate=ERR duplicate tree node id "root"
 values.nodes/repeat-7	validate=ERR duplicate tree node id "root"
 values.nodes/repeat-9	validate=ERR duplicate tree node id "root"

@@ -584,7 +584,7 @@ func buildDualOrgHeadingCell(orgName string, size float64) *jsonschema.GridCellI
 	}.json()
 	// An explicit left inset keeps both headings on their names' edge: the
 	// first column's would otherwise move out to the slide title's text line.
-	text = withTextInsetSides(withInsetLeft(text, defaultShapeInsetLRPt), dualOrgHeadingGapPt, "inset_bottom")
+	text = withTextInsetSides(withTextInsetSides(text, defaultShapeInsetLRPt, "inset_left"), dualOrgHeadingGapPt, "inset_bottom")
 	text = withTextInsetSides(text, 0, "inset_top")
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine, Text: text}}
 }

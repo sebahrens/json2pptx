@@ -138,24 +138,24 @@ type processGrid2RowLaneText struct {
 }
 
 func (t processGrid2RowLaneText) json() json.RawMessage {
-	obj := map[string]any{
-		"paragraphs":     []textPara{{Content: pptx.ConvertMarkdownEmphasis(t.content), Size: t.size, Bold: true, Color: t.color, Align: "ctr"}},
-		"align":          "ctr",
-		"vertical_align": "ctr",
-		"inset_left":     processGrid2RowLaneInsetPt,
-		"inset_right":    processGrid2RowLaneInsetPt + t.insetRight,
+	left, right := processGrid2RowLaneInsetPt, processGrid2RowLaneInsetPt+t.insetRight
+	obj := textBox{
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(t.content), Size: t.size, Bold: true, Color: t.color, Align: "ctr"}},
+		Align:         "ctr",
+		VerticalAlign: "ctr",
+		InsetLeft:     &left,
+		InsetRight:    &right,
 	}
 	if t.verticalAlign != "" {
-		obj["vertical_align"] = t.verticalAlign
+		obj.VerticalAlign = t.verticalAlign
 	}
 	if t.insetTop >= 0 {
-		obj["inset_top"] = t.insetTop
+		obj.InsetTop = &t.insetTop
 	}
 	if t.insetBottom >= 0 {
-		obj["inset_bottom"] = t.insetBottom
+		obj.InsetBottom = &t.insetBottom
 	}
-	data, _ := json.Marshal(obj)
-	return data
+	return obj.json()
 }
 
 // laneText is a centred lane label with the default vertical margin.

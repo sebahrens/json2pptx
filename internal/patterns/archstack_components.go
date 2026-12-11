@@ -97,16 +97,12 @@ func archStackBlockRows(n int) (rows, perRow int) {
 
 // archStackText builds a one-paragraph text object in the given ink.
 func archStackText(content string, size float64, bold bool, align, ink string, insetRight float64) json.RawMessage {
-	para := map[string]any{"content": content, "size": size, "color": ink, "align": align}
-	if bold {
-		para["bold"] = true
-	}
-	obj := map[string]any{"paragraphs": []any{para}, "align": align, "vertical_align": "ctr"}
-	if insetRight != 0 {
-		obj["inset_right"] = insetRight
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	return textBox{
+		Paragraphs:    []textPara{{Content: content, Size: size, Bold: bold, Color: ink, Align: align}},
+		Align:         align,
+		VerticalAlign: "ctr",
+		InsetRight:    optPt(insetRight),
+	}.json()
 }
 
 // archStackComponentLayout is the measured geometry of a component stack.

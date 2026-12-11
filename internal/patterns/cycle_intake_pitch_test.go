@@ -25,7 +25,7 @@ func cycleIntakeListTops(t *testing.T, grid *jsonschema.ShapeGridInput, w, h flo
 		if c.ShapeSpec == nil || c.Layer || c.ShapeSpec.Geometry != "rect" || string(c.ShapeSpec.Fill) != `"none"` {
 			continue
 		}
-		var obj ringTextObj
+		var obj textBox
 		if err := json.Unmarshal(c.ShapeSpec.Text, &obj); err != nil || len(obj.Paragraphs) != 1 {
 			continue
 		}

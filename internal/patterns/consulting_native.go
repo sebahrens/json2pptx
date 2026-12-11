@@ -159,7 +159,7 @@ func (c *consultingCanvas) shape(x, y, w, h float64, geometry, fill string, text
 	return nil
 }
 func (c *consultingCanvas) text(x, y, w, h float64, lines []textPara) error {
-	raw, _ := json.Marshal(map[string]any{"paragraphs": lines, "vertical_align": "ctr", "align": "l"})
+	raw := textOf("l", "ctr", lines...)
 	need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
 	if need > h+.1 {
 		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
@@ -234,6 +234,6 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	if need+legendH+gap > c.h {
 		return nil, c.refuse(fmt.Sprintf("matrix needs %.0fpt at 12pt but the frame holds %.0fpt", need+legendH+gap, c.h))
 	}
-	legend, _ := json.Marshal(map[string]any{"paragraphs": []textPara{visualP(c.tableLegend, 10, false)}, "vertical_align": "ctr"})
+	legend := textOf("", "ctr", visualP(c.tableLegend, 10, false))
 	return &jsonschema.ShapeGridInput{Gap: gap, Source: "pattern:" + c.name, VerifiedMatrixPattern: c.name, Columns: json.RawMessage(`[100]`), VerticalAlign: "ctr", Rows: []jsonschema.GridRowInput{{MinHeight: need, MaxHeight: need, Cells: []*jsonschema.GridCellInput{{Table: c.table}}}, {MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: visualRaw("none"), Text: legend}}}}}}, nil
 }

@@ -66,20 +66,16 @@ type timelineGanttLayout struct {
 // unfilled track cell and takes the small track margin instead of the shape
 // margin, so it starts at the tick or bar edge it belongs to.
 func timelineGanttText(content string, size float64, color, align string, bold, bare bool) json.RawMessage {
-	para := map[string]any{"content": content, "size": size, "align": align}
-	if bold {
-		para["bold"] = true
+	obj := textBox{
+		Paragraphs:    []textPara{{Content: content, Size: size, Bold: bold, Color: color, Align: align}},
+		Align:         align,
+		VerticalAlign: "ctr",
 	}
-	if color != "" {
-		para["color"] = color
-	}
-	obj := map[string]any{"paragraphs": []any{para}, "align": align, "vertical_align": "ctr"}
 	if bare {
-		obj["inset_left"], obj["inset_right"] = timelineGanttBareInsetPt, timelineGanttBareInsetPt
-		obj["inset_top"], obj["inset_bottom"] = 0, 0
+		side, zero := timelineGanttBareInsetPt, 0.0
+		obj.InsetLeft, obj.InsetRight, obj.InsetTop, obj.InsetBottom = &side, &side, &zero, &zero
 	}
-	data, _ := json.Marshal(obj)
-	return data
+	return obj.json()
 }
 
 // timelineGanttDateLabel is the date text of a stop.

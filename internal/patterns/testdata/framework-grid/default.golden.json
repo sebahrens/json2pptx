@@ -27,11 +27,11 @@
               "inset_right": 8.173228346456693,
               "paragraphs": [
                 {
-                  "align": "l",
+                  "content": "People",
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
-                  "content": "People",
-                  "size": 18
+                  "align": "l"
                 }
               ],
               "vertical_align": "ctr"
@@ -173,11 +173,11 @@
               "inset_right": 8.173228346456693,
               "paragraphs": [
                 {
-                  "align": "l",
+                  "content": "Process",
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Process",
-                  "size": 18
+                  "align": "l"
                 }
               ],
               "vertical_align": "ctr"
@@ -298,11 +298,11 @@
               "inset_right": 8.173228346456693,
               "paragraphs": [
                 {
-                  "align": "l",
+                  "content": "Technology",
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Technology",
-                  "size": 18
+                  "align": "l"
                 }
               ],
               "vertical_align": "ctr"

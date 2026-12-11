@@ -25,11 +25,11 @@
               "inset_top": 4,
               "paragraphs": [
                 {
-                  "align": "ctr",
+                  "content": "Plan",
+                  "size": 14,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Plan",
-                  "size": 14
+                  "align": "ctr"
                 }
               ],
               "vertical_align": "ctr"
@@ -54,11 +54,11 @@
               "inset_top": 4,
               "paragraphs": [
                 {
-                  "align": "ctr",
+                  "content": "Build",
+                  "size": 14,
                   "bold": true,
                   "color": "lt1",
-                  "content": "Build",
-                  "size": 14
+                  "align": "ctr"
                 }
               ],
               "vertical_align": "ctr"
@@ -87,11 +87,11 @@
               "inset_top": 4,
               "paragraphs": [
                 {
-                  "align": "ctr",
-                  "bold": true,
-                  "color": "dk1",
                   "content": "Scale",
-                  "size": 14
+                  "size": 14,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "ctr"
                 }
               ],
               "vertical_align": "ctr"
@@ -120,11 +120,11 @@
               "inset_top": 4,
               "paragraphs": [
                 {
-                  "align": "ctr",
+                  "content": "Optimize",
+                  "size": 14,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Optimize",
-                  "size": 14
+                  "align": "ctr"
                 }
               ],
               "vertical_align": "ctr"
@@ -151,23 +151,23 @@
             },
             "line": "none",
             "text": {
-              "align": "l",
               "paragraphs": [
                 {
-                  "align": "l",
-                  "bold": true,
-                  "color": "dk1",
                   "content": "Mar–Apr 2025",
                   "size": 14,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l",
                   "space_after": 4
                 },
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Define scope and governance.",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
+              "align": "l",
               "vertical_align": "t"
             }
           }
@@ -183,23 +183,23 @@
             },
             "line": "none",
             "text": {
-              "align": "l",
               "paragraphs": [
                 {
-                  "align": "l",
-                  "bold": true,
-                  "color": "dk1",
                   "content": "May–Jul 2025",
                   "size": 14,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l",
                   "space_after": 4
                 },
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Implement pilot.",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
+              "align": "l",
               "vertical_align": "t"
             }
           }
@@ -215,23 +215,23 @@
             },
             "line": "none",
             "text": {
-              "align": "l",
               "paragraphs": [
                 {
-                  "align": "l",
-                  "bold": true,
-                  "color": "dk1",
                   "content": "Aug–Oct 2025",
                   "size": 14,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l",
                   "space_after": 4
                 },
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Roll out to BUs.",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
+              "align": "l",
               "vertical_align": "t"
             }
           }
@@ -247,23 +247,23 @@
             },
             "line": "none",
             "text": {
-              "align": "l",
               "paragraphs": [
                 {
-                  "align": "l",
-                  "bold": true,
-                  "color": "dk1",
                   "content": "Nov–Dec 2025",
                   "size": 14,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l",
                   "space_after": 4
                 },
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Tune cost, capture lessons.",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
+              "align": "l",
               "vertical_align": "t"
             }
           }

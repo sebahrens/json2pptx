@@ -30,13 +30,19 @@ type textPara struct {
 // keeps the shape's own margin).
 type textBox struct {
 	Paragraphs    []textPara `json:"paragraphs"`
-	Align         string     `json:"align"`
-	VerticalAlign string     `json:"vertical_align"`
+	Align         string     `json:"align,omitempty"`
+	VerticalAlign string     `json:"vertical_align,omitempty"`
 	Vert          string     `json:"vert,omitempty"`
 	InsetLeft     *float64   `json:"inset_left,omitempty"`
 	InsetRight    *float64   `json:"inset_right,omitempty"`
 	InsetTop      *float64   `json:"inset_top,omitempty"`
 	InsetBottom   *float64   `json:"inset_bottom,omitempty"`
+}
+
+// withInsets sets all four insets to pt, explicit zero included.
+func (t textBox) withInsets(pt float64) textBox {
+	t.InsetLeft, t.InsetTop, t.InsetRight, t.InsetBottom = &pt, &pt, &pt, &pt
+	return t
 }
 
 // json marshals the text box into the raw payload a shape carries.
@@ -73,6 +79,9 @@ func boldCtrText(content string, size float64, color string) json.RawMessage {
 	return labelText(content, size, true, color, "ctr")
 }
 
+// ptr returns a pointer to pt: an inset set explicitly, zero included.
+func ptr(pt float64) *float64 { return &pt }
+
 // optPt returns a pointer to pt, or nil for 0: the inset of a text box that
 // only sets a side when it is non-zero.
 func optPt(pt float64) *float64 {
@@ -80,4 +89,24 @@ func optPt(pt float64) *float64 {
 		return nil
 	}
 	return &pt
+}
+
+// setTextFields returns text with the given top-level fields of its object
+// replaced or added (a string payload or anything that is not an object comes
+// back unchanged). It is the one re-parse patcher: the payload may come from a
+// builder or from an author's cell override, so keys this package does not
+// know must survive, which a typed textBox round trip would drop.
+func setTextFields(text json.RawMessage, fields map[string]any) json.RawMessage {
+	var obj map[string]json.RawMessage
+	if json.Unmarshal(text, &obj) != nil || obj == nil {
+		return text
+	}
+	for k, v := range fields {
+		obj[k], _ = json.Marshal(v)
+	}
+	out, err := json.Marshal(obj)
+	if err != nil {
+		return text
+	}
+	return out
 }

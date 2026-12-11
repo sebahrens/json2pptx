@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
+exemplar	validate=ok expand=grid 027a4d0087c0ab13 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 027a4d0087c0ab13 warnings=[]
 zero-values	validate=VE {"pattern":"process-flow-compact","path":"steps","code":"min_items","message":"process-flow-compact: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
 values-nil/validate	ERR process-flow-compact: values must be *ProcessFlowValues, got <nil>
 values-nil/expand	expand-err ERR process-flow-compact: values must be *ProcessFlowValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR process-flow-compact: overrides must be *ProcessFlowOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR process-flow-compact: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 0d7d9926598b5bb5 warnings=[]
+cell-overrides-string/expand	grid 027a4d0087c0ab13 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"process-flow-compact","path":"cell_overrides[0]","code":"unknown_key","message":"process-flow-compact: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 0d7d9926598b5bb5 warnings=[]
+cell-overrides-struct/expand	grid 027a4d0087c0ab13 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"process-flow-compact","path":"cell_overrides[999]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 0d7d9926598b5bb5 warnings=[]
+cell-overrides-far-index/expand	grid 027a4d0087c0ab13 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"process-flow-compact","path":"cell_overrides[-1]","code":"out_of_range","message":"process-flow-compact: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 0d7d9926598b5bb5 warnings=[]
+cell-overrides-neg-index/expand	grid 027a4d0087c0ab13 warnings=[]
 values.steps/delete	validate=VE {"pattern":"process-flow-compact","path":"steps","code":"min_items","message":"process-flow-compact: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
 values.steps/null	validate=VE {"pattern":"process-flow-compact","path":"steps","code":"min_items","message":"process-flow-compact: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
 values.steps/empty-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
@@ -43,13 +43,13 @@ values.steps/empty-object	decode: json: cannot unmarshal object into Go struct f
 values.steps/bogus-enum	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
 values.steps/repeat-1	validate=VE {"pattern":"process-flow-compact","path":"steps","code":"min_items","message":"process-flow-compact: steps must contain at least 3 items, got 1","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
 values.steps/repeat-2	validate=VE {"pattern":"process-flow-compact","path":"steps","code":"min_items","message":"process-flow-compact: steps must contain at least 3 items, got 2","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
-values.steps/repeat-3	validate=ok expand=grid b8d4138a730dcc25 warnings=[]
-values.steps/repeat-5	validate=ok expand=grid d3c4ba160238e63c warnings=[]
-values.steps/repeat-7	validate=ok expand=grid 383d4aca44479c83 warnings=[]
+values.steps/repeat-3	validate=ok expand=grid 0747e60fda2c22da warnings=[]
+values.steps/repeat-5	validate=ok expand=grid 773a5caae616b159 warnings=[]
+values.steps/repeat-7	validate=ok expand=grid 2d76fd746e319da9 warnings=[]
 values.steps/repeat-9	validate=VE {"pattern":"process-flow-compact","path":"steps","code":"max_items","message":"process-flow-compact: steps must contain at most 8 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"steps"}}} src="" authored=false
 values.steps/repeat-13	validate=VE {"pattern":"process-flow-compact","path":"steps","code":"max_items","message":"process-flow-compact: steps must contain at most 8 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"steps"}}} src="" authored=false
 values.steps/repeat-25	validate=VE {"pattern":"process-flow-compact","path":"steps","code":"max_items","message":"process-flow-compact: steps must contain at most 8 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"steps"}}} src="" authored=false
-values.steps[0]/delete	validate=ok expand=grid 0abee973d3611a02 warnings=[]
+values.steps[0]/delete	validate=ok expand=grid 7dbc951be81c38b6 warnings=[]
 values.steps[0]/null	validate=VE {"pattern":"process-flow-compact","path":"steps[0].label","code":"required","message":"process-flow-compact: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
 values.steps[0]/empty-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
 values.steps[0]/blank-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
@@ -172,9 +172,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 027a4d0087c0ab13 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 027a4d0087c0ab13 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 027a4d0087c0ab13 warnings=[]
 overrides.semantic_accent/bogus	validate=ok
 overrides.semantic_accent/long-string	validate=ok
 overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
@@ -188,9 +188,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 027a4d0087c0ab13 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 027a4d0087c0ab13 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 027a4d0087c0ab13 warnings=[]
 overrides.style/bogus	validate=VE {"pattern":"process-flow-compact","path":"overrides.style","code":"invalid_enum","message":"process-flow-compact: overrides.style must be one of chevrons, tinted, solid; got \"bogus\""} src="" authored=false
 overrides.style/long-string	validate=VE {"pattern":"process-flow-compact","path":"overrides.style","code":"invalid_enum","message":"process-flow-compact: overrides.style must be one of chevrons, tinted, solid; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.style of type string
@@ -204,13 +204,13 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field P
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.style of type string
-overrides.style/enum-chevrons	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
-overrides.style/enum-tinted	validate=ok expand=grid bc8b0ba2f3086491 warnings=[]
-overrides.style/enum-solid	validate=ok expand=grid 1a922b08be5896bd warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 2206d15c7fafc0cb warnings=[]
+overrides.style/enum-chevrons	validate=ok expand=grid 027a4d0087c0ab13 warnings=[]
+overrides.style/enum-tinted	validate=ok expand=grid 7aa35b5d1524be65 warnings=[]
+overrides.style/enum-solid	validate=ok expand=grid d1662bbac87cc302 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 329c7becc90cc899 warnings=[]
 cell-expand.all[1]	validate=ok expand=grid f0ba7f3a497c7a2e warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 49e4b924053e8361 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 8ccede18c5e6e94a warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 4a14e4e7a5c7f816 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 1514168e4911993b warnings=[]
 cell-expand.all[4]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[4]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[5]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[6]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -221,10 +221,10 @@ cell-expand.all[10]	validate=VE {"pattern":"process-flow-compact","path":"cell_o
 cell-expand.all[11]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[11]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[12]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[13]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid d72a5ef410c234cb warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid abc38b5070b44408 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 4a7a5f729a9d91dd warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid e9bf3cb7a6496b91 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid f74f91cf86fe216e warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid a7224811877e4db2 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid aa7209020f56be02 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid ca34546336565783 warnings=[]
 cell-expand.bar[4]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[4]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[5]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[6]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -235,10 +235,10 @@ cell-expand.bar[10]	validate=VE {"pattern":"process-flow-compact","path":"cell_o
 cell-expand.bar[11]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[11]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[12]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[13]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 5dddca7940a60fc0 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 1b35a9bda166dcd5 warnings=[]
 cell-expand.text[1]	validate=ok expand=grid f3e50714ccf67f45 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid a221feecdab645fe warnings=[]
-cell-expand.text[3]	validate=ok expand=grid 1f00ef685c433dbe warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 515814feda11c934 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 7b691638a85b34d8 warnings=[]
 cell-expand.text[4]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[4]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[5]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.text[6]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[6]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -256,8 +256,8 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid 449cb950d3b68658 warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid 21a37a280f330f81 warnings=[]
+overrides-expand.body_size/num-one	validate=ok expand=grid f35f0942ad4af1ba warnings=[]
+overrides-expand.body_size/num-two	validate=ok expand=grid e7dd0c62bdf1237d warnings=[]
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
 overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string

@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+exemplar	validate=ok expand=grid 079fa50651a0518b warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 079fa50651a0518b warnings=[]
 zero-values	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 0 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
 values-nil/validate	ERR journey-maturity-model: values must be *JourneyMaturityValues, got <nil>
 values-nil/expand	expand-err ERR journey-maturity-model: values must be *JourneyMaturityValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR journey-maturity-model: overrides must be *JourneyMaturityOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR journey-maturity-model: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 063fc8084cc7daf7 warnings=[]
+cell-overrides-string/expand	grid 079fa50651a0518b warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"journey-maturity-model","path":"cell_overrides[0]","code":"unknown_key","message":"journey-maturity-model: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 063fc8084cc7daf7 warnings=[]
+cell-overrides-struct/expand	grid 079fa50651a0518b warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"journey-maturity-model","path":"cell_overrides[999]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 999 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 063fc8084cc7daf7 warnings=[]
+cell-overrides-far-index/expand	grid 079fa50651a0518b warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"journey-maturity-model","path":"cell_overrides[-1]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key -1 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 063fc8084cc7daf7 warnings=[]
+cell-overrides-neg-index/expand	grid 079fa50651a0518b warnings=[]
 values.stages/delete	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 0 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
 values.stages/null	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 0 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
 values.stages/empty-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
@@ -43,13 +43,13 @@ values.stages/empty-object	decode: json: cannot unmarshal object into Go struct 
 values.stages/bogus-enum	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
 values.stages/repeat-1	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 1 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
 values.stages/repeat-2	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 2 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
-values.stages/repeat-3	validate=ok expand=grid e4ede034dfdc6f4d warnings=[]
-values.stages/repeat-5	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+values.stages/repeat-3	validate=ok expand=grid 4564e5ab560d3166 warnings=[]
+values.stages/repeat-5	validate=ok expand=grid 079fa50651a0518b warnings=[]
 values.stages/repeat-7	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"max_items","message":"journey-maturity-model: stages must contain at most 6 items, got 7 (hint: collapse adjacent stages or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"stages"}}} src="" authored=false
 values.stages/repeat-9	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"max_items","message":"journey-maturity-model: stages must contain at most 6 items, got 9 (hint: collapse adjacent stages or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"stages"}}} src="" authored=false
 values.stages/repeat-13	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"max_items","message":"journey-maturity-model: stages must contain at most 6 items, got 13 (hint: collapse adjacent stages or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"stages"}}} src="" authored=false
 values.stages/repeat-25	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"max_items","message":"journey-maturity-model: stages must contain at most 6 items, got 25 (hint: collapse adjacent stages or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"stages"}}} src="" authored=false
-values.stages[0]/delete	validate=ok expand=grid dafebe742864c6a9 warnings=[]
+values.stages[0]/delete	validate=ok expand=grid 7b00eb0278390ea2 warnings=[]
 values.stages[0]/null	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].label","code":"required","message":"journey-maturity-model: stages[0].label is required","fix":{"kind":"provide_value","params":{"path":"stages[0].label"}}} src="" authored=false
 values.stages[0]/empty-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
 values.stages[0]/blank-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
@@ -91,7 +91,7 @@ values.stages[0].label/bool	decode: json: cannot unmarshal bool into Go struct f
 values.stages[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityStage.stages.label of type string
 values.stages[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityStage.stages.label of type string
 values.stages[0].label/bogus-enum	validate=ok
-values.stages[1]/delete	validate=ok expand=grid 4467f0fab1bb5a6d warnings=[]
+values.stages[1]/delete	validate=ok expand=grid 1b3d86e7d13eb631 warnings=[]
 values.stages[1]/null	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].label","code":"required","message":"journey-maturity-model: stages[1].label is required","fix":{"kind":"provide_value","params":{"path":"stages[1].label"}}} src="" authored=false
 values.stages[1]/empty-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
 values.stages[1]/blank-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
@@ -172,9 +172,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 7c8513ad2204969b warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 703ce0df1efdf074 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 079fa50651a0518b warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid cb1da963067a7f52 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 53c4c7111669ed94 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=ok
@@ -201,9 +201,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 079fa50651a0518b warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 079fa50651a0518b warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 079fa50651a0518b warnings=[]
 overrides.style/bogus	validate=VE {"pattern":"journey-maturity-model","path":"overrides.style","code":"invalid_enum","message":"journey-maturity-model: overrides.style must be one of staircase, columns, flat; got \"bogus\""} src="" authored=false
 overrides.style/long-string	validate=VE {"pattern":"journey-maturity-model","path":"overrides.style","code":"invalid_enum","message":"journey-maturity-model: overrides.style must be one of staircase, columns, flat; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.style of type string
@@ -217,14 +217,14 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field J
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.style of type string
-overrides.style/enum-staircase	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
-overrides.style/enum-columns	validate=ok expand=grid b0f9fd5870b77ca1 warnings=[]
+overrides.style/enum-staircase	validate=ok expand=grid 079fa50651a0518b warnings=[]
+overrides.style/enum-columns	validate=ok expand=grid 7e020d9c66d314bf warnings=[]
 overrides.style/enum-flat	validate=ok expand=grid 0a2816605e262cb7 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid a929e8b32470fa78 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 3ff3b96c67014479 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 40d99ecda1a30187 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 5e693eaca31388c2 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 85b213a9a348294e warnings=[]
+cell-expand.all[0]	validate=ok expand=grid f782a0dc3ecc4ea1 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid b4039e57622c500c warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 00b462a144915fa6 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 5a26c17c3596056e warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 18a23df7f3535ef1 warnings=[]
 cell-expand.all[5]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[5]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[6]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.all[7]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[7]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -234,11 +234,11 @@ cell-expand.all[10]	validate=VE {"pattern":"journey-maturity-model","path":"cell
 cell-expand.all[11]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[11]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 11 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[12]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 12 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[13]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 13 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid d4d1f2ced8f5de0d warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid cb241c154248914b warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 077e7b5adc67e37e warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 3a7bf105be1a4f5a warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid f8d8e1ce9769c1cd warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 4bc7deec2b45a53b warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 4f1cd8bf0aa4715e warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 8f22d81c03703747 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 6c63a5352928f5ab warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid ff10af3c4549ffac warnings=[]
 cell-expand.bar[5]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[5]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[6]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.bar[7]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[7]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -248,11 +248,11 @@ cell-expand.bar[10]	validate=VE {"pattern":"journey-maturity-model","path":"cell
 cell-expand.bar[11]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[11]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 11 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[12]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 12 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[13]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 13 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 04d027e041a7494d warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 49eee28696a18fa7 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 325df18ca181e830 warnings=[]
-cell-expand.text[3]	validate=ok expand=grid 726f9f80f6c8f3e6 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid 344986045e11ff1a warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 411147c8395711ee warnings=[]
+cell-expand.text[1]	validate=ok expand=grid b2dabc9a9f2aae1f warnings=[]
+cell-expand.text[2]	validate=ok expand=grid b0f5901373b28f6a warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 769a8e6964dba4db warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 256b41f50900228a warnings=[]
 cell-expand.text[5]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[5]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.text[6]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[6]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.text[7]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[7]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -269,8 +269,8 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid 66c56d3efc423f66 warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid 4f3994ebe16896d0 warnings=[]
+overrides-expand.body_size/num-one	validate=ok expand=grid 7a410706b4e14b52 warnings=[]
+overrides-expand.body_size/num-two	validate=ok expand=grid 64a944861338934b warnings=[]
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
 overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
@@ -279,8 +279,8 @@ overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number 
 overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
-overrides-expand.header_size/num-one	validate=ok expand=grid c618fa09c33cce99 warnings=[]
-overrides-expand.header_size/num-two	validate=ok expand=grid 94d7e9e011de9905 warnings=[]
+overrides-expand.header_size/num-one	validate=ok expand=grid e83941b3970ef4f4 warnings=[]
+overrides-expand.header_size/num-two	validate=ok expand=grid 964a4b34df13c075 warnings=[]
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string

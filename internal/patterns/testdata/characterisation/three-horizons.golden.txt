@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 92400f23d296d7d0
-exemplar+empty-overrides	validate=ok expand=grid 92400f23d296d7d0
+exemplar	validate=ok expand=grid a773bd263a27568c
+exemplar+empty-overrides	validate=ok expand=grid a773bd263a27568c
 zero-values	validate=VE {"pattern":"three-horizons","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/three-horizons#'\n- at '/values': missing property 'horizons'"} src="" authored=false
 values-nil/validate	ERR three-horizons: values must be an object
 values-nil/expand	expand-err ERR three-horizons: values must be an object
@@ -43,7 +43,7 @@ values.horizons/empty-object	validate=VE {"pattern":"three-horizons","path":"val
 values.horizons/bogus-enum	validate=VE {"pattern":"three-horizons","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/three-horizons#'\n- at '/values/horizons': got string, want array"} src="" authored=false
 values.horizons/repeat-1	validate=VE {"pattern":"three-horizons","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/three-horizons#'\n- at '/values/horizons': minItems: got 1, want 3"} src="" authored=false
 values.horizons/repeat-2	validate=VE {"pattern":"three-horizons","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/three-horizons#'\n- at '/values/horizons': minItems: got 2, want 3"} src="" authored=false
-values.horizons/repeat-3	validate=ok expand=grid 92400f23d296d7d0
+values.horizons/repeat-3	validate=ok expand=grid a773bd263a27568c
 values.horizons/repeat-5	validate=VE {"pattern":"three-horizons","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/three-horizons#'\n- at '/values/horizons': maxItems: got 5, want 3"} src="" authored=false
 values.horizons/repeat-7	validate=VE {"pattern":"three-horizons","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/three-horizons#'\n- at '/values/horizons': maxItems: got 7, want 3"} src="" authored=false
 values.horizons/repeat-9	validate=VE {"pattern":"three-horizons","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/three-horizons#'\n- at '/values/horizons': maxItems: got 9, want 3"} src="" authored=false

@@ -89,8 +89,12 @@ func (l swimlaneBandLayout) actorTextW() float64 { return l.actorW - swimlaneTab
 // of the same size and sits centred between the flat edge and the shoulder of
 // the point.
 func swimlanePointedText(content string, size float64, bold bool, color, align string, pointPt float64) json.RawMessage {
-	text := labelText(content, size, bold, color, align)
-	return withTextInsetSides(text, math.Max(swimlanePointInsetMinPt, defaultShapeInsetLRPt-pointPt/2), "inset_right")
+	return textBox{
+		Paragraphs:    []textPara{{Content: content, Size: size, Bold: bold, Color: color, Align: align}},
+		Align:         align,
+		VerticalAlign: "ctr",
+		InsetRight:    ptr(math.Max(swimlanePointInsetMinPt, defaultShapeInsetLRPt-pointPt/2)),
+	}.json()
 }
 
 // swimlaneTabText builds the actor label of a lane tab. It is left-aligned at
@@ -98,7 +102,12 @@ func swimlanePointedText(content string, size float64, bold bool, color, align s
 // text rectangle on the right: the tab then holds the label the unfilled
 // actor column of the tiles style held.
 func swimlaneTabText(actor string, size float64, color string) json.RawMessage {
-	return withTextInsetSides(labelText(actor, size, true, color, "l"), swimlanePointInsetMinPt, "inset_right")
+	return textBox{
+		Paragraphs:    []textPara{{Content: actor, Size: size, Bold: true, Color: color, Align: "l"}},
+		Align:         "l",
+		VerticalAlign: "ctr",
+		InsetRight:    ptr(swimlanePointInsetMinPt),
+	}.json()
 }
 
 // swimlaneBandSizing measures the lanes of a steps x lanes band grid in the
