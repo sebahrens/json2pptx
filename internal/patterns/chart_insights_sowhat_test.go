@@ -98,10 +98,7 @@ func TestChartInsightsSplit_HeadlineAndSoWhatColumn(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Fatalf("exemplar must validate: %v", err)
 	}
-	grid, err := p.Expand(fullThemeCtx(), v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
 	col := grid.Rows[0].Cells[1]
 	if col.Grid == nil || len(col.Grid.Rows) != 3 {
 		t.Fatalf("insights column should stack headline / insights / so-what, got %+v", col)
@@ -146,10 +143,7 @@ func TestChartInsightsSplit_DenseColumnStepsDown(t *testing.T) {
 		Insights: []string{"a", "b", "c", "d", "e", "f"},
 		SoWhat:   "Act now.",
 	}
-	grid, err := p.Expand(fullThemeCtx(), v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
 	col := grid.Rows[0].Cells[1].Grid
 	if got := cellText(t, col.Rows[0].Cells[0].Shape.Text).Paragraphs[0].Size; got != 26 {
 		t.Errorf("headline should step down to 26pt with 6 insights, got %v", got)
@@ -167,10 +161,7 @@ func TestChartInsightsSplit_DenseColumnStepsDown(t *testing.T) {
 func TestChartInsightsSplit_NoChartKeepsExtras(t *testing.T) {
 	p := &chartInsightsSplit{}
 	v := &ChartInsightsSplitValues{Insights: []string{"a"}, SoWhat: "Act."}
-	grid, err := p.Expand(fullThemeCtx(), v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
 	if c := grid.Rows[0].Cells; len(c) != 1 || c[0].Grid == nil {
 		t.Fatalf("insights-only fallback should still carry the so-what column: %+v", c)
 	}
