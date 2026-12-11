@@ -153,10 +153,7 @@ func TestStrategyHouse_Validate_CellOverrideOutOfRange(t *testing.T) {
 
 func TestStrategyHouse_Expand_Default(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validStrategyHouseValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validStrategyHouseValues(), nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -182,10 +179,7 @@ func TestStrategyHouse_Expand_WithRoof(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
 	v := validStrategyHouseValues()
 	v.RoofBadges = []string{"Vision", "Mission"}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	// Badges sit inside the roof with the objective: still 3 rows
 	// (go-slide-creator-vlef3).
 	if got := len(grid.Rows); got != 3 {
@@ -202,10 +196,7 @@ func TestStrategyHouse_Expand_WithRoof(t *testing.T) {
 func TestStrategyHouse_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
 	overrides := &StrategyHouseOverrides{Accent: "accent3"}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validStrategyHouseValues(), overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validStrategyHouseValues(), overrides)
 	// Banner fill should reference the overridden accent.
 	banner := grid.Rows[0].Cells[0]
 	if banner.Shape == nil {
