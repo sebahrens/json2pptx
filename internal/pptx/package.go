@@ -20,6 +20,7 @@ import (
 type Package struct {
 	reader  *zip.Reader
 	entries map[string]*zip.File // path -> entry for O(1) lookup
+	dupes   []string             // entry names that appear more than once, sorted
 
 	// Modifications tracked for write
 	modified map[string][]byte // path -> new content
@@ -48,8 +49,12 @@ func Open(r io.ReaderAt, size int64) (*Package, error) {
 	}
 
 	for _, f := range zr.File {
+		if _, dup := pkg.entries[f.Name]; dup && !slices.Contains(pkg.dupes, f.Name) {
+			pkg.dupes = append(pkg.dupes, f.Name)
+		}
 		pkg.entries[f.Name] = f
 	}
+	slices.Sort(pkg.dupes)
 
 	return pkg, nil
 }
@@ -134,6 +139,12 @@ func (p *Package) Entries() []string {
 	}
 	slices.Sort(paths)
 	return paths
+}
+
+// DuplicateEntries returns the ZIP entry names that occur more than once in
+// the archive, sorted. Entries is a map, so duplicates are otherwise invisible.
+func (p *Package) DuplicateEntries() []string {
+	return p.dupes
 }
 
 // HasEntry checks if a part exists in the package.

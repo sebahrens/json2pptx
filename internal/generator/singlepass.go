@@ -400,7 +400,11 @@ func (ctx *singlePassContext) scanTemplate() error { //nolint:gocognit,gocyclo
 	var mediaPaths []string
 	for _, f := range ctx.templateReader.File {
 		if slideFileRegexSP.MatchString(f.Name) {
-			ctx.existingSlides++
+			// New slides are numbered after the highest template slide file,
+			// so a template with gaps (1, 2, 40) never collides.
+			if n, ok := parseSlideNum(f.Name); ok && n > ctx.existingSlides {
+				ctx.existingSlides = n
+			}
 		}
 		if strings.HasPrefix(f.Name, PathMedia) {
 			mediaPaths = append(mediaPaths, f.Name)
