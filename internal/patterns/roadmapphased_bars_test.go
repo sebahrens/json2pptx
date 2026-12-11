@@ -143,10 +143,7 @@ func TestRoadmapPhased_ItemsRenderAsOnePeriodBars(t *testing.T) {
 		t.Error("cell_overrides[6] did not reach Platform's third item")
 	}
 
-	legacy, err := p.Expand(fullThemeCtx(), vals, &RoadmapPhasedOverrides{Layout: "grid"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	legacy := mustExpand(t, p, fullThemeCtx(), vals, &RoadmapPhasedOverrides{Layout: "grid"})
 	if len(legacy.Rows) != 3 || len(legacy.Rows[1].Cells) != 4 || legacy.Rows[1].MaxHeight != 0 {
 		t.Errorf("layout grid: %d rows, %d cells in row 1; want the 3-row table of full-height tiles", len(legacy.Rows), len(legacy.Rows[1].Cells))
 	}
