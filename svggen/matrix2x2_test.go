@@ -584,61 +584,6 @@ func TestMatrix2x2Diagram_Type(t *testing.T) {
 	}
 }
 
-func TestDrawMatrix2x2FromData(t *testing.T) {
-	builder := NewSVGBuilder(800, 600)
-
-	points := []Matrix2x2Point{
-		{Label: "A", X: 25, Y: 75},
-		{Label: "B", X: 75, Y: 25},
-	}
-
-	err := DrawMatrix2x2FromData(builder, "Test Matrix", points)
-	if err != nil {
-		t.Fatalf("Failed to draw matrix from data: %v", err)
-	}
-
-	svg, err := builder.Render()
-	if err != nil {
-		t.Fatalf("Failed to render SVG: %v", err)
-	}
-
-	if svg == nil || len(svg.Content) == 0 {
-		t.Error("Expected non-empty SVG content")
-	}
-}
-
-func TestCreateBCGMatrixConfig(t *testing.T) {
-	config := CreateBCGMatrixConfig(800, 600)
-
-	if config.XAxisLabel != "Relative Market Share" {
-		t.Errorf("Expected 'Relative Market Share', got '%s'", config.XAxisLabel)
-	}
-	if config.YAxisLabel != "Market Growth Rate" {
-		t.Errorf("Expected 'Market Growth Rate', got '%s'", config.YAxisLabel)
-	}
-	if config.QuadrantLabels[0] != "Stars" {
-		t.Errorf("Expected 'Stars' in top-left, got '%s'", config.QuadrantLabels[0])
-	}
-	// BCG has reversed x-axis
-	if config.XAxisMin != 100 || config.XAxisMax != 0 {
-		t.Error("BCG matrix should have reversed x-axis")
-	}
-}
-
-func TestCreateEisenhowerMatrixConfig(t *testing.T) {
-	config := CreateEisenhowerMatrixConfig(800, 600)
-
-	if config.XAxisLabel != "Urgency" {
-		t.Errorf("Expected 'Urgency', got '%s'", config.XAxisLabel)
-	}
-	if config.YAxisLabel != "Importance" {
-		t.Errorf("Expected 'Importance', got '%s'", config.YAxisLabel)
-	}
-	if config.QuadrantLabels[0] != "Do First" {
-		t.Errorf("Expected 'Do First' in top-left, got '%s'", config.QuadrantLabels[0])
-	}
-}
-
 func TestDefaultMatrix2x2Config(t *testing.T) {
 	config := DefaultMatrix2x2Config(800, 600)
 

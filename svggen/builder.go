@@ -245,16 +245,6 @@ const mmToPt = 2.8346
 // or used for PNG rasterization via the canvas library.
 var fontSizePxRe = regexp.MustCompile(`(\d+\.?\d*)px(\s)`)
 
-// fixSVGFontUnits replaces "px" with "mm" in font-size declarations.
-// DEPRECATED: No longer called. Kept for reference and tests.
-// Using "mm" makes fonts absolute (don't scale with viewBox), causing text to
-// appear oversized when SVGs are embedded in PPTX placeholders smaller than
-// the native viewBox size. Leaving fonts as "px" (= SVG user units) ensures
-// they scale proportionally with shapes when the SVG is resized.
-func fixSVGFontUnits(svgContent []byte) []byte {
-	return fontSizePxRe.ReplaceAll(svgContent, []byte("${1}mm${2}"))
-}
-
 // svgViewportMMRe matches mm-based viewport dimensions in the SVG root element.
 // Used by scaleSVGToPixelCoordsSafe to convert to pixel-based viewport.
 var svgViewportMMRe = regexp.MustCompile(`width="[0-9.]+mm" height="[0-9.]+mm"`)

@@ -2463,13 +2463,3 @@ func effectiveEndDate(act TimelineActivity) time.Time {
 // =============================================================================
 // Convenience Functions
 // =============================================================================
-
-// DrawTimelineFromActivities creates and draws a simple timeline.
-func DrawTimelineFromActivities(builder *SVGBuilder, title string, activities []TimelineActivity) error {
-	config := DefaultTimelineConfig(builder.Width(), builder.Height())
-	chart := NewTimelineChart(builder, config)
-	return chart.Draw(TimelineData{
-		Title:      title,
-		Activities: activities,
-	})
-}

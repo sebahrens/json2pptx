@@ -101,18 +101,6 @@ func EnsureContrast(fg, bg Color, minRatio float64) Color {
 	return result
 }
 
-// EnsureWCAGAA is a convenience wrapper that enforces WCAG AA contrast for
-// normal text (4.5:1 ratio).
-func EnsureWCAGAA(fg, bg Color) Color {
-	return EnsureContrast(fg, bg, WCAGAANormal)
-}
-
-// EnsureWCAGAALarge is a convenience wrapper that enforces WCAG AA contrast
-// for large text (3:1 ratio). Large text is defined as >= 18pt or >= 14pt bold.
-func EnsureWCAGAALarge(fg, bg Color) Color {
-	return EnsureContrast(fg, bg, WCAGAALarge)
-}
-
 // lerpColors linearly interpolates between a and b by factor t (0..1).
 // At t=0 returns a, at t=1 returns b.
 func lerpColors(a, b Color, t float64) Color {

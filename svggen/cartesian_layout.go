@@ -420,25 +420,6 @@ func EnsureYAxisFits(b *SVGBuilder, config *ChartConfig, domainMin, domainMax fl
 // Shared Label Step Computation
 // =============================================================================
 
-// ComputeLabelStep determines how many x-axis labels to skip for dense
-// categorical charts. Returns 1 (show all), 2 (every other), etc.
-// Always show first and last labels.
-//
-// This replaces the duplicated label-thinning logic in BarChart.Draw and
-// WaterfallChart.Draw.
-func ComputeLabelStep(numCategories int) int {
-	switch {
-	case numCategories >= 25:
-		return (numCategories + 7) / 8 // ~8 labels max
-	case numCategories >= 20:
-		return (numCategories + 9) / 10 // ~10 labels max
-	case numCategories >= 15:
-		return 2
-	default:
-		return 1
-	}
-}
-
 // =============================================================================
 // Adaptive X-Axis Label Layout
 // =============================================================================

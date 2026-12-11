@@ -250,36 +250,6 @@ func (bs *BarSeries) DrawCategorical(points []DataPoint, xScale *CategoricalScal
 	return bs
 }
 
-// DrawLinear draws bars for linear scales on both axes (e.g., histogram).
-func (bs *BarSeries) DrawLinear(points []DataPoint, xScale, yScale *LinearScale, barWidth, baseY float64) *BarSeries {
-	if len(points) == 0 {
-		return bs
-	}
-
-	b := bs.builder
-	style := b.StyleGuide()
-
-	b.Push()
-
-	for _, point := range points {
-		x := xScale.Scale(point.X)
-		y := yScale.Scale(point.Y)
-		bs.drawBar(x, y, barWidth, baseY)
-	}
-
-	if bs.config.ShowValues {
-		b.SetFontSize(style.Typography.SizeSmall).SetFontWeight(style.Typography.WeightNormal)
-		for _, point := range points {
-			x := xScale.Scale(point.X)
-			y := yScale.Scale(point.Y)
-			bs.drawValueLabel(x, y, point.LabelValue(), barWidth, baseY)
-		}
-	}
-
-	b.Pop()
-	return bs
-}
-
 // pointColor returns bar i's fill: its PointColors entry when the per-bar
 // colours cover every point, otherwise the series colour.
 func (bs *BarSeries) pointColor(i, n int) Color {
@@ -287,11 +257,6 @@ func (bs *BarSeries) pointColor(i, n int) Color {
 		return bs.config.PointColors[i]
 	}
 	return bs.config.Color
-}
-
-// drawBar draws a single bar in the series colour.
-func (bs *BarSeries) drawBar(x, y, width, baseY float64) {
-	bs.drawBarColored(x, y, width, baseY, bs.config.Color)
 }
 
 // drawBarColored draws a single bar filled with fill.
@@ -915,36 +880,6 @@ func (ps *PointSeries) DrawLinear(points []DataPoint, xScale, yScale *LinearScal
 	return ps
 }
 
-// DrawCategorical draws points for categorical x-scale and linear y-scale.
-func (ps *PointSeries) DrawCategorical(points []DataPoint, xScale *CategoricalScale, yScale *LinearScale) *PointSeries {
-	if len(points) == 0 {
-		return ps
-	}
-
-	b := ps.builder
-	style := b.StyleGuide()
-
-	b.Push()
-
-	for _, point := range points {
-		x := xScale.Scale(point.XCategory)
-		y := yScale.Scale(point.Y)
-		size := ps.getPointSize(point)
-		color := ps.getPointColor(point, style.Palette)
-
-		ps.drawPoint(x, y, size, color)
-
-		if ps.config.ShowLabels && point.Label != "" {
-			b.SetFontSize(style.Typography.SizeSmall)
-			labelX := x + ps.config.LabelOffset
-			b.DrawText(point.Label, labelX, y, TextAlignLeft, TextBaselineMiddle)
-		}
-	}
-
-	b.Pop()
-	return ps
-}
-
 // getPointSize returns the size for a point, optionally scaled by value.
 func (ps *PointSeries) getPointSize(point DataPoint) float64 {
 	if ps.config.AreaScale != nil {
@@ -1337,20 +1272,6 @@ func spreadLabelsVertically(labels []arcLabelPlacement, idx []int, top, bottom f
 	if first := idx[0]; labels[first].y-labels[first].height/2 < top {
 		labels[first].y = top + labels[first].height/2
 	}
-}
-
-// DrawFromValues draws arcs from simple value slice.
-func (as *ArcSeries) DrawFromValues(values []float64, labels []string) *ArcSeries {
-	slices := make([]ArcSlice, len(values))
-	for i, v := range values {
-		slices[i] = ArcSlice{
-			Value: v,
-		}
-		if i < len(labels) {
-			slices[i].Label = labels[i]
-		}
-	}
-	return as.Draw(slices)
 }
 
 // drawArc draws a single arc segment.

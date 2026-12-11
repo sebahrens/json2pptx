@@ -719,78 +719,6 @@ func TestNiceStep(t *testing.T) {
 	}
 }
 
-func TestDomainFromValues(t *testing.T) {
-	tests := []struct {
-		values      []float64
-		expectedMin float64
-		expectedMax float64
-	}{
-		{[]float64{1, 2, 3, 4, 5}, 1, 5},
-		{[]float64{5, 4, 3, 2, 1}, 1, 5},
-		{[]float64{-10, 0, 10}, -10, 10},
-		{[]float64{42}, 42, 42},
-		{nil, 0, 0},
-	}
-
-	for _, tt := range tests {
-		min, max := DomainFromValues(tt.values)
-		if min != tt.expectedMin || max != tt.expectedMax {
-			t.Errorf("DomainFromValues(%v) = (%v, %v), want (%v, %v)",
-				tt.values, min, max, tt.expectedMin, tt.expectedMax)
-		}
-	}
-}
-
-func TestExtendDomain(t *testing.T) {
-	min, max := ExtendDomain(10, 90, 5)
-	if min != 5 || max != 90 {
-		t.Errorf("ExtendDomain(10, 90, 5) = (%v, %v), want (5, 90)", min, max)
-	}
-
-	min, max = ExtendDomain(10, 90, 95)
-	if min != 10 || max != 95 {
-		t.Errorf("ExtendDomain(10, 90, 95) = (%v, %v), want (10, 95)", min, max)
-	}
-
-	min, max = ExtendDomain(10, 90, 50)
-	if min != 10 || max != 90 {
-		t.Errorf("ExtendDomain(10, 90, 50) = (%v, %v), want (10, 90)", min, max)
-	}
-}
-
-func TestDomainWithMargin(t *testing.T) {
-	min, max := DomainWithMargin(0, 100, 0.1)
-
-	if min != -10 {
-		t.Errorf("DomainWithMargin min = %v, want -10", min)
-	}
-	if max != 110 {
-		t.Errorf("DomainWithMargin max = %v, want 110", max)
-	}
-}
-
-func TestDomainIncludeZero(t *testing.T) {
-	tests := []struct {
-		inputMin    float64
-		inputMax    float64
-		expectedMin float64
-		expectedMax float64
-	}{
-		{10, 100, 0, 100},
-		{-100, -10, -100, 0},
-		{-50, 50, -50, 50},
-		{0, 100, 0, 100},
-	}
-
-	for _, tt := range tests {
-		min, max := DomainIncludeZero(tt.inputMin, tt.inputMax)
-		if min != tt.expectedMin || max != tt.expectedMax {
-			t.Errorf("DomainIncludeZero(%v, %v) = (%v, %v), want (%v, %v)",
-				tt.inputMin, tt.inputMax, min, max, tt.expectedMin, tt.expectedMax)
-		}
-	}
-}
-
 func TestClamp01(t *testing.T) {
 	tests := []struct {
 		input    float64
@@ -1051,19 +979,6 @@ func TestParseTimeStrings(t *testing.T) {
 	}
 }
 
-func TestDomainFromTimestamps(t *testing.T) {
-	timestamps := []int64{1704067200, 1704153600, 1704240000, 1704326400}
-
-	min, max := DomainFromTimestamps(timestamps)
-
-	if min != 1704067200 {
-		t.Errorf("min = %d, want 1704067200", min)
-	}
-	if max != 1704326400 {
-		t.Errorf("max = %d, want 1704326400", max)
-	}
-}
-
 func TestFormatUnixTime(t *testing.T) {
 	ts := int64(1704067200) // 2024-01-01 00:00:00 UTC
 
@@ -1148,29 +1063,6 @@ func TestTimeScale_IntervalSelection(t *testing.T) {
 					tt.spanSeconds, idealStep, interval, tt.expectedInterval)
 			}
 		})
-	}
-}
-
-func TestNewTimeScaleFromStrings(t *testing.T) {
-	scale, err := NewTimeScaleFromStrings("2024-01-01", "2024-01-31")
-	if err != nil {
-		t.Fatalf("NewTimeScaleFromStrings unexpected error: %v", err)
-	}
-
-	min, max := scale.DomainBounds()
-
-	// Verify the domain span is 30 days (in seconds)
-	expectedSpan := int64(30 * 86400) // 30 days
-
-	actualSpan := max - min
-	if actualSpan != expectedSpan {
-		t.Errorf("domain span = %d, want %d (30 days)", actualSpan, expectedSpan)
-	}
-
-	// Verify both are reasonable timestamps (after 2020)
-	minYear := int64(1577836800) // 2020-01-01
-	if min < minYear || max < minYear {
-		t.Errorf("domain timestamps seem incorrect: min=%d, max=%d", min, max)
 	}
 }
 

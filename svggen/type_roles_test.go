@@ -1,6 +1,9 @@
 package svggen
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 // TestPresetTypographyOnTypeScale pins the chart typography tables to the
 // slide type scale (go-slide-creator-vmdfm): every preset, the compact and
@@ -30,7 +33,7 @@ func TestPresetTypographyOnTypeScale(t *testing.T) {
 			{"caption", ty.SizeCaption, ChartLabelMinPt},
 		}
 		for _, r := range roles {
-			if !OnChartTypeScale(r.pt) {
+			if !onChartTypeScale(r.pt) {
 				t.Errorf("%s: %s %gpt is off the type scale %v", name, r.role, r.pt, ChartTypeScaleStepsPt)
 			}
 			if r.pt < r.floor {
@@ -54,7 +57,7 @@ func TestPresetTypographyOnTypeScale(t *testing.T) {
 		{"label", ChartLabelPt, ChartLabelMaxPt},
 		{"caption", ChartCaptionPt, ChartCaptionMaxPt},
 	} {
-		if !OnChartTypeScale(c.maxPt) || c.maxPt <= c.ref {
+		if !onChartTypeScale(c.maxPt) || c.maxPt <= c.ref {
 			t.Errorf("%s cap %gpt must be a type-scale step above its %gpt reference", c.role, c.maxPt, c.ref)
 		}
 	}
@@ -62,15 +65,25 @@ func TestPresetTypographyOnTypeScale(t *testing.T) {
 	// A canvas large enough to hit every cap renders every role on a step.
 	big := DefaultTypography().ScaleForDimensions(4000, 3000)
 	for _, pt := range []float64{big.SizeTitle, big.SizeSubtitle, big.SizeHeading, big.SizeBody, big.SizeSmall, big.SizeCaption} {
-		if !OnChartTypeScale(pt) {
+		if !onChartTypeScale(pt) {
 			t.Errorf("capped size %gpt is off the type scale", pt)
 		}
 	}
 	// So does a canvas small enough to hit every floor.
 	small := DefaultTypography().ScaleForDimensions(100, 75)
 	for _, pt := range []float64{small.SizeTitle, small.SizeSubtitle, small.SizeHeading, small.SizeBody, small.SizeSmall, small.SizeCaption} {
-		if !OnChartTypeScale(pt) {
+		if !onChartTypeScale(pt) {
 			t.Errorf("floored size %gpt is off the type scale", pt)
 		}
 	}
+}
+
+// onChartTypeScale reports whether pt is one of the text steps (test fixture).
+func onChartTypeScale(pt float64) bool {
+	for _, step := range ChartTypeScaleStepsPt {
+		if math.Abs(pt-step) < 1e-9 {
+			return true
+		}
+	}
+	return false
 }

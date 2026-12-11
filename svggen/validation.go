@@ -10,7 +10,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/svggen/safeyaml"
@@ -85,18 +84,6 @@ func (d *Decoder) Decode(data []byte) (*RequestEnvelope, error) {
 	}
 
 	return &req, nil
-}
-
-// DecodeReader reads from an io.Reader and decodes.
-func (d *Decoder) DecodeReader(r io.Reader) (*RequestEnvelope, error) {
-	data, err := io.ReadAll(r)
-	if err != nil {
-		return nil, &ValidationError{
-			Code:    ErrCodeParseFailed,
-			Message: fmt.Sprintf("failed to read input: %v", err),
-		}
-	}
-	return d.Decode(data)
 }
 
 // detectFormat determines the input format from the data.
@@ -299,25 +286,4 @@ func (d *Decoder) validate(req *RequestEnvelope) error {
 	}
 
 	return errs.AsError()
-}
-
-// DecodeStrict is a convenience function for strict parsing.
-func DecodeStrict(data []byte) (*RequestEnvelope, error) {
-	opts := DefaultDecodeOptions()
-	opts.Strict = true
-	return NewDecoder(opts).Decode(data)
-}
-
-// DecodeJSON parses JSON input with default options.
-func DecodeJSON(data []byte) (*RequestEnvelope, error) {
-	opts := DefaultDecodeOptions()
-	opts.Format = "json"
-	return NewDecoder(opts).Decode(data)
-}
-
-// DecodeYAML parses YAML input with default options.
-func DecodeYAML(data []byte) (*RequestEnvelope, error) {
-	opts := DefaultDecodeOptions()
-	opts.Format = "yaml"
-	return NewDecoder(opts).Decode(data)
 }

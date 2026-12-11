@@ -569,21 +569,3 @@ var naturalDiagramAspects = map[string]float64{
 	"gantt":     1.8,
 	"org_chart": 1100.0 / 700.0,
 }
-
-// NaturalAspect returns the natural width-to-height aspect ratio of a known
-// non-chart diagram type. Returns 0 when the type either fits its container
-// (most charts) or is not recognized. Aliases are resolved before lookup, so
-// "org" and "orgchart" both resolve to the org_chart aspect.
-//
-// It is the aspect these diagrams lay out at when the caller supplies NO output
-// dimensions. A caller that supplies a box gets that box — the natural aspect is
-// a default, not a constraint (go-slide-creator-rkq0) — so this no longer
-// predicts letterboxing for a diagram placed in a placeholder or a grid cell,
-// and the diagram_aspect_conflict finding it used to back has been retired.
-func NaturalAspect(diagramType string) float64 {
-	canonical := diagramType
-	if alias, ok := builtinAliases[diagramType]; ok {
-		canonical = alias
-	}
-	return naturalDiagramAspects[canonical]
-}

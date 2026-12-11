@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -768,28 +767,6 @@ func DefaultSpacing() *Spacing {
 		Gap:         unit,       // 8pt
 		SectionGap:  unit * 2.5, // 20pt
 		ChartMargin: unit * 5,   // 40pt
-	}
-}
-
-// compactSpacing returns tighter spacing for dense diagrams.
-func compactSpacing() *Spacing {
-	unit := 6.0
-	return &Spacing{
-		Unit: unit,
-
-		XXS: unit * 0.25,
-		XS:  unit * 0.5,
-		SM:  unit * 0.75,
-		MD:  unit,
-		LG:  unit * 1.5,
-		XL:  unit * 2,
-		XXL: unit * 3,
-
-		Padding:     unit,
-		Margin:      unit * 1.5,
-		Gap:         unit * 0.75,
-		SectionGap:  unit * 2,
-		ChartMargin: unit * 4,
 	}
 }
 
@@ -1627,48 +1604,4 @@ func FitDimensions(fitMode string, srcW, srcH, containerW, containerH float64) (
 		offsetX, offsetY = 0, 0
 	}
 	return
-}
-
-// ParseCSSColor parses CSS color formats (hex, rgb, rgba).
-func ParseCSSColor(css string) (Color, error) {
-	css = strings.TrimSpace(css)
-
-	// Try hex first
-	if strings.HasPrefix(css, "#") {
-		return ParseColor(css)
-	}
-
-	// Try rgb/rgba
-	matches := rgbRegex.FindStringSubmatch(css)
-	if matches != nil {
-		r, _ := strconv.Atoi(matches[1])
-		g, _ := strconv.Atoi(matches[2])
-		b, _ := strconv.Atoi(matches[3])
-		a := 1.0
-		if matches[4] != "" {
-			a, _ = strconv.ParseFloat(matches[4], 64)
-		}
-		return Color{R: uint8(r), G: uint8(g), B: uint8(b), A: a}, nil
-	}
-
-	// Named colors (basic set)
-	named := map[string]string{
-		"black":       "#000000",
-		"white":       "#FFFFFF",
-		"red":         "#FF0000",
-		"green":       "#00FF00",
-		"blue":        "#0000FF",
-		"yellow":      "#FFFF00",
-		"cyan":        "#00FFFF",
-		"magenta":     "#FF00FF",
-		"gray":        "#808080",
-		"grey":        "#808080",
-		"transparent": "#00000000",
-	}
-
-	if hex, ok := named[strings.ToLower(css)]; ok {
-		return ParseColor(hex)
-	}
-
-	return Color{}, fmt.Errorf("unsupported color format: %s", css)
 }
