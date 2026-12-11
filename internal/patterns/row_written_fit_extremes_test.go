@@ -45,7 +45,7 @@ func TestExtremePayloadsWriteAboveFloorOrWarn(t *testing.T) {
 		}
 		for _, a := range areas {
 			t.Run(tc.name+"/"+a.name, func(t *testing.T) {
-				ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+				ctx := areaCtx(a.w, a.h)
 				warned := ""
 				if w, ok := p.(PostExpandWarner); ok {
 					for _, msg := range w.PostExpandWarnings(ctx, values, nil) {
