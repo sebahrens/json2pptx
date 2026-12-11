@@ -78,8 +78,8 @@ func cardGridStyle(vals *CardGridValues, ovr *CardGridOverrides) string {
 // cardGridOpenText is one open text cell: unfilled, left-aligned, with the
 // given top and bottom text margins.
 func cardGridOpenText(content string, size float64, bold bool, ink, vAlign string, topPt, bottomPt float64) json.RawMessage {
-	text := marshalTextObj(cardTextObj{
-		Paragraphs:    []cardParagraph{{Content: content, Size: size, Bold: bold, Color: ink, Align: "l"}},
+	text := marshalTextObj(textBox{
+		Paragraphs:    []textPara{{Content: content, Size: size, Bold: bold, Color: ink, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: vAlign,
 	})
@@ -184,7 +184,7 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 				Geometry: "rect", Fill: none, Line: noLine,
 				Text: cardGridOpenText(pptx.ConvertMarkdownEmphasis(cell.Body), bodySize, false, "dk1", "t", cardGridOpenBodyTopPt, cardGridOpenBodyBottomPt),
 			}}
-			if co, ok := cellOverrides[idx].(*CardGridCellOverride); ok {
+			if co, ok := cellOverrides[idx].(*CellOverride); ok {
 				applyCellTextOverride(head, co)
 				applyCellTextOverride(body, co)
 				// The heading stays on its rule whatever anchor the body takes.

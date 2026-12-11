@@ -51,7 +51,7 @@ func (b *beforeAfterCompact) ExemplarValues() any {
 // Reuse types from before-after.
 func (b *beforeAfterCompact) NewValues() any       { return &BeforeAfterValues{} }
 func (b *beforeAfterCompact) NewOverrides() any    { return &BeforeAfterOverrides{} }
-func (b *beforeAfterCompact) NewCellOverride() any { return &BeforeAfterCellOverride{} }
+func (b *beforeAfterCompact) NewCellOverride() any { return &CellOverride{} }
 
 // Each compact body column has a vertical budget measured against the written
 // size on every shipped template (go-slide-creator-n1muf): at default text

@@ -133,19 +133,13 @@ func processGrid2RowOverridesSchema() *Schema {
 	return s
 }
 
-// ProcessGrid2RowCellOverride is the shared per-cell override; indexed
-// row-major as: row1_label, row1_phase[0..N-1], row2_label, row2_phase[0..N-1],
-// then column_headers[0..N-1] and outcomes[0..N-1] when present (appended so
-// the track indices never move).
-type ProcessGrid2RowCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (p *processGrid2Row) NewValues() any       { return &ProcessGrid2RowValues{} }
 func (p *processGrid2Row) NewOverrides() any    { return &ProcessGrid2RowOverrides{} }
-func (p *processGrid2Row) NewCellOverride() any { return &ProcessGrid2RowCellOverride{} }
+func (p *processGrid2Row) NewCellOverride() any { return &CellOverride{} }
 
 func (p *processGrid2Row) Schema() *Schema {
 	phasesSchema := ArraySchema(StringSchema(40), 3, 6).
@@ -313,7 +307,7 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 
 	row1Cells := make([]*jsonschema.GridCellInput, numCols)
 	row1Cells[0] = buildProcessGrid2RowLabelCell(ctx, vals.Row1Label, rowLabelSize)
-	applyProcessGrid2RowOverride(row1Cells[0], cellOverrides, cellIdx, baseAccent)
+	applyCellOverride(row1Cells[0], cellOverrides, cellIdx, baseAccent, "left", 4)
 	cellIdx++
 	// Under column headers the header underline already tops the first
 	// track; a second rule beneath it would read as a doubled line.
@@ -327,13 +321,13 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 		} else {
 			row1Cells[1+i] = buildProcessGrid2RowPhaseRuledCell(ctx, phase, row1Rule, NeutralTint8, phaseSize)
 		}
-		applyProcessGrid2RowOverride(row1Cells[1+i], cellOverrides, cellIdx, baseAccent)
+		applyCellOverride(row1Cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
 		cellIdx++
 	}
 
 	row2Cells := make([]*jsonschema.GridCellInput, numCols)
 	row2Cells[0] = buildProcessGrid2RowLabelCell(ctx, vals.Row2Label, rowLabelSize)
-	applyProcessGrid2RowOverride(row2Cells[0], cellOverrides, cellIdx, baseAccent)
+	applyCellOverride(row2Cells[0], cellOverrides, cellIdx, baseAccent, "left", 4)
 	cellIdx++
 	for i, phase := range vals.Row2Phases {
 		switch {
@@ -344,7 +338,7 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 		default:
 			row2Cells[1+i] = buildProcessGrid2RowPhaseRuledCell(ctx, phase, row2Color, NeutralTint4, phaseSize)
 		}
-		applyProcessGrid2RowOverride(row2Cells[1+i], cellOverrides, cellIdx, baseAccent)
+		applyCellOverride(row2Cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
 		cellIdx++
 	}
 
@@ -366,7 +360,7 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 		headerRow.MinHeight = math.Max(headerRow.MinHeight, lay.headerPt)
 		headerRow.MaxHeight = headerRow.MinHeight
 		for i := range vals.ColumnHeaders {
-			applyProcessGrid2RowOverride(headerRow.Cells[1+i], cellOverrides, cellIdx, baseAccent)
+			applyCellOverride(headerRow.Cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
 			cellIdx++
 		}
 		rows = append([]jsonschema.GridRowInput{headerRow}, rows...)
@@ -376,7 +370,7 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 		outcomeRow.MinHeight = math.Max(outcomeRow.MinHeight, lay.outcomePt)
 		outcomeRow.MaxHeight = outcomeRow.MinHeight
 		for i := range vals.Outcomes {
-			applyProcessGrid2RowOverride(outcomeRow.Cells[1+i], cellOverrides, cellIdx, baseAccent)
+			applyCellOverride(outcomeRow.Cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
 			cellIdx++
 		}
 		rows = append(rows, outcomeRow)
@@ -508,9 +502,9 @@ func layoutProcessGrid2Row(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr *
 			label  string
 			phases []string
 		}{{vals.Row1Label, vals.Row1Phases}, {vals.Row2Label, vals.Row2Phases}} {
-			need := writtenFitHeightPt(ctx.themeFonts(), buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(track.label), lay.label.sizePt, true, "lt1"), labelW, 0)
+			need := writtenFitHeightPt(ctx.themeFonts(), labelText(pptx.ConvertMarkdownEmphasis(track.label), lay.label.sizePt, true, "lt1", "ctr"), labelW, 0)
 			for _, phase := range track.phases {
-				need = math.Max(need, writtenFitHeightPt(ctx.themeFonts(), buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(phase), phaseSize, true, "lt1"), phaseW, 0))
+				need = math.Max(need, writtenFitHeightPt(ctx.themeFonts(), labelText(pptx.ConvertMarkdownEmphasis(phase), phaseSize, true, "lt1", "ctr"), phaseW, 0))
 			}
 			lay.trackNeeds[r] = need
 		}
@@ -566,7 +560,7 @@ func buildProcessGrid2RowHeaderRow(ctx ExpandContext, headers []string, accent s
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     noFill,
-				Text:     buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(header), size, true, ink),
+				Text:     labelText(pptx.ConvertMarkdownEmphasis(header), size, true, ink, "ctr"),
 			},
 			AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: accent, Width: processGrid2RowUnderlinePt},
 		})
@@ -592,7 +586,7 @@ func buildProcessGrid2RowOutcomeRow(ctx ExpandContext, outcomes []string, accent
 				Geometry:    "roundRect",
 				Adjustments: map[string]int64{"adj": 35000}, // rounded pill ends
 				Fill:        tone.fillJSON(),
-				Text:        buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(outcome), size, true, ink),
+				Text:        labelText(pptx.ConvertMarkdownEmphasis(outcome), size, true, ink, "ctr"),
 			},
 		})
 	}
@@ -611,7 +605,7 @@ func buildProcessGrid2RowOutcomeRow(ctx ExpandContext, outcomes []string, accent
 func buildProcessGrid2RowLabelCell(ctx ExpandContext, label string, size float64) *jsonschema.GridCellInput {
 	tone := structuralDarkTone(ctx)
 	textColor := readableTextOn(ctx, tone, "lt1")
-	text := buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(label), size, true, textColor)
+	text := labelText(pptx.ConvertMarkdownEmphasis(label), size, true, textColor, "ctr")
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
@@ -633,7 +627,7 @@ func buildProcessGrid2RowPhaseTintedCell(ctx ExpandContext, phase, row1Color, ro
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     peerFillJSON(row1Color),
-			Text:     buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(phase), size, true, textColor),
+			Text:     labelText(pptx.ConvertMarkdownEmphasis(phase), size, true, textColor, "ctr"),
 		},
 	}
 }
@@ -648,7 +642,7 @@ func buildProcessGrid2RowPhaseRuledCell(ctx ExpandContext, phase, color string, 
 			Geometry: "rect",
 			Fill:     neutralFillJSON(tint),
 			Line:     noLine,
-			Text:     buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(phase), size, true, readableTextOn(ctx, neutralTone(tint), "dk1")),
+			Text:     labelText(pptx.ConvertMarkdownEmphasis(phase), size, true, readableTextOn(ctx, neutralTone(tint), "dk1"), "ctr"),
 		},
 	}
 	if color != "" {
@@ -659,55 +653,12 @@ func buildProcessGrid2RowPhaseRuledCell(ctx ExpandContext, phase, color string, 
 
 func buildProcessGrid2RowPhaseCell(ctx ExpandContext, phase, color string, size float64) *jsonschema.GridCellInput {
 	textColor := readableTextOn(ctx, fillTone{Color: color}, "lt1")
-	text := buildProcessGrid2RowTextContent(pptx.ConvertMarkdownEmphasis(phase), size, true, textColor)
+	text := labelText(pptx.ConvertMarkdownEmphasis(phase), size, true, textColor, "ctr")
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, color)),
 			Text:     text,
 		},
-	}
-}
-
-func buildProcessGrid2RowTextContent(content string, size float64, bold bool, color string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
-			{Content: content, Size: size, Bold: bold, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-func applyProcessGrid2RowOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*ProcessGrid2RowCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
 	}
 }

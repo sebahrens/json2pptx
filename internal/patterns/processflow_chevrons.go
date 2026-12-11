@@ -179,29 +179,21 @@ func (l processFlowLook) applyAdjustments(cells []*jsonschema.GridCellInput, wid
 // is numbered. A numbered step reads from its left edge like a card; a bare
 // label is centred in its arrow.
 func (l processFlowLook) stepText(label string, size float64, ink string, number int, numeralInk string) json.RawMessage {
-	type paragraph struct {
-		Content    string  `json:"content"`
-		Size       float64 `json:"size"`
-		Bold       bool    `json:"bold,omitempty"`
-		Color      string  `json:"color,omitempty"`
-		Align      string  `json:"align,omitempty"`
-		SpaceAfter float64 `json:"space_after,omitempty"`
-	}
 	align, anchor := "ctr", "ctr"
-	var paras []paragraph
+	var paras []textPara
 	if l.numerals {
 		// Top-anchored: the numerals of a row share one line whatever the
 		// length of the labels under them.
 		align, anchor = "l", "t"
-		paras = append(paras, paragraph{Content: fmt.Sprintf("%02d", number), Size: l.numeralPt, Bold: true, Color: numeralInk, Align: align, SpaceAfter: processFlowNumeralGapPt})
+		paras = append(paras, textPara{Content: fmt.Sprintf("%02d", number), Size: l.numeralPt, Bold: true, Color: numeralInk, Align: align, SpaceAfter: processFlowNumeralGapPt})
 	}
-	paras = append(paras, paragraph{Content: label, Size: size, Bold: true, Color: ink, Align: align})
+	paras = append(paras, textPara{Content: label, Size: size, Bold: true, Color: ink, Align: align})
 	data, _ := json.Marshal(struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-		InsetLeft     float64     `json:"inset_left"`
-		InsetRight    float64     `json:"inset_right"`
+		Paragraphs    []textPara `json:"paragraphs"`
+		Align         string     `json:"align"`
+		VerticalAlign string     `json:"vertical_align"`
+		InsetLeft     float64    `json:"inset_left"`
+		InsetRight    float64    `json:"inset_right"`
 	}{paras, align, anchor, processFlowChevronInsetPt, processFlowChevronInsetPt})
 	return data
 }

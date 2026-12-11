@@ -440,3 +440,53 @@ overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.title_size of type float64
 overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field ChartInsightsSplitOverrides.title_size of type float64
 overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.title_size of type float64
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.accent of type string
+overrides-expand.bullet_size/true	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.bullet_size of type float64
+overrides-expand.bullet_size/false	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.bullet_size of type float64
+overrides-expand.bullet_size/num-one	validate=ok expand=grid 169cc278dfac17ba warnings=[]
+overrides-expand.bullet_size/num-two	validate=ok expand=grid 41ed16ac6b24c4ba warnings=[]
+overrides-expand.bullet_size/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.bullet_size of type float64
+overrides-expand.chart_width_pct/true	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.chart_width_pct of type float64
+overrides-expand.chart_width_pct/false	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.chart_width_pct of type float64
+overrides-expand.chart_width_pct/num-one	validate=ok expand=grid 6d66aecae8090094 warnings=[]
+overrides-expand.chart_width_pct/num-two	validate=ok expand=grid 6d66aecae8090094 warnings=[]
+overrides-expand.chart_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.chart_width_pct of type float64
+overrides-expand.data_labels/true	validate=ok expand=grid 8390cac3e9ce87a3 warnings=[]
+overrides-expand.data_labels/false	validate=ok expand=grid fe11313716b58c80 warnings=[]
+overrides-expand.data_labels/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.data_labels of type bool
+overrides-expand.data_labels/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.data_labels of type bool
+overrides-expand.data_labels/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.data_labels of type bool
+overrides-expand.headline_size/true	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.headline_size of type float64
+overrides-expand.headline_size/false	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.headline_size of type float64
+overrides-expand.headline_size/num-one	validate=ok expand=grid 1679e7da05037759 warnings=[]
+overrides-expand.headline_size/num-two	validate=ok expand=grid 883c5e59f440646e warnings=[]
+overrides-expand.headline_size/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.headline_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
+overrides-expand.show_divider/true	validate=ok expand=grid 8390cac3e9ce87a3 warnings=[]
+overrides-expand.show_divider/false	validate=ok expand=grid 8390cac3e9ce87a3 warnings=[]
+overrides-expand.show_divider/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
+overrides-expand.show_divider/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
+overrides-expand.show_divider/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
+overrides-expand.source_size/true	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.source_size of type float64
+overrides-expand.source_size/false	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.source_size of type float64
+overrides-expand.source_size/num-one	validate=ok expand=grid 061aa1ac66fc1f28 warnings=[]
+overrides-expand.source_size/num-two	validate=ok expand=grid b9f2a38131903f47 warnings=[]
+overrides-expand.source_size/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.source_size of type float64
+overrides-expand.takeaway_emphasis/true	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.takeaway_emphasis of type string
+overrides-expand.takeaway_emphasis/false	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.takeaway_emphasis of type string
+overrides-expand.takeaway_emphasis/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.takeaway_emphasis of type string
+overrides-expand.takeaway_emphasis/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.takeaway_emphasis of type string
+overrides-expand.takeaway_emphasis/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.takeaway_emphasis of type string
+overrides-expand.title_size/true	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.title_size of type float64
+overrides-expand.title_size/false	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.title_size of type float64
+overrides-expand.title_size/num-one	validate=ok expand=grid 5f8ab1f9949bfbf8 warnings=[]
+overrides-expand.title_size/num-two	validate=ok expand=grid 1928f2fb87666210 warnings=[]
+overrides-expand.title_size/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.title_size of type float64

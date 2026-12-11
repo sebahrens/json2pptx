@@ -84,16 +84,13 @@ type ArchStackValues struct {
 // ArchStackOverrides is the standard text overrides.
 type ArchStackOverrides = TextOverrides
 
-// ArchStackCellOverride is the shared per-cell override.
-type ArchStackCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (a *archStack) NewValues() any       { return &ArchStackValues{} }
 func (a *archStack) NewOverrides() any    { return &ArchStackOverrides{} }
-func (a *archStack) NewCellOverride() any { return &ArchStackCellOverride{} }
+func (a *archStack) NewCellOverride() any { return &CellOverride{} }
 
 // archStackDescriptionBudgets returns the worded and unbroken-word budgets
 // for every tier description, measured against the written size (no run
@@ -240,13 +237,9 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	if err != nil {
 		return nil, err
 	}
-	ovr := &ArchStackOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ArchStackOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("arch-stack: overrides must be *ArchStackOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAsNamed[ArchStackOverrides]("arch-stack", "ArchStackOverrides", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	if ovr == nil {
@@ -314,7 +307,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 			},
 			AccentBar: &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: archStackTierBarPt},
 		}
-		applyArchStackOverride(cells[0], cellOverrides, cellIdx, accent)
+		applyCellOverride(cells[0], cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 
 		// Side rail cells: span all rows for visual continuity (we fill them on each row)
@@ -323,7 +316,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 				// First row: render the side rail label
 				cells[j+1] = archStackRailCell(ctx, vals.SideRails[j], archStackRailLabelSize)
 				cells[j+1].RowSpan = len(vals.Tiers)
-				applyArchStackOverride(cells[j+1], cellOverrides, len(vals.Tiers)+j, accent)
+				applyCellOverride(cells[j+1], cellOverrides, len(vals.Tiers)+j, accent, "left", 4)
 			} else {
 				// Subsequent rows: nil cell (covered by rowspan)
 				cells[j+1] = nil
@@ -373,29 +366,14 @@ const archStackTierMaxHeightFrac = 0.20
 const archStackTierPadPt = 8.0
 
 func buildArchStackTierContent(label string, labelSize float64, desc string, descSize float64) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: labelSize, Bold: true, Color: "lt1", Align: "ctr"},
 			{Content: desc, Size: descSize, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // archStackRailWidthPct is the width of one cross-cutting rail, as a share of
@@ -415,20 +393,8 @@ const archStackRailLabelSize = scaleCaptionPt
 // buildArchStackRailContent renders a cross-cutting rail label rotated to read
 // bottom-to-top, so the band only needs to be as wide as one line of text.
 func buildArchStackRailContent(label string, size float64, ink string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-		Vert          string      `json:"vert"`
-	}{
-		Paragraphs: []paragraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -436,54 +402,15 @@ func buildArchStackRailContent(label string, size float64, ink string) json.RawM
 		// vert270 rotates the TEXT inside an unrotated shape, so the band's
 		// fill stays a clean vertical stripe beside the stack.
 		Vert: "vert270",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func buildArchStackSimpleContent(content string, size float64) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-func applyArchStackOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	if cell == nil {
-		return
-	}
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*ArchStackCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
+	}.json()
 }

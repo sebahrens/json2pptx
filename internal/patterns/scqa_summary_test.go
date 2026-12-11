@@ -160,7 +160,7 @@ func TestSCQASummary_Validate_EmptyItem(t *testing.T) {
 
 func TestSCQASummary_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	overrides := map[int]any{99: &SCQASummaryCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	err := p.Validate(validSCQAValues(), nil, overrides)
 	if err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
@@ -318,7 +318,7 @@ func TestSCQASummary_Expand_LabelCellsAreAccentTabs(t *testing.T) {
 				if got, ok := labelCell.Shape.Adjustments["adj"]; !ok || got != wantAdj || len(labelCell.Shape.Adjustments) != 1 {
 					t.Errorf("row[%d] adjustments = %v, want adj=%d (a 12pt point)", i, labelCell.Shape.Adjustments, wantAdj)
 				}
-				var obj scqaTextObj
+				var obj textBox
 				if err := json.Unmarshal(labelCell.Shape.Text, &obj); err != nil {
 					t.Fatalf("row[%d] label text: %v", i, err)
 				}
@@ -446,8 +446,8 @@ func TestSCQASummary_Expand_AccentOverride(t *testing.T) {
 func TestSCQASummary_Expand_CellOverrideAccentBar(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
 	overrides := map[int]any{
-		0: &SCQASummaryCellOverride{AccentBar: true},
-		7: &SCQASummaryCellOverride{AccentBar: true},
+		0: &CellOverride{AccentBar: true},
+		7: &CellOverride{AccentBar: true},
 	}
 	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), nil, overrides)
 	if err != nil {
@@ -547,7 +547,7 @@ func TestSCQASummaryLabelsNeverBreakMidWord(t *testing.T) {
 				labelW := (a.w-scqaColGapPt)*cols[0]/(cols[0]+cols[1]) - 2*defaultShapeInsetLRPt
 				w := textfit.AtomicTokenWidthPt(font, labelW)
 				for _, row := range grid.Rows {
-					var obj scqaTextObj
+					var obj textBox
 					if err := json.Unmarshal(row.Cells[0].Shape.Text, &obj); err != nil {
 						t.Fatal(err)
 					}

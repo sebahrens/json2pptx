@@ -28,7 +28,7 @@ func assertTakeawayBand(t *testing.T, band jsonschema.GridRowInput, wantText str
 	if text.Shape == nil || string(text.Shape.Fill) != `"none"` || string(text.Shape.Line) != `"none"` {
 		t.Fatalf("text cell = %+v, want no fill and no stroke", text.Shape)
 	}
-	var txt takeawayText
+	var txt textBox
 	if err := json.Unmarshal(text.Shape.Text, &txt); err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +57,7 @@ func assertTakeawayFilledBand(t *testing.T, ctx ExpandContext, cell *jsonschema.
 	if string(cell.Shape.Fill) != string(wantFill) || strings.Contains(string(cell.Shape.Fill), "accent") || string(cell.Shape.Line) != `"none"` {
 		t.Errorf("band fill/line = %s/%s, want %s (a neutral, not an accent) and no outline", cell.Shape.Fill, cell.Shape.Line, wantFill)
 	}
-	var txt takeawayText
+	var txt textBox
 	if err := json.Unmarshal(cell.Shape.Text, &txt); err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +160,7 @@ func TestTakeawayRow_Emphasis(t *testing.T) {
 	if string(cell.Fill) != `"accent1"` || string(cell.Line) != `"none"` {
 		t.Errorf("strong band = fill %s line %s, want solid accent1, no stroke", cell.Fill, cell.Line)
 	}
-	var txt takeawayText
+	var txt textBox
 	_ = json.Unmarshal(cell.Text, &txt)
 	if ink := txt.Paragraphs[0].Color; ink != "lt1" {
 		t.Errorf("strong ink on #2E5090 = %q, want lt1 (measured contrast)", ink)

@@ -98,13 +98,9 @@ type ConcentricRingsValues struct {
 // progressive paints every ring a solid accent instead of the tint ladder.
 type ConcentricRingsOverrides = TextOverrides
 
-// ConcentricRingsCellOverride is the shared per-cell override; index i
-// restyles the ladder text of layers[i].
-type ConcentricRingsCellOverride = CellOverride
-
 func (p *concentricRings) NewValues() any       { return &ConcentricRingsValues{} }
 func (p *concentricRings) NewOverrides() any    { return &ConcentricRingsOverrides{} }
-func (p *concentricRings) NewCellOverride() any { return &ConcentricRingsCellOverride{} }
+func (p *concentricRings) NewCellOverride() any { return &CellOverride{} }
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -183,14 +179,10 @@ func (p *concentricRings) Validate(values, overrides any, cellOverrides map[int]
 		return err
 	}
 	var errs []error
-	if overrides != nil {
-		ovr, ok := overrides.(*ConcentricRingsOverrides)
-		if !ok {
-			errs = append(errs, fmt.Errorf("concentric-rings: overrides must be *ConcentricRingsOverrides, got %T", overrides))
-		} else if ovr != nil {
-			if err := ValidateCellAccentMode(crName, ovr.CellAccentMode); err != nil {
-				errs = append(errs, err)
-			}
+	checkOverridesTypeNamed[ConcentricRingsOverrides](&errs, "concentric-rings", "ConcentricRingsOverrides", overrides)
+	if ovr := asPtr[ConcentricRingsOverrides](overrides); ovr != nil {
+		if err := ValidateCellAccentMode(crName, ovr.CellAccentMode); err != nil {
+			errs = append(errs, err)
 		}
 	}
 
@@ -364,8 +356,8 @@ func crRowNeedPt(ctx ExpandContext, l ConcentricRingsLayer, lay crLayout) float6
 // PostExpandWarnings reports, by measurement, every layer whose label and
 // description outgrow their ladder row at the readable floor.
 func (p *concentricRings) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ConcentricRingsValues)
-	if !ok || v == nil || len(v.Layers) == 0 {
+	v := asPtr[ConcentricRingsValues](values)
+	if v == nil || len(v.Layers) == 0 {
 		return nil
 	}
 	lay := crMeasure(ctx, v, overridesOrZero[ConcentricRingsOverrides](overrides))
@@ -408,10 +400,8 @@ func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellO
 	if err != nil {
 		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*ConcentricRingsOverrides); !ok {
-			return nil, fmt.Errorf("concentric-rings: overrides must be *ConcentricRingsOverrides, got %T", overrides)
-		}
+	if err := overridesTypeErrorNamed[ConcentricRingsOverrides]("concentric-rings", "ConcentricRingsOverrides", overrides); err != nil {
+		return nil, err
 	}
 	m := len(v.Layers)
 	if m == 0 {
@@ -458,12 +448,7 @@ func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellO
 				Text:     crLadderText(l, lay, labelInk),
 			},
 		}
-		if co, ok := cellOverrides[i].(*ConcentricRingsCellOverride); ok {
-			applyCellTextOverride(cell, co)
-			if co.AccentBar {
-				cell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 3}
-			}
-		}
+		applyCellOverride(cell, cellOverrides, i, accent, "left", 3)
 		top := float64(m-k) * lay.rowPt()
 		places = append(places, ringPlacement{X0: lay.ladderX, X1: lay.ladderX + lay.ladderW, Y0: top, Y1: top + lay.rowPt(), Cell: cell})
 	}
@@ -563,26 +548,18 @@ func crLayerFrame(f ringFrame) jsonschema.LayerFrameInput {
 	return jsonschema.LayerFrameInput{X: x, Y: y, W: math.Min(r(f.W), 1-x), H: math.Min(r(f.H), 1-y)}
 }
 
-type crPara struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align"`
-}
-
 // crLadderText is the ladder text of one layer: the bold label and, when
 // given, the description under it, left-aligned and centred on the leader.
 func crLadderText(l ConcentricRingsLayer, lay crLayout, labelInk string) json.RawMessage {
-	label := crPara{Content: strings.TrimSpace(l.Label), Size: lay.labelSize, Bold: true, Color: labelInk, Align: "l"}
-	paras := []crPara{label}
+	label := textPara{Content: strings.TrimSpace(l.Label), Size: lay.labelSize, Bold: true, Color: labelInk, Align: "l"}
+	paras := []textPara{label}
 	if d := strings.TrimSpace(l.Description); d != "" {
-		paras = append(paras, crPara{Content: d, Size: lay.descSize, Color: "dk1", Align: "l"})
+		paras = append(paras, textPara{Content: d, Size: lay.descSize, Color: "dk1", Align: "l"})
 	}
 	data, _ := json.Marshal(struct {
-		Paragraphs    []crPara `json:"paragraphs"`
-		Align         string   `json:"align"`
-		VerticalAlign string   `json:"vertical_align"`
+		Paragraphs    []textPara `json:"paragraphs"`
+		Align         string     `json:"align"`
+		VerticalAlign string     `json:"vertical_align"`
 	}{paras, "l", "ctr"})
 	return data
 }

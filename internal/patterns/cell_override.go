@@ -99,6 +99,24 @@ func applyCellTextOverride(cell *jsonschema.GridCellInput, ovr *CellOverride) {
 	}
 }
 
+// applyCellOverride applies cell_overrides[idx] to cell: the D15 text keys and,
+// when the override sets accent_bar and barWidth > 0, an accent bar of the
+// given position ("left" / "top") and width in the accent colour. A missing
+// entry, an entry of another type or a nil cell leaves the cell unchanged.
+func applyCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent, barPos string, barWidth float64) {
+	if cell == nil {
+		return
+	}
+	ovr, ok := cellOverrides[idx].(*CellOverride)
+	if !ok || ovr == nil {
+		return
+	}
+	applyCellTextOverride(cell, ovr)
+	if ovr.AccentBar && barWidth > 0 {
+		cell.AccentBar = &jsonschema.AccentBarInput{Position: barPos, Color: accent, Width: barWidth}
+	}
+}
+
 // applyCellTextOverrideToImageText applies the D15 text keys to an image
 // cell's overlay label.
 func applyCellTextOverrideToImageText(t *jsonschema.GridImageTextInput, ovr *CellOverride) {

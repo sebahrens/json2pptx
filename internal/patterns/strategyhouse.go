@@ -233,16 +233,13 @@ func (v *StrategyHouseValues) cells() strategyHouseCells {
 // StrategyHouseOverrides is the standard text overrides.
 type StrategyHouseOverrides = TextOverrides
 
-// StrategyHouseCellOverride is the shared per-cell override.
-type StrategyHouseCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (sh *strategyHouse) NewValues() any       { return &StrategyHouseValues{} }
 func (sh *strategyHouse) NewOverrides() any    { return &StrategyHouseOverrides{} }
-func (sh *strategyHouse) NewCellOverride() any { return &StrategyHouseCellOverride{} }
+func (sh *strategyHouse) NewCellOverride() any { return &CellOverride{} }
 
 // Equal-copy probes against the written size (no run stored below its role
 // floor) on every shipped template give an average per-bullet target for
@@ -278,8 +275,8 @@ const (
 )
 
 func (sh *strategyHouse) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*StrategyHouseValues)
-	if !ok || v == nil || len(v.Pillars) < 3 {
+	v := asPtr[StrategyHouseValues](values)
+	if v == nil || len(v.Pillars) < 3 {
 		return nil
 	}
 	var warnings []string
@@ -595,13 +592,9 @@ func (sh *strategyHouse) Expand(ctx ExpandContext, values, overrides any, cellOv
 	if err != nil {
 		return nil, err
 	}
-	ovr := &StrategyHouseOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*StrategyHouseOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("strategy-house: overrides must be *StrategyHouseOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAsNamed[StrategyHouseOverrides]("strategy-house", "StrategyHouseOverrides", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	// The house is content-sized (go-slide-creator-wntyw): the roof's eaves
@@ -621,23 +614,9 @@ const strategyHouseColGapPt = houseColGapPt
 // applyStrategyHouseOverride applies one cell_overrides entry: the text keys
 // and the accent bar (on the roof, a thin rule under the eaves).
 func applyStrategyHouseOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	if cell == nil {
-		return
+	barWidth := 0.0 // the bar only suits rect cells (a roof carries it as a rule under the eaves)
+	if cell != nil && cell.Shape != nil && cell.Shape.Geometry == "rect" {
+		barWidth = 4
 	}
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*StrategyHouseCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar && cell.Shape != nil && cell.Shape.Geometry == "rect" {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "top",
-			Color:    accent,
-			Width:    4,
-		}
-	}
+	applyCellOverride(cell, cellOverrides, idx, accent, "top", barWidth)
 }

@@ -44,7 +44,7 @@ func drawConsultingTimeline(c *consultingCanvas, v map[string]any) error {
 			x = 0
 			w = spine - 12
 		}
-		lines := []visualParagraph{visualP(visualStr(stop, "date")+" · "+visualStr(stop, "title"), 12, true)}
+		lines := []textPara{visualP(visualStr(stop, "date")+" · "+visualStr(stop, "title"), 12, true)}
 		if detail := visualStr(stop, "detail"); detail != "" {
 			lines = append(lines, visualP(detail, 12, false))
 		}
@@ -68,10 +68,10 @@ func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
 	if err := c.rule(margin, axisY, axisW, 2, "dk1"); err != nil {
 		return err
 	}
-	if err := c.text(0, axisY+5, c.w/2, c.h-axisY-5, []visualParagraph{visualP(visualStr(v, "left_label"), 12, true)}); err != nil {
+	if err := c.text(0, axisY+5, c.w/2, c.h-axisY-5, []textPara{visualP(visualStr(v, "left_label"), 12, true)}); err != nil {
 		return err
 	}
-	if err := c.text(c.w/2, axisY+5, c.w/2, c.h-axisY-5, []visualParagraph{visualP(visualStr(v, "right_label"), 12, true)}); err != nil {
+	if err := c.text(c.w/2, axisY+5, c.w/2, c.h-axisY-5, []textPara{visualP(visualStr(v, "right_label"), 12, true)}); err != nil {
 		return err
 	}
 	laneH := 48.0
@@ -104,7 +104,7 @@ func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
 		if err := c.shape(x-4, axisY-4, 9, 9, "ellipse", color, nil); err != nil {
 			return err
 		}
-		if err := c.text(left, y, labelW, laneH, []visualParagraph{visualP(visualStr(m, "label"), 12, bold)}); err != nil {
+		if err := c.text(left, y, labelW, laneH, []textPara{visualP(visualStr(m, "label"), 12, bold)}); err != nil {
 			return err
 		}
 	}

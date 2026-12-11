@@ -7,9 +7,9 @@ import (
 )
 
 // execSummaryCellText decodes a row cell's text object.
-func execSummaryCellText(t *testing.T, raw json.RawMessage) chartInsightsText {
+func execSummaryCellText(t *testing.T, raw json.RawMessage) textBox {
 	t.Helper()
-	var obj chartInsightsText
+	var obj textBox
 	if err := json.Unmarshal(raw, &obj); err != nil {
 		t.Fatalf("decode cell text %s: %v", raw, err)
 	}
@@ -20,10 +20,10 @@ func execSummaryCellText(t *testing.T, raw json.RawMessage) chartInsightsText {
 // plus the ascent of its first paragraph. It is the quantity the alignment is
 // about, so the test asserts on it rather than on the anchor alone. An omitted
 // inset_top keeps the uniform shape text margin.
-func predictedBaselinePt(text chartInsightsText) float64 {
-	top := text.InsetTop
-	if top == 0 {
-		top = defaultShapeInsetTBPt
+func predictedBaselinePt(text textBox) float64 {
+	top := defaultShapeInsetTBPt
+	if text.InsetTop != nil && *text.InsetTop != 0 {
+		top = *text.InsetTop
 	}
 	if len(text.Paragraphs) == 0 {
 		return top

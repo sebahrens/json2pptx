@@ -87,7 +87,7 @@ func (k *kpiNup) ExemplarValues() any {
 
 func (k *kpiNup) NewValues() any       { return &KPINupValues{} }
 func (k *kpiNup) NewOverrides() any    { return &KPIOverrides{} }
-func (k *kpiNup) NewCellOverride() any { return &KPICellOverride{} }
+func (k *kpiNup) NewCellOverride() any { return &CellOverride{} }
 
 func (k *kpiNup) Schema() *Schema {
 	n := k.cfg.Count
@@ -171,8 +171,8 @@ func (k *kpiNup) layout(ctx ExpandContext, cells []KPICell, ovr *KPIOverrides) (
 // card-grid. A legal metric may still be too wide for the chosen template,
 // density, icon position, or font at the readable 16pt floor.
 func (k *kpiNup) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	cells, ok := values.(*KPINupValues)
-	if !ok || cells == nil || len(*cells) == 0 {
+	cells := asPtr[KPINupValues](values)
+	if cells == nil || len(*cells) == 0 {
 		return nil
 	}
 	ovr, _ := nupOverrides(overrides)
@@ -207,13 +207,13 @@ func (k *kpiNup) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 	name := k.Name()
 	n := k.cfg.Count
 
-	cells, ok := values.(*KPINupValues)
-	if !ok {
-		return nil, fmt.Errorf("%s: values must be *[]KPICell, got %T", name, values)
+	cells, err := expandValuesAsNamed[KPINupValues](name, "[]KPICell", values)
+	if err != nil {
+		return nil, err
 	}
 	ovr, ovrOk := nupOverrides(overrides)
 	if !ovrOk {
-		return nil, fmt.Errorf("%s: overrides must be *KPIOverrides, got %T", name, overrides)
+		return nil, errWrongType[KPIOverrides](name, "overrides", overrides)
 	}
 
 	baseAccent := resolveKPIAccent(ovr, ctx)
@@ -269,7 +269,7 @@ func (k *kpiNup) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 
 		// Apply cell overrides (D15)
 		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*KPICellOverride)
+			cellOvr, coOk := co.(*CellOverride)
 			if !coOk {
 				gridCells[i] = gc
 				continue

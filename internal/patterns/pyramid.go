@@ -60,23 +60,20 @@ type PyramidValues struct {
 // supported (tier labels are body text); cell_accent_mode colours each tier.
 type PyramidOverrides = TextOverrides
 
-// PyramidCellOverride is the shared per-cell override.
-type PyramidCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (p *pyramid) NewValues() any       { return &PyramidValues{} }
 func (p *pyramid) NewOverrides() any    { return &PyramidOverrides{} }
-func (p *pyramid) NewCellOverride() any { return &PyramidCellOverride{} }
+func (p *pyramid) NewCellOverride() any { return &CellOverride{} }
 
 // pyramidFiveTierBudget is the readable copy per tier of a five-tier pyramid.
 const pyramidFiveTierBudget = 81
 
 func (p *pyramid) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*PyramidValues)
-	if !ok || v == nil || len(v.Tiers) < 4 {
+	v := asPtr[PyramidValues](values)
+	if v == nil || len(v.Tiers) < 4 {
 		return nil
 	}
 	// Measured against the written size on every shipped template, every
@@ -159,13 +156,9 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 	if err != nil {
 		return nil, err
 	}
-	ovr := &PyramidOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*PyramidOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("pyramid: overrides must be *PyramidOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAsNamed[PyramidOverrides]("pyramid", "PyramidOverrides", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -208,7 +201,7 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 		shape := &jsonschema.ShapeSpecInput{
 			Geometry: "trapezoid",
 			Fill:     fill,
-			Text:     buildPyramidTextContent(tier, bodySize, textColor),
+			Text:     boldCtrText(tier, bodySize, textColor),
 		}
 		if adj > 0 {
 			shape.Adjustments = map[string]int64{"adj": adj}
@@ -219,18 +212,7 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 		}
 
 		// Apply cell overrides
-		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*PyramidCellOverride); ok2 {
-				applyCellTextOverride(cell, cellOvr)
-				if cellOvr.AccentBar {
-					cell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    accent,
-						Width:    4,
-					}
-				}
-			}
-		}
+		applyCellOverride(cell, cellOverrides, i, accent, "left", 4)
 
 		// Leading empty cells advance the column cursor to the tier's
 		// first column; trailing columns are simply left unfilled.
@@ -307,29 +289,4 @@ func pyramidFallbackTextColor(alpha int) string {
 		return "lt1"
 	}
 	return "dk1"
-}
-
-func buildPyramidTextContent(content string, size float64, color string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
-			{Content: content, Size: size, Bold: true, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
 }

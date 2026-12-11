@@ -106,16 +106,13 @@ func journeyMaturityOverridesSchema() *Schema {
 	return s
 }
 
-// JourneyMaturityCellOverride is the shared per-cell override; indexed by stage.
-type JourneyMaturityCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (jm *journeyMaturity) NewValues() any       { return &JourneyMaturityValues{} }
 func (jm *journeyMaturity) NewOverrides() any    { return &JourneyMaturityOverrides{} }
-func (jm *journeyMaturity) NewCellOverride() any { return &JourneyMaturityCellOverride{} }
+func (jm *journeyMaturity) NewCellOverride() any { return &CellOverride{} }
 
 func (jm *journeyMaturity) Schema() *Schema {
 	stageSchema := ObjectSchema(
@@ -328,7 +325,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 				Geometry: journeyMaturityMarkerGeometry,
 				Fill:     noFill,
 				Line:     markerLine,
-				Text:     buildJourneyMaturityMarkerText("We are here", descSize, inkOnLight(ctx, baseAccent, 4.5)),
+				Text:     boldCtrText("We are here", descSize, inkOnLight(ctx, baseAccent, 4.5)),
 			}
 		} else {
 			markerShape = &jsonschema.ShapeSpecInput{
@@ -338,18 +335,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 		}
 		markerCells[i] = &jsonschema.GridCellInput{Shape: markerShape}
 
-		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*JourneyMaturityCellOverride); ok2 {
-				applyCellTextOverride(headerCell, cellOvr)
-				if cellOvr.AccentBar {
-					headerCell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    baseAccent,
-						Width:    4,
-					}
-				}
-			}
-		}
+		applyCellOverride(headerCell, cellOverrides, i, baseAccent, "left", 4)
 
 		headerCells[i] = headerCell
 		bodyCells[i] = bodyCell
@@ -517,56 +503,26 @@ const journeyMaturityMarkerLinePt = 1.5
 // Text builders
 // ---------------------------------------------------------------------------
 
-type journeyMaturityParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type journeyMaturityTextObj struct {
-	Paragraphs    []journeyMaturityParagraph `json:"paragraphs"`
-	Align         string                     `json:"align"`
-	VerticalAlign string                     `json:"vertical_align"`
-}
-
 func buildJourneyMaturityHeaderText(number int, label string, size float64) json.RawMessage {
-	textObj := journeyMaturityTextObj{
-		Paragraphs: []journeyMaturityParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: fmt.Sprintf("%d. %s", number, label), Size: size, Bold: true, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func buildJourneyMaturityDescriptionText(description string, size float64) json.RawMessage {
-	textObj := journeyMaturityTextObj{
-		Paragraphs: []journeyMaturityParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: description, Size: size, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // journeyMaturityMarkerGeometry is an upright callout box with an arrow
 // pointing up at the current stage (never rotated, so its label reads upright).
 const journeyMaturityMarkerGeometry = "upArrowCallout"
-
-func buildJourneyMaturityMarkerText(label string, size float64, color string) json.RawMessage {
-	textObj := journeyMaturityTextObj{
-		Paragraphs: []journeyMaturityParagraph{
-			{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
-}

@@ -734,21 +734,6 @@ func houseCountList(levels []HouseLevel) string {
 // Text builders
 // ---------------------------------------------------------------------------
 
-type houseParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-	Bullet  bool    `json:"bullet,omitempty"`
-}
-
-type houseTextObj struct {
-	Paragraphs    []houseParagraph `json:"paragraphs"`
-	Align         string           `json:"align"`
-	VerticalAlign string           `json:"vertical_align"`
-}
-
 // houseTextPad sets a band's top and bottom text margin to padPt
 // (rowPadStepsPt); 0 leaves the uniform margin.
 func houseTextPad(text json.RawMessage, padPt float64) json.RawMessage {
@@ -768,8 +753,8 @@ func houseTextPad(text json.RawMessage, padPt float64) json.RawMessage {
 	return out
 }
 
-func houseText(paras []houseParagraph, align, vAlign string) json.RawMessage {
-	data, _ := json.Marshal(houseTextObj{Paragraphs: paras, Align: align, VerticalAlign: vAlign})
+func houseText(paras []textPara, align, vAlign string) json.RawMessage {
+	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: align, VerticalAlign: vAlign})
 	return data
 }
 
@@ -785,8 +770,8 @@ func buildHouseRoofText(m HouseModel, st HouseStyle, override func(int, *jsonsch
 		Align         string            `json:"align"`
 		VerticalAlign string            `json:"vertical_align"`
 	}
-	part := func(idx int, p houseParagraph) (textObj, *jsonschema.AccentBarInput) {
-		cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Text: houseText([]houseParagraph{p}, "ctr", "ctr")}}
+	part := func(idx int, p textPara) (textObj, *jsonschema.AccentBarInput) {
+		cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Text: houseText([]textPara{p}, "ctr", "ctr")}}
 		override(idx, cell, st.Accent)
 		var obj textObj
 		_ = json.Unmarshal(cell.Shape.Text, &obj)
@@ -794,7 +779,7 @@ func buildHouseRoofText(m HouseModel, st HouseStyle, override func(int, *jsonsch
 	}
 	var paras []json.RawMessage
 	if len(m.Badges) > 0 {
-		badges, _ := part(m.BadgeOverrideIndex, houseParagraph{
+		badges, _ := part(m.BadgeOverrideIndex, textPara{
 			Content: strings.Join(m.Badges, houseBadgeSeparator), Size: st.BodyPt, Bold: true, Color: "lt1", Align: "ctr",
 		})
 		paras = append(paras, badges.Paragraphs...)
@@ -802,7 +787,7 @@ func buildHouseRoofText(m HouseModel, st HouseStyle, override func(int, *jsonsch
 	// The objective's override sets the roof's alignment and anchor; its
 	// accent bar becomes a thin rule under the eaves (a bar across the top of
 	// a gable would float above the slope).
-	objective, bar := part(m.RoofOverrideIndex, houseParagraph{
+	objective, bar := part(m.RoofOverrideIndex, textPara{
 		Content: pptx.ConvertMarkdownEmphasis(m.Roof), Size: st.RoofPt, Bold: true, Color: "lt1", Align: "ctr",
 	})
 	if bar != nil {
@@ -821,15 +806,15 @@ const houseBulletIndentPt = 14.0
 // buildHouseTitleText is a pillar's title: bold and centred, in its cap or —
 // in a row of titles alone — in the pillar's one block.
 func buildHouseTitleText(title string, titlePt float64, ink string) json.RawMessage {
-	return houseText([]houseParagraph{{Content: pptx.ConvertMarkdownEmphasis(title), Size: titlePt, Bold: true, Color: ink, Align: "ctr"}}, "ctr", "ctr")
+	return houseText([]textPara{{Content: pptx.ConvertMarkdownEmphasis(title), Size: titlePt, Bold: true, Color: ink, Align: "ctr"}}, "ctr", "ctr")
 }
 
 // buildHouseShaftText is a pillar's shaft: its bullets, set from the top
 // under the cap.
 func buildHouseShaftText(c HouseCell, bodyPt float64) json.RawMessage {
-	paras := make([]houseParagraph, 0, len(c.Body))
+	paras := make([]textPara, 0, len(c.Body))
 	for _, b := range c.Body {
-		paras = append(paras, houseParagraph{Bullet: true, Content: pptx.ConvertMarkdownEmphasis(b), Size: bodyPt, Color: "dk1", Align: "l"})
+		paras = append(paras, textPara{Bullet: true, Content: pptx.ConvertMarkdownEmphasis(b), Size: bodyPt, Color: "dk1", Align: "l"})
 	}
 	return houseText(paras, "l", "t")
 }
@@ -852,13 +837,13 @@ func houseTextInsets(text json.RawMessage, topPt, bottomPt float64) json.RawMess
 // buildHouseBandText is a band cell: a bold label in ink, with any items on
 // one line under it.
 func buildHouseBandText(c HouseCell, titlePt, bodyPt float64, ink string) json.RawMessage {
-	paras := []houseParagraph{{Content: pptx.ConvertMarkdownEmphasis(c.Title), Size: titlePt, Bold: true, Color: ink, Align: "ctr"}}
+	paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(c.Title), Size: titlePt, Bold: true, Color: ink, Align: "ctr"}}
 	if len(c.Body) > 0 {
 		items := make([]string, len(c.Body))
 		for i, b := range c.Body {
 			items[i] = pptx.ConvertMarkdownEmphasis(b)
 		}
-		paras = append(paras, houseParagraph{Content: strings.Join(items, " · "), Size: bodyPt, Color: ink, Align: "ctr"})
+		paras = append(paras, textPara{Content: strings.Join(items, " · "), Size: bodyPt, Color: ink, Align: "ctr"})
 	}
 	return houseText(paras, "ctr", "ctr")
 }

@@ -133,16 +133,13 @@ type WaterfallBridgeOverrides struct {
 	LabelSize      float64 `json:"label_size,omitempty"`      // default 9
 }
 
-// WaterfallBridgeCellOverride is the shared per-cell override; indexed by column.
-type WaterfallBridgeCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (w *waterfallBridge) NewValues() any       { return &WaterfallBridgeValues{} }
 func (w *waterfallBridge) NewOverrides() any    { return &WaterfallBridgeOverrides{} }
-func (w *waterfallBridge) NewCellOverride() any { return &WaterfallBridgeCellOverride{} }
+func (w *waterfallBridge) NewCellOverride() any { return &CellOverride{} }
 
 // wbLabelBudget is the readable column-label length for a column count.
 func wbLabelBudget(columns int) int {
@@ -483,18 +480,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 				Text:     buildWaterfallBridgeLabelText(pptx.ConvertMarkdownEmphasis(col.label), labelSize),
 			},
 		}
-		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*WaterfallBridgeCellOverride); ok2 {
-				applyCellTextOverride(labelCell, cellOvr)
-				if cellOvr.AccentBar {
-					labelCell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    baseAccent,
-						Width:    2,
-					}
-				}
-			}
-		}
+		applyCellOverride(labelCell, cellOverrides, i, baseAccent, "left", 2)
 		labelCells[i] = labelCell
 	}
 
@@ -534,23 +520,9 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 // Text builders
 // ---------------------------------------------------------------------------
 
-type waterfallBridgeParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type waterfallBridgeTextObj struct {
-	Paragraphs    []waterfallBridgeParagraph `json:"paragraphs"`
-	Align         string                     `json:"align"`
-	VerticalAlign string                     `json:"vertical_align"`
-}
-
 func buildWaterfallBridgeValueTextAnchored(value string, size float64, bold bool, color, anchor string) json.RawMessage {
-	textObj := waterfallBridgeTextObj{
-		Paragraphs: []waterfallBridgeParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: value, Size: size, Bold: bold, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -580,8 +552,8 @@ const (
 // top-right corner, detached from the chart it qualifies
 // (go-slide-creator-cuszt).
 func buildWaterfallBridgeCaptionText(caption string, size float64) json.RawMessage {
-	textObj := waterfallBridgeTextObj{
-		Paragraphs: []waterfallBridgeParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: caption, Size: size, Color: "dk2", Align: "l"},
 		},
 		Align: "l",
@@ -589,21 +561,17 @@ func buildWaterfallBridgeCaptionText(caption string, size float64) json.RawMessa
 		// top/bottom margin, as a degenerate shape, to what still holds one
 		// line, so autofit never shrinks the scale note below the minimum.
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func buildWaterfallBridgeLabelText(label string, size float64) json.RawMessage {
-	textObj := waterfallBridgeTextObj{
-		Paragraphs: []waterfallBridgeParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // wbColumnLayout describes one waterfall column's vertical split (percent of

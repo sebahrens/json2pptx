@@ -207,3 +207,70 @@ overrides.style/array-3	decode: json: cannot unmarshal array into Go struct fiel
 overrides.style/enum-chevrons	validate=ok expand=grid 0d7d9926598b5bb5 warnings=[]
 overrides.style/enum-tinted	validate=ok expand=grid bc8b0ba2f3086491 warnings=[]
 overrides.style/enum-solid	validate=ok expand=grid 1a922b08be5896bd warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 2206d15c7fafc0cb warnings=[]
+cell-expand.all[1]	validate=ok expand=grid f0ba7f3a497c7a2e warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 49e4b924053e8361 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 8ccede18c5e6e94a warnings=[]
+cell-expand.all[4]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[4]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
+cell-expand.all[5]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[5]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
+cell-expand.all[6]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[6]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
+cell-expand.all[7]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[7]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 7 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
+cell-expand.all[8]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[8]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 8 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
+cell-expand.all[9]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[9]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 9 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.all[10]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[10]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 10 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.all[11]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[11]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.all[12]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[12]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.all[13]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[13]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.bar[0]	validate=ok expand=grid d72a5ef410c234cb warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid abc38b5070b44408 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 4a7a5f729a9d91dd warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid e9bf3cb7a6496b91 warnings=[]
+cell-expand.bar[4]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[4]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
+cell-expand.bar[5]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[5]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
+cell-expand.bar[6]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[6]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
+cell-expand.bar[7]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[7]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 7 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
+cell-expand.bar[8]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[8]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 8 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
+cell-expand.bar[9]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[9]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 9 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.bar[10]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[10]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 10 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.bar[11]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[11]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.bar[12]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[12]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.bar[13]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[13]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.text[0]	validate=ok expand=grid 5dddca7940a60fc0 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid f3e50714ccf67f45 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid a221feecdab645fe warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 1f00ef685c433dbe warnings=[]
+cell-expand.text[4]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[4]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
+cell-expand.text[5]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[5]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
+cell-expand.text[6]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[6]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
+cell-expand.text[7]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[7]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 7 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
+cell-expand.text[8]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[8]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 8 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
+cell-expand.text[9]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[9]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 9 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.text[10]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[10]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 10 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.text[11]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[11]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.text[12]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[12]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.text[13]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[13]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/num-one	validate=ok expand=grid 449cb950d3b68658 warnings=[]
+overrides-expand.body_size/num-two	validate=ok expand=grid 21a37a280f330f81 warnings=[]
+overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.style of type string
+overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.style of type string
+overrides-expand.style/num-one	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.style of type string
+overrides-expand.style/num-two	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.style of type string
+overrides-expand.style/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.style of type string

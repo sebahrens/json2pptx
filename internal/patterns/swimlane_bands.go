@@ -89,7 +89,7 @@ func (l swimlaneBandLayout) actorTextW() float64 { return l.actorW - swimlaneTab
 // of the same size and sits centred between the flat edge and the shoulder of
 // the point.
 func swimlanePointedText(content string, size float64, bold bool, color, align string, pointPt float64) json.RawMessage {
-	text := buildSwimlaneTextContent(content, size, bold, color, align)
+	text := labelText(content, size, bold, color, align)
 	return withTextInsetSides(text, math.Max(swimlanePointInsetMinPt, defaultShapeInsetLRPt-pointPt/2), "inset_right")
 }
 
@@ -98,7 +98,7 @@ func swimlanePointedText(content string, size float64, bold bool, color, align s
 // text rectangle on the right: the tab then holds the label the unfilled
 // actor column of the tiles style held.
 func swimlaneTabText(actor string, size float64, color string) json.RawMessage {
-	return withTextInsetSides(buildSwimlaneTextContent(actor, size, true, color, "l"), swimlanePointInsetMinPt, "inset_right")
+	return withTextInsetSides(labelText(actor, size, true, color, "l"), swimlanePointInsetMinPt, "inset_right")
 }
 
 // swimlaneBandSizing measures the lanes of a steps x lanes band grid in the
@@ -230,7 +230,7 @@ func (s *swimlane) expandBands(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 				Text:     actorText,
 			},
 		}
-		applySwimlaneOverride(tab, cellOverrides, cellIdx, accent)
+		applyCellOverride(tab, cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 		cells = append(cells, tab)
 
@@ -256,7 +256,7 @@ func (s *swimlane) expandBands(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 					},
 				}
 			}
-			applySwimlaneOverride(cell, cellOverrides, cellIdx, accent)
+			applyCellOverride(cell, cellOverrides, cellIdx, accent, "left", 4)
 			cellIdx++
 			cells = append(cells, cell)
 		}

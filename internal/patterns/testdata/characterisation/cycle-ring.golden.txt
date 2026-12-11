@@ -293,3 +293,48 @@ overrides.thickness/array-3	decode: json: cannot unmarshal array into Go struct 
 overrides.thickness/enum-thin	validate=ok expand=grid 78fcfd69d31e6f89 warnings=[]
 overrides.thickness/enum-regular	validate=ok expand=grid 04b0a4d07a1c0bc7 warnings=[]
 overrides.thickness/enum-thick	validate=ok expand=grid 89fd12b17032c55b warnings=[]
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.TextOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.TextOverrides.accent of type string
+overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/num-one	validate=ok expand=grid 04b0a4d07a1c0bc7 warnings=[]
+overrides-expand.body_size/num-two	validate=ok expand=grid 04b0a4d07a1c0bc7 warnings=[]
+overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.TextOverrides.body_size of type float64
+overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.direction/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.direction of type string
+overrides-expand.direction/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.direction of type string
+overrides-expand.direction/num-one	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.direction of type string
+overrides-expand.direction/num-two	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.direction of type string
+overrides-expand.direction/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.direction of type string
+overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.header_size of type float64
+overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.header_size of type float64
+overrides-expand.header_size/num-one	validate=ok expand=grid c78e505d63cc1fe6 warnings=[]
+overrides-expand.header_size/num-two	validate=ok expand=grid c78e505d63cc1fe6 warnings=[]
+overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.TextOverrides.header_size of type float64
+overrides-expand.labels/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.labels of type string
+overrides-expand.labels/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.labels of type string
+overrides-expand.labels/num-one	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.labels of type string
+overrides-expand.labels/num-two	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.labels of type string
+overrides-expand.labels/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.labels of type string
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.style of type string
+overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.style of type string
+overrides-expand.style/num-one	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.style of type string
+overrides-expand.style/num-two	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.style of type string
+overrides-expand.style/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.style of type string
+overrides-expand.thickness/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.thickness of type string
+overrides-expand.thickness/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.thickness of type string
+overrides-expand.thickness/num-one	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.thickness of type string
+overrides-expand.thickness/num-two	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.thickness of type string
+overrides-expand.thickness/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.thickness of type string

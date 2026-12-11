@@ -176,10 +176,6 @@ const (
 	dualOrgOpenColGapPt = 0.01
 )
 
-// DualOrgLadderCellOverride is the shared per-cell override, indexed by row
-// (the header row is index 0; body rows are indices 1..N).
-type DualOrgLadderCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -198,11 +194,11 @@ const (
 
 func (d *dualOrgLadder) NewValues() any       { return &DualOrgLadderValues{} }
 func (d *dualOrgLadder) NewOverrides() any    { return &DualOrgLadderOverrides{} }
-func (d *dualOrgLadder) NewCellOverride() any { return &DualOrgLadderCellOverride{} }
+func (d *dualOrgLadder) NewCellOverride() any { return &CellOverride{} }
 
 func (d *dualOrgLadder) PostExpandWarnings(_ ExpandContext, values, overrides any) []string {
-	v, ok := values.(*DualOrgLadderValues)
-	if !ok || v == nil || len(v.Rows) < dualOrgLadderMaxRows {
+	v := asPtr[DualOrgLadderValues](values)
+	if v == nil || len(v.Rows) < dualOrgLadderMaxRows {
 		return nil
 	}
 	ovr := asPtr[DualOrgLadderOverrides](overrides)
@@ -354,7 +350,7 @@ func (d *dualOrgLadder) Expand(ctx ExpandContext, values, overrides any, cellOve
 		},
 	}
 	if co, ok := cellOverrides[0]; ok {
-		if cellOvr, ok2 := co.(*DualOrgLadderCellOverride); ok2 {
+		if cellOvr, ok2 := co.(*CellOverride); ok2 {
 			// Index 0 is the header row: the text keys restyle both org
 			// headers; the accent bar marks the left one.
 			applyCellTextOverride(headerRow.Cells[0], cellOvr)
@@ -404,7 +400,7 @@ func (d *dualOrgLadder) Expand(ctx ExpandContext, values, overrides any, cellOve
 		}
 		// Cell override key i+1 (header is index 0).
 		if co, ok := cellOverrides[i+1]; ok {
-			if cellOvr, ok2 := co.(*DualOrgLadderCellOverride); ok2 {
+			if cellOvr, ok2 := co.(*CellOverride); ok2 {
 				applyCellTextOverride(cells[0], cellOvr)
 				applyCellTextOverride(cells[1], cellOvr)
 				if cellOvr.AccentBar {
@@ -466,7 +462,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 	}
 
 	headingA, headingB := buildDualOrgHeadingCell(v.OrgA, orgSize), buildDualOrgHeadingCell(v.OrgB, orgSize)
-	if cellOvr, ok := cellOverrides[0].(*DualOrgLadderCellOverride); ok {
+	if cellOvr, ok := cellOverrides[0].(*CellOverride); ok {
 		applyCellTextOverride(headingA, cellOvr)
 		applyCellTextOverride(headingB, cellOvr)
 		if cellOvr.AccentBar {
@@ -497,7 +493,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 	for _, padPt := range dualOrgBandPadStepsPt {
 		pairs, fitPt = make([][2]*jsonschema.GridCellInput, len(v.Rows)), 0
 		for i, row := range v.Rows {
-			cellOvr, _ := cellOverrides[i+1].(*DualOrgLadderCellOverride)
+			cellOvr, _ := cellOverrides[i+1].(*CellOverride)
 			pairs[i] = dualOrgBandPair(ctx, row, band, [2]string{accentA, accentB}, [2]float64{nameSize, titleSize}, padPt, colW, cellOvr)
 			for _, c := range pairs[i] {
 				fitPt = math.Max(fitPt, writtenFitHeightPt(fonts, c.Shape.Text, colW, 0))
@@ -544,7 +540,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 // band, or the accent tint with an accent edge for the highlighted pair.
 // accents are [accent_a, accent_b], sizes [name, title]; padPt is the text's
 // top / bottom margin.
-func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, accents [2]string, sizes [2]float64, padPt, colW float64, cellOvr *DualOrgLadderCellOverride) [2]*jsonschema.GridCellInput {
+func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, accents [2]string, sizes [2]float64, padPt, colW float64, cellOvr *CellOverride) [2]*jsonschema.GridCellInput {
 	tone := band
 	if row.Highlight {
 		tone = inactiveTintTone(accents[0])
@@ -581,8 +577,8 @@ func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, acc
 // buildDualOrgHeadingCell is one org heading: bold text standing on the rule
 // under it, on the same left edge as the names of its column.
 func buildDualOrgHeadingCell(orgName string, size float64) *jsonschema.GridCellInput {
-	text, _ := json.Marshal(dualOrgTextObj{
-		Paragraphs:    []dualOrgParagraph{{Content: orgName, Size: size, Bold: true, Color: "dk1", Align: "l"}},
+	text, _ := json.Marshal(textBox{
+		Paragraphs:    []textPara{{Content: orgName, Size: size, Bold: true, Color: "dk1", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "b",
 	})
@@ -597,8 +593,8 @@ func buildDualOrgHeadingCell(orgName string, size float64) *jsonschema.GridCellI
 // left-aligned, on the band's fill (outlined in its own colour so the band
 // shows no seams).
 func buildDualOrgBandCell(memberName, title string, nameSize, titleSize float64, nameInk, titleInk string, tone fillTone, padPt float64) *jsonschema.GridCellInput {
-	text, _ := json.Marshal(dualOrgTextObj{
-		Paragraphs: []dualOrgParagraph{
+	text, _ := json.Marshal(textBox{
+		Paragraphs: []textPara{
 			{Content: memberName, Size: nameSize, Bold: true, Color: nameInk, Align: "l"},
 			{Content: title, Size: titleSize, Color: titleInk, Align: "l"},
 		},
@@ -698,43 +694,25 @@ func buildDualOrgRoleCell(memberName, title string, nameSize, titleSize float64)
 // Text builders
 // ---------------------------------------------------------------------------
 
-type dualOrgParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type dualOrgTextObj struct {
-	Paragraphs    []dualOrgParagraph `json:"paragraphs"`
-	Align         string             `json:"align"`
-	VerticalAlign string             `json:"vertical_align"`
-}
-
 func buildDualOrgHeaderText(orgName string, size float64) json.RawMessage {
-	obj := dualOrgTextObj{
-		Paragraphs: []dualOrgParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: orgName, Size: size, Bold: true, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 func buildDualOrgRoleText(memberName, title string, nameSize, titleSize float64) json.RawMessage {
-	obj := dualOrgTextObj{
-		Paragraphs: []dualOrgParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: memberName, Size: nameSize, Bold: true, Color: "dk1", Align: "ctr"},
 			{Content: title, Size: titleSize, Color: "dk2", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 // barBColor is the right column's accent-bar colour. An accent bar takes a bare

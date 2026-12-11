@@ -26,8 +26,8 @@ func (p *consultingPattern) ImageAssets(values any) []ImageAssetRef {
 	if p.name != "image-hero" {
 		return nil
 	}
-	v, ok := values.(*map[string]any)
-	if !ok || v == nil {
+	v := asPtr[map[string]any](values)
+	if v == nil {
 		return nil
 	}
 	raw, _ := json.Marshal((*v)["image"])
@@ -62,16 +62,16 @@ func drawConsultingHero(c *consultingCanvas, v map[string]any) error {
 		return err
 	}
 	c.layers[len(c.layers)-1].Shape.Fill = fill
-	lines := []visualParagraph{}
+	lines := []textPara{}
 	if eyebrow := visualStr(v, "eyebrow"); eyebrow != "" {
-		lines = append(lines, visualParagraph{Content: eyebrow, Size: scaleBodyPt, Bold: true, Color: "#FFFFFF"})
+		lines = append(lines, textPara{Content: eyebrow, Size: scaleBodyPt, Bold: true, Color: "#FFFFFF"})
 	}
-	lines = append(lines, visualParagraph{Content: visualStr(v, "headline"), Size: scaleDisplayPt, Bold: true, Color: "#FFFFFF"})
+	lines = append(lines, textPara{Content: visualStr(v, "headline"), Size: scaleDisplayPt, Bold: true, Color: "#FFFFFF"})
 	if takeaway := visualStr(v, "takeaway"); takeaway != "" {
-		lines = append(lines, visualParagraph{Content: takeaway, Size: scaleSubheadPt, Color: "#FFFFFF"})
+		lines = append(lines, textPara{Content: takeaway, Size: scaleSubheadPt, Color: "#FFFFFF"})
 	}
 	if source := visualStr(v, "source"); source != "" {
-		lines = append(lines, visualParagraph{Content: source, Size: scaleCaptionPt, Color: "#FFFFFF"})
+		lines = append(lines, textPara{Content: source, Size: scaleCaptionPt, Color: "#FFFFFF"})
 	}
 	return c.text(x, y, w, h, lines)
 }

@@ -186,16 +186,13 @@ func matrix2x2Open(ovr *Matrix2x2Overrides) bool { return matrix2x2Style(ovr) ==
 // matrix2x2Tonal reports whether the matrix renders in the tonal style.
 func matrix2x2Tonal(ovr *Matrix2x2Overrides) bool { return matrix2x2Style(ovr) == matrix2x2StyleTonal }
 
-// Matrix2x2CellOverride is an alias for the shared CellOverride struct.
-type Matrix2x2CellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (m *matrix2x2) NewValues() any       { return &Matrix2x2Values{} }
 func (m *matrix2x2) NewOverrides() any    { return &Matrix2x2Overrides{} }
-func (m *matrix2x2) NewCellOverride() any { return &Matrix2x2CellOverride{} }
+func (m *matrix2x2) NewCellOverride() any { return &CellOverride{} }
 
 // matrixBodyRunBudget is the unbroken body run a quadrant holds beside header.
 // matrixHeaderRunBudget is the header unbroken run past which the body keeps
@@ -483,7 +480,7 @@ func (m *matrix2x2) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		quadrantCells[i] = &jsonschema.GridCellInput{
 			Shape: shape,
 		}
-		applyMatrix2x2CellOverride(quadrantCells[i], cellOverrides, i, accent)
+		applyCellOverride(quadrantCells[i], cellOverrides, i, accent, "left", 4)
 	}
 
 	rows := []jsonschema.GridRowInput{
@@ -596,7 +593,7 @@ func expandMatrix2x2Open(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x2
 			}
 		}
 		cells[i] = &jsonschema.GridCellInput{Shape: shape}
-		applyMatrix2x2CellOverride(cells[i], cellOverrides, i, accent)
+		applyCellOverride(cells[i], cellOverrides, i, accent, "left", 4)
 	}
 
 	line := func() *jsonschema.GridCellInput {
@@ -742,77 +739,30 @@ func matrix2x2QuadrantNeedPt(fitPt, widthPt float64, icon bool) float64 {
 // OOXML text-direction so a label can read vertically inside an unrotated band
 // without rotating the band's fill geometry.
 func buildMatrix2x2LabelContent(content string, size float64, color, align, vert string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-		Vert          string      `json:"vert,omitempty"`
-	}{
-		Paragraphs: []paragraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: color, Align: align},
 		},
 		Align:         align,
 		VerticalAlign: "ctr",
 		Vert:          vert,
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // buildMatrix2x2QuadrantContent creates a JSON text object for a quadrant cell
 // with a bold header and optional body text.
 func buildMatrix2x2QuadrantContent(q Matrix2x2Quadrant, headerSize, bodySize float64, accent string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	paras := []paragraph{
+	paras := []textPara{
 		{Content: q.Header, Size: headerSize, Bold: true, Color: accent, Align: "ctr"},
 	}
 	if q.Body != "" {
-		paras = append(paras, paragraph{Content: q.Body, Size: bodySize, Color: "dk1", Align: "ctr"})
+		paras = append(paras, textPara{Content: q.Body, Size: bodySize, Color: "dk1", Align: "ctr"})
 	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-// applyMatrix2x2CellOverride applies cell_overrides for a given quadrant cell index.
-func applyMatrix2x2CellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*Matrix2x2CellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
+	}.json()
 }
 
 // matrix2x2XAxisMax fits even unbroken wide copy in the horizontal title box
@@ -838,23 +788,11 @@ func axisEnds(low, high string) (string, string) {
 
 // matrix2x2AxisEndText renders a small low/high end label next to an axis arrow.
 func matrix2x2AxisEndText(content string, size float64, align, vAlign string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs:    []paragraph{{Content: content, Size: size, Color: "dk1", Align: align}},
+	return textBox{
+		Paragraphs:    []textPara{{Content: content, Size: size, Color: "dk1", Align: align}},
 		Align:         align,
 		VerticalAlign: vAlign,
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func matrix2x2EndCell(content string, size float64, align, vAlign string) *jsonschema.GridCellInput {

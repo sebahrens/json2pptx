@@ -235,9 +235,9 @@ func layoutRoadmapBars(ctx ExpandContext, vals *RoadmapPhasedValues, ovr *Roadma
 		for _, b := range st.bars {
 			span := float64(b.to - b.from + 1)
 			w := span*phaseW + (span-1)*gap
-			text := buildRoadmapTextContent(pptx.ConvertMarkdownEmphasis(b.label), bodySize, false, barInk, "ctr")
+			text := labelText(pptx.ConvertMarkdownEmphasis(b.label), bodySize, false, barInk, "ctr")
 			if b.milestone {
-				text = buildRoadmapTextContent(roadmapMilestoneGlyph+" "+pptx.ConvertMarkdownEmphasis(b.label), bodySize, true, markerInk, "l")
+				text = labelText(roadmapMilestoneGlyph+" "+pptx.ConvertMarkdownEmphasis(b.label), bodySize, true, markerInk, "l")
 			}
 			lay.text[i] = append(lay.text[i], text)
 			lay.widthPt[i] = append(lay.widthPt[i], w)
@@ -248,7 +248,7 @@ func layoutRoadmapBars(ctx ExpandContext, vals *RoadmapPhasedValues, ovr *Roadma
 		lay.needH = math.Ceil(bodySize*contentLineHeight + 2*defaultShapeInsetTBPt)
 	}
 	for _, phase := range vals.Phases {
-		text := buildRoadmapTextContent(phase, headerSize, true, "dk1", "ctr")
+		text := labelText(phase, headerSize, true, "dk1", "ctr")
 		lay.headerH = math.Max(lay.headerH, driverTreeNeedPt(fonts, text, phaseW, headerSize))
 	}
 
@@ -267,7 +267,7 @@ func layoutRoadmapBars(ctx ExpandContext, vals *RoadmapPhasedValues, ovr *Roadma
 	// The writer clamps a squeezed bar's margin until one line fits, so a
 	// lane is readable down to one line of text.
 	writtenPt := bodySize // the writer lifts a caption below the readable floor
-	if tb, err := shapegrid.ResolveTextInput(buildRoadmapTextContent("0", bodySize, false, "dk1", "ctr")); err == nil && tb != nil {
+	if tb, err := shapegrid.ResolveTextInput(labelText("0", bodySize, false, "dk1", "ctr")); err == nil && tb != nil {
 		writtenPt = math.Max(largestRunPt(tb), bodySize)
 	}
 	lay.lineH = math.Ceil(writtenPt * contentLineHeight)
@@ -338,7 +338,7 @@ func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues,
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     noFill,
-				Text:     buildRoadmapTextContent(phase, headerSize, true, "dk1", "ctr"),
+				Text:     labelText(phase, headerSize, true, "dk1", "ctr"),
 			},
 			AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: accent, Width: roadmapAxisRulePt},
 		}
@@ -346,12 +346,12 @@ func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues,
 		case i == current && solid:
 			dark := structuralDarkTone(ctx)
 			cell.Shape.Fill, cell.Shape.Line, cell.AccentBar = dark.fillJSON(), noLine, nil
-			cell.Shape.Text = buildRoadmapTextContent(phase, headerSize, true, readableTextOn(ctx, dark, "lt1"), "ctr")
+			cell.Shape.Text = labelText(phase, headerSize, true, readableTextOn(ctx, dark, "lt1"), "ctr")
 		case i == current, solid:
 			cell.Shape.Fill, cell.Shape.Line, cell.AccentBar = accentFill, noLine, nil
-			cell.Shape.Text = buildRoadmapTextContent(phase, headerSize, true, readableTextOn(ctx, fillTone{Color: accent}, "lt1"), "ctr")
+			cell.Shape.Text = labelText(phase, headerSize, true, readableTextOn(ctx, fillTone{Color: accent}, "lt1"), "ctr")
 		}
-		applyRoadmapOverride(cell, cellOverrides, i, accent)
+		applyCellOverride(cell, cellOverrides, i, accent, "left", 4)
 		header = append(header, cell)
 	}
 	rows := []jsonschema.GridRowInput{{Cells: header, MinHeight: lay.headerH, MaxHeight: lay.headerH}}
@@ -377,10 +377,10 @@ func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues,
 				Geometry: "rect",
 				Fill:     labelFill,
 				Line:     noLine,
-				Text:     buildRoadmapTextContent(vals.Workstreams[i].Name, headerSize, true, "dk1", "l"),
+				Text:     labelText(vals.Workstreams[i].Name, headerSize, true, "dk1", "l"),
 			},
 		}
-		applyRoadmapOverride(label, cellOverrides, st.cell, accent)
+		applyCellOverride(label, cellOverrides, st.cell, accent, "left", 4)
 		for lane := 0; lane < st.lanes; lane++ {
 			var cells []*jsonschema.GridCellInput
 			if lane == 0 {
@@ -404,7 +404,7 @@ func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues,
 				if b.milestone {
 					cell.Shape.Geometry, cell.Shape.Fill, cell.Shape.Line = "rect", noFill, nil
 				}
-				applyRoadmapOverride(cell, cellOverrides, b.cell, accent)
+				applyCellOverride(cell, cellOverrides, b.cell, accent, "left", 4)
 				cells = append(cells, cell)
 				next = b.to + 1
 			}

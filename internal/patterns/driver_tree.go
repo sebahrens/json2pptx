@@ -122,17 +122,13 @@ func driverTreeOverridesSchema() *Schema {
 	return s
 }
 
-// DriverTreeCellOverride is the shared per-cell override; cells are indexed in
-// the order: root, branches, leaves (flat across branches), annotations.
-type DriverTreeCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (dt *driverTree) NewValues() any       { return &DriverTreeValues{} }
 func (dt *driverTree) NewOverrides() any    { return &DriverTreeOverrides{} }
-func (dt *driverTree) NewCellOverride() any { return &DriverTreeCellOverride{} }
+func (dt *driverTree) NewCellOverride() any { return &CellOverride{} }
 
 // Budgets measured by TestDriverTreeBudgetProbe and TestDriverTreeSpanProbe
 // against the written size (no run stored below its role floor) on every
@@ -466,7 +462,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 						Text:     buildDriverTreeNodeText(vals.Root.Label, vals.Root.Unit, rootSize, readableTextOn(ctx, fillTone{Color: baseAccent}, "lt1")),
 					},
 				}
-				applyDriverTreeOverride(rootCell, cellOverrides, 0, baseAccent)
+				applyCellOverride(rootCell, cellOverrides, 0, baseAccent, "left", 4)
 				rowCells = append(rowCells, rootCell)
 			}
 
@@ -480,7 +476,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 						Text:     buildDriverTreeNodeText(branch.Label, branch.Unit, branchSize, readableTextOn(ctx, branchTone, "dk1")),
 					},
 				}
-				applyDriverTreeOverride(branchCell, cellOverrides, branchIdx0+branchPos, branchAccent)
+				applyCellOverride(branchCell, cellOverrides, branchIdx0+branchPos, branchAccent, "left", 4)
 				rowCells = append(rowCells, branchCell)
 			}
 
@@ -492,7 +488,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 					Text:     buildDriverTreeLeafText(pptx.ConvertMarkdownEmphasis(leaf), leafSize),
 				},
 			}
-			applyDriverTreeOverride(leafCell, cellOverrides, leafIdx0+leafCounter, branchAccent)
+			applyCellOverride(leafCell, cellOverrides, leafIdx0+leafCounter, branchAccent, "left", 4)
 			rowCells = append(rowCells, leafCell)
 			leafCounter++
 
@@ -510,7 +506,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 							Text:     buildDriverTreeAnnotationText(pptx.ConvertMarkdownEmphasis(annotationText), leafSize),
 						},
 					}
-					applyDriverTreeOverride(annotCell, cellOverrides, annotIdx0+annotCounter, branchAccent)
+					applyCellOverride(annotCell, cellOverrides, annotIdx0+annotCounter, branchAccent, "left", 4)
 					rowCells = append(rowCells, annotCell)
 					annotCounter++
 				} else {
@@ -546,24 +542,9 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 // Text builders
 // ---------------------------------------------------------------------------
 
-type driverTreeParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Italic  bool    `json:"italic,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type driverTreeTextObj struct {
-	Paragraphs    []driverTreeParagraph `json:"paragraphs"`
-	Align         string                `json:"align"`
-	VerticalAlign string                `json:"vertical_align"`
-}
-
 // buildDriverTreeNodeText renders a label with an optional unit line beneath.
 func buildDriverTreeNodeText(label, unit string, size float64, color string) json.RawMessage {
-	paras := []driverTreeParagraph{
+	paras := []textPara{
 		{
 			Content: pptx.ConvertMarkdownEmphasis(label),
 			Size:    size,
@@ -573,20 +554,18 @@ func buildDriverTreeNodeText(label, unit string, size float64, color string) jso
 		},
 	}
 	if strings.TrimSpace(unit) != "" {
-		paras = append(paras, driverTreeParagraph{
+		paras = append(paras, textPara{
 			Content: pptx.ConvertMarkdownEmphasis(unit),
 			Size:    driverTreeUnitSize(size),
 			Color:   color,
 			Align:   "ctr",
 		})
 	}
-	textObj := driverTreeTextObj{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // driverTreeUnitSize is the size of the unit under a node label of size: one
@@ -600,49 +579,23 @@ func driverTreeUnitSize(size float64) float64 {
 }
 
 func buildDriverTreeLeafText(content string, size float64) json.RawMessage {
-	textObj := driverTreeTextObj{
-		Paragraphs: []driverTreeParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Color: "dk1", Align: "l"},
 		},
 		Align:         "l",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 func buildDriverTreeAnnotationText(content string, size float64) json.RawMessage {
-	textObj := driverTreeTextObj{
-		Paragraphs: []driverTreeParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Italic: true, Color: "dk1", Align: "l"},
 		},
 		Align:         "l",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-func applyDriverTreeOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	if cell == nil {
-		return
-	}
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*DriverTreeCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
+	}.json()
 }
 
 // driverTreeColGapPt is the column gap: wide enough for the elbow

@@ -254,7 +254,7 @@ func TestTeamBios_Expand_AppliesCellOverride(t *testing.T) {
 	p, _ := Default().Get("team-bios")
 	v := validTeamBiosValues(3)
 	co := map[int]any{
-		1: &TeamBiosCellOverride{AccentBar: true},
+		1: &CellOverride{AccentBar: true},
 	}
 	grid, err := p.Expand(ExpandContext{}, v, nil, co)
 	if err != nil {

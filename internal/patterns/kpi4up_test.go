@@ -154,7 +154,7 @@ func TestKpi4up(t *testing.T) {
 				{Big: "98%", Small: "CSAT"},
 			},
 			cellOvr: map[int]any{
-				4: &KPICellOverride{AccentBar: true},
+				4: &CellOverride{AccentBar: true},
 			},
 			wantErr: "cell_overrides key 4 out of range [0,3]",
 		},
@@ -178,7 +178,7 @@ func TestKpi4up(t *testing.T) {
 				{Big: "98%", Small: "CSAT"},
 			},
 			cellOvr: map[int]any{
-				2: &Kpi4upCellOverride{FontSize: 48},
+				2: &CellOverride{FontSize: 48},
 			},
 			wantNoErr: true,
 		},
@@ -191,7 +191,7 @@ func TestKpi4up(t *testing.T) {
 				{Big: "98%", Small: "CSAT"},
 			},
 			cellOvr: map[int]any{
-				1: &Kpi4upCellOverride{AccentBar: true},
+				1: &CellOverride{AccentBar: true},
 			},
 			wantNoErr: true,
 		},
@@ -296,7 +296,7 @@ func TestKpi4up(t *testing.T) {
 			{Big: "98%", Small: "CSAT"},
 		}
 		cellOvr := map[int]any{
-			2: &Kpi4upCellOverride{AccentBar: true},
+			2: &CellOverride{AccentBar: true},
 		}
 		grid, err := p.Expand(ExpandContext{}, &vals, nil, cellOvr)
 		if err != nil {

@@ -34,10 +34,10 @@ func drawConsultingStakeholder(c *consultingCanvas, v map[string]any) error {
 	if err := c.rule(left, top+plotH/2, plotW, 1, "dk1"); err != nil {
 		return err
 	}
-	if err := c.text(0, 0, c.w, 44, []visualParagraph{visualP(visualStr(v, "y_axis_label")+" ↑", 12, true)}); err != nil {
+	if err := c.text(0, 0, c.w, 44, []textPara{visualP(visualStr(v, "y_axis_label")+" ↑", 12, true)}); err != nil {
 		return err
 	}
-	if err := c.text(0, c.h-88, c.w, 44, []visualParagraph{visualP(visualStr(v, "x_axis_label")+" →", 12, true)}); err != nil {
+	if err := c.text(0, c.h-88, c.w, 44, []textPara{visualP(visualStr(v, "x_axis_label")+" →", 12, true)}); err != nil {
 		return err
 	}
 	points := visualItems(v, "points")
@@ -90,7 +90,7 @@ func drawConsultingStakeholder(c *consultingCanvas, v map[string]any) error {
 			return err
 		}
 		placed = append(placed, label)
-		if err := c.text(label.x, label.y, label.w, label.h, []visualParagraph{visualP(visualStr(p, "label"), 12, false)}); err != nil {
+		if err := c.text(label.x, label.y, label.w, label.h, []textPara{visualP(visualStr(p, "label"), 12, false)}); err != nil {
 			return err
 		}
 	}
@@ -105,7 +105,7 @@ func drawConsultingStakeholder(c *consultingCanvas, v map[string]any) error {
 		if err := c.shape(x, c.h-27, 10, 10, "ellipse", colors[status], nil); err != nil {
 			return err
 		}
-		if err := c.text(x+12, c.h-44, w-12, 44, []visualParagraph{visualP(status, 12, false)}); err != nil {
+		if err := c.text(x+12, c.h-44, w-12, 44, []textPara{visualP(status, 12, false)}); err != nil {
 			return err
 		}
 	}
@@ -118,7 +118,7 @@ func placeStakeholderLabel(c *consultingCanvas, text string, circle stakeholderB
 		return stakeholderBox{}, err
 	}
 	width = min(width, float64(measured)/12700+2*defaultShapeInsetLRPt+1)
-	raw, _ := json.Marshal(map[string]any{"paragraphs": []visualParagraph{visualP(text, 12, false)}})
+	raw, _ := json.Marshal(map[string]any{"paragraphs": []textPara{visualP(text, 12, false)}})
 	height := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, width-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
 	x, y := circle.x+circle.w/2, circle.y+circle.h/2
 	candidates := []stakeholderBox{{circle.x + circle.w + 3, y - height/2, width, height}, {circle.x - width - 3, y - height/2, width, height}, {x - width/2, circle.y - height - 3, width, height}, {x - width/2, circle.y + circle.h + 3, width, height}}

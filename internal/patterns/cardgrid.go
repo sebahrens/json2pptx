@@ -392,16 +392,13 @@ var validCardGridBorders = map[string]bool{
 	"accent": true,
 }
 
-// CardGridCellOverride is an alias for the shared CellOverride struct.
-type CardGridCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (c *cardGrid) NewValues() any       { return &CardGridValues{} }
 func (c *cardGrid) NewOverrides() any    { return &CardGridOverrides{} }
-func (c *cardGrid) NewCellOverride() any { return &CardGridCellOverride{} }
+func (c *cardGrid) NewCellOverride() any { return &CellOverride{} }
 
 func (c *cardGrid) Schema() *Schema {
 	cellSchema := OneOfSchema(
@@ -603,18 +600,7 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 			gc := c.expandCell(ctx, cell, cellIdx, style, accent, headerSize, bodySize, ovr)
 
 			// Apply cell overrides
-			if co, ok := cellOverrides[cellIdx]; ok {
-				if cellOvr, coOk := co.(*CardGridCellOverride); coOk {
-					applyCellTextOverride(gc, cellOvr)
-					if cellOvr.AccentBar {
-						gc.AccentBar = &jsonschema.AccentBarInput{
-							Position: "top",
-							Color:    accent,
-							Width:    4,
-						}
-					}
-				}
-			}
+			applyCellOverride(gc, cellOverrides, cellIdx, accent, "top", 4)
 
 			gridCells[col] = gc
 			cellIdx++
@@ -703,7 +689,7 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 	}
 
 	type headerRef struct {
-		obj   cardTextObj
+		obj   textBox
 		cell  *jsonschema.GridCellInput
 		index int // paragraph index of the header
 		lines int
@@ -712,7 +698,7 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 	refs := make([]headerRef, 0, len(cells))
 	maxLines := 0
 	for _, c := range cells {
-		var obj cardTextObj
+		var obj textBox
 		if json.Unmarshal(c.Shape.Text, &obj) != nil || len(obj.Paragraphs) < 2 {
 			return // not the header+body shape this pass understands
 		}
@@ -734,11 +720,11 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 			continue
 		}
 		header := ref.obj.Paragraphs[ref.index]
-		filler := make([]cardParagraph, pad)
+		filler := make([]textPara, pad)
 		for i := range filler {
-			filler[i] = cardParagraph{Size: header.Size, Color: header.Color, Align: header.Align}
+			filler[i] = textPara{Size: header.Size, Color: header.Color, Align: header.Align}
 		}
-		var paras []cardParagraph
+		var paras []textPara
 		paras = append(paras, ref.obj.Paragraphs[:ref.index+1]...)
 		paras = append(paras, filler...)
 		paras = append(paras, ref.obj.Paragraphs[ref.index+1:]...)
@@ -868,8 +854,8 @@ func (c *cardGrid) expandSoftCard(ctx ExpandContext, cell CardGridCell, accent s
 	if cell.Recommended {
 		tone, ink := accentFillAndInk(ctx, fillTone{Color: accent}, 4.5)
 		fillJSON = tone.fillJSON()
-		textContent = marshalTextObj(cardTextObj{
-			Paragraphs: []cardParagraph{
+		textContent = marshalTextObj(textBox{
+			Paragraphs: []textPara{
 				{Content: "RECOMMENDED", Size: sizeBadgePt, Bold: true, Color: ink, Align: "l"},
 				{Content: cell.Header, Size: headerSize, Bold: true, Color: ink, Align: "l"},
 				{Content: pptx.ConvertMarkdownEmphasis(cell.Body), Size: bodySize, Color: ink, Align: "l"},
@@ -1019,21 +1005,7 @@ func isCardGridColor(s string) bool {
 // Text content builders
 // ---------------------------------------------------------------------------
 
-type cardParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type cardTextObj struct {
-	Paragraphs    []cardParagraph `json:"paragraphs"`
-	Align         string          `json:"align"`
-	VerticalAlign string          `json:"vertical_align"`
-}
-
-func marshalTextObj(obj cardTextObj) json.RawMessage {
+func marshalTextObj(obj textBox) json.RawMessage {
 	data, _ := json.Marshal(obj)
 	return data
 }
@@ -1041,8 +1013,8 @@ func marshalTextObj(obj cardTextObj) json.RawMessage {
 // buildCardGridTextContent creates a JSON text object with header + body paragraphs
 // using light text (for dark/accent backgrounds).
 func buildCardGridTextContent(header string, headerSize float64, body string, bodySize float64) json.RawMessage {
-	return marshalTextObj(cardTextObj{
-		Paragraphs: []cardParagraph{
+	return marshalTextObj(textBox{
+		Paragraphs: []textPara{
 			{Content: header, Size: headerSize, Bold: true, Color: "lt1", Align: "l"},
 			{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "lt1", Align: "l"},
 		},
@@ -1053,8 +1025,8 @@ func buildCardGridTextContent(header string, headerSize float64, body string, bo
 
 // buildCardGridDarkTextContent creates text for light backgrounds: accent-colored header, dk1 body.
 func buildCardGridDarkTextContent(header string, headerSize float64, body string, bodySize float64, accent string) json.RawMessage {
-	return marshalTextObj(cardTextObj{
-		Paragraphs: []cardParagraph{
+	return marshalTextObj(textBox{
+		Paragraphs: []textPara{
 			{Content: header, Size: headerSize, Bold: true, Color: accent, Align: "l"},
 			{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"},
 		},
@@ -1066,8 +1038,8 @@ func buildCardGridDarkTextContent(header string, headerSize float64, body string
 // buildNumberedBadgeTextContent renders a large number badge, header, and body.
 func buildNumberedBadgeTextContent(badge, header string, headerSize float64, body string, bodySize float64, accent string) json.RawMessage {
 	badgeSize := math.Min(headerSize*1.5, sizeBadgeNumeralMaxPt)
-	return marshalTextObj(cardTextObj{
-		Paragraphs: []cardParagraph{
+	return marshalTextObj(textBox{
+		Paragraphs: []textPara{
 			{Content: badge, Size: badgeSize, Bold: true, Color: accent, Align: "l"},
 			{Content: header, Size: headerSize, Bold: true, Color: "dk1", Align: "l"},
 			{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"},

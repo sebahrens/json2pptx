@@ -132,16 +132,13 @@ func validateBeforeAfterOverrides(name string, overrides any) []error {
 	return errs
 }
 
-// BeforeAfterCellOverride is the shared per-cell override.
-type BeforeAfterCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (b *beforeAfter) NewValues() any       { return &BeforeAfterValues{} }
 func (b *beforeAfter) NewOverrides() any    { return &BeforeAfterOverrides{} }
-func (b *beforeAfter) NewCellOverride() any { return &BeforeAfterCellOverride{} }
+func (b *beforeAfter) NewCellOverride() any { return &CellOverride{} }
 
 // PostExpandWarnings measures the headers and bullets against the template's
 // content area when it is known (go-slide-creator-n1muf).
@@ -504,18 +501,18 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, beforeAccent)),
-			Text:     buildBeforeAfterTextContent(vals.Before.Header, headerSize, true, "lt1", "l"),
+			Text:     labelText(vals.Before.Header, headerSize, true, "lt1", "l"),
 		},
 	}
 
 	c.chevron = beforeAfterChevronCell(baseAccent)
-	applyBeforeAfterCellOverride(c.chevron, cellOverrides, 1, baseAccent)
+	applyCellOverride(c.chevron, cellOverrides, 1, baseAccent, "left", 4)
 
 	c.afterHeader = &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, afterAccent)),
-			Text:     buildBeforeAfterTextContent(vals.After.Header, headerSize, true, "lt1", "l"),
+			Text:     labelText(vals.After.Header, headerSize, true, "lt1", "l"),
 		},
 	}
 
@@ -540,10 +537,10 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 	if beforeAfterOpen(ovr) {
 		openBeforeAfterCells(ctx, &c, vals, ovr, headerSize, beforeAccent, afterAccent)
 	}
-	applyBeforeAfterCellOverride(c.beforeHeader, cellOverrides, 0, beforeAccent)
-	applyBeforeAfterCellOverride(c.afterHeader, cellOverrides, 2, afterAccent)
-	applyBeforeAfterCellOverride(c.beforeBody, cellOverrides, 3, beforeAccent)
-	applyBeforeAfterCellOverride(c.afterBody, cellOverrides, 4, afterAccent)
+	applyCellOverride(c.beforeHeader, cellOverrides, 0, beforeAccent, "left", 4)
+	applyCellOverride(c.afterHeader, cellOverrides, 2, afterAccent, "left", 4)
+	applyCellOverride(c.beforeBody, cellOverrides, 3, beforeAccent, "left", 4)
+	applyCellOverride(c.afterBody, cellOverrides, 4, afterAccent, "left", 4)
 	return c
 }
 
@@ -575,11 +572,11 @@ func openBeforeAfterCells(ctx ExpandContext, c *beforeAfterCells, vals *BeforeAf
 	} {
 		st.body.Shape.Fill, st.body.Shape.Line = none, noLine
 		st.header.Shape.Fill, st.header.Shape.Line = none, noLine
-		st.header.Shape.Text = buildBeforeAfterTextContent(st.text, headerSize, true, "dk1", "l")
+		st.header.Shape.Text = labelText(st.text, headerSize, true, "dk1", "l")
 		if ovr.Emphasis == st.name {
 			tone, ink := accentFillAndInk(ctx, fillTone{Color: st.accent}, 4.5)
 			st.header.Shape.Fill = tone.fillJSON()
-			st.header.Shape.Text = buildBeforeAfterTextContent(st.text, headerSize, true, ink, "l")
+			st.header.Shape.Text = labelText(st.text, headerSize, true, ink, "l")
 		}
 	}
 }
@@ -626,43 +623,10 @@ func beforeAfterPanelTone() fillTone {
 	return neutralTone(NeutralTint4)
 }
 
-func buildBeforeAfterTextContent(content string, size float64, bold bool, color, align string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
-			{Content: content, Size: size, Bold: bold, Color: color, Align: align},
-		},
-		Align:         align,
-		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
 func buildBeforeAfterBulletContent(items []string, size float64) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-		Bullet  bool    `json:"bullet,omitempty"`
-	}
-
-	paras := make([]paragraph, len(items))
+	paras := make([]textPara, len(items))
 	for i, item := range items {
-		paras[i] = paragraph{
+		paras[i] = textPara{
 			Bullet:  true,
 			Content: pptx.ConvertMarkdownEmphasis(item),
 			Size:    size,
@@ -671,35 +635,9 @@ func buildBeforeAfterBulletContent(items []string, size float64) json.RawMessage
 		}
 	}
 
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-func applyBeforeAfterCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*BeforeAfterCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
+	}.json()
 }

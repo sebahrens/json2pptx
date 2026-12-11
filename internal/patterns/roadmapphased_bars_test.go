@@ -140,7 +140,7 @@ func TestRoadmapPhased_ItemsRenderAsOnePeriodBars(t *testing.T) {
 		t.Errorf("Scale: row %d col %d span %d, want a one-period bar in Q3 of the first lane", row, col, scale.ColSpan)
 	}
 	// cell_overrides indices keep the one-slot-per-period scheme.
-	co := map[int]any{3 + 1 + 2: &RoadmapPhasedCellOverride{AccentBar: true}}
+	co := map[int]any{3 + 1 + 2: &CellOverride{AccentBar: true}}
 	marked, err := p.Expand(fullThemeCtx(), vals, nil, co)
 	if err != nil {
 		t.Fatal(err)

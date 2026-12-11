@@ -121,16 +121,13 @@ var iconRowStyles = []string{"open", "tile"}
 // caption on a five-item row is about this many characters.
 const iconRowDescriptionMax = 80
 
-// IconRowCellOverride is an alias for the shared CellOverride struct.
-type IconRowCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (ir *iconRow) NewValues() any       { return &IconRowValues{} }
 func (ir *iconRow) NewOverrides() any    { return &IconRowOverrides{} }
-func (ir *iconRow) NewCellOverride() any { return &IconRowCellOverride{} }
+func (ir *iconRow) NewCellOverride() any { return &CellOverride{} }
 
 func (ir *iconRow) Schema() *Schema {
 	itemSchema := OneOfSchema(
@@ -215,17 +212,13 @@ func (ir *iconRow) Validate(values, overrides any, cellOverrides map[int]any) er
 }
 
 func (ir *iconRow) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	items, ok := values.(*IconRowValues)
-	if !ok {
-		return nil, fmt.Errorf("icon-row: values must be *IconRowValues, got %T", values)
+	items, err := expandValuesAsNamed[IconRowValues]("icon-row", "IconRowValues", values)
+	if err != nil {
+		return nil, err
 	}
-	ovr := &IconRowOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*IconRowOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("icon-row: overrides must be *IconRowOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAs[IconRowOverrides]("icon-row", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -261,7 +254,7 @@ func (ir *iconRow) Expand(ctx ExpandContext, values, overrides any, cellOverride
 
 		// Apply cell overrides
 		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*IconRowCellOverride)
+			cellOvr, coOk := co.(*CellOverride)
 			if !coOk {
 				continue
 			}
@@ -377,12 +370,7 @@ func expandIconRowOpen(ctx ExpandContext, items IconRowValues, ovr *IconRowOverr
 			Line:     noLine,
 			Text:     buildIconRowOpenText(item, captionSize),
 		}}
-		if co, ok := cellOverrides[i].(*IconRowCellOverride); ok {
-			applyCellTextOverride(captionCells[i], co)
-			if co.AccentBar {
-				captionCells[i].AccentBar = &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt}
-			}
-		}
+		applyCellOverride(captionCells[i], cellOverrides, i, accent, "top", peerRuleWidthPt)
 		captionPt = math.Max(captionPt, rowTextNeedPt(ctx.themeFonts(), captionCells[i].Shape.Text, colW))
 	}
 
@@ -411,12 +399,12 @@ func iconRowOpenNeedPt(ctx ExpandContext, items IconRowValues, ovr *IconRowOverr
 // buildIconRowOpenText is the open style's caption cell: a bold centred
 // caption and, when given, a description line in the body size.
 func buildIconRowOpenText(item IconRowItem, captionSize float64) json.RawMessage {
-	paras := []chartInsightsParagraph{{Content: item.Caption, Size: captionSize, Bold: true, Color: "dk1", Align: "ctr"}}
+	paras := []textPara{{Content: item.Caption, Size: captionSize, Bold: true, Color: "dk1", Align: "ctr"}}
 	if d := strings.TrimSpace(item.Description); d != "" {
 		paras[0].SpaceAfter = 2
-		paras = append(paras, chartInsightsParagraph{Content: d, Size: scaleBodyPt, Color: "dk1", Align: "ctr"})
+		paras = append(paras, textPara{Content: d, Size: scaleBodyPt, Color: "dk1", Align: "ctr"})
 	}
-	return insetText{Paragraphs: paras, Align: "ctr", VerticalAlign: "t"}.json()
+	return textBox{Paragraphs: paras, Align: "ctr", VerticalAlign: "t"}.json()
 }
 
 const (
@@ -497,8 +485,8 @@ func iconRowCardNeedPt(ctx ExpandContext, cells []*jsonschema.GridCellInput) (ne
 // readable floor (go-slide-creator-n1muf). Without a known content area the
 // schema's 60-character caption limit is the contract.
 func (ir *iconRow) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	items, ok := values.(*IconRowValues)
-	if !ok || items == nil || len(*items) == 0 || iconRowHasSecondary(*items) ||
+	items := asPtr[IconRowValues](values)
+	if items == nil || len(*items) == 0 || iconRowHasSecondary(*items) ||
 		ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
 		return nil
 	}
@@ -531,34 +519,20 @@ func buildIconRowTileText(item IconRowItem, captionSize float64) json.RawMessage
 	if strings.TrimSpace(item.Description) == "" {
 		return buildIconRowCaptionOnly(item.Caption, captionSize)
 	}
-	paras := []chartInsightsParagraph{
+	paras := []textPara{
 		{Content: item.Caption, Size: captionSize, Bold: true, Color: "lt1", Align: "ctr"},
 		{Content: strings.TrimSpace(item.Description), Size: captionSize, Color: "lt1", Align: "ctr"},
 	}
-	return insetText{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}.json()
+	return textBox{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}.json()
 }
 
 // buildIconRowCaptionOnly creates a JSON text object with caption only (for SVG icon mode).
 func buildIconRowCaptionOnly(caption string, captionSize float64) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: caption, Size: captionSize, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }

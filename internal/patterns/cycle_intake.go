@@ -277,17 +277,13 @@ func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any)
 	const name = cycleIntakeName
 	var errs []error
 
-	if overrides != nil {
-		ovr, ok := overrides.(*CycleIntakeOverrides)
-		if !ok {
-			errs = append(errs, fmt.Errorf("cycle-intake: overrides must be *CycleIntakeOverrides, got %T", overrides))
-		} else if ovr != nil {
-			if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
-				errs = append(errs, err)
-			}
-			if ovr.LoopStyle != "" && !slices.Contains(cycleIntakeStyles, ovr.LoopStyle) {
-				errs = append(errs, errInvalidEnum(name, "overrides.loop_style", ovr.LoopStyle, cycleIntakeStyles))
-			}
+	checkOverridesType[CycleIntakeOverrides](&errs, "cycle-intake", overrides)
+	if ovr := asPtr[CycleIntakeOverrides](overrides); ovr != nil {
+		if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
+			errs = append(errs, err)
+		}
+		if ovr.LoopStyle != "" && !slices.Contains(cycleIntakeStyles, ovr.LoopStyle) {
+			errs = append(errs, errInvalidEnum(name, "overrides.loop_style", ovr.LoopStyle, cycleIntakeStyles))
 		}
 	}
 
@@ -572,7 +568,7 @@ func cycleIntakeLaneCells(ctx ExpandContext, v *CycleIntakeValues, fit valueChai
 	ink := readableInkOn(ctx, tone, "dk1", ringInkContrastMin)
 	cells := make([]*jsonschema.GridCellInput, len(v.Intake))
 	for i, s := range v.Intake {
-		text := buildValueChainLabelText(pptx.ConvertMarkdownEmphasis(strings.TrimSpace(s.Label)), fit.labelPt, ink)
+		text := boldCtrText(pptx.ConvertMarkdownEmphasis(strings.TrimSpace(s.Label)), fit.labelPt, ink)
 		cells[i] = &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: fit.geometry(i),
@@ -720,8 +716,8 @@ func cycleIntakeEvenRows(ctx ExpandContext, v *CycleRingValues, lay *cycleRingLa
 // stacked layout, list rows that cannot hold their text, loop descriptions the
 // list left off and a centre label that does not fit the ring.
 func (p *cycleIntake) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*CycleIntakeValues)
-	if !ok || v == nil || !cycleIntakeCountsOK(v) {
+	v := asPtr[CycleIntakeValues](values)
+	if v == nil || !cycleIntakeCountsOK(v) {
 		return nil
 	}
 	lay, err := cycleIntakeMeasure(ctx, v, overridesOrZero[CycleIntakeOverrides](overrides))
@@ -899,11 +895,11 @@ func cycleIntakeRing(ctx ExpandContext, v *CycleIntakeValues, ovr *CycleIntakeOv
 		ring.Layers = append(ring.Layers, ringLinkArrowLayers(lay.spec, lay.ringNodes, ringLinkFillJSON())...)
 		ring.Layers = append(ring.Layers, ringNodeLayers(lay.ringNodes, func(i int) ringNodePaint {
 			return ringNodePaint{Fill: paints[i].fill, Text: ringNodeTextJSON("ctr", "ctr", -1,
-				ringNodePara{Content: strconv.Itoa(i + 1), Size: numeralPt, Bold: true, Color: paints[i].ink})}
+				textPara{Content: strconv.Itoa(i + 1), Size: numeralPt, Bold: true, Color: paints[i].ink})}
 		})...)
 		if label != "" {
 			ring.Layers = append(ring.Layers, ringCentreLabelLayer(lay.centreFr, ringNodeTextJSON("ctr", "ctr", cycleNodesCentreInsetPt,
-				ringNodePara{Content: pptx.ConvertMarkdownEmphasis(label), Size: lay.centrePt, Bold: true, Color: "dk1"})))
+				textPara{Content: pptx.ConvertMarkdownEmphasis(label), Size: lay.centrePt, Bold: true, Color: "dk1"})))
 		}
 		return ring, accents
 	}

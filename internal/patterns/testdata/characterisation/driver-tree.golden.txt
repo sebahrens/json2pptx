@@ -389,3 +389,75 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.style of type string
 overrides.style/enum-nodes	validate=ok expand=grid a7dbc8416a0d8b91 warnings=[]
 overrides.style/enum-slabs	validate=ok expand=grid 46c3ad6eecfc7d00 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid a9cc7dee70ab43e9 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid ffd37f7895ce12a1 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid e94af85fa12b777d warnings=[]
+cell-expand.all[3]	validate=ok expand=grid b0253af23ba9e73d warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 4cb6073a38c7da20 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 80312712df5256c9 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid b62ce177c0fe631a warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 8512dc19e7bee2e3 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid e78730f52766f709 warnings=[]
+cell-expand.all[9]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[9]","code":"out_of_range","message":"driver-tree: cell_overrides key 9 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.all[10]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[10]","code":"out_of_range","message":"driver-tree: cell_overrides key 10 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.all[11]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[11]","code":"out_of_range","message":"driver-tree: cell_overrides key 11 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.all[12]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[12]","code":"out_of_range","message":"driver-tree: cell_overrides key 12 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.all[13]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[13]","code":"out_of_range","message":"driver-tree: cell_overrides key 13 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.bar[0]	validate=ok expand=grid babd619fa14ef804 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid a328592407c71da4 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid fa41410954c77e28 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 0fa887167fbcde25 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 12b9ae1cd5333b8b warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 3aaed40dffb628fa warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid a6d30f71e5ee9d9a warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid ce5a6d76f66fdc72 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 7c1fb92ed5fac24a warnings=[]
+cell-expand.bar[9]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[9]","code":"out_of_range","message":"driver-tree: cell_overrides key 9 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.bar[10]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[10]","code":"out_of_range","message":"driver-tree: cell_overrides key 10 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.bar[11]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[11]","code":"out_of_range","message":"driver-tree: cell_overrides key 11 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.bar[12]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[12]","code":"out_of_range","message":"driver-tree: cell_overrides key 12 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.bar[13]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[13]","code":"out_of_range","message":"driver-tree: cell_overrides key 13 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.text[0]	validate=ok expand=grid 0f86e13a442ab0d7 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 585a0e60c053efdf warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 7c548eff217c8dab warnings=[]
+cell-expand.text[3]	validate=ok expand=grid d829388c9f9e515c warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 1defdc99ef957177 warnings=[]
+cell-expand.text[5]	validate=ok expand=grid 1ffc985c5466065c warnings=[]
+cell-expand.text[6]	validate=ok expand=grid 1558d2e57317e744 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid e9cd03d67d7a3567 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid 537e2be28b97f18a warnings=[]
+cell-expand.text[9]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[9]","code":"out_of_range","message":"driver-tree: cell_overrides key 9 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.text[10]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[10]","code":"out_of_range","message":"driver-tree: cell_overrides key 10 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.text[11]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[11]","code":"out_of_range","message":"driver-tree: cell_overrides key 11 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.text[12]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[12]","code":"out_of_range","message":"driver-tree: cell_overrides key 12 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.text[13]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[13]","code":"out_of_range","message":"driver-tree: cell_overrides key 13 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides-expand.body_size/num-one	validate=ok expand=grid 1e8d28a58abb1622 warnings=[]
+overrides-expand.body_size/num-two	validate=ok expand=grid 8ccfcfd45a41d63b warnings=[]
+overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides-expand.header_size/num-one	validate=ok expand=grid e653e53f24ffb907 warnings=[]
+overrides-expand.header_size/num-two	validate=ok expand=grid 9fed0ce95861ed03 warnings=[]
+overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.style of type string
+overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.style of type string
+overrides-expand.style/num-one	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.style of type string
+overrides-expand.style/num-two	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.style of type string
+overrides-expand.style/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.style of type string

@@ -75,7 +75,7 @@ var kpiInlineStyles = []string{kpiStyleOpen, kpiStyleTinted, kpiStyleSolid}
 func kpiInlineOverridesSchema() *Schema {
 	return kpiOverridesSchema(EnumSchema(kpiInlineStyles...).WithDescription("open: value and caption on the canvas between hairline dividers, so a supporting bar does not outshout the slide. tinted: neutral cells with dark text under a thin accent rule, matching the kpi-Nup tiles. solid: every KPI a solid accent block (legacy look). Default open for plain value + caption cells, tinted when a cell has an icon or the bar sets semantic_accent or a non-uniform cell_accent_mode"))
 }
-func (k *kpiInline) NewCellOverride() any { return &KPICellOverride{} }
+func (k *kpiInline) NewCellOverride() any { return &CellOverride{} }
 
 // Measured by TestKPIInlineBudgetProbe across every shipped template at
 // default sizes, every shape keeping the uniform 0.5 cm text margin. The icon
@@ -207,17 +207,9 @@ func (o *KPIInlineOverrides) style(cells []KPICell) string {
 func (k *kpiInline) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
 	const name = "kpi-inline"
 
-	cells, ok := values.(*KPINupValues)
-	if !ok {
-		return nil, fmt.Errorf("%s: values must be *[]KPICell, got %T", name, values)
-	}
-	ovr := &KPIInlineOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*KPIInlineOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("%s: overrides must be *KPIInlineOverrides, got %T", name, overrides)
-		}
+	cells, ovr, err := expandTypedNamed[KPINupValues, KPIInlineOverrides](name, "[]KPICell", "KPIInlineOverrides", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := resolveKPIAccent(&ovr.KPIOverrides, ctx)
@@ -292,7 +284,7 @@ func (k *kpiInline) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		}
 
 		if co, coOk := cellOverrides[i]; coOk {
-			cellOvr, ok2 := co.(*KPICellOverride)
+			cellOvr, ok2 := co.(*CellOverride)
 			if !ok2 {
 				gridCells[i] = gc
 				continue

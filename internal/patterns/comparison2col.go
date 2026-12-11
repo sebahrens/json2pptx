@@ -194,16 +194,13 @@ func comparisonOpen(ovr *Comparison2colOverrides) bool {
 	return ovr == nil || ovr.Style != "tiles"
 }
 
-// Comparison2colCellOverride is an alias for the shared CellOverride struct.
-type Comparison2colCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (c *comparison2col) NewValues() any       { return &Comparison2colValues{} }
 func (c *comparison2col) NewOverrides() any    { return &Comparison2colOverrides{} }
-func (c *comparison2col) NewCellOverride() any { return &Comparison2colCellOverride{} }
+func (c *comparison2col) NewCellOverride() any { return &CellOverride{} }
 
 // Measured by TestComparisonBudgetProbe against the written size (no run
 // stored below its role floor) on every shipped template at default text
@@ -798,8 +795,8 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 		leftAccent := ctx.ResolveCellAccent(baseAccent, 0, cellAccentMode)
 		rightAccent := ctx.ResolveCellAccent(baseAccent, 1, cellAccentMode)
 
-		leftHeader := buildComparison2colTextContent(vals.HeaderLeft, headerSize, true, "lt1", "ctr")
-		rightHeader := buildComparison2colTextContent(vals.HeaderRight, headerSize, true, "lt1", "ctr")
+		leftHeader := labelText(vals.HeaderLeft, headerSize, true, "lt1", "ctr")
+		rightHeader := labelText(vals.HeaderRight, headerSize, true, "lt1", "ctr")
 
 		leftCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
@@ -819,10 +816,10 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 			openComparisonHeader(ctx, leftCell, vals.HeaderLeft, headerSize, leftAccent, ovr.HighlightColumn == "left")
 			openComparisonHeader(ctx, rightCell, vals.HeaderRight, headerSize, rightAccent, ovr.HighlightColumn == "right")
 		}
-		applyComparison2colCellOverride(leftCell, cellOverrides, cellIdx, leftAccent)
+		applyCellOverride(leftCell, cellOverrides, cellIdx, leftAccent, "left", 4)
 		cellIdx++
 
-		applyComparison2colCellOverride(rightCell, cellOverrides, cellIdx, rightAccent)
+		applyCellOverride(rightCell, cellOverrides, cellIdx, rightAccent, "left", 4)
 		cellIdx++
 
 		headerCells := []*jsonschema.GridCellInput{leftCell, rightCell}
@@ -852,12 +849,12 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 		}
 		rowLine := noLine
 
-		leftText := buildComparison2colTextContent(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, false, "dk1", "l")
+		leftText := labelText(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, false, "dk1", "l")
 		rightColor := "dk1"
 		if ovr.Connectors && !open {
 			rightColor = rightTextColor
 		}
-		rightText := buildComparison2colTextContent(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, false, rightColor, "l")
+		rightText := labelText(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, false, rightColor, "l")
 
 		leftCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
@@ -867,7 +864,7 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 				Text:     leftText,
 			},
 		}
-		applyComparison2colCellOverride(leftCell, cellOverrides, cellIdx, baseAccent)
+		applyCellOverride(leftCell, cellOverrides, cellIdx, baseAccent, "left", 4)
 		cellIdx++
 
 		rightCell := &jsonschema.GridCellInput{
@@ -886,7 +883,7 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 		if open {
 			openComparisonEmphasis(leftCell, rightCell, row, ovr.HighlightColumn, bodySize, rightTintJSON, rightTextColor)
 		}
-		applyComparison2colCellOverride(rightCell, cellOverrides, cellIdx, baseAccent)
+		applyCellOverride(rightCell, cellOverrides, cellIdx, baseAccent, "left", 4)
 		cellIdx++
 
 		if !ovr.Connectors {
@@ -921,7 +918,7 @@ func openComparisonHeader(ctx ExpandContext, cell *jsonschema.GridCellInput, tex
 		tone, ink = accentFillAndInk(ctx, fillTone{Color: accent}, 4.5)
 		cell.Shape.Fill = tone.fillJSON()
 	}
-	cell.Shape.Text = buildComparison2colTextContent(text, size, true, ink, "l")
+	cell.Shape.Text = labelText(text, size, true, ink, "l")
 }
 
 // openComparisonEmphasis tints the cells of the one emphasis of an open
@@ -930,11 +927,11 @@ func openComparisonHeader(ctx ExpandContext, cell *jsonschema.GridCellInput, tex
 func openComparisonEmphasis(left, right *jsonschema.GridCellInput, row Comparison2colRow, column string, bodySize float64, tint json.RawMessage, ink string) {
 	if row.Highlight || column == "left" {
 		left.Shape.Fill = tint
-		left.Shape.Text = buildComparison2colTextContent(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, false, ink, "l")
+		left.Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, false, ink, "l")
 	}
 	if row.Highlight || column == "right" {
 		right.Shape.Fill = tint
-		right.Shape.Text = buildComparison2colTextContent(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, false, ink, "l")
+		right.Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, false, ink, "l")
 	}
 }
 
@@ -964,52 +961,6 @@ func comparison2colConnectorCell(ctx ExpandContext, accent string) *jsonschema.G
 				Scale: 0.7,
 			},
 		},
-	}
-}
-
-// buildComparison2colTextContent creates a JSON text object for a comparison cell.
-func buildComparison2colTextContent(content string, size float64, bold bool, color, align string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
-			{Content: content, Size: size, Bold: bold, Color: color, Align: align},
-		},
-		Align:         align,
-		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-// applyComparison2colCellOverride applies cell_overrides for a given cell index.
-func applyComparison2colCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*Comparison2colCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
 	}
 }
 

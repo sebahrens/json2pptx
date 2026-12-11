@@ -305,3 +305,80 @@ overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.title_size of type float64
+cell-expand.all[0]	validate=ok expand=grid 374561b604d4ab79 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 09ca1e5ee97a6370 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 821deca57d8b7551 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 634590adbe8f0c37 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 2cd5ff500a428811 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid a231bb35b17d4e05 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid 2abe29cbff7b6593 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 4ae73f9060f76335 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid bb9ae721119c0e38 warnings=[]
+cell-expand.all[9]	validate=ok expand=grid 010a425b39c16367 warnings=[]
+cell-expand.all[10]	validate=ok expand=grid aa82847a7c54572d warnings=[]
+cell-expand.all[11]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[11]","code":"out_of_range","message":"framework-grid: cell_overrides key 11 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.all[12]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[12]","code":"out_of_range","message":"framework-grid: cell_overrides key 12 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.all[13]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[13]","code":"out_of_range","message":"framework-grid: cell_overrides key 13 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.bar[0]	validate=ok expand=grid 3ac32772d41d82c3 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid f2632e9cf0de78a4 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid fa7fc16d6f1478d3 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid a2798c073cf4e38b warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 0b8c91e739ddc10e warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 12475941e07ebbd8 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 245a59d58525db97 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 861bd1ff718629a8 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 87a8ae249e8cce1f warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid 00c9210b2cdf0631 warnings=[]
+cell-expand.bar[10]	validate=ok expand=grid 7da62b4cc8f52417 warnings=[]
+cell-expand.bar[11]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[11]","code":"out_of_range","message":"framework-grid: cell_overrides key 11 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.bar[12]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[12]","code":"out_of_range","message":"framework-grid: cell_overrides key 12 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.bar[13]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[13]","code":"out_of_range","message":"framework-grid: cell_overrides key 13 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.text[0]	validate=ok expand=grid f16bb9764d87c732 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid ed2cef9109e9c542 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 803730785dfa88a6 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 3a337643a0d4eb2f warnings=[]
+cell-expand.text[4]	validate=ok expand=grid f5985e8a9685cc1c warnings=[]
+cell-expand.text[5]	validate=ok expand=grid 20c1ec7283b8508a warnings=[]
+cell-expand.text[6]	validate=ok expand=grid a2c3068fee138639 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid de378166dbef8003 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid 7b9aceb56fab00a5 warnings=[]
+cell-expand.text[9]	validate=ok expand=grid 2eed59e17c93f63d warnings=[]
+cell-expand.text[10]	validate=ok expand=grid c0eff2988a5089d0 warnings=[]
+cell-expand.text[11]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[11]","code":"out_of_range","message":"framework-grid: cell_overrides key 11 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.text[12]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[12]","code":"out_of_range","message":"framework-grid: cell_overrides key 12 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.text[13]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[13]","code":"out_of_range","message":"framework-grid: cell_overrides key 13 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.accent of type string
+overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides-expand.body_size/num-one	validate=VE {"pattern":"framework-grid","path":"overrides.body_size","code":"out_of_range","message":"framework-grid: overrides.body_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"framework-grid","path":"overrides.body_size","code":"out_of_range","message":"framework-grid: overrides.body_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides-expand.label_width_pct/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides-expand.label_width_pct/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides-expand.label_width_pct/num-one	validate=VE {"pattern":"framework-grid","path":"overrides.label_width_pct","code":"out_of_range","message":"framework-grid: overrides.label_width_pct must be 10–35, got 1","fix":{"kind":"replace_value","params":{"max":35,"min":10,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides-expand.label_width_pct/num-two	validate=VE {"pattern":"framework-grid","path":"overrides.label_width_pct","code":"out_of_range","message":"framework-grid: overrides.label_width_pct must be 10–35, got 2","fix":{"kind":"replace_value","params":{"max":35,"min":10,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides-expand.label_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.style of type string
+overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.style of type string
+overrides-expand.style/num-one	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.style of type string
+overrides-expand.style/num-two	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.style of type string
+overrides-expand.style/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.style of type string
+overrides-expand.title_size/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.title_size of type float64
+overrides-expand.title_size/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.title_size of type float64
+overrides-expand.title_size/num-one	validate=VE {"pattern":"framework-grid","path":"overrides.title_size","code":"out_of_range","message":"framework-grid: overrides.title_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides-expand.title_size/num-two	validate=VE {"pattern":"framework-grid","path":"overrides.title_size","code":"out_of_range","message":"framework-grid: overrides.title_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides-expand.title_size/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.title_size of type float64

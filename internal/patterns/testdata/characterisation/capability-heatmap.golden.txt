@@ -437,3 +437,80 @@ overrides.show_legend/false	validate=ok
 overrides.show_legend/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
 overrides.show_legend/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
 overrides.show_legend/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+cell-expand.all[0]	validate=ok expand=grid 0a9355d3e4ba1268 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 894cfffc3136a04d warnings=[]
+cell-expand.all[2]	validate=ok expand=grid cdba96df42ec367d warnings=[]
+cell-expand.all[3]	validate=ok expand=grid d60c42af2c9341a6 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 3c7a9302bdd56932 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 6097f279345db826 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid 38777db6b35f8eeb warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 1529ab29183297b8 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid a3b44b9377e0a192 warnings=[]
+cell-expand.all[9]	validate=ok expand=grid 0f7ffadd20a5043d warnings=[]
+cell-expand.all[10]	validate=ok expand=grid ccc5f6667e1b3c0b warnings=[]
+cell-expand.all[11]	validate=ok expand=grid ecf34e71be40f194 warnings=[]
+cell-expand.all[12]	validate=ok expand=grid 3cb3a5b88fa67105 warnings=[]
+cell-expand.all[13]	validate=ok expand=grid ad99aa1e3b38e647 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 0d24c29f4fd56c39 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 5a99263c55b407ca warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 2cac06024d1056bb warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid d509b7ed4a768ece warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 87263b87b6963c5a warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 5cb2777f32ee5b64 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 451ea572dbfa7bf6 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 09396c53df8a4615 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 78a460b2bfb31acf warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid 42c0310466443652 warnings=[]
+cell-expand.bar[10]	validate=ok expand=grid 6e30efb0503d360e warnings=[]
+cell-expand.bar[11]	validate=ok expand=grid aae9be8b23d7cbda warnings=[]
+cell-expand.bar[12]	validate=ok expand=grid 1b97f951ac6be869 warnings=[]
+cell-expand.bar[13]	validate=ok expand=grid 96b73cad148a58fe warnings=[]
+cell-expand.text[0]	validate=ok expand=grid d6521eec6c8bf64e warnings=[]
+cell-expand.text[1]	validate=ok expand=grid c346bfbf79a9c90e warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 9515e6499bdd5929 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 26bfee284db1be43 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 4c228a26b4ef571a warnings=[]
+cell-expand.text[5]	validate=ok expand=grid 88e44276f46cffeb warnings=[]
+cell-expand.text[6]	validate=ok expand=grid c82739c8187b874f warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 4ffe4e5db9d7ec0b warnings=[]
+cell-expand.text[8]	validate=ok expand=grid 1fc9ce223880d293 warnings=[]
+cell-expand.text[9]	validate=ok expand=grid de789c4fadc25260 warnings=[]
+cell-expand.text[10]	validate=ok expand=grid 262096fdb4bdf857 warnings=[]
+cell-expand.text[11]	validate=ok expand=grid c948f2c60015e71e warnings=[]
+cell-expand.text[12]	validate=ok expand=grid c8c85107df1684bb warnings=[]
+cell-expand.text[13]	validate=ok expand=grid e052478b9f05ebff warnings=[]
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides-expand.cell_size/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides-expand.cell_size/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides-expand.cell_size/num-one	validate=VE {"pattern":"capability-heatmap","path":"overrides.cell_size","code":"out_of_range","message":"capability-heatmap: overrides.cell_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.cell_size"}}} src="" authored=false
+overrides-expand.cell_size/num-two	validate=VE {"pattern":"capability-heatmap","path":"overrides.cell_size","code":"out_of_range","message":"capability-heatmap: overrides.cell_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.cell_size"}}} src="" authored=false
+overrides-expand.cell_size/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides-expand.header_fill/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides-expand.header_fill/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides-expand.header_fill/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides-expand.header_fill/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides-expand.header_fill/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides-expand.header_shape/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides-expand.header_shape/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides-expand.header_shape/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides-expand.header_shape/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides-expand.header_shape/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides-expand.header_size/num-one	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_size","code":"out_of_range","message":"capability-heatmap: overrides.header_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/num-two	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_size","code":"out_of_range","message":"capability-heatmap: overrides.header_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides-expand.show_legend/true	validate=ok expand=grid 5e559f408fed63d2 warnings=[]
+overrides-expand.show_legend/false	validate=ok expand=grid 943ce21c30b3e81d warnings=[]
+overrides-expand.show_legend/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides-expand.show_legend/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides-expand.show_legend/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.show_legend of type bool

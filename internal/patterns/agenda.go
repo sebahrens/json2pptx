@@ -84,16 +84,13 @@ type AgendaOverrides struct {
 	TitleSize      float64 `json:"title_size,omitempty"`      // Font size for title in points
 }
 
-// AgendaCellOverride is an alias for the shared CellOverride struct.
-type AgendaCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (a *agenda) NewValues() any       { return &AgendaValues{} }
 func (a *agenda) NewOverrides() any    { return &AgendaOverrides{} }
-func (a *agenda) NewCellOverride() any { return &AgendaCellOverride{} }
+func (a *agenda) NewCellOverride() any { return &CellOverride{} }
 
 func (a *agenda) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
 	v := asPtr[AgendaValues](values)
@@ -198,7 +195,7 @@ func (a *agenda) Validate(values, overrides any, cellOverrides map[int]any) erro
 	if overrides != nil {
 		ovr, ovrOk := overrides.(*AgendaOverrides)
 		if !ovrOk {
-			errs = append(errs, fmt.Errorf("agenda: overrides must be *AgendaOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[AgendaOverrides]("agenda", "overrides", overrides))
 		} else if ovr.Highlight > len(v.Items) {
 			errs = append(errs, fmt.Errorf("agenda: overrides.highlight (%d) exceeds item count (%d)", ovr.Highlight, len(v.Items)))
 		}
@@ -239,28 +236,16 @@ const (
 // step (go-slide-creator-vmdfm).
 var agendaScales = [][2]float64{{agendaNumberSize, agendaTitleSize}, {scaleLeadPt, agendaTitleSize}}
 
-// agendaParagraph is one agenda text run: numerals carry the heading font and
-// dimmed rows an opacity.
-type agendaParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-	Font    string  `json:"font,omitempty"`
-	Alpha   float64 `json:"alpha,omitempty"`
-}
-
 // agendaText is the left-aligned, middle-anchored text object every agenda
 // cell uses: one paragraph, or a title over its subtitle.
-func agendaText(ps ...agendaParagraph) json.RawMessage {
+func agendaText(ps ...textPara) json.RawMessage {
 	for i := range ps {
 		ps[i].Align = "l"
 	}
 	data, _ := json.Marshal(struct {
-		Paragraphs    []agendaParagraph `json:"paragraphs"`
-		Align         string            `json:"align"`
-		VerticalAlign string            `json:"vertical_align"`
+		Paragraphs    []textPara `json:"paragraphs"`
+		Align         string     `json:"align"`
+		VerticalAlign string     `json:"vertical_align"`
 	}{ps, "l", "ctr"})
 	return data
 }
@@ -334,15 +319,15 @@ func agendaTitleText(title, subtitle string, size float64, bold bool) json.RawMe
 // agendaItemText is a section's title paragraph and, when it has one, its
 // subtitle paragraph — smaller and muted — at the given opacities.
 func agendaItemText(title, subtitle string, size float64, bold bool, titleAlpha, subAlpha float64) json.RawMessage {
-	paras := []agendaParagraph{{Content: title, Size: size, Bold: bold, Color: "dk1", Alpha: titleAlpha}}
+	paras := []textPara{{Content: title, Size: size, Bold: bold, Color: "dk1", Alpha: titleAlpha}}
 	if subtitle != "" {
-		paras = append(paras, agendaParagraph{Content: subtitle, Size: agendaSubtitleSize(size), Color: "dk1", Alpha: subAlpha})
+		paras = append(paras, textPara{Content: subtitle, Size: agendaSubtitleSize(size), Color: "dk1", Alpha: subAlpha})
 	}
 	return agendaText(paras...)
 }
 
 func agendaNumberText(i int, size float64) json.RawMessage {
-	return agendaText(agendaParagraph{Content: fmt.Sprintf("%02d", i+1), Size: size, Font: agendaNumberFont})
+	return agendaText(textPara{Content: fmt.Sprintf("%02d", i+1), Size: size, Font: agendaNumberFont})
 }
 
 // agendaFloorScale is the last step: items at the 12pt floor, taken only when
@@ -423,13 +408,9 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		return nil, err
 	}
 
-	ovr := &AgendaOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*AgendaOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("agenda: overrides must be *AgendaOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAs[AgendaOverrides]("agenda", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -471,7 +452,7 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 				Geometry: "rect",
 				Fill:     noFill,
 				Line:     noFill,
-				Text: agendaText(agendaParagraph{
+				Text: agendaText(textPara{
 					Content: fmt.Sprintf("%02d", i+1), Size: lay.numberSize,
 					Color: numberInk, Font: agendaNumberFont, Alpha: dimNumber,
 				}),
@@ -487,18 +468,7 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		}
 
 		// Apply cell overrides
-		if co, ok := cellOverrides[i]; ok {
-			if cellOvr, coOk := co.(*AgendaCellOverride); coOk {
-				applyCellTextOverride(titleCell, cellOvr)
-				if cellOvr.AccentBar {
-					titleCell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    accent,
-						Width:    4,
-					}
-				}
-			}
-		}
+		applyCellOverride(titleCell, cellOverrides, i, accent, "left", 4)
 
 		rows = append(rows, jsonschema.GridRowInput{
 			MinHeight: lay.rowPt[i],

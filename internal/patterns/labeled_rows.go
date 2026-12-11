@@ -145,12 +145,9 @@ type LabeledRowsOverrides struct {
 	CellAccentMode string  `json:"cell_accent_mode,omitempty"`
 }
 
-// LabeledRowsCellOverride is the shared per-cell override, indexed by row.
-type LabeledRowsCellOverride = CellOverride
-
 func (l *labeledRows) NewValues() any       { return &LabeledRowsValues{} }
 func (l *labeledRows) NewOverrides() any    { return &LabeledRowsOverrides{} }
-func (l *labeledRows) NewCellOverride() any { return &LabeledRowsCellOverride{} }
+func (l *labeledRows) NewCellOverride() any { return &CellOverride{} }
 
 func (l *labeledRows) Schema() *Schema {
 	rowSchema := ObjectSchema(
@@ -205,7 +202,7 @@ func (l *labeledRows) Validate(values, overrides any, cellOverrides map[int]any)
 	if overrides != nil {
 		ovr, ok := overrides.(*LabeledRowsOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("labeled-rows: overrides must be *LabeledRowsOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[LabeledRowsOverrides]("labeled-rows", "overrides", overrides))
 		} else {
 			if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
 				errs = append(errs, err)
@@ -356,17 +353,17 @@ func measureLabeledRows(ctx ExpandContext, vals *LabeledRowsValues, cols []float
 // labeledRowsLabelText is a row's label block text: the keyword, then the
 // sublabel when there is one.
 func labeledRowsLabelText(r LabeledRow, lay labeledRowsLayout, ink, subInk string) json.RawMessage {
-	paras := []chartInsightsParagraph{{Content: r.Label, Size: lay.labelSize, Bold: true, Color: ink, Align: "l", SpaceAfter: 2}}
+	paras := []textPara{{Content: r.Label, Size: lay.labelSize, Bold: true, Color: ink, Align: "l", SpaceAfter: 2}}
 	if strings.TrimSpace(r.Sublabel) != "" {
-		paras = append(paras, chartInsightsParagraph{Content: r.Sublabel, Size: lay.subSize, Color: subInk, Align: "l"})
+		paras = append(paras, textPara{Content: r.Sublabel, Size: lay.subSize, Color: subInk, Align: "l"})
 	}
-	return insetText{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"}.json()
+	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"}.json()
 }
 
 // labeledRowsBodyText is a row's body text.
 func labeledRowsBodyText(r LabeledRow, bodySize float64) json.RawMessage {
-	return insetText{
-		Paragraphs: []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(r.Body), Size: bodySize, Color: "dk1", Align: "l"}},
+	return textBox{
+		Paragraphs: []textPara{{Content: pptx.ConvertMarkdownEmphasis(r.Body), Size: bodySize, Color: "dk1", Align: "l"}},
 		Align:      "l", VerticalAlign: "ctr",
 	}.json()
 }
@@ -388,7 +385,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			rows = append(rows, hairlineRuleRow(2))
 		}
 		accent := ctx.ResolveCellAccent(baseAccent, i, ovr.CellAccentMode)
-		co, _ := cellOverrides[i].(*LabeledRowsCellOverride)
+		co, _ := cellOverrides[i].(*CellOverride)
 
 		var labelCell *jsonschema.GridCellInput
 		if style == labeledRowsStyleTab {
@@ -481,7 +478,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 // rule was a web card beside a second system of row rules
 // (go-slide-creator-mot7a). The fill is the accent's content swatch and the
 // ink is measured on it.
-func labeledRowsTabCell(ctx ExpandContext, r LabeledRow, lay labeledRowsLayout, accent string, co *LabeledRowsCellOverride) *jsonschema.GridCellInput {
+func labeledRowsTabCell(ctx ExpandContext, r LabeledRow, lay labeledRowsLayout, accent string, co *CellOverride) *jsonschema.GridCellInput {
 	tone := tonalContent(ctx, accent)
 	ink := tonalInk(ctx, tone)
 	if co != nil && co.Color != "" {
@@ -508,8 +505,8 @@ func labeledRowsPointTabs(rows []jsonschema.GridRowInput, labelColW float64) {
 // PostExpandWarnings reports a keyword that breaks mid-word even at the floor
 // and a block too tall for the content area at the smallest type scale.
 func (l *labeledRows) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*LabeledRowsValues)
-	if !ok || v == nil || len(v.Rows) == 0 {
+	v := asPtr[LabeledRowsValues](values)
+	if v == nil || len(v.Rows) == 0 {
 		return nil
 	}
 	ovr := overridesOrZero[LabeledRowsOverrides](overrides)

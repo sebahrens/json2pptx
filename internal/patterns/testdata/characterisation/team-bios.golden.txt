@@ -242,3 +242,75 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid bbd59ea155fe509a warnings=[]
 overrides.semantic_accent/enum-negative	validate=ok expand=grid bbd59ea155fe509a warnings=[]
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid bbd59ea155fe509a warnings=[]
+cell-expand.all[0]	validate=ok expand=grid a5137865cbd9b26b warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 2bd2d05a0b3bf2c5 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 8f4e620a2823597d warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 91c2d0488ee47014 warnings=[]
+cell-expand.all[4]	validate=VE {"pattern":"team-bios","path":"cell_overrides[4]","code":"out_of_range","message":"team-bios: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
+cell-expand.all[5]	validate=VE {"pattern":"team-bios","path":"cell_overrides[5]","code":"out_of_range","message":"team-bios: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
+cell-expand.all[6]	validate=VE {"pattern":"team-bios","path":"cell_overrides[6]","code":"out_of_range","message":"team-bios: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
+cell-expand.all[7]	validate=VE {"pattern":"team-bios","path":"cell_overrides[7]","code":"out_of_range","message":"team-bios: cell_overrides key 7 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
+cell-expand.all[8]	validate=VE {"pattern":"team-bios","path":"cell_overrides[8]","code":"out_of_range","message":"team-bios: cell_overrides key 8 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
+cell-expand.all[9]	validate=VE {"pattern":"team-bios","path":"cell_overrides[9]","code":"out_of_range","message":"team-bios: cell_overrides key 9 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.all[10]	validate=VE {"pattern":"team-bios","path":"cell_overrides[10]","code":"out_of_range","message":"team-bios: cell_overrides key 10 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.all[11]	validate=VE {"pattern":"team-bios","path":"cell_overrides[11]","code":"out_of_range","message":"team-bios: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.all[12]	validate=VE {"pattern":"team-bios","path":"cell_overrides[12]","code":"out_of_range","message":"team-bios: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.all[13]	validate=VE {"pattern":"team-bios","path":"cell_overrides[13]","code":"out_of_range","message":"team-bios: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.bar[0]	validate=ok expand=grid bda85d15794c6836 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 88683fb54baf53b5 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 01e65952fd825351 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 543812750e7cb217 warnings=[]
+cell-expand.bar[4]	validate=VE {"pattern":"team-bios","path":"cell_overrides[4]","code":"out_of_range","message":"team-bios: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
+cell-expand.bar[5]	validate=VE {"pattern":"team-bios","path":"cell_overrides[5]","code":"out_of_range","message":"team-bios: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
+cell-expand.bar[6]	validate=VE {"pattern":"team-bios","path":"cell_overrides[6]","code":"out_of_range","message":"team-bios: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
+cell-expand.bar[7]	validate=VE {"pattern":"team-bios","path":"cell_overrides[7]","code":"out_of_range","message":"team-bios: cell_overrides key 7 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
+cell-expand.bar[8]	validate=VE {"pattern":"team-bios","path":"cell_overrides[8]","code":"out_of_range","message":"team-bios: cell_overrides key 8 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
+cell-expand.bar[9]	validate=VE {"pattern":"team-bios","path":"cell_overrides[9]","code":"out_of_range","message":"team-bios: cell_overrides key 9 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.bar[10]	validate=VE {"pattern":"team-bios","path":"cell_overrides[10]","code":"out_of_range","message":"team-bios: cell_overrides key 10 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.bar[11]	validate=VE {"pattern":"team-bios","path":"cell_overrides[11]","code":"out_of_range","message":"team-bios: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.bar[12]	validate=VE {"pattern":"team-bios","path":"cell_overrides[12]","code":"out_of_range","message":"team-bios: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.bar[13]	validate=VE {"pattern":"team-bios","path":"cell_overrides[13]","code":"out_of_range","message":"team-bios: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.text[0]	validate=ok expand=grid e28ca7e3bbcdb93b warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 12625e12265c3d2f warnings=[]
+cell-expand.text[2]	validate=ok expand=grid f8bbba72278c656a warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 921eda2bdef5fedb warnings=[]
+cell-expand.text[4]	validate=VE {"pattern":"team-bios","path":"cell_overrides[4]","code":"out_of_range","message":"team-bios: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
+cell-expand.text[5]	validate=VE {"pattern":"team-bios","path":"cell_overrides[5]","code":"out_of_range","message":"team-bios: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
+cell-expand.text[6]	validate=VE {"pattern":"team-bios","path":"cell_overrides[6]","code":"out_of_range","message":"team-bios: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
+cell-expand.text[7]	validate=VE {"pattern":"team-bios","path":"cell_overrides[7]","code":"out_of_range","message":"team-bios: cell_overrides key 7 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
+cell-expand.text[8]	validate=VE {"pattern":"team-bios","path":"cell_overrides[8]","code":"out_of_range","message":"team-bios: cell_overrides key 8 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
+cell-expand.text[9]	validate=VE {"pattern":"team-bios","path":"cell_overrides[9]","code":"out_of_range","message":"team-bios: cell_overrides key 9 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.text[10]	validate=VE {"pattern":"team-bios","path":"cell_overrides[10]","code":"out_of_range","message":"team-bios: cell_overrides key 10 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.text[11]	validate=VE {"pattern":"team-bios","path":"cell_overrides[11]","code":"out_of_range","message":"team-bios: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.text[12]	validate=VE {"pattern":"team-bios","path":"cell_overrides[12]","code":"out_of_range","message":"team-bios: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.text[13]	validate=VE {"pattern":"team-bios","path":"cell_overrides[13]","code":"out_of_range","message":"team-bios: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.accent of type string
+overrides-expand.bio_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides-expand.bio_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides-expand.bio_size/num-one	validate=ok expand=grid 1f39e2b484969c94 warnings=[]
+overrides-expand.bio_size/num-two	validate=ok expand=grid 61ca1f2802783d2a warnings=[]
+overrides-expand.bio_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides-expand.name_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.name_size of type float64
+overrides-expand.name_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.name_size of type float64
+overrides-expand.name_size/num-one	validate=ok expand=grid bbb840bbdc01f70a warnings=[]
+overrides-expand.name_size/num-two	validate=ok expand=grid 2caae3cd2f5534e9 warnings=[]
+overrides-expand.name_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.name_size of type float64
+overrides-expand.photo_label_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides-expand.photo_label_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides-expand.photo_label_size/num-one	validate=ok expand=grid 73447373e228c69b warnings=[]
+overrides-expand.photo_label_size/num-two	validate=ok expand=grid 684e23403deec14d warnings=[]
+overrides-expand.photo_label_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides-expand.role_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.role_size of type float64
+overrides-expand.role_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.role_size of type float64
+overrides-expand.role_size/num-one	validate=ok expand=grid f01851a1c3d6e3b8 warnings=[]
+overrides-expand.role_size/num-two	validate=ok expand=grid 5bab91bf5d6d7e54 warnings=[]
+overrides-expand.role_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.role_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.semantic_accent of type string

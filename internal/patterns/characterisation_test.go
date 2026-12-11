@@ -376,6 +376,47 @@ func charPatternLines(p Pattern, ctx ExpandContext) []charLine {
 			}
 		}
 	}
+
+	// Expansion coverage added for the cell-override applier refactor
+	// (go-slide-creator-bfnvs): valid cell_overrides on the first cells and
+	// every main override key set to plain values, each run through Expand.
+	if p.NewCellOverride() != nil {
+		for _, cj := range []struct {
+			n string
+			j map[string]any
+		}{
+			{"all", map[string]any{"accent_bar": true, "emphasis": "bold-italic", "align": "r", "vertical_align": "b", "font_size": 11, "color": "accent2"}},
+			{"bar", map[string]any{"accent_bar": true}},
+			{"text", map[string]any{"emphasis": "italic", "align": "c", "font_size": 9}},
+		} {
+			co, derr := e.decode(cj.j, p.NewCellOverride)
+			if derr != "" {
+				add("cell-expand."+cj.n, derr)
+				continue
+			}
+			for idx := 0; idx < 14; idx++ {
+				add(fmt.Sprintf("cell-expand.%s[%d]", cj.n, idx), e.both(base, nil, map[int]any{idx: co}))
+			}
+		}
+	}
+	if ovr := sch.Properties["overrides"]; p.NewOverrides() != nil {
+		keys := make([]string, 0, len(ovr.Properties))
+		for k := range ovr.Properties {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			for _, m := range []charMutation{{name: "true", val: true}, {name: "false", val: false}, {name: "num-one", val: 1}, {name: "num-two", val: 2}, {name: "array-3", val: []any{"a", "b", "c"}}} {
+				o, derr := e.decode(map[string]any{k: m.val}, p.NewOverrides)
+				key := "overrides-expand." + k + "/" + m.name
+				if derr != "" {
+					add(key, derr)
+					continue
+				}
+				add(key, e.both(base, o, nil))
+			}
+		}
+	}
 	return lines
 }
 

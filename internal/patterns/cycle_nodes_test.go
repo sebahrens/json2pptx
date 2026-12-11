@@ -107,8 +107,8 @@ func cycleNodesTextCells(t *testing.T, grid *jsonschema.ShapeGridInput) []cycleN
 				continue
 			}
 			var obj struct {
-				Align      string         `json:"align"`
-				Paragraphs []ringNodePara `json:"paragraphs"`
+				Align      string     `json:"align"`
+				Paragraphs []textPara `json:"paragraphs"`
 			}
 			if err := json.Unmarshal(c.Shape.Text, &obj); err != nil {
 				t.Fatal(err)
@@ -122,7 +122,7 @@ func cycleNodesTextCells(t *testing.T, grid *jsonschema.ShapeGridInput) []cycleN
 type cycleNodesTextCellInfo struct {
 	cell  *jsonschema.GridCellInput
 	align string
-	paras []ringNodePara
+	paras []textPara
 }
 
 // cycleNodesResolveAt resolves an expanded grid, layers included, in a
@@ -802,7 +802,7 @@ func TestCycleNodes_MeasuredInk(t *testing.T) {
 		ring = cycleNodesRing(t, cycleNodesExpand(t, ctx, v, &CycleNodesOverrides{TextOverrides: TextOverrides{Accent: accent}}))
 		for _, l := range cycleNodesLayersNamed(ring, "node-") {
 			var text struct {
-				Paragraphs []ringNodePara `json:"paragraphs"`
+				Paragraphs []textPara `json:"paragraphs"`
 			}
 			if err := json.Unmarshal(l.Shape.Text, &text); err != nil || len(text.Paragraphs) != 1 {
 				t.Fatalf("%s %s text %s: %v", accent, l.Name, l.Shape.Text, err)

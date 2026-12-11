@@ -58,7 +58,7 @@ func (p *processFlowCompact) ExemplarValues() any {
 // Reuse types from process-flow.
 func (p *processFlowCompact) NewValues() any       { return &ProcessFlowValues{} }
 func (p *processFlowCompact) NewOverrides() any    { return &ProcessFlowOverrides{} }
-func (p *processFlowCompact) NewCellOverride() any { return &ProcessFlowCellOverride{} }
+func (p *processFlowCompact) NewCellOverride() any { return &CellOverride{} }
 
 func processFlowCompactLabelBudget(steps int, pointed bool) (wordLike, unbroken int) {
 	// Measured against the written size on every shipped template, every

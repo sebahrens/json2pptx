@@ -138,15 +138,8 @@ type processGrid2RowLaneText struct {
 }
 
 func (t processGrid2RowLaneText) json() json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
 	obj := map[string]any{
-		"paragraphs":     []paragraph{{Content: pptx.ConvertMarkdownEmphasis(t.content), Size: t.size, Bold: true, Color: t.color, Align: "ctr"}},
+		"paragraphs":     []textPara{{Content: pptx.ConvertMarkdownEmphasis(t.content), Size: t.size, Bold: true, Color: t.color, Align: "ctr"}},
 		"align":          "ctr",
 		"vertical_align": "ctr",
 		"inset_left":     processGrid2RowLaneInsetPt,
@@ -422,7 +415,7 @@ func (p *processGrid2Row) expandLanes(ctx ExpandContext, vals *ProcessGrid2RowVa
 				Adjustments: map[string]int64{"adj": fit.adj(fit.labelWPt, rowPt)},
 			},
 		}
-		applyProcessGrid2RowOverride(cells[0], cellOverrides, cellIdx, baseAccent)
+		applyCellOverride(cells[0], cellOverrides, cellIdx, baseAccent, "left", 4)
 		cellIdx++
 		for i, phase := range phases {
 			cells[1+i] = &jsonschema.GridCellInput{
@@ -436,7 +429,7 @@ func (p *processGrid2Row) expandLanes(ctx ExpandContext, vals *ProcessGrid2RowVa
 					Adjustments: map[string]int64{"adj": fit.adj(fit.phaseWPt+fit.notchPt, rowPt)},
 				},
 			}
-			applyProcessGrid2RowOverride(cells[1+i], cellOverrides, cellIdx, baseAccent)
+			applyCellOverride(cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
 			cellIdx++
 		}
 		return jsonschema.GridRowInput{MinHeight: rowPt, MaxHeight: rowPt, Cells: cells}
@@ -462,7 +455,7 @@ func (p *processGrid2Row) expandLanes(ctx ExpandContext, vals *ProcessGrid2RowVa
 				Fill:     noFill,
 				Text:     text(item),
 			}}
-			applyProcessGrid2RowOverride(cell, cellOverrides, cellIdx, baseAccent)
+			applyCellOverride(cell, cellOverrides, cellIdx, baseAccent, "left", 4)
 			cellIdx++
 			cells = append(cells, cell)
 		}

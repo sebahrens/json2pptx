@@ -289,16 +289,7 @@ func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineSto
 			}
 		}
 
-		// Apply cell overrides
-		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*TimelineHorizontalCellOverride)
-			if coOk {
-				applyCellTextOverride(barCell, cellOvr)
-			}
-			if coOk && cellOvr.AccentBar {
-				barCell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
-			}
-		}
+		applyCellOverride(barCell, cellOverrides, i, accent, "left", 4)
 
 		lay.stopRow[i] = len(lay.rows)
 		lay.rows = append(lay.rows, jsonschema.GridRowInput{Cells: cells, MaxHeight: barMaxPt})

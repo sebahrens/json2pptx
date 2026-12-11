@@ -221,7 +221,7 @@ func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int
 	if overrides != nil {
 		ovr, ok := overrides.(*ContactDirectoryOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("contact-directory: overrides must be *ContactDirectoryOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[ContactDirectoryOverrides]("contact-directory", "overrides", overrides))
 		} else {
 			checkNonZeroRange(&errs, name, "overrides.columns", ovr.Columns, cdMinColumns, cdMaxColumns)
 		}
@@ -614,8 +614,8 @@ func cdFont(ctx ExpandContext) string {
 // PostExpandWarnings reports names that wrap past two lines and directories
 // that do not fit the content area even at the smallest type and headshot.
 func (c *contactDirectory) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ContactDirectoryValues)
-	if !ok || v == nil || len(v.Groups) == 0 {
+	v := asPtr[ContactDirectoryValues](values)
+	if v == nil || len(v.Groups) == 0 {
 		return nil
 	}
 	ovr := asPtr[ContactDirectoryOverrides](overrides)
@@ -682,8 +682,8 @@ func (c *contactDirectory) Expand(ctx ExpandContext, values, overrides any, cell
 
 	var rows []jsonschema.GridRowInput
 	for g, grp := range v.Groups {
-		headJSON, _ := json.Marshal(chartInsightsText{
-			Paragraphs:    []chartInsightsParagraph{{Content: grp.Name, Size: lay.headSize, Bold: true, Color: headInk, Align: "l"}},
+		headJSON, _ := json.Marshal(textBox{
+			Paragraphs:    []textPara{{Content: grp.Name, Size: lay.headSize, Bold: true, Color: headInk, Align: "l"}},
 			Align:         "l",
 			VerticalAlign: "b",
 		})
@@ -770,11 +770,11 @@ func cdTextCell(p ContactDirectoryPerson, lay cdLayout, nameInk, titleInk string
 }
 
 func cdTextCellAligned(p ContactDirectoryPerson, lay cdLayout, nameInk, titleInk, align, vAlign string) *jsonschema.GridCellInput {
-	paras := []chartInsightsParagraph{{Content: p.Name, Size: lay.nameSize, Bold: true, Color: nameInk, Align: align}}
+	paras := []textPara{{Content: p.Name, Size: lay.nameSize, Bold: true, Color: nameInk, Align: align}}
 	if t := strings.TrimSpace(p.Title); t != "" {
-		paras = append(paras, chartInsightsParagraph{Content: t, Size: lay.titleSize, Color: titleInk, Align: align})
+		paras = append(paras, textPara{Content: t, Size: lay.titleSize, Color: titleInk, Align: align})
 	}
-	textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: align, VerticalAlign: vAlign})
+	textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: align, VerticalAlign: vAlign})
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     noFill,

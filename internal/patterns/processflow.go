@@ -133,16 +133,13 @@ const (
 
 var processFlowStyles = []string{processFlowStyleChevrons, processFlowStyleTinted, processFlowStyleSolid}
 
-// ProcessFlowCellOverride is the shared per-cell override.
-type ProcessFlowCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (p *processFlow) NewValues() any       { return &ProcessFlowValues{} }
 func (p *processFlow) NewOverrides() any    { return &ProcessFlowOverrides{} }
-func (p *processFlow) NewCellOverride() any { return &ProcessFlowCellOverride{} }
+func (p *processFlow) NewCellOverride() any { return &CellOverride{} }
 
 // ProcessFlowLabelBudget returns the readable label length of a process-flow
 // step for a step count: the length PostExpandWarnings reports past. A finding
@@ -709,60 +706,4 @@ func allStepsPointed(steps []ProcessFlowStep) bool {
 		}
 	}
 	return len(steps) > 0
-}
-
-// buildProcessFlowPointedText is a pointed step's label. Chevron and
-// rightArrow presets already reserve their point/notch width in their text
-// rectangle, so the label keeps only the uniform shape text margin inside it;
-// adding the notch again as bodyPr insets leaves almost no room for text in
-// narrow steps. An arrow's text rectangle is also only as tall as its shaft:
-// buildProcessFlowCells tightens its vertical margin.
-func buildProcessFlowPointedText(content string, size float64, ink string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
-			{Content: content, Size: size, Bold: true, Color: ink, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-func buildProcessFlowTextContent(content string, size float64, ink string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
-			{Content: content, Size: size, Bold: true, Color: ink, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
 }

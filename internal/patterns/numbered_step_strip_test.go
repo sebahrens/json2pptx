@@ -102,7 +102,7 @@ func TestNumberedStepStrip_Validate_BodyTooLong(t *testing.T) {
 func TestNumberedStepStrip_Validate_CellOverrideOutOfRange(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("stacked-box", 4)
-	overrides := map[int]any{99: &NumberedStepStripCellOverride{AccentBar: true}}
+	overrides := map[int]any{99: &CellOverride{AccentBar: true}}
 	if err := p.Validate(v, nil, overrides); err == nil {
 		t.Fatal("expected validation error for out-of-range cell override key")
 	}
@@ -294,7 +294,7 @@ func TestNumberedStepStripRecommendedRow(t *testing.T) {
 	if string(selected.Fill) == `"none"` {
 		t.Fatalf("selected row has no accent fill: %s", selected.Fill)
 	}
-	var selectedText numberedStepTextObj
+	var selectedText textBox
 	if err := json.Unmarshal(selected.Text, &selectedText); err != nil {
 		t.Fatal(err)
 	}
@@ -503,7 +503,7 @@ func TestNumberedStepStrip_Expand_DefaultStyleIsStackedBox(t *testing.T) {
 func TestNumberedStepStrip_Expand_CellOverrideAccentBar(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("stacked-box", 4)
-	cellOverrides := map[int]any{2: &NumberedStepStripCellOverride{AccentBar: true}}
+	cellOverrides := map[int]any{2: &CellOverride{AccentBar: true}}
 	grid, err := p.Expand(ExpandContext{}, v, nil, cellOverrides)
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
@@ -815,7 +815,7 @@ func TestNumberedStepStrip_Icons(t *testing.T) {
 		v := validNumberedStepStripValues(style, 3)
 		v.Steps[0].Icon = &IconRef{Name: "flag"}
 		v.Steps[2].Icon = &IconRef{Name: "target"}
-		cellOverrides := map[int]any{1: &NumberedStepStripCellOverride{AccentBar: true}}
+		cellOverrides := map[int]any{1: &CellOverride{AccentBar: true}}
 		grid, err := p.Expand(ExpandContext{}, v, nil, cellOverrides)
 		if err != nil {
 			t.Fatalf("style=%s Expand: %v", style, err)
@@ -856,7 +856,7 @@ func TestNumberedStepStrip_DetailColumnForOneLineBodies(t *testing.T) {
 			if len(row.Cells) != 3 {
 				t.Fatalf("%s row %d: %d cells, want number + label + detail", style, i, len(row.Cells))
 			}
-			var label, detail numberedStepTextObj
+			var label, detail textBox
 			if err := json.Unmarshal(row.Cells[1].Shape.Text, &label); err != nil {
 				t.Fatal(err)
 			}

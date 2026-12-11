@@ -773,8 +773,8 @@ func cycleNodesPlain(s string) string {
 // (NODE_LABEL_TOO_LONG, whose fix moves the labels outside) and a centre label
 // that does not fit the ring (BODY_TOO_LONG).
 func (c *cycleNodes) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*CycleNodesValues)
-	if !ok || v == nil || len(v.Steps) < ringMinItems || len(v.Steps) > ringMaxItems {
+	v := asPtr[CycleNodesValues](values)
+	if v == nil || len(v.Steps) < ringMinItems || len(v.Steps) > ringMaxItems {
 		return nil
 	}
 	lay, err := cycleNodesMeasure(ctx, v, overridesOrZero[CycleNodesOverrides](overrides))
@@ -871,7 +871,7 @@ func (c *cycleNodes) Expand(ctx ExpandContext, values, overrides any, _ map[int]
 		p := paints[i]
 		if inside {
 			return ringNodePaint{Fill: p.fill, Text: ringNodeTextJSON("ctr", "ctr", cycleNodesNodeInsetPt,
-				ringNodePara{Content: pptx.ConvertMarkdownEmphasis(v.Steps[i].Label), Size: lay.nodePt, Bold: true, Color: p.labelInk})}
+				textPara{Content: pptx.ConvertMarkdownEmphasis(v.Steps[i].Label), Size: lay.nodePt, Bold: true, Color: p.labelInk})}
 		}
 		if icon := v.Steps[i].Icon; icon != nil && !icon.IsEmpty() {
 			// The icon takes the numeral's place and its ink (measured on the
@@ -884,7 +884,7 @@ func (c *cycleNodes) Expand(ctx ExpandContext, values, overrides any, _ map[int]
 			return ringNodePaint{Fill: p.fill, Icon: in}
 		}
 		return ringNodePaint{Fill: p.fill, Text: ringNodeTextJSON("ctr", "ctr", -1,
-			ringNodePara{Content: strconv.Itoa(i + 1), Size: lay.numeralPt, Bold: true, Color: p.ink})}
+			textPara{Content: strconv.Itoa(i + 1), Size: lay.numeralPt, Bold: true, Color: p.ink})}
 	})...)
 	if inside {
 		badge := structuralDarkTone(ctx)
@@ -894,13 +894,13 @@ func (c *cycleNodes) Expand(ctx ExpandContext, values, overrides any, _ map[int]
 				Name:  fmt.Sprintf("badge-%d", n.Index+1),
 				Frame: ringLayerFrame(ringInnerBadgeFrame(lay.spec, n, lay.dia, lay.badgeDia)),
 				Shape: &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: badge.fillJSON(), Line: noLine,
-					Text: ringNodeTextJSON("ctr", "ctr", 0, ringNodePara{Content: strconv.Itoa(n.Index + 1), Size: cycleNodesFloorPt, Bold: true, Color: badgeInk})},
+					Text: ringNodeTextJSON("ctr", "ctr", 0, textPara{Content: strconv.Itoa(n.Index + 1), Size: cycleNodesFloorPt, Bold: true, Color: badgeInk})},
 			})
 		}
 	}
 	if v.Center != nil && strings.TrimSpace(v.Center.Label) != "" {
 		ring.Layers = append(ring.Layers, ringCentreLabelLayer(lay.centreFr, ringNodeTextJSON("ctr", "ctr", cycleNodesCentreInsetPt,
-			ringNodePara{Content: pptx.ConvertMarkdownEmphasis(v.Center.Label), Size: lay.centrePt, Bold: true, Color: "dk1"})))
+			textPara{Content: pptx.ConvertMarkdownEmphasis(v.Center.Label), Size: lay.centrePt, Bold: true, Color: "dk1"})))
 	}
 
 	// Outside labels follow the ring into its bounding square, so the ring
@@ -922,7 +922,7 @@ func (c *cycleNodes) Expand(ctx ExpandContext, values, overrides any, _ map[int]
 		// icon node, or a legend row away from its node).
 		if lay.cueW > 0 && (lay.mode == cycleNodesLabelsLegend || cycleNodesStepHasIcon(v.Steps[i])) {
 			places = append(places, ringPlacement{X0: r.cueX0, X1: r.cueX1, Y0: r.y0, Y1: r.y1, Cell: cycleNodesTextCell(ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt,
-				ringNodePara{Content: strconv.Itoa(i + 1), Size: lay.labelSize, Bold: true, Color: paints[i].cueInk}))})
+				textPara{Content: strconv.Itoa(i + 1), Size: lay.labelSize, Bold: true, Color: paints[i].cueInk}))})
 		}
 		places = append(places,
 			ringPlacement{X0: r.textX0, X1: r.textX1, Y0: r.y0, Y1: r.y1, Cell: cycleNodesTextCell(cycleNodesLabelText(v.Steps[i], align, lay.labelSize, lay.bodySize))},
@@ -984,10 +984,10 @@ func cycleNodesPaints(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOve
 // cycleNodesLabelText is a step's label (bold) over its optional description,
 // in an unfilled frame with a hairline margin.
 func cycleNodesLabelText(s CycleNodesStep, align string, labelSize, bodySize float64) json.RawMessage {
-	paras := []ringNodePara{{Content: pptx.ConvertMarkdownEmphasis(s.Label), Size: labelSize, Bold: true, Color: "dk1"}}
+	paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(s.Label), Size: labelSize, Bold: true, Color: "dk1"}}
 	if d := strings.TrimSpace(s.Description); d != "" {
 		paras[0].SpaceAfter = cycleNodesLabelSpacePt
-		paras = append(paras, ringNodePara{Content: pptx.ConvertMarkdownEmphasis(d), Size: bodySize, Color: "dk1"})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(d), Size: bodySize, Color: "dk1"})
 	}
 	return ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt, paras...)
 }

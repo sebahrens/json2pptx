@@ -26,13 +26,13 @@ func drawConsultingHeatmap(c *consultingCanvas, v map[string]any) error {
 		}
 	}
 	for j, label := range cols {
-		if err := c.text(labelW+float64(j)*cellW, 0, cellW, headerH, []visualParagraph{visualP(label, 12, true)}); err != nil {
+		if err := c.text(labelW+float64(j)*cellW, 0, cellW, headerH, []textPara{visualP(label, 12, true)}); err != nil {
 			return err
 		}
 	}
 	for i, label := range rows {
 		y := headerH + float64(i)*cellH
-		if err := c.text(0, y, labelW, cellH, []visualParagraph{visualP(label, 12, true)}); err != nil {
+		if err := c.text(0, y, labelW, cellH, []textPara{visualP(label, 12, true)}); err != nil {
 			return err
 		}
 		nums, _ := values[i].([]any)
@@ -57,7 +57,7 @@ func drawConsultingHeatmap(c *consultingCanvas, v map[string]any) error {
 			if shade > .9 {
 				value.Color = "#FFFFFF"
 			}
-			if err := c.text(x, y, cellW-1, cellH-1, []visualParagraph{value}); err != nil {
+			if err := c.text(x, y, cellW-1, cellH-1, []textPara{value}); err != nil {
 				return err
 			}
 		}

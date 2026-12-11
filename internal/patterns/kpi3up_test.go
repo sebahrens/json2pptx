@@ -248,7 +248,7 @@ func TestKpi3up(t *testing.T) {
 				{Big: "12d", Small: "Sales cycle"},
 			},
 			cellOvr: map[int]any{
-				1: &Kpi3upCellOverride{FontSize: 48},
+				1: &CellOverride{FontSize: 48},
 			},
 			wantNoErr: true,
 		},
@@ -260,7 +260,7 @@ func TestKpi3up(t *testing.T) {
 				{Big: "12d", Small: "Sales cycle"},
 			},
 			cellOvr: map[int]any{
-				1: &Kpi3upCellOverride{AccentBar: true},
+				1: &CellOverride{AccentBar: true},
 			},
 			wantNoErr: true,
 		},
@@ -272,7 +272,7 @@ func TestKpi3up(t *testing.T) {
 				{Big: "12d", Small: "Sales cycle"},
 			},
 			cellOvr: map[int]any{
-				1: &Kpi3upCellOverride{AccentBar: true, Emphasis: "bold"},
+				1: &CellOverride{AccentBar: true, Emphasis: "bold"},
 			},
 			wantNoErr: true,
 		},
@@ -284,7 +284,7 @@ func TestKpi3up(t *testing.T) {
 				{Big: "12d", Small: "Sales cycle"},
 			},
 			cellOvr: map[int]any{
-				5: &Kpi3upCellOverride{AccentBar: true},
+				5: &CellOverride{AccentBar: true},
 			},
 			wantErr: "cell_overrides key 5 out of range [0,2]",
 		},
@@ -392,7 +392,7 @@ func TestKpi3up(t *testing.T) {
 			{Big: "12d", Small: "Sales cycle"},
 		}
 		cellOvr := map[int]any{
-			1: &Kpi3upCellOverride{AccentBar: true},
+			1: &CellOverride{AccentBar: true},
 		}
 		grid, err := p.Expand(ExpandContext{}, &vals, nil, cellOvr)
 		if err != nil {
@@ -420,7 +420,7 @@ func TestKpi3up(t *testing.T) {
 			{Big: "12d", Small: "Sales cycle"},
 		}
 		cellOvr := map[int]any{
-			1: &Kpi3upCellOverride{AccentBar: true, Emphasis: "bold"},
+			1: &CellOverride{AccentBar: true, Emphasis: "bold"},
 		}
 		grid, err := p.Expand(ExpandContext{}, &vals, nil, cellOvr)
 		if err != nil {

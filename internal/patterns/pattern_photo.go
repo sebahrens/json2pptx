@@ -117,8 +117,8 @@ func headshotCell(photo *jsonschema.GridImageInput, alt, label string, disc fill
 		cell.Image.Geometry = "ellipse"
 		return cell
 	}
-	textJSON, _ := json.Marshal(chartInsightsText{
-		Paragraphs:    []chartInsightsParagraph{{Content: label, Size: labelSize, Bold: true, Color: ink, Align: "ctr"}},
+	textJSON, _ := json.Marshal(textBox{
+		Paragraphs:    []textPara{{Content: label, Size: labelSize, Bold: true, Color: ink, Align: "ctr"}},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
 	})

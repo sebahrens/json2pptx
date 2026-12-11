@@ -82,22 +82,12 @@ func ringLayerFrame(f ringFrame) jsonschema.LayerFrameInput {
 	return jsonschema.LayerFrameInput{X: x, Y: y, W: math.Min(f.W, 1-x), H: math.Min(f.H, 1-y)}
 }
 
-// ringNodePara is one paragraph of a ring shape's text.
-type ringNodePara struct {
-	Content    string  `json:"content"`
-	Size       float64 `json:"size"`
-	Bold       bool    `json:"bold,omitempty"`
-	Color      string  `json:"color,omitempty"`
-	Align      string  `json:"align,omitempty"`
-	SpaceAfter float64 `json:"space_after,omitempty"`
-}
-
 // ringNodeTextJSON is a text payload with one alignment for every paragraph.
 // insetPt < 0 keeps the writer's uniform shape margin (clamped by the writer
 // in a small circle to what still holds one line); 0 and above sets all four
 // insets explicitly, for unfilled label frames and for circles whose text was
 // measured against the inscribed square.
-func ringNodeTextJSON(align, vAlign string, insetPt float64, paras ...ringNodePara) json.RawMessage {
+func ringNodeTextJSON(align, vAlign string, insetPt float64, paras ...textPara) json.RawMessage {
 	for i := range paras {
 		paras[i].Align = align
 	}
@@ -218,7 +208,7 @@ func ringFitCircleLabel(ctx ExpandContext, label string, sizes []float64, diaPt,
 		}
 		// The writer's own measure, with a 1pt margin so the probe starts at
 		// one line rather than at the uniform shape margin.
-		text := ringNodeTextJSON("ctr", "ctr", 1, ringNodePara{Content: label, Size: s, Bold: true})
+		text := ringNodeTextJSON("ctr", "ctr", 1, textPara{Content: label, Size: s, Bold: true})
 		if writtenFitHeightPt(ctx.themeFonts(), text, inner+2, 0) > inner+2 {
 			continue
 		}

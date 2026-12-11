@@ -307,12 +307,7 @@ func (a *archStack) expandComponents(ctx ExpandContext, vals *ArchStackValues, o
 			Adjustments: map[string]int64{"adj": pointAdj(pentagonTabPointPt, lay.labelW, tierH-2*archStackSubGridInsetPt)},
 			Text:        archStackTabText(pptx.ConvertMarkdownEmphasis(tier.Label), lay.headerSize, tabInk),
 		}})
-		if co, ok := cellOverrides[i].(*ArchStackCellOverride); ok {
-			applyCellTextOverride(tab, co)
-			if co.AccentBar {
-				tab.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
-			}
-		}
+		applyCellOverride(tab, cellOverrides, i, accent, "left", 4)
 
 		sub := &jsonschema.ShapeGridInput{Columns: json.RawMessage("1"), Gap: ctx.Gap(archStackBlockGapPt)}
 		switch {
@@ -349,7 +344,7 @@ func (a *archStack) expandComponents(ctx ExpandContext, vals *ArchStackValues, o
 			for j, rail := range vals.SideRails {
 				railCell := in(archStackRailCell(ctx, rail, lay.bodySize))
 				railCell.RowSpan = n
-				if co, ok := cellOverrides[n+j].(*ArchStackCellOverride); ok {
+				if co, ok := cellOverrides[n+j].(*CellOverride); ok {
 					applyCellTextOverride(railCell, co)
 				}
 				cells = append(cells, &jsonschema.GridCellInput{RowSpan: n}, railCell)

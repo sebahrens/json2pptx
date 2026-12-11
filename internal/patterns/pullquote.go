@@ -86,8 +86,8 @@ type PullQuoteOverrides struct {
 // ImageAssets exposes values.image so hosts resolve its path / url the way they
 // do for shape_grid image cells (go-slide-creator-hdpq).
 func (pq *pullQuote) ImageAssets(values any) []ImageAssetRef {
-	v, ok := values.(*PullQuoteValues)
-	if !ok || v == nil || v.Image == nil {
+	v := asPtr[PullQuoteValues](values)
+	if v == nil || v.Image == nil {
 		return nil
 	}
 	return []ImageAssetRef{{Field: "image", Image: v.Image}}
@@ -269,7 +269,7 @@ func (pq *pullQuote) Expand(ctx ExpandContext, values, overrides any, cellOverri
 
 	// Both rows hold the written fit of their text as well as the theme-font
 	// estimate, so the writer stores neither shrunk (go-slide-creator-n1muf).
-	attrCell := pullQuoteCell([]pullQuoteParagraph{
+	attrCell := pullQuoteCell([]textPara{
 		{Content: attrLine, Size: attrSize, Color: "dk1", Align: align},
 	}, "t", align)
 	attrRowPt := math.Max(sizedBlockHeightPt(ctx, []sizedPara{{text: attrLine, sizePt: attrSize}}, textW),
@@ -288,7 +288,7 @@ func (pq *pullQuote) Expand(ctx ExpandContext, values, overrides any, cellOverri
 	var quoteCell *jsonschema.GridCellInput
 	var quoteRowPt float64
 	for _, size := range steps {
-		quoteCell = pullQuoteCell([]pullQuoteParagraph{
+		quoteCell = pullQuoteCell([]textPara{
 			{Content: quoteLine, Size: size, Italic: true, Color: "dk1", Align: align},
 		}, "b", align)
 		quoteRowPt = math.Max(sizedBlockHeightPt(ctx, []sizedPara{{text: quoteLine, sizePt: size}}, textW),
@@ -412,8 +412,8 @@ func pullQuoteTextAlign(accentSide string) string {
 // pullQuoteCell wraps paragraphs in a text cell with the given vertical
 // anchor and horizontal alignment; the cell keeps the uniform shape text
 // margin.
-func pullQuoteCell(paras []pullQuoteParagraph, vAlign, align string) *jsonschema.GridCellInput {
-	textJSON, _ := json.Marshal(pullQuoteText{
+func pullQuoteCell(paras []textPara, vAlign, align string) *jsonschema.GridCellInput {
+	textJSON, _ := json.Marshal(textBox{
 		Paragraphs:    paras,
 		Align:         align,
 		VerticalAlign: vAlign,
@@ -424,21 +424,4 @@ func pullQuoteCell(paras []pullQuoteParagraph, vAlign, align string) *jsonschema
 			Text:     textJSON,
 		},
 	}
-}
-
-// pullQuoteParagraph is a text paragraph for JSON marshalling.
-type pullQuoteParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Italic  bool    `json:"italic,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-// pullQuoteText is the text object for JSON marshalling.
-type pullQuoteText struct {
-	Paragraphs    []pullQuoteParagraph `json:"paragraphs"`
-	Align         string               `json:"align"`
-	VerticalAlign string               `json:"vertical_align"`
 }

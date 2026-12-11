@@ -268,8 +268,8 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 	}
 	pad := s.pad()
 	left := TakeawayTextInsetPt
-	text, _ := json.Marshal(takeawayText{
-		Paragraphs: []chartInsightsParagraph{{
+	text, _ := json.Marshal(textBox{
+		Paragraphs: []textPara{{
 			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: true, Italic: s.Italic, Color: ink, Align: "l",
 		}},
 		Align: "l", VerticalAlign: "t",
@@ -339,8 +339,8 @@ func takeawayBandTone(ctx ExpandContext) fillTone {
 func takeawayBandGrid(ctx ExpandContext, s TakeawaySpec, spacerPt, bandPt float64) *jsonschema.ShapeGridInput {
 	fill, ink := TakeawayBandTone(ctx)
 	pad, side := s.pad(), TakeawayTextInsetPt
-	text, _ := json.Marshal(takeawayText{
-		Paragraphs: []chartInsightsParagraph{{
+	text, _ := json.Marshal(textBox{
+		Paragraphs: []textPara{{
 			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: true, Italic: s.Italic, Color: ink, Align: "l",
 		}},
 		Align: "l", VerticalAlign: "ctr",
@@ -365,17 +365,6 @@ func takeawayBandGrid(ctx ExpandContext, s TakeawaySpec, spacerPt, bandPt float6
 		// Any slack the host row carries goes ABOVE the band.
 		VerticalAlign: "bottom",
 	}
-}
-
-// takeawayText is the band's text object with explicit per-side insets.
-type takeawayText struct {
-	Paragraphs    []chartInsightsParagraph `json:"paragraphs"`
-	Align         string                   `json:"align"`
-	VerticalAlign string                   `json:"vertical_align"`
-	InsetLeft     *float64                 `json:"inset_left,omitempty"`
-	InsetRight    *float64                 `json:"inset_right,omitempty"`
-	InsetTop      *float64                 `json:"inset_top,omitempty"`
-	InsetBottom   *float64                 `json:"inset_bottom,omitempty"`
 }
 
 // TakeawayEmphasisSchema is the overrides schema for a pattern's takeaway band.

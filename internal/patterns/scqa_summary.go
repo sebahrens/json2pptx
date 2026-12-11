@@ -118,16 +118,13 @@ type SCQASummaryOverrides struct {
 	BodySize       float64 `json:"body_size,omitempty"`
 }
 
-// SCQASummaryCellOverride is the shared per-cell override.
-type SCQASummaryCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (s *scqaSummary) NewValues() any       { return &SCQASummaryValues{} }
 func (s *scqaSummary) NewOverrides() any    { return &SCQASummaryOverrides{} }
-func (s *scqaSummary) NewCellOverride() any { return &SCQASummaryCellOverride{} }
+func (s *scqaSummary) NewCellOverride() any { return &CellOverride{} }
 
 // scqaItemBudgets returns the longest single bullet (beside short ones) and the
 // average bullet a row holds, by bullet count, measured against the written
@@ -332,7 +329,7 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 				Text:     buildSCQALabelText(spec.label, headerSize, ink),
 			},
 		}
-		applySCQACellOverride(labelCell, cellOverrides, cellIdx, accent)
+		applyCellOverride(labelCell, cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 
 		contentCell := &jsonschema.GridCellInput{
@@ -343,7 +340,7 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 				Text:     buildSCQAContentText(spec.body, bodySize),
 			},
 		}
-		applySCQACellOverride(contentCell, cellOverrides, cellIdx, accent)
+		applyCellOverride(contentCell, cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 
 		rows[i] = jsonschema.GridRowInput{
@@ -458,25 +455,10 @@ func scqaRowNeeds(ctx ExpandContext, specs []struct {
 // Text builders
 // ---------------------------------------------------------------------------
 
-type scqaParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-	Bullet  bool    `json:"bullet,omitempty"`
-}
-
-type scqaTextObj struct {
-	Paragraphs    []scqaParagraph `json:"paragraphs"`
-	Align         string          `json:"align"`
-	VerticalAlign string          `json:"vertical_align"`
-}
-
 // buildSCQALabelText builds the centred row label in the given ink.
 func buildSCQALabelText(label string, size float64, ink string) json.RawMessage {
-	textObj := scqaTextObj{
-		Paragraphs: []scqaParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -492,10 +474,10 @@ func buildSCQALabelText(label string, size float64, ink string) json.RawMessage 
 // renders as one paragraph (no bullet); multi-item lists render as real
 // bulleted paragraphs with a hanging indent.
 func buildSCQAContentText(items []string, size float64) json.RawMessage {
-	paras := make([]scqaParagraph, 0, len(items))
+	paras := make([]textPara, 0, len(items))
 	singleItem := len(items) == 1
 	for _, item := range items {
-		paras = append(paras, scqaParagraph{
+		paras = append(paras, textPara{
 			Bullet:  !singleItem,
 			Content: pptx.ConvertMarkdownEmphasis(item),
 			Size:    size,
@@ -503,33 +485,9 @@ func buildSCQAContentText(items []string, size float64) json.RawMessage {
 			Align:   "l",
 		})
 	}
-	textObj := scqaTextObj{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-func applySCQACellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	if cell == nil {
-		return
-	}
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*SCQASummaryCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
+	}.json()
 }

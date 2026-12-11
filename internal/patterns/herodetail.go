@@ -103,9 +103,6 @@ type HeroDetailOverrides struct {
 	Style          string  `json:"style,omitempty"`       // "minimal" (default) or "cards"
 }
 
-// HeroDetailCellOverride is an alias for the shared CellOverride struct.
-type HeroDetailCellOverride = CellOverride
-
 // validHeroDetailStyles enumerates the allowed style values.
 var validHeroDetailStyles = map[string]bool{
 	"":        true, // default = minimal
@@ -119,7 +116,7 @@ var validHeroDetailStyles = map[string]bool{
 
 func (hd *heroDetail) NewValues() any       { return &HeroDetailValues{} }
 func (hd *heroDetail) NewOverrides() any    { return &HeroDetailOverrides{} }
-func (hd *heroDetail) NewCellOverride() any { return &HeroDetailCellOverride{} }
+func (hd *heroDetail) NewCellOverride() any { return &CellOverride{} }
 
 // Measured against the written size (no run stored below its role floor) on
 // every shipped template with every shape keeping the uniform 0.5 cm text
@@ -428,7 +425,7 @@ func (hd *heroDetail) measure(ctx ExpandContext, v *HeroDetailValues, ovr *HeroD
 	heroCell := hd.buildHeroCell(v.Hero, accent, heroSize, labelSize)
 	heroCell.ColSpan = len(v.Details)
 	// Cell 0 is the hero; Validate accepts it, so honour it like the details.
-	applyHeroDetailCellOverride(heroCell, cellOverrides, 0, accent)
+	applyCellOverride(heroCell, cellOverrides, 0, accent, "top", 3)
 
 	font := ctx.Theme.BodyFont
 	contentW, contentH := contentAreaPt(ctx)
@@ -450,13 +447,13 @@ func (hd *heroDetail) measure(ctx ExpandContext, v *HeroDetailValues, ovr *HeroD
 			detailCells[i] = hd.buildCardDetailCell(ctx, d, accent, headerSize, detailSize)
 		}
 		if v.DetailTitleColor != "" {
-			var text heroDetailText
+			var text textBox
 			_ = json.Unmarshal(detailCells[i].Shape.Text, &text)
 			text.Paragraphs[0].Color = v.DetailTitleColor
 			detailCells[i].Shape.Text, _ = json.Marshal(text)
 		}
 		// Apply cell overrides (detail cells are 1-indexed since cell 0 is the hero)
-		applyHeroDetailCellOverride(detailCells[i], cellOverrides, i+1, accent)
+		applyCellOverride(detailCells[i], cellOverrides, i+1, accent, "top", 3)
 	}
 
 	cardW := equalColumnWidthPt(contentW, len(v.Details), ctx.Gap(heroDetailGapPt))
@@ -532,17 +529,17 @@ func heroDetailShrinks(ctx ExpandContext, plan heroDetailPlan) bool {
 
 // buildHeroCell produces the hero stat cell for the top row.
 func (hd *heroDetail) buildHeroCell(hero HeroDetailHero, accent string, heroSize, labelSize float64) *jsonschema.GridCellInput {
-	paras := []heroDetailParagraph{
+	paras := []textPara{
 		{Content: hero.Value, Size: heroSize, Bold: true, Color: accent, Align: "ctr"},
 		{Content: hero.Label, Size: labelSize, Color: "dk1", Align: "ctr"},
 	}
 	if hero.Context != "" {
-		paras = append(paras, heroDetailParagraph{
+		paras = append(paras, textPara{
 			Content: hero.Context, Size: labelSize - 2, Color: "dk1", Align: "ctr",
 		})
 	}
 
-	textObj := heroDetailText{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "ctr",
@@ -559,16 +556,16 @@ func (hd *heroDetail) buildHeroCell(hero HeroDetailHero, accent string, heroSize
 
 // buildCardDetailCell produces an accent-filled detail card (default style).
 func (hd *heroDetail) buildCardDetailCell(ctx ExpandContext, d HeroDetailItem, accent string, headerSize, detailSize float64) *jsonschema.GridCellInput {
-	paras := []heroDetailParagraph{
+	paras := []textPara{
 		{Content: d.Title, Size: headerSize, Bold: true, Color: "lt1", Align: "l"},
 	}
 	if d.Body != "" {
-		paras = append(paras, heroDetailParagraph{
+		paras = append(paras, textPara{
 			Content: pptx.ConvertMarkdownEmphasis(d.Body), Size: detailSize, Color: "lt1", Align: "l",
 		})
 	}
 
-	textObj := heroDetailText{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
@@ -595,16 +592,16 @@ func (hd *heroDetail) buildCardDetailCell(ctx ExpandContext, d HeroDetailItem, a
 
 // buildMinimalDetailCell produces a light-background detail card with accent header text.
 func (hd *heroDetail) buildMinimalDetailCell(ctx ExpandContext, d HeroDetailItem, accent string, headerSize, detailSize float64) *jsonschema.GridCellInput {
-	paras := []heroDetailParagraph{
+	paras := []textPara{
 		{Content: d.Title, Size: headerSize, Bold: true, Color: accent, Align: "l"},
 	}
 	if d.Body != "" {
-		paras = append(paras, heroDetailParagraph{
+		paras = append(paras, textPara{
 			Content: pptx.ConvertMarkdownEmphasis(d.Body), Size: detailSize, Color: "dk1", Align: "l",
 		})
 	}
 
-	textObj := heroDetailText{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
@@ -633,39 +630,6 @@ func (hd *heroDetail) buildMinimalDetailCell(ctx ExpandContext, d HeroDetailItem
 	}
 
 	return gc
-}
-
-// heroDetailParagraph is a text paragraph for JSON marshalling.
-type heroDetailParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-// heroDetailText is the text object for JSON marshalling.
-type heroDetailText struct {
-	Paragraphs    []heroDetailParagraph `json:"paragraphs"`
-	Align         string                `json:"align"`
-	VerticalAlign string                `json:"vertical_align"`
-}
-
-// applyHeroDetailCellOverride applies cell_overrides[idx] (0 = hero, i+1 =
-// detail i): the D15 text keys and a top accent bar.
-func applyHeroDetailCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	cellOvr, ok := cellOverrides[idx].(*HeroDetailCellOverride)
-	if !ok || cell == nil {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "top",
-			Color:    accent,
-			Width:    3,
-		}
-	}
 }
 
 func validateHeroDetailTitleColor(color string) error {

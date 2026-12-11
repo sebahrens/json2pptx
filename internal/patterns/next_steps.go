@@ -148,12 +148,9 @@ func (o *NextStepsOverrides) barBand() bool {
 	return o == nil || o.TakeawayEmphasis != TakeawayEmphasisBand
 }
 
-// NextStepsCellOverride is the shared per-cell override, indexed by action.
-type NextStepsCellOverride = CellOverride
-
 func (n *nextSteps) NewValues() any       { return &NextStepsValues{} }
 func (n *nextSteps) NewOverrides() any    { return &NextStepsOverrides{} }
-func (n *nextSteps) NewCellOverride() any { return &NextStepsCellOverride{} }
+func (n *nextSteps) NewCellOverride() any { return &CellOverride{} }
 
 func (n *nextSteps) Schema() *Schema {
 	actionSchema := ObjectSchema(
@@ -206,7 +203,7 @@ func (n *nextSteps) Validate(values, overrides any, cellOverrides map[int]any) e
 	if overrides != nil {
 		ovr, ok := overrides.(*NextStepsOverrides)
 		if !ok {
-			errs = append(errs, fmt.Errorf("next-steps: overrides must be *NextStepsOverrides, got %T", overrides))
+			errs = append(errs, errWrongType[NextStepsOverrides]("next-steps", "overrides", overrides))
 		} else {
 			checkNonZeroRange(&errs, name, "overrides.action_size", ovr.ActionSize, 12, 24)
 			if e := ovr.TakeawayEmphasis; e != TakeawayEmphasisNone && e != TakeawayEmphasisBar && e != TakeawayEmphasisBand {
@@ -453,30 +450,30 @@ func nextStepsMetaColPct(ctx ExpandContext, areaW, basePct, maxPct float64, labe
 // sized on exactly the text it is written with.
 
 func nextStepsHeaderCell(label string, alpha, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("b", padPt, nextStepsParagraph{Content: label, Size: nextStepsHeaderSizePt, Bold: true, Color: "dk1", Alpha: alpha})
+	return nextStepsTextCell("b", padPt, textPara{Content: label, Size: nextStepsHeaderSizePt, Bold: true, Color: "dk1", Alpha: alpha})
 }
 
 func nextStepsNumberCell(i int, size float64, ink string, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, nextStepsParagraph{Content: fmt.Sprintf("%02d", i+1), Size: size, Color: ink, Font: nextStepsNumberFont})
+	return nextStepsTextCell("ctr", padPt, textPara{Content: fmt.Sprintf("%02d", i+1), Size: size, Color: ink, Font: nextStepsNumberFont})
 }
 
 func nextStepsActionCell(action string, size, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, nextStepsParagraph{Content: pptx.ConvertMarkdownEmphasis(action), Size: size, Color: "dk1"})
+	return nextStepsTextCell("ctr", padPt, textPara{Content: pptx.ConvertMarkdownEmphasis(action), Size: size, Color: "dk1"})
 }
 
 func nextStepsOwnerCell(owner string, size, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, nextStepsParagraph{Content: owner, Size: size, Color: "dk1"})
+	return nextStepsTextCell("ctr", padPt, textPara{Content: owner, Size: size, Color: "dk1"})
 }
 
 func nextStepsDateCell(date string, size, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, nextStepsParagraph{Content: date, Size: size, Bold: true, Color: "dk1"})
+	return nextStepsTextCell("ctr", padPt, textPara{Content: date, Size: size, Bold: true, Color: "dk1"})
 }
 
 // nextStepsBandCell is the "Decisions requested" band text: label + bullets.
 func nextStepsBandCell(vals *NextStepsValues, size float64, labelInk, ink string, padPt float64) *jsonschema.GridCellInput {
-	paras := []nextStepsParagraph{{Content: nextStepsLabel(vals), Size: nextStepsBandLabelSize, Bold: true, Color: labelInk, SpaceAfter: 4}}
+	paras := []textPara{{Content: nextStepsLabel(vals), Size: nextStepsBandLabelSize, Bold: true, Color: labelInk, SpaceAfter: 4}}
 	for _, d := range nonEmptyStrings(vals.Decisions) {
-		paras = append(paras, nextStepsParagraph{Content: pptx.ConvertMarkdownEmphasis(d), Size: size, Bold: true, Color: ink, SpaceAfter: 2, Bullet: true})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(d), Size: size, Bold: true, Color: ink, SpaceAfter: 2, Bullet: true})
 	}
 	cell := nextStepsTextCell("ctr", padPt, paras...)
 	cell.Shape.Text = withInsetLeft(cell.Shape.Text, TakeawayTextInsetPt)
@@ -514,33 +511,19 @@ func nonEmptyStrings(in []string) []string {
 	return out
 }
 
-// nextStepsParagraph is one run of next-steps text; the header labels carry
-// an opacity and the numerals the heading font.
-type nextStepsParagraph struct {
-	Content    string  `json:"content"`
-	Size       float64 `json:"size"`
-	Bold       bool    `json:"bold,omitempty"`
-	Color      string  `json:"color,omitempty"`
-	Align      string  `json:"align,omitempty"`
-	Font       string  `json:"font,omitempty"`
-	Alpha      float64 `json:"alpha,omitempty"`
-	SpaceAfter float64 `json:"space_after,omitempty"`
-	Bullet     bool    `json:"bullet,omitempty"`
-}
-
 // nextStepsTextCell is one unfilled row cell. padPt, when set, is its top and
 // bottom text margin (rowPadStepsPt); 0 keeps the uniform margin.
-func nextStepsTextCell(vAlign string, padPt float64, paras ...nextStepsParagraph) *jsonschema.GridCellInput {
+func nextStepsTextCell(vAlign string, padPt float64, paras ...textPara) *jsonschema.GridCellInput {
 	for i := range paras {
 		paras[i].Align = "l"
 	}
 	top, bottom := rowPadInsets(padPt, 0)
 	text, _ := json.Marshal(struct {
-		Paragraphs    []nextStepsParagraph `json:"paragraphs"`
-		Align         string               `json:"align"`
-		VerticalAlign string               `json:"vertical_align"`
-		InsetTop      *float64             `json:"inset_top,omitempty"`
-		InsetBottom   *float64             `json:"inset_bottom,omitempty"`
+		Paragraphs    []textPara `json:"paragraphs"`
+		Align         string     `json:"align"`
+		VerticalAlign string     `json:"vertical_align"`
+		InsetTop      *float64   `json:"inset_top,omitempty"`
+		InsetBottom   *float64   `json:"inset_bottom,omitempty"`
 	}{paras, "l", vAlign, top, bottom})
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
@@ -600,12 +583,7 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 			nextStepsActionCell(a.Action, lay.actionSize, lay.padPt),
 		}
 		cells[0].ColSpan = lead
-		if co, ok := cellOverrides[i].(*NextStepsCellOverride); ok && co != nil {
-			applyCellTextOverride(cells[1], co)
-			if co.AccentBar {
-				cells[1].AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
-			}
-		}
+		applyCellOverride(cells[1], cellOverrides, i, accent, "left", 4)
 		if lay.hasOwner {
 			cells = append(cells, nextStepsOwnerCell(a.Owner, lay.metaSize, lay.padPt))
 		}
@@ -663,8 +641,8 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 // PostExpandWarnings reports a slide the rows cannot fit even at the smaller
 // type scale.
 func (n *nextSteps) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*NextStepsValues)
-	if !ok || v == nil || len(v.Actions) == 0 {
+	v := asPtr[NextStepsValues](values)
+	if v == nil || len(v.Actions) == 0 {
 		return nil
 	}
 	ovr := overridesOrZero[NextStepsOverrides](overrides)

@@ -199,17 +199,13 @@ const (
 	fgOpenColGapPt = 0.01
 )
 
-// FrameworkGridCellOverride is the shared per-cell override, indexed row by
-// row: each row's label, then its cards.
-type FrameworkGridCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (p *frameworkGrid) NewValues() any       { return &FrameworkGridValues{} }
 func (p *frameworkGrid) NewOverrides() any    { return &FrameworkGridOverrides{} }
-func (p *frameworkGrid) NewCellOverride() any { return &FrameworkGridCellOverride{} }
+func (p *frameworkGrid) NewCellOverride() any { return &CellOverride{} }
 
 func (p *frameworkGrid) Schema() *Schema {
 	cardSchema := ObjectSchema(map[string]*Schema{
@@ -559,7 +555,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 			label.Shape.Fill, label.Shape.Line = rowFill, rowLine
 			label.Shape.Text = fgOpenLabelTextJSON(row.Label, l.titlePt, readableTextOn(ctx, rowSurface, "dk2"), insetTop)
 		}
-		fgApplyCellOverride(label, cellOverrides, idx, base)
+		applyCellOverride(label, cellOverrides, idx, base, "left", 4)
 		cells := []*jsonschema.GridCellInput{label}
 		idx++
 
@@ -595,7 +591,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 			if open {
 				cell.Shape.Fill, cell.Shape.Line = rowFill, rowLine
 			}
-			fgApplyCellOverride(cell, cellOverrides, idx, accent)
+			applyCellOverride(cell, cellOverrides, idx, accent, "left", 4)
 			cells = append(cells, cell)
 			idx++
 		}
@@ -654,7 +650,7 @@ func fgExpandTabs(ctx ExpandContext, vals *FrameworkGridValues, ovr *FrameworkGr
 			Adjustments: map[string]int64{"adj": pointAdj(pentagonTabPointPt, l.labelW, l.rowHPt)},
 			Text:        fgTabTextJSON(row.Label, l.titlePt, ink),
 		}}
-		fgApplyCellOverride(tab, cellOverrides, idx, base)
+		applyCellOverride(tab, cellOverrides, idx, base, "left", 4)
 		cells := []*jsonschema.GridCellInput{tab, {}}
 		idx++
 
@@ -673,7 +669,7 @@ func fgExpandTabs(ctx ExpandContext, vals *FrameworkGridValues, ovr *FrameworkGr
 				Line:     bandLine,
 				Text:     fgCardTextJSON(card, l, fgTitleInk(ctx, accent, band, l.titlePt, body != ""), readableTextOn(ctx, band, "dk1"), insetTop),
 			}}
-			fgApplyCellOverride(cell, cellOverrides, idx, accent)
+			applyCellOverride(cell, cellOverrides, idx, accent, "left", 4)
 			cells = append(cells, cell)
 			idx++
 		}
@@ -701,22 +697,6 @@ func fgTabTextJSON(label string, sizePt float64, ink string) json.RawMessage {
 	return withTextInsetSides(fgLabelTextJSON(label, sizePt, ink), labeledRowsTabInsetRight, "inset_right")
 }
 
-// fgApplyCellOverride applies the D15 per-cell override (accent_bar).
-func fgApplyCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, ok := co.(*FrameworkGridCellOverride)
-	if !ok {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
-	}
-}
-
 // ---------------------------------------------------------------------------
 // Post-expand warnings
 // ---------------------------------------------------------------------------
@@ -725,8 +705,8 @@ func fgApplyCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]a
 // tallest card, need more height than the content area has — every card
 // then autofits smaller.
 func (p *frameworkGrid) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*FrameworkGridValues)
-	if !ok || v == nil || len(v.Rows) == 0 {
+	v := asPtr[FrameworkGridValues](values)
+	if v == nil || len(v.Rows) == 0 {
 		return nil
 	}
 	l := fgMeasure(ctx, v, overridesOrZero[FrameworkGridOverrides](overrides))
@@ -740,8 +720,8 @@ func (p *frameworkGrid) PostExpandWarnings(ctx ExpandContext, values, overrides 
 
 // fgLabelTextJSON is the text object a row-label band is written with.
 func fgLabelTextJSON(label string, sizePt float64, ink string) json.RawMessage {
-	return patternTextObj{
-		Paragraphs:    []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true, Color: ink, Align: "l"}},
+	return textBox{
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true, Color: ink, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "ctr",
 	}.json()
@@ -750,20 +730,20 @@ func fgLabelTextJSON(label string, sizePt float64, ink string) json.RawMessage {
 // fgOpenLabelTextJSON is the open style's row label: top-anchored at the
 // cards' inset so it starts on the card titles' line.
 func fgOpenLabelTextJSON(label string, sizePt float64, ink string, insetTop float64) json.RawMessage {
-	return patternTextObj{
-		Paragraphs:    []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true, Color: ink, Align: "l"}},
+	return textBox{
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true, Color: ink, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "t",
-		InsetTop:      insetTop,
+		InsetTop:      optPt(insetTop),
 	}.json()
 }
 
 // fgCardTextJSON is the text object a framework card is written with.
 func fgCardTextJSON(card FrameworkGridCard, l fgLayout, titleInk, bodyInk string, insetTop float64) json.RawMessage {
 	body := strings.TrimSpace(card.Body)
-	paras := []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(card.Title), Size: l.titlePt, Bold: true, Color: titleInk, Align: "l", SpaceAfter: 2}}
+	paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(card.Title), Size: l.titlePt, Bold: true, Color: titleInk, Align: "l", SpaceAfter: 2}}
 	if body != "" {
-		paras = append(paras, chartInsightsParagraph{Content: pptx.ConvertMarkdownEmphasis(body), Size: l.bodyPt, Color: bodyInk, Align: "l"})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: l.bodyPt, Color: bodyInk, Align: "l"})
 	}
-	return patternTextObj{Paragraphs: paras, Align: "l", VerticalAlign: "t", InsetTop: insetTop}.json()
+	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t", InsetTop: optPt(insetTop)}.json()
 }

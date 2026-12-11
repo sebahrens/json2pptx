@@ -118,16 +118,13 @@ type RoadmapPhasedOverrides struct {
 // roadmapPhasedStyles are the accepted overrides.style values.
 var roadmapPhasedStyles = []string{"tinted", "solid"}
 
-// RoadmapPhasedCellOverride is the shared per-cell override.
-type RoadmapPhasedCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (r *roadmapPhased) NewValues() any       { return &RoadmapPhasedValues{} }
 func (r *roadmapPhased) NewOverrides() any    { return &RoadmapPhasedOverrides{} }
-func (r *roadmapPhased) NewCellOverride() any { return &RoadmapPhasedCellOverride{} }
+func (r *roadmapPhased) NewCellOverride() any { return &CellOverride{} }
 
 // Measured with TestRoadmapPhasedBudgetProbe against the written size (no run
 // stored below its role floor) on every shipped template
@@ -454,7 +451,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, accent)),
-					Text:     buildRoadmapTextContent(phase, headerSize, true, "lt1", "ctr"),
+					Text:     labelText(phase, headerSize, true, "lt1", "ctr"),
 				},
 			}
 		} else {
@@ -462,12 +459,12 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     noFill,
-					Text:     buildRoadmapTextContent(phase, headerSize, true, "dk1", "ctr"),
+					Text:     labelText(phase, headerSize, true, "dk1", "ctr"),
 				},
 				AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt},
 			}
 		}
-		applyRoadmapOverride(headerCells[i+1], cellOverrides, cellIdx, accent)
+		applyCellOverride(headerCells[i+1], cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 	}
 	rows = append(rows, jsonschema.GridRowInput{Height: 15, Cells: headerCells})
@@ -477,7 +474,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 		rowCells := make([]*jsonschema.GridCellInput, numCols)
 
 		// Workstream label
-		nameText := buildRoadmapTextContent(ws.Name, headerSize, true, "dk1", "l")
+		nameText := labelText(ws.Name, headerSize, true, "dk1", "l")
 		rowCells[0] = &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
@@ -485,7 +482,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 				Text:     nameText,
 			},
 		}
-		applyRoadmapOverride(rowCells[0], cellOverrides, cellIdx, accent)
+		applyCellOverride(rowCells[0], cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
 
 		// Phase items (pills)
@@ -498,7 +495,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 					},
 				}
 			} else {
-				itemText := buildRoadmapTextContent(pptx.ConvertMarkdownEmphasis(item), bodySize, false, itemInk, "ctr")
+				itemText := labelText(pptx.ConvertMarkdownEmphasis(item), bodySize, false, itemInk, "ctr")
 				rowCells[j+1] = &jsonschema.GridCellInput{
 					Shape: &jsonschema.ShapeSpecInput{
 						Geometry: "roundRect",
@@ -508,7 +505,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 					},
 				}
 			}
-			applyRoadmapOverride(rowCells[j+1], cellOverrides, cellIdx, accent)
+			applyCellOverride(rowCells[j+1], cellOverrides, cellIdx, accent, "left", 4)
 			cellIdx++
 		}
 
@@ -523,48 +520,4 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 	}
 
 	return grid, nil
-}
-
-func buildRoadmapTextContent(content string, size float64, bold bool, color, align string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
-			{Content: content, Size: size, Bold: bold, Color: color, Align: align},
-		},
-		Align:         align,
-		VerticalAlign: "ctr",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-func applyRoadmapOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*RoadmapPhasedCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
-		}
-	}
 }

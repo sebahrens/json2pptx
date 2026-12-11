@@ -104,16 +104,13 @@ func valueChainOverridesSchema() *Schema {
 	return s
 }
 
-// ValueChainCellOverride is the shared per-cell override; indexed by step.
-type ValueChainCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (vc *valueChain) NewValues() any       { return &ValueChainValues{} }
 func (vc *valueChain) NewOverrides() any    { return &ValueChainOverrides{} }
-func (vc *valueChain) NewCellOverride() any { return &ValueChainCellOverride{} }
+func (vc *valueChain) NewCellOverride() any { return &CellOverride{} }
 
 func (vc *valueChain) Schema() *Schema {
 	stepSchema := ObjectSchema(
@@ -223,7 +220,7 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		if step.Highlight {
 			tone, ink = accentFillAndInk(ctx, tone, TextContrastThreshold(labelSize, true))
 		}
-		labelText := buildValueChainLabelText(pptx.ConvertMarkdownEmphasis(step.Label), labelSize, ink)
+		labelText := boldCtrText(pptx.ConvertMarkdownEmphasis(step.Label), labelSize, ink)
 		labelCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
@@ -257,18 +254,7 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		}
 		descCell := &jsonschema.GridCellInput{Shape: descShape}
 
-		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*ValueChainCellOverride); ok2 {
-				applyCellTextOverride(labelCell, cellOvr)
-				if cellOvr.AccentBar {
-					labelCell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    accent,
-						Width:    4,
-					}
-				}
-			}
-		}
+		applyCellOverride(labelCell, cellOverrides, i, accent, "left", 4)
 
 		labelCells[i] = labelCell
 		descCells[i] = descCell
@@ -700,20 +686,6 @@ func valueChainDescRowHeightPt(ctx ExpandContext, cells []*jsonschema.GridCellIn
 // Text builders
 // ---------------------------------------------------------------------------
 
-type valueChainParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type valueChainTextObj struct {
-	Paragraphs    []valueChainParagraph `json:"paragraphs"`
-	Align         string                `json:"align"`
-	VerticalAlign string                `json:"vertical_align"`
-}
-
 // valueChainHighlightCandidates is the order the default highlight is chosen
 // in: the brand accent first, so the highlighted step reads as "this one" in
 // the template's own primary colour, and the rest only as the measurement
@@ -857,26 +829,12 @@ func valueChainStepFillName(ctx ExpandContext, accent string) string {
 // template's primary accent clears.
 const valueChainHighlightMin = tonalEmphasisMin
 
-func buildValueChainLabelText(label string, size float64, color string) json.RawMessage {
-	textObj := valueChainTextObj{
-		Paragraphs: []valueChainParagraph{
-			{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
 func buildValueChainDescriptionText(description string, size float64) json.RawMessage {
-	textObj := valueChainTextObj{
-		Paragraphs: []valueChainParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: description, Size: size, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }

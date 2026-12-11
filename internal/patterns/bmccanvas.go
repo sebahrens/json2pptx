@@ -86,16 +86,13 @@ type BMCCanvasOverrides struct {
 	BulletSize     float64 `json:"bullet_size,omitempty"`
 }
 
-// BMCCanvasCellOverride is an alias for the shared CellOverride struct.
-type BMCCanvasCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (b *bmcCanvas) NewValues() any       { return &BMCCanvasValues{} }
 func (b *bmcCanvas) NewOverrides() any    { return &BMCCanvasOverrides{} }
-func (b *bmcCanvas) NewCellOverride() any { return &BMCCanvasCellOverride{} }
+func (b *bmcCanvas) NewCellOverride() any { return &CellOverride{} }
 
 // Calibrated with TestPatternBudgetProbe across every shipped template (and
 // the local p-style when present) against the WRITTEN size: a budget is clean
@@ -348,7 +345,7 @@ func (b *bmcCanvas) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		if rowSpan > 1 {
 			gc.RowSpan = rowSpan
 		}
-		applyBMCCellOverride(gc, cellOverrides, idx, accent)
+		applyCellOverride(gc, cellOverrides, idx, accent, "top", 4)
 		return gc
 	}
 
@@ -439,54 +436,18 @@ func bmcMeasuredWarning(ctx ExpandContext, v *BMCCanvasValues, headerSize, bulle
 
 // buildBMCCellContent creates a JSON text object with a bold header and bullet list.
 func buildBMCCellContent(cell BMCCell, headerSize, bulletSize float64, accent string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-		Bullet  bool    `json:"bullet,omitempty"`
-	}
-
-	paras := []paragraph{
+	paras := []textPara{
 		{Content: cell.Header, Size: headerSize, Bold: true, Color: accent, Align: "l"},
 	}
 	for _, bullet := range cell.Bullets {
-		paras = append(paras, paragraph{Content: bullet, Size: bulletSize, Color: "dk1", Align: "l", Bullet: true})
+		paras = append(paras, textPara{Content: bullet, Size: bulletSize, Color: "dk1", Align: "l", Bullet: true})
 	}
 
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
-	}
-
-	data, _ := json.Marshal(textObj)
-	return data
-}
-
-// applyBMCCellOverride applies cell_overrides for a given BMC cell index.
-func applyBMCCellOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	co, ok := cellOverrides[idx]
-	if !ok {
-		return
-	}
-	cellOvr, coOk := co.(*BMCCanvasCellOverride)
-	if !coOk {
-		return
-	}
-	applyCellTextOverride(cell, cellOvr)
-	if cellOvr.AccentBar {
-		cell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "top",
-			Color:    accent,
-			Width:    4,
-		}
-	}
+	}.json()
 }
 
 // bmcCellIndexHint returns a hint string mapping cell indices to names.

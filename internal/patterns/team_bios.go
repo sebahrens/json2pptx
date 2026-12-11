@@ -82,9 +82,6 @@ type TeamBiosOverrides struct {
 	PhotoLabelSize float64 `json:"photo_label_size,omitempty"` // Default 14 (initials prominent)
 }
 
-// TeamBiosCellOverride is the shared per-cell override, indexed by member.
-type TeamBiosCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -126,7 +123,7 @@ func (t *teamBios) ImageAssets(values any) []ImageAssetRef {
 
 func (t *teamBios) NewValues() any       { return &TeamBiosValues{} }
 func (t *teamBios) NewOverrides() any    { return &TeamBiosOverrides{} }
-func (t *teamBios) NewCellOverride() any { return &TeamBiosCellOverride{} }
+func (t *teamBios) NewCellOverride() any { return &CellOverride{} }
 
 // Measured with TestTeamBiosBudgetProbe against the written size on every shipped template at
 // default sizes, every shape keeping the uniform 0.5 cm text margin. A fifth
@@ -322,18 +319,7 @@ func (t *teamBios) Expand(ctx ExpandContext, values, overrides any, cellOverride
 				textCells[col] = buildTeamBiosTextCell(m, accent, nameSize, roleSize, bioSize)
 
 				// Cell overrides apply to the text cell (where name/role/bio live).
-				if co, ok := cellOverrides[memberIdx]; ok {
-					if cellOvr, ok2 := co.(*TeamBiosCellOverride); ok2 {
-						applyCellTextOverride(textCells[col], cellOvr)
-						if cellOvr.AccentBar {
-							textCells[col].AccentBar = &jsonschema.AccentBarInput{
-								Position: "left",
-								Color:    accent,
-								Width:    3,
-							}
-						}
-					}
-				}
+				applyCellOverride(textCells[col], cellOverrides, memberIdx, accent, "left", 3)
 			} else {
 				// Empty filler cell so the grid stays uniform when the row is short.
 				photoCells[col] = buildTeamBiosEmptyCell()
@@ -613,52 +599,34 @@ func buildTeamBiosEmptyCell() *jsonschema.GridCellInput {
 // Text content builders
 // ---------------------------------------------------------------------------
 
-type teamBiosParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type teamBiosTextObj struct {
-	Paragraphs    []teamBiosParagraph `json:"paragraphs"`
-	Align         string              `json:"align"`
-	VerticalAlign string              `json:"vertical_align"`
-}
-
 func buildTeamBiosCenteredText(label string, size float64, bold bool, color string) json.RawMessage {
-	obj := teamBiosTextObj{
-		Paragraphs: []teamBiosParagraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: bold, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 func buildTeamBiosTextContent(m TeamBiosMember, nameSize, roleSize, bioSize float64, accent string) json.RawMessage {
-	paras := []teamBiosParagraph{
+	paras := []textPara{
 		{Content: m.Name, Size: nameSize, Bold: true, Color: "dk1", Align: "ctr"},
 		{Content: m.Role, Size: roleSize, Color: accent, Align: "ctr"},
 	}
 	if strings.TrimSpace(m.Bio) != "" {
-		paras = append(paras, teamBiosParagraph{
+		paras = append(paras, textPara{
 			Content: m.Bio, Size: bioSize, Color: "dk2", Align: "ctr",
 		})
 	}
 	// Name, role and bio centre under the centred headshot so each column
 	// has one axis, not a centred disc over a left-aligned text block
 	// (go-slide-creator-q4fut, go-slide-creator-wd6p6).
-	obj := teamBiosTextObj{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "t",
-	}
-	data, _ := json.Marshal(obj)
-	return data
+	}.json()
 }
 
 // ---------------------------------------------------------------------------

@@ -497,8 +497,8 @@ func sshTitleBlockPt(ctx ExpandContext, lay sshLayout, title string, frameW floa
 // PostExpandWarnings reports, by measurement, a description that outgrows its
 // stage row and a hub label that does not fit the circle at the readable floor.
 func (s *stateShiftHub) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*StateShiftHubValues)
-	if !ok || v == nil || len(v.Pairs) == 0 {
+	v := asPtr[StateShiftHubValues](values)
+	if v == nil || len(v.Pairs) == 0 {
 		return nil
 	}
 	lay := sshMeasure(ctx, v, overridesOrZero[StateShiftHubOverrides](overrides))
@@ -589,7 +589,7 @@ func (s *stateShiftHub) Expand(ctx ExpandContext, values, overrides any, _ map[i
 			Geometry: "ellipse",
 			Fill:     accentFillJSON(accent),
 			Line:     noLine, // no halo ring: a filled shape carries no outline (go-slide-creator-pgdkp)
-			Text:     sshTextJSON("ctr", sshPara{Content: pptx.ConvertMarkdownEmphasis(v.HubLabel), Size: lay.hubSize, Bold: true, Color: onAccent}),
+			Text:     sshTextJSON("ctr", textPara{Content: pptx.ConvertMarkdownEmphasis(v.HubLabel), Size: lay.hubSize, Bold: true, Color: onAccent}),
 		},
 	}
 	places = append(places, sshPlacement{row: body, rowSpan: len(v.Pairs), x0: cx - lay.hubD/2, x1: cx + lay.hubD/2, cell: hubCell})
@@ -697,29 +697,14 @@ func sshLattice(places []sshPlacement, rows []jsonschema.GridRowInput, width flo
 // Cell builders
 // ---------------------------------------------------------------------------
 
-type sshPara struct {
-	Content    string  `json:"content"`
-	Size       float64 `json:"size"`
-	Bold       bool    `json:"bold,omitempty"`
-	Color      string  `json:"color,omitempty"`
-	Align      string  `json:"align,omitempty"`
-	SpaceAfter float64 `json:"space_after,omitempty"`
-}
-
-type sshTextObj struct {
-	Paragraphs    []sshPara `json:"paragraphs"`
-	Align         string    `json:"align"`
-	VerticalAlign string    `json:"vertical_align"`
-}
-
 // sshTextJSON is a centred-anchor text object; every frame keeps the uniform
 // shape text margin (the numbered node circles get it clamped, as a
 // degenerate shape, by the writer).
-func sshTextJSON(align string, paras ...sshPara) json.RawMessage {
+func sshTextJSON(align string, paras ...textPara) json.RawMessage {
 	for i := range paras {
 		paras[i].Align = align
 	}
-	obj := sshTextObj{Paragraphs: paras, Align: align, VerticalAlign: "ctr"}
+	obj := textBox{Paragraphs: paras, Align: align, VerticalAlign: "ctr"}
 	data, _ := json.Marshal(obj)
 	return data
 }
@@ -730,18 +715,18 @@ func sshHeaderCell(text, align, color string) *jsonschema.GridCellInput {
 			Geometry: "rect",
 			Fill:     noFill,
 			Line:     noFill,
-			Text:     sshTextJSON(align, sshPara{Content: text, Size: sshHeaderPt, Bold: true, Color: color}),
+			Text:     sshTextJSON(align, textPara{Content: text, Size: sshHeaderPt, Bold: true, Color: color}),
 		},
 		AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: color, Width: 1.5},
 	}
 }
 
 func sshItemCell(title, body, align string, lay sshLayout, accentInk string) *jsonschema.GridCellInput {
-	var paras []sshPara
+	var paras []textPara
 	if title != "" {
-		paras = append(paras, sshPara{Content: pptx.ConvertMarkdownEmphasis(title), Size: lay.titleSize, Bold: true, Color: accentInk, SpaceAfter: sshTitleSpacePt})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(title), Size: lay.titleSize, Bold: true, Color: accentInk, SpaceAfter: sshTitleSpacePt})
 	}
-	paras = append(paras, sshPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: lay.bodySize, Color: "dk1"})
+	paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: lay.bodySize, Color: "dk1"})
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
@@ -762,7 +747,7 @@ func sshNodeCell(label string, fill, line json.RawMessage, color string) *jsonsc
 			Geometry: "ellipse",
 			Fill:     fill,
 			Line:     line,
-			Text:     sshTextJSON("ctr", sshPara{Content: label, Size: sshNodeLabelPt, Bold: true, Color: color}),
+			Text:     sshTextJSON("ctr", textPara{Content: label, Size: sshNodeLabelPt, Bold: true, Color: color}),
 		},
 	}
 }

@@ -260,3 +260,70 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
 overrides.semantic_accent/enum-negative	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 585a6d55afbec8b8 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid b1934e8d120fb218 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 6c879b229206668c warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 1f5bb3e2b914891a warnings=[]
+cell-expand.all[4]	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 30b8b79dfa9c4ab9 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid ca5cd75ded2338a3 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid aaa947566cb3202e warnings=[]
+cell-expand.all[8]	validate=ok expand=grid b84303d0d589787d warnings=[]
+cell-expand.all[9]	validate=ok expand=grid 9204c92bdbd5ba43 warnings=[]
+cell-expand.all[10]	validate=ok expand=grid 1d630ee23d6e5eeb warnings=[]
+cell-expand.all[11]	validate=ok expand=grid d985c1e0ba45577e warnings=[]
+cell-expand.all[12]	validate=ok expand=grid eef9f7594a7fc8d5 warnings=[]
+cell-expand.all[13]	validate=ok expand=grid 5d1a61d24313ac6e warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid ef8ddce896a8c2c2 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 4401e675e441a2b4 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid fb23afabe2a2dc8b warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 9f9cf79e42a76ebe warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 83b6182fd257a4f7 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 3fb6dd58a57f39c6 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid eb7b4fcf3c2572fe warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 07fde92b86511ac7 warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid 9204c92bdbd5ba43 warnings=[]
+cell-expand.bar[10]	validate=ok expand=grid 1d630ee23d6e5eeb warnings=[]
+cell-expand.bar[11]	validate=ok expand=grid d985c1e0ba45577e warnings=[]
+cell-expand.bar[12]	validate=ok expand=grid eef9f7594a7fc8d5 warnings=[]
+cell-expand.bar[13]	validate=ok expand=grid 83b6182fd257a4f7 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 1644ac7ba6aa27d3 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 2e871a418ef7d3d0 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid c9f484048158057a warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 9c469fb66d101e6e warnings=[]
+cell-expand.text[4]	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+cell-expand.text[5]	validate=ok expand=grid c52b7ceaa3276c1c warnings=[]
+cell-expand.text[6]	validate=ok expand=grid 6ef8249753e6d294 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 764d3886e3052dec warnings=[]
+cell-expand.text[8]	validate=ok expand=grid 2ef034a4a16e5c54 warnings=[]
+cell-expand.text[9]	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+cell-expand.text[10]	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+cell-expand.text[11]	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+cell-expand.text[12]	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+cell-expand.text[13]	validate=ok expand=grid 2795b5605efca359 warnings=[]
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides-expand.body_size/num-one	validate=ok expand=grid a15681ae801016d1 warnings=[]
+overrides-expand.body_size/num-two	validate=ok expand=grid ede9b1cd2afce788 warnings=[]
+overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides-expand.header_size/num-one	validate=ok expand=grid 521531e062786819 warnings=[]
+overrides-expand.header_size/num-two	validate=ok expand=grid 2ac48dfab3b079a6 warnings=[]
+overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.header_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string

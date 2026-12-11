@@ -784,3 +784,65 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid 4431742e2e05a027 warnings=[]
 overrides.semantic_accent/enum-negative	validate=ok expand=grid 4431742e2e05a027 warnings=[]
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid fec1ca29a4595f28 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 4be136c1cac6e5fa warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 2b6e07432c39c19b warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 299ddbdc5eab2a36 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 1c2e713d917ae063 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 2fa5b64ac3d2008b warnings=[]
+cell-expand.all[6]	validate=ok expand=grid fc4c4dba0a384246 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 6ffa42dc7675b25e warnings=[]
+cell-expand.all[8]	validate=ok expand=grid 0dea0dad2afb75e2 warnings=[]
+cell-expand.all[9]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[9]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 9 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.all[10]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[10]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 10 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.all[11]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[11]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 11 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.all[12]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[12]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 12 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.all[13]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[13]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 13 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.bar[0]	validate=ok expand=grid b5118540df3e5beb warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 058ff92c846f0e08 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid b74cf3b9bdab591e warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid ece3cefc58d0d779 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 114cb8d134d39661 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 62cd34a5fac085d5 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid a1a7696776ebd265 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid e525cc7712ff1ea2 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 821b9b9178f8bcf1 warnings=[]
+cell-expand.bar[9]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[9]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 9 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.bar[10]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[10]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 10 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.bar[11]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[11]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 11 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.bar[12]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[12]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 12 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.bar[13]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[13]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 13 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+cell-expand.text[0]	validate=ok expand=grid 365cbd881f440162 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 74f927ef63f9c769 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 632ea77eae8b931d warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 9df8d7b33c0cd214 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 59d740710e99da43 warnings=[]
+cell-expand.text[5]	validate=ok expand=grid 3a401ead04efdbf8 warnings=[]
+cell-expand.text[6]	validate=ok expand=grid 42b51c9e7fd73266 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 5fba2f3ac508bfbd warnings=[]
+cell-expand.text[8]	validate=ok expand=grid 5750211bef275a83 warnings=[]
+cell-expand.text[9]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[9]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 9 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
+cell-expand.text[10]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[10]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 10 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
+cell-expand.text[11]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[11]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 11 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
+cell-expand.text[12]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[12]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 12 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
+cell-expand.text[13]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[13]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 13 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
+overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.accent of type string
+overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.accent of type string
+overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.accent of type string
+overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.accent of type string
+overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.accent of type string
+overrides-expand.bullet_size/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides-expand.bullet_size/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides-expand.bullet_size/num-one	validate=ok expand=grid 1be6a0a2ccdcb966 warnings=[]
+overrides-expand.bullet_size/num-two	validate=ok expand=grid ed4a81c27b80ed72 warnings=[]
+overrides-expand.bullet_size/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides-expand.header_size/num-one	validate=ok expand=grid 54f30ba658caa4a2 warnings=[]
+overrides-expand.header_size/num-two	validate=ok expand=grid dae968c8659abe62 warnings=[]
+overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.semantic_accent of type string

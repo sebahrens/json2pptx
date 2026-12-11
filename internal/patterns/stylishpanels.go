@@ -124,16 +124,13 @@ const stylishPanelsRulePt = 1.5
 // stylishPanelsRibbons are the accepted overrides.ribbon values.
 var stylishPanelsRibbons = []string{"dark", "accent"}
 
-// StylishPanelsCellOverride is an alias for the shared CellOverride struct.
-type StylishPanelsCellOverride = CellOverride
-
 // ---------------------------------------------------------------------------
 // Interface methods
 // ---------------------------------------------------------------------------
 
 func (sp *stylishPanels) NewValues() any       { return &StylishPanelsValues{} }
 func (sp *stylishPanels) NewOverrides() any    { return &StylishPanelsOverrides{} }
-func (sp *stylishPanels) NewCellOverride() any { return &StylishPanelsCellOverride{} }
+func (sp *stylishPanels) NewCellOverride() any { return &CellOverride{} }
 
 // Average readable characters per bullet by panel count, longest ribbon title,
 // and bullets in a panel, measured against the written size (no run stored
@@ -321,17 +318,13 @@ func (sp *stylishPanels) Validate(values, overrides any, cellOverrides map[int]a
 }
 
 func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	items, ok := values.(*StylishPanelsValues)
-	if !ok {
-		return nil, fmt.Errorf("stylish-panels: values must be *StylishPanelsValues, got %T", values)
+	items, err := expandValuesAsNamed[StylishPanelsValues]("stylish-panels", "StylishPanelsValues", values)
+	if err != nil {
+		return nil, err
 	}
-	ovr := &StylishPanelsOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*StylishPanelsOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("stylish-panels: overrides must be *StylishPanelsOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAs[StylishPanelsOverrides]("stylish-panels", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -401,20 +394,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 			},
 		}
 
-		// Apply cell overrides
-		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*StylishPanelsCellOverride)
-			if coOk {
-				applyCellTextOverride(bodyCells[i], cellOvr)
-			}
-			if coOk && cellOvr.AccentBar {
-				bodyCells[i].AccentBar = &jsonschema.AccentBarInput{
-					Position: "top",
-					Color:    accent,
-					Width:    4,
-				}
-			}
-		}
+		applyCellOverride(bodyCells[i], cellOverrides, i, accent, "top", 4)
 	}
 
 	// Content-sized rows (go-slide-creator-3i7c): the ribbon header is a
@@ -525,8 +505,8 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 // ink — bottom-anchored on its rule, or centred in the highlighted column's
 // filled band. It is the ribbon text's size and weight, so both measure alike.
 func buildStylishHeadingText(title string, headerSize float64, ink, vAlign string) json.RawMessage {
-	return insetText{
-		Paragraphs:    []chartInsightsParagraph{{Content: title, Size: headerSize, Bold: true, Color: ink, Align: "l"}},
+	return textBox{
+		Paragraphs:    []textPara{{Content: title, Size: headerSize, Bold: true, Color: ink, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: vAlign,
 	}.json()
@@ -534,40 +514,20 @@ func buildStylishHeadingText(title string, headerSize float64, ink, vAlign strin
 
 // buildStylishHeaderText creates bold centered white text for the accent header band.
 func buildStylishHeaderText(title string, headerSize float64) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	return textBox{
+		Paragraphs: []textPara{
 			{Content: title, Size: headerSize, Bold: true, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }
 
 // buildStylishBodyText creates bullet-list text on a light background.
 func buildStylishBodyText(bullets []string, bodySize float64, accent string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-		Bullet  bool    `json:"bullet,omitempty"`
-	}
-	paras := make([]paragraph, len(bullets))
+	paras := make([]textPara, len(bullets))
 	for i, b := range bullets {
-		paras[i] = paragraph{
+		paras[i] = textPara{
 			Bullet:  true,
 			Content: pptx.ConvertMarkdownEmphasis(b),
 			Size:    bodySize,
@@ -575,15 +535,9 @@ func buildStylishBodyText(bullets []string, bodySize float64, accent string) jso
 			Align:   "l",
 		}
 	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
+	return textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
-	}
-	data, _ := json.Marshal(textObj)
-	return data
+	}.json()
 }

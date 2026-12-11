@@ -246,26 +246,22 @@ func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) e
 	const name = cycleRingName
 	var errs []error
 
-	if overrides != nil {
-		ovr, ok := overrides.(*CycleRingOverrides)
-		if !ok {
-			errs = append(errs, fmt.Errorf("cycle-ring: overrides must be *CycleRingOverrides, got %T", overrides))
-		} else if ovr != nil {
-			if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
-				errs = append(errs, err)
-			}
-			for _, e := range []struct {
-				key, val string
-				allowed  []string
-			}{
-				{"style", ovr.Style, cycleRingStyles},
-				{"direction", ovr.Direction, cycleRingDirections},
-				{"thickness", ovr.Thickness, cycleRingThicknesses},
-				{"labels", ovr.Labels, cycleRingLabelModes},
-			} {
-				if e.val != "" && !slices.Contains(e.allowed, e.val) {
-					errs = append(errs, errInvalidEnum(name, "overrides."+e.key, e.val, e.allowed))
-				}
+	checkOverridesType[CycleRingOverrides](&errs, "cycle-ring", overrides)
+	if ovr := asPtr[CycleRingOverrides](overrides); ovr != nil {
+		if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
+			errs = append(errs, err)
+		}
+		for _, e := range []struct {
+			key, val string
+			allowed  []string
+		}{
+			{"style", ovr.Style, cycleRingStyles},
+			{"direction", ovr.Direction, cycleRingDirections},
+			{"thickness", ovr.Thickness, cycleRingThicknesses},
+			{"labels", ovr.Labels, cycleRingLabelModes},
+		} {
+			if e.val != "" && !slices.Contains(e.allowed, e.val) {
+				errs = append(errs, errInvalidEnum(name, "overrides."+e.key, e.val, e.allowed))
 			}
 		}
 	}
@@ -705,8 +701,8 @@ func cycleRingLegendRows(ctx ExpandContext, v *CycleRingValues, lay *cycleRingLa
 // cannot hold its text on this template, descriptions the legend layout left
 // off and a centre label that does not fit the hole.
 func (p *cycleRing) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*CycleRingValues)
-	if !ok || v == nil || len(v.Phases) < cycleRingMinPhases || len(v.Phases) > cycleRingMaxPhases {
+	v := asPtr[CycleRingValues](values)
+	if v == nil || len(v.Phases) < cycleRingMinPhases || len(v.Phases) > cycleRingMaxPhases {
 		return nil
 	}
 	lay, err := cycleRingMeasure(ctx, v, overridesOrZero[CycleRingOverrides](overrides))

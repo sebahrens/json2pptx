@@ -97,9 +97,9 @@ func execPoints(n int) []ExecSummaryPoint {
 }
 
 // cellText returns the concatenated paragraph content of a shape cell.
-func cellText(t *testing.T, raw json.RawMessage) chartInsightsText {
+func cellText(t *testing.T, raw json.RawMessage) textBox {
 	t.Helper()
-	var txt chartInsightsText
+	var txt textBox
 	if err := json.Unmarshal(raw, &txt); err != nil {
 		t.Fatalf("unmarshal cell text: %v", err)
 	}
@@ -149,7 +149,7 @@ func TestExecSummary_Validate(t *testing.T) {
 		{name: "support too long", vals: &ExecSummaryValues{Points: append(execPoints(2), ExecSummaryPoint{Lead: "ok", Support: strings.Repeat("x", execSummarySupportMax+1)})}, want: "points[2].support"},
 		{name: "bottom line too long", vals: &ExecSummaryValues{Points: execPoints(3), BottomLine: strings.Repeat("x", execSummaryBottomLineMax+1)}, want: "bottom_line"},
 		{name: "bad accent mode", vals: &ExecSummaryValues{Points: execPoints(3)}, ovr: &ExecSummaryOverrides{TextOverrides: TextOverrides{CellAccentMode: "rainbow"}}, want: "cell_accent_mode"},
-		{name: "cell override out of range", vals: &ExecSummaryValues{Points: execPoints(3)}, cellOvr: map[int]any{3: &ExecSummaryCellOverride{AccentBar: true}}, want: "cell_overrides"},
+		{name: "cell override out of range", vals: &ExecSummaryValues{Points: execPoints(3)}, cellOvr: map[int]any{3: &CellOverride{AccentBar: true}}, want: "cell_overrides"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -300,7 +300,7 @@ func TestExecSummary_OverridesAndAccentModes(t *testing.T) {
 		}
 	}
 
-	g, _ := p.Expand(fullThemeCtx(), vals, nil, map[int]any{1: &ExecSummaryCellOverride{AccentBar: true}})
+	g, _ := p.Expand(fullThemeCtx(), vals, nil, map[int]any{1: &CellOverride{AccentBar: true}})
 	if g.Rows[2].Cells[1].AccentBar == nil {
 		t.Error("cell_overrides accent_bar should decorate the lead cell of point 1")
 	}
