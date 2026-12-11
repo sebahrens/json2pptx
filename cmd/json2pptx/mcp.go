@@ -2144,19 +2144,7 @@ func (mc *mcpConfig) handleRenderSlideImage(ctx context.Context, request mcp.Cal
 		if errors.Is(err, context.Canceled) {
 			return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error()), nil
 		}
-		code := "RENDER_FAILED"
-		var te *render.TimeoutError
-		switch {
-		case errors.As(err, &te):
-			code = te.Code // LIBREOFFICE_TIMEOUT / IMAGEMAGICK_TIMEOUT
-		case strings.Contains(err.Error(), "not found on PATH"):
-			if strings.Contains(err.Error(), "libreoffice") {
-				code = "LIBREOFFICE_UNAVAILABLE"
-			} else {
-				code = "IMAGEMAGICK_UNAVAILABLE"
-			}
-		}
-		return api.MCPSimpleError(code, err.Error()), nil
+		return api.MCPSimpleError(renderErrorCode(err), err.Error()), nil
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -2235,19 +2223,7 @@ func (mc *mcpConfig) handleRenderDeckThumbnails(ctx context.Context, request mcp
 		if errors.Is(err, context.Canceled) {
 			return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error()), nil
 		}
-		code := "RENDER_FAILED"
-		var te *render.TimeoutError
-		switch {
-		case errors.As(err, &te):
-			code = te.Code // LIBREOFFICE_TIMEOUT / IMAGEMAGICK_TIMEOUT
-		case strings.Contains(err.Error(), "not found on PATH"):
-			if strings.Contains(err.Error(), "libreoffice") {
-				code = "LIBREOFFICE_UNAVAILABLE"
-			} else {
-				code = "IMAGEMAGICK_UNAVAILABLE"
-			}
-		}
-		return api.MCPSimpleError(code, err.Error()), nil
+		return api.MCPSimpleError(renderErrorCode(err), err.Error()), nil
 	}
 
 	if err := ctx.Err(); err != nil {
