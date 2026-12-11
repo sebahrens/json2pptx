@@ -252,7 +252,7 @@ func TestNumberedStepStripRecommendedRow(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	v := validNumberedStepStripValues("stacked-box", 3)
 	v.Steps[1].Recommended = true
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	for i := range ctx.Theme.Colors {
 		if ctx.Theme.Colors[i].Name == "accent1" {
 			ctx.Theme.Colors[i].RGB = "#FD5108"
