@@ -468,6 +468,9 @@ func convertMasterTransformsToXML(masterTransforms map[string]*template.MasterTr
 		positions[key] = &transformXML{
 			Offset: offsetXML{X: mt.OffsetX, Y: mt.OffsetY},
 			Extent: extentXML{CX: mt.ExtentCX, CY: mt.ExtentCY},
+			Rot:    mt.Rot,
+			FlipH:  mt.FlipH,
+			FlipV:  mt.FlipV,
 		}
 	}
 	return positions

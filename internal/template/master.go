@@ -25,6 +25,10 @@ type MasterTransform struct {
 	OffsetY  int64
 	ExtentCX int64
 	ExtentCY int64
+	// Rot (60000ths of a degree), FlipH and FlipV of the master xfrm.
+	Rot   int64
+	FlipH bool
+	FlipV bool
 }
 
 // ToBoundingBox converts a MasterTransform to a BoundingBox.
@@ -171,6 +175,9 @@ func ParseSlideMasterPositions(masterData []byte) (map[string]*MasterTransform, 
 			OffsetY:  shape.ShapeProperties.Transform.Offset.Y,
 			ExtentCX: shape.ShapeProperties.Transform.Extents.CX,
 			ExtentCY: shape.ShapeProperties.Transform.Extents.CY,
+			Rot:      shape.ShapeProperties.Transform.Rot,
+			FlipH:    shape.ShapeProperties.Transform.FlipH,
+			FlipV:    shape.ShapeProperties.Transform.FlipV,
 		}
 		for _, key := range keys {
 			positions[key] = transform
@@ -332,6 +339,9 @@ type slideMasterShapePropsXML struct {
 }
 
 type slideMasterTransformXML struct {
+	Rot     int64                 `xml:"rot,attr"`
+	FlipH   bool                  `xml:"flipH,attr"`
+	FlipV   bool                  `xml:"flipV,attr"`
 	Offset  slideMasterOffsetXML  `xml:"off"`
 	Extents slideMasterExtentsXML `xml:"ext"`
 }

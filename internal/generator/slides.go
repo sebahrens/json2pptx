@@ -558,6 +558,9 @@ func resolveEmptyTransforms(tree *shapeTreeXML, masterPositions map[string]*tran
 					shape.ShapeProperties.Transform = &transformXML{
 						Offset: offsetXML{X: masterXfrm.Offset.X, Y: masterXfrm.Offset.Y},
 						Extent: extentXML{CX: masterXfrm.Extent.CX, CY: masterXfrm.Extent.CY},
+						Rot:    masterXfrm.Rot,
+						FlipH:  masterXfrm.FlipH,
+						FlipV:  masterXfrm.FlipV,
 					}
 					resolved = true
 					resolvedCount++
@@ -738,6 +741,12 @@ type shapePropertiesXML struct {
 }
 
 type transformXML struct {
+	// Rot (60000ths of a degree), FlipH and FlipV are carried because a slide
+	// xfrm replaces the layout's as a unit: dropping them un-rotates a
+	// placeholder the layout rotates (go-slide-creator-y2le2).
+	Rot    int64     `xml:"rot,attr,omitempty"`
+	FlipH  bool      `xml:"flipH,attr,omitempty"`
+	FlipV  bool      `xml:"flipV,attr,omitempty"`
 	Offset offsetXML `xml:"off"`
 	Extent extentXML `xml:"ext"`
 }
