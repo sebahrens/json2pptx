@@ -31,7 +31,7 @@ type slideKindBudgetsResponse struct {
 
 func listSlideKindBudgets(t *testing.T, args map[string]any) slideKindBudgetsResponse {
 	t.Helper()
-	res, err := semanticTestConfig(t).handleListSlideKinds(context.Background(), makeRequest(args))
+	res, err := newTestMC(t).handleListSlideKinds(context.Background(), makeRequest(args))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestListSlideKindsBudgetsAreOptIn(t *testing.T) {
 		}
 	}
 
-	res, err := semanticTestConfig(t).handleListSlideKinds(context.Background(), makeRequest(map[string]any{"template": "no-such-template"}))
+	res, err := newTestMC(t).handleListSlideKinds(context.Background(), makeRequest(map[string]any{"template": "no-such-template"}))
 	if err != nil || !res.IsError {
 		t.Errorf("an unknown template should be an error result, got %+v (%v)", res, err)
 	}
