@@ -158,15 +158,6 @@ func compareVersions(a, b versionParts) int {
 	return 0
 }
 
-// NormalizeMetadataVersion returns the effective version for a metadata object.
-// If version is empty, returns the minimum supported version.
-func NormalizeMetadataVersion(metadata *types.TemplateMetadata) string {
-	if metadata == nil || metadata.Version == "" {
-		return types.MetadataVersionMin
-	}
-	return metadata.Version
-}
-
 // ApplyMetadataHints merges metadata hints into layout analysis results.
 // It updates MaxBullets and MaxChars (layout and body placeholders), adds the
 // preferred_for tags, tags deprecated layouts, and attaches the full hint to

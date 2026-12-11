@@ -217,16 +217,6 @@ func (r *MasterFontResolver) extractColor(defRPr *defaultRunPropsXML) string {
 	return ""
 }
 
-// resolveSchemeColor resolves a scheme color reference to a hex value.
-func (r *MasterFontResolver) resolveSchemeColor(schemeName string) string {
-	if r.theme == nil {
-		return ""
-	}
-
-	hex, _ := types.ThemeColorHex(schemeName, r.theme.Colors, r.theme.ColorMap)
-	return hex
-}
-
 // normalizeColorHex ensures color values are in #RRGGBB format.
 func normalizeColorHex(color string) string {
 	color = strings.TrimSpace(color)

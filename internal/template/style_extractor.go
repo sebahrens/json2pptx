@@ -99,26 +99,6 @@ func ExtractPlaceholderStyle(reader *Reader, layoutIdx int, placeholderType type
 	return nil, fmt.Errorf("placeholder type %s not found in layout %d", placeholderType, layoutIdx)
 }
 
-// ExtractContentAreaBounds extracts the content placeholder bounds from a content layout.
-// This returns the position and size of the body/content placeholder.
-func ExtractContentAreaBounds(reader *Reader, contentLayoutIdx int) (*ContentAreaBounds, error) {
-	style, err := ExtractPlaceholderStyle(reader, contentLayoutIdx, types.PlaceholderBody)
-	if err != nil {
-		// Try PlaceholderContent if PlaceholderBody not found
-		style, err = ExtractPlaceholderStyle(reader, contentLayoutIdx, types.PlaceholderContent)
-		if err != nil {
-			return nil, fmt.Errorf("no body or content placeholder found: %w", err)
-		}
-	}
-
-	return &ContentAreaBounds{
-		X:      style.Bounds.X,
-		Y:      style.Bounds.Y,
-		Width:  style.Bounds.Width,
-		Height: style.Bounds.Height,
-	}, nil
-}
-
 // ExtractContentAreaBoundsFromLayouts finds and extracts content area bounds
 // from a slice of parsed layouts.
 func ExtractContentAreaBoundsFromLayouts(layouts []types.LayoutMetadata, contentLayoutIdx int) (*ContentAreaBounds, error) {
@@ -348,15 +328,6 @@ type tableStyleIndex struct {
 // No parsing occurs until lookup is called.
 func newTableStyleIndex(r *Reader) *tableStyleIndex {
 	return &tableStyleIndex{reader: r}
-}
-
-// lookup returns the human-readable style name for a GUID such as
-// "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}".  If the GUID is not declared in
-// the template (or the XML is missing/malformed), ok is false.
-func (idx *tableStyleIndex) lookup(id string) (name string, ok bool) {
-	id = idx.canonicalID(id)
-	name, ok = idx.styles[id]
-	return
 }
 
 func (idx *tableStyleIndex) hasDefinition(id string) bool {

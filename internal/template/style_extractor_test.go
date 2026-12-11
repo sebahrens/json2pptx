@@ -43,40 +43,6 @@ func TestExtractPlaceholderStyle_WithRealTemplate(t *testing.T) {
 		style.Bounds, style.FontFamily, style.FontSize, style.FontColor)
 }
 
-func TestExtractContentAreaBounds_WithRealTemplate(t *testing.T) {
-	templatePath := filepath.Join("testdata", "standard.pptx")
-
-	reader, err := OpenTemplate(templatePath)
-	if err != nil {
-		t.Fatalf("Failed to open template: %v", err)
-	}
-	defer func() { _ = reader.Close() }()
-
-	// Try multiple layout indices to find one with a body/content placeholder
-	var bounds *ContentAreaBounds
-	for i := 0; i < 5; i++ {
-		bounds, err = ExtractContentAreaBounds(reader, i)
-		if err == nil {
-			break
-		}
-	}
-
-	if bounds == nil {
-		t.Fatal("Could not find any content area bounds in first 5 layouts")
-	}
-
-	// Verify bounds are reasonable
-	if bounds.Width <= 0 {
-		t.Error("Expected positive width for content area")
-	}
-	if bounds.Height <= 0 {
-		t.Error("Expected positive height for content area")
-	}
-
-	t.Logf("Content area bounds: X=%d, Y=%d, Width=%d, Height=%d",
-		bounds.X, bounds.Y, bounds.Width, bounds.Height)
-}
-
 func TestExtractContentAreaBoundsFromLayouts(t *testing.T) {
 	layouts := []types.LayoutMetadata{
 		{
@@ -527,4 +493,12 @@ func TestExtractListStyle_NilHandling(t *testing.T) {
 	if style.FontSize != 0 {
 		t.Error("Expected FontSize to remain 0")
 	}
+}
+
+// lookup returns the declared style name for a GUID; test helper (production
+// reads the index through hasDefinition, all and declaredDefault).
+func (idx *tableStyleIndex) lookup(id string) (name string, ok bool) {
+	id = idx.canonicalID(id) // parses the index first
+	name, ok = idx.styles[id]
+	return
 }
