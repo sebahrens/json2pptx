@@ -31,13 +31,10 @@ import (
 // --- Defaults ---
 
 // The default gate is the SHIP gate — the same numbers score_deck applies
-// (go-slide-creator-ie9v). auto_repair used to default to a looser
-// convergence gate (min_score 75, max_p1 2) whose job was telling the repair
-// loop when to stop iterating; but both tools return a field called
-// gate_passed, so a deck could converge here at 79 and be refused by score_deck
-// at 80 — an agent that stopped at auto_repair shipped decks the project's own
-// ship check rejects. One definition of done, and a caller who genuinely wants
-// the looser stop signal passes `gate` explicitly.
+// (go-slide-creator-ie9v). Both tools return a field called gate_passed, so
+// one definition of done keeps a deck that converges here from being refused by
+// score_deck; a caller who wants a looser stop signal passes `gate`
+// explicitly.
 const (
 	defaultAutoRepairMinScore                = deterministic.DefaultQualityGateMinScore
 	defaultAutoRepairMaxP0Findings           = deterministic.DefaultQualityGateMaxP0Findings

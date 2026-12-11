@@ -390,9 +390,8 @@ func deckStructuralChecks(output *dryRunOutput, input *PresentationInput, analys
 	validateSlidesAgainstTemplate(output, input.Slides, analysis, input)
 
 	// A chart or diagram that cannot render leaves the deck without its
-	// visual: no surface accepts that deck (go-slide-creator-gr64x). The CLI
-	// used to find out after writing the file, generate_presentation not at
-	// all.
+	// visual: no surface accepts that deck, and every one finds out before it
+	// writes a file (go-slide-creator-gr64x).
 	if failed := unrenderableDiagramFindings(input, analysis); len(failed) > 0 {
 		output.Valid = false
 		output.Diagnostics = append(output.Diagnostics, refuseFindingDiagnostics(failed)...)

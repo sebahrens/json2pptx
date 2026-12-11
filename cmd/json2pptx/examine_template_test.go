@@ -94,13 +94,13 @@ func TestExamineTemplate_BundledTemplatesProduceValidReport(t *testing.T) {
 	}
 }
 
-// TestExamineTemplate_SyntheticMissingSectionDivider strips the section-divider
-// layout from a bundled template and asserts examine reports the gap.
-func TestExamineTemplate_SyntheticMissingSectionDivider(t *testing.T) {
+// examineWithoutSectionDivider examines midnight-blue with its
+// section-divider layout stripped out of the package. The layout is found by
+// its canonical type so the helper stays robust to layout reordering.
+func examineWithoutSectionDivider(t *testing.T) *examine.Report {
+	t.Helper()
 	const src = "../../templates/midnight-blue.pptx"
 
-	// Discover the section-divider layout's file so the test stays robust to
-	// layout reordering across templates.
 	reader, err := template.OpenTemplate(src)
 	if err != nil {
 		t.Fatalf("open template: %v", err)
@@ -123,11 +123,10 @@ func TestExamineTemplate_SyntheticMissingSectionDivider(t *testing.T) {
 		t.Fatal("midnight-blue should have a section-divider layout to strip")
 	}
 
-	exclude := map[string]bool{
+	stripped := copyZipExcluding(t, src, map[string]bool{
 		"ppt/slideLayouts/" + sectionID + ".xml":            true,
 		"ppt/slideLayouts/_rels/" + sectionID + ".xml.rels": true,
-	}
-	stripped := copyZipExcluding(t, src, exclude)
+	})
 
 	sr, err := template.OpenTemplate(stripped)
 	if err != nil {
@@ -139,6 +138,13 @@ func TestExamineTemplate_SyntheticMissingSectionDivider(t *testing.T) {
 	if err != nil {
 		t.Fatalf("examine stripped: %v", err)
 	}
+	return report
+}
+
+// TestExamineTemplate_SyntheticMissingSectionDivider strips the section-divider
+// layout from a bundled template and asserts examine reports the gap.
+func TestExamineTemplate_SyntheticMissingSectionDivider(t *testing.T) {
+	report := examineWithoutSectionDivider(t)
 
 	if report.CanonicalCoverage["section-divider"].Present {
 		t.Errorf("section-divider should be absent after stripping; coverage=%+v", report.CanonicalCoverage["section-divider"])
@@ -197,45 +203,7 @@ func TestExamineGate_BundledTemplatesPass(t *testing.T) {
 // with a precise finding", exercised against a real PPTX (not just a synthetic
 // report).
 func TestExamineGate_SyntheticBrokenTemplateFails(t *testing.T) {
-	const src = "../../templates/midnight-blue.pptx"
-
-	reader, err := template.OpenTemplate(src)
-	if err != nil {
-		t.Fatalf("open template: %v", err)
-	}
-	layouts, err := template.ParseLayouts(reader)
-	if err != nil {
-		_ = reader.Close()
-		t.Fatalf("parse layouts: %v", err)
-	}
-	_ = reader.Close()
-
-	var sectionID string
-	for _, l := range layouts {
-		if template.EffectiveCanonicalType(&l) == types.CanonicalLayoutSectionDivider {
-			sectionID = l.ID
-			break
-		}
-	}
-	if sectionID == "" {
-		t.Fatal("midnight-blue should have a section-divider layout to strip")
-	}
-
-	stripped := copyZipExcluding(t, src, map[string]bool{
-		"ppt/slideLayouts/" + sectionID + ".xml":            true,
-		"ppt/slideLayouts/_rels/" + sectionID + ".xml.rels": true,
-	})
-
-	sr, err := template.OpenTemplate(stripped)
-	if err != nil {
-		t.Fatalf("open stripped template: %v", err)
-	}
-	defer func() { _ = sr.Close() }()
-
-	report, err := examine.Examine(sr, examine.Options{TemplatePath: stripped})
-	if err != nil {
-		t.Fatalf("examine stripped: %v", err)
-	}
+	report := examineWithoutSectionDivider(t)
 
 	violations := examine.Gate(report)
 	if len(violations) == 0 {

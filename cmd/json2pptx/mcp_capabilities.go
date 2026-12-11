@@ -149,8 +149,8 @@ type capabilitiesVocabularies struct {
 	// remedy is an authoring decision, which repair_slide reports as
 	// advisory_fix_kind rather than executing (go-slide-creator-ui4c).
 	RepairFixKinds []string `json:"repair_fix_kinds"`
-	// RepairFixKindParams documents each executable kind's params — the
-	// catalogue that used to live in repair_slide's tool description.
+	// RepairFixKindParams documents each executable kind's params (kept out of
+	// repair_slide's tool description to hold tools/list small).
 	RepairFixKindParams map[string]string   `json:"repair_fix_kind_params"`
 	AdvisoryFixKinds    []string            `json:"advisory_fix_kinds"`
 	FitFindingCodes     []string            `json:"fit_finding_codes"`
@@ -247,10 +247,8 @@ type capabilitiesFeatures struct {
 	// block to be useful.
 	SectionCrumb capabilitiesFeatureFlag `json:"section_crumb"`
 	// DesignMode advertises the presentation-level `design_mode` field. It is a
-	// FIELD, not a tool argument: the design_mode_violation refusal used to
-	// suggest it as one, and the word appeared nowhere in tools/list or
-	// get_capabilities, so an agent hitting the refusal had to guess where it
-	// belonged (go-slide-creator-g0er).
+	// FIELD, not a tool argument; the design_mode_violation refusal points an
+	// agent here to learn where it belongs (go-slide-creator-g0er).
 	DesignMode capabilitiesFeatureFlag `json:"design_mode"`
 	// QualityModes truth-labels the auto_repair / make_deck quality regimes: the
 	// default deterministic loop (static + render-fit findings only) and the

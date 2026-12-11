@@ -3,10 +3,10 @@
 Use the live `tools/list` descriptions and input schemas for signatures;
 `get_capabilities().mcp_tools_available` is the current searchable catalog.
 The default `deckspec` profile includes `list_deck_archetypes`,
-`explain_deck_spec` (storyline/rhythm before rendering), and `show_pattern`;
+`explain_deck_spec` (storyline/rhythm), and `show_pattern`;
 `--tools core` (alias `raw`) adds the raw-JSON path and `--tools all` the
-rest. `validate_deck_spec {deck_id, read:"spec"}` returns the stored spec. Hidden tools stay callable by name; one a response
-mentions is in `hidden_tools`. Folded aliases are never listed:
+rest. `validate_deck_spec {deck_id, read:"spec"}` returns the stored spec. Hidden tools stay callable by name
+(`hidden_tools` lists those a response mentions). Folded aliases are never listed:
 `recommend_pattern` → `recommend_visual`, `render_slide_image` →
 `render_deck_thumbnails` `slide_indices`, `repair_slides_batch` →
 `repair_slide`, `get_chart_capabilities` / `get_diagram_capabilities` →
@@ -15,7 +15,7 @@ mentions is in `hidden_tools`. Folded aliases are never listed:
 ## Workflow contract
 
 <!-- workflow-contract:start -->
-Default for content-bearing decks: author real content as a DeckSpec; call `list_slide_kinds` → `validate_deck_spec` → `render_deck_spec`. Revise a DeckSpec with `deck_id` + `patch` on `validate_deck_spec` / `render_deck_spec`. Use the raw PresentationInput path only when the spec cannot express a needed feature or the source deck is already raw; on that path, inspect chosen patterns with `show_pattern` / `expand_pattern`, then call `validate_input` (with `fit_report: true`) before `generate_presentation`. On either path, render every slide of the final revision and inspect its image before approval.
+Default for content-bearing decks: author real content as a DeckSpec; call `list_slide_kinds` → `validate_deck_spec` → `render_deck_spec`. Revise a DeckSpec with `deck_id` + `patch` on `validate_deck_spec` / `render_deck_spec`. Use the raw PresentationInput path only when the spec cannot express a needed feature or the source deck is already raw; on that path, inspect chosen patterns with `show_pattern` / `expand_pattern`, then call `validate_input` (with `fit_report: true`) before `generate_presentation`. `make_deck` creates an exemplar skeleton, never a publishable deck. On either path, render every slide of the final revision and inspect its image before approval.
 <!-- workflow-contract:end -->
 
 ## Phase map
@@ -35,7 +35,7 @@ Default for content-bearing decks: author real content as a DeckSpec; call `list
 | Rendered inspection | `render_deck_thumbnails` | `render_slide_image_from_json`, `inspect_slide_images`, `submit_visual_review` |
 | Existing artifact | `read_presentation`, `validate_presentation_output` | `audit_palette`, `export_deck`, `purge_render_cache` |
 | Settings (gated write) | `list_template_settings` | `register_template_setting`, `delete_template_setting` |
-| Wireframe facade | `make_deck` | Replace exemplar content; never ship it directly |
+| Wireframe facade | `make_deck` | — |
 
 Authoring: [DECKSPEC.md](DECKSPEC.md); raw preconditions: [RAW_PATH.md](RAW_PATH.md);
 workflow: [WORKFLOW.md](WORKFLOW.md).

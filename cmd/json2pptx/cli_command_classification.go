@@ -112,12 +112,9 @@ func cliCommandClassifications() map[string]cliCommandClass {
 				"rewrites the .pptx. It needs the host's filesystem and the render toolchain, so over MCP an agent follows " +
 				"get_started(task=onboard-template) and shell users run this command.",
 		},
-		"validate-stencils": {
-			AgentFacing: true,
-			CLIOnlyReason: "Authoring/CI check of a stencil pack (<template>.stencils.pptx): slot paths, item groups, " +
-				"scheme colours, relationships. Agents do not author packs; they pick stencils from a template's pack, so " +
-				"the check stays CLI-only.",
-		},
+		// Checks a stencil pack (<template>.stencils.pptx) for authors/CI; --json
+		// prints the pack's stencils, which MCP agents read with show_stencil.
+		"validate-stencils": {AgentFacing: true},
 		"template-check": {
 			AgentFacing: true,
 			CLIOnlyReason: "Checks a template against the conformance spec (internal/template/conformance.go) for " +

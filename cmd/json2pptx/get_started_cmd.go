@@ -154,9 +154,8 @@ var toolStepLine = regexp.MustCompile(`(?m)^(\s*)"tool": "([a-z_]+)"(,?)$`)
 
 // annotateStepsWithCLI adds a "cli" member after every "tool" member of an
 // indented get-started response, naming the command line that performs the
-// same step. The response is the MCP tool's, byte for byte, plus these lines:
-// the CLI used to print MCP tool names and argument objects only, and the
-// mapping to commands lived in the 90 KB capabilities output
+// same step. The response is the MCP tool's, byte for byte, plus these lines,
+// so the CLI user needs no separate tool-to-command table
 // (go-slide-creator-e7jxr). Working on the indented text keeps the response's
 // field order, which a decode/re-encode through a map would sort away.
 func annotateStepsWithCLI(pretty string) string {
@@ -217,8 +216,8 @@ var cliStepCommands = map[string]string{
 }
 
 // cliStepFollowUps is the second command of a tool whose job takes two on the
-// CLI. It used to ride in the first command's string behind a shell comment
-// ("… # then: …"), which the cli-map table printed inside one code span
+// CLI. It is its own entry, not a shell comment on the first command's string,
+// so the cli-map table prints each command in its own code span
 // (go-slide-creator-kkixz).
 var cliStepFollowUps = map[string]string{
 	"list_slide_kinds": "json2pptx semantic kinds <kind>",

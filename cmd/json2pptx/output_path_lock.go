@@ -11,14 +11,11 @@ import (
 
 // Output-path serialization and naming (go-slide-creator-tngh).
 //
-// Every render used to write <output_dir>/output.pptx unless the deck itself
-// named a file, so two render_deck_spec calls in one session silently destroyed
-// each other's work: both returned success with different content_hash values
-// and the same pptx_path, and the file on disk held only one of them. That is
-// worse than losing a file — submit_visual_review requires pptx_revision to
-// equal the artifact's sha256 and render_deck_thumbnails keys its cache on file
-// content, so an agent whose hash matches nothing on disk cannot complete at
-// all, and has no way to see why.
+// Two renders must not share an output path unless the caller asked for it: a
+// shared file would hold only one render while both report success with their
+// own content_hash, and submit_visual_review (pptx_revision must equal the
+// artifact's sha256) and render_deck_thumbnails (cache keyed on file content)
+// could never complete for the render that lost.
 //
 // Two defences. Distinct default names, so independent renders do not aim at
 // the same path in the first place; and a lock per target path, so when two

@@ -355,9 +355,9 @@ func truncateWordsToChars(text string, maxChars int) string {
 }
 
 // reduceTextNoTarget explains a reduce_text directive that matched nothing.
-// On a shape_grid slide the right kind is reduce_cell_text with a cell_path, and
-// fit_overflow findings on grid cells used to suggest reduce_text — so the answer
-// names the kind and the cell instead of a bare failure (go-slide-creator-9zof).
+// On a shape_grid slide the right kind is reduce_cell_text with a cell_path, so
+// the answer names the kind and the cell instead of a bare failure
+// (go-slide-creator-9zof).
 func reduceTextNoTarget(slide *SlideInput, slideIdx int, targetPath string, params map[string]any) appliedFix {
 	cellPath := gridCellPath(targetPath)
 	if cellPath == "" && slide.ShapeGrid != nil && len(slide.Content) == 0 {

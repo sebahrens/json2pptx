@@ -152,11 +152,9 @@ func (mc *mcpConfig) handleRenderSlideImageFromJSON(ctx context.Context, request
 					return api.MCPSimpleError("OVERLAY_FAILED", applyErr.Error()), nil
 				}
 			}
-			// The same result a fresh render returns: an image block and the
-			// PNG's path. The cached answer used to be the bare image with
-			// its base64 inline, so a repeat MCP call answered in a different
-			// shape and `render-slide-from-json` failed with INTERNAL
-			// ("render result names no image file") until --force.
+			// The same result a fresh render returns (an image block and the
+			// PNG's path), so a repeat call answers in the same shape and
+			// `render-slide-from-json` finds its image file.
 			return slideImageMCPResult(ctx, request, cached), nil
 		}
 	}

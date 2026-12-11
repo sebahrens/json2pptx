@@ -15,13 +15,8 @@ const exampleSnippetPattern = "kpi-3up"
 // patternExampleSnippet renders a single-line, schema-true `"pattern"` example
 // for the named pattern, built from the pattern's own ExemplarValues().
 //
-// The description used to carry a hand-written example
-// (`values: {items: [{label, value}, ...]}`) that no pattern has ever
-// accepted: copying it passed validate_input and then failed
-// generate_presentation with INPUT.INVALID_SLIDE, and the error pointed at
-// unrelated patterns. Deriving the snippet from the registry means the one
-// example an agent sees first cannot drift from the schema
-// (go-slide-creator-e5tm).
+// Deriving the snippet from the registry means the one example an agent sees
+// first cannot drift from the schema (go-slide-creator-e5tm).
 //
 // It never panics: if the pattern or its exemplar is unavailable, it degrades
 // to a name-only snippet that is still valid JSON and still points at

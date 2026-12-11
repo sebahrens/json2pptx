@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -123,7 +124,8 @@ func TestNumbersUnitsAndHighlightRenderAsWritten(t *testing.T) {
 			literal(6, "2. Enabler bar")
 			literal(6, "3. Next")
 
-			// 3rg5f — number-unit tokens keep their case on all-caps titles.
+			// 3rg5f — number-unit tokens keep their case on all-caps titles:
+			// every run pins cap="none" (rq3c7), so the token sits in such a run.
 			for slide, units := range map[int][]string{1: {"€2.2m", "6 mo"}, 2: {"3pp", "€12bn"}} {
 				var title string
 				for _, p := range slides[slide] {
@@ -131,12 +133,12 @@ func TestNumbersUnitsAndHighlightRenderAsWritten(t *testing.T) {
 						title = p[1]
 					}
 				}
-				kept := map[string]bool{}
+				var kept []string
 				for _, m := range keepCaseRe.FindAllStringSubmatch(title, -1) {
-					kept[m[1]+m[2]] = true
+					kept = append(kept, m[1]+m[2])
 				}
 				for _, u := range units {
-					if !kept[u] {
+					if !slices.ContainsFunc(kept, func(run string) bool { return strings.Contains(run, u) }) {
 						t.Errorf("slide %d title: %q is not in a cap=\"none\" run: %s", slide, u, title)
 					}
 				}

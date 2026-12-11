@@ -261,8 +261,8 @@ func runJSONDryRunWithOptions(jsonPath, templateOverride, templatesDir, configPa
 	resolveInputNamedSettingsForDir(cfg.Templates.Dir, &input)
 
 	// Expand a structure block into the flat slide list, exactly as the render
-	// does: a dry run used to read a structure deck's empty slides[] as "no
-	// slides", and a deck carrying both as valid (go-slide-creator-9k5fh).
+	// does, so a structure deck's empty slides[] is not read as "no slides" and
+	// a deck carrying both is refused (go-slide-creator-9k5fh).
 	if structDiags := applyStructureExpansion(&input); len(structDiags) > 0 {
 		output.Valid = false
 		output.Diagnostics = append(output.Diagnostics, structDiags...)

@@ -1639,9 +1639,8 @@ func handleListPatterns(ctx context.Context, request mcp.CallToolRequest) (*mcp.
 		// (go-slide-creator-6072).
 		return argInvalidValue("list_patterns", "INVALID_PARAMETER", fErrField, fErrMsg, "string", "compact", nil), nil
 	}
-	// Compact is the DEFAULT: list_patterns{} measured 69,692 B against 30,651 B
-	// for the compact projection, and the server used to pay the 69 KB first and
-	// advise afterwards (go-slide-creator-dykl).
+	// Compact is the DEFAULT: the full projection is 69,692 B against 30,651 B
+	// compact, so the cheap form needs no opt-in (go-slide-creator-dykl).
 	if !fieldsExplicit {
 		fieldsMode = listFieldsCompact
 	}

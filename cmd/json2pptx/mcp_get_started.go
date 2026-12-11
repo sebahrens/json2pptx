@@ -88,9 +88,8 @@ type getStartedResponse struct {
 	FastPath *getStartedFastPath `json:"fast_path,omitempty"`
 	Sequence []getStartedStep    `json:"sequence"`
 	// RawSequence is the raw PresentationInput chain for task=brief, where
-	// Sequence is the DeckSpec path. SKILL.md makes DeckSpec the default, but
-	// brief's sequence used to BE the raw chain, so an agent following the
-	// numbered steps never authored a DeckSpec (go-slide-creator-waft9).
+	// Sequence is the DeckSpec path. SKILL.md makes DeckSpec the default, so
+	// the numbered steps an agent follows author a DeckSpec (go-slide-creator-waft9).
 	RawSequence    []getStartedStep `json:"raw_sequence,omitempty"`
 	AvailableTasks []string         `json:"available_tasks"`
 	Notes          []string         `json:"notes,omitempty"`
@@ -176,12 +175,8 @@ func fastPathFor(task string, seq []getStartedStep) *getStartedFastPath {
 			FallsBackTo: tools,
 		}
 	case "revise":
-		// The revise fast path used to be the raw-deck repair chain (auto_repair,
-		// or repair_slide when the profile hid it), which named no DeckSpec at all
-		// — so an agent that had just authored a deck the recommended way had no
-		// documented way to change it and re-sent the whole spec by hand
-		// (go-slide-creator-voxp). The first branch is now the spec it already
-		// holds, and the cheapest form of that: a deck_id and a patch.
+		// The revise fast path is the spec the agent already holds, in its
+		// cheapest form: a deck_id and a patch (go-slide-creator-voxp).
 		return &getStartedFastPath{
 			Tool:       "render_deck_spec",
 			WhenToCall: "RECOMMENDED PATH when the deck was authored as a DeckSpec (task=brief) — you do not resend it. Every validate_deck_spec / render_deck_spec response carries a deck_id: the spec this server is holding. Send deck_id INSTEAD of spec, with patch:[{op:\"replace\", path:\"/slides/3/title\", value:\"…\"}] — op is replace | add | remove | move | copy, path is a JSON Pointer into the spec (/meta/template to restyle the deck, /slides/6 with add to insert a slide, /slides/2 with remove to drop one, {op:\"move\", from:\"/slides/5\", path:\"/slides/7\"} to reorder). Every stored slide has an id (yours, or s1, s2, … assigned on first store) that survives inserts, removals and moves: /slides/s4/title addresses the same slide whatever its index. Findings' next_tool_call offers a semantic patch when a single text field can be identified. A four-edit revision is one call of a few hundred bytes instead of a full spec re-upload. The response's changed_slides names the 0-based slides that LOOK different from the last render, so render_deck_thumbnails them as slide_indices instead of pulling the whole deck again; slide_changes classifies every affected slide (edited | inserted | restyled | moved | renumbered | notes_only | removed). stored:false means the patch was not kept: a refused render stores nothing, and dry_run:true never does. validate_deck_spec also reads the stored deck back (read:\"spec\" | \"history\" | a slide id), finds or replaces a figure everywhere (find, replace), and restores a revision (restore); fork:true keeps this deck and stores the result under a new deck_id. score_deck and analyze_deck_rhythm also accept deck_id. repair_slide accepts deck_id only as a raw escape hatch: it returns patched raw JSON and does NOT update the stored semantic spec; use deck_id + patch for durable DeckSpec repairs. Handles live 1 hour per server process; if one expires, send the spec again. Still holding the spec and no handle? Edit it and call render_deck_spec — findings come back at their path in the spec, so you fix the field the finding names. The raw chain in `sequence` is for a deck authored as raw json2pptx JSON, not as a DeckSpec.",
@@ -211,8 +206,8 @@ func getStartedAvailableTasks() []string {
 func buildGetStartedResponseOpts(task string, rt getStartedRuntime, verbose bool) getStartedResponse {
 	// get_started is the first call an agent makes, so an unrecognised task
 	// still answers with the brief workflow rather than blocking. What it must
-	// not do is answer SILENTLY: it used to echo task:"brief" with no hint that
-	// something else had been asked for, so a mistyped task looked like a
+	// not do is answer SILENTLY: the response carries a warning when the task
+	// was not the one answered, so a mistyped task is not mistaken for a
 	// deliberate one (go-slide-creator-bxve).
 	normalized := task
 	var taskWarning string
@@ -549,11 +544,9 @@ func (mc *mcpConfig) handleGetStarted(ctx context.Context, request mcp.CallToolR
 
 	task := ""
 	if raw, ok := request.GetArguments()["task"]; ok && raw != nil {
-		// A non-string task used to be ignored silently: get_started answered
-		// with the brief workflow as though nothing had been asked, which is the
-		// one wrong-typed argument in the whole surface that produced no error at
-		// all (go-slide-creator-6072). An unknown STRING still falls back to
-		// brief — that is a documented default, not a mistake.
+		// A non-string task is an error, not an implicit "brief"
+		// (go-slide-creator-6072). An unknown STRING still falls back to brief:
+		// that is a documented default, not a mistake.
 		t, isString := raw.(string)
 		if !isString {
 			return argInvalidValue("get_started", diagnostics.CodeInvalidParameter, "task",

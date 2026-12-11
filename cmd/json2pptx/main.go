@@ -263,6 +263,9 @@ MCP-only tools (no direct CLI subcommand — use 'json2pptx mcp'):
   submit_visual_review [MCP-only] Record a host/manual all-slide visual review
                       verdict as quality evidence bound to the current PPTX
                       revision. CLI workaround: 'json2pptx inspect'.
+  show_stencil        [MCP-only] List a template's stencil pack or describe one
+                      stencil (slots, example values). CLI workaround:
+                      'json2pptx validate-stencils --json'.
 
 CLI parity gaps (CLI accepts a subset of the matching MCP tool's parameters):
   recommend-visual    CLI takes -intent only. MCP recommend_visual also accepts

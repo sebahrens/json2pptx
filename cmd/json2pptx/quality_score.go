@@ -106,15 +106,9 @@ func computeQualityScoreWithLayouts(slides []SlideInput, warnings []string, layo
 						issues = append(issues, fmt.Sprintf("subtitle too long (%d chars, max %d)", len(text), maxSubtitleLen))
 					}
 				} else if isLikelyTitle(item.PlaceholderID) {
-					// Measured fit is the only title rule. The 60-character
-					// fallback that used to sit here fired whenever measurement
-					// was unavailable, so one deck reported "title too long
-					// (106 chars, max 60)" here, "headline is 13 words; trim to
-					// 12" from the content lint, and a max_chars of 29 in the
-					// placeholder metadata — three numbers for one question, and
-					// it still scored a visibly two-line 54-char title at 100.
-					// An unmeasurable title now scores clean rather than against
-					// a number nothing renders (go-slide-creator-jcph).
+					// Measured fit is the only title rule: there is no character-count
+					// fallback, so an unmeasurable title scores clean rather than
+					// against a number nothing renders (go-slide-creator-jcph).
 					if text, isText := resolved.(string); isText {
 						m := measureTitleInPlaceholder(text, authoredTitlePlaceholder(titlePlaceholderIn(predictedLayouts[i], item.PlaceholderID), &item), isSectionSlideInput(slide, layouts))
 						if m.Flagged() {
