@@ -195,7 +195,7 @@ func (p *imageTextSplit) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Accent for the eyebrow, metric values and rules (default accent1)").WithDefault("accent1"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent": semanticAccentSchema(),
 		"image_side":      EnumSchema("left", "right").WithDescription("Which side the image sits on (default left)").WithDefault("left"),
 		"image_width_pct": NumberSchema(30, 60).WithDescription("Image column width as a percentage of the grid (default 45)").WithDefault(45),
 		"heading_size":    NumberSchema(14, 40).WithDescription("Heading font size in points (default 18)"),
@@ -205,9 +205,7 @@ func (p *imageTextSplit) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Image beside a text column (eyebrow, heading, body, bullets) with optional result metrics")
+	}, []string{"values"}).AsRoot().WithDescription("Image beside a text column (eyebrow, heading, body, bullets) with optional result metrics")
 }
 
 func (p *imageTextSplit) Validate(values, overrides any, cellOverrides map[int]any) error {
@@ -480,7 +478,7 @@ func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *
 		Align:         "l",
 		VerticalAlign: "t",
 	})
-	caption := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: capJSON}}
+	caption := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: capJSON}}
 	capPct := pctOf(lay.captionPt, lay.heightPt-ctx.Gap(itsRowGapPt))
 	return &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(`1`),
@@ -521,7 +519,7 @@ func itsTextJSON(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, acce
 // itsTextColumn builds the text cell, stacking the metric row underneath
 // (bottom-anchored) when metrics are present.
 func itsTextColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, accent string) *jsonschema.GridCellInput {
-	text := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: itsTextJSON(ctx, v, lay, accent)}}
+	text := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: itsTextJSON(ctx, v, lay, accent)}}
 	if lay.metricsPt <= 0 {
 		return text
 	}
@@ -538,7 +536,7 @@ func itsTextColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, ac
 			VerticalAlign: "t",
 		})
 		metricCells = append(metricCells, &jsonschema.GridCellInput{
-			Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: mJSON},
+			Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: mJSON},
 			AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: 2},
 		})
 	}

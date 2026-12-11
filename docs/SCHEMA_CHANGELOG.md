@@ -3860,6 +3860,18 @@ MCP tool surface, and Fix.Kind vocabulary. Agents compare `schema_version`
 
 ### Added
 
+- **2026-12-11 — Unreleased — `template_path` on every DeckSpec template tool (`go-slide-creator-vobk1`).**
+  MCP: `validate_deck_spec`, `explain_deck_spec`, `plan_deck`,
+  `recommend_visual` and `list_slide_kinds` take `template_path`, and
+  `plan_deck`, `recommend_visual` and `list_slide_kinds` now declare `base_dir`
+  (it resolves a relative `template_path`; the server CWD without it). CLI:
+  `json2pptx semantic validate|render|explain --template-path FILE` (relative
+  to the spec's directory; used when the spec pins no `meta.template`; not with
+  `--template`). A `template_path` sent to a tool that does not take one
+  (`compile_deck_spec`, `make_deck`, `score_candidates`, ...) is rejected with
+  `UNKNOWN_PARAMETER` and a pointer to the registered-name argument or
+  `presentation.template_path`, no longer a `rename_field` to `template`.
+
 - **2026-09-28 — Unreleased — Charts show the title's point (`go-slide-creator-sdxii`).**
   New `chart_value.highlight` (also svggen `bar_chart` `data.highlight`,
   `chart-insights-split` `values.chart.data.highlight` and

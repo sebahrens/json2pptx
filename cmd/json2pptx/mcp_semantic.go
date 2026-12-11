@@ -1478,6 +1478,7 @@ func mcpListSlideKindsTool() mcp.Tool {
 			mcp.Description("Template name; adds budgets measured on it."),
 		),
 		mcp.WithString("template_path"),
+		mcp.WithString("base_dir", mcp.Description("Root for template_path.")),
 		mcp.WithBoolean("preview",
 			mcp.Description("true: also return an image of each named kind's example (kinds: 1-4) as render_deck_spec renders it on template."),
 		),

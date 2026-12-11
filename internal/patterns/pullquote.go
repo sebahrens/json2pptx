@@ -112,8 +112,8 @@ func (pq *pullQuote) Schema() *Schema {
 			).WithAdditionalProperties(false),
 			"overrides": ObjectSchema(
 				map[string]*Schema{
-					"accent":          StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-					"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+					"accent":          accentSchema(),
+					"semantic_accent": semanticAccentSchema(),
 					"quote_size":      NumberSchema(20, 80).WithDescription("Font size for quote text in points (default 36)"),
 					"attr_size":       NumberSchema(6, 40).WithDescription("Font size for attribution in points (default 14)"),
 					"image_side":      EnumSchema("left", "right").WithDescription("Which side the headshot sits on; ignored without values.image (default left)").WithDefault("left"),
@@ -123,9 +123,7 @@ func (pq *pullQuote) Schema() *Schema {
 			).WithAdditionalProperties(false),
 		},
 		[]string{"values"},
-	).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Italic quote block with attribution and an optional headshot beside it")
+	).AsRoot().WithDescription("Italic quote block with attribution and an optional headshot beside it")
 }
 
 func (pq *pullQuote) Validate(values, overrides any, cellOverrides map[int]any) error {

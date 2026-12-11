@@ -68,6 +68,7 @@ var findingOnlyCheckNames = []string{
 	"Duplicate layout signature",
 	"Layout name matches canonical role: <Role>",
 	"Metadata: surface_tints defines all four roles",
+	"Theme: all slide masters share one theme",
 	"Theme: slide master theme relationship resolves",
 	"Theme: theme part present",
 	"Theme: theme part parses",

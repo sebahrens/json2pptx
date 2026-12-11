@@ -229,9 +229,7 @@ func (p *cycleFigureEight) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    values,
 		"overrides": overrides,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Figure-eight loop of 4-8 phases on two coupled lobes; needs a content area at least 580pt wide")
+	}, []string{"values"}).AsRoot().WithDescription("Figure-eight loop of 4-8 phases on two coupled lobes; needs a content area at least 580pt wide")
 }
 
 func cfeOverrides(overrides any) *CycleFigureEightOverrides {
@@ -274,7 +272,6 @@ func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int
 			errs = append(errs, errOutOfRange(name, "left_count", lo, hi, v.LeftCount))
 		}
 	}
-	highlights := 0
 	for i, ph := range v.Phases {
 		path := fmt.Sprintf("phases[%d].label", i)
 		switch {
@@ -287,14 +284,10 @@ func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int
 			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].description", i), cfeDescMax, runeLen(ph.Description)))
 		}
 		errs = append(errs, validateCyclePhaseStatus(name, i, ph.Status))
-		if ph.Highlight {
-			highlights++
-		}
 	}
-	if highlights > 1 {
-		errs = append(errs, newValidationError(name, "phases", ErrCodeOutOfRange,
-			fmt.Sprintf("cycle-figure-eight: %d phases set highlight; at most one phase is highlighted (the single solid accent segment)", highlights), nil))
-	}
+	errs = append(errs, singleHighlightErrors(name, "phase", "phases", len(v.Phases),
+		func(i int) bool { return v.Phases[i].Highlight },
+		func(i int) string { return fmt.Sprintf("phases[%d].highlight", i) })...)
 	for _, e := range []struct{ path, val string }{{"left_label", v.LeftLabel}, {"right_label", v.RightLabel}} {
 		if runeLen(e.val) > cfeLobeLabelMax {
 			errs = append(errs, errMaxLength(name, e.path, cfeLobeLabelMax, runeLen(e.val)))

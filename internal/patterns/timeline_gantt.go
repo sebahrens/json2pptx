@@ -176,7 +176,7 @@ func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineSto
 	}
 	spacer := func(span int) *jsonschema.GridCellInput { return &jsonschema.GridCellInput{ColSpan: span} }
 	bareCell := func(span int, text json.RawMessage) *jsonschema.GridCellInput {
-		return &jsonschema.GridCellInput{ColSpan: span, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: text}}
+		return &jsonschema.GridCellInput{ColSpan: span, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: text}}
 	}
 	// The date text is measured at the size it is written at: the writer
 	// lifts a caption below the readable floor.
@@ -223,7 +223,7 @@ func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineSto
 	for i, stop := range stops {
 		labelCell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     timelineGanttText(stop.Label, labelSize, "", "right", true, false),
 		}}
 		// Gradient per row (darkest at the first stop), and the text colour

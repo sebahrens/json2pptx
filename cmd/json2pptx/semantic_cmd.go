@@ -17,10 +17,10 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
-	"github.com/sebahrens/json2pptx/internal/resource"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
@@ -169,6 +169,7 @@ func runSemanticValidate() error {
 	specPath := fs.String("spec", "", "Path to the semantic deck spec (.yaml/.yml/.json); use - for stdin")
 	strict := fs.String("strict", "warn", "Advisory-rule strictness: off, warn, or strict")
 	templateName := fs.String("template", "", "Template to measure on; replaces the spec's meta.template for this run")
+	templatePath := fs.String("template-path", "", "Local .pptx to measure on when the spec pins no meta.template (relative to the spec's directory); not with --template")
 	templatesDir := fs.String("templates-dir", "", "Template search directory")
 
 	fs.Usage = func() {
@@ -194,6 +195,9 @@ func runSemanticValidate() error {
 	if err != nil {
 		return err
 	}
+	if err := checkTemplateFlags(*templateName, *templatePath); err != nil {
+		return err
+	}
 
 	data, err := readSpec(*specPath)
 	if err != nil {
@@ -206,7 +210,7 @@ func runSemanticValidate() error {
 	// errors set aside, so one run reports everything knowable
 	// (go-slide-creator-ipahe).
 	eval, ds := evaluateSpecFindings(*specPath, data, strictness, func(spec *semantic.DeckSpec, _ []byte) specEvaluation {
-		e, err := evaluateSpecCLI(*specPath, spec, strictness, *templateName, *templatesDir)
+		e, err := evaluateSpecCLI(*specPath, spec, strictness, *templateName, *templatePath, *templatesDir)
 		if err != nil {
 			evalErr = err
 		}
@@ -236,13 +240,42 @@ func runSemanticValidate() error {
 	return nil
 }
 
+// checkTemplateFlags refuses --template together with --template-path: a
+// registered name and a file are two answers to one question.
+func checkTemplateFlags(templateName, templatePath string) error {
+	if templateName != "" && templatePath != "" {
+		return cliMissingArg("--template and --template-path are mutually exclusive: pass a registered template name or a local .pptx, not both")
+	}
+	return nil
+}
+
+// cliByoTemplatePath resolves --template-path for a `semantic` command: the
+// file renders the deck when the spec pins no meta.template (meta.template
+// wins, as on render_deck_spec). A relative path resolves against the spec
+// file's directory, with no base_dir containment — the CLI's caller is the user
+// running the binary (go-slide-creator-vobk1).
+func cliByoTemplatePath(rawPath, specPath, metaTemplate string) (string, error) {
+	if rawPath == "" || metaTemplate != "" {
+		return "", nil
+	}
+	return resolveDeckTemplatePath(rawPath, specPath)
+}
+
 // evaluateSpecCLI compiles a parsed spec and runs it as "semantic render"
 // would, into a scratch directory.
-func evaluateSpecCLI(specPath string, spec *semantic.DeckSpec, strictness semantic.Strictness, argTemplate, templatesDir string) (specEvaluation, error) {
-	choice := resolveSpecTemplate(spec.Meta.Template, argTemplate, "", specSource{})
+func evaluateSpecCLI(specPath string, spec *semantic.DeckSpec, strictness semantic.Strictness, argTemplate, argTemplatePath, templatesDir string) (specEvaluation, error) {
+	choice := resolveSpecTemplate(spec.Meta.Template, argTemplate, argTemplatePath, specSource{})
 	spec = choice.evaluated(spec)
 	eval := specEvaluation{Choice: choice, TemplateSource: choice.Source, Warnings: choice.Warnings}
 	eval.Template = explainSpecWithTemplate(spec, argTemplate).Template
+	// A template file plans the deck when the spec pins no template of its own.
+	byoPath, err := cliByoTemplatePath(argTemplatePath, specPath, spec.Meta.Template)
+	if err != nil {
+		return eval, err
+	}
+	if byoPath != "" {
+		eval.Template = filepath.Base(byoPath)
+	}
 
 	input, compileResult, err := semantic.Compile(spec, semantic.CompileOptions{Strict: strictness, DefaultTemplate: argTemplate})
 	if err != nil || input == nil {
@@ -255,7 +288,9 @@ func evaluateSpecCLI(specPath string, spec *semantic.DeckSpec, strictness semant
 		return eval, nil
 	}
 	eval.Evaluated = true
-	eval.Template = input.Template
+	if byoPath == "" {
+		eval.Template = input.Template
+	}
 
 	// Design-mode violations live in the COMPILED deck (the raw_json2pptx
 	// escape hatch carries an author's payload through), so validate compiles
@@ -266,7 +301,7 @@ func evaluateSpecCLI(specPath string, spec *semantic.DeckSpec, strictness semant
 		eval.Diagnostics = buildSemanticRenderFailure(compileResult, blockingDesignModeError(designViolations)).Diagnostics
 		return eval, nil
 	}
-	if input.Template == "" {
+	if input.Template == "" && byoPath == "" {
 		eval.TemplateSource = ""
 		eval.Warnings = append(eval.Warnings, unpinnedTemplateWarning("", ""))
 		eval.Diagnostics, eval.Waivers = templateFreeDiagnostics(input, compileResult)
@@ -279,7 +314,7 @@ func evaluateSpecCLI(specPath string, spec *semantic.DeckSpec, strictness semant
 	}
 	defer removeDir()
 	input.OutputFilename = "validate.pptx"
-	res, _, runErr := runCompiledSpecCLI(specPath, input, compileResult, templatesDir, dir, "strict", time.Now())
+	res, _, runErr := runCompiledSpecCLI(specPath, input, compileResult, templatesDir, byoPath, dir, "strict", time.Now())
 	if runErr != nil {
 		return eval, runErr
 	}
@@ -561,6 +596,7 @@ func runSemanticRender() error { //nolint:gocognit // Orchestrates validation, c
 	output := fs.String("output", "", "Output .pptx path (or directory); required")
 	strict := fs.String("strict", "warn", "Advisory-rule strictness: off, warn, or strict")
 	templateName := fs.String("template", "", "Template to render on; replaces the spec's meta.template for this run")
+	templatePath := fs.String("template-path", "", "Local .pptx to render on when the spec pins no meta.template (relative to the spec's directory); not with --template")
 	templatesDir := fs.String("templates-dir", "", "Template search directory")
 	outputValidation := fs.String("output-validation", "strict", "Post-generation output validation: off, warn, or strict")
 	noManifest := fs.Bool("no-manifest", false, "Do not write the <deck>.pptx.authoring.json sidecar next to the deck")
@@ -606,6 +642,9 @@ func runSemanticRender() error { //nolint:gocognit // Orchestrates validation, c
 	if _, err = parseOutputValidation(*outputValidation); err != nil {
 		return err
 	}
+	if err = checkTemplateFlags(*templateName, *templatePath); err != nil {
+		return err
+	}
 
 	data, err := readSpec(*specPath)
 	if err != nil {
@@ -623,7 +662,7 @@ func runSemanticRender() error { //nolint:gocognit // Orchestrates validation, c
 		shapeRenderDiagnostics(res.Diagnostics, doc)
 	}
 	evaluateReduced := func(reduced *semantic.DeckSpec, _ []byte) specEvaluation {
-		e, _ := evaluateSpecCLI(*specPath, reduced, strictness, *templateName, *templatesDir)
+		e, _ := evaluateSpecCLI(*specPath, reduced, strictness, *templateName, *templatePath, *templatesDir)
 		return e
 	}
 
@@ -649,8 +688,12 @@ func runSemanticRender() error { //nolint:gocognit // Orchestrates validation, c
 
 	// --template replaces meta.template for this render, and the result says
 	// so (go-slide-creator-ifkxs).
-	choice := resolveSpecTemplate(spec.Meta.Template, *templateName, "", specSource{})
+	choice := resolveSpecTemplate(spec.Meta.Template, *templateName, *templatePath, specSource{})
 	spec = choice.evaluated(spec)
+	byoPath, err := cliByoTemplatePath(*templatePath, *specPath, spec.Meta.Template)
+	if err != nil {
+		return err
+	}
 
 	// Validate + compile to a raw PresentationInput. Blocking findings abort the
 	// render with the diagnostics surfaced on the result.
@@ -690,11 +733,11 @@ func runSemanticRender() error { //nolint:gocognit // Orchestrates validation, c
 		return fmt.Errorf("semantic render: %w", err)
 	}
 
-	res, runRes, runErr := runCompiledSpecCLI(*specPath, input, compileResult, *templatesDir, outputDir, *outputValidation, startTime)
+	res, runRes, runErr := runCompiledSpecCLI(*specPath, input, compileResult, *templatesDir, byoPath, outputDir, *outputValidation, startTime)
 	if runErr != nil {
 		return runErr
 	}
-	if choice.Override != "" {
+	if choice.Override != "" || *templatePath != "" {
 		res.Warnings = append(append([]string{}, choice.Warnings...), res.Warnings...)
 	}
 	finishDiagnostics(&res)
@@ -719,7 +762,7 @@ func runSemanticRender() error { //nolint:gocognit // Orchestrates validation, c
 // the two commands report one finding set (go-slide-creator-3rn3s). A returned
 // error is a failure of the command itself (config, resolver); a deck the
 // runner refuses comes back as a result with OK=false.
-func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult *semantic.CompileResult, templatesDir, outputDir, outputValidation string, startTime time.Time) (semanticRenderResult, RenderResult, error) {
+func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult *semantic.CompileResult, templatesDir, templatePath, outputDir, outputValidation string, startTime time.Time) (semanticRenderResult, RenderResult, error) {
 	// Apply the shared pre-render prep that a compiled deck still needs: deck
 	// defaults (table/cell styles) and named style references. Structure
 	// expansion does not apply to a compiled deck — but the raw_json2pptx escape
@@ -742,7 +785,9 @@ func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult
 
 	// A template that does not resolve is a finding at meta.template with the
 	// nearest name, not a bare error string.
-	if _, templateCleanup, tplErr := resolveTemplatePath(input.Template, cfg.Templates.Dir); tplErr != nil {
+	if templatePath != "" {
+		// A bring-your-own file was resolved up front; RunPresentation reads it.
+	} else if _, templateCleanup, tplErr := resolveTemplatePath(input.Template, cfg.Templates.Dir); tplErr != nil {
 		d := semanticTemplateDiagnostic(input.Template, cfg.Templates.Dir, templateResolutionCode(tplErr), tplErr)
 		res := buildSemanticRenderFailure(compileResult, errors.New(d.Message))
 		res.Diagnostics = append(res.Diagnostics, semanticDiagFromCompile(*d))
@@ -754,72 +799,37 @@ func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult
 	// A raw_json2pptx slide can still contain image/icon URLs or relative asset
 	// paths that need the same guarded resolution `generate` performs, so a deck
 	// using the escape hatch behaves identically under render and generate. The
-	// resolver cache must outlive generation because resolved local paths are
-	// embedded in the slides, so its Close is deferred here. Asset-resolution
-	// warnings (non-error findings) are collected and merged into the success
-	// result's warnings, mirroring `generate`.
-	//
-	// The URL resolver is created up front (it is only used inside preConvert)
-	// so its download dir can join the image allow-list: with
+	// URL resolver's download dir joins the image allow-list: with
 	// ALLOWED_IMAGE_PATHS configured, validated URL downloads must not be
-	// rejected as files outside the allowed roots (mirrors generate).
-	urlResolver, urlCacheDir, closeResolver, err := newSlideURLResolver(input.Slides)
+	// rejected as files outside the allowed roots (mirrors generate). Relative
+	// paths resolve against the spec's own directory; a stdin spec has none
+	// (mirrors generate's jsonPath != "-" guard).
+	assets, closeAssets, err := newSemanticAssetPrep(input, semanticAssetPrepOptions{
+		BaseDir:   validateBaseDir(specPath, ""),
+		SkipLocal: specPath == "-",
+		Allow: func(cacheDir string) []string {
+			return imageAllowList(cfg.Images.AllowedBasePaths, cacheDir)
+		},
+	})
 	if err != nil {
 		return semanticRenderResult{}, RenderResult{}, fmt.Errorf("semantic render: %w", err)
 	}
-	defer closeResolver()
-	var preConvertWarnings []string
-	// assetErrors are the asset findings the hook refused on; they are
-	// reported at the DeckSpec fields that name the assets.
-	var assetErrors []diagnostics.Diagnostic
-	preConvert := func() error {
-		// Resolve URL references (icon.url, image.url, background.url) by
-		// downloading them to a session-scoped cache with SSRF protection.
-		if urlResolver != nil {
-			if urlFindings := resolveURLs(input.Slides, urlResolver); len(urlFindings) > 0 {
-				assetErrors = append(assetErrors, urlFindings...)
-				return iconFindingsToError(urlFindings)
-			}
-		}
-		// Resolve relative asset paths against the spec's own directory so a raw
-		// slide's relative image path resolves the same way `generate` resolves
-		// it against the deck JSON's directory. Skipped for stdin specs, which
-		// have no base directory (mirrors generate's jsonPath != "-" guard).
-		if specPath != "-" {
-			baseDir := validateBaseDir(specPath, "")
-			assetFindings := resolveLocalAssetPaths(input.Slides, baseDir, imageAllowList(cfg.Images.AllowedBasePaths, urlCacheDir)...)
-			if assetErr := iconFindingsToError(assetFindings); assetErr != nil {
-				assetErrors = append(assetErrors, assetFindings...)
-				return assetErr
-			}
-			for _, d := range assetFindings {
-				if d.Severity != diagnostics.SeverityError {
-					preConvertWarnings = append(preConvertWarnings, fmt.Sprintf("%s at %s: %s", d.Code, d.Path, d.Message))
-				}
-			}
-		}
-		return nil
-	}
+	defer closeAssets()
 
-	runRes, cleanup, renderErr := RunPresentation(context.Background(), input, RenderOptions{
-		OutputDir:         outputDir,
-		AllowedImagePaths: imageAllowList(cfg.Images.AllowedBasePaths, urlCacheDir),
-		TemplatesDir:      cfg.Templates.Dir,
-		OutputValidation:  outputValidation,
-		AccentStrategy:    patterns.AccentStrategy(input.AccentStrategy),
-		SVGStrategy:       string(cfg.SVG.Strategy),
-		SVGScale:          cfg.SVG.Scale,
-		SVGNativeCompat:   string(cfg.SVG.NativeCompatibility),
-		MaxPNGWidth:       cfg.SVG.MaxPNGWidth,
-		PreConvert:        preConvert,
-	})
-	defer cleanup()
-	if renderErr != nil {
-		return buildSemanticRunFailure(input, compileResult, runRes, renderErr, semanticAssetDiagnostics(compileResult, assetErrors)...), runRes, nil
+	res, runRes, _ := renderCompiledSpec(context.Background(), input, compileResult, RenderOptions{
+		OutputDir:            outputDir,
+		TemplatesDir:         cfg.Templates.Dir,
+		ResolvedTemplatePath: templatePath,
+		OutputValidation:     outputValidation,
+		AccentStrategy:       patterns.AccentStrategy(input.AccentStrategy),
+		SVGStrategy:          string(cfg.SVG.Strategy),
+		SVGScale:             cfg.SVG.Scale,
+		SVGNativeCompat:      string(cfg.SVG.NativeCompatibility),
+		MaxPNGWidth:          cfg.SVG.MaxPNGWidth,
+	}, assets, startTime)
+	if templatePath != "" && res.Template == "" {
+		res.Template = filepath.Base(templatePath)
 	}
-
-	res := buildSemanticRenderSuccess(input, compileResult, runRes, startTime)
-	res.Warnings = append(res.Warnings, preConvertWarnings...)
 	return res, runRes, nil
 }
 
@@ -882,21 +892,6 @@ func removeOrphanAuthoringManifest(output string) {
 		return
 	}
 	_ = os.Remove(output + authoringManifestSuffix)
-}
-
-// newSlideURLResolver creates the guarded URL resolver a deck needs, or returns
-// a nil resolver and empty dir when its slides reference no URLs. dir is the
-// resolver's download cache, which must join the image allow-list; closeFn is
-// always non-nil.
-func newSlideURLResolver(slides []SlideInput) (resolver *resource.Resolver, dir string, closeFn func(), err error) {
-	if !hasURLReferences(slides) {
-		return nil, "", func() {}, nil
-	}
-	resolver, err = resource.NewResolver(resource.ResolverOptions{})
-	if err != nil {
-		return nil, "", func() {}, fmt.Errorf("resource resolver: %w", err)
-	}
-	return resolver, resolver.Dir(), resolver.Close, nil
 }
 
 // emitSemanticRenderResult prints a completed render result and decides the
@@ -1406,6 +1401,7 @@ func runSemanticExplain() error {
 	fs := flag.NewFlagSet("semantic explain", flag.ContinueOnError)
 	specPath := fs.String("spec", "", "Path to the semantic deck spec (.yaml/.yml/.json); use - for stdin")
 	templateName := fs.String("template", "", "Template to plan for; replaces the spec's meta.template for this run")
+	templatePath := fs.String("template-path", "", "Local .pptx to plan for when the spec pins no meta.template (relative to the spec's directory); not with --template")
 
 	fs.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: json2pptx semantic explain --spec <file> [--template <name>]\n\n")
@@ -1440,11 +1436,24 @@ func runSemanticExplain() error {
 
 	// --template replaces meta.template for this run, as on the other
 	// `semantic` commands (go-slide-creator-fjuhm).
-	choice := resolveSpecTemplate(spec.Meta.Template, *templateName, "", specSource{})
+	choice := resolveSpecTemplate(spec.Meta.Template, *templateName, *templatePath, specSource{})
 	for _, w := range choice.Warnings {
 		fmt.Fprintf(os.Stderr, "warning: %s\n", w)
 	}
 	explanation := explainSpecWithTemplate(choice.evaluated(spec), choice.Default)
+	byoPath, err := cliByoTemplatePath(*templatePath, *specPath, spec.Meta.Template)
+	if err != nil {
+		return err
+	}
+	if byoPath != "" {
+		explanation.Template = filepath.Base(byoPath)
+		analysis, aerr := getOrAnalyzeTemplate(byoPath, template.NewMemoryCache(time.Hour))
+		if aerr != nil {
+			return fmt.Errorf("semantic explain: analyze --template-path %q: %w", *templatePath, aerr)
+		}
+		reconcileExplanationTemplateCoverage(&explanation, analysis.Layouts)
+		return printJSONIndent(explanation)
+	}
 	if explanation.Template == "" {
 		fmt.Fprintf(os.Stderr, "warning: %s\n", explainNoTemplateWarning)
 		return printJSONIndent(explanation)

@@ -413,7 +413,7 @@ func (p *tableHighlight) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Accent for the highlighted row / column (default accent1)").WithDefault("accent1"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent": semanticAccentSchema(),
 		"header_size":     NumberSchema(11, 28).WithDescription("Header font size in points (default 11, the consulting table header)"),
 		"body_size":       NumberSchema(12, 28).WithDescription("Option name / text cell font size in points (default 12)"),
 		"rag_colors": ObjectSchema(map[string]*Schema{
@@ -1297,7 +1297,7 @@ func thTextCellInsets(tone fillTone, ink, align, anchor string, topPt, bottomPt 
 
 func thFill(tone fillTone) json.RawMessage {
 	if tone.Color == "none" {
-		return json.RawMessage(`"none"`)
+		return noFill
 	}
 	return tone.fillJSON()
 }
@@ -1428,7 +1428,7 @@ func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbo
 			InsetTop:      padPt,
 			InsetBottom:   padPt,
 		})
-		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: textJSON}})
+		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}})
 		cols = append(cols, thLegendSwatchPct, labelPct)
 	}
 	used := 0.0
@@ -1436,7 +1436,7 @@ func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbo
 		used += c
 	}
 	if used < 100 {
-		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`)}})
+		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}})
 		cols = append(cols, 100-used)
 	}
 	colsJSON, _ := json.Marshal(cols)

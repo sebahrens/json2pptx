@@ -59,7 +59,7 @@ var abridgedListings = map[string]abridgedListing{
 		Description: `Examine a PPTX template and return its capability report inline (writes no files): theme fonts and colours, canonical layout coverage (title-slide, section-divider, one-content, qa-closing), derivable layouts, each layout's placeholders with capacities, the grid, and findings such as TPL.LAYOUT.MISSING_ROLE. Use it before authoring on a user-provided template. Supply EXACTLY ONE of template_name or template_path.`,
 		Args: map[string]string{
 			"template_name": "Registered template name. This OR template_path.",
-			"template_path": "Local .pptx, resolved against base_dir (else the server CWD) and required to stay inside it. This OR template_name.",
+			"template_path": "Local .pptx inside base_dir (else the server CWD). This OR template_name.",
 		},
 	},
 	"get_started": {
@@ -74,9 +74,10 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 		},
 	},
 	"list_slide_kinds": {
-		Description: `Discover DeckSpec slide kinds. Without arguments: one line per kind (what it is for, required_fields). kinds:[…]: each named kind's full summary, typical fields and copy-ready example. fields selects detail instead: brief (one-line field signatures with text budgets), item_schema (fields with descriptions and aliases), budgets (per-field text budgets, measured on template), compositions (pattern / layout overrides), example, item_schema_full (closed JSON Schema). kinds:["raw_json2pptx"] also returns a composed example (several views under one title).`,
+		Description: `Discover DeckSpec slide kinds. Without arguments: one line per kind (use, required_fields). kinds:[…]: each kind's summary, typical fields and copy-ready example. fields selects detail instead: brief (one-line field signatures with text budgets), item_schema (fields with descriptions and aliases), budgets (text budgets, measured on template), compositions (pattern / layout overrides), example, item_schema_full (closed JSON Schema). kinds:["raw_json2pptx"] also returns a composed example (several views under one title).`,
 		Args: map[string]string{
-			"preview": "true: also return an image of each named kind's example (1-4 kinds), rendered on template.",
+			"base_dir": "Root for template_path.",
+			"preview":  "true: also return an image of each named kind's example (1-4 kinds), rendered on template.",
 		},
 	},
 	"list_templates": {
@@ -89,22 +90,23 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 			"page_size":     "Templates per page (default 50, 1-200).",
 			"read_only":     "true: write no layout-preview PNGs to the cache.",
 			"template":      "Return this one template.",
-			"template_path": "One local .pptx the server has not registered; must stay inside base_dir (else the server CWD). Not with template.",
+			"template_path": "Unregistered local .pptx, inside base_dir (else the server CWD). Not with template.",
 		},
 	},
 	"plan_deck": {
-		Description: `Plan a deck from a brief: an ordered slide outline with a narrative role, layout, pattern and content seeds per slide. format:"deckspec" (recommended) returns deck_spec, a DeckSpec draft whose kinds follow the brief, plus slots[] (path, guidance, facts): fill it using list_slide_kinds, then validate_deck_spec → render_deck_spec. A brief that lists its slides gets one slide per item, in order; deck instructions ("8 slides", "with an agenda") return as constraints[]; every other clause is routed to a slide or listed in unplaced_facts. With format "raw", slides[] are advisory records, not slide inputs.`,
+		Description: `Plan a deck from a brief: an ordered slide outline with a narrative role, layout, pattern and content seeds per slide. format:"deckspec" (recommended) returns deck_spec, a DeckSpec draft whose kinds follow the brief, plus slots[] (path, guidance, facts): fill it using list_slide_kinds, then validate_deck_spec → render_deck_spec. A brief that lists slides gets one per item, in order; deck instructions ("8 slides", "with an agenda") return as constraints[]; every other clause is routed to a slide or listed in unplaced_facts. With format "raw", slides[] are advisory records, not slide inputs.`,
 		Args: map[string]string{
 			"audience":     `Target audience, e.g. "board of directors"; influences pattern choice.`,
 			"brief":        "What the deck is for and what it must say, in natural language.",
 			"format":       `"deckspec": a DeckSpec draft for validate_deck_spec / render_deck_spec. "raw" (default): a pattern outline with raw slide skeletons.`,
 			"must_include": `Pattern names the plan must use, e.g. ["kpi-3up"].`,
 			"slide_budget": "Target slide count (3-30). Default: the count the brief states, else 10.",
-			"template":     "Template name: each slide then carries template_support, and a pattern the template cannot host is replaced.",
+			"template":     "Template name: slides carry template_support; patterns it cannot host are replaced.",
+			"base_dir":     "Root for template_path.",
 		},
 	},
 	"recommend_visual": {
-		Description: `Rank visuals for a slide intent across layouts, named patterns, charts, diagrams, raw shape_grid and the regions kind. Every candidate carries data_contract (keys, limits) and a runnable next_tool_call (render_deck_spec with a complete DeckSpec: the kind that compiles to it, else a raw_json2pptx slide); also_as names other forms of the same visual, differs_by what separates near ties. Compose candidates put several views on one slide. A visual with no renderer (Sankey) returns unsupported_visual. With candidates, ONLY those names are scored and all are returned.`,
+		Description: `Rank visuals for a slide intent across layouts, named patterns, charts, diagrams, raw shape_grid and the regions kind. Every candidate carries data_contract (keys, limits) and a runnable next_tool_call (render_deck_spec with a complete DeckSpec: the kind that compiles to it, else a raw_json2pptx slide); also_as names other forms of it, differs_by what separates near ties. Compose candidates put several views on a slide. A Sankey returns unsupported_visual. With candidates, ONLY those names are scored and all are returned.`,
 		Args: map[string]string{
 			"candidates":      "Shortlist to rank instead: layout, pattern, chart or diagram names, raw_shape_grid, or a compose:<a>+<b> name this tool returned.",
 			"content_hints":   "Optional hints that refine ranking.",
@@ -112,7 +114,8 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 			"prefer_variety":  "true: penalize patterns named in recent_patterns.",
 			"preview":         "true: also return an image of each leading candidate (max 4).",
 			"recent_patterns": "Pattern names on the preceding slides, in order.",
-			"template":        "Template name: candidates carry template_support and ones it cannot host are demoted; previews render on it.",
+			"template":        "Template name: candidates carry template_support; ones it cannot host are demoted.",
+			"base_dir":        "Root for template_path.",
 		},
 	},
 	"render_deck_spec": {

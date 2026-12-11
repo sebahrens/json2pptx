@@ -444,7 +444,7 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 		cells[0] = &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 				Line:     noLine,
 				Text:     actorText,
 			},
@@ -461,7 +461,7 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 				cells[j+1] = &jsonschema.GridCellInput{
 					Shape: &jsonschema.ShapeSpecInput{
 						Geometry: "rect",
-						Fill:     json.RawMessage(`"none"`),
+						Fill:     noFill,
 						Line:     laneLine,
 					},
 				}

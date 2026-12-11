@@ -34,9 +34,10 @@ func NewKPINup(cfg KPINupConfig) Pattern {
 	return &kpiNup{cfg: cfg}
 }
 
-func (k *kpiNup) Name() string {
-	return fmt.Sprintf("kpi-%dup", k.cfg.Count)
-}
+func (k *kpiNup) Name() string { return kpiNupName(k.cfg.Count) }
+
+// kpiNupName is the pattern name of the n-card variant.
+func kpiNupName(n int) string { return fmt.Sprintf("kpi-%dup", n) }
 
 func (k *kpiNup) Description() string {
 	return fmt.Sprintf("%s big-number KPI cards with short captions", numberWord(k.cfg.Count))

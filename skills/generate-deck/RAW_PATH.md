@@ -68,8 +68,7 @@ the `presentation` payload on preview, repair, score, rhythm and regenerate
 calls. Keep your own source JSON: `read_presentation` is for inspection, not
 a round-trip `PresentationInput`. A `FONT_SUBSTITUTED` warning means renders
 may wrap where fit findings did not; trust the image. `apply_deck_patch` is an atomic structural
-transform for insertion, removal, replacement, move, duplicate, or existing
-field replacement; validate and inspect the resulting deck before shipping.
+transform (insert, remove, replace, move, duplicate, field replace); validate and inspect the result before shipping.
 
 ## Images, charts, diagrams, and icons
 
@@ -85,9 +84,10 @@ refuse-class `IMAGE_ASSET_UNAVAILABLE` at the authored field, blocking
 
 A `slide_type: "image"` slide on a template with no picture layout fills
 One Content's body with the whole picture; cover discarding over 30% reports
-`IMAGE_HEAVY_CROP`, and a photo over the footer band drops that slide's
-chrome (`CHROME_OVER_IMAGE`). Image-cell `geometry` / `fit`: RULES.md 6d;
-screenshot callouts (`anchor_image`): RULES.md 6f.
+`IMAGE_HEAVY_CROP`, a photo over the footer band drops the footer
+(`CHROME_OVER_IMAGE`), and an empty picture/chart/table slot is dropped
+(`PLACEHOLDER_UNFILLED`). Image-cell `geometry`/`fit`: RULES.md 6d;
+screenshot callouts (`anchor_image`): 6f.
 
 Use bundled icon names from `list_icons` (set-qualified when needed), never
 emoji. A pattern icon slot takes a bundled-name string or an `IconInput`

@@ -23,11 +23,6 @@ type TonalFill struct {
 	Shade  int
 }
 
-// Mods are the fill's modifiers in the form EffectiveColorMods takes.
-func (f TonalFill) Mods() ColorMods {
-	return ColorMods{LumMod: f.LumMod, LumOff: f.LumOff, Shade: f.Shade}
-}
-
 func tonalFillOf(t fillTone) TonalFill {
 	return TonalFill{Color: t.Color, LumMod: t.LumMod, LumOff: t.LumOff, Shade: t.Shade}
 }
@@ -45,12 +40,6 @@ func tonalThemeContext(colors []types.ThemeColor) ExpandContext {
 // neutral step on a template whose accent tint collides (tonalRung).
 func TonalContentFill(colors []types.ThemeColor, accent string, pct int) TonalFill {
 	return tonalFillOf(tonalRung(tonalThemeContext(colors), accent, pct))
-}
-
-// TonalPanelFill is the fill of a panel that groups content: the lightest
-// neutral surface.
-func TonalPanelFill() TonalFill {
-	return tonalFillOf(neutralTone(NeutralTint4))
 }
 
 // TonalNeutralFill is the neutral surface at pct% ink coverage.
@@ -80,13 +69,6 @@ func TonalAccentInkOn(colors []types.ThemeColor, fill TonalFill, accent string, 
 		return accent
 	}
 	return tonalInk(ctx, fill.tone())
-}
-
-// TonalBadgeFill is the fill and ink of a numbered badge: the neutral dark
-// with the page colour as ink (tonalBadge).
-func TonalBadgeFill(colors []types.ThemeColor) (TonalFill, string) {
-	tone, ink := tonalBadge(tonalThemeContext(colors))
-	return tonalFillOf(tone), ink
 }
 
 // TonalLargeTextContrast is the contrast bar of large display text.

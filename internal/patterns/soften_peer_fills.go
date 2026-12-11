@@ -31,8 +31,7 @@ var peerCardPatterns = map[string]bool{
 // KPI 4-up turned pink with a red rule beside a navy 3-up
 // (go-slide-creator-8xsj3). The family key keeps them on one accent.
 func SharedRotationKey(patternName string) (string, bool) {
-	switch patternName {
-	case "kpi-2up", "kpi-3up", "kpi-4up", "kpi-5up", "kpi-6up", "kpi-inline":
+	if IsKPINupPattern(patternName) || patternName == "kpi-inline" {
 		return "kpi-family", true
 	}
 	return "", false

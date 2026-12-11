@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -304,7 +305,7 @@ func pairAffinity(reg *Registry, a, b string) bool {
 	if !okA || !okB {
 		return false
 	}
-	return sliceContains(pa.Taxonomy().ComposesWith, b) || sliceContains(pb.Taxonomy().ComposesWith, a)
+	return slices.Contains(pa.Taxonomy().ComposesWith, b) || slices.Contains(pb.Taxonomy().ComposesWith, a)
 }
 
 // ---------------------------------------------------------------------------
@@ -382,7 +383,13 @@ const textRegionPattern = "exec-summary"
 var textRegionWords = []string{"text", "narrative", "commentary", "prose", "so what", "so-what", "so-whats", "implication", "implications",
 	"takeaways", "key messages", "what this means", "what it means", "explanation", "notes", "bullets", "bullet points", "insights"}
 
-var kpiCountWords = map[string]int{"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6}
+var kpiCountWords = func() map[string]int {
+	m := numberWordsBetween(2, 6)
+	for n := 2; n <= 6; n++ {
+		m[strconv.Itoa(n)] = n
+	}
+	return m
+}()
 
 // parseCompoundIntent finds an explicit request for two or more different
 // views in their own regions of one slide ("line chart left 65%, KPI

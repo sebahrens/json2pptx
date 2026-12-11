@@ -178,7 +178,7 @@ func (s *stateShiftHub) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Accent scheme color for the hub, nodes and titles (default accent1)").WithDefault("accent1"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent": semanticAccentSchema(),
 		"title_size":      NumberSchema(12, 28).WithDescription("Stage title font size in points (default 14)"),
 		"body_size":       NumberSchema(12, 20).WithDescription("Description font size in points (default 12)"),
 		"hub_size":        NumberSchema(12, 36).WithDescription("Hub label font size ceiling in points (default 20); the label shrinks until it fits the circle"),
@@ -187,9 +187,7 @@ func (s *stateShiftHub) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Central hub circle with 3-4 numbered today/future stage pairs arranged on an arc around it")
+	}, []string{"values"}).AsRoot().WithDescription("Central hub circle with 3-4 numbered today/future stage pairs arranged on an arc around it")
 }
 
 func (s *stateShiftHub) Validate(values, overrides any, cellOverrides map[int]any) error {
@@ -641,8 +639,8 @@ func (s *stateShiftHub) Expand(ctx ExpandContext, values, overrides any, _ map[i
 		nodeX1 := cx - row.dx + lay.nodeR
 		places = append(places,
 			sshPlacement{row: r, rowSpan: 1, x0: 0, x1: row.textEdge, cell: sshItemCell(bt, p.Before, "r", lay, accentInk)},
-			sshPlacement{row: r, rowSpan: 1, x0: nodeX0, x1: nodeX1, cell: sshNodeCell(label, json.RawMessage(`"none"`), sshNodeLineJSON(accent), accentInk)},
-			sshPlacement{row: r, rowSpan: 1, x0: w - nodeX1, x1: w - nodeX0, cell: sshNodeCell(label, accentFillJSON(accent), json.RawMessage(`"none"`), onAccent)},
+			sshPlacement{row: r, rowSpan: 1, x0: nodeX0, x1: nodeX1, cell: sshNodeCell(label, noFill, sshNodeLineJSON(accent), accentInk)},
+			sshPlacement{row: r, rowSpan: 1, x0: w - nodeX1, x1: w - nodeX0, cell: sshNodeCell(label, accentFillJSON(accent), noFill, onAccent)},
 			sshPlacement{row: r, rowSpan: 1, x0: w - row.textEdge, x1: w, cell: sshItemCell(at, p.After, "l", lay, accentInk)},
 		)
 		rows = append(rows, jsonschema.GridRowInput{MaxHeight: math.Floor(lay.pitch)})
@@ -766,8 +764,8 @@ func sshHeaderCell(text, align, color string) *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
-			Line:     json.RawMessage(`"none"`),
+			Fill:     noFill,
+			Line:     noFill,
 			Text:     sshTextJSON(align, sshPara{Content: text, Size: sshHeaderPt, Bold: true, Color: color}),
 		},
 		AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: color, Width: 1.5},
@@ -783,8 +781,8 @@ func sshItemCell(title, body, align string, lay sshLayout, accentInk string) *js
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
-			Line:     json.RawMessage(`"none"`),
+			Fill:     noFill,
+			Line:     noFill,
 			Text:     sshTextJSON(align, paras...),
 		},
 	}

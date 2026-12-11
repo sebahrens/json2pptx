@@ -32,15 +32,39 @@ type conformanceAllowlistEntry struct {
 	SHA256        string `json:"sha256"`
 	TrackingIssue string `json:"tracking_issue"`
 	Reason        string `json:"reason"`
+	// Checks names the conformance checks (exact Check names) this entry
+	// waives. Every other FAIL or WARN on the template is still asserted.
+	Checks []string `json:"checks"`
+}
+
+// waives reports whether the entry waives the named check.
+func (e conformanceAllowlistEntry) waives(check string) bool {
+	for _, c := range e.Checks {
+		if c == check {
+			return true
+		}
+	}
+	return false
+}
+
+// unwaived returns the checks the entry does not waive.
+func (e conformanceAllowlistEntry) unwaived(cs []template.ConformanceCheck) []template.ConformanceCheck {
+	var out []template.ConformanceCheck
+	for _, c := range cs {
+		if !e.waives(c.Check) {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // TestConformanceCorpus_TemplatesPassWithoutFailOrWarn iterates every
 // templates/*.pptx file in the repository and asserts that
 // template.CheckConformance returns zero FAIL and zero WARN entries.
 //
-// Templates whose sha256 appears in testdata/conformance_allowlist.json are
-// exempt from the gate. Repairing such a template changes its sha256, which
-// automatically drops the allow-list entry and re-enables enforcement.
+// Templates whose sha256 appears in testdata/conformance_allowlist.json waive
+// only the checks the entry names; every other FAIL or WARN still fails.
+// Repairing the template changes its sha256, which drops the entry.
 //
 // Acceptance criteria source: bd go-slide-creator-aom6.
 func TestConformanceCorpus_TemplatesPassWithoutFailOrWarn(t *testing.T) {
@@ -52,6 +76,9 @@ func TestConformanceCorpus_TemplatesPassWithoutFailOrWarn(t *testing.T) {
 		}
 		if e.TrackingIssue == "" {
 			t.Fatalf("allow-list entry for %s is missing tracking_issue", e.Template)
+		}
+		if len(e.Checks) == 0 {
+			t.Fatalf("allow-list entry for %s names no checks; waive specific checks, not the whole template", e.Template)
 		}
 		allowed[strings.ToLower(e.SHA256)] = e
 	}
@@ -77,20 +104,18 @@ func TestConformanceCorpus_TemplatesPassWithoutFailOrWarn(t *testing.T) {
 						entry.TrackingIssue, entry.Template, name, report.SHA256,
 					)
 				}
-				// Allow-listed: log the known failures so they remain visible
-				// in CI output, but do not fail the test. Once the template is
-				// repaired its sha256 changes and the gate kicks back in.
-				if len(fail) == 0 && len(warn) == 0 {
+				// Allow-listed: only the named checks are waived. They stay
+				// visible in the log, and any other FAIL or WARN still fails.
+				waived := len(fail) + len(warn)
+				fail, warn = entry.unwaived(fail), entry.unwaived(warn)
+				waived -= len(fail) + len(warn)
+				if waived == 0 {
 					t.Errorf(
-						"%s is on the allow-list (tracking %s) but now has zero FAIL and zero WARN — remove the allow-list entry",
+						"%s is on the allow-list (tracking %s) but none of its waived checks fire — remove the allow-list entry",
 						name, entry.TrackingIssue,
 					)
 				}
-				t.Logf(
-					"%s allow-listed under %s: %d FAIL, %d WARN (sha256=%s)",
-					name, entry.TrackingIssue, len(fail), len(warn), report.SHA256,
-				)
-				return
+				t.Logf("%s allow-listed under %s: %d check(s) waived (sha256=%s)", name, entry.TrackingIssue, waived, report.SHA256)
 			}
 
 			if len(fail) > 0 || len(warn) > 0 {

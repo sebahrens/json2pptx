@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"image/png"
@@ -25,6 +26,53 @@ import (
 type Result struct {
 	Paths         map[string]string // layout ID -> absolute path to PNG file
 	CacheIdentity string            // template, recipe, runtime and density identity
+	// Failed names the layouts that could not be rendered (the generator
+	// refused their sample content, or their synthesized part is missing) and
+	// why. The remaining layouts still carry previews (go-slide-creator-pr6ab).
+	Failed []Failure
+}
+
+// Failure is one layout whose preview could not be generated.
+type Failure struct {
+	LayoutID string `json:"layout_id"`
+	Reason   string `json:"reason"`
+}
+
+// generateError marks a failure of the deterministic generation step (as
+// opposed to a renderer timeout or cancellation), which a retry cannot fix and
+// is therefore cached.
+type generateError struct{ err error }
+
+func (e *generateError) Error() string { return e.err.Error() }
+func (e *generateError) Unwrap() error { return e.err }
+
+const (
+	failedFileName = "failed.json"
+)
+
+// previewFailures is the on-disk record of a build's failed layouts, or of a
+// whole-build generation failure (Error), so the next call does not re-run it.
+type previewFailures struct {
+	Layouts []Failure `json:"layouts,omitempty"`
+	Error   string    `json:"error,omitempty"`
+}
+
+func readFailures(previewDir string) (previewFailures, bool) {
+	var pf previewFailures
+	data, err := os.ReadFile(filepath.Join(previewDir, failedFileName)) // #nosec G304 -- configured preview cache
+	if err != nil {
+		return pf, false
+	}
+	if json.Unmarshal(data, &pf) != nil {
+		return pf, false
+	}
+	return pf, true
+}
+
+func writeFailures(previewDir string, pf previewFailures) {
+	if data, err := json.Marshal(pf); err == nil {
+		_ = os.WriteFile(filepath.Join(previewDir, failedFileName), data, 0o644) // #nosec G306 -- cache file
+	}
 }
 
 // Options configures preview generation.
@@ -156,8 +204,14 @@ func GenerateContext(ctx context.Context, templatePath string, analysis *types.T
 
 	// Check if cache is valid (marker file exists and PNGs present)
 	markerPath := filepath.Join(previewDir, ".done")
+	known, hasKnown := readFailures(previewDir)
+	if hasKnown && known.Error != "" {
+		// A deterministic generation failure was recorded for this exact
+		// template, recipe and runtime: re-running it only costs seconds.
+		return nil, fmt.Errorf("%s (cached failure)", known.Error)
+	}
 	if _, err := os.Stat(markerPath); err == nil {
-		if result, _ := collectCachedPreviews(previewDir, analysis); result != nil {
+		if result, _ := collectCachedPreviews(previewDir, analysis, known.Layouts); result != nil {
 			result.CacheIdentity = hash
 			// A hit counts as use: the sweep ages sets by their marker.
 			now := time.Now()
@@ -177,11 +231,16 @@ func GenerateContext(ctx context.Context, templatePath string, analysis *types.T
 	// then split the resulting PDF pages into individual PNGs.
 	buildCtx, cancel := context.WithTimeout(ctx, previewTotalTimeout)
 	defer cancel()
-	if err := generateAllPreviews(buildCtx, templatePath, analysis, previewDir, opts.dpi(), opts.loProfileArgs()); err != nil {
+	failed, err := generateAllPreviews(buildCtx, templatePath, analysis, previewDir, opts.dpi(), opts.loProfileArgs())
+	if err != nil {
+		var ge *generateError
+		if errors.As(err, &ge) {
+			writeFailures(previewDir, previewFailures{Error: err.Error()})
+		}
 		return nil, err
 	}
 
-	result, err := collectCachedPreviews(previewDir, analysis)
+	result, err := collectCachedPreviews(previewDir, analysis, failed)
 	if err != nil {
 		return nil, fmt.Errorf("incomplete layout previews: %w", err)
 	}
@@ -189,6 +248,9 @@ func GenerateContext(ctx context.Context, templatePath string, analysis *types.T
 		return nil, fmt.Errorf("no layout previews generated")
 	}
 	result.CacheIdentity = hash
+	if len(failed) > 0 {
+		writeFailures(previewDir, previewFailures{Layouts: failed})
+	}
 	// Only a complete, readable set may be marked reusable.
 	if err := os.WriteFile(markerPath, []byte(time.Now().Format(time.RFC3339)), 0644); err != nil {
 		return nil, fmt.Errorf("mark layout previews complete: %w", err)
@@ -204,10 +266,10 @@ func GenerateContext(ctx context.Context, templatePath string, analysis *types.T
 // and its own deadline through internal/render's owned-process runner, and on
 // failure the PNGs this call wrote are removed so no partial set lingers in the
 // cache directory (other files there are left alone).
-func generateAllPreviews(ctx context.Context, templatePath string, analysis *types.TemplateAnalysis, previewDir string, dpi int, loArgs []string) (err error) {
+func generateAllPreviews(ctx context.Context, templatePath string, analysis *types.TemplateAnalysis, previewDir string, dpi int, loArgs []string) (failed []Failure, err error) {
 	tmpDir, err := os.MkdirTemp("", "layoutpreview-*")
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer os.RemoveAll(tmpDir)
 
@@ -221,55 +283,79 @@ func generateAllPreviews(ctx context.Context, templatePath string, analysis *typ
 	}()
 
 	// Build slide specs — one slide per layout with sample content so
-	// placeholder positions are visible in the rendered PNG.
-	slides := make([]generator.SlideSpec, len(analysis.Layouts))
-	for i, layout := range analysis.Layouts {
-		slides[i] = generator.SlideSpec{
-			LayoutID: layout.ID,
-			Content:  SampleContent(layout),
+	// placeholder positions are visible in the rendered PNG. The synthesized
+	// and normalized layout parts travel with the request: a layout the
+	// template only gets from synthesis does not exist in the raw package.
+	synthetic := analysis.SyntheticFiles()
+	build := func(layouts []types.LayoutMetadata, out string) error {
+		slides := make([]generator.SlideSpec, len(layouts))
+		for i, layout := range layouts {
+			slides[i] = generator.SlideSpec{LayoutID: layout.ID, Content: SampleContent(layout)}
 		}
+		_, gerr := generator.Generate(ctx, generator.GenerationRequest{
+			TemplatePath:          templatePath,
+			OutputPath:            out,
+			Slides:                slides,
+			ExcludeTemplateSlides: true,
+			SyntheticFiles:        synthetic,
+		})
+		return gerr
 	}
 
-	// Generate a PPTX using the real generator
+	// Generate a PPTX using the real generator. When it refuses the deck, find
+	// the layouts it refuses one by one and render the rest, so one
+	// unrenderable layout does not cost the template every preview.
+	layouts := analysis.Layouts
 	pptxPath := filepath.Join(tmpDir, "layouts.pptx")
-	_, err = generator.Generate(ctx, generator.GenerationRequest{
-		TemplatePath:          templatePath,
-		OutputPath:            pptxPath,
-		Slides:                slides,
-		ExcludeTemplateSlides: true,
-	})
-	if err != nil {
-		return fmt.Errorf("generate preview pptx: %w", err)
+	if gerr := build(layouts, pptxPath); gerr != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return nil, fmt.Errorf("layout preview cancelled: %w", ctxErr)
+		}
+		var good []types.LayoutMetadata
+		for _, l := range layouts {
+			if lerr := build([]types.LayoutMetadata{l}, filepath.Join(tmpDir, "probe.pptx")); lerr != nil {
+				failed = append(failed, Failure{LayoutID: l.ID, Reason: lerr.Error()})
+				continue
+			}
+			good = append(good, l)
+		}
+		if len(failed) == 0 || len(good) == 0 {
+			return nil, &generateError{fmt.Errorf("generate preview pptx: %w", gerr)}
+		}
+		layouts = good
+		if gerr := build(layouts, pptxPath); gerr != nil {
+			return nil, &generateError{fmt.Errorf("generate preview pptx: %w", gerr)}
+		}
 	}
 	if err := ctx.Err(); err != nil {
-		return fmt.Errorf("layout preview cancelled: %w", err)
+		return nil, fmt.Errorf("layout preview cancelled: %w", err)
 	}
 
 	// Convert to PDF via LibreOffice
 	args := append(append([]string(nil), loArgs...), "--headless", "--convert-to", "pdf", "--outdir", tmpDir, pptxPath)
 	if stderr, err := render.RunLibreOfficeBounded(ctx, pptxPath, previewLibreOfficeTimeout, libreOfficeBin(), args...); err != nil {
-		return previewStepError(ctx, "libreoffice convert", err, stderr)
+		return nil, previewStepError(ctx, "libreoffice convert", err, stderr)
 	}
 
 	pdfPath := filepath.Join(tmpDir, "layouts.pdf")
 	if _, err := os.Stat(pdfPath); err != nil {
-		return fmt.Errorf("pdf not created by libreoffice")
+		return nil, fmt.Errorf("pdf not created by libreoffice")
 	}
 
 	// Split PDF pages into individual PNGs using ImageMagick
 	magickBin := imageMagickBin()
-	for i, layout := range analysis.Layouts {
+	for i, layout := range layouts {
 		pngPath := filepath.Join(previewDir, layout.ID+".png")
 		pageSpec := fmt.Sprintf("%s[%d]", pdfPath, i)
 		written = append(written, pngPath)
 		stderr, err := render.RunImageMagickBounded(ctx, pageSpec, previewImageMagickTimeout, magickBin,
 			"-density", fmt.Sprintf("%d", dpi), pageSpec, "-quality", "90", pngPath)
 		if err != nil {
-			return previewStepError(ctx, fmt.Sprintf("rasterize layout %s (page %d)", layout.ID, i+1), err, stderr)
+			return nil, previewStepError(ctx, fmt.Sprintf("rasterize layout %s (page %d)", layout.ID, i+1), err, stderr)
 		}
 	}
 
-	return nil
+	return failed, nil
 }
 
 // previewStepError turns a failed bounded subprocess into an actionable error:
@@ -294,9 +380,16 @@ func previewStepError(ctx context.Context, step string, err error, stderr string
 	return fmt.Errorf("%s: %w", step, err)
 }
 
-func collectCachedPreviews(previewDir string, analysis *types.TemplateAnalysis) (*Result, error) {
-	result := &Result{Paths: make(map[string]string)}
+func collectCachedPreviews(previewDir string, analysis *types.TemplateAnalysis, failed []Failure) (*Result, error) {
+	result := &Result{Paths: make(map[string]string), Failed: failed}
+	skip := make(map[string]bool, len(failed))
+	for _, f := range failed {
+		skip[f.LayoutID] = true
+	}
 	for _, layout := range analysis.Layouts {
+		if skip[layout.ID] {
+			continue
+		}
 		pngPath := filepath.Join(previewDir, layout.ID+".png")
 		f, err := os.Open(pngPath) // #nosec G304 -- expected layout ID in configured preview cache
 		if err != nil {
@@ -359,7 +452,17 @@ func imageMagickBin() string {
 func SampleContent(layout types.LayoutMetadata) []generator.ContentItem {
 	var items []generator.ContentItem
 	isSectionDivider := layout.CanonicalType == types.CanonicalLayoutSectionDivider
+	idCount := make(map[string]int, len(layout.Placeholders))
 	for _, ph := range layout.Placeholders {
+		idCount[ph.ID]++
+	}
+	for _, ph := range layout.Placeholders {
+		// Two placeholders can share one name (unnamed content frames all
+		// resolve to the same ID); address those by their OOXML idx so each
+		// gets its own item instead of colliding (go-slide-creator-uufrs).
+		if ph.ID == "" || idCount[ph.ID] > 1 {
+			ph.ID = fmt.Sprintf("idx:%d", ph.Index)
+		}
 		if types.IsDisclosurePlaceholder(ph) {
 			items = append(items, generator.ContentItem{PlaceholderID: ph.ID, Type: generator.ContentText, Value: "Illustrative disclosure for review"})
 			continue
@@ -398,13 +501,44 @@ func SampleContent(layout types.LayoutMetadata) []generator.ContentItem {
 				})
 				continue
 			}
-			items = append(items, generator.ContentItem{
-				PlaceholderID: ph.ID,
-				Type:          generator.ContentBullets,
-				Value:         []string{"First bullet point", "Second bullet point", "Third bullet point"},
-			})
+			items = append(items, bodySample(ph))
 			// Skip PlaceholderOther (date, footer, slide number) — not useful for previews.
 		}
 	}
 	return items
+}
+
+// bodySample sizes a body placeholder's sample text by what its slot holds:
+// a slot one line high takes one short line, two lines two bullets, anything
+// taller the usual three. Three bullets in a strip one line high need an
+// autofit below the readable minimum, which the generator refuses
+// (go-slide-creator-uufrs).
+func bodySample(ph types.PlaceholderInfo) generator.ContentItem {
+	bullets := []string{"First bullet point", "Second bullet point", "Third bullet point"}
+	lines := 3
+	if ph.Bounds.Height > 0 {
+		fontPt := 18.0
+		if ph.FontSize > 0 {
+			fontPt = float64(ph.FontSize) / 100
+		}
+		const emuPerPt = 12700.0
+		lines = int(float64(ph.Bounds.Height) / (fontPt * 1.2 * emuPerPt))
+	}
+	short := ph.MaxChars > 0 && ph.MaxChars < 40
+	switch {
+	case lines <= 1:
+		text := "Sample text"
+		if short {
+			text = "Sample"
+		}
+		return generator.ContentItem{PlaceholderID: ph.ID, Type: generator.ContentText, Value: text}
+	case lines == 2:
+		bullets = bullets[:2]
+	}
+	if short {
+		for i := range bullets {
+			bullets[i] = "Sample"
+		}
+	}
+	return generator.ContentItem{PlaceholderID: ph.ID, Type: generator.ContentBullets, Value: bullets}
 }
