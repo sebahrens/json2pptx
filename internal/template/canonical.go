@@ -1,6 +1,7 @@
 package template
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -333,10 +334,5 @@ func gridPattern(name string, ready bool, missing []string) DerivableLayout {
 }
 
 func hasTag(tags []string, wanted string) bool {
-	for _, tag := range tags {
-		if tag == wanted {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(tags, wanted)
 }

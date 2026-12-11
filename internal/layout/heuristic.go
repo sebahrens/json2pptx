@@ -992,18 +992,7 @@ func requiredContentPlaceholders(slide types.SlideDefinition) int {
 // countContentPlaceholders counts placeholders that can serve as slot targets.
 // This mirrors generator.FilterContentPlaceholders logic to avoid cross-package dependency.
 func countContentPlaceholders(layout types.LayoutMetadata) int {
-	count := 0
-	for _, ph := range layout.Placeholders {
-		if types.IsDisclosurePlaceholder(ph) {
-			continue
-		}
-		switch ph.Type {
-		case types.PlaceholderBody, types.PlaceholderContent,
-			types.PlaceholderImage, types.PlaceholderChart, types.PlaceholderTable:
-			count++
-		}
-	}
-	return count
+	return types.CountContentPlaceholders(layout)
 }
 
 // scoreVisualBalance prefers layouts matching content density.
@@ -1807,12 +1796,7 @@ func checkTruncation(content string, maxChars int) (bool, int) {
 
 // hasTag checks if a layout has a specific tag.
 func hasTag(tags []string, tag string) bool {
-	for _, t := range tags {
-		if t == tag {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(tags, tag)
 }
 
 // narrowDiagramThreshold is the minimum placeholder width (in EMUs) for complex
@@ -1996,21 +1980,6 @@ func penalizeNarrowDiagramSlot(layout types.LayoutMetadata, slide types.SlideDef
 }
 
 // contentPlaceholdersFromLayout returns content placeholders sorted by index.
-// Mirrors generator.FilterContentPlaceholders to avoid cross-package dependency.
 func contentPlaceholdersFromLayout(layout types.LayoutMetadata) []types.PlaceholderInfo {
-	var content []types.PlaceholderInfo
-	for _, ph := range layout.Placeholders {
-		if types.IsDisclosurePlaceholder(ph) {
-			continue
-		}
-		switch ph.Type {
-		case types.PlaceholderBody, types.PlaceholderContent,
-			types.PlaceholderImage, types.PlaceholderChart, types.PlaceholderTable:
-			content = append(content, ph)
-		}
-	}
-	slices.SortFunc(content, func(a, b types.PlaceholderInfo) int {
-		return cmp.Compare(a.Index, b.Index)
-	})
-	return content
+	return types.ContentPlaceholders(layout.Placeholders)
 }

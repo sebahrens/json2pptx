@@ -189,20 +189,8 @@ func anyLayoutHasChartPlaceholder(layouts []types.LayoutMetadata) bool {
 }
 
 // countContentPHs counts placeholders that can serve as content slot targets.
-// Mirrors generator.FilterContentPlaceholders and layout.countContentPlaceholders.
 func countContentPHs(layout types.LayoutMetadata) int {
-	count := 0
-	for _, ph := range layout.Placeholders {
-		if types.IsDisclosurePlaceholder(ph) {
-			continue
-		}
-		switch ph.Type {
-		case types.PlaceholderBody, types.PlaceholderContent,
-			types.PlaceholderImage, types.PlaceholderChart, types.PlaceholderTable:
-			count++
-		}
-	}
-	return count
+	return types.CountContentPlaceholders(layout)
 }
 
 // paginateTitle adds a page number suffix to a slide title.
