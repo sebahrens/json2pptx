@@ -125,7 +125,7 @@ func TestHandleValidate_PlaceholderWarnByDefault(t *testing.T) {
 		t.Fatalf("warn-mode validate must not error: %+v", result.StructuredContent)
 	}
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var resp dryRunOutput
 	if err := json.Unmarshal(b, &resp); err != nil {
 		t.Fatalf("parse response: %v", err)
@@ -175,7 +175,7 @@ func TestHandleValidate_PlaceholderStrictBlocks(t *testing.T) {
 		t.Fatal("strict-mode unresolved placeholders must fail validation")
 	}
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(b, &raw); err != nil {
 		t.Fatalf("error envelope is not a JSON object: %v", err)
@@ -197,7 +197,7 @@ func TestHandleValidate_PlaceholderPolicyOffSkips(t *testing.T) {
 	if result.IsError {
 		t.Fatalf("off-mode validate must not error: %+v", result.StructuredContent)
 	}
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	if strings.Contains(string(b), placeholder.FindingCode) {
 		t.Errorf("off policy must not emit placeholder findings: %s", string(b))
 	}
@@ -215,7 +215,7 @@ func TestHandleGenerate_PlaceholderStrictBlocks(t *testing.T) {
 	if !result.IsError {
 		t.Fatal("strict-mode generate must refuse a deck with unresolved placeholders")
 	}
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	if !strings.Contains(string(b), placeholder.FindingCode) {
 		t.Errorf("strict generate error envelope should carry the %q code: %s", placeholder.FindingCode, string(b))
 	}
@@ -233,7 +233,7 @@ func TestHandleGenerate_PlaceholderWarnByDefault(t *testing.T) {
 		t.Fatalf("warn-mode generate must still produce a deck: %+v", result.StructuredContent)
 	}
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var resp JSONOutput
 	if err := json.Unmarshal(b, &resp); err != nil {
 		t.Fatalf("parse response: %v", err)
