@@ -13,6 +13,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 	"slices"
 	"sort"
+	"strconv"
+	"strings"
 )
 
 func (o *dryRunOutput) addValidationDiagnostics(ds ...diagnostics.Diagnostic) {
@@ -24,13 +26,40 @@ func (o *dryRunOutput) addValidationDiagnostics(ds ...diagnostics.Diagnostic) {
 	o.Diagnostics = append(o.Diagnostics, ds...)
 }
 
+// placeholderByID resolves a placeholder_id against a layout: an exact ID, or
+// "idx:N" for the placeholder whose OOXML index is N (the form the generator's
+// resolver accepts and its ambiguity warning recommends).
 func placeholderByID(placeholders []types.PlaceholderInfo, id string) (types.PlaceholderInfo, bool) {
+	if rest, ok := strings.CutPrefix(id, "idx:"); ok {
+		if n, err := strconv.Atoi(rest); err == nil {
+			for _, ph := range placeholders {
+				if ph.Index == n {
+					return ph, true
+				}
+			}
+		}
+		return types.PlaceholderInfo{}, false
+	}
 	for _, ph := range placeholders {
 		if ph.ID == id {
 			return ph, true
 		}
 	}
 	return types.PlaceholderInfo{}, false
+}
+
+// availablePlaceholderIDs lists what a placeholder_id may be on a layout. For an
+// unknown "idx:N" it lists the valid idx:N forms, otherwise the placeholder IDs.
+func availablePlaceholderIDs(placeholders []types.PlaceholderInfo, requested string) []string {
+	available := make([]string, 0, len(placeholders))
+	for _, ph := range placeholders {
+		if strings.HasPrefix(requested, "idx:") {
+			available = append(available, fmt.Sprintf("idx:%d", ph.Index))
+		} else {
+			available = append(available, ph.ID)
+		}
+	}
+	return available
 }
 
 // measureTitleItem is shared by explicit and auto-selected layouts. Authored
@@ -145,10 +174,7 @@ func validateContentPlaceholder(item ContentInput, slideInput SlideInput, i, j i
 		// Check placeholder_id reference against layout
 		phInfo, phFound := placeholderByID(lm.Placeholders, item.PlaceholderID)
 		if !phFound {
-			available := make([]string, 0, len(lm.Placeholders))
-			for _, ph := range lm.Placeholders {
-				available = append(available, ph.ID)
-			}
+			available := availablePlaceholderIDs(lm.Placeholders, item.PlaceholderID)
 			path := slidepath.ContentField(i, j, "placeholder_id")
 			msg := fmt.Sprintf("slide %d: %s", i+1, generator.PlaceholderNotFoundError(item.PlaceholderID, slideInput.LayoutID, available))
 			fix := &patterns.FixSuggestion{

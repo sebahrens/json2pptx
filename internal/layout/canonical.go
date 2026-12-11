@@ -164,6 +164,11 @@ func ResolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata) (stri
 		return name, true
 	}
 
+	// three-column / four-column / five-column resolve to a native N-pane layout.
+	if id, ok := NativeColumnLayout(aliasName, layouts); ok {
+		return id, true
+	}
+
 	// Fall back to layout aliases (2-col → content-2-50-50, etc.)
 	if alias, ok := LayoutAliases[aliasName]; ok {
 		// Portable two-column aliases retain their generated fallback when no

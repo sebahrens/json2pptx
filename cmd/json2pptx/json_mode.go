@@ -2611,6 +2611,7 @@ func autoMapPlaceholders(items []ContentInput, selectedLayout types.LayoutMetada
 	subtitlePH := findVirtualPlaceholder(selectedLayout, "subtitle", types.PlaceholderSubtitle)
 	imagePH := findFirstPlaceholder(selectedLayout, types.PlaceholderImage)
 	chartPH := findFirstPlaceholder(selectedLayout, types.PlaceholderChart)
+	tablePH := findFirstPlaceholder(selectedLayout, types.PlaceholderTable)
 
 	// Build a map of well-known virtual IDs to actual placeholder IDs.
 	// JSON producers use "title", "subtitle", "body" as logical names,
@@ -2686,7 +2687,13 @@ func autoMapPlaceholders(items []ContentInput, selectedLayout types.LayoutMetada
 			} else if subtitlePH != nil {
 				result[i].PlaceholderID = placeholderIDStr(*subtitlePH)
 			}
-		case "bullets", "body_and_bullets", "bullet_groups", "table":
+		case "table":
+			if tablePH != nil {
+				result[i].PlaceholderID = placeholderIDStr(*tablePH)
+			} else if bodyPH != nil {
+				result[i].PlaceholderID = placeholderIDStr(*bodyPH)
+			}
+		case "bullets", "body_and_bullets", "bullet_groups":
 			if bodyPH != nil {
 				result[i].PlaceholderID = placeholderIDStr(*bodyPH)
 			}

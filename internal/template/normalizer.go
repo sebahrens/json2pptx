@@ -63,10 +63,12 @@ type shapeRef struct {
 //
 //	title       - type="title" or type="ctrTitle"
 //	subtitle    - type="subTitle"
-//	body        - first body/implicit body placeholder (by visual order)
-//	body_2      - second body/implicit body placeholder
+//	body        - first body/implicit body/obj placeholder (by visual order)
+//	body_2      - second body/implicit body/obj placeholder
 //	image       - first pic placeholder
 //	image_2     - second pic placeholder
+//	table       - first tbl placeholder (table_2, ...)
+//	chart       - first chart placeholder (chart_2, ...)
 //	dt/ftr/sldNum/hdr - utility placeholders (preserved as-is)
 //
 // Visual order: sort by X offset (left-to-right), then Y offset (top-to-bottom).
@@ -109,6 +111,8 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 	var subtitles []shapeRef
 	var bodies []shapeRef
 	var images []shapeRef
+	var tables []shapeRef
+	var charts []shapeRef
 
 	for i := range shapes {
 		ph := shapes[i].NonVisualProperties.Placeholder
@@ -146,6 +150,14 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 				continue
 			}
 			bodies = append(bodies, ref)
+		case "obj":
+			// An explicit generic content placeholder is the same slot as an
+			// untyped one (type defaults to obj): it takes a body name.
+			bodies = append(bodies, ref)
+		case "tbl":
+			tables = append(tables, ref)
+		case "chart":
+			charts = append(charts, ref)
 		case "pic":
 			images = append(images, ref)
 		case "dt", "ftr", "sldNum", "hdr":
@@ -165,6 +177,8 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 
 	sortByPosition(bodies)
 	sortByPosition(images)
+	sortByPosition(tables)
+	sortByPosition(charts)
 
 	// Phase 4: Assign canonical names.
 	rename := func(ref shapeRef, newName string) {
@@ -198,6 +212,20 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 			rename(ref, "image")
 		} else {
 			rename(ref, fmt.Sprintf("image_%d", i+1))
+		}
+	}
+	for i, ref := range tables {
+		if i == 0 {
+			rename(ref, "table")
+		} else {
+			rename(ref, fmt.Sprintf("table_%d", i+1))
+		}
+	}
+	for i, ref := range charts {
+		if i == 0 {
+			rename(ref, "chart")
+		} else {
+			rename(ref, fmt.Sprintf("chart_%d", i+1))
 		}
 	}
 

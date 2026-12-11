@@ -1336,7 +1336,7 @@ func findLayoutForSlide(slide *SlideInput, layouts []types.LayoutMetadata) *type
 // findPlaceholderByID finds a placeholder by its ID within a layout.
 func findPlaceholderByID(id string, phs []types.PlaceholderInfo) *types.PlaceholderInfo {
 	for i := range phs {
-		if phs[i].ID == id {
+		if _, ok := placeholderByID(phs[i:i+1], id); ok {
 			return &phs[i]
 		}
 	}

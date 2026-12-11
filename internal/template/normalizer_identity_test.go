@@ -144,6 +144,26 @@ func TestNormalize_ImplicitBodyTypeInjectedByIdentity(t *testing.T) {
 	}
 }
 
+func TestNormalize_TableChartAndObjGetCanonicalNames(t *testing.T) {
+	raw := testLayoutXML("Mixed",
+		testSP(2, "Title 1", `type="title"`, 0),
+		testSP(3, "Table Placeholder 3", `type="tbl" idx="13"`, 0),
+		testSP(4, "Chart Placeholder 4", `type="chart" idx="14"`, 2000),
+		testSP(5, "Chart Placeholder 5", `type="chart" idx="15"`, 1000),
+		testSP(6, "Content Placeholder 2", `type="obj" idx="1"`, 4000),
+		testSP(7, "Content Placeholder 2", `type="obj" idx="2"`, 3000),
+	)
+	out := normalizeAndCompare(t, raw)
+	got := strings.Join(shapeNames(t, out), ",")
+	want := "title,table,chart_2,chart,body_2,body"
+	if got != want {
+		t.Errorf("shape names = %s, want %s", got, want)
+	}
+	if strings.Contains(string(out), `type="body"`) {
+		t.Errorf("explicit obj placeholders must keep their type:\n%s", out)
+	}
+}
+
 func TestNormalizeSyntheticLayouts_TwoColumnGetsPortableIDs(t *testing.T) {
 	path := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
 	reader, err := OpenTemplate(path)
