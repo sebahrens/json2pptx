@@ -59,8 +59,6 @@ const (
 	// name needs, within these bounds.
 	archStackLabelMinFrac = 0.14
 	archStackLabelMaxFrac = 0.26
-	// archStackTabPointPt is the depth of a tier tab's point.
-	archStackTabPointPt = labeledRowsTabPointPt
 	// archStackFillFrac is the share of the content height a stack grows its
 	// lanes towards, and archStackMaxStretch how far past their written need:
 	// the 1.6x a filled box takes before it reads as an empty panel.
@@ -306,7 +304,7 @@ func (a *archStack) expandComponents(ctx ExpandContext, vals *ArchStackValues, o
 			Geometry:    "homePlate",
 			Fill:        tabTone.fillJSON(),
 			Line:        noLine,
-			Adjustments: map[string]int64{"adj": swimlanePointAdj(archStackTabPointPt, lay.labelW, tierH-2*archStackSubGridInsetPt)},
+			Adjustments: map[string]int64{"adj": pointAdj(pentagonTabPointPt, lay.labelW, tierH-2*archStackSubGridInsetPt)},
 			Text:        archStackTabText(pptx.ConvertMarkdownEmphasis(tier.Label), lay.headerSize, tabInk),
 		}})
 		if co, ok := cellOverrides[i].(*ArchStackCellOverride); ok {

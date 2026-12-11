@@ -377,20 +377,6 @@ func (p beforeAfterPlan) ruleRows(grid *jsonschema.ShapeGridInput) {
 	}
 }
 
-// rowTextNeedPt is the written-fit height a row needs for text in a shape
-// widthPt wide. writtenFitHeightPt returns its minPt (0) for text that still
-// shrinks after its longest probe; such text needs more than any content area
-// holds, so it reports rowTextBeyondAreaPt instead of nothing.
-func rowTextNeedPt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt float64) float64 {
-	if len(text) == 0 {
-		return 0
-	}
-	if h := writtenFitHeightPt(fonts, text, widthPt, 0); h > 0 {
-		return h
-	}
-	return rowTextBeyondAreaPt
-}
-
 // labelRowNeedPt is the row height text in a shape widthPt wide needs once a
 // renderer's face runs shapegrid.RenderFaceSlack wider than the measured one.
 // need is its rowTextNeedPt at widthPt. Text that wraps here already has the
@@ -422,20 +408,6 @@ func labelHoldsLine(fonts pptx.ThemeFonts, text json.RawMessage, widthPt float64
 
 // labelUnwrappedWidthPt is a shape width no label wraps in.
 const labelUnwrappedWidthPt = 20000.0
-
-// writtenFitsAt reports whether the writer stores text in a widthPt × heightPt
-// shape without a shrink.
-func writtenFitsAt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt, heightPt float64) bool {
-	tb, err := shapegrid.ResolveTextInput(text)
-	if err != nil || tb == nil {
-		return true
-	}
-	tb.ThemeFonts = fonts
-	return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(widthPt * sizingEMUPerPt), CY: int64(heightPt * sizingEMUPerPt)})
-}
-
-// rowTextBeyondAreaPt stands in for the need of text taller than any slide.
-const rowTextBeyondAreaPt = 1000.0
 
 // readableNeedPhrase states a measured height need for a BODY_TOO_LONG
 // message, without quoting the rowTextBeyondAreaPt stand-in as a number.

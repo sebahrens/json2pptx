@@ -559,7 +559,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 			tone = inactiveTintTone(accentA)
 			arrow = fillTone{Color: accentA}
 		}
-		gutter := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: metricListBandLine(tone)}}
+		gutter := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: tonalBandLine(tone)}}
 		if showConnectors {
 			gutter.Layers = []jsonschema.LayerInput{{
 				Name:  "pairing",
@@ -646,7 +646,7 @@ func buildDualOrgBandCell(memberName, title string, nameSize, titleSize float64,
 	if padPt != sizingInsetTBPt {
 		text = withTextInsetSides(text, padPt, "inset_top", "inset_bottom")
 	}
-	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: metricListBandLine(tone), Text: text}}
+	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: tonalBandLine(tone), Text: text}}
 }
 
 // ---------------------------------------------------------------------------
@@ -664,7 +664,7 @@ func dualOrgOpenPair(ctx ExpandContext, cells []*jsonschema.GridCellInput, highl
 		tone := inactiveTintTone(accent)
 		fill = tone.fillJSON()
 		// Outlined in its own colour so the band shows no seams.
-		line = metricListBandLine(tone)
+		line = tonalBandLine(tone)
 		ink := readableTextOn(ctx, tone, "dk1")
 		for _, c := range cells {
 			c.Shape.Text = recolorTextInk(recolorTextInk(c.Shape.Text, "dk1", ink), "dk2", ink)

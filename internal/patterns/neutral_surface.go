@@ -149,3 +149,16 @@ func NeutralSurfaceMods(pct int) (lumMod, lumOff int) {
 	t := neutralTone(pct)
 	return t.LumMod, t.LumOff
 }
+
+// tonalBandLine outlines a highlighted cell in its own band colour. The
+// two cells of a row sit a hair apart (metricListColGapPt), and without the
+// outline that hairline of white shows as a seam through the band.
+func tonalBandLine(tone fillTone) json.RawMessage {
+	data, _ := json.Marshal(struct {
+		Color  string  `json:"color"`
+		Width  float64 `json:"width"`
+		LumMod int     `json:"lumMod,omitempty"`
+		LumOff int     `json:"lumOff,omitempty"`
+	}{tone.Color, 0.75, tone.LumMod, tone.LumOff})
+	return data
+}

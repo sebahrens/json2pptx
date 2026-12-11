@@ -495,19 +495,6 @@ func measureMetricList(ctx ExpandContext, vals *MetricListValues, ovr *MetricLis
 // shape line honours lumMod / lumOff but not tint.
 func metricListHighlightTone(accent string) fillTone { return inactiveTintTone(accent) }
 
-// metricListBandLine outlines a highlighted cell in its own band colour. The
-// two cells of a row sit a hair apart (metricListColGapPt), and without the
-// outline that hairline of white shows as a seam through the band.
-func metricListBandLine(tone fillTone) json.RawMessage {
-	data, _ := json.Marshal(struct {
-		Color  string  `json:"color"`
-		Width  float64 `json:"width"`
-		LumMod int     `json:"lumMod,omitempty"`
-		LumOff int     `json:"lumOff,omitempty"`
-	}{tone.Color, 0.75, tone.LumMod, tone.LumOff})
-	return data
-}
-
 // insetText is a paragraphs cell text object. It carries no horizontal
 // inset_* fields: every pattern shape keeps the uniform shape text margin.
 type insetText struct {
@@ -584,7 +571,7 @@ func (m *metricList) Expand(ctx ExpandContext, values, overrides any, cellOverri
 		if it.Highlight {
 			surface = metricListHighlightTone(accent)
 			fill = surface.fillJSON()
-			line = metricListBandLine(surface)
+			line = tonalBandLine(surface)
 		}
 		valueInk := inkOnFill(ctx, accent, surface, 3.0)
 		rowLabelInk := labelInk

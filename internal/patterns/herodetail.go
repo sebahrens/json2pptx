@@ -8,7 +8,6 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
-	"github.com/sebahrens/json2pptx/internal/shapegrid"
 )
 
 // ---------------------------------------------------------------------------
@@ -541,13 +540,8 @@ func heroDetailIconCardPt(textNeedPt, cardW float64) float64 {
 func heroDetailShrinks(ctx ExpandContext, plan heroDetailPlan) bool {
 	contentW, _ := contentAreaPt(ctx)
 	cardW := equalColumnWidthPt(contentW, len(plan.details), ctx.Gap(heroDetailGapPt))
-	fits := func(text json.RawMessage, w, h float64) bool {
-		tb, err := shapegrid.ResolveTextInput(text)
-		if err == nil && tb != nil {
-			tb.ThemeFonts = ctx.themeFonts()
-		}
-		return err != nil || tb == nil || pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(w * sizingEMUPerPt), CY: int64(h * sizingEMUPerPt)})
-	}
+	fonts := ctx.themeFonts()
+	fits := func(text json.RawMessage, w, h float64) bool { return writtenFitsAt(fonts, text, w, h) }
 	if !fits(plan.hero.Shape.Text, contentW, plan.heroNeed) {
 		return true
 	}

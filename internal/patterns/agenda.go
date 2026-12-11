@@ -8,8 +8,6 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
-	"github.com/sebahrens/json2pptx/internal/pptx"
-	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 )
 
@@ -419,16 +417,13 @@ func agendaFlexShrinks(ctx ExpandContext, v *AgendaValues, lay agendaLayout, hig
 	n := float64(len(v.Items))
 	rowH := (areaH - (n-1)*agendaRulePt - (2*n-2)*ctx.Gap(agendaListRowGapPt)) / n
 	numberW, titleW := lay.columnWidths(areaW)
+	fonts := ctx.themeFonts()
 	for i, title := range v.Items {
 		for _, cell := range []struct {
 			text json.RawMessage
 			w    float64
 		}{{agendaTitleText(title, v.subtitle(i), lay.titleSize, highlight == i+1), titleW}, {agendaNumberText(i, lay.numberSize), numberW}} {
-			tb, err := shapegrid.ResolveTextInput(cell.text)
-			if err == nil && tb != nil {
-				tb.ThemeFonts = ctx.themeFonts()
-			}
-			if err == nil && tb != nil && !pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(cell.w * sizingEMUPerPt), CY: int64(rowH * sizingEMUPerPt)}) {
+			if !writtenFitsAt(fonts, cell.text, cell.w, rowH) {
 				return true
 			}
 		}

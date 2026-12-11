@@ -67,13 +67,10 @@ const (
 	labeledRowsStyleFilled = "filled"
 	labeledRowsStyleText   = "text"
 
-	// labeledRowsTabPointPt is the depth of a tab's point: the pentagon
-	// points into the row it labels.
-	labeledRowsTabPointPt = 12.0
 	// labeledRowsTabInsetRight is a tab's right text inset: the uniform
 	// margin less the half point the preset's text rectangle already keeps
 	// clear, so the keyword has the width a plain block gave it.
-	labeledRowsTabInsetRight = defaultShapeInsetLRPt - labeledRowsTabPointPt/2
+	labeledRowsTabInsetRight = defaultShapeInsetLRPt - pentagonTabPointPt/2
 )
 
 // labeledRowsStyles are the accepted overrides.label_style values.
@@ -534,7 +531,7 @@ func labeledRowsTabCell(ctx ExpandContext, r LabeledRow, lay labeledRowsLayout, 
 func labeledRowsPointTabs(rows []jsonschema.GridRowInput, labelColW float64) {
 	for i := 0; i < len(rows); i += 2 {
 		if tab := rows[i].Cells[0]; tab != nil && tab.Shape != nil {
-			tab.Shape.Adjustments = map[string]int64{"adj": swimlanePointAdj(labeledRowsTabPointPt, labelColW, rows[i].MaxHeight)}
+			tab.Shape.Adjustments = map[string]int64{"adj": pointAdj(pentagonTabPointPt, labelColW, rows[i].MaxHeight)}
 		}
 	}
 }

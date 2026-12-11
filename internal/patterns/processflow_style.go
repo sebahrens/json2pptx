@@ -64,27 +64,6 @@ const (
 	processFlowArrowInsetPt = 3.0
 )
 
-// withTextInsets sets all four text insets of a {paragraphs} payload.
-func withTextInsets(text json.RawMessage, pt float64) json.RawMessage {
-	return withTextInsetSides(text, pt, "inset_left", "inset_top", "inset_right", "inset_bottom")
-}
-
-// withTextInsetSides sets the named text insets of a {paragraphs} payload.
-func withTextInsetSides(text json.RawMessage, pt float64, sides ...string) json.RawMessage {
-	var obj map[string]any
-	if json.Unmarshal(text, &obj) != nil || obj == nil {
-		return text
-	}
-	for _, k := range sides {
-		obj[k] = pt
-	}
-	out, err := json.Marshal(obj)
-	if err != nil {
-		return text
-	}
-	return out
-}
-
 // processFlowOverridesSchema is the text overrides minus header_size, plus
 // the step style.
 func processFlowOverridesSchema() *Schema {
