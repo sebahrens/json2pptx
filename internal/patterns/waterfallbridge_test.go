@@ -664,10 +664,7 @@ func TestWaterfallBridge_ThinBarLabelHugsItsBar(t *testing.T) {
 			{Label: "FY25", Type: wbTypeTotal, Value: 224},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 
 	// The −4 column's label cannot fit its bar, so it lands in a spacer.
 	var outside json.RawMessage
@@ -711,10 +708,7 @@ func TestWaterfallBridge_CaptionStatesTheScale(t *testing.T) {
 	ctx := ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
 
 	// No caption: two bands, exactly as before.
-	plain, err := p.Expand(ctx, base(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	plain := mustExpand(t, p, ctx, base(), nil)
 	if len(plain.Rows) != 2 {
 		t.Fatalf("without a caption the grid should keep its two bands, got %d rows", len(plain.Rows))
 	}
@@ -725,10 +719,7 @@ func TestWaterfallBridge_CaptionStatesTheScale(t *testing.T) {
 	// With a caption: a band is taken off the bars, never off the labels.
 	v := base()
 	v.Caption = "EUR millions, constant FX"
-	grid, err := p.Expand(ctx, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, v, nil)
 	if len(grid.Rows) != 3 {
 		t.Fatalf("expected caption + bars + labels, got %d rows", len(grid.Rows))
 	}
@@ -756,10 +747,7 @@ func TestWaterfallBridge_CaptionStatesTheScale(t *testing.T) {
 	// Whitespace-only is not a caption.
 	blank := base()
 	blank.Caption = "   "
-	blankGrid, err := p.Expand(ctx, blank, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	blankGrid := mustExpand(t, p, ctx, blank, nil)
 	if len(blankGrid.Rows) != 2 {
 		t.Errorf("a blank caption should not take a band, got %d rows", len(blankGrid.Rows))
 	}
@@ -788,10 +776,7 @@ func TestWaterfallBridge_CaptionTooLong(t *testing.T) {
 func TestWaterfallBridge_HeadroomAndOutsideLabels(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	ctx := ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
-	grid, err := p.Expand(ctx, validWaterfallBridgeValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, validWaterfallBridgeValues(), nil)
 	areaPt := waterfallBarAreaPt(ctx)
 	for col := range grid.Rows[0].Cells {
 		rows := wbColumnRows(t, grid, 0, col)
