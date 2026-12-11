@@ -22,20 +22,13 @@ import (
 // panelAuditAreas are the content areas of the shipped templates the audit
 // renders against: the shortest (abstract, modern, modern-template content
 // layouts), the common ~828×345pt and the local p-style geometry.
-var panelAuditAreas = []struct {
-	name string
-	w, h float64
-}{
+var panelAuditAreas = []contentArea{
 	{"abstract", 687, 294},
 	{"modern", 851, 311},
 	{"modern-template", 824, 325},
 	{"blue-corporate", 825, 345},
 	{"warm-coral", 828, 349},
 	{"p-style", 899, 360},
-}
-
-func panelAuditCtx(w, h float64) ExpandContext {
-	return ExpandContext{LayoutBounds: LayoutBounds{Width: int64(w * 12700), Height: int64(h * 12700)}}
 }
 
 // auditText returns realistic copy of about n characters: words of mixed
@@ -229,7 +222,7 @@ func TestPanelPatternsReadableOrReportedOnShortAreas(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			for _, a := range panelAuditAreas {
-				ctx := panelAuditCtx(a.w, a.h)
+				ctx := areaCtx(a.w, a.h)
 				local := cases[name]
 				if name == "card-grid" {
 					local = append(append([]panelAuditCase(nil), local...), cardGridAuditCases(ctx, full)...)
@@ -307,7 +300,7 @@ func TestPanelPatternsGiveWayBeforeReporting(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, _ := Default().Get(tc.pattern)
-			ctx := panelAuditCtx(tc.w, tc.h)
+			ctx := areaCtx(tc.w, tc.h)
 			if warns := panelAuditWarnings(p, ctx, tc.values, nil); len(warns) > 0 {
 				t.Errorf("reports %v", warns)
 			}
