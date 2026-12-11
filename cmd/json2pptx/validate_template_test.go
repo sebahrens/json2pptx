@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
@@ -321,5 +322,21 @@ func TestConformanceDiagnostics_FoldsWarnsAndAllowKeepsFails(t *testing.T) {
 	}
 	if report.FailCount() != 1 || report.WarnCount() != 1 {
 		t.Fatalf("allow must keep the same-named FAIL and the unrelated WARN: fail=%d warn=%d", report.FailCount(), report.WarnCount())
+	}
+}
+
+// A layout with a title and six content placeholders reports 7, not the
+// capacity-derived 2 (go-slide-creator-tl3nq).
+func TestBuildLayoutsOutputReportsRealPlaceholderCount(t *testing.T) {
+	phs := []types.PlaceholderInfo{{ID: "title", Type: types.PlaceholderTitle}}
+	for i := 1; i <= 6; i++ {
+		phs = append(phs, types.PlaceholderInfo{ID: fmt.Sprintf("body_%d", i), Type: types.PlaceholderBody, Index: i})
+	}
+	out := buildLayoutsOutput([]types.LayoutMetadata{{ID: "slideLayout9", Name: "Six Content", Placeholders: phs}}, false, nil)
+	if out[0].PlaceholderCount != 7 {
+		t.Fatalf("placeholder_count = %d, want 7", out[0].PlaceholderCount)
+	}
+	if len(out[0].Placeholders) != 0 {
+		t.Fatal("placeholders must only be listed in verbose/detail mode")
 	}
 }

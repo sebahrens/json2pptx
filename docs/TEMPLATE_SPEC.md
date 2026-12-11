@@ -385,6 +385,8 @@ is folded in too, as a warning-severity `TPL.TEMPLATE_ERROR` (prefix
 `validate-template --strict` sets `valid` to `false` and exits non-zero while any
 unsuppressed conformance WARN remains (`--allow` suppresses as above).
 
+Each `validate-template` layout carries `placeholder_count` (every placeholder in the layout part, title included) and its layout part id in the text output. `validate-template --layouts-detail` (or `--verbose` for the shorter form) lists every placeholder: canonical id, `idx`, type, `max_chars` and, with `--layouts-detail`, the authored shape name (`shape_name`; duplicated names such as six `Content Placeholder 9` shapes are canonicalised to `body`, `body_2`, ...) and the box in points (`x_pt`, `y_pt`, `width_pt`, `height_pt`).
+
 Run the gate locally before opening a template PR:
 
 ```bash

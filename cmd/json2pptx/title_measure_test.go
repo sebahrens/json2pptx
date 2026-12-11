@@ -405,7 +405,7 @@ func TestTitlePlaceholderMaxCharsIsMeasured(t *testing.T) {
 
 func TestTitleCapacityConsistentAcrossTemplateSurfaces(t *testing.T) {
 	a := loadTemplateAnalysis(t, "abstract")
-	validated := buildLayoutsOutput(a.Layouts, true)
+	validated := buildLayoutsOutput(a.Layouts, true, nil)
 	full := buildFullLayoutInfos(a.Layouts, nil)
 	var sawSectionDivider bool
 	for i := range a.Layouts {
