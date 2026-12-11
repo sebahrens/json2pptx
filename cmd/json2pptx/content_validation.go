@@ -102,6 +102,11 @@ func validateSlideLayout(slideInput SlideInput, i int, analysis *types.TemplateA
 				available = append(available, id)
 			}
 			msg = fmt.Sprintf("slide %d: %s", i+1, generator.LayoutNotFoundError(slideInput.LayoutID, available))
+			if _, ambiguous := layout.ResolveLayoutDisplayName(slideInput.LayoutID, analysis.Layouts); len(ambiguous) > 0 {
+				msg += fmt.Sprintf("; layout name %q is ambiguous, use one of %s", slideInput.LayoutID, generator.FormatAvailableIDs(ambiguous))
+			} else {
+				msg += "; layout names (id): " + layout.FormatLayoutNames(analysis.Layouts)
+			}
 			fix.Params["available"] = generator.FormatAvailableIDs(available)
 			if match, _ := generator.ClosestMatch(slideInput.LayoutID, available, 3); match != "" {
 				fix.Params["did_you_mean"] = match

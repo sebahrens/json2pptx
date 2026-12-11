@@ -29,10 +29,10 @@ titles, up to 24 people) and `text-sidebar` (prose introduction or foreword
 beside one large key-message panel). Prefer `comparison-2col` /
 `before-after` to `slide_type: "comparison"` (`COMPARISON_PREFER_PATTERN`).
 
-For a reusable deck use canonical `layout_id` values discovered from
-`list_templates` / `examine_template`, not a template-specific
-`slideLayoutN` identifier. A pinned layout number is appropriate only for
-an inspected, fixed template. A raw `shape_grid.columns` is a whole number
+For a reusable deck use canonical `layout_id` values from
+`list_templates` / `examine_template`, not `slideLayoutN`. A unique layout
+display name (case-insensitive) also resolves; pin a number only for an
+inspected, fixed template. A raw `shape_grid.columns` is a whole number
 1-24 or an array of at most 24 widths; `validate` rejects anything else
 (`INVALID_GRID`). The content-as-array shape, placeholder IDs,
 and shape-grid properties are in

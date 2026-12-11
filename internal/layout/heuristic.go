@@ -295,6 +295,10 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 	// correct two-column layout — so it is a direct structural penalty.
 	total -= penalizeChromeLayoutForContent(*layout, req.Slide)
 
+	// A content layout with a picture / chart / table slot the slide has nothing
+	// for would keep that slot empty on the slide (go-slide-creator-h2hdr).
+	total -= penalizeUnfilledMediaSlot(*layout, req.Slide)
+
 	// Clamp total to [0, 1]
 	if total < 0.0 {
 		total = 0.0
@@ -316,6 +320,40 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 		varietyScore: varietyScore,
 		reasoning:    reasoning,
 	}
+}
+
+// unfilledMediaSlotPenalty outweighs the variety and consistency terms (at most
+// 0.15 together) so a plain text slide never rotates onto a picture layout.
+const unfilledMediaSlotPenalty = 0.5
+
+// penalizeUnfilledMediaSlot penalises a layout whose picture, chart or table
+// placeholder the plain content slide has no content for. Only standard content
+// slides are judged: image, chart, diagram and slotted slides address their
+// media slots on purpose, so photo layouts stay reachable for them.
+func penalizeUnfilledMediaSlot(layout types.LayoutMetadata, slide types.SlideDefinition) float64 {
+	if slide.Type != types.SlideTypeContent || slide.HasSlots() {
+		return 0
+	}
+	hasImage := slide.Content.ImagePath != ""
+	hasChart := slide.Content.DiagramSpec != nil
+	hasTable := slide.Content.Table != nil || slide.Content.TableRaw != ""
+	for _, ph := range layout.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderImage:
+			if !hasImage {
+				return unfilledMediaSlotPenalty
+			}
+		case types.PlaceholderChart:
+			if !hasChart {
+				return unfilledMediaSlotPenalty
+			}
+		case types.PlaceholderTable:
+			if !hasTable {
+				return unfilledMediaSlotPenalty
+			}
+		}
+	}
+	return 0
 }
 
 // Score constants for type matching.
