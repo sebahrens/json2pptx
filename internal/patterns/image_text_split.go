@@ -419,7 +419,7 @@ func itsMeasureAt(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSpli
 func itsTextParas(v *ImageTextSplitValues, headingSize, bodySize float64) []sizedPara {
 	var paras []sizedPara
 	if v.Eyebrow != "" {
-		paras = append(paras, sizedPara{text: strings.ToUpper(v.Eyebrow), sizePt: scaleBodyPt, bold: true, spaceAfterPt: 4})
+		paras = append(paras, sizedPara{text: v.Eyebrow, sizePt: scaleBodyPt, bold: true, spaceAfterPt: 4})
 	}
 	if v.Heading != "" {
 		paras = append(paras, sizedPara{text: v.Heading, sizePt: headingSize, bold: true, spaceAfterPt: 10})
