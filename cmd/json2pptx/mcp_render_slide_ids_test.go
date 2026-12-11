@@ -16,7 +16,7 @@ import (
 // wrote, follows the slide through an insert, and an id the deck does not have
 // is refused with the ids it does have — before anything is rendered.
 func TestRenderToolsResolveSlideIDs(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpec(t, mc, map[string]any{"spec": revisionTestSpec})
 	if !first.Success || first.PptxPath == "" {
 		t.Fatalf("first render failed: %+v", first)
@@ -98,7 +98,7 @@ func TestRenderThumbnailsBySlideIDIntegration(t *testing.T) {
 		t.Skip("render integration skipped in -short mode")
 	}
 	testutil.RequireRenderTools(t)
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpec(t, mc, map[string]any{"spec": revisionTestSpec})
 
 	res, err := mc.handleRenderDeckThumbnails(context.Background(), makeRequest(map[string]any{
@@ -149,7 +149,7 @@ func TestCLIRenderBySlideID(t *testing.T) {
 	// the sidecar, so an assigned id resolves like an authored one.
 	var rendered semanticRenderResult
 	decodeOneJSON(t, stdout, &rendered)
-	viaMCP := renderDeckSpec(t, handleTestConfig(t), map[string]any{"spec": revisionTestSpec})
+	viaMCP := renderDeckSpec(t, newTestMC(t, withDeckHandles()), map[string]any{"spec": revisionTestSpec})
 	var ids, mcpIDs, recorded []string
 	for _, s := range rendered.Slides {
 		ids = append(ids, s.ID)
