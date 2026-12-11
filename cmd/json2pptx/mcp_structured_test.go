@@ -49,10 +49,7 @@ func TestHandleGetChartCapabilities_StructuredContent(t *testing.T) {
 	requireStructuredContent(t, result)
 
 	// StructuredContent should round-trip with chart_capabilities field.
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal: %v", err)
-	}
+	b := structuredBytes(t, result)
 	var resp chartCapabilitiesResponse
 	if err := json.Unmarshal(b, &resp); err != nil {
 		t.Fatalf("StructuredContent is not chartCapabilitiesResponse: %v", err)
@@ -72,10 +69,7 @@ func TestHandleGetDiagramCapabilities_StructuredContent(t *testing.T) {
 	}
 	requireStructuredContent(t, result)
 
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal: %v", err)
-	}
+	b := structuredBytes(t, result)
 	var resp diagramCapabilitiesResponse
 	if err := json.Unmarshal(b, &resp); err != nil {
 		t.Fatalf("StructuredContent is not diagramCapabilitiesResponse: %v", err)
@@ -95,10 +89,7 @@ func TestHandleGetDataFormatHints_StructuredContent(t *testing.T) {
 	}
 	requireStructuredContent(t, result)
 
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal: %v", err)
-	}
+	b := structuredBytes(t, result)
 	var resp dataFormatHintsResponse
 	if err := json.Unmarshal(b, &resp); err != nil {
 		t.Fatalf("StructuredContent is not dataFormatHintsResponse: %v", err)
@@ -275,7 +266,7 @@ func TestHandleListTemplates_EmbeddedFallback(t *testing.T) {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
 
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp skillInfo
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -313,7 +304,7 @@ func TestHandleListTemplates_Pagination(t *testing.T) {
 		t.Fatalf("baseline call failed: err=%v result=%+v", err, full)
 	}
 	var fullResp skillInfo
-	if err := json.Unmarshal([]byte(full.Content[0].(mcp.TextContent).Text), &fullResp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(full)), &fullResp); err != nil {
 		t.Fatalf("failed to parse baseline: %v", err)
 	}
 	total := fullResp.TotalCount
@@ -342,7 +333,7 @@ func TestHandleListTemplates_Pagination(t *testing.T) {
 			t.Fatalf("page call failed at cursor %q: err=%v result=%+v", cursor, err, res)
 		}
 		var resp skillInfo
-		if err := json.Unmarshal([]byte(res.Content[0].(mcp.TextContent).Text), &resp); err != nil {
+		if err := json.Unmarshal([]byte(firstText(res)), &resp); err != nil {
 			t.Fatalf("failed to parse page: %v", err)
 		}
 		if resp.TotalCount != total {
@@ -398,7 +389,7 @@ func TestHandleTableDensityGuide_StructuredContent(t *testing.T) {
 	}
 	requireStructuredContent(t, result)
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var resp densityGuideResponse
 	if err := json.Unmarshal(b, &resp); err != nil {
 		t.Fatalf("StructuredContent is not densityGuideResponse: %v", err)
@@ -446,7 +437,7 @@ func TestHandleShowPattern_StructuredContent(t *testing.T) {
 	requireStructuredContent(t, result)
 
 	// Verify structured content has the expected shape.
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var resp skillPatternFull
 	if err := json.Unmarshal(b, &resp); err != nil {
 		t.Fatalf("StructuredContent is not skillPatternFull: %v", err)
@@ -479,7 +470,7 @@ func TestStructuredContent_ErrorEnvelopeRoundTrip(t *testing.T) {
 	)
 
 	requireStructuredContent(t, result)
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var fe diagnostics.FindingEnvelope
 	if err := json.Unmarshal(b, &fe); err != nil {
 		t.Fatalf("round-trip failed: %v", err)
@@ -541,7 +532,7 @@ func TestHandleGenerate_PresentationObject(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if result.IsError {
-		b, _ := json.Marshal(result.StructuredContent)
+		b := structuredBytes(t, result)
 		t.Fatalf("unexpected tool error: %s", string(b))
 	}
 	requireStructuredContent(t, result)
@@ -597,7 +588,7 @@ func TestHandleValidatePattern_Values(t *testing.T) {
 	}
 	requireStructuredContent(t, result)
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var resp struct {
 		OK bool `json:"ok"`
 	}
@@ -627,7 +618,7 @@ func TestHandleExpandPattern_Values(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if result.IsError {
-		b, _ := json.Marshal(result.StructuredContent)
+		b := structuredBytes(t, result)
 		t.Fatalf("unexpected tool error: %s", string(b))
 	}
 	requireStructuredContent(t, result)
@@ -657,7 +648,7 @@ func TestHandleScoreDeck_PresentationObject(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if result.IsError {
-		b, _ := json.Marshal(result.StructuredContent)
+		b := structuredBytes(t, result)
 		t.Fatalf("unexpected tool error: %s", string(b))
 	}
 	requireStructuredContent(t, result)
