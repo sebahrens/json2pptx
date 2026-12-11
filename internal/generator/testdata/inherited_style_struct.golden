@@ -1,0 +1,779 @@
+== abstract slideLayout1 "Title Slide"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2400 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== abstract slideLayout2 "Section Divider"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+Section Number #13 type=body font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2400 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== abstract slideLayout3 "One Content"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+body #1 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+Footer Placeholder 4 #11 type=other font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+Slide Number Placeholder 5 #12 type=other font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== abstract slideLayout4 "Closing"
+title #0 type=title font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="bg1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="bg1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+Footer Placeholder 7 #11 type=other font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+Slide Number Placeholder 8 #12 type=other font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== abstract slideLayout5 "Two Content"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+body_2 #2 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== abstract slideLayout6 "Blank"
+== abstract slideLayout7 "Blank + Title"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+== blue-corporate slideLayout3 "Section Divider"
+title #0 type=title font="bg1" mods={LumMod:95000 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} inh="bg1" inhMods={LumMod:95000 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=false
+Section Number #11 type=body font="bg1" mods={LumMod:95000 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} inh="bg1" inhMods={LumMod:95000 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== blue-corporate slideLayout2 "One Content"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:85000 LumOff:15000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=true
+body #1 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+Footer Placeholder 2 #10 type=other font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+Slide Number Placeholder 3 #11 type=other font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== blue-corporate slideLayout1 "Title Slide"
+subtitle #1 type=subtitle font="bg1" mods={LumMod:95000 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} inh="bg1" inhMods={LumMod:95000 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+title #0 type=title font="bg1" mods={LumMod:95000 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} inh="bg1" inhMods={LumMod:95000 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=false
+== blue-corporate slideLayout5 "Two Content"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:85000 LumOff:15000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=true
+body #1 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+body_2 #2 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== blue-corporate slideLayout4 "Closing"
+title #0 type=title font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="bg1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="bg1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:75000 LumOff:25000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== blue-corporate slideLayout6 "Blank"
+== blue-corporate slideLayout7 "Blank + Title"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:85000 LumOff:15000 Tint:0 Shade:0 Alpha:0 HasLumMod:true HasAlpha:false} fromMaster=true
+== business-template slideLayout1 "Closing"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+subtitle #1 type=subtitle font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2800 bold=false fromMaster=true
+  level=2 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=5 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+== business-template slideLayout2 "Section Divider"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+Section Number #13 type=body font="accent1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="accent1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+== business-template slideLayout3 "One Content"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2205 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1764 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1764 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1764 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1764 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1764 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1764 bold=false fromMaster=true
+body #1 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+Date Placeholder 12 #15 type=other font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+Footer Placeholder 13 #16 type=other font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+Slide Number Placeholder 14 #17 type=other font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+== business-template slideLayout4 "Title Slide"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+subtitle #1 type=subtitle font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+Date Placeholder 2 #10 type=other font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+Footer Placeholder 3 #11 type=other font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+Slide Number Placeholder 4 #12 type=other font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+== business-template slideLayout5 "Two Content"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+body_2 #2 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1984 bold=false fromMaster=true
+== business-template slideLayout6 "Blank"
+== business-template slideLayout7 "Blank + Title"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+== forest-green slideLayout1 "Title Slide"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== forest-green slideLayout2 "One Content"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== forest-green slideLayout3 "Two Content"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+body_2 #2 type=body font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== forest-green slideLayout4 "Section Divider"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+Section Number #1 type=body font="accent1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="accent1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== forest-green slideLayout5 "Closing"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== forest-green slideLayout6 "Blank"
+== forest-green slideLayout7 "Blank + Title"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+== midnight-blue slideLayout1 "Title Slide"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== midnight-blue slideLayout2 "One Content"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== midnight-blue slideLayout3 "Two Content"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+body_2 #2 type=body font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== midnight-blue slideLayout4 "Section Divider"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+Section Number #1 type=body font="accent1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="accent1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== midnight-blue slideLayout5 "Closing"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== midnight-blue slideLayout6 "Blank"
+== midnight-blue slideLayout7 "Blank + Title"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+== modern slideLayout9 "Blank + Title"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+== modern slideLayout8 "Blank"
+== modern slideLayout3 "One Content"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern slideLayout2 "Title + subtitle + picture"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+image #10 type=image font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+subtitle #1 type=subtitle font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="bg1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+== modern slideLayout1 "Title Only"
+image #10 type=image font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+title #0 type=title font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="bg1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+== modern slideLayout5 "Section Divider"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+Section Number #13 type=body font="accent1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="accent1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2400 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern slideLayout4 "Title Slide"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+subtitle #1 type=subtitle font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="bg1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+== modern slideLayout6 "Closing"
+image #11 type=image font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+title #0 type=title font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="bg1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="bg1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=false
+  level=2 color="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=false
+  level=3 color="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=false
+  level=4 color="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=false
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern slideLayout7 "Two Content"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+body_2 #2 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-template slideLayout3 "Two Content"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+body_2 #2 type=body font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-template slideLayout2 "Section Divider"
+title #0 type=title font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+body #1 type=body font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1200 bold=false fromMaster=true
+  level=2 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1100 bold=false fromMaster=true
+  level=3 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1050 bold=false fromMaster=true
+  level=4 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1000 bold=false fromMaster=true
+  level=5 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+Section Number #2 type=body font="bg1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1200 bold=false fromMaster=true
+  level=2 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1100 bold=false fromMaster=true
+  level=3 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1050 bold=false fromMaster=true
+  level=4 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1000 bold=false fromMaster=true
+  level=5 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-template slideLayout1 "Title Slide"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1200 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1100 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1050 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-template slideLayout5 "Closing"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=2 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=3 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1200 bold=false fromMaster=true
+  level=4 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1100 bold=false fromMaster=true
+  level=5 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="dk1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-template slideLayout4 "One Content"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=0 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-template slideLayout6 "Blank"
+== modern-template slideLayout7 "Blank + Title"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+== modern-yellow slideLayout8 "Closing"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2400 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-yellow slideLayout3 "One Content"
+body #1 type=body font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2400 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+== modern-yellow slideLayout2 "Section Divider"
+Section Number #100 type=body font="accent1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="accent1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2400 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+== modern-yellow slideLayout1 "Title Slide"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2400 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-yellow slideLayout5 "Two Content"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+body_2 #2 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-yellow slideLayout4 "Statement"
+body #10 type=body font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2400 bold=false fromMaster=true
+  level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=2000 bold=false fromMaster=true
+  level=3 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=4 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=5 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=6 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+== modern-yellow slideLayout6 "Blank"
+== modern-yellow slideLayout7 "Blank + Title"
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+== warm-coral slideLayout1 "Title Slide"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== warm-coral slideLayout2 "One Content"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== warm-coral slideLayout3 "Two Content"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+body #1 type=body font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+body_2 #2 type=body font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== warm-coral slideLayout4 "Section Divider"
+title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+Section Number #1 type=body font="accent1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="accent1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== warm-coral slideLayout5 "Closing"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=false
+subtitle #1 type=subtitle font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+  level=1 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
+  level=2 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=3 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=4 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
+  level=5 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=6 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=7 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+  level=8 color="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
+== warm-coral slideLayout6 "Blank"
+== warm-coral slideLayout7 "Blank + Title"
+title #0 type=title font="dk2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="dk2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
