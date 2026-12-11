@@ -62,10 +62,7 @@ func TestTableHighlightOneLineDetailsReadableWhereTheTableFits(t *testing.T) {
 	if got := pat.PostExpandWarnings(fits, v, nil); len(got) != 0 {
 		t.Fatalf("five one-line details in a 300pt area: %v", got)
 	}
-	grid, err := pat.Expand(fits, v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, pat, fits, v, nil)
 	ApplyGridDefaults(grid)
 	res := resolveGridAt(t, grid, pptx.RectEmu{CX: fits.LayoutBounds.Width, CY: fits.LayoutBounds.Height})
 	checked := 0
@@ -113,10 +110,7 @@ func TestTableHighlightOverfullTableShrinksByItsShortfall(t *testing.T) {
 
 	for _, shortPt := range []float64{4, 12, 30} {
 		ctx := statusBoardCtx(need - shortPt)
-		grid, err := pat.Expand(ctx, v, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, pat, ctx, v, nil)
 		ApplyGridDefaults(grid)
 		res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 		worst := 1.0
