@@ -81,10 +81,7 @@ func TestValueChainHighlightIsDistinctOnEveryBundledTheme(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			ctx := ExpandContext{Theme: types.ThemeInfo{Colors: colors}}
 			vals := &ValueChainValues{Steps: valueChainSteps()}
-			grid, err := vc.Expand(ctx, vals, nil, nil)
-			if err != nil {
-				t.Fatalf("Expand: %v", err)
-			}
+			grid := mustExpand(t, vc, ctx, vals, nil)
 
 			step := valueChainStepTone(ctx, ctx.DefaultAccent())
 			if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != string(step.fillJSON()) {
@@ -108,10 +105,7 @@ func TestValueChainHighlightIsDistinctOnEveryBundledTheme(t *testing.T) {
 // stands — an expansion with no template must not change.
 func TestValueChainHighlightDefaultWithoutTheme(t *testing.T) {
 	vc := &valueChain{}
-	grid, err := vc.Expand(ExpandContext{}, &ValueChainValues{Steps: valueChainSteps()}, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, vc, ExpandContext{}, &ValueChainValues{Steps: valueChainSteps()}, nil)
 	if got := fillOf(t, grid.Rows[0].Cells[2].Shape.Fill); got != valueChainDefaultHighlight {
 		t.Errorf("highlight = %q, want the historical default %q", got, valueChainDefaultHighlight)
 	}
@@ -126,10 +120,7 @@ func TestValueChainAuthoredHighlightIsHonouredAndReported(t *testing.T) {
 	// Lighter 80% swatch — under the 1.6:1 bar.
 	vals := &ValueChainValues{Steps: valueChainSteps(), HighlightColor: "accent3"}
 
-	grid, err := vc.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, vc, ctx, vals, nil)
 	if got := fillOf(t, grid.Rows[0].Cells[2].Shape.Fill); got != "accent3" {
 		t.Errorf("authored highlight_color was overridden: got %q", got)
 	}
