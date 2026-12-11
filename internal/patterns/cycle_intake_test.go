@@ -43,23 +43,6 @@ func cycleIntakeValues(nIntake, nLoop int) *CycleIntakeValues {
 	}
 }
 
-func cycleIntakeExpand(t *testing.T, ctx ExpandContext, v *CycleIntakeValues, ovr *CycleIntakeOverrides) *jsonschema.ShapeGridInput {
-	t.Helper()
-	var overrides any
-	if ovr != nil {
-		overrides = ovr
-	}
-	p := &cycleIntake{}
-	if err := p.Validate(v, overrides, nil); err != nil {
-		t.Fatalf("Validate: %v", err)
-	}
-	grid, err := p.Expand(ctx, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
-	return grid
-}
-
 // cycleIntakeCells sorts an expanded grid's cells by what they draw.
 type cycleIntakeCells struct {
 	ring   *jsonschema.GridCellInput
@@ -260,7 +243,7 @@ func TestCycleIntake_ExpandLayout(t *testing.T) {
 		t.Run(body.name, func(t *testing.T) {
 			ctx := cycleRingCtx(body.w, body.h)
 			v := cycleIntakeValues(3, 8)
-			grid := cycleIntakeExpand(t, ctx, v, nil)
+			grid := mustExpandTyped(t, &cycleIntake{}, ctx, v, nil)
 			cells := cycleIntakeSort(t, grid)
 			if cells.ring.Fit != "contain" {
 				t.Errorf("ring cell fit = %q, want contain", cells.ring.Fit)
@@ -333,7 +316,7 @@ func TestCycleIntake_ExpandLayout(t *testing.T) {
 func TestCycleIntakeLoopStartsAtNineOClock(t *testing.T) {
 	ctx := cycleRingCtx(828, 349)
 	for n := ringMinItems; n <= ringMaxItems; n++ {
-		ring := cycleIntakeSort(t, cycleIntakeExpand(t, ctx, cycleIntakeValues(2, n), nil)).ring
+		ring := cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, cycleIntakeValues(2, n), nil)).ring
 		segs := cycleRingLayers(ring, "segment-")
 		// The seam gap (6 degrees) is centred on 180: segment 1 runs clockwise
 		// from 183, and the last segment ends at 177.
@@ -348,7 +331,7 @@ func TestCycleIntakeLoopStartsAtNineOClock(t *testing.T) {
 			t.Errorf("n=%d: segment-1 ends at %d: it must run clockwise from 9 o'clock towards 12", n, end)
 		}
 
-		nodes := cycleRingLayers(cycleIntakeSort(t, cycleIntakeExpand(t, ctx, cycleIntakeValues(2, n), &CycleIntakeOverrides{LoopStyle: "nodes"})).ring, "node-")
+		nodes := cycleRingLayers(cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, cycleIntakeValues(2, n), &CycleIntakeOverrides{LoopStyle: "nodes"})).ring, "node-")
 		if len(nodes) != n {
 			t.Fatalf("n=%d: %d nodes", n, len(nodes))
 		}
@@ -370,7 +353,7 @@ func TestCycleIntakeNoOverlapForEveryCombination(t *testing.T) {
 			for nL := ringMinItems; nL <= ringMaxItems; nL++ {
 				for _, style := range cycleIntakeStyles {
 					t.Run(fmt.Sprintf("%s/%d+%d/%s", body.name, nI, nL, style), func(t *testing.T) {
-						grid := cycleIntakeExpand(t, cycleRingCtx(body.w, body.h), cycleIntakeValues(nI, nL), &CycleIntakeOverrides{LoopStyle: style})
+						grid := mustExpandTyped(t, &cycleIntake{}, cycleRingCtx(body.w, body.h), cycleIntakeValues(nI, nL), &CycleIntakeOverrides{LoopStyle: style})
 						cycleIntakeAssertNoOverlap(t, grid, body.w, body.h, false)
 					})
 				}
@@ -470,7 +453,7 @@ func TestCycleIntakeStacksInANarrowArea(t *testing.T) {
 					if lay.listX0+lay.list.labelW+ringNumberColPt > lay.ringX+0.01 {
 						t.Errorf("the list (to %.1f) must end left of the ring (%.1f)", lay.listX0+lay.list.labelW+ringNumberColPt, lay.ringX)
 					}
-					grid := cycleIntakeExpand(t, ctx, v, ovr)
+					grid := mustExpandTyped(t, &cycleIntake{}, ctx, v, ovr)
 					cells := cycleIntakeSort(t, grid)
 					if cells.entry.Shape.Geometry != "downArrow" {
 						t.Errorf("entry arrow = %s, want downArrow", cells.entry.Shape.Geometry)
@@ -516,7 +499,7 @@ func TestCycleIntake_ExpandStyling(t *testing.T) {
 	laneTone := func(accent string) string {
 		return `{"color":"` + accent + `","lumMod":20000,"lumOff":80000}`
 	}
-	cells := cycleIntakeSort(t, cycleIntakeExpand(t, ctx, v, nil))
+	cells := cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, v, nil))
 	if got := string(ringBandTone(ctx, "accent1").fillJSON()); got != laneTone("accent1") {
 		t.Fatalf("ringBandTone(accent1) = %s, want %s", got, laneTone("accent1"))
 	}
@@ -561,7 +544,7 @@ func TestCycleIntake_ExpandStyling(t *testing.T) {
 		}}}, nil, "accent2"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			cells := cycleIntakeSort(t, cycleIntakeExpand(t, tc.ctx, v, tc.ovr))
+			cells := cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, tc.ctx, v, tc.ovr))
 			want := `"` + tc.accent + `"`
 			if got := string(cells.entry.Shape.Fill); got != want {
 				t.Errorf("entry arrow fill = %s, want %s", got, want)
@@ -599,7 +582,7 @@ func TestCycleIntake_ExpandStyling(t *testing.T) {
 		for _, mode := range []string{"uniform", "alternate", "progressive"} {
 			t.Run(base+"/"+mode, func(t *testing.T) {
 				ovr := &CycleIntakeOverrides{TextOverrides: TextOverrides{Accent: base, CellAccentMode: mode}}
-				cells := cycleIntakeSort(t, cycleIntakeExpand(t, ctx, cycleIntakeValues(2, 6), ovr))
+				cells := cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, cycleIntakeValues(2, 6), ovr))
 				if got := string(cells.entry.Shape.Fill); got != `"`+base+`"` {
 					t.Errorf("entry arrow fill = %s, want %s", got, base)
 				}
@@ -651,7 +634,7 @@ func TestCycleIntake_NodesStyle(t *testing.T) {
 	v := cycleIntakeValues(2, 6)
 	v.Loop[2].Highlight = true
 	v.Center = &CycleIntakeCenter{Label: "Every month"}
-	cells := cycleIntakeSort(t, cycleIntakeExpand(t, ctx, v, &CycleIntakeOverrides{LoopStyle: "nodes"}))
+	cells := cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, v, &CycleIntakeOverrides{LoopStyle: "nodes"}))
 	nodes, links := cycleRingLayers(cells.ring, "node-"), cycleRingLayers(cells.ring, "link-")
 	if len(nodes) != 6 || len(links) != 6 {
 		t.Fatalf("%d nodes and %d links, want 6 and 6", len(nodes), len(links))
@@ -696,7 +679,7 @@ func TestCycleIntake_Center(t *testing.T) {
 		ctx := cycleRingCtx(body.w, body.h)
 		v := cycleIntakeValues(3, 8)
 		v.Center = &CycleIntakeCenter{Label: "Every quarter"}
-		ring := cycleIntakeSort(t, cycleIntakeExpand(t, ctx, v, nil)).ring
+		ring := cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, v, nil)).ring
 		centre := cycleRingLayers(ring, "centre")
 		if len(centre) != 1 {
 			t.Fatalf("%s: %d centre layers", body.name, len(centre))
@@ -747,7 +730,7 @@ func TestCycleIntake_TextAtOrAboveTheFloor(t *testing.T) {
 		for nI := cycleIntakeMinSteps; nI <= cycleIntakeMaxSteps; nI++ {
 			for nL := ringMinItems; nL <= ringMaxItems; nL++ {
 				for _, style := range cycleIntakeStyles {
-					grid := cycleIntakeExpand(t, cycleRingCtx(body.w, body.h), cycleIntakeValues(nI, nL), &CycleIntakeOverrides{LoopStyle: style})
+					grid := mustExpandTyped(t, &cycleIntake{}, cycleRingCtx(body.w, body.h), cycleIntakeValues(nI, nL), &CycleIntakeOverrides{LoopStyle: style})
 					for _, r := range grid.Rows {
 						for _, c := range r.Cells {
 							if c == nil {

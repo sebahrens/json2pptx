@@ -39,23 +39,6 @@ func cfeSplits(n int) []int {
 	return out
 }
 
-func cfeExpand(t *testing.T, ctx ExpandContext, v *CycleFigureEightValues, ovr *CycleFigureEightOverrides) *jsonschema.ShapeGridInput {
-	t.Helper()
-	var overrides any
-	if ovr != nil {
-		overrides = ovr
-	}
-	p := &cycleFigureEight{}
-	if err := p.Validate(v, overrides, nil); err != nil {
-		t.Fatalf("Validate: %v", err)
-	}
-	grid, err := p.Expand(ctx, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
-	return grid
-}
-
 // cfeLobes returns the two lobe cells (the ones that carry layers), left first.
 func cfeLobes(t *testing.T, grid *jsonschema.ShapeGridInput) [2]*jsonschema.GridCellInput {
 	t.Helper()
@@ -237,7 +220,7 @@ func TestCycleFigureEight_ExpandLayout(t *testing.T) {
 		for _, k := range cfeSplits(n) {
 			ctx := cycleRingCtx(828, 349)
 			v := cfeValues(n, k)
-			grid := cfeExpand(t, ctx, v, nil)
+			grid := mustExpandTyped(t, &cycleFigureEight{}, ctx, v, nil)
 			left := cfeLeftCount(n, k)
 			if k == 0 && left != (n+1)/2 {
 				t.Errorf("n=%d: default left count %d, want %d", n, left, (n+1)/2)
@@ -402,7 +385,7 @@ func TestFigureEightLobesMeetAtTheCrossing(t *testing.T) {
 				}
 			}
 
-			grid := cfeExpand(t, ctx, cfeValues(n, 0), nil)
+			grid := mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(n, 0), nil)
 			for _, lobe := range cfeLobes(t, grid) {
 				lobe.Shape = &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: json.RawMessage(`"lt2"`)}
 			}
@@ -453,7 +436,7 @@ func cfeAxisPoint(l jsonschema.LayerInput, d float64) (x, y float64) {
 // has no gap at the crossing — and its frame stays inside its cell.
 func TestFigureEightCrossingArms(t *testing.T) {
 	for _, thickness := range []string{"thin", "", "thick"} {
-		grid := cfeExpand(t, cycleRingCtx(828, 349), cfeValues(6, 0), &CycleFigureEightOverrides{Thickness: thickness})
+		grid := mustExpandTyped(t, &cycleFigureEight{}, cycleRingCtx(828, 349), cfeValues(6, 0), &CycleFigureEightOverrides{Thickness: thickness})
 		lay, err := cfeMeasure(cycleRingCtx(828, 349), cfeValues(6, 0), &CycleFigureEightOverrides{Thickness: thickness})
 		if err != nil {
 			t.Fatal(err)
@@ -531,7 +514,7 @@ func TestFigureEightArmLeavesAGapAtAColouredSegment(t *testing.T) {
 		if ai == 1 {
 			deg = lobe.items[len(lobe.items)-1].EndDeg
 		}
-		arm := cycleRingLayers(cfeLobes(t, cfeExpand(t, ctx, v, ovr))[li], lobe.prefix+[]string{"arm-in", "arm-out"}[ai])[0]
+		arm := cycleRingLayers(cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, v, ovr))[li], lobe.prefix+[]string{"arm-in", "arm-out"}[ai])[0]
 		nx, ny := cfeAxisPoint(arm, -arm.Frame.H/2)
 		ex, ey := pointOnCircle(0.5, 0.5, lobe.spec.Radius, deg)
 		tx := []float64{1, 0}[li]
@@ -588,7 +571,7 @@ func TestFigureEightArrowheads(t *testing.T) {
 	for _, thickness := range []string{"thin", "", "thick"} {
 		ctx := cycleRingCtx(828, 349)
 		ovr := &CycleFigureEightOverrides{Thickness: thickness}
-		lobes := cfeLobes(t, cfeExpand(t, ctx, cfeValues(6, 0), ovr))
+		lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(6, 0), ovr))
 		lay, err := cfeMeasure(ctx, cfeValues(6, 0), ovr)
 		if err != nil {
 			t.Fatal(err)
@@ -668,7 +651,7 @@ func TestFigureEightArrowheads(t *testing.T) {
 // = 38.67° either side of the crossing point. The golden carries the same
 // values.
 func TestFigureEightBlockArcAdjValuesPinned(t *testing.T) {
-	lobes := cfeLobes(t, cfeExpand(t, ExpandContext{}, cfeValues(6, 0), nil))
+	lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ExpandContext{}, cfeValues(6, 0), nil))
 	// Left lobe, counter-clockwise from 321.33°: the preset draws clockwise,
 	// so each segment's adj1 is its END in path order.
 	wantLeft := [][2]int64{{13866634, 19279903}, {8093366, 13506634}}
@@ -696,7 +679,7 @@ func TestFigureEightNoOverlapForEveryCount(t *testing.T) {
 			for _, k := range cfeSplits(n) {
 				t.Run(fmt.Sprintf("%s/%d/%d", body.name, n, k), func(t *testing.T) {
 					ctx := cycleRingCtx(body.w, body.h)
-					grid := cfeExpand(t, ctx, cfeValues(n, k), nil)
+					grid := mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(n, k), nil)
 					for _, lobe := range cfeLobes(t, grid) {
 						lobe.Shape = &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: json.RawMessage(`"lt2"`)}
 					}
@@ -793,7 +776,7 @@ func TestFigureEightRefusesNarrowArea(t *testing.T) {
 func TestFigureEightHighlightIsTheOnlySolidAccent(t *testing.T) {
 	for _, mode := range []string{"", "alternate", "progressive"} {
 		ovr := &CycleFigureEightOverrides{TextOverrides: TextOverrides{CellAccentMode: mode}}
-		for _, lobe := range cfeLobes(t, cfeExpand(t, ExpandContext{}, cfeValues(8, 0), ovr)) {
+		for _, lobe := range cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ExpandContext{}, cfeValues(8, 0), ovr)) {
 			for _, l := range lobe.Layers {
 				var name string
 				if !strings.Contains(l.Name, "badge-") && json.Unmarshal(l.Shape.Fill, &name) == nil && strings.HasPrefix(name, "accent") {
@@ -804,7 +787,7 @@ func TestFigureEightHighlightIsTheOnlySolidAccent(t *testing.T) {
 		for _, hi := range []int{1, 5} {
 			v := cfeValues(8, 0)
 			v.Phases[hi].Highlight = true
-			lobes := cfeLobes(t, cfeExpand(t, ExpandContext{}, v, ovr))
+			lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ExpandContext{}, v, ovr))
 			var solid []string
 			accentBadges, darkBadges := 0, 0
 			for li, lobe := range lobes {
@@ -844,18 +827,18 @@ func TestCycleFigureEight_ExpandStyling(t *testing.T) {
 		{Name: "dk1", RGB: "#000000"}, {Name: "lt1", RGB: "#FFFFFF"}, {Name: "dk2", RGB: "#1F2937"}, {Name: "lt2", RGB: "#EEEEEE"},
 		{Name: "accent1", RGB: "#FFD54F"}, {Name: "accent2", RGB: "#0B3D91"},
 	}}}
-	raw, _ := json.Marshal(cfeExpand(t, ctx, cfeValues(4, 0), nil))
+	raw, _ := json.Marshal(mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(4, 0), nil))
 	if want := ctx.DefaultAccent(); want != "accent2" || !strings.Contains(string(raw), `"accent2"`) || strings.Contains(string(raw), `"accent1"`) {
 		t.Errorf("default accent %s not used throughout", want)
 	}
 	// Ink is measured: the default badge is the neutral dark with the page
 	// colour as ink whatever the accent, and under a cell accent mode a light
 	// accent takes dark numerals in its badges.
-	lobes := cfeLobes(t, cfeExpand(t, ctx, cfeValues(4, 0), &CycleFigureEightOverrides{TextOverrides: TextOverrides{Accent: "accent1"}}))
+	lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(4, 0), &CycleFigureEightOverrides{TextOverrides: TextOverrides{Accent: "accent1"}}))
 	if badge := cycleRingLayers(lobes[1], "right-badge-3")[0]; string(badge.Shape.Fill) != `"dk2"` || !strings.Contains(string(badge.Shape.Text), `"color":"lt1"`) {
 		t.Errorf("default badge: fill %s text %s, want lt1 ink on dk2", badge.Shape.Fill, badge.Shape.Text)
 	}
-	lobes = cfeLobes(t, cfeExpand(t, ctx, cfeValues(4, 0), &CycleFigureEightOverrides{TextOverrides: TextOverrides{Accent: "accent1", CellAccentMode: "alternate"}}))
+	lobes = cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(4, 0), &CycleFigureEightOverrides{TextOverrides: TextOverrides{Accent: "accent1", CellAccentMode: "alternate"}}))
 	if badge := cycleRingLayers(lobes[0], "left-badge-1")[0]; string(badge.Shape.Fill) != `"accent1"` || !strings.Contains(string(badge.Shape.Text), `"color":"dk2"`) {
 		t.Errorf("badge on a light accent: fill %s text %s, want dk2 ink on accent1", badge.Shape.Fill, badge.Shape.Text)
 	}
@@ -865,7 +848,7 @@ func TestCycleFigureEight_ExpandStyling(t *testing.T) {
 	v := cfeValues(4, 0)
 	v.Phases[2].Highlight = true
 	v.LeftLabel, v.RightLabel = "Demand", "Supply"
-	raw, _ = json.Marshal(cfeExpand(t, ExpandContext{}, v, &CycleFigureEightOverrides{TextOverrides: TextOverrides{Accent: "accent3", HeaderSize: 16, BodySize: 13}}))
+	raw, _ = json.Marshal(mustExpandTyped(t, &cycleFigureEight{}, ExpandContext{}, v, &CycleFigureEightOverrides{TextOverrides: TextOverrides{Accent: "accent3", HeaderSize: 16, BodySize: 13}}))
 	out := string(raw)
 	for _, want := range []string{`"accent3"`, `"size":16`, `"size":13`, `"Sense demand"`, `"Daily point-of-sale feeds"`, `"Demand"`, `"Supply"`, `"left-centre"`, `"right-centre"`} {
 		if !strings.Contains(out, want) {
@@ -883,7 +866,7 @@ func TestCycleFigureEight_ExpandStyling(t *testing.T) {
 	for _, base := range []string{"accent1", "accent3"} {
 		for _, mode := range []string{"uniform", "alternate", "progressive"} {
 			ovr := &CycleFigureEightOverrides{TextOverrides: TextOverrides{Accent: base, CellAccentMode: mode}}
-			lobes := cfeLobes(t, cfeExpand(t, ExpandContext{}, cfeValues(6, 2), ovr))
+			lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, ExpandContext{}, cfeValues(6, 2), ovr))
 			badgeFills := map[string]bool{}
 			i := 0
 			for li, lobe := range lobes {
@@ -926,7 +909,7 @@ func TestCycleFigureEight_ExpandStyling(t *testing.T) {
 	// semantic_accent resolves through the theme.
 	ctx = ExpandContext{}
 	ctx.Theme.SemanticAccents = map[string]string{"positive": "accent6"}
-	raw, _ = json.Marshal(cfeExpand(t, ctx, cfeValues(4, 0), &CycleFigureEightOverrides{TextOverrides: TextOverrides{SemanticAccent: "positive"}}))
+	raw, _ = json.Marshal(mustExpandTyped(t, &cycleFigureEight{}, ctx, cfeValues(4, 0), &CycleFigureEightOverrides{TextOverrides: TextOverrides{SemanticAccent: "positive"}}))
 	if !strings.Contains(string(raw), `"accent6"`) {
 		t.Error("semantic_accent not resolved")
 	}
@@ -940,7 +923,7 @@ func TestFigureEightThickness(t *testing.T) {
 		name string
 		adj3 int64
 	}{{"thin", 14000}, {"regular", 20000}, {"thick", 28000}} {
-		lobes := cfeLobes(t, cfeExpand(t, cycleRingCtx(899, 360), cfeValues(4, 0), &CycleFigureEightOverrides{Thickness: tc.name}))
+		lobes := cfeLobes(t, mustExpandTyped(t, &cycleFigureEight{}, cycleRingCtx(899, 360), cfeValues(4, 0), &CycleFigureEightOverrides{Thickness: tc.name}))
 		for li, lobe := range lobes {
 			prefix := []string{"left-", "right-"}[li]
 			if got := cycleRingLayers(lobe, prefix+"segment-")[0].Shape.Adjustments["adj3"]; got != tc.adj3 {
@@ -1052,7 +1035,7 @@ func TestCycleFigureEightLabelsKeepOneGapFromTheirLobe(t *testing.T) {
 			for _, k := range []int{0, lo, hi} {
 				name := fmt.Sprintf("%s/%d/left=%d", body.name, n, k)
 				ctx, v := cycleRingCtx(body.w, body.h), cfeValues(n, k)
-				res := cycleNodesResolveAt(t, cfeExpand(t, ctx, v, nil), body.w, body.h)
+				res := cycleNodesResolveAt(t, mustExpandTyped(t, &cycleFigureEight{}, ctx, v, nil), body.w, body.h)
 				left := cfeLeftCount(n, k)
 				gaps := map[int]float64{}
 				for num, block := range ringGapNumberedBlocks(t, res, n) {

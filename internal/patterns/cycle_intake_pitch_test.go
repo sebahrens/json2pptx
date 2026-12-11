@@ -71,7 +71,7 @@ func TestCycleIntakeListKeepsOnePitch(t *testing.T) {
 								}
 							}
 							ctx := cycleRingCtx(body.w, body.h)
-							grid := cycleIntakeExpand(t, ctx, v, &CycleIntakeOverrides{LoopStyle: style})
+							grid := mustExpandTyped(t, &cycleIntake{}, ctx, v, &CycleIntakeOverrides{LoopStyle: style})
 							tops := cycleIntakeListTops(t, grid, body.w, body.h)
 							if len(tops) != nL {
 								t.Fatalf("found %d list numerals, want %d", len(tops), nL)

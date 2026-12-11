@@ -48,14 +48,7 @@ var cycleNodesAreas = []struct {
 
 func cycleNodesExpand(t *testing.T, ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOverrides) *jsonschema.ShapeGridInput {
 	t.Helper()
-	var overrides any
-	if ovr != nil {
-		overrides = ovr
-	}
-	grid, err := (&cycleNodes{}).Expand(ctx, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpandTypedRaw(t, &cycleNodes{}, ctx, v, ovr)
 	ApplyGridDefaults(grid)
 	return grid
 }
