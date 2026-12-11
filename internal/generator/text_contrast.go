@@ -141,7 +141,7 @@ var schemeClrInFillRegexp = regexp.MustCompile(
 	`(?s)<a:solidFill\b[^>]*>\s*<a:schemeClr\s+val="([^"]+)"(?:\s*/>|\s*>.*?</a:schemeClr>)\s*</a:solidFill>`,
 )
 
-func enforceTextContrastInSlideExcept(slide *slideXML, bgHex string, themeColors []types.ThemeColor, slideIndex int, override map[string]string, authorBackground bool, excluded map[int]bool, layoutXML []byte) []ContrastSwap {
+func enforceTextContrastInSlideExcept(slide *slideXML, bgHex string, themeColors []types.ThemeColor, slideIndex int, override map[string]string, authorBackground bool, excluded map[int]bool, styles *template.InheritedTextStyles) []ContrastSwap {
 	if slide == nil {
 		return nil
 	}
@@ -154,8 +154,8 @@ func enforceTextContrastInSlideExcept(slide *slideXML, bgHex string, themeColors
 		shape := &slide.CommonSlideData.ShapeTree.Shapes[i]
 		effectiveBG := bgHex
 		shapeAuthorBackground := authorBackground
-		if len(layoutXML) > 0 {
-			if ownFill := layoutPlaceholderSolidFill(layoutXML, shape.NonVisualProperties.NvPr.Placeholder, themeColors, bgHex, override); ownFill != "" {
+		if styles != nil {
+			if ownFill := layoutPlaceholderSolidFill(styles, shape.NonVisualProperties.NvPr.Placeholder, themeColors, bgHex, override); ownFill != "" {
 				effectiveBG = ownFill
 				shapeAuthorBackground = false
 			}

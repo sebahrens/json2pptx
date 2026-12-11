@@ -324,6 +324,42 @@ type ChromeRegion struct {
 	Height int64  `json:"h_emu"`
 }
 
+// Where an inherited text style came from (ResolvedLevelStyle.ColorSource and
+// SizeSource); it is also the Source of the swap record the render pass writes.
+const (
+	StyleSourceLayout = "layout-lstStyle"
+	StyleSourceMaster = "master-txStyles"
+)
+
+// ResolvedLevelStyle is the text style one list level of a placeholder
+// inherits, resolved once from the layout's lstStyle and the slide master's
+// txStyles. Both the validate-time preflight and the generator's render pass
+// read it, so they agree on colour and size by construction
+// (go-slide-creator-kd29a).
+type ResolvedLevelStyle struct {
+	// Level is the 1-based list level (lvlNpPr).
+	Level int
+	// ColorRef is a scheme name (not yet mapped through the layout's clrMapOvr)
+	// or a "#RRGGBB" literal; "" when no level of the chain names a colour.
+	ColorRef  string
+	ColorMods BackgroundColorModifiers
+	// SizeHundredthsPt and Bold come from the fragment that styles the level:
+	// the layout's own level element when it defines one, else the master's. A
+	// layout level that states no size leaves it 0; it does not borrow the
+	// master's.
+	SizeHundredthsPt int
+	Bold             bool
+	// ColorSource and SizeSource are StyleSourceLayout / StyleSourceMaster, ""
+	// when nothing styles the level.
+	ColorSource string
+	SizeSource  string
+	// MasterColorRef and MasterColorMods are the master's own colour for the
+	// level when the layout's colour wins, for a consumer that cannot resolve
+	// the layout's reference.
+	MasterColorRef  string
+	MasterColorMods BackgroundColorModifiers
+}
+
 // PlaceholderLevelText is the text colour one list level of a placeholder
 // renders at, as the contrast passes resolve it: the colour the layout's own
 // lstStyle states for the level, else the colour the master's text style
@@ -395,6 +431,9 @@ type PlaceholderInfo struct {
 	// was swapped at generate time without a prediction
 	// (go-slide-creator-50xzk).
 	LevelText []PlaceholderLevelText `json:"-"`
+	// LevelStyles is the resolved inherited text style of list levels 1-9,
+	// from which InheritedFontColor and LevelText are derived.
+	LevelStyles []ResolvedLevelStyle `json:"-"`
 	// BulletBaseLevel is the a:pPr lvl a top-level bullet in this placeholder
 	// is written at: the first level of the master's bodyStyle that draws a
 	// bullet marker. An authored sub-bullet sits that many levels deeper.

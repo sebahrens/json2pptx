@@ -67,7 +67,7 @@ func TestExtractLayoutBackgroundHonoursColorMapOverride(t *testing.T) {
 // TestChromeTextColorOnInvertedLayout is the bug itself: chrome must not be
 // drawn in the background's own color.
 func TestChromeTextColorOnInvertedLayout(t *testing.T) {
-	v := chromeTextColor([]byte(invertedLayoutXML), modernThemeColors(), 2)
+	v := chromeTextColor([]byte(invertedLayoutXML), nil, modernThemeColors(), 0, 0, 2)
 	if v.hex == "" {
 		t.Fatal("chrome left at schemeClr tx1, which renders white on this white layout — the footer is invisible")
 	}
@@ -95,12 +95,12 @@ func TestChromeTextColorOnInvertedLayout(t *testing.T) {
 // normal light layout chrome keeps inheriting the template's scheme color, so
 // existing decks render byte-identically.
 func TestChromeTextColorLeavesOrdinaryLayoutsAlone(t *testing.T) {
-	v := chromeTextColor([]byte(plainLayoutXML), modernThemeColors(), 0)
+	v := chromeTextColor([]byte(plainLayoutXML), nil, modernThemeColors(), 0, 0, 0)
 	if v.hex != "" || v.swap != nil || v.unfixable {
 		t.Errorf("ordinary layout should be untouched, got %+v", v)
 	}
 	// No background at all is also not an invitation to guess.
-	v = chromeTextColor([]byte(`<p:sldLayout><p:cSld><p:spTree/></p:cSld></p:sldLayout>`), modernThemeColors(), 0)
+	v = chromeTextColor([]byte(`<p:sldLayout><p:cSld><p:spTree/></p:cSld></p:sldLayout>`), nil, modernThemeColors(), 0, 0, 0)
 	if v.hex != "" || v.swap != nil {
 		t.Errorf("layout with no background should be untouched, got %+v", v)
 	}
@@ -109,12 +109,34 @@ func TestChromeTextColorLeavesOrdinaryLayoutsAlone(t *testing.T) {
 // TestChromeTextColorOnDarkLayout covers the other direction: a dark background
 // with no override, where tx1 is near-black and chrome must go light.
 func TestChromeTextColorOnDarkLayout(t *testing.T) {
-	v := chromeTextColor([]byte(darkLayoutXML), modernThemeColors(), 1)
+	v := chromeTextColor([]byte(darkLayoutXML), nil, modernThemeColors(), 0, 0, 1)
 	if v.hex == "" {
 		t.Fatal("near-black chrome on a #14213D background was left as is")
 	}
 	if v.swap == nil || v.swap.RatioAfter < 4.5 {
 		t.Fatalf("chrome not raised to WCAG AA: %+v", v.swap)
+	}
+}
+
+// The chrome ink is judged against the canvas the layout shows, not only its
+// <p:bg>: a full-bleed dark rectangle or a dark master background under a layout
+// that declares none (go-slide-creator-6td35).
+func TestChromeTextColorUsesTheResolvedCanvas(t *testing.T) {
+	const w, h = 12192000, 6858000
+	darkRect := `<p:sldLayout><p:cSld><p:spTree><p:sp><p:nvSpPr><p:cNvPr id="2" name="Canvas"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+		`<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="12192000" cy="6858000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>` +
+		`<a:solidFill><a:srgbClr val="14213D"/></a:solidFill></p:spPr></p:sp></p:spTree></p:cSld></p:sldLayout>`
+	if v := chromeTextColor([]byte(darkRect), nil, modernThemeColors(), w, h, 0); v.hex == "" || v.swap == nil || v.swap.BackgroundColor != "#14213D" {
+		t.Errorf("full-bleed dark rectangle did not drive the chrome ink: %+v", v)
+	}
+	bare := `<p:sldLayout><p:cSld><p:spTree/></p:cSld></p:sldLayout>`
+	darkMaster := `<p:sldMaster><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="14213D"/></a:solidFill></p:bgPr></p:bg><p:spTree/></p:cSld></p:sldMaster>`
+	if v := chromeTextColor([]byte(bare), []byte(darkMaster), modernThemeColors(), w, h, 0); v.hex == "" || v.swap == nil {
+		t.Errorf("a dark master background under a bare layout did not drive the chrome ink: %+v", v)
+	}
+	gradient := `<p:sldLayout><p:cSld><p:bg><p:bgPr><a:gradFill/></p:bgPr></p:bg><p:spTree/></p:cSld></p:sldLayout>`
+	if v := chromeTextColor([]byte(gradient), []byte(darkMaster), modernThemeColors(), w, h, 0); v.hex != "" || v.swap != nil {
+		t.Errorf("an unknown layout canvas must not fall through to the master: %+v", v)
 	}
 }
 

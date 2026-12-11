@@ -110,7 +110,7 @@ func insertStyledTakeaway(slideData []byte, takeawayText string, bounds pptx.Rec
 	return pptx.InsertIntoSpTree(slideData, []byte(shapesXML), pptx.InsertAtEnd)
 }
 
-// takeawayInkForLayout returns "" when dk1 reads on the layout's background
+// takeawayInkForLayout returns "" when dk1 reads on the layout's canvas
 // (the common case: keep the scheme ink) or the theme colour that does when
 // it would not. It records no finding — the chrome pass owns those.
 func (ctx *singlePassContext) takeawayInkForLayout(layoutID string) string {
@@ -121,7 +121,7 @@ func (ctx *singlePassContext) takeawayInkForLayout(layoutID string) string {
 	if err != nil {
 		return ""
 	}
-	bgHex := extractLayoutBackgroundColor(layoutData, ctx.themeColors)
+	bgHex := inheritedTemplateBackgroundHex(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeColors, ctx.slideWidth, ctx.slideHeight)
 	inkHex := resolveSchemeColorToHex(patterns.TakeawayInk, ctx.themeColors)
 	return chromeColorVerdict(bgHex, inkHex, ctx.themeColors, 0).hex
 }

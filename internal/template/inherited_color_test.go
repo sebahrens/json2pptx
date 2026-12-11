@@ -78,36 +78,42 @@ func TestColorMapOverrideIsApplied(t *testing.T) {
 }
 
 func TestLayoutColorModifierSurvivesSchemeSlotOverride(t *testing.T) {
-	shape := &shapeXML{TextBody: &textBodyXML{ListStyle: &listStyleXML{Lvl1pPr: &levelParagraphPropsXML{
-		DefRPr: &defaultRunPropsXML{SolidFill: &solidFillXML{
-			SchemeColor: &schemeColorXML{Val: "tx1"},
-			InnerXML:    []byte(`<a:schemeClr val="tx1"><a:lumMod val="95000"/></a:schemeClr>`),
-		}},
-	}}}}
-	if color := inheritedTitleColor(shape, nil, map[string]string{"tx1": "lt1"}); color != "lt1" {
-		t.Errorf("mapped title color = %q, want lt1", color)
+	layout := `<p:sp><p:nvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:txBody><a:lstStyle><a:lvl1pPr>` +
+		`<a:defRPr><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="95000"/></a:schemeClr></a:solidFill></a:defRPr>` +
+		`</a:lvl1pPr></a:lstStyle></p:txBody></p:sp>`
+	styles := ParseInheritedTextStyles([]byte(layout), nil)
+	var info types.PlaceholderInfo
+	info.Type = types.PlaceholderTitle
+	applyInheritedLevelStyles(&info, &placeholderXML{Type: "title"}, 0, styles, map[string]string{"tx1": "lt1"})
+	if info.InheritedFontColor != "lt1" {
+		t.Errorf("mapped title color = %q, want lt1", info.InheritedFontColor)
 	}
-	mods := inheritedTitleColorMods(shape, nil)
+	mods := info.InheritedFontColorMods
 	if !mods.HasLumMod || mods.LumMod != 95000 {
 		t.Errorf("mapped title lost luminance modifier: %+v", mods)
+	}
+	if info.InheritedFontColorFromMaster {
+		t.Error("a colour the layout states is not the master's")
 	}
 }
 
 func TestSubtitleInheritsMasterBodyColorAndModifiers(t *testing.T) {
-	master := &MasterFontStyles{BodyStyle: map[int]*FontStyle{0: {
-		FontColor: "tx1", ColorMods: types.BackgroundColorModifiers{LumMod: 85000, HasLumMod: true},
-	}}}
+	master := `<p:txStyles><p:bodyStyle><a:lvl1pPr><a:defRPr><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="85000"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></p:bodyStyle></p:txStyles>`
 	shape := shapeXML{NonVisualProperties: nonVisualPropertiesXML{
 		ConnectionNonVisual: connectionNonVisualXML{Name: "subtitle"},
 		Placeholder:         &placeholderXML{Type: "subTitle"},
 	}}
-	placeholders := extractPlaceholders([]shapeXML{shape}, "test", nil, master, nil, map[string]string{"tx1": "lt1"})
+	styles := ParseInheritedTextStyles(nil, []byte(master))
+	placeholders := extractPlaceholders([]shapeXML{shape}, "test", nil, nil, nil, styles, map[string]string{"tx1": "lt1"})
 	if len(placeholders) != 1 || placeholders[0].InheritedFontColor != "lt1" {
 		t.Fatalf("subtitle inherited color = %+v, want lt1", placeholders)
 	}
 	mods := placeholders[0].InheritedFontColorMods
 	if !mods.HasLumMod || mods.LumMod != 85000 {
 		t.Errorf("subtitle lost master modifiers: %+v", mods)
+	}
+	if !placeholders[0].InheritedFontColorFromMaster {
+		t.Error("the subtitle's colour is the master's")
 	}
 }
 

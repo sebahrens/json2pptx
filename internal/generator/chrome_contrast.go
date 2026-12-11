@@ -69,8 +69,13 @@ type chromeVerdict struct {
 // The verdict is empty when the default (schemeClr tx1) already clears WCAG AA
 // against the layout background — the overwhelmingly common case, left untouched
 // so chrome keeps inheriting the template's palette.
-func chromeTextColor(layoutXML []byte, themeColors []types.ThemeColor, slideIndex int) chromeVerdict {
-	bgHex := extractLayoutBackgroundColor(layoutXML, themeColors)
+//
+// The background is the canvas the layout shows — a full-bleed rectangle, the
+// layout's <p:bg>, then the master's — resolved by template.ResolveCanvas like
+// the contrast pass; a canvas that is a gradient, photo or otherwise unknown
+// makes no verdict (go-slide-creator-6td35).
+func chromeTextColor(layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64, slideIndex int) chromeVerdict {
+	bgHex := inheritedTemplateBackgroundHex(layoutXML, masterXML, themeColors, slideW, slideH)
 	defaultHex := resolveSchemeColorMapped(chromeDefaultScheme, template.ParseLayoutColorMapOverride(layoutXML), themeColors)
 	return chromeColorVerdict(bgHex, defaultHex, themeColors, slideIndex)
 }
@@ -142,7 +147,7 @@ func (ctx *singlePassContext) chromeTextColorForLayout(layoutID string, slideInd
 			ctx.chromeColorCache[layoutID] = chromeVerdict{}
 			return ""
 		}
-		verdict = chromeTextColor(layoutData, ctx.themeColors, slideIndex)
+		verdict = chromeTextColor(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeColors, ctx.slideWidth, ctx.slideHeight, slideIndex)
 		ctx.chromeColorCache[layoutID] = verdict
 	}
 	switch {

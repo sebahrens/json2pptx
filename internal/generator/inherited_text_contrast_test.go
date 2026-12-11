@@ -100,7 +100,7 @@ func TestInheritedTextContrast_WhiteOnWhite(t *testing.T) {
 	}
 
 	slide := bodySlide("Financial Performance Summary", "Customer Growth Metrics")
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), bgHex, theme, 1, override, nil, nil)
+	swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), bgHex, theme, 1, override, nil)
 
 	if len(swaps) != 1 {
 		t.Fatalf("got %d swaps, want 1 (one per shape, not one per run)", len(swaps))
@@ -151,7 +151,7 @@ func TestInheritedTextContrast_ReadableIsLeftAlone(t *testing.T) {
 	bgHex := extractLayoutBackgroundColor(layout, theme)
 
 	slide := bodySlide("Readable already")
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), bgHex, theme, 0, nil, nil, nil)
+	swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), bgHex, theme, 0, nil, nil)
 	if len(swaps) != 0 {
 		t.Fatalf("readable text should be left alone, got swaps=%+v", swaps)
 	}
@@ -174,7 +174,7 @@ func TestInheritedTextContrast_LayoutStyleWins(t *testing.T) {
 	</p:spTree></p:cSld></p:sldLayout>`)
 
 	slide := bodySlide("White on white from the layout")
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, nil, nil, nil)
+	swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, nil, nil)
 	if len(swaps) != 1 {
 		t.Fatalf("got %d swaps, want 1", len(swaps))
 	}
@@ -190,10 +190,17 @@ func TestInheritedTextContrast_UsesPlaceholderSolidFillBeforeSlideCanvas(t *test
 		<p:txBody><a:lstStyle/></p:txBody></p:sp>
 	</p:spTree></p:cSld></p:sldLayout>`)
 	slide := bodySlide("Black text on a dark placeholder")
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, nil, nil, nil)
+	swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, nil, nil)
 	if len(swaps) != 1 || swaps[0].BackgroundColor != "#1B2A4A" || swaps[0].RatioAfter < 4.5 {
 		t.Fatalf("layout placeholder fill must supersede white canvas: %+v", swaps)
 	}
+}
+
+// enforceInheritedForTest runs the inherited-colour pass over a layout and
+// master given as XML.
+func enforceInheritedForTest(slide *slideXML, layout, master []byte, bgHex string, theme []types.ThemeColor, slideIndex int, override map[string]string, excluded map[int]bool) []ContrastSwap {
+	return enforceInheritedTextContrastExcept(slide, template.ParseInheritedTextStyles(layout, master),
+		contrastEnv{bgHex: bgHex, theme: theme, override: override}, slideIndex, excluded)
 }
 
 func TestPlaceholderSolidFillAlphaUsesVisibleSlideCanvas(t *testing.T) {
@@ -201,7 +208,7 @@ func TestPlaceholderSolidFillAlphaUsesVisibleSlideCanvas(t *testing.T) {
 	idx := 1
 	ph := &placeholderXML{Type: "body", Index: &idx}
 	for _, tc := range []struct{ canvas, want string }{{"#000000", "#800000"}, {"#FFFFFF", "#FF8080"}, {"", ""}} {
-		if got := layoutPlaceholderSolidFill(layout, ph, modernLikeTheme(), tc.canvas, nil); got != tc.want {
+		if got := layoutPlaceholderSolidFill(template.ParseInheritedTextStyles(layout, nil), ph, modernLikeTheme(), tc.canvas, nil); got != tc.want {
 			t.Errorf("render fill on %s = %s, want %s", tc.canvas, got, tc.want)
 		}
 	}
@@ -214,7 +221,7 @@ func TestExplicitTextContrast_UsesPlaceholderSolidFillWithoutSlideCanvas(t *test
 	</p:spTree></p:cSld></p:sldLayout>`)
 	slide := bodySlide("Black run on dark placeholder")
 	slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.Paragraphs[0].Runs[0].RunProperties.Inner = `<a:solidFill><a:schemeClr val="dk1"/></a:solidFill>`
-	swaps := enforceTextContrastInSlideExcept(slide, "", modernLikeTheme(), 0, nil, false, nil, layout)
+	swaps := enforceTextContrastInSlideExcept(slide, "", modernLikeTheme(), 0, nil, false, nil, template.ParseInheritedTextStyles(layout, nil))
 	if len(swaps) != 1 || swaps[0].BackgroundColor != "#1B2A4A" || swaps[0].RatioAfter < 4.5 {
 		t.Fatalf("explicit text must use its layout placeholder fill even without p:bg: %+v", swaps)
 	}
@@ -227,7 +234,7 @@ func TestInheritedTextContrast_MapsPlaceholderFillThroughLayoutColorMap(t *testi
 	</p:spTree></p:cSld><p:clrMapOvr><a:overrideClrMapping bg1="dk1"/></p:clrMapOvr></p:sldLayout>`)
 	slide := bodySlide("Black text on mapped dark fill")
 	bg := "#FFFFFF"
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), bg, modernLikeTheme(), 0, template.ParseLayoutColorMapOverride(layout), nil, nil)
+	swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), bg, modernLikeTheme(), 0, template.ParseLayoutColorMapOverride(layout), nil)
 	if len(swaps) != 1 || swaps[0].BackgroundColor != "#000000" {
 		t.Fatalf("layout color map was not applied to placeholder fill: %+v", swaps)
 	}
@@ -239,7 +246,7 @@ func TestInheritedTextContrast_ColorlessLayoutInheritsMasterColor(t *testing.T) 
 		<p:txBody><a:lstStyle><a:lvl1pPr><a:defRPr sz="1200"/></a:lvl1pPr></a:lstStyle></p:txBody></p:sp>
 		</p:spTree></p:cSld><p:clrMapOvr><a:overrideClrMapping tx1="lt1"/></p:clrMapOvr></p:sldLayout>`)
 	slide := bodySlide("Inherited white text")
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, template.ParseLayoutColorMapOverride(layout), nil, nil)
+	swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, template.ParseLayoutColorMapOverride(layout), nil)
 	if len(swaps) != 1 {
 		t.Fatalf("got %d swaps, want one master-color repair: %+v", len(swaps), swaps)
 	}
@@ -250,7 +257,7 @@ func TestInheritedTextContrast_ColorlessLayoutInheritsMasterColor(t *testing.T) 
 		t.Errorf("repair was not pinned onto the slide's run: %q", slideRunFills(slide)[0])
 	}
 	withoutMaster := bodySlide("Unknown inherited color")
-	if missing := enforceInheritedTextContrastExcept(withoutMaster, layout, nil, "#FFFFFF", modernLikeTheme(), 0, nil, nil, nil); len(missing) != 0 {
+	if missing := enforceInheritedForTest(withoutMaster, layout, nil, "#FFFFFF", modernLikeTheme(), 0, nil, nil); len(missing) != 0 {
 		t.Errorf("colorless layout without master cannot justify a swap: %+v", missing)
 	}
 }
@@ -267,7 +274,7 @@ func TestInheritedTextContrast_SkipsStatedColors(t *testing.T) {
 		slide := bodySlide("Stated")
 		slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.Paragraphs[0].Runs[0].RunProperties.Inner =
 			`<a:solidFill><a:schemeClr val="tx1"/></a:solidFill>`
-		swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, override, nil, nil)
+		swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, override, nil)
 		if len(swaps) != 0 {
 			t.Errorf("a shape with a stated run color is the other pass's job, got %+v", swaps)
 		}
@@ -277,7 +284,7 @@ func TestInheritedTextContrast_SkipsStatedColors(t *testing.T) {
 		slide := bodySlide("Stated")
 		slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner =
 			`<a:lvl1pPr><a:defRPr><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:defRPr></a:lvl1pPr>`
-		swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, override, nil, nil)
+		swaps := enforceInheritedForTest(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, override, nil)
 		if len(swaps) != 0 {
 			t.Errorf("a shape with a stated lstStyle color is the other pass's job, got %+v", swaps)
 		}
@@ -294,12 +301,12 @@ func TestInheritedTextContrast_NonPlaceholdersAndEmptyText(t *testing.T) {
 
 	noPlaceholder := bodySlide("Free text box")
 	noPlaceholder.CommonSlideData.ShapeTree.Shapes[0].NonVisualProperties.NvPr.Placeholder = nil
-	if swaps := enforceInheritedTextContrastExcept(noPlaceholder, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, override, nil, nil); len(swaps) != 0 {
+	if swaps := enforceInheritedForTest(noPlaceholder, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, override, nil); len(swaps) != 0 {
 		t.Errorf("non-placeholder shape should be skipped, got %+v", swaps)
 	}
 
 	empty := bodySlide("   ")
-	if swaps := enforceInheritedTextContrastExcept(empty, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, override, nil, nil); len(swaps) != 0 {
+	if swaps := enforceInheritedForTest(empty, layout, []byte(masterWithTx1Body), "#FFFFFF", theme, 0, override, nil); len(swaps) != 0 {
 		t.Errorf("shape with no text should be skipped, got %+v", swaps)
 	}
 }
@@ -321,7 +328,7 @@ func TestInheritedTextContrast_HostilePaletteStillReads(t *testing.T) {
 	</p:spTree></p:cSld></p:sldLayout>`)
 
 	slide := bodySlide("Grey on grey")
-	swaps := enforceInheritedTextContrastExcept(slide, layout, nil, "#767676", theme, 2, nil, nil, nil)
+	swaps := enforceInheritedForTest(slide, layout, nil, "#767676", theme, 2, nil, nil)
 	if len(swaps) != 1 {
 		t.Fatalf("got %d swaps, want 1", len(swaps))
 	}
@@ -334,7 +341,7 @@ func TestInheritedTextContrast_HostilePaletteStillReads(t *testing.T) {
 }
 
 // TestInheritedTextThreshold pins that big text is held to the large-text bar
-// and body text to the normal one, read out of the inherited fragment.
+// and body text to the normal one, read out of the inherited style.
 func TestInheritedTextThreshold(t *testing.T) {
 	cases := []struct {
 		name     string
@@ -348,35 +355,10 @@ func TestInheritedTextThreshold(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := inheritedTextThreshold(tc.fragment); got != tc.want {
+			master := []byte(`<p:txStyles><p:bodyStyle><a:lvl1pPr>` + tc.fragment + `</a:lvl1pPr></p:bodyStyle></p:txStyles>`)
+			st := template.ParseInheritedTextStyles(nil, master).Level("body", nil, 1)
+			if got := inheritedTextThreshold(st); got != tc.want {
 				t.Errorf("threshold = %.1f, want %.1f", got, tc.want)
-			}
-		})
-	}
-}
-
-// TestPlaceholderMatches pins the layout lookup: idx identifies a placeholder
-// when it has one, type when it does not, and a title is spelled either way.
-func TestPlaceholderMatches(t *testing.T) {
-	idx1, idx2 := 1, 2
-	cases := []struct {
-		name  string
-		shape string
-		ph    *placeholderXML
-		want  bool
-	}{
-		{"same idx", `<p:sp><p:ph type="body" idx="1"/></p:sp>`, &placeholderXML{Type: "body", Index: &idx1}, true},
-		{"different idx", `<p:sp><p:ph type="body" idx="2"/></p:sp>`, &placeholderXML{Type: "body", Index: &idx1}, false},
-		{"idx wins over type", `<p:sp><p:ph type="title" idx="2"/></p:sp>`, &placeholderXML{Type: "body", Index: &idx2}, true},
-		{"title spelled ctrTitle", `<p:sp><p:ph type="ctrTitle"/></p:sp>`, &placeholderXML{Type: "title"}, true},
-		{"body without idx", `<p:sp><p:ph type="body"/></p:sp>`, &placeholderXML{Type: "body"}, true},
-		{"indexed layout body, unindexed slide body", `<p:sp><p:ph type="body" idx="1"/></p:sp>`, &placeholderXML{Type: "body"}, false},
-		{"no placeholder at all", `<p:sp><p:nvSpPr/></p:sp>`, &placeholderXML{Type: "body"}, false},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := placeholderMatches(tc.shape, tc.ph); got != tc.want {
-				t.Errorf("placeholderMatches = %v, want %v", got, tc.want)
 			}
 		})
 	}

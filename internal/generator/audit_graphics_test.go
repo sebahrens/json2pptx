@@ -161,9 +161,9 @@ func TestGraphicsAuditMasterStylesStayIsolatedByMaster(t *testing.T) {
 		ctx.masterXMLCache["ppt/slideMasters/slideMaster"+id+".xml"] = []byte(`<p:txStyles><p:bodyStyle><a:lvl1pPr><a:defRPr sz="` + id + `400"/></a:lvl1pPr></p:bodyStyle></p:txStyles>`)
 	}
 	for _, id := range []string{"1", "2", "1"} {
-		styles := ctx.masterStylesForLayout("slideLayout" + id)
-		if got := masterTextStyleLevel(nil, "bodyStyle", 1, styles); !strings.Contains(got, `sz="`+id+`400"`) {
-			t.Fatalf("master %s inherited another master's style: %s", id, got)
+		styles := ctx.inheritedTextStylesForLayout("slideLayout"+id, nil)
+		if got := styles.Level("body", nil, 1).SizeHundredthsPt; got != map[string]int{"1": 1400, "2": 2400}[id] {
+			t.Fatalf("master %s inherited another master's style: size %d", id, got)
 		}
 	}
 }
