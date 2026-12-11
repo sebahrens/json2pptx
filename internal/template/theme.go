@@ -4,6 +4,8 @@ import (
 	"archive/zip"
 	"encoding/xml"
 	"io"
+	"path"
+	"sort"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -22,8 +24,14 @@ func ParseTheme(reader *Reader) types.ThemeInfo {
 		return withTemplateMetadata(getDefaultTheme(), reader)
 	}
 
-	// Parse the first theme file (typically theme1.xml)
-	themeFile := themeFiles[0]
+	// The theme is the one the primary slide master's relationship names, not
+	// whichever theme part the zip lists first (a notes-master theme stored
+	// before theme1.xml used to win). Without a resolvable relationship fall
+	// back to theme1.xml, then the lowest-sorted theme part.
+	themeFile := primaryThemePath(readerParts{reader})
+	if themeFile == "" {
+		themeFile = fallbackThemePath(themeFiles)
+	}
 	data, err := reader.ReadFile(themeFile)
 	if err != nil {
 		return withTemplateMetadata(getDefaultTheme(), reader)
@@ -38,6 +46,7 @@ func ParseTheme(reader *Reader) types.ThemeInfo {
 // with (go-slide-creator-sw78d). Unreadable metadata is left out, as
 // generation leaves it out.
 func withTemplateMetadata(theme types.ThemeInfo, reader *Reader) types.ThemeInfo {
+	theme.ColorMap = firstMasterColorMap(reader)
 	metadata, err := ParseMetadata(reader)
 	if err != nil || metadata == nil {
 		return theme
@@ -46,6 +55,21 @@ func withTemplateMetadata(theme types.ThemeInfo, reader *Reader) types.ThemeInfo
 	theme.SemanticAccents = metadata.SemanticAccents
 	theme.SurfaceTints = metadata.SurfaceTints
 	return theme
+}
+
+// firstMasterColorMap is the first slide master's <p:clrMap> (nil for the
+// identity map or no master), the base mapping pattern ink resolves its scheme
+// names through (go-slide-creator-xuqbu).
+func firstMasterColorMap(reader *Reader) map[string]string {
+	masters, err := reader.ListFiles("ppt/slideMasters/slideMaster*.xml")
+	if err != nil || len(masters) == 0 {
+		return nil
+	}
+	data, err := reader.ReadFile(masters[0])
+	if err != nil {
+		return nil
+	}
+	return ParseMasterColorMap(data)
 }
 
 func parseThemeData(data []byte) types.ThemeInfo {
@@ -152,7 +176,7 @@ func normalizeRGB(rgb string) string {
 	// Validate format (#RRGGBB with hex digits). A non-hex value such as
 	// "GGHHII" is not a colour; treating it as missing keeps it out of chart
 	// palettes and lets template-check report it (go-slide-creator-csclk.34).
-	if !isHex6(rgb[1:]) {
+	if !types.IsHex6(rgb[1:]) {
 		return ""
 	}
 
@@ -191,24 +215,20 @@ func getDefaultTheme() types.ThemeInfo {
 // This is useful when you already have an open ZIP archive and don't want
 // to create a full template.Reader. Returns default theme on parse failure.
 func ParseThemeFromZip(zipReader *zip.Reader) types.ThemeInfo {
-	// Find theme files
-	var themeFile *zip.File
+	// Same selection as ParseTheme: the primary master's theme relationship.
+	var themeNames []string
+	byName := make(map[string]*zip.File, len(zipReader.File))
 	for _, f := range zipReader.File {
-		if f.Name == "ppt/theme/theme1.xml" {
-			themeFile = f
-			break
+		byName[f.Name] = f
+		if strings.HasPrefix(f.Name, "ppt/theme/theme") && strings.HasSuffix(f.Name, ".xml") {
+			themeNames = append(themeNames, f.Name)
 		}
 	}
-
-	if themeFile == nil {
-		// Try any theme file
-		for _, f := range zipReader.File {
-			if strings.HasPrefix(f.Name, "ppt/theme/theme") && strings.HasSuffix(f.Name, ".xml") {
-				themeFile = f
-				break
-			}
-		}
+	themePath := primaryThemePath(zipParts{byName})
+	if themePath == "" {
+		themePath = fallbackThemePath(themeNames)
 	}
+	themeFile := byName[themePath]
 
 	if themeFile == nil {
 		return getDefaultTheme()
@@ -256,4 +276,141 @@ func ParseThemeFromZip(zipReader *zip.Reader) types.ThemeInfo {
 		TitleFont: titleFont,
 		BodyFont:  bodyFont,
 	}
+}
+
+// partSource is the minimal view of a package that theme resolution needs, so
+// the template Reader and a raw zip.Reader share one selection rule.
+type partSource interface {
+	read(name string) ([]byte, error)
+	has(name string) bool
+	masters() []string
+}
+
+type readerParts struct{ r *Reader }
+
+func (p readerParts) read(name string) ([]byte, error) { return p.r.ReadFile(name) }
+func (p readerParts) has(name string) bool             { return p.r.hasFile(name) }
+func (p readerParts) masters() []string {
+	files, _ := p.r.ListFiles("ppt/slideMasters/slideMaster*.xml")
+	return files
+}
+
+type zipParts struct{ byName map[string]*zip.File }
+
+func (p zipParts) read(name string) ([]byte, error) {
+	f, ok := p.byName[name]
+	if !ok {
+		return nil, io.ErrUnexpectedEOF
+	}
+	rc, err := f.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rc.Close() }()
+	return io.ReadAll(io.LimitReader(rc, utils.MaxZipEntrySize))
+}
+func (p zipParts) has(name string) bool { _, ok := p.byName[name]; return ok }
+func (p zipParts) masters() []string {
+	var out []string
+	for n := range p.byName {
+		if m, _ := path.Match("ppt/slideMasters/slideMaster*.xml", n); m {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// fallbackThemePath picks a theme part when no master relationship names one:
+// ppt/theme/theme1.xml if present, else the lexically first part (zip order is
+// not a stable choice).
+func fallbackThemePath(themeFiles []string) string {
+	if len(themeFiles) == 0 {
+		return ""
+	}
+	sorted := append([]string(nil), themeFiles...)
+	sort.Strings(sorted)
+	for _, f := range sorted {
+		if f == "ppt/theme/theme1.xml" {
+			return f
+		}
+	}
+	return sorted[0]
+}
+
+// masterThemePath returns the theme part a slide master's relationships name
+// (empty when it has none or the target is missing from the package).
+func masterThemePath(src partSource, master string) string {
+	relsPath := path.Join(path.Dir(master), "_rels", path.Base(master)+".rels")
+	data, err := src.read(relsPath)
+	if err != nil {
+		return ""
+	}
+	var rels pptx.RelationshipsXML
+	if xml.Unmarshal(data, &rels) != nil {
+		return ""
+	}
+	for _, rel := range rels.Relationships {
+		if rel.Type != pptx.RelTypeTheme {
+			continue
+		}
+		target := ResolveRelativePath(path.Dir(master), rel.Target)
+		if src.has(target) {
+			return target
+		}
+		return ""
+	}
+	return ""
+}
+
+// primaryMasterPath returns the first slide master of ppt/presentation.xml's
+// sldMasterIdLst, resolved through presentation.xml.rels; without one it is the
+// lowest-numbered ppt/slideMasters/slideMaster*.xml.
+func primaryMasterPath(src partSource) string {
+	if data, err := src.read("ppt/presentation.xml"); err == nil {
+		var pres struct {
+			Masters []struct {
+				RID string `xml:"http://schemas.openxmlformats.org/officeDocument/2006/relationships id,attr"`
+			} `xml:"sldMasterIdLst>sldMasterId"`
+		}
+		if xml.Unmarshal(data, &pres) == nil && len(pres.Masters) > 0 {
+			if relData, relErr := src.read("ppt/_rels/presentation.xml.rels"); relErr == nil {
+				var rels pptx.RelationshipsXML
+				if xml.Unmarshal(relData, &rels) == nil {
+					for _, rel := range rels.Relationships {
+						if rel.ID == pres.Masters[0].RID && rel.Type == pptx.RelTypeSlideMaster {
+							if target := ResolveRelativePath("ppt", rel.Target); src.has(target) {
+								return target
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	masters := src.masters()
+	if len(masters) == 0 {
+		return ""
+	}
+	sort.Slice(masters, func(i, j int) bool { return naturalLess(masters[i], masters[j]) })
+	return masters[0]
+}
+
+// naturalLess orders slideMaster2.xml before slideMaster10.xml.
+func naturalLess(a, b string) bool {
+	if len(a) != len(b) {
+		return len(a) < len(b)
+	}
+	return a < b
+}
+
+// primaryThemePath is the theme part the deck's primary slide master names in
+// its relationships, or "" when it cannot be resolved. ParseTheme, the
+// conformance checks and the generator all select the theme through it, so a
+// validate run and a render read the same colours and fonts.
+func primaryThemePath(src partSource) string {
+	master := primaryMasterPath(src)
+	if master == "" {
+		return ""
+	}
+	return masterThemePath(src, master)
 }

@@ -2,7 +2,6 @@ package types
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -79,6 +78,9 @@ type TemplateMetadata struct {
 }
 
 // LayoutHint provides additional metadata hints for a specific layout.
+//
+// The map key in TemplateMetadata.LayoutHints names the layout: its slideLayoutN
+// ID, its display name (case and whitespace insensitive) or one of its aliases.
 type LayoutHint struct {
 	// PreferredFor indicates content types this layout works best with.
 	PreferredFor []string `json:"preferred_for,omitempty"`
@@ -86,11 +88,80 @@ type LayoutHint struct {
 	// MaxBullets overrides computed bullet capacity.
 	MaxBullets int `json:"max_bullets,omitempty"`
 
-	// MaxChars overrides computed character capacity.
+	// MaxChars overrides the computed character capacity of the layout's body
+	// placeholders (split in proportion to their computed capacity).
 	MaxChars int `json:"max_chars,omitempty"`
 
-	// Deprecated marks a layout as deprecated (should not be auto-selected).
+	// Deprecated marks a layout as deprecated: it is never auto-selected or
+	// chosen by a canonical layout_id, but stays addressable explicitly.
 	Deprecated bool `json:"deprecated,omitempty"`
+
+	// Aliases are stable layout_id values that resolve to this layout. They must
+	// not collide with canonical layout ids, slideLayoutN ids or other aliases.
+	Aliases []string `json:"aliases,omitempty"`
+
+	// Kind is the semantic slide kind this layout natively serves.
+	Kind string `json:"kind,omitempty"`
+
+	// IntendedUse is a one-line description of when to use the layout.
+	IntendedUse string `json:"intended_use,omitempty"`
+
+	// Slots names placeholders by their OOXML idx; a slot name resolves as a
+	// placeholder_id on this layout.
+	Slots map[string]LayoutSlotHint `json:"slots,omitempty"`
+
+	// Family groups the layouts that are variants of one another.
+	Family string `json:"family,omitempty"`
+
+	// VariantOf names the base layout (alias, display name or slideLayoutN) of
+	// the family this layout is a variant of.
+	VariantOf string `json:"variant_of,omitempty"`
+
+	// Variant describes how this layout differs from its base.
+	Variant *LayoutVariant `json:"variant,omitempty"`
+
+	// Selection is the auto-selection policy: auto, explicit-only or never.
+	// Empty means auto for a base layout and explicit-only for a variant.
+	Selection string `json:"selection,omitempty"`
+}
+
+// Layout selection policies for LayoutHint.Selection.
+const (
+	LayoutSelectionAuto         = "auto"
+	LayoutSelectionExplicitOnly = "explicit-only"
+	LayoutSelectionNever        = "never"
+)
+
+// LayoutSlotHint labels one placeholder of a layout.
+type LayoutSlotHint struct {
+	// Idx is the OOXML placeholder idx the label addresses.
+	Idx int `json:"idx"`
+	// Role says what the slot holds (e.g. "stat value").
+	Role string `json:"role,omitempty"`
+	// MaxChars overrides the computed character capacity of that placeholder.
+	MaxChars int `json:"max_chars,omitempty"`
+}
+
+// LayoutVariant describes how a variant differs from its family's base layout.
+type LayoutVariant struct {
+	Tone  string `json:"tone,omitempty"`  // light | dark
+	Image string `json:"image,omitempty"` // none | left | right | full
+	Count int    `json:"count,omitempty"` // item count of a counted variant
+}
+
+// EffectiveSelection returns the layout's selection policy: the declared one,
+// else explicit-only for a variant and auto for everything else.
+func (h *LayoutHint) EffectiveSelection() string {
+	if h == nil {
+		return LayoutSelectionAuto
+	}
+	if h.Selection != "" {
+		return h.Selection
+	}
+	if h.VariantOf != "" {
+		return LayoutSelectionExplicitOnly
+	}
+	return LayoutSelectionAuto
 }
 
 // SynthesisManifest stores generated layout XML bytes for synthetic layouts.
@@ -151,6 +222,15 @@ type LayoutMetadata struct {
 	Placeholders []PlaceholderInfo // Placeholders in this layout
 	Capacity     CapacityEstimate  // Content capacity estimate
 	Tags         []string          // Classification tags
+
+	// SlideLayoutType is the OOXML <p:sldLayout type> attribute ("titleOnly",
+	// "secHead", "twoObj", "blank", ...; empty when absent). The classifier
+	// uses it as a prior next to the placeholder structure.
+	SlideLayoutType string `json:"-"`
+
+	// Hint is the layout's template-metadata hint (aliases, kind, slots,
+	// family, selection policy); nil when the template declares none.
+	Hint *LayoutHint `json:"-"`
 
 	// CanonicalType is the canonical layout role assigned by the single
 	// authoritative layout classifier (see internal/template.ClassifyLayoutCanonical
@@ -482,6 +562,7 @@ type BoundingBox struct {
 type CapacityEstimate struct {
 	MaxBullets    int  // Comfortable number of bullet points
 	MaxTextLines  int  // Text lines before overflow
+	MaxChars      int  // Metadata max_chars override for body text (0 = computed)
 	HasImageSlot  bool // Contains image placeholder
 	HasChartSlot  bool // Contains chart placeholder
 	TextHeavy     bool // Primarily text-focused layout
@@ -507,6 +588,10 @@ type ThemeInfo struct {
 	// generation hands it: semantic accents, surface tints and the template
 	// grid. It is not an OOXML theme slot (go-slide-creator-sw78d).
 	Metadata *TemplateMetadata `json:"-" yaml:"-"`
+	// ColorMap is the slide master's <p:clrMap> renaming of bg1/tx1/bg2/tx2
+	// (nil = identity: bg1=lt1, tx1=dk1). Pattern ink resolves its scheme
+	// names through it (go-slide-creator-xuqbu); it is not an OOXML theme slot.
+	ColorMap map[string]string `json:"-" yaml:"-"`
 }
 
 // ThemeColor represents a single color in the theme.
@@ -515,15 +600,11 @@ type ThemeColor struct {
 	RGB  string // Hex color value (e.g., "#FF0000")
 }
 
-// themeOverrideHexPattern is the accepted shape of a theme_override colour:
-// six hex digits with an optional leading '#'.
-var themeOverrideHexPattern = regexp.MustCompile(`^#?[0-9A-Fa-f]{6}$`)
-
 // IsThemeOverrideHex reports whether s is a valid theme_override colour value
 // (six hex digits, optional leading '#'). Anything else would be written
 // verbatim into the theme part's srgbClr val attribute.
 func IsThemeOverrideHex(s string) bool {
-	return themeOverrideHexPattern.MatchString(strings.TrimSpace(s))
+	return IsHexRGB(strings.TrimSpace(s))
 }
 
 // ApplyOverride merges a ThemeOverride into this ThemeInfo, returning a new copy
@@ -542,6 +623,7 @@ func (t ThemeInfo) ApplyOverride(o *ThemeOverride) (ThemeInfo, []string) {
 		SemanticAccents: t.SemanticAccents,
 		SurfaceTints:    t.SurfaceTints,
 		Metadata:        t.Metadata,
+		ColorMap:        t.ColorMap,
 	}
 	copy(result.Colors, t.Colors)
 
@@ -619,4 +701,37 @@ type FastValidationCache interface {
 	TemplateCache
 	GetWithFastValidation(path string) (*TemplateAnalysis, bool)
 	SetWithModTime(path string, analysis *TemplateAnalysis, modTime time.Time)
+}
+
+// AutoSelectable reports whether engine layout selection (auto selection and
+// canonical layout_id resolution) may choose the layout. Deprecated layouts and
+// those whose policy is explicit-only or never are reached only by naming them.
+func (l *LayoutMetadata) AutoSelectable() bool {
+	if l.Hint == nil {
+		return true
+	}
+	return !l.Hint.Deprecated && l.Hint.EffectiveSelection() == LayoutSelectionAuto
+}
+
+// IsVariant reports whether the layout is declared a variant of another.
+func (l *LayoutMetadata) IsVariant() bool {
+	return l.Hint != nil && l.Hint.VariantOf != ""
+}
+
+// SlotPlaceholderID resolves a metadata slot name to the ID of the placeholder
+// whose OOXML idx it labels.
+func (l *LayoutMetadata) SlotPlaceholderID(name string) (string, bool) {
+	if l.Hint == nil {
+		return "", false
+	}
+	slot, ok := l.Hint.Slots[name]
+	if !ok {
+		return "", false
+	}
+	for _, ph := range l.Placeholders {
+		if ph.Index == slot.Idx {
+			return ph.ID, true
+		}
+	}
+	return "", false
 }

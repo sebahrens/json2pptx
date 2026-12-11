@@ -584,9 +584,11 @@ func TestLegendGridOverflow_EmitsFinding(t *testing.T) {
 
 	labels := []string{"A", "B", "C", "D", "E", "F", "G", "H"}
 	legend := NewLegend(b, config)
+	var items []LegendItem
 	for _, label := range labels {
-		legend.AddItem(label, MustParseColor("#4E79A7"))
+		items = append(items, LegendItem{Label: label})
 	}
+	legend.SetItems(items)
 
 	// Very small height forces overflow
 	bounds := Rect{X: 10, Y: 200, W: 380, H: 15}
@@ -615,9 +617,11 @@ func TestLegendVerticalOverflow_EmitsFinding(t *testing.T) {
 
 	labels := []string{"Alpha", "Beta", "Gamma", "Delta", "Epsilon"}
 	legend := NewLegend(b, config)
+	var items []LegendItem
 	for _, label := range labels {
-		legend.AddItem(label, MustParseColor("#F28E2B"))
+		items = append(items, LegendItem{Label: label})
 	}
+	legend.SetItems(items)
 
 	// Very small height forces overflow
 	bounds := Rect{X: 10, Y: 200, W: 380, H: 20}
@@ -639,8 +643,7 @@ func TestLegendNoOverflow_NoFinding(t *testing.T) {
 	config := DefaultLegendConfig()
 
 	legend := NewLegend(b, config)
-	legend.AddItem("A", MustParseColor("#4E79A7"))
-	legend.AddItem("B", MustParseColor("#F28E2B"))
+	legend.SetItems([]LegendItem{{Label: "A"}, {Label: "B"}})
 
 	bounds := Rect{X: 10, Y: 10, W: 380, H: 280}
 	legend.Draw(bounds)

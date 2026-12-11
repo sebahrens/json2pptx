@@ -159,17 +159,25 @@ func TestGateCanonicalCoverageIncomplete(t *testing.T) {
 	}
 }
 
-func TestGateTitlePlaceholderNaming(t *testing.T) {
+// PowerPoint default names are accepted: the normalizer maps every title
+// placeholder to "title" at generation (go-slide-creator-og35o).
+func TestGateAcceptsPowerPointDefaultTitleNames(t *testing.T) {
 	layouts := conformantLayouts()
-	layouts[0].Placeholders[0].ID = "Title 1" // PowerPoint default name
-	report := conformantReport(layouts)
-
-	v := Gate(report)
-	if got := codesOf(v)[GateCodeTitleNaming]; got != 1 {
-		t.Fatalf("expected exactly 1 %s violation, got %d (all: %+v)", GateCodeTitleNaming, got, v)
+	layouts[0].Placeholders[0].ID = "Title 1"
+	layouts[1].Placeholders[0].ID = "Title 2"
+	v := Gate(conformantReport(layouts))
+	if len(v) != 0 {
+		t.Fatalf("default-named titles must pass the gate, got %+v", v)
 	}
-	if !mentions(v, GateCodeTitleNaming, "Title 1") {
-		t.Errorf("title-naming violation should quote the offending name: %+v", v)
+}
+
+// A section number found by role (default name, large font) satisfies the gate.
+func TestGateAcceptsRoleDetectedSectionNumber(t *testing.T) {
+	layouts := conformantLayouts()
+	layouts[2].Placeholders[1] = types.PlaceholderInfo{ID: "Text Placeholder 7", Type: types.PlaceholderBody, Index: 10, FontSize: 12000, Role: types.PlaceholderRoleSectionNumber}
+	v := Gate(conformantReport(layouts))
+	if len(v) != 0 {
+		t.Fatalf("role-detected section number must pass the gate, got %+v", v)
 	}
 }
 
@@ -213,12 +221,11 @@ func TestGateErrorFinding(t *testing.T) {
 func TestGateAccumulatesMultipleViolations(t *testing.T) {
 	layouts := conformantLayouts()
 	layouts[1].Tags = nil                       // empty tags
-	layouts[0].Placeholders[0].ID = "Title 4"   // title naming
 	layouts[2].Placeholders[1].ID = "Big Digit" // section number missing
 	report := conformantReport(layouts)
 
 	codes := codesOf(Gate(report))
-	for _, want := range []string{GateCodeEmptyTags, GateCodeTitleNaming, GateCodeSectionNumber} {
+	for _, want := range []string{GateCodeEmptyTags, GateCodeSectionNumber} {
 		if codes[want] == 0 {
 			t.Errorf("expected at least one %s violation; got codes %+v", want, codes)
 		}

@@ -20,8 +20,8 @@ import (
 // Tenorite title in its Liberation Sans stand-in with a 3% margin
 // (go-slide-creator-akues).
 var abstractDividerTitles = map[string]string{
-	"Diagnose the bottleneck and choose the model": "BOTTLENECK",
-	"Prove the model before committing to scale":   "COMMITTING",
+	"Diagnose the bottleneck and choose the model": "bottleneck",
+	"Prove the model before committing to scale":   "committing",
 }
 
 func generateAbstractDivider(t *testing.T, title string) (string, []patterns.FitFinding) {
@@ -46,6 +46,7 @@ func generateAbstractDivider(t *testing.T, title string) (string, []patterns.Fit
 
 func TestAbstractDividerKeepsLongestWordWhole(t *testing.T) {
 	sizeRE := regexp.MustCompile(`<a:rPr[^>]*\bsz="(\d+)"`)
+	lstSizeRE := regexp.MustCompile(`<a:defRPr[^>]*\bsz="(\d+)"`)
 	for title, word := range abstractDividerTitles {
 		t.Run(word, func(t *testing.T) {
 			out, findings := generateAbstractDivider(t, title)
@@ -58,14 +59,19 @@ func TestAbstractDividerKeepsLongestWordWhole(t *testing.T) {
 			titleXML := slide[:strings.Index(slide, `name="Section Number"`)]
 			m := sizeRE.FindStringSubmatch(titleXML)
 			if m == nil {
-				t.Fatal("divider title has no explicit run size")
+				// In authored case the title fits at the inherited size: no
+				// autofit run size is written, so the inherited one applies.
+				m = lstSizeRE.FindStringSubmatch(titleXML)
+			}
+			if m == nil {
+				t.Fatal("divider title has no explicit run or list size")
 			}
 			sz, _ := strconv.Atoi(m[1])
 			if sz < SectionTitleMinHPt {
 				t.Fatalf("divider title at %d hpt, below the %d floor", sz, SectionTitleMinHPt)
 			}
 			// The line width the box gives its text (default insets, no
-			// margins) must hold the all-caps, tracked word with the
+			// margins) must hold the authored-case, tracked word with the
 			// renderer slack the shape writer leaves a host-dependent face.
 			const boxW, insets = 4179570, 2 * 91440
 			need, ok := pptx.WordLineNeedEMU(word, "Tenorite", float64(sz)/100, false, 150)

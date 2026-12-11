@@ -174,12 +174,6 @@ func TestStatWithNoValueReportsNoBudgetProblem(t *testing.T) {
 	if over := StatOverBudget(map[string]any{"title": "The prize"}); over != "" {
 		t.Errorf("a valueless stat reported a budget problem: %q", over)
 	}
-	if n := UsableStatValue(map[string]any{"title": "The prize"}); n != 0 {
-		t.Errorf("UsableStatValue = %d, want 0", n)
-	}
-	if n := UsableStatValue(map[string]any{"number": "118%"}); n != 1 {
-		t.Errorf("UsableStatValue = %d, want 1", n)
-	}
 }
 
 func TestStatBudgetIssuesReportsEveryAuthoredField(t *testing.T) {

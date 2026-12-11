@@ -952,55 +952,6 @@ func TestSVGDocumentDimensionsMatchViewBox(t *testing.T) {
 	}
 }
 
-// TestFixSVGFontUnits tests that px→mm replacement in font declarations works.
-func TestFixSVGFontUnits(t *testing.T) {
-	tests := []struct {
-		name     string
-		input    string
-		expected string
-	}{
-		{
-			name:     "basic font declaration",
-			input:    `<text style="font: 2.37px Arial">`,
-			expected: `<text style="font: 2.37mm Arial">`,
-		},
-		{
-			name:     "font with weight",
-			input:    `<text style="font: 500 2.80px Arial">`,
-			expected: `<text style="font: 500 2.80mm Arial">`,
-		},
-		{
-			name:     "font with fill",
-			input:    `<text style="font: 1.99px Arial;fill:#212529">`,
-			expected: `<text style="font: 1.99mm Arial;fill:#212529">`,
-		},
-		{
-			name:     "integer font size",
-			input:    `<text style="font: 3px Arial">`,
-			expected: `<text style="font: 3mm Arial">`,
-		},
-		{
-			name:     "does not affect stroke-width",
-			input:    `stroke-width:.7056`,
-			expected: `stroke-width:.7056`,
-		},
-		{
-			name:     "multiple fonts in one SVG",
-			input:    `<text style="font: 2.37px Arial">A</text><text style="font: 500 2.80px Arial">B</text>`,
-			expected: `<text style="font: 2.37mm Arial">A</text><text style="font: 500 2.80mm Arial">B</text>`,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := string(fixSVGFontUnits([]byte(tt.input)))
-			if result != tt.expected {
-				t.Errorf("fixSVGFontUnits()\ngot:  %s\nwant: %s", result, tt.expected)
-			}
-		})
-	}
-}
-
 // TestFixSVGFontFamilyFallbacks tests that generic font-family fallbacks are
 // added to CSS font shorthand declarations for LibreOffice compatibility.
 func TestFixSVGFontFamilyFallbacks(t *testing.T) {

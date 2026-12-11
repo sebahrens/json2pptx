@@ -520,7 +520,7 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 		chevronCells[i] = cell
 
 		body := strings.TrimSpace(step.Body)
-		descShape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`)}
+		descShape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}
 		if body != "" {
 			descShape.Text = buildChevronDescText(pptx.ConvertMarkdownEmphasis(body), descSize)
 			if lines := estimateWrappedLines(body, descSize, geo.stepWPt-2*chevronDescInsetPt); lines > maxDescLines {
@@ -934,7 +934,7 @@ func (n *numberedStepStrip) stackedBoxRows(ctx ExpandContext, vals *NumberedStep
 		bodyCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 				Text: buildNumberedStepStackedBody(
 					pptx.ConvertMarkdownEmphasis(step.Label), labelSize,
 					pptx.ConvertMarkdownEmphasis(strings.TrimSpace(step.Body)), bodySize),
@@ -1103,7 +1103,7 @@ func numberedStepDetailCell(labelCell *jsonschema.GridCellInput, step NumberedSt
 		Align:         "l",
 		VerticalAlign: "ctr",
 	})
-	cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: text}}
+	cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: text}}
 	if co, ok := cellOverrides[idx].(*NumberedStepStripCellOverride); ok {
 		applyCellTextOverride(cell, co)
 	}
@@ -1336,7 +1336,7 @@ func numberedStepIconCell(ctx ExpandContext, step NumberedStepStripStep, tip str
 	}
 	return &jsonschema.GridCellInput{
 		MaxHeight: numberedStepIconMaxPt,
-		Icon:      step.Icon.Resolve(iconFillOn(ctx, json.RawMessage(`"none"`), tip), ""),
+		Icon:      step.Icon.Resolve(iconFillOn(ctx, noFill, tip), ""),
 	}
 }
 
@@ -1407,7 +1407,7 @@ func (n *numberedStepStrip) tocRows(ctx ExpandContext, vals *NumberedStepStripVa
 		numberCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 				Line:     noLine,
 				Text:     buildNumberedStepNumberText(stepNumber(step, i), numberSize, accentInkOnLight(ctx, badge, 3.0)),
 			},
@@ -1426,7 +1426,7 @@ func (n *numberedStepStrip) tocRows(ctx ExpandContext, vals *NumberedStepStripVa
 		titleCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 				Text: buildNumberedStepStackedBody(
 					pptx.ConvertMarkdownEmphasis(step.Label), titleSize,
 					pptx.ConvertMarkdownEmphasis(strings.TrimSpace(step.Body)), bodySize),

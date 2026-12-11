@@ -108,18 +108,6 @@ func MapFinding(sm *SourceMap, in RawFinding) MappedFinding {
 	}
 }
 
-// MapFindings maps a batch of raw findings, preserving order.
-func MapFindings(sm *SourceMap, in []RawFinding) []MappedFinding {
-	if len(in) == 0 {
-		return nil
-	}
-	out := make([]MappedFinding, len(in))
-	for i := range in {
-		out[i] = MapFinding(sm, in[i])
-	}
-	return out
-}
-
 // suggestSemanticEdit returns a recommended semantic edit for a density/overflow
 // finding, keyed by the semantic field the finding lands on. It returns nil when
 // the finding is not a length/density failure or the semantic path is unknown

@@ -1,0 +1,62 @@
+{
+  "description": "Stacked bar chart with categories and additive series segments.",
+  "minimal": {
+    "categories": [
+      "A",
+      "B"
+    ],
+    "series": [
+      {
+        "name": "S1",
+        "values": [
+          10,
+          20
+        ]
+      },
+      {
+        "name": "S2",
+        "values": [
+          15,
+          25
+        ]
+      }
+    ]
+  },
+  "realistic": {
+    "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "series": [
+      {
+        "name": "Product",
+        "values": [
+          100,
+          150,
+          120,
+          180
+        ]
+      },
+      {
+        "name": "Services",
+        "values": [
+          60,
+          80,
+          70,
+          95
+        ]
+      },
+      {
+        "name": "Support",
+        "values": [
+          20,
+          30,
+          25,
+          35
+        ]
+      }
+    ]
+  }
+}

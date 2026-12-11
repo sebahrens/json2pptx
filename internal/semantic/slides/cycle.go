@@ -619,10 +619,6 @@ func CyclePhasesField(body map[string]any) string { return cyclePhasesField(body
 // UsableCyclePhaseCount returns how many phases survive extraction.
 func UsableCyclePhaseCount(body map[string]any) int { return len(resolveCycle(body).Items) }
 
-// CycleStyleOf returns the style a payload renders in ("ring" unless it says
-// otherwise, "nodes" for an unstyled loop of three).
-func CycleStyleOf(body map[string]any) string { return resolveCycle(body).Style }
-
 // CompileCycle compiles a cycle payload onto its style's pattern, falling back
 // to a numbered list when the pattern cannot take it.
 func CompileCycle(in Input) (*deckinput.SlideInput, []SourceLink, error) {

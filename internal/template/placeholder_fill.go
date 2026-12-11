@@ -42,7 +42,7 @@ func placeholderFillRef(srgb *srgbColorXML, scheme *schemeColorXML, override map
 		return "#" + strings.ToUpper(srgb.Val)
 	}
 	if scheme != nil && scheme.Val != "" {
-		return applyColorMapOverride(scheme.Val, override)
+		return ApplyColorMapOverride(scheme.Val, override)
 	}
 	return ""
 }

@@ -959,18 +959,3 @@ func ScoreFromFindings(findings []patterns.FitFinding, slideCount int) *DeckScor
 	}
 	return ds
 }
-
-// FormatTopCodes returns a concise human-readable summary of the top finding codes.
-func FormatTopCodes(codes []CodeCount) string {
-	if len(codes) == 0 {
-		return "no issues"
-	}
-	s := ""
-	for i, c := range codes {
-		if i > 0 {
-			s += ", "
-		}
-		s += fmt.Sprintf("%s(%d)", c.Code, c.Count)
-	}
-	return s
-}

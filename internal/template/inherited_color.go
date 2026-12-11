@@ -27,14 +27,11 @@ var (
 	clrMapAttrRe         = regexp.MustCompile(`([a-zA-Z0-9]+)\s*=\s*"([^"]*)"`)
 )
 
-// parseLayoutColorMapOverride returns a layout's clrMapOvr mapping — the
+// ParseLayoutColorMapOverride returns a layout's clrMapOvr mapping — the
 // scheme-slot renaming the layout applies on top of the master's map. Returns
 // nil when the layout inherits the master mapping, which is the common case.
-//
-// It mirrors internal/generator's parser of the same element; the two read the
-// same bytes and must agree, which is what the preflight/render parity is
-// about.
-func parseLayoutColorMapOverride(layoutXML []byte) map[string]string {
+// Preflight and the generator's render pass share this one parser.
+func ParseLayoutColorMapOverride(layoutXML []byte) map[string]string {
 	m := overrideClrMappingRe.FindSubmatch(layoutXML)
 	if m == nil {
 		return nil
@@ -49,9 +46,9 @@ func parseLayoutColorMapOverride(layoutXML []byte) map[string]string {
 	return out
 }
 
-// applyColorMapOverride maps a scheme colour name through a layout's override.
+// ApplyColorMapOverride maps a scheme colour name through a layout's override.
 // Names the override does not mention pass through unchanged.
-func applyColorMapOverride(scheme string, override map[string]string) string {
+func ApplyColorMapOverride(scheme string, override map[string]string) string {
 	if mapped, ok := override[scheme]; ok && mapped != "" {
 		return mapped
 	}
@@ -72,7 +69,7 @@ func inheritedPlaceholderColor(masterColor string, override map[string]string) s
 	if masterColor == "" || strings.HasPrefix(masterColor, "#") {
 		return masterColor
 	}
-	return applyColorMapOverride(masterColor, override)
+	return ApplyColorMapOverride(masterColor, override)
 }
 
 // inheritedTitleColor is the colour a title placeholder renders at when it

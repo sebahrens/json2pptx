@@ -32,9 +32,6 @@ type TreemapChartConfig struct {
 
 	// LabelPosition determines where labels are placed.
 	LabelPosition TreemapLabelPosition
-
-	// Algorithm is the layout algorithm to use.
-	Algorithm TreemapAlgorithm
 }
 
 // TreemapLabelPosition determines label placement in treemap cells.
@@ -52,17 +49,6 @@ const (
 	TreemapLabelTopLeft TreemapLabelPosition = "top-left"
 )
 
-// TreemapAlgorithm determines the layout algorithm.
-type TreemapAlgorithm string
-
-const (
-	// TreemapSquarify uses the squarified algorithm for better aspect ratios.
-	TreemapSquarify TreemapAlgorithm = "squarify"
-
-	// TreemapSliceAndDice alternates between horizontal and vertical slicing.
-	TreemapSliceAndDice TreemapAlgorithm = "slice-dice"
-)
-
 // DefaultTreemapChartConfig returns default treemap chart configuration.
 func DefaultTreemapChartConfig(width, height float64) TreemapChartConfig {
 	return TreemapChartConfig{
@@ -75,7 +61,6 @@ func DefaultTreemapChartConfig(width, height float64) TreemapChartConfig {
 		ShowLabels:      true,
 		ShowValueLabels: true,
 		LabelPosition:   TreemapLabelTopLeft,
-		Algorithm:       TreemapSquarify,
 	}
 }
 
@@ -472,7 +457,7 @@ func (tc *TreemapChart) drawNodes(nodes []*TreemapNode, colors []Color, depth in
 // below the label, but never under the viewing floor a presented slide sets
 // (nor above the label itself, which a small cell has already shrunk).
 func treemapValueFont(style *StyleGuide, labelFont float64) float64 {
-	return math.Max(labelFont*0.8, math.Min(labelFont, style.Typography.ReadableFloor))
+	return clampF(style.Typography.ReadableFloor, labelFont*0.8, labelFont)
 }
 
 // leaf, and for a parent too short to give the band without squeezing its

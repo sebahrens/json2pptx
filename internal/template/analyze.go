@@ -1,6 +1,7 @@
 package template
 
 import (
+	"encoding/xml"
 	"fmt"
 	"log/slog"
 	"reflect"
@@ -71,6 +72,9 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 		analysis.TableStyles = append(analysis.TableStyles, types.TableStyleInfo{ID: style.ID, Name: style.Name})
 	}
 	SynthesizeIfNeeded(reader, analysis)
+	if analysis.Synthesis != nil {
+		NormalizeSyntheticLayouts(analysis.Layouts, analysis.Synthesis.SyntheticFiles)
+	}
 	normalized, err := NormalizeLayoutFiles(reader, analysis.Layouts)
 	if err != nil {
 		return nil, fmt.Errorf("normalize template layouts: %w", err)
@@ -139,4 +143,28 @@ func synthesisFindings(analysis *types.TemplateAnalysis) []patterns.FitFinding {
 		})
 	}
 	return findings
+}
+
+// PlaceholderShapeNames returns the authored shape name (cNvPr name) of every
+// placeholder shape of the layout part ppt/slideLayouts/<layoutID>.xml, in the
+// order ParseLayouts lists the layout's placeholders. Analyze renames duplicate
+// or generic names to the canonical body / body_2 ids, so this is the only way
+// to show an author which shape of the source file a canonical id came from.
+// It returns nil when the part cannot be read or parsed.
+func PlaceholderShapeNames(reader *Reader, layoutID string) []string {
+	data, err := reader.ReadFile(fmt.Sprintf("ppt/slideLayouts/%s.xml", layoutID))
+	if err != nil {
+		return nil
+	}
+	var layout slideLayoutXML
+	if err := xml.Unmarshal(data, &layout); err != nil {
+		return nil
+	}
+	var names []string
+	for _, shape := range layout.CommonSlideData.ShapeTree.Shapes {
+		if shape.NonVisualProperties.Placeholder != nil {
+			names = append(names, shape.NonVisualProperties.ConnectionNonVisual.Name)
+		}
+	}
+	return names
 }

@@ -1,0 +1,35 @@
+{
+  "description": "Treemap showing hierarchical data as nested rectangles.",
+  "minimal": {
+    "items": [
+      {
+        "label": "A",
+        "value": 60
+      },
+      {
+        "label": "B",
+        "value": 40
+      }
+    ]
+  },
+  "realistic": {
+    "items": [
+      {
+        "label": "Category A",
+        "value": 60
+      },
+      {
+        "label": "Category B",
+        "value": 30
+      },
+      {
+        "label": "Category C",
+        "value": 10
+      },
+      {
+        "label": "Category D",
+        "value": 5
+      }
+    ]
+  }
+}

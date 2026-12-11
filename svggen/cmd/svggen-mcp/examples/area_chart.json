@@ -1,0 +1,41 @@
+{
+  "description": "Area chart with filled regions under one or more series lines.",
+  "minimal": {
+    "categories": [
+      "T1",
+      "T2"
+    ],
+    "series": [
+      {
+        "name": "S1",
+        "values": [
+          10,
+          20
+        ]
+      }
+    ]
+  },
+  "realistic": {
+    "categories": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ],
+    "series": [
+      {
+        "name": "Sales",
+        "values": [
+          40,
+          55,
+          70,
+          65,
+          80,
+          95
+        ]
+      }
+    ]
+  }
+}

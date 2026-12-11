@@ -11,7 +11,7 @@ func annotatedRevenueRequest(chartType string) *RequestEnvelope {
 		"categories":  []any{"Q1", "Q2", "Q3", "Q4"},
 		"series":      []any{map[string]any{"name": "Revenue", "values": []any{120.0, 145.0, 160.0, 195.0}}, map[string]any{"name": "Plan", "values": []any{130.0, 140.0, 170.0, 180.0}}},
 		"annotations": []any{map[string]any{"kind": "reference_line", "axis": "y", "value": 180.0, "label": "Target: $180M", "style": "dashed"}, map[string]any{"kind": "trendline", "series": "Revenue", "method": "linear"}, map[string]any{"kind": "callout", "x": 2.0, "y": 160.0, "text": "Supply constrained"}},
-		"data_labels": map[string]any{"format": "$%.0fM", "show_on": "all"},
+		"data_labels": map[string]any{"format": "$%.0fM"},
 	}}
 }
 

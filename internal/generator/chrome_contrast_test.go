@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -40,14 +41,14 @@ func modernThemeColors() []types.ThemeColor {
 }
 
 func TestParseLayoutColorMapOverride(t *testing.T) {
-	got := parseLayoutColorMapOverride([]byte(invertedLayoutXML))
+	got := template.ParseLayoutColorMapOverride([]byte(invertedLayoutXML))
 	if got["tx1"] != "lt1" {
 		t.Errorf("tx1 maps to %q, want lt1", got["tx1"])
 	}
 	if got["bg1"] != "dk1" {
 		t.Errorf("bg1 maps to %q, want dk1", got["bg1"])
 	}
-	if o := parseLayoutColorMapOverride([]byte(plainLayoutXML)); o != nil {
+	if o := template.ParseLayoutColorMapOverride([]byte(plainLayoutXML)); o != nil {
 		t.Errorf("a layout with no override should report none, got %v", o)
 	}
 }

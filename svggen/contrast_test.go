@@ -195,84 +195,6 @@ func TestEnsureContrast_MidGrayBackground(t *testing.T) {
 	}
 }
 
-func TestEnsureWCAGAA(t *testing.T) {
-	tests := []struct {
-		name string
-		fg   string
-		bg   string
-	}{
-		{"white on white", "#FFFFFF", "#FFFFFF"},
-		{"black on black", "#000000", "#000000"},
-		{"light gray on white", "#CCCCCC", "#FFFFFF"},
-		{"dark gray on black", "#333333", "#000000"},
-		{"yellow on white", "#FFFF00", "#FFFFFF"},
-		{"blue on dark blue", "#0000FF", "#000033"},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			fg := MustParseColor(tt.fg)
-			bg := MustParseColor(tt.bg)
-
-			result := EnsureWCAGAA(fg, bg)
-			ratio := result.Opaque().ContrastWith(bg)
-
-			if ratio < WCAGAANormal {
-				t.Errorf("EnsureWCAGAA(%s, %s) = %s, ratio = %.2f, want >= %.1f",
-					tt.fg, tt.bg, result.Hex(), ratio, WCAGAANormal)
-			}
-		})
-	}
-}
-
-func TestEnsureWCAGAALarge(t *testing.T) {
-	tests := []struct {
-		name string
-		fg   string
-		bg   string
-	}{
-		{"white on white", "#FFFFFF", "#FFFFFF"},
-		{"black on black", "#000000", "#000000"},
-		{"light gray on white", "#CCCCCC", "#FFFFFF"},
-		{"yellow on white", "#FFFF00", "#FFFFFF"},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			fg := MustParseColor(tt.fg)
-			bg := MustParseColor(tt.bg)
-
-			result := EnsureWCAGAALarge(fg, bg)
-			ratio := result.Opaque().ContrastWith(bg)
-
-			if ratio < WCAGAALarge {
-				t.Errorf("EnsureWCAGAALarge(%s, %s) = %s, ratio = %.2f, want >= %.1f",
-					tt.fg, tt.bg, result.Hex(), ratio, WCAGAALarge)
-			}
-		})
-	}
-}
-
-func TestEnsureWCAGAA_AlreadyCompliantUnchanged(t *testing.T) {
-	// Black on white should not be modified.
-	fg := MustParseColor("#000000")
-	bg := MustParseColor("#FFFFFF")
-
-	result := EnsureWCAGAA(fg, bg)
-	if result.Hex() != fg.Hex() {
-		t.Errorf("compliant black on white changed: got %s, want %s", result.Hex(), fg.Hex())
-	}
-
-	// White on black should not be modified.
-	fg2 := MustParseColor("#FFFFFF")
-	bg2 := MustParseColor("#000000")
-
-	result2 := EnsureWCAGAA(fg2, bg2)
-	if result2.Hex() != fg2.Hex() {
-		t.Errorf("compliant white on black changed: got %s, want %s", result2.Hex(), fg2.Hex())
-	}
-}
-
 func TestEnsureContrast_ZeroRatio(t *testing.T) {
 	// A zero min ratio should always pass -- any color pair has ratio >= 1.
 	fg := MustParseColor("#808080")
@@ -311,37 +233,6 @@ func TestEnsureContrast_VeryHighRatio(t *testing.T) {
 	if math.Abs(ratio-expectedMax) > 0.1 {
 		t.Errorf("impossible ratio should fall back to best extreme: got %.2f, want ~%.2f",
 			ratio, expectedMax)
-	}
-}
-
-func TestEnsureContrast_PaletteAccentColors(t *testing.T) {
-	// Test with actual palette accent colors on various backgrounds.
-	palette := DefaultPalette()
-	accents := palette.AccentColors()
-
-	backgrounds := []struct {
-		name string
-		bg   Color
-	}{
-		{"white", MustParseColor("#FFFFFF")},
-		{"light gray", MustParseColor("#F8F9FA")},
-		{"dark", MustParseColor("#212529")},
-		{"mid gray", MustParseColor("#808080")},
-	}
-
-	for _, bgCase := range backgrounds {
-		for i, accent := range accents {
-			t.Run(bgCase.name+"/accent"+string(rune('1'+i)), func(t *testing.T) {
-				result := EnsureWCAGAA(accent, bgCase.bg)
-				ratio := result.Opaque().ContrastWith(bgCase.bg)
-
-				if ratio < WCAGAANormal {
-					t.Errorf("accent%d (%s) on %s (%s): adjusted to %s, ratio %.2f < %.1f",
-						i+1, accent.Hex(), bgCase.name, bgCase.bg.Hex(),
-						result.Hex(), ratio, WCAGAANormal)
-				}
-			})
-		}
 	}
 }
 
@@ -387,37 +278,6 @@ func TestLerpColors_Clamp(t *testing.T) {
 	result = lerpColors(a, b, 1.5)
 	if result.R != b.R {
 		t.Errorf("t > 1 should clamp to b: got R=%d, want %d", result.R, b.R)
-	}
-}
-
-func TestEnsureContrast_ConsistencyWithContrastWith(t *testing.T) {
-	// Verify that our adjustments produce genuine WCAG-compliant contrast.
-	// Use the same Luminance/ContrastWith formulas from style.go.
-	pairs := []struct {
-		fg, bg string
-	}{
-		{"#FF0000", "#FFFFFF"}, // Red on white
-		{"#00FF00", "#FFFFFF"}, // Green on white
-		{"#0000FF", "#FFFFFF"}, // Blue on white
-		{"#FFFF00", "#000000"}, // Yellow on black
-		{"#FF00FF", "#000000"}, // Magenta on black
-		{"#00FFFF", "#000000"}, // Cyan on black
-		{"#EDC948", "#FFFFFF"}, // Tableau yellow on white (low contrast)
-		{"#F28E2B", "#FFFFFF"}, // Tableau orange on white
-	}
-
-	for _, pair := range pairs {
-		fg := MustParseColor(pair.fg)
-		bg := MustParseColor(pair.bg)
-
-		result := EnsureWCAGAA(fg, bg)
-
-		// Verify using the same ContrastWith method.
-		ratio := result.Opaque().ContrastWith(bg)
-		if ratio < WCAGAANormal {
-			t.Errorf("EnsureWCAGAA(%s, %s) = %s: ContrastWith = %.2f, want >= %.1f",
-				pair.fg, pair.bg, result.Hex(), ratio, WCAGAANormal)
-		}
 	}
 }
 

@@ -167,7 +167,7 @@ func resolvePatternImagePaths(slides []SlideInput, baseDir string) []diagnostics
 				continue
 			}
 			before := r.img.Path
-			findings = append(findings, applyLocalAssetPath(&r.img.Path, baseDir,
+			findings = append(findings, applyImageAsset(&r.img.Path, &r.img.FocalPoint, baseDir,
 				diagnostics.CodeImagePath, "image", i, r.path+"/path")...)
 			changed = changed || r.img.Path != before
 		}

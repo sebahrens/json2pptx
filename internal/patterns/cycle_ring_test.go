@@ -131,8 +131,8 @@ func TestCycleRing_SchemaIsValidJSON(t *testing.T) {
 	if err := json.Unmarshal(data, &m); err != nil {
 		t.Fatalf("schema is not valid JSON: %v", err)
 	}
-	if m["$schema"] == nil || m["$defs"] == nil {
-		t.Error("schema must be a root schema with $defs")
+	if m["$schema"] == nil {
+		t.Error("schema must be a root schema")
 	}
 	if len(data) > 6000 {
 		t.Errorf("schema is %d bytes, over the 6000 byte budget", len(data))

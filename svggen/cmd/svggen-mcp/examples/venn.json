@@ -1,0 +1,41 @@
+{
+  "description": "Venn diagram with 2-4 overlapping circles.",
+  "minimal": {
+    "circles": [
+      {
+        "label": "A"
+      },
+      {
+        "label": "B"
+      }
+    ]
+  },
+  "realistic": {
+    "circles": [
+      {
+        "items": [
+          "a",
+          "b",
+          "c"
+        ],
+        "label": "Set A"
+      },
+      {
+        "items": [
+          "c",
+          "d",
+          "e"
+        ],
+        "label": "Set B"
+      },
+      {
+        "items": [
+          "e",
+          "f",
+          "a"
+        ],
+        "label": "Set C"
+      }
+    ]
+  }
+}

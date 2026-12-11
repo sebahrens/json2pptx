@@ -11,8 +11,6 @@ type LabelFitResult struct {
 	FontSize float64
 	// DisplayText is the text to render (may be truncated with ellipsis).
 	DisplayText string
-	// Wrapped is true if the text should be rendered with DrawWrappedText.
-	Wrapped bool
 }
 
 // LabelFitStrategy encodes the ordered cascade for fitting text into a
@@ -98,7 +96,6 @@ func (s LabelFitStrategy) Fit(b *SVGBuilder, text string, maxWidth, maxHeight fl
 				return LabelFitResult{
 					FontSize:    fontSize,
 					DisplayText: text,
-					Wrapped:     true,
 				}
 			}
 		}

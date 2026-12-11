@@ -65,65 +65,6 @@ func relative(pts []Point, plot Rect) []Point {
 	return out
 }
 
-func TestSmallMultiples_SharedScaleShowsMagnitude(t *testing.T) {
-	req := smRequest(900, 500, []string{"Low", "High"}, [][]any{{10, 20, 15, 25}, {100, 200, 150, 250}}, nil)
-	sm, m, g, ok := smLayout(t, req)
-	if !ok {
-		t.Fatalf("a 900x500 canvas fits two panels; grid failures: %v", g.failures)
-	}
-	if m.domains[0] != m.domains[1] {
-		t.Fatalf("shared mode must use one domain, got %v and %v", m.domains[0], m.domains[1])
-	}
-	low := relative(panelPoints(panelRect(m, g, 0), m.domains[0], sm.data.Categories, sm.data.Series[0].Values), panelRect(m, g, 0))
-	high := relative(panelPoints(panelRect(m, g, 1), m.domains[1], sm.data.Categories, sm.data.Series[1].Values), panelRect(m, g, 1))
-	identical := true
-	for i := range low {
-		if math.Abs(low[i].Y-high[i].Y) > 0.01 {
-			identical = false
-		}
-	}
-	if identical {
-		t.Fatal("10x data drew identical geometry: the shared scale is not applied")
-	}
-	// The high panel's Q4 must sit far higher (smaller y) than the low panel's.
-	if hl, ll := panelRect(m, g, 0).H-low[3].Y, panelRect(m, g, 1).H-high[3].Y; ll < 5*hl {
-		t.Errorf("Q4 heights above the baseline: low %.1f, high %.1f — want the 10x panel ~10x taller", hl, ll)
-	}
-}
-
-func TestSmallMultiples_EqualValuesEqualPositions(t *testing.T) {
-	cases := map[string][][]any{
-		"positive": {{10, 20, 15, 25}, {10, 20, 15, 25}, {100, 200, 150, 250}},
-		"negative": {{-30, -10, 5, -20}, {-30, -10, 5, -20}, {4, 8, 2, 6}},
-		"constant": {{7, 7, 7, 7}, {7, 7, 7, 7}, {7, 7, 7, 7}},
-	}
-	for name, values := range cases {
-		t.Run(name, func(t *testing.T) {
-			req := smRequest(900, 500, []string{"A", "B — a much longer panel title", "C"}, values, nil)
-			sm, m, g, _ := smLayout(t, req)
-			var plots []Rect
-			for i := range values {
-				plots = append(plots, panelRect(m, g, i))
-			}
-			for i := 1; i < len(plots); i++ {
-				if math.Abs(plots[i].W-plots[0].W) > 1e-9 || math.Abs(plots[i].H-plots[0].H) > 1e-9 {
-					t.Fatalf("panel %d plot %vx%v differs from panel 0 %vx%v", i, plots[i].W, plots[i].H, plots[0].W, plots[0].H)
-				}
-			}
-			a := relative(panelPoints(plots[0], m.domains[0], sm.data.Categories, sm.data.Series[0].Values), plots[0])
-			b := relative(panelPoints(plots[1], m.domains[1], sm.data.Categories, sm.data.Series[1].Values), plots[1])
-			for i := range a {
-				if math.Abs(a[i].X-b[i].X) > 1e-9 || math.Abs(a[i].Y-b[i].Y) > 1e-9 {
-					t.Errorf("point %d: %v vs %v — equal values must land at identical positions", i, a[i], b[i])
-				}
-				if a[i].Y < -1e-9 || a[i].Y > plots[0].H+1e-9 {
-					t.Errorf("point %d at y=%.2f is outside its plot (h=%.2f)", i, a[i].Y, plots[0].H)
-				}
-			}
-		})
-	}
-}
-
 func TestSmallMultiples_TitleLengthDoesNotMisalign(t *testing.T) {
 	short := smRequest(900, 500, []string{"A", "B", "C", "D"}, [][]any{{1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4}}, nil)
 	long := smRequest(900, 500, []string{"A", "Enterprise and public sector", "C", "D"}, [][]any{{1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4}}, nil)
@@ -267,5 +208,81 @@ func TestSmallMultiples_UnreadableCanvasIsReported(t *testing.T) {
 		if f.Code == FindingPlotAreaCollapsed {
 			t.Errorf("six panels on 1100x600 are readable, got %+v", f)
 		}
+	}
+}
+
+// panelPoints maps a panel's values onto its plot rectangle (test fixture).
+func panelPoints(plot Rect, domain [2]float64, categories []string, values []float64) []Point {
+	ys := niceScale(domain)
+	lo, hi := ys.DomainBounds()
+	ys = NewLinearScale(lo, hi).SetRangeLinear(plot.Y+plot.H, plot.Y)
+	xs := NewCategoricalScale(categories)
+	xs.SetRangeCategorical(plot.X, plot.X+plot.W)
+	out := make([]Point, 0, len(values))
+	for i, v := range values {
+		if i >= len(categories) {
+			break
+		}
+		out = append(out, Point{X: xs.Scale(categories[i]), Y: ys.Scale(v)})
+	}
+	return out
+}
+
+func TestSmallMultiples_SharedScaleShowsMagnitude(t *testing.T) {
+	req := smRequest(900, 500, []string{"Low", "High"}, [][]any{{10, 20, 15, 25}, {100, 200, 150, 250}}, nil)
+	sm, m, g, ok := smLayout(t, req)
+	if !ok {
+		t.Fatalf("a 900x500 canvas fits two panels; grid failures: %v", g.failures)
+	}
+	if m.domains[0] != m.domains[1] {
+		t.Fatalf("shared mode must use one domain, got %v and %v", m.domains[0], m.domains[1])
+	}
+	low := relative(panelPoints(panelRect(m, g, 0), m.domains[0], sm.data.Categories, sm.data.Series[0].Values), panelRect(m, g, 0))
+	high := relative(panelPoints(panelRect(m, g, 1), m.domains[1], sm.data.Categories, sm.data.Series[1].Values), panelRect(m, g, 1))
+	identical := true
+	for i := range low {
+		if math.Abs(low[i].Y-high[i].Y) > 0.01 {
+			identical = false
+		}
+	}
+	if identical {
+		t.Fatal("10x data drew identical geometry: the shared scale is not applied")
+	}
+	// The high panel's Q4 must sit far higher (smaller y) than the low panel's.
+	if hl, ll := panelRect(m, g, 0).H-low[3].Y, panelRect(m, g, 1).H-high[3].Y; ll < 5*hl {
+		t.Errorf("Q4 heights above the baseline: low %.1f, high %.1f — want the 10x panel ~10x taller", hl, ll)
+	}
+}
+
+func TestSmallMultiples_EqualValuesEqualPositions(t *testing.T) {
+	cases := map[string][][]any{
+		"positive": {{10, 20, 15, 25}, {10, 20, 15, 25}, {100, 200, 150, 250}},
+		"negative": {{-30, -10, 5, -20}, {-30, -10, 5, -20}, {4, 8, 2, 6}},
+		"constant": {{7, 7, 7, 7}, {7, 7, 7, 7}, {7, 7, 7, 7}},
+	}
+	for name, values := range cases {
+		t.Run(name, func(t *testing.T) {
+			req := smRequest(900, 500, []string{"A", "B — a much longer panel title", "C"}, values, nil)
+			sm, m, g, _ := smLayout(t, req)
+			var plots []Rect
+			for i := range values {
+				plots = append(plots, panelRect(m, g, i))
+			}
+			for i := 1; i < len(plots); i++ {
+				if math.Abs(plots[i].W-plots[0].W) > 1e-9 || math.Abs(plots[i].H-plots[0].H) > 1e-9 {
+					t.Fatalf("panel %d plot %vx%v differs from panel 0 %vx%v", i, plots[i].W, plots[i].H, plots[0].W, plots[0].H)
+				}
+			}
+			a := relative(panelPoints(plots[0], m.domains[0], sm.data.Categories, sm.data.Series[0].Values), plots[0])
+			b := relative(panelPoints(plots[1], m.domains[1], sm.data.Categories, sm.data.Series[1].Values), plots[1])
+			for i := range a {
+				if math.Abs(a[i].X-b[i].X) > 1e-9 || math.Abs(a[i].Y-b[i].Y) > 1e-9 {
+					t.Errorf("point %d: %v vs %v — equal values must land at identical positions", i, a[i], b[i])
+				}
+				if a[i].Y < -1e-9 || a[i].Y > plots[0].H+1e-9 {
+					t.Errorf("point %d at y=%.2f is outside its plot (h=%.2f)", i, a[i].Y, plots[0].H)
+				}
+			}
+		})
 	}
 }

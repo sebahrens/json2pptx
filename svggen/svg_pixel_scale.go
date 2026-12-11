@@ -335,18 +335,6 @@ func scaleMatrixTransforms(s string) string {
 	})
 }
 
-// scaleGradientCoords handles gradient coordinate attributes that are inline
-// rather than in separate XML attributes. For gradients using gradientUnits="userSpaceOnUse",
-// their coordinate attributes (x1, y1, x2, y2, cx, cy, r, fx, fy, fr) are
-// already handled by scaleCoordAttributes. This function handles any additional
-// coordinate values in gradient transforms.
-func scaleGradientCoords(s string) string {
-	// Gradient coordinates like x1, y1, x2, y2, cx, cy, r, fx, fy, fr
-	// are already handled by scaleCoordAttributes since they appear as
-	// standard XML attributes. No additional handling needed.
-	return s
-}
-
 // scaleSVGStopOffset is intentionally NOT implemented because stop offsets (0-1) are ratios.
 // They should NOT be scaled.
 

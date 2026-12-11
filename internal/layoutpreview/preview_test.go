@@ -203,19 +203,19 @@ func TestCachedPreviewsRequireEveryLayoutAndReadablePNG(t *testing.T) {
 	if err := os.WriteFile(one, body.Bytes(), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if result, err := collectCachedPreviews(dir, analysis); err == nil || result != nil {
+	if result, err := collectCachedPreviews(dir, analysis, nil); err == nil || result != nil {
 		t.Fatal("missing second layout accepted as complete")
 	}
 	if err := os.WriteFile(two, []byte("broken"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if result, err := collectCachedPreviews(dir, analysis); err == nil || result != nil {
+	if result, err := collectCachedPreviews(dir, analysis, nil); err == nil || result != nil {
 		t.Fatal("corrupt second layout accepted as complete")
 	}
 	if err := os.WriteFile(two, body.Bytes(), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if result, err := collectCachedPreviews(dir, analysis); err != nil || len(result.Paths) != 2 {
+	if result, err := collectCachedPreviews(dir, analysis, nil); err != nil || len(result.Paths) != 2 {
 		t.Fatalf("complete set rejected: %+v %v", result, err)
 	}
 }

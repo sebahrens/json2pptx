@@ -198,7 +198,7 @@ func (c *contactDirectory) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(map[string]*Schema{
 		"accent":          StringSchema(0).WithDescription("Accent scheme color for the group headings, rules and initials discs (default accent1)").WithDefault("accent1"),
-		"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent": semanticAccentSchema(),
 		"columns":         IntegerSchema(cdMinColumns, cdMaxColumns).WithDescription("People per row (default 4)").WithDefault(cdDefaultColumns),
 		"name_size":       NumberSchema(12, 28).WithDescription("Name font size in points (default 14, stepped down to 12 when the directory is dense)"),
 		"title_size":      NumberSchema(12, 20).WithDescription("Title font size in points (default 12)"),
@@ -207,9 +207,7 @@ func (c *contactDirectory) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{
 		"values":    valuesSchema,
 		"overrides": overridesSchema,
-	}, []string{"values"}).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Key-contacts directory: grouped rows of circular headshots with name and title")
+	}, []string{"values"}).AsRoot().WithDescription("Key-contacts directory: grouped rows of circular headshots with name and title")
 }
 
 func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int]any) error {
@@ -720,7 +718,7 @@ func (c *contactDirectory) Expand(ctx ExpandContext, values, overrides any, cell
 			MinHeight: lay.headPt[g], MaxHeight: lay.headPt[g],
 			Cells: []*jsonschema.GridCellInput{{
 				ColSpan:   span,
-				Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: headJSON},
+				Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: headJSON},
 				AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: accent, Width: cdRulePt},
 			}},
 		})
@@ -737,7 +735,7 @@ func (c *contactDirectory) Expand(ctx ExpandContext, values, overrides any, cell
 				)
 			}
 			if short := n - len(people); short > 0 {
-				cells = append(cells, &jsonschema.GridCellInput{ColSpan: 2 * short, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`)}})
+				cells = append(cells, &jsonschema.GridCellInput{ColSpan: 2 * short, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}})
 			}
 			h := lay.rowPt[g][r]
 			rows = append(rows, jsonschema.GridRowInput{MinHeight: h, MaxHeight: h, Cells: cells})
@@ -768,7 +766,7 @@ func cdStackedRows(people []ContactDirectoryPerson, n int, lay cdLayout, photoRo
 	}
 	if short := n - len(people); short > 0 {
 		empty := func() *jsonschema.GridCellInput {
-			return &jsonschema.GridCellInput{ColSpan: short, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`)}}
+			return &jsonschema.GridCellInput{ColSpan: short, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}}
 		}
 		photos = append(photos, empty())
 		texts = append(texts, empty())
@@ -804,7 +802,7 @@ func cdTextCellAligned(p ContactDirectoryPerson, lay cdLayout, nameInk, titleInk
 	textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: align, VerticalAlign: vAlign})
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Text:     textJSON,
 	}}
 }

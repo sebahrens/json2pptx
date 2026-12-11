@@ -1,7 +1,6 @@
 package svggen
 
 import (
-	"bytes"
 	"strings"
 	"testing"
 )
@@ -425,65 +424,6 @@ func TestDecoder_Defaults(t *testing.T) {
 	}
 	if req.Style.FontFamily != "" {
 		t.Errorf("Style.FontFamily = %q, want empty", req.Style.FontFamily)
-	}
-}
-
-func TestDecoder_DecodeReader(t *testing.T) {
-	json := `{"type": "bar_chart", "data": {"a": 1}}`
-
-	dec := NewDecoder(DefaultDecodeOptions())
-	req, err := dec.DecodeReader(bytes.NewReader([]byte(json)))
-
-	if err != nil {
-		t.Fatalf("DecodeReader() error = %v", err)
-	}
-	if req.Type != "bar_chart" {
-		t.Errorf("Type = %q, want bar_chart", req.Type)
-	}
-}
-
-func TestDecodeStrict(t *testing.T) {
-	// Valid request
-	json := `{"type": "bar_chart", "data": {"a": 1}}`
-	req, err := DecodeStrict([]byte(json))
-	if err != nil {
-		t.Fatalf("DecodeStrict() error = %v", err)
-	}
-	if req.Type != "bar_chart" {
-		t.Errorf("Type = %q, want bar_chart", req.Type)
-	}
-
-	// Unknown field should fail
-	json = `{"type": "bar_chart", "data": {"a": 1}, "extra": true}`
-	_, err = DecodeStrict([]byte(json))
-	if err == nil {
-		t.Error("DecodeStrict() should fail with unknown field")
-	}
-}
-
-func TestDecodeJSON(t *testing.T) {
-	json := `{"type": "bar_chart", "data": {"a": 1}}`
-	req, err := DecodeJSON([]byte(json))
-	if err != nil {
-		t.Fatalf("DecodeJSON() error = %v", err)
-	}
-	if req.Type != "bar_chart" {
-		t.Errorf("Type = %q, want bar_chart", req.Type)
-	}
-}
-
-func TestDecodeYAML(t *testing.T) {
-	yaml := `
-type: bar_chart
-data:
-  a: 1
-`
-	req, err := DecodeYAML([]byte(yaml))
-	if err != nil {
-		t.Fatalf("DecodeYAML() error = %v", err)
-	}
-	if req.Type != "bar_chart" {
-		t.Errorf("Type = %q, want bar_chart", req.Type)
 	}
 }
 

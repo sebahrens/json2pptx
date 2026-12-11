@@ -240,7 +240,7 @@ func TestDecisionContentFallbackKeepsTheDetails(t *testing.T) {
 func TestDecisionOptionForms(t *testing.T) {
 	for _, field := range []string{"options", "choices", "alternatives"} {
 		body := map[string]any{field: []any{"Hold", "Fund", "Offshore"}}
-		if n := UsableDecisionOptionCount(body); n != 3 {
+		if n := len(DecisionOptions(body)); n != 3 {
 			t.Errorf("%s: resolved %d options, want 3", field, n)
 		}
 	}

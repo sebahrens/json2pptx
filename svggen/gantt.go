@@ -44,9 +44,6 @@ type GanttConfig struct {
 	// DependencyColor is the color for dependency arrows.
 	DependencyColor Color
 
-	// DependencyStrokeWidth is the line width for dependency arrows.
-	DependencyStrokeWidth float64
-
 	// TimeAxisHeight is the height of the time axis area.
 	TimeAxisHeight float64
 
@@ -63,6 +60,9 @@ type GanttConfig struct {
 	ProgressColor Color
 }
 
+// ganttDependencyStrokeWidth is the line width for dependency arrows.
+const ganttDependencyStrokeWidth = 2.5
+
 // DefaultGanttConfig returns default configuration for Gantt chart diagrams.
 func DefaultGanttConfig(width, height float64) GanttConfig {
 	return GanttConfig{
@@ -77,16 +77,15 @@ func DefaultGanttConfig(width, height float64) GanttConfig {
 		// The label column's floor; autoSizeLabelWidth widens it to the
 		// longest row label. A quarter of the canvas left a slide-wide chart
 		// with an empty left third (go-slide-creator-n978t).
-		LabelWidth:            140,
-		ShowGrid:              true,
-		GridColor:             MustParseColor(DefaultThemeTimeGridHex),
-		DependencyColor:       MustParseColor(DefaultThemeDependencyHex),
-		DependencyStrokeWidth: 2.5,
-		TimeAxisHeight:        28,
-		SwimlaneHeaderWidth:   0,
-		SwimlaneColor:         MustParseColor(DefaultThemeSwimlaneBgHex),
-		ShowProgress:          false,
-		ProgressColor:         MustParseColor(DefaultThemeAccent5Hex),
+		LabelWidth:          140,
+		ShowGrid:            true,
+		GridColor:           MustParseColor(DefaultThemeTimeGridHex),
+		DependencyColor:     MustParseColor(DefaultThemeDependencyHex),
+		TimeAxisHeight:      28,
+		SwimlaneHeaderWidth: 0,
+		SwimlaneColor:       MustParseColor(DefaultThemeSwimlaneBgHex),
+		ShowProgress:        false,
+		ProgressColor:       MustParseColor(DefaultThemeAccent5Hex),
 	}
 }
 
@@ -572,7 +571,7 @@ func (gc *GanttChart) drawAllRows(rows []ganttRow, dateRange timelineRange, char
 	for _, row := range rows {
 		if row.task != nil {
 			if row.task.IsMilestone {
-				gc.drawMilestoneMarker(*row.task, row.y, dateRange, chartArea, categoryColors)
+				gc.drawMilestoneMarker(*row.task, row.y, dateRange, chartArea)
 			} else {
 				gc.drawTaskBar(*row.task, row.y, dateRange, chartArea, categoryColors, labelledRows && row.rowLabel() == row.task.Label)
 			}
@@ -692,9 +691,8 @@ func (gc *GanttChart) drawTaskBar(task GanttTask, rowY float64, dateRange timeli
 }
 
 // drawMilestoneMarker draws a milestone diamond for a task.
-// Milestones use a distinct accent color (Warning/gold) and a thicker stroke
-// so they stand out clearly from regular task bars, even at presentation distance.
-func (gc *GanttChart) drawMilestoneMarker(task GanttTask, rowY float64, dateRange timelineRange, chartArea Rect, categoryColors map[string]Color) {
+// A milestone is the dark anchor ink with a page-coloured hairline.
+func (gc *GanttChart) drawMilestoneMarker(task GanttTask, rowY float64, dateRange timelineRange, chartArea Rect) {
 	b := gc.builder
 	style := b.StyleGuide()
 
@@ -729,7 +727,7 @@ func (gc *GanttChart) drawMilestoneMarker(task GanttTask, rowY float64, dateRang
 }
 
 // drawStandaloneMilestone draws a standalone milestone from the Milestones list.
-// Uses the Warning (gold/orange) accent color and a thick stroke for visibility.
+// Drawn in the same dark anchor ink as task milestones.
 func (gc *GanttChart) drawStandaloneMilestone(ms GanttMilestone, rowY float64, dateRange timelineRange, chartArea Rect) {
 	b := gc.builder
 	style := b.StyleGuide()
@@ -818,7 +816,7 @@ func (gc *GanttChart) drawDependencies(tasks []GanttTask, rows []ganttRow, taskR
 
 	b.Push()
 	b.SetStrokeColor(gc.config.DependencyColor)
-	b.SetStrokeWidth(gc.config.DependencyStrokeWidth)
+	b.SetStrokeWidth(ganttDependencyStrokeWidth)
 	b.SetFillColor(gc.config.DependencyColor)
 
 	for _, task := range tasks {

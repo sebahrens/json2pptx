@@ -72,16 +72,6 @@ func (r IconRef) MarshalJSON() ([]byte, error) {
 	return json.Marshal(jsonschema.IconInput(r))
 }
 
-// IconRefOrNil returns nil when the ref is empty, and a non-nil pointer copy
-// otherwise. Useful for tests that construct cells with value-type literals and
-// want omitempty to apply downstream.
-func IconRefOrNil(r IconRef) *IconRef {
-	if r.IsEmpty() {
-		return nil
-	}
-	return &r
-}
-
 // IsEmpty returns true when no source field (Name/Path/URL/SVGData) is set.
 // Decorative-only fields (Fill, Position, Alt) without a source are still
 // considered empty — there is nothing to render.

@@ -538,13 +538,3 @@ func ImageCasePattern(body map[string]any) string {
 	}
 	return ""
 }
-
-// UsableImageCaseNarrative reports whether the slide says anything about the
-// picture, so validation fails fast on a case study with no case.
-func UsableImageCaseNarrative(body map[string]any) int {
-	v := imageCaseFrom(body)
-	if v.Body == "" && len(v.Bullets) == 0 {
-		return 0
-	}
-	return 1
-}

@@ -130,12 +130,13 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		Placeholders:         placeholders,
 		Capacity:             capacity,
 		Tags:                 []string{},
+		SlideLayoutType:      xmlLayout.Type,
 		FooterRegions:        resolveFooterRegions(xmlLayout.CommonSlideData.ShapeTree.Shapes, masterPositions, name),
 		BackgroundRef:        ResolveBackgroundRefMapped(data, colorMap),
 		BackgroundMods:       ResolveLayoutBackgroundModifiers(data),
 		ChromeBackgroundRef:  ResolveBackgroundRefMapped(data, colorMap),
 		ChromeBackgroundMods: ResolveLayoutBackgroundModifiers(data),
-		ChromeTextRef:        applyColorMapOverride("tx1", colorMap),
+		ChromeTextRef:        ApplyColorMapOverride("tx1", colorMap),
 	}
 	layoutMeta.DecorRegions, err = parseDecorRegions(data, "layout")
 	if err != nil {

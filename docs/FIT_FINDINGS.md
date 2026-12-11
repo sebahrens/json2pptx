@@ -507,6 +507,24 @@ With no `fit`, an image in a **body / content** placeholder (every template with
 }
 ```
 
+### `PLACEHOLDER_UNFILLED`
+
+**Action:** `review`
+**Fix kind:** `review`
+**Emitted at:** render (generate / render_deck_spec / score_deck)
+
+The slide's layout has a picture, chart, table, media, clip-art or diagram placeholder that no content item fills (one image supplied for a two-picture layout). The slot is dropped from the slide: the layout's prompt text ("Click icon to add picture") never ships and nothing draws an empty frame, but that part of the slide is blank. `fix.params` names the `placeholder` and its `type`; supply content for the slot or pick a layout with fewer such slots (go-slide-creator-rlzgv).
+
+```json
+{
+  "path": "/slides/2",
+  "code": "PLACEHOLDER_UNFILLED",
+  "message": "slide 3: the layout's pic placeholder \"Picture Placeholder 12\" has no content and was dropped, leaving that part of the slide empty",
+  "fix": { "kind": "review", "params": { "placeholder": "Picture Placeholder 12", "type": "pic", "hint": "supply content for the slot, or pick a layout with fewer picture / chart / table slots" } },
+  "action": "review"
+}
+```
+
 ### `OVERLAY_TARGET_CROPPED`
 
 **Action:** `review`
@@ -3884,11 +3902,11 @@ A template metadata grid value is out of range and is ignored.
 
 ### `TEMPLATE_LAYOUT_HINT_INVALID`
 
-A layout hint in the metadata is malformed (empty key or a negative budget).
+A layout hint in the metadata is malformed or contradicts the template's layouts.
 
 - **Severity:** review
-- **When emitted:** validate-template finds a layout_hints entry with an empty key, a negative max_bullets, or a negative max_chars. The malformed hint is ignored.
-- **Action:** Give every layout_hints entry a non-empty layout key. Set max_bullets and max_chars to non-negative integers (0 means "no hint").
+- **When emitted:** validate-template finds a layout_hints entry with an empty key, a negative max_bullets or max_chars, or one that contradicts the template: a key that matches no layout, a colliding alias, a slot idx the layout lacks, or an unknown variant_of or selection. The contradicting entries fail validation.
+- **Action:** Give every layout_hints entry a non-empty layout key. Set max_bullets and max_chars to non-negative integers (0 means "no hint"). Key each hint by a layout's slideLayoutN id or display name, keep aliases unique and distinct from canonical layout ids, and point slots and variant_of at things the template has.
 
 ### `TEMPLATE_METADATA_PARSE`
 

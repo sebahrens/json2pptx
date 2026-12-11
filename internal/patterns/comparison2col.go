@@ -302,11 +302,11 @@ func (c *comparison2col) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"markers":          EnumSchema("tick-cross").WithDescription("Prefix every left item with a tick and right item with a cross; text keeps its readable measurement."),
-			"accent":           StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-			"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"accent":           accentSchema(),
+			"semantic_accent":  semanticAccentSchema(),
 			"header_size":      NumberSchema(6, 120).WithDescription("Font size for headers in points"),
 			"body_size":        NumberSchema(6, 120).WithDescription("Font size for body text in points"),
-			"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent variation: uniform (default, all cells same accent), alternate (base/base+1), progressive (walks accent1-6)").WithDefault("uniform"),
+			"cell_accent_mode": cellAccentModeSchema(),
 			"row_fill":         StringSchema(0).WithDescription("Uniform background fill for body rows (scheme name like 'lt2' or hex like '#F5F0E8'). Omitted, open rows are unfilled and tiles are zebra-striped between two surface tints."),
 			"connectors":       BooleanSchema().WithDescription("Reserve a narrow centre gutter and draw a per-row accent connector (circle + chevron joined to both cells) so each left cell reads as leading to its right cell. In the tiles style left cells also gain a left accent stripe and right cells an accent tint. Text columns narrow to 45% each, so per-cell budgets drop to about 88% of the plain values.").WithDefault(false),
 			"style":            EnumSchema(comparisonStyles...).WithDescription("open (default: unfilled rows separated by hairline rules, headers over an accent rule) or tiles (every cell a filled tile)").WithDefault("open"),
@@ -801,7 +801,7 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 	uniformFill := json.RawMessage(fmt.Sprintf(`"%s"`, ovr.RowFill))
 	if open && ovr.RowFill == "" {
 		// Open rows carry no fill: rules and whitespace group them.
-		uniformFill = json.RawMessage(`"none"`)
+		uniformFill = noFill
 	}
 	if striped && ovr.Connectors && !open {
 		// Connector rows are already grouped by the connector rule, so the
@@ -937,7 +937,7 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 // heading over its accent rule, not a filled band. Only a highlighted
 // column's header takes the solid accent.
 func openComparisonHeader(ctx ExpandContext, cell *jsonschema.GridCellInput, text string, size float64, accent string, highlight bool) {
-	cell.Shape.Fill, cell.Shape.Line = json.RawMessage(`"none"`), noLine
+	cell.Shape.Fill, cell.Shape.Line = noFill, noLine
 	ink := "dk1"
 	if highlight {
 		var tone fillTone

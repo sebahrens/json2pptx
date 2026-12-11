@@ -1093,6 +1093,12 @@ func (ctx *singlePassContext) insertMediaPicsPhase(slideNum int, slideData []byt
 			OmitNamespaces: true,
 			SrcRect:        mr.crop,
 			Geometry:       mr.geometry,
+			PlaceholderXML: mr.origin.PlaceholderXML,
+			Rot:            mr.origin.Rot,
+			FlipH:          mr.origin.FlipH,
+			FlipV:          mr.origin.FlipV,
+			GeometryXML:    mr.origin.GeometryXML,
+			LineXML:        mr.origin.LineXML,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("failed to generate p:pic for media: %w", err)

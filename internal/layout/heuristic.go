@@ -126,7 +126,7 @@ func SelectLayoutWithContext(ctx context.Context, req SelectionRequest) (*Select
 	}
 
 	// Sort layouts by score descending to find best suitable layout
-	sortScoredLayouts(scored)
+	sortScoredLayouts(scored, req.Slide)
 
 	// Find the best suitable layout. Layouts that can host every text block
 	// (a title plus its body / subtitle) are preferred; a suitable layout
@@ -224,7 +224,7 @@ func SelectLayoutRanked(req SelectionRequest, maxResults int) (*RankedResult, er
 	for i := range req.Layouts {
 		scored = append(scored, scoreLayout(&req.Layouts[i], req))
 	}
-	sortScoredLayouts(scored)
+	sortScoredLayouts(scored, req.Slide)
 
 	// Collect top-N suitable layouts, preferring those that host every text
 	// block (see hostsEveryTextBlock) when at least one does.
@@ -1117,6 +1117,11 @@ func calculateConfidence(topScore float64, scored []scoredLayout, secondIdx int)
 
 // isLayoutSuitable checks if layout can handle required content types.
 func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) bool { //nolint:gocyclo
+	// Deprecated layouts and those whose metadata makes them explicit-only or
+	// never are chosen by naming them, not by auto selection (dm4g5, r4afr).
+	if !layout.AutoSelectable() {
+		return false
+	}
 	// Visual slides need a real title slot as well as a media/body slot.
 	// Statement and quote layouts may have generous body bounds but are
 	// intentionally title-less, so they cannot host an automatically selected
@@ -1715,11 +1720,69 @@ func sortPlaceholdersByX(phs []types.PlaceholderInfo) {
 }
 
 // sortScoredLayouts sorts scored layouts by score descending (highest first).
-// Uses stable sort to preserve original order among equal scores for determinism.
-func sortScoredLayouts(layouts []scoredLayout) {
+// Equal scores are ordered by base layout before declared variant, then by
+// layouts whose role matches the requested slide type (layoutRoleMatches),
+// then by numeric layout number, so the choice never depends on the order the
+// template archive happens to list its layouts (go-slide-creator-y1vph).
+// Layouts without a number keep their input order after numbered ones.
+func sortScoredLayouts(layouts []scoredLayout, slide types.SlideDefinition) {
 	slices.SortStableFunc(layouts, func(a, b scoredLayout) int {
-		return cmp.Compare(b.score, a.score) // descending
+		if c := cmp.Compare(b.score, a.score); c != 0 { // descending
+			return c
+		}
+		if av, bv := a.layout.IsVariant(), b.layout.IsVariant(); av != bv {
+			if av {
+				return 1
+			}
+			return -1
+		}
+		if ar, br := layoutRoleMatches(*a.layout, slide), layoutRoleMatches(*b.layout, slide); ar != br {
+			if ar {
+				return -1
+			}
+			return 1
+		}
+		switch na, nb := layoutNumber(a.layout.ID), layoutNumber(b.layout.ID); {
+		case na >= 0 && nb >= 0:
+			return cmp.Compare(na, nb)
+		case na >= 0:
+			return -1
+		case nb >= 0:
+			return 1
+		}
+		return 0
 	})
+}
+
+// layoutRoleMatches reports whether a layout's canonical role or
+// classification tags are the role the slide type asks for: a section slide a
+// section-header layout, a content slide a content layout, an image slide a
+// layout with a picture slot, a title slide the cover. It only orders layouts
+// whose heuristic scores are already equal.
+func layoutRoleMatches(layout types.LayoutMetadata, slide types.SlideDefinition) bool {
+	slideType := slide.Type
+	if slide.Content.ImagePath != "" && slideType != types.SlideTypeTitle {
+		slideType = types.SlideTypeImage // a picture makes it an image slide whatever it is called
+	}
+	switch slideType {
+	case types.SlideTypeTitle:
+		return isTitleSlideLayout(layout)
+	case types.SlideTypeSection:
+		return hasTag(layout.Tags, "section-header") || layout.CanonicalType.Family() == types.LayoutFamilySectionDivider
+	case types.SlideTypeImage:
+		// A full-image layout is the cover-style fallback (scoreImageSlide ranks it
+		// below a picture frame); a side picture frame is the image-slide role.
+		return layout.Capacity.HasImageSlot && !hasTag(layout.Tags, "full-image")
+	case types.SlideTypeChart, types.SlideTypeDiagram:
+		return layout.Capacity.HasChartSlot || hasTag(layout.Tags, "content")
+	case types.SlideTypeTwoColumn:
+		return hasTag(layout.Tags, "two-column")
+	case types.SlideTypeComparison:
+		return hasTag(layout.Tags, "comparison") || hasTag(layout.Tags, "two-column")
+	case types.SlideTypeContent:
+		return hasTag(layout.Tags, "content") || layout.CanonicalType.Family() == types.LayoutFamilyOneContent
+	}
+	return false
 }
 
 // getUniquePlaceholderID returns the placeholder's canonical ID.

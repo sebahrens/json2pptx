@@ -223,8 +223,8 @@ func (b *bmcCanvas) Schema() *Schema {
 			"values": valuesSchema,
 			"overrides": ObjectSchema(
 				map[string]*Schema{
-					"accent":          StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-					"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+					"accent":          accentSchema(),
+					"semantic_accent": semanticAccentSchema(),
 					"header_size":     NumberSchema(6, 120).WithDescription("Font size for cell headers in points"),
 					"bullet_size":     NumberSchema(6, 120).WithDescription("Font size for bullet text in points"),
 				},

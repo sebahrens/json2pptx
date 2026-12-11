@@ -14,8 +14,8 @@ func placeCalloutLabel(b *SVGBuilder, plot Rect, target Point, width, height flo
 	if width <= 0 || height <= 0 || width > area.W || height > area.H {
 		return Rect{}, false
 	}
-	right := math.Max(area.X, math.Min(target.X+30, area.X+area.W-width))
-	left := math.Max(area.X, math.Min(target.X-30-width, area.X+area.W-width))
+	right := clampF(target.X+30, area.X, area.X+area.W-width)
+	left := clampF(target.X-30-width, area.X, area.X+area.W-width)
 	for step := 0; step <= int(math.Ceil(area.H/(height+gap))); step++ {
 		distance := 30 + float64(step)*(height+gap)
 		for _, y := range []float64{target.Y - distance - height, target.Y + distance} {
@@ -60,7 +60,7 @@ func calloutGeometryError(b *SVGBuilder, text string, plot Rect) error {
 }
 
 func calloutLeaderStart(box Rect, target Point) Point {
-	return Point{X: math.Max(box.X, math.Min(target.X, box.X+box.W)), Y: math.Max(box.Y, math.Min(target.Y, box.Y+box.H))}
+	return Point{X: clampF(target.X, box.X, box.X+box.W), Y: clampF(target.Y, box.Y, box.Y+box.H)}
 }
 
 // calloutLeaderCrossesText clips a segment against the font rectangle, so

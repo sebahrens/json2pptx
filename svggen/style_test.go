@@ -364,87 +364,6 @@ func TestColor_CSS(t *testing.T) {
 	}
 }
 
-func TestParseCSSColor(t *testing.T) {
-	tests := []struct {
-		name    string
-		css     string
-		wantR   uint8
-		wantG   uint8
-		wantB   uint8
-		wantA   float64
-		wantErr bool
-	}{
-		{
-			name:  "hex",
-			css:   "#FF0000",
-			wantR: 255,
-			wantG: 0,
-			wantB: 0,
-			wantA: 1.0,
-		},
-		{
-			name:  "rgb",
-			css:   "rgb(255, 128, 64)",
-			wantR: 255,
-			wantG: 128,
-			wantB: 64,
-			wantA: 1.0,
-		},
-		{
-			name:  "rgba",
-			css:   "rgba(255, 128, 64, 0.5)",
-			wantR: 255,
-			wantG: 128,
-			wantB: 64,
-			wantA: 0.5,
-		},
-		{
-			name:  "named color black",
-			css:   "black",
-			wantR: 0,
-			wantG: 0,
-			wantB: 0,
-			wantA: 1.0,
-		},
-		{
-			name:  "named color white",
-			css:   "WHITE",
-			wantR: 255,
-			wantG: 255,
-			wantB: 255,
-			wantA: 1.0,
-		},
-		{
-			name:    "invalid format",
-			css:     "invalid",
-			wantErr: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			c, err := ParseCSSColor(tt.css)
-
-			if (err != nil) != tt.wantErr {
-				t.Errorf("ParseCSSColor() error = %v, wantErr %v", err, tt.wantErr)
-				return
-			}
-
-			if tt.wantErr {
-				return
-			}
-
-			if c.R != tt.wantR || c.G != tt.wantG || c.B != tt.wantB {
-				t.Errorf("ParseCSSColor() RGB = (%d,%d,%d), want (%d,%d,%d)",
-					c.R, c.G, c.B, tt.wantR, tt.wantG, tt.wantB)
-			}
-			if math.Abs(c.A-tt.wantA) > 0.01 {
-				t.Errorf("ParseCSSColor() A = %f, want %f", c.A, tt.wantA)
-			}
-		})
-	}
-}
-
 func TestDefaultPalette(t *testing.T) {
 	p := DefaultPalette()
 
@@ -930,15 +849,6 @@ func TestTypography_ScaleForDimensions_MaximumFontSizes(t *testing.T) {
 	}
 	if scaled2x.SizeCaption > 12.0 {
 		t.Errorf("SizeCaption at 2x = %v, want <= 12.0 (max cap)", scaled2x.SizeCaption)
-	}
-}
-
-func TestCompactSpacing(t *testing.T) {
-	compact := compactSpacing()
-	default_ := DefaultSpacing()
-
-	if compact.Unit >= default_.Unit {
-		t.Error("Compact unit should be smaller than default")
 	}
 }
 

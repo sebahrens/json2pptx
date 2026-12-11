@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -92,7 +93,7 @@ func slideRunFills(slide *slideXML) []string {
 func TestInheritedTextContrast_WhiteOnWhite(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
-	override := parseLayoutColorMapOverride(layout)
+	override := template.ParseLayoutColorMapOverride(layout)
 	bgHex := extractLayoutBackgroundColor(layout, theme)
 	if bgHex != "#FFFFFF" {
 		t.Fatalf("layout background resolved to %q, want #FFFFFF (tx1 through the override)", bgHex)
@@ -226,7 +227,7 @@ func TestInheritedTextContrast_MapsPlaceholderFillThroughLayoutColorMap(t *testi
 	</p:spTree></p:cSld><p:clrMapOvr><a:overrideClrMapping bg1="dk1"/></p:clrMapOvr></p:sldLayout>`)
 	slide := bodySlide("Black text on mapped dark fill")
 	bg := "#FFFFFF"
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), bg, modernLikeTheme(), 0, parseLayoutColorMapOverride(layout), nil)
+	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), bg, modernLikeTheme(), 0, template.ParseLayoutColorMapOverride(layout), nil)
 	if len(swaps) != 1 || swaps[0].BackgroundColor != "#000000" {
 		t.Fatalf("layout color map was not applied to placeholder fill: %+v", swaps)
 	}
@@ -238,7 +239,7 @@ func TestInheritedTextContrast_ColorlessLayoutInheritsMasterColor(t *testing.T) 
 		<p:txBody><a:lstStyle><a:lvl1pPr><a:defRPr sz="1200"/></a:lvl1pPr></a:lstStyle></p:txBody></p:sp>
 		</p:spTree></p:cSld><p:clrMapOvr><a:overrideClrMapping tx1="lt1"/></p:clrMapOvr></p:sldLayout>`)
 	slide := bodySlide("Inherited white text")
-	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, parseLayoutColorMapOverride(layout), nil)
+	swaps := enforceInheritedTextContrastExcept(slide, layout, []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, template.ParseLayoutColorMapOverride(layout), nil)
 	if len(swaps) != 1 {
 		t.Fatalf("got %d swaps, want one master-color repair: %+v", len(swaps), swaps)
 	}
@@ -260,7 +261,7 @@ func TestInheritedTextContrast_ColorlessLayoutInheritsMasterColor(t *testing.T) 
 func TestInheritedTextContrast_SkipsStatedColors(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
-	override := parseLayoutColorMapOverride(layout)
+	override := template.ParseLayoutColorMapOverride(layout)
 
 	t.Run("a run states its color", func(t *testing.T) {
 		slide := bodySlide("Stated")
@@ -289,7 +290,7 @@ func TestInheritedTextContrast_SkipsStatedColors(t *testing.T) {
 func TestInheritedTextContrast_NonPlaceholdersAndEmptyText(t *testing.T) {
 	theme := modernLikeTheme()
 	layout := []byte(invertedSectionLayout)
-	override := parseLayoutColorMapOverride(layout)
+	override := template.ParseLayoutColorMapOverride(layout)
 
 	noPlaceholder := bodySlide("Free text box")
 	noPlaceholder.CommonSlideData.ShapeTree.Shapes[0].NonVisualProperties.NvPr.Placeholder = nil

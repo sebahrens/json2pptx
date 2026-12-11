@@ -118,6 +118,8 @@ var outputSchemaListTemplates = json.RawMessage(`{
         "available": {"type": "array", "items": {"type": "string"}},
         "unavailable": {"type": "array", "items": {"type": "string"}}
       }, "required": ["available", "unavailable"]},
+      "layout_index": {"type": "array", "description": "fields=index: one row per layout {id, name, tags, canonical_type, placeholders as id:type:idx strings}.", "items": {"type": "object"}},
+      "previews": {"type": "object", "description": "Layout-preview outcome: generated count, failed[{layout_id, reason}] for layouts that could not render, error when none did.", "properties": {"generated": {"type": "integer"}, "failed": {"type": "array", "items": {"type": "object", "properties": {"layout_id": {"type": "string"}, "reason": {"type": "string"}}}}, "error": {"type": "string"}}},
       "canonical_layout_ids": {"type": "object", "description": "Available canonical alias to concrete layout ID in every projection, including compact."},
       "body_font_size_pt": {"type": "number", "description": "Nominal generated body size on the canonical content layout at five paragraphs, before content-specific autofit."},
       "template_body_font_size_pt": {"type": "number", "description": "Original template body size on the canonical content layout before density normalization."},
@@ -1257,6 +1259,8 @@ var outputSchemaExamineTemplate = json.RawMessage(`{
         "required": ["index", "id", "name", "canonical_type", "canonical_family", "asset_base", "xml_path", "content_zone", "placeholders"]
       }
     },
+    "layout_index": {"type": "array", "description": "fields=index: one row per layout {id, name, tags, canonical_type, placeholders as id:type:idx strings}.", "items": {"type": "object"}},
+    "layout_page": {"type": "object", "description": "Present when layouts were filtered, indexed or paged: total matches and next_cursor.", "properties": {"total": {"type": "integer"}, "next_cursor": {"type": "string"}}},
     "profile": {
       "type": "object",
       "description": "Template profile summary (cache identity = template_hash + parser_version).",

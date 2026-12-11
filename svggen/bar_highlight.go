@@ -58,7 +58,7 @@ func NeutralInk(p *Palette, share float64) Color {
 		bg = bg.BlendOver(Color{R: 255, G: 255, B: 255, A: 1})
 	}
 	ink := p.TextPrimary
-	ink.A = math.Max(0, math.Min(1, share))
+	ink.A = clampF(share, 0, 1)
 	return ink.BlendOver(bg)
 }
 
