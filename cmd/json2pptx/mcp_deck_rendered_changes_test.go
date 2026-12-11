@@ -54,7 +54,7 @@ func renderedChangeTemplates() []string {
 func TestChromePatchListsOnlyTheSlidesThatRenderDifferently(t *testing.T) {
 	for _, template := range renderedChangeTemplates() {
 		t.Run(template, func(t *testing.T) {
-			mc := handleTestConfig(t)
+			mc := newTestMC(t, withDeckHandles())
 			first := renderDeckSpec(t, mc, map[string]any{"spec": chromeDeckSpec(t, template, nil)})
 			second := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "patch": []any{
 				map[string]any{"op": "remove", "path": "/meta/chrome/project_code"},
@@ -127,7 +127,7 @@ func TestChromePatchListsOnlyTheSlidesThatRenderDifferently(t *testing.T) {
 func TestResentSpecContinuesItsDeck(t *testing.T) {
 	for _, template := range renderedChangeTemplates() {
 		t.Run(template, func(t *testing.T) {
-			mc := handleTestConfig(t)
+			mc := newTestMC(t, withDeckHandles())
 			first := renderDeckSpec(t, mc, map[string]any{"spec": chromeDeckSpec(t, template, nil)})
 			if first.Revision != 1 || len(first.ChangedSlides) != 4 {
 				t.Fatalf("first render: revision %d changed %v", first.Revision, first.ChangedSlides)
