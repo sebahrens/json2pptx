@@ -47,8 +47,8 @@ func TestRadialHub_IconsSitInTheSatellites(t *testing.T) {
 	for n := rhMinSpokes; n <= rhMaxSpokes; n++ {
 		v := rhIconValues(n)
 		v.Spokes[1].Icon = nil // one spoke without an icon keeps an empty disc
-		ring := rhRingCell(t, mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), v, nil))
-		sats := rhLayersNamed(ring, "satellite-")
+		ring := soleLayerCell(t, mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), v, nil))
+		sats := layersNamed(ring, "satellite-")
 		if len(sats) != n {
 			t.Fatalf("n=%d: %d satellites", n, len(sats))
 		}
@@ -95,8 +95,8 @@ func TestRadialHub_IconInkReadsOnEveryFill(t *testing.T) {
 	} {
 		v, ovr := rhIconValues(8), &RadialHubOverrides{}
 		tc.mut(v, ovr)
-		ring := rhRingCell(t, mustExpandTyped(t, &radialHub{}, ctx, v, ovr))
-		for _, l := range rhLayersNamed(ring, "satellite-") {
+		ring := soleLayerCell(t, mustExpandTyped(t, &radialHub{}, ctx, v, ovr))
+		for _, l := range layersNamed(ring, "satellite-") {
 			if strings.HasPrefix(l.Shape.Icon.Fill, "#") {
 				t.Errorf("%s: %s icon fill %q is a hex colour", tc.name, l.Name, l.Shape.Icon.Fill)
 			}
@@ -110,7 +110,7 @@ func TestRadialHub_IconInkReadsOnEveryFill(t *testing.T) {
 func TestRadialHub_AuthorIconSettingsWin(t *testing.T) {
 	v := rhIconValues(4)
 	v.Spokes[0].Icon = &IconRef{Name: "shield", Fill: "accent2", Scale: 0.4, Alt: "Protected"}
-	l := rhLayersNamed(rhRingCell(t, mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), v, nil)), "satellite-")[0]
+	l := layersNamed(soleLayerCell(t, mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), v, nil)), "satellite-")[0]
 	if ic := l.Shape.Icon; ic.Fill != "accent2" || ic.Scale != 0.4 || ic.Alt != "Protected" {
 		t.Errorf("authored icon settings were replaced: %+v", ic)
 	}
@@ -122,7 +122,7 @@ func TestRadialHub_LegendKeysByIcon(t *testing.T) {
 	v := rhIconValues(6)
 	v.Spokes[3].Icon = nil
 	grid := mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), v, &RadialHubOverrides{Labels: rhLabelsLegend})
-	for i, l := range rhLayersNamed(rhRingCell(t, grid), "satellite-") {
+	for i, l := range layersNamed(soleLayerCell(t, grid), "satellite-") {
 		letter := fmt.Sprintf(`"content":%q`, rhKey(i))
 		if i == 3 {
 			if l.Shape.Icon != nil || !strings.Contains(string(l.Shape.Text), letter) {
@@ -232,7 +232,7 @@ func TestCycleNodes_IconReplacesTheNumeral(t *testing.T) {
 		ovr.CellAccentMode = mode
 		grid := cycleNodesExpand(t, ctx, v, ovr)
 		paints := cycleNodesPaints(ctx, v, ovr, ctx.ResolveAccent("", ""))
-		nodes := cycleNodesLayersNamed(cycleNodesRing(t, grid), "node-")
+		nodes := layersNamed(cycleNodesRing(t, grid), "node-")
 		for i, l := range nodes {
 			numeral := fmt.Sprintf(`"content":"%d"`, i+1)
 			if v.Steps[i].Icon == nil {
