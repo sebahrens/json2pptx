@@ -503,7 +503,7 @@ func (q *quoteCluster) expandOpenAt(ctx ExpandContext, v *QuoteClusterValues, ce
 	columns := min(quoteClusterColumns, len(v.Quotes))
 	colW := quoteClusterColWidthPt(ctx, columns)
 	fonts := ctx.themeFonts()
-	none := json.RawMessage(`"none"`)
+	none := noFill
 	totalRows := (len(v.Quotes) + columns - 1) / columns
 	var rows []jsonschema.GridRowInput
 	for r := 0; r < totalRows; r++ {
@@ -670,7 +670,7 @@ func quoteClusterBubbleRow(ctx ExpandContext, cells []*jsonschema.GridCellInput,
 		}
 		attribution := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Line:     noLine,
 			Text:     buildQuoteClusterAttribution(qt, sizes, "dk1"),
 		}}
@@ -765,7 +765,7 @@ func buildQuoteClusterEmptyCell() *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 		},
 	}
 }

@@ -560,8 +560,8 @@ func (m *metricList) Expand(ctx ExpandContext, values, overrides any, cellOverri
 		co, _ := cellOverrides[i].(*MetricListCellOverride)
 
 		surface := fillTone{Color: "lt1"}
-		fill := json.RawMessage(`"none"`)
-		line := json.RawMessage(`"none"`)
+		fill := noFill
+		line := noFill
 		if it.Highlight {
 			surface = metricListHighlightTone(accent)
 			fill = surface.fillJSON()

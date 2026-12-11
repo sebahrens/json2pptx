@@ -680,7 +680,7 @@ func (p *riskHeatmap) Expand(ctx ExpandContext, values, overrides any, _ map[int
 	n := l.size
 
 	open := func(text json.RawMessage) *jsonschema.GridCellInput {
-		return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: noLine, Text: text}}
+		return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine, Text: text}}
 	}
 
 	rows := make([]jsonschema.GridRowInput, 0, n+3)
@@ -761,7 +761,7 @@ func rhmLegendCell(ctx ExpandContext, l rhmLayout, accent string) *jsonschema.Gr
 		labelW := rhmOneLineWidthPt(ctx, label, 60, 260) + 2*SubGridInsetPt
 		cells = append(cells,
 			&jsonschema.GridCellInput{MaxHeight: rhmLegendSwatchW, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: rhmTierTone(accent, i).fillJSON(), Line: noLine}},
-			&jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: noLine,
+			&jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine,
 				Text: rhmLabelText(label, scaleBodyPt, false, "l", "ctr")}})
 		cols = append(cols, pctOf(rhmLegendSwatchW, areaW), pctOf(labelW, areaW))
 		used += cols[len(cols)-2] + cols[len(cols)-1]

@@ -406,7 +406,7 @@ func (th *timelineHorizontal) expandDots(ctx ExpandContext, stops *TimelineHoriz
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "ellipse",
 				Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, accent)),
-				Line:     json.RawMessage(`"none"`),
+				Line:     noFill,
 			},
 		}
 	}
@@ -626,7 +626,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 		text := buildTimelineDotsText([]timelineDotsPara{{stop.Date, dateSize, true, accent}}, "b", trim >= timelineTrimOuter, trim == timelineTrimAll)
 		fit.dateCells[i] = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     text,
 		}}
 		dateH = math.Max(dateH, textBlockHeightPt(font, textW, textParagraph{text: stop.Date, size: dateSize, bold: true}))
@@ -653,7 +653,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 		}
 		cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     buildTimelineDotsText(paras, "t", trim == timelineTrimAll, trim >= timelineTrimOuter),
 		}}
 		if co, ok := cellOverrides[i]; ok {
@@ -811,7 +811,7 @@ func (th *timelineHorizontal) expandChevron(ctx ExpandContext, stops *TimelineHo
 
 		shape := &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     textContent,
 		}
 		dateCells[i] = &jsonschema.GridCellInput{Shape: shape}

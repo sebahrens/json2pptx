@@ -694,7 +694,7 @@ func (b phaseRoadmapBuild) milestoneRow(fit phaseRoadmapFit, milestoneSize float
 			milestoneCells[i] = &jsonschema.GridCellInput{
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
-					Fill:     json.RawMessage(`"none"`),
+					Fill:     noFill,
 				},
 			}
 		case wraps:
@@ -703,7 +703,7 @@ func (b phaseRoadmapBuild) milestoneRow(fit phaseRoadmapFit, milestoneSize float
 			milestoneCells[i] = &jsonschema.GridCellInput{
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
-					Fill:     json.RawMessage(`"none"`),
+					Fill:     noFill,
 					Text:     withRowPad(withVerticalAlign(phaseRoadmapMilestoneText(label, milestoneSize, ink), "b"), fit.rowPad),
 				},
 			}
@@ -776,7 +776,7 @@ func buildPhaseRoadmapTracks(ctx ExpandContext, vals *PhaseRoadmapValues, accent
 		RowSpan: k,
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     buildPhaseRoadmapPlainText(pptx.ConvertMarkdownEmphasis(vals.parallelLabel()), labelSize, true, labelInk, "l"),
 		},
 	}
@@ -917,7 +917,7 @@ func phaseRoadmapMilestoneCell(colW float64, label string, size float64, accent,
 				{
 					Shape: &jsonschema.ShapeSpecInput{
 						Geometry: "rect",
-						Fill:     json.RawMessage(`"none"`),
+						Fill:     noFill,
 						Text:     text,
 					},
 				},

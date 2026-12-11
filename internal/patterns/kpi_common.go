@@ -518,7 +518,7 @@ func kpiDivider(ctx ExpandContext) *jsonschema.AccentBarInput {
 func kpiOpenCell(ctx ExpandContext, index int, text json.RawMessage) *jsonschema.GridCellInput {
 	gc := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Line:     noLine,
 		Text:     text,
 	}}

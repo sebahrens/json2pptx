@@ -466,7 +466,7 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 				MinHeight: agendaRulePt, MaxHeight: agendaRulePt,
 				Cells: []*jsonschema.GridCellInput{{
 					ColSpan: 2,
-					Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: json.RawMessage(`"none"`)},
+					Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: noFill},
 				}},
 			})
 			itemRow = append(itemRow, false)
@@ -483,8 +483,8 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		numberCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
-				Line:     json.RawMessage(`"none"`),
+				Fill:     noFill,
+				Line:     noFill,
 				Text: agendaText(agendaParagraph{
 					Content: fmt.Sprintf("%02d", i+1), Size: lay.numberSize,
 					Color: numberInk, Font: agendaNumberFont, Alpha: dimNumber,
@@ -494,8 +494,8 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		titleCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
-				Line:     json.RawMessage(`"none"`),
+				Fill:     noFill,
+				Line:     noFill,
 				Text:     agendaItemText(title, v.subtitle(i), lay.titleSize, highlighted, dimTitle, dimSub),
 			},
 		}

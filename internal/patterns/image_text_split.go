@@ -478,7 +478,7 @@ func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *
 		Align:         "l",
 		VerticalAlign: "t",
 	})
-	caption := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: capJSON}}
+	caption := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: capJSON}}
 	capPct := pctOf(lay.captionPt, lay.heightPt-ctx.Gap(itsRowGapPt))
 	return &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(`1`),
@@ -519,7 +519,7 @@ func itsTextJSON(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, acce
 // itsTextColumn builds the text cell, stacking the metric row underneath
 // (bottom-anchored) when metrics are present.
 func itsTextColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, accent string) *jsonschema.GridCellInput {
-	text := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: itsTextJSON(ctx, v, lay, accent)}}
+	text := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: itsTextJSON(ctx, v, lay, accent)}}
 	if lay.metricsPt <= 0 {
 		return text
 	}
@@ -536,7 +536,7 @@ func itsTextColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, ac
 			VerticalAlign: "t",
 		})
 		metricCells = append(metricCells, &jsonschema.GridCellInput{
-			Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: mJSON},
+			Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: mJSON},
 			AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: 2},
 		})
 	}

@@ -639,8 +639,8 @@ func (s *stateShiftHub) Expand(ctx ExpandContext, values, overrides any, _ map[i
 		nodeX1 := cx - row.dx + lay.nodeR
 		places = append(places,
 			sshPlacement{row: r, rowSpan: 1, x0: 0, x1: row.textEdge, cell: sshItemCell(bt, p.Before, "r", lay, accentInk)},
-			sshPlacement{row: r, rowSpan: 1, x0: nodeX0, x1: nodeX1, cell: sshNodeCell(label, json.RawMessage(`"none"`), sshNodeLineJSON(accent), accentInk)},
-			sshPlacement{row: r, rowSpan: 1, x0: w - nodeX1, x1: w - nodeX0, cell: sshNodeCell(label, accentFillJSON(accent), json.RawMessage(`"none"`), onAccent)},
+			sshPlacement{row: r, rowSpan: 1, x0: nodeX0, x1: nodeX1, cell: sshNodeCell(label, noFill, sshNodeLineJSON(accent), accentInk)},
+			sshPlacement{row: r, rowSpan: 1, x0: w - nodeX1, x1: w - nodeX0, cell: sshNodeCell(label, accentFillJSON(accent), noFill, onAccent)},
 			sshPlacement{row: r, rowSpan: 1, x0: w - row.textEdge, x1: w, cell: sshItemCell(at, p.After, "l", lay, accentInk)},
 		)
 		rows = append(rows, jsonschema.GridRowInput{MaxHeight: math.Floor(lay.pitch)})
@@ -764,8 +764,8 @@ func sshHeaderCell(text, align, color string) *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
-			Line:     json.RawMessage(`"none"`),
+			Fill:     noFill,
+			Line:     noFill,
 			Text:     sshTextJSON(align, sshPara{Content: text, Size: sshHeaderPt, Bold: true, Color: color}),
 		},
 		AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: color, Width: 1.5},
@@ -781,8 +781,8 @@ func sshItemCell(title, body, align string, lay sshLayout, accentInk string) *js
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
-			Line:     json.RawMessage(`"none"`),
+			Fill:     noFill,
+			Line:     noFill,
 			Text:     sshTextJSON(align, paras...),
 		},
 	}

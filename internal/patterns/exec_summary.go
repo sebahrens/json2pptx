@@ -524,7 +524,7 @@ func execSummaryTextCell(paras []chartInsightsParagraph, vAlign string, nudge, p
 			// taller row's support grew a step while its neighbours stayed put
 			// and the rows rendered at mixed sizes (go-slide-creator-a47pk).
 			TypeScale: "compact",
-			Fill:      json.RawMessage(`"none"`),
+			Fill:      noFill,
 			Text:      textJSON,
 		},
 	}

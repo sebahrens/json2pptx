@@ -721,7 +721,7 @@ func chmLegendCell(ctx ExpandContext, v *CapabilityHeatmapValues, accent string,
 		})
 		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     chmLegendTextJSON(t),
 		}})
 		cols = append(cols, swatchPct, textPct[i])

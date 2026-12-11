@@ -1297,7 +1297,7 @@ func thTextCellInsets(tone fillTone, ink, align, anchor string, topPt, bottomPt 
 
 func thFill(tone fillTone) json.RawMessage {
 	if tone.Color == "none" {
-		return json.RawMessage(`"none"`)
+		return noFill
 	}
 	return tone.fillJSON()
 }
@@ -1428,7 +1428,7 @@ func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbo
 			InsetTop:      padPt,
 			InsetBottom:   padPt,
 		})
-		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: textJSON}})
+		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}})
 		cols = append(cols, thLegendSwatchPct, labelPct)
 	}
 	used := 0.0
@@ -1436,7 +1436,7 @@ func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbo
 		used += c
 	}
 	if used < 100 {
-		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`)}})
+		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}})
 		cols = append(cols, 100-used)
 	}
 	colsJSON, _ := json.Marshal(cols)

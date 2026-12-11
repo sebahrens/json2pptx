@@ -801,7 +801,7 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 	uniformFill := json.RawMessage(fmt.Sprintf(`"%s"`, ovr.RowFill))
 	if open && ovr.RowFill == "" {
 		// Open rows carry no fill: rules and whitespace group them.
-		uniformFill = json.RawMessage(`"none"`)
+		uniformFill = noFill
 	}
 	if striped && ovr.Connectors && !open {
 		// Connector rows are already grouped by the connector rule, so the
@@ -937,7 +937,7 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 // heading over its accent rule, not a filled band. Only a highlighted
 // column's header takes the solid accent.
 func openComparisonHeader(ctx ExpandContext, cell *jsonschema.GridCellInput, text string, size float64, accent string, highlight bool) {
-	cell.Shape.Fill, cell.Shape.Line = json.RawMessage(`"none"`), noLine
+	cell.Shape.Fill, cell.Shape.Line = noFill, noLine
 	ink := "dk1"
 	if highlight {
 		var tone fillTone

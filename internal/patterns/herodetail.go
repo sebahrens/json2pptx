@@ -646,7 +646,7 @@ func (hd *heroDetail) buildMinimalDetailCell(ctx ExpandContext, d HeroDetailItem
 			Geometry: "rect",
 			// No fill: an lt1 card is invisible on white paper and a white
 			// box on a tinted slide background (go-slide-creator-19pp9).
-			Fill: json.RawMessage(`"none"`),
+			Fill: noFill,
 			Text: textJSON,
 		},
 		AccentBar: &jsonschema.AccentBarInput{

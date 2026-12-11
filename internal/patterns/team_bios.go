@@ -622,7 +622,7 @@ func buildTeamBiosTextCell(m TeamBiosMember, accent string, nameSize, roleSize, 
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     buildTeamBiosTextContent(m, nameSize, roleSize, bioSize, accent),
 		},
 	}
@@ -632,7 +632,7 @@ func buildTeamBiosEmptyCell() *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 		},
 	}
 }

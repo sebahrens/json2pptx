@@ -906,7 +906,7 @@ func (c *cardGrid) expandSoftCard(ctx ExpandContext, cell CardGridCell, accent s
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "roundRect",
 			Fill:     fillJSON,
-			Line:     json.RawMessage(`"none"`),
+			Line:     noFill,
 			Text:     textContent,
 		},
 	}
@@ -944,7 +944,7 @@ func buildCardGridLineOverride(ovr *CardGridOverrides, accent string) json.RawMe
 	}
 	switch ovr.Border {
 	case "none":
-		return json.RawMessage(`"none"`)
+		return noFill
 	case "subtle":
 		return json.RawMessage(`{"color":"dk1","width":0.5}`)
 	case "accent":

@@ -718,7 +718,7 @@ func (c *contactDirectory) Expand(ctx ExpandContext, values, overrides any, cell
 			MinHeight: lay.headPt[g], MaxHeight: lay.headPt[g],
 			Cells: []*jsonschema.GridCellInput{{
 				ColSpan:   span,
-				Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: headJSON},
+				Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: headJSON},
 				AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: accent, Width: cdRulePt},
 			}},
 		})
@@ -735,7 +735,7 @@ func (c *contactDirectory) Expand(ctx ExpandContext, values, overrides any, cell
 				)
 			}
 			if short := n - len(people); short > 0 {
-				cells = append(cells, &jsonschema.GridCellInput{ColSpan: 2 * short, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`)}})
+				cells = append(cells, &jsonschema.GridCellInput{ColSpan: 2 * short, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}})
 			}
 			h := lay.rowPt[g][r]
 			rows = append(rows, jsonschema.GridRowInput{MinHeight: h, MaxHeight: h, Cells: cells})
@@ -766,7 +766,7 @@ func cdStackedRows(people []ContactDirectoryPerson, n int, lay cdLayout, photoRo
 	}
 	if short := n - len(people); short > 0 {
 		empty := func() *jsonschema.GridCellInput {
-			return &jsonschema.GridCellInput{ColSpan: short, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`)}}
+			return &jsonschema.GridCellInput{ColSpan: short, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}}
 		}
 		photos = append(photos, empty())
 		texts = append(texts, empty())
@@ -802,7 +802,7 @@ func cdTextCellAligned(p ContactDirectoryPerson, lay cdLayout, nameInk, titleInk
 	textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: align, VerticalAlign: vAlign})
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Text:     textJSON,
 	}}
 }

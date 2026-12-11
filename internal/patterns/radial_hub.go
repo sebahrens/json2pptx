@@ -1052,6 +1052,6 @@ func rhLabelText(s RadialHubSpoke, align, anchor string, lay rhLayout, labelInk 
 
 func rhTextCell(text json.RawMessage) *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{
-		Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: json.RawMessage(`"none"`), Text: text},
+		Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noFill, Text: text},
 	}
 }

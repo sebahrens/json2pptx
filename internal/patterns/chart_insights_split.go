@@ -840,7 +840,7 @@ func buildChartWithCaption(ctx ExpandContext, chart *jsonschema.GridCellInput, l
 		Columns: json.RawMessage(`1`),
 		RowGap:  ctx.Gap(2),
 		Rows: []jsonschema.GridRowInput{
-			{Height: capPct, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: textJSON}}}},
+			{Height: capPct, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}}}},
 			{Height: 100 - capPct, Cells: []*jsonschema.GridCellInput{chart}},
 		},
 	}}
@@ -957,7 +957,7 @@ func stackInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 		textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
 		h := math.Max(sizedBlockHeightPt(ctx, sized, colW), writtenFitHeightPt(ctx.themeFonts(), textJSON, colW, 0))
 		rows = append(rows, jsonschema.GridRowInput{MinHeight: h, MaxHeight: h, Cells: []*jsonschema.GridCellInput{{
-			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: textJSON},
+			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON},
 		}}})
 		used += h
 	}
