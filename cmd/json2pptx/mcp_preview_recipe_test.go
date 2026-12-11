@@ -406,6 +406,8 @@ func TestPreviewArgumentContract(t *testing.T) {
 // deck whose first slide is that example.
 func TestPreviewRecipesCoverEveryKind(t *testing.T) {
 	mc := newTestMC(t)
+	// The stencil kind needs the template's stencil pack; none ships.
+	mc.templatesDir = catalogueStencilTemplatesDir(t, "midnight-blue")
 	for _, k := range semantic.AllSlideKinds() {
 		previewSpec, err := kindPreviewSpec(k, "midnight-blue")
 		if err != nil {

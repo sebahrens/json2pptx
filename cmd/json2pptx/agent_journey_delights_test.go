@@ -306,6 +306,8 @@ func delightExactErrors(t *testing.T) {
 // know or lacks, and renders to a file.
 func delightExamplesFirstTry(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
+	// The stencil kind needs the template's stencil pack; none ships.
+	mc.templatesDir = catalogueStencilTemplatesDir(t, delightTemplate)
 	slides := []any{}
 	for _, k := range semantic.AllSlideKinds() {
 		example := semantic.KindExample(k)

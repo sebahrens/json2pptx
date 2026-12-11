@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/stencil"
 	"github.com/sebahrens/json2pptx/internal/stencil/stenciltest"
 	"github.com/sebahrens/json2pptx/internal/template"
@@ -31,6 +32,37 @@ func stencilTemplatesDirForTest(t *testing.T) string {
 	if err := os.WriteFile(stencil.PackPathFor(tpl), pack, 0o600); err != nil {
 		t.Fatal(err)
 	}
+	return dir
+}
+
+// catalogueStencilTemplatesDir returns a templates dir holding the shipped
+// template tpl together with a stencil pack carrying the stencil id the
+// `stencil` kind's catalogue example names. No shipped template has a pack
+// (embedded templates cannot), so tests that render every kind's example need
+// this one to render the stencil kind. It also points the stencil lookup at
+// the dir until the test ends.
+func catalogueStencilTemplatesDir(t *testing.T, tpl string) string {
+	t.Helper()
+	if _, err := os.Stat(stencil.PackPathFor(filepath.Join(testutil.TemplatesDir(), tpl+".pptx"))); err == nil {
+		t.Fatalf("shipped template %s has a stencil pack; the catalogue example would no longer need the test pack", tpl)
+	}
+	dir := t.TempDir()
+	src, err := os.ReadFile(filepath.Join(testutil.TemplatesDir(), tpl+".pptx"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := filepath.Join(dir, tpl+".pptx")
+	if err := os.WriteFile(dst, src, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	example, _ := semantic.KindExample(semantic.KindStencil)["stencil"].(string)
+	proc := stenciltest.ProcessStencil()
+	proc.Notes = "stencil: " + example + "\ndescription: Four-step process strip\nkind: process\ndroppable: steps"
+	if err := os.WriteFile(stencil.PackPathFor(dst), stenciltest.Build([]stenciltest.Slide{proc}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	noteStencilTemplatesDir(dir)
+	t.Cleanup(func() { noteStencilTemplatesDir("") })
 	return dir
 }
 
