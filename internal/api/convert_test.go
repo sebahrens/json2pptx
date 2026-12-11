@@ -18,6 +18,37 @@ import (
 	"github.com/sebahrens/json2pptx/internal/template"
 )
 
+// newTestConvertService builds a ConvertService over a fresh in-memory template
+// cache; p may be nil for tests that never reach the pipeline.
+func newTestConvertService(t *testing.T, templatesDir, outputDir string, p pipeline.Pipeline) *ConvertService {
+	t.Helper()
+	cache := template.NewMemoryCache(24 * 60 * 60)
+	return NewConvertService(templatesDir, outputDir, NewTemplateService(templatesDir, cache, false), p)
+}
+
+// postConvert marshals reqBody, POSTs it to the convert handler and returns the recorder.
+func postConvert(t *testing.T, svc *ConvertService, reqBody any) *httptest.ResponseRecorder {
+	t.Helper()
+	body, err := json.Marshal(reqBody)
+	if err != nil {
+		t.Fatalf("Failed to marshal request: %v", err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
+	w := httptest.NewRecorder()
+	svc.ConvertHandler()(w, req)
+	return w
+}
+
+// decodeJSON decodes the recorded response body into a T, failing the test on error.
+func decodeJSON[T any](t *testing.T, w *httptest.ResponseRecorder) T {
+	t.Helper()
+	var v T
+	if err := json.NewDecoder(w.Body).Decode(&v); err != nil {
+		t.Fatalf("Failed to decode response: %v", err)
+	}
+	return v
+}
+
 // TestConvertSuccess validates AC1: Convert Success.
 func TestConvertSuccess(t *testing.T) {
 	// Setup
@@ -35,10 +66,8 @@ func TestConvertSuccess(t *testing.T) {
 	testTemplate := createTestTemplate(t, templatesDir, "test-template")
 
 	// Create service with real pipeline
-	cache := template.NewMemoryCache(24 * 60 * 60) // 24 hours
-	templateService := NewTemplateService(templatesDir, cache, false)
 	conversionPipeline := pipeline.NewPipeline() // No LLM for tests
-	service := NewConvertService(templatesDir, outputDir, templateService, conversionPipeline)
+	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
 
 	// Valid JSON slide input
 	reqBody := ConvertRequest{
@@ -52,12 +81,7 @@ func TestConvertSuccess(t *testing.T) {
 		},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	// Execute
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	// Verify
 	if w.Code != http.StatusOK {
@@ -65,10 +89,7 @@ func TestConvertSuccess(t *testing.T) {
 		t.Logf("Response body: %s", w.Body.String())
 	}
 
-	var resp ConvertResponseFile
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[ConvertResponseFile](t, w)
 
 	// AC1: Returns 200 with file_url
 	if !resp.Success {
@@ -122,10 +143,8 @@ func TestConvertBase64(t *testing.T) {
 
 	testTemplate := createTestTemplate(t, templatesDir, "test-template")
 
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
 	conversionPipeline := pipeline.NewPipeline()
-	service := NewConvertService(templatesDir, outputDir, templateService, conversionPipeline)
+	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
 
 	reqBody := ConvertRequest{
 		Template: "test-template",
@@ -137,12 +156,7 @@ func TestConvertBase64(t *testing.T) {
 		},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	// Execute
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	// Verify
 	if w.Code != http.StatusOK {
@@ -150,10 +164,7 @@ func TestConvertBase64(t *testing.T) {
 		t.Logf("Response body: %s", w.Body.String())
 	}
 
-	var resp ConvertResponseBase64
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[ConvertResponseBase64](t, w)
 
 	// AC2: Returns base64-encoded PPTX in data field
 	if !resp.Success {
@@ -196,29 +207,20 @@ func TestConvertBase64(t *testing.T) {
 // TestConvertEmptySlides validates AC3: Convert with empty slides returns error.
 func TestConvertEmptySlides(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	reqBody := ConvertRequest{
 		Template: "test-template",
 		Slides:   []APISlide{},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("Expected status 400, got %d", w.Code)
 	}
 
-	var resp apierrors.Response
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[apierrors.Response](t, w)
 
 	if resp.Success {
 		t.Error("Expected success=false")
@@ -242,22 +244,15 @@ func TestConvertInvalidTemplate(t *testing.T) {
 		t.Fatalf("Failed to create output dir: %v", err)
 	}
 
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
 	conversionPipeline := pipeline.NewPipeline()
-	service := NewConvertService(templatesDir, outputDir, templateService, conversionPipeline)
+	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
 
 	reqBody := ConvertRequest{
 		Template: "nonexistent",
 		Slides:   []APISlide{{Type: "content", Title: "Welcome"}},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	// Execute
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	// Verify
 	// AC4: Returns 404 with TEMPLATE_NOT_FOUND
@@ -265,10 +260,7 @@ func TestConvertInvalidTemplate(t *testing.T) {
 		t.Errorf("Expected status 404, got %d", w.Code)
 	}
 
-	var resp apierrors.Response
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[apierrors.Response](t, w)
 
 	if resp.Success {
 		t.Error("Expected success=false")
@@ -290,29 +282,20 @@ func TestConvertInvalidTemplate(t *testing.T) {
 // TestConvertMissingSlides tests validation when slides are missing.
 func TestConvertMissingSlides(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	reqBody := ConvertRequest{
 		Slides:   nil,
 		Template: "test",
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("Expected status 400, got %d", w.Code)
 	}
 
-	var resp apierrors.Response
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[apierrors.Response](t, w)
 
 	if resp.Error.Code != "INVALID_REQUEST" {
 		t.Errorf("Expected error code INVALID_REQUEST, got %s", resp.Error.Code)
@@ -322,29 +305,20 @@ func TestConvertMissingSlides(t *testing.T) {
 // TestConvertMissingTemplate tests validation when template is missing.
 func TestConvertMissingTemplate(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	reqBody := ConvertRequest{
 		Slides:   []APISlide{{Type: "content", Title: "Test"}},
 		Template: "",
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("Expected status 400, got %d", w.Code)
 	}
 
-	var resp apierrors.Response
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[apierrors.Response](t, w)
 
 	if resp.Error.Code != "INVALID_REQUEST" {
 		t.Errorf("Expected error code INVALID_REQUEST, got %s", resp.Error.Code)
@@ -355,9 +329,7 @@ func TestConvertMissingTemplate(t *testing.T) {
 // rejected with HTTP 400 and INVALID_SLIDE_TYPE before generation.
 func TestConvertInvalidSlideType(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	reqBody := ConvertRequest{
 		Template: "test-template",
@@ -367,20 +339,13 @@ func TestConvertInvalidSlideType(t *testing.T) {
 		},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("Expected status 400, got %d", w.Code)
 	}
 
-	var resp apierrors.Response
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[apierrors.Response](t, w)
 
 	if resp.Error.Code != apierrors.CodeInvalidSlideType {
 		t.Errorf("Expected error code %s, got %s", apierrors.CodeInvalidSlideType, resp.Error.Code)
@@ -415,10 +380,8 @@ func TestConvertEmptySlideTypeDefaults(t *testing.T) {
 	testTemplate := createTestTemplate(t, templatesDir, "test-template")
 	defer func() { _ = os.Remove(testTemplate) }()
 
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
 	conversionPipeline := pipeline.NewPipeline()
-	service := NewConvertService(templatesDir, outputDir, templateService, conversionPipeline)
+	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
 
 	reqBody := ConvertRequest{
 		Template: "test-template",
@@ -428,11 +391,7 @@ func TestConvertEmptySlideTypeDefaults(t *testing.T) {
 		Options: &ConvertOptions{OutputFormat: "file"},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	if w.Code != http.StatusOK {
 		t.Errorf("Expected status 200 for empty slide type, got %d: %s", w.Code, w.Body.String())
@@ -442,9 +401,7 @@ func TestConvertEmptySlideTypeDefaults(t *testing.T) {
 // TestConvertInvalidJSON tests handling of malformed request body.
 func TestConvertInvalidJSON(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", strings.NewReader("invalid json"))
 	w := httptest.NewRecorder()
@@ -455,10 +412,7 @@ func TestConvertInvalidJSON(t *testing.T) {
 		t.Errorf("Expected status 400, got %d", w.Code)
 	}
 
-	var resp apierrors.Response
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[apierrors.Response](t, w)
 
 	if resp.Error.Code != apierrors.CodeInvalidJSON {
 		t.Errorf("Expected error code %s, got %s", apierrors.CodeInvalidJSON, resp.Error.Code)
@@ -467,9 +421,7 @@ func TestConvertInvalidJSON(t *testing.T) {
 
 func TestConvertInvalidJSONSyntaxIncludesOffset(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	// Send JSON with a syntax error (invalid token in value position)
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", strings.NewReader(`{"template": x}`))
@@ -481,10 +433,7 @@ func TestConvertInvalidJSONSyntaxIncludesOffset(t *testing.T) {
 		t.Errorf("Expected status 400, got %d", w.Code)
 	}
 
-	var resp apierrors.Response
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[apierrors.Response](t, w)
 
 	if resp.Error.Code != apierrors.CodeInvalidJSON {
 		t.Errorf("Error code = %q, want %q", resp.Error.Code, apierrors.CodeInvalidJSON)
@@ -507,8 +456,7 @@ func TestConvertRejectsTrailingContent(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			tempDir := t.TempDir()
-			cache := template.NewMemoryCache(24 * 60 * 60)
-			service := NewConvertService(tempDir, tempDir, NewTemplateService(tempDir, cache, false), nil)
+			service := newTestConvertService(t, tempDir, tempDir, nil)
 			req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", strings.NewReader(valid+tt.suffix))
 			w := httptest.NewRecorder()
 
@@ -516,10 +464,7 @@ func TestConvertRejectsTrailingContent(t *testing.T) {
 			if w.Code != http.StatusBadRequest {
 				t.Fatalf("Expected status 400, got %d (body: %s)", w.Code, w.Body.String())
 			}
-			var resp apierrors.Response
-			if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-				t.Fatalf("Failed to decode response: %v", err)
-			}
+			resp := decodeJSON[apierrors.Response](t, w)
 			if resp.Error.Code != apierrors.CodeInvalidJSON {
 				t.Errorf("Expected error code %s, got %s", apierrors.CodeInvalidJSON, resp.Error.Code)
 			}
@@ -541,10 +486,8 @@ func TestConvertTrailingWhitespaceAccepted(t *testing.T) {
 	}
 	createTestTemplate(t, templatesDir, "test-template")
 
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
 	conversionPipeline := pipeline.NewPipeline()
-	service := NewConvertService(templatesDir, outputDir, templateService, conversionPipeline)
+	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
 
 	reqBody := ConvertRequest{
 		Template: "test-template",
@@ -574,9 +517,7 @@ func TestConvertInvalidOutputFormat(t *testing.T) {
 		t.Fatalf("Failed to create templates dir: %v", err)
 	}
 
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
-	service := NewConvertService(templatesDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, templatesDir, tempDir, nil)
 
 	reqBody := ConvertRequest{
 		Slides:   []APISlide{{Type: "content", Title: "Slide"}},
@@ -586,20 +527,13 @@ func TestConvertInvalidOutputFormat(t *testing.T) {
 		},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("Expected status 400, got %d", w.Code)
 	}
 
-	var resp apierrors.Response
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[apierrors.Response](t, w)
 
 	if resp.Error.Code != "INVALID_REQUEST" {
 		t.Errorf("Expected error code INVALID_REQUEST, got %s", resp.Error.Code)
@@ -624,10 +558,8 @@ func TestConvertDefaultOptions(t *testing.T) {
 
 	testTemplate := createTestTemplate(t, templatesDir, "test-template")
 
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
 	conversionPipeline := pipeline.NewPipeline()
-	service := NewConvertService(templatesDir, outputDir, templateService, conversionPipeline)
+	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
 
 	// Request without options
 	reqBody := ConvertRequest{
@@ -635,20 +567,13 @@ func TestConvertDefaultOptions(t *testing.T) {
 		Slides:   []APISlide{{Type: "content", Title: "Slide"}},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	if w.Code != http.StatusOK {
 		t.Errorf("Expected status 200, got %d", w.Code)
 	}
 
-	var resp ConvertResponseFile
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[ConvertResponseFile](t, w)
 
 	// Should default to file output
 	if resp.FileURL == "" {
@@ -715,9 +640,7 @@ func TestGenerateUniqueFilenameNoPredictableFallback(t *testing.T) {
 // TestConvertRequestBodyTooLarge tests HIGH-02: Request body size limits.
 func TestConvertRequestBodyTooLarge(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	// Create a request body larger than MaxRequestBodySize (10MB)
 	// We'll create an 11MB body
@@ -727,21 +650,14 @@ func TestConvertRequestBodyTooLarge(t *testing.T) {
 		Template: "test",
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	// Verify
 	if w.Code != http.StatusRequestEntityTooLarge {
 		t.Errorf("Expected status 413, got %d", w.Code)
 	}
 
-	var resp apierrors.Response
-	if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
-		t.Fatalf("Failed to decode response: %v", err)
-	}
+	resp := decodeJSON[apierrors.Response](t, w)
 
 	if resp.Error.Code != "REQUEST_TOO_LARGE" {
 		t.Errorf("Expected error code REQUEST_TOO_LARGE, got %s", resp.Error.Code)
@@ -766,21 +682,15 @@ func TestConvertRequestWithinSizeLimit(t *testing.T) {
 
 	testTemplate := createTestTemplate(t, templatesDir, "test-template")
 
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
 	conversionPipeline := pipeline.NewPipeline()
-	service := NewConvertService(templatesDir, outputDir, templateService, conversionPipeline)
+	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
 
 	reqBody := ConvertRequest{
 		Template: "test-template",
 		Slides:   []APISlide{{Type: "content", Title: "Welcome", Content: APIContent{Body: "Some content"}}},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	// Should succeed - not be rejected due to size
 	if w.Code != http.StatusOK {
@@ -846,9 +756,7 @@ func TestConvertServiceWithMockPipeline(t *testing.T) {
 	}
 
 	// Create service with mock pipeline
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
-	service := NewConvertService(templatesDir, outputDir, templateService, mockPipe)
+	service := newTestConvertService(t, templatesDir, outputDir, mockPipe)
 
 	reqBody := ConvertRequest{
 		Template: "test-template",
@@ -856,11 +764,7 @@ func TestConvertServiceWithMockPipeline(t *testing.T) {
 		Options:  &ConvertOptions{OutputFormat: "file"},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	if w.Code != http.StatusOK {
 		t.Errorf("Expected status 200, got %d", w.Code)
@@ -913,9 +817,7 @@ func TestConvertHandlerTimeoutBehavior(t *testing.T) {
 	}
 
 	// Create service (uses DefaultConvertTimeout internally)
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
-	service := NewConvertService(templatesDir, outputDir, templateService, mockPipe)
+	service := newTestConvertService(t, templatesDir, outputDir, mockPipe)
 
 	reqBody := ConvertRequest{
 		Template: "test-template",
@@ -923,11 +825,7 @@ func TestConvertHandlerTimeoutBehavior(t *testing.T) {
 		Options:  &ConvertOptions{OutputFormat: "file"},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	if w.Code != http.StatusOK {
 		t.Errorf("Expected status 200, got %d", w.Code)
@@ -1028,8 +926,6 @@ func TestSVGScaleValidation(t *testing.T) {
 			defer func() { _ = os.Remove(testTemplate) }()
 
 			// Create service with mock pipeline
-			cache := template.NewMemoryCache(24 * 60 * 60)
-			templateService := NewTemplateService(templatesDir, cache, false)
 			mockPipe := &mockPipeline{
 				convertFunc: func(ctx context.Context, req pipeline.ConvertRequest) (*pipeline.ConvertResult, error) {
 					// Create output file
@@ -1041,7 +937,7 @@ func TestSVGScaleValidation(t *testing.T) {
 					}, nil
 				},
 			}
-			service := NewConvertService(templatesDir, outputDir, templateService, mockPipe)
+			service := newTestConvertService(t, templatesDir, outputDir, mockPipe)
 
 			reqBody := ConvertRequest{
 				Template: "test-template",
@@ -1052,12 +948,7 @@ func TestSVGScaleValidation(t *testing.T) {
 				},
 			}
 
-			body, _ := json.Marshal(reqBody)
-			req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-			w := httptest.NewRecorder()
-
-			// Execute
-			service.ConvertHandler()(w, req)
+			w := postConvert(t, service, reqBody)
 
 			// Verify status
 			if w.Code != tt.wantStatus {
@@ -1067,10 +958,7 @@ func TestSVGScaleValidation(t *testing.T) {
 
 			// Verify error response if expected
 			if tt.wantError {
-				var errResp apierrors.Response
-				if err := json.NewDecoder(w.Body).Decode(&errResp); err != nil {
-					t.Fatalf("Failed to decode error response: %v", err)
-				}
+				errResp := decodeJSON[apierrors.Response](t, w)
 				if errResp.Error.Code != "INVALID_REQUEST" {
 					t.Errorf("Expected error code INVALID_REQUEST, got %s", errResp.Error.Code)
 				}
@@ -1113,9 +1001,7 @@ func TestSVGScalePassedToPipeline(t *testing.T) {
 	}
 
 	// Create service
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
-	service := NewConvertService(templatesDir, outputDir, templateService, mockPipe)
+	service := newTestConvertService(t, templatesDir, outputDir, mockPipe)
 
 	wantScale := 3.5
 	reqBody := ConvertRequest{
@@ -1127,12 +1013,7 @@ func TestSVGScalePassedToPipeline(t *testing.T) {
 		},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	// Execute
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	// Verify success
 	if w.Code != http.StatusOK {
@@ -1179,9 +1060,7 @@ func TestSVGScaleDefaultsToZero(t *testing.T) {
 	}
 
 	// Create service
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
-	service := NewConvertService(templatesDir, outputDir, templateService, mockPipe)
+	service := newTestConvertService(t, templatesDir, outputDir, mockPipe)
 
 	reqBody := ConvertRequest{
 		Template: "test-template",
@@ -1192,12 +1071,7 @@ func TestSVGScaleDefaultsToZero(t *testing.T) {
 		},
 	}
 
-	body, _ := json.Marshal(reqBody)
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", bytes.NewReader(body))
-	w := httptest.NewRecorder()
-
-	// Execute
-	service.ConvertHandler()(w, req)
+	w := postConvert(t, service, reqBody)
 
 	// Verify success
 	if w.Code != http.StatusOK {
@@ -1240,12 +1114,9 @@ func TestFileResponseExpiresAtMatchesRetention(t *testing.T) {
 		},
 	}
 
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(templatesDir, cache, false)
-
 	doRequest := func(t *testing.T, retention time.Duration) time.Time {
 		t.Helper()
-		service := NewConvertService(templatesDir, outputDir, templateService, mockPipe)
+		service := newTestConvertService(t, templatesDir, outputDir, mockPipe)
 		service.SetFileRetention(retention)
 
 		reqBody := ConvertRequest{
@@ -1305,8 +1176,7 @@ func TestFileResponseExpiresAtMatchesRetention(t *testing.T) {
 // request and refuses conversions beyond the concurrency limit.
 func TestConvertLimits(t *testing.T) {
 	tempDir := t.TempDir()
-	templateService := NewTemplateService(tempDir, template.NewMemoryCache(24*60*60), false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 	service.SetLimits(1, 1)
 
 	body, _ := json.Marshal(ConvertRequest{Template: "test-template", Slides: []APISlide{{}, {}}})

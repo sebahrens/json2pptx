@@ -11,7 +11,6 @@ import (
 	apierrors "github.com/sebahrens/json2pptx/internal/api/errors"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // Contract tests lock the HTTP response shapes that agents and integrations
@@ -34,9 +33,7 @@ import (
 // returns the stable error envelope for malformed JSON input.
 func TestHTTPConvertMalformedJSON_ContractShape(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", strings.NewReader(`{bad json`))
 	w := httptest.NewRecorder()
@@ -93,9 +90,7 @@ func TestHTTPConvertMalformedJSON_ContractShape(t *testing.T) {
 // include offset in the details, which agents use for error location.
 func TestHTTPConvertSyntaxError_DetailsShape(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", strings.NewReader(`{"template": x}`))
 	w := httptest.NewRecorder()
@@ -124,9 +119,7 @@ func TestHTTPConvertSyntaxError_DetailsShape(t *testing.T) {
 // silent pass.
 func TestHTTPConvertUnsupportedField_RejectsShapeGrid(t *testing.T) {
 	tempDir := t.TempDir()
-	cache := template.NewMemoryCache(24 * 60 * 60)
-	templateService := NewTemplateService(tempDir, cache, false)
-	service := NewConvertService(tempDir, tempDir, templateService, nil)
+	service := newTestConvertService(t, tempDir, tempDir, nil)
 
 	// JSON with shape_grid — not in APISlide struct, should be rejected.
 	body := `{
@@ -181,8 +174,7 @@ func TestHTTPConvertUnsupportedField_RejectsOtherSurfaces(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tempDir := t.TempDir()
-			cache := template.NewMemoryCache(24 * 60 * 60)
-			service := NewConvertService(tempDir, tempDir, NewTemplateService(tempDir, cache, false), nil)
+			service := newTestConvertService(t, tempDir, tempDir, nil)
 			req := httptest.NewRequest(http.MethodPost, "/api/v1/convert", strings.NewReader(tt.body))
 			w := httptest.NewRecorder()
 
