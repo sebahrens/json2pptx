@@ -44,12 +44,6 @@ type Matrix2x2Config struct {
 	// ShowGridLines enables grid lines at the axis midpoints.
 	ShowGridLines bool
 
-	// GridLineColor is the color of the grid lines.
-	GridLineColor Color
-
-	// GridLineWidth is the width of the grid lines.
-	GridLineWidth float64
-
 	// GridLineDash enables dashed grid lines.
 	GridLineDash bool
 
@@ -76,6 +70,9 @@ type Matrix2x2Config struct {
 	AxisBars bool
 }
 
+// matrixGridLineWidth is the width of the grid lines.
+const matrixGridLineWidth = 1.5
+
 // DefaultMatrix2x2Config returns default matrix 2x2 configuration.
 func DefaultMatrix2x2Config(width, height float64) Matrix2x2Config {
 	config := Matrix2x2Config{
@@ -94,8 +91,6 @@ func DefaultMatrix2x2Config(width, height float64) Matrix2x2Config {
 		YAxisMin:        0,
 		YAxisMax:        100,
 		ShowGridLines:   true,
-		GridLineColor:   MustParseColor(DefaultThemeTextMutedHex),
-		GridLineWidth:   1.5,
 		GridLineDash:    false,
 		PointSize:       12,
 		PointShape:      MarkerCircle,
@@ -477,8 +472,8 @@ func (mc *Matrix2x2Chart) drawGridLines(plotArea Rect) {
 	midY := plotArea.Y + plotArea.H/2
 
 	b.Push()
-	b.SetStrokeColor(mc.config.GridLineColor)
-	b.SetStrokeWidth(mc.config.GridLineWidth)
+	b.SetStrokeColor(MustParseColor(DefaultThemeTextMutedHex))
+	b.SetStrokeWidth(matrixGridLineWidth)
 
 	if mc.config.GridLineDash {
 		b.SetDashes(6, 3)

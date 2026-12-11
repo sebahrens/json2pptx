@@ -18,10 +18,6 @@ type FunnelChartConfig struct {
 	// 0 = triangle (point at bottom), 1 = rectangle (no tapering).
 	NeckWidth float64
 
-	// NeckHeight is the relative height of the neck section (0-1).
-	// Only applicable when NeckWidth > 0.
-	NeckHeight float64
-
 	// Gap is the spacing between segments in points.
 	Gap float64
 
@@ -90,7 +86,6 @@ func DefaultFunnelChartConfig(width, height float64) FunnelChartConfig {
 	return FunnelChartConfig{
 		ChartConfig:    cfg,
 		NeckWidth:      0,
-		NeckHeight:     0,
 		Gap:            2,
 		CornerRadius:   0,
 		LabelPosition:  FunnelLabelInside,

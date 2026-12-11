@@ -487,13 +487,14 @@ type LegendConfig struct {
 
 	// BackgroundColor is the legend background color.
 	BackgroundColor *Color
-
-	// TextWidthFactor is a multiplier applied to measured text widths to account
-	// for rendering engines (e.g. LibreOffice) that display text wider than the
-	// canvas library's font metrics predict. Default 1.0 (no adjustment).
-	// PresentationLegendConfig sets this to 1.15 for robustness.
-	TextWidthFactor float64
 }
+
+// legendTextWidthFactor multiplies measured text widths. The Go canvas
+// library's MeasureText underestimates text widths by ~2.5x relative to SVG
+// renderers (rsvg-convert, LibreOffice) due to internal font-size scaling in
+// the canvas library; this factor compensates so legend items are spaced
+// correctly in rendered output.
+const legendTextWidthFactor = 3.0
 
 // DefaultLegendConfig returns default legend configuration.
 func DefaultLegendConfig() LegendConfig {
@@ -512,11 +513,6 @@ func DefaultLegendConfig() LegendConfig {
 		MaxHeight:       0,
 		ShowBorder:      false,
 		BorderColor:     MustParseColor(DefaultThemeBorderHex),
-		// The Go canvas library's MeasureText underestimates text widths by
-		// ~2.5x relative to SVG renderers (rsvg-convert, LibreOffice) due to
-		// internal font-size scaling in the canvas library. This factor
-		// compensates so legend items are spaced correctly in rendered output.
-		TextWidthFactor: 3.0,
 	}
 }
 
@@ -642,10 +638,7 @@ func (l *Legend) Draw(bounds Rect) *Legend {
 	// Calculate item dimensions with optional text width safety factor.
 	// The factor accounts for rendering engines (LibreOffice) that display
 	// SVG text wider than the canvas library's font metrics predict.
-	twf := l.config.TextWidthFactor
-	if twf <= 0 {
-		twf = 1.0
-	}
+	twf := legendTextWidthFactor
 	itemWidths := make([]float64, len(l.items))
 	for i, item := range l.items {
 		textWidth, _ := b.MeasureText(item.Label)
@@ -1008,10 +1001,7 @@ func (l *Legend) Height(maxWidth float64) float64 {
 
 	b.SetFontSize(fontSize)
 
-	twf := l.config.TextWidthFactor
-	if twf <= 0 {
-		twf = 1.0
-	}
+	twf := legendTextWidthFactor
 
 	rowHeight := math.Max(l.config.MarkerSize, fontSize)
 
@@ -1093,10 +1083,7 @@ func (l *Legend) Width() float64 {
 
 	b.SetFontSize(fontSize)
 
-	twf := l.config.TextWidthFactor
-	if twf <= 0 {
-		twf = 1.0
-	}
+	twf := legendTextWidthFactor
 
 	switch l.config.Layout {
 	case LegendLayoutVertical:

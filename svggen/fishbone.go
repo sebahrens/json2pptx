@@ -14,35 +14,31 @@ import (
 type FishboneConfig struct {
 	ChartConfig
 
-	// BranchAngle is the lean of a category bone from the vertical, in
-	// degrees. A bone never leans further than its column allows.
-	BranchAngle float64
-
-	// SpineWidth is the stroke width of the main spine.
-	SpineWidth float64
-
 	// BranchWidth is the stroke width of branches.
 	BranchWidth float64
 
 	// CornerRadius is kept for callers that set it; category heads and the
 	// effect are square-cornered shapes and ignore it.
 	CornerRadius float64
-
-	// MaxVisibleCategories is the maximum number of categories rendered
-	// before collapsing the rest into an overflow indicator. Zero means
-	// no limit; the default is 10.
-	MaxVisibleCategories int
 }
+
+const (
+	// fishboneBranchAngle is the lean of a category bone from the vertical,
+	// in degrees. A bone never leans further than its column allows.
+	fishboneBranchAngle = 30
+	// fishboneSpineWidth is the stroke width of the main spine.
+	fishboneSpineWidth = 4
+	// fishboneMaxVisibleCategories is the number of categories rendered
+	// before the rest collapse into an overflow indicator.
+	fishboneMaxVisibleCategories = 10
+)
 
 // DefaultFishboneConfig returns default fishbone configuration.
 func DefaultFishboneConfig(width, height float64) FishboneConfig {
 	return FishboneConfig{
-		ChartConfig:          DefaultChartConfig(width, height),
-		BranchAngle:          30,
-		SpineWidth:           4,
-		BranchWidth:          2,
-		CornerRadius:         0,
-		MaxVisibleCategories: 10,
+		ChartConfig:  DefaultChartConfig(width, height),
+		BranchWidth:  2,
+		CornerRadius: 0,
 	}
 }
 
@@ -180,7 +176,7 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 	// The effect: a solid accent pentagon whose point closes the fish.
 	effect := fc.layoutEffect(data.Effect, plot, spineY, fit)
 
-	spineWidth := math.Max(fc.config.SpineWidth, font*0.22)
+	spineWidth := math.Max(fishboneSpineWidth, font*0.22)
 	neutral := NeutralInk(style.Palette, tonalRuleShare)
 	b.Push()
 	b.SetStrokeColor(NeutralInk(style.Palette, tonalSpineShare))
@@ -191,9 +187,9 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 
 	visible := data.Categories
 	overflow := 0
-	if limit := fc.config.MaxVisibleCategories; limit > 0 && len(visible) > limit {
-		overflow = len(visible) - limit
-		visible = visible[:limit]
+	if len(visible) > fishboneMaxVisibleCategories {
+		overflow = len(visible) - fishboneMaxVisibleCategories
+		visible = visible[:fishboneMaxVisibleCategories]
 	}
 
 	bones := fc.layoutBones(visible, plot, spineY, effect.rect.X, fit)
@@ -338,7 +334,7 @@ func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY,
 	// The last bone meets the spine a little before the effect.
 	usable := effectX - fit.font - plot.X
 	slotW := usable / float64(cols)
-	angle := fc.config.BranchAngle * math.Pi / 180
+	angle := fishboneBranchAngle * math.Pi / 180
 	padX := fit.font * fishboneTabPadX
 
 	bones := make([]fishboneBone, n)

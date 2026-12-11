@@ -147,9 +147,6 @@ type TimelineConfig struct {
 	// ActivityFillColor is the default fill color for activities.
 	ActivityFillColor Color
 
-	// ActivityStrokeColor is the default stroke color for activities.
-	ActivityStrokeColor Color
-
 	// MilestoneFillColor is the default fill color for milestones.
 	MilestoneFillColor Color
 
@@ -190,24 +187,23 @@ type TimelineConfig struct {
 // DefaultTimelineConfig returns default configuration for timeline diagrams.
 func DefaultTimelineConfig(width, height float64) TimelineConfig {
 	return TimelineConfig{
-		ChartConfig:         DefaultChartConfig(width, height),
-		RowHeight:           40,
-		RowSpacing:          8,
-		BarHeight:           24,
-		BarCornerRadius:     4,
-		MilestoneSize:       16,
-		ActivityFillColor:   MustParseColor(DefaultThemeAccent1Hex),
-		ActivityStrokeColor: MustParseColor(DefaultThemeAccent1Hex).Darken(0.2),
-		MilestoneFillColor:  MustParseColor(DefaultThemeAccent3Hex),
-		PhaseFillColor:      MustParseColor(DefaultThemeAccent1Hex).WithAlpha(0.15),
-		TodayLineColor:      MustParseColor(DefaultThemeAccent3Hex),
-		ShowLabels:          true,
-		LabelPosition:       "inside",
-		ShowProgress:        false,
-		ProgressColor:       MustParseColor(DefaultThemeAccent5Hex),
-		TimeAxisHeight:      30,
-		ShowTimeGrid:        true,
-		TimeGridColor:       MustParseColor(DefaultThemeTimeGridHex),
+		ChartConfig:        DefaultChartConfig(width, height),
+		RowHeight:          40,
+		RowSpacing:         8,
+		BarHeight:          24,
+		BarCornerRadius:    4,
+		MilestoneSize:      16,
+		ActivityFillColor:  MustParseColor(DefaultThemeAccent1Hex),
+		MilestoneFillColor: MustParseColor(DefaultThemeAccent3Hex),
+		PhaseFillColor:     MustParseColor(DefaultThemeAccent1Hex).WithAlpha(0.15),
+		TodayLineColor:     MustParseColor(DefaultThemeAccent3Hex),
+		ShowLabels:         true,
+		LabelPosition:      "inside",
+		ShowProgress:       false,
+		ProgressColor:      MustParseColor(DefaultThemeAccent5Hex),
+		TimeAxisHeight:     30,
+		ShowTimeGrid:       true,
+		TimeGridColor:      MustParseColor(DefaultThemeTimeGridHex),
 	}
 }
 
@@ -307,7 +303,6 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 	// item's own color still wins.
 	tc.config.PhaseFillColor = style.Palette.Accent1.WithAlpha(0.15)
 	tc.config.ActivityFillColor = style.Palette.Accent1
-	tc.config.ActivityStrokeColor = style.Palette.Accent1.Darken(0.2)
 	tc.config.MilestoneFillColor = style.Palette.Accent1.Darken(0.35)
 
 	// Calculate plot area

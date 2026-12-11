@@ -93,7 +93,6 @@ type Palette struct {
 	// Primary colors for main content.
 	Primary   Color
 	Secondary Color
-	Tertiary  Color
 
 	// Accent colors for highlights and emphasis.
 	Accent1 Color
@@ -278,7 +277,6 @@ func DefaultPalette() *Palette {
 		Name:      "corporate",
 		Primary:   MustParseColor(DefaultThemeAccent1Hex),
 		Secondary: MustParseColor(DefaultThemeAccent5Hex),
-		Tertiary:  MustParseColor(DefaultThemeAccent3Hex),
 
 		Accent1: MustParseColor(DefaultThemeAccent1Hex), // Blue
 		Accent2: MustParseColor(DefaultThemeAccent2Hex), // Orange
@@ -307,7 +305,6 @@ func VibrantPalette() *Palette {
 		Name:      "vibrant",
 		Primary:   MustParseColor("#FF6B6B"),
 		Secondary: MustParseColor("#4ECDC4"),
-		Tertiary:  MustParseColor("#45B7D1"),
 
 		Accent1: MustParseColor("#FF6B6B"), // Coral
 		Accent2: MustParseColor("#4ECDC4"), // Turquoise
@@ -336,7 +333,6 @@ func MutedPalette() *Palette {
 		Name:      "muted",
 		Primary:   MustParseColor("#8B9DC3"),
 		Secondary: MustParseColor("#9DC3C2"),
-		Tertiary:  MustParseColor("#C3B299"),
 
 		Accent1: MustParseColor("#8B9DC3"), // Soft Blue
 		Accent2: MustParseColor("#9DC3C2"), // Soft Teal
@@ -365,7 +361,6 @@ func MonochromePalette() *Palette {
 		Name:      "monochrome",
 		Primary:   MustParseColor("#333333"),
 		Secondary: MustParseColor("#666666"),
-		Tertiary:  MustParseColor("#999999"),
 
 		Accent1: MustParseColor("#1A1A1A"),
 		Accent2: MustParseColor("#333333"),
@@ -395,7 +390,6 @@ func ColorblindSafePalette() *Palette {
 		Name:      "colorblind-safe",
 		Primary:   MustParseColor("#0072B2"), // Blue
 		Secondary: MustParseColor("#009E73"), // Bluish green
-		Tertiary:  MustParseColor("#D55E00"), // Vermillion
 
 		Accent1: MustParseColor("#0072B2"), // Blue
 		Accent2: MustParseColor("#E69F00"), // Orange
@@ -457,7 +451,6 @@ type Typography struct {
 	SizeCaption  float64 // Captions and footnotes
 
 	// Weight definitions.
-	WeightLight  int
 	WeightNormal int
 	WeightMedium int
 	WeightBold   int
@@ -587,7 +580,6 @@ func DefaultTypography() *Typography {
 		SizeSmall:    ChartLabelPt,
 		SizeCaption:  ChartCaptionPt,
 
-		WeightLight:  300,
 		WeightNormal: 400,
 		WeightMedium: 500,
 		WeightBold:   700,
@@ -610,7 +602,6 @@ func CompactTypography() *Typography {
 		SizeSmall:    compactChartSizes.SizeSmall,
 		SizeCaption:  compactChartSizes.SizeCaption,
 
-		WeightLight:  300,
 		WeightNormal: 400,
 		WeightMedium: 500,
 		WeightBold:   700,
@@ -718,20 +709,16 @@ type Spacing struct {
 	Unit float64
 
 	// Scale values (multiples of Unit).
-	XXS float64 // Extra extra small (0.25x)
-	XS  float64 // Extra small (0.5x)
-	SM  float64 // Small (0.75x)
-	MD  float64 // Medium (1x)
-	LG  float64 // Large (1.5x)
-	XL  float64 // Extra large (2x)
-	XXL float64 // Extra extra large (3x)
+	XS float64 // Extra small (0.5x)
+	SM float64 // Small (0.75x)
+	MD float64 // Medium (1x)
+	LG float64 // Large (1.5x)
+	XL float64 // Extra large (2x)
 
 	// Specific use-case spacing.
-	Padding     float64 // Default padding
-	Margin      float64 // Default margin
-	Gap         float64 // Default gap between items
-	SectionGap  float64 // Gap between sections
-	ChartMargin float64 // Margin around chart content
+	Padding float64 // Default padding
+	Margin  float64 // Default margin
+	Gap     float64 // Default gap between items
 }
 
 // Value returns a spacing value in points.
@@ -754,19 +741,15 @@ func DefaultSpacing() *Spacing {
 	return &Spacing{
 		Unit: unit,
 
-		XXS: unit * 0.25, // 2pt
-		XS:  unit * 0.5,  // 4pt
-		SM:  unit * 0.75, // 6pt
-		MD:  unit,        // 8pt
-		LG:  unit * 1.5,  // 12pt
-		XL:  unit * 2,    // 16pt
-		XXL: unit * 3,    // 24pt
+		XS: unit * 0.5,  // 4pt
+		SM: unit * 0.75, // 6pt
+		MD: unit,        // 8pt
+		LG: unit * 1.5,  // 12pt
+		XL: unit * 2,    // 16pt
 
-		Padding:     unit * 1.5, // 12pt
-		Margin:      unit * 2,   // 16pt
-		Gap:         unit,       // 8pt
-		SectionGap:  unit * 2.5, // 20pt
-		ChartMargin: unit * 5,   // 40pt
+		Padding: unit * 1.5, // 12pt
+		Margin:  unit * 2,   // 16pt
+		Gap:     unit,       // 8pt
 	}
 }
 
@@ -782,22 +765,12 @@ type Strokes struct {
 	WidthNormal   float64 // Normal weight
 	WidthMedium   float64 // Medium weight
 	WidthThick    float64 // Thick lines
-	WidthHeavy    float64 // Very thick lines
 
 	// Dash patterns [dash, gap, dash, gap, ...].
 	PatternSolid  []float64
 	PatternDashed []float64
 	PatternDotted []float64
 	PatternMixed  []float64
-
-	// Line caps: "butt", "round", "square".
-	DefaultCap string
-
-	// Line joins: "miter", "round", "bevel".
-	DefaultJoin string
-
-	// Miter limit for sharp corners.
-	MiterLimit float64
 }
 
 // Clone creates a copy of the stroke settings.
@@ -822,16 +795,11 @@ func DefaultStrokes() *Strokes {
 		WidthNormal:   2.5,
 		WidthMedium:   3.0,
 		WidthThick:    4.0,
-		WidthHeavy:    5.0,
 
 		PatternSolid:  []float64{},
 		PatternDashed: []float64{6, 3},
 		PatternDotted: []float64{2, 2},
 		PatternMixed:  []float64{8, 3, 2, 3},
-
-		DefaultCap:  "round",
-		DefaultJoin: "round",
-		MiterLimit:  4.0,
 	}
 }
 
@@ -1022,7 +990,6 @@ func applyDataPalette(p *Palette, colors []Color) {
 	}
 	if len(colors) >= 3 {
 		p.Accent3 = colors[2]
-		p.Tertiary = colors[2]
 	}
 	if len(colors) >= 4 {
 		p.Accent4 = colors[3]
@@ -1054,7 +1021,6 @@ func CustomPalette(colors []Color) *Palette {
 			p.Secondary = c
 		case 2:
 			p.Accent3 = c
-			p.Tertiary = c
 		case 3:
 			p.Accent4 = c
 		case 4:
@@ -1240,7 +1206,6 @@ func newPaletteFromThemeColors(themeColors []ThemeColorInput, enforce bool) *Pal
 			accentColors = append(accentColors, color)
 		case "accent3":
 			p.Accent3 = color
-			p.Tertiary = color
 			accentColors = append(accentColors, color)
 		case "accent4":
 			p.Accent4 = color
@@ -1386,7 +1351,7 @@ func colorDistanceRGB(a, b Color) float64 {
 // second is shifted in hue to create separation.
 //
 // This function mutates the palette in place and also updates Primary,
-// Secondary, Tertiary to stay in sync with Accent1-3.
+// Secondary to stay in sync with Accent1-2.
 //
 // MUTATION POLICY AND NATIVE-PALETTE DRIFT:
 //
@@ -1434,10 +1399,9 @@ func EnforceAccentContrast(p *Palette) {
 		}
 	}
 
-	// Keep Primary/Secondary/Tertiary in sync.
+	// Keep Primary/Secondary in sync.
 	p.Primary = p.Accent1
 	p.Secondary = p.Accent2
-	p.Tertiary = p.Accent3
 }
 
 // nudgeDistinguishability shifts color b away from color a in hue space

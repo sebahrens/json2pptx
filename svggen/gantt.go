@@ -44,9 +44,6 @@ type GanttConfig struct {
 	// DependencyColor is the color for dependency arrows.
 	DependencyColor Color
 
-	// DependencyStrokeWidth is the line width for dependency arrows.
-	DependencyStrokeWidth float64
-
 	// TimeAxisHeight is the height of the time axis area.
 	TimeAxisHeight float64
 
@@ -63,6 +60,9 @@ type GanttConfig struct {
 	ProgressColor Color
 }
 
+// ganttDependencyStrokeWidth is the line width for dependency arrows.
+const ganttDependencyStrokeWidth = 2.5
+
 // DefaultGanttConfig returns default configuration for Gantt chart diagrams.
 func DefaultGanttConfig(width, height float64) GanttConfig {
 	return GanttConfig{
@@ -77,16 +77,15 @@ func DefaultGanttConfig(width, height float64) GanttConfig {
 		// The label column's floor; autoSizeLabelWidth widens it to the
 		// longest row label. A quarter of the canvas left a slide-wide chart
 		// with an empty left third (go-slide-creator-n978t).
-		LabelWidth:            140,
-		ShowGrid:              true,
-		GridColor:             MustParseColor(DefaultThemeTimeGridHex),
-		DependencyColor:       MustParseColor(DefaultThemeDependencyHex),
-		DependencyStrokeWidth: 2.5,
-		TimeAxisHeight:        28,
-		SwimlaneHeaderWidth:   0,
-		SwimlaneColor:         MustParseColor(DefaultThemeSwimlaneBgHex),
-		ShowProgress:          false,
-		ProgressColor:         MustParseColor(DefaultThemeAccent5Hex),
+		LabelWidth:          140,
+		ShowGrid:            true,
+		GridColor:           MustParseColor(DefaultThemeTimeGridHex),
+		DependencyColor:     MustParseColor(DefaultThemeDependencyHex),
+		TimeAxisHeight:      28,
+		SwimlaneHeaderWidth: 0,
+		SwimlaneColor:       MustParseColor(DefaultThemeSwimlaneBgHex),
+		ShowProgress:        false,
+		ProgressColor:       MustParseColor(DefaultThemeAccent5Hex),
 	}
 }
 
@@ -817,7 +816,7 @@ func (gc *GanttChart) drawDependencies(tasks []GanttTask, rows []ganttRow, taskR
 
 	b.Push()
 	b.SetStrokeColor(gc.config.DependencyColor)
-	b.SetStrokeWidth(gc.config.DependencyStrokeWidth)
+	b.SetStrokeWidth(ganttDependencyStrokeWidth)
 	b.SetFillColor(gc.config.DependencyColor)
 
 	for _, task := range tasks {

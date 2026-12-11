@@ -1016,9 +1016,6 @@ type ArcSeriesConfig struct {
 	// Colors is the color palette for slices.
 	Colors []Color
 
-	// SortSlices sorts slices by value (descending).
-	SortSlices bool
-
 	// NameInLabel writes "Name NN%" outside labels so the chart needs no
 	// legend (direct labelling, go-slide-creator-ihlsr). Off, an outside label
 	// carries the value only and a legend names the slices.
@@ -1062,7 +1059,6 @@ func DefaultArcSeriesConfig(centerX, centerY, radius float64) ArcSeriesConfig {
 		ExplodeOffset:  10,
 		ExplodedSlices: nil,
 		Colors:         nil, // Use palette
-		SortSlices:     false,
 	}
 }
 

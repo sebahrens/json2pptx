@@ -219,9 +219,6 @@ type ChartConfig struct {
 
 	// Colors is the color palette for series.
 	Colors []Color
-
-	// Animate enables animation hints (for interactive output).
-	Animate bool
 }
 
 // DefaultChartConfig returns a default chart configuration.

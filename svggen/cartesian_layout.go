@@ -120,7 +120,7 @@ func ComputeCartesianLayout(config ChartConfig, style *StyleGuide, title, subtit
 // presentation legend config and series names, then adjusts the plotArea and
 // legendHeight if the real height exceeds the initial estimate. This prevents
 // multi-row legends (caused by large PresentationLegendConfig fonts and
-// TextWidthFactor) from being clipped by the SVG viewBox.
+// legendTextWidthFactor) from being clipped by the SVG viewBox.
 //
 // Single-series charts are skipped unless force is true (callers that opted
 // into a single-series legend via ChartConfig.ForceLegendSingleSeries).
