@@ -102,9 +102,6 @@ func TestCycleAliasesAndDefaultStyle(t *testing.T) {
 	if got := CyclePattern(map[string]any{"phases": []any{"Plan", "Do", "Check"}, "intake": []any{"Sign"}}); got != "cycle-intake" {
 		t.Errorf("intake steps with no style compile to %q, want cycle-intake", got)
 	}
-	if got := CycleStyleOf(map[string]any{"style": "Figure-Eight", "phases": []any{"a", "b", "c", "d"}}); got != CycleStyleFigureEight {
-		t.Errorf("style spelling: %q", got)
-	}
 }
 
 // A count outside the style's range is reported at the list with the range

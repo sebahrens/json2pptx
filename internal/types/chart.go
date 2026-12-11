@@ -371,54 +371,6 @@ const DefaultMinScale = 2.0
 // TargetDPI is the target DPI for high-quality rendering.
 const TargetDPI = 150.0
 
-// CalculateDynamicScale computes the optimal resolution scale factor based on
-// placeholder dimensions to ensure high-quality rendering at any size.
-//
-// The scale is calculated to ensure the final rendered image has at least
-// TargetDPI (150 DPI) when displayed at the placeholder's physical size.
-// The formula is:
-//
-//	requiredPixels = placeholderWidthInches × TargetDPI
-//	scale = requiredPixels / outputWidth
-//
-// The returned scale is always at least DefaultMinScale (2.0) to ensure
-// basic quality for smaller placeholders.
-//
-// Parameters:
-//   - placeholderWidthEMU: The placeholder width in EMUs (914400 per inch)
-//   - outputWidth: The base output width in pixels before scaling
-//
-// Example:
-//
-//	// For a 5-inch wide placeholder with 800px base output:
-//	// requiredPixels = 5.0 × 150 = 750px
-//	// scale = 750 / 800 = 0.9375 → clamped to 2.0 (minimum)
-//
-//	// For a 12-inch wide placeholder with 800px base output:
-//	// requiredPixels = 12.0 × 150 = 1800px
-//	// scale = 1800 / 800 = 2.25
-func CalculateDynamicScale(placeholderWidthEMU EMU, outputWidth int) float64 {
-	if outputWidth <= 0 || placeholderWidthEMU <= 0 {
-		return DefaultMinScale
-	}
-
-	// Convert placeholder width from EMU to inches
-	placeholderWidthInches := placeholderWidthEMU.Inches()
-
-	// Calculate required pixels for target DPI
-	requiredPixels := placeholderWidthInches * TargetDPI
-
-	// Calculate scale factor
-	scale := requiredPixels / float64(outputWidth)
-
-	// Ensure minimum scale for quality
-	if scale < DefaultMinScale {
-		scale = DefaultMinScale
-	}
-
-	return scale
-}
-
 // chartTypeToSvggenType maps ChartType to svggen diagram type strings.
 var chartTypeToSvggenType = map[ChartType]string{
 	ChartBar:            "bar_chart",

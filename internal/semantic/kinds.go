@@ -308,13 +308,6 @@ var kindSpelling = map[SlideKind]SlideKind{
 	"big_number":  KindStat,
 }
 
-// SpellingFor returns the registered kind a near-miss spelling means, and
-// whether there is one.
-func SpellingFor(k SlideKind) (SlideKind, bool) {
-	canonical, ok := kindSpelling[k]
-	return canonical, ok
-}
-
 // LookupKind returns the KindInfo for a slide kind and whether it is registered.
 func LookupKind(k SlideKind) (KindInfo, bool) {
 	info, ok := slideKindRegistry[k]

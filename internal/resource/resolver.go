@@ -123,11 +123,6 @@ func (r *Resolver) Dir() string {
 	return r.cache.dir
 }
 
-// IsURL returns true if s looks like an http/https URL.
-func IsURL(s string) bool {
-	return strings.HasPrefix(s, "http://") || strings.HasPrefix(s, "https://")
-}
-
 // ResolveImage downloads the URL, validates it contains image data, and returns
 // the local cached path.
 func (r *Resolver) ResolveImage(rawURL string) (string, error) {

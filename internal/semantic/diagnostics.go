@@ -9,11 +9,6 @@
 // unknown slide kind") rather than an opaque decode error.
 package semantic
 
-import (
-	"fmt"
-	"strings"
-)
-
 // Severity classifies a diagnostic.
 type Severity string
 
@@ -67,14 +62,6 @@ type Diagnostic struct {
 	Severity Severity `json:"severity"`
 }
 
-// Error implements the error interface.
-func (d Diagnostic) Error() string {
-	if d.Path == "" {
-		return fmt.Sprintf("%s: %s", d.Code, d.Message)
-	}
-	return fmt.Sprintf("%s: %s: %s", d.Path, d.Code, d.Message)
-}
-
 // Diagnostics is an ordered collection of diagnostics.
 type Diagnostics []Diagnostic
 
@@ -91,29 +78,4 @@ func (ds Diagnostics) HasErrors() bool {
 		}
 	}
 	return false
-}
-
-// Errors returns only the error-severity diagnostics.
-func (ds Diagnostics) Errors() Diagnostics {
-	var out Diagnostics
-	for _, d := range ds {
-		if d.Severity == SeverityError {
-			out = append(out, d)
-		}
-	}
-	return out
-}
-
-// AsError returns a single error joining all error-severity diagnostics, or nil
-// when there are none. Warnings and info diagnostics are not included.
-func (ds Diagnostics) AsError() error {
-	errs := ds.Errors()
-	if len(errs) == 0 {
-		return nil
-	}
-	msgs := make([]string, 0, len(errs))
-	for _, d := range errs {
-		msgs = append(msgs, d.Error())
-	}
-	return fmt.Errorf("%s", strings.Join(msgs, "; "))
 }

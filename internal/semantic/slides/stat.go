@@ -193,12 +193,3 @@ func StatPattern(body map[string]any) string {
 	}
 	return ""
 }
-
-// UsableStatValue reports whether the payload carries a number to show, so
-// validation fails fast on a stat slide with nothing on it.
-func UsableStatValue(body map[string]any) int {
-	if statValues(body).Value == "" {
-		return 0
-	}
-	return 1
-}

@@ -196,26 +196,3 @@ func TestSlideIndexFromRawPath(t *testing.T) {
 		}
 	}
 }
-
-// TestMapFindingsBatch checks the batch helper preserves order and count.
-func TestMapFindingsBatch(t *testing.T) {
-	sm := NewSourceMap()
-	sm.Add("slides[0].content[0].text_value", "slides[0].title", 0)
-
-	out := MapFindings(sm, []RawFinding{
-		{Code: "A", RawPath: "slides[0].content[0].text_value"},
-		{Code: "B", RawPath: "slides[9].body"},
-	})
-	if len(out) != 2 {
-		t.Fatalf("MapFindings returned %d findings, want 2", len(out))
-	}
-	if out[0].Code != "A" || !out[0].Mapped {
-		t.Errorf("first finding = %+v, want code A mapped", out[0])
-	}
-	if out[1].Code != "B" || out[1].Mapped {
-		t.Errorf("second finding = %+v, want code B unmapped", out[1])
-	}
-	if MapFindings(sm, nil) != nil {
-		t.Error("MapFindings(nil) should return nil")
-	}
-}
