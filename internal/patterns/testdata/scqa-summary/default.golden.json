@@ -18,18 +18,18 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_right": 8.173228346456693,
               "paragraphs": [
                 {
-                  "align": "ctr",
+                  "content": "Situation",
+                  "size": 20,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Situation",
-                  "size": 20
+                  "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_right": 8.173228346456693
             },
             "adjustments": {
               "adj": 15266
@@ -69,18 +69,18 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_right": 8.173228346456693,
               "paragraphs": [
                 {
-                  "align": "ctr",
+                  "content": "Complication",
+                  "size": 20,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Complication",
-                  "size": 20
+                  "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_right": 8.173228346456693
             },
             "adjustments": {
               "adj": 15266
@@ -120,18 +120,18 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_right": 8.173228346456693,
               "paragraphs": [
                 {
-                  "align": "ctr",
+                  "content": "Questions",
+                  "size": 20,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Questions",
-                  "size": 20
+                  "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_right": 8.173228346456693
             },
             "adjustments": {
               "adj": 15266
@@ -175,18 +175,18 @@
             "fill": "accent1",
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_right": 8.173228346456693,
               "paragraphs": [
                 {
-                  "align": "ctr",
+                  "content": "Answer",
+                  "size": 20,
                   "bold": true,
                   "color": "lt1",
-                  "content": "Answer",
-                  "size": 20
+                  "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_right": 8.173228346456693
             },
             "adjustments": {
               "adj": 15266

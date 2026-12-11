@@ -4,13 +4,6 @@ import (
 	"testing"
 )
 
-func TestKPIInline_Registered(t *testing.T) {
-	_, ok := Default().Get("kpi-inline")
-	if !ok {
-		t.Fatal("kpi-inline pattern not registered")
-	}
-}
-
 func TestKPIInline_ExpandBasic(t *testing.T) {
 	p, _ := Default().Get("kpi-inline")
 

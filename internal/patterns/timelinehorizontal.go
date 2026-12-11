@@ -753,10 +753,7 @@ func (th *timelineHorizontal) expandChevron(ctx ExpandContext, stops *TimelineHo
 		if dateText == "" {
 			dateText = " "
 		}
-		textContent := json.RawMessage(fmt.Sprintf(
-			`{"paragraphs":[{"content":%q,"size":%g,"align":"ctr"}],"align":"ctr","vertical_align":"top"}`,
-			dateText, dateSize,
-		))
+		textContent := textOf("ctr", "top", textPara{Content: dateText, Size: dateSize, Align: "ctr"})
 
 		shape := &jsonschema.ShapeSpecInput{
 			Geometry: "rect",

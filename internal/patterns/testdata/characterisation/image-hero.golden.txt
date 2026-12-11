@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 3045ed3e905fb8bd
-exemplar+empty-overrides	validate=ok expand=grid 3045ed3e905fb8bd
+exemplar	validate=ok expand=grid 8e4f1cfef8a58cbc
+exemplar+empty-overrides	validate=ok expand=grid 8e4f1cfef8a58cbc
 zero-values	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values': missing properties 'image', 'headline'"} src="" authored=false
 values-nil/validate	ERR image-hero: values must be an object
 values-nil/expand	expand-err ERR image-hero: values must be an object
@@ -27,7 +27,7 @@ cell-overrides-far-index/validate	ERR image-hero: cell_overrides are not support
 cell-overrides-far-index/expand	expand-err ERR image-hero: cell_overrides are not supported
 cell-overrides-neg-index/validate	ERR image-hero: cell_overrides are not supported
 cell-overrides-neg-index/expand	expand-err ERR image-hero: cell_overrides are not supported
-values.band/delete	validate=ok expand=grid 3045ed3e905fb8bd
+values.band/delete	validate=ok expand=grid 8e4f1cfef8a58cbc
 values.band/null	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/band': got null, want string"} src="" authored=false
 values.band/empty-string	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/band': value must be one of 'top', 'bottom', 'left'"} src="" authored=false
 values.band/blank-string	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/band': value must be one of 'top', 'bottom', 'left'"} src="" authored=false
@@ -41,7 +41,7 @@ values.band/bool	validate=VE {"pattern":"image-hero","path":"values","code":"inv
 values.band/empty-array	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/band': got array, want string"} src="" authored=false
 values.band/empty-object	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/band': got object, want string"} src="" authored=false
 values.band/bogus-enum	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/band': value must be one of 'top', 'bottom', 'left'"} src="" authored=false
-values.eyebrow/delete	validate=ok expand=grid 466d20f8af999e53
+values.eyebrow/delete	validate=ok expand=grid 3866ba515a0dee4f
 values.eyebrow/null	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/eyebrow': got null, want string"} src="" authored=false
 values.eyebrow/empty-string	validate=ok
 values.eyebrow/blank-string	validate=ok
@@ -83,11 +83,11 @@ values.image/bool	validate=VE {"pattern":"image-hero","path":"values","code":"in
 values.image/empty-array	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image': got array, want object"} src="" authored=false
 values.image/empty-object	validate=ERR image-hero requires exactly one image.path or image.url
 values.image/bogus-enum	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image': got string, want object"} src="" authored=false
-values.image.alt/delete	validate=ok expand=grid f07f541259e0e1e2
+values.image.alt/delete	validate=ok expand=grid 7ca82fdc5ed5cd96
 values.image.alt/null	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image/alt': got null, want string"} src="" authored=false
 values.image.alt/empty-string	validate=ok
 values.image.alt/blank-string	validate=ok
-values.image.alt/long-string	validate=ok expand=grid 841eebab8dc3ba17
+values.image.alt/long-string	validate=ok expand=grid 3569331b9781b7d4
 values.image.alt/huge-string	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image/alt': maxLength: got 2,000, want 300"} src="" authored=false
 values.image.alt/num-neg	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image/alt': got number, want string"} src="" authored=false
 values.image.alt/num-zero	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image/alt': got number, want string"} src="" authored=false
@@ -101,7 +101,7 @@ values.image.path/delete	validate=ERR image-hero requires exactly one image.path
 values.image.path/null	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image/path': got null, want string"} src="" authored=false
 values.image.path/empty-string	validate=ERR image-hero requires exactly one image.path or image.url
 values.image.path/blank-string	validate=ok
-values.image.path/long-string	validate=ok expand=grid 226f825b9f6e95ed
+values.image.path/long-string	validate=ok expand=grid c993d7ae22bc8aa5
 values.image.path/huge-string	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image/path': maxLength: got 2,000, want 1,000"} src="" authored=false
 values.image.path/num-neg	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image/path': got number, want string"} src="" authored=false
 values.image.path/num-zero	validate=VE {"pattern":"image-hero","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/image-hero#'\n- at '/values/image/path': got number, want string"} src="" authored=false

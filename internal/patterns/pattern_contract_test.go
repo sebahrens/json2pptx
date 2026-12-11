@@ -79,40 +79,88 @@ func assertValidateResult(t *testing.T, err error, wantNoErr bool, wantErr strin
 	}
 }
 
-// pinnedPatternVersions are the Version() values the per-pattern
-// *_Registration tests used to pin (bead s4ptm). A version bump must update
-// its entry on purpose.
+// pinnedPatternVersions is the Version() of every registered pattern (bead
+// s4ptm; it holds what the per-pattern *_Registration and metadata tests
+// pinned). A version bump must update its entry on purpose, and a new pattern
+// must add one: TestPatternContract fails for a registered pattern with no
+// entry.
 var pinnedPatternVersions = map[string]int{
+	"agenda":                       1,
 	"agenda-with-images":           1,
+	"arch-stack":                   1,
+	"before-after":                 1,
+	"before-after-compact":         1,
+	"bmc-canvas":                   1,
 	"capability-heatmap":           1,
+	"card-grid":                    2,
+	"chart-insights-split":         1,
+	"checklist":                    1,
+	"comparison-2col":              1,
 	"concentric-rings":             1,
 	"contact-directory":            1,
 	"cycle-figure-eight":           1,
 	"cycle-intake":                 1,
 	"cycle-nodes":                  1,
 	"cycle-ring":                   1,
+	"decision-tree":                1,
 	"driver-tree":                  1,
 	"dual-org-ladder":              1,
 	"exec-summary":                 1,
+	"fishbone-framework":           1,
 	"framework-grid":               1,
+	"hero-detail":                  2,
 	"horizontal-bar-with-callouts": 1,
+	"icon-row":                     2,
+	"image-hero":                   1,
 	"image-text-split":             1,
+	"ipo-flow":                     1,
+	"issue-tree":                   1,
 	"journey-maturity-model":       1,
+	"kpi-2up":                      2,
+	"kpi-3up":                      2,
+	"kpi-4up":                      2,
+	"kpi-5up":                      2,
+	"kpi-6up":                      2,
+	"kpi-inline":                   2,
 	"labeled-rows":                 1,
+	"matrix-2x2":                   2,
 	"metric-list":                  1,
+	"next-steps":                   1,
 	"numbered-step-strip":          1,
+	"numeric-heatmap":              1,
+	"pestel-framework":             1,
 	"phase-roadmap":                1,
+	"process-flow":                 1,
+	"process-flow-compact":         1,
 	"process-grid-2row":            1,
+	"progress-list":                1,
+	"prose-2col":                   1,
+	"pull-quote":                   2,
+	"pyramid":                      1,
 	"quote-cluster":                1,
+	"raci-matrix":                  1,
 	"radial-hub":                   1,
+	"risk-heatmap":                 1,
+	"roadmap-phased":               1,
 	"scqa-summary":                 1,
+	"sources-list":                 1,
+	"spectrum":                     1,
+	"stakeholder-map":              1,
+	"stat-hero":                    1,
 	"state-shift-hub":              1,
+	"status-board":                 1,
 	"strategy-house":               1,
 	"stylish-panels":               1,
+	"swimlane":                     1,
 	"table-highlight":              1,
+	"talent-nine-box":              1,
 	"team-bios":                    2,
 	"text-sidebar":                 1,
+	"three-horizons":               1,
+	"timeline-horizontal":          1,
+	"timeline-vertical":            1,
 	"value-chain":                  1,
+	"venn-framework":               1,
 	"waterfall-bridge":             1,
 }
 
@@ -180,6 +228,11 @@ func TestPatternContract(t *testing.T) {
 		})
 	}
 
+	for _, p := range reg.List() {
+		if _, ok := pinnedPatternVersions[p.Name()]; !ok {
+			t.Errorf("%s is registered but has no entry in pinnedPatternVersions", p.Name())
+		}
+	}
 	for name, want := range pinnedPatternVersions {
 		p, ok := reg.Get(name)
 		if !ok {

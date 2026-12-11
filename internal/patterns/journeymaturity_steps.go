@@ -334,12 +334,12 @@ func buildJourneyMaturityStepText(number int, label string, numeralSize, nameSiz
 // buildJourneyMaturityStepDescription is the unboxed description under a step,
 // on the step's own left text edge.
 func buildJourneyMaturityStepDescription(description string, size float64) json.RawMessage {
-	data := textBox{
+	// An explicit left margin: the first column's unboxed text would otherwise
+	// be pulled out to the title's text edge, off its own step's.
+	return textBox{
 		Paragraphs:    []textPara{{Content: description, Size: size, Color: "dk1", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "t",
+		InsetLeft:     ptr(defaultShapeInsetLRPt),
 	}.json()
-	// An explicit left margin: the first column's unboxed text would otherwise
-	// be pulled out to the title's text edge, off its own step's.
-	return withTextInsetSides(data, defaultShapeInsetLRPt, "inset_left")
 }

@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid fa08bdb6ce045cdc
-exemplar+empty-overrides	validate=ok expand=grid fa08bdb6ce045cdc
+exemplar	validate=ok expand=grid 97d931ae3371e7fe
+exemplar+empty-overrides	validate=ok expand=grid 97d931ae3371e7fe
 zero-values	validate=VE {"pattern":"ipo-flow","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/ipo-flow#'\n- at '/values': missing property 'boxes'"} src="" authored=false
 values-nil/validate	ERR ipo-flow: values must be an object
 values-nil/expand	expand-err ERR ipo-flow: values must be an object
@@ -43,7 +43,7 @@ values.boxes/empty-object	validate=VE {"pattern":"ipo-flow","path":"values","cod
 values.boxes/bogus-enum	validate=VE {"pattern":"ipo-flow","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/ipo-flow#'\n- at '/values/boxes': got string, want array"} src="" authored=false
 values.boxes/repeat-1	validate=VE {"pattern":"ipo-flow","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/ipo-flow#'\n- at '/values/boxes': minItems: got 1, want 3"} src="" authored=false
 values.boxes/repeat-2	validate=VE {"pattern":"ipo-flow","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/ipo-flow#'\n- at '/values/boxes': minItems: got 2, want 3"} src="" authored=false
-values.boxes/repeat-3	validate=ok expand=grid fa08bdb6ce045cdc
+values.boxes/repeat-3	validate=ok expand=grid 97d931ae3371e7fe
 values.boxes/repeat-5	validate=VE {"pattern":"ipo-flow","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/ipo-flow#'\n- at '/values/boxes': maxItems: got 5, want 3"} src="" authored=false
 values.boxes/repeat-7	validate=VE {"pattern":"ipo-flow","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/ipo-flow#'\n- at '/values/boxes': maxItems: got 7, want 3"} src="" authored=false
 values.boxes/repeat-9	validate=VE {"pattern":"ipo-flow","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/ipo-flow#'\n- at '/values/boxes': maxItems: got 9, want 3"} src="" authored=false

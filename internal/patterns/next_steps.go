@@ -476,22 +476,8 @@ func nextStepsBandCell(vals *NextStepsValues, size float64, labelInk, ink string
 		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(d), Size: size, Bold: true, Color: ink, SpaceAfter: 2, Bullet: true})
 	}
 	cell := nextStepsTextCell("ctr", padPt, paras...)
-	cell.Shape.Text = withInsetLeft(cell.Shape.Text, TakeawayTextInsetPt)
+	cell.Shape.Text = withTextInsetSides(cell.Shape.Text, TakeawayTextInsetPt, "inset_left")
 	return cell
-}
-
-// withInsetLeft sets a text payload's left inset (points).
-func withInsetLeft(text json.RawMessage, pt float64) json.RawMessage {
-	var obj map[string]json.RawMessage
-	if json.Unmarshal(text, &obj) != nil {
-		return text
-	}
-	obj["inset_left"], _ = json.Marshal(pt)
-	out, err := json.Marshal(obj)
-	if err != nil {
-		return text
-	}
-	return out
 }
 
 func nextStepsLabel(vals *NextStepsValues) string {

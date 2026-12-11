@@ -46,17 +46,7 @@ func shapeTextHeightPt(font string, text json.RawMessage, widthPt float64) float
 
 // withVerticalAlign returns text with its top-level vertical_align replaced.
 func withVerticalAlign(text json.RawMessage, vAlign string) json.RawMessage {
-	var obj map[string]json.RawMessage
-	if json.Unmarshal(text, &obj) != nil {
-		return text
-	}
-	v, _ := json.Marshal(vAlign)
-	obj["vertical_align"] = v
-	out, err := json.Marshal(obj)
-	if err != nil {
-		return text
-	}
-	return out
+	return setTextFields(text, map[string]any{"vertical_align": vAlign})
 }
 
 // sparseTextCentreFrac: text filling less than this share of its box is
@@ -281,18 +271,11 @@ func withTextInsets(text json.RawMessage, pt float64) json.RawMessage {
 
 // withTextInsetSides sets the named text insets of a {paragraphs} payload.
 func withTextInsetSides(text json.RawMessage, pt float64, sides ...string) json.RawMessage {
-	var obj map[string]any
-	if json.Unmarshal(text, &obj) != nil || obj == nil {
-		return text
-	}
+	fields := make(map[string]any, len(sides))
 	for _, k := range sides {
-		obj[k] = pt
+		fields[k] = pt
 	}
-	out, err := json.Marshal(obj)
-	if err != nil {
-		return text
-	}
-	return out
+	return setTextFields(text, fields)
 }
 
 // expandContentSize returns the best available estimate of the grid's

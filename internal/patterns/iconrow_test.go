@@ -48,12 +48,7 @@ func TestIconRowItemUnmarshalJSON(t *testing.T) {
 			var got IconRowItem
 			err := json.Unmarshal([]byte(tc.input), &got)
 			if tc.wantErr != "" {
-				if err == nil {
-					t.Fatalf("expected error containing %q, got nil", tc.wantErr)
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q does not contain %q", err, tc.wantErr)
-				}
+				assertValidateResult(t, err, false, tc.wantErr)
 				return
 			}
 			if err != nil {
@@ -88,9 +83,6 @@ func TestIconRow(t *testing.T) {
 		}
 		if !strings.Contains(p.UseWhen(), "prefer") {
 			t.Errorf("UseWhen() lacks contrastive language: %q", p.UseWhen())
-		}
-		if p.Version() != 2 {
-			t.Errorf("Version() = %d, want 2", p.Version())
 		}
 	})
 

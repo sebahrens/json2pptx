@@ -49,12 +49,7 @@ func TestComparison2colRowUnmarshalJSON(t *testing.T) {
 			var got Comparison2colRow
 			err := json.Unmarshal([]byte(tc.input), &got)
 			if tc.wantErr != "" {
-				if err == nil {
-					t.Fatalf("expected error containing %q, got nil", tc.wantErr)
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q does not contain %q", err, tc.wantErr)
-				}
+				assertValidateResult(t, err, false, tc.wantErr)
 				return
 			}
 			if err != nil {
@@ -173,12 +168,6 @@ func TestComparison2col(t *testing.T) {
 	t.Run("metadata", func(t *testing.T) {
 		if p.Name() != "comparison-2col" {
 			t.Errorf("Name() = %q, want %q", p.Name(), "comparison-2col")
-		}
-		if p.UseWhen() == "" {
-			t.Error("UseWhen() must not be empty (D6)")
-		}
-		if p.Version() != 1 {
-			t.Errorf("Version() = %d, want 1", p.Version())
 		}
 	})
 

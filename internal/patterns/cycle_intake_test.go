@@ -83,9 +83,9 @@ func cycleIntakeSort(t *testing.T, grid *jsonschema.ShapeGridInput) cycleIntakeC
 	return out
 }
 
-func cycleIntakeTextOf(t *testing.T, raw json.RawMessage) []ringPara {
+func cycleIntakeTextOf(t *testing.T, raw json.RawMessage) []textPara {
 	t.Helper()
-	var obj ringTextObj
+	var obj textBox
 	if err := json.Unmarshal(raw, &obj); err != nil {
 		t.Fatalf("text: %v", err)
 	}

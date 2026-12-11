@@ -600,7 +600,7 @@ func cycleIntakeLaneHeight(ctx ExpandContext, v *CycleIntakeValues, fit valueCha
 // arrow, top-anchored.
 func cycleIntakeDescText(description string, sizePt float64) json.RawMessage {
 	inset := [4]float64{cycleIntakeDescInset, cycleIntakeDescInset, cycleIntakeDescInset, cycleIntakeDescInset}
-	return ringTextJSON("ctr", "t", &inset, ringPara{Content: pptx.ConvertMarkdownEmphasis(description), Size: sizePt, Color: "dk1", Alpha: ringMutedAlpha})
+	return ringTextJSON("ctr", "t", &inset, textPara{Content: pptx.ConvertMarkdownEmphasis(description), Size: sizePt, Color: "dk1", Alpha: ringMutedAlpha})
 }
 
 // placeRing sets the ring square (side, top) and the loop's geometry: phase 1

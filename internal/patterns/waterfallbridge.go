@@ -500,7 +500,13 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     json.RawMessage(`{"color": "lt1", "alpha": 0}`),
-					Text:     buildWaterfallBridgeCaptionText(pptx.ConvertMarkdownEmphasis(caption), labelSize),
+					// The scale note: small, dk2, top-left above the bars, where a
+					// reader looks for a chart's unit and chart-insights-split
+					// puts its caption; right-aligned it floated in the top-right
+					// corner (go-slide-creator-cuszt). The band is thin, so the
+					// writer clamps its margin as a degenerate shape and autofit
+					// never shrinks the note below the minimum.
+					Text: labelText(pptx.ConvertMarkdownEmphasis(caption), labelSize, false, "dk2", "l"),
 				},
 			}}},
 			{Height: wbBarRowPct - wbCaptionRowPct, Cells: barCells},
@@ -521,15 +527,6 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 // Text builders
 // ---------------------------------------------------------------------------
 
-func buildWaterfallBridgeValueTextAnchored(value string, size float64, bold bool, color, anchor string) json.RawMessage {
-	// A label pushed out of a thin bar is anchored to the spacer edge the bar
-	// sits on and keeps the uniform shape text margin like every other shape;
-	// a spacer too short for one line plus the margin has it clamped by the
-	// writer, which pulls the label back against its bar
-	// (go-slide-creator-2fq1).
-	return simpleText(value, size, bold, color, "ctr", anchor)
-}
-
 const (
 	// wbBarRowPct / wbLabelRowPct are the pattern's two bands: bars over
 	// column labels. wbCaptionRowPct is taken off the bar band when a caption
@@ -538,18 +535,6 @@ const (
 	wbLabelRowPct   = 15.0
 	wbCaptionRowPct = 7.0
 )
-
-// buildWaterfallBridgeCaptionText renders the scale note: small, dk2, and
-// top-left above the bars — where a reader looks for a chart's unit, and
-// where chart-insights-split puts its caption. Right-aligned it floated in the
-// top-right corner, detached from the chart it qualifies
-// (go-slide-creator-cuszt).
-func buildWaterfallBridgeCaptionText(caption string, size float64) json.RawMessage {
-	// The caption band is thin (wbCaptionRowPct): the writer clamps its
-	// top/bottom margin, as a degenerate shape, to what still holds one
-	// line, so autofit never shrinks the scale note below the minimum.
-	return labelText(caption, size, false, "dk2", "l")
-}
 
 // wbColumnLayout describes one waterfall column's vertical split (percent of
 // the bar area) and bridge-line attachment.
@@ -708,7 +693,12 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 			Fill:      json.RawMessage(`{"color": "lt1", "alpha": 0}`),
 		}
 		if labelSide == side {
-			shape.Text = buildWaterfallBridgeValueTextAnchored(l.valueText, l.valueSize, l.bold, "dk1", anchor)
+			// A label pushed out of a thin bar is anchored to the spacer edge
+			// the bar sits on and keeps the uniform shape text margin; a spacer
+			// too short for one line plus the margin has it clamped by the
+			// writer, which pulls the label back against its bar
+			// (go-slide-creator-2fq1).
+			shape.Text = simpleText(l.valueText, l.valueSize, l.bold, "dk1", "ctr", anchor)
 		}
 		return jsonschema.GridRowInput{Height: pct, Cells: []*jsonschema.GridCellInput{{ColSpan: 3, Shape: shape}}}
 	}
@@ -737,8 +727,7 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 		Fill:      l.tone.fillJSON(),
 	}
 	if labelSide == "bar" {
-		barShape.Text = buildWaterfallBridgeValueTextAnchored(l.valueText, l.valueSize, l.bold,
-			readableTextOn(ctx, l.tone, "lt1"), "ctr")
+		barShape.Text = labelText(l.valueText, l.valueSize, l.bold, readableTextOn(ctx, l.tone, "lt1"), "ctr")
 	}
 
 	var rows []jsonschema.GridRowInput

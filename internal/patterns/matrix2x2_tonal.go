@@ -72,17 +72,17 @@ type matrix2x2Bars struct {
 // matrix2x2BarText is one segment of an axis bar: text at the bar's small
 // margin across its thickness. vert is "vert270" on the y bar.
 func matrix2x2BarText(content string, size float64, bold bool, ink, align, vert string, insetEnd float64) json.RawMessage {
-	para := map[string]any{"content": content, "size": size, "color": ink, "align": align}
-	if bold {
-		para["bold"] = true
+	obj := textBox{
+		Paragraphs:    []textPara{{Content: content, Size: size, Bold: bold, Color: ink, Align: align}},
+		Align:         align,
+		VerticalAlign: "ctr",
 	}
-	obj := map[string]any{"paragraphs": []any{para}, "align": align, "vertical_align": "ctr"}
 	lr, tb := defaultShapeInsetLRPt, matrix2x2BarInsetPt
 	left, right, top, bottom := lr, lr, tb, tb
 	if vert != "" {
 		// The text runs up the bar: its line margins are the bar's top and
 		// bottom, its across-thickness margins the bar's left and right.
-		obj["vert"] = vert
+		obj.Vert = vert
 		left, right, top, bottom = tb, tb, lr, lr
 		if insetEnd > 0 {
 			top = insetEnd
@@ -90,9 +90,8 @@ func matrix2x2BarText(content string, size float64, bold bool, ink, align, vert 
 	} else if insetEnd > 0 {
 		right = insetEnd
 	}
-	obj["inset_left"], obj["inset_right"], obj["inset_top"], obj["inset_bottom"] = left, right, top, bottom
-	data, _ := json.Marshal(obj)
-	return data
+	obj.InsetLeft, obj.InsetRight, obj.InsetTop, obj.InsetBottom = &left, &right, &top, &bottom
+	return obj.json()
 }
 
 // layoutMatrix2x2Bars measures the axis bars: the x bar as thick as its

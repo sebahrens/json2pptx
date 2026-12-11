@@ -359,14 +359,6 @@ func TestProcessGrid2Row_Expand_CellOverrideAccentBar(t *testing.T) {
 	}
 }
 
-func TestProcessGrid2Row_Schema(t *testing.T) {
-	p, _ := Default().Get("process-grid-2row")
-	schema := p.Schema()
-	if schema == nil {
-		t.Fatal("expected non-nil schema")
-	}
-}
-
 func TestProcessGrid2Row_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("process-grid-2row")
 	tax := p.Taxonomy()

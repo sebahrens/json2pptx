@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 98bbbfdf50d462c7
-exemplar+empty-overrides	validate=ok expand=grid 98bbbfdf50d462c7
+exemplar	validate=ok expand=grid ad18969a975efa82
+exemplar+empty-overrides	validate=ok expand=grid ad18969a975efa82
 zero-values	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values': missing property 'rows'"} src="" authored=false
 values-nil/validate	ERR progress-list: values must be an object
 values-nil/expand	expand-err ERR progress-list: values must be an object
@@ -43,13 +43,13 @@ values.rows/empty-object	validate=VE {"pattern":"progress-list","path":"values",
 values.rows/bogus-enum	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows': got string, want array"} src="" authored=false
 values.rows/repeat-1	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows': minItems: got 1, want 3"} src="" authored=false
 values.rows/repeat-2	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows': minItems: got 2, want 3"} src="" authored=false
-values.rows/repeat-3	validate=ok expand=grid 135dc664a46a1eaf
-values.rows/repeat-5	validate=ok expand=grid c388cbed94b83859
-values.rows/repeat-7	validate=ok expand=grid 9ae12e43a978ed64
+values.rows/repeat-3	validate=ok expand=grid aeab4696aca4ee8b
+values.rows/repeat-5	validate=ok expand=grid ff99431ebada091c
+values.rows/repeat-7	validate=ok expand=grid f159feb884565793
 values.rows/repeat-9	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows': maxItems: got 9, want 8"} src="" authored=false
 values.rows/repeat-13	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows': maxItems: got 13, want 8"} src="" authored=false
 values.rows/repeat-25	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows': maxItems: got 25, want 8"} src="" authored=false
-values.rows[0]/delete	validate=ok expand=grid 2cb9f12cd46ef486
+values.rows[0]/delete	validate=ok expand=grid 9ddec7d2be99d582
 values.rows[0]/null	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows/0': got null, want object"} src="" authored=false
 values.rows[0]/empty-string	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows/0': got string, want object"} src="" authored=false
 values.rows[0]/blank-string	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows/0': got string, want object"} src="" authored=false
@@ -119,7 +119,7 @@ values.rows[0].unit/bool	validate=VE {"pattern":"progress-list","path":"values",
 values.rows[0].unit/empty-array	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows/0/unit': got array, want string"} src="" authored=false
 values.rows[0].unit/empty-object	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows/0/unit': got object, want string"} src="" authored=false
 values.rows[0].unit/bogus-enum	validate=ok
-values.rows[1]/delete	validate=ok expand=grid ad6bf94de4e9fb66
+values.rows[1]/delete	validate=ok expand=grid 76cf4e0f2983fb37
 values.rows[1]/null	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows/1': got null, want object"} src="" authored=false
 values.rows[1]/empty-string	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows/1': got string, want object"} src="" authored=false
 values.rows[1]/blank-string	validate=VE {"pattern":"progress-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/progress-list#'\n- at '/values/rows/1': got string, want object"} src="" authored=false

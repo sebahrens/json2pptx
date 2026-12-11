@@ -544,11 +544,11 @@ func quoteClusterOpenQuoteText(ctx ExpandContext, qt QuoteClusterItem, sc quoteC
 		}
 		paras = append([]textPara{mark}, paras...)
 	}
-	data := textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"}.json()
+	box := textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t", InsetTop: ptr(quoteClusterOpenTopPt), InsetBottom: ptr(quoteClusterOpenQuoteGapPt)}
 	if sc.mark <= 0 {
-		return withTextInsetSides(withTextInsetSides(data, quoteClusterDenseMarginPt, "inset_top"), 0.01, "inset_bottom")
+		box.InsetTop, box.InsetBottom = ptr(quoteClusterDenseMarginPt), ptr(0.01)
 	}
-	return withTextInsetSides(withTextInsetSides(data, quoteClusterOpenTopPt, "inset_top"), quoteClusterOpenQuoteGapPt, "inset_bottom")
+	return box.json()
 }
 
 // quoteClusterOpenAttributionText is the rule and the attribution under it:
@@ -566,8 +566,7 @@ func quoteClusterOpenAttributionText(qt QuoteClusterItem, sc quoteClusterOpenSca
 		paras = append([]textPara{{Content: quoteClusterOpenRule, Size: size, Color: ink, Align: "l", SpaceAfter: quoteClusterOpenRuleGapPt}}, paras...)
 		bottom = quoteClusterOpenAttrBottomPt
 	}
-	data := textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"}.json()
-	return withTextInsetSides(withTextInsetSides(data, 0.01, "inset_top"), bottom, "inset_bottom")
+	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t", InsetTop: ptr(0.01), InsetBottom: ptr(bottom)}.json()
 }
 
 // Bubble style: a speech bubble holds the quote and its tail points at the

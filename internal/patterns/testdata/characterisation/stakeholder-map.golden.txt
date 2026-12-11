@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 78deaef35497aadf
-exemplar+empty-overrides	validate=ok expand=grid 78deaef35497aadf
+exemplar	validate=ok expand=grid 1f3bf11b4717df4e
+exemplar+empty-overrides	validate=ok expand=grid 1f3bf11b4717df4e
 zero-values	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values': missing properties 'points', 'x_axis_label', 'y_axis_label'"} src="" authored=false
 values-nil/validate	ERR stakeholder-map: values must be an object
 values-nil/expand	expand-err ERR stakeholder-map: values must be an object
@@ -42,14 +42,14 @@ values.points/empty-array	validate=VE {"pattern":"stakeholder-map","path":"value
 values.points/empty-object	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points': got object, want array"} src="" authored=false
 values.points/bogus-enum	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points': got string, want array"} src="" authored=false
 values.points/repeat-1	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points': minItems: got 1, want 2"} src="" authored=false
-values.points/repeat-2	validate=ok expand=grid 0327c465794f0a7f
-values.points/repeat-3	validate=ok expand=grid 78deaef35497aadf
+values.points/repeat-2	validate=ok expand=grid 6f2525e350213bb1
+values.points/repeat-3	validate=ok expand=grid 1f3bf11b4717df4e
 values.points/repeat-5	validate=ok expand=expand-err VE {"pattern":"stakeholder-map","path":"values","code":"BODY_TOO_LONG","message":"stakeholder markers overlap; move the points or reduce their explicit diameters; split the content or enlarge the frame; text is never clipped or reduced below its written readable size","fix":{"kind":"shorten_or_restructure"}} src="" authored=false
 values.points/repeat-7	validate=ok expand=expand-err VE {"pattern":"stakeholder-map","path":"values","code":"BODY_TOO_LONG","message":"stakeholder markers overlap; move the points or reduce their explicit diameters; split the content or enlarge the frame; text is never clipped or reduced below its written readable size","fix":{"kind":"shorten_or_restructure"}} src="" authored=false
 values.points/repeat-9	validate=ok expand=expand-err VE {"pattern":"stakeholder-map","path":"values","code":"BODY_TOO_LONG","message":"stakeholder markers overlap; move the points or reduce their explicit diameters; split the content or enlarge the frame; text is never clipped or reduced below its written readable size","fix":{"kind":"shorten_or_restructure"}} src="" authored=false
 values.points/repeat-13	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points': maxItems: got 13, want 12"} src="" authored=false
 values.points/repeat-25	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points': maxItems: got 25, want 12"} src="" authored=false
-values.points[0]/delete	validate=ok expand=grid 16ef5a5fb74d14a5
+values.points[0]/delete	validate=ok expand=grid 0ed56ecf58febc61
 values.points[0]/null	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points/0': got null, want object"} src="" authored=false
 values.points[0]/empty-string	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points/0': got string, want object"} src="" authored=false
 values.points[0]/blank-string	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points/0': got string, want object"} src="" authored=false
@@ -133,7 +133,7 @@ values.points[0].y/bool	validate=VE {"pattern":"stakeholder-map","path":"values"
 values.points[0].y/empty-array	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points/0/y': got array, want number"} src="" authored=false
 values.points[0].y/empty-object	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points/0/y': got object, want number"} src="" authored=false
 values.points[0].y/bogus-enum	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points/0/y': got string, want number"} src="" authored=false
-values.points[1]/delete	validate=ok expand=grid 1997e8a902ab3426
+values.points[1]/delete	validate=ok expand=grid bd095fffbb5d922b
 values.points[1]/null	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points/1': got null, want object"} src="" authored=false
 values.points[1]/empty-string	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points/1': got string, want object"} src="" authored=false
 values.points[1]/blank-string	validate=VE {"pattern":"stakeholder-map","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/stakeholder-map#'\n- at '/values/points/1': got string, want object"} src="" authored=false

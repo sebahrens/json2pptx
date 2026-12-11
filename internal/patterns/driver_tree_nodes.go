@@ -233,7 +233,7 @@ func driverTreeNodes(ctx ExpandContext, vals *DriverTreeValues, ovr *DriverTreeO
 				Geometry: "rect",
 				Fill:     neutralFillJSON(NeutralTint8),
 				Line:     noLine,
-				Text:     buildDriverTreeLeafText(pptx.ConvertMarkdownEmphasis(leaf), leafSize),
+				Text:     labelText(pptx.ConvertMarkdownEmphasis(leaf), leafSize, false, "dk1", "l"),
 			}}
 			applyCellOverride(cell, cellOverrides, leafIdx0+leafCounter, accent, "left", 4)
 			leafCounter++

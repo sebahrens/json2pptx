@@ -488,14 +488,6 @@ func TestWaterfallBridge_Expand_DeltaValueSign(t *testing.T) {
 	}
 }
 
-func TestWaterfallBridge_Schema(t *testing.T) {
-	p, _ := Default().Get("waterfall-bridge")
-	schema := p.Schema()
-	if schema == nil {
-		t.Fatal("expected non-nil schema")
-	}
-}
-
 func TestWaterfallBridge_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	tax := p.Taxonomy()

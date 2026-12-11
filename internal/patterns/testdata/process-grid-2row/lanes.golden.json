@@ -19,11 +19,6 @@
             "geometry": "rect",
             "fill": "none",
             "text": {
-              "align": "ctr",
-              "inset_bottom": 2,
-              "inset_left": 4,
-              "inset_right": 26,
-              "inset_top": 0,
               "paragraphs": [
                 {
                   "content": "Segment",
@@ -33,7 +28,12 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "b"
+              "align": "ctr",
+              "vertical_align": "b",
+              "inset_left": 4,
+              "inset_right": 26,
+              "inset_top": 0,
+              "inset_bottom": 2
             }
           }
         },
@@ -42,11 +42,6 @@
             "geometry": "rect",
             "fill": "none",
             "text": {
-              "align": "ctr",
-              "inset_bottom": 2,
-              "inset_left": 4,
-              "inset_right": 26,
-              "inset_top": 0,
               "paragraphs": [
                 {
                   "content": "Prospect",
@@ -56,7 +51,12 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "b"
+              "align": "ctr",
+              "vertical_align": "b",
+              "inset_left": 4,
+              "inset_right": 26,
+              "inset_top": 0,
+              "inset_bottom": 2
             }
           }
         },
@@ -65,11 +65,6 @@
             "geometry": "rect",
             "fill": "none",
             "text": {
-              "align": "ctr",
-              "inset_bottom": 2,
-              "inset_left": 4,
-              "inset_right": 26,
-              "inset_top": 0,
               "paragraphs": [
                 {
                   "content": "Meet",
@@ -79,7 +74,12 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "b"
+              "align": "ctr",
+              "vertical_align": "b",
+              "inset_left": 4,
+              "inset_right": 26,
+              "inset_top": 0,
+              "inset_bottom": 2
             }
           }
         },
@@ -88,11 +88,6 @@
             "geometry": "rect",
             "fill": "none",
             "text": {
-              "align": "ctr",
-              "inset_bottom": 2,
-              "inset_left": 4,
-              "inset_right": 26,
-              "inset_top": 0,
               "paragraphs": [
                 {
                   "content": "Retain",
@@ -102,7 +97,12 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "b"
+              "align": "ctr",
+              "vertical_align": "b",
+              "inset_left": 4,
+              "inset_right": 26,
+              "inset_top": 0,
+              "inset_bottom": 2
             }
           }
         }
@@ -118,9 +118,6 @@
             "fill": "accent1",
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "DESIGN PROCESS",
@@ -130,7 +127,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -153,9 +153,6 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "DESIGN",
@@ -165,7 +162,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -183,9 +183,6 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "EDIT",
@@ -195,7 +192,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -213,9 +213,6 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "ASSETS",
@@ -225,7 +222,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -243,9 +243,6 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "UX / UI",
@@ -255,7 +252,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -278,9 +278,6 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "PRODUCTION",
@@ -290,7 +287,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -308,9 +308,6 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "PROTOTYPE",
@@ -320,7 +317,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -338,9 +338,6 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "DEVELOP",
@@ -350,7 +347,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -368,9 +368,6 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "USER TESTING",
@@ -380,7 +377,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -398,9 +398,6 @@
             },
             "line": "none",
             "text": {
-              "align": "ctr",
-              "inset_left": 4,
-              "inset_right": 4,
               "paragraphs": [
                 {
                   "content": "RELEASE",
@@ -410,7 +407,10 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "ctr"
+              "align": "ctr",
+              "vertical_align": "ctr",
+              "inset_left": 4,
+              "inset_right": 4
             },
             "adjustments": {
               "adj": 22917
@@ -429,11 +429,6 @@
             "geometry": "rect",
             "fill": "none",
             "text": {
-              "align": "ctr",
-              "inset_bottom": 0,
-              "inset_left": 4,
-              "inset_right": 26,
-              "inset_top": 2,
               "paragraphs": [
                 {
                   "content": "+5% wallet",
@@ -443,7 +438,12 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "t"
+              "align": "ctr",
+              "vertical_align": "t",
+              "inset_left": 4,
+              "inset_right": 26,
+              "inset_top": 2,
+              "inset_bottom": 0
             }
           }
         },
@@ -452,11 +452,6 @@
             "geometry": "rect",
             "fill": "none",
             "text": {
-              "align": "ctr",
-              "inset_bottom": 0,
-              "inset_left": 4,
-              "inset_right": 26,
-              "inset_top": 2,
               "paragraphs": [
                 {
                   "content": "+5% win",
@@ -466,7 +461,12 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "t"
+              "align": "ctr",
+              "vertical_align": "t",
+              "inset_left": 4,
+              "inset_right": 26,
+              "inset_top": 2,
+              "inset_bottom": 0
             }
           }
         },
@@ -475,11 +475,6 @@
             "geometry": "rect",
             "fill": "none",
             "text": {
-              "align": "ctr",
-              "inset_bottom": 0,
-              "inset_left": 4,
-              "inset_right": 26,
-              "inset_top": 2,
               "paragraphs": [
                 {
                   "content": "+15% coverage",
@@ -489,7 +484,12 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "t"
+              "align": "ctr",
+              "vertical_align": "t",
+              "inset_left": 4,
+              "inset_right": 26,
+              "inset_top": 2,
+              "inset_bottom": 0
             }
           }
         },
@@ -498,11 +498,6 @@
             "geometry": "rect",
             "fill": "none",
             "text": {
-              "align": "ctr",
-              "inset_bottom": 0,
-              "inset_left": 4,
-              "inset_right": 26,
-              "inset_top": 2,
               "paragraphs": [
                 {
                   "content": "-3% attrition",
@@ -512,7 +507,12 @@
                   "align": "ctr"
                 }
               ],
-              "vertical_align": "t"
+              "align": "ctr",
+              "vertical_align": "t",
+              "inset_left": 4,
+              "inset_right": 26,
+              "inset_top": 2,
+              "inset_bottom": 0
             }
           }
         }

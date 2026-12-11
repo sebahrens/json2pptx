@@ -261,8 +261,8 @@
               "align": "r",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -286,15 +286,15 @@
                   "content": "Agree priorities with the client",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "l"
+                  "align": "l",
+                  "alpha": 70
                 }
               ],
               "align": "l",
               "vertical_align": "t",
               "inset_left": 6,
-              "inset_top": 3,
               "inset_right": 2,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -337,8 +337,8 @@
               "align": "r",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -363,15 +363,15 @@
                   "content": "Run the service to the agreed levels",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "l"
+                  "align": "l",
+                  "alpha": 70
                 }
               ],
               "align": "l",
               "vertical_align": "t",
               "inset_left": 6,
-              "inset_top": 3,
               "inset_right": 2,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -400,11 +400,11 @@
               "inset_top": 4,
               "paragraphs": [
                 {
-                  "align": "ctr",
+                  "content": "Sign contract",
+                  "size": 12,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Sign contract",
-                  "size": 12
+                  "align": "ctr"
                 }
               ],
               "vertical_align": "ctr"
@@ -434,11 +434,11 @@
               "inset_top": 4,
               "paragraphs": [
                 {
-                  "align": "ctr",
+                  "content": "Onboard",
+                  "size": 12,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Onboard",
-                  "size": 12
+                  "align": "ctr"
                 }
               ],
               "vertical_align": "ctr"
@@ -503,8 +503,8 @@
               "align": "r",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -529,15 +529,15 @@
                   "content": "Report results against the targets",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "l"
+                  "align": "l",
+                  "alpha": 70
                 }
               ],
               "align": "l",
               "vertical_align": "t",
               "inset_left": 6,
-              "inset_top": 3,
               "inset_right": 2,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -574,15 +574,15 @@
                   "content": "Scope and service levels agreed",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "ctr"
+                  "align": "ctr",
+                  "alpha": 70
                 }
               ],
               "align": "ctr",
               "vertical_align": "t",
               "inset_left": 2,
-              "inset_top": 2,
               "inset_right": 2,
+              "inset_top": 2,
               "inset_bottom": 2
             }
           }
@@ -600,15 +600,15 @@
                   "content": "Data migrated, users trained",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "ctr"
+                  "align": "ctr",
+                  "alpha": 70
                 }
               ],
               "align": "ctr",
               "vertical_align": "t",
               "inset_left": 2,
-              "inset_top": 2,
               "inset_right": 2,
+              "inset_top": 2,
               "inset_bottom": 2
             }
           }
@@ -649,8 +649,8 @@
               "align": "r",
               "vertical_align": "t",
               "inset_left": 0,
-              "inset_top": 3,
               "inset_right": 0,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }
@@ -675,15 +675,15 @@
                   "content": "Fix root causes, adjust the scope",
                   "size": 12,
                   "color": "dk1",
-                  "alpha": 70,
-                  "align": "l"
+                  "align": "l",
+                  "alpha": 70
                 }
               ],
               "align": "l",
               "vertical_align": "t",
               "inset_left": 6,
-              "inset_top": 3,
               "inset_right": 2,
+              "inset_top": 3,
               "inset_bottom": 3
             }
           }

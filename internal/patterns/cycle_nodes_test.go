@@ -244,9 +244,7 @@ func TestCycleNodes_Validate(t *testing.T) {
 	}
 	for _, tc := range cases {
 		err := p.Validate(tc.values, tc.overrides, tc.cells)
-		if err == nil || !strings.Contains(err.Error(), tc.want) {
-			t.Errorf("%s: error %v, want one containing %q", tc.name, err, tc.want)
-		}
+		assertValidateResult(t, err, false, tc.want)
 	}
 }
 

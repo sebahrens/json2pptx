@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid acb92cc1677209df
-exemplar+empty-overrides	validate=ok expand=grid acb92cc1677209df
+exemplar	validate=ok expand=grid b88723c3b7281c18
+exemplar+empty-overrides	validate=ok expand=grid b88723c3b7281c18
 zero-values	validate=VE {"pattern":"prose-2col","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/prose-2col#'\n- at '/values': missing property 'columns'"} src="" authored=false
 values-nil/validate	ERR prose-2col: values must be an object
 values-nil/expand	expand-err ERR prose-2col: values must be an object
@@ -42,7 +42,7 @@ values.columns/empty-array	validate=VE {"pattern":"prose-2col","path":"values","
 values.columns/empty-object	validate=VE {"pattern":"prose-2col","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/prose-2col#'\n- at '/values/columns': got object, want array"} src="" authored=false
 values.columns/bogus-enum	validate=VE {"pattern":"prose-2col","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/prose-2col#'\n- at '/values/columns': got string, want array"} src="" authored=false
 values.columns/repeat-1	validate=VE {"pattern":"prose-2col","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/prose-2col#'\n- at '/values/columns': minItems: got 1, want 2"} src="" authored=false
-values.columns/repeat-2	validate=ok expand=grid acb92cc1677209df
+values.columns/repeat-2	validate=ok expand=grid b88723c3b7281c18
 values.columns/repeat-3	validate=VE {"pattern":"prose-2col","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/prose-2col#'\n- at '/values/columns': maxItems: got 3, want 2"} src="" authored=false
 values.columns/repeat-5	validate=VE {"pattern":"prose-2col","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/prose-2col#'\n- at '/values/columns': maxItems: got 5, want 2"} src="" authored=false
 values.columns/repeat-7	validate=VE {"pattern":"prose-2col","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/prose-2col#'\n- at '/values/columns': maxItems: got 7, want 2"} src="" authored=false

@@ -491,7 +491,7 @@ func (hm *houseMeasure) measure(padPt float64) {
 	}
 	if strings.TrimSpace(m.Roof) != "" || len(m.Badges) > 0 {
 		hm.roofText, hm.roofBar = buildHouseRoofText(m, st, hm.override)
-		hm.roofText = houseTextPad(hm.roofText, padPt)
+		hm.roofText = withRowPad(hm.roofText, padPt)
 		hm.roofBand = houseNeedPt(st.Fonts, hm.roofText, hm.widthPt)
 	}
 
@@ -560,7 +560,7 @@ func (hm *houseMeasure) level(li int, l HouseLevel, padPt, bandMargin float64) h
 				Text: houseText([]textPara{{Content: pptx.ConvertMarkdownEmphasis(c.Title), Size: st.HeaderPt, Bold: true, Color: capInk, Align: "ctr"}}, "ctr", "ctr"),
 			}}
 			hm.override(idx, capCell, accent)
-			capCell.Shape.Text = houseTextPad(capCell.Shape.Text, houseCapPadPt)
+			capCell.Shape.Text = withRowPad(capCell.Shape.Text, houseCapPadPt)
 			hm.noteWords(c.Title, st.HeaderPt, true, lineW)
 			lr.caps = append(lr.caps, capCell.Shape)
 			lr.capPt = math.Max(lr.capPt, houseNeedPt(st.Fonts, capCell.Shape.Text, w))
@@ -595,7 +595,7 @@ func (hm *houseMeasure) level(li int, l HouseLevel, padPt, bandMargin float64) h
 				Text:     buildHouseBandText(c, st.BandPt, st.BodyPt, ink),
 			}
 			hm.override(idx, cell, accent)
-			cell.Shape.Text = houseTextPad(cell.Shape.Text, padPt)
+			cell.Shape.Text = withRowPad(cell.Shape.Text, padPt)
 			hm.noteWords(c.Title, st.BandPt, true, lineW)
 		}
 		lr.cells = append(lr.cells, cell)
@@ -801,25 +801,6 @@ func houseCountList(levels []HouseLevel) string {
 // Text builders
 // ---------------------------------------------------------------------------
 
-// houseTextPad sets a band's top and bottom text margin to padPt
-// (rowPadStepsPt); 0 leaves the uniform margin.
-func houseTextPad(text json.RawMessage, padPt float64) json.RawMessage {
-	top, bottom := rowPadInsets(padPt, 0)
-	if top == nil || len(text) == 0 {
-		return text
-	}
-	var obj map[string]json.RawMessage
-	if err := json.Unmarshal(text, &obj); err != nil || obj == nil {
-		return text
-	}
-	obj["inset_top"], obj["inset_bottom"] = marshalRaw(*top), marshalRaw(*bottom)
-	out, err := json.Marshal(obj)
-	if err != nil {
-		return text
-	}
-	return out
-}
-
 func houseText(paras []textPara, align, vAlign string) json.RawMessage {
 	return textOf(align, vAlign, paras...)
 }
@@ -831,19 +812,14 @@ const houseBadgeSeparator = "   ·   "
 // over the objective. The two carry separate cell_overrides indices, so each
 // is overridden on its own before they are joined.
 func buildHouseRoofText(m HouseModel, st HouseStyle, override func(int, *jsonschema.GridCellInput, string)) (json.RawMessage, *jsonschema.AccentBarInput) {
-	type textObj struct {
-		Paragraphs    []json.RawMessage `json:"paragraphs"`
-		Align         string            `json:"align"`
-		VerticalAlign string            `json:"vertical_align"`
-	}
-	part := func(idx int, p textPara) (textObj, *jsonschema.AccentBarInput) {
+	part := func(idx int, p textPara) (textBox, *jsonschema.AccentBarInput) {
 		cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Text: houseText([]textPara{p}, "ctr", "ctr")}}
 		override(idx, cell, st.Accent)
-		var obj textObj
+		var obj textBox
 		_ = json.Unmarshal(cell.Shape.Text, &obj)
 		return obj, cell.AccentBar
 	}
-	var paras []json.RawMessage
+	var paras []textPara
 	if len(m.Badges) > 0 {
 		badges, _ := part(m.BadgeOverrideIndex, textPara{
 			Content: strings.Join(m.Badges, houseBadgeSeparator), Size: st.BodyPt, Bold: true, Color: "lt1", Align: "ctr",
@@ -860,8 +836,7 @@ func buildHouseRoofText(m HouseModel, st HouseStyle, override func(int, *jsonsch
 		bar = &jsonschema.AccentBarInput{Position: "bottom", Color: bar.Color, Width: 2}
 	}
 	objective.Paragraphs = append(paras, objective.Paragraphs...)
-	data, _ := json.Marshal(objective)
-	return data, bar
+	return objective.json(), bar
 }
 
 // houseBulletIndentPt is the room a bullet and its hanging indent take from
@@ -881,17 +856,7 @@ func buildHouseShaftText(c HouseCell, bodyPt float64) json.RawMessage {
 
 // houseTextInsets sets a text's top and bottom margins.
 func houseTextInsets(text json.RawMessage, topPt, bottomPt float64) json.RawMessage {
-	var obj map[string]json.RawMessage
-	if err := json.Unmarshal(text, &obj); err != nil || obj == nil {
-		return text
-	}
-	obj["inset_top"] = marshalRaw(math.Round(topPt*10) / 10)
-	obj["inset_bottom"] = marshalRaw(bottomPt)
-	out, err := json.Marshal(obj)
-	if err != nil {
-		return text
-	}
-	return out
+	return setTextFields(text, map[string]any{"inset_top": math.Round(topPt*10) / 10, "inset_bottom": bottomPt})
 }
 
 // buildHouseBandText is a band cell: a bold label in ink, with any items on

@@ -230,7 +230,7 @@ func ringBadgeLayers(ctx ExpandContext, spec ringSpec, items []ringItem, p ringP
 				Geometry: "ellipse",
 				Fill:     fill.fillJSON(),
 				Line:     noLine,
-				Text:     ringTextJSON("ctr", "ctr", nil, ringPara{Content: fmt.Sprintf("%d", p.number(i)), Size: size, Bold: true, Color: ink}),
+				Text:     ringTextJSON("ctr", "ctr", nil, textPara{Content: fmt.Sprintf("%d", p.number(i)), Size: size, Bold: true, Color: ink}),
 			},
 		})
 	}
@@ -303,7 +303,7 @@ func ringCentreHolds(ctx ExpandContext, label string, sizePt, w, h float64) bool
 		return false
 	}
 	inset := [4]float64{ringCentreInsetPt, ringCentreInsetPt, ringCentreInsetPt, ringCentreInsetPt}
-	text := ringTextJSON("ctr", "ctr", &inset, ringPara{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true})
+	text := ringTextJSON("ctr", "ctr", &inset, textPara{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true})
 	written := writtenFitHeightPt(ctx.themeFonts(), text, w+2*ringCentreInsetPt, 0)
 	return written <= float64(lines)*sizePt*contentLineHeight+2*ringCentreInsetPt+ringLabelSlackPt
 }
@@ -311,12 +311,12 @@ func ringCentreHolds(ctx ExpandContext, label string, sizePt, w, h float64) bool
 // ringCentreLayer is the unfilled text layer in the hole: the bold label at
 // labelPt over the muted sublabel. It returns false when both are empty.
 func ringCentreLayer(spec ringSpec, label, sublabel string, labelPt float64, prefix string) (jsonschema.LayerInput, bool) {
-	var paras []ringPara
+	var paras []textPara
 	if label != "" {
-		paras = append(paras, ringPara{Content: pptx.ConvertMarkdownEmphasis(label), Size: labelPt, Bold: true, Color: "dk1", SpaceAfter: ringCentreSpacePt})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(label), Size: labelPt, Bold: true, Color: "dk1", SpaceAfter: ringCentreSpacePt})
 	}
 	if sublabel != "" {
-		paras = append(paras, ringPara{Content: pptx.ConvertMarkdownEmphasis(sublabel), Size: ringCentreSubPt, Color: "dk1", Alpha: ringMutedAlpha})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(sublabel), Size: ringCentreSubPt, Color: "dk1", Alpha: ringMutedAlpha})
 	}
 	if len(paras) == 0 {
 		return jsonschema.LayerInput{}, false
@@ -350,10 +350,10 @@ func ringCell(layers ...[]jsonschema.LayerInput) *jsonschema.GridCellInput {
 // it sits on the label's line. align is "l" for a label right of the ring and
 // "r" for one left of it; the wider inset is on the numeral's side.
 func ringLabelText(label, description string, labelPt, descPt float64, align string) json.RawMessage {
-	paras := []ringPara{{Content: pptx.ConvertMarkdownEmphasis(label), Size: labelPt, Bold: true, Color: "dk1"}}
+	paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(label), Size: labelPt, Bold: true, Color: "dk1"}}
 	if description != "" {
 		paras[0].SpaceAfter = ringLabelSpacePt
-		paras = append(paras, ringPara{Content: pptx.ConvertMarkdownEmphasis(description), Size: descPt, Color: "dk1", Alpha: ringMutedAlpha})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(description), Size: descPt, Color: "dk1", Alpha: ringMutedAlpha})
 	}
 	insets := [4]float64{ringLabelNearPt, ringLabelInsetTB, ringLabelFarPt, ringLabelInsetTB}
 	if align == "r" {
@@ -389,7 +389,7 @@ func ringNumberCell(ctx ExpandContext, number int, accent string, sizePt float64
 			Geometry: "rect",
 			Fill:     noFill,
 			Line:     noLine,
-			Text:     ringTextJSON(numAlign, "t", &insets, ringPara{Content: fmt.Sprintf("%d", number), Size: sizePt, Bold: true, Color: ink}),
+			Text:     ringTextJSON(numAlign, "t", &insets, textPara{Content: fmt.Sprintf("%d", number), Size: sizePt, Bold: true, Color: ink}),
 		},
 	}
 }
@@ -424,38 +424,16 @@ func ringLabelNeedPt(ctx ExpandContext, label, description string, labelPt, desc
 	return math.Ceil(math.Max(model, writtenFitHeightPt(ctx.themeFonts(), text, widthPt, 0)) + ringLabelSlackPt)
 }
 
-// ringPara is one paragraph of a ring text.
-type ringPara struct {
-	Content    string  `json:"content"`
-	Size       float64 `json:"size"`
-	Bold       bool    `json:"bold,omitempty"`
-	Color      string  `json:"color,omitempty"`
-	Alpha      float64 `json:"alpha,omitempty"`
-	Align      string  `json:"align,omitempty"`
-	SpaceAfter float64 `json:"space_after,omitempty"`
-}
-
-type ringTextObj struct {
-	Paragraphs    []ringPara `json:"paragraphs"`
-	Align         string     `json:"align"`
-	VerticalAlign string     `json:"vertical_align"`
-	InsetLeft     *float64   `json:"inset_left,omitempty"`
-	InsetTop      *float64   `json:"inset_top,omitempty"`
-	InsetRight    *float64   `json:"inset_right,omitempty"`
-	InsetBottom   *float64   `json:"inset_bottom,omitempty"`
-}
-
 // ringTextJSON is a text object of paragraphs sharing one alignment. insets
 // (left, top, right, bottom in points) replace the uniform shape margin; nil
 // keeps it (a badge, whose margin the writer clamps as a degenerate shape).
-func ringTextJSON(align, vAlign string, insets *[4]float64, paras ...ringPara) json.RawMessage {
+func ringTextJSON(align, vAlign string, insets *[4]float64, paras ...textPara) json.RawMessage {
 	for i := range paras {
 		paras[i].Align = align
 	}
-	obj := ringTextObj{Paragraphs: paras, Align: align, VerticalAlign: vAlign}
+	obj := textBox{Paragraphs: paras, Align: align, VerticalAlign: vAlign}
 	if insets != nil {
 		obj.InsetLeft, obj.InsetTop, obj.InsetRight, obj.InsetBottom = &insets[0], &insets[1], &insets[2], &insets[3]
 	}
-	data, _ := json.Marshal(obj)
-	return data
+	return obj.json()
 }

@@ -8,13 +8,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 )
 
-func TestBeforeAfterCompact_Registered(t *testing.T) {
-	_, ok := Default().Get("before-after-compact")
-	if !ok {
-		t.Fatal("before-after-compact pattern not registered")
-	}
-}
-
 func TestBeforeAfterCompact_ExpandBasic(t *testing.T) {
 	p, _ := Default().Get("before-after-compact")
 

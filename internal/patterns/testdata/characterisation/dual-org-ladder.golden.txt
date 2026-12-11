@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 45df324745b9bac2 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 45df324745b9bac2 warnings=[]
+exemplar	validate=ok expand=grid 94de761c2f2b1c7f warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 94de761c2f2b1c7f warnings=[]
 zero-values	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"required","message":"dual-org-ladder: org_a is required","fix":{"kind":"provide_value","params":{"path":"org_a"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"org_b","code":"required","message":"dual-org-ladder: org_b is required","fix":{"kind":"provide_value","params":{"path":"org_b"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows","code":"min_items","message":"dual-org-ladder: rows must contain at least 2 items, got 0 (hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
 values-nil/validate	ERR dual-org-ladder: values must be *DualOrgLadderValues, got <nil>
 values-nil/expand	expand-err ERR dual-org-ladder: values must be *DualOrgLadderValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR dual-org-ladder: overrides must be *DualOrgLadderOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR dual-org-ladder: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 45df324745b9bac2 warnings=[]
+cell-overrides-string/expand	grid 94de761c2f2b1c7f warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"dual-org-ladder","path":"cell_overrides[0]","code":"unknown_key","message":"dual-org-ladder: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 45df324745b9bac2 warnings=[]
+cell-overrides-struct/expand	grid 94de761c2f2b1c7f warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"dual-org-ladder","path":"cell_overrides[999]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 999 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 45df324745b9bac2 warnings=[]
+cell-overrides-far-index/expand	grid 94de761c2f2b1c7f warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"dual-org-ladder","path":"cell_overrides[-1]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key -1 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 45df324745b9bac2 warnings=[]
+cell-overrides-neg-index/expand	grid 94de761c2f2b1c7f warnings=[]
 values.org_a/delete	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"required","message":"dual-org-ladder: org_a is required","fix":{"kind":"provide_value","params":{"path":"org_a"}}} src="" authored=false
 values.org_a/null	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"required","message":"dual-org-ladder: org_a is required","fix":{"kind":"provide_value","params":{"path":"org_a"}}} src="" authored=false
 values.org_a/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"required","message":"dual-org-ladder: org_a is required","fix":{"kind":"provide_value","params":{"path":"org_a"}}} src="" authored=false
@@ -70,14 +70,14 @@ values.rows/empty-array	validate=VE {"pattern":"dual-org-ladder","path":"rows","
 values.rows/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
 values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
 values.rows/repeat-1	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"min_items","message":"dual-org-ladder: rows must contain at least 2 items, got 1 (hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
-values.rows/repeat-2	validate=ok expand=grid b6b72203eb4a0534 warnings=[]
-values.rows/repeat-3	validate=ok expand=grid befc89ab9dc089d1 warnings=[]
+values.rows/repeat-2	validate=ok expand=grid ab6bda02b9269f9b warnings=[]
+values.rows/repeat-3	validate=ok expand=grid af1b715a45474184 warnings=[]
 values.rows/repeat-5	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 5 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
 values.rows/repeat-7	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 7 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
 values.rows/repeat-9	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 9 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
 values.rows/repeat-13	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 13 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
 values.rows/repeat-25	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 25 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
-values.rows[0]/delete	validate=ok expand=grid 9fd1d782285a2985 warnings=[]
+values.rows[0]/delete	validate=ok expand=grid 780fd0ec15b417ee warnings=[]
 values.rows[0]/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_name","code":"required","message":"dual-org-ladder: rows[0].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[0].a_title","code":"required","message":"dual-org-ladder: rows[0].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_title"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[0].b_name","code":"required","message":"dual-org-ladder: rows[0].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[0].b_title","code":"required","message":"dual-org-ladder: rows[0].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_title"}}} src="" authored=false
 values.rows[0]/empty-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
 values.rows[0]/blank-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
@@ -147,7 +147,7 @@ values.rows[0].b_title/bool	decode: json: cannot unmarshal bool into Go struct f
 values.rows[0].b_title/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderRow.rows.b_title of type string
 values.rows[0].b_title/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderRow.rows.b_title of type string
 values.rows[0].b_title/bogus-enum	validate=ok
-values.rows[1]/delete	validate=ok expand=grid bd52cac73e3115cd warnings=[]
+values.rows[1]/delete	validate=ok expand=grid 2b7266ef6930c0e0 warnings=[]
 values.rows[1]/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_name","code":"required","message":"dual-org-ladder: rows[1].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[1].a_title","code":"required","message":"dual-org-ladder: rows[1].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_title"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[1].b_name","code":"required","message":"dual-org-ladder: rows[1].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[1].b_title","code":"required","message":"dual-org-ladder: rows[1].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_title"}}} src="" authored=false
 values.rows[1]/empty-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
 values.rows[1]/blank-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
@@ -282,7 +282,7 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field D
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.style of type string
-overrides.style/enum-open	validate=ok expand=grid 45df324745b9bac2 warnings=[]
+overrides.style/enum-open	validate=ok expand=grid 94de761c2f2b1c7f warnings=[]
 overrides.style/enum-lines	validate=ok expand=grid f07dc07be5740843 warnings=[]
 overrides.style/enum-tiles	validate=ok expand=grid b1f020bc07f4d8e2 warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.title_size of type float64
@@ -299,10 +299,10 @@ overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go st
 overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderOverrides.title_size of type float64
 overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.title_size of type float64
 cell-expand.all[0]	validate=ok expand=grid 65dfd9c28e736990 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 4508d8ff8218d472 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 8c46c55490755a02 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid df33336a31e57642 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 85a2f9f782523f51 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid cea0f8a90ef9def3 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 92aa7f86f7ea0a39 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid dbbe96de2ee84fef warnings=[]
+cell-expand.all[4]	validate=ok expand=grid e9dae828daec462c warnings=[]
 cell-expand.all[5]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[5]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 5 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[6]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 6 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.all[7]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[7]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 7 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -312,11 +312,11 @@ cell-expand.all[10]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overri
 cell-expand.all[11]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[11]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 11 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[12]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 12 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[13]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 13 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 7d4cacd721f399bb warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid f63c22be65f3cfb1 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 97c9486eaaa086c9 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid e2bc2e5f334a4b25 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid 17dad0c90317b32c warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid dc3ba0e15cc362b9 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid f9e179a39198e617 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid fdcd6b92eb16d0d0 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 9a0a2623889197a2 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 47e9479878a0743f warnings=[]
 cell-expand.bar[5]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[5]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 5 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[6]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 6 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.bar[7]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[7]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 7 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -327,10 +327,10 @@ cell-expand.bar[11]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overri
 cell-expand.bar[12]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[12]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 12 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[13]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 13 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
 cell-expand.text[0]	validate=ok expand=grid 81d506afa6ded8d2 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 567d9c4e2a3e34f0 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 8c2d6048da53c340 warnings=[]
-cell-expand.text[3]	validate=ok expand=grid 8799b7c2605e6733 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid f0ca148a57408294 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 8f3ed8288c8aa5cb warnings=[]
+cell-expand.text[2]	validate=ok expand=grid e93897e898b8630c warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 829781b8b5be47b6 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 6e69b28074d73b66 warnings=[]
 cell-expand.text[5]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[5]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 5 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.text[6]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[6]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 6 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.text[7]	validate=VE {"pattern":"dual-org-ladder","path":"cell_overrides[7]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 7 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -352,13 +352,13 @@ overrides-expand.accent_b/num-two	decode: json: cannot unmarshal number into Go 
 overrides-expand.accent_b/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.accent_b of type string
 overrides-expand.name_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
 overrides-expand.name_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
-overrides-expand.name_size/num-one	validate=ok expand=grid cf3e4ba4987cff3c warnings=[]
-overrides-expand.name_size/num-two	validate=ok expand=grid b85379f2d2bad785 warnings=[]
+overrides-expand.name_size/num-one	validate=ok expand=grid 18e3d363a68c1a46 warnings=[]
+overrides-expand.name_size/num-two	validate=ok expand=grid dab87e6d44258f1c warnings=[]
 overrides-expand.name_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.name_size of type float64
 overrides-expand.org_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
 overrides-expand.org_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
-overrides-expand.org_size/num-one	validate=ok expand=grid 1c8719bada4c4afa warnings=[]
-overrides-expand.org_size/num-two	validate=ok expand=grid 15304f571bba6684 warnings=[]
+overrides-expand.org_size/num-one	validate=ok expand=grid 1f673cabcb283189 warnings=[]
+overrides-expand.org_size/num-two	validate=ok expand=grid 5272ab4f37f3b99f warnings=[]
 overrides-expand.org_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.org_size of type float64
 overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.style of type string
 overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.style of type string
@@ -367,6 +367,6 @@ overrides-expand.style/num-two	decode: json: cannot unmarshal number into Go str
 overrides-expand.style/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.style of type string
 overrides-expand.title_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
 overrides-expand.title_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
-overrides-expand.title_size/num-one	validate=ok expand=grid c2c2ab192eea00a6 warnings=[]
-overrides-expand.title_size/num-two	validate=ok expand=grid 0d2725da497878d7 warnings=[]
+overrides-expand.title_size/num-one	validate=ok expand=grid 57c0f296d52f8742 warnings=[]
+overrides-expand.title_size/num-two	validate=ok expand=grid 04fe8922cb311fbe warnings=[]
 overrides-expand.title_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.title_size of type float64

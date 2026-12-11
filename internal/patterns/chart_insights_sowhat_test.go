@@ -183,9 +183,7 @@ func TestChartInsightsSplit_ValidateExtras(t *testing.T) {
 	}
 	for _, tc := range cases {
 		err := p.Validate(tc.v, nil, nil)
-		if err == nil || !strings.Contains(err.Error(), tc.want) {
-			t.Errorf("error = %v, want mention of %q", err, tc.want)
-		}
+		assertValidateResult(t, err, false, tc.want)
 	}
 	raw := `{"insights":["a"],"headline":{"value":"+5%","label":"growth"},"so_what":"Act.","unit":"$M","chart_label":"Revenue"}`
 	var v ChartInsightsSplitValues

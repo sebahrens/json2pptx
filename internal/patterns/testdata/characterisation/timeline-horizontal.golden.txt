@@ -222,7 +222,7 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.style of type string
 overrides.style/enum-dots	validate=ok expand=grid d47e3e7ee0030d48 warnings=[]
 overrides.style/enum-chevron	validate=ok expand=grid 49c7be64dacb0ada warnings=[]
-overrides.style/enum-gantt	validate=ok expand=grid f4d57f9db2149e3a warnings=["CONTENT_DROPPED: timeline-horizontal values[0].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[1].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[2].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body"]
+overrides.style/enum-gantt	validate=ok expand=grid 733db4cca7860c1c warnings=["CONTENT_DROPPED: timeline-horizontal values[0].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[1].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[2].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body"]
 cell-expand.all[0]	validate=ok expand=grid 18d4e5183460049c warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 4806ce35e33bd366 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid d5f5ffb9bb283922 warnings=[]

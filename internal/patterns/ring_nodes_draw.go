@@ -91,14 +91,11 @@ func ringNodeTextJSON(align, vAlign string, insetPt float64, paras ...textPara) 
 	for i := range paras {
 		paras[i].Align = align
 	}
-	obj := map[string]any{"paragraphs": paras, "align": align, "vertical_align": vAlign}
+	obj := textBox{Paragraphs: paras, Align: align, VerticalAlign: vAlign}
 	if insetPt >= 0 {
-		for _, k := range []string{"inset_left", "inset_right", "inset_top", "inset_bottom"} {
-			obj[k] = insetPt
-		}
+		obj = obj.withInsets(insetPt)
 	}
-	data, _ := json.Marshal(obj)
-	return data
+	return obj.json()
 }
 
 // ringNodePaint is how one node is painted: its fill, its text (nil for a

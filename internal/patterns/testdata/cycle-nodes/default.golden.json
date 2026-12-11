@@ -145,7 +145,6 @@
                 },
                 "line": "none",
                 "text": {
-                  "align": "ctr",
                   "paragraphs": [
                     {
                       "content": "1",
@@ -155,6 +154,7 @@
                       "align": "ctr"
                     }
                   ],
+                  "align": "ctr",
                   "vertical_align": "ctr"
                 }
               },
@@ -176,7 +176,6 @@
                 },
                 "line": "none",
                 "text": {
-                  "align": "ctr",
                   "paragraphs": [
                     {
                       "content": "2",
@@ -186,6 +185,7 @@
                       "align": "ctr"
                     }
                   ],
+                  "align": "ctr",
                   "vertical_align": "ctr"
                 }
               },
@@ -203,7 +203,6 @@
                 "fill": "accent1",
                 "line": "none",
                 "text": {
-                  "align": "ctr",
                   "paragraphs": [
                     {
                       "content": "3",
@@ -213,6 +212,7 @@
                       "align": "ctr"
                     }
                   ],
+                  "align": "ctr",
                   "vertical_align": "ctr"
                 }
               },
@@ -234,7 +234,6 @@
                 },
                 "line": "none",
                 "text": {
-                  "align": "ctr",
                   "paragraphs": [
                     {
                       "content": "4",
@@ -244,6 +243,7 @@
                       "align": "ctr"
                     }
                   ],
+                  "align": "ctr",
                   "vertical_align": "ctr"
                 }
               },
@@ -268,11 +268,6 @@
             "fill": "none",
             "line": "none",
             "text": {
-              "align": "l",
-              "inset_bottom": 2,
-              "inset_left": 2,
-              "inset_right": 2,
-              "inset_top": 2,
               "paragraphs": [
                 {
                   "content": "Plan",
@@ -289,7 +284,12 @@
                   "align": "l"
                 }
               ],
-              "vertical_align": "t"
+              "align": "l",
+              "vertical_align": "t",
+              "inset_left": 2,
+              "inset_right": 2,
+              "inset_top": 2,
+              "inset_bottom": 2
             }
           }
         }
@@ -312,11 +312,6 @@
             "fill": "none",
             "line": "none",
             "text": {
-              "align": "r",
-              "inset_bottom": 2,
-              "inset_left": 2,
-              "inset_right": 2,
-              "inset_top": 2,
               "paragraphs": [
                 {
                   "content": "Act",
@@ -333,7 +328,12 @@
                   "align": "r"
                 }
               ],
-              "vertical_align": "t"
+              "align": "r",
+              "vertical_align": "t",
+              "inset_left": 2,
+              "inset_right": 2,
+              "inset_top": 2,
+              "inset_bottom": 2
             }
           }
         },
@@ -347,11 +347,6 @@
             "fill": "none",
             "line": "none",
             "text": {
-              "align": "l",
-              "inset_bottom": 2,
-              "inset_left": 2,
-              "inset_right": 2,
-              "inset_top": 2,
               "paragraphs": [
                 {
                   "content": "Do",
@@ -368,7 +363,12 @@
                   "align": "l"
                 }
               ],
-              "vertical_align": "t"
+              "align": "l",
+              "vertical_align": "t",
+              "inset_left": 2,
+              "inset_right": 2,
+              "inset_top": 2,
+              "inset_bottom": 2
             }
           }
         }
@@ -392,11 +392,6 @@
             "fill": "none",
             "line": "none",
             "text": {
-              "align": "r",
-              "inset_bottom": 2,
-              "inset_left": 2,
-              "inset_right": 2,
-              "inset_top": 2,
               "paragraphs": [
                 {
                   "content": "Check",
@@ -413,7 +408,12 @@
                   "align": "r"
                 }
               ],
-              "vertical_align": "t"
+              "align": "r",
+              "vertical_align": "t",
+              "inset_left": 2,
+              "inset_right": 2,
+              "inset_top": 2,
+              "inset_bottom": 2
             }
           }
         }

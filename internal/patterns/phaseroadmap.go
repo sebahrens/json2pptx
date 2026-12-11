@@ -546,29 +546,29 @@ func (b phaseRoadmapBuild) panelRow(fit phaseRoadmapFit, descSize float64) (json
 		cells[i] = &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", TypeScale: peerTextTypeScale, Fill: fill, Line: noLine},
 		}
-		var paras []map[string]any
+		var paras []textPara
 		model := 0.0
 		if p.DateLabel != "" {
-			date := map[string]any{"content": pptx.ConvertMarkdownEmphasis(p.DateLabel), "size": dateSize, "bold": true, "color": ink, "align": "l"}
+			date := textPara{Content: pptx.ConvertMarkdownEmphasis(p.DateLabel), Size: dateSize, Bold: true, Color: ink, Align: "l"}
 			if p.Description != "" {
-				date["space_after"] = phaseRoadmapDateGapPt
+				date.SpaceAfter = phaseRoadmapDateGapPt
 				model += phaseRoadmapDateGapPt
 			}
-			paras = append(paras, b.overridden([]map[string]any{date}, b.dateIdx0+i)...)
+			paras = append(paras, b.overridden([]textPara{date}, b.dateIdx0+i)...)
 			model += textBlockHeightPt(ctx.Theme.BodyFont, textW, textParagraph{text: p.DateLabel, size: dateSize, bold: true})
 		}
 		if p.Description != "" {
-			var desc []map[string]any
+			var desc []textPara
 			for _, line := range strings.Split(pptx.ConvertMarkdownEmphasis(p.Description), "\n") {
-				para := map[string]any{"size": descSize, "color": ink, "align": "l"}
+				para := textPara{Size: descSize, Color: ink, Align: "l"}
 				if rest, ok := strings.CutPrefix(line, "- "); ok {
 					line = rest
-					para["bullet"] = true
+					para.Bullet = true
 				}
 				if strings.TrimSpace(line) == "" {
 					continue
 				}
-				para["content"] = line
+				para.Content = line
 				desc = append(desc, para)
 			}
 			paras = append(paras, b.overridden(desc, b.descIdx0+i)...)
@@ -578,7 +578,7 @@ func (b phaseRoadmapBuild) panelRow(fit phaseRoadmapFit, descSize float64) (json
 		if len(paras) == 0 {
 			continue
 		}
-		text := withRowPad(marshalRaw(map[string]any{"paragraphs": paras, "align": "l", "vertical_align": "t"}), fit.rowPad)
+		text := withRowPad(textOf("l", "t", paras...), fit.rowPad)
 		cells[i].Shape.Text = text
 		// The theme-font model alone is not enough: a Calibri template is
 		// measured with its metric clone, narrower than the writer's autofit
@@ -590,15 +590,13 @@ func (b phaseRoadmapBuild) panelRow(fit phaseRoadmapFit, descSize float64) (json
 
 // overridden applies the cell override at idx to one part of a panel's text
 // (its date range or its description), so each keeps its own index.
-func (b phaseRoadmapBuild) overridden(paras []map[string]any, idx int) []map[string]any {
+func (b phaseRoadmapBuild) overridden(paras []textPara, idx int) []textPara {
 	co, ok := b.cellOverrides[idx].(*CellOverride)
 	if !ok || co == nil || len(paras) == 0 {
 		return paras
 	}
-	var out struct {
-		Paragraphs []map[string]any `json:"paragraphs"`
-	}
-	if json.Unmarshal(applyCellTextOverrideToText(marshalRaw(map[string]any{"paragraphs": paras}), co), &out) != nil || len(out.Paragraphs) != len(paras) {
+	var out textBox
+	if json.Unmarshal(applyCellTextOverrideToText(textBox{Paragraphs: paras}.json(), co), &out) != nil || len(out.Paragraphs) != len(paras) {
 		return paras
 	}
 	return out.Paragraphs
@@ -857,19 +855,11 @@ func largestTextRunPt(text json.RawMessage) float64 {
 // accent diamond beside a one-line bold label with no fill.
 func phaseRoadmapMilestoneCell(colW float64, label string, size float64, accent, ink string) *jsonschema.GridCellInput {
 	markerPct := phaseRoadmapMarkerPct(colW - 2*SubGridInsetPt)
-	text := buildPhaseRoadmapPlainText(label, size, true, ink, "l")
-	var obj map[string]any
-	if json.Unmarshal(text, &obj) == nil {
-		obj["vertical_align"] = "ctr"
-		// The unfilled label needs no margin of its own: the marker column
-		// supplies the left one, and the sub-grid inset and the column gap
-		// separate it from its neighbours. Explicit margins are not clamped
-		// in a squeezed row, so any would starve the text.
-		for _, k := range []string{"inset_left", "inset_right", "inset_top", "inset_bottom"} {
-			obj[k] = 0
-		}
-		text, _ = json.Marshal(obj)
-	}
+	// The unfilled label needs no margin of its own: the marker column
+	// supplies the left one, and the sub-grid inset and the column gap
+	// separate it from its neighbours. Explicit margins are not clamped
+	// in a squeezed row, so any would starve the text.
+	text := withTextInsets(phaseRoadmapMilestoneText(label, size, ink), 0)
 	cols, _ := json.Marshal([]float64{markerPct, 100 - markerPct})
 	return &jsonschema.GridCellInput{
 		Grid: &jsonschema.ShapeGridInput{
@@ -1187,14 +1177,5 @@ func withRowPad(text json.RawMessage, padPt float64) json.RawMessage {
 	if top == nil {
 		return text
 	}
-	var obj map[string]json.RawMessage
-	if json.Unmarshal(text, &obj) != nil {
-		return text
-	}
-	obj["inset_top"], obj["inset_bottom"] = marshalRaw(*top), marshalRaw(*bottom)
-	out, err := json.Marshal(obj)
-	if err != nil {
-		return text
-	}
-	return out
+	return setTextFields(text, map[string]any{"inset_top": *top, "inset_bottom": *bottom})
 }

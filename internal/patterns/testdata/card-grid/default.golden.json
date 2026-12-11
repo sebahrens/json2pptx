@@ -18,11 +18,11 @@
               "inset_top": 2,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "bold": true,
-                  "color": "dk1",
                   "content": "Card 1",
-                  "size": 18
+                  "size": 18,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "b"
@@ -40,11 +40,11 @@
               "inset_top": 2,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "bold": true,
-                  "color": "dk1",
                   "content": "Card 2",
-                  "size": 18
+                  "size": 18,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "b"
@@ -62,11 +62,11 @@
               "inset_top": 2,
               "paragraphs": [
                 {
-                  "align": "l",
+                  "content": "Card 3",
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Card 3",
-                  "size": 18
+                  "align": "l"
                 }
               ],
               "vertical_align": "b"
@@ -128,10 +128,10 @@
               "inset_top": 5,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Description 1",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "t"
@@ -149,10 +149,10 @@
               "inset_top": 5,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Description 2",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "t"
@@ -170,10 +170,10 @@
               "inset_top": 5,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Description 3",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "t"
@@ -206,11 +206,11 @@
               "inset_top": 2,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "bold": true,
-                  "color": "dk1",
                   "content": "Card 4",
-                  "size": 18
+                  "size": 18,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "b"
@@ -228,11 +228,11 @@
               "inset_top": 2,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "bold": true,
-                  "color": "dk1",
                   "content": "Card 5",
-                  "size": 18
+                  "size": 18,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "b"
@@ -250,11 +250,11 @@
               "inset_top": 2,
               "paragraphs": [
                 {
-                  "align": "l",
+                  "content": "Card 6",
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
-                  "content": "Card 6",
-                  "size": 18
+                  "align": "l"
                 }
               ],
               "vertical_align": "b"
@@ -316,10 +316,10 @@
               "inset_top": 5,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Description 4",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "t"
@@ -337,10 +337,10 @@
               "inset_top": 5,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Description 5",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "t"
@@ -358,10 +358,10 @@
               "inset_top": 5,
               "paragraphs": [
                 {
-                  "align": "l",
-                  "color": "dk1",
                   "content": "Description 6",
-                  "size": 14
+                  "size": 14,
+                  "color": "dk1",
+                  "align": "l"
                 }
               ],
               "vertical_align": "t"
