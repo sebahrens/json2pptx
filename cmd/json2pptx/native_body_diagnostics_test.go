@@ -8,11 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
@@ -64,7 +62,7 @@ func TestNativeBodyRuntimeDiagnosticsAcrossCallers(t *testing.T) {
 						t.Fatal("CLI changed authored input")
 					}
 				} else {
-					mc := &mcpConfig{templatesDir: testutil.TemplatesDir(), outputDir: outputDir, cache: template.NewMemoryCache(24 * time.Hour)}
+					mc := newTestMC(t, withTemplatesDir(testutil.TemplatesDir()), withOutputDir(outputDir))
 					params := map[string]any{"output_filename": "deck.pptx", "presentation": deck}
 					if mode != "" {
 						params["strict_fit"] = mode
