@@ -276,9 +276,5 @@ func (mc *mcpConfig) handleExpandPatterns(ctx context.Context, request mcp.CallT
 		BoundsSource: boundsSource,
 		Results:      entries,
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }

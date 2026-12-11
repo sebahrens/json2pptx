@@ -474,11 +474,7 @@ func (mc *mcpConfig) respondAutoRepair(ctx context.Context, output *autoRepairOu
 	mc.finalizeResumeToken(output)
 	mc.idempotency.Set("auto_repair", idemKey, idemFingerprint, output)
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // finalizeResumeToken persists the loop checkpoint and writes the minted token

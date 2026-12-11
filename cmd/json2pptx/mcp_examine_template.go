@@ -89,11 +89,7 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 		return api.MCPSimpleError(diagnostics.CodeTemplateError, fmt.Sprintf("examine-template: %v", err)), nil
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, report)
-	if err != nil {
-		return api.MCPSimpleError(diagnostics.CodeInternal, fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, report)
 }
 
 // resolveExamineTemplateSource resolves the template source from exactly one of

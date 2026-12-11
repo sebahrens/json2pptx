@@ -239,11 +239,7 @@ func (mc *mcpConfig) handlePreviewSlideWireframe(ctx context.Context, request mc
 	out.Warnings = plan.Warnings
 	out.Errors = plan.Errors
 
-	mcpResult, err := api.MCPSuccessResult(ctx, out)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, out)
 }
 
 // buildWireframeRequest projects one resolved slide into the

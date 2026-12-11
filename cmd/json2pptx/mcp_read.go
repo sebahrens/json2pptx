@@ -58,9 +58,16 @@ func handleReadPresentation(_ context.Context, request mcp.CallToolRequest) (*mc
 	}
 
 	ctx := context.Background()
-	mcpResult, err := api.MCPSuccessResult(ctx, pres)
+	return mcpOK(ctx, pres)
+}
+
+// mcpOK marshals v as a successful tool result. A marshal failure is reported
+// as an INTERNAL tool error (never a protocol error): the tail every handler
+// without a retry hint used to spell out itself.
+func mcpOK(ctx context.Context, v any) (*mcp.CallToolResult, error) {
+	res, err := api.MCPSuccessResult(ctx, v)
 	if err != nil {
 		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
 	}
-	return mcpResult, nil
+	return res, nil
 }

@@ -486,12 +486,7 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 		SideEffects:    buildSkillSideEffects(readOnly, "read_only=true"),
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, output)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-
-	return mcpResult, nil
+	return mcpOK(ctx, output)
 }
 
 // templateNamesRequested reports whether the call asks for fields:"names",
@@ -603,11 +598,7 @@ func handleGetDataFormatHints(ctx context.Context, request mcp.CallToolRequest) 
 			Digest:      digest,
 			NotModified: true,
 		}
-		mcpResult, err := api.MCPSuccessResult(ctx, resp)
-		if err != nil {
-			return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-		}
-		return mcpResult, nil
+		return mcpOK(ctx, resp)
 	}
 
 	resp := dataFormatHintsResponse{
@@ -615,11 +606,7 @@ func handleGetDataFormatHints(ctx context.Context, request mcp.CallToolRequest) 
 		Hints:      hints,
 		ChartStyle: buildChartStyleHints(),
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 func mcpGetChartCapabilitiesTool() mcp.Tool {
@@ -653,11 +640,7 @@ func handleGetChartCapabilities(ctx context.Context, _ mcp.CallToolRequest) (*mc
 	resp := chartCapabilitiesResponse{
 		ChartCapabilities: svggen.ChartCapabilities(),
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 func handleGetDiagramCapabilities(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -672,11 +655,7 @@ func handleGetDiagramCapabilities(ctx context.Context, request mcp.CallToolReque
 	resp := diagramCapabilitiesResponse{
 		DiagramCapabilities: caps,
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 // addressDeckTemplateDiagnostic points a template finding of validate_input at
@@ -1693,11 +1672,7 @@ func handleListPatterns(ctx context.Context, request mcp.CallToolRequest) (*mcp.
 		PageSize:   pageSize,
 		NextCursor: nextCursor,
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 func handleShowPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -1755,11 +1730,7 @@ func handleShowPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 
 	result.RenderingCapabilities = patternRenderingCapabilities(pat.Name())
 
-	mcpResult, err := api.MCPSuccessResult(ctx, result)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, result)
 }
 
 // patternRenderingCapabilities returns rendering capability metadata for a pattern.
@@ -1870,11 +1841,7 @@ func (mc *mcpConfig) handleExpandPattern(ctx context.Context, request mcp.CallTo
 		return api.MCPDiagnosticsError(diagnostics.FromJoinedError(err, "PATTERN_ERROR")), nil
 	}
 
-	mcpResult, err := api.MCPSuccessResult(ctx, result)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, result)
 }
 
 // gridOccupancy reports how much of the layout a pattern fills.
@@ -2126,11 +2093,7 @@ func handleListIcons(ctx context.Context, request mcp.CallToolRequest) (*mcp.Cal
 		ConceptMatches: conceptMatches,
 		Concepts:       conceptVocabulary,
 	}
-	mcpResult, err := api.MCPSuccessResult(ctx, resp)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, resp)
 }
 
 // --- Render tools ---

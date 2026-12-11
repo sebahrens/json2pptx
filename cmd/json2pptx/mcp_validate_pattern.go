@@ -65,11 +65,7 @@ func (mc *mcpConfig) handleValidatePattern(ctx context.Context, request mcp.Call
 		Template:    templateName,
 		InputSHA256: diagnostics.ComputeInputSHA256(inputJSON),
 	}, ds)
-	mcpResult, err := api.MCPSuccessResult(ctx, envelope)
-	if err != nil {
-		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err)), nil
-	}
-	return mcpResult, nil
+	return mcpOK(ctx, envelope)
 }
 
 func patternValidationDiagnostics(pi *PatternInput, expandCtx patterns.ExpandContext, boundsSource string, reg *patterns.Registry) []diagnostics.Diagnostic {
