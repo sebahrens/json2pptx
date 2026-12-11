@@ -1717,18 +1717,7 @@ func handleShowPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 	reg := patterns.Default()
 	pat, ok := reg.Get(name)
 	if !ok {
-		available := reg.List()
-		names := make([]string, len(available))
-		for i, p := range available {
-			names[i] = p.Name()
-		}
-		msg := fmt.Sprintf("unknown pattern %q", name)
-		fix := &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"allowed": names}}
-		if suggestion, ok := reg.Suggest(name); ok {
-			msg += fmt.Sprintf("; did you mean %q?", suggestion)
-			fix = &diagnostics.Fix{Kind: "replace_value", Params: map[string]any{"suggestion": suggestion, "allowed": names}}
-		}
-		return mcpParseErrorWithFix("UNKNOWN_PATTERN", "name", msg, fix), nil
+		return unknownPatternResult(reg, name, true), nil
 	}
 
 	schemaJSON := patterns.SchemaJSON(pat)
@@ -1792,73 +1781,10 @@ func handleValidatePattern(ctx context.Context, request mcp.CallToolRequest) (*m
 }
 
 func (mc *mcpConfig) handleExpandPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	name, err := request.RequireString("name")
-	if err != nil {
-		return argRequired(request, "expand_pattern", "name", "string", "kpi-3up", nextCallListPatterns()), nil
-	}
-	valuesStr, paramErr := objectParamAsJSON(request, "values")
-	if paramErr != nil {
-		return paramErr, nil
-	}
-	if valuesStr == "" {
-		return argRequired(request, "expand_pattern", "values", "object", map[string]any{
-			"items": []any{map[string]any{"label": "Revenue", "value": "$1.2M"}},
-		}, nil), nil
-	}
-
 	reg := patterns.Default()
-	if _, ok := reg.Get(name); !ok {
-		msg := fmt.Sprintf("unknown pattern %q", name)
-		fix := &diagnostics.Fix{Kind: "use_one_of"}
-		if suggestion, ok := reg.Suggest(name); ok {
-			msg += fmt.Sprintf("; did you mean %q?", suggestion)
-			fix = &diagnostics.Fix{Kind: "replace_value", Params: map[string]any{"suggestion": suggestion}}
-		}
-		return mcpParseErrorWithFix("UNKNOWN_PATTERN", "name", msg, fix), nil
-	}
-
-	// Build PatternInput for reuse of existing expandPattern logic
-	pi := &PatternInput{
-		Name:   name,
-		Values: json.RawMessage(valuesStr),
-	}
-	overridesStr, paramErr2 := objectParamAsJSON(request, "overrides")
-	if paramErr2 != nil {
-		return paramErr2, nil
-	}
-	if overridesStr != "" {
-		pi.Overrides = json.RawMessage(overridesStr)
-	}
-	coStr, paramErr3 := objectParamAsJSON(request, "cell_overrides")
-	if paramErr3 != nil {
-		return paramErr3, nil
-	}
-	if coStr != "" {
-		var rawCO map[string]json.RawMessage
-		if err := json.Unmarshal([]byte(coStr), &rawCO); err != nil {
-			return argInvalidJSON("cell_overrides", fmt.Sprintf("invalid cell_overrides JSON: %v", err), "object", nil, nil), nil
-		}
-		pi.CellOverrides = rawCO
-	}
-
-	// Parse optional bounds override
-	boundsStr, paramErrBounds := objectParamAsJSON(request, "bounds")
-	if paramErrBounds != nil {
-		return paramErrBounds, nil
-	}
-	if boundsStr != "" {
-		var b jsonschema.GridBoundsInput
-		if err := json.Unmarshal([]byte(boundsStr), &b); err != nil {
-			return argInvalidJSON("bounds", fmt.Sprintf("invalid bounds JSON: %v", err), "object", nil, nil), nil
-		}
-		pi.Bounds = &b
-	}
-
-	// Parse optional max_height_pct convenience alias
-	if mhpRaw, ok := request.GetArguments()["max_height_pct"]; ok && mhpRaw != nil {
-		if mhp, ok := mhpRaw.(float64); ok && mhp > 0 {
-			pi.MaxHeightPct = mhp
-		}
+	pi, errResult := patternInputFromRequest("expand_pattern", request, reg, false)
+	if errResult != nil {
+		return errResult, nil
 	}
 
 	// Build ExpandContext — use template layout bounds if provided, else defaults
