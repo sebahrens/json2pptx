@@ -52,10 +52,12 @@ func AllFindingMetaCodes() []string {
 // emits. Entries are grouped by category for readability. When a new code is
 // added in errors.go or anywhere else, add an entry here too — the drift
 // test will fail otherwise.
-var findingMetaRegistry = map[string]FindingMeta{
+// findingMetas lists the metadata for every finding code the engine emits, in
+// one slice keyed by each entry's own Code, so a code is typed once.
+var findingMetas = []FindingMeta{
 	// ---- Input validation codes (emitted by pattern.Validate / value unmarshalling) ----
 
-	ErrCodeRequired: {
+	{
 		Code:        ErrCodeRequired,
 		Summary:     "A required field is missing from the value object.",
 		Severity:    "refuse",
@@ -68,7 +70,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"pattern":{"name":"kpi-3up","values":[{"big":"$1.2M","small":"ARR"},{"big":"94%","small":"Retention"},{"big":"38","small":"Markets"}]}}`,
 		RelatedCodes:  []string{ErrCodeEmptyValue, ErrCodeInvalidShape},
 	},
-	ErrCodeMaxLength: {
+	{
 		Code:        ErrCodeMaxLength,
 		Summary:     "A string value exceeds the pattern's maxLength budget.",
 		Severity:    "refuse",
@@ -81,7 +83,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"label":"Card label"}`,
 		RelatedCodes:  []string{ErrCodeBodyTooLong, ErrCodeHeadlineTooLong},
 	},
-	ErrCodeOutOfRange: {
+	{
 		Code:        ErrCodeOutOfRange,
 		Summary:     "A numeric value is outside the pattern's allowed [min,max] range.",
 		Severity:    "refuse",
@@ -92,7 +94,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeCountMismatch, ErrCodeMaxItems, ErrCodeMinItems},
 	},
-	ErrCodeCountMismatch: {
+	{
 		Code:        ErrCodeCountMismatch,
 		Summary:     "A list has a different number of items than the pattern requires.",
 		Severity:    "refuse",
@@ -103,7 +105,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeMinItems, ErrCodeMaxItems, ErrCodeWrongPattern},
 	},
-	ErrCodeUnknownKey: {
+	{
 		Code:        ErrCodeUnknownKey,
 		Summary:     "A cell_overrides or values object contains an unknown key.",
 		Severity:    "refuse",
@@ -114,7 +116,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeInvalidShape},
 	},
-	ErrCodeMinItems: {
+	{
 		Code:        ErrCodeMinItems,
 		Summary:     "A list has fewer items than the pattern's minimum.",
 		Severity:    "refuse",
@@ -125,7 +127,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeCountMismatch, ErrCodePatternUnderfilled},
 	},
-	ErrCodeMaxItems: {
+	{
 		Code:        ErrCodeMaxItems,
 		Summary:     "A list has more items than the pattern's maximum.",
 		Severity:    "refuse",
@@ -136,7 +138,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeCountMismatch, ErrCodePatternOvercrowded},
 	},
-	ErrCodeEmptyValue: {
+	{
 		Code:        ErrCodeEmptyValue,
 		Summary:     "A required value is present but empty (empty string or whitespace).",
 		Severity:    "refuse",
@@ -147,7 +149,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeRequired},
 	},
-	ErrCodeHexFillNonBrand: {
+	{
 		Code:        ErrCodeHexFillNonBrand,
 		Summary:     "A shape's hex fill color is outside the template's brand allowlist.",
 		Severity:    "review",
@@ -158,7 +160,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeMixedFillScheme, ErrCodeAccentOverload},
 	},
-	ErrCodeUnknownLayoutID: {
+	{
 		Code:        ErrCodeUnknownLayoutID,
 		Summary:     "A slide references a layout_id that the template does not define.",
 		Severity:    "refuse",
@@ -169,7 +171,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePlaceholderNotFound},
 	},
-	ErrCodeCalloutUnsupported: {
+	{
 		Code:        ErrCodeCalloutUnsupported,
 		Summary:     "A pattern's callout band was used on a pattern that does not support it.",
 		Severity:    "refuse",
@@ -179,7 +181,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or switch to one of the patterns listed in the fix params (e.g., card-grid, comparison-2col).",
 		},
 	},
-	ErrCodeUnknownEnum: {
+	{
 		Code:        ErrCodeUnknownEnum,
 		Summary:     "An enum field received a value outside the allowed set.",
 		Severity:    "refuse",
@@ -189,7 +191,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Inspect get_capabilities vocabularies for the canonical enum set.",
 		},
 	},
-	ErrCodePlaceholderNotFound: {
+	{
 		Code:        ErrCodePlaceholderNotFound,
 		Summary:     "A content item references a placeholder_id that the layout does not declare.",
 		Severity:    "refuse",
@@ -200,7 +202,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePlaceholderRemapped},
 	},
-	ErrCodeUnknownTableStyleID: {
+	{
 		Code:        ErrCodeUnknownTableStyleID,
 		Summary:     "A table references a style_id the template does not define.",
 		Severity:    "refuse",
@@ -210,7 +212,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or drop the style_id field to fall back to the template default.",
 		},
 	},
-	ErrCodeWrongPattern: {
+	{
 		Code:        ErrCodeWrongPattern,
 		Summary:     "The content's shape matches a different pattern than the one chosen.",
 		Severity:    "refuse",
@@ -222,7 +224,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePatternOvercrowded, ErrCodePatternUnderfilled},
 	},
-	ErrCodePatternUnknownField: {
+	{
 		Code:        ErrCodePatternUnknownField,
 		Summary:     "A key in a pattern's values / overrides is never read, so its content is dropped.",
 		Severity:    "refuse",
@@ -236,7 +238,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"members":[{"name":"Dana","role":"VP Finance"}]}`,
 		RelatedCodes:  []string{ErrCodeInvalidShape, ErrCodeUnknownKey, ErrCodeRequired},
 	},
-	ErrCodeTextOverImageUnverified: {
+	{
 		Code:        ErrCodeTextOverImageUnverified,
 		Summary:     "Text may overlap an image whose pixel contrast has not been verified.",
 		Severity:    "review",
@@ -251,7 +253,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"background":{"image":"hero.jpg","overlay":{"color":"dk1","alpha":0.45}}}`,
 		RelatedCodes:  []string{ErrCodeContrastPredicted},
 	},
-	ErrCodeImageAssetUnavailable: {
+	{
 		Code:        ErrCodeImageAssetUnavailable,
 		Summary:     "An authored picture could not be embedded, so its frame renders empty.",
 		Severity:    "refuse",
@@ -265,7 +267,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"image":{"path":"screens/dashboard.png","alt":"Q3 dashboard"}}`,
 		RelatedCodes:  []string{ErrCodeTextOverImageUnverified},
 	},
-	ErrCodeImageHeavyCrop: {
+	{
 		Code:        ErrCodeImageHeavyCrop,
 		Summary:     "A cover-fit picture discards more than 30% of its width or height to fill its frame.",
 		Severity:    "review",
@@ -278,7 +280,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"type":"image","image_value":{"path":"portrait.jpg","fit":"contain"}}`,
 		RelatedCodes:  []string{ErrCodeTextOverImageUnverified},
 	},
-	ErrCodePlaceholderUnfilled: {
+	{
 		Code:        ErrCodePlaceholderUnfilled,
 		Summary:     "A picture, chart, table or media slot of the chosen layout has no content and was dropped, leaving a hole in the slide.",
 		Severity:    "review",
@@ -289,7 +291,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeImageHeavyCrop},
 	},
-	ErrCodeOverlayTargetCropped: {
+	{
 		Code:        ErrCodeOverlayTargetCropped,
 		Summary:     "An overlay endpoint targets a source-image point the picture's crop trims away, so its leader was omitted.",
 		Severity:    "review",
@@ -302,7 +304,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"image":{"path":"screens/queue.png","fit":"contain"}}`,
 		RelatedCodes:  []string{ErrCodeImageHeavyCrop},
 	},
-	ErrCodeChromeOverImage: {
+	{
 		Code:        ErrCodeChromeOverImage,
 		Summary:     "Footer text / page number / date were omitted on a slide where a picture covers the footer band.",
 		Severity:    "info",
@@ -312,7 +314,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeTextOverImageUnverified},
 	},
-	ErrCodeChromeTruncated: {
+	{
 		Code:        ErrCodeChromeTruncated,
 		Summary:     "The left footer line is wider than the template's footer slot, so a segment was dropped or the line was cut.",
 		Severity:    "review",
@@ -326,7 +328,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `"chrome":{"confidentiality":"Confidential","client_name":"Meridian Capital Partners","footer_date":"October 2026"}`,
 		RelatedCodes:  []string{ErrCodeChromeOverImage, ErrCodeChromeBandNoFit},
 	},
-	ErrCodeSubtitleWraps: {
+	{
 		Code:        ErrCodeSubtitleWraps,
 		Summary:     "A title-slide or closing subtitle wraps onto a second line even at the title's width.",
 		Severity:    "info",
@@ -336,7 +338,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeTitleWraps},
 	},
-	ErrCodeComparisonPreferPattern: {
+	{
 		Code:        ErrCodeComparisonPreferPattern,
 		Summary:     "A slide_type comparison slide renders as two plain bullet columns; comparison-2col or before-after give a designed comparison.",
 		Severity:    "info",
@@ -347,7 +349,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePatternContentMismatch},
 	},
-	ErrCodeInvalidShape: {
+	{
 		Code:        ErrCodeInvalidShape,
 		Summary:     "A value has the wrong structural shape (e.g., array where object expected).",
 		Severity:    "refuse",
@@ -362,7 +364,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- Fit-finding codes (emitted by collectFitFindings / preflight checks) ----
 
-	ErrCodeFitOverflow: {
+	{
 		Code:        ErrCodeFitOverflow,
 		Summary:     "Text exceeds the height available to it — in a table cell, a shape_grid cell, or a grid row.",
 		Severity:    "shrink_or_split",
@@ -377,7 +379,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"slides":[{"content":[{"type":"table","table_value":{"rows":[[..3 rows..]]}}]},{"title":"... (continued)","content":[{"type":"table","table_value":{"rows":[[..rest..]]}}]}]}`,
 		RelatedCodes:  []string{ErrCodeDensityExceeded, ErrCodePlaceholderOverflow, ErrCodeTableRowsTruncated},
 	},
-	ErrCodeDensityExceeded: {
+	{
 		Code:        ErrCodeDensityExceeded,
 		Summary:     "A table has more cells than the TDR ceiling allows at the resolved font size.",
 		Severity:    "shrink_or_split",
@@ -391,7 +393,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `Splitting at row 4 yields two tables with ≤60 cells each.`,
 		RelatedCodes:  []string{ErrCodeFitOverflow, ErrCodeTableRowsTruncated, ErrCodeTableFontScaled},
 	},
-	ErrCodeStackedTables: {
+	{
 		Code:        ErrCodeStackedTables,
 		Summary:     "Two tables are stacked vertically with insufficient gap between them.",
 		Severity:    "review",
@@ -403,7 +405,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeDensityExceeded, ErrCodeFitOverflow},
 	},
-	ErrCodeDividerTooThin: {
+	{
 		Code:        ErrCodeDividerTooThin,
 		Summary:     "Rows of an authored shape_grid are crushed together or a divider row is too thin.",
 		Severity:    "review",
@@ -413,7 +415,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or give the thin row at least 4% of the slide height, or drop it if it adds no structure.",
 		},
 	},
-	ErrCodeMixedFillScheme: {
+	{
 		Code:        ErrCodeMixedFillScheme,
 		Summary:     "The slide mixes raw hex fills with semantic scheme color fills.",
 		Severity:    "review",
@@ -424,7 +426,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeHexFillNonBrand, ErrCodeAccentOverload},
 	},
-	ErrCodePlaceholderOverflow: {
+	{
 		Code:        ErrCodePlaceholderOverflow,
 		Summary:     "Text in a body/content placeholder overflows its frame even at minimum autofit scale.",
 		Severity:    "shrink_or_split",
@@ -438,7 +440,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `Trim body_value or bullets_value so the measured height fits within the placeholder.`,
 		RelatedCodes:  []string{ErrCodeTextOverflow, ErrCodeBodyTooLong, ErrCodeReadabilityTrimmed, ErrCodeNoAutofitOverflow},
 	},
-	ErrCodeSlideBoundsOverflow: {
+	{
 		Code:        ErrCodeSlideBoundsOverflow,
 		Summary:     "A shape's center falls outside the slide rectangle.",
 		Severity:    "shrink_or_split",
@@ -449,7 +451,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeFooterCollision},
 	},
-	ErrCodeFooterCollision: {
+	{
 		Code:        ErrCodeFooterCollision,
 		Summary:     "A shape intrudes into the layout's footer-reserved area.",
 		Severity:    "review",
@@ -460,7 +462,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeSlideBoundsOverflow},
 	},
-	ErrCodeChromeCollision: {
+	{
 		Code:        ErrCodeChromeCollision,
 		Summary:     "Authored content overlaps opaque artwork inherited from the template.",
 		Severity:    "review",
@@ -471,7 +473,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeFooterCollision},
 	},
-	ErrCodeTitleWraps: {
+	{
 		Code:        ErrCodeTitleWraps,
 		Summary:     "Title needs more lines than the layout comfortably expects.",
 		Severity:    "info",
@@ -484,7 +486,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `Set the title text_value to ≤ ~50 characters.`,
 		RelatedCodes:  []string{ErrCodeHeadlineTooLong},
 	},
-	ErrCodeSparseLayout: {
+	{
 		Code:        ErrCodeSparseLayout,
 		Summary:     "Visible slide content covers less than 40% of the resolved grid area.",
 		Severity:    "review",
@@ -497,7 +499,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePatternUnderfilled, ErrCodeCellUnderfilled},
 	},
-	ErrCodePatternUnderfilled: {
+	{
 		Code:        ErrCodePatternUnderfilled,
 		Summary:     "A pattern grid has too few populated slots or too little measured content height.",
 		Severity:    "review",
@@ -508,7 +510,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeSparseLayout, ErrCodeCellUnderfilled},
 	},
-	ErrCodePatternOvercrowded: {
+	{
 		Code:        ErrCodePatternOvercrowded,
 		Summary:     "A pattern grid exceeds its recommended maximum cell count.",
 		Severity:    "review",
@@ -519,7 +521,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeMaxItems, ErrCodeDensityExceeded},
 	},
-	ErrCodeCellUnderfilled: {
+	{
 		Code:        ErrCodeCellUnderfilled,
 		Summary:     "An authored raw shape grid's text cells use well under their character capacity — reported once per slide, not once per cell.",
 		Severity:    "info",
@@ -531,7 +533,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeSparseLayout, ErrCodePatternUnderfilled},
 	},
-	ErrCodeTakeawayMissing: {
+	{
 		Code:        ErrCodeTakeawayMissing,
 		Summary:     "A slide that argues from data lacks a `takeaway` headline.",
 		Severity:    "review",
@@ -544,7 +546,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleBefore: `{"slides":[{"layout_id":"content","content":[{"type":"chart","chart_value":{...}}]}]}  // takeaway omitted`,
 		ExampleAfter:  `{"slides":[{"layout_id":"content","takeaway":"Q4 revenue grew 18% YoY, driven by enterprise.","content":[{"type":"chart","chart_value":{...}}]}]}`,
 	},
-	ErrCodeDataWithoutSource: {
+	{
 		Code:        ErrCodeDataWithoutSource,
 		Summary:     "A slide shows data (a chart, a table, a KPI or stat pattern) but cites no source.",
 		Severity:    "review",
@@ -560,7 +562,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"layout_id":"content","source":"Company filings, FY2025","pattern":{"name":"kpi-4up","values":[...]}}`,
 		RelatedCodes:  []string{ErrCodeTakeawayMissing, ErrCodeChromeBandNoFit},
 	},
-	ErrCodeChromeBandNoFit: {
+	{
 		Code:        ErrCodeChromeBandNoFit,
 		Summary:     "The slide's takeaway/source band cannot be placed on its layout without overlapping chrome.",
 		Severity:    "review",
@@ -571,7 +573,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeTakeawayMissing, ErrCodeFooterCollision},
 	},
-	ErrCodeAccentOverload: {
+	{
 		Code:        ErrCodeAccentOverload,
 		Summary:     "A slide's shape_grid uses more than two distinct accent hues.",
 		Severity:    "review",
@@ -585,7 +587,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		RelatedCodes:  []string{ErrCodeMixedFillScheme, ErrCodeHexFillNonBrand},
 	},
 
-	ErrCodeFilledShapeOutlined: {
+	{
 		Code:        ErrCodeFilledShapeOutlined,
 		Summary:     "An authored shape_grid shape has both an opaque fill and a visible outline.",
 		Severity:    "info",
@@ -600,7 +602,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		RelatedCodes:  []string{ErrCodeAccentOverload, ErrCodeMixedFillScheme},
 	},
 
-	ErrCodeSparseSingleRowFlow: {
+	{
 		Code:        ErrCodeSparseSingleRowFlow,
 		Summary:     "A single row of short steps or stops is the slide's only content, so most of the slide stays empty.",
 		Severity:    "review",
@@ -617,7 +619,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- Pattern-choice / rendering QA heuristics (J2P-VQA-009) ----
 
-	ErrCodeFlowDiamondNoContent: {
+	{
 		Code:        ErrCodeFlowDiamondNoContent,
 		Summary:     "A standalone process-flow carries a decision diamond but has no supporting zone to explain the branch outcomes.",
 		Severity:    "review",
@@ -631,7 +633,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"compose":{"direction":"vertical","segments":[{"pattern":{"name":"process-flow","values":{"steps":[…]}}},{"pattern":{"name":"card-grid","values":{…branch outcomes…}}}]}}`,
 		RelatedCodes:  []string{ErrCodeSparseSingleRowFlow, ErrCodeWrongPattern},
 	},
-	ErrCodeTocFlowchartVocab: {
+	{
 		Code:        ErrCodeTocFlowchartVocab,
 		Summary:     "An agenda / table-of-contents slide is drawn with sequential flowchart vocabulary (process-flow / swimlane / timeline).",
 		Severity:    "review",
@@ -644,7 +646,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"content":[{"placeholder_id":"title","type":"text","text_value":"Agenda"}],"pattern":{"name":"agenda","values":{"items":[…]}}}`,
 		RelatedCodes:  []string{ErrCodeSparseSingleRowFlow, ErrCodeWrongPattern},
 	},
-	ErrCodeMatrixAxisImbalance: {
+	{
 		Code:        ErrCodeMatrixAxisImbalance,
 		Summary:     "A spanning text band is rotated ~90°/270°, so it renders wide-short (or tall-narrow) and intrudes into adjacent cells.",
 		Severity:    "review",
@@ -660,7 +662,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- Content-lint codes (advisory text-budget checks) ----
 
-	ErrCodeHeadlineTooLong: {
+	{
 		Code:        ErrCodeHeadlineTooLong,
 		Summary:     "A title placeholder carries more than 12 whitespace-separated words.",
 		Severity:    "review",
@@ -671,7 +673,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeTitleWraps, ErrCodeBodyTooLong},
 	},
-	ErrCodeWeakContent: {
+	{
 		Code:        ErrCodeWeakContent,
 		Summary:     "A slide still carries exemplar copy instead of the deck's content.",
 		Severity:    "refuse",
@@ -684,7 +686,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"placeholder_id":"title","type":"text","text_value":"Margin recovered to 68% in Q3"}`,
 		RelatedCodes:  []string{ErrCodeSlideNearlyEmpty, ErrCodeMissingTitle},
 	},
-	ErrCodeMissingTitle: {
+	{
 		Code:        ErrCodeMissingTitle,
 		Summary:     "A content slide has no title.",
 		Severity:    "review",
@@ -695,7 +697,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeDuplicateTitle, ErrCodeHeadlineTooLong},
 	},
-	ErrCodeSectionNumberSequenceMismatch: {
+	{
 		Code:        ErrCodeSectionNumberSequenceMismatch,
 		Summary:     "An authored numeric section label contradicts the automatic divider sequence.",
 		Severity:    "refuse",
@@ -705,7 +707,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or remove the authored section-number content and let json2pptx inject the sequence automatically.",
 		},
 	},
-	ErrCodeSectionNumberRenumbered: {
+	{
 		Code:        ErrCodeSectionNumberRenumbered,
 		Summary:     "Warn-mode generation corrected an authored numeric section label to the divider sequence.",
 		Severity:    "info",
@@ -714,7 +716,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Update the authored label to the reported value so validation and the source deck agree.",
 		},
 	},
-	ErrCodeInputControlCharsRemoved: {
+	{
 		Code:        ErrCodeInputControlCharsRemoved,
 		Summary:     "Invisible bidi override / isolate controls or byte-order marks were removed from an authored string.",
 		Severity:    "info",
@@ -724,7 +726,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"For right-to-left text rely on the script itself, or on the U+200E / U+200F directional marks, which are kept.",
 		},
 	},
-	ErrCodeSlideNearlyEmpty: {
+	{
 		Code:        ErrCodeSlideNearlyEmpty,
 		Summary:     "A content slide carries almost no content.",
 		Severity:    "review",
@@ -735,7 +737,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeSlideUnderused, ErrCodeWeakContent},
 	},
-	ErrCodeDeckMonotony: {
+	{
 		Code:        ErrCodeDeckMonotony,
 		Summary:     "Several consecutive slides are built the same way.",
 		Severity:    "review",
@@ -746,7 +748,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeDuplicateTitle},
 	},
-	ErrCodePatternContentMismatch: {
+	{
 		Code:        ErrCodePatternContentMismatch,
 		Summary:     "The pattern is not the shape of the content in it.",
 		Severity:    "review",
@@ -757,7 +759,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeDeckMonotony},
 	},
-	ErrCodeHouseShapeForced: {
+	{
 		Code:        ErrCodeHouseShapeForced,
 		Summary:     "A strategy house was pressed into the default shape instead of following its content.",
 		Severity:    "info",
@@ -769,7 +771,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePatternContentMismatch, ErrCodeBodyTooLong},
 	},
-	ErrCodeChartOverloaded: {
+	{
 		Code:        ErrCodeChartOverloaded,
 		Summary:     "A chart has more categories than a reader can follow.",
 		Severity:    "review",
@@ -780,7 +782,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeDensityExceeded},
 	},
-	ErrCodeBodyTooLong: {
+	{
 		Code:        ErrCodeBodyTooLong,
 		Summary:     "Body copy exceeds either the 80-word content limit or a pattern's shape-specific text budget.",
 		Severity:    "review",
@@ -793,7 +795,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePlaceholderOverflow, ErrCodeBulletNestingDeep},
 	},
-	ErrCodeNodeLabelTooLong: {
+	{
 		Code:        ErrCodeNodeLabelTooLong,
 		Summary:     "A label set inside a circle of a circular pattern does not fit it at the readable size.",
 		Severity:    "review",
@@ -805,7 +807,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeBodyTooLong, ErrCodeTextExceedsShape},
 	},
-	ErrCodeBulletNestingDeep: {
+	{
 		Code:        ErrCodeBulletNestingDeep,
 		Summary:     "A bullet list nests more than two levels deep.",
 		Severity:    "review",
@@ -816,7 +818,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeBodyTooLong},
 	},
-	ErrCodeNumberedListNotApplied: {
+	{
 		Code:        ErrCodeNumberedListNotApplied,
 		Summary:     "Bullets carry typed \"N. \" prefixes that are not an ordered list, so they print beside the layout's bullet glyph.",
 		Severity:    "review",
@@ -830,7 +832,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"bullets_value":["1. Freeze the schema","2. Replay the log","3. Cut traffic over"]}`,
 		RelatedCodes:  []string{ErrCodeBulletNestingDeep},
 	},
-	ErrCodeMissingAltText: {
+	{
 		Code:        ErrCodeMissingAltText,
 		Summary:     "An image or icon asset sourced from path/url/svg_data is missing alt text.",
 		Severity:    "review",
@@ -844,7 +846,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleAfter:  `{"image_value": {"path": "team.png", "alt": "Leadership team standing on stage"}}`,
 		RelatedCodes:  []string{ErrCodeBodyTooLong},
 	},
-	ErrCodeDuplicateTitle: {
+	{
 		Code:        ErrCodeDuplicateTitle,
 		Summary:     "Two or more content slides share the same title (case-insensitive, whitespace-normalized).",
 		Severity:    "review",
@@ -859,7 +861,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		RelatedCodes:  []string{ErrCodeHeadlineTooLong, ErrCodeTitleWraps},
 	},
 
-	ErrCodeContentDropped: {
+	{
 		Code:        ErrCodeContentDropped,
 		Summary:     "Author-provided content could not be placed and was dropped (a skipped slide, an unplaced content block, a truncated column, or a dropped payload field).",
 		Severity:    "review",
@@ -874,7 +876,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		RelatedCodes:  []string{ErrCodePlaceholderRemapped, ErrCodeTextTrimmed, ErrCodeTableRowsTruncated},
 	},
 
-	ErrCodeLayoutDerived: {
+	{
 		Code:        ErrCodeLayoutDerived,
 		Summary:     "An asymmetric two-column slide was derived from a template layout.",
 		Severity:    "info",
@@ -884,7 +886,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Use two-column for the template's native balanced column widths.",
 		},
 	},
-	ErrCodeLayoutUnresolvable: {
+	{
 		Code:        ErrCodeLayoutUnresolvable,
 		Summary:     "No layout in this template can host the slide's declared slide_type.",
 		Severity:    "review",
@@ -899,7 +901,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- Design-mode codes ----
 
-	ErrCodeDesignModeViolation: {
+	{
 		Code:        ErrCodeDesignModeViolation,
 		Summary:     "The slide uses a free-mode-only construct — a raw hex color or an absolute font size — while the deck is in constrained design mode (the default), which blocks generation.",
 		Severity:    "refuse",
@@ -914,7 +916,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		RelatedCodes:  []string{ErrCodeCustomColorDropped},
 	},
 
-	ErrCodeCustomColorDropped: {
+	{
 		Code:        ErrCodeCustomColorDropped,
 		Summary:     "A diagram's data payload embedded raw hex colors, which constrained design mode ignores — the diagram rendered with the template scheme instead.",
 		Severity:    "info",
@@ -931,7 +933,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- Chart data diagnostic codes ----
 
-	ErrCodeChartValueCoerced: {
+	{
 		Code:        ErrCodeChartValueCoerced,
 		Summary:     "A non-numeric value in the chart data map was coerced to zero.",
 		Severity:    "review",
@@ -942,7 +944,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeChartShapeInferred, ErrCodeChartDataEmpty},
 	},
-	ErrCodeChartShapeInferred: {
+	{
 		Code:        ErrCodeChartShapeInferred,
 		Summary:     "Chart received flat data; engine inferred a structured shape (series, gauge, etc.).",
 		Severity:    "review",
@@ -953,7 +955,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeChartValueCoerced, ErrCodeChartDataEmpty},
 	},
-	ErrCodeChartDataEmpty: {
+	{
 		Code:        ErrCodeChartDataEmpty,
 		Summary:     "The chart's data map is empty — output would be a blank chart.",
 		Severity:    "refuse",
@@ -964,7 +966,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeChartPlaceholderEmpty},
 	},
-	ErrCodeChartPlaceholderEmpty: {
+	{
 		Code:        ErrCodeChartPlaceholderEmpty,
 		Summary:     "chart-insights-split expanded without a chart spec — left panel collapses.",
 		Severity:    "review",
@@ -975,7 +977,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeChartDataEmpty},
 	},
-	ErrCodeTimelineDateUnparseable: {
+	{
 		Code:        ErrCodeTimelineDateUnparseable,
 		Summary:     "A gantt-style timeline stop has a date the engine cannot place on the time axis.",
 		Severity:    "review",
@@ -987,7 +989,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		RelatedCodes: []string{ErrCodeContentDropped},
 	},
 
-	ErrCodeLowContrastHighlight: {
+	{
 		Code:        ErrCodeLowContrastHighlight,
 		Summary:     "An authored pattern highlight does not read as a highlight against the structure it sits in.",
 		Severity:    "review",
@@ -999,7 +1001,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleBefore: `{"highlight_color": "accent2", "steps": [{"label": "Manufacturing", "highlight": true}]}`,
 		ExampleAfter:  `{"steps": [{"label": "Manufacturing", "highlight": true}]}`,
 	},
-	ErrCodeSwimlaneFlowAmbiguous: {
+	{
 		Code:        ErrCodeSwimlaneFlowAmbiguous,
 		Summary:     "A swimlane has two steps in one column and no stated order, so its arrows are a guess.",
 		Severity:    "review",
@@ -1011,7 +1013,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleBefore: `{"lanes": [{"actor": "Customer", "steps": ["Submit", "Approve"]}, {"actor": "Support", "steps": ["Triage", "Resolve"]}]}`,
 		ExampleAfter:  `{"lanes": [{"actor": "Customer", "steps": ["Submit", "Approve"]}, {"actor": "Support", "steps": ["Triage", "Resolve"]}], "flow": [[0, 0], [1, 0], [1, 1], [0, 1]]}`,
 	},
-	ErrCodeRotatedAccentUnreadable: {
+	{
 		Code:        ErrCodeRotatedAccentUnreadable,
 		Summary:     "accent_strategy=rotate cycles through the template's safe accents only; some theme accents are excluded as unreadable under lt1 body text or reserved for negative meaning.",
 		Severity:    "review",
@@ -1025,7 +1027,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- Grid visual cell codes ----
 
-	ErrCodeGridDiagramNarrow: {
+	{
 		Code:        ErrCodeGridDiagramNarrow,
 		Summary:     "A complex diagram is placed in a narrow grid cell (<50% of slide width).",
 		Severity:    "review",
@@ -1036,7 +1038,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeDiagramAspectMismatch},
 	},
-	ErrCodeDiagramAspectMismatch: {
+	{
 		Code:        ErrCodeDiagramAspectMismatch,
 		Summary:     "A diagram's authored (explicit width×height) aspect differs from the post-fit render frame it is sized into by more than 25%.",
 		Severity:    "review",
@@ -1050,7 +1052,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 	},
 	// ---- Render-time codes ----
 
-	ErrCodePlaceholderRemapped: {
+	{
 		Code:        ErrCodePlaceholderRemapped,
 		Summary:     "A placeholder_id was implicitly remapped to a different layout placeholder.",
 		Severity:    "info",
@@ -1061,7 +1063,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePlaceholderNotFound},
 	},
-	ErrCodeTextTrimmed: {
+	{
 		Code:        ErrCodeTextTrimmed,
 		Summary:     "Trailing paragraphs were trimmed to fit inside the placeholder.",
 		Severity:    "refuse",
@@ -1072,7 +1074,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePlaceholderOverflow, ErrCodeTextOverflow, ErrCodeReadabilityTrimmed},
 	},
-	ErrCodeTextOverflow: {
+	{
 		Code:        ErrCodeTextOverflow,
 		Summary:     "Text overflows the placeholder even after trimming.",
 		Severity:    "review",
@@ -1083,7 +1085,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePlaceholderOverflow, ErrCodeTextTrimmed, ErrCodeNoAutofitOverflow},
 	},
-	ErrCodeReadabilityTrimmed: {
+	{
 		Code:        ErrCodeReadabilityTrimmed,
 		Summary:     "Paragraphs were trimmed to keep the resulting font size readable.",
 		Severity:    "refuse",
@@ -1093,7 +1095,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeTextTrimmed, ErrCodePlaceholderOverflow},
 	},
-	ErrCodeNoAutofitOverflow: {
+	{
 		Code:        ErrCodeNoAutofitOverflow,
 		Summary:     "Text overflows a placeholder whose autofit mode is `noAutofit`.",
 		Severity:    "review",
@@ -1104,7 +1106,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodePlaceholderOverflow, ErrCodeTextOverflow},
 	},
-	ErrCodeTableRowsTruncated: {
+	{
 		Code:        ErrCodeTableRowsTruncated,
 		Summary:     "Table rows were dropped to fit the available height — the hidden rows are absent from the deck.",
 		Severity:    "refuse",
@@ -1116,7 +1118,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeDensityExceeded, ErrCodeFitOverflow, ErrCodeTableFontScaled},
 	},
-	ErrCodeTableFontScaled: {
+	{
 		Code:        ErrCodeTableFontScaled,
 		Summary:     "Table font was scaled to its minimum floor to fit content.",
 		Severity:    "review",
@@ -1127,7 +1129,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeTableRowsTruncated, ErrCodeDensityExceeded},
 	},
-	ErrCodeDiagramClamped: {
+	{
 		Code:        ErrCodeDiagramClamped,
 		Summary:     "A diagram's width or height was below the minimum and was clamped up.",
 		Severity:    "review",
@@ -1138,7 +1140,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeGridDiagramNarrow, ErrCodeDiagramAspectMismatch},
 	},
-	ErrCodeDiagramRenderFailed: {
+	{
 		Code:        ErrCodeDiagramRenderFailed,
 		Summary:     "The chart or diagram did not render — the slide carries a grey \"Data unavailable\" placeholder where the visual should be.",
 		Severity:    "refuse",
@@ -1151,7 +1153,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeChartDataEmpty, ErrCodeContentDropped},
 	},
-	ErrCodeDiagramRegionTooSmall: {
+	{
 		Code:        ErrCodeDiagramRegionTooSmall,
 		Summary:     "A native diagram (SWOT, PESTEL, BMC, heatmap, panel family, ...) placed in a shape_grid cell or compose segment is too small for its text to stay readable.",
 		Severity:    "refuse",
@@ -1163,7 +1165,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeTextBelowReadableMin, ErrCodeGridDiagramNarrow},
 	},
-	ErrCodeColumnWidthDeficit: {
+	{
 		Code:        ErrCodeColumnWidthDeficit,
 		Summary:     "Column widths fell back to the global floor because authored widths summed to less than the available space.",
 		Severity:    "review",
@@ -1176,7 +1178,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- Preflight prediction codes ----
 
-	ErrCodeContrastPredicted: {
+	{
 		Code:        ErrCodeContrastPredicted,
 		Summary:     "Pre-flight predicts the renderer's auto-fix will replace a text color for WCAG AA contrast.",
 		Severity:    "info",
@@ -1190,7 +1192,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{"contrast_autofixed"},
 	},
-	ErrCodeContrastUnresolved: {
+	{
 		Code:        ErrCodeContrastUnresolved,
 		Summary:     "Placeholder text contrast fails across a gradient or its own fill cannot be resolved; no safe automatic replacement has been applied.",
 		Severity:    "refuse",
@@ -1204,7 +1206,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- String-literal codes (not in errors.go const block) ----
 
-	"unresolved_placeholder": {
+	{
 		Code:        "unresolved_placeholder",
 		Summary:     "A user-visible string still holds the __FILL__ skeleton placeholder.",
 		Severity:    "review",
@@ -1217,7 +1219,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleBefore: `{"placeholder_id":"title","type":"text","text_value":"__FILL__"}`,
 		ExampleAfter:  `{"placeholder_id":"title","type":"text","text_value":"Q3 Revenue Growth"}`,
 	},
-	"contrast_autofixed": {
+	{
 		Code:        "contrast_autofixed",
 		Summary:     "Render-time text color was auto-replaced to meet WCAG AA contrast.",
 		Severity:    "info",
@@ -1229,7 +1231,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeContrastPredicted},
 	},
-	"findings_truncated": {
+	{
 		Code:        "findings_truncated",
 		Summary:     "Per-slide finding budget was hit; additional findings on this slide were suppressed.",
 		Severity:    "info",
@@ -1242,7 +1244,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- Chart finding codes (chart.* — emitted by svggen during dry-render) ----
 
-	"chart.invalid_numeric": {
+	{
 		Code:        "chart.invalid_numeric",
 		Summary:     "Chart data contains a value that cannot be parsed as a number.",
 		Severity:    "review",
@@ -1253,7 +1255,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeChartValueCoerced},
 	},
-	"chart.percent_scale_ambiguous": {
+	{
 		Code:        "chart.percent_scale_ambiguous",
 		Summary:     "Percent formatting had to guess whether the values are fractions or percentage points.",
 		Severity:    "review",
@@ -1263,7 +1265,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or set it to \"fraction\" when 1 means 100% (0.412 → 41.2%, 1.2 → 120%).",
 		},
 	},
-	"chart.currency_prefix_defaulted": {
+	{
 		Code:        "chart.currency_prefix_defaulted",
 		Summary:     "Currency formatting omitted the currency symbol or code.",
 		Severity:    "review",
@@ -1272,8 +1274,8 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Set style.value_format.prefix to the intended symbol or code, such as $, €, £, or USD.",
 		},
 	},
-	"chart.flat_range": {Code: "chart.flat_range", Summary: "A narrow line trend occupies less than 15% of the plotted axis.", Severity: "review", WhenEmitted: "A line chart has a nonconstant compressed range and a tighter axis bound preserves every value.", RemediationSteps: []string{"Consider setting fix.params.field (data.y_min or data.y_max) to fix.params.value; retain a zero baseline when the absolute comparison matters."}},
-	"chart.axis_not_zero": {
+	{Code: "chart.flat_range", Summary: "A narrow line trend occupies less than 15% of the plotted axis.", Severity: "review", WhenEmitted: "A line chart has a nonconstant compressed range and a tighter axis bound preserves every value.", RemediationSteps: []string{"Consider setting fix.params.field (data.y_min or data.y_max) to fix.params.value; retain a zero baseline when the absolute comparison matters."}},
+	{
 		Code:        "chart.axis_not_zero",
 		Summary:     "An authored y_min starts the value axis above zero and hides more than half of the smallest bar.",
 		Severity:    "info",
@@ -1283,7 +1285,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or keep the zoom when the steps, not the totals, are the point — and say so in the takeaway.",
 		},
 	},
-	"chart.waterfall_total_mismatch": {
+	{
 		Code:        "chart.waterfall_total_mismatch",
 		Summary:     "A waterfall total or subtotal does not equal the running sum before it.",
 		Severity:    "review",
@@ -1293,7 +1295,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or add the missing increase/decrease step that explains the difference.",
 		},
 	},
-	"diagram.org_chart_nodes_invalid": {
+	{
 		Code:        "diagram.org_chart_nodes_invalid",
 		Summary:     "An org chart has unresolvable or empty nodes.",
 		Severity:    "review",
@@ -1303,7 +1305,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Give every node a name (and optionally a title); label is not read by the org chart.",
 		},
 	},
-	"chart.glyph_missing": {
+	{
 		Code:        "chart.glyph_missing",
 		Summary:     "Chart text uses characters the embedded chart font cannot render.",
 		Severity:    "review",
@@ -1313,7 +1315,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"If the target machine lacks a font for the script, shorten or transliterate those labels, or move them into native slide text.",
 		},
 	},
-	"chart.funnel_stage_increase": {
+	{
 		Code:        "chart.funnel_stage_increase",
 		Summary:     "A funnel stage is larger than the stage above it.",
 		Severity:    "review",
@@ -1323,7 +1325,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"If the stages are not a narrowing sequence, use a bar chart instead.",
 		},
 	},
-	"chart.zero_sum_pie": {
+	{
 		Code:        "chart.zero_sum_pie",
 		Summary:     "A pie/donut chart's slices sum to zero, producing a blank chart.",
 		Severity:    "refuse",
@@ -1334,7 +1336,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeChartDataEmpty},
 	},
-	"chart.negative_on_log": {
+	{
 		Code:        "chart.negative_on_log",
 		Summary:     "A log-scale chart received a negative or zero value, which has no logarithm.",
 		Severity:    "review",
@@ -1344,7 +1346,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or switch to a linear axis via the chart style.",
 		},
 	},
-	"chart.all_zero_series": {
+	{
 		Code:        "chart.all_zero_series",
 		Summary:     "A chart series contains only zero values and would render as a flat line.",
 		Severity:    "review",
@@ -1354,7 +1356,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or drop the series from the chart.",
 		},
 	},
-	"chart.capacity_exceeded": {
+	{
 		Code:        "chart.capacity_exceeded",
 		Summary:     "Chart data exceeds svggen's rendering capacity (too many points/series).",
 		Severity:    "review",
@@ -1365,7 +1367,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeDensityExceeded},
 	},
-	"chart.invalid_time_format": {
+	{
 		Code:        "chart.invalid_time_format",
 		Summary:     "A time-axis value is not in a recognized format.",
 		Severity:    "review",
@@ -1374,7 +1376,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Reformat time values as ISO 8601 (e.g., 2026-01-01 or 2026-01-01T00:00:00Z).",
 		},
 	},
-	"chart.auto_log_scale_applied": {
+	{
 		Code:        "chart.auto_log_scale_applied",
 		Summary:     "Legacy svggen finding for an automatically applied log scale (no longer emitted).",
 		Severity:    "info",
@@ -1383,7 +1385,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Regenerate the chart: current svggen keeps bar lengths linear unless style.scale is explicitly log.",
 		},
 	},
-	"chart.wide_range_linear": {
+	{
 		Code:        "chart.wide_range_linear",
 		Summary:     "A bar chart has a wide value range; the linear axis preserves bar-length encoding and value labels are enabled.",
 		Severity:    "review",
@@ -1394,7 +1396,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Set style.scale to log only if a logarithmic comparison is intentional; the axis will be labelled.",
 		},
 	},
-	"chart.tick_thinned": {
+	{
 		Code:        "chart.tick_thinned",
 		Summary:     "Axis ticks were thinned because labels would overlap.",
 		Severity:    "info",
@@ -1404,7 +1406,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or reduce the data point count if denser ticks are required.",
 		},
 	},
-	"chart.scatter_label_skipped": {
+	{
 		Code:        "chart.scatter_label_skipped",
 		Summary:     "Scatter-plot point labels were skipped because they would overlap.",
 		Severity:    "info",
@@ -1413,7 +1415,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Accept the omission, or remove duplicates so fewer labels collide.",
 		},
 	},
-	"chart.label_truncated": {
+	{
 		Code:        "chart.label_truncated",
 		Summary:     "An axis or data label was truncated to fit available width.",
 		Severity:    "review",
@@ -1425,7 +1427,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{"chart.label_ellipsized", "chart.label_clipped"},
 	},
-	"chart.label_ellipsized": {
+	{
 		Code:        "chart.label_ellipsized",
 		Summary:     "A label was ellipsized (…) because truncation alone was insufficient.",
 		Severity:    "review",
@@ -1436,7 +1438,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{"chart.label_truncated", "chart.label_clipped"},
 	},
-	"chart.label_clipped": {
+	{
 		Code:        "chart.label_clipped",
 		Summary:     "A label remains clipped at the cell boundary even after truncation/ellipsis.",
 		Severity:    "review",
@@ -1447,7 +1449,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{"chart.label_truncated", "chart.label_ellipsized"},
 	},
-	"chart.legend_overflow_dropped": {
+	{
 		Code:        "chart.legend_overflow_dropped",
 		Summary:     "Legend entries were dropped because the legend overflowed available space; the chart shows a \"+N more\" row in their place.",
 		Severity:    "review",
@@ -1457,7 +1459,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or widen the chart cell to give the legend more room.",
 		},
 	},
-	"chart.overflow_suppressed": {
+	{
 		Code:        "chart.overflow_suppressed",
 		Summary:     "Chart elements that would overflow the cell were suppressed.",
 		Severity:    "review",
@@ -1467,7 +1469,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Or reduce data/series count so the chart fits.",
 		},
 	},
-	"diagram.data_key_ignored": {
+	{
 		Code:        "diagram.data_key_ignored",
 		Summary:     "A native diagram's data carries a key the diagram never reads, so its text is not drawn.",
 		Severity:    "review",
@@ -1478,7 +1480,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{"PATTERN_UNKNOWN_FIELD"},
 	},
-	"diagram.items_dropped": {
+	{
 		Code:        "diagram.items_dropped",
 		Summary:     "Authored diagram items did not fit and were omitted from the rendered visual.",
 		Severity:    "refuse",
@@ -1488,7 +1490,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Widen or heighten the diagram frame, or move the detail to a text column beside it.",
 		},
 	},
-	"diagram.region_overflow": {
+	{
 		Code:        "diagram.region_overflow",
 		Summary:     "A diagram caption could not fit inside the region it labels and crosses the region's outline.",
 		Severity:    "review",
@@ -1499,7 +1501,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"Move the shared detail to a callout or text column beside the diagram, or use matrix_2x2 / comparison-2col instead.",
 		},
 	},
-	"diagram.quadrant_position_defaulted": {
+	{
 		Code:        "diagram.quadrant_position_defaulted",
 		Summary:     "A matrix quadrant named a position that is none, or none beside quadrants that name one, and was placed by its list index.",
 		Severity:    "review",
@@ -1512,7 +1514,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 
 	// ---- Template-validation codes (emitted by validate-template; TPL.* namespace) ----
 
-	"TEMPLATE_METADATA_PARSE": {
+	{
 		Code:        "TEMPLATE_METADATA_PARSE",
 		Summary:     "The template's embedded metadata file could not be read or parsed.",
 		Severity:    "review",
@@ -1523,7 +1525,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{"TEMPLATE_METADATA_VERSION"},
 	},
-	"TEMPLATE_METADATA_VERSION": {
+	{
 		Code:        "TEMPLATE_METADATA_VERSION",
 		Summary:     "The template metadata declares a version outside the supported range.",
 		Severity:    "review",
@@ -1534,7 +1536,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		},
 		RelatedCodes: []string{"TEMPLATE_METADATA_PARSE"},
 	},
-	"TEMPLATE_ASPECT_RATIO_INVALID": {
+	{
 		Code:        "TEMPLATE_ASPECT_RATIO_INVALID",
 		Summary:     "The metadata aspect_ratio is not in WIDTH:HEIGHT form.",
 		Severity:    "review",
@@ -1545,7 +1547,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleBefore: `{"aspect_ratio":"16x9"}`,
 		ExampleAfter:  `{"aspect_ratio":"16:9"}`,
 	},
-	"TEMPLATE_LAYOUT_HINT_INVALID": {
+	{
 		Code:        "TEMPLATE_LAYOUT_HINT_INVALID",
 		Summary:     "A layout hint in the metadata is malformed or contradicts the template's layouts.",
 		Severity:    "review",
@@ -1558,7 +1560,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleBefore: `{"layout_hints":{"content":{"max_bullets":-1}}}`,
 		ExampleAfter:  `{"layout_hints":{"content":{"max_bullets":6}}}`,
 	},
-	"TEMPLATE_GRID_INVALID": {
+	{
 		Code:        "TEMPLATE_GRID_INVALID",
 		Summary:     "A template metadata grid value is out of range and is ignored.",
 		Severity:    "review",
@@ -1569,7 +1571,7 @@ var findingMetaRegistry = map[string]FindingMeta{
 		ExampleBefore: `{"grid":{"gutter_pt":-4}}`,
 		ExampleAfter:  `{"grid":{"gutter_pt":12}}`,
 	},
-	"TEMPLATE_SECTION_NUMBER_NAMING": {
+	{
 		Code:        "TEMPLATE_SECTION_NUMBER_NAMING",
 		Summary:     "A section-header layout has a decorative number placeholder that is not named \"Section Number\".",
 		Severity:    "review",
@@ -1579,4 +1581,19 @@ var findingMetaRegistry = map[string]FindingMeta{
 			"If the placeholder is genuinely body text, ignore this warning.",
 		},
 	},
+}
+
+// findingMetaRegistry indexes findingMetas by Code (init() functions in the
+// errors_*.go files add their own entries). A duplicate code panics.
+var findingMetaRegistry = indexFindingMetas(findingMetas)
+
+func indexFindingMetas(metas []FindingMeta) map[string]FindingMeta {
+	m := make(map[string]FindingMeta, len(metas)+32)
+	for _, meta := range metas {
+		if _, dup := m[meta.Code]; dup {
+			panic("patterns: duplicate finding meta for code " + meta.Code)
+		}
+		m[meta.Code] = meta
+	}
+	return m
 }

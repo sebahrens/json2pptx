@@ -103,68 +103,68 @@ func briefMeta(code, summary, when, remedy, severity string) patterns.FindingMet
 // patterns registry does not already own. Keep it in sync with codes.go:
 // TestDescribeCoversAllDiagnosticCodes fails the build when a declared code has
 // no entry here or in the patterns registry.
-var codeMetaRegistry = map[string]patterns.FindingMeta{
-	"navigation_requires_authoring":   briefMeta("navigation_requires_authoring", "Bullet continuation cannot safely shift numeric slide destinations.", "split_bullets would expand a deck containing internal numeric slide links, or navigation cannot be inspected safely.", "Author sibling slides explicitly and update numeric destinations for every internal slide link; preserve all source text and render every resulting page. Do not bypass the navigation refusal.", describeSeverityRefuse),
-	"RENDER_EVIDENCE_INCOMPLETE":      briefMeta("RENDER_EVIDENCE_INCOMPLETE", "Render-time scoring evidence is incomplete.", "The score, repair, or make-deck render pass fails; only static findings are available.", "Inspect render_evidence.stage and detail, fix the render failure, and rerun the score before trusting the quality gate.", describeSeverityRefuse),
-	"LAYOUT.MISSING_ROLE":             briefMeta("LAYOUT.MISSING_ROLE", "The template has no layout for one of the four canonical content families (title slide, section divider, one-content, Q&A / closing).", "examine_template reports TPL.LAYOUT.MISSING_ROLE once per absent family, with details.family and details.expected_layout_type; the finding is a warning, not a refusal.", "Slide kinds that need the missing family cannot resolve a native layout: title, section and closing slides fall back to synthesis where supported, otherwise pick another kind. Add a layout of that family to the template (see docs/TEMPLATE_SPEC.md) and re-run examine_template.", describeSeverityReview),
-	"palette_drift":                   briefMeta("palette_drift", "Rendered colors drift from the template theme palette.", "The palette audit finds a rendered color outside its allowed theme-color tolerance.", "Inspect the reported color pair and replace the drifting color with the nearest intended theme color.", describeSeverityReview),
-	"UNSUPPORTED_INLINE_MARKUP":       briefMeta("UNSUPPORTED_INLINE_MARKUP", "A text field contains inline markup the renderer does not support.", "Input validation encounters unsupported markup in authored text.", "Remove or convert the markup to supported plain text or rich-text fields.", describeSeverityRefuse),
-	"OOXML_ZERO_EXTENT":               briefMeta("OOXML_ZERO_EXTENT", "An output shape has zero width or height.", "Structural output validation finds a zero-sized DrawingML extent.", "Give the affected shape positive width and height, then regenerate and validate the PPTX.", describeSeverityRefuse),
-	"RESUME_TOKEN_MISMATCH":           briefMeta("RESUME_TOKEN_MISMATCH", "The resume token does not match the current deck or loop state.", "An auto-repair or make-deck continuation receives a stale or unrelated token.", "Restart the loop with the current deck and its matching resume token.", describeSeverityRefuse),
-	"STALE_REVISION":                  briefMeta("STALE_REVISION", "The deck changed since this call loaded it, so the request was not applied.", "A deck_id patch loses a race with another call on the same handle, repair_slide gets an expected_revision that is no longer current, a stored deck expires mid-call, or generate_presentation replays an idempotency_key cached for an earlier revision.", "Reload the deck by deck_id (no patch) to get its current revision, re-apply the edit, and retry; for generate_presentation use a fresh idempotency_key.", describeSeverityRefuse),
-	"RESUME_TOKEN_NOT_FOUND":          briefMeta("RESUME_TOKEN_NOT_FOUND", "The resume_token is unknown or has expired.", "An auto-repair or make-deck continuation passes a resume_token the server has no live session for (never issued, expired, or evicted).", "Start a fresh run without resume_token; resumable sessions are short-lived, so resume promptly.", describeSeverityRefuse),
-	"UNSUPPORTED_MODE":                briefMeta("UNSUPPORTED_MODE", "The requested score_deck mode is not implemented.", "score_deck receives mode 'with_heuristics' (reserved) or an unrecognized mode.", "Omit mode to use 'deterministic'; for vision-based visual QA render thumbnails and call inspect_slide_images.", describeSeverityRefuse),
-	"INVALID_DECK_SPEC":               briefMeta("INVALID_DECK_SPEC", "The DeckSpec stored under deck_id could not be parsed or compiled.", "A raw-deck tool (generate, validate, repair) is given a semantic deck_id whose stored DeckSpec no longer parses, fails semantic compilation, or compiles to a presentation that cannot be encoded.", "Run validate_deck_spec on the deck_id, fix the reported semantic diagnostics with a patch, and retry the raw-deck tool.", describeSeverityRefuse),
-	"MULTIPLE_CURRENT_STAGES":         briefMeta("MULTIPLE_CURRENT_STAGES", "More than one journey stage is marked current.", "A journey-maturity pattern has multiple stages with current=true.", "Mark exactly one stage current so the progress marker is unambiguous.", describeSeverityReview),
-	"COMPOSE_HORIZONTAL_TRUNCATION":   briefMeta("COMPOSE_HORIZONTAL_TRUNCATION", "A compose segment lost cells beyond its allocated width.", "Horizontal compose merging encounters a row wider than the segment's column allocation.", "Reduce the row's cells or increase that segment's size_pct, then preview again.", describeSeverityReview),
-	"COMPOSE_SEGMENT_BOUNDS_IGNORED":  briefMeta("COMPOSE_SEGMENT_BOUNDS_IGNORED", "A compose segment's own bounds are ignored.", "A segment sets bounds or max_height_pct although compose direction and size_pct govern placement.", "Remove the segment-level bounds and control its space with compose.size_pct.", describeSeverityReview),
-	"diagram.text_overlap":            briefMeta("diagram.text_overlap", "Rendered diagram labels overlap.", "Diagram preflight or SVG generation detects intersecting text bounds.", "Shorten the labels, reduce item count, or give the diagram more room.", describeSeverityReview),
-	"diagram.text_below_readable_min": briefMeta("diagram.text_below_readable_min", "Diagram text is below the readable size floor.", "Native diagram preflight predicts text too small to read at presentation size.", "Shorten labels, reduce diagram density, or increase its bounds.", describeSeverityReview),
-	"diagram.label_truncated":         briefMeta("diagram.label_truncated", "A diagram label was shortened to fit.", "The diagram renderer truncates a label in its assigned box. A timeline label block is cut only after the other side of the axis, a further lane, sliding and narrowing the block have failed, and then blocks (shrink_or_split).", "Shorten the source label or give that diagram item more space; on a timeline, use fewer events or spread their dates.", describeSeverityReview),
-	"diagram.org_chart_depth_pruned":  briefMeta("diagram.org_chart_depth_pruned", "Org-chart levels were omitted to fit.", "The diagram renderer prunes hierarchy depth to preserve readable remaining boxes.", "Split the organization chart or reduce its depth so all required levels render.", describeSeverityReview),
-	"chart.plot_area_collapsed":       briefMeta("chart.plot_area_collapsed", "Axis labels leave too little room for the chart plot.", "Long or dense category labels consume most of the chart canvas.", "Shorten category labels or split the chart across slides.", describeSeverityReview),
-	"chart.negative_pie_slice":        briefMeta("chart.negative_pie_slice", "A pie/donut chart received negative slice values, which were excluded.", "Chart rendering drops slices below zero because a part-to-whole chart cannot show a negative share.", "Remove or correct the negative values, or use a bar or waterfall chart for signed data.", describeSeverityReview),
-	"chart.flat_range":                briefMeta("chart.flat_range", "A narrow line trend is compressed into less than 15% of its plotted axis.", "A nonconstant line series occupies under 15% of the axis span and a tighter axis bound can preserve all values.", "Consider setting the suggested data.y_min or data.y_max to fix.params.value; retain the current scale when a zero comparison is intentional.", describeSeverityReview),
-	"chart.axis_not_zero":             briefMeta("chart.axis_not_zero", "An authored y_min starts the value axis above zero and hides more than half of the smallest bar.", "Chart rendering finds data.y_min above zero on a bar, stacked, area or waterfall chart, hiding over half of the shortest bar drawn from the baseline; the chart is drawn as authored and keeps its value axis.", "Remove data.y_min for a zero baseline, or keep the zoom when the steps rather than the totals are the point.", "info"),
-	"chart.waterfall_total_mismatch":  briefMeta("chart.waterfall_total_mismatch", "A waterfall total or subtotal does not equal the running sum before it.", "Chart rendering finds an authored total/subtotal that differs from the sum of the preceding bars by more than 0.5%; the bar is drawn at the authored value.", "Correct the total, or add the missing increase/decrease step so the walk adds up.", describeSeverityReview),
-	"chart.point_out_of_range":        briefMeta("chart.point_out_of_range", "A plotted value lies outside the configured axis range.", "Chart rendering clamps a point beyond the axis minimum or maximum.", "Correct the value or extend the explicit axis range to include it.", describeSeverityReview),
-	"ACCENT_OVERLOAD":                 briefMeta("ACCENT_OVERLOAD", "Too many accent hues are visible on one slide.", "Visual QA finds more than two distinct accent hues in the rendered slide.", "Limit accent fills to the one or two hues that carry the slide's argument.", describeSeverityReview),
-	"BASELINE_MISALIGN":               briefMeta("BASELINE_MISALIGN", "Sibling panel text baselines do not align.", "Resolved same-role peer text differs by more than 2pt; visual QA may also identify raster misalignment.", "Align text boxes and use consistent top insets across sibling panels.", describeSeverityReview),
-	"MISSING_TAKEAWAY":                briefMeta("MISSING_TAKEAWAY", "The rendered chart or matrix lacks a visible takeaway.", "Visual QA finds no distinct so-what band on an evidence slide.", "Add or make visible a concise takeaway band that states the slide's conclusion.", "info"),
-	"CHART_BORDER":                    briefMeta("CHART_BORDER", "The chart plot has an unnecessary outer border.", "Visual QA sees a visible enclosing chart border.", "Remove the plot or chart-area outline.", describeSeverityReview),
-	"CHART_VERTICAL_GRIDLINES":        briefMeta("CHART_VERTICAL_GRIDLINES", "The chart has distracting vertical gridlines.", "An authored style requests vertical gridlines on a bar/line-family chart; visual QA may also see them.", "Remove vertical gridlines unless they materially aid reading values.", describeSeverityReview),
-	"REDUNDANT_LEGEND":                briefMeta("REDUNDANT_LEGEND", "A single-series chart has a redundant legend.", "An authored style forces a one-series legend; visual QA may also identify a redundant legend.", "Hide the legend and label the series directly if needed.", describeSeverityReview),
-	"NON_TABULAR_NUMS":                briefMeta("NON_TABULAR_NUMS", "Numeric labels do not align consistently.", "Visual QA sees ragged figures in KPI cards, labels, or table columns.", "Right-align numeric columns and use tabular figures.", describeSeverityReview),
-	"EYEBROW_NO_CAPS":                 briefMeta("EYEBROW_NO_CAPS", "An eyebrow label looks like body text.", "Visual QA sees an eyebrow without caps or another clear typographic distinction.", "Use an all-caps or otherwise distinct eyebrow style.", "info"),
-	"AMBIGUOUS_CANONICAL_ROLE":        briefMeta("AMBIGUOUS_CANONICAL_ROLE", "Two template layouts tie for a canonical role.", "Template profiling assigns equal confidence to multiple layouts for one role.", "Inspect the competing layouts and set an explicit canonical role binding.", describeSeverityReview),
-	"LAYOUT_RELATIONSHIP_INVALID":     briefMeta("LAYOUT_RELATIONSHIP_INVALID", "A template layout has an invalid master or theme relationship.", "Template profiling cannot resolve a layout's relationships.", "Repair the layout's OOXML relationship targets or use a conforming template.", describeSeverityRefuse),
-	"UNUSABLE_GEOMETRY":               briefMeta("UNUSABLE_GEOMETRY", "A template body placeholder has no usable bounds.", "Template profiling resolves zero or negative body-placeholder dimensions.", "Give the body placeholder positive dimensions in the template.", describeSeverityRefuse),
-	"OOXML_LOW_FALLBACK_DPI":          briefMeta("OOXML_LOW_FALLBACK_DPI", "An SVG fallback image is below 96 DPI at display size.", "Output validation measures a low-resolution PNG fallback for an SVG picture.", "Regenerate the fallback PNG at 96 DPI or higher for its displayed size.", describeSeverityReview),
-	"invalid_color":                   briefMeta("invalid_color", "A pattern override or theme_override has an invalid color.", "Validation rejects a pattern fill/line color, or a theme_override.colors value that is not six hex digits.", "Use a six-digit hex color (#RRGGBB); pattern overrides also accept a supported theme scheme color name.", describeSeverityRefuse),
-	"invalid_enum":                    briefMeta("invalid_enum", "A pattern field has an unsupported enum value.", "Pattern validation finds an unknown style, border, accent mode, or chart type.", "Use one of the allowed values named in the finding's message.", describeSeverityRefuse),
-	"layout_synthesized":              briefMeta("layout_synthesized", "A missing template layout was synthesized.", "Template analysis creates a fallback layout from a base layout.", "Review the generated slide for brand fidelity or add the missing native layout to the template.", describeSeverityReview),
-	"length_mismatch":                 briefMeta("length_mismatch", "Chart categories and values have different lengths.", "Pattern validation finds a secondary chart whose category count differs from its value count.", "Supply one category for each value or omit categories.", describeSeverityRefuse),
-	"INVALID_ARG":                     briefMeta("INVALID_ARG", "A tool argument is missing or invalid.", "An MCP argument-error path receives no more specific diagnostic code.", "Correct the field named in the finding and retry with the expected type or value.", describeSeverityRefuse),
-	"INVALID_COLOR":                   briefMeta("INVALID_COLOR", "An OOXML color value is invalid.", "OOXML validation finds a malformed direct color value.", "Use a valid six-digit RGB color or a supported theme color.", describeSeverityRefuse),
-	"MISSING_PART":                    briefMeta("MISSING_PART", "A required PPTX package part is missing.", "OPC validation cannot find a referenced package part.", "Regenerate the deck or restore the missing part and its relationship.", describeSeverityRefuse),
-	"DANGLING_REL":                    briefMeta("DANGLING_REL", "A PPTX relationship points to a missing part.", "OPC validation resolves a relationship target that does not exist.", "Repair the relationship target or regenerate the affected slide.", describeSeverityRefuse),
-	"DUPLICATE_REL_ID":                briefMeta("DUPLICATE_REL_ID", "A PPTX relationships file reuses an ID.", "OPC validation finds two relationships with the same identifier.", "Assign unique relationship IDs or regenerate the package.", describeSeverityRefuse),
-	"MISSING_ELEMENT":                 briefMeta("MISSING_ELEMENT", "A required OOXML element is absent.", "PPTX package validation cannot find a mandatory XML element.", "Regenerate the affected part with the required element.", describeSeverityRefuse),
-	"MALFORMED_XML":                   briefMeta("MALFORMED_XML", "A PPTX XML part is malformed.", "OPC validation cannot parse a package XML part.", "Regenerate or repair the malformed XML part.", describeSeverityRefuse),
-	"MISSING_CONTENT_TYPE":            briefMeta("MISSING_CONTENT_TYPE", "A PPTX part has no content type.", "OPC validation finds a part without a matching content-type declaration.", "Add the correct content-type declaration or regenerate the package.", describeSeverityRefuse),
-	"MISSING_CONTENT_TYPE_OVERRIDE":   briefMeta("MISSING_CONTENT_TYPE_OVERRIDE", "A required PPTX content-type override is absent.", "OPC validation finds a part that needs an explicit override.", "Add the missing override to [Content_Types].xml or regenerate the package.", describeSeverityRefuse),
-	"FONT_SUBSTITUTED":                briefMeta("FONT_SUBSTITUTED", "A template theme font is not installed on this host.", "Raw generation finds a theme title/body font that fit measurement must substitute; LibreOffice renders substitute their own fallback.", "Install the named font (or a metric-compatible one), or trust rendered images over fit findings for wrapping.", describeSeverityReview),
-	"DUPLICATE_SLIDE_ID":              briefMeta("DUPLICATE_SLIDE_ID", "presentation.xml repeats a slide id.", "OPC validation finds two <p:sldId> entries with the same id.", "Give every <p:sldId> a unique id or regenerate the package.", describeSeverityRefuse),
-	"DUPLICATE_LAYOUT_ID":             briefMeta("DUPLICATE_LAYOUT_ID", "A slide master or layout id is used more than once.", "Output validation finds one id on two <p:sldMasterId> / <p:sldLayoutId> entries.", "Give every master and layout entry a unique id or regenerate the package.", describeSeverityRefuse),
-	"TEMPLATE_MAIN_CONTENT_TYPE":      briefMeta("TEMPLATE_MAIN_CONTENT_TYPE", "The deck declares its presentation part as a template.", "Output validation finds /ppt/presentation.xml declared with a .potx / .potm template content type.", "Declare the part as presentation.main+xml in [Content_Types].xml or regenerate the deck.", describeSeverityRefuse),
-	"DUPLICATE_ID":                    briefMeta("DUPLICATE_ID", "A slide repeats a shape identifier.", "OOXML validation finds duplicate non-visual property IDs.", "Assign unique shape IDs or regenerate the slide.", describeSeverityRefuse),
-	"EMPTY_REQUIRED_ATTR":             briefMeta("EMPTY_REQUIRED_ATTR", "A required OOXML attribute is empty.", "OOXML validation finds a mandatory attribute with no value.", "Supply the required value or regenerate the affected shape.", describeSeverityRefuse),
-	"ILLEGAL_XML_CHAR":                briefMeta("ILLEGAL_XML_CHAR", "Slide text contains an illegal XML character.", "OOXML validation finds a character forbidden by XML 1.0.", "Remove or replace the control character in the source text.", describeSeverityRefuse),
-	"INVALID_SCHEME":                  briefMeta("INVALID_SCHEME", "A color references an invalid theme scheme slot.", "OOXML validation finds an unknown scheme color name.", "Use a valid theme scheme color such as accent1 or dk1.", describeSeverityRefuse),
-	"INVALID_TABLE":                   briefMeta("INVALID_TABLE", "A table has invalid OOXML structure.", "OOXML validation finds a malformed table grid, row, or cell.", "Correct table dimensions or regenerate the table.", describeSeverityRefuse),
-	"SLIDE_COUNT_MISMATCH":            briefMeta("SLIDE_COUNT_MISMATCH", "Slide references and slide files disagree in count.", "OOXML validation compares presentation slide IDs with package slide parts.", "Regenerate the presentation or repair the slide list and relationships.", describeSeverityRefuse),
-	"ZERO_EXTENT":                     briefMeta("ZERO_EXTENT", "A shape has zero width or height.", "OOXML validation finds a zero-sized shape extent.", "Give the shape positive dimensions.", describeSeverityRefuse),
-	"title_collision":                 briefMeta("title_collision", "Authored content overlaps the title area.", "Fit analysis finds a shape-grid element intruding into the title zone.", "Move or resize the content to clear the title area.", describeSeverityReview),
+var codeMetas = []patterns.FindingMeta{
+	briefMeta("navigation_requires_authoring", "Bullet continuation cannot safely shift numeric slide destinations.", "split_bullets would expand a deck containing internal numeric slide links, or navigation cannot be inspected safely.", "Author sibling slides explicitly and update numeric destinations for every internal slide link; preserve all source text and render every resulting page. Do not bypass the navigation refusal.", describeSeverityRefuse),
+	briefMeta("RENDER_EVIDENCE_INCOMPLETE", "Render-time scoring evidence is incomplete.", "The score, repair, or make-deck render pass fails; only static findings are available.", "Inspect render_evidence.stage and detail, fix the render failure, and rerun the score before trusting the quality gate.", describeSeverityRefuse),
+	briefMeta("LAYOUT.MISSING_ROLE", "The template has no layout for one of the four canonical content families (title slide, section divider, one-content, Q&A / closing).", "examine_template reports TPL.LAYOUT.MISSING_ROLE once per absent family, with details.family and details.expected_layout_type; the finding is a warning, not a refusal.", "Slide kinds that need the missing family cannot resolve a native layout: title, section and closing slides fall back to synthesis where supported, otherwise pick another kind. Add a layout of that family to the template (see docs/TEMPLATE_SPEC.md) and re-run examine_template.", describeSeverityReview),
+	briefMeta("palette_drift", "Rendered colors drift from the template theme palette.", "The palette audit finds a rendered color outside its allowed theme-color tolerance.", "Inspect the reported color pair and replace the drifting color with the nearest intended theme color.", describeSeverityReview),
+	briefMeta("UNSUPPORTED_INLINE_MARKUP", "A text field contains inline markup the renderer does not support.", "Input validation encounters unsupported markup in authored text.", "Remove or convert the markup to supported plain text or rich-text fields.", describeSeverityRefuse),
+	briefMeta("OOXML_ZERO_EXTENT", "An output shape has zero width or height.", "Structural output validation finds a zero-sized DrawingML extent.", "Give the affected shape positive width and height, then regenerate and validate the PPTX.", describeSeverityRefuse),
+	briefMeta("RESUME_TOKEN_MISMATCH", "The resume token does not match the current deck or loop state.", "An auto-repair or make-deck continuation receives a stale or unrelated token.", "Restart the loop with the current deck and its matching resume token.", describeSeverityRefuse),
+	briefMeta("STALE_REVISION", "The deck changed since this call loaded it, so the request was not applied.", "A deck_id patch loses a race with another call on the same handle, repair_slide gets an expected_revision that is no longer current, a stored deck expires mid-call, or generate_presentation replays an idempotency_key cached for an earlier revision.", "Reload the deck by deck_id (no patch) to get its current revision, re-apply the edit, and retry; for generate_presentation use a fresh idempotency_key.", describeSeverityRefuse),
+	briefMeta("RESUME_TOKEN_NOT_FOUND", "The resume_token is unknown or has expired.", "An auto-repair or make-deck continuation passes a resume_token the server has no live session for (never issued, expired, or evicted).", "Start a fresh run without resume_token; resumable sessions are short-lived, so resume promptly.", describeSeverityRefuse),
+	briefMeta("UNSUPPORTED_MODE", "The requested score_deck mode is not implemented.", "score_deck receives mode 'with_heuristics' (reserved) or an unrecognized mode.", "Omit mode to use 'deterministic'; for vision-based visual QA render thumbnails and call inspect_slide_images.", describeSeverityRefuse),
+	briefMeta("INVALID_DECK_SPEC", "The DeckSpec stored under deck_id could not be parsed or compiled.", "A raw-deck tool (generate, validate, repair) is given a semantic deck_id whose stored DeckSpec no longer parses, fails semantic compilation, or compiles to a presentation that cannot be encoded.", "Run validate_deck_spec on the deck_id, fix the reported semantic diagnostics with a patch, and retry the raw-deck tool.", describeSeverityRefuse),
+	briefMeta("MULTIPLE_CURRENT_STAGES", "More than one journey stage is marked current.", "A journey-maturity pattern has multiple stages with current=true.", "Mark exactly one stage current so the progress marker is unambiguous.", describeSeverityReview),
+	briefMeta("COMPOSE_HORIZONTAL_TRUNCATION", "A compose segment lost cells beyond its allocated width.", "Horizontal compose merging encounters a row wider than the segment's column allocation.", "Reduce the row's cells or increase that segment's size_pct, then preview again.", describeSeverityReview),
+	briefMeta("COMPOSE_SEGMENT_BOUNDS_IGNORED", "A compose segment's own bounds are ignored.", "A segment sets bounds or max_height_pct although compose direction and size_pct govern placement.", "Remove the segment-level bounds and control its space with compose.size_pct.", describeSeverityReview),
+	briefMeta("diagram.text_overlap", "Rendered diagram labels overlap.", "Diagram preflight or SVG generation detects intersecting text bounds.", "Shorten the labels, reduce item count, or give the diagram more room.", describeSeverityReview),
+	briefMeta("diagram.text_below_readable_min", "Diagram text is below the readable size floor.", "Native diagram preflight predicts text too small to read at presentation size.", "Shorten labels, reduce diagram density, or increase its bounds.", describeSeverityReview),
+	briefMeta("diagram.label_truncated", "A diagram label was shortened to fit.", "The diagram renderer truncates a label in its assigned box. A timeline label block is cut only after the other side of the axis, a further lane, sliding and narrowing the block have failed, and then blocks (shrink_or_split).", "Shorten the source label or give that diagram item more space; on a timeline, use fewer events or spread their dates.", describeSeverityReview),
+	briefMeta("diagram.org_chart_depth_pruned", "Org-chart levels were omitted to fit.", "The diagram renderer prunes hierarchy depth to preserve readable remaining boxes.", "Split the organization chart or reduce its depth so all required levels render.", describeSeverityReview),
+	briefMeta("chart.plot_area_collapsed", "Axis labels leave too little room for the chart plot.", "Long or dense category labels consume most of the chart canvas.", "Shorten category labels or split the chart across slides.", describeSeverityReview),
+	briefMeta("chart.negative_pie_slice", "A pie/donut chart received negative slice values, which were excluded.", "Chart rendering drops slices below zero because a part-to-whole chart cannot show a negative share.", "Remove or correct the negative values, or use a bar or waterfall chart for signed data.", describeSeverityReview),
+	briefMeta("chart.flat_range", "A narrow line trend is compressed into less than 15% of its plotted axis.", "A nonconstant line series occupies under 15% of the axis span and a tighter axis bound can preserve all values.", "Consider setting the suggested data.y_min or data.y_max to fix.params.value; retain the current scale when a zero comparison is intentional.", describeSeverityReview),
+	briefMeta("chart.axis_not_zero", "An authored y_min starts the value axis above zero and hides more than half of the smallest bar.", "Chart rendering finds data.y_min above zero on a bar, stacked, area or waterfall chart, hiding over half of the shortest bar drawn from the baseline; the chart is drawn as authored and keeps its value axis.", "Remove data.y_min for a zero baseline, or keep the zoom when the steps rather than the totals are the point.", "info"),
+	briefMeta("chart.waterfall_total_mismatch", "A waterfall total or subtotal does not equal the running sum before it.", "Chart rendering finds an authored total/subtotal that differs from the sum of the preceding bars by more than 0.5%; the bar is drawn at the authored value.", "Correct the total, or add the missing increase/decrease step so the walk adds up.", describeSeverityReview),
+	briefMeta("chart.point_out_of_range", "A plotted value lies outside the configured axis range.", "Chart rendering clamps a point beyond the axis minimum or maximum.", "Correct the value or extend the explicit axis range to include it.", describeSeverityReview),
+	briefMeta("ACCENT_OVERLOAD", "Too many accent hues are visible on one slide.", "Visual QA finds more than two distinct accent hues in the rendered slide.", "Limit accent fills to the one or two hues that carry the slide's argument.", describeSeverityReview),
+	briefMeta("BASELINE_MISALIGN", "Sibling panel text baselines do not align.", "Resolved same-role peer text differs by more than 2pt; visual QA may also identify raster misalignment.", "Align text boxes and use consistent top insets across sibling panels.", describeSeverityReview),
+	briefMeta("MISSING_TAKEAWAY", "The rendered chart or matrix lacks a visible takeaway.", "Visual QA finds no distinct so-what band on an evidence slide.", "Add or make visible a concise takeaway band that states the slide's conclusion.", "info"),
+	briefMeta("CHART_BORDER", "The chart plot has an unnecessary outer border.", "Visual QA sees a visible enclosing chart border.", "Remove the plot or chart-area outline.", describeSeverityReview),
+	briefMeta("CHART_VERTICAL_GRIDLINES", "The chart has distracting vertical gridlines.", "An authored style requests vertical gridlines on a bar/line-family chart; visual QA may also see them.", "Remove vertical gridlines unless they materially aid reading values.", describeSeverityReview),
+	briefMeta("REDUNDANT_LEGEND", "A single-series chart has a redundant legend.", "An authored style forces a one-series legend; visual QA may also identify a redundant legend.", "Hide the legend and label the series directly if needed.", describeSeverityReview),
+	briefMeta("NON_TABULAR_NUMS", "Numeric labels do not align consistently.", "Visual QA sees ragged figures in KPI cards, labels, or table columns.", "Right-align numeric columns and use tabular figures.", describeSeverityReview),
+	briefMeta("EYEBROW_NO_CAPS", "An eyebrow label looks like body text.", "Visual QA sees an eyebrow without caps or another clear typographic distinction.", "Use an all-caps or otherwise distinct eyebrow style.", "info"),
+	briefMeta("AMBIGUOUS_CANONICAL_ROLE", "Two template layouts tie for a canonical role.", "Template profiling assigns equal confidence to multiple layouts for one role.", "Inspect the competing layouts and set an explicit canonical role binding.", describeSeverityReview),
+	briefMeta("LAYOUT_RELATIONSHIP_INVALID", "A template layout has an invalid master or theme relationship.", "Template profiling cannot resolve a layout's relationships.", "Repair the layout's OOXML relationship targets or use a conforming template.", describeSeverityRefuse),
+	briefMeta("UNUSABLE_GEOMETRY", "A template body placeholder has no usable bounds.", "Template profiling resolves zero or negative body-placeholder dimensions.", "Give the body placeholder positive dimensions in the template.", describeSeverityRefuse),
+	briefMeta("OOXML_LOW_FALLBACK_DPI", "An SVG fallback image is below 96 DPI at display size.", "Output validation measures a low-resolution PNG fallback for an SVG picture.", "Regenerate the fallback PNG at 96 DPI or higher for its displayed size.", describeSeverityReview),
+	briefMeta("invalid_color", "A pattern override or theme_override has an invalid color.", "Validation rejects a pattern fill/line color, or a theme_override.colors value that is not six hex digits.", "Use a six-digit hex color (#RRGGBB); pattern overrides also accept a supported theme scheme color name.", describeSeverityRefuse),
+	briefMeta("invalid_enum", "A pattern field has an unsupported enum value.", "Pattern validation finds an unknown style, border, accent mode, or chart type.", "Use one of the allowed values named in the finding's message.", describeSeverityRefuse),
+	briefMeta("layout_synthesized", "A missing template layout was synthesized.", "Template analysis creates a fallback layout from a base layout.", "Review the generated slide for brand fidelity or add the missing native layout to the template.", describeSeverityReview),
+	briefMeta("length_mismatch", "Chart categories and values have different lengths.", "Pattern validation finds a secondary chart whose category count differs from its value count.", "Supply one category for each value or omit categories.", describeSeverityRefuse),
+	briefMeta("INVALID_ARG", "A tool argument is missing or invalid.", "An MCP argument-error path receives no more specific diagnostic code.", "Correct the field named in the finding and retry with the expected type or value.", describeSeverityRefuse),
+	briefMeta("INVALID_COLOR", "An OOXML color value is invalid.", "OOXML validation finds a malformed direct color value.", "Use a valid six-digit RGB color or a supported theme color.", describeSeverityRefuse),
+	briefMeta("MISSING_PART", "A required PPTX package part is missing.", "OPC validation cannot find a referenced package part.", "Regenerate the deck or restore the missing part and its relationship.", describeSeverityRefuse),
+	briefMeta("DANGLING_REL", "A PPTX relationship points to a missing part.", "OPC validation resolves a relationship target that does not exist.", "Repair the relationship target or regenerate the affected slide.", describeSeverityRefuse),
+	briefMeta("DUPLICATE_REL_ID", "A PPTX relationships file reuses an ID.", "OPC validation finds two relationships with the same identifier.", "Assign unique relationship IDs or regenerate the package.", describeSeverityRefuse),
+	briefMeta("MISSING_ELEMENT", "A required OOXML element is absent.", "PPTX package validation cannot find a mandatory XML element.", "Regenerate the affected part with the required element.", describeSeverityRefuse),
+	briefMeta("MALFORMED_XML", "A PPTX XML part is malformed.", "OPC validation cannot parse a package XML part.", "Regenerate or repair the malformed XML part.", describeSeverityRefuse),
+	briefMeta("MISSING_CONTENT_TYPE", "A PPTX part has no content type.", "OPC validation finds a part without a matching content-type declaration.", "Add the correct content-type declaration or regenerate the package.", describeSeverityRefuse),
+	briefMeta("MISSING_CONTENT_TYPE_OVERRIDE", "A required PPTX content-type override is absent.", "OPC validation finds a part that needs an explicit override.", "Add the missing override to [Content_Types].xml or regenerate the package.", describeSeverityRefuse),
+	briefMeta("FONT_SUBSTITUTED", "A template theme font is not installed on this host.", "Raw generation finds a theme title/body font that fit measurement must substitute; LibreOffice renders substitute their own fallback.", "Install the named font (or a metric-compatible one), or trust rendered images over fit findings for wrapping.", describeSeverityReview),
+	briefMeta("DUPLICATE_SLIDE_ID", "presentation.xml repeats a slide id.", "OPC validation finds two <p:sldId> entries with the same id.", "Give every <p:sldId> a unique id or regenerate the package.", describeSeverityRefuse),
+	briefMeta("DUPLICATE_LAYOUT_ID", "A slide master or layout id is used more than once.", "Output validation finds one id on two <p:sldMasterId> / <p:sldLayoutId> entries.", "Give every master and layout entry a unique id or regenerate the package.", describeSeverityRefuse),
+	briefMeta("TEMPLATE_MAIN_CONTENT_TYPE", "The deck declares its presentation part as a template.", "Output validation finds /ppt/presentation.xml declared with a .potx / .potm template content type.", "Declare the part as presentation.main+xml in [Content_Types].xml or regenerate the deck.", describeSeverityRefuse),
+	briefMeta("DUPLICATE_ID", "A slide repeats a shape identifier.", "OOXML validation finds duplicate non-visual property IDs.", "Assign unique shape IDs or regenerate the slide.", describeSeverityRefuse),
+	briefMeta("EMPTY_REQUIRED_ATTR", "A required OOXML attribute is empty.", "OOXML validation finds a mandatory attribute with no value.", "Supply the required value or regenerate the affected shape.", describeSeverityRefuse),
+	briefMeta("ILLEGAL_XML_CHAR", "Slide text contains an illegal XML character.", "OOXML validation finds a character forbidden by XML 1.0.", "Remove or replace the control character in the source text.", describeSeverityRefuse),
+	briefMeta("INVALID_SCHEME", "A color references an invalid theme scheme slot.", "OOXML validation finds an unknown scheme color name.", "Use a valid theme scheme color such as accent1 or dk1.", describeSeverityRefuse),
+	briefMeta("INVALID_TABLE", "A table has invalid OOXML structure.", "OOXML validation finds a malformed table grid, row, or cell.", "Correct table dimensions or regenerate the table.", describeSeverityRefuse),
+	briefMeta("SLIDE_COUNT_MISMATCH", "Slide references and slide files disagree in count.", "OOXML validation compares presentation slide IDs with package slide parts.", "Regenerate the presentation or repair the slide list and relationships.", describeSeverityRefuse),
+	briefMeta("ZERO_EXTENT", "A shape has zero width or height.", "OOXML validation finds a zero-sized shape extent.", "Give the shape positive dimensions.", describeSeverityRefuse),
+	briefMeta("title_collision", "Authored content overlaps the title area.", "Fit analysis finds a shape-grid element intruding into the title zone.", "Move or resize the content to clear the title area.", describeSeverityReview),
 	// ---- Codes emitted as bare string literals by cmd/json2pptx ----
 	//
 	// These used to be absent from the catalogue, so describe_finding — the
@@ -174,7 +174,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 	// the set closed: a new Code string literal in cmd/json2pptx fails the build
 	// until it is described here.
 
-	"REQUIRED": {
+	{
 		Code:        "REQUIRED",
 		Summary:     "A required field of the request payload is absent or empty.",
 		Severity:    describeSeverityRefuse,
@@ -188,7 +188,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes:  []string{CodeMissingParameter, CodeInvalidParameter},
 	},
 
-	"FILE_READ_ERROR": {
+	{
 		Code:        "FILE_READ_ERROR",
 		Summary:     "An input file named on the command line could not be read.",
 		Severity:    describeSeverityRefuse,
@@ -200,7 +200,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{CodeInvalidPath},
 	},
 
-	"PATCH_ERROR": {
+	{
 		Code:        "PATCH_ERROR",
 		Summary:     "A deck patch could not be applied to the presentation.",
 		Severity:    describeSeverityRefuse,
@@ -212,7 +212,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{CodeInvalidPath, CodeInvalidSlideIndex},
 	},
 
-	"INVALID_STRUCTURE": {
+	{
 		Code:        "INVALID_STRUCTURE",
 		Summary:     "The deck-level \"structure\" envelope could not be expanded into a slide sequence.",
 		Severity:    describeSeverityRefuse,
@@ -224,7 +224,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{"STRUCTURE_AND_SLIDES", CodeInvalidSlide},
 	},
 
-	"STRUCTURE_AND_SLIDES": {
+	{
 		Code:        "STRUCTURE_AND_SLIDES",
 		Summary:     "The deck sets both \"structure\" and \"slides\", which are mutually exclusive.",
 		Severity:    describeSeverityRefuse,
@@ -238,7 +238,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes:  []string{"INVALID_STRUCTURE"},
 	},
 
-	"COMPOSE_SEGMENT_EXPAND_FAILED": {
+	{
 		Code:        "COMPOSE_SEGMENT_EXPAND_FAILED",
 		Summary:     "One segment of a slide's compose envelope failed to expand into a shape grid.",
 		Severity:    describeSeverityRefuse,
@@ -251,7 +251,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{CodePatternError, CodeUnknownPattern},
 	},
 
-	"no_emoji_violation": {
+	{
 		Code:        "no_emoji_violation",
 		Summary:     "Deck content contains an emoji codepoint, which is rejected everywhere in the input.",
 		Severity:    describeSeverityRefuse,
@@ -266,7 +266,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes:  []string{CodeIconBundledNameUnknown},
 	},
 
-	"grid_violation": {
+	{
 		Code:        "grid_violation",
 		Summary:     "Rendered slide content does not start on the deck's grid lines (title baseline, content top, left edge).",
 		Severity:    describeSeverityReview,
@@ -279,7 +279,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{patterns.ErrCodeSlideBoundsOverflow},
 	},
 
-	"style_collision": {
+	{
 		Code:        "style_collision",
 		Summary:     "Two style sources set the same property on one element, so one silently loses.",
 		Severity:    describeSeverityReview,
@@ -291,7 +291,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{"redundant_field"},
 	},
 
-	"redundant_field": {
+	{
 		Code:        "redundant_field",
 		Summary:     "Both a typed content field and the legacy \"value\" field are set; the typed field wins and \"value\" is ignored.",
 		Severity:    describeSeverityReview,
@@ -305,7 +305,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes:  []string{"legacy_authoring_form"},
 	},
 
-	"legacy_authoring_form": {
+	{
 		Code:        "legacy_authoring_form",
 		Summary:     "A content item uses the legacy \"value\" field instead of the typed field for its content type.",
 		Severity:    describeSeverityReview,
@@ -318,7 +318,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes:  []string{"redundant_field"},
 	},
 
-	"kind_not_supported": {
+	{
 		Code:        "kind_not_supported",
 		Summary:     "repair_slide was asked for a fix kind that does not exist.",
 		Severity:    describeSeverityRefuse,
@@ -330,7 +330,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{"semantic_review_required", "advisory_fix_kind", "wrong_kind_for_target"},
 	},
 
-	"advisory_fix_kind": {
+	{
 		Code:        "advisory_fix_kind",
 		Summary:     "The fix kind is real, but its remedy is an authoring decision rather than a mechanical edit.",
 		Severity:    describeSeverityReview,
@@ -343,7 +343,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{"kind_not_supported", "wrong_kind_for_target"},
 	},
 
-	"wrong_kind_for_target": {
+	{
 		Code:        "wrong_kind_for_target",
 		Summary:     "The fix kind cannot reach the text it was aimed at; another kind can.",
 		Severity:    describeSeverityReview,
@@ -355,7 +355,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{"kind_not_supported", "advisory_fix_kind", "fit_overflow"},
 	},
 
-	"semantic_review_required": {
+	{
 		Code:        "semantic_review_required",
 		Summary:     "A text-shortening repair was refused because it would have removed meaning.",
 		Severity:    describeSeverityReview,
@@ -370,7 +370,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes:  []string{"kind_not_supported"},
 	},
 
-	"missing_title_budget": {
+	{
 		Code:        "missing_title_budget",
 		Summary:     "A title-shortening repair needs a measured or explicit character budget.",
 		Severity:    describeSeverityReview,
@@ -383,7 +383,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{"title_wraps", "TITLE_OVERFLOW", "semantic_review_required"},
 	},
 
-	"duplicate_title": {
+	{
 		Code:        "duplicate_title",
 		Summary:     "Two or more slides carry the same title.",
 		Severity:    describeSeverityReview,
@@ -395,7 +395,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{patterns.ErrCodeDuplicateTitle},
 	},
 
-	"pattern_run": {
+	{
 		Code:        "pattern_run",
 		Summary:     "The same pattern repeats across several consecutive slides, flattening the deck's rhythm.",
 		Severity:    describeSeverityReview,
@@ -407,7 +407,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{"density_monotony"},
 	},
 
-	"density_monotony": {
+	{
 		Code:        "density_monotony",
 		Summary:     "Every slide carries a similar content density, so the deck has no visual pacing.",
 		Severity:    describeSeverityReview,
@@ -419,7 +419,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		RelatedCodes: []string{"pattern_run"},
 	},
 
-	"accent_dominance": {
+	{
 		Code:        "accent_dominance",
 		Summary:     "One accent color is used on nearly every accented slide, so accent carries no signal.",
 		Severity:    describeSeverityReview,
@@ -434,7 +434,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 
 	// ---- Input family — request / JSON-payload problems ----
 
-	CodeMissingParameter: {
+	{
 		Code:        CodeMissingParameter,
 		Summary:     "A required tool or CLI argument was not supplied.",
 		Severity:    describeSeverityRefuse,
@@ -447,7 +447,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `repair_slide({"slide": {...}, "fixes": [{"kind": "reduce_text"}]})`,
 		RelatedCodes:  []string{CodeInvalidParameter},
 	},
-	CodeInvalidParameter: {
+	{
 		Code:        CodeInvalidParameter,
 		Summary:     "A supplied argument has the wrong type or an illegal value.",
 		Severity:    describeSeverityRefuse,
@@ -458,7 +458,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeMissingParameter, CodeInvalidJSON, CodeUnknownEnum},
 	},
-	CodeUnknownParameter: {
+	{
 		Code:        CodeUnknownParameter,
 		Summary:     "A tool call supplied an argument the tool does not accept.",
 		Severity:    describeSeverityRefuse,
@@ -471,7 +471,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `plan_deck({"brief": "...", "slide_budget": 8})`,
 		RelatedCodes:  []string{CodeInvalidParameter, CodeMissingParameter},
 	},
-	CodeInvalidGrid: {
+	{
 		Code:        CodeInvalidGrid,
 		Summary:     "A shape_grid is structurally invalid.",
 		Severity:    describeSeverityRefuse,
@@ -482,7 +482,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodePatternError, patterns.ErrCodeInvalidShape},
 	},
-	CodeInvalidJSON: {
+	{
 		Code:        CodeInvalidJSON,
 		Summary:     "The JSON payload could not be parsed.",
 		Severity:    describeSeverityRefuse,
@@ -493,7 +493,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInvalidKey, CodeInvalidParameter},
 	},
-	CodeInvalidKey: {
+	{
 		Code:        CodeInvalidKey,
 		Summary:     "An object contains a key the schema does not allow.",
 		Severity:    describeSeverityRefuse,
@@ -504,7 +504,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInvalidParameter, patterns.ErrCodeUnknownKey},
 	},
-	CodeInvalidSlide: {
+	{
 		Code:        CodeInvalidSlide,
 		Summary:     "A slide object is structurally invalid.",
 		Severity:    describeSeverityRefuse,
@@ -515,7 +515,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInvalidSlideIndex, CodeValidationFailed},
 	},
-	CodeInvalidSlideIndex: {
+	{
 		Code:        CodeInvalidSlideIndex,
 		Summary:     "A slide index argument is out of range.",
 		Severity:    describeSeverityRefuse,
@@ -526,7 +526,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInvalidPath, CodeInvalidSlide},
 	},
-	CodeInvalidPath: {
+	{
 		Code:        CodeInvalidPath,
 		Summary:     "A JSON path or file path argument is malformed or unresolvable.",
 		Severity:    describeSeverityRefuse,
@@ -537,7 +537,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeFileNotFound, CodeInvalidSlideIndex},
 	},
-	CodeAmbiguousInput: {
+	{
 		Code:        CodeAmbiguousInput,
 		Summary:     "The request could be interpreted more than one way.",
 		Severity:    describeSeverityRefuse,
@@ -548,7 +548,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInvalidParameter},
 	},
-	CodeUnsupported: {
+	{
 		Code:        CodeUnsupported,
 		Summary:     "The requested operation or option is not supported.",
 		Severity:    describeSeverityRefuse,
@@ -559,7 +559,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInvalidParameter, CodeUnknownEnum},
 	},
-	CodeIdempotencyConflict: {
+	{
 		Code:        CodeIdempotencyConflict,
 		Summary:     "An idempotency_key was reused for a request whose content changed.",
 		Severity:    describeSeverityRefuse,
@@ -575,7 +575,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 
 	// ---- Template family — template lookup / parsing failures ----
 
-	CodeTemplateNotFound: {
+	{
 		Code:        CodeTemplateNotFound,
 		Summary:     "The named template could not be found in the templates directory.",
 		Severity:    describeSeverityRefuse,
@@ -586,7 +586,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeTemplatesDir, CodeTemplateError},
 	},
-	CodeTemplateError: {
+	{
 		Code:        CodeTemplateError,
 		Summary:     "The template could not be parsed or is structurally invalid.",
 		Severity:    describeSeverityRefuse,
@@ -597,7 +597,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeTemplateNotFound, CodeTemplateMetadataParse},
 	},
-	CodeTemplatesDir: {
+	{
 		Code:        CodeTemplatesDir,
 		Summary:     "The templates directory is missing or unreadable.",
 		Severity:    describeSeverityRefuse,
@@ -611,7 +611,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 
 	// ---- Resource family — file and asset lookup failures ----
 
-	CodeFileNotFound: {
+	{
 		Code:        CodeFileNotFound,
 		Summary:     "A referenced file does not exist.",
 		Severity:    describeSeverityRefuse,
@@ -622,7 +622,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInvalidPath, CodeReadFailed},
 	},
-	CodeStyleNotFound: {
+	{
 		Code:        CodeStyleNotFound,
 		Summary:     "A referenced named style is not defined.",
 		Severity:    describeSeverityRefuse,
@@ -633,7 +633,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeUnknownTableStyleID},
 	},
-	CodeUnknownTableStyleID: {
+	{
 		Code:        CodeUnknownTableStyleID,
 		Summary:     "A table references a style_id the template does not define.",
 		Severity:    describeSeverityRefuse,
@@ -644,7 +644,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeStyleNotFound, patterns.ErrCodeUnknownTableStyleID},
 	},
-	CodeUnknownThemeColor: {
+	{
 		Code:        CodeUnknownThemeColor,
 		Summary:     "A semantic color name is not part of the template theme.",
 		Severity:    describeSeverityRefuse,
@@ -655,7 +655,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeUnknownEnum, patterns.ErrCodeHexFillNonBrand},
 	},
-	CodeUnknownPattern: {
+	{
 		Code:        CodeUnknownPattern,
 		Summary:     "A pattern name is not registered.",
 		Severity:    describeSeverityRefuse,
@@ -666,7 +666,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodePatternError},
 	},
-	CodeIconPath: {
+	{
 		Code:        CodeIconPath,
 		Summary:     "An icon path argument is invalid.",
 		Severity:    describeSeverityRefuse,
@@ -677,7 +677,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeIconNotFound, CodeIconPathExtInvalid},
 	},
-	CodeIconNotFound: {
+	{
 		Code:        CodeIconNotFound,
 		Summary:     "The requested icon could not be found.",
 		Severity:    describeSeverityRefuse,
@@ -688,7 +688,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeIconAmbiguous, CodeIconBundledNameUnknown},
 	},
-	CodeIconPathExtInvalid: {
+	{
 		Code:        CodeIconPathExtInvalid,
 		Summary:     "An icon path has an unsupported file extension.",
 		Severity:    describeSeverityRefuse,
@@ -699,7 +699,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeIconPath},
 	},
-	CodeIconPathTraversal: {
+	{
 		Code:        CodeIconPathTraversal,
 		Summary:     "An icon path attempts directory traversal outside the allowed root.",
 		Severity:    describeSeverityRefuse,
@@ -710,7 +710,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeIconPathSymlinkEscape, CodeIconPath},
 	},
-	CodeIconPathSymlinkEscape: {
+	{
 		Code:        CodeIconPathSymlinkEscape,
 		Summary:     "An icon path resolves through a symlink that escapes the allowed root.",
 		Severity:    describeSeverityRefuse,
@@ -721,7 +721,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeIconPathTraversal, CodeIconPath},
 	},
-	CodeIconAmbiguous: {
+	{
 		Code:        CodeIconAmbiguous,
 		Summary:     "An icon name matches more than one bundled icon.",
 		Severity:    describeSeverityRefuse,
@@ -732,7 +732,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeIconNotFound},
 	},
-	CodeIconMissing: {
+	{
 		Code:        CodeIconMissing,
 		Summary:     "An icon reference is empty.",
 		Severity:    describeSeverityRefuse,
@@ -742,7 +742,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeIconNotFound},
 	},
-	CodeIconList: {
+	{
 		Code:        CodeIconList,
 		Summary:     "Listing the available icons failed.",
 		Severity:    describeSeverityRefuse,
@@ -753,7 +753,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeIconNotFound},
 	},
-	CodeIconBundledNameUnknown: {
+	{
 		Code:        CodeIconBundledNameUnknown,
 		Summary:     "A bundled icon name is not in the catalog.",
 		Severity:    describeSeverityRefuse,
@@ -764,7 +764,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeIconNotFound, CodeIconAmbiguous},
 	},
-	CodeIconFillIgnoredInline: {
+	{
 		Code:        CodeIconFillIgnoredInline,
 		Summary:     "An icon `fill` was ignored because inline `svg_data` is set.",
 		Severity:    describeSeverityReview,
@@ -776,7 +776,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleBefore: `{"icon": {"svg_data": "<svg>...</svg>", "fill": "accent1"}}`,
 		ExampleAfter:  `{"icon": {"name": "rocket", "fill": "accent1"}}`,
 	},
-	CodeImagePath: {
+	{
 		Code:        CodeImagePath,
 		Summary:     "An image path is invalid or unresolvable.",
 		Severity:    describeSeverityRefuse,
@@ -787,7 +787,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeFileNotFound, CodeBackgroundImagePath},
 	},
-	CodeBackgroundImagePath: {
+	{
 		Code:        CodeBackgroundImagePath,
 		Summary:     "A slide background image path is invalid.",
 		Severity:    describeSeverityRefuse,
@@ -798,7 +798,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeImagePath},
 	},
-	CodeAssetPathEnvUnset: {
+	{
 		Code:        CodeAssetPathEnvUnset,
 		Summary:     "An asset path requires an environment variable that is not set.",
 		Severity:    describeSeverityRefuse,
@@ -809,7 +809,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeImagePath, CodeIconPath},
 	},
-	CodeAssetTooLarge: {
+	{
 		Code:        CodeAssetTooLarge,
 		Summary:     "An asset exceeds the maximum allowed size.",
 		Severity:    describeSeverityRefuse,
@@ -820,7 +820,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeImagePath},
 	},
-	CodeURLFetchFailed: {
+	{
 		Code:        CodeURLFetchFailed,
 		Summary:     "A remote asset URL could not be fetched.",
 		Severity:    describeSeverityRefuse,
@@ -831,7 +831,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeURLResolverInit},
 	},
-	CodeURLResolverInit: {
+	{
 		Code:        CodeURLResolverInit,
 		Summary:     "The URL asset resolver failed to initialize.",
 		Severity:    describeSeverityRefuse,
@@ -842,7 +842,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeURLFetchFailed},
 	},
-	CodeSVGInvalidRoot: {
+	{
 		Code:        CodeSVGInvalidRoot,
 		Summary:     "Inline SVG data has an invalid root element.",
 		Severity:    describeSeverityRefuse,
@@ -852,7 +852,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSVGParseError, CodeSVGUnsafeXML},
 	},
-	CodeSVGUnsafeXML: {
+	{
 		Code:        CodeSVGUnsafeXML,
 		Summary:     "Inline SVG contains unsafe XML (DTD, entities, or external references).",
 		Severity:    describeSeverityRefuse,
@@ -863,7 +863,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSVGParseError, CodeSVGInvalidRoot},
 	},
-	CodeSVGParseError: {
+	{
 		Code:        CodeSVGParseError,
 		Summary:     "Inline SVG data could not be parsed.",
 		Severity:    describeSeverityRefuse,
@@ -876,7 +876,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 
 	// ---- Render family — generation and rendering failures ----
 
-	CodeGenerationFailed: {
+	{
 		Code:        CodeGenerationFailed,
 		Summary:     "Deck generation failed before output was written.",
 		Severity:    describeSeverityRefuse,
@@ -887,7 +887,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeRenderFailed, CodeValidationFailed},
 	},
-	CodeReadFailed: {
+	{
 		Code:        CodeReadFailed,
 		Summary:     "The input deck or a referenced file could not be read.",
 		Severity:    describeSeverityRefuse,
@@ -898,7 +898,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeFileNotFound, CodeInvalidJSON},
 	},
-	CodeRenderFailed: {
+	{
 		Code:        CodeRenderFailed,
 		Summary:     "Rendering the deck to PPTX or images failed.",
 		Severity:    describeSeverityRefuse,
@@ -910,7 +910,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeGenerationFailed, CodeLibreOfficeUnavailable},
 	},
-	CodeCancelled: {
+	{
 		Code:        CodeCancelled,
 		Summary:     "The caller cancelled an in-progress render.",
 		Severity:    describeSeverityRefuse,
@@ -920,7 +920,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeRenderFailed},
 	},
-	CodeLibreOfficeUnavailable: {
+	{
 		Code:        CodeLibreOfficeUnavailable,
 		Summary:     "LibreOffice is required for this operation but is not available.",
 		Severity:    describeSeverityRefuse,
@@ -931,7 +931,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeImageMagickUnavailable, CodeRenderFailed},
 	},
-	CodeImageMagickUnavailable: {
+	{
 		Code:        CodeImageMagickUnavailable,
 		Summary:     "ImageMagick is required for this operation but is not available.",
 		Severity:    describeSeverityRefuse,
@@ -942,7 +942,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeLibreOfficeUnavailable, CodeRenderFailed},
 	},
-	CodeLibreOfficeTimeout: {
+	{
 		Code:        CodeLibreOfficeTimeout,
 		Summary:     "LibreOffice exceeded its render deadline and was killed.",
 		Severity:    describeSeverityRefuse,
@@ -953,7 +953,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeImageMagickTimeout, CodeLibreOfficeUnavailable, CodeRenderFailed},
 	},
-	CodeImageMagickTimeout: {
+	{
 		Code:        CodeImageMagickTimeout,
 		Summary:     "ImageMagick exceeded its render deadline and was killed.",
 		Severity:    describeSeverityRefuse,
@@ -964,7 +964,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeLibreOfficeTimeout, CodeImageMagickUnavailable, CodeRenderFailed},
 	},
-	CodeOutputDir: {
+	{
 		Code:        CodeOutputDir,
 		Summary:     "The output directory is missing or not writable.",
 		Severity:    describeSeverityRefuse,
@@ -975,7 +975,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeRenderFailed},
 	},
-	CodePatternError: {
+	{
 		Code:        CodePatternError,
 		Summary:     "A pattern failed to expand.",
 		Severity:    describeSeverityRefuse,
@@ -986,7 +986,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeUnknownPattern, CodeInvalidGrid},
 	},
-	CodeStrictFit: {
+	{
 		Code:        CodeStrictFit,
 		Summary:     "Strict-fit mode refused the deck because content overflows.",
 		Severity:    describeSeverityRefuse,
@@ -997,7 +997,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{patterns.ErrCodeFitOverflow, patterns.ErrCodePlaceholderOverflow, patterns.ErrCodeDensityExceeded},
 	},
-	CodeValidationFailed: {
+	{
 		Code:        CodeValidationFailed,
 		Summary:     "Input validation failed with at least one error-severity finding.",
 		Severity:    describeSeverityRefuse,
@@ -1008,7 +1008,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeGenerationFailed, CodeInvalidSlide},
 	},
-	CodeOutputValidationError: {
+	{
 		Code:        CodeOutputValidationError,
 		Summary:     "The generated PPTX failed structural output validation.",
 		Severity:    describeSeverityRefuse,
@@ -1019,7 +1019,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeRenderFailed},
 	},
-	CodeOverlayFailed: {
+	{
 		Code:        CodeOverlayFailed,
 		Summary:     "Rendering an annotated overlay failed.",
 		Severity:    describeSeverityRefuse,
@@ -1033,7 +1033,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 
 	// ---- Settings family — template settings operations ----
 
-	CodeSettingsError: {
+	{
 		Code:        CodeSettingsError,
 		Summary:     "A template-settings operation failed.",
 		Severity:    describeSeverityRefuse,
@@ -1044,7 +1044,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSettingsWriteDisabled},
 	},
-	CodeSettingsWriteDisabled: {
+	{
 		Code:        CodeSettingsWriteDisabled,
 		Summary:     "Writing template settings is disabled.",
 		Severity:    describeSeverityRefuse,
@@ -1058,7 +1058,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 
 	// ---- Inspect family — visual QA failures ----
 
-	CodeInvalidImage: {
+	{
 		Code:        CodeInvalidImage,
 		Summary:     "An image supplied for inspection is invalid.",
 		Severity:    describeSeverityRefuse,
@@ -1069,7 +1069,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInspectDisabled},
 	},
-	CodeInspectDisabled: {
+	{
 		Code:        CodeInspectDisabled,
 		Summary:     "Visual inspection is disabled.",
 		Severity:    describeSeverityRefuse,
@@ -1080,7 +1080,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInvalidImage},
 	},
-	CodeVisionTimeout: {
+	{
 		Code:        CodeVisionTimeout,
 		Summary:     "A vision inspection API call exceeded its deadline.",
 		Severity:    describeSeverityRefuse,
@@ -1091,7 +1091,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeInspectDisabled, CodeInvalidImage},
 	},
-	CodeVisionInspectionFailed: {
+	{
 		Code:        CodeVisionInspectionFailed,
 		Summary:     "A slide's vision inspection failed, so it produced no findings.",
 		Severity:    describeSeverityRefuse,
@@ -1102,7 +1102,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeVisionTimeout, CodeHeuristicInspectionFailed, CodeInspectDisabled},
 	},
-	CodeHeuristicInspectionFailed: {
+	{
 		Code:        CodeHeuristicInspectionFailed,
 		Summary:     "A slide's heuristic inspection could not run (e.g. the image failed to decode).",
 		Severity:    describeSeverityReview,
@@ -1116,7 +1116,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 
 	// ---- Semantic family — compact semantic deck-spec validation gates ----
 
-	CodeSemanticRequired: {
+	{
 		Code:        CodeSemanticRequired,
 		Summary:     "A required field is missing from the semantic deck spec.",
 		Severity:    describeSeverityRefuse,
@@ -1129,7 +1129,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"meta": {"title": "Q2 Board Update"}, "slides": [...]}`,
 		RelatedCodes:  []string{CodeSemanticUnknownKind, CodeSemanticTakeawayRequired},
 	},
-	CodeSemanticUnknownKind: {
+	{
 		Code:        CodeSemanticUnknownKind,
 		Summary:     "A slide declares a kind that is not in the semantic vocabulary.",
 		Severity:    describeSeverityRefuse,
@@ -1142,7 +1142,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"kind": "title", "title": "Hello"}`,
 		RelatedCodes:  []string{CodeSemanticRequired, CodeSemanticUnknownArchetype},
 	},
-	CodeSemanticUnknownField: {
+	{
 		Code:        CodeSemanticUnknownField,
 		Summary:     "A field in the semantic deck spec is not recognized (top-level, meta, slide payload, list entry, or chart object).",
 		Severity:    describeSeverityRefuse,
@@ -1155,7 +1155,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"meta": {"title": "Q2 Review"}, "slides": [...]}`,
 		RelatedCodes:  []string{CodeSemanticRequired, CodeSemanticUnknownKind},
 	},
-	CodeSemanticUnknownArchetype: {
+	{
 		Code:        CodeSemanticUnknownArchetype,
 		Summary:     "meta.archetype is not one of the registered deck archetypes.",
 		Severity:    describeSeverityRefuse,
@@ -1166,7 +1166,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticUnknownKind},
 	},
-	CodeSemanticTakeawayRequired: {
+	{
 		Code:        CodeSemanticTakeawayRequired,
 		Summary:     "A content slide carries no one-line takeaway.",
 		Severity:    describeSeverityReview,
@@ -1177,7 +1177,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticWeakContent, CodeSemanticDensity},
 	},
-	CodeSemanticDensity: {
+	{
 		Code:        CodeSemanticDensity,
 		Summary:     "A slide's item count falls outside its recommended density range, but the slide keeps its visual.",
 		Severity:    describeSeverityReview,
@@ -1188,7 +1188,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticPatternDegraded, CodeSemanticTakeawayRequired, CodeSemanticRequired},
 	},
-	CodeSemanticPatternDegraded: {
+	{
 		Code:        CodeSemanticPatternDegraded,
 		Summary:     "A slide's content will not fit the visual its kind promised, so it renders as bullets or a plain content slide instead.",
 		Severity:    describeSeverityReview,
@@ -1203,7 +1203,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"kind": "kpi_snapshot", "kpis": [{"value": "1", "label": "a"}, {"value": "2", "label": "b"}]}`,
 		RelatedCodes:  []string{CodeSemanticDensity, CodeSemanticRequired},
 	},
-	CodeSemanticWeakContent: {
+	{
 		Code:        CodeSemanticWeakContent,
 		Summary:     "A field still contains placeholder or filler text.",
 		Severity:    describeSeverityReview,
@@ -1215,7 +1215,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"kind": "section", "title": "Financial Review"}`,
 		RelatedCodes:  []string{CodeSemanticRequired},
 	},
-	CodeSemanticDuplicateCallout: {
+	{
 		Code:        CodeSemanticDuplicateCallout,
 		Summary:     "The takeaway competes with this slide's own conclusion band.",
 		Severity:    describeSeverityReview,
@@ -1225,7 +1225,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 			"Or merge what the takeaway adds into the bottom line / recommendation.",
 		},
 	},
-	CodeSemanticImageMissing: {
+	{
 		Code:        CodeSemanticImageMissing,
 		Summary:     "An image_case slide has no image, so a dashed placeholder box renders where the picture belongs.",
 		Severity:    describeSeverityReview,
@@ -1238,7 +1238,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"kind": "image_case", "heading": "Two clearers migrated in one weekend", "body": "...", "image": "images/cutover-room.jpg"}`,
 		RelatedCodes:  []string{CodeSemanticWeakContent},
 	},
-	CodeSemanticFieldType: {
+	{
 		Code:        CodeSemanticFieldType,
 		Summary:     "A payload field is present but has the wrong JSON type for its slide kind.",
 		Severity:    describeSeverityReview,
@@ -1251,7 +1251,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"kind": "executive_summary", "title": "Q3", "points": ["single point"]}`,
 		RelatedCodes:  []string{CodeSemanticRequired, CodeSemanticDensity},
 	},
-	CodeChartSeriesLengthMismatch: {
+	{
 		Code:        CodeChartSeriesLengthMismatch,
 		Summary:     "A chart series has a different number of values than the chart has categories.",
 		Severity:    describeSeverityRefuse,
@@ -1264,7 +1264,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"categories": ["Q1","Q2","Q3","Q4"], "series": [{"name": "Revenue", "values": [10, 12, 15, 18]}]}`,
 		RelatedCodes:  []string{CodeChartValueNotNumeric, CodeSemanticFieldType},
 	},
-	CodeChartValueNotNumeric: {
+	{
 		Code:        CodeChartValueNotNumeric,
 		Summary:     "A chart value is not a number.",
 		Severity:    describeSeverityRefuse,
@@ -1277,7 +1277,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"categories": ["A","B"], "series": [{"name": "Revenue", "values": [1, 2]}]}`,
 		RelatedCodes:  []string{CodeChartSeriesLengthMismatch},
 	},
-	CodeSemanticBridgeTotalMismatch: {
+	{
 		Code:        CodeSemanticBridgeTotalMismatch,
 		Summary:     "A bridge total contradicts the running sum of the columns before it.",
 		Severity:    describeSeverityReview,
@@ -1290,7 +1290,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"columns": [{"label": "Start", "type": "total", "value": 100}, {"label": "Cost", "type": "delta", "value": -10}, {"label": "End", "type": "total", "value": 90}]}`,
 		RelatedCodes:  []string{CodeSemanticFieldType},
 	},
-	CodeSemanticPatternNotAvailable: {
+	{
 		Code:        CodeSemanticPatternNotAvailable,
 		Summary:     "A slide's pattern / layout override names a composition its kind cannot compile to, so the override is ignored.",
 		Severity:    describeSeverityReview,
@@ -1304,7 +1304,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"kind": "comparison", "pattern": "card-grid", "columns": [...]}`,
 		RelatedCodes:  []string{CodeSemanticRhythmMonotony},
 	},
-	CodeSemanticReferenceUnresolved: {
+	{
 		Code:        CodeSemanticReferenceUnresolved,
 		Summary:     "A slide field names an option, criterion, or section that does not exist on the slide, so its highlight or marker is not drawn.",
 		Severity:    describeSeverityReview,
@@ -1317,7 +1317,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		ExampleAfter:  `{"kind": "agenda", "current": 2, "sections": ["Context", "Options", "Plan"]}`,
 		RelatedCodes:  []string{CodeSemanticFieldType},
 	},
-	CodeSemanticRecommendationOutscored: {
+	{
 		Code:        CodeSemanticRecommendationOutscored,
 		Summary:     "An option matrix's recommended option scores below another option, so the slide argues against its own recommendation.",
 		Severity:    describeSeverityReview,
@@ -1329,7 +1329,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticReferenceUnresolved},
 	},
-	CodeSemanticRhythmMonotony: {
+	{
 		Code:        CodeSemanticRhythmMonotony,
 		Summary:     "Three or more consecutive slides share the same visual family.",
 		Severity:    describeSeverityReview,
@@ -1340,7 +1340,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticRhythmDensity, CodeSemanticRhythmSectioning},
 	},
-	CodeSemanticRhythmDensity: {
+	{
 		Code:        CodeSemanticRhythmDensity,
 		Summary:     "Three or more consecutive slides are content-dense.",
 		Severity:    describeSeverityReview,
@@ -1351,7 +1351,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticRhythmMonotony, CodeSemanticDensity},
 	},
-	CodeSemanticRhythmSectioning: {
+	{
 		Code:        CodeSemanticRhythmSectioning,
 		Summary:     "A long deck has no section dividers to break it into chapters.",
 		Severity:    describeSeverityReview,
@@ -1362,7 +1362,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticRhythmMonotony},
 	},
-	CodeSemanticRhythmContinuationSplit: {
+	{
 		Code:        CodeSemanticRhythmContinuationSplit,
 		Summary:     "Another slide sits between the parts of a continued exhibit.",
 		Severity:    describeSeverityReview,
@@ -1373,7 +1373,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticRhythmMonotony, CodeSemanticDensity},
 	},
-	CodeSemanticRhythmSynthesis: {
+	{
 		Code:        CodeSemanticRhythmSynthesis,
 		Summary:     "An executive deck carries no synthesis or decision slide.",
 		Severity:    describeSeverityReview,
@@ -1383,7 +1383,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticTakeawayRequired},
 	},
-	CodeSemanticEvidenceVisualMissing: {
+	{
 		Code:        CodeSemanticEvidenceVisualMissing,
 		Summary:     "A market-analysis deck has no data-bearing evidence visual.",
 		Severity:    describeSeverityReview,
@@ -1394,7 +1394,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticVisualFamilyNarrow},
 	},
-	CodeSemanticVisualFamilyNarrow: {
+	{
 		Code:        CodeSemanticVisualFamilyNarrow,
 		Summary:     "A longer deck uses too few non-structural visual families.",
 		Severity:    describeSeverityReview,
@@ -1405,21 +1405,21 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeSemanticEvidenceVisualMissing, CodeSemanticRhythmMonotony},
 	},
-	CodeSemanticRequiredLayoutUnknown: {
+	{
 		Code:             CodeSemanticRequiredLayoutUnknown,
 		Summary:          "meta.required_layouts contains an unknown canonical layout ID.",
 		Severity:         describeSeverityRefuse,
 		WhenEmitted:      "semantic validation finds a required_layouts value outside the canonical layout vocabulary.",
 		RemediationSteps: []string{"Use one of the canonical layout IDs listed in the finding."},
 	},
-	CodeSemanticRequiredLayoutDuplicate: {
+	{
 		Code:             CodeSemanticRequiredLayoutDuplicate,
 		Summary:          "meta.required_layouts lists the same canonical layout more than once.",
 		Severity:         describeSeverityRefuse,
 		WhenEmitted:      "semantic validation normalizes canonical layout IDs and finds a duplicate.",
 		RemediationSteps: []string{"Remove the duplicate value; one constraint covers the whole deck."},
 	},
-	CodeSemanticRequiredLayoutMissing: {
+	{
 		Code:        CodeSemanticRequiredLayoutMissing,
 		Summary:     "A required layout lacks a compatible slide or is unavailable in the selected template.",
 		Severity:    describeSeverityRefuse,
@@ -1434,7 +1434,7 @@ var codeMetaRegistry = map[string]patterns.FindingMeta{
 
 	// ---- Internal family — unexpected server-side failures ----
 
-	CodeInternal: {
+	{
 		Code:        CodeInternal,
 		Summary:     "An unexpected internal error occurred.",
 		Severity:    describeSeverityRefuse,
@@ -1465,4 +1465,18 @@ func init() {
 			codeMetaRegistry[meta.Code] = meta
 		}
 	}
+}
+
+// codeMetaRegistry indexes codeMetas by Code; a duplicate code panics.
+var codeMetaRegistry = indexCodeMetas(codeMetas)
+
+func indexCodeMetas(metas []patterns.FindingMeta) map[string]patterns.FindingMeta {
+	m := make(map[string]patterns.FindingMeta, len(metas))
+	for _, meta := range metas {
+		if _, dup := m[meta.Code]; dup {
+			panic("diagnostics: duplicate describe entry for code " + meta.Code)
+		}
+		m[meta.Code] = meta
+	}
+	return m
 }
