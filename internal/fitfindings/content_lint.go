@@ -1,13 +1,15 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -20,43 +22,43 @@ const (
 	maxHeadlineWords      = 12
 	maxBodyWords          = 80
 	maxBulletNestingDepth = 2
-	// maxPlaceholderParagraphs caps the paragraphs one placeholder may carry.
+	// MaxPlaceholderParagraphs caps the paragraphs one placeholder may carry.
 	// Past it the block cannot be read on a slide at any font size, and the
 	// renderer's fit measurement grows with every paragraph
 	// (go-slide-creator-8hg02). Reported as BODY_TOO_LONG at action "refuse".
-	maxPlaceholderParagraphs = 200
+	MaxPlaceholderParagraphs = 200
 )
 
-// collectContentLintFindings emits advisory findings when slide content
+// CollectContentLintFindings emits advisory findings when slide content
 // exceeds readability budgets: HEADLINE_TOO_LONG (>12 words on title),
 // BODY_TOO_LONG (>80 words on a text block), BULLET_NESTING_DEEP (bullets
 // nested more than two levels). These findings have action "review" and never
 // block render, except BODY_TOO_LONG for a placeholder carrying more than
-// maxPlaceholderParagraphs paragraphs, which is a refusal.
+// MaxPlaceholderParagraphs paragraphs, which is a refusal.
 //
-// measuredTitles names the titles collectTitleFitFindings already measured
+// measuredTitles names the titles CollectTitleFitFindings already measured
 // against a real placeholder. The word count is a proxy for "does this headline
 // wrap?", and where the answer has actually been measured the proxy only adds a
 // second, differently-worded verdict on the same headline — so it stands down
 // there and remains what it was designed to be: the check for titles with no
 // resolvable geometry (go-slide-creator-jcph).
-func collectContentLintFindings(input *PresentationInput, measuredTitles measuredTitleSet) []patterns.FitFinding {
+func CollectContentLintFindings(input *deckinput.PresentationInput, measuredTitles MeasuredTitleSet) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
 	var findings []patterns.FitFinding
 	for si, slide := range input.Slides {
 		for ci := range slide.Content {
-			findings = append(findings, lintContentItem(si, ci, &slide.Content[ci], measuredTitles)...)
+			findings = append(findings, LintContentItem(si, ci, &slide.Content[ci], measuredTitles)...)
 		}
 	}
 	return findings
 }
 
-// lintContentItem dispatches the content lint checks for one authored item.
-func lintContentItem(slideIdx, contentIdx int, content *ContentInput, measuredTitles measuredTitleSet) []patterns.FitFinding {
+// LintContentItem dispatches the content lint checks for one authored item.
+func LintContentItem(slideIdx, contentIdx int, content *deckinput.ContentInput, measuredTitles MeasuredTitleSet) []patterns.FitFinding {
 	findings := lintContentBudgets(slideIdx, contentIdx, content, measuredTitles)
-	if n := placeholderParagraphCount(content); n > maxPlaceholderParagraphs {
+	if n := placeholderParagraphCount(content); n > MaxPlaceholderParagraphs {
 		// A paragraph count no slide can hold is refused outright rather than
 		// left to the renderer's autofit trimming, which measures every
 		// paragraph (go-slide-creator-8hg02). The refusal replaces the
@@ -73,7 +75,7 @@ func lintContentItem(slideIdx, contentIdx int, content *ContentInput, measuredTi
 }
 
 // lintContentBudgets dispatches the per-type content lint checks.
-func lintContentBudgets(slideIdx, contentIdx int, content *ContentInput, measuredTitles measuredTitleSet) []patterns.FitFinding {
+func lintContentBudgets(slideIdx, contentIdx int, content *deckinput.ContentInput, measuredTitles MeasuredTitleSet) []patterns.FitFinding {
 	path := slidepath.ContentIndex(slideIdx, contentIdx)
 	switch content.Type {
 	case "text":
@@ -89,12 +91,12 @@ func lintContentBudgets(slideIdx, contentIdx int, content *ContentInput, measure
 }
 
 // lintText applies the word budget, which differs for a headline placeholder.
-func lintText(slideIdx int, path string, content *ContentInput, measuredTitles measuredTitleSet) []patterns.FitFinding {
+func lintText(slideIdx int, path string, content *deckinput.ContentInput, measuredTitles MeasuredTitleSet) []patterns.FitFinding {
 	if content.TextValue == nil {
 		return nil
 	}
 	wc := countWords(*content.TextValue)
-	if isHeadlinePlaceholderID(content.PlaceholderID) {
+	if slideinfer.IsHeadlinePlaceholderID(content.PlaceholderID) {
 		if wc > maxHeadlineWords && !measuredTitles.has(slideIdx, content.PlaceholderID) {
 			return []patterns.FitFinding{makeHeadlineFinding(slideIdx, path, wc)}
 		}
@@ -108,7 +110,7 @@ func lintText(slideIdx int, path string, content *ContentInput, measuredTitles m
 
 // lintBullets applies the nesting, word and ordered-list checks to a plain
 // bullets list.
-func lintBullets(slideIdx int, path string, content *ContentInput) []patterns.FitFinding {
+func lintBullets(slideIdx int, path string, content *deckinput.ContentInput) []patterns.FitFinding {
 	if content.BulletsValue == nil {
 		return nil
 	}
@@ -116,7 +118,7 @@ func lintBullets(slideIdx int, path string, content *ContentInput) []patterns.Fi
 }
 
 // lintBodyAndBullets budgets the body, lead-out and bullets together.
-func lintBodyAndBullets(slideIdx int, path string, content *ContentInput) []patterns.FitFinding {
+func lintBodyAndBullets(slideIdx int, path string, content *deckinput.ContentInput) []patterns.FitFinding {
 	v := content.BodyAndBulletsValue
 	if v == nil {
 		return nil
@@ -145,7 +147,7 @@ func lintBulletList(slideIdx int, path string, bullets []string, words, baseDept
 // lintBulletGroups budgets every group's label, header, body and bullets
 // together. In bullet_groups the header occupies level 1 and bullets render at
 // level 2 by default, so indent inside a bullet string pushes it deeper.
-func lintBulletGroups(slideIdx int, path string, content *ContentInput) []patterns.FitFinding {
+func lintBulletGroups(slideIdx int, path string, content *deckinput.ContentInput) []patterns.FitFinding {
 	v := content.BulletGroupsValue
 	if v == nil {
 		return nil
@@ -213,20 +215,6 @@ func numberedListFinding(slideIdx int, path string, bullets []string) *patterns.
 	}
 }
 
-// isHeadlinePlaceholderID reports whether the placeholder ID names a
-// title-class slot for the headline word-count budget. Subtitles are
-// excluded — taglines have different length expectations.
-func isHeadlinePlaceholderID(id string) bool {
-	if isTitlePlaceholderID(id) {
-		return true
-	}
-	switch id {
-	case "headline", "ctrTitle":
-		return true
-	}
-	return false
-}
-
 // countWords returns the number of whitespace-separated tokens in s.
 func countWords(s string) int {
 	return len(strings.Fields(s))
@@ -241,10 +229,10 @@ func countBulletWords(bullets []string) int {
 	return total
 }
 
-// bulletIndentDepth measures the nesting depth implied by a bullet's leading
+// BulletIndentDepth measures the nesting depth implied by a bullet's leading
 // whitespace, using the same reading the renderer applies when it assigns the
 // paragraph's lvl — the two must not drift (go-slide-creator-gyfl).
-func bulletIndentDepth(s string) int {
+func BulletIndentDepth(s string) int {
 	depth, _ := pptx.BulletIndentDepth(s)
 	return depth
 }
@@ -255,7 +243,7 @@ func bulletIndentDepth(s string) int {
 func maxBulletDepth(bullets []string, baseLevel int) int {
 	maxDepth := 0
 	for _, b := range bullets {
-		d := baseLevel + bulletIndentDepth(b)
+		d := baseLevel + BulletIndentDepth(b)
 		if d > maxDepth {
 			maxDepth = d
 		}
@@ -285,7 +273,7 @@ func makeHeadlineFinding(slideIdx int, path string, words int) patterns.FitFindi
 		"slide %d: headline is %d words; trim to %d or fewer for readability",
 		slideIdx+1, words, maxHeadlineWords)
 
-	if words > 0 && float64(words-maxHeadlineWords)/float64(words) > maxShortenedTitleWordLossFrac {
+	if words > 0 && float64(words-maxHeadlineWords)/float64(words) > MaxShortenedTitleWordLossFrac {
 		fix = &patterns.FixSuggestion{
 			Kind: "review",
 			Params: map[string]any{
@@ -340,7 +328,7 @@ func makeBodyFinding(slideIdx int, path string, words int) patterns.FitFinding {
 // placeholderParagraphCount is the number of paragraphs a content item renders
 // into its placeholder: authored lines of text, one per bullet, plus the body,
 // headers and lead-outs of the bullet-bearing types.
-func placeholderParagraphCount(content *ContentInput) int {
+func placeholderParagraphCount(content *deckinput.ContentInput) int {
 	lines := func(s string) int {
 		if s == "" {
 			return 0
@@ -384,12 +372,12 @@ func makeParagraphCapFinding(slideIdx int, path string, paragraphs int) patterns
 			Code: patterns.ErrCodeBodyTooLong,
 			Message: fmt.Sprintf(
 				"slide %d: placeholder carries %d paragraphs; at most %d are accepted per placeholder — split the content across slides",
-				slideIdx+1, paragraphs, maxPlaceholderParagraphs),
+				slideIdx+1, paragraphs, MaxPlaceholderParagraphs),
 			Fix: &patterns.FixSuggestion{
 				Kind: "reduce_text",
 				Params: map[string]any{
 					"current_paragraphs": paragraphs,
-					"max_paragraphs":     maxPlaceholderParagraphs,
+					"max_paragraphs":     MaxPlaceholderParagraphs,
 					"strategy":           "split",
 				},
 			},
@@ -418,13 +406,13 @@ func makeBulletDepthFinding(slideIdx int, path string, depth int) patterns.FitFi
 	}
 }
 
-// collectBackgroundFindings reports a slide whose text sits on a background
+// CollectBackgroundFindings reports a slide whose text sits on a background
 // photo with no scrim over it (go-slide-creator-uy5s). The contrast pass reads
 // a solid background fill, so an image background is simply invisible to it:
 // the template's dark title can land on the dark half of the picture and
 // nothing says a word. Advisory — the deck renders, and only the author knows
 // whether the photo is uniform under the text.
-func collectBackgroundFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectBackgroundFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -463,16 +451,16 @@ func collectBackgroundFindings(input *PresentationInput) []patterns.FitFinding {
 	return out
 }
 
-// collectUnknownLayoutBackgroundFindings reports a slide whose layout (or the
+// CollectUnknownLayoutBackgroundFindings reports a slide whose layout (or the
 // master it inherits) paints a gradient, photo or other non-solid background and
 // that sets no background of its own (go-slide-creator-6td35). The contrast pass
 // has no single canvas colour to judge against, so it neither swaps text nor
 // assumes the master's white: it stays silent, and this says so.
-func collectUnknownLayoutBackgroundFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
+func CollectUnknownLayoutBackgroundFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
-	predicted := predictSlideLayouts(input, layouts)
+	predicted := PredictSlideLayouts(input, layouts)
 	var out []patterns.FitFinding
 	for si := range input.Slides {
 		slide := input.Slides[si]
@@ -511,7 +499,7 @@ func collectUnknownLayoutBackgroundFindings(input *PresentationInput, layouts []
 
 // slideHasVisibleText reports whether a slide puts any text on the slide, so a
 // picture-only slide is not asked to dim a photo nothing sits on.
-func slideHasVisibleText(slide SlideInput) bool {
+func slideHasVisibleText(slide deckinput.SlideInput) bool {
 	for _, c := range slide.Content {
 		switch c.Type {
 		case "chart", "diagram", "image":

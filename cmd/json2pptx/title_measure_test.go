@@ -241,7 +241,7 @@ func TestMeasureTitleFlaggedCarriesMaxChars(t *testing.T) {
 	if m.MaxChars <= 0 || m.MaxChars >= m.Chars {
 		t.Errorf("MaxChars = %d, want 0 < n < %d", m.MaxChars, m.Chars)
 	}
-	f := m.fitFinding("/slides/0/content/title")
+	f := m.FitFinding("/slides/0/content/title")
 	if f == nil || f.Fix == nil || f.Fix.Kind != "shorten_title" {
 		t.Fatalf("fit finding = %+v", f)
 	}

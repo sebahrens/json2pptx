@@ -164,10 +164,6 @@ func checkShapeGridAt(grid *ShapeGridInput, slideNum int, gridPath string, cellS
 	return findings
 }
 
-// patternSourcePrefix marks a shape_grid the engine expanded from a named
-// pattern.
-const patternSourcePrefix = "pattern:"
-
 // gridFromPatternExpander reports whether a grid's source names a registered
 // pattern. An unrecognised source waives nothing: the stamp is the engine's,
 // and a value it would not have written is treated as absent.

@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
@@ -6,9 +6,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/fitfindings"
+	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -19,17 +21,17 @@ type deckGutter struct {
 	direction string
 }
 
-func collectGutterFindings(input *PresentationInput, layouts []types.LayoutMetadata, w, h int64) []patterns.FitFinding {
+func CollectGutterFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata, w, h int64) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
-	predicted := predictSlideLayouts(input, layouts)
+	predicted := PredictSlideLayouts(input, layouts)
 	groups := map[string][]deckGutter{}
 	for si, slide := range input.Slides {
-		if !slideCarriesArgument(slide, layouts...) {
+		if !SlideCarriesArgument(slide, layouts...) {
 			continue
 		}
-		horizontal, vertical := automaticSlideGutters(slide, layoutAt(predicted, si), layouts, w, h)
+		horizontal, vertical := AutomaticSlideGutters(slide, layoutAt(predicted, si), layouts, w, h)
 		if gap, ok := horizontalGutter(horizontal); ok {
 			groups["horizontal"] = append(groups["horizontal"], deckGutter{si, gap, "horizontal"})
 		}
@@ -51,7 +53,7 @@ func collectGutterFindings(input *PresentationInput, layouts []types.LayoutMetad
 		median := gaps[len(gaps)/2]
 		for _, g := range group {
 			if math.Abs(g.gap-median) > 4 {
-				out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeGutterInconsistent, slidepath.Slide(g.slide), "info", fmt.Sprintf("The automatic %s gutter is %.1fpt versus the deck median %.1fpt; use a consistent gutter or author an intentional gap.", direction, g.gap, median), map[string]any{"gutter_pt": g.gap, "median_gutter_pt": median, "tolerance_pt": 4, "slide": g.slide}))
+				out = append(out, LayoutReviewFinding(patterns.ErrCodeGutterInconsistent, slidepath.Slide(g.slide), "info", fmt.Sprintf("The automatic %s gutter is %.1fpt versus the deck median %.1fpt; use a consistent gutter or author an intentional gap.", direction, g.gap, median), map[string]any{"gutter_pt": g.gap, "median_gutter_pt": median, "tolerance_pt": 4, "slide": g.slide}))
 			}
 		}
 	}
@@ -89,13 +91,13 @@ func layoutAt(layouts []*types.LayoutMetadata, index int) *types.LayoutMetadata 
 	return nil
 }
 
-func automaticSlideGutters(slide SlideInput, predicted *types.LayoutMetadata, layouts []types.LayoutMetadata, w, h int64) (horizontal, vertical []pptx.RectEmu) {
+func AutomaticSlideGutters(slide deckinput.SlideInput, predicted *types.LayoutMetadata, layouts []types.LayoutMetadata, w, h int64) (horizontal, vertical []pptx.RectEmu) {
 	if grid := slide.ShapeGrid; grid != nil {
 		if grid.Bounds != nil || grid.Gap > 0 || grid.RowGap > 0 || grid.ColGap > 0 {
 			return nil, nil
 		}
-		geom := resolveGridGeometry(slide, layouts, w, h)
-		result := resolveGridForStructural(grid, geom.OverrideBounds, geom.Zone, w, h)
+		geom := gridgeom.ResolveGridGeometry(slide, layouts, w, h)
+		result := gridgeom.ResolveGridForStructural(grid, geom.OverrideBounds, geom.Zone, w, h)
 		if result == nil {
 			return nil, nil
 		}
@@ -119,7 +121,7 @@ func automaticSlideGutters(slide SlideInput, predicted *types.LayoutMetadata, la
 		if !strings.HasPrefix(item.PlaceholderID, "body") {
 			continue
 		}
-		if ph := findPlaceholderByID(item.PlaceholderID, predicted.Placeholders); ph != nil {
+		if ph := slideinfer.FindPlaceholderByID(item.PlaceholderID, predicted.Placeholders); ph != nil {
 			b := ph.Bounds
 			box := pptx.RectEmu{X: b.X, Y: b.Y, CX: b.Width, CY: b.Height}
 			horizontal = append(horizontal, box)

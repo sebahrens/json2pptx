@@ -28,43 +28,6 @@ import (
 // The same content frame is what grid_violation checks rendered content
 // against by default (detectContentFrameViolations).
 
-// applyTemplateGrid applies the template grid's margin and gutter to the
-// resolved zone (and to virtual override bounds).
-func applyTemplateGrid(g GridGeometry, layouts []types.LayoutMetadata, slideWidth int64) GridGeometry {
-	grid := types.TemplateGridOf(layouts)
-	if grid == nil || g.Zone == nil {
-		return g
-	}
-	zone := *g.Zone
-	zone.GutterPt = grid.GutterPt
-	if w := templateGridWidth(zone, slideWidth); grid.MarginPct > 0 && w > 0 {
-		margin := shapegrid.PctToEMU(grid.MarginPct, w)
-		zone.LeftMargin = max(zone.LeftMargin, margin)
-		zone.RightEdge = min(zone.RightEdge, w-margin)
-		if g.OverrideBounds != nil {
-			b := *g.OverrideBounds
-			if b.X < zone.LeftMargin {
-				b.CX -= zone.LeftMargin - b.X
-				b.X = zone.LeftMargin
-			}
-			if b.X+b.CX > zone.RightEdge {
-				b.CX = zone.RightEdge - b.X
-			}
-			b.CX = max(b.CX, 0)
-			g.OverrideBounds = &b
-		}
-	}
-	g.Zone = &zone
-	return g
-}
-
-func templateGridWidth(zone shapegrid.ContentZone, slideWidth int64) int64 {
-	if zone.SlideWidth > 0 {
-		return zone.SlideWidth
-	}
-	return slideWidth
-}
-
 // contentFrame is the set of lines every content slide's elements should sit
 // on: the title baseline (title box bottom), the content top (the body line)
 // and the left content edge.

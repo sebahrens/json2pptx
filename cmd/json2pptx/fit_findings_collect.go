@@ -665,37 +665,6 @@ func checkPlaceholderFindings(slide *SlideInput, si int, layout *types.LayoutMet
 	return findings
 }
 
-func authoredOrTemplateFontSizeHPt(content *ContentInput, templateHPt int) int {
-	if content.FontSize != nil && *content.FontSize > 0 {
-		return int(*content.FontSize * 100)
-	}
-	return templateHPt
-}
-
-func contentUsesBodyTypography(content *ContentInput, ph *types.PlaceholderInfo) bool {
-	if content.FontSize != nil && *content.FontSize > 0 || ph.FontSize > 4000 {
-		return false
-	}
-	id := strings.ToLower(content.PlaceholderID)
-	if id == "title" || strings.HasPrefix(id, "title_") || strings.Contains(id, "subtitle") {
-		return false
-	}
-	switch content.Type {
-	case "text", "bullets", "body_and_bullets", "body_and_lead", "bullet_groups":
-		return true
-	default:
-		return false
-	}
-}
-
-func effectivePlaceholderFontSizeHPt(content *ContentInput, ph *types.PlaceholderInfo, paragraphs int) int {
-	if contentUsesBodyTypography(content, ph) {
-		size, _ := generator.BodySizeForDensity(ph.FontSize, paragraphs)
-		return size
-	}
-	return authoredOrTemplateFontSizeHPt(content, ph.FontSize)
-}
-
 // gridContext holds pre-computed layout data for shape grid structural checks.
 type gridContext struct {
 	gridX, gridY         int64
@@ -885,172 +854,6 @@ func checkGridDiagramPreflightPath(diagram *types.DiagramSpec, diagPath string, 
 	}
 	// Non-chart diagrams only — chart aspect issues come from svggen dry-render.
 	return findings
-}
-
-// resolveGridForStructural builds and resolves a shapegrid.Grid from a
-// ShapeGridInput. Bounds are computed via the shared resolveGridBounds helper,
-// so passing overrideBounds/zone yields the SAME geometry generation renders;
-// passing nil/nil reduces to the legacy "explicit bounds or DefaultBounds"
-// behavior. Returns nil if resolution fails.
-//
-// peers, when given, is the peer scope the grid's parent agreed on for its
-// nested grids (the parent result's SubGridPeers): a walker passes it when it
-// descends into a sub-grid cell, as generation does, so nested text is read
-// at the size it is written (go-slide-creator-7ophx). The result carries the
-// scope of this grid's own nested grids in turn.
-func resolveGridForStructural(grid *ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, peers ...*shapegrid.PeerScope) *shapegrid.ResolveResult {
-	sgGrid := structuralGrid(grid, overrideBounds, zone, slideWidth, slideHeight)
-	if sgGrid == nil {
-		return nil
-	}
-	if len(peers) > 0 {
-		sgGrid.Peers = peers[0]
-	}
-	result, err := shapegrid.Resolve(sgGrid, pptx.NewShapeIDAllocator(nil))
-	if err != nil {
-		return nil
-	}
-	fillDefaultFitImages(result, defaultFitImageSpecs(grid.Rows, sgGrid.Rows))
-	result.SubGridPeers = shapegrid.MergePeerScopes(sgGrid.Peers, nestedPeerScope(grid, result.Cells, slideWidth, slideHeight))
-	return result
-}
-
-// structuralGrid builds the shapegrid.Grid resolveGridForStructural resolves,
-// or nil when the DTO does not make a valid grid.
-func structuralGrid(grid *ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64) *shapegrid.Grid {
-	colWidths, err := resolveColumnsDTO(grid.Columns, grid.Rows)
-	if err != nil {
-		return nil
-	}
-
-	colGap := grid.ColGap
-	if colGap == 0 {
-		colGap = grid.Gap
-	}
-	rowGap := grid.RowGap
-	if rowGap == 0 {
-		rowGap = grid.Gap
-	}
-
-	if slideWidth <= 0 {
-		slideWidth = shapegrid.DefaultSlideWidthEMU
-	}
-	if slideHeight <= 0 {
-		slideHeight = shapegrid.DefaultSlideHeightEMU
-	}
-
-	bounds := resolveGridBounds(grid, overrideBounds, zone, slideWidth, slideHeight)
-
-	vAlign, _ := shapegrid.ParseVerticalAlign(grid.VerticalAlign)
-	sgGrid := &shapegrid.Grid{
-		ColRule:   grid.ColRule,
-		Bounds:    bounds,
-		TypeScale: grid.TypeScale,
-		Columns:   colWidths,
-		Rows:      convertGridRows(grid.Rows),
-		ColGap:    colGap,
-		RowGap:    rowGap,
-		VAlign:    vAlign,
-	}
-	if zone != nil {
-		sgGrid.AnchorY = zone.BodyTop
-		sgGrid.TextLeft = zone.TextLeft
-		sgGrid.DefaultGapPt = zone.GutterPt
-		sgGrid.Compose = composesSlideBlock(grid)
-		sgGrid.ComposeGrow = growsLoneRow(grid)
-		sgGrid.ComposeBand = scalesToBand(grid)
-		sgGrid.ComposeBandSquare = sgGrid.ComposeBand && bandScalesToSquare(grid)
-		sgGrid.ComposeZoom = zoomsSlideBlock(grid)
-	}
-	sgGrid.KeepTextSizes = grid.KeepTextSizes
-	sgGrid.CanvasScale = gridCanvasScale(grid, slideWidth, slideHeight)
-
-	if vErr := shapegrid.Validate(sgGrid); vErr != nil {
-		return nil
-	}
-	return sgGrid
-}
-
-// subGridBounds is the frame a nested grid is resolved in: its host cell
-// less subGridInsetEMU on every side, or the whole cell when it is too small
-// for the inset.
-func subGridBounds(cell pptx.RectEmu) pptx.RectEmu {
-	inset := pptx.RectEmu{X: cell.X + subGridInsetEMU, Y: cell.Y + subGridInsetEMU, CX: cell.CX - 2*subGridInsetEMU, CY: cell.CY - 2*subGridInsetEMU}
-	if inset.CX <= 0 || inset.CY <= 0 {
-		return cell
-	}
-	return inset
-}
-
-// nestedPeerScope measures the grids nested in a resolved grid's sub-grid
-// cells and returns the peer scope they share (shapegrid.NewPeerScope): the
-// bars of a ranked list or the tiers of a stack are one sub-grid each, and
-// their labels are peers that must grow together or not at all
-// (go-slide-creator-7ophx). cells are the parent's resolved cells. It returns
-// nil — nothing to hold, no second pass — unless at least two nested grids
-// exist and one of them carries text that may grow, so a deck without
-// type_scale pays nothing.
-func nestedPeerScope(input *ShapeGridInput, cells []shapegrid.ResolvedCell, slideWidth, slideHeight int64) *shapegrid.PeerScope {
-	if input == nil {
-		return nil
-	}
-	type nested struct {
-		grid   *ShapeGridInput
-		bounds pptx.RectEmu
-	}
-	var children []nested
-	for _, rc := range cells {
-		if rc.Kind != shapegrid.CellKindSubGrid {
-			continue
-		}
-		src := gridCellAtResolved(input, rc.RowIdx, rc.ColIdx)
-		if src == nil || src.Grid == nil {
-			continue
-		}
-		children = append(children, nested{grid: src.Grid, bounds: subGridBounds(rc.Bounds)})
-	}
-	if len(children) < 2 {
-		return nil
-	}
-	measured := make([]*shapegrid.ResolveResult, 0, len(children))
-	for i := range children {
-		sg := structuralGrid(children[i].grid, &children[i].bounds, nil, slideWidth, slideHeight)
-		if sg == nil {
-			continue
-		}
-		sg.MeasurePeers = true
-		if res, err := shapegrid.Resolve(sg, pptx.NewShapeIDAllocator(nil)); err == nil {
-			res.Cells = measuredDescendantCells(children[i].grid, res, slideWidth, slideHeight, 0)
-			measured = append(measured, res)
-		}
-	}
-	return shapegrid.NewPeerScope(measured...)
-}
-
-// A pane can have its own heading and band wrappers. Measure its leaf
-// text at absolute frames, while keeping all descendants in one sibling.
-func measuredDescendantCells(grid *ShapeGridInput, result *shapegrid.ResolveResult, sw, sh int64, depth int) []shapegrid.ResolvedCell {
-	var out []shapegrid.ResolvedCell
-	for _, c := range result.Cells {
-		if c.Kind != shapegrid.CellKindSubGrid {
-			out = append(out, c)
-			continue
-		}
-		src := gridCellAtResolved(grid, c.RowIdx, c.ColIdx)
-		if src == nil || src.Grid == nil || depth >= maxGeomNestingDepth {
-			continue
-		}
-		b := subGridBounds(c.Bounds)
-		sg := structuralGrid(src.Grid, &b, nil, sw, sh)
-		if sg == nil {
-			continue
-		}
-		sg.MeasurePeers = true
-		if sub, err := shapegrid.Resolve(sg, pptx.NewShapeIDAllocator(nil)); err == nil && sub != nil {
-			out = append(out, measuredDescendantCells(src.Grid, sub, sw, sh, depth+1)...)
-		}
-	}
-	return out
 }
 
 // hasAuthorSizedCell reports whether a grid holds a cell whose content the
@@ -1297,29 +1100,6 @@ func checkCellStructural(path string, slideIdx int, x, y, cx, cy int64, ctx grid
 	return findings
 }
 
-// findLayoutForSlide resolves the layout metadata for a slide input.
-func findLayoutForSlide(slide *SlideInput, layouts []types.LayoutMetadata) *types.LayoutMetadata {
-	if slide.LayoutID == "" {
-		return nil
-	}
-	for i := range layouts {
-		if layouts[i].ID == slide.LayoutID {
-			return &layouts[i]
-		}
-	}
-	return nil
-}
-
-// findPlaceholderByID finds a placeholder by its ID within a layout.
-func findPlaceholderByID(id string, phs []types.PlaceholderInfo) *types.PlaceholderInfo {
-	for i := range phs {
-		if _, ok := placeholderByID(phs[i:i+1], id); ok {
-			return &phs[i]
-		}
-	}
-	return nil
-}
-
 func findContrastPlaceholderByID(id string, layout *types.LayoutMetadata) *types.PlaceholderInfo {
 	if layout == nil {
 		return nil
@@ -1358,58 +1138,6 @@ func findContrastPlaceholderByID(id string, layout *types.LayoutMetadata) *types
 			if layout.Placeholders[i].Role == types.PlaceholderRoleSectionNumber {
 				return &layout.Placeholders[i]
 			}
-		}
-	}
-	return nil
-}
-
-// extractContentParagraphs extracts text paragraphs from a content input.
-func extractContentParagraphs(c *ContentInput) []string {
-	switch c.Type {
-	case "text":
-		if c.TextValue != nil && *c.TextValue != "" {
-			return []string{*c.TextValue}
-		}
-	case "bullets":
-		if c.BulletsValue != nil {
-			return *c.BulletsValue
-		}
-	case "body_and_bullets":
-		if c.BodyAndBulletsValue != nil {
-			var paras []string
-			if c.BodyAndBulletsValue.Body != "" {
-				paras = append(paras, c.BodyAndBulletsValue.Body)
-			}
-			paras = append(paras, c.BodyAndBulletsValue.Bullets...)
-			if c.BodyAndBulletsValue.TrailingBody != "" {
-				paras = append(paras, c.BodyAndBulletsValue.TrailingBody)
-			}
-			return paras
-		}
-	case "body_and_lead":
-		if c.BodyAndLeadValue != nil {
-			var paras []string
-			if c.BodyAndLeadValue.Lead != "" {
-				paras = append(paras, c.BodyAndLeadValue.Lead)
-			}
-			return append(paras, c.BodyAndLeadValue.Bullets...)
-		}
-	case "bullet_groups":
-		if c.BulletGroupsValue != nil {
-			var paras []string
-			if c.BulletGroupsValue.Body != "" {
-				paras = append(paras, c.BulletGroupsValue.Body)
-			}
-			for _, g := range c.BulletGroupsValue.Groups {
-				if g.Header != "" {
-					paras = append(paras, g.Header)
-				}
-				paras = append(paras, g.Bullets...)
-			}
-			if c.BulletGroupsValue.TrailingBody != "" {
-				paras = append(paras, c.BulletGroupsValue.TrailingBody)
-			}
-			return paras
 		}
 	}
 	return nil
@@ -1825,19 +1553,6 @@ func collectTablePreflightFindings(input *PresentationInput, layouts []types.Lay
 	}
 
 	return findings
-}
-
-// tablePlaceholderBounds returns the bounds for a content-level table by
-// looking up the placeholder in the layout. Returns a zero box when the
-// placeholder can't be found — preflight then skips row/width checks.
-func tablePlaceholderBounds(placeholderID string, layout *types.LayoutMetadata) types.BoundingBox {
-	if layout == nil {
-		return types.BoundingBox{}
-	}
-	if ph := findPlaceholderByID(placeholderID, layout.Placeholders); ph != nil {
-		return ph.Bounds
-	}
-	return types.BoundingBox{}
 }
 
 func collectGridTablePreflightResolved(grid *ShapeGridInput, result *shapegrid.ResolveResult, base string, depth int) []patterns.FitFinding {

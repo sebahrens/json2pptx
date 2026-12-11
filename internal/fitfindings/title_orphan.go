@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"regexp"
@@ -8,17 +8,17 @@ import (
 var headingNumberWord = regexp.MustCompile(`^[+−-]?[$€£]?[0-9]+(?:[.,][0-9]+)*$`)
 var headingUnits = map[string]bool{"%": true, "percent": true, "pts": true, "points": true, "pp": true, "eur": true, "usd": true, "gbp": true, "million": true, "billion": true, "m": true, "bn": true, "weeks": true, "days": true, "hours": true, "months": true, "years": true, "kg": true, "km": true, "mw": true, "gw": true}
 
-func headingOrphanReason(m *geomMeasurer, p geomParagraph, width float64) string {
-	if m == nil || m.family == nil || width <= 0 || p.text == "" {
+func HeadingOrphanReason(m *GeomMeasurer, p GeomParagraph, width float64) string {
+	if m == nil || m.Family == nil || width <= 0 || p.Text == "" {
 		return ""
 	}
 	var lines [][]string
-	for _, part := range strings.Split(p.text, "\n") {
+	for _, part := range strings.Split(p.Text, "\n") {
 		words := strings.FieldsFunc(part, func(r rune) bool { return r == ' ' || r == '\t' || r == '\r' })
 		var line []string
 		for _, word := range words {
 			trial := append(append([]string(nil), line...), word)
-			if len(line) > 0 && m.widthPt(strings.Join(trial, " "), p.sizePt, p.bold) > width {
+			if len(line) > 0 && m.WidthPt(strings.Join(trial, " "), p.SizePt, p.Bold) > width {
 				lines = append(lines, line)
 				line = nil
 			}

@@ -35,20 +35,20 @@ type layoutReviewPane struct {
 }
 
 func (a *geomAccumulator) recordLayoutText(cell shapegrid.ResolvedCell, path string, txt geomText, in [4]int64, widthPt float64) {
-	if len(txt.paragraphs) == 0 || widthPt <= 0 || txt.rotated() || cell.Layer {
+	if len(txt.Paragraphs) == 0 || widthPt <= 0 || txt.Rotated() || cell.Layer {
 		return
 	}
 	if cell.AutofitScale > 0 && cell.AutofitScale < 1 {
-		txt.paragraphs = append([]geomParagraph(nil), txt.paragraphs...)
-		for i := range txt.paragraphs {
-			txt.paragraphs[i].sizePt *= cell.AutofitScale
+		txt.Paragraphs = append([]geomParagraph(nil), txt.Paragraphs...)
+		for i := range txt.Paragraphs {
+			txt.Paragraphs[i].SizePt *= cell.AutofitScale
 		}
 	}
-	w, h := a.m.textBlockPt(txt, widthPt)
+	w, h := a.m.TextBlockPt(txt, widthPt)
 	frame := cell.Bounds
 	y := float64(frame.Y+in[1]) / types.EMUPerPoint
 	available := float64(frame.CY-in[1]-in[3]) / types.EMUPerPoint
-	switch txt.vAlign {
+	switch txt.VAlign {
 	case "top", "t":
 	case "bottom", "b":
 		y += math.Max(available-h, 0)
@@ -56,13 +56,13 @@ func (a *geomAccumulator) recordLayoutText(cell shapegrid.ResolvedCell, path str
 		y += math.Max((available-h)/2, 0)
 	}
 	x := frame.X + in[0]
-	if txt.align == "ctr" || txt.align == "center" || txt.align == "" {
+	if txt.Align == "ctr" || txt.Align == "center" || txt.Align == "" {
 		x += int64(math.Max((widthPt-w)/2, 0) * types.EMUPerPoint)
 	}
-	if txt.align == "right" || txt.align == "r" {
+	if txt.Align == "right" || txt.Align == "r" {
 		x += int64(math.Max(widthPt-w, 0) * types.EMUPerPoint)
 	}
-	a.reviewText = append(a.reviewText, layoutReviewText{path: path, gridGap: a.reviewGridGap, pattern: a.reviewPattern, figure: reviewFigureText(cell), geometry: cell.ShapeSpec.Geometry, anchor: txt.vAlign, frame: frame, ink: pptx.RectEmu{X: x, Y: int64(y * types.EMUPerPoint), CX: int64(w * types.EMUPerPoint), CY: int64(h * types.EMUPerPoint)}, paragraphs: txt.paragraphs, baseline: y + txt.paragraphs[0].sizePt*0.8, widthPt: widthPt})
+	a.reviewText = append(a.reviewText, layoutReviewText{path: path, gridGap: a.reviewGridGap, pattern: a.reviewPattern, figure: reviewFigureText(cell), geometry: cell.ShapeSpec.Geometry, anchor: txt.VAlign, frame: frame, ink: pptx.RectEmu{X: x, Y: int64(y * types.EMUPerPoint), CX: int64(w * types.EMUPerPoint), CY: int64(h * types.EMUPerPoint)}, paragraphs: txt.Paragraphs, baseline: y + txt.Paragraphs[0].SizePt*0.8, widthPt: widthPt})
 }
 
 func (a *geomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.FitFinding {
@@ -103,10 +103,10 @@ func (a *geomAccumulator) baselineReviewFindings() []patterns.FitFinding {
 			continue
 		}
 		p := text.paragraphs[0]
-		if isIndexMarker(p.text) {
+		if isIndexMarker(p.Text) {
 			continue
 		}
-		key := fmt.Sprintf("%s|%.1f|%t|%s|%s|%.0f", text.path[:cut], p.sizePt, p.bold, layoutReviewRole(text), text.geometry, float64(text.frame.CX)/types.EMUPerPoint)
+		key := fmt.Sprintf("%s|%.1f|%t|%s|%s|%.0f", text.path[:cut], p.SizePt, p.Bold, layoutReviewRole(text), text.geometry, float64(text.frame.CX)/types.EMUPerPoint)
 		if _, ok := groups[key]; !ok {
 			keys = append(keys, key)
 		}
@@ -193,13 +193,13 @@ func (a *geomAccumulator) paneFillReviewFindings() []patterns.FitFinding {
 func (a *geomAccumulator) detachedLabelFindings() []patterns.FitFinding {
 	var out []patterns.FitFinding
 	for _, caption := range a.reviewText {
-		if !knownFigurePattern(caption.pattern) || len(caption.paragraphs) != 1 || caption.paragraphs[0].bold || caption.paragraphs[0].sizePt > 14 {
+		if !knownFigurePattern(caption.pattern) || len(caption.paragraphs) != 1 || caption.paragraphs[0].Bold || caption.paragraphs[0].SizePt > 14 {
 			continue
 		}
 		var parent *layoutReviewText
 		for i := range a.reviewText {
 			candidate := &a.reviewText[i]
-			if reviewGridPath(candidate.path) != reviewGridPath(caption.path) || len(candidate.paragraphs) == 0 || candidate.paragraphs[0].sizePt < 18 || (!candidate.figure && !isKPIValueText(candidate.paragraphs[0].text)) {
+			if reviewGridPath(candidate.path) != reviewGridPath(caption.path) || len(candidate.paragraphs) == 0 || candidate.paragraphs[0].SizePt < 18 || (!candidate.figure && !isKPIValueText(candidate.paragraphs[0].Text)) {
 				continue
 			}
 			if candidate.ink.Y+candidate.ink.CY <= caption.ink.Y && math.Abs(float64(candidate.frame.X-caption.frame.X))/types.EMUPerPoint < 2 && candidate.frame.CX == caption.frame.CX {
@@ -245,7 +245,7 @@ func (a *geomAccumulator) prosePaneFill(pane layoutReviewPane) (float64, bool) {
 			continue
 		}
 		for _, p := range text.paragraphs {
-			if p.sizePt >= 24 && isKPIValueText(p.text) {
+			if p.SizePt >= 24 && isKPIValueText(p.Text) {
 				return 0, false
 			}
 		}
@@ -282,16 +282,16 @@ func (a *geomAccumulator) gridHierarchyFindings() []patterns.FitFinding {
 		key := reviewGridPath(text.path)
 		g := groups[key]
 		for _, p := range text.paragraphs {
-			if isKPIValueText(p.text) || isIndexMarker(p.text) {
+			if isKPIValueText(p.Text) || isIndexMarker(p.Text) {
 				continue
 			}
-			if p.bold && p.sizePt >= 18 {
-				if g.heading == 0 || p.sizePt < g.heading {
-					g.heading = p.sizePt
+			if p.Bold && p.SizePt >= 18 {
+				if g.heading == 0 || p.SizePt < g.heading {
+					g.heading = p.SizePt
 					g.path = text.path
 				}
-			} else if !p.bold && p.sizePt >= 12 && p.sizePt < 24 {
-				g.body = math.Max(g.body, p.sizePt)
+			} else if !p.Bold && p.SizePt >= 12 && p.SizePt < 24 {
+				g.body = math.Max(g.body, p.SizePt)
 			}
 		}
 		groups[key] = g
@@ -339,7 +339,7 @@ func layoutReviewRole(text layoutReviewText) string {
 	if text.pattern == "state-shift-hub" && len(text.paragraphs) == 1 {
 		return "node_label"
 	}
-	if len(text.paragraphs) > 0 && text.paragraphs[0].bold {
+	if len(text.paragraphs) > 0 && text.paragraphs[0].Bold {
 		if len(text.paragraphs) > 1 {
 			return "heading_and_body"
 		}
@@ -348,7 +348,7 @@ func layoutReviewRole(text layoutReviewText) string {
 	return "prose"
 }
 func layoutReviewIsHeading(text layoutReviewText) bool {
-	if len(text.paragraphs) == 0 || !text.paragraphs[0].bold || text.paragraphs[0].sizePt < 18 {
+	if len(text.paragraphs) == 0 || !text.paragraphs[0].Bold || text.paragraphs[0].SizePt < 18 {
 		return false
 	}
 	switch layoutReviewRole(text) {

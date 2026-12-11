@@ -1,22 +1,23 @@
-package main
+package slideinfer
 
 import (
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// chromeToFooterConfig converts a ChromeInput into a generator.FooterConfig.
+// ChromeToFooterConfig converts a deckinput.ChromeInput into a generator.FooterConfig.
 // It composes the left footer text from the chrome fields and sets up page
 // number formatting.
 //
 // slides are the expanded deck slides, needed only for chrome.section_crumb:
 // each slide carries the section it came from, and the crumb is appended to
 // that slide's own footer line (go-slide-creator-ynfv).
-func chromeToFooterConfig(chrome *ChromeInput, totalSlides int, slides []SlideInput) *generator.FooterConfig {
-	base := composeChromeLine(chrome)
+func ChromeToFooterConfig(chrome *deckinput.ChromeInput, totalSlides int, slides []deckinput.SlideInput) *generator.FooterConfig {
+	base := ComposeChromeLine(chrome)
 	cfg := &generator.FooterConfig{
 		Enabled:       true,
 		LeftText:      base,
@@ -43,11 +44,11 @@ func chromeToFooterConfig(chrome *ChromeInput, totalSlides int, slides []SlideIn
 	return cfg
 }
 
-// footerConfigForInput merges the legacy footer line with chrome instead of
+// FooterConfigForInput merges the legacy footer line with chrome instead of
 // discarding it whenever chrome configures an unrelated feature (such as page
 // numbering). Chrome's structured line is retained, with distinct legacy text
 // appended; section crumbs are then derived from the final merged line.
-func footerConfigForInput(input *PresentationInput, totalSlides int) *generator.FooterConfig {
+func FooterConfigForInput(input *deckinput.PresentationInput, totalSlides int) *generator.FooterConfig {
 	if input == nil {
 		return nil
 	}
@@ -62,7 +63,7 @@ func footerConfigForInput(input *PresentationInput, totalSlides int) *generator.
 		}
 		return &generator.FooterConfig{Enabled: true, LeftText: legacyText}
 	}
-	cfg := chromeToFooterConfig(input.Chrome, totalSlides, input.Slides)
+	cfg := ChromeToFooterConfig(input.Chrome, totalSlides, input.Slides)
 	if legacyText != "" && legacyText != cfg.LeftText && !chromeContainsFooterText(input.Chrome, legacyText) {
 		if cfg.LeftText == "" {
 			cfg.LeftText = legacyText
@@ -91,7 +92,7 @@ var chromeDropOrder = []string{"project_code", "footer_date"}
 // without project_code and footer_date. legacyText is the footer.left_text the
 // full line carries appended, if any. A field the chrome does not set yields no
 // fallback, and the line is never dropped to nothing.
-func chromeLineFallbacks(chrome *ChromeInput, legacyText string) []generator.FooterFallback {
+func chromeLineFallbacks(chrome *deckinput.ChromeInput, legacyText string) []generator.FooterFallback {
 	var out []generator.FooterFallback
 	reduced := *chrome
 	var dropped []string
@@ -108,7 +109,7 @@ func chromeLineFallbacks(chrome *ChromeInput, legacyText string) []generator.Foo
 			}
 			reduced.FooterDate = ""
 		}
-		line := composeChromeLine(&reduced)
+		line := ComposeChromeLine(&reduced)
 		if legacyText != "" {
 			if line == "" {
 				line = legacyText
@@ -125,15 +126,15 @@ func chromeLineFallbacks(chrome *ChromeInput, legacyText string) []generator.Foo
 	return out
 }
 
-func chromeContainsFooterText(chrome *ChromeInput, text string) bool {
+func chromeContainsFooterText(chrome *deckinput.ChromeInput, text string) bool {
 	return text == chrome.Confidentiality || text == chrome.ClientName ||
-		text == chrome.FooterDate || (chrome.ProjectCode != "" && text == chromeProjectLabel(chrome.ProjectCode))
+		text == chrome.FooterDate || (chrome.ProjectCode != "" && text == ChromeProjectLabel(chrome.ProjectCode))
 }
 
-// chromeProjectLabel renders chrome.project_code as "Project <code>", unless
+// ChromeProjectLabel renders chrome.project_code as "Project <code>", unless
 // the author already wrote the word ("Project Lighthouse"), which would
 // otherwise render "Project Project Lighthouse".
-func chromeProjectLabel(code string) string {
+func ChromeProjectLabel(code string) string {
 	if len(code) >= 7 && strings.EqualFold(code[:7], "project") &&
 		(len(code) == 7 || code[7] == ' ') {
 		return code
@@ -141,16 +142,16 @@ func chromeProjectLabel(code string) string {
 	return "Project " + code
 }
 
-// composeChromeLine builds the left footer text from chrome fields.
+// ComposeChromeLine builds the left footer text from chrome fields.
 // Non-empty fields are joined with " | " separators.
 // Example: "Strictly confidential — Project Aurora | Acme Corp | May 2026"
-func composeChromeLine(chrome *ChromeInput) string {
+func ComposeChromeLine(chrome *deckinput.ChromeInput) string {
 	var parts []string
 	if chrome.Confidentiality != "" {
 		parts = append(parts, chrome.Confidentiality)
 	}
 	if chrome.ProjectCode != "" {
-		parts = append(parts, chromeProjectLabel(chrome.ProjectCode))
+		parts = append(parts, ChromeProjectLabel(chrome.ProjectCode))
 	}
 	if chrome.ClientName != "" {
 		parts = append(parts, chrome.ClientName)
@@ -175,9 +176,9 @@ func composeChromeLine(chrome *ChromeInput) string {
 //
 // Returns nil when no slide carries a section_title. This is the
 // layout-free first pass; the render paths then call
-// applyChromeSectionCrumb, which also covers flat decks from their section
+// ApplyChromeSectionCrumb, which also covers flat decks from their section
 // dividers (go-slide-creator-gl5bh).
-func sectionCrumbFooterLines(base string, slides []SlideInput) []string {
+func sectionCrumbFooterLines(base string, slides []deckinput.SlideInput) []string {
 	lines := make([]string, len(slides))
 	any := false
 	for i := range slides {
@@ -198,7 +199,7 @@ func sectionCrumbFooterLines(base string, slides []SlideInput) []string {
 	return lines
 }
 
-// applyChromeSkip sets SkipFooter=true on slides whose layout should not carry
+// ApplyChromeSkip sets SkipFooter=true on slides whose layout should not carry
 // page-number / footer chrome. The default skip set is ["title", "closing"]
 // when page_numbers is unset or has no explicit skip list.
 //
@@ -213,7 +214,7 @@ func sectionCrumbFooterLines(base string, slides []SlideInput) []string {
 // default. Any other (caller-supplied, arbitrary) skip value still matches the
 // layout's structural tags, so e.g. ["section-header"] can opt section dividers
 // back out.
-func applyChromeSkip(specs []generator.SlideSpec, chrome *ChromeInput, layouts []types.LayoutMetadata) {
+func ApplyChromeSkip(specs []generator.SlideSpec, chrome *deckinput.ChromeInput, layouts []types.LayoutMetadata) {
 	// Canonical layout types to skip (well-known names), and arbitrary tags to
 	// skip (caller-supplied values that aren't well-known names).
 	skipCanonical := map[types.CanonicalLayoutType]bool{
@@ -260,13 +261,13 @@ func applyChromeSkip(specs []generator.SlideSpec, chrome *ChromeInput, layouts [
 	}
 }
 
-// applyChromeTracker sets each content slide's section tracker for
+// ApplyChromeTracker sets each content slide's section tracker for
 // chrome.tracker (go-slide-creator-r3gsw). The running section is the slide's
 // own section_title (set when structure.sections expands) or, on a flat deck,
 // the title of the most recent section-divider slide. Title, section-divider
 // and closing slides carry no tracker, and a slide's authored eyebrow wins
 // because both occupy the band above the title.
-func applyChromeTracker(specs []generator.SlideSpec, chrome *ChromeInput, slides []SlideInput, layouts []types.LayoutMetadata) {
+func ApplyChromeTracker(specs []generator.SlideSpec, chrome *deckinput.ChromeInput, slides []deckinput.SlideInput, layouts []types.LayoutMetadata) {
 	if chrome != nil {
 		for i := range specs {
 			if specs[i].Sticker == "" {
@@ -286,12 +287,12 @@ func applyChromeTracker(specs []generator.SlideSpec, chrome *ChromeInput, slides
 	}
 }
 
-// applyChromeSectionCrumb rebuilds chrome.section_crumb's per-slide footer
+// ApplyChromeSectionCrumb rebuilds chrome.section_crumb's per-slide footer
 // lines from the same running section the tracker uses, so a flat deck with
 // section-divider slides gets its crumb too (go-slide-creator-gl5bh). It
-// replaces the structure-only lines chromeToFooterConfig derived from
+// replaces the structure-only lines ChromeToFooterConfig derived from
 // section_title, which on a flat deck were silently empty.
-func applyChromeSectionCrumb(footer *generator.FooterConfig, specs []generator.SlideSpec, chrome *ChromeInput, slides []SlideInput, layouts []types.LayoutMetadata) {
+func ApplyChromeSectionCrumb(footer *generator.FooterConfig, specs []generator.SlideSpec, chrome *deckinput.ChromeInput, slides []deckinput.SlideInput, layouts []types.LayoutMetadata) {
 	if footer == nil || chrome == nil || !chrome.SectionCrumb {
 		return
 	}
@@ -327,7 +328,7 @@ func applyChromeSectionCrumb(footer *generator.FooterConfig, specs []generator.S
 // when structure.sections expands) or, on a flat deck, the title of the most
 // recent section-divider slide. Title, section-divider, closing and agenda
 // slides get "".
-func runningSectionTitles(specs []generator.SlideSpec, slides []SlideInput, layouts []types.LayoutMetadata) []string {
+func runningSectionTitles(specs []generator.SlideSpec, slides []deckinput.SlideInput, layouts []types.LayoutMetadata) []string {
 	out := make([]string, len(specs))
 	layoutByID := make(map[string]*types.LayoutMetadata, len(layouts))
 	for i := range layouts {
@@ -353,8 +354,8 @@ func runningSectionTitles(specs []generator.SlideSpec, slides []SlideInput, layo
 		if l := layoutByID[specs[i].LayoutID]; l != nil {
 			canonical = template.EffectiveCanonicalType(l)
 		}
-		if isSectionSlideInput(slide, layouts) || canonical == types.CanonicalLayoutSectionDivider {
-			_, running = extractTitleText(slide)
+		if IsSectionSlideInput(slide, layouts) || canonical == types.CanonicalLayoutSectionDivider {
+			_, running = ExtractTitleText(slide)
 			continue
 		}
 		if canonical == types.CanonicalLayoutTitleSlide || canonical == types.CanonicalLayoutClosing ||

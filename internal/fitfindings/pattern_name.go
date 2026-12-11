@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -6,9 +6,9 @@ import (
 	"strings"
 )
 
-// patternName reads the discriminator without treating malformed input as a
+// PatternName reads the discriminator without treating malformed input as a
 // different kind of cell. Callers retain the location when surfacing the error.
-func patternName(raw json.RawMessage) (string, error) {
+func PatternName(raw json.RawMessage) (string, error) {
 	var p struct {
 		Name string `json:"name"`
 	}

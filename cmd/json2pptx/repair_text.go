@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
-	"sort"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -452,12 +451,6 @@ func fullestGridCellPath(slide *SlideInput, slideIdx int) string {
 // this a headline is a fragment, not a shorter headline.
 const minShortenedTitleWords = 3
 
-// maxShortenedTitleWordLossFrac is the share of a title's words that truncation
-// may drop. At or beyond it the remedy is rewriting, not cutting — losing half a
-// headline leaves a fragment — so the fix refuses and reports
-// semantic_review_required.
-const maxShortenedTitleWordLossFrac = 0.5
-
 func applyShortenTitle(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
 	slide := &input.Slides[slideIdx]
 	targetPath := stringParam(params, "path", "")
@@ -625,51 +618,6 @@ func reduceCellTextOnPattern(input *PresentationInput, slideIdx int, cellPath st
 		return appliedFix{Kind: kind, Applied: false, Message: fmt.Sprintf("failed to parse pattern values: %v", err)}
 	}
 	return reduceCellTextInValue(input, slideIdx, values, texts, maxChars, params)
-}
-
-// cellTextParts returns a cell's paragraphs (or its single content string),
-// longest first: the longest paragraph is the one a per-cell budget is about.
-func cellTextParts(raw json.RawMessage) []string {
-	var s string
-	if json.Unmarshal(raw, &s) == nil {
-		if t := strings.TrimSpace(s); t != "" {
-			return []string{t}
-		}
-		return nil
-	}
-	var obj struct {
-		Content    string `json:"content"`
-		Paragraphs []struct {
-			Content string `json:"content"`
-		} `json:"paragraphs"`
-	}
-	if json.Unmarshal(raw, &obj) != nil {
-		return nil
-	}
-	var out []string
-	if t := strings.TrimSpace(obj.Content); t != "" {
-		out = append(out, t)
-	}
-	for _, p := range obj.Paragraphs {
-		if t := strings.TrimSpace(p.Content); t != "" {
-			out = append(out, t)
-		}
-	}
-	// Markdown emphasis survives into the cell text but not into the authored
-	// value, so compare on the plain form too.
-	for _, t := range append([]string(nil), out...) {
-		if plain := stripInlineMarkup(t); plain != t {
-			out = append(out, plain)
-		}
-	}
-	sort.Slice(out, func(i, j int) bool { return len([]rune(out[i])) > len([]rune(out[j])) })
-	return out
-}
-
-// stripInlineMarkup removes markdown emphasis markers for value matching.
-func stripInlineMarkup(s string) string {
-	r := strings.NewReplacer("**", "", "*", "", "__", "", "_", "")
-	return strings.TrimSpace(r.Replace(s))
 }
 
 // reduceCellTextInValue finds the pattern value holding cellText and truncates

@@ -15,8 +15,8 @@ func TestDetachedLabelUsesNestedGridGapAndRelatedSlot(t *testing.T) {
 		want       int
 	}{{8, 13, 1}, {20, 20, 0}, {20, 31, 1}} {
 		frame := pptx.RectEmu{CX: 100 * 12700, CY: 40 * 12700}
-		figure := layoutReviewText{path: "/grid/rows/0/cells/0/grid/rows/0/cells/0", pattern: "kpi-3up", gridGap: tc.gap, frame: frame, ink: pptx.RectEmu{CX: 50 * 12700, CY: 30 * 12700}, paragraphs: []geomParagraph{{text: "Unlimited", sizePt: 24}}, figure: true}
-		label := layoutReviewText{path: "/grid/rows/0/cells/0/grid/rows/1/cells/0", pattern: "kpi-3up", gridGap: tc.gap, frame: frame, ink: pptx.RectEmu{Y: int64((30 + tc.space) * 12700), CX: 50 * 12700, CY: 12 * 12700}, paragraphs: []geomParagraph{{text: "Capacity", sizePt: 12}}}
+		figure := layoutReviewText{path: "/grid/rows/0/cells/0/grid/rows/0/cells/0", pattern: "kpi-3up", gridGap: tc.gap, frame: frame, ink: pptx.RectEmu{CX: 50 * 12700, CY: 30 * 12700}, paragraphs: []geomParagraph{{Text: "Unlimited", SizePt: 24}}, figure: true}
+		label := layoutReviewText{path: "/grid/rows/0/cells/0/grid/rows/1/cells/0", pattern: "kpi-3up", gridGap: tc.gap, frame: frame, ink: pptx.RectEmu{Y: int64((30 + tc.space) * 12700), CX: 50 * 12700, CY: 12 * 12700}, paragraphs: []geomParagraph{{Text: "Capacity", SizePt: 12}}}
 		a := geomAccumulator{reviewText: []layoutReviewText{figure, label}}
 		if got := len(a.detachedLabelFindings()); got != tc.want {
 			t.Fatalf("gap%v space%v findings%d want%d", tc.gap, tc.space, got, tc.want)
@@ -29,7 +29,7 @@ func TestDetachedLabelUsesNestedGridGapAndRelatedSlot(t *testing.T) {
 }
 func TestGridHierarchyExcludesFiguresAndCardSubheads(t *testing.T) {
 	text := func(content string, size float64, bold bool) layoutReviewText {
-		return layoutReviewText{path: "/grid/rows/0/cells/0", paragraphs: []geomParagraph{{text: content, sizePt: size, bold: bold}}}
+		return layoutReviewText{path: "/grid/rows/0/cells/0", paragraphs: []geomParagraph{{Text: content, SizePt: size, Bold: bold}}}
 	}
 	for _, tc := range []struct {
 		heading float64
@@ -74,11 +74,11 @@ func TestBaselinePeersRespectKnownCenteredBlockRoles(t *testing.T) {
 		for _, anchor := range []string{"", "top"} {
 			frame := pptx.RectEmu{CX: 100 * 12700, CY: 80 * 12700}
 			a := geomAccumulator{reviewText: []layoutReviewText{
-				{path: "/grid/rows/0/cells/0", pattern: pattern, anchor: anchor, geometry: "rect", frame: frame, baseline: 20, paragraphs: []geomParagraph{{text: "First label", sizePt: 12}}},
-				{path: "/grid/rows/0/cells/1", pattern: pattern, anchor: anchor, geometry: "rect", frame: frame, baseline: 30, paragraphs: []geomParagraph{{text: "Second label", sizePt: 12}, {text: "Wrapped line", sizePt: 12}}},
+				{path: "/grid/rows/0/cells/0", pattern: pattern, anchor: anchor, geometry: "rect", frame: frame, baseline: 20, paragraphs: []geomParagraph{{Text: "First label", SizePt: 12}}},
+				{path: "/grid/rows/0/cells/1", pattern: pattern, anchor: anchor, geometry: "rect", frame: frame, baseline: 30, paragraphs: []geomParagraph{{Text: "Second label", SizePt: 12}, {Text: "Wrapped line", SizePt: 12}}},
 			}}
 			if pattern == "state-shift-hub" {
-				a.reviewText[0].paragraphs = append(a.reviewText[0].paragraphs, geomParagraph{text: "Annotation", sizePt: 12})
+				a.reviewText[0].paragraphs = append(a.reviewText[0].paragraphs, geomParagraph{Text: "Annotation", SizePt: 12})
 			}
 			want := 1
 			if anchor == "" && pattern != "" && pattern != "kpi-3up" {
@@ -96,7 +96,7 @@ func TestOrphanChecksHeadingRolesInsteadOfBoldMessages(t *testing.T) {
 		size    float64
 		want    bool
 	}{{"text-sidebar", 18, false}, {"state-shift-hub", 18, false}, {"", 14, false}, {"", 18, true}} {
-		text := layoutReviewText{pattern: tc.pattern, paragraphs: []geomParagraph{{text: "A bold message", sizePt: tc.size, bold: true}}}
+		text := layoutReviewText{pattern: tc.pattern, paragraphs: []geomParagraph{{Text: "A bold message", SizePt: tc.size, Bold: true}}}
 		if got := layoutReviewIsHeading(text); got != tc.want {
 			t.Fatalf("%+v heading=%v", tc, got)
 		}

@@ -154,17 +154,17 @@ func stencilTextFits(m *geomMeasurer, f stencil.SlotFrame, scale float64) (fits 
 	size := f.SizePt * scale
 	var t geomText
 	for _, line := range strings.Split(f.Text, "\n") {
-		t.paragraphs = append(t.paragraphs, geomParagraph{text: line, sizePt: size, bold: f.Bold})
+		t.Paragraphs = append(t.Paragraphs, geomParagraph{Text: line, SizePt: size, Bold: f.Bold})
 	}
 	avail := f.WidthPt
 	if f.NoWrap {
 		avail = math.MaxFloat64 / 4
 	}
-	w, h := m.textBlockPt(t, avail)
+	w, h := m.TextBlockPt(t, avail)
 	if f.NoWrap {
 		w = 0
-		for _, p := range t.paragraphs {
-			w = math.Max(w, m.widthPt(p.text, p.sizePt, p.bold))
+		for _, p := range t.Paragraphs {
+			w = math.Max(w, m.WidthPt(p.Text, p.SizePt, p.Bold))
 		}
 	}
 	return h <= f.HeightPt*textExceedsTolerance && w <= f.WidthPt*textExceedsTolerance, h

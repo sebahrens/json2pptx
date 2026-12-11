@@ -28,28 +28,6 @@ func (o *dryRunOutput) addValidationDiagnostics(ds ...diagnostics.Diagnostic) {
 	o.Diagnostics = append(o.Diagnostics, ds...)
 }
 
-// placeholderByID resolves a placeholder_id against a layout: an exact ID, or
-// "idx:N" for the placeholder whose OOXML index is N (the form the generator's
-// resolver accepts and its ambiguity warning recommends).
-func placeholderByID(placeholders []types.PlaceholderInfo, id string) (types.PlaceholderInfo, bool) {
-	if rest, ok := strings.CutPrefix(id, "idx:"); ok {
-		if n, err := strconv.Atoi(rest); err == nil {
-			for _, ph := range placeholders {
-				if ph.Index == n {
-					return ph, true
-				}
-			}
-		}
-		return types.PlaceholderInfo{}, false
-	}
-	for _, ph := range placeholders {
-		if ph.ID == id {
-			return ph, true
-		}
-	}
-	return types.PlaceholderInfo{}, false
-}
-
 // availablePlaceholderIDs lists what a placeholder_id may be on a layout. For an
 // unknown "idx:N" it lists the valid idx:N forms, otherwise the placeholder IDs.
 func availablePlaceholderIDs(placeholders []types.PlaceholderInfo, requested string) []string {
@@ -80,7 +58,7 @@ func measureTitleItem(item ContentInput, info *types.PlaceholderInfo, slide Slid
 	}
 	effective := authoredTitlePlaceholder(info, &item)
 	m := measureTitleInPlaceholder(text, effective, isSectionSlideInput(slide, layouts))
-	return m.OK, generator.TitlePlaceholderCapacityChars(effective), m.diagnostic(i, j)
+	return m.OK, generator.TitlePlaceholderCapacityChars(effective), m.Diagnostic(i, j)
 }
 
 var numericLayoutIDRe = regexp.MustCompile(`^slideLayout\d+$`)

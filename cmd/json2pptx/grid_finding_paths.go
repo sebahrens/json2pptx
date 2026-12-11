@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"strconv"
 	"strings"
 
@@ -27,15 +26,6 @@ import (
 // with authoredCellPaths and each nesting level re-roots its sub-grid with
 // nestedGridPaths, so the path is right at any depth.
 type gridPathMapper func(path string) string
-
-// authoredGridCellPath is base + "/rows/{row}/cells/{i}" for the resolved cell
-// at (row, col), where i indexes the cell the author wrote in grid.Rows[row].
-func authoredGridCellPath(base string, grid *ShapeGridInput, row, col int) string {
-	if idx, ok := gridCellIndexAtResolved(grid, row, col); ok {
-		col = idx
-	}
-	return fmt.Sprintf("%s/rows/%d/cells/%d", base, row, col)
-}
 
 // authoredCellPaths maps input's resolved cell paths, as generation writes
 // them for the slide's grid, to the authored cell index.

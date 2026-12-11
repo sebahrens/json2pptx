@@ -1,12 +1,14 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
 	"strings"
 	"unicode"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/rhythm"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -18,18 +20,18 @@ import (
 // text an audience can read at a glance (go-slide-creator-cti7s, -kuurd,
 // -fle6s). All are review-weighted and feed score_deck's quality gate.
 
-// slideMissesTakeaway reports a slide that argues from data, states no
+// SlideMissesTakeaway reports a slide that argues from data, states no
 // takeaway, and whose title is not itself the takeaway. validate_input's
 // warning and the fit-report finding share it, so the two never disagree.
-func slideMissesTakeaway(s SlideInput) bool {
-	return strings.TrimSpace(s.Takeaway) == "" && slideRequiresTakeaway(s) &&
-		!slideTitleStatesTakeaway(s) && !slideHasChartSoWhat(s)
+func SlideMissesTakeaway(s deckinput.SlideInput) bool {
+	return strings.TrimSpace(s.Takeaway) == "" && SlideRequiresTakeaway(s) &&
+		!SlideTitleStatesTakeaway(s) && !slideHasChartSoWhat(s)
 }
 
-// takeawayMissingError is the takeaway_missing diagnostic for slide i. One
+// TakeawayMissingError is the takeaway_missing diagnostic for slide i. One
 // constructor keeps validate_input's warning and the fit finding identical
 // (same path, code and message), so the envelope dedupes them.
-func takeawayMissingError(i int) *patterns.ValidationError {
+func TakeawayMissingError(i int) *patterns.ValidationError {
 	return &patterns.ValidationError{
 		Path:    slidepath.SlideField(i, "takeaway"),
 		Code:    patterns.ErrCodeTakeawayMissing,
@@ -41,20 +43,20 @@ func takeawayMissingError(i int) *patterns.ValidationError {
 	}
 }
 
-// collectTakeawayMissingFindings reports takeaway_missing into the fit-finding
+// CollectTakeawayMissingFindings reports takeaway_missing into the fit-finding
 // set, so the score_deck gate criterion require_takeaway_on_charts counts it
 // (go-slide-creator-cti7s). It reads the
 // authored slides, before pattern expansion erases which pattern was asked for.
-func collectTakeawayMissingFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectTakeawayMissingFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
 	var out []patterns.FitFinding
 	for i := range input.Slides {
-		if !slideMissesTakeaway(input.Slides[i]) {
+		if !SlideMissesTakeaway(input.Slides[i]) {
 			continue
 		}
-		out = append(out, patterns.FitFinding{ValidationError: *takeawayMissingError(i), Action: "review"})
+		out = append(out, patterns.FitFinding{ValidationError: *TakeawayMissingError(i), Action: "review"})
 	}
 	return out
 }
@@ -145,7 +147,7 @@ func titleWordIsVerb(word string) bool {
 // titleIsStockLabel reports a generic label: an exact stock title, or a short
 // "<topic> overview / analysis / ..." title.
 func titleIsStockLabel(title string) bool {
-	norm := normalizeTitleText(strings.Map(func(r rune) rune {
+	norm := slideinfer.NormalizeTitleText(strings.Map(func(r rune) rune {
 		if unicode.IsLetter(r) || unicode.IsDigit(r) || unicode.IsSpace(r) || r == '-' || r == '&' {
 			return r
 		}
@@ -183,9 +185,9 @@ func titleInSentenceCase(words []string) bool {
 	return total > 0 && upper*2 < total
 }
 
-// titleNotActionReason classifies a content-slide title, returning "" when it
+// TitleNotActionReason classifies a content-slide title, returning "" when it
 // reads as an action title.
-func titleNotActionReason(title string, hasTakeaway bool) string {
+func TitleNotActionReason(title string, hasTakeaway bool) string {
 	words := strings.Fields(title)
 	switch {
 	case len(words) > titleActionMaxWords:
@@ -230,12 +232,12 @@ const titleTopicLabelMaxWords = 4
 // titleExemptFromAction reports slides whose title may stay a label: navigation
 // patterns, navigation titles, and a short label on the deck's last slide (the
 // closer — CLOSING_WITHOUT_NEXT_STEPS judges a thank-you closer instead).
-func titleExemptFromAction(input *PresentationInput, si int, title string) bool {
+func titleExemptFromAction(input *deckinput.PresentationInput, si int, title string) bool {
 	slide := input.Slides[si]
 	if slide.Pattern != nil && titleNavigationPatterns[slide.Pattern.Name] {
 		return true
 	}
-	norm := normalizeTitleText(strings.TrimRight(title, ".:!?"))
+	norm := slideinfer.NormalizeTitleText(strings.TrimRight(title, ".:!?"))
 	if titleTopicExempt[norm] || strings.Contains(norm, "agenda") || strings.Contains(norm, "table of contents") {
 		return true
 	}
@@ -274,15 +276,15 @@ var execSummaryPatterns = map[string]bool{"exec-summary": true, "scqa-summary": 
 // executive summary on the raw path.
 var execSummaryTitleMarkers = []string{"executive summary", "exec summary", "summary", "key takeaways", "at a glance", "bottom line", "tl;dr"}
 
-func slideIsExecSummary(slide SlideInput) bool {
+func slideIsExecSummary(slide deckinput.SlideInput) bool {
 	if slide.Pattern != nil && execSummaryPatterns[slide.Pattern.Name] {
 		return true
 	}
 	if slide.Compose != nil && composeHasPattern(slide.Compose, execSummaryPatterns) {
 		return true
 	}
-	_, title := extractTitleText(slide)
-	norm := normalizeTitleText(title)
+	_, title := slideinfer.ExtractTitleText(slide)
+	norm := slideinfer.NormalizeTitleText(title)
 	for _, marker := range execSummaryTitleMarkers {
 		if strings.Contains(norm, marker) {
 			return true
@@ -291,7 +293,7 @@ func slideIsExecSummary(slide SlideInput) bool {
 	return false
 }
 
-func slideIsNextSteps(slide SlideInput) bool {
+func slideIsNextSteps(slide deckinput.SlideInput) bool {
 	names := map[string]bool{"next-steps": true}
 	if slide.Pattern != nil && names[slide.Pattern.Name] {
 		return true
@@ -299,11 +301,11 @@ func slideIsNextSteps(slide SlideInput) bool {
 	if slide.Compose != nil && composeHasPattern(slide.Compose, names) {
 		return true
 	}
-	_, title := extractTitleText(slide)
-	return strings.Contains(normalizeTitleText(title), "next step")
+	_, title := slideinfer.ExtractTitleText(slide)
+	return strings.Contains(slideinfer.NormalizeTitleText(title), "next step")
 }
 
-func composeHasPattern(c *ComposeInput, names map[string]bool) bool {
+func composeHasPattern(c *deckinput.ComposeInput, names map[string]bool) bool {
 	for i := range c.Segments {
 		seg := &c.Segments[i]
 		if seg.HasPattern() && names[seg.Pattern.Name] {
@@ -318,7 +320,7 @@ func composeHasPattern(c *ComposeInput, names map[string]bool) bool {
 
 // titleIsCourtesyCloser reports "Thank you", "Questions?", "Q&A" and kin.
 func titleIsCourtesyCloser(title string) bool {
-	norm := normalizeTitleText(strings.Map(func(r rune) rune {
+	norm := slideinfer.NormalizeTitleText(strings.Map(func(r rune) rune {
 		if unicode.IsLetter(r) || unicode.IsSpace(r) || r == '&' {
 			return r
 		}
@@ -334,11 +336,11 @@ func titleIsCourtesyCloser(title string) bool {
 	return strings.HasPrefix(norm, "thank you") || strings.HasPrefix(norm, "thanks ")
 }
 
-// collectStorylineFindings reports the deck-level storyline gaps: no executive
+// CollectStorylineFindings reports the deck-level storyline gaps: no executive
 // summary on a deck of six or more slides (NO_EXECUTIVE_SUMMARY) and a
 // thank-you closer with no next steps anywhere (CLOSING_WITHOUT_NEXT_STEPS)
 // — go-slide-creator-kuurd.
-func collectStorylineFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectStorylineFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -374,7 +376,7 @@ func collectStorylineFindings(input *PresentationInput) []patterns.FitFinding {
 	}
 	if n >= closingMinSlides {
 		last := n - 1
-		_, title, ci := extractTitleTextAt(input.Slides[last])
+		_, title, ci := slideinfer.ExtractTitleTextAt(input.Slides[last])
 		if titleIsCourtesyCloser(title) && !deckHasNextSteps(input) {
 			path := slidepath.Slide(last)
 			if ci >= 0 {
@@ -401,20 +403,20 @@ func collectStorylineFindings(input *PresentationInput) []patterns.FitFinding {
 	return out
 }
 
-// askTitleMarkers are title fragments of a slide that states the ask — the
+// AskTitleMarkers are title fragments of a slide that states the ask — the
 // role a next-steps slide plays ("We ask the committee for three decisions
 // today", "Approve the pilot budget by 15 March").
-var askTitleMarkers = []string{"next step", "decision", "we ask", "the ask", "approve", "call to action", "action plan"}
+var AskTitleMarkers = []string{"next step", "decision", "we ask", "the ask", "approve", "call to action", "action plan"}
 
-func deckHasNextSteps(input *PresentationInput) bool {
+func deckHasNextSteps(input *deckinput.PresentationInput) bool {
 	for i := range input.Slides {
 		slide := input.Slides[i]
 		if slideIsNextSteps(slide) {
 			return true
 		}
-		_, title := extractTitleText(slide)
-		norm := normalizeTitleText(title)
-		for _, marker := range askTitleMarkers {
+		_, title := slideinfer.ExtractTitleText(slide)
+		norm := slideinfer.NormalizeTitleText(title)
+		for _, marker := range AskTitleMarkers {
 			if strings.Contains(norm, marker) {
 				return true
 			}
@@ -431,7 +433,7 @@ func deckHasNextSteps(input *PresentationInput) bool {
 // The word budget follows the viewing mode: a projected deck is read in a
 // glance, a read-ahead deck can carry more.
 const (
-	slideDenseMaxBullets       = 6
+	SlideDenseMaxBullets       = 6
 	slideDenseMaxWordsPresent  = maxBodyWords
 	slideDenseMaxWordsRead     = 110
 	slideDenseMaxBulletLines   = 2
@@ -446,8 +448,8 @@ func slideDenseWordBudget(viewingMode string) int {
 }
 
 // bodyTextItem reports a placeholder content item that carries body copy.
-func bodyTextItem(c *ContentInput) bool {
-	if isHeadlinePlaceholderID(c.PlaceholderID) || strings.Contains(strings.ToLower(c.PlaceholderID), "subtitle") {
+func bodyTextItem(c *deckinput.ContentInput) bool {
+	if slideinfer.IsHeadlinePlaceholderID(c.PlaceholderID) || strings.Contains(strings.ToLower(c.PlaceholderID), "subtitle") {
 		return false
 	}
 	switch c.Type {
@@ -459,7 +461,7 @@ func bodyTextItem(c *ContentInput) bool {
 
 // contentBullets returns the bullet paragraphs of a body item (not its lead or
 // body paragraphs, which are prose).
-func contentBullets(c *ContentInput) []string {
+func contentBullets(c *deckinput.ContentInput) []string {
 	switch c.Type {
 	case "bullets":
 		if c.BulletsValue != nil {
@@ -485,25 +487,25 @@ func contentBullets(c *ContentInput) []string {
 	return nil
 }
 
-// collectTextDensityFindings reports SLIDE_TEXT_DENSE: a content slide whose
+// CollectTextDensityFindings reports SLIDE_TEXT_DENSE: a content slide whose
 // placeholder body text carries more than six bullets in one placeholder, more
 // words than the viewing mode's budget, or a bullet that wraps past two lines
 // at its rendered size. The only ceilings before were per placeholder (80
 // words) and in the input-only quality score, so a seven-bullet wall passed
 // every gate (go-slide-creator-fle6s).
-func collectTextDensityFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
+func CollectTextDensityFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
 	var predicted []*types.LayoutMetadata
 	if len(layouts) > 0 {
-		predicted = predictSlideLayouts(input, layouts)
+		predicted = PredictSlideLayouts(input, layouts)
 	}
 	wordBudget := slideDenseWordBudget(input.ViewingMode)
 	var out []patterns.FitFinding
 	for si := range input.Slides {
 		slide := &input.Slides[si]
-		if !slideQualifiesForDuplicateTitleCheck(*slide) || !slideCarriesArgument(*slide, layouts...) {
+		if !SlideQualifiesForDuplicateTitleCheck(*slide) || !SlideCarriesArgument(*slide, layouts...) {
 			continue
 		}
 		d := measureSlideDensity(slide, si, predicted)
@@ -512,7 +514,7 @@ func collectTextDensityFindings(input *PresentationInput, layouts []types.Layout
 			continue
 		}
 		var tripped []string
-		if maxBullets > slideDenseMaxBullets {
+		if maxBullets > SlideDenseMaxBullets {
 			tripped = append(tripped, "bullets")
 		}
 		if words > wordBudget {
@@ -525,7 +527,7 @@ func collectTextDensityFindings(input *PresentationInput, layouts []types.Layout
 			continue
 		}
 		path := slidepath.ContentIndex(si, firstIdx)
-		if bulletIdx >= 0 && maxBullets > slideDenseMaxBullets {
+		if bulletIdx >= 0 && maxBullets > SlideDenseMaxBullets {
 			path = slidepath.ContentIndex(si, bulletIdx)
 		}
 		params := map[string]any{
@@ -533,14 +535,14 @@ func collectTextDensityFindings(input *PresentationInput, layouts []types.Layout
 			"words":              words,
 			"max_words":          wordBudget,
 			"bullets":            maxBullets,
-			"max_bullets":        slideDenseMaxBullets,
+			"max_bullets":        SlideDenseMaxBullets,
 			"long_bullets":       longBullets,
 			"max_lines_per_item": slideDenseMaxBulletLines,
 			"hint":               "split the slide so each carries one message with at most 6 one-to-two-line bullets, or cut the bullets that restate the title",
 		}
 		fix := &patterns.FixSuggestion{Kind: "rewrite_field", Params: params}
-		if maxBullets > slideDenseMaxBullets && plainBulletsOnly {
-			params["max_items"] = slideDenseMaxBullets
+		if maxBullets > SlideDenseMaxBullets && plainBulletsOnly {
+			params["max_items"] = SlideDenseMaxBullets
 			fix = &patterns.FixSuggestion{Kind: "split_bullets", Params: params}
 		}
 		out = append(out, patterns.FitFinding{
@@ -563,7 +565,7 @@ type slideDensity struct {
 	plainBulletsOnly               bool
 }
 
-func measureSlideDensity(slide *SlideInput, si int, predicted []*types.LayoutMetadata) slideDensity {
+func measureSlideDensity(slide *deckinput.SlideInput, si int, predicted []*types.LayoutMetadata) slideDensity {
 	d := slideDensity{firstIdx: -1, bulletIdx: -1, plainBulletsOnly: true}
 	for ci := range slide.Content {
 		item := &slide.Content[ci]
@@ -576,7 +578,7 @@ func measureSlideDensity(slide *SlideInput, si int, predicted []*types.LayoutMet
 		if item.Type != "bullets" {
 			d.plainBulletsOnly = false
 		}
-		for _, p := range extractContentParagraphs(item) {
+		for _, p := range ExtractContentParagraphs(item) {
 			d.words += len(strings.Fields(p))
 		}
 		bullets := contentBullets(item)
@@ -590,8 +592,8 @@ func measureSlideDensity(slide *SlideInput, si int, predicted []*types.LayoutMet
 
 func denseMessage(si, words, budget, bullets, long int) string {
 	var parts []string
-	if bullets > slideDenseMaxBullets {
-		parts = append(parts, fmt.Sprintf("%d bullets (max %d)", bullets, slideDenseMaxBullets))
+	if bullets > SlideDenseMaxBullets {
+		parts = append(parts, fmt.Sprintf("%d bullets (max %d)", bullets, SlideDenseMaxBullets))
 	}
 	if words > budget {
 		parts = append(parts, fmt.Sprintf("%d words of body text (budget %d)", words, budget))
@@ -605,15 +607,15 @@ func denseMessage(si, words, budget, bullets, long int) string {
 // countLongBullets measures each bullet at the size generation renders the
 // placeholder (template size, density-normalised) and counts those that wrap
 // past two lines. Without a resolved placeholder it measures nothing.
-func countLongBullets(item *ContentInput, bullets []string, si int, predicted []*types.LayoutMetadata) int {
+func countLongBullets(item *deckinput.ContentInput, bullets []string, si int, predicted []*types.LayoutMetadata) int {
 	if len(bullets) == 0 || si >= len(predicted) || predicted[si] == nil {
 		return 0
 	}
-	ph := findPlaceholderByID(item.PlaceholderID, predicted[si].Placeholders)
+	ph := slideinfer.FindPlaceholderByID(item.PlaceholderID, predicted[si].Placeholders)
 	if ph == nil || ph.Bounds.Width <= slideDenseBulletIndentsEMU {
 		return 0
 	}
-	size := effectivePlaceholderFontSizeHPt(item, ph, len(extractContentParagraphs(item)))
+	size := EffectivePlaceholderFontSizeHPt(item, ph, len(ExtractContentParagraphs(item)))
 	if size <= 0 {
 		return 0
 	}

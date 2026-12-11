@@ -20,24 +20,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// fitFinding is a single fit-report entry written as NDJSON. It extends
-// ValidationError with measurement-specific fields for agent consumption.
-type fitFinding struct {
-	Code             string                  `json:"code"`
-	Path             string                  `json:"path"`
-	Severity         string                  `json:"severity,omitempty"`
-	Message          string                  `json:"message"`
-	Fix              *patterns.FixSuggestion `json:"fix,omitempty"`
-	BindingDimension string                  `json:"binding_dimension,omitempty"`
-	RequiredPt       float64                 `json:"required_pt,omitempty"`
-	AllocatedPt      float64                 `json:"allocated_pt,omitempty"`
-	WrapLines        int                     `json:"wrap_lines,omitempty"`
-	Action           string                  `json:"action,omitempty"`
-	// SlideNumber is the 1-based number of the rendered slide; Path is the
-	// authored pointer, whose index it need not match (authoredPaths).
-	SlideNumber int `json:"slide_number,omitempty"`
-}
-
 // evaluateStrictFit runs the shared fit collector and applies the given mode's policy
 // without any stderr side effects. It returns the raw findings and, in strict
 // mode, a refuse error when any finding's action is "refuse". In warn mode it
@@ -165,21 +147,6 @@ func generateFitReport(input *PresentationInput, layouts []types.LayoutMetadata,
 
 	sortLocalFitFindingsCanonical(findings)
 	return findings
-}
-
-// resolveTableFromContent extracts a TableInput from a ContentInput.
-func resolveTableFromContent(c *ContentInput) *jsonschema.TableInput {
-	if c.TableValue != nil {
-		return c.TableValue
-	}
-	// Try legacy Value field.
-	if len(c.Value) > 0 {
-		var t jsonschema.TableInput
-		if json.Unmarshal(c.Value, &t) == nil && len(t.Headers) > 0 {
-			return &t
-		}
-	}
-	return nil
 }
 
 // measureTable measures all cells in a table and returns findings for overflow.

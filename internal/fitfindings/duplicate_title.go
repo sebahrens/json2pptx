@@ -1,22 +1,24 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
 	"sort"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// collectDuplicateTitleFindings flags content slides that share the same
+// CollectDuplicateTitleFindings flags content slides that share the same
 // title text (case-insensitive, whitespace-normalized). Title slides (cover,
 // "Thank You", "Q&A") and section dividers are exempt because their phrasing
 // legitimately repeats. The finding is emitted on the second and later
 // occurrences of any duplicate title so the first occurrence is treated as
 // canonical.
-func collectDuplicateTitleFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectDuplicateTitleFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	if input == nil || len(input.Slides) < 2 {
 		return nil
 	}
@@ -28,14 +30,14 @@ func collectDuplicateTitleFindings(input *PresentationInput) []patterns.FitFindi
 	groups := make(map[string][]occurrence)
 	order := make([]string, 0)
 	for si, slide := range input.Slides {
-		if !slideQualifiesForDuplicateTitleCheck(slide) {
+		if !SlideQualifiesForDuplicateTitleCheck(slide) {
 			continue
 		}
-		phID, text, contentIdx := extractTitleTextAt(slide)
+		phID, text, contentIdx := slideinfer.ExtractTitleTextAt(slide)
 		if text == "" {
 			continue
 		}
-		norm := normalizeTitleText(text)
+		norm := slideinfer.NormalizeTitleText(text)
 		if norm == "" {
 			continue
 		}
@@ -63,14 +65,14 @@ func collectDuplicateTitleFindings(input *PresentationInput) []patterns.FitFindi
 	return findings
 }
 
-// slideQualifiesForDuplicateTitleCheck reports whether a slide should be
+// SlideQualifiesForDuplicateTitleCheck reports whether a slide should be
 // included in the duplicate-title scan. Title and section-divider slides are
 // exempt; everything else is a content slide for the purposes of this check.
 // Slides carrying a shape_grid, pattern, or compose block are treated as
-// content slides regardless of how inferSlideType would classify their
+// content slides regardless of how slideinfer.InferSlideType would classify their
 // content[] shape — those visuals can repeat a title even when the slide
 // otherwise has only a title text run.
-func slideQualifiesForDuplicateTitleCheck(slide SlideInput) bool {
+func SlideQualifiesForDuplicateTitleCheck(slide deckinput.SlideInput) bool {
 	switch types.SlideType(slide.SlideType) {
 	case types.SlideTypeTitle, types.SlideTypeSection:
 		return false
@@ -81,55 +83,11 @@ func slideQualifiesForDuplicateTitleCheck(slide SlideInput) bool {
 	if slide.ShapeGrid != nil || slide.Pattern != nil || slide.Compose != nil {
 		return true
 	}
-	switch inferSlideType(slide) {
+	switch slideinfer.InferSlideType(slide) {
 	case types.SlideTypeTitle, types.SlideTypeSection:
 		return false
 	}
 	return true
-}
-
-// extractTitleText returns the first non-empty title-placeholder text on the
-// slide, along with the placeholder ID that carried it. Returns empty strings
-// when no title text is present.
-func extractTitleText(slide SlideInput) (string, string) {
-	id, text, _ := extractTitleTextAt(slide)
-	return id, text
-}
-
-// extractTitleTextAt also returns the exact authored content index. This
-// matters when a slide has multiple title-like placeholders or an empty title
-// preceding the populated one.
-func extractTitleTextAt(slide SlideInput) (string, string, int) {
-	for i := range slide.Content {
-		item := &slide.Content[i]
-		if item.Type != "text" {
-			continue
-		}
-		if !isHeadlinePlaceholderID(item.PlaceholderID) {
-			continue
-		}
-		if item.TextValue != nil {
-			if trimmed := strings.TrimSpace(*item.TextValue); trimmed != "" {
-				return item.PlaceholderID, trimmed, i
-			}
-			continue
-		}
-		if resolved, err := item.ResolveValue(); err == nil {
-			if s, ok := resolved.(string); ok {
-				if trimmed := strings.TrimSpace(s); trimmed != "" {
-					return item.PlaceholderID, trimmed, i
-				}
-			}
-		}
-	}
-	return "", "", -1
-}
-
-// normalizeTitleText lower-cases the input, collapses runs of whitespace to a
-// single space, and trims leading/trailing whitespace so that "  Next   Steps"
-// compares equal to "next steps".
-func normalizeTitleText(s string) string {
-	return strings.ToLower(strings.Join(strings.Fields(s), " "))
 }
 
 // makeDuplicateTitleFinding builds the FitFinding for a duplicate title at
@@ -179,26 +137,26 @@ func joinSlideNumbers(nums []int) string {
 	return strings.Join(parts, ", ")
 }
 
-// duplicateTitleSummary returns the count of duplicate-title occurrences
+// DuplicateTitleSummary returns the count of duplicate-title occurrences
 // across the deck (each occurrence beyond the first counts), plus the count of
 // distinct duplicate titles. Used by validateStructure to surface a
 // deck-level warning and by compositionAxis to penalize the composition
 // score.
-func duplicateTitleSummary(slides []SlideInput) (occurrencesBeyondFirst, distinctGroups int, examples []string) {
+func DuplicateTitleSummary(slides []deckinput.SlideInput) (occurrencesBeyondFirst, distinctGroups int, examples []string) {
 	if len(slides) < 2 {
 		return 0, 0, nil
 	}
 	groups := make(map[string][]int)
 	order := make([]string, 0)
 	for si, slide := range slides {
-		if !slideQualifiesForDuplicateTitleCheck(slide) {
+		if !SlideQualifiesForDuplicateTitleCheck(slide) {
 			continue
 		}
-		_, text := extractTitleText(slide)
+		_, text := slideinfer.ExtractTitleText(slide)
 		if text == "" {
 			continue
 		}
-		norm := normalizeTitleText(text)
+		norm := slideinfer.NormalizeTitleText(text)
 		if norm == "" {
 			continue
 		}

@@ -98,27 +98,6 @@ func deriveLayoutMetadata(slide deckinput.SlideInput, base types.LayoutMetadata,
 	return withNativeHeadingBounds(slide, derived, fonts...), nil
 }
 
-func clipDerivedColumnToChrome(box types.BoundingBox, frame template.ChromeFrame) types.BoundingBox {
-	if box.Width <= 0 || frame.Content.CX <= 0 {
-		return box
-	}
-	right := box.X + box.Width
-	if box.X < frame.Content.X && right > frame.Content.X {
-		box.X = frame.Content.X
-	}
-	limit := frame.Content.X + frame.Content.CX
-	if right > limit && box.X < limit {
-		right = limit
-	}
-	if right > box.X {
-		box.Width = right - box.X
-	}
-	if frame.Fits && box.Y < frame.Content.Bottom() && box.Y+box.Height > frame.Content.Bottom() {
-		box.Height = frame.Content.Bottom() - box.Y
-	}
-	return box
-}
-
 func withDerivedFitLayouts(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, fonts ...string) (*PresentationInput, []types.LayoutMetadata, []patterns.FitFinding) {
 	var slides []SlideInput
 	var derivedLayouts []types.LayoutMetadata

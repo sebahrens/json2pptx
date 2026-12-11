@@ -1,10 +1,13 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
 	"math"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -17,13 +20,13 @@ const (
 	layoutZoneMinWidthPct  = 40
 )
 
-// collectLayoutCatalogFindings reports slides whose explicit layout is a poor
+// CollectLayoutCatalogFindings reports slides whose explicit layout is a poor
 // host for composed content: a deprecated layout (LAYOUT_DEPRECATED, info) or
 // one whose title leaves a degenerate content zone
 // (LAYOUT_GEOMETRY_UNSUITABLE, review). Slides without a layout_id are skipped:
 // auto selection never picks a deprecated layout, and the author did not
 // choose the geometry.
-func collectLayoutCatalogFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
+func CollectLayoutCatalogFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
 	if input == nil || len(layouts) == 0 {
 		return nil
 	}
@@ -33,8 +36,8 @@ func collectLayoutCatalogFindings(input *PresentationInput, layouts []types.Layo
 		if slide.LayoutID == "" {
 			continue
 		}
-		resolved := canonicalGridLayoutID(slide.LayoutID, layouts)
-		l := findLayoutByID(layouts, resolved)
+		resolved := slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts)
+		l := slideinfer.FindLayoutByID(layouts, resolved)
 		if l == nil {
 			continue
 		}
@@ -52,7 +55,7 @@ func collectLayoutCatalogFindings(input *PresentationInput, layouts []types.Layo
 		if slide.Pattern == nil && slide.Compose == nil && slide.ShapeGrid == nil {
 			continue
 		}
-		geom := resolveGridGeometry(slide, layouts, slideWidth, slideHeight)
+		geom := gridgeom.ResolveGridGeometry(slide, layouts, slideWidth, slideHeight)
 		z := geom.Zone
 		if z == nil || geom.VirtualUsed || z.SlideWidth <= 0 || z.SlideHeight <= 0 {
 			continue

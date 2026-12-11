@@ -1,24 +1,25 @@
-package main
+package slideinfer
 
 import (
 	"fmt"
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// deckBackMatter reports, per slide, whether it is appendix back matter: an
+// DeckBackMatter reports, per slide, whether it is appendix back matter: an
 // appendix divider (see appendixDividerPrefixes) and the slides after it up to
 // the next ordinary divider, or a slide whose running section (structure
 // sections[].appendix) names an appendix. Deck-rhythm checks skip these
 // slides (go-slide-creator-khzni).
-func deckBackMatter(slides []SlideInput, layouts []types.LayoutMetadata) []bool {
+func DeckBackMatter(slides []deckinput.SlideInput, layouts []types.LayoutMetadata) []bool {
 	prefixes := appendixDividerPrefixes(slides, layouts)
 	probes := make([]types.BackMatterProbe, len(slides))
 	for i := range slides {
-		if isSectionSlideInput(slides[i], layouts) {
+		if IsSectionSlideInput(slides[i], layouts) {
 			probes[i] = types.BackMatterProbe{Divider: true, AppendixDivider: prefixes[i] != ""}
 			continue
 		}
@@ -34,15 +35,15 @@ func deckBackMatter(slides []SlideInput, layouts []types.LayoutMetadata) []bool 
 // label ("A") after the deck has numbered chapters — a deck that letters all
 // its chapters A, B, C is not an appendix. The prefix is the divider's letter
 // label, the letter of an "Appendix B: …" title, or "A".
-func appendixDividerPrefixes(slides []SlideInput, layouts []types.LayoutMetadata) []string {
-	_, ordinals := deckSectionNumbers(slides, layouts)
+func appendixDividerPrefixes(slides []deckinput.SlideInput, layouts []types.LayoutMetadata) []string {
+	_, ordinals := DeckSectionNumbers(slides, layouts)
 	out := make([]string, len(slides))
 	numberedBefore := false
 	for i := range slides {
-		if !isSectionSlideInput(slides[i], layouts) {
+		if !IsSectionSlideInput(slides[i], layouts) {
 			continue
 		}
-		_, title := extractTitleText(slides[i])
+		_, title := ExtractTitleText(slides[i])
 		letter := ""
 		if o := slides[i].SectionNumber; o != nil && !o.Suppress {
 			letter = singleLetterLabel(o.Label)
@@ -94,7 +95,7 @@ func appendixTitleLetter(title string) string {
 	return "A"
 }
 
-// deckPageLabels returns the literal page labels of a deck with appendix back
+// DeckPageLabels returns the literal page labels of a deck with appendix back
 // matter (go-slide-creator-khzni): back-matter slides read A1, A2, … (the
 // count restarts per appendix letter), the appendix divider shows no number,
 // and a main-deck slide placed after the back matter (a closing slide)
@@ -103,8 +104,8 @@ func appendixTitleLetter(title string) string {
 // PowerPoint's auto field. mainTotal counts the main-deck slides for a
 // "{current} / {total}" format. All return values are zero when the deck has
 // no back matter.
-func deckPageLabels(slides []SlideInput, layouts []types.LayoutMetadata) (labels []string, hide []bool, mainTotal int) {
-	mask := deckBackMatter(slides, layouts)
+func DeckPageLabels(slides []deckinput.SlideInput, layouts []types.LayoutMetadata) (labels []string, hide []bool, mainTotal int) {
+	mask := DeckBackMatter(slides, layouts)
 	anyBack := false
 	for _, b := range mask {
 		anyBack = anyBack || b
@@ -136,15 +137,15 @@ func deckPageLabels(slides []SlideInput, layouts []types.LayoutMetadata) (labels
 	return labels, hide, mainTotal
 }
 
-// applyAppendixPageLabels numbers appendix back matter A1, A2, … in the footer
+// ApplyAppendixPageLabels numbers appendix back matter A1, A2, … in the footer
 // (go-slide-creator-khzni). slides must be index-aligned with the generated
 // slide specs. The main deck's own numbers stay contiguous, and a "{total}"
 // format counts only the main deck.
-func applyAppendixPageLabels(footer *generator.FooterConfig, slides []SlideInput, layouts []types.LayoutMetadata) {
+func ApplyAppendixPageLabels(footer *generator.FooterConfig, slides []deckinput.SlideInput, layouts []types.LayoutMetadata) {
 	if footer == nil || !footer.Enabled {
 		return
 	}
-	labels, hide, mainTotal := deckPageLabels(slides, layouts)
+	labels, hide, mainTotal := DeckPageLabels(slides, layouts)
 	if labels == nil {
 		return
 	}
@@ -153,7 +154,7 @@ func applyAppendixPageLabels(footer *generator.FooterConfig, slides []SlideInput
 	footer.TotalSlides = mainTotal
 }
 
-// deckSectionNumbers returns, per slide, the label auto-injected into a
+// DeckSectionNumbers returns, per slide, the label auto-injected into a
 // section divider's number slot ("" for non-dividers and unnumbered dividers),
 // and the 1-based chapter ordinal the automatic counter assigned (0 when the
 // divider was not counted).
@@ -168,12 +169,12 @@ func applyAppendixPageLabels(footer *generator.FooterConfig, slides []SlideInput
 //
 // Every surface that predicts the injected number (rendering, contrast
 // checks, SECTION_NUMBER_SEQUENCE_MISMATCH) shares this one function.
-func deckSectionNumbers(slides []SlideInput, layouts []types.LayoutMetadata) (labels []string, ordinals []int) {
+func DeckSectionNumbers(slides []deckinput.SlideInput, layouts []types.LayoutMetadata) (labels []string, ordinals []int) {
 	labels = make([]string, len(slides))
 	ordinals = make([]int, len(slides))
 	counter := 0
 	for i := range slides {
-		if !isSectionSlideInput(slides[i], layouts) {
+		if !IsSectionSlideInput(slides[i], layouts) {
 			continue
 		}
 		if o := slides[i].SectionNumber; o != nil {
@@ -189,7 +190,7 @@ func deckSectionNumbers(slides []SlideInput, layouts []types.LayoutMetadata) (la
 				continue
 			}
 		}
-		if _, title := extractTitleText(slides[i]); types.IsUnnumberedSectionTitle(title) {
+		if _, title := ExtractTitleText(slides[i]); types.IsUnnumberedSectionTitle(title) {
 			continue
 		}
 		counter++

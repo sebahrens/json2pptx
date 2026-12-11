@@ -1,15 +1,17 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// collectLayoutResolutionFindings runs the SAME layout auto-selection generation
+// CollectLayoutResolutionFindings runs the SAME layout auto-selection generation
 // runs and reports every slide the template cannot host.
 //
 // Neither validate_input nor preview ran layout resolution, so a template
@@ -17,7 +19,7 @@ import (
 // valid:true with no findings while generate then failed — naming only the first
 // affected slide of seven, and naming the INTERNAL coerced slide type rather than
 // what the author wrote (go-slide-creator-9svyz).
-func collectLayoutResolutionFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
+func CollectLayoutResolutionFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
 	if len(layouts) == 0 || input == nil {
 		return nil
 	}
@@ -36,7 +38,7 @@ func collectLayoutResolutionFindings(input *PresentationInput, layouts []types.L
 		}
 
 		req := layout.SelectionRequest{
-			Slide:   jsonSlideToDefinition(slide),
+			Slide:   slideinfer.JSONSlideToDefinition(slide),
 			Layouts: layouts,
 			Context: layout.SelectionContext{
 				Position:    i,
@@ -51,19 +53,19 @@ func collectLayoutResolutionFindings(input *PresentationInput, layouts []types.L
 		}
 
 		hasComposition := slide.Pattern != nil || slide.Compose != nil || slide.ShapeGrid != nil
-		fallbackID, hasFallback := compositionFallbackLayoutID(layouts)
+		fallbackID, hasFallback := slideinfer.CompositionFallbackLayoutID(layouts)
 
 		message := fmt.Sprintf(
 			"slide %d: no layout in this template can host slide_type %q — set layout_id explicitly or use a template that declares the role",
-			i+1, authoredSlideType(slide))
+			i+1, slideinfer.AuthoredSlideType(slide))
 		if hasComposition && hasFallback {
 			message = fmt.Sprintf(
 				"slide %d: no layout matches slide_type %q, so its %s content will be placed on the %q canvas layout — set layout_id explicitly to choose differently",
-				i+1, authoredSlideType(slide), compositionKind(slide), fallbackID)
+				i+1, slideinfer.AuthoredSlideType(slide), slideinfer.CompositionKind(slide), fallbackID)
 		}
 
 		params := map[string]any{
-			"slide_type": authoredSlideType(slide),
+			"slide_type": slideinfer.AuthoredSlideType(slide),
 			"candidates": candidates,
 		}
 		if hasComposition && hasFallback {

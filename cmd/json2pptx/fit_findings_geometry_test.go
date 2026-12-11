@@ -19,7 +19,7 @@ import (
 func TestGeomMeasurerRTLDoesNotPanic(t *testing.T) {
 	m := newGeomMeasurer(nil)
 	for _, s := range []string{"الإيرادات", "שלום עולם"} {
-		if w := m.widthPt(s, 14, true); w <= 0 {
+		if w := m.WidthPt(s, 14, true); w <= 0 {
 			t.Errorf("widthPt(%q) = %v, want > 0", s, w)
 		}
 	}
