@@ -8,6 +8,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -119,16 +120,39 @@ func isGridExcludedLayout(layout types.LayoutMetadata) bool {
 	return false
 }
 
-// extractLayoutDefaults scans layout metadata for the most common title bottom,
-// content top, and margin positions across content layouts. Section headers and
-// title slides are excluded because they intentionally use different positioning.
+// extractLayoutDefaults derives the template's title bottom, content top and
+// margins as medians over its content layouts — One Content and Two Content
+// (auto-selectable ones; a photo or bio variant places its text elsewhere).
+// Each layout contributes ONE sample per measure, so a six-column layout does
+// not outvote the plain ones and a catalog dominated by photo, statement and
+// closing variants does not move the defaults (go-slide-creator-wuqen). A
+// template with no such layout falls back to every non-title/section/closing
+// layout, one sample per placeholder.
 func extractLayoutDefaults(layouts []types.LayoutMetadata, slideWidth, slideHeight int64) (titleBottom, contentTop, leftMargin, rightEdge int64) {
 	var titleBottoms, contentTops, leftMargins, rightEdges []int64
 
-	for _, layout := range layouts {
-		if isGridExcludedLayout(layout) {
+	contentRole := func(l *types.LayoutMetadata) bool {
+		switch template.EffectiveCanonicalType(l) {
+		case types.CanonicalLayoutOneContent, types.CanonicalLayoutTwoContent:
+			return l.AutoSelectable()
+		}
+		return false
+	}
+	hasRole := false
+	for i := range layouts {
+		if !isGridExcludedLayout(layouts[i]) && contentRole(&layouts[i]) {
+			hasRole = true
+			break
+		}
+	}
+
+	for i := range layouts {
+		layout := &layouts[i]
+		if isGridExcludedLayout(*layout) || (hasRole && !contentRole(layout)) {
 			continue
 		}
+		var bodyTop, bodyLeft, bodyRight int64
+		haveBody := false
 		for _, ph := range layout.Placeholders {
 			switch ph.Type {
 			case types.PlaceholderTitle:
@@ -137,16 +161,41 @@ func extractLayoutDefaults(layouts []types.LayoutMetadata, slideWidth, slideHeig
 					titleBottoms = append(titleBottoms, tb)
 				}
 			case types.PlaceholderBody, types.PlaceholderContent:
-				if ph.Bounds.Y > 0 {
-					contentTops = append(contentTops, ph.Bounds.Y)
-				}
-				if ph.Bounds.X > 0 {
-					leftMargins = append(leftMargins, ph.Bounds.X)
-				}
 				re := ph.Bounds.X + ph.Bounds.Width
-				if re > 0 {
-					rightEdges = append(rightEdges, re)
+				if !hasRole {
+					// Fallback: one sample per placeholder.
+					if ph.Bounds.Y > 0 {
+						contentTops = append(contentTops, ph.Bounds.Y)
+					}
+					if ph.Bounds.X > 0 {
+						leftMargins = append(leftMargins, ph.Bounds.X)
+					}
+					if re > 0 {
+						rightEdges = append(rightEdges, re)
+					}
+					continue
 				}
+				if !haveBody || (ph.Bounds.Y > 0 && ph.Bounds.Y < bodyTop) {
+					bodyTop = ph.Bounds.Y
+				}
+				if !haveBody || ph.Bounds.X < bodyLeft {
+					bodyLeft = ph.Bounds.X
+				}
+				if !haveBody || re > bodyRight {
+					bodyRight = re
+				}
+				haveBody = true
+			}
+		}
+		if haveBody {
+			if bodyTop > 0 {
+				contentTops = append(contentTops, bodyTop)
+			}
+			if bodyLeft > 0 {
+				leftMargins = append(leftMargins, bodyLeft)
+			}
+			if bodyRight > 0 {
+				rightEdges = append(rightEdges, bodyRight)
 			}
 		}
 	}
