@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -218,6 +219,44 @@ func readJSONInput(path string) (string, error) {
 		return "", fmt.Errorf("failed to read %s: %w", path, err)
 	}
 	return string(data), nil
+}
+
+// templatesDirFlag declares the standard --templates-dir flag on fs.
+func templatesDirFlag(fs *flag.FlagSet) *string {
+	return fs.String("templates-dir", "./templates", "Directory containing templates")
+}
+
+// requireJSONFlag prints fs's usage and returns a missing-argument error when
+// the --json flag was not given.
+func requireJSONFlag(fs *flag.FlagSet, jsonPath string) error {
+	if jsonPath == "" {
+		fs.Usage()
+		return cliMissingArg("--json is required")
+	}
+	return nil
+}
+
+// runDeckToolCLI is the shared body of a "--json deck in, MCP tool result out"
+// subcommand: parse fs, require --json, read the deck, call handler with the
+// arguments buildArgs derives from it and print the result.
+func runDeckToolCLI(fs *flag.FlagSet, name string, jsonPath *string,
+	handler func(context.Context, mcpgo.CallToolRequest) (*mcpgo.CallToolResult, error),
+	buildArgs func(presentation any) map[string]any) error {
+	if err := cliParse(fs, os.Args[1:]); err != nil {
+		return err
+	}
+	if err := requireJSONFlag(fs, *jsonPath); err != nil {
+		return err
+	}
+	presentation, err := readJSONObject(*jsonPath)
+	if err != nil {
+		return err
+	}
+	result, err := handler(context.Background(), mcpRequestWithArgs(buildArgs(presentation)))
+	if err != nil {
+		return fmt.Errorf("%s: %w", name, err)
+	}
+	return printMCPResultJSON(result)
 }
 
 // readJSONObject reads a JSON file and parses it into an untyped object

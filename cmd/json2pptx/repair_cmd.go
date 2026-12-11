@@ -13,7 +13,7 @@ import (
 func runRepair() error {
 	fs := flag.NewFlagSet("repair", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	jsonPath := fs.String("json", "", "Path to JSON input file (use - for stdin)")
 	slideIndex := fs.Int("slide-index", 0, "0-based index of the slide to repair")
 	fixesStr := fs.String("fixes", "", `JSON array of fix directives, e.g. '[{"kind":"reduce_text","params":{"max_items":5}}]'`)
@@ -32,9 +32,8 @@ func runRepair() error {
 		return err
 	}
 
-	if *jsonPath == "" {
-		fs.Usage()
-		return cliMissingArg("--json is required")
+	if err := requireJSONFlag(fs, *jsonPath); err != nil {
+		return err
 	}
 	if *fixesStr == "" {
 		fs.Usage()

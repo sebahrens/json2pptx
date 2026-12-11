@@ -229,7 +229,7 @@ func runPatternsShow() error {
 func runPatternsValidate() error {
 	fs := flag.NewFlagSet("patterns validate", flag.ContinueOnError)
 	jsonOut := fs.Bool("json", false, "Output a standard findings envelope as JSON")
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	templateName := fs.String("template", "", "Template name for template-aware fit checks")
 
 	fs.Usage = func() {
@@ -346,7 +346,7 @@ func runPatternsExpand() error {
 	fs := flag.NewFlagSet("patterns expand", flag.ContinueOnError)
 	jsonOut := fs.Bool("json", false, "Output as JSON (always JSON, flag is for consistency)")
 	_ = jsonOut // expand always outputs JSON; flag accepted for consistency
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	templateName := fs.String("template", "", "Template name for template-aware bounds resolution")
 
 	fs.Usage = func() {

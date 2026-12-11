@@ -26,7 +26,7 @@ import (
 func runPreviewPatterns() error {
 	fs := flag.NewFlagSet("preview-patterns", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	outputDir := fs.String("output", "./assets/pattern-previews", "Output directory for pattern preview PNGs")
 	density := fs.Int("density", 150, "DPI for rendered PNGs")
 	patternFilter := fs.String("pattern", "", "Generate preview for a single pattern only")

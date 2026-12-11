@@ -12,7 +12,7 @@ import (
 func runRecommendVisual() error {
 	fs := flag.NewFlagSet("recommend-visual", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	intent := fs.String("intent", "", "Natural language description of what to show (required)")
 	tmpl := fs.String("template", "", "Optional template name to make recommendations template-aware (adds per-candidate template_support)")
 

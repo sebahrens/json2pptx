@@ -53,7 +53,7 @@ func runServe() error {
 	bind := fs.String("bind", "", "Listen address (default: 127.0.0.1; use 0.0.0.0 for network access)")
 	port := fs.Int("port", 0, "HTTP port (overrides config file)")
 	configPath := fs.String("config", "", "Path to config file")
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 
 	fs.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: json2pptx serve [options]\n\n")

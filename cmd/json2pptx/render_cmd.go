@@ -17,7 +17,7 @@ import (
 func runRenderSlide() error {
 	fs := flag.NewFlagSet("render-slide", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	pptxPath := fs.String("pptx", "", "Path to the PPTX file to render (required)")
 	slideIndex := fs.Int("slide-index", 0, "0-based slide index to render")
 	slideID := fs.String("slide-id", "", "Stable slide id to render instead of --slide-index (a DeckSpec slide's id; needs the <deck>.pptx.authoring.json sidecar 'semantic render' writes)")
@@ -93,7 +93,7 @@ func singleSlideDest(outPath string) func(int) string {
 func runRenderSlideFromJSON() error {
 	fs := flag.NewFlagSet("render-slide-from-json", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	templateName := fs.String("template", "", "Template name (required)")
 	slidePath := fs.String("slide", "", "Path to a JSON file containing a single slide object (required, or use - for stdin)")
 	density := fs.Int("density", 100, "DPI for rendering (50-300)")
@@ -171,7 +171,7 @@ func runRenderSlideFromJSON() error {
 func runRenderThumbnails() error {
 	fs := flag.NewFlagSet("render-thumbnails", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	pptxPath := fs.String("pptx", "", "Path to the PPTX file to render (required)")
 	density := fs.Int("density", 50, "DPI for thumbnails (25-150)")
 	maxSlides := fs.Int("max-slides", 50, "Maximum number of slides to render, counting from the first")

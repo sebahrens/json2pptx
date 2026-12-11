@@ -70,7 +70,7 @@ type preflightOptions struct {
 func runPreflight() error {
 	fs := flag.NewFlagSet("preflight", flag.ContinueOnError)
 	jsonInput := fs.String("json", "", "Path to deck JSON input (use - for stdin)")
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	strict := fs.Bool("strict", false, "Treat warnings as failures (exit 2 when any warning is present)")
 
 	fs.Usage = func() {

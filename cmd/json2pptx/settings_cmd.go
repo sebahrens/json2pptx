@@ -49,7 +49,7 @@ Run 'json2pptx template-settings <command> -h' for command-specific help.
 
 func runTemplateSettingsList() error {
 	fs := flag.NewFlagSet("template-settings list", flag.ContinueOnError)
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	templateName := fs.String("template", "", "Template name (required)")
 
 	fs.Usage = func() {
@@ -81,7 +81,7 @@ func runTemplateSettingsList() error {
 
 func runTemplateSettingsRegister() error {
 	fs := flag.NewFlagSet("template-settings register", flag.ContinueOnError)
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	templateName := fs.String("template", "", "Template name (required)")
 	kind := fs.String("kind", "", "Setting kind: table_styles or cell_styles (required)")
 	name := fs.String("name", "", "Setting name (required)")
@@ -126,7 +126,7 @@ func runTemplateSettingsRegister() error {
 
 func runTemplateSettingsDelete() error {
 	fs := flag.NewFlagSet("template-settings delete", flag.ContinueOnError)
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	templateName := fs.String("template", "", "Template name (required)")
 	kind := fs.String("kind", "", "Setting kind: table_styles or cell_styles (required)")
 	name := fs.String("name", "", "Setting name to delete (required)")

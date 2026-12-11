@@ -25,7 +25,7 @@ import (
 func runValidate() error { //nolint:gocognit
 	fs := flag.NewFlagSet("validate", flag.ContinueOnError)
 	templateName := fs.String("template", "", "Template name for layout validation (optional)")
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	jsonOut := fs.Bool("json", false, "Alias for --format=json: emit the MCP validate_input dryRunOutput shape to stdout")
 	jsonOutputPath := fs.String("json-output", "", "Write JSON results (dryRunOutput shape) to file (use - for stdout)")
 	fitReport := fs.Bool("fit-report", false, "Also run the render-projection checks generate runs (text overflow, density, contrast, chart dry-render) and report their findings. Unrenderable chart/diagram types are reported without this flag")

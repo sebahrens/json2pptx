@@ -14,7 +14,7 @@ import (
 func runRecommendPattern() error {
 	fs := flag.NewFlagSet("recommend-pattern", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	intent := fs.String("intent", "", "Natural language description of what you want to show (required)")
 	contentHints := fs.String("content-hints", "", "Optional structured ranking hints as inline JSON or @path/to/file.json (e.g. '{\"item_count\":3,\"has_metrics\":true}')")
 	recentPatterns := fs.String("recent-patterns", "", "Comma-separated pattern names used on preceding slides (used with --prefer-variety for diversity scoring)")

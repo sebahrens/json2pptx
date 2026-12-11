@@ -31,7 +31,7 @@ type templateNameEntry struct {
 // <name>` remains the detailed view of one template.
 func runTemplates() error {
 	fs := flag.NewFlagSet("templates", flag.ContinueOnError)
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	jsonOutput := fs.Bool("json", false, "Output as JSON")
 	fs.Usage = cliDefaultUsage(fs, "templates [--templates-dir DIR] [--format json]",
 		"List template names, one line each. Output size: small (under 2 KB).\nFor one template's layouts, colors and fonts: json2pptx skill-info --template <name>  (large).")

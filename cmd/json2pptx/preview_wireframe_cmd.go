@@ -23,7 +23,7 @@ import (
 func runPreviewWireframe() error {
 	fs := flag.NewFlagSet("preview-wireframe", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	jsonPath := fs.String("json", "", "Path to JSON input file (use - for stdin)")
 	slideIdx := fs.Int("slide", 0, "0-based slide index to render")
 	format := fs.String("format", "svg", "Output format: svg, png, or both")
@@ -46,9 +46,8 @@ func runPreviewWireframe() error {
 	if err := cliParse(fs, os.Args[1:]); err != nil {
 		return err
 	}
-	if *jsonPath == "" {
-		fs.Usage()
-		return cliMissingArg("--json is required")
+	if err := requireJSONFlag(fs, *jsonPath); err != nil {
+		return err
 	}
 	switch *format {
 	case "svg", "png", "both":
