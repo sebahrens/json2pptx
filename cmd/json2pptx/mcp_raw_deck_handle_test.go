@@ -11,7 +11,7 @@ import (
 )
 
 func TestRawDeckHandleRevisionLoop(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
 	deck := minimalDeck(
 		map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Operating update"},
@@ -121,7 +121,7 @@ func TestRawDeckHandleRejectsStaleConcurrentRevision(t *testing.T) {
 }
 
 func TestRawDeckHandleExpiryIsAnError(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	now := time.Now()
 	mc.deckHandles.now = func() time.Time { return now }
 	raw := []byte(minimalDeck())
@@ -134,7 +134,7 @@ func TestRawDeckHandleExpiryIsAnError(t *testing.T) {
 }
 
 func TestGenerateFromSemanticHandleCreatesSeparateRawHandle(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": handleTestSpec}))
 	res := mustCall(t, mc.handleGenerate, map[string]any{"deck_id": spec.DeckID, "output_validation": "off"})
 	if res.IsError {
@@ -152,7 +152,7 @@ func TestGenerateFromSemanticHandleCreatesSeparateRawHandle(t *testing.T) {
 }
 
 func TestRawDeckHandleCannotBeParsedAsDeckSpec(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	raw := []byte(minimalDeck())
 	id := mc.deckHandles.Save(&deckHandle{RawPresentation: raw, SlideDigests: slideDigests(raw)})
 	result := mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": id})
@@ -181,7 +181,7 @@ func TestRawDeckToolsPublishPresentationOrHandleChoice(t *testing.T) {
 }
 
 func TestGenerateIdempotencyRejectsRevisedRawHandle(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
 	mc.idempotency = newIdempotencyCache(idempotencyCacheTTL)
 	deck := minimalDeck(
