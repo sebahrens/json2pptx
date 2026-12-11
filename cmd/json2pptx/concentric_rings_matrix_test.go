@@ -317,7 +317,7 @@ func TestConcentricRingsSplitLayoutsAcrossTemplates(t *testing.T) {
 // recommend_visual ranks concentric-rings first for the intents an agent
 // types for an onion model.
 func TestMCPRecommendVisual_ConcentricRingsIntents(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	for _, intent := range []string{
 		"onion model of our stakeholders",
 		"layers of influence around the programme sponsor",
