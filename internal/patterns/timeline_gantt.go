@@ -90,9 +90,147 @@ func timelineGanttDateLabel(stop TimelineStop) string {
 	return stop.Date
 }
 
+// timelineGanttExtent is the bar of a stop as fractions of the axis.
+type timelineGanttExtent struct{ a, b float64 }
+
+// timelineGanttBreaks is the track segments' boundaries, unsorted: 0, every
+// tick, every bar and marker edge, and 1, as fractions of the axis, with the
+// axis and the extent of each stop's bar.
+func timelineGanttBreaks(dates timelineGanttDates, trackW float64, n int) ([]float64, timelineGanttAxis, []timelineGanttExtent) {
+	breaks := &timelineGanttBreakSet{list: []float64{0, 1}, trackW: trackW}
+	var axis timelineGanttAxis
+	extents := make([]timelineGanttExtent, n)
+	if dates.placed() {
+		axis = newTimelineGanttAxis(dates, int(trackW/timelineGanttMinTickPt))
+		for _, tick := range axis.ticks[1:] {
+			breaks.list = append(breaks.list, axis.frac(tick.at))
+		}
+		for i, span := range dates.spans {
+			if !span.ok {
+				continue
+			}
+			extents[i] = breaks.extent(axis, span)
+		}
+	}
+	return breaks.list, axis, extents
+}
+
+// timelineGanttBreakSet collects the track boundaries of a gantt whose track
+// is trackW points wide.
+type timelineGanttBreakSet struct {
+	list   []float64
+	trackW float64
+}
+
+// snap returns the boundary within the snap distance of f, adding f as a
+// boundary when none is.
+func (bs *timelineGanttBreakSet) snap(f float64) float64 {
+	for _, b := range bs.list {
+		if math.Abs(b-f)*bs.trackW < timelineGanttSnapPt {
+			return b
+		}
+	}
+	bs.list = append(bs.list, f)
+	return f
+}
+
+// add adds f as a boundary unless it already is one.
+func (bs *timelineGanttBreakSet) add(f float64) {
+	if !slices.Contains(bs.list, f) {
+		bs.list = append(bs.list, f)
+	}
+}
+
+// extent is the bar of a placed span as fractions of the axis; its edges
+// become boundaries.
+func (bs *timelineGanttBreakSet) extent(axis timelineGanttAxis, span timelineGanttSpan) timelineGanttExtent {
+	a, b := axis.frac(span.start), axis.frac(span.end)
+	minW := timelineGanttMinBarPt / bs.trackW
+	if span.point {
+		minW = timelineGanttMarkerPt / bs.trackW
+		a -= minW / 2
+	}
+	a = min(max(a, 0), math.Max(1-minW, 0))
+	if b-a < minW {
+		b = math.Min(a+minW, 1)
+	}
+	if span.point {
+		// A marker keeps its width: its edges are not snapped.
+		bs.add(a)
+		bs.add(b)
+	} else {
+		a = bs.snap(a)
+		if b = bs.snap(b); b <= a {
+			// Both edges met one boundary: keep the shortest bar.
+			b = math.Min(a+minW, 1)
+			bs.add(b)
+		}
+	}
+	return timelineGanttExtent{a, b}
+}
+
+// timelineGanttAxisRows is the axis: the row of unit labels (cells) at its
+// pinned height over a thin rule spanning the segs track segments.
+func timelineGanttAxisRows(cells []*jsonschema.GridCellInput, axisRowPt float64, segs int) []jsonschema.GridRowInput {
+	return []jsonschema.GridRowInput{
+		{Cells: cells, MinHeight: axisRowPt, MaxHeight: axisRowPt},
+		{
+			MinHeight: timelineGanttRulePt, MaxHeight: timelineGanttRulePt,
+			Cells: []*jsonschema.GridCellInput{{ColSpan: 1}, {
+				ColSpan: segs,
+				Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fillTone{Color: "dk1", Alpha: 30}.fillJSON()},
+			}},
+		},
+	}
+}
+
+// timelineGanttBarCell is the bar of a stop over colSpan track segments: a
+// diamond marker for a point, else a rounded bar in the row's tone.
+func timelineGanttBarCell(point bool, colSpan int, accent string, tone fillTone) *jsonschema.GridCellInput {
+	if point {
+		return &jsonschema.GridCellInput{
+			ColSpan: colSpan, MaxHeight: timelineGanttMarkerPt, Fit: "contain",
+			// The plain accent: the palest tint of the row gradient
+			// leaves a 14pt diamond barely visible.
+			Shape: &jsonschema.ShapeSpecInput{Geometry: "diamond", Fill: fillTone{Color: accent}.fillJSON(), Line: noLine},
+		}
+	}
+	return &jsonschema.GridCellInput{ColSpan: colSpan, Shape: &jsonschema.ShapeSpecInput{Geometry: "roundRect", Fill: tone.fillJSON()}}
+}
+
+// timelineGanttFlank is the cell beside a bar over span track segments: the
+// date text (aligned as given) when the date goes there, else a spacer.
+func timelineGanttFlank(span int, holdsDate bool, dateLabel string, dateSize float64, align string) *jsonschema.GridCellInput {
+	if holdsDate {
+		text := timelineGanttText(dateLabel, dateSize, "", align, false, true)
+		return &jsonschema.GridCellInput{ColSpan: span, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: text}}
+	}
+	return &jsonschema.GridCellInput{ColSpan: span}
+}
+
+// timelineGanttDatePlace is where a stop's date text goes: inside a bar that
+// holds it on one line, else beside the bar: after it, or before it when
+// there is no room after. With no zone that holds it, the widest takes it.
+// "" means no date text.
+func timelineGanttDatePlace(dateLabel string, point bool, barW, beforeW, afterW float64, fitsOneLine func(text string, widthPt, insetPt float64) bool) string {
+	place := "after"
+	switch {
+	case dateLabel == "":
+		place = ""
+	case !point && fitsOneLine(dateLabel, barW, defaultShapeInsetLRPt):
+		place = "inside"
+	case fitsOneLine(dateLabel, afterW, timelineGanttBareInsetPt):
+	case fitsOneLine(dateLabel, beforeW, timelineGanttBareInsetPt):
+		place = "before"
+	case !point && barW >= afterW && barW >= beforeW:
+		place = "inside"
+	case beforeW > afterW:
+		place = "before"
+	}
+	return place
+}
+
 // ganttLayout expands the gantt with the label column labelPct of the grid.
-//
-//nolint:gocognit,gocyclo // one pass over the stops building the track columns and rows
 func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineStop, ovr *TimelineHorizontalOverrides, cellOverrides map[int]any, labelPct float64) timelineGanttLayout {
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	labelSize := ResolveSize(ovr.LabelSize, scaleDenseBodyPt)
@@ -109,59 +247,7 @@ func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineSto
 	dates := resolveTimelineGanttDates(stops)
 	lay := timelineGanttLayout{problems: dates.problems, stopRow: make([]int, n)}
 
-	// Track segments: the boundaries are 0, every tick, every bar and marker
-	// edge, and 1, as fractions of the axis.
-	breaks := []float64{0, 1}
-	var axis timelineGanttAxis
-	type extent struct{ a, b float64 }
-	extents := make([]extent, n)
-	if dates.placed() {
-		axis = newTimelineGanttAxis(dates, int(trackW/timelineGanttMinTickPt))
-		for _, tick := range axis.ticks[1:] {
-			breaks = append(breaks, axis.frac(tick.at))
-		}
-		snap := func(f float64) float64 {
-			for _, b := range breaks {
-				if math.Abs(b-f)*trackW < timelineGanttSnapPt {
-					return b
-				}
-			}
-			breaks = append(breaks, f)
-			return f
-		}
-		for i, span := range dates.spans {
-			if !span.ok {
-				continue
-			}
-			a, b := axis.frac(span.start), axis.frac(span.end)
-			minW := timelineGanttMinBarPt / trackW
-			if span.point {
-				minW = timelineGanttMarkerPt / trackW
-				a -= minW / 2
-			}
-			a = min(max(a, 0), math.Max(1-minW, 0))
-			if b-a < minW {
-				b = math.Min(a+minW, 1)
-			}
-			if span.point {
-				// A marker keeps its width: its edges are not snapped.
-				for _, f := range []float64{a, b} {
-					if !slices.Contains(breaks, f) {
-						breaks = append(breaks, f)
-					}
-				}
-			} else {
-				a = snap(a)
-				if b = snap(b); b <= a {
-					// Both edges met one boundary: keep the shortest bar.
-					if b = math.Min(a+minW, 1); !slices.Contains(breaks, b) {
-						breaks = append(breaks, b)
-					}
-				}
-			}
-			extents[i] = extent{a, b}
-		}
-	}
+	breaks, axis, extents := timelineGanttBreaks(dates, trackW, n)
 	slices.Sort(breaks)
 	breaks = slices.Compact(breaks)
 	segs := len(breaks) - 1
@@ -207,15 +293,7 @@ func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineSto
 				axisRowPt = math.Max(axisRowPt, writtenFitHeightPt(ctx.themeFonts(), text, width, 0))
 			}
 		}
-		lay.rows = append(lay.rows,
-			jsonschema.GridRowInput{Cells: cells, MinHeight: axisRowPt, MaxHeight: axisRowPt},
-			jsonschema.GridRowInput{
-				MinHeight: timelineGanttRulePt, MaxHeight: timelineGanttRulePt,
-				Cells: []*jsonschema.GridCellInput{spacer(1), {
-					ColSpan: segs,
-					Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fillTone{Color: "dk1", Alpha: 30}.fillJSON()},
-				}},
-			})
+		lay.rows = append(lay.rows, timelineGanttAxisRows(cells, axisRowPt, segs)...)
 		lay.fixedPt = axisRowPt + timelineGanttRulePt
 	}
 
@@ -242,50 +320,17 @@ func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineSto
 			ext := extents[i]
 			from, to := at(ext.a), at(ext.b)
 			beforeW, barW, afterW := ext.a*trackW, (ext.b-ext.a)*trackW, (1-ext.b)*trackW
-			if span.point {
-				barCell = &jsonschema.GridCellInput{
-					ColSpan: to - from, MaxHeight: timelineGanttMarkerPt, Fit: "contain",
-					// The plain accent: the palest tint of the row gradient
-					// leaves a 14pt diamond barely visible.
-					Shape: &jsonschema.ShapeSpecInput{Geometry: "diamond", Fill: fillTone{Color: accent}.fillJSON(), Line: noLine},
-				}
-			} else {
-				barCell = &jsonschema.GridCellInput{ColSpan: to - from, Shape: &jsonschema.ShapeSpecInput{Geometry: "roundRect", Fill: tone.fillJSON()}}
-			}
-			// The date text goes inside a bar that holds it on one line,
-			// else beside the bar: after it, or before it when there is no
-			// room after. With no zone that holds it, the widest takes it.
-			place := "after"
-			switch {
-			case dateLabel == "":
-				place = ""
-			case !span.point && fitsOneLine(dateLabel, barW, defaultShapeInsetLRPt):
-				place = "inside"
-			case fitsOneLine(dateLabel, afterW, timelineGanttBareInsetPt):
-			case fitsOneLine(dateLabel, beforeW, timelineGanttBareInsetPt):
-				place = "before"
-			case !span.point && barW >= afterW && barW >= beforeW:
-				place = "inside"
-			case beforeW > afterW:
-				place = "before"
-			}
+			barCell = timelineGanttBarCell(span.point, to-from, accent, tone)
+			place := timelineGanttDatePlace(dateLabel, span.point, barW, beforeW, afterW, fitsOneLine)
 			if place == "inside" {
 				barCell.Shape.Text = timelineGanttText(dateLabel, dateSize, ink, "left", false, false)
 			}
 			if from > 0 {
-				if place == "before" {
-					cells = append(cells, bareCell(from, timelineGanttText(dateLabel, dateSize, "", "right", false, true)))
-				} else {
-					cells = append(cells, spacer(from))
-				}
+				cells = append(cells, timelineGanttFlank(from, place == "before", dateLabel, dateSize, "right"))
 			}
 			cells = append(cells, barCell)
 			if to < segs {
-				if place == "after" {
-					cells = append(cells, bareCell(segs-to, timelineGanttText(dateLabel, dateSize, "", "left", false, true)))
-				} else {
-					cells = append(cells, spacer(segs-to))
-				}
+				cells = append(cells, timelineGanttFlank(segs-to, place == "after", dateLabel, dateSize, "left"))
 			}
 		}
 
