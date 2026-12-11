@@ -238,9 +238,9 @@ func (cis *chartInsightsSplit) Schema() *Schema {
 }
 
 func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*ChartInsightsSplitValues)
-	if !ok || v == nil {
-		return fmt.Errorf("chart-insights-split: values must be *ChartInsightsSplitValues, got %T", values)
+	v, err := valuesAs[ChartInsightsSplitValues]("chart-insights-split", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "chart-insights-split"
@@ -260,20 +260,14 @@ func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map
 			errs = append(errs, errRequired(name, path))
 			continue
 		}
-		if runeLen(b) > 160 {
-			errs = append(errs, errMaxLength(name, path, 160, runeLen(b)))
-		}
+		checkText(&errs, name, path, b, 160, textOptional)
 	}
 
-	if v.InsightsTitle != "" && runeLen(v.InsightsTitle) > 40 {
-		errs = append(errs, errMaxLength(name, "values.insights_title", 40, runeLen(v.InsightsTitle)))
-	}
-	if v.Source != "" && runeLen(v.Source) > 120 {
-		errs = append(errs, errMaxLength(name, "values.source", 120, runeLen(v.Source)))
-	}
+	checkText(&errs, name, "values.insights_title", v.InsightsTitle, 40, textOptional)
+	checkText(&errs, name, "values.source", v.Source, 120, textOptional)
 
 	errs = append(errs, validateChartInsightsExtras(v)...)
-	if ovr, ok := overrides.(*ChartInsightsSplitOverrides); ok && ovr != nil {
+	if ovr := asPtr[ChartInsightsSplitOverrides](overrides); ovr != nil {
 		if err := validateTakeawayEmphasis(name, ovr.TakeawayEmphasis); err != nil {
 			errs = append(errs, err)
 		}
@@ -298,8 +292,8 @@ func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map
 // pattern. The warning string follows the structured convention used by
 // compose warnings: "<CODE>: <message>".
 func (cis *chartInsightsSplit) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ChartInsightsSplitValues)
-	if !ok || v == nil {
+	v := asPtr[ChartInsightsSplitValues](values)
+	if v == nil {
 		return nil
 	}
 	extras := v.Headline != nil || strings.TrimSpace(v.SoWhat) != ""
@@ -351,10 +345,7 @@ func cisColumnAreaWarning(ctx ExpandContext, v *ChartInsightsSplitValues, overri
 	if ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 || len(v.Insights) == 0 {
 		return "" // no measured content area: the budgets above apply
 	}
-	ovr, _ := overrides.(*ChartInsightsSplitOverrides)
-	if ovr == nil {
-		ovr = &ChartInsightsSplitOverrides{}
-	}
+	ovr := overridesOrZero[ChartInsightsSplitOverrides](overrides)
 	title := v.InsightsTitle
 	if title == "" {
 		title = "Key Insights"
@@ -416,17 +407,9 @@ func cisInsightWarnings(v *ChartInsightsSplitValues, extras bool) []string {
 }
 
 func (cis *chartInsightsSplit) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*ChartInsightsSplitValues)
-	if !ok {
-		return nil, fmt.Errorf("chart-insights-split: values must be *ChartInsightsSplitValues, got %T", values)
-	}
-	ovr := &ChartInsightsSplitOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ChartInsightsSplitOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("chart-insights-split: overrides must be *ChartInsightsSplitOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[ChartInsightsSplitValues, ChartInsightsSplitOverrides]("chart-insights-split", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -693,15 +676,8 @@ func validateChartInsightsExtras(v *ChartInsightsSplitValues) []error {
 	const name = "chart-insights-split"
 	var errs []error
 	if h := v.Headline; h != nil {
-		switch {
-		case strings.TrimSpace(h.Value) == "":
-			errs = append(errs, errRequired(name, "values.headline.value"))
-		case runeLen(h.Value) > cisHeadlineValueMax:
-			errs = append(errs, errMaxLength(name, "values.headline.value", cisHeadlineValueMax, runeLen(h.Value)))
-		}
-		if runeLen(h.Label) > cisHeadlineLabelMax {
-			errs = append(errs, errMaxLength(name, "values.headline.label", cisHeadlineLabelMax, runeLen(h.Label)))
-		}
+		checkText(&errs, name, "values.headline.value", h.Value, cisHeadlineValueMax, textRequiredTrimmed)
+		checkText(&errs, name, "values.headline.label", h.Label, cisHeadlineLabelMax, textOptional)
 	}
 	for _, f := range []struct {
 		path string
@@ -712,9 +688,7 @@ func validateChartInsightsExtras(v *ChartInsightsSplitValues) []error {
 		{"values.chart_label", v.ChartLabel, cisChartLabelMax},
 		{"values.unit", v.Unit, cisUnitMax},
 	} {
-		if runeLen(f.val) > f.max {
-			errs = append(errs, errMaxLength(name, f.path, f.max, runeLen(f.val)))
-		}
+		checkText(&errs, name, f.path, f.val, f.max, textOptional)
 	}
 	return errs
 }

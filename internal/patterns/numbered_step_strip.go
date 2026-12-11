@@ -207,9 +207,9 @@ func (n *numberedStepStrip) Schema() *Schema {
 }
 
 func (n *numberedStepStrip) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*NumberedStepStripValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("numbered-step-strip: values must be *NumberedStepStripValues, got %T", values)
+	vals, err := valuesAs[NumberedStepStripValues]("numbered-step-strip", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "numbered-step-strip"
@@ -236,9 +236,7 @@ func (n *numberedStepStrip) Validate(values, overrides any, cellOverrides map[in
 			UseOneOfFix("style", []string{numberedStepStripChevron, numberedStepStripStackedBox, numberedStepStripTOC})))
 	}
 
-	if len(vals.Steps) < 3 {
-		errs = append(errs, errMinItems(name, "steps", 3, len(vals.Steps), ""))
-	}
+	checkMinItems(&errs, name, "steps", 3, len(vals.Steps), "")
 	if len(vals.Steps) > numberedStepStripMaxSteps {
 		errs = append(errs, errMaxItems(name, "steps", numberedStepStripMaxSteps, len(vals.Steps), "(hint: split across two slides or use agenda for a longer list)"))
 	} else if vals.Style == numberedStepStripChevron && len(vals.Steps) > numberedStepStripMaxChevronSteps {
@@ -265,17 +263,9 @@ func validateNumberedStep(name, style string, i int, step NumberedStepStripStep)
 			"recommended is supported only by stacked-box style", nil))
 	}
 	labelPath := fmt.Sprintf("steps[%d].label", i)
-	if strings.TrimSpace(step.Label) == "" {
-		errs = append(errs, errRequired(name, labelPath))
-	} else if runeLen(step.Label) > 60 {
-		errs = append(errs, errMaxLength(name, labelPath, 60, runeLen(step.Label)))
-	}
-	if runeLen(step.Body) > 180 {
-		errs = append(errs, errMaxLength(name, fmt.Sprintf("steps[%d].body", i), 180, runeLen(step.Body)))
-	}
-	if runeLen(step.Number) > 6 {
-		errs = append(errs, errMaxLength(name, fmt.Sprintf("steps[%d].number", i), 6, runeLen(step.Number)))
-	}
+	checkText(&errs, name, labelPath, step.Label, 60, textRequiredTrimmed)
+	checkText(&errs, name, fmt.Sprintf("steps[%d].body", i), step.Body, 180, textOptional)
+	checkText(&errs, name, fmt.Sprintf("steps[%d].number", i), step.Number, 6, textOptional)
 	if step.Icon != nil && !step.Icon.IsEmpty() {
 		iconPath := fmt.Sprintf("steps[%d].icon", i)
 		if style == numberedStepStripChevron {
@@ -294,16 +284,13 @@ func validateNumberedStep(name, style string, i int, step NumberedStepStripStep)
 // steps, and only the author can fix it — by shortening the word or dropping a
 // step (go-slide-creator-e97v).
 func (n *numberedStepStrip) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	vals, ok := values.(*NumberedStepStripValues)
-	if !ok || vals == nil {
+	vals := asPtr[NumberedStepStripValues](values)
+	if vals == nil {
 		return nil
 	}
 	if vals.Style != numberedStepStripChevron {
 		warnings := numberedStepRowWarnings(vals)
-		ovr, _ := overrides.(*NumberedStepStripOverrides)
-		if ovr == nil {
-			ovr = &NumberedStepStripOverrides{}
-		}
+		ovr := overridesOrZero[NumberedStepStripOverrides](overrides)
 		style := numberedStepStripStackedBox
 		if vals.Style == numberedStepStripTOC {
 			style = numberedStepStripTOC
@@ -322,10 +309,7 @@ func (n *numberedStepStrip) PostExpandWarnings(ctx ExpandContext, values, overri
 			warnings = append(warnings, fmt.Sprintf("%s: numbered-step-strip steps[%d].body is %d characters; a chevron detail zone holds about %d readable characters — shorten the body", ErrCodeBodyTooLong, i, length, numberedStepChevronBodyBudget))
 		}
 	}
-	ovr, _ := overrides.(*NumberedStepStripOverrides)
-	if ovr == nil {
-		ovr = &NumberedStepStripOverrides{}
-	}
+	ovr := overridesOrZero[NumberedStepStripOverrides](overrides)
 	fit := fitChevronLabels(ctx, vals, chevronStripGeometry(ctx, len(vals.Steps)), ResolveSize(ovr.HeaderSize, sizeLabelPt))
 	if len(fit.unfit) == 0 {
 		return warnings
@@ -415,17 +399,9 @@ func numberedStepRowWarnings(vals *NumberedStepStripValues) []string {
 }
 
 func (n *numberedStepStrip) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*NumberedStepStripValues)
-	if !ok {
-		return nil, fmt.Errorf("numbered-step-strip: values must be *NumberedStepStripValues, got %T", values)
-	}
-	ovr := &NumberedStepStripOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*NumberedStepStripOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("numbered-step-strip: overrides must be *NumberedStepStripOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[NumberedStepStripValues, NumberedStepStripOverrides]("numbered-step-strip", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	style := vals.Style

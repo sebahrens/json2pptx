@@ -1,0 +1,341 @@
+exemplar	validate=ok expand=grid 327ecc0ca2cdd0c5 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 327ecc0ca2cdd0c5 warnings=[]
+zero-values	validate=VE {"pattern":"cycle-intake","path":"intake","code":"min_items","message":"cycle-intake: intake must contain at least 1 items, got 0 (hint: a loop that nothing feeds is cycle-ring or cycle-nodes)","fix":{"kind":"add_items","params":{"min_items":1,"path":"intake"}}} src="" authored=false || VE {"pattern":"cycle-intake","path":"loop","code":"min_items","message":"cycle-intake: loop must contain at least 3 items, got 0 (hint: a loop needs at least 3 phases; steps that run once are process-flow)","fix":{"kind":"add_items","params":{"min_items":3,"path":"loop"}}} src="" authored=false
+values-nil/validate	ERR cycle-intake: values must be *CycleIntakeValues, got <nil>
+values-nil/expand	expand-err ERR cycle-intake: values must be *CycleIntakeValues, got <nil>
+values-string/validate	ERR cycle-intake: values must be *CycleIntakeValues, got string
+values-string/expand	expand-err ERR cycle-intake: values must be *CycleIntakeValues, got string
+values-struct/validate	ERR cycle-intake: values must be *CycleIntakeValues, got *patterns.odd
+values-struct/expand	expand-err ERR cycle-intake: values must be *CycleIntakeValues, got *patterns.odd
+values-typed-nil/validate	ERR cycle-intake: values must be *CycleIntakeValues, got *patterns.CycleIntakeValues
+values-typed-nil/expand	expand-err ERR cycle-intake: values must be *CycleIntakeValues, got *patterns.CycleIntakeValues
+values-map/validate	ERR cycle-intake: values must be *CycleIntakeValues, got map[string]interface {}
+values-map/expand	expand-err ERR cycle-intake: values must be *CycleIntakeValues, got map[string]interface {}
+overrides-string/validate	ERR cycle-intake: overrides must be *CycleIntakeOverrides, got string
+overrides-string/expand	expand-err ERR cycle-intake: overrides must be *CycleIntakeOverrides, got string
+overrides-struct/validate	ERR cycle-intake: overrides must be *CycleIntakeOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR cycle-intake: overrides must be *CycleIntakeOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid 327ecc0ca2cdd0c5 warnings=[]
+overrides-map/validate	ERR cycle-intake: overrides must be *CycleIntakeOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR cycle-intake: overrides must be *CycleIntakeOverrides, got map[string]interface {}
+cell-overrides-string/validate	VE {"pattern":"cycle-intake","path":"cell_overrides","code":"unknown_key","message":"cycle-intake: cell_overrides are not supported (use overrides, or loop[].highlight for the one accent phase)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-string/expand	grid 327ecc0ca2cdd0c5 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"cycle-intake","path":"cell_overrides","code":"unknown_key","message":"cycle-intake: cell_overrides are not supported (use overrides, or loop[].highlight for the one accent phase)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-struct/expand	grid 327ecc0ca2cdd0c5 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"cycle-intake","path":"cell_overrides","code":"unknown_key","message":"cycle-intake: cell_overrides are not supported (use overrides, or loop[].highlight for the one accent phase)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 327ecc0ca2cdd0c5 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"cycle-intake","path":"cell_overrides","code":"unknown_key","message":"cycle-intake: cell_overrides are not supported (use overrides, or loop[].highlight for the one accent phase)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 327ecc0ca2cdd0c5 warnings=[]
+values.intake/delete	validate=VE {"pattern":"cycle-intake","path":"intake","code":"min_items","message":"cycle-intake: intake must contain at least 1 items, got 0 (hint: a loop that nothing feeds is cycle-ring or cycle-nodes)","fix":{"kind":"add_items","params":{"min_items":1,"path":"intake"}}} src="" authored=false
+values.intake/null	validate=VE {"pattern":"cycle-intake","path":"intake","code":"min_items","message":"cycle-intake: intake must contain at least 1 items, got 0 (hint: a loop that nothing feeds is cycle-ring or cycle-nodes)","fix":{"kind":"add_items","params":{"min_items":1,"path":"intake"}}} src="" authored=false
+values.intake/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/huge-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/empty-array	validate=VE {"pattern":"cycle-intake","path":"intake","code":"min_items","message":"cycle-intake: intake must contain at least 1 items, got 0 (hint: a loop that nothing feeds is cycle-ring or cycle-nodes)","fix":{"kind":"add_items","params":{"min_items":1,"path":"intake"}}} src="" authored=false
+values.intake/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
+values.intake/repeat-1	validate=ok expand=grid cebacca6f9261740 warnings=[]
+values.intake/repeat-2	validate=ok expand=grid 327ecc0ca2cdd0c5 warnings=[]
+values.intake/repeat-3	validate=ok expand=grid 57968e38dacec4b6 warnings=[]
+values.intake/repeat-5	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 5 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
+values.intake/repeat-7	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 7 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
+values.intake/repeat-9	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 9 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
+values.intake/repeat-13	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 13 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
+values.intake/repeat-25	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 25 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
+values.intake[0]/delete	validate=ok expand=grid c0a98f8f52a00e14 warnings=[]
+values.intake[0]/null	validate=VE {"pattern":"cycle-intake","path":"intake[0].label","code":"required","message":"cycle-intake: intake[0].label is required","fix":{"kind":"provide_value","params":{"path":"intake[0].label"}}} src="" authored=false
+values.intake[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/huge-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0]/empty-object	validate=VE {"pattern":"cycle-intake","path":"intake[0].label","code":"required","message":"cycle-intake: intake[0].label is required","fix":{"kind":"provide_value","params":{"path":"intake[0].label"}}} src="" authored=false
+values.intake[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[0].description/delete	validate=ok
+values.intake[0].description/null	validate=ok
+values.intake[0].description/empty-string	validate=ok
+values.intake[0].description/blank-string	validate=ok
+values.intake[0].description/long-string	validate=VE {"pattern":"cycle-intake","path":"intake[0].description","code":"max_length","message":"cycle-intake: intake[0].description exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"intake[0].description"}}} src="" authored=false
+values.intake[0].description/huge-string	validate=VE {"pattern":"cycle-intake","path":"intake[0].description","code":"max_length","message":"cycle-intake: intake[0].description exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"intake[0].description"}}} src="" authored=false
+values.intake[0].description/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[0].description/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[0].description/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[0].description/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[0].description/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[0].description/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[0].description/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[0].description/bogus-enum	validate=ok
+values.intake[0].label/delete	validate=VE {"pattern":"cycle-intake","path":"intake[0].label","code":"required","message":"cycle-intake: intake[0].label is required","fix":{"kind":"provide_value","params":{"path":"intake[0].label"}}} src="" authored=false
+values.intake[0].label/null	validate=VE {"pattern":"cycle-intake","path":"intake[0].label","code":"required","message":"cycle-intake: intake[0].label is required","fix":{"kind":"provide_value","params":{"path":"intake[0].label"}}} src="" authored=false
+values.intake[0].label/empty-string	validate=VE {"pattern":"cycle-intake","path":"intake[0].label","code":"required","message":"cycle-intake: intake[0].label is required","fix":{"kind":"provide_value","params":{"path":"intake[0].label"}}} src="" authored=false
+values.intake[0].label/blank-string	validate=VE {"pattern":"cycle-intake","path":"intake[0].label","code":"required","message":"cycle-intake: intake[0].label is required","fix":{"kind":"provide_value","params":{"path":"intake[0].label"}}} src="" authored=false
+values.intake[0].label/long-string	validate=VE {"pattern":"cycle-intake","path":"intake[0].label","code":"max_length","message":"cycle-intake: intake[0].label exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"intake[0].label"}}} src="" authored=false
+values.intake[0].label/huge-string	validate=VE {"pattern":"cycle-intake","path":"intake[0].label","code":"max_length","message":"cycle-intake: intake[0].label exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"intake[0].label"}}} src="" authored=false
+values.intake[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[0].label/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[0].label/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[0].label/bogus-enum	validate=ok
+values.intake[1]/delete	validate=ok expand=grid cebacca6f9261740 warnings=[]
+values.intake[1]/null	validate=VE {"pattern":"cycle-intake","path":"intake[1].label","code":"required","message":"cycle-intake: intake[1].label is required","fix":{"kind":"provide_value","params":{"path":"intake[1].label"}}} src="" authored=false
+values.intake[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/huge-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1]/empty-object	validate=VE {"pattern":"cycle-intake","path":"intake[1].label","code":"required","message":"cycle-intake: intake[1].label is required","fix":{"kind":"provide_value","params":{"path":"intake[1].label"}}} src="" authored=false
+values.intake[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
+values.intake[1].description/delete	validate=ok
+values.intake[1].description/null	validate=ok
+values.intake[1].description/empty-string	validate=ok
+values.intake[1].description/blank-string	validate=ok
+values.intake[1].description/long-string	validate=VE {"pattern":"cycle-intake","path":"intake[1].description","code":"max_length","message":"cycle-intake: intake[1].description exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"intake[1].description"}}} src="" authored=false
+values.intake[1].description/huge-string	validate=VE {"pattern":"cycle-intake","path":"intake[1].description","code":"max_length","message":"cycle-intake: intake[1].description exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"intake[1].description"}}} src="" authored=false
+values.intake[1].description/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[1].description/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[1].description/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[1].description/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[1].description/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[1].description/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[1].description/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeStep.intake.description of type string
+values.intake[1].description/bogus-enum	validate=ok
+values.intake[1].label/delete	validate=VE {"pattern":"cycle-intake","path":"intake[1].label","code":"required","message":"cycle-intake: intake[1].label is required","fix":{"kind":"provide_value","params":{"path":"intake[1].label"}}} src="" authored=false
+values.intake[1].label/null	validate=VE {"pattern":"cycle-intake","path":"intake[1].label","code":"required","message":"cycle-intake: intake[1].label is required","fix":{"kind":"provide_value","params":{"path":"intake[1].label"}}} src="" authored=false
+values.intake[1].label/empty-string	validate=VE {"pattern":"cycle-intake","path":"intake[1].label","code":"required","message":"cycle-intake: intake[1].label is required","fix":{"kind":"provide_value","params":{"path":"intake[1].label"}}} src="" authored=false
+values.intake[1].label/blank-string	validate=VE {"pattern":"cycle-intake","path":"intake[1].label","code":"required","message":"cycle-intake: intake[1].label is required","fix":{"kind":"provide_value","params":{"path":"intake[1].label"}}} src="" authored=false
+values.intake[1].label/long-string	validate=VE {"pattern":"cycle-intake","path":"intake[1].label","code":"max_length","message":"cycle-intake: intake[1].label exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"intake[1].label"}}} src="" authored=false
+values.intake[1].label/huge-string	validate=VE {"pattern":"cycle-intake","path":"intake[1].label","code":"max_length","message":"cycle-intake: intake[1].label exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"intake[1].label"}}} src="" authored=false
+values.intake[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[1].label/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[1].label/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeStep.intake.label of type string
+values.intake[1].label/bogus-enum	validate=ok
+values.loop/delete	validate=VE {"pattern":"cycle-intake","path":"loop","code":"min_items","message":"cycle-intake: loop must contain at least 3 items, got 0 (hint: a loop needs at least 3 phases; steps that run once are process-flow)","fix":{"kind":"add_items","params":{"min_items":3,"path":"loop"}}} src="" authored=false
+values.loop/null	validate=VE {"pattern":"cycle-intake","path":"loop","code":"min_items","message":"cycle-intake: loop must contain at least 3 items, got 0 (hint: a loop needs at least 3 phases; steps that run once are process-flow)","fix":{"kind":"add_items","params":{"min_items":3,"path":"loop"}}} src="" authored=false
+values.loop/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/huge-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/empty-array	validate=VE {"pattern":"cycle-intake","path":"loop","code":"min_items","message":"cycle-intake: loop must contain at least 3 items, got 0 (hint: a loop needs at least 3 phases; steps that run once are process-flow)","fix":{"kind":"add_items","params":{"min_items":3,"path":"loop"}}} src="" authored=false
+values.loop/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
+values.loop/repeat-1	validate=VE {"pattern":"cycle-intake","path":"loop","code":"min_items","message":"cycle-intake: loop must contain at least 3 items, got 1 (hint: a loop needs at least 3 phases; steps that run once are process-flow)","fix":{"kind":"add_items","params":{"min_items":3,"path":"loop"}}} src="" authored=false
+values.loop/repeat-2	validate=VE {"pattern":"cycle-intake","path":"loop","code":"min_items","message":"cycle-intake: loop must contain at least 3 items, got 2 (hint: a loop needs at least 3 phases; steps that run once are process-flow)","fix":{"kind":"add_items","params":{"min_items":3,"path":"loop"}}} src="" authored=false
+values.loop/repeat-3	validate=ok expand=grid 99443f1df5f821d9 warnings=[]
+values.loop/repeat-5	validate=ok expand=grid 87a538c6c4c48681 warnings=[]
+values.loop/repeat-7	validate=VE {"pattern":"cycle-intake","path":"loop[5].highlight","code":"invalid_shape","message":"cycle-intake: loop[5].highlight: at most one phase may set highlight; an emphasis shared by several phases is no emphasis","fix":{"kind":"remove_field","params":{"path":"loop[5].highlight"}}} src="" authored=false
+values.loop/repeat-9	validate=VE {"pattern":"cycle-intake","path":"loop","code":"max_items","message":"cycle-intake: loop must contain at most 8 items, got 9 (hint: merge related phases, or use cycle-figure-eight for two coupled loops)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"loop"}}} src="" authored=false || VE {"pattern":"cycle-intake","path":"loop[5].highlight","code":"invalid_shape","message":"cycle-intake: loop[5].highlight: at most one phase may set highlight; an emphasis shared by several phases is no emphasis","fix":{"kind":"remove_field","params":{"path":"loop[5].highlight"}}} src="" authored=false
+values.loop/repeat-13	validate=VE {"pattern":"cycle-intake","path":"loop","code":"max_items","message":"cycle-intake: loop must contain at most 8 items, got 13 (hint: merge related phases, or use cycle-figure-eight for two coupled loops)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"loop"}}} src="" authored=false || VE {"pattern":"cycle-intake","path":"loop[5].highlight","code":"invalid_shape","message":"cycle-intake: loop[5].highlight: at most one phase may set highlight; an emphasis shared by several phases is no emphasis","fix":{"kind":"remove_field","params":{"path":"loop[5].highlight"}}} src="" authored=false
+values.loop/repeat-25	validate=VE {"pattern":"cycle-intake","path":"loop","code":"max_items","message":"cycle-intake: loop must contain at most 8 items, got 25 (hint: merge related phases, or use cycle-figure-eight for two coupled loops)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"loop"}}} src="" authored=false || VE {"pattern":"cycle-intake","path":"loop[5].highlight","code":"invalid_shape","message":"cycle-intake: loop[5].highlight: at most one phase may set highlight; an emphasis shared by several phases is no emphasis","fix":{"kind":"remove_field","params":{"path":"loop[5].highlight"}}} src="" authored=false
+values.loop[0]/delete	validate=ok expand=grid 9c94970b0f3d1a5a warnings=[]
+values.loop[0]/null	validate=VE {"pattern":"cycle-intake","path":"loop[0].label","code":"required","message":"cycle-intake: loop[0].label is required","fix":{"kind":"provide_value","params":{"path":"loop[0].label"}}} src="" authored=false
+values.loop[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/huge-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0]/empty-object	validate=VE {"pattern":"cycle-intake","path":"loop[0].label","code":"required","message":"cycle-intake: loop[0].label is required","fix":{"kind":"provide_value","params":{"path":"loop[0].label"}}} src="" authored=false
+values.loop[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[0].description/delete	validate=ok
+values.loop[0].description/null	validate=ok
+values.loop[0].description/empty-string	validate=ok
+values.loop[0].description/blank-string	validate=ok
+values.loop[0].description/long-string	validate=VE {"pattern":"cycle-intake","path":"loop[0].description","code":"max_length","message":"cycle-intake: loop[0].description exceeds maxLength 70 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"loop[0].description"}}} src="" authored=false
+values.loop[0].description/huge-string	validate=VE {"pattern":"cycle-intake","path":"loop[0].description","code":"max_length","message":"cycle-intake: loop[0].description exceeds maxLength 70 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"loop[0].description"}}} src="" authored=false
+values.loop[0].description/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[0].description/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[0].description/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[0].description/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[0].description/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[0].description/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[0].description/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[0].description/bogus-enum	validate=ok
+values.loop[0].label/delete	validate=VE {"pattern":"cycle-intake","path":"loop[0].label","code":"required","message":"cycle-intake: loop[0].label is required","fix":{"kind":"provide_value","params":{"path":"loop[0].label"}}} src="" authored=false
+values.loop[0].label/null	validate=VE {"pattern":"cycle-intake","path":"loop[0].label","code":"required","message":"cycle-intake: loop[0].label is required","fix":{"kind":"provide_value","params":{"path":"loop[0].label"}}} src="" authored=false
+values.loop[0].label/empty-string	validate=VE {"pattern":"cycle-intake","path":"loop[0].label","code":"required","message":"cycle-intake: loop[0].label is required","fix":{"kind":"provide_value","params":{"path":"loop[0].label"}}} src="" authored=false
+values.loop[0].label/blank-string	validate=VE {"pattern":"cycle-intake","path":"loop[0].label","code":"required","message":"cycle-intake: loop[0].label is required","fix":{"kind":"provide_value","params":{"path":"loop[0].label"}}} src="" authored=false
+values.loop[0].label/long-string	validate=VE {"pattern":"cycle-intake","path":"loop[0].label","code":"max_length","message":"cycle-intake: loop[0].label exceeds maxLength 26 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":26,"path":"loop[0].label"}}} src="" authored=false
+values.loop[0].label/huge-string	validate=VE {"pattern":"cycle-intake","path":"loop[0].label","code":"max_length","message":"cycle-intake: loop[0].label exceeds maxLength 26 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":26,"path":"loop[0].label"}}} src="" authored=false
+values.loop[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[0].label/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[0].label/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[0].label/bogus-enum	validate=ok
+values.loop[1]/delete	validate=ok expand=grid fc22efeb95ba28a4 warnings=[]
+values.loop[1]/null	validate=VE {"pattern":"cycle-intake","path":"loop[1].label","code":"required","message":"cycle-intake: loop[1].label is required","fix":{"kind":"provide_value","params":{"path":"loop[1].label"}}} src="" authored=false
+values.loop[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/huge-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1]/empty-object	validate=VE {"pattern":"cycle-intake","path":"loop[1].label","code":"required","message":"cycle-intake: loop[1].label is required","fix":{"kind":"provide_value","params":{"path":"loop[1].label"}}} src="" authored=false
+values.loop[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
+values.loop[1].description/delete	validate=ok
+values.loop[1].description/null	validate=ok
+values.loop[1].description/empty-string	validate=ok
+values.loop[1].description/blank-string	validate=ok
+values.loop[1].description/long-string	validate=VE {"pattern":"cycle-intake","path":"loop[1].description","code":"max_length","message":"cycle-intake: loop[1].description exceeds maxLength 70 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"loop[1].description"}}} src="" authored=false
+values.loop[1].description/huge-string	validate=VE {"pattern":"cycle-intake","path":"loop[1].description","code":"max_length","message":"cycle-intake: loop[1].description exceeds maxLength 70 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"loop[1].description"}}} src="" authored=false
+values.loop[1].description/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[1].description/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[1].description/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[1].description/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[1].description/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[1].description/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[1].description/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakePhase.loop.description of type string
+values.loop[1].description/bogus-enum	validate=ok
+values.loop[1].highlight/delete	validate=ok
+values.loop[1].highlight/null	validate=ok
+values.loop[1].highlight/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/huge-string	decode: json: cannot unmarshal string into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/bool	validate=ok
+values.loop[1].highlight/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].highlight/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakePhase.loop.highlight of type bool
+values.loop[1].label/delete	validate=VE {"pattern":"cycle-intake","path":"loop[1].label","code":"required","message":"cycle-intake: loop[1].label is required","fix":{"kind":"provide_value","params":{"path":"loop[1].label"}}} src="" authored=false
+values.loop[1].label/null	validate=VE {"pattern":"cycle-intake","path":"loop[1].label","code":"required","message":"cycle-intake: loop[1].label is required","fix":{"kind":"provide_value","params":{"path":"loop[1].label"}}} src="" authored=false
+values.loop[1].label/empty-string	validate=VE {"pattern":"cycle-intake","path":"loop[1].label","code":"required","message":"cycle-intake: loop[1].label is required","fix":{"kind":"provide_value","params":{"path":"loop[1].label"}}} src="" authored=false
+values.loop[1].label/blank-string	validate=VE {"pattern":"cycle-intake","path":"loop[1].label","code":"required","message":"cycle-intake: loop[1].label is required","fix":{"kind":"provide_value","params":{"path":"loop[1].label"}}} src="" authored=false
+values.loop[1].label/long-string	validate=VE {"pattern":"cycle-intake","path":"loop[1].label","code":"max_length","message":"cycle-intake: loop[1].label exceeds maxLength 26 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":26,"path":"loop[1].label"}}} src="" authored=false
+values.loop[1].label/huge-string	validate=VE {"pattern":"cycle-intake","path":"loop[1].label","code":"max_length","message":"cycle-intake: loop[1].label exceeds maxLength 26 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":26,"path":"loop[1].label"}}} src="" authored=false
+values.loop[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[1].label/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[1].label/bool	decode: json: cannot unmarshal bool into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakePhase.loop.label of type string
+values.loop[1].label/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field CycleIntakeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"cycle-intake","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"cycle-intake: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"cycle-intake","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"cycle-intake: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 327ecc0ca2cdd0c5 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 480a0d3f9b01bc22 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 8428e1298773270d warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CycleIntakeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.header_size of type float64
+overrides.loop_style/bogus	validate=VE {"pattern":"cycle-intake","path":"overrides.loop_style","code":"invalid_enum","message":"cycle-intake: overrides.loop_style must be one of segments, nodes; got \"bogus\""} src="" authored=false
+overrides.loop_style/long-string	validate=VE {"pattern":"cycle-intake","path":"overrides.loop_style","code":"invalid_enum","message":"cycle-intake: overrides.loop_style must be one of segments, nodes; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.loop_style/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/num-one	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/num-two	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/true	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/false	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/array-3	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.loop_style of type string
+overrides.loop_style/enum-segments	validate=ok expand=grid 327ecc0ca2cdd0c5 warnings=[]
+overrides.loop_style/enum-nodes	validate=ok expand=grid 7bd938df2d51de57 warnings=[]
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 327ecc0ca2cdd0c5 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 327ecc0ca2cdd0c5 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 327ecc0ca2cdd0c5 warnings=[]

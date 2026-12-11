@@ -165,14 +165,11 @@ func cardGridHeaderHeight(font string, textW, headerSize float64, style, header 
 // that renders at a few points; this says how much the shape actually holds
 // (go-slide-creator-0g6p).
 func (c *cardGrid) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*CardGridValues)
-	if !ok || v == nil {
+	v := asPtr[CardGridValues](values)
+	if v == nil {
 		return nil
 	}
-	o, _ := overrides.(*CardGridOverrides)
-	if o == nil {
-		o = &CardGridOverrides{}
-	}
+	o := overridesOrZero[CardGridOverrides](overrides)
 	budgets := CardGridBodyBudgets(ctx, v, o)
 	var warnings []string
 	// Character budgets are planning hints. A post-expansion overflow warning
@@ -460,9 +457,9 @@ func (c *cardGrid) Schema() *Schema {
 }
 
 func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*CardGridValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("card-grid: values must be *CardGridValues, got %T", values)
+	vals, err := valuesAs[CardGridValues]("card-grid", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "card-grid"
@@ -472,15 +469,9 @@ func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) er
 	errs = append(errs, validateCardGridOverrides(name, overrides)...)
 
 	// columns and rows are optional; a stated one must be 1–5.
-	if vals.Columns != 0 && (vals.Columns < 1 || vals.Columns > cardGridMaxColumns) {
-		errs = append(errs, errOutOfRange(name, "columns", 1, cardGridMaxColumns, vals.Columns))
-	}
-	if vals.Rows != 0 && (vals.Rows < 1 || vals.Rows > cardGridMaxRows) {
-		errs = append(errs, errOutOfRange(name, "rows", 1, cardGridMaxRows, vals.Rows))
-	}
-	if len(vals.Cells) == 0 {
-		errs = append(errs, errMinItems(name, "cells", 1, 0, ""))
-	}
+	checkNonZeroRange(&errs, name, "columns", vals.Columns, 1, cardGridMaxColumns)
+	checkNonZeroRange(&errs, name, "rows", vals.Rows, 1, cardGridMaxRows)
+	checkMinItems(&errs, name, "cells", 1, len(vals.Cells), "")
 
 	// The grid only has to hold the cards (go-slide-creator-0w4va): fewer
 	// cards than columns × rows leave the last row short. More cards than the
@@ -502,23 +493,15 @@ func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) er
 
 	// Per-cell validation
 	style := ""
-	if ovr, ok := overrides.(*CardGridOverrides); ok && ovr != nil {
+	if ovr := asPtr[CardGridOverrides](overrides); ovr != nil {
 		style = ovr.Style
 	}
 	for i, cell := range vals.Cells {
 		errs = append(errs, validateRecommendedCardStyle(cell, style, i))
 		path := fmt.Sprintf("cells[%d].header", i)
-		if cell.Header == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(cell.Header) > 80 {
-			errs = append(errs, errMaxLength(name, path, 80, runeLen(cell.Header)))
-		}
+		checkText(&errs, name, path, cell.Header, 80, textRequired)
 		bodyPath := fmt.Sprintf("cells[%d].body", i)
-		if cell.Body == "" {
-			errs = append(errs, errRequired(name, bodyPath))
-		} else if runeLen(cell.Body) > 300 {
-			errs = append(errs, errMaxLength(name, bodyPath, 300, runeLen(cell.Body)))
-		}
+		checkText(&errs, name, bodyPath, cell.Body, 300, textRequired)
 		if cell.Secondary != nil {
 			errs = append(errs, validateSecondaryChart(name, fmt.Sprintf("cells[%d].secondary", i), cell.Secondary)...)
 		}
@@ -575,17 +558,9 @@ func validateRecommendedCardStyle(cell CardGridCell, style string, index int) er
 }
 
 func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*CardGridValues)
-	if !ok {
-		return nil, fmt.Errorf("card-grid: values must be *CardGridValues, got %T", values)
-	}
-	ovr := &CardGridOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*CardGridOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("card-grid: overrides must be *CardGridOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[CardGridValues, CardGridOverrides]("card-grid", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

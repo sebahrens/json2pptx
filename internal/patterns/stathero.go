@@ -92,8 +92,8 @@ func (sh *statHero) NewCellOverride() any { return nil }
 const statHeroStackBudget = 120
 
 func (sh *statHero) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*StatHeroValues)
-	if !ok || v == nil {
+	v := asPtr[StatHeroValues](values)
+	if v == nil {
 		return nil
 	}
 	total := runeLen(v.Label) + runeLen(v.Context) + runeLen(v.Source)
@@ -103,10 +103,7 @@ func (sh *statHero) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 		if ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
 			return nil
 		}
-		ovr, _ := overrides.(*StatHeroOverrides)
-		if ovr == nil {
-			ovr = &StatHeroOverrides{}
-		}
+		ovr := overridesOrZero[StatHeroOverrides](overrides)
 		sz := statHeroFit(ctx, v, ovr, ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent))
 		if sz.fits {
 			return nil
@@ -145,53 +142,31 @@ func (sh *statHero) Schema() *Schema {
 }
 
 func (sh *statHero) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*StatHeroValues)
-	if !ok || v == nil {
-		return fmt.Errorf("stat-hero: values must be *StatHeroValues, got %T", values)
+	v, err := valuesAs[StatHeroValues]("stat-hero", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "stat-hero"
 	var errs []error
 
-	if v.Value == "" {
-		errs = append(errs, errRequired(name, "values.value"))
-	} else if runeLen(v.Value) > 20 {
-		errs = append(errs, errMaxLength(name, "values.value", 20, runeLen(v.Value)))
-	}
+	checkText(&errs, name, "values.value", v.Value, 20, textRequired)
 
-	if v.Unit != "" && runeLen(v.Unit) > 10 {
-		errs = append(errs, errMaxLength(name, "values.unit", 10, runeLen(v.Unit)))
-	}
+	checkText(&errs, name, "values.unit", v.Unit, 10, textOptional)
 
-	if v.Label == "" {
-		errs = append(errs, errRequired(name, "values.label"))
-	} else if runeLen(v.Label) > 80 {
-		errs = append(errs, errMaxLength(name, "values.label", 80, runeLen(v.Label)))
-	}
+	checkText(&errs, name, "values.label", v.Label, 80, textRequired)
 
-	if v.Context != "" && runeLen(v.Context) > 120 {
-		errs = append(errs, errMaxLength(name, "values.context", 120, runeLen(v.Context)))
-	}
+	checkText(&errs, name, "values.context", v.Context, 120, textOptional)
 
-	if v.Source != "" && runeLen(v.Source) > 80 {
-		errs = append(errs, errMaxLength(name, "values.source", 80, runeLen(v.Source)))
-	}
+	checkText(&errs, name, "values.source", v.Source, 80, textOptional)
 
 	return errors.Join(errs...)
 }
 
 func (sh *statHero) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*StatHeroValues)
-	if !ok {
-		return nil, fmt.Errorf("stat-hero: values must be *StatHeroValues, got %T", values)
-	}
-	ovr := &StatHeroOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*StatHeroOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("stat-hero: overrides must be *StatHeroOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[StatHeroValues, StatHeroOverrides]("stat-hero", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

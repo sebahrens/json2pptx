@@ -178,9 +178,9 @@ func (p *concentricRings) Schema() *Schema {
 }
 
 func (p *concentricRings) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*ConcentricRingsValues)
-	if !ok || v == nil {
-		return fmt.Errorf("concentric-rings: values must be *ConcentricRingsValues, got %T", values)
+	v, err := valuesAs[ConcentricRingsValues]("concentric-rings", values)
+	if err != nil {
+		return err
 	}
 	var errs []error
 	if overrides != nil {
@@ -195,23 +195,11 @@ func (p *concentricRings) Validate(values, overrides any, cellOverrides map[int]
 	}
 
 	n := len(v.Layers)
-	if n < crMinLayers {
-		errs = append(errs, errMinItems(crName, "layers", crMinLayers, n, "(hint: use before-after or comparison-2col for two levels)"))
-	}
-	if n > crMaxLayers {
-		errs = append(errs, errMaxItems(crName, "layers", crMaxLayers, n, "(hint: merge related layers, or use labeled-rows for a longer list)"))
-	}
+	checkItemRange(&errs, crName, "layers", n, crMinLayers, crMaxLayers, "(hint: use before-after or comparison-2col for two levels)", "(hint: merge related layers, or use labeled-rows for a longer list)")
 	for i, l := range v.Layers {
 		path := fmt.Sprintf("layers[%d].label", i)
-		switch {
-		case strings.TrimSpace(l.Label) == "":
-			errs = append(errs, errRequired(crName, path))
-		case runeLen(l.Label) > crLabelMax:
-			errs = append(errs, errMaxLength(crName, path, crLabelMax, runeLen(l.Label)))
-		}
-		if runeLen(l.Description) > crDescMax {
-			errs = append(errs, errMaxLength(crName, fmt.Sprintf("layers[%d].description", i), crDescMax, runeLen(l.Description)))
-		}
+		checkText(&errs, crName, path, l.Label, crLabelMax, textRequiredTrimmed)
+		checkText(&errs, crName, fmt.Sprintf("layers[%d].description", i), l.Description, crDescMax, textOptional)
 	}
 	if v.Highlight < 0 || (n > 0 && v.Highlight > n) {
 		errs = append(errs, newValidationError(crName, "highlight", ErrCodeOutOfRange,
@@ -276,13 +264,6 @@ func (l crLayout) halfChord(k, m int, y float64) float64 {
 	r := f.W / 2
 	dy := y - (f.Y + r)
 	return math.Sqrt(math.Max(r*r-dy*dy, 0))
-}
-
-func crOverrides(overrides any) *ConcentricRingsOverrides {
-	if o, ok := overrides.(*ConcentricRingsOverrides); ok && o != nil {
-		return o
-	}
-	return &ConcentricRingsOverrides{}
 }
 
 // crMeasure sizes the ring square and the ladder. The square takes the height
@@ -387,7 +368,7 @@ func (p *concentricRings) PostExpandWarnings(ctx ExpandContext, values, override
 	if !ok || v == nil || len(v.Layers) == 0 {
 		return nil
 	}
-	lay := crMeasure(ctx, v, crOverrides(overrides))
+	lay := crMeasure(ctx, v, overridesOrZero[ConcentricRingsOverrides](overrides))
 	if lay.fits() {
 		return nil
 	}
@@ -423,9 +404,9 @@ func crDescBudget(ctx ExpandContext, l ConcentricRingsLayer, lay crLayout) int {
 // ---------------------------------------------------------------------------
 
 func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*ConcentricRingsValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("concentric-rings: values must be *ConcentricRingsValues, got %T", values)
+	v, err := valuesAs[ConcentricRingsValues]("concentric-rings", values)
+	if err != nil {
+		return nil, err
 	}
 	if overrides != nil {
 		if _, ok := overrides.(*ConcentricRingsOverrides); !ok {
@@ -436,7 +417,7 @@ func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellO
 	if m == 0 {
 		return nil, fmt.Errorf("concentric-rings: at least one layer is required")
 	}
-	ovr := crOverrides(overrides)
+	ovr := overridesOrZero[ConcentricRingsOverrides](overrides)
 	lay := crMeasure(ctx, v, ovr)
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

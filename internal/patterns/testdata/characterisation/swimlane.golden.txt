@@ -1,0 +1,343 @@
+exemplar	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+zero-values	validate=VE {"pattern":"swimlane","path":"lanes","code":"min_items","message":"swimlane: lanes must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes"}}} src="" authored=false
+values-nil/validate	ERR swimlane: values must be *SwimlaneValues, got <nil>
+values-nil/expand	expand-err ERR swimlane: values must be *SwimlaneValues, got <nil>
+values-string/validate	ERR swimlane: values must be *SwimlaneValues, got string
+values-string/expand	expand-err ERR swimlane: values must be *SwimlaneValues, got string
+values-struct/validate	ERR swimlane: values must be *SwimlaneValues, got *patterns.odd
+values-struct/expand	expand-err ERR swimlane: values must be *SwimlaneValues, got *patterns.odd
+values-typed-nil/validate	ERR swimlane: values must be *SwimlaneValues, got *patterns.SwimlaneValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR swimlane: values must be *SwimlaneValues, got map[string]interface {}
+values-map/expand	expand-err ERR swimlane: values must be *SwimlaneValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR swimlane: overrides must be *SwimlaneOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR swimlane: overrides must be *SwimlaneOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR swimlane: overrides must be *SwimlaneOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR swimlane: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 6734fc2868ea9265 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"swimlane","path":"cell_overrides[0]","code":"unknown_key","message":"swimlane: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 6734fc2868ea9265 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"swimlane","path":"cell_overrides[999]","code":"out_of_range","message":"swimlane: cell_overrides key 999 out of range [0,20]","fix":{"kind":"replace_value","params":{"max":20,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 6734fc2868ea9265 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"swimlane","path":"cell_overrides[-1]","code":"out_of_range","message":"swimlane: cell_overrides key -1 out of range [0,20]","fix":{"kind":"replace_value","params":{"max":20,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 6734fc2868ea9265 warnings=[]
+values.highlight/delete	validate=ok expand=grid 16007b02ffd26d6b warnings=[]
+values.highlight/null	validate=ok
+values.highlight/empty-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/blank-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/huge-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/empty-array	validate=ok
+values.highlight/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type []int
+values.highlight/repeat-1	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 1 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight/repeat-2	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+values.highlight/repeat-3	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 3 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight/repeat-5	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 5 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight/repeat-7	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 7 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight/repeat-9	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 9 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight/repeat-13	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 13 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight/repeat-25	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 25 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight[0]/delete	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 1 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight[0]/null	validate=VE {"pattern":"swimlane","path":"highlight","code":"empty_value","message":"swimlane: highlight names lanes[0].steps[2], which is empty — the pair is [lane, step] (0-based) and must point at a step that has text","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight[0]/empty-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.highlight[0]/blank-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.highlight[0]/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.highlight[0]/huge-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.highlight[0]/num-neg	validate=VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–2, got -1","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"highlight[0]"}}} src="" authored=false
+values.highlight[0]/num-zero	validate=VE {"pattern":"swimlane","path":"highlight","code":"empty_value","message":"swimlane: highlight names lanes[0].steps[2], which is empty — the pair is [lane, step] (0-based) and must point at a step that has text","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight[0]/num-big	validate=VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–2, got 99999","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"highlight[0]"}}} src="" authored=false
+values.highlight[0]/num-frac	decode: json: cannot unmarshal number 2.5 into Go struct field SwimlaneValues.highlight of type int
+values.highlight[0]/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneValues.highlight of type int
+values.highlight[0]/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneValues.highlight of type int
+values.highlight[0]/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneValues.highlight of type int
+values.highlight[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.highlight[1]/delete	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 1 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight[1]/null	validate=VE {"pattern":"swimlane","path":"highlight","code":"empty_value","message":"swimlane: highlight names lanes[2].steps[0], which is empty — the pair is [lane, step] (0-based) and must point at a step that has text","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight[1]/empty-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.highlight[1]/blank-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.highlight[1]/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.highlight[1]/huge-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.highlight[1]/num-neg	validate=VE {"pattern":"swimlane","path":"highlight[1]","code":"out_of_range","message":"swimlane: highlight[1] must be 0–5, got -1","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"highlight[1]"}}} src="" authored=false
+values.highlight[1]/num-zero	validate=VE {"pattern":"swimlane","path":"highlight","code":"empty_value","message":"swimlane: highlight names lanes[2].steps[0], which is empty — the pair is [lane, step] (0-based) and must point at a step that has text","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
+values.highlight[1]/num-big	validate=VE {"pattern":"swimlane","path":"highlight[1]","code":"out_of_range","message":"swimlane: highlight[1] must be 0–5, got 99999","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"highlight[1]"}}} src="" authored=false
+values.highlight[1]/num-frac	decode: json: cannot unmarshal number 2.5 into Go struct field SwimlaneValues.highlight of type int
+values.highlight[1]/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneValues.highlight of type int
+values.highlight[1]/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneValues.highlight of type int
+values.highlight[1]/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneValues.highlight of type int
+values.highlight[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type int
+values.lanes/delete	validate=VE {"pattern":"swimlane","path":"lanes","code":"min_items","message":"swimlane: lanes must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes"}}} src="" authored=false || VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–-1, got 2","fix":{"kind":"replace_value","params":{"max":-1,"min":0,"path":"highlight[0]"}}} src="" authored=false
+values.lanes/null	validate=VE {"pattern":"swimlane","path":"lanes","code":"min_items","message":"swimlane: lanes must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes"}}} src="" authored=false || VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–-1, got 2","fix":{"kind":"replace_value","params":{"max":-1,"min":0,"path":"highlight[0]"}}} src="" authored=false
+values.lanes/empty-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/blank-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/huge-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/empty-array	validate=VE {"pattern":"swimlane","path":"lanes","code":"min_items","message":"swimlane: lanes must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes"}}} src="" authored=false || VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–-1, got 2","fix":{"kind":"replace_value","params":{"max":-1,"min":0,"path":"highlight[0]"}}} src="" authored=false
+values.lanes/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
+values.lanes/repeat-1	validate=VE {"pattern":"swimlane","path":"lanes","code":"min_items","message":"swimlane: lanes must contain at least 2 items, got 1","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes"}}} src="" authored=false || VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–0, got 2","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"highlight[0]"}}} src="" authored=false
+values.lanes/repeat-2	validate=VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"highlight[0]"}}} src="" authored=false
+values.lanes/repeat-3	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+values.lanes/repeat-5	validate=ok expand=grid 46d3e851e4568930 warnings=["SWIMLANE_FLOW_AMBIGUOUS: swimlane step column 0 holds a step in 2 lanes and values.flow is not set, so the arrows run down each column, top lane first, then on to the next column — which is the process only by accident; give every step its own column (empty strings elsewhere), or state the order in values.flow as [lane, step] pairs, e.g. [[0,0],[1,0],[1,1]]" "BODY_TOO_LONG: swimlane lanes[0].steps[0] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[0].steps[5] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[1].steps[1] is 33 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[3].steps[0] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[3].steps[5] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[4].steps[1] is 33 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes"]
+values.lanes/repeat-7	validate=VE {"pattern":"swimlane","path":"lanes","code":"max_items","message":"swimlane: lanes must contain at most 6 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"lanes"}}} src="" authored=false
+values.lanes/repeat-9	validate=VE {"pattern":"swimlane","path":"lanes","code":"max_items","message":"swimlane: lanes must contain at most 6 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"lanes"}}} src="" authored=false
+values.lanes/repeat-13	validate=VE {"pattern":"swimlane","path":"lanes","code":"max_items","message":"swimlane: lanes must contain at most 6 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"lanes"}}} src="" authored=false
+values.lanes/repeat-25	validate=VE {"pattern":"swimlane","path":"lanes","code":"max_items","message":"swimlane: lanes must contain at most 6 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"lanes"}}} src="" authored=false
+values.lanes[0]/delete	validate=VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"highlight[0]"}}} src="" authored=false
+values.lanes[0]/null	validate=VE {"pattern":"swimlane","path":"lanes[0].actor","code":"required","message":"swimlane: lanes[0].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[0].actor"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[0].steps","code":"min_items","message":"swimlane: lanes[0].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[0].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0]/empty-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/blank-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/huge-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0]/empty-object	validate=VE {"pattern":"swimlane","path":"lanes[0].actor","code":"required","message":"swimlane: lanes[0].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[0].actor"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[0].steps","code":"min_items","message":"swimlane: lanes[0].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[0].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[0].actor/delete	validate=VE {"pattern":"swimlane","path":"lanes[0].actor","code":"required","message":"swimlane: lanes[0].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[0].actor"}}} src="" authored=false
+values.lanes[0].actor/null	validate=VE {"pattern":"swimlane","path":"lanes[0].actor","code":"required","message":"swimlane: lanes[0].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[0].actor"}}} src="" authored=false
+values.lanes[0].actor/empty-string	validate=VE {"pattern":"swimlane","path":"lanes[0].actor","code":"required","message":"swimlane: lanes[0].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[0].actor"}}} src="" authored=false
+values.lanes[0].actor/blank-string	validate=ok
+values.lanes[0].actor/long-string	validate=VE {"pattern":"swimlane","path":"lanes[0].actor","code":"max_length","message":"swimlane: lanes[0].actor exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"lanes[0].actor"}}} src="" authored=false
+values.lanes[0].actor/huge-string	validate=VE {"pattern":"swimlane","path":"lanes[0].actor","code":"max_length","message":"swimlane: lanes[0].actor exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"lanes[0].actor"}}} src="" authored=false
+values.lanes[0].actor/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[0].actor/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[0].actor/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[0].actor/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[0].actor/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[0].actor/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[0].actor/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[0].actor/bogus-enum	validate=ok
+values.lanes[0].steps/delete	validate=VE {"pattern":"swimlane","path":"lanes[0].steps","code":"min_items","message":"swimlane: lanes[0].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[0].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/null	validate=VE {"pattern":"swimlane","path":"lanes[0].steps","code":"min_items","message":"swimlane: lanes[0].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[0].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/empty-string	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/blank-string	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/huge-string	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/empty-array	validate=VE {"pattern":"swimlane","path":"lanes[0].steps","code":"min_items","message":"swimlane: lanes[0].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[0].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 0, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":0,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[0].steps/repeat-1	validate=VE {"pattern":"swimlane","path":"lanes[0].steps","code":"min_items","message":"swimlane: lanes[0].steps must contain at least 2 items, got 1","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[0].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 1, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":1,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 1, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":1,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/repeat-2	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 2, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":2,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 2, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":2,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/repeat-3	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 3, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":3,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 3, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":3,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/repeat-5	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 5, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":5,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 5, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":5,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/repeat-7	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 7, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":7,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 7, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":7,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/repeat-9	validate=VE {"pattern":"swimlane","path":"lanes[0].steps","code":"max_items","message":"swimlane: lanes[0].steps must contain at most 8 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"lanes[0].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 9, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":9,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 9, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":9,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/repeat-13	validate=VE {"pattern":"swimlane","path":"lanes[0].steps","code":"max_items","message":"swimlane: lanes[0].steps must contain at most 8 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"lanes[0].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 13, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":13,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 13, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":13,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps/repeat-25	validate=VE {"pattern":"swimlane","path":"lanes[0].steps","code":"max_items","message":"swimlane: lanes[0].steps must contain at most 8 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"lanes[0].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 25, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":25,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 25, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":25,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps[0]/delete	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 5, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":5,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 5, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":5,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps[0]/null	validate=ok
+values.lanes[0].steps[0]/empty-string	validate=ok
+values.lanes[0].steps[0]/blank-string	validate=ok
+values.lanes[0].steps[0]/long-string	validate=VE {"pattern":"swimlane","path":"lanes[0].steps[0]","code":"max_length","message":"swimlane: lanes[0].steps[0] exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"lanes[0].steps[0]"}}} src="" authored=false
+values.lanes[0].steps[0]/huge-string	validate=VE {"pattern":"swimlane","path":"lanes[0].steps[0]","code":"max_length","message":"swimlane: lanes[0].steps[0] exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"lanes[0].steps[0]"}}} src="" authored=false
+values.lanes[0].steps[0]/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[0]/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[0]/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[0]/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[0]/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[0]/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[0]/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[0]/bogus-enum	validate=ok
+values.lanes[0].steps[1]/delete	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 5, lane 1 has 6)","fix":{"kind":"resize_list","params":{"count":5,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[2].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 5, lane 2 has 6)","fix":{"kind":"resize_list","params":{"count":5,"path":"lanes[2].steps"}}} src="" authored=false
+values.lanes[0].steps[1]/null	validate=ok
+values.lanes[0].steps[1]/empty-string	validate=ok
+values.lanes[0].steps[1]/blank-string	validate=ok
+values.lanes[0].steps[1]/long-string	validate=VE {"pattern":"swimlane","path":"lanes[0].steps[1]","code":"max_length","message":"swimlane: lanes[0].steps[1] exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"lanes[0].steps[1]"}}} src="" authored=false
+values.lanes[0].steps[1]/huge-string	validate=VE {"pattern":"swimlane","path":"lanes[0].steps[1]","code":"max_length","message":"swimlane: lanes[0].steps[1] exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"lanes[0].steps[1]"}}} src="" authored=false
+values.lanes[0].steps[1]/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[1]/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[1]/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[1]/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[1]/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[1]/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[1]/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[0].steps[1]/bogus-enum	validate=ok
+values.lanes[1]/delete	validate=VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"highlight[0]"}}} src="" authored=false
+values.lanes[1]/null	validate=VE {"pattern":"swimlane","path":"lanes[1].actor","code":"required","message":"swimlane: lanes[1].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[1].actor"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"min_items","message":"swimlane: lanes[1].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 0)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1]/empty-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/blank-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/huge-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1]/empty-object	validate=VE {"pattern":"swimlane","path":"lanes[1].actor","code":"required","message":"swimlane: lanes[1].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[1].actor"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"min_items","message":"swimlane: lanes[1].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 0)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type patterns.SwimlaneLane
+values.lanes[1].actor/delete	validate=VE {"pattern":"swimlane","path":"lanes[1].actor","code":"required","message":"swimlane: lanes[1].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[1].actor"}}} src="" authored=false
+values.lanes[1].actor/null	validate=VE {"pattern":"swimlane","path":"lanes[1].actor","code":"required","message":"swimlane: lanes[1].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[1].actor"}}} src="" authored=false
+values.lanes[1].actor/empty-string	validate=VE {"pattern":"swimlane","path":"lanes[1].actor","code":"required","message":"swimlane: lanes[1].actor is required","fix":{"kind":"provide_value","params":{"path":"lanes[1].actor"}}} src="" authored=false
+values.lanes[1].actor/blank-string	validate=ok
+values.lanes[1].actor/long-string	validate=VE {"pattern":"swimlane","path":"lanes[1].actor","code":"max_length","message":"swimlane: lanes[1].actor exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"lanes[1].actor"}}} src="" authored=false
+values.lanes[1].actor/huge-string	validate=VE {"pattern":"swimlane","path":"lanes[1].actor","code":"max_length","message":"swimlane: lanes[1].actor exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"lanes[1].actor"}}} src="" authored=false
+values.lanes[1].actor/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[1].actor/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[1].actor/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[1].actor/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[1].actor/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[1].actor/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[1].actor/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneLane.lanes.actor of type string
+values.lanes[1].actor/bogus-enum	validate=ok
+values.lanes[1].steps/delete	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"min_items","message":"swimlane: lanes[1].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 0)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/null	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"min_items","message":"swimlane: lanes[1].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 0)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/empty-string	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/blank-string	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/huge-string	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/empty-array	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"min_items","message":"swimlane: lanes[1].steps must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 0)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneLane.lanes.steps of type []string
+values.lanes[1].steps/repeat-1	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"min_items","message":"swimlane: lanes[1].steps must contain at least 2 items, got 1","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 1)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/repeat-2	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 2)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/repeat-3	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 3)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/repeat-5	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 5)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/repeat-7	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 7)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/repeat-9	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"max_items","message":"swimlane: lanes[1].steps must contain at most 8 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 9)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/repeat-13	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"max_items","message":"swimlane: lanes[1].steps must contain at most 8 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 13)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps/repeat-25	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"max_items","message":"swimlane: lanes[1].steps must contain at most 8 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"lanes[1].steps"}}} src="" authored=false || VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 25)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps[0]/delete	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 5)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps[0]/null	validate=ok
+values.lanes[1].steps[0]/empty-string	validate=ok
+values.lanes[1].steps[0]/blank-string	validate=ok
+values.lanes[1].steps[0]/long-string	validate=VE {"pattern":"swimlane","path":"lanes[1].steps[0]","code":"max_length","message":"swimlane: lanes[1].steps[0] exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"lanes[1].steps[0]"}}} src="" authored=false
+values.lanes[1].steps[0]/huge-string	validate=VE {"pattern":"swimlane","path":"lanes[1].steps[0]","code":"max_length","message":"swimlane: lanes[1].steps[0] exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"lanes[1].steps[0]"}}} src="" authored=false
+values.lanes[1].steps[0]/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[0]/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[0]/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[0]/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[0]/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[0]/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[0]/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[0]/bogus-enum	validate=ok
+values.lanes[1].steps[1]/delete	validate=VE {"pattern":"swimlane","path":"lanes[1].steps","code":"count_mismatch","message":"swimlane: all lanes must have the same number of steps (lane 0 has 6, lane 1 has 5)","fix":{"kind":"resize_list","params":{"count":6,"path":"lanes[1].steps"}}} src="" authored=false
+values.lanes[1].steps[1]/null	validate=ok
+values.lanes[1].steps[1]/empty-string	validate=ok
+values.lanes[1].steps[1]/blank-string	validate=ok
+values.lanes[1].steps[1]/long-string	validate=VE {"pattern":"swimlane","path":"lanes[1].steps[1]","code":"max_length","message":"swimlane: lanes[1].steps[1] exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"lanes[1].steps[1]"}}} src="" authored=false
+values.lanes[1].steps[1]/huge-string	validate=VE {"pattern":"swimlane","path":"lanes[1].steps[1]","code":"max_length","message":"swimlane: lanes[1].steps[1] exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"lanes[1].steps[1]"}}} src="" authored=false
+values.lanes[1].steps[1]/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[1]/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[1]/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[1]/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[1]/bool	decode: json: cannot unmarshal bool into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[1]/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[1]/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneLane.lanes.steps of type string
+values.lanes[1].steps[1]/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field SwimlaneOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=ok
+overrides.cell_accent_mode/long-string	validate=ok
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field SwimlaneOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"swimlane","path":"overrides.style","code":"invalid_enum","message":"swimlane: overrides.style must be one of bands, tiles; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"swimlane","path":"overrides.style","code":"invalid_enum","message":"swimlane: overrides.style must be one of bands, tiles; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.style of type string
+overrides.style/enum-bands	validate=ok expand=grid 6734fc2868ea9265 warnings=[]
+overrides.style/enum-tiles	validate=ok expand=grid 9dc91473f33d1c34 warnings=[]

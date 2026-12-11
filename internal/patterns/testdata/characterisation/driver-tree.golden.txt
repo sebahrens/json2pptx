@@ -1,0 +1,391 @@
+exemplar	validate=ok expand=grid a7dbc8416a0d8b91 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid a7dbc8416a0d8b91 warnings=[]
+zero-values	validate=VE {"pattern":"driver-tree","path":"root.label","code":"required","message":"driver-tree: root.label is required","fix":{"kind":"provide_value","params":{"path":"root.label"}}} src="" authored=false || VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 0 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
+values-nil/validate	ERR driver-tree: values must be *DriverTreeValues, got <nil>
+values-nil/expand	expand-err ERR driver-tree: values must be *DriverTreeValues, got <nil>
+values-string/validate	ERR driver-tree: values must be *DriverTreeValues, got string
+values-string/expand	expand-err ERR driver-tree: values must be *DriverTreeValues, got string
+values-struct/validate	ERR driver-tree: values must be *DriverTreeValues, got *patterns.odd
+values-struct/expand	expand-err ERR driver-tree: values must be *DriverTreeValues, got *patterns.odd
+values-typed-nil/validate	ERR driver-tree: values must be *DriverTreeValues, got *patterns.DriverTreeValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR driver-tree: values must be *DriverTreeValues, got map[string]interface {}
+values-map/expand	expand-err ERR driver-tree: values must be *DriverTreeValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR driver-tree: overrides must be *DriverTreeOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR driver-tree: overrides must be *DriverTreeOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid a7dbc8416a0d8b91 warnings=[]
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR driver-tree: overrides must be *DriverTreeOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR driver-tree: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid a7dbc8416a0d8b91 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"driver-tree","path":"cell_overrides[0]","code":"unknown_key","message":"driver-tree: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid a7dbc8416a0d8b91 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"driver-tree","path":"cell_overrides[999]","code":"out_of_range","message":"driver-tree: cell_overrides key 999 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid a7dbc8416a0d8b91 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"driver-tree","path":"cell_overrides[-1]","code":"out_of_range","message":"driver-tree: cell_overrides key -1 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid a7dbc8416a0d8b91 warnings=[]
+values.branches/delete	validate=VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 0 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
+values.branches/null	validate=VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 0 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
+values.branches/empty-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/blank-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/long-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/huge-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/empty-array	validate=VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 0 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
+values.branches/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/bogus-enum	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
+values.branches/repeat-1	validate=VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 1 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
+values.branches/repeat-2	validate=ok expand=grid a7dbc8416a0d8b91 warnings=[]
+values.branches/repeat-3	validate=ok expand=grid 9f991955fcd27a28 warnings=[]
+values.branches/repeat-5	validate=VE {"pattern":"driver-tree","path":"branches","code":"max_items","message":"driver-tree: branches must contain at most 4 items, got 5 (hint: split across two slides or aggregate sibling branches)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches"}}} src="" authored=false
+values.branches/repeat-7	validate=VE {"pattern":"driver-tree","path":"branches","code":"max_items","message":"driver-tree: branches must contain at most 4 items, got 7 (hint: split across two slides or aggregate sibling branches)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches"}}} src="" authored=false
+values.branches/repeat-9	validate=VE {"pattern":"driver-tree","path":"branches","code":"max_items","message":"driver-tree: branches must contain at most 4 items, got 9 (hint: split across two slides or aggregate sibling branches)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches"}}} src="" authored=false
+values.branches/repeat-13	validate=VE {"pattern":"driver-tree","path":"branches","code":"max_items","message":"driver-tree: branches must contain at most 4 items, got 13 (hint: split across two slides or aggregate sibling branches)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches"}}} src="" authored=false
+values.branches/repeat-25	validate=VE {"pattern":"driver-tree","path":"branches","code":"max_items","message":"driver-tree: branches must contain at most 4 items, got 25 (hint: split across two slides or aggregate sibling branches)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches"}}} src="" authored=false
+values.branches[0]/delete	validate=VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 1 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
+values.branches[0]/null	validate=VE {"pattern":"driver-tree","path":"branches[0].label","code":"required","message":"driver-tree: branches[0].label is required","fix":{"kind":"provide_value","params":{"path":"branches[0].label"}}} src="" authored=false || VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"min_items","message":"driver-tree: branches[0].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0]/empty-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/blank-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/long-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/huge-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0]/empty-object	validate=VE {"pattern":"driver-tree","path":"branches[0].label","code":"required","message":"driver-tree: branches[0].label is required","fix":{"kind":"provide_value","params":{"path":"branches[0].label"}}} src="" authored=false || VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"min_items","message":"driver-tree: branches[0].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[0].annotation/delete	validate=ok
+values.branches[0].annotation/null	validate=ok
+values.branches[0].annotation/empty-string	validate=ok
+values.branches[0].annotation/blank-string	validate=ok
+values.branches[0].annotation/long-string	validate=VE {"pattern":"driver-tree","path":"branches[0].annotation","code":"max_length","message":"driver-tree: branches[0].annotation exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"branches[0].annotation"}}} src="" authored=false
+values.branches[0].annotation/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[0].annotation","code":"max_length","message":"driver-tree: branches[0].annotation exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"branches[0].annotation"}}} src="" authored=false
+values.branches[0].annotation/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[0].annotation/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[0].annotation/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[0].annotation/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[0].annotation/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[0].annotation/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[0].annotation/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[0].annotation/bogus-enum	validate=ok
+values.branches[0].label/delete	validate=VE {"pattern":"driver-tree","path":"branches[0].label","code":"required","message":"driver-tree: branches[0].label is required","fix":{"kind":"provide_value","params":{"path":"branches[0].label"}}} src="" authored=false
+values.branches[0].label/null	validate=VE {"pattern":"driver-tree","path":"branches[0].label","code":"required","message":"driver-tree: branches[0].label is required","fix":{"kind":"provide_value","params":{"path":"branches[0].label"}}} src="" authored=false
+values.branches[0].label/empty-string	validate=VE {"pattern":"driver-tree","path":"branches[0].label","code":"required","message":"driver-tree: branches[0].label is required","fix":{"kind":"provide_value","params":{"path":"branches[0].label"}}} src="" authored=false
+values.branches[0].label/blank-string	validate=VE {"pattern":"driver-tree","path":"branches[0].label","code":"required","message":"driver-tree: branches[0].label is required","fix":{"kind":"provide_value","params":{"path":"branches[0].label"}}} src="" authored=false
+values.branches[0].label/long-string	validate=VE {"pattern":"driver-tree","path":"branches[0].label","code":"max_length","message":"driver-tree: branches[0].label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"branches[0].label"}}} src="" authored=false
+values.branches[0].label/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[0].label","code":"max_length","message":"driver-tree: branches[0].label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"branches[0].label"}}} src="" authored=false
+values.branches[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[0].label/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[0].label/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[0].label/bogus-enum	validate=ok
+values.branches[0].leaves/delete	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"min_items","message":"driver-tree: branches[0].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0].leaves/null	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"min_items","message":"driver-tree: branches[0].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0].leaves/empty-string	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/blank-string	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/long-string	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/huge-string	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/empty-array	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"min_items","message":"driver-tree: branches[0].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0].leaves/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/bogus-enum	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[0].leaves/repeat-1	validate=ok
+values.branches[0].leaves/repeat-2	validate=ok
+values.branches[0].leaves/repeat-3	validate=ok
+values.branches[0].leaves/repeat-5	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"max_items","message":"driver-tree: branches[0].leaves must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0].leaves/repeat-7	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"max_items","message":"driver-tree: branches[0].leaves must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0].leaves/repeat-9	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"max_items","message":"driver-tree: branches[0].leaves must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0].leaves/repeat-13	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"max_items","message":"driver-tree: branches[0].leaves must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0].leaves/repeat-25	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves","code":"max_items","message":"driver-tree: branches[0].leaves must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[0].leaves"}}} src="" authored=false
+values.branches[0].leaves[0]/delete	validate=ok
+values.branches[0].leaves[0]/null	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[0]","code":"required","message":"driver-tree: branches[0].leaves[0] is required","fix":{"kind":"provide_value","params":{"path":"branches[0].leaves[0]"}}} src="" authored=false
+values.branches[0].leaves[0]/empty-string	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[0]","code":"required","message":"driver-tree: branches[0].leaves[0] is required","fix":{"kind":"provide_value","params":{"path":"branches[0].leaves[0]"}}} src="" authored=false
+values.branches[0].leaves[0]/blank-string	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[0]","code":"required","message":"driver-tree: branches[0].leaves[0] is required","fix":{"kind":"provide_value","params":{"path":"branches[0].leaves[0]"}}} src="" authored=false
+values.branches[0].leaves[0]/long-string	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[0]","code":"max_length","message":"driver-tree: branches[0].leaves[0] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"branches[0].leaves[0]"}}} src="" authored=false
+values.branches[0].leaves[0]/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[0]","code":"max_length","message":"driver-tree: branches[0].leaves[0] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"branches[0].leaves[0]"}}} src="" authored=false
+values.branches[0].leaves[0]/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[0]/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[0]/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[0]/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[0]/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[0]/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[0]/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[0]/bogus-enum	validate=ok
+values.branches[0].leaves[1]/delete	validate=ok
+values.branches[0].leaves[1]/null	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[1]","code":"required","message":"driver-tree: branches[0].leaves[1] is required","fix":{"kind":"provide_value","params":{"path":"branches[0].leaves[1]"}}} src="" authored=false
+values.branches[0].leaves[1]/empty-string	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[1]","code":"required","message":"driver-tree: branches[0].leaves[1] is required","fix":{"kind":"provide_value","params":{"path":"branches[0].leaves[1]"}}} src="" authored=false
+values.branches[0].leaves[1]/blank-string	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[1]","code":"required","message":"driver-tree: branches[0].leaves[1] is required","fix":{"kind":"provide_value","params":{"path":"branches[0].leaves[1]"}}} src="" authored=false
+values.branches[0].leaves[1]/long-string	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[1]","code":"max_length","message":"driver-tree: branches[0].leaves[1] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"branches[0].leaves[1]"}}} src="" authored=false
+values.branches[0].leaves[1]/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[0].leaves[1]","code":"max_length","message":"driver-tree: branches[0].leaves[1] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"branches[0].leaves[1]"}}} src="" authored=false
+values.branches[0].leaves[1]/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[1]/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[1]/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[1]/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[1]/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[1]/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[1]/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[0].leaves[1]/bogus-enum	validate=ok
+values.branches[0].unit/delete	validate=ok
+values.branches[0].unit/null	validate=ok
+values.branches[0].unit/empty-string	validate=ok
+values.branches[0].unit/blank-string	validate=ok
+values.branches[0].unit/long-string	validate=VE {"pattern":"driver-tree","path":"branches[0].unit","code":"max_length","message":"driver-tree: branches[0].unit exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"branches[0].unit"}}} src="" authored=false
+values.branches[0].unit/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[0].unit","code":"max_length","message":"driver-tree: branches[0].unit exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"branches[0].unit"}}} src="" authored=false
+values.branches[0].unit/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[0].unit/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[0].unit/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[0].unit/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[0].unit/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[0].unit/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[0].unit/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[0].unit/bogus-enum	validate=ok
+values.branches[1]/delete	validate=VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 1 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
+values.branches[1]/null	validate=VE {"pattern":"driver-tree","path":"branches[1].label","code":"required","message":"driver-tree: branches[1].label is required","fix":{"kind":"provide_value","params":{"path":"branches[1].label"}}} src="" authored=false || VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"min_items","message":"driver-tree: branches[1].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1]/empty-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/blank-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/long-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/huge-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1]/empty-object	validate=VE {"pattern":"driver-tree","path":"branches[1].label","code":"required","message":"driver-tree: branches[1].label is required","fix":{"kind":"provide_value","params":{"path":"branches[1].label"}}} src="" authored=false || VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"min_items","message":"driver-tree: branches[1].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type patterns.DriverTreeBranch
+values.branches[1].annotation/delete	validate=ok
+values.branches[1].annotation/null	validate=ok
+values.branches[1].annotation/empty-string	validate=ok
+values.branches[1].annotation/blank-string	validate=ok
+values.branches[1].annotation/long-string	validate=VE {"pattern":"driver-tree","path":"branches[1].annotation","code":"max_length","message":"driver-tree: branches[1].annotation exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"branches[1].annotation"}}} src="" authored=false
+values.branches[1].annotation/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[1].annotation","code":"max_length","message":"driver-tree: branches[1].annotation exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"branches[1].annotation"}}} src="" authored=false
+values.branches[1].annotation/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[1].annotation/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[1].annotation/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[1].annotation/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[1].annotation/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[1].annotation/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[1].annotation/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.annotation of type string
+values.branches[1].annotation/bogus-enum	validate=ok
+values.branches[1].label/delete	validate=VE {"pattern":"driver-tree","path":"branches[1].label","code":"required","message":"driver-tree: branches[1].label is required","fix":{"kind":"provide_value","params":{"path":"branches[1].label"}}} src="" authored=false
+values.branches[1].label/null	validate=VE {"pattern":"driver-tree","path":"branches[1].label","code":"required","message":"driver-tree: branches[1].label is required","fix":{"kind":"provide_value","params":{"path":"branches[1].label"}}} src="" authored=false
+values.branches[1].label/empty-string	validate=VE {"pattern":"driver-tree","path":"branches[1].label","code":"required","message":"driver-tree: branches[1].label is required","fix":{"kind":"provide_value","params":{"path":"branches[1].label"}}} src="" authored=false
+values.branches[1].label/blank-string	validate=VE {"pattern":"driver-tree","path":"branches[1].label","code":"required","message":"driver-tree: branches[1].label is required","fix":{"kind":"provide_value","params":{"path":"branches[1].label"}}} src="" authored=false
+values.branches[1].label/long-string	validate=VE {"pattern":"driver-tree","path":"branches[1].label","code":"max_length","message":"driver-tree: branches[1].label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"branches[1].label"}}} src="" authored=false
+values.branches[1].label/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[1].label","code":"max_length","message":"driver-tree: branches[1].label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"branches[1].label"}}} src="" authored=false
+values.branches[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[1].label/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[1].label/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.label of type string
+values.branches[1].label/bogus-enum	validate=ok
+values.branches[1].leaves/delete	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"min_items","message":"driver-tree: branches[1].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1].leaves/null	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"min_items","message":"driver-tree: branches[1].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1].leaves/empty-string	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/blank-string	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/long-string	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/huge-string	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/empty-array	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"min_items","message":"driver-tree: branches[1].leaves must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1].leaves/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/bogus-enum	decode: json: cannot unmarshal string into Go struct field DriverTreeBranch.branches.leaves of type []string
+values.branches[1].leaves/repeat-1	validate=ok
+values.branches[1].leaves/repeat-2	validate=ok
+values.branches[1].leaves/repeat-3	validate=ok
+values.branches[1].leaves/repeat-5	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"max_items","message":"driver-tree: branches[1].leaves must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1].leaves/repeat-7	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"max_items","message":"driver-tree: branches[1].leaves must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1].leaves/repeat-9	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"max_items","message":"driver-tree: branches[1].leaves must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1].leaves/repeat-13	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"max_items","message":"driver-tree: branches[1].leaves must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1].leaves/repeat-25	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves","code":"max_items","message":"driver-tree: branches[1].leaves must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches[1].leaves"}}} src="" authored=false
+values.branches[1].leaves[0]/delete	validate=ok
+values.branches[1].leaves[0]/null	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[0]","code":"required","message":"driver-tree: branches[1].leaves[0] is required","fix":{"kind":"provide_value","params":{"path":"branches[1].leaves[0]"}}} src="" authored=false
+values.branches[1].leaves[0]/empty-string	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[0]","code":"required","message":"driver-tree: branches[1].leaves[0] is required","fix":{"kind":"provide_value","params":{"path":"branches[1].leaves[0]"}}} src="" authored=false
+values.branches[1].leaves[0]/blank-string	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[0]","code":"required","message":"driver-tree: branches[1].leaves[0] is required","fix":{"kind":"provide_value","params":{"path":"branches[1].leaves[0]"}}} src="" authored=false
+values.branches[1].leaves[0]/long-string	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[0]","code":"max_length","message":"driver-tree: branches[1].leaves[0] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"branches[1].leaves[0]"}}} src="" authored=false
+values.branches[1].leaves[0]/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[0]","code":"max_length","message":"driver-tree: branches[1].leaves[0] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"branches[1].leaves[0]"}}} src="" authored=false
+values.branches[1].leaves[0]/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[0]/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[0]/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[0]/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[0]/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[0]/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[0]/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[0]/bogus-enum	validate=ok
+values.branches[1].leaves[1]/delete	validate=ok
+values.branches[1].leaves[1]/null	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[1]","code":"required","message":"driver-tree: branches[1].leaves[1] is required","fix":{"kind":"provide_value","params":{"path":"branches[1].leaves[1]"}}} src="" authored=false
+values.branches[1].leaves[1]/empty-string	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[1]","code":"required","message":"driver-tree: branches[1].leaves[1] is required","fix":{"kind":"provide_value","params":{"path":"branches[1].leaves[1]"}}} src="" authored=false
+values.branches[1].leaves[1]/blank-string	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[1]","code":"required","message":"driver-tree: branches[1].leaves[1] is required","fix":{"kind":"provide_value","params":{"path":"branches[1].leaves[1]"}}} src="" authored=false
+values.branches[1].leaves[1]/long-string	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[1]","code":"max_length","message":"driver-tree: branches[1].leaves[1] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"branches[1].leaves[1]"}}} src="" authored=false
+values.branches[1].leaves[1]/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[1].leaves[1]","code":"max_length","message":"driver-tree: branches[1].leaves[1] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"branches[1].leaves[1]"}}} src="" authored=false
+values.branches[1].leaves[1]/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[1]/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[1]/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[1]/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[1]/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[1]/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[1]/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.leaves of type string
+values.branches[1].leaves[1]/bogus-enum	validate=ok
+values.branches[1].unit/delete	validate=ok
+values.branches[1].unit/null	validate=ok
+values.branches[1].unit/empty-string	validate=ok
+values.branches[1].unit/blank-string	validate=ok
+values.branches[1].unit/long-string	validate=VE {"pattern":"driver-tree","path":"branches[1].unit","code":"max_length","message":"driver-tree: branches[1].unit exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"branches[1].unit"}}} src="" authored=false
+values.branches[1].unit/huge-string	validate=VE {"pattern":"driver-tree","path":"branches[1].unit","code":"max_length","message":"driver-tree: branches[1].unit exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"branches[1].unit"}}} src="" authored=false
+values.branches[1].unit/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[1].unit/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[1].unit/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[1].unit/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[1].unit/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[1].unit/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[1].unit/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeBranch.branches.unit of type string
+values.branches[1].unit/bogus-enum	validate=ok
+values.root/delete	validate=VE {"pattern":"driver-tree","path":"root.label","code":"required","message":"driver-tree: root.label is required","fix":{"kind":"provide_value","params":{"path":"root.label"}}} src="" authored=false
+values.root/null	validate=VE {"pattern":"driver-tree","path":"root.label","code":"required","message":"driver-tree: root.label is required","fix":{"kind":"provide_value","params":{"path":"root.label"}}} src="" authored=false
+values.root/empty-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/blank-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/long-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/huge-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root/empty-object	validate=VE {"pattern":"driver-tree","path":"root.label","code":"required","message":"driver-tree: root.label is required","fix":{"kind":"provide_value","params":{"path":"root.label"}}} src="" authored=false
+values.root/bogus-enum	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.root of type patterns.DriverTreeNode
+values.root.label/delete	validate=VE {"pattern":"driver-tree","path":"root.label","code":"required","message":"driver-tree: root.label is required","fix":{"kind":"provide_value","params":{"path":"root.label"}}} src="" authored=false
+values.root.label/null	validate=VE {"pattern":"driver-tree","path":"root.label","code":"required","message":"driver-tree: root.label is required","fix":{"kind":"provide_value","params":{"path":"root.label"}}} src="" authored=false
+values.root.label/empty-string	validate=VE {"pattern":"driver-tree","path":"root.label","code":"required","message":"driver-tree: root.label is required","fix":{"kind":"provide_value","params":{"path":"root.label"}}} src="" authored=false
+values.root.label/blank-string	validate=VE {"pattern":"driver-tree","path":"root.label","code":"required","message":"driver-tree: root.label is required","fix":{"kind":"provide_value","params":{"path":"root.label"}}} src="" authored=false
+values.root.label/long-string	validate=VE {"pattern":"driver-tree","path":"root.label","code":"max_length","message":"driver-tree: root.label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"root.label"}}} src="" authored=false
+values.root.label/huge-string	validate=VE {"pattern":"driver-tree","path":"root.label","code":"max_length","message":"driver-tree: root.label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"root.label"}}} src="" authored=false
+values.root.label/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeNode.root.label of type string
+values.root.label/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeNode.root.label of type string
+values.root.label/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeNode.root.label of type string
+values.root.label/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeNode.root.label of type string
+values.root.label/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeNode.root.label of type string
+values.root.label/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeNode.root.label of type string
+values.root.label/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeNode.root.label of type string
+values.root.label/bogus-enum	validate=ok
+values.root.unit/delete	validate=ok expand=grid d684af4026e235cd warnings=[]
+values.root.unit/null	validate=ok
+values.root.unit/empty-string	validate=ok
+values.root.unit/blank-string	validate=ok
+values.root.unit/long-string	validate=VE {"pattern":"driver-tree","path":"root.unit","code":"max_length","message":"driver-tree: root.unit exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"root.unit"}}} src="" authored=false
+values.root.unit/huge-string	validate=VE {"pattern":"driver-tree","path":"root.unit","code":"max_length","message":"driver-tree: root.unit exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"root.unit"}}} src="" authored=false
+values.root.unit/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeNode.root.unit of type string
+values.root.unit/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeNode.root.unit of type string
+values.root.unit/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeNode.root.unit of type string
+values.root.unit/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeNode.root.unit of type string
+values.root.unit/bool	decode: json: cannot unmarshal bool into Go struct field DriverTreeNode.root.unit of type string
+values.root.unit/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeNode.root.unit of type string
+values.root.unit/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeNode.root.unit of type string
+values.root.unit/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"driver-tree","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"driver-tree: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"driver-tree","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"driver-tree: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid a7dbc8416a0d8b91 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 53e247c22586eb79 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 53e247c22586eb79 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid a7dbc8416a0d8b91 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid a7dbc8416a0d8b91 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid a7dbc8416a0d8b91 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"driver-tree","path":"overrides.style","code":"invalid_enum","message":"driver-tree: overrides.style must be one of nodes, slabs; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"driver-tree","path":"overrides.style","code":"invalid_enum","message":"driver-tree: overrides.style must be one of nodes, slabs; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field DriverTreeOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.style of type string
+overrides.style/enum-nodes	validate=ok expand=grid a7dbc8416a0d8b91 warnings=[]
+overrides.style/enum-slabs	validate=ok expand=grid 46c3ad6eecfc7d00 warnings=[]

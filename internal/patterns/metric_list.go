@@ -209,9 +209,9 @@ func (m *metricList) Schema() *Schema {
 }
 
 func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*MetricListValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("metric-list: values must be *MetricListValues, got %T", values)
+	vals, err := valuesAs[MetricListValues]("metric-list", values)
+	if err != nil {
+		return err
 	}
 	const name = "metric-list"
 	var errs []error
@@ -220,37 +220,18 @@ func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) 
 		errs = append(errs, validateMetricListOverrides(overrides)...)
 	}
 
-	if len(vals.Items) < metricListMinItems {
-		errs = append(errs, errMinItems(name, "items", metricListMinItems, len(vals.Items), "(hint: use stat-hero for one number or kpi-2up for two)"))
-	}
-	if len(vals.Items) > metricListMaxItems {
-		errs = append(errs, errMaxItems(name, "items", metricListMaxItems, len(vals.Items), "(hint: keep the strongest 7 or split across two slides)"))
-	}
+	checkItemRange(&errs, name, "items", len(vals.Items), metricListMinItems, metricListMaxItems, "(hint: use stat-hero for one number or kpi-2up for two)", "(hint: keep the strongest 7 or split across two slides)")
 	for i, it := range vals.Items {
-		for _, f := range []struct {
-			field, text string
-			max         int
-			required    bool
-		}{
+		checkTextFields(&errs, name, "items", i, []textField{
 			{"value", it.Value, metricListValueMax, true},
 			{"label", it.Label, metricListLabelMax, true},
 			{"detail", it.Detail, metricListDetailMax, false},
-		} {
-			path := fmt.Sprintf("items[%d].%s", i, f.field)
-			switch {
-			case f.required && strings.TrimSpace(f.text) == "":
-				errs = append(errs, errRequired(name, path))
-			case runeLen(f.text) > f.max:
-				errs = append(errs, errMaxLength(name, path, f.max, runeLen(f.text)))
-			}
-		}
+		})
 	}
 	errs = append(errs, singleHighlightErrors(name, "item", "items", len(vals.Items),
 		func(i int) bool { return vals.Items[i].Highlight },
 		func(i int) string { return fmt.Sprintf("items[%d].highlight", i) })...)
-	if runeLen(vals.Callout) > metricListCalloutMax {
-		errs = append(errs, errMaxLength(name, "callout", metricListCalloutMax, runeLen(vals.Callout)))
-	}
+	checkText(&errs, name, "callout", vals.Callout, metricListCalloutMax, textOptional)
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Items), "(index = item)"); coErr != nil {
 		errs = append(errs, coErr)
 	}
@@ -271,15 +252,9 @@ func validateMetricListOverrides(overrides any) []error {
 	if err := validateTakeawayEmphasis(name, ovr.TakeawayEmphasis); err != nil {
 		errs = append(errs, err)
 	}
-	if ovr.ValueWidthPct != 0 && (ovr.ValueWidthPct < metricListMinValuePct || ovr.ValueWidthPct > metricListMaxValuePct) {
-		errs = append(errs, errOutOfRange(name, "overrides.value_width_pct", int(metricListMinValuePct), int(metricListMaxValuePct), int(ovr.ValueWidthPct)))
-	}
-	if ovr.ValueSize != 0 && (ovr.ValueSize < 16 || ovr.ValueSize > 72) {
-		errs = append(errs, errOutOfRange(name, "overrides.value_size", 16, 72, int(ovr.ValueSize)))
-	}
-	if ovr.LabelSize != 0 && (ovr.LabelSize < 12 || ovr.LabelSize > 32) {
-		errs = append(errs, errOutOfRange(name, "overrides.label_size", 12, 32, int(ovr.LabelSize)))
-	}
+	checkNonZeroRange(&errs, name, "overrides.value_width_pct", ovr.ValueWidthPct, metricListMinValuePct, metricListMaxValuePct)
+	checkNonZeroRange(&errs, name, "overrides.value_size", ovr.ValueSize, 16, 72)
+	checkNonZeroRange(&errs, name, "overrides.label_size", ovr.LabelSize, 12, 32)
 	return errs
 }
 
@@ -532,17 +507,9 @@ func inkOnFill(ctx ExpandContext, preferred string, tone fillTone, minRatio floa
 }
 
 func (m *metricList) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*MetricListValues)
-	if !ok || vals == nil {
-		return nil, fmt.Errorf("metric-list: values must be *MetricListValues, got %T", values)
-	}
-	ovr := &MetricListOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*MetricListOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("metric-list: overrides must be *MetricListOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTypedNonNil[MetricListValues, MetricListOverrides]("metric-list", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -629,10 +596,7 @@ func (m *metricList) PostExpandWarnings(ctx ExpandContext, values, overrides any
 	if !ok || v == nil || len(v.Items) == 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*MetricListOverrides)
-	if ovr == nil {
-		ovr = &MetricListOverrides{}
-	}
+	ovr := overridesOrZero[MetricListOverrides](overrides)
 	lay := layoutMetricList(ctx, v, ovr)
 	var out []string
 	for _, i := range lay.unfitValues {

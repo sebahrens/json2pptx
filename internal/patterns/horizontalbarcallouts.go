@@ -108,8 +108,8 @@ func hbcReadableLabelBudget(bars int) int {
 }
 
 func (h *horizontalBarCallouts) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*HorizontalBarCalloutsValues)
-	if !ok || v == nil {
+	v := asPtr[HorizontalBarCalloutsValues](values)
+	if v == nil {
 		return nil
 	}
 	budget := hbcReadableCalloutBudget(len(v.Bars))
@@ -241,9 +241,9 @@ func (h *horizontalBarCallouts) Schema() *Schema {
 }
 
 func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*HorizontalBarCalloutsValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got %T", values)
+	vals, err := valuesAs[HorizontalBarCalloutsValues]("horizontal-bar-with-callouts", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "horizontal-bar-with-callouts"
@@ -257,20 +257,11 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 		}
 	}
 
-	if len(vals.Bars) < hbcMinBars {
-		errs = append(errs, errMinItems(name, "bars", hbcMinBars, len(vals.Bars), "(hint: use kpi-Nup for fewer than 3 ranked items)"))
-	}
-	if len(vals.Bars) > hbcMaxBars {
-		errs = append(errs, errMaxItems(name, "bars", hbcMaxBars, len(vals.Bars), "(hint: split into two slides or switch to a chart)"))
-	}
+	checkItemRange(&errs, name, "bars", len(vals.Bars), hbcMinBars, hbcMaxBars, "(hint: use kpi-Nup for fewer than 3 ranked items)", "(hint: split into two slides or switch to a chart)")
 
 	for i, bar := range vals.Bars {
 		labelPath := fmt.Sprintf("bars[%d].label", i)
-		if strings.TrimSpace(bar.Label) == "" {
-			errs = append(errs, errRequired(name, labelPath))
-		} else if runeLen(bar.Label) > hbcLabelMax {
-			errs = append(errs, errMaxLength(name, labelPath, hbcLabelMax, runeLen(bar.Label)))
-		}
+		checkText(&errs, name, labelPath, bar.Label, hbcLabelMax, textRequiredTrimmed)
 		if bar.Value < 0 {
 			errs = append(errs, &ValidationError{
 				Pattern: name,
@@ -280,9 +271,7 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 				Fix:     ProvideValueFix(fmt.Sprintf("bars[%d].value", i)),
 			})
 		}
-		if runeLen(bar.Callout) > hbcCalloutMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("bars[%d].callout", i), hbcCalloutMax, runeLen(bar.Callout)))
-		}
+		checkText(&errs, name, fmt.Sprintf("bars[%d].callout", i), bar.Callout, hbcCalloutMax, textOptional)
 	}
 
 	if vals.MaxValue < 0 {
@@ -295,9 +284,7 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 		})
 	}
 
-	if runeLen(vals.Unit) > hbcUnitMax {
-		errs = append(errs, errMaxLength(name, "unit", hbcUnitMax, runeLen(vals.Unit)))
-	}
+	checkText(&errs, name, "unit", vals.Unit, hbcUnitMax, textOptional)
 
 	if _, err := resolveBarHighlight(vals.Highlight, hbcBarLabels(vals.Bars)); err != nil {
 		errs = append(errs, &ValidationError{
@@ -317,17 +304,9 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 }
 
 func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*HorizontalBarCalloutsValues)
-	if !ok {
-		return nil, fmt.Errorf("horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got %T", values)
-	}
-	ovr := &HorizontalBarCalloutsOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*HorizontalBarCalloutsOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("horizontal-bar-with-callouts: overrides must be *HorizontalBarCalloutsOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[HorizontalBarCalloutsValues, HorizontalBarCalloutsOverrides]("horizontal-bar-with-callouts", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

@@ -269,17 +269,10 @@ func (p *cycleIntake) Schema() *Schema {
 	}).WithDescription("1-3 linear intake steps feeding a recurring loop of 3-8 phases")
 }
 
-func cycleIntakeOverrides(overrides any) *CycleIntakeOverrides {
-	if o, ok := overrides.(*CycleIntakeOverrides); ok && o != nil {
-		return o
-	}
-	return &CycleIntakeOverrides{}
-}
-
 func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*CycleIntakeValues)
-	if !ok || v == nil {
-		return fmt.Errorf("cycle-intake: values must be *CycleIntakeValues, got %T", values)
+	v, err := valuesAs[CycleIntakeValues]("cycle-intake", values)
+	if err != nil {
+		return err
 	}
 	const name = cycleIntakeName
 	var errs []error
@@ -298,20 +291,12 @@ func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any)
 		}
 	}
 
-	if n := len(v.Intake); n < cycleIntakeMinSteps {
-		errs = append(errs, errMinItems(name, "intake", cycleIntakeMinSteps, n, "(hint: a loop that nothing feeds is cycle-ring or cycle-nodes)"))
-	} else if n > cycleIntakeMaxSteps {
-		errs = append(errs, errMaxItems(name, "intake", cycleIntakeMaxSteps, n, "(hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)"))
-	}
+	checkItemRange(&errs, name, "intake", len(v.Intake), cycleIntakeMinSteps, cycleIntakeMaxSteps, "(hint: a loop that nothing feeds is cycle-ring or cycle-nodes)", "(hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)")
 	for i, s := range v.Intake {
 		errs = append(errs, cycleIntakeTextErrors(fmt.Sprintf("intake[%d]", i), s.Label, s.Description, cycleIntakeStepLabelMax, cycleIntakeStepDescMax)...)
 	}
 
-	if n := len(v.Loop); n < ringMinItems {
-		errs = append(errs, errMinItems(name, "loop", ringMinItems, n, "(hint: a loop needs at least 3 phases; steps that run once are process-flow)"))
-	} else if n > ringMaxItems {
-		errs = append(errs, errMaxItems(name, "loop", ringMaxItems, n, "(hint: merge related phases, or use cycle-figure-eight for two coupled loops)"))
-	}
+	checkItemRange(&errs, name, "loop", len(v.Loop), ringMinItems, ringMaxItems, "(hint: a loop needs at least 3 phases; steps that run once are process-flow)", "(hint: merge related phases, or use cycle-figure-eight for two coupled loops)")
 	for i, ph := range v.Loop {
 		errs = append(errs, cycleIntakeTextErrors(fmt.Sprintf("loop[%d]", i), ph.Label, ph.Description, cycleIntakeLabelMax, cycleIntakeDescMax)...)
 	}
@@ -319,12 +304,7 @@ func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any)
 		func(i int) bool { return v.Loop[i].Highlight },
 		func(i int) string { return fmt.Sprintf("loop[%d].highlight", i) })...)
 	if c := v.Center; c != nil {
-		switch l := runeLen(c.Label); {
-		case strings.TrimSpace(c.Label) == "":
-			errs = append(errs, errRequired(name, "center.label"))
-		case l > cycleIntakeCenterMax:
-			errs = append(errs, errMaxLength(name, "center.label", cycleIntakeCenterMax, l))
-		}
+		checkText(&errs, name, "center.label", c.Label, cycleIntakeCenterMax, textRequiredTrimmed)
 	}
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,
@@ -336,15 +316,8 @@ func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any)
 // cycleIntakeTextErrors checks one item's required label and its lengths.
 func cycleIntakeTextErrors(path, label, description string, labelMax, descMax int) []error {
 	var errs []error
-	switch l := runeLen(label); {
-	case strings.TrimSpace(label) == "":
-		errs = append(errs, errRequired(cycleIntakeName, path+".label"))
-	case l > labelMax:
-		errs = append(errs, errMaxLength(cycleIntakeName, path+".label", labelMax, l))
-	}
-	if l := runeLen(description); l > descMax {
-		errs = append(errs, errMaxLength(cycleIntakeName, path+".description", descMax, l))
-	}
+	checkText(&errs, cycleIntakeName, path+".label", label, labelMax, textRequiredTrimmed)
+	checkText(&errs, cycleIntakeName, path+".description", description, descMax, textOptional)
 	return errs
 }
 
@@ -751,7 +724,7 @@ func (p *cycleIntake) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	if !ok || v == nil || !cycleIntakeCountsOK(v) {
 		return nil
 	}
-	lay, err := cycleIntakeMeasure(ctx, v, cycleIntakeOverrides(overrides))
+	lay, err := cycleIntakeMeasure(ctx, v, overridesOrZero[CycleIntakeOverrides](overrides))
 	if err != nil {
 		return nil
 	}
@@ -826,20 +799,18 @@ func cycleIntakeCountsOK(v *CycleIntakeValues) bool {
 // ---------------------------------------------------------------------------
 
 func (p *cycleIntake) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*CycleIntakeValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("cycle-intake: values must be *CycleIntakeValues, got %T", values)
+	v, err := valuesAs[CycleIntakeValues]("cycle-intake", values)
+	if err != nil {
+		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*CycleIntakeOverrides); !ok {
-			return nil, fmt.Errorf("cycle-intake: overrides must be *CycleIntakeOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[CycleIntakeOverrides]("cycle-intake", overrides); err != nil {
+		return nil, err
 	}
 	if !cycleIntakeCountsOK(v) {
 		return nil, fmt.Errorf("cycle-intake: %d intake steps and %d loop phases; the pattern holds %d-%d and %d-%d",
 			len(v.Intake), len(v.Loop), cycleIntakeMinSteps, cycleIntakeMaxSteps, ringMinItems, ringMaxItems)
 	}
-	ovr := cycleIntakeOverrides(overrides)
+	ovr := overridesOrZero[CycleIntakeOverrides](overrides)
 	lay, err := cycleIntakeMeasure(ctx, v, ovr)
 	if err != nil {
 		return nil, err

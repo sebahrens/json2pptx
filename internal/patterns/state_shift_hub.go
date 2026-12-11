@@ -191,56 +191,29 @@ func (s *stateShiftHub) Schema() *Schema {
 }
 
 func (s *stateShiftHub) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*StateShiftHubValues)
-	if !ok || v == nil {
-		return fmt.Errorf("state-shift-hub: values must be *StateShiftHubValues, got %T", values)
+	v, err := valuesAs[StateShiftHubValues]("state-shift-hub", values)
+	if err != nil {
+		return err
 	}
 	const name = "state-shift-hub"
 	var errs []error
 
-	if overrides != nil {
-		if _, ok := overrides.(*StateShiftHubOverrides); !ok {
-			errs = append(errs, fmt.Errorf("state-shift-hub: overrides must be *StateShiftHubOverrides, got %T", overrides))
-		}
-	}
+	checkOverridesType[StateShiftHubOverrides](&errs, "state-shift-hub", overrides)
 
-	if strings.TrimSpace(v.HubLabel) == "" {
-		errs = append(errs, errRequired(name, "hub_label"))
-	} else if runeLen(v.HubLabel) > sshHubMax {
-		errs = append(errs, errMaxLength(name, "hub_label", sshHubMax, runeLen(v.HubLabel)))
-	}
+	checkText(&errs, name, "hub_label", v.HubLabel, sshHubMax, textRequiredTrimmed)
 	for _, f := range []struct{ path, val string }{{"left_header", v.LeftHeader}, {"right_header", v.RightHeader}} {
-		if runeLen(f.val) > sshHeaderMax {
-			errs = append(errs, errMaxLength(name, f.path, sshHeaderMax, runeLen(f.val)))
-		}
+		checkText(&errs, name, f.path, f.val, sshHeaderMax, textOptional)
 	}
 
-	if len(v.Pairs) < sshMinPairs {
-		errs = append(errs, errMinItems(name, "pairs", sshMinPairs, len(v.Pairs), "(hint: use before-after for a single today/future contrast)"))
-	}
-	if len(v.Pairs) > sshMaxPairs {
-		errs = append(errs, errMaxItems(name, "pairs", sshMaxPairs, len(v.Pairs), "(hint: merge related stages or split the shift across two slides)"))
-	}
+	checkItemRange(&errs, name, "pairs", len(v.Pairs), sshMinPairs, sshMaxPairs, "(hint: use before-after for a single today/future contrast)", "(hint: merge related stages or split the shift across two slides)")
 	for i, p := range v.Pairs {
-		for _, f := range []struct {
-			field, val string
-			max        int
-			required   bool
-		}{
+		checkTextFields(&errs, name, "pairs", i, []textField{
 			{"before", p.Before, sshBodyMax, true},
 			{"after", p.After, sshBodyMax, true},
 			{"title", p.Title, sshTitleMax, false},
 			{"before_title", p.BeforeTitle, sshTitleMax, false},
 			{"after_title", p.AfterTitle, sshTitleMax, false},
-		} {
-			path := fmt.Sprintf("pairs[%d].%s", i, f.field)
-			switch {
-			case f.required && strings.TrimSpace(f.val) == "":
-				errs = append(errs, errRequired(name, path))
-			case runeLen(f.val) > f.max:
-				errs = append(errs, errMaxLength(name, path, f.max, runeLen(f.val)))
-			}
-		}
+		})
 	}
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,
@@ -278,13 +251,6 @@ type sshLayout struct {
 	hubTextW   float64 // usable label width inside the hub circle
 	hubTextH   float64
 	nodeR      float64
-}
-
-func sshOverrides(overrides any) *StateShiftHubOverrides {
-	if o, ok := overrides.(*StateShiftHubOverrides); ok && o != nil {
-		return o
-	}
-	return &StateShiftHubOverrides{}
 }
 
 func (v *StateShiftHubValues) hasHeaders() bool {
@@ -535,7 +501,7 @@ func (s *stateShiftHub) PostExpandWarnings(ctx ExpandContext, values, overrides 
 	if !ok || v == nil || len(v.Pairs) == 0 {
 		return nil
 	}
-	lay := sshMeasure(ctx, v, sshOverrides(overrides))
+	lay := sshMeasure(ctx, v, overridesOrZero[StateShiftHubOverrides](overrides))
 	var warnings []string
 	for i, p := range v.Pairs {
 		bt, at := sshTitles(p)
@@ -584,19 +550,17 @@ type sshPlacement struct {
 }
 
 func (s *stateShiftHub) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*StateShiftHubValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("state-shift-hub: values must be *StateShiftHubValues, got %T", values)
+	v, err := valuesAs[StateShiftHubValues]("state-shift-hub", values)
+	if err != nil {
+		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*StateShiftHubOverrides); !ok {
-			return nil, fmt.Errorf("state-shift-hub: overrides must be *StateShiftHubOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[StateShiftHubOverrides]("state-shift-hub", overrides); err != nil {
+		return nil, err
 	}
 	if len(v.Pairs) == 0 {
 		return nil, fmt.Errorf("state-shift-hub: at least one pair is required")
 	}
-	ovr := sshOverrides(overrides)
+	ovr := overridesOrZero[StateShiftHubOverrides](overrides)
 	lay := sshMeasure(ctx, v, ovr)
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

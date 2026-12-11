@@ -146,8 +146,8 @@ func (b *beforeAfter) NewCellOverride() any { return &BeforeAfterCellOverride{} 
 // PostExpandWarnings measures the headers and bullets against the template's
 // content area when it is known (go-slide-creator-n1muf).
 func (b *beforeAfter) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*BeforeAfterValues)
-	if !ok || v == nil {
+	v := asPtr[BeforeAfterValues](values)
+	if v == nil {
 		return nil
 	}
 	return beforeAfterAreaWarning(ctx, v, overrides, beforeAfterFullVariant)
@@ -192,9 +192,9 @@ func beforeAfterSchema(v beforeAfterVariant) *Schema {
 
 // beforeAfterValidate checks either variant's values against its limits.
 func beforeAfterValidate(v beforeAfterVariant, values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*BeforeAfterValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("%s: values must be *BeforeAfterValues, got %T", v.name, values)
+	vals, err := valuesAs[BeforeAfterValues](v.name, values)
+	if err != nil {
+		return err
 	}
 
 	name := v.name
@@ -207,24 +207,12 @@ func beforeAfterValidate(v beforeAfterVariant, values, overrides any, cellOverri
 		col BeforeAfterColumn
 	}{{"before", vals.Before}, {"after", vals.After}} {
 		headerPath, itemsPath := side.key+".header", side.key+".items"
-		if side.col.Header == "" {
-			errs = append(errs, errRequired(name, headerPath))
-		} else if runeLen(side.col.Header) > v.headerMax {
-			errs = append(errs, errMaxLength(name, headerPath, v.headerMax, runeLen(side.col.Header)))
-		}
-		if len(side.col.Items) == 0 {
-			errs = append(errs, errMinItems(name, itemsPath, 1, 0, ""))
-		}
-		if len(side.col.Items) > v.itemsMax {
-			errs = append(errs, errMaxItems(name, itemsPath, v.itemsMax, len(side.col.Items), ""))
-		}
+		checkText(&errs, name, headerPath, side.col.Header, v.headerMax, textRequired)
+		checkMinItems(&errs, name, itemsPath, 1, len(side.col.Items), "")
+		checkMaxItems(&errs, name, itemsPath, v.itemsMax, len(side.col.Items), "")
 		for i, item := range side.col.Items {
 			path := fmt.Sprintf("%s[%d]", itemsPath, i)
-			if item == "" {
-				errs = append(errs, errRequired(name, path))
-			} else if runeLen(item) > v.itemMax {
-				errs = append(errs, errMaxLength(name, path, v.itemMax, runeLen(item)))
-			}
+			checkText(&errs, name, path, item, v.itemMax, textRequired)
 		}
 	}
 
@@ -238,17 +226,9 @@ func beforeAfterValidate(v beforeAfterVariant, values, overrides any, cellOverri
 }
 
 func (b *beforeAfter) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*BeforeAfterValues)
-	if !ok {
-		return nil, fmt.Errorf("before-after: values must be *BeforeAfterValues, got %T", values)
-	}
-	ovr := &BeforeAfterOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*BeforeAfterOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("before-after: overrides must be *BeforeAfterOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[BeforeAfterValues, BeforeAfterOverrides]("before-after", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	plan := beforeAfterLayout(ctx, vals, ovr, cellOverrides, beforeAfterFullVariant)
@@ -501,10 +481,7 @@ func beforeAfterAreaWarning(ctx ExpandContext, vals *BeforeAfterValues, override
 	if ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*BeforeAfterOverrides)
-	if ovr == nil {
-		ovr = &BeforeAfterOverrides{}
-	}
+	ovr := overridesOrZero[BeforeAfterOverrides](overrides)
 	plan := beforeAfterLayout(ctx, vals, ovr, nil, v)
 	if plan.fits || !beforeAfterShrinks(ctx, plan) {
 		return nil

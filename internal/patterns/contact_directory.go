@@ -165,8 +165,8 @@ func (c *contactDirectory) NewCellOverride() any { return nil }
 // ImageAssets exposes every headshot so hosts resolve its path / url like a
 // shape_grid image cell.
 func (c *contactDirectory) ImageAssets(values any) []ImageAssetRef {
-	v, ok := values.(*ContactDirectoryValues)
-	if !ok || v == nil {
+	v := asPtr[ContactDirectoryValues](values)
+	if v == nil {
 		return nil
 	}
 	var refs []ImageAssetRef
@@ -211,9 +211,9 @@ func (c *contactDirectory) Schema() *Schema {
 }
 
 func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*ContactDirectoryValues)
-	if !ok || v == nil {
-		return fmt.Errorf("contact-directory: values must be *ContactDirectoryValues, got %T", values)
+	v, err := valuesAs[ContactDirectoryValues]("contact-directory", values)
+	if err != nil {
+		return err
 	}
 	const name = "contact-directory"
 	var errs []error
@@ -222,45 +222,26 @@ func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int
 		ovr, ok := overrides.(*ContactDirectoryOverrides)
 		if !ok {
 			errs = append(errs, fmt.Errorf("contact-directory: overrides must be *ContactDirectoryOverrides, got %T", overrides))
-		} else if ovr.Columns != 0 && (ovr.Columns < cdMinColumns || ovr.Columns > cdMaxColumns) {
-			errs = append(errs, errOutOfRange(name, "overrides.columns", cdMinColumns, cdMaxColumns, ovr.Columns))
+		} else {
+			checkNonZeroRange(&errs, name, "overrides.columns", ovr.Columns, cdMinColumns, cdMaxColumns)
 		}
 	}
 
-	if len(v.Groups) < cdMinGroups {
-		errs = append(errs, errMinItems(name, "groups", cdMinGroups, len(v.Groups), "(hint: put an ungrouped list in one group)"))
-	}
-	if len(v.Groups) > cdMaxGroups {
-		errs = append(errs, errMaxItems(name, "groups", cdMaxGroups, len(v.Groups), "(hint: merge groups or split the directory across slides)"))
-	}
+	checkItemRange(&errs, name, "groups", len(v.Groups), cdMinGroups, cdMaxGroups, "(hint: put an ungrouped list in one group)", "(hint: merge groups or split the directory across slides)")
 	total := 0
 	for g, grp := range v.Groups {
 		gp := fmt.Sprintf("groups[%d]", g)
-		if strings.TrimSpace(grp.Name) == "" {
-			errs = append(errs, errRequired(name, gp+".name"))
-		} else if runeLen(grp.Name) > cdGroupNameMax {
-			errs = append(errs, errMaxLength(name, gp+".name", cdGroupNameMax, runeLen(grp.Name)))
-		}
-		if len(grp.People) == 0 {
-			errs = append(errs, errMinItems(name, gp+".people", 1, 0, "(hint: drop an empty group)"))
-		}
+		checkText(&errs, name, gp+".name", grp.Name, cdGroupNameMax, textRequiredTrimmed)
+		checkMinItems(&errs, name, gp+".people", 1, len(grp.People), "(hint: drop an empty group)")
 		total += len(grp.People)
 		for p, person := range grp.People {
 			pp := fmt.Sprintf("%s.people[%d]", gp, p)
-			if strings.TrimSpace(person.Name) == "" {
-				errs = append(errs, errRequired(name, pp+".name"))
-			} else if runeLen(person.Name) > cdNameMax {
-				errs = append(errs, errMaxLength(name, pp+".name", cdNameMax, runeLen(person.Name)))
-			}
-			if runeLen(person.Title) > cdTitleMax {
-				errs = append(errs, errMaxLength(name, pp+".title", cdTitleMax, runeLen(person.Title)))
-			}
+			checkText(&errs, name, pp+".name", person.Name, cdNameMax, textRequiredTrimmed)
+			checkText(&errs, name, pp+".title", person.Title, cdTitleMax, textOptional)
 			errs = append(errs, validatePatternPhoto(name, pp+".photo", person.Photo, cdPhotoAltMax)...)
 		}
 	}
-	if total > cdMaxPeople {
-		errs = append(errs, errMaxItems(name, "groups[].people", cdMaxPeople, total, "(hint: split the directory across two slides — each holds up to 24 people)"))
-	}
+	checkMaxItems(&errs, name, "groups[].people", cdMaxPeople, total, "(hint: split the directory across two slides — each holds up to 24 people)")
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,
 			"contact-directory: cell_overrides are not supported (use overrides)", RemoveFieldFix("cell_overrides")))
@@ -637,7 +618,7 @@ func (c *contactDirectory) PostExpandWarnings(ctx ExpandContext, values, overrid
 	if !ok || v == nil || len(v.Groups) == 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*ContactDirectoryOverrides)
+	ovr := asPtr[ContactDirectoryOverrides](overrides)
 	lay := cdMeasure(ctx, v, ovr)
 	var warnings []string
 	w := lay.textW - cdTextInsetLPt - cdTextInsetRPt + 2*sizingInsetLRPt
@@ -664,15 +645,9 @@ func (c *contactDirectory) PostExpandWarnings(ctx ExpandContext, values, overrid
 }
 
 func (c *contactDirectory) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*ContactDirectoryValues)
-	if !ok {
-		return nil, fmt.Errorf("contact-directory: values must be *ContactDirectoryValues, got %T", values)
-	}
-	ovr := &ContactDirectoryOverrides{}
-	if overrides != nil {
-		if ovr, ok = overrides.(*ContactDirectoryOverrides); !ok {
-			return nil, fmt.Errorf("contact-directory: overrides must be *ContactDirectoryOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[ContactDirectoryValues, ContactDirectoryOverrides]("contact-directory", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	lay := cdMeasure(ctx, v, ovr)

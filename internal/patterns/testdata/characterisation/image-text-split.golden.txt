@@ -1,0 +1,324 @@
+exemplar	validate=ok expand=grid 454b37a964241007
+exemplar+empty-overrides	validate=ok expand=grid 454b37a964241007
+zero-values	validate=VE {"pattern":"image-text-split","path":"body","code":"required","message":"image-text-split: provide body text or at least one bullet (hint: an image with no narrative is a plain image slide)","fix":{"kind":"provide_value","params":{"path":"body"}}} src="" authored=false
+values-nil/validate	ERR image-text-split: values must be *ImageTextSplitValues, got <nil>
+values-nil/expand	expand-err ERR image-text-split: values must be *ImageTextSplitValues, got <nil>
+values-string/validate	ERR image-text-split: values must be *ImageTextSplitValues, got string
+values-string/expand	expand-err ERR image-text-split: values must be *ImageTextSplitValues, got string
+values-struct/validate	ERR image-text-split: values must be *ImageTextSplitValues, got *patterns.odd
+values-struct/expand	expand-err ERR image-text-split: values must be *ImageTextSplitValues, got *patterns.odd
+values-typed-nil/validate	ERR image-text-split: values must be *ImageTextSplitValues, got *patterns.ImageTextSplitValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR image-text-split: values must be *ImageTextSplitValues, got map[string]interface {}
+values-map/expand	expand-err ERR image-text-split: values must be *ImageTextSplitValues, got map[string]interface {}
+overrides-string/validate	ERR image-text-split: overrides must be *ImageTextSplitOverrides, got string
+overrides-string/expand	expand-err ERR image-text-split: overrides must be *ImageTextSplitOverrides, got string
+overrides-struct/validate	ERR image-text-split: overrides must be *ImageTextSplitOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR image-text-split: overrides must be *ImageTextSplitOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ERR image-text-split: overrides must be *ImageTextSplitOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR image-text-split: overrides must be *ImageTextSplitOverrides, got map[string]interface {}
+cell-overrides-string/validate	VE {"pattern":"image-text-split","path":"cell_overrides","code":"unknown_key","message":"image-text-split: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-string/expand	grid 454b37a964241007
+cell-overrides-struct/validate	VE {"pattern":"image-text-split","path":"cell_overrides","code":"unknown_key","message":"image-text-split: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-struct/expand	grid 454b37a964241007
+cell-overrides-far-index/validate	VE {"pattern":"image-text-split","path":"cell_overrides","code":"unknown_key","message":"image-text-split: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 454b37a964241007
+cell-overrides-neg-index/validate	VE {"pattern":"image-text-split","path":"cell_overrides","code":"unknown_key","message":"image-text-split: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 454b37a964241007
+values.body/delete	validate=ok expand=grid 8732b7463447879b
+values.body/null	validate=ok
+values.body/empty-string	validate=ok
+values.body/blank-string	validate=ok
+values.body/long-string	validate=ok expand=grid 90569599616285a8
+values.body/huge-string	validate=VE {"pattern":"image-text-split","path":"body","code":"max_length","message":"image-text-split: body exceeds maxLength 300 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":300,"path":"body"}}} src="" authored=false
+values.body/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.body of type string
+values.body/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.body of type string
+values.body/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.body of type string
+values.body/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.body of type string
+values.body/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.body of type string
+values.body/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitValues.body of type string
+values.body/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitValues.body of type string
+values.body/bogus-enum	validate=ok
+values.bullets/delete	validate=ok expand=grid d59a76be5847487a
+values.bullets/null	validate=ok
+values.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/long-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/empty-array	validate=ok
+values.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.bullets of type []string
+values.bullets/repeat-1	validate=ok expand=grid 3991053edeb13588
+values.bullets/repeat-2	validate=ok expand=grid 533858b0919d76ad
+values.bullets/repeat-3	validate=ok expand=grid 454b37a964241007
+values.bullets/repeat-5	validate=ok expand=grid 88de2a59d6a16a40
+values.bullets/repeat-7	validate=VE {"pattern":"image-text-split","path":"bullets","code":"max_items","message":"image-text-split: bullets must contain at most 5 items, got 7 (hint: move detail to a second slide or use card-grid)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"bullets"}}} src="" authored=false
+values.bullets/repeat-9	validate=VE {"pattern":"image-text-split","path":"bullets","code":"max_items","message":"image-text-split: bullets must contain at most 5 items, got 9 (hint: move detail to a second slide or use card-grid)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"bullets"}}} src="" authored=false
+values.bullets/repeat-13	validate=VE {"pattern":"image-text-split","path":"bullets","code":"max_items","message":"image-text-split: bullets must contain at most 5 items, got 13 (hint: move detail to a second slide or use card-grid)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"bullets"}}} src="" authored=false
+values.bullets/repeat-25	validate=VE {"pattern":"image-text-split","path":"bullets","code":"max_items","message":"image-text-split: bullets must contain at most 5 items, got 25 (hint: move detail to a second slide or use card-grid)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"bullets"}}} src="" authored=false
+values.bullets[0]/delete	validate=ok expand=grid 501c28be09e6c83d
+values.bullets[0]/null	validate=VE {"pattern":"image-text-split","path":"bullets[0]","code":"required","message":"image-text-split: bullets[0] is required","fix":{"kind":"provide_value","params":{"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/empty-string	validate=VE {"pattern":"image-text-split","path":"bullets[0]","code":"required","message":"image-text-split: bullets[0] is required","fix":{"kind":"provide_value","params":{"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/blank-string	validate=VE {"pattern":"image-text-split","path":"bullets[0]","code":"required","message":"image-text-split: bullets[0] is required","fix":{"kind":"provide_value","params":{"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/long-string	validate=VE {"pattern":"image-text-split","path":"bullets[0]","code":"max_length","message":"image-text-split: bullets[0] exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/huge-string	validate=VE {"pattern":"image-text-split","path":"bullets[0]","code":"max_length","message":"image-text-split: bullets[0] exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[0]/bogus-enum	validate=ok
+values.bullets[1]/delete	validate=ok expand=grid 42084f531f0f4cf5
+values.bullets[1]/null	validate=VE {"pattern":"image-text-split","path":"bullets[1]","code":"required","message":"image-text-split: bullets[1] is required","fix":{"kind":"provide_value","params":{"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/empty-string	validate=VE {"pattern":"image-text-split","path":"bullets[1]","code":"required","message":"image-text-split: bullets[1] is required","fix":{"kind":"provide_value","params":{"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/blank-string	validate=VE {"pattern":"image-text-split","path":"bullets[1]","code":"required","message":"image-text-split: bullets[1] is required","fix":{"kind":"provide_value","params":{"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/long-string	validate=VE {"pattern":"image-text-split","path":"bullets[1]","code":"max_length","message":"image-text-split: bullets[1] exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/huge-string	validate=VE {"pattern":"image-text-split","path":"bullets[1]","code":"max_length","message":"image-text-split: bullets[1] exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitValues.bullets of type string
+values.bullets[1]/bogus-enum	validate=ok
+values.eyebrow/delete	validate=ok expand=grid 986a17cade7db1b9
+values.eyebrow/null	validate=ok
+values.eyebrow/empty-string	validate=ok
+values.eyebrow/blank-string	validate=ok
+values.eyebrow/long-string	validate=VE {"pattern":"image-text-split","path":"eyebrow","code":"max_length","message":"image-text-split: eyebrow exceeds maxLength 30 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"eyebrow"}}} src="" authored=false
+values.eyebrow/huge-string	validate=VE {"pattern":"image-text-split","path":"eyebrow","code":"max_length","message":"image-text-split: eyebrow exceeds maxLength 30 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"eyebrow"}}} src="" authored=false
+values.eyebrow/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.eyebrow of type string
+values.eyebrow/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.eyebrow of type string
+values.eyebrow/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.eyebrow of type string
+values.eyebrow/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.eyebrow of type string
+values.eyebrow/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.eyebrow of type string
+values.eyebrow/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitValues.eyebrow of type string
+values.eyebrow/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitValues.eyebrow of type string
+values.eyebrow/bogus-enum	validate=ok
+values.heading/delete	validate=ok expand=grid 7518cb5d54b76a3e
+values.heading/null	validate=ok
+values.heading/empty-string	validate=ok
+values.heading/blank-string	validate=ok
+values.heading/long-string	validate=VE {"pattern":"image-text-split","path":"heading","code":"max_length","message":"image-text-split: heading exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"heading"}}} src="" authored=false
+values.heading/huge-string	validate=VE {"pattern":"image-text-split","path":"heading","code":"max_length","message":"image-text-split: heading exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"heading"}}} src="" authored=false
+values.heading/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.heading of type string
+values.heading/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.heading of type string
+values.heading/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.heading of type string
+values.heading/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.heading of type string
+values.heading/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.heading of type string
+values.heading/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitValues.heading of type string
+values.heading/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitValues.heading of type string
+values.heading/bogus-enum	validate=ok
+values.image_label/delete	validate=ok expand=grid 9662b0a430d7991a
+values.image_label/null	validate=ok
+values.image_label/empty-string	validate=ok
+values.image_label/blank-string	validate=ok
+values.image_label/long-string	validate=VE {"pattern":"image-text-split","path":"image_label","code":"max_length","message":"image-text-split: image_label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"image_label"}}} src="" authored=false
+values.image_label/huge-string	validate=VE {"pattern":"image-text-split","path":"image_label","code":"max_length","message":"image-text-split: image_label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"image_label"}}} src="" authored=false
+values.image_label/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.image_label of type string
+values.image_label/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.image_label of type string
+values.image_label/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.image_label of type string
+values.image_label/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.image_label of type string
+values.image_label/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.image_label of type string
+values.image_label/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitValues.image_label of type string
+values.image_label/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitValues.image_label of type string
+values.image_label/bogus-enum	validate=ok
+values.metrics/delete	validate=ok expand=grid 48d9c19b42f3730b
+values.metrics/null	validate=ok
+values.metrics/empty-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/blank-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/long-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/huge-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/empty-array	validate=ok
+values.metrics/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/bogus-enum	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type []patterns.ImageTextSplitMetric
+values.metrics/repeat-1	validate=ok expand=grid d3370e242ddf6826
+values.metrics/repeat-2	validate=ok expand=grid 6bbae39a94054aff
+values.metrics/repeat-3	validate=ok expand=grid 454b37a964241007
+values.metrics/repeat-5	validate=VE {"pattern":"image-text-split","path":"metrics","code":"max_items","message":"image-text-split: metrics must contain at most 3 items, got 5 (hint: use kpi-Nup for more figures)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"metrics"}}} src="" authored=false
+values.metrics/repeat-7	validate=VE {"pattern":"image-text-split","path":"metrics","code":"max_items","message":"image-text-split: metrics must contain at most 3 items, got 7 (hint: use kpi-Nup for more figures)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"metrics"}}} src="" authored=false
+values.metrics/repeat-9	validate=VE {"pattern":"image-text-split","path":"metrics","code":"max_items","message":"image-text-split: metrics must contain at most 3 items, got 9 (hint: use kpi-Nup for more figures)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"metrics"}}} src="" authored=false
+values.metrics/repeat-13	validate=VE {"pattern":"image-text-split","path":"metrics","code":"max_items","message":"image-text-split: metrics must contain at most 3 items, got 13 (hint: use kpi-Nup for more figures)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"metrics"}}} src="" authored=false
+values.metrics/repeat-25	validate=VE {"pattern":"image-text-split","path":"metrics","code":"max_items","message":"image-text-split: metrics must contain at most 3 items, got 25 (hint: use kpi-Nup for more figures)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"metrics"}}} src="" authored=false
+values.metrics[0]/delete	validate=ok expand=grid 33c91290c2cd9e37
+values.metrics[0]/null	validate=VE {"pattern":"image-text-split","path":"metrics[0].value","code":"required","message":"image-text-split: metrics[0].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].value"}}} src="" authored=false || VE {"pattern":"image-text-split","path":"metrics[0].label","code":"required","message":"image-text-split: metrics[0].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].label"}}} src="" authored=false
+values.metrics[0]/empty-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/blank-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/long-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/huge-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0]/empty-object	validate=VE {"pattern":"image-text-split","path":"metrics[0].value","code":"required","message":"image-text-split: metrics[0].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].value"}}} src="" authored=false || VE {"pattern":"image-text-split","path":"metrics[0].label","code":"required","message":"image-text-split: metrics[0].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].label"}}} src="" authored=false
+values.metrics[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[0].label/delete	validate=VE {"pattern":"image-text-split","path":"metrics[0].label","code":"required","message":"image-text-split: metrics[0].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].label"}}} src="" authored=false
+values.metrics[0].label/null	validate=VE {"pattern":"image-text-split","path":"metrics[0].label","code":"required","message":"image-text-split: metrics[0].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].label"}}} src="" authored=false
+values.metrics[0].label/empty-string	validate=VE {"pattern":"image-text-split","path":"metrics[0].label","code":"required","message":"image-text-split: metrics[0].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].label"}}} src="" authored=false
+values.metrics[0].label/blank-string	validate=VE {"pattern":"image-text-split","path":"metrics[0].label","code":"required","message":"image-text-split: metrics[0].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].label"}}} src="" authored=false
+values.metrics[0].label/long-string	validate=VE {"pattern":"image-text-split","path":"metrics[0].label","code":"max_length","message":"image-text-split: metrics[0].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"metrics[0].label"}}} src="" authored=false
+values.metrics[0].label/huge-string	validate=VE {"pattern":"image-text-split","path":"metrics[0].label","code":"max_length","message":"image-text-split: metrics[0].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"metrics[0].label"}}} src="" authored=false
+values.metrics[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[0].label/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[0].label/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[0].label/bogus-enum	validate=ok
+values.metrics[0].value/delete	validate=VE {"pattern":"image-text-split","path":"metrics[0].value","code":"required","message":"image-text-split: metrics[0].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].value"}}} src="" authored=false
+values.metrics[0].value/null	validate=VE {"pattern":"image-text-split","path":"metrics[0].value","code":"required","message":"image-text-split: metrics[0].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].value"}}} src="" authored=false
+values.metrics[0].value/empty-string	validate=VE {"pattern":"image-text-split","path":"metrics[0].value","code":"required","message":"image-text-split: metrics[0].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].value"}}} src="" authored=false
+values.metrics[0].value/blank-string	validate=VE {"pattern":"image-text-split","path":"metrics[0].value","code":"required","message":"image-text-split: metrics[0].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[0].value"}}} src="" authored=false
+values.metrics[0].value/long-string	validate=VE {"pattern":"image-text-split","path":"metrics[0].value","code":"max_length","message":"image-text-split: metrics[0].value exceeds maxLength 10 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":10,"path":"metrics[0].value"}}} src="" authored=false
+values.metrics[0].value/huge-string	validate=VE {"pattern":"image-text-split","path":"metrics[0].value","code":"max_length","message":"image-text-split: metrics[0].value exceeds maxLength 10 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":10,"path":"metrics[0].value"}}} src="" authored=false
+values.metrics[0].value/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[0].value/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[0].value/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[0].value/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[0].value/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[0].value/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[0].value/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[0].value/bogus-enum	validate=ok
+values.metrics[1]/delete	validate=ok expand=grid 1aebd605971bc328
+values.metrics[1]/null	validate=VE {"pattern":"image-text-split","path":"metrics[1].value","code":"required","message":"image-text-split: metrics[1].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].value"}}} src="" authored=false || VE {"pattern":"image-text-split","path":"metrics[1].label","code":"required","message":"image-text-split: metrics[1].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].label"}}} src="" authored=false
+values.metrics[1]/empty-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/blank-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/long-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/huge-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1]/empty-object	validate=VE {"pattern":"image-text-split","path":"metrics[1].value","code":"required","message":"image-text-split: metrics[1].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].value"}}} src="" authored=false || VE {"pattern":"image-text-split","path":"metrics[1].label","code":"required","message":"image-text-split: metrics[1].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].label"}}} src="" authored=false
+values.metrics[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ImageTextSplitValues.metrics of type patterns.ImageTextSplitMetric
+values.metrics[1].label/delete	validate=VE {"pattern":"image-text-split","path":"metrics[1].label","code":"required","message":"image-text-split: metrics[1].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].label"}}} src="" authored=false
+values.metrics[1].label/null	validate=VE {"pattern":"image-text-split","path":"metrics[1].label","code":"required","message":"image-text-split: metrics[1].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].label"}}} src="" authored=false
+values.metrics[1].label/empty-string	validate=VE {"pattern":"image-text-split","path":"metrics[1].label","code":"required","message":"image-text-split: metrics[1].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].label"}}} src="" authored=false
+values.metrics[1].label/blank-string	validate=VE {"pattern":"image-text-split","path":"metrics[1].label","code":"required","message":"image-text-split: metrics[1].label is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].label"}}} src="" authored=false
+values.metrics[1].label/long-string	validate=VE {"pattern":"image-text-split","path":"metrics[1].label","code":"max_length","message":"image-text-split: metrics[1].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"metrics[1].label"}}} src="" authored=false
+values.metrics[1].label/huge-string	validate=VE {"pattern":"image-text-split","path":"metrics[1].label","code":"max_length","message":"image-text-split: metrics[1].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"metrics[1].label"}}} src="" authored=false
+values.metrics[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[1].label/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[1].label/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitMetric.metrics.label of type string
+values.metrics[1].label/bogus-enum	validate=ok
+values.metrics[1].value/delete	validate=VE {"pattern":"image-text-split","path":"metrics[1].value","code":"required","message":"image-text-split: metrics[1].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].value"}}} src="" authored=false
+values.metrics[1].value/null	validate=VE {"pattern":"image-text-split","path":"metrics[1].value","code":"required","message":"image-text-split: metrics[1].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].value"}}} src="" authored=false
+values.metrics[1].value/empty-string	validate=VE {"pattern":"image-text-split","path":"metrics[1].value","code":"required","message":"image-text-split: metrics[1].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].value"}}} src="" authored=false
+values.metrics[1].value/blank-string	validate=VE {"pattern":"image-text-split","path":"metrics[1].value","code":"required","message":"image-text-split: metrics[1].value is required","fix":{"kind":"provide_value","params":{"path":"metrics[1].value"}}} src="" authored=false
+values.metrics[1].value/long-string	validate=VE {"pattern":"image-text-split","path":"metrics[1].value","code":"max_length","message":"image-text-split: metrics[1].value exceeds maxLength 10 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":10,"path":"metrics[1].value"}}} src="" authored=false
+values.metrics[1].value/huge-string	validate=VE {"pattern":"image-text-split","path":"metrics[1].value","code":"max_length","message":"image-text-split: metrics[1].value exceeds maxLength 10 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":10,"path":"metrics[1].value"}}} src="" authored=false
+values.metrics[1].value/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[1].value/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[1].value/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[1].value/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[1].value/bool	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[1].value/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[1].value/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitMetric.metrics.value of type string
+values.metrics[1].value/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.body_size of type float64
+overrides.heading_size/bogus	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides.heading_size/long-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides.heading_size/num-neg	validate=ok
+overrides.heading_size/num-zero	validate=ok
+overrides.heading_size/num-one	validate=ok
+overrides.heading_size/num-two	validate=ok
+overrides.heading_size/num-big	validate=ok
+overrides.heading_size/num-frac	validate=ok
+overrides.heading_size/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides.heading_size/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides.heading_size/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides.heading_size/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides.heading_size/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.heading_size of type float64
+overrides.image_side/bogus	validate=VE {"pattern":"image-text-split","path":"overrides.image_side","code":"UNKNOWN_ENUM","message":"image-text-split: overrides.image_side must be left or right, got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["left","right"],"path":"overrides.image_side"}}} src="" authored=false
+overrides.image_side/long-string	validate=VE {"pattern":"image-text-split","path":"overrides.image_side","code":"UNKNOWN_ENUM","message":"image-text-split: overrides.image_side must be left or right, got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["left","right"],"path":"overrides.image_side"}}} src="" authored=false
+overrides.image_side/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/num-one	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/num-two	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.image_side of type string
+overrides.image_side/enum-left	validate=ok expand=grid 454b37a964241007
+overrides.image_side/enum-right	validate=ok expand=grid 88b9a7fa25bca30d
+overrides.image_width_pct/bogus	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides.image_width_pct/long-string	decode: json: cannot unmarshal string into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides.image_width_pct/num-neg	validate=VE {"pattern":"image-text-split","path":"overrides.image_width_pct","code":"out_of_range","message":"image-text-split: overrides.image_width_pct must be 30–60, got -1","fix":{"kind":"replace_value","params":{"max":60,"min":30,"path":"overrides.image_width_pct"}}} src="" authored=false
+overrides.image_width_pct/num-zero	validate=ok
+overrides.image_width_pct/num-one	validate=VE {"pattern":"image-text-split","path":"overrides.image_width_pct","code":"out_of_range","message":"image-text-split: overrides.image_width_pct must be 30–60, got 1","fix":{"kind":"replace_value","params":{"max":60,"min":30,"path":"overrides.image_width_pct"}}} src="" authored=false
+overrides.image_width_pct/num-two	validate=VE {"pattern":"image-text-split","path":"overrides.image_width_pct","code":"out_of_range","message":"image-text-split: overrides.image_width_pct must be 30–60, got 2","fix":{"kind":"replace_value","params":{"max":60,"min":30,"path":"overrides.image_width_pct"}}} src="" authored=false
+overrides.image_width_pct/num-big	validate=VE {"pattern":"image-text-split","path":"overrides.image_width_pct","code":"out_of_range","message":"image-text-split: overrides.image_width_pct must be 30–60, got 99999","fix":{"kind":"replace_value","params":{"max":60,"min":30,"path":"overrides.image_width_pct"}}} src="" authored=false
+overrides.image_width_pct/num-frac	validate=VE {"pattern":"image-text-split","path":"overrides.image_width_pct","code":"out_of_range","message":"image-text-split: overrides.image_width_pct must be 30–60, got 0","fix":{"kind":"replace_value","params":{"max":60,"min":30,"path":"overrides.image_width_pct"}}} src="" authored=false
+overrides.image_width_pct/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides.image_width_pct/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides.image_width_pct/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides.image_width_pct/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides.image_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.image_width_pct of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ImageTextSplitOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 454b37a964241007
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 454b37a964241007
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 454b37a964241007

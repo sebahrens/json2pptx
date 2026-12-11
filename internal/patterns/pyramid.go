@@ -125,35 +125,26 @@ func (p *pyramid) Schema() *Schema {
 }
 
 func (p *pyramid) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*PyramidValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("pyramid: values must be *PyramidValues, got %T", values)
+	vals, err := valuesAs[PyramidValues]("pyramid", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "pyramid"
 	var errs []error
 
-	if ovr, ok := overrides.(*PyramidOverrides); ok && ovr != nil {
+	if ovr := asPtr[PyramidOverrides](overrides); ovr != nil {
 		if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
 			errs = append(errs, err)
 		}
 		errs = append(errs, rejectUnusedTextOverrides(name, ovr, "header_size")...)
 	}
 
-	if len(vals.Tiers) < 3 {
-		errs = append(errs, errMinItems(name, "tiers", 3, len(vals.Tiers), ""))
-	}
-	if len(vals.Tiers) > 5 {
-		errs = append(errs, errMaxItems(name, "tiers", 5, len(vals.Tiers), ""))
-	}
+	checkItemRange(&errs, name, "tiers", len(vals.Tiers), 3, 5, "", "")
 
 	for i, tier := range vals.Tiers {
 		path := fmt.Sprintf("tiers[%d]", i)
-		if tier == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(tier) > 120 {
-			errs = append(errs, errMaxLength(name, path, 120, runeLen(tier)))
-		}
+		checkText(&errs, name, path, tier, 120, textRequired)
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Tiers), ""); coErr != nil {
@@ -164,9 +155,9 @@ func (p *pyramid) Validate(values, overrides any, cellOverrides map[int]any) err
 }
 
 func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*PyramidValues)
-	if !ok {
-		return nil, fmt.Errorf("pyramid: values must be *PyramidValues, got %T", values)
+	vals, err := expandValuesAs[PyramidValues]("pyramid", values)
+	if err != nil {
+		return nil, err
 	}
 	ovr := &PyramidOverrides{}
 	if overrides != nil {

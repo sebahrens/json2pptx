@@ -108,8 +108,8 @@ const (
 // ImageAssets exposes each member's photo so hosts resolve its path / url the
 // way they do for shape_grid image cells (go-slide-creator-hdpq).
 func (t *teamBios) ImageAssets(values any) []ImageAssetRef {
-	v, ok := values.(*TeamBiosValues)
-	if !ok || v == nil {
+	v := asPtr[TeamBiosValues](values)
+	if v == nil {
 		return nil
 	}
 	var refs []ImageAssetRef
@@ -190,40 +190,23 @@ func (t *teamBios) Schema() *Schema {
 }
 
 func (t *teamBios) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*TeamBiosValues)
-	if !ok || v == nil {
-		return fmt.Errorf("team-bios: values must be *TeamBiosValues, got %T", values)
+	v, err := valuesAs[TeamBiosValues]("team-bios", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "team-bios"
 	var errs []error
 
-	if len(v.Members) < 1 {
-		errs = append(errs, errMinItems(name, "members", 1, len(v.Members), ""))
-	}
-	if len(v.Members) > teamBiosMaxMembers {
-		errs = append(errs, errMaxItems(name, "members", teamBiosMaxMembers, len(v.Members), "(hint: split the team across two slides — each slide supports up to 8 members)"))
-	}
+	checkItemRange(&errs, name, "members", len(v.Members), 1, teamBiosMaxMembers, "", "(hint: split the team across two slides — each slide supports up to 8 members)")
 
 	for i, m := range v.Members {
 		namePath := fmt.Sprintf("members[%d].name", i)
-		if strings.TrimSpace(m.Name) == "" {
-			errs = append(errs, errRequired(name, namePath))
-		} else if runeLen(m.Name) > teamBiosNameMaxChars {
-			errs = append(errs, errMaxLength(name, namePath, teamBiosNameMaxChars, runeLen(m.Name)))
-		}
+		checkText(&errs, name, namePath, m.Name, teamBiosNameMaxChars, textRequiredTrimmed)
 		rolePath := fmt.Sprintf("members[%d].role", i)
-		if strings.TrimSpace(m.Role) == "" {
-			errs = append(errs, errRequired(name, rolePath))
-		} else if runeLen(m.Role) > teamBiosRoleMaxChars {
-			errs = append(errs, errMaxLength(name, rolePath, teamBiosRoleMaxChars, runeLen(m.Role)))
-		}
-		if runeLen(m.Bio) > teamBiosBioMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("members[%d].bio", i), teamBiosBioMaxChars, runeLen(m.Bio)))
-		}
-		if runeLen(m.PhotoLabel) > teamBiosPhotoMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("members[%d].photo_label", i), teamBiosPhotoMaxChars, runeLen(m.PhotoLabel)))
-		}
+		checkText(&errs, name, rolePath, m.Role, teamBiosRoleMaxChars, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("members[%d].bio", i), m.Bio, teamBiosBioMaxChars, textOptional)
+		checkText(&errs, name, fmt.Sprintf("members[%d].photo_label", i), m.PhotoLabel, teamBiosPhotoMaxChars, textOptional)
 		errs = append(errs, validatePatternPhoto(name, fmt.Sprintf("members[%d].photo", i), m.Photo, teamBiosPhotoAltMaxChars)...)
 	}
 
@@ -236,8 +219,8 @@ func (t *teamBios) Validate(values, overrides any, cellOverrides map[int]any) er
 
 // PostExpandWarnings reports bios past the measured budget for the card count.
 func (t *teamBios) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*TeamBiosValues)
-	if !ok || v == nil {
+	v := asPtr[TeamBiosValues](values)
+	if v == nil {
 		return nil
 	}
 	warnings := teamBiosBudgetWarnings(v)
@@ -247,10 +230,7 @@ func (t *teamBios) PostExpandWarnings(ctx ExpandContext, values, overrides any) 
 	// The character budgets assume a typical content area; with the
 	// template's own area the cards are measured against it
 	// (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*TeamBiosOverrides)
-	if ovr == nil {
-		ovr = &TeamBiosOverrides{}
-	}
+	ovr := overridesOrZero[TeamBiosOverrides](overrides)
 	if fit := teamBiosFit(ctx, v, ovr); !fit.fits {
 		warnings = append(warnings, fmt.Sprintf("%s: team-bios cards need %.0fpt at readable sizes with the smallest headshot but the content area holds about %.0fpt — shorten the bios, names or roles, or split the team across slides", ErrCodeBodyTooLong, fit.totalPt, fit.areaH))
 	}
@@ -281,17 +261,9 @@ func teamBiosBudgetWarnings(v *TeamBiosValues) []string {
 }
 
 func (t *teamBios) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*TeamBiosValues)
-	if !ok {
-		return nil, fmt.Errorf("team-bios: values must be *TeamBiosValues, got %T", values)
-	}
-	ovr := &TeamBiosOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*TeamBiosOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("team-bios: overrides must be *TeamBiosOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[TeamBiosValues, TeamBiosOverrides]("team-bios", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

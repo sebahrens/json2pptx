@@ -146,9 +146,9 @@ func (vc *valueChain) Schema() *Schema {
 }
 
 func (vc *valueChain) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ValueChainValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("value-chain: values must be *ValueChainValues, got %T", values)
+	vals, err := valuesAs[ValueChainValues]("value-chain", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "value-chain"
@@ -165,23 +165,12 @@ func (vc *valueChain) Validate(values, overrides any, cellOverrides map[int]any)
 		}
 	}
 
-	if len(vals.Steps) < 4 {
-		errs = append(errs, errMinItems(name, "steps", 4, len(vals.Steps), "(hint: use process-flow for 3-8 action steps without descriptions)"))
-	}
-	if len(vals.Steps) > 10 {
-		errs = append(errs, errMaxItems(name, "steps", 10, len(vals.Steps), "(hint: split the chain across two slides)"))
-	}
+	checkItemRange(&errs, name, "steps", len(vals.Steps), 4, 10, "(hint: use process-flow for 3-8 action steps without descriptions)", "(hint: split the chain across two slides)")
 
 	for i, step := range vals.Steps {
 		labelPath := fmt.Sprintf("steps[%d].label", i)
-		if strings.TrimSpace(step.Label) == "" {
-			errs = append(errs, errRequired(name, labelPath))
-		} else if runeLen(step.Label) > 40 {
-			errs = append(errs, errMaxLength(name, labelPath, 40, runeLen(step.Label)))
-		}
-		if runeLen(step.Description) > 180 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("steps[%d].description", i), 180, runeLen(step.Description)))
-		}
+		checkText(&errs, name, labelPath, step.Label, 40, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("steps[%d].description", i), step.Description, 180, textOptional)
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Steps), ""); coErr != nil {
@@ -192,17 +181,9 @@ func (vc *valueChain) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ValueChainValues)
-	if !ok {
-		return nil, fmt.Errorf("value-chain: values must be *ValueChainValues, got %T", values)
-	}
-	ovr := &ValueChainOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ValueChainOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("value-chain: overrides must be *ValueChainOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[ValueChainValues, ValueChainOverrides]("value-chain", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -773,8 +754,8 @@ func resolveValueChainHighlight(ctx ExpandContext, authored, baseAccent string) 
 // asked for that colour — but nothing else would say that the slide's one
 // semantic signal is invisible.
 func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ValueChainValues)
-	if !ok || v == nil {
+	v := asPtr[ValueChainValues](values)
+	if v == nil {
 		return nil
 	}
 	var out []string
@@ -782,10 +763,7 @@ func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	// A label the chain cannot fit at its readable floor WILL break mid-word.
 	// The strip measured it, so the finding blocks rather than advises
 	// (go-slide-creator-vo0j1, go-slide-creator-rxkt).
-	ovr, _ := overrides.(*ValueChainOverrides)
-	if ovr == nil {
-		ovr = &ValueChainOverrides{}
-	}
+	ovr := overridesOrZero[ValueChainOverrides](overrides)
 	if ovr.Style != valueChainStyleBoxes {
 		if fit := fitValueChainArrows(ctx, v.Steps, ResolveSize(ovr.HeaderSize, scaleBodyPt)); len(fit.unfit) > 0 {
 			noun, verb, pronoun := "label", "has", "it"
@@ -839,7 +817,7 @@ func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	// Measured against the fill the steps are drawn in: the tint of the
 	// accent the overrides resolve to.
 	baseAccent := ctx.DefaultAccent()
-	if ovr, isOvr := overrides.(*ValueChainOverrides); isOvr && ovr != nil {
+	if ovr := asPtr[ValueChainOverrides](overrides); ovr != nil {
 		baseAccent = ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	}
 	ratio, ok := fillContrast(ctx, valueChainStepTone(ctx, baseAccent), fillTone{Color: v.HighlightColor})

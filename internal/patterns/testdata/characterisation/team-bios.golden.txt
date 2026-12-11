@@ -1,0 +1,244 @@
+exemplar	validate=ok expand=grid bbd59ea155fe509a warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid bbd59ea155fe509a warnings=[]
+zero-values	validate=VE {"pattern":"team-bios","path":"members","code":"min_items","message":"team-bios: members must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"members"}}} src="" authored=false
+values-nil/validate	ERR team-bios: values must be *TeamBiosValues, got <nil>
+values-nil/expand	expand-err ERR team-bios: values must be *TeamBiosValues, got <nil>
+values-string/validate	ERR team-bios: values must be *TeamBiosValues, got string
+values-string/expand	expand-err ERR team-bios: values must be *TeamBiosValues, got string
+values-struct/validate	ERR team-bios: values must be *TeamBiosValues, got *patterns.odd
+values-struct/expand	expand-err ERR team-bios: values must be *TeamBiosValues, got *patterns.odd
+values-typed-nil/validate	ERR team-bios: values must be *TeamBiosValues, got *patterns.TeamBiosValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR team-bios: values must be *TeamBiosValues, got map[string]interface {}
+values-map/expand	expand-err ERR team-bios: values must be *TeamBiosValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR team-bios: overrides must be *TeamBiosOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR team-bios: overrides must be *TeamBiosOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR team-bios: overrides must be *TeamBiosOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR team-bios: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid bbd59ea155fe509a warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"team-bios","path":"cell_overrides[0]","code":"unknown_key","message":"team-bios: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid bbd59ea155fe509a warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"team-bios","path":"cell_overrides[999]","code":"out_of_range","message":"team-bios: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid bbd59ea155fe509a warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"team-bios","path":"cell_overrides[-1]","code":"out_of_range","message":"team-bios: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid bbd59ea155fe509a warnings=[]
+values.members/delete	validate=VE {"pattern":"team-bios","path":"members","code":"min_items","message":"team-bios: members must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"members"}}} src="" authored=false
+values.members/null	validate=VE {"pattern":"team-bios","path":"members","code":"min_items","message":"team-bios: members must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"members"}}} src="" authored=false
+values.members/empty-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/blank-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/huge-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/bool	decode: json: cannot unmarshal bool into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/empty-array	validate=VE {"pattern":"team-bios","path":"members","code":"min_items","message":"team-bios: members must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"members"}}} src="" authored=false
+values.members/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/bogus-enum	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type []patterns.TeamBiosMember
+values.members/repeat-1	validate=ok expand=grid ea35721cc802811b warnings=[]
+values.members/repeat-2	validate=ok expand=grid 72b1a641a3b18935 warnings=[]
+values.members/repeat-3	validate=ok expand=grid 85806ed5dcdd7613 warnings=[]
+values.members/repeat-5	validate=ok expand=grid 4205438ba75732c1 warnings=["BODY_TOO_LONG: team-bios members[0].bio is 58 characters; 5 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[1].bio is 51 characters; 5 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[2].bio is 44 characters; 5 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[3].bio is 56 characters; 5 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[4].bio is 58 characters; 5 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides"]
+values.members/repeat-7	validate=ok expand=grid 682b1d52cdd0f461 warnings=["BODY_TOO_LONG: team-bios members[0].bio is 58 characters; 7 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[1].bio is 51 characters; 7 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[2].bio is 44 characters; 7 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[3].bio is 56 characters; 7 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[4].bio is 58 characters; 7 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[5].bio is 51 characters; 7 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides" "BODY_TOO_LONG: team-bios members[6].bio is 44 characters; 7 members hold about 40 bio characters per card before text shrinks below the readable minimum — shorten the bio or split the team across slides"]
+values.members/repeat-9	validate=VE {"pattern":"team-bios","path":"members","code":"max_items","message":"team-bios: members must contain at most 8 items, got 9 (hint: split the team across two slides — each slide supports up to 8 members)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"members"}}} src="" authored=false
+values.members/repeat-13	validate=VE {"pattern":"team-bios","path":"members","code":"max_items","message":"team-bios: members must contain at most 8 items, got 13 (hint: split the team across two slides — each slide supports up to 8 members)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"members"}}} src="" authored=false
+values.members/repeat-25	validate=VE {"pattern":"team-bios","path":"members","code":"max_items","message":"team-bios: members must contain at most 8 items, got 25 (hint: split the team across two slides — each slide supports up to 8 members)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"members"}}} src="" authored=false
+values.members[0]/delete	validate=ok expand=grid 6c1c197ffddc8c9f warnings=[]
+values.members[0]/null	validate=VE {"pattern":"team-bios","path":"members[0].name","code":"required","message":"team-bios: members[0].name is required","fix":{"kind":"provide_value","params":{"path":"members[0].name"}}} src="" authored=false || VE {"pattern":"team-bios","path":"members[0].role","code":"required","message":"team-bios: members[0].role is required","fix":{"kind":"provide_value","params":{"path":"members[0].role"}}} src="" authored=false
+values.members[0]/empty-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/blank-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/huge-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/bool	decode: json: cannot unmarshal bool into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0]/empty-object	validate=VE {"pattern":"team-bios","path":"members[0].name","code":"required","message":"team-bios: members[0].name is required","fix":{"kind":"provide_value","params":{"path":"members[0].name"}}} src="" authored=false || VE {"pattern":"team-bios","path":"members[0].role","code":"required","message":"team-bios: members[0].role is required","fix":{"kind":"provide_value","params":{"path":"members[0].role"}}} src="" authored=false
+values.members[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[0].bio/delete	validate=ok
+values.members[0].bio/null	validate=ok
+values.members[0].bio/empty-string	validate=ok
+values.members[0].bio/blank-string	validate=ok
+values.members[0].bio/long-string	validate=VE {"pattern":"team-bios","path":"members[0].bio","code":"max_length","message":"team-bios: members[0].bio exceeds maxLength 220 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":220,"path":"members[0].bio"}}} src="" authored=false
+values.members[0].bio/huge-string	validate=VE {"pattern":"team-bios","path":"members[0].bio","code":"max_length","message":"team-bios: members[0].bio exceeds maxLength 220 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":220,"path":"members[0].bio"}}} src="" authored=false
+values.members[0].bio/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.bio of type string
+values.members[0].bio/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.bio of type string
+values.members[0].bio/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.bio of type string
+values.members[0].bio/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.bio of type string
+values.members[0].bio/bool	decode: json: cannot unmarshal bool into Go struct field TeamBiosMember.members.bio of type string
+values.members[0].bio/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosMember.members.bio of type string
+values.members[0].bio/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosMember.members.bio of type string
+values.members[0].bio/bogus-enum	validate=ok
+values.members[0].name/delete	validate=VE {"pattern":"team-bios","path":"members[0].name","code":"required","message":"team-bios: members[0].name is required","fix":{"kind":"provide_value","params":{"path":"members[0].name"}}} src="" authored=false
+values.members[0].name/null	validate=VE {"pattern":"team-bios","path":"members[0].name","code":"required","message":"team-bios: members[0].name is required","fix":{"kind":"provide_value","params":{"path":"members[0].name"}}} src="" authored=false
+values.members[0].name/empty-string	validate=VE {"pattern":"team-bios","path":"members[0].name","code":"required","message":"team-bios: members[0].name is required","fix":{"kind":"provide_value","params":{"path":"members[0].name"}}} src="" authored=false
+values.members[0].name/blank-string	validate=VE {"pattern":"team-bios","path":"members[0].name","code":"required","message":"team-bios: members[0].name is required","fix":{"kind":"provide_value","params":{"path":"members[0].name"}}} src="" authored=false
+values.members[0].name/long-string	validate=VE {"pattern":"team-bios","path":"members[0].name","code":"max_length","message":"team-bios: members[0].name exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"members[0].name"}}} src="" authored=false
+values.members[0].name/huge-string	validate=VE {"pattern":"team-bios","path":"members[0].name","code":"max_length","message":"team-bios: members[0].name exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"members[0].name"}}} src="" authored=false
+values.members[0].name/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.name of type string
+values.members[0].name/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.name of type string
+values.members[0].name/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.name of type string
+values.members[0].name/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.name of type string
+values.members[0].name/bool	decode: json: cannot unmarshal bool into Go struct field TeamBiosMember.members.name of type string
+values.members[0].name/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosMember.members.name of type string
+values.members[0].name/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosMember.members.name of type string
+values.members[0].name/bogus-enum	validate=ok
+values.members[0].role/delete	validate=VE {"pattern":"team-bios","path":"members[0].role","code":"required","message":"team-bios: members[0].role is required","fix":{"kind":"provide_value","params":{"path":"members[0].role"}}} src="" authored=false
+values.members[0].role/null	validate=VE {"pattern":"team-bios","path":"members[0].role","code":"required","message":"team-bios: members[0].role is required","fix":{"kind":"provide_value","params":{"path":"members[0].role"}}} src="" authored=false
+values.members[0].role/empty-string	validate=VE {"pattern":"team-bios","path":"members[0].role","code":"required","message":"team-bios: members[0].role is required","fix":{"kind":"provide_value","params":{"path":"members[0].role"}}} src="" authored=false
+values.members[0].role/blank-string	validate=VE {"pattern":"team-bios","path":"members[0].role","code":"required","message":"team-bios: members[0].role is required","fix":{"kind":"provide_value","params":{"path":"members[0].role"}}} src="" authored=false
+values.members[0].role/long-string	validate=VE {"pattern":"team-bios","path":"members[0].role","code":"max_length","message":"team-bios: members[0].role exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"members[0].role"}}} src="" authored=false
+values.members[0].role/huge-string	validate=VE {"pattern":"team-bios","path":"members[0].role","code":"max_length","message":"team-bios: members[0].role exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"members[0].role"}}} src="" authored=false
+values.members[0].role/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.role of type string
+values.members[0].role/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.role of type string
+values.members[0].role/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.role of type string
+values.members[0].role/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.role of type string
+values.members[0].role/bool	decode: json: cannot unmarshal bool into Go struct field TeamBiosMember.members.role of type string
+values.members[0].role/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosMember.members.role of type string
+values.members[0].role/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosMember.members.role of type string
+values.members[0].role/bogus-enum	validate=ok
+values.members[1]/delete	validate=ok expand=grid cae9cff9d99f47ef warnings=[]
+values.members[1]/null	validate=VE {"pattern":"team-bios","path":"members[1].name","code":"required","message":"team-bios: members[1].name is required","fix":{"kind":"provide_value","params":{"path":"members[1].name"}}} src="" authored=false || VE {"pattern":"team-bios","path":"members[1].role","code":"required","message":"team-bios: members[1].role is required","fix":{"kind":"provide_value","params":{"path":"members[1].role"}}} src="" authored=false
+values.members[1]/empty-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/blank-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/huge-string	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/bool	decode: json: cannot unmarshal bool into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1]/empty-object	validate=VE {"pattern":"team-bios","path":"members[1].name","code":"required","message":"team-bios: members[1].name is required","fix":{"kind":"provide_value","params":{"path":"members[1].name"}}} src="" authored=false || VE {"pattern":"team-bios","path":"members[1].role","code":"required","message":"team-bios: members[1].role is required","fix":{"kind":"provide_value","params":{"path":"members[1].role"}}} src="" authored=false
+values.members[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field TeamBiosValues.members of type patterns.TeamBiosMember
+values.members[1].bio/delete	validate=ok
+values.members[1].bio/null	validate=ok
+values.members[1].bio/empty-string	validate=ok
+values.members[1].bio/blank-string	validate=ok
+values.members[1].bio/long-string	validate=VE {"pattern":"team-bios","path":"members[1].bio","code":"max_length","message":"team-bios: members[1].bio exceeds maxLength 220 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":220,"path":"members[1].bio"}}} src="" authored=false
+values.members[1].bio/huge-string	validate=VE {"pattern":"team-bios","path":"members[1].bio","code":"max_length","message":"team-bios: members[1].bio exceeds maxLength 220 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":220,"path":"members[1].bio"}}} src="" authored=false
+values.members[1].bio/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.bio of type string
+values.members[1].bio/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.bio of type string
+values.members[1].bio/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.bio of type string
+values.members[1].bio/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.bio of type string
+values.members[1].bio/bool	decode: json: cannot unmarshal bool into Go struct field TeamBiosMember.members.bio of type string
+values.members[1].bio/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosMember.members.bio of type string
+values.members[1].bio/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosMember.members.bio of type string
+values.members[1].bio/bogus-enum	validate=ok
+values.members[1].name/delete	validate=VE {"pattern":"team-bios","path":"members[1].name","code":"required","message":"team-bios: members[1].name is required","fix":{"kind":"provide_value","params":{"path":"members[1].name"}}} src="" authored=false
+values.members[1].name/null	validate=VE {"pattern":"team-bios","path":"members[1].name","code":"required","message":"team-bios: members[1].name is required","fix":{"kind":"provide_value","params":{"path":"members[1].name"}}} src="" authored=false
+values.members[1].name/empty-string	validate=VE {"pattern":"team-bios","path":"members[1].name","code":"required","message":"team-bios: members[1].name is required","fix":{"kind":"provide_value","params":{"path":"members[1].name"}}} src="" authored=false
+values.members[1].name/blank-string	validate=VE {"pattern":"team-bios","path":"members[1].name","code":"required","message":"team-bios: members[1].name is required","fix":{"kind":"provide_value","params":{"path":"members[1].name"}}} src="" authored=false
+values.members[1].name/long-string	validate=VE {"pattern":"team-bios","path":"members[1].name","code":"max_length","message":"team-bios: members[1].name exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"members[1].name"}}} src="" authored=false
+values.members[1].name/huge-string	validate=VE {"pattern":"team-bios","path":"members[1].name","code":"max_length","message":"team-bios: members[1].name exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"members[1].name"}}} src="" authored=false
+values.members[1].name/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.name of type string
+values.members[1].name/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.name of type string
+values.members[1].name/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.name of type string
+values.members[1].name/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.name of type string
+values.members[1].name/bool	decode: json: cannot unmarshal bool into Go struct field TeamBiosMember.members.name of type string
+values.members[1].name/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosMember.members.name of type string
+values.members[1].name/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosMember.members.name of type string
+values.members[1].name/bogus-enum	validate=ok
+values.members[1].role/delete	validate=VE {"pattern":"team-bios","path":"members[1].role","code":"required","message":"team-bios: members[1].role is required","fix":{"kind":"provide_value","params":{"path":"members[1].role"}}} src="" authored=false
+values.members[1].role/null	validate=VE {"pattern":"team-bios","path":"members[1].role","code":"required","message":"team-bios: members[1].role is required","fix":{"kind":"provide_value","params":{"path":"members[1].role"}}} src="" authored=false
+values.members[1].role/empty-string	validate=VE {"pattern":"team-bios","path":"members[1].role","code":"required","message":"team-bios: members[1].role is required","fix":{"kind":"provide_value","params":{"path":"members[1].role"}}} src="" authored=false
+values.members[1].role/blank-string	validate=VE {"pattern":"team-bios","path":"members[1].role","code":"required","message":"team-bios: members[1].role is required","fix":{"kind":"provide_value","params":{"path":"members[1].role"}}} src="" authored=false
+values.members[1].role/long-string	validate=VE {"pattern":"team-bios","path":"members[1].role","code":"max_length","message":"team-bios: members[1].role exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"members[1].role"}}} src="" authored=false
+values.members[1].role/huge-string	validate=VE {"pattern":"team-bios","path":"members[1].role","code":"max_length","message":"team-bios: members[1].role exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"members[1].role"}}} src="" authored=false
+values.members[1].role/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.role of type string
+values.members[1].role/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.role of type string
+values.members[1].role/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.role of type string
+values.members[1].role/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosMember.members.role of type string
+values.members[1].role/bool	decode: json: cannot unmarshal bool into Go struct field TeamBiosMember.members.role of type string
+values.members[1].role/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosMember.members.role of type string
+values.members[1].role/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosMember.members.role of type string
+values.members[1].role/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.accent of type string
+overrides.bio_size/bogus	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides.bio_size/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides.bio_size/num-neg	validate=ok
+overrides.bio_size/num-zero	validate=ok
+overrides.bio_size/num-one	validate=ok
+overrides.bio_size/num-two	validate=ok
+overrides.bio_size/num-big	validate=ok
+overrides.bio_size/num-frac	validate=ok
+overrides.bio_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides.bio_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides.bio_size/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides.bio_size/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides.bio_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.bio_size of type float64
+overrides.name_size/bogus	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.name_size of type float64
+overrides.name_size/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.name_size of type float64
+overrides.name_size/num-neg	validate=ok
+overrides.name_size/num-zero	validate=ok
+overrides.name_size/num-one	validate=ok
+overrides.name_size/num-two	validate=ok
+overrides.name_size/num-big	validate=ok
+overrides.name_size/num-frac	validate=ok
+overrides.name_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.name_size of type float64
+overrides.name_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.name_size of type float64
+overrides.name_size/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.name_size of type float64
+overrides.name_size/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosOverrides.name_size of type float64
+overrides.name_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.name_size of type float64
+overrides.photo_label_size/bogus	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides.photo_label_size/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides.photo_label_size/num-neg	validate=ok
+overrides.photo_label_size/num-zero	validate=ok
+overrides.photo_label_size/num-one	validate=ok
+overrides.photo_label_size/num-two	validate=ok
+overrides.photo_label_size/num-big	validate=ok
+overrides.photo_label_size/num-frac	validate=ok
+overrides.photo_label_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides.photo_label_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides.photo_label_size/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides.photo_label_size/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides.photo_label_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.photo_label_size of type float64
+overrides.role_size/bogus	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.role_size of type float64
+overrides.role_size/long-string	decode: json: cannot unmarshal string into Go struct field TeamBiosOverrides.role_size of type float64
+overrides.role_size/num-neg	validate=ok
+overrides.role_size/num-zero	validate=ok
+overrides.role_size/num-one	validate=ok
+overrides.role_size/num-two	validate=ok
+overrides.role_size/num-big	validate=ok
+overrides.role_size/num-frac	validate=ok
+overrides.role_size/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.role_size of type float64
+overrides.role_size/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.role_size of type float64
+overrides.role_size/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.role_size of type float64
+overrides.role_size/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosOverrides.role_size of type float64
+overrides.role_size/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.role_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TeamBiosOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid bbd59ea155fe509a warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid bbd59ea155fe509a warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid bbd59ea155fe509a warnings=[]

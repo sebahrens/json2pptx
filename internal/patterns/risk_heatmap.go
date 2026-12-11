@@ -272,15 +272,13 @@ func rhmTier(likelihood, impact, size int) int {
 }
 
 func (p *riskHeatmap) Validate(values, overrides any, _ map[int]any) error {
-	v, ok := values.(*RiskHeatmapValues)
-	if !ok || v == nil {
-		return fmt.Errorf("%s: values must be *RiskHeatmapValues, got %T", rhmName, values)
+	v, err := valuesAs[RiskHeatmapValues](rhmName, values)
+	if err != nil {
+		return err
 	}
 	var errs []error
-	if ovr, ok := overrides.(*RiskHeatmapOverrides); ok && ovr != nil {
-		if ovr.ItemSize != 0 && (ovr.ItemSize < rhmMinItemPt || ovr.ItemSize > rhmMaxItemPt) {
-			errs = append(errs, errOutOfRange(rhmName, "overrides.item_size", rhmMinItemPt, rhmMaxItemPt, int(ovr.ItemSize)))
-		}
+	if ovr := asPtr[RiskHeatmapOverrides](overrides); ovr != nil {
+		checkNonZeroRange(&errs, rhmName, "overrides.item_size", ovr.ItemSize, rhmMinItemPt, rhmMaxItemPt)
 	}
 
 	if v.Size != 0 && v.Size != rhmDefaultSize && v.Size != rhmLargeSize {
@@ -312,12 +310,7 @@ func (p *riskHeatmap) Validate(values, overrides any, _ map[int]any) error {
 		errs = appendRequiredMax(errs, rhmName, fmt.Sprintf("tier_labels[%d]", i), label, rhmTierLabelMax, true)
 	}
 
-	if len(v.Items) < rhmMinItems {
-		errs = append(errs, errMinItems(rhmName, "items", rhmMinItems, len(v.Items), "(hint: each item is {name, likelihood, impact})"))
-	}
-	if len(v.Items) > rhmMaxItems {
-		errs = append(errs, errMaxItems(rhmName, "items", rhmMaxItems, len(v.Items), "(hint: keep the top risks on the map and the full register in a table)"))
-	}
+	checkItemRange(&errs, rhmName, "items", len(v.Items), rhmMinItems, rhmMaxItems, "(hint: each item is {name, likelihood, impact})", "(hint: keep the top risks on the map and the full register in a table)")
 	for i, it := range v.Items {
 		errs = appendRequiredMax(errs, rhmName, fmt.Sprintf("items[%d].name", i), it.Name, rhmNameMax, true)
 		for _, axis := range []struct {
@@ -368,13 +361,6 @@ type rhmLayout struct {
 	legendHPt  float64
 	availPt    float64 // height left for the cell rows
 	unfitNames []string
-}
-
-func rhmResolveOverrides(overrides any) *RiskHeatmapOverrides {
-	if ovr, ok := overrides.(*RiskHeatmapOverrides); ok && ovr != nil {
-		return ovr
-	}
-	return &RiskHeatmapOverrides{}
 }
 
 // rhmTextObj is a paragraphs text object whose top / bottom margins may be
@@ -665,16 +651,14 @@ func rhmAccent(ctx ExpandContext, ovr *RiskHeatmapOverrides) string {
 // ---------------------------------------------------------------------------
 
 func (p *riskHeatmap) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*RiskHeatmapValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("%s: values must be *RiskHeatmapValues, got %T", rhmName, values)
+	v, err := valuesAs[RiskHeatmapValues](rhmName, values)
+	if err != nil {
+		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*RiskHeatmapOverrides); !ok {
-			return nil, fmt.Errorf("%s: overrides must be *RiskHeatmapOverrides, got %T", rhmName, overrides)
-		}
+	if err := overridesTypeError[RiskHeatmapOverrides](rhmName, overrides); err != nil {
+		return nil, err
 	}
-	ovr := rhmResolveOverrides(overrides)
+	ovr := overridesOrZero[RiskHeatmapOverrides](overrides)
 	accent := rhmAccent(ctx, ovr)
 	l := rhmMeasure(ctx, v, ovr)
 	n := l.size
@@ -793,7 +777,7 @@ func (p *riskHeatmap) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	if !ok || v == nil || len(v.Items) == 0 {
 		return nil
 	}
-	l := rhmMeasure(ctx, v, rhmResolveOverrides(overrides))
+	l := rhmMeasure(ctx, v, overridesOrZero[RiskHeatmapOverrides](overrides))
 	var out []string
 	if len(l.unfitNames) > 0 {
 		out = append(out, fmt.Sprintf(

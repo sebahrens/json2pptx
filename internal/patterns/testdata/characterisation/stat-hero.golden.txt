@@ -1,0 +1,125 @@
+exemplar	validate=ok expand=grid 1efff9410f608551 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 1efff9410f608551 warnings=[]
+zero-values	validate=VE {"pattern":"stat-hero","path":"values.value","code":"required","message":"stat-hero: values.value is required","fix":{"kind":"provide_value","params":{"path":"values.value"}}} src="" authored=false || VE {"pattern":"stat-hero","path":"values.label","code":"required","message":"stat-hero: values.label is required","fix":{"kind":"provide_value","params":{"path":"values.label"}}} src="" authored=false
+values-nil/validate	ERR stat-hero: values must be *StatHeroValues, got <nil>
+values-nil/expand	expand-err ERR stat-hero: values must be *StatHeroValues, got <nil>
+values-string/validate	ERR stat-hero: values must be *StatHeroValues, got string
+values-string/expand	expand-err ERR stat-hero: values must be *StatHeroValues, got string
+values-struct/validate	ERR stat-hero: values must be *StatHeroValues, got *patterns.odd
+values-struct/expand	expand-err ERR stat-hero: values must be *StatHeroValues, got *patterns.odd
+values-typed-nil/validate	ERR stat-hero: values must be *StatHeroValues, got *patterns.StatHeroValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR stat-hero: values must be *StatHeroValues, got map[string]interface {}
+values-map/expand	expand-err ERR stat-hero: values must be *StatHeroValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR stat-hero: overrides must be *StatHeroOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR stat-hero: overrides must be *StatHeroOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR stat-hero: overrides must be *StatHeroOverrides, got map[string]interface {}
+cell-overrides-string/validate	ok
+cell-overrides-string/expand	grid 1efff9410f608551 warnings=[]
+cell-overrides-struct/validate	ok
+cell-overrides-struct/expand	grid 1efff9410f608551 warnings=[]
+cell-overrides-far-index/validate	ok
+cell-overrides-far-index/expand	grid 1efff9410f608551 warnings=[]
+cell-overrides-neg-index/validate	ok
+cell-overrides-neg-index/expand	grid 1efff9410f608551 warnings=[]
+values.label/delete	validate=VE {"pattern":"stat-hero","path":"values.label","code":"required","message":"stat-hero: values.label is required","fix":{"kind":"provide_value","params":{"path":"values.label"}}} src="" authored=false
+values.label/null	validate=VE {"pattern":"stat-hero","path":"values.label","code":"required","message":"stat-hero: values.label is required","fix":{"kind":"provide_value","params":{"path":"values.label"}}} src="" authored=false
+values.label/empty-string	validate=VE {"pattern":"stat-hero","path":"values.label","code":"required","message":"stat-hero: values.label is required","fix":{"kind":"provide_value","params":{"path":"values.label"}}} src="" authored=false
+values.label/blank-string	validate=ok
+values.label/long-string	validate=VE {"pattern":"stat-hero","path":"values.label","code":"max_length","message":"stat-hero: values.label exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values.label"}}} src="" authored=false
+values.label/huge-string	validate=VE {"pattern":"stat-hero","path":"values.label","code":"max_length","message":"stat-hero: values.label exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values.label"}}} src="" authored=false
+values.label/num-neg	decode: json: cannot unmarshal number into Go struct field StatHeroValues.label of type string
+values.label/num-zero	decode: json: cannot unmarshal number into Go struct field StatHeroValues.label of type string
+values.label/num-big	decode: json: cannot unmarshal number into Go struct field StatHeroValues.label of type string
+values.label/num-frac	decode: json: cannot unmarshal number into Go struct field StatHeroValues.label of type string
+values.label/bool	decode: json: cannot unmarshal bool into Go struct field StatHeroValues.label of type string
+values.label/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroValues.label of type string
+values.label/empty-object	decode: json: cannot unmarshal object into Go struct field StatHeroValues.label of type string
+values.label/bogus-enum	validate=ok
+values.value/delete	validate=VE {"pattern":"stat-hero","path":"values.value","code":"required","message":"stat-hero: values.value is required","fix":{"kind":"provide_value","params":{"path":"values.value"}}} src="" authored=false
+values.value/null	validate=VE {"pattern":"stat-hero","path":"values.value","code":"required","message":"stat-hero: values.value is required","fix":{"kind":"provide_value","params":{"path":"values.value"}}} src="" authored=false
+values.value/empty-string	validate=VE {"pattern":"stat-hero","path":"values.value","code":"required","message":"stat-hero: values.value is required","fix":{"kind":"provide_value","params":{"path":"values.value"}}} src="" authored=false
+values.value/blank-string	validate=ok
+values.value/long-string	validate=VE {"pattern":"stat-hero","path":"values.value","code":"max_length","message":"stat-hero: values.value exceeds maxLength 20 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":20,"path":"values.value"}}} src="" authored=false
+values.value/huge-string	validate=VE {"pattern":"stat-hero","path":"values.value","code":"max_length","message":"stat-hero: values.value exceeds maxLength 20 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":20,"path":"values.value"}}} src="" authored=false
+values.value/num-neg	decode: json: cannot unmarshal number into Go struct field StatHeroValues.value of type string
+values.value/num-zero	decode: json: cannot unmarshal number into Go struct field StatHeroValues.value of type string
+values.value/num-big	decode: json: cannot unmarshal number into Go struct field StatHeroValues.value of type string
+values.value/num-frac	decode: json: cannot unmarshal number into Go struct field StatHeroValues.value of type string
+values.value/bool	decode: json: cannot unmarshal bool into Go struct field StatHeroValues.value of type string
+values.value/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroValues.value of type string
+values.value/empty-object	decode: json: cannot unmarshal object into Go struct field StatHeroValues.value of type string
+values.value/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field StatHeroOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.accent of type string
+overrides.context_size/bogus	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.context_size of type float64
+overrides.context_size/long-string	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.context_size of type float64
+overrides.context_size/num-neg	validate=ok
+overrides.context_size/num-zero	validate=ok
+overrides.context_size/num-one	validate=ok
+overrides.context_size/num-two	validate=ok
+overrides.context_size/num-big	validate=ok
+overrides.context_size/num-frac	validate=ok
+overrides.context_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.context_size of type float64
+overrides.context_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.context_size of type float64
+overrides.context_size/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.context_size of type float64
+overrides.context_size/empty-object	decode: json: cannot unmarshal object into Go struct field StatHeroOverrides.context_size of type float64
+overrides.context_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.context_size of type float64
+overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.label_size of type float64
+overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.label_size of type float64
+overrides.label_size/num-neg	validate=ok
+overrides.label_size/num-zero	validate=ok
+overrides.label_size/num-one	validate=ok
+overrides.label_size/num-two	validate=ok
+overrides.label_size/num-big	validate=ok
+overrides.label_size/num-frac	validate=ok
+overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.label_size of type float64
+overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.label_size of type float64
+overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.label_size of type float64
+overrides.label_size/empty-object	decode: json: cannot unmarshal object into Go struct field StatHeroOverrides.label_size of type float64
+overrides.label_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.label_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 1efff9410f608551 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 1efff9410f608551 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 1efff9410f608551 warnings=[]
+overrides.value_size/bogus	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.value_size of type float64
+overrides.value_size/long-string	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.value_size of type float64
+overrides.value_size/num-neg	validate=ok
+overrides.value_size/num-zero	validate=ok
+overrides.value_size/num-one	validate=ok
+overrides.value_size/num-two	validate=ok
+overrides.value_size/num-big	validate=ok
+overrides.value_size/num-frac	validate=ok
+overrides.value_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.value_size of type float64
+overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.value_size of type float64
+overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.value_size of type float64
+overrides.value_size/empty-object	decode: json: cannot unmarshal object into Go struct field StatHeroOverrides.value_size of type float64
+overrides.value_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.value_size of type float64

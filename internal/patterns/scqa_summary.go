@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -147,8 +146,8 @@ func scqaItemBudgets(items int) (single, average int) {
 }
 
 func (s *scqaSummary) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*SCQASummaryValues)
-	if !ok || v == nil {
+	v := asPtr[SCQASummaryValues](values)
+	if v == nil {
 		return nil
 	}
 	warnings := scqaBudgetWarnings(v)
@@ -157,10 +156,7 @@ func (s *scqaSummary) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	}
 	// The budgets assume a typical content area; with the template's own
 	// area the rows are measured against it (go-slide-creator-k3eb3).
-	ovr, _ := overrides.(*SCQASummaryOverrides)
-	if ovr == nil {
-		ovr = &SCQASummaryOverrides{}
-	}
+	ovr := overridesOrZero[SCQASummaryOverrides](overrides)
 	specs := []struct {
 		label string
 		body  []string
@@ -256,28 +252,19 @@ func (s *scqaSummary) Schema() *Schema {
 }
 
 func (s *scqaSummary) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*SCQASummaryValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("scqa-summary: values must be *SCQASummaryValues, got %T", values)
+	vals, err := valuesAs[SCQASummaryValues]("scqa-summary", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "scqa-summary"
 	var errs []error
 
 	validateBullets := func(label string, items []string, minItems, maxItems int) {
-		if len(items) < minItems {
-			errs = append(errs, errMinItems(name, label, minItems, len(items), ""))
-		}
-		if len(items) > maxItems {
-			errs = append(errs, errMaxItems(name, label, maxItems, len(items), ""))
-		}
+		checkItemRange(&errs, name, label, len(items), minItems, maxItems, "", "")
 		for i, it := range items {
 			itemPath := fmt.Sprintf("%s[%d]", label, i)
-			if strings.TrimSpace(it) == "" {
-				errs = append(errs, errRequired(name, itemPath))
-			} else if runeLen(it) > 240 {
-				errs = append(errs, errMaxLength(name, itemPath, 240, runeLen(it)))
-			}
+			checkText(&errs, name, itemPath, it, 240, textRequiredTrimmed)
 		}
 	}
 
@@ -286,11 +273,7 @@ func (s *scqaSummary) Validate(values, overrides any, cellOverrides map[int]any)
 	validateBullets("questions", vals.Questions, 1, 4)
 	validateBullets("answer", vals.Answer, 1, 4)
 
-	if overrides != nil {
-		if _, ok := overrides.(*SCQASummaryOverrides); !ok {
-			errs = append(errs, fmt.Errorf("scqa-summary: overrides must be *SCQASummaryOverrides, got %T", overrides))
-		}
-	}
+	checkOverridesType[SCQASummaryOverrides](&errs, "scqa-summary", overrides)
 
 	// 4 rows × 2 cells = 8 addressable cells
 	if coErr := validateCellOverrideKeys(name, cellOverrides, 8,
@@ -302,17 +285,9 @@ func (s *scqaSummary) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*SCQASummaryValues)
-	if !ok {
-		return nil, fmt.Errorf("scqa-summary: values must be *SCQASummaryValues, got %T", values)
-	}
-	ovr := &SCQASummaryOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*SCQASummaryOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("scqa-summary: overrides must be *SCQASummaryOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[SCQASummaryValues, SCQASummaryOverrides]("scqa-summary", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

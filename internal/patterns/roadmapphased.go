@@ -183,16 +183,13 @@ func roadmapPhasedItemBudget(phases, workstreams int) int {
 }
 
 func (r *roadmapPhased) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*RoadmapPhasedValues)
-	if !ok || v == nil {
+	v := asPtr[RoadmapPhasedValues](values)
+	if v == nil {
 		return nil
 	}
 	var barWarnings []string
 	if roadmapHasBars(v) {
-		ovr, _ := overrides.(*RoadmapPhasedOverrides)
-		if ovr == nil {
-			ovr = &RoadmapPhasedOverrides{}
-		}
+		ovr := overridesOrZero[RoadmapPhasedOverrides](overrides)
 		barWarnings = roadmapBarWarnings(ctx, v, ovr)
 	}
 	budget := roadmapPhasedItemBudget(len(v.Phases), len(v.Workstreams))
@@ -293,9 +290,9 @@ func validateRoadmapOverrides(name string, overrides any) (gridLayout bool, errs
 }
 
 func (r *roadmapPhased) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*RoadmapPhasedValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("roadmap-phased: values must be *RoadmapPhasedValues, got %T", values)
+	vals, err := valuesAs[RoadmapPhasedValues]("roadmap-phased", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "roadmap-phased"
@@ -307,35 +304,17 @@ func (r *roadmapPhased) Validate(values, overrides any, cellOverrides map[int]an
 		errs = append(errs, errInvalidEnum(name, "current_phase", vals.CurrentPhase, vals.Phases))
 	}
 
-	if len(vals.Phases) < 2 {
-		errs = append(errs, errMinItems(name, "phases", 2, len(vals.Phases), ""))
-	}
-	if len(vals.Phases) > 8 {
-		errs = append(errs, errMaxItems(name, "phases", 8, len(vals.Phases), ""))
-	}
+	checkItemRange(&errs, name, "phases", len(vals.Phases), 2, 8, "", "")
 	for i, phase := range vals.Phases {
 		path := fmt.Sprintf("phases[%d]", i)
-		if phase == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(phase) > 20 {
-			errs = append(errs, errMaxLength(name, path, 20, runeLen(phase)))
-		}
+		checkText(&errs, name, path, phase, 20, textRequired)
 	}
 
-	if len(vals.Workstreams) < 2 {
-		errs = append(errs, errMinItems(name, "workstreams", 2, len(vals.Workstreams), ""))
-	}
-	if len(vals.Workstreams) > 6 {
-		errs = append(errs, errMaxItems(name, "workstreams", 6, len(vals.Workstreams), ""))
-	}
+	checkItemRange(&errs, name, "workstreams", len(vals.Workstreams), 2, 6, "", "")
 
 	phaseCount := len(vals.Phases)
 	for i, ws := range vals.Workstreams {
-		if ws.Name == "" {
-			errs = append(errs, errRequired(name, fmt.Sprintf("workstreams[%d].name", i)))
-		} else if runeLen(ws.Name) > 40 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("workstreams[%d].name", i), 40, runeLen(ws.Name)))
-		}
+		checkText(&errs, name, fmt.Sprintf("workstreams[%d].name", i), ws.Name, 40, textRequired)
 
 		if len(ws.Bars) > 0 {
 			errs = append(errs, validateRoadmapBars(name, i, ws, vals.Phases, gridLayout)...)
@@ -349,9 +328,7 @@ func (r *roadmapPhased) Validate(values, overrides any, cellOverrides map[int]an
 		}
 
 		for j, item := range ws.Items {
-			if item != "" && runeLen(item) > 80 {
-				errs = append(errs, errMaxLength(name, fmt.Sprintf("workstreams[%d].items[%d]", i, j), 80, runeLen(item)))
-			}
+			checkText(&errs, name, fmt.Sprintf("workstreams[%d].items[%d]", i, j), item, 80, textOptional)
 		}
 	}
 
@@ -365,17 +342,9 @@ func (r *roadmapPhased) Validate(values, overrides any, cellOverrides map[int]an
 }
 
 func (r *roadmapPhased) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*RoadmapPhasedValues)
-	if !ok {
-		return nil, fmt.Errorf("roadmap-phased: values must be *RoadmapPhasedValues, got %T", values)
-	}
-	ovr := &RoadmapPhasedOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*RoadmapPhasedOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("roadmap-phased: overrides must be *RoadmapPhasedOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[RoadmapPhasedValues, RoadmapPhasedOverrides]("roadmap-phased", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	if ovr == nil {
@@ -399,16 +368,10 @@ func validateRoadmapBars(name string, i int, ws RoadmapWorkstream, phases []stri
 		errs = append(errs, newValidationError(name, path, ErrCodeInvalidShape,
 			fmt.Sprintf("roadmap-phased: overrides.layout \"grid\" draws one tile per period cell and cannot draw workstreams[%d].bars; drop the layout override or give one item per phase", i), nil))
 	}
-	if len(ws.Bars) > roadmapMaxBars {
-		errs = append(errs, errMaxItems(name, path, roadmapMaxBars, len(ws.Bars), "(hint: merge short activities or split the workstream)"))
-	}
+	checkMaxItems(&errs, name, path, roadmapMaxBars, len(ws.Bars), "(hint: merge short activities or split the workstream)")
 	for j, bar := range ws.Bars {
 		at := fmt.Sprintf("%s[%d]", path, j)
-		if strings.TrimSpace(bar.Label) == "" {
-			errs = append(errs, errRequired(name, at+".label"))
-		} else if runeLen(bar.Label) > 80 {
-			errs = append(errs, errMaxLength(name, at+".label", 80, runeLen(bar.Label)))
-		}
+		checkText(&errs, name, at+".label", bar.Label, 80, textRequiredTrimmed)
 		from := roadmapPhaseIndex(phases, bar.Start)
 		switch {
 		case strings.TrimSpace(bar.Start) == "":

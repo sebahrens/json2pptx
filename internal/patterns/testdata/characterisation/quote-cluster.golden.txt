@@ -1,0 +1,247 @@
+exemplar	validate=ok expand=grid 48206f443dc16537 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 48206f443dc16537 warnings=[]
+zero-values	validate=VE {"pattern":"quote-cluster","path":"quotes","code":"min_items","message":"quote-cluster: quotes must contain at least 2 items, got 0 (hint: use `pull-quote` for a single quote)","fix":{"kind":"add_items","params":{"min_items":2,"path":"quotes"}}} src="" authored=false
+values-nil/validate	ERR quote-cluster: values must be *QuoteClusterValues, got <nil>
+values-nil/expand	expand-err ERR quote-cluster: values must be *QuoteClusterValues, got <nil>
+values-string/validate	ERR quote-cluster: values must be *QuoteClusterValues, got string
+values-string/expand	expand-err ERR quote-cluster: values must be *QuoteClusterValues, got string
+values-struct/validate	ERR quote-cluster: values must be *QuoteClusterValues, got *patterns.odd
+values-struct/expand	expand-err ERR quote-cluster: values must be *QuoteClusterValues, got *patterns.odd
+values-typed-nil/validate	ERR quote-cluster: values must be *QuoteClusterValues, got *patterns.QuoteClusterValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR quote-cluster: values must be *QuoteClusterValues, got map[string]interface {}
+values-map/expand	expand-err ERR quote-cluster: values must be *QuoteClusterValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR quote-cluster: overrides must be *QuoteClusterOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR quote-cluster: overrides must be *QuoteClusterOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR quote-cluster: overrides must be *QuoteClusterOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR quote-cluster: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 48206f443dc16537 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"quote-cluster","path":"cell_overrides[0]","code":"unknown_key","message":"quote-cluster: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 48206f443dc16537 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"quote-cluster","path":"cell_overrides[999]","code":"out_of_range","message":"quote-cluster: cell_overrides key 999 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 48206f443dc16537 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"quote-cluster","path":"cell_overrides[-1]","code":"out_of_range","message":"quote-cluster: cell_overrides key -1 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 48206f443dc16537 warnings=[]
+values.quotes/delete	validate=VE {"pattern":"quote-cluster","path":"quotes","code":"min_items","message":"quote-cluster: quotes must contain at least 2 items, got 0 (hint: use `pull-quote` for a single quote)","fix":{"kind":"add_items","params":{"min_items":2,"path":"quotes"}}} src="" authored=false
+values.quotes/null	validate=VE {"pattern":"quote-cluster","path":"quotes","code":"min_items","message":"quote-cluster: quotes must contain at least 2 items, got 0 (hint: use `pull-quote` for a single quote)","fix":{"kind":"add_items","params":{"min_items":2,"path":"quotes"}}} src="" authored=false
+values.quotes/empty-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/blank-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/long-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/huge-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/bool	decode: json: cannot unmarshal bool into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/empty-array	validate=VE {"pattern":"quote-cluster","path":"quotes","code":"min_items","message":"quote-cluster: quotes must contain at least 2 items, got 0 (hint: use `pull-quote` for a single quote)","fix":{"kind":"add_items","params":{"min_items":2,"path":"quotes"}}} src="" authored=false
+values.quotes/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/bogus-enum	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type []patterns.QuoteClusterItem
+values.quotes/repeat-1	validate=VE {"pattern":"quote-cluster","path":"quotes","code":"min_items","message":"quote-cluster: quotes must contain at least 2 items, got 1 (hint: use `pull-quote` for a single quote)","fix":{"kind":"add_items","params":{"min_items":2,"path":"quotes"}}} src="" authored=false
+values.quotes/repeat-2	validate=ok expand=grid 218afcd7478b63fb warnings=[]
+values.quotes/repeat-3	validate=ok expand=grid df6705b3ba2c854b warnings=[]
+values.quotes/repeat-5	validate=ok expand=grid 64c2d93ee520c8f8 warnings=[]
+values.quotes/repeat-7	validate=ok expand=grid 6d06d47405b981c4 warnings=[]
+values.quotes/repeat-9	validate=VE {"pattern":"quote-cluster","path":"quotes","code":"max_items","message":"quote-cluster: quotes must contain at most 8 items, got 9 (hint: split the quotes across two slides)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"quotes"}}} src="" authored=false
+values.quotes/repeat-13	validate=VE {"pattern":"quote-cluster","path":"quotes","code":"max_items","message":"quote-cluster: quotes must contain at most 8 items, got 13 (hint: split the quotes across two slides)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"quotes"}}} src="" authored=false
+values.quotes/repeat-25	validate=VE {"pattern":"quote-cluster","path":"quotes","code":"max_items","message":"quote-cluster: quotes must contain at most 8 items, got 25 (hint: split the quotes across two slides)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"quotes"}}} src="" authored=false
+values.quotes[0]/delete	validate=ok expand=grid dc1d1d11583f733f warnings=[]
+values.quotes[0]/null	validate=VE {"pattern":"quote-cluster","path":"quotes[0].text","code":"required","message":"quote-cluster: quotes[0].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].text"}}} src="" authored=false || VE {"pattern":"quote-cluster","path":"quotes[0].name","code":"required","message":"quote-cluster: quotes[0].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].name"}}} src="" authored=false
+values.quotes[0]/empty-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/blank-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/long-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/huge-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/bool	decode: json: cannot unmarshal bool into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0]/empty-object	validate=VE {"pattern":"quote-cluster","path":"quotes[0].text","code":"required","message":"quote-cluster: quotes[0].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].text"}}} src="" authored=false || VE {"pattern":"quote-cluster","path":"quotes[0].name","code":"required","message":"quote-cluster: quotes[0].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].name"}}} src="" authored=false
+values.quotes[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[0].name/delete	validate=VE {"pattern":"quote-cluster","path":"quotes[0].name","code":"required","message":"quote-cluster: quotes[0].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].name"}}} src="" authored=false
+values.quotes[0].name/null	validate=VE {"pattern":"quote-cluster","path":"quotes[0].name","code":"required","message":"quote-cluster: quotes[0].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].name"}}} src="" authored=false
+values.quotes[0].name/empty-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].name","code":"required","message":"quote-cluster: quotes[0].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].name"}}} src="" authored=false
+values.quotes[0].name/blank-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].name","code":"required","message":"quote-cluster: quotes[0].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].name"}}} src="" authored=false
+values.quotes[0].name/long-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].name","code":"max_length","message":"quote-cluster: quotes[0].name exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"quotes[0].name"}}} src="" authored=false
+values.quotes[0].name/huge-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].name","code":"max_length","message":"quote-cluster: quotes[0].name exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"quotes[0].name"}}} src="" authored=false
+values.quotes[0].name/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[0].name/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[0].name/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[0].name/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[0].name/bool	decode: json: cannot unmarshal bool into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[0].name/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[0].name/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[0].name/bogus-enum	validate=ok
+values.quotes[0].text/delete	validate=VE {"pattern":"quote-cluster","path":"quotes[0].text","code":"required","message":"quote-cluster: quotes[0].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].text"}}} src="" authored=false
+values.quotes[0].text/null	validate=VE {"pattern":"quote-cluster","path":"quotes[0].text","code":"required","message":"quote-cluster: quotes[0].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].text"}}} src="" authored=false
+values.quotes[0].text/empty-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].text","code":"required","message":"quote-cluster: quotes[0].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].text"}}} src="" authored=false
+values.quotes[0].text/blank-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].text","code":"required","message":"quote-cluster: quotes[0].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[0].text"}}} src="" authored=false
+values.quotes[0].text/long-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].text","code":"max_length","message":"quote-cluster: quotes[0].text exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"quotes[0].text"}}} src="" authored=false
+values.quotes[0].text/huge-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].text","code":"max_length","message":"quote-cluster: quotes[0].text exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"quotes[0].text"}}} src="" authored=false
+values.quotes[0].text/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[0].text/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[0].text/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[0].text/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[0].text/bool	decode: json: cannot unmarshal bool into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[0].text/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[0].text/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[0].text/bogus-enum	validate=ok
+values.quotes[0].title/delete	validate=ok
+values.quotes[0].title/null	validate=ok
+values.quotes[0].title/empty-string	validate=ok
+values.quotes[0].title/blank-string	validate=ok
+values.quotes[0].title/long-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].title","code":"max_length","message":"quote-cluster: quotes[0].title exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"quotes[0].title"}}} src="" authored=false
+values.quotes[0].title/huge-string	validate=VE {"pattern":"quote-cluster","path":"quotes[0].title","code":"max_length","message":"quote-cluster: quotes[0].title exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"quotes[0].title"}}} src="" authored=false
+values.quotes[0].title/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[0].title/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[0].title/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[0].title/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[0].title/bool	decode: json: cannot unmarshal bool into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[0].title/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[0].title/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[0].title/bogus-enum	validate=ok
+values.quotes[1]/delete	validate=ok expand=grid 4ed5bcf2df8fa221 warnings=[]
+values.quotes[1]/null	validate=VE {"pattern":"quote-cluster","path":"quotes[1].text","code":"required","message":"quote-cluster: quotes[1].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].text"}}} src="" authored=false || VE {"pattern":"quote-cluster","path":"quotes[1].name","code":"required","message":"quote-cluster: quotes[1].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].name"}}} src="" authored=false
+values.quotes[1]/empty-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/blank-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/long-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/huge-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/bool	decode: json: cannot unmarshal bool into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1]/empty-object	validate=VE {"pattern":"quote-cluster","path":"quotes[1].text","code":"required","message":"quote-cluster: quotes[1].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].text"}}} src="" authored=false || VE {"pattern":"quote-cluster","path":"quotes[1].name","code":"required","message":"quote-cluster: quotes[1].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].name"}}} src="" authored=false
+values.quotes[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field QuoteClusterValues.quotes of type patterns.QuoteClusterItem
+values.quotes[1].name/delete	validate=VE {"pattern":"quote-cluster","path":"quotes[1].name","code":"required","message":"quote-cluster: quotes[1].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].name"}}} src="" authored=false
+values.quotes[1].name/null	validate=VE {"pattern":"quote-cluster","path":"quotes[1].name","code":"required","message":"quote-cluster: quotes[1].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].name"}}} src="" authored=false
+values.quotes[1].name/empty-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].name","code":"required","message":"quote-cluster: quotes[1].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].name"}}} src="" authored=false
+values.quotes[1].name/blank-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].name","code":"required","message":"quote-cluster: quotes[1].name is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].name"}}} src="" authored=false
+values.quotes[1].name/long-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].name","code":"max_length","message":"quote-cluster: quotes[1].name exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"quotes[1].name"}}} src="" authored=false
+values.quotes[1].name/huge-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].name","code":"max_length","message":"quote-cluster: quotes[1].name exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"quotes[1].name"}}} src="" authored=false
+values.quotes[1].name/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[1].name/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[1].name/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[1].name/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[1].name/bool	decode: json: cannot unmarshal bool into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[1].name/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[1].name/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterItem.quotes.name of type string
+values.quotes[1].name/bogus-enum	validate=ok
+values.quotes[1].text/delete	validate=VE {"pattern":"quote-cluster","path":"quotes[1].text","code":"required","message":"quote-cluster: quotes[1].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].text"}}} src="" authored=false
+values.quotes[1].text/null	validate=VE {"pattern":"quote-cluster","path":"quotes[1].text","code":"required","message":"quote-cluster: quotes[1].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].text"}}} src="" authored=false
+values.quotes[1].text/empty-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].text","code":"required","message":"quote-cluster: quotes[1].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].text"}}} src="" authored=false
+values.quotes[1].text/blank-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].text","code":"required","message":"quote-cluster: quotes[1].text is required","fix":{"kind":"provide_value","params":{"path":"quotes[1].text"}}} src="" authored=false
+values.quotes[1].text/long-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].text","code":"max_length","message":"quote-cluster: quotes[1].text exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"quotes[1].text"}}} src="" authored=false
+values.quotes[1].text/huge-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].text","code":"max_length","message":"quote-cluster: quotes[1].text exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"quotes[1].text"}}} src="" authored=false
+values.quotes[1].text/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[1].text/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[1].text/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[1].text/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[1].text/bool	decode: json: cannot unmarshal bool into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[1].text/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[1].text/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterItem.quotes.text of type string
+values.quotes[1].text/bogus-enum	validate=ok
+values.quotes[1].title/delete	validate=ok
+values.quotes[1].title/null	validate=ok
+values.quotes[1].title/empty-string	validate=ok
+values.quotes[1].title/blank-string	validate=ok
+values.quotes[1].title/long-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].title","code":"max_length","message":"quote-cluster: quotes[1].title exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"quotes[1].title"}}} src="" authored=false
+values.quotes[1].title/huge-string	validate=VE {"pattern":"quote-cluster","path":"quotes[1].title","code":"max_length","message":"quote-cluster: quotes[1].title exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"quotes[1].title"}}} src="" authored=false
+values.quotes[1].title/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[1].title/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[1].title/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[1].title/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[1].title/bool	decode: json: cannot unmarshal bool into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[1].title/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[1].title/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterItem.quotes.title of type string
+values.quotes[1].title/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.accent of type string
+overrides.name_size/bogus	decode: json: cannot unmarshal string into Go struct field QuoteClusterOverrides.name_size of type float64
+overrides.name_size/long-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterOverrides.name_size of type float64
+overrides.name_size/num-neg	validate=ok
+overrides.name_size/num-zero	validate=ok
+overrides.name_size/num-one	validate=ok
+overrides.name_size/num-two	validate=ok
+overrides.name_size/num-big	validate=ok
+overrides.name_size/num-frac	validate=ok
+overrides.name_size/true	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.name_size of type float64
+overrides.name_size/false	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.name_size of type float64
+overrides.name_size/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.name_size of type float64
+overrides.name_size/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterOverrides.name_size of type float64
+overrides.name_size/array-3	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.name_size of type float64
+overrides.quote_size/bogus	decode: json: cannot unmarshal string into Go struct field QuoteClusterOverrides.quote_size of type float64
+overrides.quote_size/long-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterOverrides.quote_size of type float64
+overrides.quote_size/num-neg	validate=ok
+overrides.quote_size/num-zero	validate=ok
+overrides.quote_size/num-one	validate=ok
+overrides.quote_size/num-two	validate=ok
+overrides.quote_size/num-big	validate=ok
+overrides.quote_size/num-frac	validate=ok
+overrides.quote_size/true	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.quote_size of type float64
+overrides.quote_size/false	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.quote_size of type float64
+overrides.quote_size/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.quote_size of type float64
+overrides.quote_size/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterOverrides.quote_size of type float64
+overrides.quote_size/array-3	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.quote_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 48206f443dc16537 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 48206f443dc16537 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 48206f443dc16537 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"quote-cluster","path":"overrides.style","code":"invalid_enum","message":"quote-cluster: overrides.style must be one of open, bubble, tile; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"quote-cluster","path":"overrides.style","code":"invalid_enum","message":"quote-cluster: overrides.style must be one of open, bubble, tile; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.style of type string
+overrides.style/enum-open	validate=ok expand=grid 48206f443dc16537 warnings=[]
+overrides.style/enum-bubble	validate=ok expand=grid f0e7995d22b6ecc3 warnings=[]
+overrides.style/enum-tile	validate=ok expand=grid f1010934203750ad warnings=[]
+overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field QuoteClusterOverrides.title_size of type float64
+overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field QuoteClusterOverrides.title_size of type float64
+overrides.title_size/num-neg	validate=ok
+overrides.title_size/num-zero	validate=ok
+overrides.title_size/num-one	validate=ok
+overrides.title_size/num-two	validate=ok
+overrides.title_size/num-big	validate=ok
+overrides.title_size/num-frac	validate=ok
+overrides.title_size/true	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.title_size of type float64
+overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct field QuoteClusterOverrides.title_size of type float64
+overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.title_size of type float64
+overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field QuoteClusterOverrides.title_size of type float64
+overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field QuoteClusterOverrides.title_size of type float64

@@ -1,0 +1,270 @@
+exemplar	validate=ok expand=grid abcfe02e5ebe25cb warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid abcfe02e5ebe25cb warnings=[]
+zero-values	validate=VE {"pattern":"scqa-summary","path":"situation","code":"min_items","message":"scqa-summary: situation must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"situation"}}} src="" authored=false || VE {"pattern":"scqa-summary","path":"complication","code":"min_items","message":"scqa-summary: complication must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"complication"}}} src="" authored=false || VE {"pattern":"scqa-summary","path":"questions","code":"min_items","message":"scqa-summary: questions must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"questions"}}} src="" authored=false || VE {"pattern":"scqa-summary","path":"answer","code":"min_items","message":"scqa-summary: answer must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"answer"}}} src="" authored=false
+values-nil/validate	ERR scqa-summary: values must be *SCQASummaryValues, got <nil>
+values-nil/expand	expand-err ERR scqa-summary: values must be *SCQASummaryValues, got <nil>
+values-string/validate	ERR scqa-summary: values must be *SCQASummaryValues, got string
+values-string/expand	expand-err ERR scqa-summary: values must be *SCQASummaryValues, got string
+values-struct/validate	ERR scqa-summary: values must be *SCQASummaryValues, got *patterns.odd
+values-struct/expand	expand-err ERR scqa-summary: values must be *SCQASummaryValues, got *patterns.odd
+values-typed-nil/validate	ERR scqa-summary: values must be *SCQASummaryValues, got *patterns.SCQASummaryValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR scqa-summary: values must be *SCQASummaryValues, got map[string]interface {}
+values-map/expand	expand-err ERR scqa-summary: values must be *SCQASummaryValues, got map[string]interface {}
+overrides-string/validate	ERR scqa-summary: overrides must be *SCQASummaryOverrides, got string
+overrides-string/expand	expand-err ERR scqa-summary: overrides must be *SCQASummaryOverrides, got string
+overrides-struct/validate	ERR scqa-summary: overrides must be *SCQASummaryOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR scqa-summary: overrides must be *SCQASummaryOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ERR scqa-summary: overrides must be *SCQASummaryOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR scqa-summary: overrides must be *SCQASummaryOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR scqa-summary: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid abcfe02e5ebe25cb warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"scqa-summary","path":"cell_overrides[0]","code":"unknown_key","message":"scqa-summary: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid abcfe02e5ebe25cb warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"scqa-summary","path":"cell_overrides[999]","code":"out_of_range","message":"scqa-summary: cell_overrides key 999 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid abcfe02e5ebe25cb warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"scqa-summary","path":"cell_overrides[-1]","code":"out_of_range","message":"scqa-summary: cell_overrides key -1 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid abcfe02e5ebe25cb warnings=[]
+values.answer/delete	validate=VE {"pattern":"scqa-summary","path":"answer","code":"min_items","message":"scqa-summary: answer must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"answer"}}} src="" authored=false
+values.answer/null	validate=VE {"pattern":"scqa-summary","path":"answer","code":"min_items","message":"scqa-summary: answer must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"answer"}}} src="" authored=false
+values.answer/empty-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.answer of type []string
+values.answer/blank-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.answer of type []string
+values.answer/long-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.answer of type []string
+values.answer/huge-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.answer of type []string
+values.answer/num-neg	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type []string
+values.answer/num-zero	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type []string
+values.answer/num-big	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type []string
+values.answer/num-frac	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type []string
+values.answer/bool	decode: json: cannot unmarshal bool into Go struct field SCQASummaryValues.answer of type []string
+values.answer/empty-array	validate=VE {"pattern":"scqa-summary","path":"answer","code":"min_items","message":"scqa-summary: answer must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"answer"}}} src="" authored=false
+values.answer/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.answer of type []string
+values.answer/bogus-enum	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.answer of type []string
+values.answer/repeat-1	validate=ok expand=grid ab134d2de6317ee0 warnings=[]
+values.answer/repeat-2	validate=ok expand=grid 7e7c117284ef3c2b warnings=[]
+values.answer/repeat-3	validate=ok expand=grid abcfe02e5ebe25cb warnings=[]
+values.answer/repeat-5	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
+values.answer/repeat-7	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
+values.answer/repeat-9	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
+values.answer/repeat-13	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
+values.answer/repeat-25	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
+values.answer[0]/delete	validate=ok expand=grid f5a42bd14d78ba2c warnings=[]
+values.answer[0]/null	validate=VE {"pattern":"scqa-summary","path":"answer[0]","code":"required","message":"scqa-summary: answer[0] is required","fix":{"kind":"provide_value","params":{"path":"answer[0]"}}} src="" authored=false
+values.answer[0]/empty-string	validate=VE {"pattern":"scqa-summary","path":"answer[0]","code":"required","message":"scqa-summary: answer[0] is required","fix":{"kind":"provide_value","params":{"path":"answer[0]"}}} src="" authored=false
+values.answer[0]/blank-string	validate=VE {"pattern":"scqa-summary","path":"answer[0]","code":"required","message":"scqa-summary: answer[0] is required","fix":{"kind":"provide_value","params":{"path":"answer[0]"}}} src="" authored=false
+values.answer[0]/long-string	validate=VE {"pattern":"scqa-summary","path":"answer[0]","code":"max_length","message":"scqa-summary: answer[0] exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"answer[0]"}}} src="" authored=false
+values.answer[0]/huge-string	validate=VE {"pattern":"scqa-summary","path":"answer[0]","code":"max_length","message":"scqa-summary: answer[0] exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"answer[0]"}}} src="" authored=false
+values.answer[0]/num-neg	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type string
+values.answer[0]/num-zero	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type string
+values.answer[0]/num-big	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type string
+values.answer[0]/num-frac	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type string
+values.answer[0]/bool	decode: json: cannot unmarshal bool into Go struct field SCQASummaryValues.answer of type string
+values.answer[0]/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryValues.answer of type string
+values.answer[0]/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.answer of type string
+values.answer[0]/bogus-enum	validate=ok
+values.answer[1]/delete	validate=ok expand=grid b25665dafce1d77a warnings=[]
+values.answer[1]/null	validate=VE {"pattern":"scqa-summary","path":"answer[1]","code":"required","message":"scqa-summary: answer[1] is required","fix":{"kind":"provide_value","params":{"path":"answer[1]"}}} src="" authored=false
+values.answer[1]/empty-string	validate=VE {"pattern":"scqa-summary","path":"answer[1]","code":"required","message":"scqa-summary: answer[1] is required","fix":{"kind":"provide_value","params":{"path":"answer[1]"}}} src="" authored=false
+values.answer[1]/blank-string	validate=VE {"pattern":"scqa-summary","path":"answer[1]","code":"required","message":"scqa-summary: answer[1] is required","fix":{"kind":"provide_value","params":{"path":"answer[1]"}}} src="" authored=false
+values.answer[1]/long-string	validate=VE {"pattern":"scqa-summary","path":"answer[1]","code":"max_length","message":"scqa-summary: answer[1] exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"answer[1]"}}} src="" authored=false
+values.answer[1]/huge-string	validate=VE {"pattern":"scqa-summary","path":"answer[1]","code":"max_length","message":"scqa-summary: answer[1] exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"answer[1]"}}} src="" authored=false
+values.answer[1]/num-neg	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type string
+values.answer[1]/num-zero	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type string
+values.answer[1]/num-big	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type string
+values.answer[1]/num-frac	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.answer of type string
+values.answer[1]/bool	decode: json: cannot unmarshal bool into Go struct field SCQASummaryValues.answer of type string
+values.answer[1]/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryValues.answer of type string
+values.answer[1]/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.answer of type string
+values.answer[1]/bogus-enum	validate=ok
+values.complication/delete	validate=VE {"pattern":"scqa-summary","path":"complication","code":"min_items","message":"scqa-summary: complication must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"complication"}}} src="" authored=false
+values.complication/null	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"required","message":"scqa-summary: complication[0] is required","fix":{"kind":"provide_value","params":{"path":"complication[0]"}}} src="" authored=false
+values.complication/empty-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"required","message":"scqa-summary: complication[0] is required","fix":{"kind":"provide_value","params":{"path":"complication[0]"}}} src="" authored=false
+values.complication/blank-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"required","message":"scqa-summary: complication[0] is required","fix":{"kind":"provide_value","params":{"path":"complication[0]"}}} src="" authored=false
+values.complication/long-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"max_length","message":"scqa-summary: complication[0] exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"complication[0]"}}} src="" authored=false
+values.complication/huge-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"max_length","message":"scqa-summary: complication[0] exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"complication[0]"}}} src="" authored=false
+values.complication/num-neg	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication/num-zero	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication/num-big	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication/num-frac	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication/bool	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication/empty-array	validate=VE {"pattern":"scqa-summary","path":"complication","code":"min_items","message":"scqa-summary: complication must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"complication"}}} src="" authored=false
+values.complication/empty-object	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication/bogus-enum	validate=ok
+values.complication/repeat-1	validate=ok expand=grid 20ff7c3304a9ac45 warnings=[]
+values.complication/repeat-2	validate=ok expand=grid abcfe02e5ebe25cb warnings=[]
+values.complication/repeat-3	validate=ok expand=grid dd0d6b6d09a8e88b warnings=[]
+values.complication/repeat-5	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
+values.complication/repeat-7	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
+values.complication/repeat-9	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
+values.complication/repeat-13	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
+values.complication/repeat-25	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
+values.complication[0]/delete	validate=ok expand=grid 1ff82306cfd8847e warnings=[]
+values.complication[0]/null	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"required","message":"scqa-summary: complication[0] is required","fix":{"kind":"provide_value","params":{"path":"complication[0]"}}} src="" authored=false
+values.complication[0]/empty-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"required","message":"scqa-summary: complication[0] is required","fix":{"kind":"provide_value","params":{"path":"complication[0]"}}} src="" authored=false
+values.complication[0]/blank-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"required","message":"scqa-summary: complication[0] is required","fix":{"kind":"provide_value","params":{"path":"complication[0]"}}} src="" authored=false
+values.complication[0]/long-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"max_length","message":"scqa-summary: complication[0] exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"complication[0]"}}} src="" authored=false
+values.complication[0]/huge-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"max_length","message":"scqa-summary: complication[0] exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"complication[0]"}}} src="" authored=false
+values.complication[0]/num-neg	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[0]/num-zero	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[0]/num-big	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[0]/num-frac	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[0]/bool	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[0]/empty-array	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[0]/empty-object	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[0]/bogus-enum	validate=ok
+values.complication[1]/delete	validate=ok expand=grid 20ff7c3304a9ac45 warnings=[]
+values.complication[1]/null	validate=VE {"pattern":"scqa-summary","path":"complication[1]","code":"required","message":"scqa-summary: complication[1] is required","fix":{"kind":"provide_value","params":{"path":"complication[1]"}}} src="" authored=false
+values.complication[1]/empty-string	validate=VE {"pattern":"scqa-summary","path":"complication[1]","code":"required","message":"scqa-summary: complication[1] is required","fix":{"kind":"provide_value","params":{"path":"complication[1]"}}} src="" authored=false
+values.complication[1]/blank-string	validate=VE {"pattern":"scqa-summary","path":"complication[1]","code":"required","message":"scqa-summary: complication[1] is required","fix":{"kind":"provide_value","params":{"path":"complication[1]"}}} src="" authored=false
+values.complication[1]/long-string	validate=VE {"pattern":"scqa-summary","path":"complication[1]","code":"max_length","message":"scqa-summary: complication[1] exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"complication[1]"}}} src="" authored=false
+values.complication[1]/huge-string	validate=VE {"pattern":"scqa-summary","path":"complication[1]","code":"max_length","message":"scqa-summary: complication[1] exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"complication[1]"}}} src="" authored=false
+values.complication[1]/num-neg	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[1]/num-zero	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[1]/num-big	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[1]/num-frac	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[1]/bool	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[1]/empty-array	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[1]/empty-object	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.complication[1]/bogus-enum	validate=ok
+values.questions/delete	validate=VE {"pattern":"scqa-summary","path":"questions","code":"min_items","message":"scqa-summary: questions must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"questions"}}} src="" authored=false
+values.questions/null	validate=VE {"pattern":"scqa-summary","path":"questions","code":"min_items","message":"scqa-summary: questions must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"questions"}}} src="" authored=false
+values.questions/empty-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.questions of type []string
+values.questions/blank-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.questions of type []string
+values.questions/long-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.questions of type []string
+values.questions/huge-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.questions of type []string
+values.questions/num-neg	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type []string
+values.questions/num-zero	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type []string
+values.questions/num-big	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type []string
+values.questions/num-frac	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type []string
+values.questions/bool	decode: json: cannot unmarshal bool into Go struct field SCQASummaryValues.questions of type []string
+values.questions/empty-array	validate=VE {"pattern":"scqa-summary","path":"questions","code":"min_items","message":"scqa-summary: questions must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"questions"}}} src="" authored=false
+values.questions/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.questions of type []string
+values.questions/bogus-enum	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.questions of type []string
+values.questions/repeat-1	validate=ok expand=grid 445e256501df02cc warnings=[]
+values.questions/repeat-2	validate=ok expand=grid cfce73ddbd650091 warnings=[]
+values.questions/repeat-3	validate=ok expand=grid abcfe02e5ebe25cb warnings=[]
+values.questions/repeat-5	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
+values.questions/repeat-7	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
+values.questions/repeat-9	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
+values.questions/repeat-13	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
+values.questions/repeat-25	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
+values.questions[0]/delete	validate=ok expand=grid 4ca616318dfe95c0 warnings=[]
+values.questions[0]/null	validate=VE {"pattern":"scqa-summary","path":"questions[0]","code":"required","message":"scqa-summary: questions[0] is required","fix":{"kind":"provide_value","params":{"path":"questions[0]"}}} src="" authored=false
+values.questions[0]/empty-string	validate=VE {"pattern":"scqa-summary","path":"questions[0]","code":"required","message":"scqa-summary: questions[0] is required","fix":{"kind":"provide_value","params":{"path":"questions[0]"}}} src="" authored=false
+values.questions[0]/blank-string	validate=VE {"pattern":"scqa-summary","path":"questions[0]","code":"required","message":"scqa-summary: questions[0] is required","fix":{"kind":"provide_value","params":{"path":"questions[0]"}}} src="" authored=false
+values.questions[0]/long-string	validate=VE {"pattern":"scqa-summary","path":"questions[0]","code":"max_length","message":"scqa-summary: questions[0] exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"questions[0]"}}} src="" authored=false
+values.questions[0]/huge-string	validate=VE {"pattern":"scqa-summary","path":"questions[0]","code":"max_length","message":"scqa-summary: questions[0] exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"questions[0]"}}} src="" authored=false
+values.questions[0]/num-neg	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type string
+values.questions[0]/num-zero	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type string
+values.questions[0]/num-big	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type string
+values.questions[0]/num-frac	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type string
+values.questions[0]/bool	decode: json: cannot unmarshal bool into Go struct field SCQASummaryValues.questions of type string
+values.questions[0]/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryValues.questions of type string
+values.questions[0]/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.questions of type string
+values.questions[0]/bogus-enum	validate=ok
+values.questions[1]/delete	validate=ok expand=grid 58cb44b7eb274168 warnings=[]
+values.questions[1]/null	validate=VE {"pattern":"scqa-summary","path":"questions[1]","code":"required","message":"scqa-summary: questions[1] is required","fix":{"kind":"provide_value","params":{"path":"questions[1]"}}} src="" authored=false
+values.questions[1]/empty-string	validate=VE {"pattern":"scqa-summary","path":"questions[1]","code":"required","message":"scqa-summary: questions[1] is required","fix":{"kind":"provide_value","params":{"path":"questions[1]"}}} src="" authored=false
+values.questions[1]/blank-string	validate=VE {"pattern":"scqa-summary","path":"questions[1]","code":"required","message":"scqa-summary: questions[1] is required","fix":{"kind":"provide_value","params":{"path":"questions[1]"}}} src="" authored=false
+values.questions[1]/long-string	validate=VE {"pattern":"scqa-summary","path":"questions[1]","code":"max_length","message":"scqa-summary: questions[1] exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"questions[1]"}}} src="" authored=false
+values.questions[1]/huge-string	validate=VE {"pattern":"scqa-summary","path":"questions[1]","code":"max_length","message":"scqa-summary: questions[1] exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"questions[1]"}}} src="" authored=false
+values.questions[1]/num-neg	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type string
+values.questions[1]/num-zero	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type string
+values.questions[1]/num-big	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type string
+values.questions[1]/num-frac	decode: json: cannot unmarshal number into Go struct field SCQASummaryValues.questions of type string
+values.questions[1]/bool	decode: json: cannot unmarshal bool into Go struct field SCQASummaryValues.questions of type string
+values.questions[1]/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryValues.questions of type string
+values.questions[1]/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.questions of type string
+values.questions[1]/bogus-enum	validate=ok
+values.situation/delete	validate=VE {"pattern":"scqa-summary","path":"situation","code":"min_items","message":"scqa-summary: situation must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"situation"}}} src="" authored=false
+values.situation/null	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"required","message":"scqa-summary: situation[0] is required","fix":{"kind":"provide_value","params":{"path":"situation[0]"}}} src="" authored=false
+values.situation/empty-string	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"required","message":"scqa-summary: situation[0] is required","fix":{"kind":"provide_value","params":{"path":"situation[0]"}}} src="" authored=false
+values.situation/blank-string	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"required","message":"scqa-summary: situation[0] is required","fix":{"kind":"provide_value","params":{"path":"situation[0]"}}} src="" authored=false
+values.situation/long-string	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"max_length","message":"scqa-summary: situation[0] exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"situation[0]"}}} src="" authored=false
+values.situation/huge-string	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"max_length","message":"scqa-summary: situation[0] exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"situation[0]"}}} src="" authored=false
+values.situation/num-neg	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation/num-zero	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation/num-big	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation/num-frac	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation/bool	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation/empty-array	validate=VE {"pattern":"scqa-summary","path":"situation","code":"min_items","message":"scqa-summary: situation must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"situation"}}} src="" authored=false
+values.situation/empty-object	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation/bogus-enum	validate=ok
+values.situation/repeat-1	validate=ok expand=grid abcfe02e5ebe25cb warnings=[]
+values.situation/repeat-2	validate=ok expand=grid 1e174dabe7bb06ee warnings=[]
+values.situation/repeat-3	validate=ok expand=grid 7c27fb552e0e9b9b warnings=[]
+values.situation/repeat-5	validate=VE {"pattern":"scqa-summary","path":"situation","code":"max_items","message":"scqa-summary: situation must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"situation"}}} src="" authored=false
+values.situation/repeat-7	validate=VE {"pattern":"scqa-summary","path":"situation","code":"max_items","message":"scqa-summary: situation must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"situation"}}} src="" authored=false
+values.situation/repeat-9	validate=VE {"pattern":"scqa-summary","path":"situation","code":"max_items","message":"scqa-summary: situation must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"situation"}}} src="" authored=false
+values.situation/repeat-13	validate=VE {"pattern":"scqa-summary","path":"situation","code":"max_items","message":"scqa-summary: situation must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"situation"}}} src="" authored=false
+values.situation/repeat-25	validate=VE {"pattern":"scqa-summary","path":"situation","code":"max_items","message":"scqa-summary: situation must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"situation"}}} src="" authored=false
+values.situation[0]/delete	validate=VE {"pattern":"scqa-summary","path":"situation","code":"min_items","message":"scqa-summary: situation must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"situation"}}} src="" authored=false
+values.situation[0]/null	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"required","message":"scqa-summary: situation[0] is required","fix":{"kind":"provide_value","params":{"path":"situation[0]"}}} src="" authored=false
+values.situation[0]/empty-string	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"required","message":"scqa-summary: situation[0] is required","fix":{"kind":"provide_value","params":{"path":"situation[0]"}}} src="" authored=false
+values.situation[0]/blank-string	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"required","message":"scqa-summary: situation[0] is required","fix":{"kind":"provide_value","params":{"path":"situation[0]"}}} src="" authored=false
+values.situation[0]/long-string	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"max_length","message":"scqa-summary: situation[0] exceeds maxLength 240 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"situation[0]"}}} src="" authored=false
+values.situation[0]/huge-string	validate=VE {"pattern":"scqa-summary","path":"situation[0]","code":"max_length","message":"scqa-summary: situation[0] exceeds maxLength 240 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":240,"path":"situation[0]"}}} src="" authored=false
+values.situation[0]/num-neg	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation[0]/num-zero	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation[0]/num-big	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation[0]/num-frac	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation[0]/bool	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation[0]/empty-array	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation[0]/empty-object	decode: scqa-summary: situation/complication must be a string or an array of strings
+values.situation[0]/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field SCQASummaryOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.body_size of type float64
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field SCQASummaryOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid abcfe02e5ebe25cb warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid abcfe02e5ebe25cb warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid abcfe02e5ebe25cb warnings=[]

@@ -169,8 +169,8 @@ func (ir *iconRow) Schema() *Schema {
 }
 
 func (ir *iconRow) Validate(values, overrides any, cellOverrides map[int]any) error {
-	items, ok := values.(*IconRowValues)
-	if !ok || items == nil {
+	items := asPtr[IconRowValues](values)
+	if items == nil {
 		return fmt.Errorf("icon-row: values must be []IconRowItem, got %T", values)
 	}
 
@@ -189,12 +189,7 @@ func (ir *iconRow) Validate(values, overrides any, cellOverrides map[int]any) er
 		}
 	}
 
-	if len(*items) < 3 {
-		errs = append(errs, errMinItems(name, "values", 3, len(*items), "(hint: use pattern kpi-3up for KPI-style cards)"))
-	}
-	if len(*items) > 5 {
-		errs = append(errs, errMaxItems(name, "values", 5, len(*items), ""))
-	}
+	checkItemRange(&errs, name, "values", len(*items), 3, 5, "(hint: use pattern kpi-3up for KPI-style cards)", "")
 
 	for i, item := range *items {
 		iconPath := fmt.Sprintf("values[%d].icon", i)
@@ -204,14 +199,8 @@ func (ir *iconRow) Validate(values, overrides any, cellOverrides map[int]any) er
 			errs = append(errs, validateIconRef(name, iconPath, *item.Icon)...)
 		}
 		captionPath := fmt.Sprintf("values[%d].caption", i)
-		if item.Caption == "" {
-			errs = append(errs, errRequired(name, captionPath))
-		} else if runeLen(item.Caption) > 60 {
-			errs = append(errs, errMaxLength(name, captionPath, 60, runeLen(item.Caption)))
-		}
-		if n := runeLen(item.Description); n > iconRowDescriptionMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("values[%d].description", i), iconRowDescriptionMax, n))
-		}
+		checkText(&errs, name, captionPath, item.Caption, 60, textRequired)
+		checkText(&errs, name, fmt.Sprintf("values[%d].description", i), item.Description, iconRowDescriptionMax, textOptional)
 		if item.Secondary != nil {
 			errs = append(errs, validateSecondaryChart(name, fmt.Sprintf("values[%d].secondary", i), item.Secondary)...)
 		}
@@ -513,10 +502,7 @@ func (ir *iconRow) PostExpandWarnings(ctx ExpandContext, values, overrides any) 
 		ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*IconRowOverrides)
-	if ovr == nil {
-		ovr = &IconRowOverrides{}
-	}
+	ovr := overridesOrZero[IconRowOverrides](overrides)
 	if iconRowOpen(*items, ovr) {
 		need, areaH := iconRowOpenNeedPt(ctx, *items, ovr)
 		if need <= areaH+1 {

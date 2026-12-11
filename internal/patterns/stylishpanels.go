@@ -185,8 +185,8 @@ func stylishPanelBodyBudget(panels, longestTitle, bullets int) int {
 }
 
 func (sp *stylishPanels) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*StylishPanelsValues)
-	if !ok || v == nil {
+	v := asPtr[StylishPanelsValues](values)
+	if v == nil {
 		return nil
 	}
 	warnings := stylishPanelsBudgetWarnings(v)
@@ -196,10 +196,7 @@ func (sp *stylishPanels) PostExpandWarnings(ctx ExpandContext, values, overrides
 	// The character budgets assume a typical content area; with the
 	// template's own area the panels are measured against it at the smallest
 	// type they step to (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*StylishPanelsOverrides)
-	if ovr == nil {
-		ovr = &StylishPanelsOverrides{}
-	}
+	ovr := overridesOrZero[StylishPanelsOverrides](overrides)
 	if fit := stylishPanelsFit(ctx, *v, ovr); !fit.fits {
 		warnings = append(warnings, fmt.Sprintf("%s: stylish-panels ribbons and bullets need %.0fpt at readable sizes but the content area holds about %.0fpt — shorten the bullets or titles, drop bullets, or use fewer panels", ErrCodeBodyTooLong, fit.totalPt, fit.areaHPt))
 	}
@@ -273,8 +270,8 @@ func (sp *stylishPanels) Schema() *Schema {
 }
 
 func (sp *stylishPanels) Validate(values, overrides any, cellOverrides map[int]any) error {
-	items, ok := values.(*StylishPanelsValues)
-	if !ok || items == nil {
+	items := asPtr[StylishPanelsValues](values)
+	if items == nil {
 		return fmt.Errorf("stylish-panels: values must be []StylishPanelsItem, got %T", values)
 	}
 
@@ -296,37 +293,22 @@ func (sp *stylishPanels) Validate(values, overrides any, cellOverrides map[int]a
 		}
 	}
 
-	if len(*items) < 3 {
-		errs = append(errs, errMinItems(name, "values", 3, len(*items), "(hint: use card-grid for fewer items)"))
-	}
-	if len(*items) > 5 {
-		errs = append(errs, errMaxItems(name, "values", 5, len(*items), ""))
-	}
+	checkItemRange(&errs, name, "values", len(*items), 3, 5, "(hint: use card-grid for fewer items)", "")
 
 	errs = append(errs, singleHighlightErrors(name, "column", "columns", len(*items),
 		func(i int) bool { return (*items)[i].Highlight },
 		func(i int) string { return fmt.Sprintf("values[%d].highlight", i) })...)
 	for i, item := range *items {
 		titlePath := fmt.Sprintf("values[%d].title", i)
-		if item.Title == "" {
-			errs = append(errs, errRequired(name, titlePath))
-		} else if runeLen(item.Title) > 80 {
-			errs = append(errs, errMaxLength(name, titlePath, 80, runeLen(item.Title)))
-		}
+		checkText(&errs, name, titlePath, item.Title, 80, textRequired)
 		bodyPath := fmt.Sprintf("values[%d].body", i)
 		if len(item.Body) == 0 {
 			errs = append(errs, errRequired(name, bodyPath))
 		}
-		if len(item.Body) > 8 {
-			errs = append(errs, errMaxItems(name, bodyPath, 8, len(item.Body), ""))
-		}
+		checkMaxItems(&errs, name, bodyPath, 8, len(item.Body), "")
 		for j, bullet := range item.Body {
 			bulletPath := fmt.Sprintf("values[%d].body[%d]", i, j)
-			if bullet == "" {
-				errs = append(errs, errRequired(name, bulletPath))
-			} else if runeLen(bullet) > 200 {
-				errs = append(errs, errMaxLength(name, bulletPath, 200, runeLen(bullet)))
-			}
+			checkText(&errs, name, bulletPath, bullet, 200, textRequired)
 		}
 	}
 

@@ -238,17 +238,10 @@ func (p *cycleRing) Schema() *Schema {
 	}, []string{"values"}).AsRoot().WithDescription("Closed ring of 4-8 phase segments with numbered badges and outside labels")
 }
 
-func cycleRingOverrides(overrides any) *CycleRingOverrides {
-	if o, ok := overrides.(*CycleRingOverrides); ok && o != nil {
-		return o
-	}
-	return &CycleRingOverrides{}
-}
-
 func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*CycleRingValues)
-	if !ok || v == nil {
-		return fmt.Errorf("cycle-ring: values must be *CycleRingValues, got %T", values)
+	v, err := valuesAs[CycleRingValues]("cycle-ring", values)
+	if err != nil {
+		return err
 	}
 	const name = cycleRingName
 	var errs []error
@@ -277,34 +270,19 @@ func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) e
 		}
 	}
 
-	if n := len(v.Phases); n < cycleRingMinPhases {
-		errs = append(errs, errMinItems(name, "phases", cycleRingMinPhases, n, "(hint: cycle-nodes holds a 3-phase cycle; use process-flow when the steps do not loop back)"))
-	} else if n > cycleRingMaxPhases {
-		errs = append(errs, errMaxItems(name, "phases", cycleRingMaxPhases, n, "(hint: merge related phases, split the cycle across two slides, or use cycle-figure-eight for two coupled loops)"))
-	}
+	checkItemRange(&errs, name, "phases", len(v.Phases), cycleRingMinPhases, cycleRingMaxPhases, "(hint: cycle-nodes holds a 3-phase cycle; use process-flow when the steps do not loop back)", "(hint: merge related phases, split the cycle across two slides, or use cycle-figure-eight for two coupled loops)")
 	for i, ph := range v.Phases {
 		path := fmt.Sprintf("phases[%d].label", i)
-		switch {
-		case strings.TrimSpace(ph.Label) == "":
-			errs = append(errs, errRequired(name, path))
-		case runeLen(ph.Label) > cycleRingLabelMax:
-			errs = append(errs, errMaxLength(name, path, cycleRingLabelMax, runeLen(ph.Label)))
-		}
-		if runeLen(ph.Description) > cycleRingDescMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].description", i), cycleRingDescMax, runeLen(ph.Description)))
-		}
+		checkText(&errs, name, path, ph.Label, cycleRingLabelMax, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].description", i), ph.Description, cycleRingDescMax, textOptional)
 		errs = append(errs, validateCyclePhaseStatus(name, i, ph.Status))
 	}
 	errs = append(errs, singleHighlightErrors(name, "phase", "phases", len(v.Phases),
 		func(i int) bool { return v.Phases[i].Highlight },
 		func(i int) string { return fmt.Sprintf("phases[%d].highlight", i) })...)
 	if c := v.Center; c != nil {
-		if runeLen(c.Label) > cycleRingCenterMax {
-			errs = append(errs, errMaxLength(name, "center.label", cycleRingCenterMax, runeLen(c.Label)))
-		}
-		if runeLen(c.Sublabel) > cycleRingSublabelMax {
-			errs = append(errs, errMaxLength(name, "center.sublabel", cycleRingSublabelMax, runeLen(c.Sublabel)))
-		}
+		checkText(&errs, name, "center.label", c.Label, cycleRingCenterMax, textOptional)
+		checkText(&errs, name, "center.sublabel", c.Sublabel, cycleRingSublabelMax, textOptional)
 	}
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,
@@ -731,7 +709,7 @@ func (p *cycleRing) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	if !ok || v == nil || len(v.Phases) < cycleRingMinPhases || len(v.Phases) > cycleRingMaxPhases {
 		return nil
 	}
-	lay, err := cycleRingMeasure(ctx, v, cycleRingOverrides(overrides))
+	lay, err := cycleRingMeasure(ctx, v, overridesOrZero[CycleRingOverrides](overrides))
 	if err != nil {
 		return nil
 	}
@@ -775,19 +753,17 @@ func (p *cycleRing) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 // ---------------------------------------------------------------------------
 
 func (p *cycleRing) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*CycleRingValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("cycle-ring: values must be *CycleRingValues, got %T", values)
+	v, err := valuesAs[CycleRingValues]("cycle-ring", values)
+	if err != nil {
+		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*CycleRingOverrides); !ok {
-			return nil, fmt.Errorf("cycle-ring: overrides must be *CycleRingOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[CycleRingOverrides]("cycle-ring", overrides); err != nil {
+		return nil, err
 	}
 	if n := len(v.Phases); n < cycleRingMinPhases || n > cycleRingMaxPhases {
 		return nil, fmt.Errorf("cycle-ring: %d phases; the ring holds %d-%d", n, cycleRingMinPhases, cycleRingMaxPhases)
 	}
-	ovr := cycleRingOverrides(overrides)
+	ovr := overridesOrZero[CycleRingOverrides](overrides)
 	lay, err := cycleRingMeasure(ctx, v, ovr)
 	if err != nil {
 		return nil, err

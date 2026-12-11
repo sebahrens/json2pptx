@@ -53,9 +53,7 @@ func validatePatternPhoto(pattern, path string, img *jsonschema.GridImageInput, 
 			pattern+": "+path+" needs a path or url (omit it to render the placeholder)",
 			ProvideValueFix(path+".path")))
 	}
-	if runeLen(img.Alt) > altMax {
-		errs = append(errs, errMaxLength(pattern, path+".alt", altMax, runeLen(img.Alt)))
-	}
+	checkText(&errs, pattern, path+".alt", img.Alt, altMax, textOptional)
 	if img.Overlay != nil || img.Text != nil {
 		errs = append(errs, errUnknownKey(pattern, path, "overlay/text", "path, url, alt"))
 	}

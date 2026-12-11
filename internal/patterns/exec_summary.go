@@ -170,8 +170,8 @@ func execSummaryBottomLineBudget(points int) int {
 }
 
 func (e *execSummary) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ExecSummaryValues)
-	if !ok || v == nil {
+	v := asPtr[ExecSummaryValues](values)
+	if v == nil {
 		return nil
 	}
 	if len(v.Points) == 0 || ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
@@ -190,10 +190,7 @@ func (e *execSummary) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	// one this content area gets. A summary whose rows need more than the area
 	// at the floor sizes would otherwise only surface as a writer shrink below
 	// the readability floor (go-slide-creator-k3eb3).
-	ovr, _ := overrides.(*ExecSummaryOverrides)
-	if ovr == nil {
-		ovr = &ExecSummaryOverrides{}
-	}
+	ovr := overridesOrZero[ExecSummaryOverrides](overrides)
 	cols, lay := layoutExecSummary(ctx, v, ovr)
 	if _, areaH := sizingAreaPt(ctx); lay.writtenNatural() > areaH+1 {
 		need := math.Min(lay.writtenNatural(), execSummaryLeastHeightPt(ctx, v, ovr, cols))
@@ -266,9 +263,9 @@ func (e *execSummary) Schema() *Schema {
 }
 
 func (e *execSummary) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ExecSummaryValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("exec-summary: values must be *ExecSummaryValues, got %T", values)
+	vals, err := valuesAs[ExecSummaryValues]("exec-summary", values)
+	if err != nil {
+		return err
 	}
 	const name = "exec-summary"
 	var errs []error
@@ -287,26 +284,13 @@ func (e *execSummary) Validate(values, overrides any, cellOverrides map[int]any)
 		}
 	}
 
-	if len(vals.Points) < execSummaryMinPoints {
-		errs = append(errs, errMinItems(name, "points", execSummaryMinPoints, len(vals.Points), "(hint: use pull-quote or stat-hero for one or two messages)"))
-	}
-	if len(vals.Points) > execSummaryMaxPoints {
-		errs = append(errs, errMaxItems(name, "points", execSummaryMaxPoints, len(vals.Points), "(hint: merge messages or split across two slides)"))
-	}
+	checkItemRange(&errs, name, "points", len(vals.Points), execSummaryMinPoints, execSummaryMaxPoints, "(hint: use pull-quote or stat-hero for one or two messages)", "(hint: merge messages or split across two slides)")
 	for i, p := range vals.Points {
 		leadPath := fmt.Sprintf("points[%d].lead", i)
-		if strings.TrimSpace(p.Lead) == "" {
-			errs = append(errs, errRequired(name, leadPath))
-		} else if runeLen(p.Lead) > execSummaryLeadMax {
-			errs = append(errs, errMaxLength(name, leadPath, execSummaryLeadMax, runeLen(p.Lead)))
-		}
-		if runeLen(p.Support) > execSummarySupportMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("points[%d].support", i), execSummarySupportMax, runeLen(p.Support)))
-		}
+		checkText(&errs, name, leadPath, p.Lead, execSummaryLeadMax, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("points[%d].support", i), p.Support, execSummarySupportMax, textOptional)
 	}
-	if runeLen(vals.BottomLine) > execSummaryBottomLineMax {
-		errs = append(errs, errMaxLength(name, "bottom_line", execSummaryBottomLineMax, runeLen(vals.BottomLine)))
-	}
+	checkText(&errs, name, "bottom_line", vals.BottomLine, execSummaryBottomLineMax, textOptional)
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Points), "(index = point)"); coErr != nil {
 		errs = append(errs, coErr)
 	}
@@ -314,17 +298,9 @@ func (e *execSummary) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ExecSummaryValues)
-	if !ok {
-		return nil, fmt.Errorf("exec-summary: values must be *ExecSummaryValues, got %T", values)
-	}
-	ovr := &ExecSummaryOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ExecSummaryOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("exec-summary: overrides must be *ExecSummaryOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[ExecSummaryValues, ExecSummaryOverrides]("exec-summary", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	n := len(vals.Points)

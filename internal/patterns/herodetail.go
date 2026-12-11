@@ -153,8 +153,8 @@ func heroDetailBodyBudget(details, titleChars int, icon bool) int {
 const heroDetailContextBudget = 40
 
 func (hd *heroDetail) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*HeroDetailValues)
-	if !ok || v == nil {
+	v := asPtr[HeroDetailValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string
@@ -175,10 +175,7 @@ func (hd *heroDetail) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	}
 	// The budgets assume a typical content area; with the template's own
 	// area the rows are measured against it (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*HeroDetailOverrides)
-	if ovr == nil {
-		ovr = &HeroDetailOverrides{}
-	}
+	ovr := overridesOrZero[HeroDetailOverrides](overrides)
 	if plan := hd.layout(ctx, v, ovr, nil); !plan.fits && heroDetailShrinks(ctx, plan) {
 		warnings = append(warnings, fmt.Sprintf("%s: hero-detail hero and detail cards need %s at readable sizes but the content area holds about %.0fpt — shorten the card bodies or titles, the hero label or context, or use fewer cards", ErrCodeBodyTooLong, readableNeedPhrase(plan.need), plan.avail))
 	}
@@ -239,9 +236,9 @@ func (hd *heroDetail) Schema() *Schema {
 }
 
 func (hd *heroDetail) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*HeroDetailValues)
-	if !ok || v == nil {
-		return fmt.Errorf("hero-detail: values must be *HeroDetailValues, got %T", values)
+	v, err := valuesAs[HeroDetailValues]("hero-detail", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "hero-detail"
@@ -252,38 +249,19 @@ func (hd *heroDetail) Validate(values, overrides any, cellOverrides map[int]any)
 	}
 
 	// Hero validation
-	if v.Hero.Value == "" {
-		errs = append(errs, errRequired(name, "hero.value"))
-	} else if runeLen(v.Hero.Value) > 20 {
-		errs = append(errs, errMaxLength(name, "hero.value", 20, runeLen(v.Hero.Value)))
-	}
+	checkText(&errs, name, "hero.value", v.Hero.Value, 20, textRequired)
 
-	if v.Hero.Label == "" {
-		errs = append(errs, errRequired(name, "hero.label"))
-	} else if runeLen(v.Hero.Label) > 80 {
-		errs = append(errs, errMaxLength(name, "hero.label", 80, runeLen(v.Hero.Label)))
-	}
+	checkText(&errs, name, "hero.label", v.Hero.Label, 80, textRequired)
 
-	if v.Hero.Context != "" && runeLen(v.Hero.Context) > 120 {
-		errs = append(errs, errMaxLength(name, "hero.context", 120, runeLen(v.Hero.Context)))
-	}
+	checkText(&errs, name, "hero.context", v.Hero.Context, 120, textOptional)
 
 	// Details validation
-	if len(v.Details) < 2 || len(v.Details) > 4 {
-		errs = append(errs, errOutOfRange(name, "details count", 2, 4, len(v.Details)))
-	}
+	checkRange(&errs, name, "details count", len(v.Details), 2, 4)
 
 	for i, d := range v.Details {
 		titlePath := fmt.Sprintf("details[%d].title", i)
-		if d.Title == "" {
-			errs = append(errs, errRequired(name, titlePath))
-		} else if runeLen(d.Title) > 60 {
-			errs = append(errs, errMaxLength(name, titlePath, 60, runeLen(d.Title)))
-		}
-		if d.Body != "" && runeLen(d.Body) > 200 {
-			bodyPath := fmt.Sprintf("details[%d].body", i)
-			errs = append(errs, errMaxLength(name, bodyPath, 200, runeLen(d.Body)))
-		}
+		checkText(&errs, name, titlePath, d.Title, 60, textRequired)
+		checkText(&errs, name, fmt.Sprintf("details[%d].body", i), d.Body, 200, textOptional)
 		if d.Icon != nil {
 			iconPath := fmt.Sprintf("details[%d].icon", i)
 			errs = append(errs, validateIconRef(name, iconPath, *d.Icon)...)
@@ -314,17 +292,9 @@ func (hd *heroDetail) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (hd *heroDetail) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*HeroDetailValues)
-	if !ok {
-		return nil, fmt.Errorf("hero-detail: values must be *HeroDetailValues, got %T", values)
-	}
-	ovr := &HeroDetailOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*HeroDetailOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("hero-detail: overrides must be *HeroDetailOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[HeroDetailValues, HeroDetailOverrides]("hero-detail", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	plan := hd.layout(ctx, v, ovr, cellOverrides)

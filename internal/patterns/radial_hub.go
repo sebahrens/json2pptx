@@ -228,41 +228,19 @@ func (p *radialHub) Schema() *Schema {
 	}).WithDescription("Central hub circle with 4-8 spokes to labelled satellites (hub-and-spoke, no sequence)")
 }
 
-func rhOverrides(overrides any) *RadialHubOverrides {
-	if o, ok := overrides.(*RadialHubOverrides); ok && o != nil {
-		return o
-	}
-	return &RadialHubOverrides{}
-}
-
 func (p *radialHub) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*RadialHubValues)
-	if !ok || v == nil {
-		return fmt.Errorf("radial-hub: values must be *RadialHubValues, got %T", values)
+	v, err := valuesAs[RadialHubValues]("radial-hub", values)
+	if err != nil {
+		return err
 	}
 	var errs []error
-	if overrides != nil {
-		if _, ok := overrides.(*RadialHubOverrides); !ok {
-			errs = append(errs, fmt.Errorf("radial-hub: overrides must be *RadialHubOverrides, got %T", overrides))
-		}
-	}
-	ovr := rhOverrides(overrides)
+	checkOverridesType[RadialHubOverrides](&errs, "radial-hub", overrides)
+	ovr := overridesOrZero[RadialHubOverrides](overrides)
 
-	if strings.TrimSpace(v.Center.Label) == "" {
-		errs = append(errs, errRequired(rhName, "center.label"))
-	} else if n := runeLen(v.Center.Label); n > rhHubLabelMax {
-		errs = append(errs, errMaxLength(rhName, "center.label", rhHubLabelMax, n))
-	}
-	if n := runeLen(v.Center.Sublabel); n > rhHubSublabelMax {
-		errs = append(errs, errMaxLength(rhName, "center.sublabel", rhHubSublabelMax, n))
-	}
+	checkText(&errs, rhName, "center.label", v.Center.Label, rhHubLabelMax, textRequiredTrimmed)
+	checkText(&errs, rhName, "center.sublabel", v.Center.Sublabel, rhHubSublabelMax, textOptional)
 
-	if len(v.Spokes) < rhMinSpokes {
-		errs = append(errs, errMinItems(rhName, "spokes", rhMinSpokes, len(v.Spokes), "(hint: use kpi-3up, icon-row or hero-detail for fewer than 4 items around one idea)"))
-	}
-	if len(v.Spokes) > rhMaxSpokes {
-		errs = append(errs, errMaxItems(rhName, "spokes", rhMaxSpokes, len(v.Spokes), "(hint: group related items, or use card-grid for up to 12 peers)"))
-	}
+	checkItemRange(&errs, rhName, "spokes", len(v.Spokes), rhMinSpokes, rhMaxSpokes, "(hint: use kpi-3up, icon-row or hero-detail for fewer than 4 items around one idea)", "(hint: group related items, or use card-grid for up to 12 peers)")
 
 	if !map[string]bool{"": true, rhLabelsOutside: true, rhLabelsInside: true, rhLabelsLegend: true}[ovr.Labels] {
 		errs = append(errs, newValidationError(rhName, "overrides.labels", "invalid_enum",
@@ -293,8 +271,8 @@ func (p *radialHub) Validate(values, overrides any, cellOverrides map[int]any) e
 // true when the satellites carry the labels.
 func rhValidateSpokes(spokes []RadialHubSpoke, inside bool) []error {
 	var errs []error
-	if inside && len(spokes) > rhMaxInsideSpokes {
-		errs = append(errs, errMaxItems(rhName, "spokes", rhMaxInsideSpokes, len(spokes), "(hint: labels inside the satellites hold at most 6 spokes; use overrides.labels outside for 7-8)"))
+	if inside {
+		checkMaxItems(&errs, rhName, "spokes", rhMaxInsideSpokes, len(spokes), "(hint: labels inside the satellites hold at most 6 spokes; use overrides.labels outside for 7-8)")
 	}
 	labelMax := rhLabelMax
 	if inside {
@@ -302,12 +280,7 @@ func rhValidateSpokes(spokes []RadialHubSpoke, inside bool) []error {
 	}
 	for i, s := range spokes {
 		path := fmt.Sprintf("spokes[%d].label", i)
-		switch n := runeLen(s.Label); {
-		case strings.TrimSpace(s.Label) == "":
-			errs = append(errs, errRequired(rhName, path))
-		case n > labelMax:
-			errs = append(errs, errMaxLength(rhName, path, labelMax, n))
-		}
+		checkText(&errs, rhName, path, s.Label, labelMax, textRequiredTrimmed)
 		path = fmt.Sprintf("spokes[%d].description", i)
 		switch n := runeLen(s.Description); {
 		case inside && strings.TrimSpace(s.Description) != "":
@@ -773,7 +746,7 @@ func (p *radialHub) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	if !ok || v == nil || len(v.Spokes) < rhMinSpokes || len(v.Spokes) > rhMaxSpokes {
 		return nil
 	}
-	lay, err := rhMeasure(ctx, v, rhOverrides(overrides))
+	lay, err := rhMeasure(ctx, v, overridesOrZero[RadialHubOverrides](overrides))
 	if err != nil {
 		return nil
 	}
@@ -813,19 +786,17 @@ func rhDescriptionBudget(lay rhLayout, it rhItem) int {
 // ---------------------------------------------------------------------------
 
 func (p *radialHub) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*RadialHubValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("radial-hub: values must be *RadialHubValues, got %T", values)
+	v, err := valuesAs[RadialHubValues]("radial-hub", values)
+	if err != nil {
+		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*RadialHubOverrides); !ok {
-			return nil, fmt.Errorf("radial-hub: overrides must be *RadialHubOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[RadialHubOverrides]("radial-hub", overrides); err != nil {
+		return nil, err
 	}
 	if len(v.Spokes) < rhMinSpokes || len(v.Spokes) > rhMaxSpokes {
 		return nil, fmt.Errorf("radial-hub: %d spokes; the hub takes %d-%d", len(v.Spokes), rhMinSpokes, rhMaxSpokes)
 	}
-	ovr := rhOverrides(overrides)
+	ovr := overridesOrZero[RadialHubOverrides](overrides)
 	lay, err := rhMeasure(ctx, v, ovr)
 	if err != nil {
 		return nil, err

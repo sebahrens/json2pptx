@@ -160,10 +160,7 @@ func (q *quoteCluster) PostExpandWarnings(ctx ExpandContext, values, overrides a
 // rows at its densest setting. The open style sets short copy larger, so its
 // height at the setting it chose says nothing about the copy it could hold.
 func (q *quoteCluster) budgetHeight(ctx ExpandContext, v *QuoteClusterValues, overrides any) (float64, bool) {
-	ovr, _ := overrides.(*QuoteClusterOverrides)
-	if ovr == nil {
-		ovr = &QuoteClusterOverrides{}
-	}
+	ovr := overridesOrZero[QuoteClusterOverrides](overrides)
 	if ovr.Style == "" || ovr.Style == "open" {
 		sc := quoteClusterOpenNoMark
 		sc.quote = ResolveSize(ovr.QuoteSize, sc.quote)
@@ -232,46 +229,30 @@ func (q *quoteCluster) Schema() *Schema {
 }
 
 func (q *quoteCluster) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*QuoteClusterValues)
-	if !ok || v == nil {
-		return fmt.Errorf("quote-cluster: values must be *QuoteClusterValues, got %T", values)
+	v, err := valuesAs[QuoteClusterValues]("quote-cluster", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "quote-cluster"
 	var errs []error
 
-	if ovr, ok := overrides.(*QuoteClusterOverrides); ok && ovr != nil && ovr.Style != "" && !slices.Contains(quoteClusterStyles, ovr.Style) {
+	if ovr := asPtr[QuoteClusterOverrides](overrides); ovr != nil && ovr.Style != "" && !slices.Contains(quoteClusterStyles, ovr.Style) {
 		errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, quoteClusterStyles))
 	}
 	errs = append(errs, singleHighlightErrors(name, "quote", "quotes", len(v.Quotes),
 		func(i int) bool { return v.Quotes[i].Highlight },
 		func(i int) string { return fmt.Sprintf("quotes[%d].highlight", i) })...)
 
-	if len(v.Quotes) < quoteClusterMinQuotes {
-		errs = append(errs, errMinItems(name, "quotes", quoteClusterMinQuotes, len(v.Quotes),
-			"(hint: use `pull-quote` for a single quote)"))
-	}
-	if len(v.Quotes) > quoteClusterMaxQuotes {
-		errs = append(errs, errMaxItems(name, "quotes", quoteClusterMaxQuotes, len(v.Quotes),
-			"(hint: split the quotes across two slides)"))
-	}
+	checkItemRange(&errs, name, "quotes", len(v.Quotes), quoteClusterMinQuotes, quoteClusterMaxQuotes,
+		"(hint: use `pull-quote` for a single quote)", "(hint: split the quotes across two slides)")
 
 	for i, qt := range v.Quotes {
 		textPath := fmt.Sprintf("quotes[%d].text", i)
-		if strings.TrimSpace(qt.Text) == "" {
-			errs = append(errs, errRequired(name, textPath))
-		} else if runeLen(qt.Text) > quoteClusterTextMax {
-			errs = append(errs, errMaxLength(name, textPath, quoteClusterTextMax, runeLen(qt.Text)))
-		}
+		checkText(&errs, name, textPath, qt.Text, quoteClusterTextMax, textRequiredTrimmed)
 		namePath := fmt.Sprintf("quotes[%d].name", i)
-		if strings.TrimSpace(qt.Name) == "" {
-			errs = append(errs, errRequired(name, namePath))
-		} else if runeLen(qt.Name) > quoteClusterNameMax {
-			errs = append(errs, errMaxLength(name, namePath, quoteClusterNameMax, runeLen(qt.Name)))
-		}
-		if runeLen(qt.Title) > quoteClusterTitleMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("quotes[%d].title", i), quoteClusterTitleMax, runeLen(qt.Title)))
-		}
+		checkText(&errs, name, namePath, qt.Name, quoteClusterNameMax, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("quotes[%d].title", i), qt.Title, quoteClusterTitleMax, textOptional)
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(v.Quotes), ""); coErr != nil {
@@ -282,17 +263,9 @@ func (q *quoteCluster) Validate(values, overrides any, cellOverrides map[int]any
 }
 
 func (q *quoteCluster) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*QuoteClusterValues)
-	if !ok {
-		return nil, fmt.Errorf("quote-cluster: values must be *QuoteClusterValues, got %T", values)
-	}
-	ovr := &QuoteClusterOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*QuoteClusterOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("quote-cluster: overrides must be *QuoteClusterOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[QuoteClusterValues, QuoteClusterOverrides]("quote-cluster", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

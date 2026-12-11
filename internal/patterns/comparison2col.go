@@ -232,14 +232,14 @@ func comparisonBodyBudget(bodyRows int, headers bool) int {
 const comparisonConnectorBudgetPct = 88
 
 func (c *comparison2col) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*Comparison2colValues)
-	if !ok || v == nil {
+	v := asPtr[Comparison2colValues](values)
+	if v == nil {
 		return nil
 	}
 	headers := v.Headers != [2]string{} || v.HeaderLeft != "" || v.HeaderRight != ""
 	budget := comparisonBodyBudget(len(v.Rows), headers)
 	connectors := false
-	if ovr, ok := overrides.(*Comparison2colOverrides); ok && ovr != nil && ovr.Connectors {
+	if ovr := asPtr[Comparison2colOverrides](overrides); ovr != nil && ovr.Connectors {
 		connectors = true
 		budget = budget * comparisonConnectorBudgetPct / 100
 	}
@@ -256,10 +256,7 @@ func (c *comparison2col) PostExpandWarnings(ctx ExpandContext, values, overrides
 	}
 	// The budgets assume a typical content area; with the template's own area
 	// the rows are measured against it (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*Comparison2colOverrides)
-	if ovr == nil {
-		ovr = &Comparison2colOverrides{}
-	}
+	ovr := overridesOrZero[Comparison2colOverrides](overrides)
 	if plan := comparisonLayout(ctx, v, ovr, nil); !plan.fits && comparisonShrinks(ctx, plan) {
 		warnings = append(warnings, fmt.Sprintf("%s: comparison-2col rows need %s at readable sizes but the content area holds about %.0fpt — shorten the cells, use fewer rows, or split the comparison", ErrCodeBodyTooLong, readableNeedPhrase(plan.total), plan.avail))
 	}
@@ -328,9 +325,9 @@ func (c *comparison2col) Schema() *Schema {
 }
 
 func (c *comparison2col) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*Comparison2colValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("comparison-2col: values must be *Comparison2colValues, got %T", values)
+	vals, err := valuesAs[Comparison2colValues]("comparison-2col", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "comparison-2col"
@@ -370,26 +367,14 @@ func (c *comparison2col) Validate(values, overrides any, cellOverrides map[int]a
 	// Per-row validation
 	for i, row := range vals.Rows {
 		leftPath := fmt.Sprintf("rows[%d].left", i)
-		if row.Left == "" {
-			errs = append(errs, errRequired(name, leftPath))
-		} else if runeLen(row.Left) > 200 {
-			errs = append(errs, errMaxLength(name, leftPath, 200, runeLen(row.Left)))
-		}
+		checkText(&errs, name, leftPath, row.Left, 200, textRequired)
 		rightPath := fmt.Sprintf("rows[%d].right", i)
-		if row.Right == "" {
-			errs = append(errs, errRequired(name, rightPath))
-		} else if runeLen(row.Right) > 200 {
-			errs = append(errs, errMaxLength(name, rightPath, 200, runeLen(row.Right)))
-		}
+		checkText(&errs, name, rightPath, row.Right, 200, textRequired)
 	}
 
 	// Header length checks
-	if runeLen(vals.HeaderLeft) > 60 {
-		errs = append(errs, errMaxLength(name, "header_left", 60, runeLen(vals.HeaderLeft)))
-	}
-	if runeLen(vals.HeaderRight) > 60 {
-		errs = append(errs, errMaxLength(name, "header_right", 60, runeLen(vals.HeaderRight)))
-	}
+	checkText(&errs, name, "header_left", vals.HeaderLeft, 60, textOptional)
+	checkText(&errs, name, "header_right", vals.HeaderRight, 60, textOptional)
 
 	// Compute total cell count for cell_overrides validation
 	totalCells := len(vals.Rows) * 2
@@ -412,7 +397,7 @@ func comparisonEmphasisErrors(name string, vals *Comparison2colValues, overrides
 	rowPath := func(i int) string { return fmt.Sprintf("rows[%d].highlight", i) }
 	errs := singleHighlightErrors(name, "row", "rows", len(vals.Rows),
 		func(i int) bool { return vals.Rows[i].Highlight }, rowPath)
-	ovr, _ := overrides.(*Comparison2colOverrides)
+	ovr := asPtr[Comparison2colOverrides](overrides)
 	if ovr == nil || ovr.HighlightColumn == "" {
 		return errs
 	}
@@ -427,17 +412,9 @@ func comparisonEmphasisErrors(name string, vals *Comparison2colValues, overrides
 }
 
 func (c *comparison2col) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*Comparison2colValues)
-	if !ok {
-		return nil, fmt.Errorf("comparison-2col: values must be *Comparison2colValues, got %T", values)
-	}
-	ovr := &Comparison2colOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*Comparison2colOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("comparison-2col: overrides must be *Comparison2colOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[Comparison2colValues, Comparison2colOverrides]("comparison-2col", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	vals = comparisonWithMarkers(vals, ovr)

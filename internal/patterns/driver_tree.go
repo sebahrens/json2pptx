@@ -234,8 +234,8 @@ func driverTreeAnnotationBudget(total, span int) int {
 }
 
 func (dt *driverTree) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*DriverTreeValues)
-	if !ok || v == nil {
+	v := asPtr[DriverTreeValues](values)
+	if v == nil {
 		return nil
 	}
 	total, annotated := 0, false
@@ -325,9 +325,9 @@ func validateDriverTreeOverrides(name string, overrides any) []error {
 }
 
 func (dt *driverTree) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*DriverTreeValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("driver-tree: values must be *DriverTreeValues, got %T", values)
+	vals, err := valuesAs[DriverTreeValues]("driver-tree", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "driver-tree"
@@ -335,52 +335,24 @@ func (dt *driverTree) Validate(values, overrides any, cellOverrides map[int]any)
 
 	errs = append(errs, validateDriverTreeOverrides(name, overrides)...)
 
-	if strings.TrimSpace(vals.Root.Label) == "" {
-		errs = append(errs, errRequired(name, "root.label"))
-	} else if runeLen(vals.Root.Label) > 60 {
-		errs = append(errs, errMaxLength(name, "root.label", 60, runeLen(vals.Root.Label)))
-	}
-	if runeLen(vals.Root.Unit) > 24 {
-		errs = append(errs, errMaxLength(name, "root.unit", 24, runeLen(vals.Root.Unit)))
-	}
+	checkText(&errs, name, "root.label", vals.Root.Label, 60, textRequiredTrimmed)
+	checkText(&errs, name, "root.unit", vals.Root.Unit, 24, textOptional)
 
-	if len(vals.Branches) < 2 {
-		errs = append(errs, errMinItems(name, "branches", 2, len(vals.Branches), "(hint: use a labelled card-grid for a single branch)"))
-	}
-	if len(vals.Branches) > 4 {
-		errs = append(errs, errMaxItems(name, "branches", 4, len(vals.Branches), "(hint: split across two slides or aggregate sibling branches)"))
-	}
+	checkItemRange(&errs, name, "branches", len(vals.Branches), 2, 4, "(hint: use a labelled card-grid for a single branch)", "(hint: split across two slides or aggregate sibling branches)")
 
 	for i, b := range vals.Branches {
 		labelPath := fmt.Sprintf("branches[%d].label", i)
-		if strings.TrimSpace(b.Label) == "" {
-			errs = append(errs, errRequired(name, labelPath))
-		} else if runeLen(b.Label) > 60 {
-			errs = append(errs, errMaxLength(name, labelPath, 60, runeLen(b.Label)))
-		}
-		if runeLen(b.Unit) > 24 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("branches[%d].unit", i), 24, runeLen(b.Unit)))
-		}
+		checkText(&errs, name, labelPath, b.Label, 60, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("branches[%d].unit", i), b.Unit, 24, textOptional)
 
 		leavesPath := fmt.Sprintf("branches[%d].leaves", i)
-		if len(b.Leaves) < 1 {
-			errs = append(errs, errMinItems(name, leavesPath, 1, len(b.Leaves), ""))
-		}
-		if len(b.Leaves) > 4 {
-			errs = append(errs, errMaxItems(name, leavesPath, 4, len(b.Leaves), ""))
-		}
+		checkItemRange(&errs, name, leavesPath, len(b.Leaves), 1, 4, "", "")
 		for j, leaf := range b.Leaves {
 			leafPath := fmt.Sprintf("branches[%d].leaves[%d]", i, j)
-			if strings.TrimSpace(leaf) == "" {
-				errs = append(errs, errRequired(name, leafPath))
-			} else if runeLen(leaf) > 120 {
-				errs = append(errs, errMaxLength(name, leafPath, 120, runeLen(leaf)))
-			}
+			checkText(&errs, name, leafPath, leaf, 120, textRequiredTrimmed)
 		}
 
-		if runeLen(b.Annotation) > 140 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("branches[%d].annotation", i), 140, runeLen(b.Annotation)))
-		}
+		checkText(&errs, name, fmt.Sprintf("branches[%d].annotation", i), b.Annotation, 140, textOptional)
 	}
 
 	totalCells := driverTreeTotalCells(vals)
@@ -408,17 +380,9 @@ func driverTreeTotalCells(vals *DriverTreeValues) int {
 }
 
 func (dt *driverTree) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*DriverTreeValues)
-	if !ok {
-		return nil, fmt.Errorf("driver-tree: values must be *DriverTreeValues, got %T", values)
-	}
-	ovr := &DriverTreeOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*DriverTreeOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("driver-tree: overrides must be *DriverTreeOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[DriverTreeValues, DriverTreeOverrides]("driver-tree", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	if ovr == nil {

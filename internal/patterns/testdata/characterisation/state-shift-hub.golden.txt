@@ -1,0 +1,273 @@
+exemplar	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+zero-values	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"required","message":"state-shift-hub: hub_label is required","fix":{"kind":"provide_value","params":{"path":"hub_label"}}} src="" authored=false || VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 0 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
+values-nil/validate	ERR state-shift-hub: values must be *StateShiftHubValues, got <nil>
+values-nil/expand	expand-err ERR state-shift-hub: values must be *StateShiftHubValues, got <nil>
+values-string/validate	ERR state-shift-hub: values must be *StateShiftHubValues, got string
+values-string/expand	expand-err ERR state-shift-hub: values must be *StateShiftHubValues, got string
+values-struct/validate	ERR state-shift-hub: values must be *StateShiftHubValues, got *patterns.odd
+values-struct/expand	expand-err ERR state-shift-hub: values must be *StateShiftHubValues, got *patterns.odd
+values-typed-nil/validate	ERR state-shift-hub: values must be *StateShiftHubValues, got *patterns.StateShiftHubValues
+values-typed-nil/expand	expand-err ERR state-shift-hub: values must be *StateShiftHubValues, got *patterns.StateShiftHubValues
+values-map/validate	ERR state-shift-hub: values must be *StateShiftHubValues, got map[string]interface {}
+values-map/expand	expand-err ERR state-shift-hub: values must be *StateShiftHubValues, got map[string]interface {}
+overrides-string/validate	ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got string
+overrides-string/expand	expand-err ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got string
+overrides-struct/validate	ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid ae98621030c0ad70 warnings=[]
+overrides-map/validate	ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got map[string]interface {}
+cell-overrides-string/validate	VE {"pattern":"state-shift-hub","path":"cell_overrides","code":"unknown_key","message":"state-shift-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-string/expand	grid ae98621030c0ad70 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"state-shift-hub","path":"cell_overrides","code":"unknown_key","message":"state-shift-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-struct/expand	grid ae98621030c0ad70 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"state-shift-hub","path":"cell_overrides","code":"unknown_key","message":"state-shift-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-far-index/expand	grid ae98621030c0ad70 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"state-shift-hub","path":"cell_overrides","code":"unknown_key","message":"state-shift-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid ae98621030c0ad70 warnings=[]
+values.hub_label/delete	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"required","message":"state-shift-hub: hub_label is required","fix":{"kind":"provide_value","params":{"path":"hub_label"}}} src="" authored=false
+values.hub_label/null	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"required","message":"state-shift-hub: hub_label is required","fix":{"kind":"provide_value","params":{"path":"hub_label"}}} src="" authored=false
+values.hub_label/empty-string	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"required","message":"state-shift-hub: hub_label is required","fix":{"kind":"provide_value","params":{"path":"hub_label"}}} src="" authored=false
+values.hub_label/blank-string	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"required","message":"state-shift-hub: hub_label is required","fix":{"kind":"provide_value","params":{"path":"hub_label"}}} src="" authored=false
+values.hub_label/long-string	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"max_length","message":"state-shift-hub: hub_label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"hub_label"}}} src="" authored=false
+values.hub_label/huge-string	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"max_length","message":"state-shift-hub: hub_label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"hub_label"}}} src="" authored=false
+values.hub_label/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.hub_label of type string
+values.hub_label/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.hub_label of type string
+values.hub_label/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.hub_label of type string
+values.hub_label/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.hub_label of type string
+values.hub_label/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftHubValues.hub_label of type string
+values.hub_label/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubValues.hub_label of type string
+values.hub_label/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubValues.hub_label of type string
+values.hub_label/bogus-enum	validate=ok
+values.left_header/delete	validate=ok expand=grid fd8947973188a24e warnings=[]
+values.left_header/null	validate=ok
+values.left_header/empty-string	validate=ok
+values.left_header/blank-string	validate=ok
+values.left_header/long-string	validate=VE {"pattern":"state-shift-hub","path":"left_header","code":"max_length","message":"state-shift-hub: left_header exceeds maxLength 48 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":48,"path":"left_header"}}} src="" authored=false
+values.left_header/huge-string	validate=VE {"pattern":"state-shift-hub","path":"left_header","code":"max_length","message":"state-shift-hub: left_header exceeds maxLength 48 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":48,"path":"left_header"}}} src="" authored=false
+values.left_header/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.left_header of type string
+values.left_header/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.left_header of type string
+values.left_header/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.left_header of type string
+values.left_header/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.left_header of type string
+values.left_header/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftHubValues.left_header of type string
+values.left_header/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubValues.left_header of type string
+values.left_header/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubValues.left_header of type string
+values.left_header/bogus-enum	validate=ok
+values.pairs/delete	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 0 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
+values.pairs/null	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 0 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
+values.pairs/empty-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/blank-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/huge-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/empty-array	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 0 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
+values.pairs/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/bogus-enum	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
+values.pairs/repeat-1	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 1 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
+values.pairs/repeat-2	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 2 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
+values.pairs/repeat-3	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+values.pairs/repeat-5	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"max_items","message":"state-shift-hub: pairs must contain at most 4 items, got 5 (hint: merge related stages or split the shift across two slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"pairs"}}} src="" authored=false
+values.pairs/repeat-7	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"max_items","message":"state-shift-hub: pairs must contain at most 4 items, got 7 (hint: merge related stages or split the shift across two slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"pairs"}}} src="" authored=false
+values.pairs/repeat-9	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"max_items","message":"state-shift-hub: pairs must contain at most 4 items, got 9 (hint: merge related stages or split the shift across two slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"pairs"}}} src="" authored=false
+values.pairs/repeat-13	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"max_items","message":"state-shift-hub: pairs must contain at most 4 items, got 13 (hint: merge related stages or split the shift across two slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"pairs"}}} src="" authored=false
+values.pairs/repeat-25	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"max_items","message":"state-shift-hub: pairs must contain at most 4 items, got 25 (hint: merge related stages or split the shift across two slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"pairs"}}} src="" authored=false
+values.pairs[0]/delete	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 2 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
+values.pairs[0]/null	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].before","code":"required","message":"state-shift-hub: pairs[0].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].before"}}} src="" authored=false || VE {"pattern":"state-shift-hub","path":"pairs[0].after","code":"required","message":"state-shift-hub: pairs[0].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].after"}}} src="" authored=false
+values.pairs[0]/empty-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/blank-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/huge-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0]/empty-object	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].before","code":"required","message":"state-shift-hub: pairs[0].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].before"}}} src="" authored=false || VE {"pattern":"state-shift-hub","path":"pairs[0].after","code":"required","message":"state-shift-hub: pairs[0].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].after"}}} src="" authored=false
+values.pairs[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[0].after/delete	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].after","code":"required","message":"state-shift-hub: pairs[0].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].after"}}} src="" authored=false
+values.pairs[0].after/null	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].after","code":"required","message":"state-shift-hub: pairs[0].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].after"}}} src="" authored=false
+values.pairs[0].after/empty-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].after","code":"required","message":"state-shift-hub: pairs[0].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].after"}}} src="" authored=false
+values.pairs[0].after/blank-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].after","code":"required","message":"state-shift-hub: pairs[0].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].after"}}} src="" authored=false
+values.pairs[0].after/long-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].after","code":"max_length","message":"state-shift-hub: pairs[0].after exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"pairs[0].after"}}} src="" authored=false
+values.pairs[0].after/huge-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].after","code":"max_length","message":"state-shift-hub: pairs[0].after exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"pairs[0].after"}}} src="" authored=false
+values.pairs[0].after/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[0].after/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[0].after/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[0].after/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[0].after/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[0].after/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[0].after/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[0].after/bogus-enum	validate=ok
+values.pairs[0].before/delete	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].before","code":"required","message":"state-shift-hub: pairs[0].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].before"}}} src="" authored=false
+values.pairs[0].before/null	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].before","code":"required","message":"state-shift-hub: pairs[0].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].before"}}} src="" authored=false
+values.pairs[0].before/empty-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].before","code":"required","message":"state-shift-hub: pairs[0].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].before"}}} src="" authored=false
+values.pairs[0].before/blank-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].before","code":"required","message":"state-shift-hub: pairs[0].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[0].before"}}} src="" authored=false
+values.pairs[0].before/long-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].before","code":"max_length","message":"state-shift-hub: pairs[0].before exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"pairs[0].before"}}} src="" authored=false
+values.pairs[0].before/huge-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].before","code":"max_length","message":"state-shift-hub: pairs[0].before exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"pairs[0].before"}}} src="" authored=false
+values.pairs[0].before/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[0].before/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[0].before/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[0].before/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[0].before/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[0].before/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[0].before/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[0].before/bogus-enum	validate=ok
+values.pairs[0].title/delete	validate=ok
+values.pairs[0].title/null	validate=ok
+values.pairs[0].title/empty-string	validate=ok
+values.pairs[0].title/blank-string	validate=ok
+values.pairs[0].title/long-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].title","code":"max_length","message":"state-shift-hub: pairs[0].title exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"pairs[0].title"}}} src="" authored=false
+values.pairs[0].title/huge-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[0].title","code":"max_length","message":"state-shift-hub: pairs[0].title exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"pairs[0].title"}}} src="" authored=false
+values.pairs[0].title/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[0].title/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[0].title/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[0].title/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[0].title/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[0].title/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[0].title/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[0].title/bogus-enum	validate=ok
+values.pairs[1]/delete	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 2 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
+values.pairs[1]/null	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].before","code":"required","message":"state-shift-hub: pairs[1].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].before"}}} src="" authored=false || VE {"pattern":"state-shift-hub","path":"pairs[1].after","code":"required","message":"state-shift-hub: pairs[1].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].after"}}} src="" authored=false
+values.pairs[1]/empty-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/blank-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/huge-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1]/empty-object	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].before","code":"required","message":"state-shift-hub: pairs[1].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].before"}}} src="" authored=false || VE {"pattern":"state-shift-hub","path":"pairs[1].after","code":"required","message":"state-shift-hub: pairs[1].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].after"}}} src="" authored=false
+values.pairs[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type patterns.StateShiftPair
+values.pairs[1].after/delete	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].after","code":"required","message":"state-shift-hub: pairs[1].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].after"}}} src="" authored=false
+values.pairs[1].after/null	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].after","code":"required","message":"state-shift-hub: pairs[1].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].after"}}} src="" authored=false
+values.pairs[1].after/empty-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].after","code":"required","message":"state-shift-hub: pairs[1].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].after"}}} src="" authored=false
+values.pairs[1].after/blank-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].after","code":"required","message":"state-shift-hub: pairs[1].after is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].after"}}} src="" authored=false
+values.pairs[1].after/long-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].after","code":"max_length","message":"state-shift-hub: pairs[1].after exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"pairs[1].after"}}} src="" authored=false
+values.pairs[1].after/huge-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].after","code":"max_length","message":"state-shift-hub: pairs[1].after exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"pairs[1].after"}}} src="" authored=false
+values.pairs[1].after/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[1].after/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[1].after/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[1].after/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[1].after/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[1].after/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[1].after/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftPair.pairs.after of type string
+values.pairs[1].after/bogus-enum	validate=ok
+values.pairs[1].before/delete	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].before","code":"required","message":"state-shift-hub: pairs[1].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].before"}}} src="" authored=false
+values.pairs[1].before/null	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].before","code":"required","message":"state-shift-hub: pairs[1].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].before"}}} src="" authored=false
+values.pairs[1].before/empty-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].before","code":"required","message":"state-shift-hub: pairs[1].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].before"}}} src="" authored=false
+values.pairs[1].before/blank-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].before","code":"required","message":"state-shift-hub: pairs[1].before is required","fix":{"kind":"provide_value","params":{"path":"pairs[1].before"}}} src="" authored=false
+values.pairs[1].before/long-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].before","code":"max_length","message":"state-shift-hub: pairs[1].before exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"pairs[1].before"}}} src="" authored=false
+values.pairs[1].before/huge-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].before","code":"max_length","message":"state-shift-hub: pairs[1].before exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"pairs[1].before"}}} src="" authored=false
+values.pairs[1].before/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[1].before/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[1].before/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[1].before/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[1].before/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[1].before/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[1].before/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftPair.pairs.before of type string
+values.pairs[1].before/bogus-enum	validate=ok
+values.pairs[1].title/delete	validate=ok
+values.pairs[1].title/null	validate=ok
+values.pairs[1].title/empty-string	validate=ok
+values.pairs[1].title/blank-string	validate=ok
+values.pairs[1].title/long-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].title","code":"max_length","message":"state-shift-hub: pairs[1].title exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"pairs[1].title"}}} src="" authored=false
+values.pairs[1].title/huge-string	validate=VE {"pattern":"state-shift-hub","path":"pairs[1].title","code":"max_length","message":"state-shift-hub: pairs[1].title exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"pairs[1].title"}}} src="" authored=false
+values.pairs[1].title/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[1].title/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[1].title/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[1].title/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[1].title/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[1].title/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[1].title/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftPair.pairs.title of type string
+values.pairs[1].title/bogus-enum	validate=ok
+values.right_header/delete	validate=ok expand=grid 095f7802777860a6 warnings=[]
+values.right_header/null	validate=ok
+values.right_header/empty-string	validate=ok
+values.right_header/blank-string	validate=ok
+values.right_header/long-string	validate=VE {"pattern":"state-shift-hub","path":"right_header","code":"max_length","message":"state-shift-hub: right_header exceeds maxLength 48 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":48,"path":"right_header"}}} src="" authored=false
+values.right_header/huge-string	validate=VE {"pattern":"state-shift-hub","path":"right_header","code":"max_length","message":"state-shift-hub: right_header exceeds maxLength 48 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":48,"path":"right_header"}}} src="" authored=false
+values.right_header/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.right_header of type string
+values.right_header/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.right_header of type string
+values.right_header/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.right_header of type string
+values.right_header/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftHubValues.right_header of type string
+values.right_header/bool	decode: json: cannot unmarshal bool into Go struct field StateShiftHubValues.right_header of type string
+values.right_header/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubValues.right_header of type string
+values.right_header/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubValues.right_header of type string
+values.right_header/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.body_size of type float64
+overrides.hub_size/bogus	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.hub_size of type float64
+overrides.hub_size/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.hub_size of type float64
+overrides.hub_size/num-neg	validate=ok
+overrides.hub_size/num-zero	validate=ok
+overrides.hub_size/num-one	validate=ok
+overrides.hub_size/num-two	validate=ok
+overrides.hub_size/num-big	validate=ok
+overrides.hub_size/num-frac	validate=ok
+overrides.hub_size/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.hub_size of type float64
+overrides.hub_size/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.hub_size of type float64
+overrides.hub_size/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.hub_size of type float64
+overrides.hub_size/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubOverrides.hub_size of type float64
+overrides.hub_size/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.hub_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.title_size of type float64
+overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.title_size of type float64
+overrides.title_size/num-neg	validate=ok
+overrides.title_size/num-zero	validate=ok
+overrides.title_size/num-one	validate=ok
+overrides.title_size/num-two	validate=ok
+overrides.title_size/num-big	validate=ok
+overrides.title_size/num-frac	validate=ok
+overrides.title_size/true	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.title_size of type float64
+overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct field StateShiftHubOverrides.title_size of type float64
+overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.title_size of type float64
+overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubOverrides.title_size of type float64
+overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.title_size of type float64

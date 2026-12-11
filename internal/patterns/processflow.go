@@ -188,11 +188,11 @@ func processFlowLabelBudget(steps int, pointed bool) (wordLike, unbroken int) {
 }
 
 func (p *processFlow) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ProcessFlowValues)
-	if !ok || v == nil {
+	v := asPtr[ProcessFlowValues](values)
+	if v == nil {
 		return nil
 	}
-	ovr, _ := overrides.(*ProcessFlowOverrides)
+	ovr := asPtr[ProcessFlowOverrides](overrides)
 	lay := processFlowLayoutFor(v.Steps, ovr)
 	var warnings []string
 	for i, step := range v.Steps {
@@ -242,9 +242,9 @@ func (p *processFlow) Schema() *Schema {
 }
 
 func (p *processFlow) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ProcessFlowValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("process-flow: values must be *ProcessFlowValues, got %T", values)
+	vals, err := valuesAs[ProcessFlowValues]("process-flow", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "process-flow"
@@ -252,7 +252,7 @@ func (p *processFlow) Validate(values, overrides any, cellOverrides map[int]any)
 
 	// Validate cell_accent_mode
 	errs = append(errs, validateProcessFlowStyle(name, vals.Steps, overrides)...)
-	if ovr, ok := overrides.(*ProcessFlowOverrides); ok && ovr != nil {
+	if ovr := asPtr[ProcessFlowOverrides](overrides); ovr != nil {
 		switch {
 		case ovr.Rows < 0 || ovr.Rows > 2:
 			errs = append(errs, errOutOfRange(name, "overrides.rows", 1, 2, ovr.Rows))
@@ -263,20 +263,11 @@ func (p *processFlow) Validate(values, overrides any, cellOverrides map[int]any)
 		}
 	}
 
-	if len(vals.Steps) < 3 {
-		errs = append(errs, errMinItems(name, "steps", 3, len(vals.Steps), ""))
-	}
-	if len(vals.Steps) > 8 {
-		errs = append(errs, errMaxItems(name, "steps", 8, len(vals.Steps), ""))
-	}
+	checkItemRange(&errs, name, "steps", len(vals.Steps), 3, 8, "", "")
 
 	for i, step := range vals.Steps {
 		path := fmt.Sprintf("steps[%d].label", i)
-		if step.Label == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(step.Label) > 80 {
-			errs = append(errs, errMaxLength(name, path, 80, runeLen(step.Label)))
-		}
+		checkText(&errs, name, path, step.Label, 80, textRequired)
 		if step.Type != "" && step.Type != "step" && step.Type != "decision" && step.Type != "chevron" && step.Type != "arrow" {
 			errs = append(errs, newValidationError(name, fmt.Sprintf("steps[%d].type", i), ErrCodeUnknownEnum,
 				fmt.Sprintf("process-flow: steps[%d].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got %q", i, step.Type),
@@ -292,17 +283,9 @@ func (p *processFlow) Validate(values, overrides any, cellOverrides map[int]any)
 }
 
 func (p *processFlow) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ProcessFlowValues)
-	if !ok {
-		return nil, fmt.Errorf("process-flow: values must be *ProcessFlowValues, got %T", values)
-	}
-	ovr := &ProcessFlowOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ProcessFlowOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("process-flow: overrides must be *ProcessFlowOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[ProcessFlowValues, ProcessFlowOverrides]("process-flow", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	// Seven or eight steps bend onto two rows (processflow_rows.go); every
@@ -447,10 +430,7 @@ func processFlowAreaWarning(ctx ExpandContext, name string, steps []ProcessFlowS
 	if len(steps) == 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*ProcessFlowOverrides)
-	if ovr == nil {
-		ovr = &ProcessFlowOverrides{}
-	}
+	ovr := overridesOrZero[ProcessFlowOverrides](overrides)
 	lay := processFlowLayout{rows: 1, perRow: len(steps)}
 	size := processFlowDefaultFontPt(len(steps))
 	if !compact {

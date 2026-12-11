@@ -148,8 +148,8 @@ func agendaWithImagesLabelBudget(rows int) int {
 }
 
 func (a *agendaWithImages) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*AgendaWithImagesValues)
-	if !ok || v == nil {
+	v := asPtr[AgendaWithImagesValues](values)
+	if v == nil {
 		return nil
 	}
 	warnings := agendaWithImagesBudgetWarnings(v)
@@ -158,10 +158,7 @@ func (a *agendaWithImages) PostExpandWarnings(ctx ExpandContext, values, overrid
 	}
 	// The budgets assume a typical content area; with the template's own area
 	// the rows are measured against it (go-slide-creator-k3eb3).
-	ovr, _ := overrides.(*AgendaWithImagesOverrides)
-	if ovr == nil {
-		ovr = &AgendaWithImagesOverrides{}
-	}
+	ovr := overridesOrZero[AgendaWithImagesOverrides](overrides)
 	if _, _, total := agendaWithImagesFit(ctx, v, ovr); total > 0 {
 		if _, areaH := sizingAreaPt(ctx); total > areaH+1 {
 			warnings = append(warnings, fmt.Sprintf("%s: agenda-with-images rows need %.0fpt at readable sizes but the content area holds about %.0fpt — shorten titles or subtitles, omit subtitles, or use fewer rows", ErrCodeBodyTooLong, total, areaH))
@@ -238,34 +235,21 @@ func (a *agendaWithImages) Schema() *Schema {
 }
 
 func (a *agendaWithImages) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*AgendaWithImagesValues)
-	if !ok || v == nil {
-		return fmt.Errorf("agenda-with-images: values must be *AgendaWithImagesValues, got %T", values)
+	v, err := valuesAs[AgendaWithImagesValues]("agenda-with-images", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "agenda-with-images"
 	var errs []error
 
-	if len(v.Items) < 3 {
-		errs = append(errs, errMinItems(name, "items", 3, len(v.Items), "(hint: use `agenda` for 2-item lists)"))
-	}
-	if len(v.Items) > 6 {
-		errs = append(errs, errMaxItems(name, "items", 6, len(v.Items), "(hint: split the agenda across two slides or use plain `agenda` which supports up to 10)"))
-	}
+	checkItemRange(&errs, name, "items", len(v.Items), 3, 6, "(hint: use `agenda` for 2-item lists)", "(hint: split the agenda across two slides or use plain `agenda` which supports up to 10)")
 
 	for i, item := range v.Items {
 		titlePath := fmt.Sprintf("items[%d].title", i)
-		if strings.TrimSpace(item.Title) == "" {
-			errs = append(errs, errRequired(name, titlePath))
-		} else if runeLen(item.Title) > 80 {
-			errs = append(errs, errMaxLength(name, titlePath, 80, runeLen(item.Title)))
-		}
-		if runeLen(item.Subtitle) > 160 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("items[%d].subtitle", i), 160, runeLen(item.Subtitle)))
-		}
-		if runeLen(item.ImageLabel) > 60 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("items[%d].image_label", i), 60, runeLen(item.ImageLabel)))
-		}
+		checkText(&errs, name, titlePath, item.Title, 80, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("items[%d].subtitle", i), item.Subtitle, 160, textOptional)
+		checkText(&errs, name, fmt.Sprintf("items[%d].image_label", i), item.ImageLabel, 60, textOptional)
 		if item.Number < 0 {
 			errs = append(errs, &ValidationError{
 				Pattern: name,
@@ -276,7 +260,7 @@ func (a *agendaWithImages) Validate(values, overrides any, cellOverrides map[int
 		}
 	}
 
-	if ovr, ok := overrides.(*AgendaWithImagesOverrides); ok && ovr != nil {
+	if ovr := asPtr[AgendaWithImagesOverrides](overrides); ovr != nil {
 		if ovr.Style != "" && !slices.Contains(agendaWithImagesStyles, ovr.Style) {
 			errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, agendaWithImagesStyles))
 		}
@@ -290,17 +274,9 @@ func (a *agendaWithImages) Validate(values, overrides any, cellOverrides map[int
 }
 
 func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*AgendaWithImagesValues)
-	if !ok {
-		return nil, fmt.Errorf("agenda-with-images: values must be *AgendaWithImagesValues, got %T", values)
-	}
-	ovr := &AgendaWithImagesOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*AgendaWithImagesOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("agenda-with-images: overrides must be *AgendaWithImagesOverrides, got %T", overrides)
-		}
+	v, ovr, err := expandTyped[AgendaWithImagesValues, AgendaWithImagesOverrides]("agenda-with-images", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

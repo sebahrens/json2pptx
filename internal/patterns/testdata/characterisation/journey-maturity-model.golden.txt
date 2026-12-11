@@ -1,0 +1,222 @@
+exemplar	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+zero-values	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 0 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
+values-nil/validate	ERR journey-maturity-model: values must be *JourneyMaturityValues, got <nil>
+values-nil/expand	expand-err ERR journey-maturity-model: values must be *JourneyMaturityValues, got <nil>
+values-string/validate	ERR journey-maturity-model: values must be *JourneyMaturityValues, got string
+values-string/expand	expand-err ERR journey-maturity-model: values must be *JourneyMaturityValues, got string
+values-struct/validate	ERR journey-maturity-model: values must be *JourneyMaturityValues, got *patterns.odd
+values-struct/expand	expand-err ERR journey-maturity-model: values must be *JourneyMaturityValues, got *patterns.odd
+values-typed-nil/validate	ERR journey-maturity-model: values must be *JourneyMaturityValues, got *patterns.JourneyMaturityValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR journey-maturity-model: values must be *JourneyMaturityValues, got map[string]interface {}
+values-map/expand	expand-err ERR journey-maturity-model: values must be *JourneyMaturityValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR journey-maturity-model: overrides must be *JourneyMaturityOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR journey-maturity-model: overrides must be *JourneyMaturityOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR journey-maturity-model: overrides must be *JourneyMaturityOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR journey-maturity-model: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 063fc8084cc7daf7 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"journey-maturity-model","path":"cell_overrides[0]","code":"unknown_key","message":"journey-maturity-model: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 063fc8084cc7daf7 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"journey-maturity-model","path":"cell_overrides[999]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 999 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 063fc8084cc7daf7 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"journey-maturity-model","path":"cell_overrides[-1]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key -1 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 063fc8084cc7daf7 warnings=[]
+values.stages/delete	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 0 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
+values.stages/null	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 0 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
+values.stages/empty-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/blank-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/long-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/huge-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/bool	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/empty-array	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 0 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
+values.stages/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/bogus-enum	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type []patterns.JourneyMaturityStage
+values.stages/repeat-1	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 1 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
+values.stages/repeat-2	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"min_items","message":"journey-maturity-model: stages must contain at least 3 items, got 2 (hint: use value-chain when there is no progression semantic)","fix":{"kind":"add_items","params":{"min_items":3,"path":"stages"}}} src="" authored=false
+values.stages/repeat-3	validate=ok expand=grid e4ede034dfdc6f4d warnings=[]
+values.stages/repeat-5	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+values.stages/repeat-7	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"max_items","message":"journey-maturity-model: stages must contain at most 6 items, got 7 (hint: collapse adjacent stages or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"stages"}}} src="" authored=false
+values.stages/repeat-9	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"max_items","message":"journey-maturity-model: stages must contain at most 6 items, got 9 (hint: collapse adjacent stages or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"stages"}}} src="" authored=false
+values.stages/repeat-13	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"max_items","message":"journey-maturity-model: stages must contain at most 6 items, got 13 (hint: collapse adjacent stages or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"stages"}}} src="" authored=false
+values.stages/repeat-25	validate=VE {"pattern":"journey-maturity-model","path":"stages","code":"max_items","message":"journey-maturity-model: stages must contain at most 6 items, got 25 (hint: collapse adjacent stages or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"stages"}}} src="" authored=false
+values.stages[0]/delete	validate=ok expand=grid dafebe742864c6a9 warnings=[]
+values.stages[0]/null	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].label","code":"required","message":"journey-maturity-model: stages[0].label is required","fix":{"kind":"provide_value","params":{"path":"stages[0].label"}}} src="" authored=false
+values.stages[0]/empty-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/blank-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/long-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/huge-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/bool	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0]/empty-object	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].label","code":"required","message":"journey-maturity-model: stages[0].label is required","fix":{"kind":"provide_value","params":{"path":"stages[0].label"}}} src="" authored=false
+values.stages[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[0].description/delete	validate=ok
+values.stages[0].description/null	validate=ok
+values.stages[0].description/empty-string	validate=ok
+values.stages[0].description/blank-string	validate=ok
+values.stages[0].description/long-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].description","code":"max_length","message":"journey-maturity-model: stages[0].description exceeds maxLength 180 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":180,"path":"stages[0].description"}}} src="" authored=false
+values.stages[0].description/huge-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].description","code":"max_length","message":"journey-maturity-model: stages[0].description exceeds maxLength 180 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":180,"path":"stages[0].description"}}} src="" authored=false
+values.stages[0].description/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[0].description/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[0].description/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[0].description/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[0].description/bool	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[0].description/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[0].description/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[0].description/bogus-enum	validate=ok
+values.stages[0].label/delete	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].label","code":"required","message":"journey-maturity-model: stages[0].label is required","fix":{"kind":"provide_value","params":{"path":"stages[0].label"}}} src="" authored=false
+values.stages[0].label/null	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].label","code":"required","message":"journey-maturity-model: stages[0].label is required","fix":{"kind":"provide_value","params":{"path":"stages[0].label"}}} src="" authored=false
+values.stages[0].label/empty-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].label","code":"required","message":"journey-maturity-model: stages[0].label is required","fix":{"kind":"provide_value","params":{"path":"stages[0].label"}}} src="" authored=false
+values.stages[0].label/blank-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].label","code":"required","message":"journey-maturity-model: stages[0].label is required","fix":{"kind":"provide_value","params":{"path":"stages[0].label"}}} src="" authored=false
+values.stages[0].label/long-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].label","code":"max_length","message":"journey-maturity-model: stages[0].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"stages[0].label"}}} src="" authored=false
+values.stages[0].label/huge-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[0].label","code":"max_length","message":"journey-maturity-model: stages[0].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"stages[0].label"}}} src="" authored=false
+values.stages[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[0].label/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[0].label/bool	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[0].label/bogus-enum	validate=ok
+values.stages[1]/delete	validate=ok expand=grid 4467f0fab1bb5a6d warnings=[]
+values.stages[1]/null	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].label","code":"required","message":"journey-maturity-model: stages[1].label is required","fix":{"kind":"provide_value","params":{"path":"stages[1].label"}}} src="" authored=false
+values.stages[1]/empty-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/blank-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/long-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/huge-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/bool	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1]/empty-object	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].label","code":"required","message":"journey-maturity-model: stages[1].label is required","fix":{"kind":"provide_value","params":{"path":"stages[1].label"}}} src="" authored=false
+values.stages[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field JourneyMaturityValues.stages of type patterns.JourneyMaturityStage
+values.stages[1].description/delete	validate=ok
+values.stages[1].description/null	validate=ok
+values.stages[1].description/empty-string	validate=ok
+values.stages[1].description/blank-string	validate=ok
+values.stages[1].description/long-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].description","code":"max_length","message":"journey-maturity-model: stages[1].description exceeds maxLength 180 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":180,"path":"stages[1].description"}}} src="" authored=false
+values.stages[1].description/huge-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].description","code":"max_length","message":"journey-maturity-model: stages[1].description exceeds maxLength 180 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":180,"path":"stages[1].description"}}} src="" authored=false
+values.stages[1].description/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[1].description/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[1].description/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[1].description/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[1].description/bool	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[1].description/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[1].description/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityStage.stages.description of type string
+values.stages[1].description/bogus-enum	validate=ok
+values.stages[1].label/delete	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].label","code":"required","message":"journey-maturity-model: stages[1].label is required","fix":{"kind":"provide_value","params":{"path":"stages[1].label"}}} src="" authored=false
+values.stages[1].label/null	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].label","code":"required","message":"journey-maturity-model: stages[1].label is required","fix":{"kind":"provide_value","params":{"path":"stages[1].label"}}} src="" authored=false
+values.stages[1].label/empty-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].label","code":"required","message":"journey-maturity-model: stages[1].label is required","fix":{"kind":"provide_value","params":{"path":"stages[1].label"}}} src="" authored=false
+values.stages[1].label/blank-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].label","code":"required","message":"journey-maturity-model: stages[1].label is required","fix":{"kind":"provide_value","params":{"path":"stages[1].label"}}} src="" authored=false
+values.stages[1].label/long-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].label","code":"max_length","message":"journey-maturity-model: stages[1].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"stages[1].label"}}} src="" authored=false
+values.stages[1].label/huge-string	validate=VE {"pattern":"journey-maturity-model","path":"stages[1].label","code":"max_length","message":"journey-maturity-model: stages[1].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"stages[1].label"}}} src="" authored=false
+values.stages[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[1].label/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[1].label/bool	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityStage.stages.label of type string
+values.stages[1].label/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"journey-maturity-model","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"journey-maturity-model: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"journey-maturity-model","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"journey-maturity-model: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 7c8513ad2204969b warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 703ce0df1efdf074 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"journey-maturity-model","path":"overrides.style","code":"invalid_enum","message":"journey-maturity-model: overrides.style must be one of staircase, columns, flat; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"journey-maturity-model","path":"overrides.style","code":"invalid_enum","message":"journey-maturity-model: overrides.style must be one of staircase, columns, flat; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field JourneyMaturityOverrides.style of type string
+overrides.style/enum-staircase	validate=ok expand=grid 063fc8084cc7daf7 warnings=[]
+overrides.style/enum-columns	validate=ok expand=grid b0f9fd5870b77ca1 warnings=[]
+overrides.style/enum-flat	validate=ok expand=grid 0a2816605e262cb7 warnings=[]

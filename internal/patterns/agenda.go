@@ -96,8 +96,8 @@ func (a *agenda) NewOverrides() any    { return &AgendaOverrides{} }
 func (a *agenda) NewCellOverride() any { return &AgendaCellOverride{} }
 
 func (a *agenda) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*AgendaValues)
-	if !ok || v == nil {
+	v := asPtr[AgendaValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string
@@ -117,10 +117,7 @@ func (a *agenda) PostExpandWarnings(ctx ExpandContext, values, overrides any) []
 	}
 	// With the template's own content area the rows are measured against it
 	// (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*AgendaOverrides)
-	if ovr == nil {
-		ovr = &AgendaOverrides{}
-	}
+	ovr := overridesOrZero[AgendaOverrides](overrides)
 	v, lay, fits, dropped := agendaFitValues(ctx, v, ovr)
 	if dropped {
 		warnings = append(warnings, fmt.Sprintf("%s: agenda subtitles do not fit the content area at readable sizes and are left off — shorten or drop the subtitles, or use fewer sections", ErrCodeBodyTooLong))
@@ -177,36 +174,25 @@ func (a *agenda) Schema() *Schema {
 }
 
 func (a *agenda) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*AgendaValues)
-	if !ok || v == nil {
-		return fmt.Errorf("agenda: values must be *AgendaValues, got %T", values)
+	v, err := valuesAs[AgendaValues]("agenda", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "agenda"
 	var errs []error
 
-	if len(v.Items) < 2 {
-		errs = append(errs, errMinItems(name, "items", 2, len(v.Items), ""))
-	}
-	if len(v.Items) > 10 {
-		errs = append(errs, errMaxItems(name, "items", 10, len(v.Items), ""))
-	}
+	checkItemRange(&errs, name, "items", len(v.Items), 2, 10, "", "")
 
 	for i, item := range v.Items {
 		path := fmt.Sprintf("items[%d]", i)
-		if item == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(item) > 100 {
-			errs = append(errs, errMaxLength(name, path, 100, runeLen(item)))
-		}
+		checkText(&errs, name, path, item, 100, textRequired)
 	}
 	if len(v.Subtitles) > len(v.Items) {
 		errs = append(errs, fmt.Errorf("agenda: subtitles has %d entries for %d items; give at most one subtitle per item", len(v.Subtitles), len(v.Items)))
 	}
 	for i, sub := range v.Subtitles {
-		if runeLen(sub) > agendaSubtitleMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("subtitles[%d]", i), agendaSubtitleMax, runeLen(sub)))
-		}
+		checkText(&errs, name, fmt.Sprintf("subtitles[%d]", i), sub, agendaSubtitleMax, textOptional)
 	}
 
 	if overrides != nil {
@@ -432,9 +418,9 @@ func agendaFlexShrinks(ctx ExpandContext, v *AgendaValues, lay agendaLayout, hig
 }
 
 func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*AgendaValues)
-	if !ok {
-		return nil, fmt.Errorf("agenda: values must be *AgendaValues, got %T", values)
+	v, err := expandValuesAs[AgendaValues]("agenda", values)
+	if err != nil {
+		return nil, err
 	}
 
 	ovr := &AgendaOverrides{}

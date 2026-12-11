@@ -1,0 +1,250 @@
+exemplar	validate=ok expand=grid 48beda6755803b55 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 48beda6755803b55 warnings=[]
+zero-values	validate=VE {"pattern":"exec-summary","path":"points","code":"min_items","message":"exec-summary: points must contain at least 3 items, got 0 (hint: use pull-quote or stat-hero for one or two messages)","fix":{"kind":"add_items","params":{"min_items":3,"path":"points"}}} src="" authored=false
+values-nil/validate	ERR exec-summary: values must be *ExecSummaryValues, got <nil>
+values-nil/expand	expand-err ERR exec-summary: values must be *ExecSummaryValues, got <nil>
+values-string/validate	ERR exec-summary: values must be *ExecSummaryValues, got string
+values-string/expand	expand-err ERR exec-summary: values must be *ExecSummaryValues, got string
+values-struct/validate	ERR exec-summary: values must be *ExecSummaryValues, got *patterns.odd
+values-struct/expand	expand-err ERR exec-summary: values must be *ExecSummaryValues, got *patterns.odd
+values-typed-nil/validate	ERR exec-summary: values must be *ExecSummaryValues, got *patterns.ExecSummaryValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR exec-summary: values must be *ExecSummaryValues, got map[string]interface {}
+values-map/expand	expand-err ERR exec-summary: values must be *ExecSummaryValues, got map[string]interface {}
+overrides-string/validate	ERR exec-summary: overrides must be *ExecSummaryOverrides, got string
+overrides-string/expand	expand-err ERR exec-summary: overrides must be *ExecSummaryOverrides, got string
+overrides-struct/validate	ERR exec-summary: overrides must be *ExecSummaryOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR exec-summary: overrides must be *ExecSummaryOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ERR exec-summary: overrides must be *ExecSummaryOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR exec-summary: overrides must be *ExecSummaryOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR exec-summary: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 48beda6755803b55 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"exec-summary","path":"cell_overrides[0]","code":"unknown_key","message":"exec-summary: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 48beda6755803b55 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"exec-summary","path":"cell_overrides[999]","code":"out_of_range","message":"exec-summary: cell_overrides key 999 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 48beda6755803b55 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"exec-summary","path":"cell_overrides[-1]","code":"out_of_range","message":"exec-summary: cell_overrides key -1 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 48beda6755803b55 warnings=[]
+values.bottom_line/delete	validate=ok expand=grid 32b41c805d9e73c7 warnings=[]
+values.bottom_line/null	validate=ok
+values.bottom_line/empty-string	validate=ok
+values.bottom_line/blank-string	validate=ok
+values.bottom_line/long-string	validate=VE {"pattern":"exec-summary","path":"bottom_line","code":"max_length","message":"exec-summary: bottom_line exceeds maxLength 160 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"bottom_line"}}} src="" authored=false
+values.bottom_line/huge-string	validate=VE {"pattern":"exec-summary","path":"bottom_line","code":"max_length","message":"exec-summary: bottom_line exceeds maxLength 160 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"bottom_line"}}} src="" authored=false
+values.bottom_line/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.bottom_line of type string
+values.bottom_line/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.bottom_line of type string
+values.bottom_line/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.bottom_line of type string
+values.bottom_line/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.bottom_line of type string
+values.bottom_line/bool	decode: json: cannot unmarshal bool into Go struct field ExecSummaryValues.bottom_line of type string
+values.bottom_line/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryValues.bottom_line of type string
+values.bottom_line/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryValues.bottom_line of type string
+values.bottom_line/bogus-enum	validate=ok
+values.points/delete	validate=VE {"pattern":"exec-summary","path":"points","code":"min_items","message":"exec-summary: points must contain at least 3 items, got 0 (hint: use pull-quote or stat-hero for one or two messages)","fix":{"kind":"add_items","params":{"min_items":3,"path":"points"}}} src="" authored=false
+values.points/null	validate=VE {"pattern":"exec-summary","path":"points","code":"min_items","message":"exec-summary: points must contain at least 3 items, got 0 (hint: use pull-quote or stat-hero for one or two messages)","fix":{"kind":"add_items","params":{"min_items":3,"path":"points"}}} src="" authored=false
+values.points/empty-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/blank-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/long-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/huge-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/bool	decode: json: cannot unmarshal bool into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/empty-array	validate=VE {"pattern":"exec-summary","path":"points","code":"min_items","message":"exec-summary: points must contain at least 3 items, got 0 (hint: use pull-quote or stat-hero for one or two messages)","fix":{"kind":"add_items","params":{"min_items":3,"path":"points"}}} src="" authored=false
+values.points/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/bogus-enum	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type []patterns.ExecSummaryPoint
+values.points/repeat-1	validate=VE {"pattern":"exec-summary","path":"points","code":"min_items","message":"exec-summary: points must contain at least 3 items, got 1 (hint: use pull-quote or stat-hero for one or two messages)","fix":{"kind":"add_items","params":{"min_items":3,"path":"points"}}} src="" authored=false
+values.points/repeat-2	validate=VE {"pattern":"exec-summary","path":"points","code":"min_items","message":"exec-summary: points must contain at least 3 items, got 2 (hint: use pull-quote or stat-hero for one or two messages)","fix":{"kind":"add_items","params":{"min_items":3,"path":"points"}}} src="" authored=false
+values.points/repeat-3	validate=ok expand=grid ff3723655348968b warnings=[]
+values.points/repeat-5	validate=ok expand=grid a7813226a5898eec warnings=[]
+values.points/repeat-7	validate=VE {"pattern":"exec-summary","path":"points","code":"max_items","message":"exec-summary: points must contain at most 5 items, got 7 (hint: merge messages or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"points"}}} src="" authored=false
+values.points/repeat-9	validate=VE {"pattern":"exec-summary","path":"points","code":"max_items","message":"exec-summary: points must contain at most 5 items, got 9 (hint: merge messages or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"points"}}} src="" authored=false
+values.points/repeat-13	validate=VE {"pattern":"exec-summary","path":"points","code":"max_items","message":"exec-summary: points must contain at most 5 items, got 13 (hint: merge messages or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"points"}}} src="" authored=false
+values.points/repeat-25	validate=VE {"pattern":"exec-summary","path":"points","code":"max_items","message":"exec-summary: points must contain at most 5 items, got 25 (hint: merge messages or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"points"}}} src="" authored=false
+values.points[0]/delete	validate=ok expand=grid dc62bea4ffa191a4 warnings=[]
+values.points[0]/null	validate=VE {"pattern":"exec-summary","path":"points[0].lead","code":"required","message":"exec-summary: points[0].lead is required","fix":{"kind":"provide_value","params":{"path":"points[0].lead"}}} src="" authored=false
+values.points[0]/empty-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/blank-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/long-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/huge-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/bool	decode: json: cannot unmarshal bool into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0]/empty-object	validate=VE {"pattern":"exec-summary","path":"points[0].lead","code":"required","message":"exec-summary: points[0].lead is required","fix":{"kind":"provide_value","params":{"path":"points[0].lead"}}} src="" authored=false
+values.points[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[0].lead/delete	validate=VE {"pattern":"exec-summary","path":"points[0].lead","code":"required","message":"exec-summary: points[0].lead is required","fix":{"kind":"provide_value","params":{"path":"points[0].lead"}}} src="" authored=false
+values.points[0].lead/null	validate=VE {"pattern":"exec-summary","path":"points[0].lead","code":"required","message":"exec-summary: points[0].lead is required","fix":{"kind":"provide_value","params":{"path":"points[0].lead"}}} src="" authored=false
+values.points[0].lead/empty-string	validate=VE {"pattern":"exec-summary","path":"points[0].lead","code":"required","message":"exec-summary: points[0].lead is required","fix":{"kind":"provide_value","params":{"path":"points[0].lead"}}} src="" authored=false
+values.points[0].lead/blank-string	validate=VE {"pattern":"exec-summary","path":"points[0].lead","code":"required","message":"exec-summary: points[0].lead is required","fix":{"kind":"provide_value","params":{"path":"points[0].lead"}}} src="" authored=false
+values.points[0].lead/long-string	validate=VE {"pattern":"exec-summary","path":"points[0].lead","code":"max_length","message":"exec-summary: points[0].lead exceeds maxLength 90 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":90,"path":"points[0].lead"}}} src="" authored=false
+values.points[0].lead/huge-string	validate=VE {"pattern":"exec-summary","path":"points[0].lead","code":"max_length","message":"exec-summary: points[0].lead exceeds maxLength 90 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":90,"path":"points[0].lead"}}} src="" authored=false
+values.points[0].lead/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[0].lead/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[0].lead/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[0].lead/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[0].lead/bool	decode: json: cannot unmarshal bool into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[0].lead/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[0].lead/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[0].lead/bogus-enum	validate=ok
+values.points[0].support/delete	validate=ok
+values.points[0].support/null	validate=ok
+values.points[0].support/empty-string	validate=ok
+values.points[0].support/blank-string	validate=ok
+values.points[0].support/long-string	validate=VE {"pattern":"exec-summary","path":"points[0].support","code":"max_length","message":"exec-summary: points[0].support exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"points[0].support"}}} src="" authored=false
+values.points[0].support/huge-string	validate=VE {"pattern":"exec-summary","path":"points[0].support","code":"max_length","message":"exec-summary: points[0].support exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"points[0].support"}}} src="" authored=false
+values.points[0].support/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.support of type string
+values.points[0].support/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.support of type string
+values.points[0].support/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.support of type string
+values.points[0].support/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.support of type string
+values.points[0].support/bool	decode: json: cannot unmarshal bool into Go struct field ExecSummaryPoint.points.support of type string
+values.points[0].support/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryPoint.points.support of type string
+values.points[0].support/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryPoint.points.support of type string
+values.points[0].support/bogus-enum	validate=ok
+values.points[1]/delete	validate=ok expand=grid be65b7bf534f3ae8 warnings=[]
+values.points[1]/null	validate=VE {"pattern":"exec-summary","path":"points[1].lead","code":"required","message":"exec-summary: points[1].lead is required","fix":{"kind":"provide_value","params":{"path":"points[1].lead"}}} src="" authored=false
+values.points[1]/empty-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/blank-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/long-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/huge-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/bool	decode: json: cannot unmarshal bool into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1]/empty-object	validate=VE {"pattern":"exec-summary","path":"points[1].lead","code":"required","message":"exec-summary: points[1].lead is required","fix":{"kind":"provide_value","params":{"path":"points[1].lead"}}} src="" authored=false
+values.points[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ExecSummaryValues.points of type patterns.ExecSummaryPoint
+values.points[1].lead/delete	validate=VE {"pattern":"exec-summary","path":"points[1].lead","code":"required","message":"exec-summary: points[1].lead is required","fix":{"kind":"provide_value","params":{"path":"points[1].lead"}}} src="" authored=false
+values.points[1].lead/null	validate=VE {"pattern":"exec-summary","path":"points[1].lead","code":"required","message":"exec-summary: points[1].lead is required","fix":{"kind":"provide_value","params":{"path":"points[1].lead"}}} src="" authored=false
+values.points[1].lead/empty-string	validate=VE {"pattern":"exec-summary","path":"points[1].lead","code":"required","message":"exec-summary: points[1].lead is required","fix":{"kind":"provide_value","params":{"path":"points[1].lead"}}} src="" authored=false
+values.points[1].lead/blank-string	validate=VE {"pattern":"exec-summary","path":"points[1].lead","code":"required","message":"exec-summary: points[1].lead is required","fix":{"kind":"provide_value","params":{"path":"points[1].lead"}}} src="" authored=false
+values.points[1].lead/long-string	validate=VE {"pattern":"exec-summary","path":"points[1].lead","code":"max_length","message":"exec-summary: points[1].lead exceeds maxLength 90 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":90,"path":"points[1].lead"}}} src="" authored=false
+values.points[1].lead/huge-string	validate=VE {"pattern":"exec-summary","path":"points[1].lead","code":"max_length","message":"exec-summary: points[1].lead exceeds maxLength 90 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":90,"path":"points[1].lead"}}} src="" authored=false
+values.points[1].lead/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[1].lead/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[1].lead/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[1].lead/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[1].lead/bool	decode: json: cannot unmarshal bool into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[1].lead/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[1].lead/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryPoint.points.lead of type string
+values.points[1].lead/bogus-enum	validate=ok
+values.points[1].support/delete	validate=ok
+values.points[1].support/null	validate=ok
+values.points[1].support/empty-string	validate=ok
+values.points[1].support/blank-string	validate=ok
+values.points[1].support/long-string	validate=VE {"pattern":"exec-summary","path":"points[1].support","code":"max_length","message":"exec-summary: points[1].support exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"points[1].support"}}} src="" authored=false
+values.points[1].support/huge-string	validate=VE {"pattern":"exec-summary","path":"points[1].support","code":"max_length","message":"exec-summary: points[1].support exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"points[1].support"}}} src="" authored=false
+values.points[1].support/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.support of type string
+values.points[1].support/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.support of type string
+values.points[1].support/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.support of type string
+values.points[1].support/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryPoint.points.support of type string
+values.points[1].support/bool	decode: json: cannot unmarshal bool into Go struct field ExecSummaryPoint.points.support of type string
+values.points[1].support/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryPoint.points.support of type string
+values.points[1].support/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryPoint.points.support of type string
+values.points[1].support/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field ExecSummaryOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"exec-summary","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"exec-summary: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"exec-summary","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"exec-summary: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 48beda6755803b55 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 01711ea31c53a51e warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 09abd74571b87d71 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
+overrides.numbered/bogus	decode: json: cannot unmarshal string into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/long-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/num-one	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/num-two	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/true	validate=ok
+overrides.numbered/false	validate=ok
+overrides.numbered/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.numbered/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.numbered of type bool
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 48beda6755803b55 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 48beda6755803b55 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 48beda6755803b55 warnings=[]
+overrides.takeaway_emphasis/bogus	validate=VE {"pattern":"exec-summary","path":"overrides.takeaway_emphasis","code":"invalid_enum","message":"exec-summary: overrides.takeaway_emphasis must be bar, band, subtle or strong (omit for the default bar); got \"bogus\""} src="" authored=false
+overrides.takeaway_emphasis/long-string	validate=VE {"pattern":"exec-summary","path":"overrides.takeaway_emphasis","code":"invalid_enum","message":"exec-summary: overrides.takeaway_emphasis must be bar, band, subtle or strong (omit for the default bar); got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.takeaway_emphasis/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-zero	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-one	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-two	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-big	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-frac	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/true	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/false	decode: json: cannot unmarshal bool into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/enum-bar	validate=ok expand=grid 48beda6755803b55 warnings=[]
+overrides.takeaway_emphasis/enum-band	validate=ok expand=grid 1ca87a45b7c89991 warnings=[]
+overrides.takeaway_emphasis/enum-subtle	validate=ok expand=grid 34a8d61a57aac206 warnings=[]
+overrides.takeaway_emphasis/enum-strong	validate=ok expand=grid de327a25f992a3e6 warnings=[]

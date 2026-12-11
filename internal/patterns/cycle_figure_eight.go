@@ -232,17 +232,10 @@ func (p *cycleFigureEight) Schema() *Schema {
 	}, []string{"values"}).AsRoot().WithDescription("Figure-eight loop of 4-8 phases on two coupled lobes; needs a content area at least 580pt wide")
 }
 
-func cfeOverrides(overrides any) *CycleFigureEightOverrides {
-	if o, ok := overrides.(*CycleFigureEightOverrides); ok && o != nil {
-		return o
-	}
-	return &CycleFigureEightOverrides{}
-}
-
 func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*CycleFigureEightValues)
-	if !ok || v == nil {
-		return fmt.Errorf("cycle-figure-eight: values must be *CycleFigureEightValues, got %T", values)
+	v, err := valuesAs[CycleFigureEightValues]("cycle-figure-eight", values)
+	if err != nil {
+		return err
 	}
 	const name = cycleFigureEightName
 	var errs []error
@@ -274,24 +267,15 @@ func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int
 	}
 	for i, ph := range v.Phases {
 		path := fmt.Sprintf("phases[%d].label", i)
-		switch {
-		case strings.TrimSpace(ph.Label) == "":
-			errs = append(errs, errRequired(name, path))
-		case runeLen(ph.Label) > cfeLabelMax:
-			errs = append(errs, errMaxLength(name, path, cfeLabelMax, runeLen(ph.Label)))
-		}
-		if runeLen(ph.Description) > cfeDescMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].description", i), cfeDescMax, runeLen(ph.Description)))
-		}
+		checkText(&errs, name, path, ph.Label, cfeLabelMax, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].description", i), ph.Description, cfeDescMax, textOptional)
 		errs = append(errs, validateCyclePhaseStatus(name, i, ph.Status))
 	}
 	errs = append(errs, singleHighlightErrors(name, "phase", "phases", len(v.Phases),
 		func(i int) bool { return v.Phases[i].Highlight },
 		func(i int) string { return fmt.Sprintf("phases[%d].highlight", i) })...)
 	for _, e := range []struct{ path, val string }{{"left_label", v.LeftLabel}, {"right_label", v.RightLabel}} {
-		if runeLen(e.val) > cfeLobeLabelMax {
-			errs = append(errs, errMaxLength(name, e.path, cfeLobeLabelMax, runeLen(e.val)))
-		}
+		checkText(&errs, name, e.path, e.val, cfeLobeLabelMax, textOptional)
 	}
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,
@@ -555,7 +539,7 @@ func (p *cycleFigureEight) PostExpandWarnings(ctx ExpandContext, values, overrid
 	if !ok || v == nil || len(v.Phases) < cfeMinPhases || len(v.Phases) > cfeMaxPhases {
 		return nil
 	}
-	lay, err := cfeMeasure(ctx, v, cfeOverrides(overrides))
+	lay, err := cfeMeasure(ctx, v, overridesOrZero[CycleFigureEightOverrides](overrides))
 	if err != nil {
 		return nil
 	}
@@ -594,14 +578,12 @@ func (p *cycleFigureEight) PostExpandWarnings(ctx ExpandContext, values, overrid
 // ---------------------------------------------------------------------------
 
 func (p *cycleFigureEight) Expand(ctx ExpandContext, values, overrides any, _ map[int]any) (*jsonschema.ShapeGridInput, error) {
-	v, ok := values.(*CycleFigureEightValues)
-	if !ok || v == nil {
-		return nil, fmt.Errorf("cycle-figure-eight: values must be *CycleFigureEightValues, got %T", values)
+	v, err := valuesAs[CycleFigureEightValues]("cycle-figure-eight", values)
+	if err != nil {
+		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*CycleFigureEightOverrides); !ok {
-			return nil, fmt.Errorf("cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got %T", overrides)
-		}
+	if err := overridesTypeError[CycleFigureEightOverrides]("cycle-figure-eight", overrides); err != nil {
+		return nil, err
 	}
 	n := len(v.Phases)
 	if n < cfeMinPhases || n > cfeMaxPhases {
@@ -610,7 +592,7 @@ func (p *cycleFigureEight) Expand(ctx ExpandContext, values, overrides any, _ ma
 	if lo, hi := cfeLeftRange(n); v.LeftCount != 0 && (v.LeftCount < lo || v.LeftCount > hi) {
 		return nil, fmt.Errorf("cycle-figure-eight: left_count %d with %d phases; each lobe holds %d-%d", v.LeftCount, n, cfeMinLobe, cfeMaxLobe)
 	}
-	ovr := cfeOverrides(overrides)
+	ovr := overridesOrZero[CycleFigureEightOverrides](overrides)
 	lay, err := cfeMeasure(ctx, v, ovr)
 	if err != nil {
 		return nil, err

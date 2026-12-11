@@ -85,11 +85,7 @@ func validateSecondaryChart(pattern, pathPrefix string, sec *SecondaryChart) []e
 		})
 	}
 	valuesPath := pathPrefix + ".values"
-	if len(sec.Values) < 2 {
-		errs = append(errs, errMinItems(pattern, valuesPath, 2, len(sec.Values), ""))
-	} else if len(sec.Values) > 12 {
-		errs = append(errs, errMaxItems(pattern, valuesPath, 12, len(sec.Values), ""))
-	}
+	checkItemRange(&errs, pattern, valuesPath, len(sec.Values), 2, 12, "", "")
 	if len(sec.Categories) > 0 && len(sec.Categories) != len(sec.Values) {
 		errs = append(errs, &ValidationError{
 			Pattern: pattern,

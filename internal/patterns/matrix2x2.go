@@ -214,8 +214,8 @@ func matrixBodyRunBudget(header string, headerRun int) int {
 }
 
 func (m *matrix2x2) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*Matrix2x2Values)
-	if !ok || v == nil {
+	v := asPtr[Matrix2x2Values](values)
+	if v == nil {
 		return nil
 	}
 	warnings := matrixRunBudgetWarnings(v)
@@ -224,10 +224,7 @@ func (m *matrix2x2) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	}
 	// The run budgets assume a typical content area; with the template's own
 	// area the quadrant rows are measured against it (go-slide-creator-n1muf).
-	ovr, _ := overrides.(*Matrix2x2Overrides)
-	if ovr == nil {
-		ovr = &Matrix2x2Overrides{}
-	}
+	ovr := overridesOrZero[Matrix2x2Overrides](overrides)
 	lay := layoutMatrix2x2(ctx, v, ovr)
 	if total := lay.needs[0] + lay.needs[1]; total > lay.availPt+1 {
 		warnings = append(warnings, fmt.Sprintf("%s: matrix-2x2 quadrants need %.0fpt at readable sizes but the content area holds about %.0fpt for them — shorten the quadrant headers or bodies", ErrCodeBodyTooLong, total, lay.availPt))
@@ -348,32 +345,22 @@ func (m *matrix2x2) Schema() *Schema {
 }
 
 func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*Matrix2x2Values)
-	if !ok || vals == nil {
-		return fmt.Errorf("matrix-2x2: values must be *Matrix2x2Values, got %T", values)
+	vals, err := valuesAs[Matrix2x2Values]("matrix-2x2", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "matrix-2x2"
 	var errs []error
 
 	// Axis labels required
-	if vals.XAxisLabel == "" {
-		errs = append(errs, errRequired(name, "x_axis_label"))
-	} else if runeLen(vals.XAxisLabel) > matrix2x2XAxisMax {
-		errs = append(errs, errMaxLength(name, "x_axis_label", matrix2x2XAxisMax, runeLen(vals.XAxisLabel)))
-	}
-	if vals.YAxisLabel == "" {
-		errs = append(errs, errRequired(name, "y_axis_label"))
-	} else if runeLen(vals.YAxisLabel) > 60 {
-		errs = append(errs, errMaxLength(name, "y_axis_label", 60, runeLen(vals.YAxisLabel)))
-	}
+	checkText(&errs, name, "x_axis_label", vals.XAxisLabel, matrix2x2XAxisMax, textRequired)
+	checkText(&errs, name, "y_axis_label", vals.YAxisLabel, 60, textRequired)
 
 	for _, end := range []struct{ path, v string }{
 		{"x_low", vals.XLow}, {"x_high", vals.XHigh}, {"y_low", vals.YLow}, {"y_high", vals.YHigh},
 	} {
-		if runeLen(end.v) > matrix2x2AxisEndMax {
-			errs = append(errs, errMaxLength(name, end.path, matrix2x2AxisEndMax, runeLen(end.v)))
-		}
+		checkText(&errs, name, end.path, end.v, matrix2x2AxisEndMax, textOptional)
 	}
 
 	// A positional quadrants array must map one-to-one onto the four slots;
@@ -399,14 +386,8 @@ func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) e
 	}
 	for _, qd := range quads {
 		headerPath := qd.name + ".header"
-		if qd.q.Header == "" {
-			errs = append(errs, errRequired(name, headerPath))
-		} else if runeLen(qd.q.Header) > 80 {
-			errs = append(errs, errMaxLength(name, headerPath, 80, runeLen(qd.q.Header)))
-		}
-		if runeLen(qd.q.Body) > 200 {
-			errs = append(errs, errMaxLength(name, qd.name+".body", 200, runeLen(qd.q.Body)))
-		}
+		checkText(&errs, name, headerPath, qd.q.Header, 80, textRequired)
+		checkText(&errs, name, qd.name+".body", qd.q.Body, 200, textOptional)
 		if qd.q.Icon != nil {
 			errs = append(errs, validateIconRef(name, qd.name+".icon", *qd.q.Icon)...)
 		}
@@ -415,7 +396,7 @@ func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) e
 	errs = append(errs, singleHighlightErrors(name, "quadrant", "quadrants", len(quads),
 		func(i int) bool { return quads[i].q.Highlight },
 		func(i int) string { return quads[i].name + ".highlight" })...)
-	if ovr, ok := overrides.(*Matrix2x2Overrides); ok && ovr != nil && ovr.Style != "" && !slices.Contains(matrix2x2Styles, ovr.Style) {
+	if ovr := asPtr[Matrix2x2Overrides](overrides); ovr != nil && ovr.Style != "" && !slices.Contains(matrix2x2Styles, ovr.Style) {
 		errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, matrix2x2Styles))
 	}
 
@@ -429,17 +410,9 @@ func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) e
 }
 
 func (m *matrix2x2) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*Matrix2x2Values)
-	if !ok {
-		return nil, fmt.Errorf("matrix-2x2: values must be *Matrix2x2Values, got %T", values)
-	}
-	ovr := &Matrix2x2Overrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*Matrix2x2Overrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("matrix-2x2: overrides must be *Matrix2x2Overrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[Matrix2x2Values, Matrix2x2Overrides]("matrix-2x2", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

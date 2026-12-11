@@ -1,0 +1,786 @@
+exemplar	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+zero-values	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"required","message":"bmc-canvas: key_partners.header is required","fix":{"kind":"provide_value","params":{"path":"key_partners.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"min_items","message":"bmc-canvas: key_partners.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_partners.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"required","message":"bmc-canvas: key_activities.header is required","fix":{"kind":"provide_value","params":{"path":"key_activities.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"min_items","message":"bmc-canvas: key_activities.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_activities.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"required","message":"bmc-canvas: key_resources.header is required","fix":{"kind":"provide_value","params":{"path":"key_resources.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"min_items","message":"bmc-canvas: key_resources.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_resources.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"required","message":"bmc-canvas: value_propositions.header is required","fix":{"kind":"provide_value","params":{"path":"value_propositions.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"min_items","message":"bmc-canvas: value_propositions.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"value_propositions.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"required","message":"bmc-canvas: customer_relations.header is required","fix":{"kind":"provide_value","params":{"path":"customer_relations.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"min_items","message":"bmc-canvas: customer_relations.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_relations.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"required","message":"bmc-canvas: customer_segments.header is required","fix":{"kind":"provide_value","params":{"path":"customer_segments.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"min_items","message":"bmc-canvas: customer_segments.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_segments.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"required","message":"bmc-canvas: cost_structure.header is required","fix":{"kind":"provide_value","params":{"path":"cost_structure.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"min_items","message":"bmc-canvas: cost_structure.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"cost_structure.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"required","message":"bmc-canvas: revenue_streams.header is required","fix":{"kind":"provide_value","params":{"path":"revenue_streams.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"min_items","message":"bmc-canvas: revenue_streams.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"revenue_streams.bullets"}}} src="" authored=false
+values-nil/validate	ERR bmc-canvas: values must be *BMCCanvasValues, got <nil>
+values-nil/expand	expand-err ERR bmc-canvas: values must be *BMCCanvasValues, got <nil>
+values-string/validate	ERR bmc-canvas: values must be *BMCCanvasValues, got string
+values-string/expand	expand-err ERR bmc-canvas: values must be *BMCCanvasValues, got string
+values-struct/validate	ERR bmc-canvas: values must be *BMCCanvasValues, got *patterns.odd
+values-struct/expand	expand-err ERR bmc-canvas: values must be *BMCCanvasValues, got *patterns.odd
+values-typed-nil/validate	ERR bmc-canvas: values must be *BMCCanvasValues, got *patterns.BMCCanvasValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR bmc-canvas: values must be *BMCCanvasValues, got map[string]interface {}
+values-map/expand	expand-err ERR bmc-canvas: values must be *BMCCanvasValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR bmc-canvas: overrides must be *BMCCanvasOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR bmc-canvas: overrides must be *BMCCanvasOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR bmc-canvas: overrides must be *BMCCanvasOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR bmc-canvas: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 4431742e2e05a027 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"bmc-canvas","path":"cell_overrides[0]","code":"unknown_key","message":"bmc-canvas: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 4431742e2e05a027 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"bmc-canvas","path":"cell_overrides[999]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 999 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 4431742e2e05a027 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"bmc-canvas","path":"cell_overrides[-1]","code":"out_of_range","message":"bmc-canvas: cell_overrides key -1 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 4431742e2e05a027 warnings=[]
+values.channels/delete	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false
+values.channels/null	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false
+values.channels/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/bool	decode: json: cannot unmarshal bool into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels/empty-object	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false
+values.channels/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
+values.channels.bullets/delete	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false
+values.channels.bullets/null	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false
+values.channels.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/long-string	decode: json: cannot unmarshal string into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false
+values.channels.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.channels.bullets of type []string
+values.channels.bullets/repeat-1	validate=ok expand=grid eec1e06b6a53d466 warnings=[]
+values.channels.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+values.channels.bullets/repeat-3	validate=ok expand=grid 894126f83ca6a443 warnings=[]
+values.channels.bullets/repeat-5	validate=ok expand=grid 115d7d2fbd4a85f8 warnings=["BODY_TOO_LONG: bmc-canvas channels.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.channels.bullets/repeat-7	validate=ok expand=grid 318ba12b76b81184 warnings=["BODY_TOO_LONG: bmc-canvas channels.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.channels.bullets/repeat-9	validate=ok expand=grid e61ac159d36cf855 warnings=["BODY_TOO_LONG: bmc-canvas channels.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.channels.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"max_items","message":"bmc-canvas: channels.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"channels.bullets"}}} src="" authored=false
+values.channels.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"max_items","message":"bmc-canvas: channels.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"channels.bullets"}}} src="" authored=false
+values.channels.bullets[0]/delete	validate=ok
+values.channels.bullets[0]/null	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets[0]","code":"empty_value","message":"bmc-canvas: channels.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"channels.bullets[0]"}}} src="" authored=false
+values.channels.bullets[0]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets[0]","code":"empty_value","message":"bmc-canvas: channels.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"channels.bullets[0]"}}} src="" authored=false
+values.channels.bullets[0]/blank-string	validate=ok
+values.channels.bullets[0]/long-string	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets[0]","code":"max_length","message":"bmc-canvas: channels.bullets[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"channels.bullets[0]"}}} src="" authored=false
+values.channels.bullets[0]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets[0]","code":"max_length","message":"bmc-canvas: channels.bullets[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"channels.bullets[0]"}}} src="" authored=false
+values.channels.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[0]/bogus-enum	validate=ok
+values.channels.bullets[1]/delete	validate=ok
+values.channels.bullets[1]/null	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets[1]","code":"empty_value","message":"bmc-canvas: channels.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"channels.bullets[1]"}}} src="" authored=false
+values.channels.bullets[1]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets[1]","code":"empty_value","message":"bmc-canvas: channels.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"channels.bullets[1]"}}} src="" authored=false
+values.channels.bullets[1]/blank-string	validate=ok
+values.channels.bullets[1]/long-string	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets[1]","code":"max_length","message":"bmc-canvas: channels.bullets[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"channels.bullets[1]"}}} src="" authored=false
+values.channels.bullets[1]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets[1]","code":"max_length","message":"bmc-canvas: channels.bullets[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"channels.bullets[1]"}}} src="" authored=false
+values.channels.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.channels.bullets of type string
+values.channels.bullets[1]/bogus-enum	validate=ok
+values.channels.header/delete	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false
+values.channels.header/null	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false
+values.channels.header/empty-string	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false
+values.channels.header/blank-string	validate=ok
+values.channels.header/long-string	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"max_length","message":"bmc-canvas: channels.header exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"channels.header"}}} src="" authored=false
+values.channels.header/huge-string	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"max_length","message":"bmc-canvas: channels.header exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"channels.header"}}} src="" authored=false
+values.channels.header/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.header of type string
+values.channels.header/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.header of type string
+values.channels.header/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.header of type string
+values.channels.header/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.channels.header of type string
+values.channels.header/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.channels.header of type string
+values.channels.header/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.channels.header of type string
+values.channels.header/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.channels.header of type string
+values.channels.header/bogus-enum	validate=ok
+values.cost_structure/delete	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"required","message":"bmc-canvas: cost_structure.header is required","fix":{"kind":"provide_value","params":{"path":"cost_structure.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"min_items","message":"bmc-canvas: cost_structure.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"cost_structure.bullets"}}} src="" authored=false
+values.cost_structure/null	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"required","message":"bmc-canvas: cost_structure.header is required","fix":{"kind":"provide_value","params":{"path":"cost_structure.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"min_items","message":"bmc-canvas: cost_structure.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"cost_structure.bullets"}}} src="" authored=false
+values.cost_structure/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/bool	decode: json: cannot unmarshal bool into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure/empty-object	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"required","message":"bmc-canvas: cost_structure.header is required","fix":{"kind":"provide_value","params":{"path":"cost_structure.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"min_items","message":"bmc-canvas: cost_structure.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"cost_structure.bullets"}}} src="" authored=false
+values.cost_structure/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.cost_structure of type patterns.BMCCell
+values.cost_structure.bullets/delete	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"min_items","message":"bmc-canvas: cost_structure.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"cost_structure.bullets"}}} src="" authored=false
+values.cost_structure.bullets/null	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"min_items","message":"bmc-canvas: cost_structure.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"cost_structure.bullets"}}} src="" authored=false
+values.cost_structure.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/long-string	decode: json: cannot unmarshal string into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"min_items","message":"bmc-canvas: cost_structure.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"cost_structure.bullets"}}} src="" authored=false
+values.cost_structure.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.cost_structure.bullets of type []string
+values.cost_structure.bullets/repeat-1	validate=ok expand=grid 1da5581b4af5de9d warnings=[]
+values.cost_structure.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+values.cost_structure.bullets/repeat-3	validate=ok expand=grid 9643e928c43cfd28 warnings=[]
+values.cost_structure.bullets/repeat-5	validate=ok expand=grid c59cc396794ec4a1 warnings=["BODY_TOO_LONG: bmc-canvas cost_structure.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.cost_structure.bullets/repeat-7	validate=ok expand=grid aa972d4621152bdc warnings=["BODY_TOO_LONG: bmc-canvas cost_structure.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.cost_structure.bullets/repeat-9	validate=ok expand=grid 1c7d7e28424f8e43 warnings=["BODY_TOO_LONG: bmc-canvas cost_structure.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.cost_structure.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"max_items","message":"bmc-canvas: cost_structure.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"cost_structure.bullets"}}} src="" authored=false
+values.cost_structure.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"max_items","message":"bmc-canvas: cost_structure.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"cost_structure.bullets"}}} src="" authored=false
+values.cost_structure.bullets[0]/delete	validate=ok
+values.cost_structure.bullets[0]/null	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets[0]","code":"empty_value","message":"bmc-canvas: cost_structure.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"cost_structure.bullets[0]"}}} src="" authored=false
+values.cost_structure.bullets[0]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets[0]","code":"empty_value","message":"bmc-canvas: cost_structure.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"cost_structure.bullets[0]"}}} src="" authored=false
+values.cost_structure.bullets[0]/blank-string	validate=ok
+values.cost_structure.bullets[0]/long-string	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets[0]","code":"max_length","message":"bmc-canvas: cost_structure.bullets[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"cost_structure.bullets[0]"}}} src="" authored=false
+values.cost_structure.bullets[0]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets[0]","code":"max_length","message":"bmc-canvas: cost_structure.bullets[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"cost_structure.bullets[0]"}}} src="" authored=false
+values.cost_structure.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[0]/bogus-enum	validate=ok
+values.cost_structure.bullets[1]/delete	validate=ok
+values.cost_structure.bullets[1]/null	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets[1]","code":"empty_value","message":"bmc-canvas: cost_structure.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"cost_structure.bullets[1]"}}} src="" authored=false
+values.cost_structure.bullets[1]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets[1]","code":"empty_value","message":"bmc-canvas: cost_structure.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"cost_structure.bullets[1]"}}} src="" authored=false
+values.cost_structure.bullets[1]/blank-string	validate=ok
+values.cost_structure.bullets[1]/long-string	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets[1]","code":"max_length","message":"bmc-canvas: cost_structure.bullets[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"cost_structure.bullets[1]"}}} src="" authored=false
+values.cost_structure.bullets[1]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets[1]","code":"max_length","message":"bmc-canvas: cost_structure.bullets[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"cost_structure.bullets[1]"}}} src="" authored=false
+values.cost_structure.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.cost_structure.bullets of type string
+values.cost_structure.bullets[1]/bogus-enum	validate=ok
+values.cost_structure.header/delete	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"required","message":"bmc-canvas: cost_structure.header is required","fix":{"kind":"provide_value","params":{"path":"cost_structure.header"}}} src="" authored=false
+values.cost_structure.header/null	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"required","message":"bmc-canvas: cost_structure.header is required","fix":{"kind":"provide_value","params":{"path":"cost_structure.header"}}} src="" authored=false
+values.cost_structure.header/empty-string	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"required","message":"bmc-canvas: cost_structure.header is required","fix":{"kind":"provide_value","params":{"path":"cost_structure.header"}}} src="" authored=false
+values.cost_structure.header/blank-string	validate=ok
+values.cost_structure.header/long-string	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"max_length","message":"bmc-canvas: cost_structure.header exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"cost_structure.header"}}} src="" authored=false
+values.cost_structure.header/huge-string	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"max_length","message":"bmc-canvas: cost_structure.header exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"cost_structure.header"}}} src="" authored=false
+values.cost_structure.header/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.header of type string
+values.cost_structure.header/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.header of type string
+values.cost_structure.header/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.header of type string
+values.cost_structure.header/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.cost_structure.header of type string
+values.cost_structure.header/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.cost_structure.header of type string
+values.cost_structure.header/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.cost_structure.header of type string
+values.cost_structure.header/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.cost_structure.header of type string
+values.cost_structure.header/bogus-enum	validate=ok
+values.customer_relations/delete	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"required","message":"bmc-canvas: customer_relations.header is required","fix":{"kind":"provide_value","params":{"path":"customer_relations.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"min_items","message":"bmc-canvas: customer_relations.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_relations.bullets"}}} src="" authored=false
+values.customer_relations/null	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"required","message":"bmc-canvas: customer_relations.header is required","fix":{"kind":"provide_value","params":{"path":"customer_relations.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"min_items","message":"bmc-canvas: customer_relations.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_relations.bullets"}}} src="" authored=false
+values.customer_relations/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/bool	decode: json: cannot unmarshal bool into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations/empty-object	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"required","message":"bmc-canvas: customer_relations.header is required","fix":{"kind":"provide_value","params":{"path":"customer_relations.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"min_items","message":"bmc-canvas: customer_relations.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_relations.bullets"}}} src="" authored=false
+values.customer_relations/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_relations of type patterns.BMCCell
+values.customer_relations.bullets/delete	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"min_items","message":"bmc-canvas: customer_relations.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_relations.bullets"}}} src="" authored=false
+values.customer_relations.bullets/null	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"min_items","message":"bmc-canvas: customer_relations.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_relations.bullets"}}} src="" authored=false
+values.customer_relations.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/long-string	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"min_items","message":"bmc-canvas: customer_relations.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_relations.bullets"}}} src="" authored=false
+values.customer_relations.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_relations.bullets of type []string
+values.customer_relations.bullets/repeat-1	validate=ok expand=grid 8c048f6fefc47511 warnings=[]
+values.customer_relations.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+values.customer_relations.bullets/repeat-3	validate=ok expand=grid fca84d44763c67e5 warnings=[]
+values.customer_relations.bullets/repeat-5	validate=ok expand=grid b7b5c411644e8532 warnings=["BODY_TOO_LONG: bmc-canvas customer_relations.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.customer_relations.bullets/repeat-7	validate=ok expand=grid 06abe89de9abbc5a warnings=["BODY_TOO_LONG: bmc-canvas customer_relations.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.customer_relations.bullets/repeat-9	validate=ok expand=grid cd4cadf5b95bc344 warnings=["BODY_TOO_LONG: bmc-canvas customer_relations.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.customer_relations.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"max_items","message":"bmc-canvas: customer_relations.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"customer_relations.bullets"}}} src="" authored=false
+values.customer_relations.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"max_items","message":"bmc-canvas: customer_relations.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"customer_relations.bullets"}}} src="" authored=false
+values.customer_relations.bullets[0]/delete	validate=ok
+values.customer_relations.bullets[0]/null	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets[0]","code":"empty_value","message":"bmc-canvas: customer_relations.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"customer_relations.bullets[0]"}}} src="" authored=false
+values.customer_relations.bullets[0]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets[0]","code":"empty_value","message":"bmc-canvas: customer_relations.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"customer_relations.bullets[0]"}}} src="" authored=false
+values.customer_relations.bullets[0]/blank-string	validate=ok
+values.customer_relations.bullets[0]/long-string	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets[0]","code":"max_length","message":"bmc-canvas: customer_relations.bullets[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"customer_relations.bullets[0]"}}} src="" authored=false
+values.customer_relations.bullets[0]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets[0]","code":"max_length","message":"bmc-canvas: customer_relations.bullets[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"customer_relations.bullets[0]"}}} src="" authored=false
+values.customer_relations.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[0]/bogus-enum	validate=ok
+values.customer_relations.bullets[1]/delete	validate=ok
+values.customer_relations.bullets[1]/null	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets[1]","code":"empty_value","message":"bmc-canvas: customer_relations.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"customer_relations.bullets[1]"}}} src="" authored=false
+values.customer_relations.bullets[1]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets[1]","code":"empty_value","message":"bmc-canvas: customer_relations.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"customer_relations.bullets[1]"}}} src="" authored=false
+values.customer_relations.bullets[1]/blank-string	validate=ok
+values.customer_relations.bullets[1]/long-string	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets[1]","code":"max_length","message":"bmc-canvas: customer_relations.bullets[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"customer_relations.bullets[1]"}}} src="" authored=false
+values.customer_relations.bullets[1]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets[1]","code":"max_length","message":"bmc-canvas: customer_relations.bullets[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"customer_relations.bullets[1]"}}} src="" authored=false
+values.customer_relations.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_relations.bullets of type string
+values.customer_relations.bullets[1]/bogus-enum	validate=ok
+values.customer_relations.header/delete	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"required","message":"bmc-canvas: customer_relations.header is required","fix":{"kind":"provide_value","params":{"path":"customer_relations.header"}}} src="" authored=false
+values.customer_relations.header/null	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"required","message":"bmc-canvas: customer_relations.header is required","fix":{"kind":"provide_value","params":{"path":"customer_relations.header"}}} src="" authored=false
+values.customer_relations.header/empty-string	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"required","message":"bmc-canvas: customer_relations.header is required","fix":{"kind":"provide_value","params":{"path":"customer_relations.header"}}} src="" authored=false
+values.customer_relations.header/blank-string	validate=ok
+values.customer_relations.header/long-string	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"max_length","message":"bmc-canvas: customer_relations.header exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"customer_relations.header"}}} src="" authored=false
+values.customer_relations.header/huge-string	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"max_length","message":"bmc-canvas: customer_relations.header exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"customer_relations.header"}}} src="" authored=false
+values.customer_relations.header/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.header of type string
+values.customer_relations.header/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.header of type string
+values.customer_relations.header/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.header of type string
+values.customer_relations.header/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_relations.header of type string
+values.customer_relations.header/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.customer_relations.header of type string
+values.customer_relations.header/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.customer_relations.header of type string
+values.customer_relations.header/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_relations.header of type string
+values.customer_relations.header/bogus-enum	validate=ok
+values.customer_segments/delete	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"required","message":"bmc-canvas: customer_segments.header is required","fix":{"kind":"provide_value","params":{"path":"customer_segments.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"min_items","message":"bmc-canvas: customer_segments.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_segments.bullets"}}} src="" authored=false
+values.customer_segments/null	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"required","message":"bmc-canvas: customer_segments.header is required","fix":{"kind":"provide_value","params":{"path":"customer_segments.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"min_items","message":"bmc-canvas: customer_segments.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_segments.bullets"}}} src="" authored=false
+values.customer_segments/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/bool	decode: json: cannot unmarshal bool into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments/empty-object	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"required","message":"bmc-canvas: customer_segments.header is required","fix":{"kind":"provide_value","params":{"path":"customer_segments.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"min_items","message":"bmc-canvas: customer_segments.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_segments.bullets"}}} src="" authored=false
+values.customer_segments/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.customer_segments of type patterns.BMCCell
+values.customer_segments.bullets/delete	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"min_items","message":"bmc-canvas: customer_segments.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_segments.bullets"}}} src="" authored=false
+values.customer_segments.bullets/null	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"min_items","message":"bmc-canvas: customer_segments.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_segments.bullets"}}} src="" authored=false
+values.customer_segments.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/long-string	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"min_items","message":"bmc-canvas: customer_segments.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_segments.bullets"}}} src="" authored=false
+values.customer_segments.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_segments.bullets of type []string
+values.customer_segments.bullets/repeat-1	validate=ok expand=grid 1e8676feb1f1a4d7 warnings=[]
+values.customer_segments.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+values.customer_segments.bullets/repeat-3	validate=ok expand=grid d889b38ba4e14b64 warnings=[]
+values.customer_segments.bullets/repeat-5	validate=ok expand=grid 6888734843c248a0 warnings=[]
+values.customer_segments.bullets/repeat-7	validate=ok expand=grid 85c07e2a6485ded2 warnings=[]
+values.customer_segments.bullets/repeat-9	validate=ok expand=grid d1782f3527eba4e0 warnings=[]
+values.customer_segments.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"max_items","message":"bmc-canvas: customer_segments.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"customer_segments.bullets"}}} src="" authored=false
+values.customer_segments.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"max_items","message":"bmc-canvas: customer_segments.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"customer_segments.bullets"}}} src="" authored=false
+values.customer_segments.bullets[0]/delete	validate=ok
+values.customer_segments.bullets[0]/null	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets[0]","code":"empty_value","message":"bmc-canvas: customer_segments.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"customer_segments.bullets[0]"}}} src="" authored=false
+values.customer_segments.bullets[0]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets[0]","code":"empty_value","message":"bmc-canvas: customer_segments.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"customer_segments.bullets[0]"}}} src="" authored=false
+values.customer_segments.bullets[0]/blank-string	validate=ok
+values.customer_segments.bullets[0]/long-string	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets[0]","code":"max_length","message":"bmc-canvas: customer_segments.bullets[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"customer_segments.bullets[0]"}}} src="" authored=false
+values.customer_segments.bullets[0]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets[0]","code":"max_length","message":"bmc-canvas: customer_segments.bullets[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"customer_segments.bullets[0]"}}} src="" authored=false
+values.customer_segments.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[0]/bogus-enum	validate=ok
+values.customer_segments.bullets[1]/delete	validate=ok
+values.customer_segments.bullets[1]/null	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets[1]","code":"empty_value","message":"bmc-canvas: customer_segments.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"customer_segments.bullets[1]"}}} src="" authored=false
+values.customer_segments.bullets[1]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets[1]","code":"empty_value","message":"bmc-canvas: customer_segments.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"customer_segments.bullets[1]"}}} src="" authored=false
+values.customer_segments.bullets[1]/blank-string	validate=ok
+values.customer_segments.bullets[1]/long-string	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets[1]","code":"max_length","message":"bmc-canvas: customer_segments.bullets[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"customer_segments.bullets[1]"}}} src="" authored=false
+values.customer_segments.bullets[1]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets[1]","code":"max_length","message":"bmc-canvas: customer_segments.bullets[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"customer_segments.bullets[1]"}}} src="" authored=false
+values.customer_segments.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_segments.bullets of type string
+values.customer_segments.bullets[1]/bogus-enum	validate=ok
+values.customer_segments.header/delete	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"required","message":"bmc-canvas: customer_segments.header is required","fix":{"kind":"provide_value","params":{"path":"customer_segments.header"}}} src="" authored=false
+values.customer_segments.header/null	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"required","message":"bmc-canvas: customer_segments.header is required","fix":{"kind":"provide_value","params":{"path":"customer_segments.header"}}} src="" authored=false
+values.customer_segments.header/empty-string	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"required","message":"bmc-canvas: customer_segments.header is required","fix":{"kind":"provide_value","params":{"path":"customer_segments.header"}}} src="" authored=false
+values.customer_segments.header/blank-string	validate=ok
+values.customer_segments.header/long-string	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"max_length","message":"bmc-canvas: customer_segments.header exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"customer_segments.header"}}} src="" authored=false
+values.customer_segments.header/huge-string	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"max_length","message":"bmc-canvas: customer_segments.header exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"customer_segments.header"}}} src="" authored=false
+values.customer_segments.header/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.header of type string
+values.customer_segments.header/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.header of type string
+values.customer_segments.header/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.header of type string
+values.customer_segments.header/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.customer_segments.header of type string
+values.customer_segments.header/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.customer_segments.header of type string
+values.customer_segments.header/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.customer_segments.header of type string
+values.customer_segments.header/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_segments.header of type string
+values.customer_segments.header/bogus-enum	validate=ok
+values.key_activities/delete	validate=VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"required","message":"bmc-canvas: key_activities.header is required","fix":{"kind":"provide_value","params":{"path":"key_activities.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"min_items","message":"bmc-canvas: key_activities.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_activities.bullets"}}} src="" authored=false
+values.key_activities/null	validate=VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"required","message":"bmc-canvas: key_activities.header is required","fix":{"kind":"provide_value","params":{"path":"key_activities.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"min_items","message":"bmc-canvas: key_activities.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_activities.bullets"}}} src="" authored=false
+values.key_activities/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/bool	decode: json: cannot unmarshal bool into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities/empty-object	validate=VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"required","message":"bmc-canvas: key_activities.header is required","fix":{"kind":"provide_value","params":{"path":"key_activities.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"min_items","message":"bmc-canvas: key_activities.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_activities.bullets"}}} src="" authored=false
+values.key_activities/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_activities of type patterns.BMCCell
+values.key_activities.bullets/delete	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"min_items","message":"bmc-canvas: key_activities.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_activities.bullets"}}} src="" authored=false
+values.key_activities.bullets/null	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"min_items","message":"bmc-canvas: key_activities.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_activities.bullets"}}} src="" authored=false
+values.key_activities.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/long-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"min_items","message":"bmc-canvas: key_activities.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_activities.bullets"}}} src="" authored=false
+values.key_activities.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.key_activities.bullets of type []string
+values.key_activities.bullets/repeat-1	validate=ok expand=grid 2a230db97e5acd9c warnings=[]
+values.key_activities.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+values.key_activities.bullets/repeat-3	validate=ok expand=grid 0c7df6cfddda072a warnings=[]
+values.key_activities.bullets/repeat-5	validate=ok expand=grid 6bb37e4728f36f20 warnings=["BODY_TOO_LONG: bmc-canvas key_activities.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_activities.bullets/repeat-7	validate=ok expand=grid 057a8c2367a1c23e warnings=["BODY_TOO_LONG: bmc-canvas key_activities.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_activities.bullets/repeat-9	validate=ok expand=grid a62be4105d2ae1d1 warnings=["BODY_TOO_LONG: bmc-canvas key_activities.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_activities.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"max_items","message":"bmc-canvas: key_activities.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_activities.bullets"}}} src="" authored=false
+values.key_activities.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"max_items","message":"bmc-canvas: key_activities.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_activities.bullets"}}} src="" authored=false
+values.key_activities.bullets[0]/delete	validate=ok
+values.key_activities.bullets[0]/null	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets[0]","code":"empty_value","message":"bmc-canvas: key_activities.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_activities.bullets[0]"}}} src="" authored=false
+values.key_activities.bullets[0]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets[0]","code":"empty_value","message":"bmc-canvas: key_activities.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_activities.bullets[0]"}}} src="" authored=false
+values.key_activities.bullets[0]/blank-string	validate=ok
+values.key_activities.bullets[0]/long-string	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets[0]","code":"max_length","message":"bmc-canvas: key_activities.bullets[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_activities.bullets[0]"}}} src="" authored=false
+values.key_activities.bullets[0]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets[0]","code":"max_length","message":"bmc-canvas: key_activities.bullets[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_activities.bullets[0]"}}} src="" authored=false
+values.key_activities.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[0]/bogus-enum	validate=ok
+values.key_activities.bullets[1]/delete	validate=ok
+values.key_activities.bullets[1]/null	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets[1]","code":"empty_value","message":"bmc-canvas: key_activities.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_activities.bullets[1]"}}} src="" authored=false
+values.key_activities.bullets[1]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets[1]","code":"empty_value","message":"bmc-canvas: key_activities.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_activities.bullets[1]"}}} src="" authored=false
+values.key_activities.bullets[1]/blank-string	validate=ok
+values.key_activities.bullets[1]/long-string	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets[1]","code":"max_length","message":"bmc-canvas: key_activities.bullets[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_activities.bullets[1]"}}} src="" authored=false
+values.key_activities.bullets[1]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets[1]","code":"max_length","message":"bmc-canvas: key_activities.bullets[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_activities.bullets[1]"}}} src="" authored=false
+values.key_activities.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_activities.bullets of type string
+values.key_activities.bullets[1]/bogus-enum	validate=ok
+values.key_activities.header/delete	validate=VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"required","message":"bmc-canvas: key_activities.header is required","fix":{"kind":"provide_value","params":{"path":"key_activities.header"}}} src="" authored=false
+values.key_activities.header/null	validate=VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"required","message":"bmc-canvas: key_activities.header is required","fix":{"kind":"provide_value","params":{"path":"key_activities.header"}}} src="" authored=false
+values.key_activities.header/empty-string	validate=VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"required","message":"bmc-canvas: key_activities.header is required","fix":{"kind":"provide_value","params":{"path":"key_activities.header"}}} src="" authored=false
+values.key_activities.header/blank-string	validate=ok
+values.key_activities.header/long-string	validate=VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"max_length","message":"bmc-canvas: key_activities.header exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"key_activities.header"}}} src="" authored=false
+values.key_activities.header/huge-string	validate=VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"max_length","message":"bmc-canvas: key_activities.header exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"key_activities.header"}}} src="" authored=false
+values.key_activities.header/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.header of type string
+values.key_activities.header/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.header of type string
+values.key_activities.header/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.header of type string
+values.key_activities.header/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_activities.header of type string
+values.key_activities.header/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_activities.header of type string
+values.key_activities.header/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.key_activities.header of type string
+values.key_activities.header/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_activities.header of type string
+values.key_activities.header/bogus-enum	validate=ok
+values.key_partners/delete	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"required","message":"bmc-canvas: key_partners.header is required","fix":{"kind":"provide_value","params":{"path":"key_partners.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"min_items","message":"bmc-canvas: key_partners.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_partners.bullets"}}} src="" authored=false
+values.key_partners/null	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"required","message":"bmc-canvas: key_partners.header is required","fix":{"kind":"provide_value","params":{"path":"key_partners.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"min_items","message":"bmc-canvas: key_partners.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_partners.bullets"}}} src="" authored=false
+values.key_partners/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/bool	decode: json: cannot unmarshal bool into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners/empty-object	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"required","message":"bmc-canvas: key_partners.header is required","fix":{"kind":"provide_value","params":{"path":"key_partners.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"min_items","message":"bmc-canvas: key_partners.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_partners.bullets"}}} src="" authored=false
+values.key_partners/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_partners of type patterns.BMCCell
+values.key_partners.bullets/delete	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"min_items","message":"bmc-canvas: key_partners.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_partners.bullets"}}} src="" authored=false
+values.key_partners.bullets/null	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"min_items","message":"bmc-canvas: key_partners.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_partners.bullets"}}} src="" authored=false
+values.key_partners.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/long-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"min_items","message":"bmc-canvas: key_partners.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_partners.bullets"}}} src="" authored=false
+values.key_partners.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.key_partners.bullets of type []string
+values.key_partners.bullets/repeat-1	validate=ok expand=grid a9a782cc80f7371e warnings=[]
+values.key_partners.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+values.key_partners.bullets/repeat-3	validate=ok expand=grid 71f81d6cbb72d784 warnings=[]
+values.key_partners.bullets/repeat-5	validate=ok expand=grid 119ff3d8d97f83dd warnings=[]
+values.key_partners.bullets/repeat-7	validate=ok expand=grid 457af73deca2a552 warnings=[]
+values.key_partners.bullets/repeat-9	validate=ok expand=grid 8a86f6a68f2aadb1 warnings=[]
+values.key_partners.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"max_items","message":"bmc-canvas: key_partners.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_partners.bullets"}}} src="" authored=false
+values.key_partners.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"max_items","message":"bmc-canvas: key_partners.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_partners.bullets"}}} src="" authored=false
+values.key_partners.bullets[0]/delete	validate=ok
+values.key_partners.bullets[0]/null	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets[0]","code":"empty_value","message":"bmc-canvas: key_partners.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_partners.bullets[0]"}}} src="" authored=false
+values.key_partners.bullets[0]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets[0]","code":"empty_value","message":"bmc-canvas: key_partners.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_partners.bullets[0]"}}} src="" authored=false
+values.key_partners.bullets[0]/blank-string	validate=ok
+values.key_partners.bullets[0]/long-string	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets[0]","code":"max_length","message":"bmc-canvas: key_partners.bullets[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_partners.bullets[0]"}}} src="" authored=false
+values.key_partners.bullets[0]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets[0]","code":"max_length","message":"bmc-canvas: key_partners.bullets[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_partners.bullets[0]"}}} src="" authored=false
+values.key_partners.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[0]/bogus-enum	validate=ok
+values.key_partners.bullets[1]/delete	validate=ok
+values.key_partners.bullets[1]/null	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets[1]","code":"empty_value","message":"bmc-canvas: key_partners.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_partners.bullets[1]"}}} src="" authored=false
+values.key_partners.bullets[1]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets[1]","code":"empty_value","message":"bmc-canvas: key_partners.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_partners.bullets[1]"}}} src="" authored=false
+values.key_partners.bullets[1]/blank-string	validate=ok
+values.key_partners.bullets[1]/long-string	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets[1]","code":"max_length","message":"bmc-canvas: key_partners.bullets[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_partners.bullets[1]"}}} src="" authored=false
+values.key_partners.bullets[1]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets[1]","code":"max_length","message":"bmc-canvas: key_partners.bullets[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_partners.bullets[1]"}}} src="" authored=false
+values.key_partners.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_partners.bullets of type string
+values.key_partners.bullets[1]/bogus-enum	validate=ok
+values.key_partners.header/delete	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"required","message":"bmc-canvas: key_partners.header is required","fix":{"kind":"provide_value","params":{"path":"key_partners.header"}}} src="" authored=false
+values.key_partners.header/null	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"required","message":"bmc-canvas: key_partners.header is required","fix":{"kind":"provide_value","params":{"path":"key_partners.header"}}} src="" authored=false
+values.key_partners.header/empty-string	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"required","message":"bmc-canvas: key_partners.header is required","fix":{"kind":"provide_value","params":{"path":"key_partners.header"}}} src="" authored=false
+values.key_partners.header/blank-string	validate=ok
+values.key_partners.header/long-string	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"max_length","message":"bmc-canvas: key_partners.header exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"key_partners.header"}}} src="" authored=false
+values.key_partners.header/huge-string	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"max_length","message":"bmc-canvas: key_partners.header exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"key_partners.header"}}} src="" authored=false
+values.key_partners.header/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.header of type string
+values.key_partners.header/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.header of type string
+values.key_partners.header/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.header of type string
+values.key_partners.header/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_partners.header of type string
+values.key_partners.header/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_partners.header of type string
+values.key_partners.header/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.key_partners.header of type string
+values.key_partners.header/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_partners.header of type string
+values.key_partners.header/bogus-enum	validate=ok
+values.key_resources/delete	validate=VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"required","message":"bmc-canvas: key_resources.header is required","fix":{"kind":"provide_value","params":{"path":"key_resources.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"min_items","message":"bmc-canvas: key_resources.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_resources.bullets"}}} src="" authored=false
+values.key_resources/null	validate=VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"required","message":"bmc-canvas: key_resources.header is required","fix":{"kind":"provide_value","params":{"path":"key_resources.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"min_items","message":"bmc-canvas: key_resources.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_resources.bullets"}}} src="" authored=false
+values.key_resources/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/bool	decode: json: cannot unmarshal bool into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources/empty-object	validate=VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"required","message":"bmc-canvas: key_resources.header is required","fix":{"kind":"provide_value","params":{"path":"key_resources.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"min_items","message":"bmc-canvas: key_resources.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_resources.bullets"}}} src="" authored=false
+values.key_resources/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.key_resources of type patterns.BMCCell
+values.key_resources.bullets/delete	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"min_items","message":"bmc-canvas: key_resources.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_resources.bullets"}}} src="" authored=false
+values.key_resources.bullets/null	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"min_items","message":"bmc-canvas: key_resources.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_resources.bullets"}}} src="" authored=false
+values.key_resources.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/long-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"min_items","message":"bmc-canvas: key_resources.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_resources.bullets"}}} src="" authored=false
+values.key_resources.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.key_resources.bullets of type []string
+values.key_resources.bullets/repeat-1	validate=ok expand=grid 7c3b1ad1bc9d182c warnings=[]
+values.key_resources.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+values.key_resources.bullets/repeat-3	validate=ok expand=grid 1959c715531a1011 warnings=[]
+values.key_resources.bullets/repeat-5	validate=ok expand=grid 0623fb4bdeb943f6 warnings=["BODY_TOO_LONG: bmc-canvas key_resources.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_resources.bullets/repeat-7	validate=ok expand=grid 6ea510f1edbd707b warnings=["BODY_TOO_LONG: bmc-canvas key_resources.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_resources.bullets/repeat-9	validate=ok expand=grid bd5555f2decdaad3 warnings=["BODY_TOO_LONG: bmc-canvas key_resources.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_resources.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"max_items","message":"bmc-canvas: key_resources.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_resources.bullets"}}} src="" authored=false
+values.key_resources.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"max_items","message":"bmc-canvas: key_resources.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_resources.bullets"}}} src="" authored=false
+values.key_resources.bullets[0]/delete	validate=ok
+values.key_resources.bullets[0]/null	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets[0]","code":"empty_value","message":"bmc-canvas: key_resources.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_resources.bullets[0]"}}} src="" authored=false
+values.key_resources.bullets[0]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets[0]","code":"empty_value","message":"bmc-canvas: key_resources.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_resources.bullets[0]"}}} src="" authored=false
+values.key_resources.bullets[0]/blank-string	validate=ok
+values.key_resources.bullets[0]/long-string	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets[0]","code":"max_length","message":"bmc-canvas: key_resources.bullets[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_resources.bullets[0]"}}} src="" authored=false
+values.key_resources.bullets[0]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets[0]","code":"max_length","message":"bmc-canvas: key_resources.bullets[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_resources.bullets[0]"}}} src="" authored=false
+values.key_resources.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[0]/bogus-enum	validate=ok
+values.key_resources.bullets[1]/delete	validate=ok
+values.key_resources.bullets[1]/null	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets[1]","code":"empty_value","message":"bmc-canvas: key_resources.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_resources.bullets[1]"}}} src="" authored=false
+values.key_resources.bullets[1]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets[1]","code":"empty_value","message":"bmc-canvas: key_resources.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"key_resources.bullets[1]"}}} src="" authored=false
+values.key_resources.bullets[1]/blank-string	validate=ok
+values.key_resources.bullets[1]/long-string	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets[1]","code":"max_length","message":"bmc-canvas: key_resources.bullets[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_resources.bullets[1]"}}} src="" authored=false
+values.key_resources.bullets[1]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets[1]","code":"max_length","message":"bmc-canvas: key_resources.bullets[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"key_resources.bullets[1]"}}} src="" authored=false
+values.key_resources.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_resources.bullets of type string
+values.key_resources.bullets[1]/bogus-enum	validate=ok
+values.key_resources.header/delete	validate=VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"required","message":"bmc-canvas: key_resources.header is required","fix":{"kind":"provide_value","params":{"path":"key_resources.header"}}} src="" authored=false
+values.key_resources.header/null	validate=VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"required","message":"bmc-canvas: key_resources.header is required","fix":{"kind":"provide_value","params":{"path":"key_resources.header"}}} src="" authored=false
+values.key_resources.header/empty-string	validate=VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"required","message":"bmc-canvas: key_resources.header is required","fix":{"kind":"provide_value","params":{"path":"key_resources.header"}}} src="" authored=false
+values.key_resources.header/blank-string	validate=ok
+values.key_resources.header/long-string	validate=VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"max_length","message":"bmc-canvas: key_resources.header exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"key_resources.header"}}} src="" authored=false
+values.key_resources.header/huge-string	validate=VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"max_length","message":"bmc-canvas: key_resources.header exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"key_resources.header"}}} src="" authored=false
+values.key_resources.header/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.header of type string
+values.key_resources.header/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.header of type string
+values.key_resources.header/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.header of type string
+values.key_resources.header/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.key_resources.header of type string
+values.key_resources.header/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.key_resources.header of type string
+values.key_resources.header/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.key_resources.header of type string
+values.key_resources.header/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_resources.header of type string
+values.key_resources.header/bogus-enum	validate=ok
+values.revenue_streams/delete	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"required","message":"bmc-canvas: revenue_streams.header is required","fix":{"kind":"provide_value","params":{"path":"revenue_streams.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"min_items","message":"bmc-canvas: revenue_streams.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"revenue_streams.bullets"}}} src="" authored=false
+values.revenue_streams/null	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"required","message":"bmc-canvas: revenue_streams.header is required","fix":{"kind":"provide_value","params":{"path":"revenue_streams.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"min_items","message":"bmc-canvas: revenue_streams.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"revenue_streams.bullets"}}} src="" authored=false
+values.revenue_streams/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/bool	decode: json: cannot unmarshal bool into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams/empty-object	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"required","message":"bmc-canvas: revenue_streams.header is required","fix":{"kind":"provide_value","params":{"path":"revenue_streams.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"min_items","message":"bmc-canvas: revenue_streams.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"revenue_streams.bullets"}}} src="" authored=false
+values.revenue_streams/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.revenue_streams of type patterns.BMCCell
+values.revenue_streams.bullets/delete	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"min_items","message":"bmc-canvas: revenue_streams.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"revenue_streams.bullets"}}} src="" authored=false
+values.revenue_streams.bullets/null	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"min_items","message":"bmc-canvas: revenue_streams.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"revenue_streams.bullets"}}} src="" authored=false
+values.revenue_streams.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/long-string	decode: json: cannot unmarshal string into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"min_items","message":"bmc-canvas: revenue_streams.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"revenue_streams.bullets"}}} src="" authored=false
+values.revenue_streams.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.revenue_streams.bullets of type []string
+values.revenue_streams.bullets/repeat-1	validate=ok expand=grid 6e0e1cdb6d3daf62 warnings=[]
+values.revenue_streams.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+values.revenue_streams.bullets/repeat-3	validate=ok expand=grid 033e12caf63ac563 warnings=[]
+values.revenue_streams.bullets/repeat-5	validate=ok expand=grid c09ace39cdac0a1f warnings=["BODY_TOO_LONG: bmc-canvas revenue_streams.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.revenue_streams.bullets/repeat-7	validate=ok expand=grid 36d5a6bd1d250e4e warnings=["BODY_TOO_LONG: bmc-canvas revenue_streams.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.revenue_streams.bullets/repeat-9	validate=ok expand=grid ef404efe5a381dac warnings=["BODY_TOO_LONG: bmc-canvas revenue_streams.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.revenue_streams.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"max_items","message":"bmc-canvas: revenue_streams.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"revenue_streams.bullets"}}} src="" authored=false
+values.revenue_streams.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"max_items","message":"bmc-canvas: revenue_streams.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"revenue_streams.bullets"}}} src="" authored=false
+values.revenue_streams.bullets[0]/delete	validate=ok
+values.revenue_streams.bullets[0]/null	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets[0]","code":"empty_value","message":"bmc-canvas: revenue_streams.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"revenue_streams.bullets[0]"}}} src="" authored=false
+values.revenue_streams.bullets[0]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets[0]","code":"empty_value","message":"bmc-canvas: revenue_streams.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"revenue_streams.bullets[0]"}}} src="" authored=false
+values.revenue_streams.bullets[0]/blank-string	validate=ok
+values.revenue_streams.bullets[0]/long-string	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets[0]","code":"max_length","message":"bmc-canvas: revenue_streams.bullets[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"revenue_streams.bullets[0]"}}} src="" authored=false
+values.revenue_streams.bullets[0]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets[0]","code":"max_length","message":"bmc-canvas: revenue_streams.bullets[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"revenue_streams.bullets[0]"}}} src="" authored=false
+values.revenue_streams.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[0]/bogus-enum	validate=ok
+values.revenue_streams.bullets[1]/delete	validate=ok
+values.revenue_streams.bullets[1]/null	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets[1]","code":"empty_value","message":"bmc-canvas: revenue_streams.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"revenue_streams.bullets[1]"}}} src="" authored=false
+values.revenue_streams.bullets[1]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets[1]","code":"empty_value","message":"bmc-canvas: revenue_streams.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"revenue_streams.bullets[1]"}}} src="" authored=false
+values.revenue_streams.bullets[1]/blank-string	validate=ok
+values.revenue_streams.bullets[1]/long-string	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets[1]","code":"max_length","message":"bmc-canvas: revenue_streams.bullets[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"revenue_streams.bullets[1]"}}} src="" authored=false
+values.revenue_streams.bullets[1]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets[1]","code":"max_length","message":"bmc-canvas: revenue_streams.bullets[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"revenue_streams.bullets[1]"}}} src="" authored=false
+values.revenue_streams.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.revenue_streams.bullets of type string
+values.revenue_streams.bullets[1]/bogus-enum	validate=ok
+values.revenue_streams.header/delete	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"required","message":"bmc-canvas: revenue_streams.header is required","fix":{"kind":"provide_value","params":{"path":"revenue_streams.header"}}} src="" authored=false
+values.revenue_streams.header/null	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"required","message":"bmc-canvas: revenue_streams.header is required","fix":{"kind":"provide_value","params":{"path":"revenue_streams.header"}}} src="" authored=false
+values.revenue_streams.header/empty-string	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"required","message":"bmc-canvas: revenue_streams.header is required","fix":{"kind":"provide_value","params":{"path":"revenue_streams.header"}}} src="" authored=false
+values.revenue_streams.header/blank-string	validate=ok
+values.revenue_streams.header/long-string	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"max_length","message":"bmc-canvas: revenue_streams.header exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"revenue_streams.header"}}} src="" authored=false
+values.revenue_streams.header/huge-string	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"max_length","message":"bmc-canvas: revenue_streams.header exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"revenue_streams.header"}}} src="" authored=false
+values.revenue_streams.header/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.header of type string
+values.revenue_streams.header/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.header of type string
+values.revenue_streams.header/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.header of type string
+values.revenue_streams.header/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.revenue_streams.header of type string
+values.revenue_streams.header/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.revenue_streams.header of type string
+values.revenue_streams.header/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.revenue_streams.header of type string
+values.revenue_streams.header/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.revenue_streams.header of type string
+values.revenue_streams.header/bogus-enum	validate=ok
+values.value_propositions/delete	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"required","message":"bmc-canvas: value_propositions.header is required","fix":{"kind":"provide_value","params":{"path":"value_propositions.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"min_items","message":"bmc-canvas: value_propositions.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"value_propositions.bullets"}}} src="" authored=false
+values.value_propositions/null	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"required","message":"bmc-canvas: value_propositions.header is required","fix":{"kind":"provide_value","params":{"path":"value_propositions.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"min_items","message":"bmc-canvas: value_propositions.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"value_propositions.bullets"}}} src="" authored=false
+values.value_propositions/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/bool	decode: json: cannot unmarshal bool into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions/empty-object	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"required","message":"bmc-canvas: value_propositions.header is required","fix":{"kind":"provide_value","params":{"path":"value_propositions.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"min_items","message":"bmc-canvas: value_propositions.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"value_propositions.bullets"}}} src="" authored=false
+values.value_propositions/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.value_propositions of type patterns.BMCCell
+values.value_propositions.bullets/delete	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"min_items","message":"bmc-canvas: value_propositions.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"value_propositions.bullets"}}} src="" authored=false
+values.value_propositions.bullets/null	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"min_items","message":"bmc-canvas: value_propositions.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"value_propositions.bullets"}}} src="" authored=false
+values.value_propositions.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/long-string	decode: json: cannot unmarshal string into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"min_items","message":"bmc-canvas: value_propositions.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"value_propositions.bullets"}}} src="" authored=false
+values.value_propositions.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.value_propositions.bullets of type []string
+values.value_propositions.bullets/repeat-1	validate=ok expand=grid 9aeef4673c3b04e0 warnings=[]
+values.value_propositions.bullets/repeat-2	validate=ok expand=grid 149018512668542a warnings=[]
+values.value_propositions.bullets/repeat-3	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+values.value_propositions.bullets/repeat-5	validate=ok expand=grid c4008ab80163a236 warnings=[]
+values.value_propositions.bullets/repeat-7	validate=ok expand=grid faba37381930fc84 warnings=[]
+values.value_propositions.bullets/repeat-9	validate=ok expand=grid 96898a2f1896d444 warnings=[]
+values.value_propositions.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"max_items","message":"bmc-canvas: value_propositions.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"value_propositions.bullets"}}} src="" authored=false
+values.value_propositions.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"max_items","message":"bmc-canvas: value_propositions.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"value_propositions.bullets"}}} src="" authored=false
+values.value_propositions.bullets[0]/delete	validate=ok
+values.value_propositions.bullets[0]/null	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets[0]","code":"empty_value","message":"bmc-canvas: value_propositions.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"value_propositions.bullets[0]"}}} src="" authored=false
+values.value_propositions.bullets[0]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets[0]","code":"empty_value","message":"bmc-canvas: value_propositions.bullets[0] must not be empty","fix":{"kind":"provide_value","params":{"path":"value_propositions.bullets[0]"}}} src="" authored=false
+values.value_propositions.bullets[0]/blank-string	validate=ok
+values.value_propositions.bullets[0]/long-string	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets[0]","code":"max_length","message":"bmc-canvas: value_propositions.bullets[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"value_propositions.bullets[0]"}}} src="" authored=false
+values.value_propositions.bullets[0]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets[0]","code":"max_length","message":"bmc-canvas: value_propositions.bullets[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"value_propositions.bullets[0]"}}} src="" authored=false
+values.value_propositions.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[0]/bogus-enum	validate=ok
+values.value_propositions.bullets[1]/delete	validate=ok
+values.value_propositions.bullets[1]/null	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets[1]","code":"empty_value","message":"bmc-canvas: value_propositions.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"value_propositions.bullets[1]"}}} src="" authored=false
+values.value_propositions.bullets[1]/empty-string	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets[1]","code":"empty_value","message":"bmc-canvas: value_propositions.bullets[1] must not be empty","fix":{"kind":"provide_value","params":{"path":"value_propositions.bullets[1]"}}} src="" authored=false
+values.value_propositions.bullets[1]/blank-string	validate=ok
+values.value_propositions.bullets[1]/long-string	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets[1]","code":"max_length","message":"bmc-canvas: value_propositions.bullets[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"value_propositions.bullets[1]"}}} src="" authored=false
+values.value_propositions.bullets[1]/huge-string	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets[1]","code":"max_length","message":"bmc-canvas: value_propositions.bullets[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"value_propositions.bullets[1]"}}} src="" authored=false
+values.value_propositions.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.value_propositions.bullets of type string
+values.value_propositions.bullets[1]/bogus-enum	validate=ok
+values.value_propositions.header/delete	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"required","message":"bmc-canvas: value_propositions.header is required","fix":{"kind":"provide_value","params":{"path":"value_propositions.header"}}} src="" authored=false
+values.value_propositions.header/null	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"required","message":"bmc-canvas: value_propositions.header is required","fix":{"kind":"provide_value","params":{"path":"value_propositions.header"}}} src="" authored=false
+values.value_propositions.header/empty-string	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"required","message":"bmc-canvas: value_propositions.header is required","fix":{"kind":"provide_value","params":{"path":"value_propositions.header"}}} src="" authored=false
+values.value_propositions.header/blank-string	validate=ok
+values.value_propositions.header/long-string	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"max_length","message":"bmc-canvas: value_propositions.header exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"value_propositions.header"}}} src="" authored=false
+values.value_propositions.header/huge-string	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"max_length","message":"bmc-canvas: value_propositions.header exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"value_propositions.header"}}} src="" authored=false
+values.value_propositions.header/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.header of type string
+values.value_propositions.header/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.header of type string
+values.value_propositions.header/num-big	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.header of type string
+values.value_propositions.header/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCell.value_propositions.header of type string
+values.value_propositions.header/bool	decode: json: cannot unmarshal bool into Go struct field BMCCell.value_propositions.header of type string
+values.value_propositions.header/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCell.value_propositions.header of type string
+values.value_propositions.header/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.value_propositions.header of type string
+values.value_propositions.header/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCanvasOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.accent of type string
+overrides.bullet_size/bogus	decode: json: cannot unmarshal string into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides.bullet_size/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides.bullet_size/num-neg	validate=ok
+overrides.bullet_size/num-zero	validate=ok
+overrides.bullet_size/num-one	validate=ok
+overrides.bullet_size/num-two	validate=ok
+overrides.bullet_size/num-big	validate=ok
+overrides.bullet_size/num-frac	validate=ok
+overrides.bullet_size/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides.bullet_size/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides.bullet_size/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides.bullet_size/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides.bullet_size/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.bullet_size of type float64
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 4431742e2e05a027 warnings=[]

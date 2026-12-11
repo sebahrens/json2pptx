@@ -148,9 +148,9 @@ func (jm *journeyMaturity) Schema() *Schema {
 }
 
 func (jm *journeyMaturity) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*JourneyMaturityValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("journey-maturity-model: values must be *JourneyMaturityValues, got %T", values)
+	vals, err := valuesAs[JourneyMaturityValues]("journey-maturity-model", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "journey-maturity-model"
@@ -167,23 +167,12 @@ func (jm *journeyMaturity) Validate(values, overrides any, cellOverrides map[int
 		}
 	}
 
-	if len(vals.Stages) < 3 {
-		errs = append(errs, errMinItems(name, "stages", 3, len(vals.Stages), "(hint: use value-chain when there is no progression semantic)"))
-	}
-	if len(vals.Stages) > 6 {
-		errs = append(errs, errMaxItems(name, "stages", 6, len(vals.Stages), "(hint: collapse adjacent stages or split into two slides)"))
-	}
+	checkItemRange(&errs, name, "stages", len(vals.Stages), 3, 6, "(hint: use value-chain when there is no progression semantic)", "(hint: collapse adjacent stages or split into two slides)")
 
 	for i, stage := range vals.Stages {
 		labelPath := fmt.Sprintf("stages[%d].label", i)
-		if strings.TrimSpace(stage.Label) == "" {
-			errs = append(errs, errRequired(name, labelPath))
-		} else if runeLen(stage.Label) > 40 {
-			errs = append(errs, errMaxLength(name, labelPath, 40, runeLen(stage.Label)))
-		}
-		if runeLen(stage.Description) > 180 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("stages[%d].description", i), 180, runeLen(stage.Description)))
-		}
+		checkText(&errs, name, labelPath, stage.Label, 40, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("stages[%d].description", i), stage.Description, 180, textOptional)
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Stages), ""); coErr != nil {
@@ -197,8 +186,8 @@ func (jm *journeyMaturity) Validate(values, overrides any, cellOverrides map[int
 // one stage is flagged as current, since the visual marker only makes sense for
 // a single present state.
 func (jm *journeyMaturity) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	vals, ok := values.(*JourneyMaturityValues)
-	if !ok || vals == nil {
+	vals := asPtr[JourneyMaturityValues](values)
+	if vals == nil {
 		return nil
 	}
 	var warnings []string
@@ -246,17 +235,9 @@ func (jm *journeyMaturity) PostExpandWarnings(_ ExpandContext, values, _ any) []
 }
 
 func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*JourneyMaturityValues)
-	if !ok {
-		return nil, fmt.Errorf("journey-maturity-model: values must be *JourneyMaturityValues, got %T", values)
-	}
-	ovr := &JourneyMaturityOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*JourneyMaturityOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("journey-maturity-model: overrides must be *JourneyMaturityOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[JourneyMaturityValues, JourneyMaturityOverrides]("journey-maturity-model", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	if ovr.Style == "" || ovr.Style == journeyMaturityStyleStaircase {

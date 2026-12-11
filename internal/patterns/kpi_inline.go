@@ -110,8 +110,8 @@ func kpiInlineCaptionBudget(cells, _, subChars int, icon bool) int {
 }
 
 func (k *kpiInline) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*KPINupValues)
-	if !ok || v == nil {
+	v := asPtr[KPINupValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string
@@ -142,14 +142,14 @@ func (k *kpiInline) Schema() *Schema {
 
 func (k *kpiInline) Validate(values, overrides any, cellOverrides map[int]any) error {
 	const name = "kpi-inline"
-	cells, ok := values.(*KPINupValues)
-	if !ok || cells == nil {
+	cells := asPtr[KPINupValues](values)
+	if cells == nil {
 		return fmt.Errorf("%s: values must be []KPICell, got %T", name, values)
 	}
 
 	var errs []error
 
-	if ovr, ok := overrides.(*KPIInlineOverrides); ok && ovr != nil {
+	if ovr := asPtr[KPIInlineOverrides](overrides); ovr != nil {
 		if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
 			errs = append(errs, err)
 		}
@@ -158,29 +158,14 @@ func (k *kpiInline) Validate(values, overrides any, cellOverrides map[int]any) e
 		}
 	}
 
-	if len(*cells) < 2 {
-		errs = append(errs, errMinItems(name, "values", 2, len(*cells), ""))
-	}
-	if len(*cells) > 6 {
-		errs = append(errs, errMaxItems(name, "values", 6, len(*cells), ""))
-	}
+	checkItemRange(&errs, name, "values", len(*cells), 2, 6, "", "")
 
 	for i, cell := range *cells {
 		bigPath := fmt.Sprintf("values[%d].big", i)
-		if cell.Big == "" {
-			errs = append(errs, errRequired(name, bigPath))
-		} else if runeLen(cell.Big) > kpiInlineBigMaxChars {
-			errs = append(errs, errMaxLength(name, bigPath, kpiInlineBigMaxChars, runeLen(cell.Big)))
-		}
+		checkText(&errs, name, bigPath, cell.Big, kpiInlineBigMaxChars, textRequired)
 		smallPath := fmt.Sprintf("values[%d].small", i)
-		if cell.Small == "" {
-			errs = append(errs, errRequired(name, smallPath))
-		} else if runeLen(cell.Small) > 40 {
-			errs = append(errs, errMaxLength(name, smallPath, 40, runeLen(cell.Small)))
-		}
-		if subLength := runeLen(cell.Sub); subLength > kpiSubMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("values[%d].sub", i), kpiSubMaxChars, subLength))
-		}
+		checkText(&errs, name, smallPath, cell.Small, 40, textRequired)
+		checkText(&errs, name, fmt.Sprintf("values[%d].sub", i), cell.Sub, kpiSubMaxChars, textOptional)
 		if cell.Comparator != "" {
 			// The compact bar is height-capped: a comparator line would push
 			// every caption below the readable floor.

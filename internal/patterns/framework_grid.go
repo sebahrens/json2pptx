@@ -247,13 +247,13 @@ func (p *frameworkGrid) Schema() *Schema {
 }
 
 func (p *frameworkGrid) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*FrameworkGridValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("%s: values must be *FrameworkGridValues, got %T", fgName, values)
+	vals, err := valuesAs[FrameworkGridValues](fgName, values)
+	if err != nil {
+		return err
 	}
 	var errs []error
 
-	if ovr, ok := overrides.(*FrameworkGridOverrides); ok && ovr != nil {
+	if ovr := asPtr[FrameworkGridOverrides](overrides); ovr != nil {
 		if err := ValidateCellAccentMode(fgName, ovr.CellAccentMode); err != nil {
 			errs = append(errs, err)
 		}
@@ -264,12 +264,8 @@ func (p *frameworkGrid) Validate(values, overrides any, cellOverrides map[int]an
 		}
 		// Text below 12pt was silently raised to 12 and huge sizes produced
 		// 2000pt rows; reject both like the sibling patterns (go-slide-creator-csclk.110).
-		if ovr.TitleSize != 0 && (ovr.TitleSize < 12 || ovr.TitleSize > 40) {
-			errs = append(errs, errOutOfRange(fgName, "overrides.title_size", 12, 40, int(ovr.TitleSize)))
-		}
-		if ovr.BodySize != 0 && (ovr.BodySize < 12 || ovr.BodySize > 40) {
-			errs = append(errs, errOutOfRange(fgName, "overrides.body_size", 12, 40, int(ovr.BodySize)))
-		}
+		checkNonZeroRange(&errs, fgName, "overrides.title_size", ovr.TitleSize, 12, 40)
+		checkNonZeroRange(&errs, fgName, "overrides.body_size", ovr.BodySize, 12, 40)
 		if ovr.Style != "" && !slices.Contains(fgStyles, ovr.Style) {
 			errs = append(errs, errInvalidEnum(fgName, "overrides.style", ovr.Style, fgStyles))
 		}
@@ -278,22 +274,12 @@ func (p *frameworkGrid) Validate(values, overrides any, cellOverrides map[int]an
 		func(i int) bool { return vals.Rows[i].Highlight },
 		func(i int) string { return fmt.Sprintf("rows[%d].highlight", i) })...)
 
-	if len(vals.Rows) < fgMinRows {
-		errs = append(errs, errMinItems(fgName, "rows", fgMinRows, len(vals.Rows), "(hint: a single row of cards is a card-grid)"))
-	}
-	if len(vals.Rows) > fgMaxRows {
-		errs = append(errs, errMaxItems(fgName, "rows", fgMaxRows, len(vals.Rows), "(hint: merge dimensions or split the framework across two slides)"))
-	}
+	checkItemRange(&errs, fgName, "rows", len(vals.Rows), fgMinRows, fgMaxRows, "(hint: a single row of cards is a card-grid)", "(hint: merge dimensions or split the framework across two slides)")
 	total := 0
 	for i, row := range vals.Rows {
 		errs = appendRequiredMax(errs, fgName, fmt.Sprintf("rows[%d].label", i), row.Label, fgLabelMax, true)
 		cardsPath := fmt.Sprintf("rows[%d].cards", i)
-		if len(row.Cards) < fgMinCards {
-			errs = append(errs, errMinItems(fgName, cardsPath, fgMinCards, len(row.Cards), ""))
-		}
-		if len(row.Cards) > fgMaxCards {
-			errs = append(errs, errMaxItems(fgName, cardsPath, fgMaxCards, len(row.Cards), "(hint: group levers or add a row)"))
-		}
+		checkItemRange(&errs, fgName, cardsPath, len(row.Cards), fgMinCards, fgMaxCards, "", "(hint: group levers or add a row)")
 		total += 1 + len(row.Cards)
 		for j, card := range row.Cards {
 			errs = appendRequiredMax(errs, fgName, fmt.Sprintf("%s[%d].title", cardsPath, j), card.Title, fgTitleMax, true)
@@ -329,13 +315,6 @@ type fgLayout struct {
 	tallestRow int
 	padPt      float64 // card padding above and below the text
 	rowGapPt   float64 // gap between dimension rows
-}
-
-func fgResolveOverrides(overrides any) *FrameworkGridOverrides {
-	if ovr, ok := overrides.(*FrameworkGridOverrides); ok && ovr != nil {
-		return ovr
-	}
-	return &FrameworkGridOverrides{}
 }
 
 // fgMeasure picks the layout the framework is written with. Rows never go
@@ -525,19 +504,17 @@ func fgTitleInk(ctx ExpandContext, accent string, card fillTone, sizePt float64,
 // ---------------------------------------------------------------------------
 
 func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*FrameworkGridValues)
-	if !ok || vals == nil {
-		return nil, fmt.Errorf("%s: values must be *FrameworkGridValues, got %T", fgName, values)
+	vals, err := valuesAs[FrameworkGridValues](fgName, values)
+	if err != nil {
+		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*FrameworkGridOverrides); !ok {
-			return nil, fmt.Errorf("%s: overrides must be *FrameworkGridOverrides, got %T", fgName, overrides)
-		}
+	if err := overridesTypeError[FrameworkGridOverrides](fgName, overrides); err != nil {
+		return nil, err
 	}
 	if len(vals.Rows) == 0 {
 		return nil, fmt.Errorf("%s: at least one row is required", fgName)
 	}
-	ovr := fgResolveOverrides(overrides)
+	ovr := overridesOrZero[FrameworkGridOverrides](overrides)
 	base := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	l := fgMeasure(ctx, vals, ovr)
 
@@ -752,7 +729,7 @@ func (p *frameworkGrid) PostExpandWarnings(ctx ExpandContext, values, overrides 
 	if !ok || v == nil || len(v.Rows) == 0 {
 		return nil
 	}
-	l := fgMeasure(ctx, v, fgResolveOverrides(overrides))
+	l := fgMeasure(ctx, v, overridesOrZero[FrameworkGridOverrides](overrides))
 	if l.areaHPt <= 0 || l.neededHPt <= l.areaHPt {
 		return nil
 	}

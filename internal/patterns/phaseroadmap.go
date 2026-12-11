@@ -209,12 +209,12 @@ func phaseRoadmapNameBudget(phases int) int {
 }
 
 func (pr *phaseRoadmap) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*PhaseRoadmapValues)
-	if !ok || v == nil {
+	v := asPtr[PhaseRoadmapValues](values)
+	if v == nil {
 		return nil
 	}
 	if len(v.Phases) > 0 {
-		ovr, _ := overrides.(*PhaseRoadmapOverrides)
+		ovr := asPtr[PhaseRoadmapOverrides](overrides)
 		if w := phaseRoadmapFitWarnings(newPhaseRoadmapBuild(ctx, v, ovr, nil)); len(w) > 0 {
 			// The height budget is the binding one: it already tells each
 			// field what the area holds, so the per-count budgets below
@@ -277,59 +277,36 @@ func (pr *phaseRoadmap) Schema() *Schema {
 }
 
 func (pr *phaseRoadmap) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*PhaseRoadmapValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("phase-roadmap: values must be *PhaseRoadmapValues, got %T", values)
+	vals, err := valuesAs[PhaseRoadmapValues]("phase-roadmap", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "phase-roadmap"
 	var errs []error
 
-	if len(vals.Phases) < 3 {
-		errs = append(errs, errMinItems(name, "phases", 3, len(vals.Phases),
-			"(hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)"))
-	}
-	if len(vals.Phases) > 6 {
-		errs = append(errs, errMaxItems(name, "phases", 6, len(vals.Phases),
-			"(hint: use roadmap-phased when workstreams cross many phases)"))
-	}
+	checkItemRange(&errs, name, "phases", len(vals.Phases), 3, 6,
+		"(hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)",
+		"(hint: use roadmap-phased when workstreams cross many phases)")
 
 	activeCount := 0
 	for i, p := range vals.Phases {
 		namePath := fmt.Sprintf("phases[%d].name", i)
-		if p.Name == "" {
-			errs = append(errs, errRequired(name, namePath))
-		} else if runeLen(p.Name) > PhaseRoadmapNameMax {
-			errs = append(errs, errMaxLength(name, namePath, PhaseRoadmapNameMax, runeLen(p.Name)))
-		}
-		if runeLen(p.DateLabel) > PhaseRoadmapDateLabelMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].date_label", i), PhaseRoadmapDateLabelMax, runeLen(p.DateLabel)))
-		}
-		if runeLen(p.Description) > PhaseRoadmapDescriptionMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].description", i), PhaseRoadmapDescriptionMax, runeLen(p.Description)))
-		}
-		if runeLen(p.Milestone) > PhaseRoadmapMilestoneMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].milestone", i), PhaseRoadmapMilestoneMax, runeLen(p.Milestone)))
-		}
+		checkText(&errs, name, namePath, p.Name, PhaseRoadmapNameMax, textRequired)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].date_label", i), p.DateLabel, PhaseRoadmapDateLabelMax, textOptional)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].description", i), p.Description, PhaseRoadmapDescriptionMax, textOptional)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].milestone", i), p.Milestone, PhaseRoadmapMilestoneMax, textOptional)
 		if p.Active {
 			activeCount++
 		}
 	}
-	if len(vals.ParallelTracks) > phaseRoadmapMaxTracks {
-		errs = append(errs, errMaxItems(name, "parallel_tracks", phaseRoadmapMaxTracks, len(vals.ParallelTracks),
-			"(hint: merge related workstreams, or use roadmap-phased when workstreams differ by phase)"))
-	}
+	checkMaxItems(&errs, name, "parallel_tracks", phaseRoadmapMaxTracks, len(vals.ParallelTracks),
+		"(hint: merge related workstreams, or use roadmap-phased when workstreams differ by phase)")
 	for i, t := range vals.ParallelTracks {
 		path := fmt.Sprintf("parallel_tracks[%d]", i)
-		if strings.TrimSpace(t) == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(t) > phaseRoadmapTrackMaxChars {
-			errs = append(errs, errMaxLength(name, path, phaseRoadmapTrackMaxChars, runeLen(t)))
-		}
+		checkText(&errs, name, path, t, phaseRoadmapTrackMaxChars, textRequiredTrimmed)
 	}
-	if runeLen(vals.ParallelLabel) > phaseRoadmapLabelMaxChars {
-		errs = append(errs, errMaxLength(name, "parallel_label", phaseRoadmapLabelMaxChars, runeLen(vals.ParallelLabel)))
-	}
+	checkText(&errs, name, "parallel_label", vals.ParallelLabel, phaseRoadmapLabelMaxChars, textOptional)
 	if activeCount > 1 {
 		errs = append(errs, newValidationError(name, "phases", ErrCodeCountMismatch,
 			fmt.Sprintf("phase-roadmap: at most one phase may set active=true, got %d", activeCount),
@@ -345,9 +322,9 @@ func (pr *phaseRoadmap) Validate(values, overrides any, cellOverrides map[int]an
 }
 
 func (pr *phaseRoadmap) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*PhaseRoadmapValues)
-	if !ok {
-		return nil, fmt.Errorf("phase-roadmap: values must be *PhaseRoadmapValues, got %T", values)
+	vals, err := expandValuesAs[PhaseRoadmapValues]("phase-roadmap", values)
+	if err != nil {
+		return nil, err
 	}
 	ovr := &PhaseRoadmapOverrides{}
 	if overrides != nil {

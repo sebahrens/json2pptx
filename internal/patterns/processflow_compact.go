@@ -93,8 +93,8 @@ func processFlowCompactLabelBudget(steps int, pointed bool) (wordLike, unbroken 
 }
 
 func (p *processFlowCompact) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ProcessFlowValues)
-	if !ok || v == nil {
+	v := asPtr[ProcessFlowValues](values)
+	if v == nil {
 		return nil
 	}
 	var warnings []string
@@ -138,9 +138,9 @@ func (p *processFlowCompact) Schema() *Schema {
 }
 
 func (p *processFlowCompact) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*ProcessFlowValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("process-flow-compact: values must be *ProcessFlowValues, got %T", values)
+	vals, err := valuesAs[ProcessFlowValues]("process-flow-compact", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "process-flow-compact"
@@ -148,7 +148,7 @@ func (p *processFlowCompact) Validate(values, overrides any, cellOverrides map[i
 
 	errs = append(errs, validateProcessFlowStyle(name, vals.Steps, overrides)...)
 	// The compact flow is one band by definition; rows belongs to process-flow.
-	if ovr, ok := overrides.(*ProcessFlowOverrides); ok && ovr != nil && ovr.Rows != 0 {
+	if ovr := asPtr[ProcessFlowOverrides](overrides); ovr != nil && ovr.Rows != 0 {
 		errs = append(errs, &ValidationError{
 			Pattern: name,
 			Path:    "overrides",
@@ -158,20 +158,11 @@ func (p *processFlowCompact) Validate(values, overrides any, cellOverrides map[i
 		})
 	}
 
-	if len(vals.Steps) < 3 {
-		errs = append(errs, errMinItems(name, "steps", 3, len(vals.Steps), ""))
-	}
-	if len(vals.Steps) > 8 {
-		errs = append(errs, errMaxItems(name, "steps", 8, len(vals.Steps), ""))
-	}
+	checkItemRange(&errs, name, "steps", len(vals.Steps), 3, 8, "", "")
 
 	for i, step := range vals.Steps {
 		path := fmt.Sprintf("steps[%d].label", i)
-		if step.Label == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(step.Label) > 80 {
-			errs = append(errs, errMaxLength(name, path, 80, runeLen(step.Label)))
-		}
+		checkText(&errs, name, path, step.Label, 80, textRequired)
 		if step.Type != "" && step.Type != "step" && step.Type != "decision" && step.Type != "chevron" && step.Type != "arrow" {
 			errs = append(errs, newValidationError(name, fmt.Sprintf("steps[%d].type", i), ErrCodeUnknownEnum,
 				fmt.Sprintf("process-flow-compact: steps[%d].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got %q", i, step.Type),
@@ -214,17 +205,9 @@ func processFlowCompactCellSize(ctx ExpandContext, steps int, gapPt float64, poi
 }
 
 func (p *processFlowCompact) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*ProcessFlowValues)
-	if !ok {
-		return nil, fmt.Errorf("process-flow-compact: values must be *ProcessFlowValues, got %T", values)
-	}
-	ovr := &ProcessFlowOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ProcessFlowOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("process-flow-compact: overrides must be *ProcessFlowOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[ProcessFlowValues, ProcessFlowOverrides]("process-flow-compact", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	bodySize := ResolveSize(ovr.BodySize, processFlowDefaultFontPt(len(vals.Steps)))

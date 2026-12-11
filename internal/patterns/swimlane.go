@@ -167,8 +167,8 @@ func swimlaneSharedColumn(lanes []SwimlaneLane) (col, count int, shared bool) {
 }
 
 func (s *swimlane) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*SwimlaneValues)
-	if !ok || v == nil {
+	v := asPtr[SwimlaneValues](values)
+	if v == nil {
 		return nil
 	}
 	steps := 0
@@ -238,36 +238,22 @@ func (s *swimlane) Schema() *Schema {
 }
 
 func (s *swimlane) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*SwimlaneValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("swimlane: values must be *SwimlaneValues, got %T", values)
+	vals, err := valuesAs[SwimlaneValues]("swimlane", values)
+	if err != nil {
+		return err
 	}
 
 	const name = "swimlane"
 	var errs []error
 
-	if len(vals.Lanes) < 2 {
-		errs = append(errs, errMinItems(name, "lanes", 2, len(vals.Lanes), ""))
-	}
-	if len(vals.Lanes) > 6 {
-		errs = append(errs, errMaxItems(name, "lanes", 6, len(vals.Lanes), ""))
-	}
+	checkItemRange(&errs, name, "lanes", len(vals.Lanes), 2, 6, "", "")
 
 	// All lanes must have the same number of steps.
 	var stepCount int
 	for i, lane := range vals.Lanes {
-		if lane.Actor == "" {
-			errs = append(errs, errRequired(name, fmt.Sprintf("lanes[%d].actor", i)))
-		} else if runeLen(lane.Actor) > 40 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("lanes[%d].actor", i), 40, runeLen(lane.Actor)))
-		}
+		checkText(&errs, name, fmt.Sprintf("lanes[%d].actor", i), lane.Actor, 40, textRequired)
 
-		if len(lane.Steps) < 2 {
-			errs = append(errs, errMinItems(name, fmt.Sprintf("lanes[%d].steps", i), 2, len(lane.Steps), ""))
-		}
-		if len(lane.Steps) > 8 {
-			errs = append(errs, errMaxItems(name, fmt.Sprintf("lanes[%d].steps", i), 8, len(lane.Steps), ""))
-		}
+		checkItemRange(&errs, name, fmt.Sprintf("lanes[%d].steps", i), len(lane.Steps), 2, 8, "", "")
 
 		if i == 0 {
 			stepCount = len(lane.Steps)
@@ -278,15 +264,13 @@ func (s *swimlane) Validate(values, overrides any, cellOverrides map[int]any) er
 		}
 
 		for j, step := range lane.Steps {
-			if step != "" && runeLen(step) > 80 {
-				errs = append(errs, errMaxLength(name, fmt.Sprintf("lanes[%d].steps[%d]", i, j), 80, runeLen(step)))
-			}
+			checkText(&errs, name, fmt.Sprintf("lanes[%d].steps[%d]", i, j), step, 80, textOptional)
 		}
 	}
 
 	errs = append(errs, validateSwimlaneFlow(name, vals)...)
 	errs = append(errs, validateSwimlaneHighlight(name, vals)...)
-	if ovr, ok := overrides.(*SwimlaneOverrides); ok && ovr != nil && ovr.Style != "" && !slices.Contains(swimlaneStyles, ovr.Style) {
+	if ovr := asPtr[SwimlaneOverrides](overrides); ovr != nil && ovr.Style != "" && !slices.Contains(swimlaneStyles, ovr.Style) {
 		errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, swimlaneStyles))
 	}
 
@@ -309,9 +293,7 @@ func validateSwimlaneFlow(name string, vals *SwimlaneValues) []error {
 		return nil
 	}
 	var errs []error
-	if len(vals.Flow) < 2 {
-		errs = append(errs, errMinItems(name, "flow", 2, len(vals.Flow), "(an arrow needs two steps; omit flow to connect the columns left to right)"))
-	}
+	checkMinItems(&errs, name, "flow", 2, len(vals.Flow), "(an arrow needs two steps; omit flow to connect the columns left to right)")
 	for k, ref := range vals.Flow {
 		path := fmt.Sprintf("flow[%d]", k)
 		lane, step := ref[0], ref[1]
@@ -371,17 +353,9 @@ func (v *SwimlaneValues) highlighted(lane, step int) bool {
 }
 
 func (s *swimlane) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*SwimlaneValues)
-	if !ok {
-		return nil, fmt.Errorf("swimlane: values must be *SwimlaneValues, got %T", values)
-	}
-	ovr := &SwimlaneOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*SwimlaneOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("swimlane: overrides must be *SwimlaneOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTyped[SwimlaneValues, SwimlaneOverrides]("swimlane", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

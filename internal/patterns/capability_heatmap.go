@@ -235,49 +235,34 @@ func (p *capabilityHeatmap) Schema() *Schema {
 }
 
 func (p *capabilityHeatmap) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*CapabilityHeatmapValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("%s: values must be *CapabilityHeatmapValues, got %T", chmName, values)
+	vals, err := valuesAs[CapabilityHeatmapValues](chmName, values)
+	if err != nil {
+		return err
 	}
 	var errs []error
 
-	if ovr, ok := overrides.(*CapabilityHeatmapOverrides); ok && ovr != nil {
+	if ovr := asPtr[CapabilityHeatmapOverrides](overrides); ovr != nil {
 		errs = append(errs, chmValidateOverrides(ovr)...)
 	}
 
-	if len(vals.Tiers) < chmMinTiers {
-		errs = append(errs, errMinItems(chmName, "tiers", chmMinTiers, len(vals.Tiers), "(hint: a single tier carries no rating — use card-grid)"))
-	}
-	if len(vals.Tiers) > chmMaxTiers {
-		errs = append(errs, errMaxItems(chmName, "tiers", chmMaxTiers, len(vals.Tiers), "(hint: merge adjacent levels; more than four fills stop reading as a scale)"))
-	}
+	checkItemRange(&errs, chmName, "tiers", len(vals.Tiers), chmMinTiers, chmMaxTiers, "(hint: a single tier carries no rating — use card-grid)", "(hint: merge adjacent levels; more than four fills stop reading as a scale)")
 	for i, tier := range vals.Tiers {
 		errs = appendRequiredMax(errs, chmName, fmt.Sprintf("tiers[%d].label", i), tier.Label, chmTierLabelMax, true)
 		errs = appendRequiredMax(errs, chmName, fmt.Sprintf("tiers[%d].description", i), tier.Description, chmTierDescMax, false)
 	}
 
-	if len(vals.Columns) < chmMinColumns {
-		errs = append(errs, errMinItems(chmName, "columns", chmMinColumns, len(vals.Columns), "(hint: use table-highlight or card-grid for fewer groups)"))
-	}
-	if len(vals.Columns) > chmMaxColumns {
-		errs = append(errs, errMaxItems(chmName, "columns", chmMaxColumns, len(vals.Columns), "(hint: split the functions across two slides)"))
-	}
+	checkItemRange(&errs, chmName, "columns", len(vals.Columns), chmMinColumns, chmMaxColumns, "(hint: use table-highlight or card-grid for fewer groups)", "(hint: split the functions across two slides)")
 	totalCells := len(vals.Columns)
 	for i, col := range vals.Columns {
 		errs = appendRequiredMax(errs, chmName, fmt.Sprintf("columns[%d].header", i), col.Header, chmHeaderMax, true)
 		errs = appendRequiredMax(errs, chmName, fmt.Sprintf("columns[%d].sublabel", i), col.Sublabel, chmSublabelMax, false)
 		cellsPath := fmt.Sprintf("columns[%d].cells", i)
-		if len(col.Cells) < chmMinCells {
-			errs = append(errs, errMinItems(chmName, cellsPath, chmMinCells, len(col.Cells), ""))
-		}
-		if len(col.Cells) > chmMaxCells {
-			errs = append(errs, errMaxItems(chmName, cellsPath, chmMaxCells, len(col.Cells), "(hint: group minor activities or split the slide)"))
-		}
+		checkItemRange(&errs, chmName, cellsPath, len(col.Cells), chmMinCells, chmMaxCells, "", "(hint: group minor activities or split the slide)")
 		totalCells += len(col.Cells)
 		for j, cell := range col.Cells {
 			errs = appendRequiredMax(errs, chmName, fmt.Sprintf("%s[%d].text", cellsPath, j), cell.Text, chmCellMax, true)
-			if len(vals.Tiers) > 0 && (cell.Tier < 0 || cell.Tier >= len(vals.Tiers)) {
-				errs = append(errs, errOutOfRange(chmName, fmt.Sprintf("%s[%d].tier", cellsPath, j), 0, len(vals.Tiers)-1, cell.Tier))
+			if len(vals.Tiers) > 0 {
+				checkRange(&errs, chmName, fmt.Sprintf("%s[%d].tier", cellsPath, j), cell.Tier, 0, len(vals.Tiers)-1)
 			}
 		}
 	}
@@ -303,12 +288,8 @@ func chmValidateOverrides(ovr *CapabilityHeatmapOverrides) []error {
 	}
 	// Text below 12pt was silently raised to 12 and huge sizes blew the
 	// rows apart; reject both like the sibling patterns (go-slide-creator-csclk.110).
-	if ovr.HeaderSize != 0 && (ovr.HeaderSize < 12 || ovr.HeaderSize > 40) {
-		errs = append(errs, errOutOfRange(chmName, "overrides.header_size", 12, 40, int(ovr.HeaderSize)))
-	}
-	if ovr.CellSize != 0 && (ovr.CellSize < 12 || ovr.CellSize > 40) {
-		errs = append(errs, errOutOfRange(chmName, "overrides.cell_size", 12, 40, int(ovr.CellSize)))
-	}
+	checkNonZeroRange(&errs, chmName, "overrides.header_size", ovr.HeaderSize, 12, 40)
+	checkNonZeroRange(&errs, chmName, "overrides.cell_size", ovr.CellSize, 12, 40)
 	return errs
 }
 
@@ -321,9 +302,7 @@ func appendRequiredMax(errs []error, pattern, path, value string, maxLen int, re
 		}
 		return errs
 	}
-	if runeLen(value) > maxLen {
-		errs = append(errs, errMaxLength(pattern, path, maxLen, runeLen(value)))
-	}
+	checkText(&errs, pattern, path, value, maxLen, textOptional)
 	return errs
 }
 
@@ -347,13 +326,6 @@ type chmLayout struct {
 	unfitHeaders []string
 	neededHPt    float64 // height the block needs at content size
 	areaHPt      float64
-}
-
-func chmResolveOverrides(overrides any) *CapabilityHeatmapOverrides {
-	if ovr, ok := overrides.(*CapabilityHeatmapOverrides); ok && ovr != nil {
-		return ovr
-	}
-	return &CapabilityHeatmapOverrides{}
 }
 
 func chmShowLegend(ovr *CapabilityHeatmapOverrides) bool {
@@ -610,16 +582,14 @@ func (t patternTextObj) json() json.RawMessage {
 }
 
 func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*CapabilityHeatmapValues)
-	if !ok || vals == nil {
-		return nil, fmt.Errorf("%s: values must be *CapabilityHeatmapValues, got %T", chmName, values)
+	vals, err := valuesAs[CapabilityHeatmapValues](chmName, values)
+	if err != nil {
+		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*CapabilityHeatmapOverrides); !ok {
-			return nil, fmt.Errorf("%s: overrides must be *CapabilityHeatmapOverrides, got %T", chmName, overrides)
-		}
+	if err := overridesTypeError[CapabilityHeatmapOverrides](chmName, overrides); err != nil {
+		return nil, err
 	}
-	ovr := chmResolveOverrides(overrides)
+	ovr := overridesOrZero[CapabilityHeatmapOverrides](overrides)
 	n := len(vals.Columns)
 	if n == 0 {
 		return nil, fmt.Errorf("%s: at least one column is required", chmName)
@@ -771,7 +741,7 @@ func (p *capabilityHeatmap) PostExpandWarnings(ctx ExpandContext, values, overri
 	if !ok || v == nil || len(v.Columns) == 0 {
 		return nil
 	}
-	ovr := chmResolveOverrides(overrides)
+	ovr := overridesOrZero[CapabilityHeatmapOverrides](overrides)
 	l := chmMeasure(ctx, v, ovr)
 	var out []string
 	if len(l.unfitHeaders) > 0 {

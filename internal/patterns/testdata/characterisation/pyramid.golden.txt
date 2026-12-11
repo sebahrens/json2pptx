@@ -1,0 +1,137 @@
+exemplar	validate=ok expand=grid ea80bebc47aa25e0 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid ea80bebc47aa25e0 warnings=[]
+zero-values	validate=VE {"pattern":"pyramid","path":"tiers","code":"min_items","message":"pyramid: tiers must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values-nil/validate	ERR pyramid: values must be *PyramidValues, got <nil>
+values-nil/expand	expand-err ERR pyramid: values must be *PyramidValues, got <nil>
+values-string/validate	ERR pyramid: values must be *PyramidValues, got string
+values-string/expand	expand-err ERR pyramid: values must be *PyramidValues, got string
+values-struct/validate	ERR pyramid: values must be *PyramidValues, got *patterns.odd
+values-struct/expand	expand-err ERR pyramid: values must be *PyramidValues, got *patterns.odd
+values-typed-nil/validate	ERR pyramid: values must be *PyramidValues, got *patterns.PyramidValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR pyramid: values must be *PyramidValues, got map[string]interface {}
+values-map/expand	expand-err ERR pyramid: values must be *PyramidValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR pyramid: overrides must be *PyramidOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR pyramid: overrides must be *PyramidOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR pyramid: overrides must be *PyramidOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR pyramid: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid ea80bebc47aa25e0 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"pyramid","path":"cell_overrides[0]","code":"unknown_key","message":"pyramid: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid ea80bebc47aa25e0 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"pyramid","path":"cell_overrides[999]","code":"out_of_range","message":"pyramid: cell_overrides key 999 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid ea80bebc47aa25e0 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"pyramid","path":"cell_overrides[-1]","code":"out_of_range","message":"pyramid: cell_overrides key -1 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid ea80bebc47aa25e0 warnings=[]
+values.tiers/delete	validate=VE {"pattern":"pyramid","path":"tiers","code":"min_items","message":"pyramid: tiers must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/null	validate=VE {"pattern":"pyramid","path":"tiers","code":"min_items","message":"pyramid: tiers must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/empty-string	decode: json: cannot unmarshal string into Go struct field PyramidValues.tiers of type []string
+values.tiers/blank-string	decode: json: cannot unmarshal string into Go struct field PyramidValues.tiers of type []string
+values.tiers/long-string	decode: json: cannot unmarshal string into Go struct field PyramidValues.tiers of type []string
+values.tiers/huge-string	decode: json: cannot unmarshal string into Go struct field PyramidValues.tiers of type []string
+values.tiers/num-neg	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type []string
+values.tiers/num-zero	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type []string
+values.tiers/num-big	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type []string
+values.tiers/num-frac	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type []string
+values.tiers/bool	decode: json: cannot unmarshal bool into Go struct field PyramidValues.tiers of type []string
+values.tiers/empty-array	validate=VE {"pattern":"pyramid","path":"tiers","code":"min_items","message":"pyramid: tiers must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/empty-object	decode: json: cannot unmarshal object into Go struct field PyramidValues.tiers of type []string
+values.tiers/bogus-enum	decode: json: cannot unmarshal string into Go struct field PyramidValues.tiers of type []string
+values.tiers/repeat-1	validate=VE {"pattern":"pyramid","path":"tiers","code":"min_items","message":"pyramid: tiers must contain at least 3 items, got 1","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-2	validate=VE {"pattern":"pyramid","path":"tiers","code":"min_items","message":"pyramid: tiers must contain at least 3 items, got 2","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-3	validate=ok expand=grid c892263ff06a17be warnings=[]
+values.tiers/repeat-5	validate=ok expand=grid ea80bebc47aa25e0 warnings=[]
+values.tiers/repeat-7	validate=VE {"pattern":"pyramid","path":"tiers","code":"max_items","message":"pyramid: tiers must contain at most 5 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-9	validate=VE {"pattern":"pyramid","path":"tiers","code":"max_items","message":"pyramid: tiers must contain at most 5 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-13	validate=VE {"pattern":"pyramid","path":"tiers","code":"max_items","message":"pyramid: tiers must contain at most 5 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-25	validate=VE {"pattern":"pyramid","path":"tiers","code":"max_items","message":"pyramid: tiers must contain at most 5 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"tiers"}}} src="" authored=false
+values.tiers[0]/delete	validate=ok expand=grid 53b8b740443cd403 warnings=[]
+values.tiers[0]/null	validate=VE {"pattern":"pyramid","path":"tiers[0]","code":"required","message":"pyramid: tiers[0] is required","fix":{"kind":"provide_value","params":{"path":"tiers[0]"}}} src="" authored=false
+values.tiers[0]/empty-string	validate=VE {"pattern":"pyramid","path":"tiers[0]","code":"required","message":"pyramid: tiers[0] is required","fix":{"kind":"provide_value","params":{"path":"tiers[0]"}}} src="" authored=false
+values.tiers[0]/blank-string	validate=ok
+values.tiers[0]/long-string	validate=VE {"pattern":"pyramid","path":"tiers[0]","code":"max_length","message":"pyramid: tiers[0] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"tiers[0]"}}} src="" authored=false
+values.tiers[0]/huge-string	validate=VE {"pattern":"pyramid","path":"tiers[0]","code":"max_length","message":"pyramid: tiers[0] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"tiers[0]"}}} src="" authored=false
+values.tiers[0]/num-neg	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type string
+values.tiers[0]/num-zero	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type string
+values.tiers[0]/num-big	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type string
+values.tiers[0]/num-frac	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type string
+values.tiers[0]/bool	decode: json: cannot unmarshal bool into Go struct field PyramidValues.tiers of type string
+values.tiers[0]/empty-array	decode: json: cannot unmarshal array into Go struct field PyramidValues.tiers of type string
+values.tiers[0]/empty-object	decode: json: cannot unmarshal object into Go struct field PyramidValues.tiers of type string
+values.tiers[0]/bogus-enum	validate=ok
+values.tiers[1]/delete	validate=ok expand=grid 90067b44e7543457 warnings=[]
+values.tiers[1]/null	validate=VE {"pattern":"pyramid","path":"tiers[1]","code":"required","message":"pyramid: tiers[1] is required","fix":{"kind":"provide_value","params":{"path":"tiers[1]"}}} src="" authored=false
+values.tiers[1]/empty-string	validate=VE {"pattern":"pyramid","path":"tiers[1]","code":"required","message":"pyramid: tiers[1] is required","fix":{"kind":"provide_value","params":{"path":"tiers[1]"}}} src="" authored=false
+values.tiers[1]/blank-string	validate=ok
+values.tiers[1]/long-string	validate=VE {"pattern":"pyramid","path":"tiers[1]","code":"max_length","message":"pyramid: tiers[1] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"tiers[1]"}}} src="" authored=false
+values.tiers[1]/huge-string	validate=VE {"pattern":"pyramid","path":"tiers[1]","code":"max_length","message":"pyramid: tiers[1] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"tiers[1]"}}} src="" authored=false
+values.tiers[1]/num-neg	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type string
+values.tiers[1]/num-zero	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type string
+values.tiers[1]/num-big	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type string
+values.tiers[1]/num-frac	decode: json: cannot unmarshal number into Go struct field PyramidValues.tiers of type string
+values.tiers[1]/bool	decode: json: cannot unmarshal bool into Go struct field PyramidValues.tiers of type string
+values.tiers[1]/empty-array	decode: json: cannot unmarshal array into Go struct field PyramidValues.tiers of type string
+values.tiers[1]/empty-object	decode: json: cannot unmarshal object into Go struct field PyramidValues.tiers of type string
+values.tiers[1]/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"pyramid","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"pyramid: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"pyramid","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"pyramid: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid ea80bebc47aa25e0 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 65102e74b8e2e49f warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 461b1f0627888967 warnings=[]
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid ea80bebc47aa25e0 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid ea80bebc47aa25e0 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid ea80bebc47aa25e0 warnings=[]

@@ -195,9 +195,9 @@ func (l *labeledRows) Schema() *Schema {
 }
 
 func (l *labeledRows) Validate(values, overrides any, cellOverrides map[int]any) error {
-	vals, ok := values.(*LabeledRowsValues)
-	if !ok || vals == nil {
-		return fmt.Errorf("labeled-rows: values must be *LabeledRowsValues, got %T", values)
+	vals, err := valuesAs[LabeledRowsValues]("labeled-rows", values)
+	if err != nil {
+		return err
 	}
 	const name = "labeled-rows"
 	var errs []error
@@ -217,42 +217,19 @@ func (l *labeledRows) Validate(values, overrides any, cellOverrides map[int]any)
 					fmt.Sprintf("labeled-rows: overrides.label_style must be one of %s, got %q", strings.Join(labeledRowsStyles, ", "), ovr.LabelStyle),
 					UseOneOfFix("overrides.label_style", labeledRowsStyles)))
 			}
-			if ovr.LabelWidthPct != 0 && (ovr.LabelWidthPct < labeledRowsMinLabelPct || ovr.LabelWidthPct > labeledRowsMaxLabelPct) {
-				errs = append(errs, errOutOfRange(name, "overrides.label_width_pct", int(labeledRowsMinLabelPct), int(labeledRowsMaxLabelPct), int(ovr.LabelWidthPct)))
-			}
-			if ovr.LabelSize != 0 && (ovr.LabelSize < 12 || ovr.LabelSize > 40) {
-				errs = append(errs, errOutOfRange(name, "overrides.label_size", 12, 40, int(ovr.LabelSize)))
-			}
-			if ovr.BodySize != 0 && (ovr.BodySize < 12 || ovr.BodySize > 28) {
-				errs = append(errs, errOutOfRange(name, "overrides.body_size", 12, 28, int(ovr.BodySize)))
-			}
+			checkNonZeroRange(&errs, name, "overrides.label_width_pct", ovr.LabelWidthPct, labeledRowsMinLabelPct, labeledRowsMaxLabelPct)
+			checkNonZeroRange(&errs, name, "overrides.label_size", ovr.LabelSize, 12, 40)
+			checkNonZeroRange(&errs, name, "overrides.body_size", ovr.BodySize, 12, 28)
 		}
 	}
 
-	if len(vals.Rows) < labeledRowsMinRows {
-		errs = append(errs, errMinItems(name, "rows", labeledRowsMinRows, len(vals.Rows), "(hint: use pull-quote or stat-hero for a single message)"))
-	}
-	if len(vals.Rows) > labeledRowsMaxRows {
-		errs = append(errs, errMaxItems(name, "rows", labeledRowsMaxRows, len(vals.Rows), "(hint: merge rows or split across two slides)"))
-	}
+	checkItemRange(&errs, name, "rows", len(vals.Rows), labeledRowsMinRows, labeledRowsMaxRows, "(hint: use pull-quote or stat-hero for a single message)", "(hint: merge rows or split across two slides)")
 	for i, r := range vals.Rows {
-		for _, f := range []struct {
-			field, text string
-			max         int
-			required    bool
-		}{
+		checkTextFields(&errs, name, "rows", i, []textField{
 			{"label", r.Label, labeledRowsLabelMax, true},
 			{"sublabel", r.Sublabel, labeledRowsSublabelMax, false},
 			{"body", r.Body, labeledRowsBodyMax, true},
-		} {
-			path := fmt.Sprintf("rows[%d].%s", i, f.field)
-			switch {
-			case f.required && strings.TrimSpace(f.text) == "":
-				errs = append(errs, errRequired(name, path))
-			case runeLen(f.text) > f.max:
-				errs = append(errs, errMaxLength(name, path, f.max, runeLen(f.text)))
-			}
-		}
+		})
 	}
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Rows), "(index = row)"); coErr != nil {
 		errs = append(errs, coErr)
@@ -395,17 +372,9 @@ func labeledRowsBodyText(r LabeledRow, bodySize float64) json.RawMessage {
 }
 
 func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ok := values.(*LabeledRowsValues)
-	if !ok || vals == nil {
-		return nil, fmt.Errorf("labeled-rows: values must be *LabeledRowsValues, got %T", values)
-	}
-	ovr := &LabeledRowsOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*LabeledRowsOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("labeled-rows: overrides must be *LabeledRowsOverrides, got %T", overrides)
-		}
+	vals, ovr, err := expandTypedNonNil[LabeledRowsValues, LabeledRowsOverrides]("labeled-rows", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -543,10 +512,7 @@ func (l *labeledRows) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	if !ok || v == nil || len(v.Rows) == 0 {
 		return nil
 	}
-	ovr, _ := overrides.(*LabeledRowsOverrides)
-	if ovr == nil {
-		ovr = &LabeledRowsOverrides{}
-	}
+	ovr := overridesOrZero[LabeledRowsOverrides](overrides)
 	lay := layoutLabeledRows(ctx, v, ovr)
 	var out []string
 	for _, i := range lay.unfitLabels {
