@@ -200,11 +200,7 @@ var delightChecks = map[string]func(t *testing.T){
 // structuredText is a tool result's structured content as JSON text.
 func structuredText(t *testing.T, res *mcp.CallToolResult) string {
 	t.Helper()
-	raw, err := json.Marshal(res.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(raw)
+	return string(structuredBytes(t, res))
 }
 
 // wantAll reports each needle the text lacks.
