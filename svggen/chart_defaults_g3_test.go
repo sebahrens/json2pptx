@@ -2,8 +2,6 @@ package svggen
 
 import (
 	"encoding/json"
-	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -31,13 +29,11 @@ func g3Texts(svg string) []string {
 	return out
 }
 
+// renderG3 renders req at 800x500 unless it sets its own size; a file-local
+// default for the G3 chart-defaults fixtures.
 func renderG3(t *testing.T, req *RequestEnvelope) string {
 	t.Helper()
-	if req.Output.Width == 0 {
-		req.Output = OutputSpec{Width: 800, Height: 500}
-	}
-	doc := mustRender(t, req)
-	return string(doc.Content)
+	return mustRenderSized(t, req, 800, 500)
 }
 
 func indexOfText(texts []string, want string) int {
@@ -261,12 +257,11 @@ func TestPieChart_OutsideLabelsDoNotOverlap(t *testing.T) {
 	for _, typ := range []string{"pie_chart", "donut_chart"} {
 		svg := renderG3(t, &RequestEnvelope{Type: typ, Data: data, Output: OutputSpec{Width: 800, Height: 500}})
 		type box struct{ x, y float64 }
-		re := regexp.MustCompile(`<text x="([0-9.]+)"[^>]*y="([0-9.]+)"[^>]*>(?:<tspan[^>]*>)?([^<]*%)(?:</tspan>)?</text>`)
 		var labels []box
-		for _, m := range re.FindAllStringSubmatch(svg, -1) {
-			x, _ := strconv.ParseFloat(m[1], 64)
-			y, _ := strconv.ParseFloat(m[2], 64)
-			labels = append(labels, box{x, y})
+		for _, el := range parseSVGTexts(svg) {
+			if el.HasX && el.HasY && strings.HasSuffix(el.Content, "%") {
+				labels = append(labels, box{el.X, el.Y})
+			}
 		}
 		if len(labels) < 7 {
 			t.Fatalf("%s: found %d pct labels, want 7", typ, len(labels))

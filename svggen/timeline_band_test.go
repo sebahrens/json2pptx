@@ -25,9 +25,8 @@ func programmeTimelineRequest() *RequestEnvelope {
 }
 
 var (
-	timelineBarPath   = regexp.MustCompile(`<path d="M([\d.]+) ([\d.]+)H([\d.]+)V([\d.]+)H[\d.]+z" fill="(#[0-9a-f]{6})"`)
-	timelineDiscPath  = regexp.MustCompile(`<path d="M([\d.]+) ([\d.]+)A([\d.]+) [\d.]+ 0 00[\d.]+ [\d.]+A[\d.]+ [\d.]+ 0 00[\d.]+ [\d.]+z" fill="(#[0-9a-f]{6})"`)
-	timelineLabelSize = regexp.MustCompile(`font-size:([\d.]+)px;font-weight:700[^>]*><tspan[^>]*>([^<]+)<`)
+	timelineBarPath  = regexp.MustCompile(`<path d="M([\d.]+) ([\d.]+)H([\d.]+)V([\d.]+)H[\d.]+z" fill="(#[0-9a-f]{6})"`)
+	timelineDiscPath = regexp.MustCompile(`<path d="M([\d.]+) ([\d.]+)A([\d.]+) [\d.]+ 0 00[\d.]+ [\d.]+A[\d.]+ [\d.]+ 0 00[\d.]+ [\d.]+z" fill="(#[0-9a-f]{6})"`)
 )
 
 func num(t *testing.T, s string) float64 {
@@ -92,12 +91,12 @@ func TestTimeline_OneAccentFlatBarsAndMilestoneBand(t *testing.T) {
 		t.Errorf("milestones use %d fills %v, want one", len(discFills), discFills)
 	}
 
-	sizes := map[string][]string{}
-	for _, m := range timelineLabelSize.FindAllStringSubmatch(svg, -1) {
-		if m[2] == "Programme timeline" {
+	sizes := map[float64][]string{}
+	for _, el := range parseSVGTexts(svg) {
+		if w, _ := el.Attr("font-weight"); w != "700" || el.Content == "Programme timeline" {
 			continue
 		}
-		sizes[m[1]] = append(sizes[m[1]], m[2])
+		sizes[el.FontSize()] = append(sizes[el.FontSize()], el.Content)
 	}
 	if len(sizes) != 1 {
 		t.Errorf("event names are drawn at %d sizes, want one: %v", len(sizes), sizes)

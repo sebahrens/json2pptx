@@ -62,10 +62,7 @@ func TestStackedBar_NegativeSegmentsDivergeFromZero(t *testing.T) {
 				t.Errorf("domain = [%v, %v], want to cover [%v, %v]", min, max, tc.wantNeg, tc.wantPos)
 			}
 
-			output, err := RenderMultiFormatWithFindings(req, "svg")
-			if err != nil {
-				t.Fatalf("render: %v", err)
-			}
+			output := mustRenderFindings(t, req)
 			if f := findFindingByCode(output.Findings, FindingAllZeroSeries); f != nil {
 				t.Errorf("unexpected %s finding for non-zero data", FindingAllZeroSeries)
 			}

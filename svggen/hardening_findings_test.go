@@ -1,7 +1,6 @@
 package svggen
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -103,9 +102,11 @@ func TestTimeline_UnparseableDatesAreReportedAndDeterministic(t *testing.T) {
 	doc := mustRender(t, build())
 	svg := string(doc.Content)
 	// Only the two event labels may be drawn: no invented date tick labels.
-	for _, m := range regexp.MustCompile(`<tspan[^>]*>([^<]*)</tspan>`).FindAllStringSubmatch(svg, -1) {
-		if m[1] != "A" && m[1] != "B" {
-			t.Errorf("dateless timeline drew %q (an invented date axis label?)", m[1])
+	for _, el := range parseSVGTexts(svg) {
+		for _, ts := range el.Tspans {
+			if ts.Content != "A" && ts.Content != "B" {
+				t.Errorf("dateless timeline drew %q (an invented date axis label?)", ts.Content)
+			}
 		}
 	}
 	again := mustRender(t, build())

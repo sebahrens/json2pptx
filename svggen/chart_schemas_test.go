@@ -181,10 +181,7 @@ func TestChartSchemaValidFieldsAccepted(t *testing.T) {
 				Data: tt.data,
 			}
 
-			_, err := Render(req)
-			if err != nil {
-				t.Fatalf("unexpected error for valid fields: %v", err)
-			}
+			mustRender(t, req)
 		})
 	}
 }
@@ -241,8 +238,5 @@ func TestDiagramWithoutSchemaAcceptsAnyKeys(t *testing.T) {
 		},
 	}
 
-	_, err := Render(req)
-	if err != nil {
-		t.Fatalf("diagram without schema should accept unknown fields, got: %v", err)
-	}
+	mustRender(t, req)
 }

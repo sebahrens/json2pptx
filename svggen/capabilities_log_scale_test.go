@@ -39,10 +39,7 @@ func TestWideRangeBars_LinearByDefault_LogOnlyWhenAsked(t *testing.T) {
 		}
 	}
 	for _, ct := range []string{"bar_chart", "grouped_bar_chart"} {
-		out, err := RenderMultiFormatWithFindings(&RequestEnvelope{Type: ct, Data: data()}, "svg")
-		if err != nil {
-			t.Fatalf("%s: %v", ct, err)
-		}
+		out := mustRenderFindings(t, &RequestEnvelope{Type: ct, Data: data()})
 		found := false
 		for _, f := range out.Findings {
 			if f.Code == FindingWideRangeLinear {
@@ -56,10 +53,7 @@ func TestWideRangeBars_LinearByDefault_LogOnlyWhenAsked(t *testing.T) {
 			t.Errorf("%s: default render drew a log axis", ct)
 		}
 
-		logOut, err := RenderMultiFormatWithFindings(&RequestEnvelope{Type: ct, Data: data(), Style: StyleSpec{Scale: "log"}}, "svg")
-		if err != nil {
-			t.Fatalf("%s log: %v", ct, err)
-		}
+		logOut := mustRenderFindings(t, &RequestEnvelope{Type: ct, Data: data(), Style: StyleSpec{Scale: "log"}})
 		if !strings.Contains(strings.ToLower(string(logOut.SVG.Content)), "log scale") {
 			t.Errorf("%s: explicit log axis is not visibly labelled", ct)
 		}

@@ -119,10 +119,7 @@ func TestBubbleChartReportsDroppedLabels(t *testing.T) {
 		m["bubble_values"] = sizes
 	}
 
-	out, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	out := mustRenderFindings(t, req)
 	found := false
 	for _, f := range out.Findings {
 		if f.Code == FindingScatterLabelSkipped && strings.Contains(f.Message, "36 point labels dropped") {

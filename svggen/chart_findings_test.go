@@ -20,13 +20,7 @@ func TestPieChart_ZeroSumFinding(t *testing.T) {
 		Output: OutputSpec{Width: 400, Height: 300},
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingZeroSumPie)
 	if found == nil {
@@ -59,13 +53,7 @@ func TestBarChart_AllZeroSeriesFinding(t *testing.T) {
 		Output: OutputSpec{Width: 400, Height: 300},
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingAllZeroSeries)
 	if found == nil {
@@ -99,10 +87,7 @@ func TestBarChart_ValueFormatBehaviorAndFindingsReachRenderOutput(t *testing.T) 
 				Style:  StyleSpec{ShowValues: true, ValueFormat: tt.format},
 				Output: OutputSpec{Width: 800, Height: 600},
 			}
-			output, err := RenderMultiFormatWithFindings(req, "svg")
-			if err != nil {
-				t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-			}
+			output := mustRenderFindings(t, req)
 			if !strings.Contains(string(output.SVG.Bytes()), tt.wantLabel) {
 				t.Errorf("SVG does not contain formatted label %q", tt.wantLabel)
 			}
@@ -144,10 +129,7 @@ func TestPieAndDonutValueFormatLabelsAndFindings(t *testing.T) {
 					Style:  StyleSpec{ValueFormat: tc.format},
 					Output: OutputSpec{Width: 800, Height: 600},
 				}
-				output, err := RenderMultiFormatWithFindings(req, "svg")
-				if err != nil {
-					t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-				}
+				output := mustRenderFindings(t, req)
 				if !strings.Contains(string(output.SVG.Bytes()), tc.wantLabel) {
 					t.Errorf("SVG does not contain formatted slice label %q", tc.wantLabel)
 				}
@@ -180,13 +162,7 @@ func TestBarChart_NegativeOnLogFinding(t *testing.T) {
 		Output: OutputSpec{Width: 400, Height: 300},
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingNegativeOnLog)
 	if found == nil {
@@ -219,13 +195,7 @@ func TestLineChart_InvalidTimeFormatFinding(t *testing.T) {
 		Output: OutputSpec{Width: 400, Height: 300},
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingInvalidTimeFormat)
 	if found == nil {
@@ -253,10 +223,7 @@ func TestPieChart_NonZeroSum_NoFinding(t *testing.T) {
 		Output: OutputSpec{Width: 400, Height: 300},
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingZeroSumPie)
 	if found != nil {
@@ -281,13 +248,7 @@ func TestBarChart_WideRangeLinearFinding(t *testing.T) {
 		Output: OutputSpec{Width: 400, Height: 300},
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingWideRangeLinear)
 	if found == nil {
@@ -393,10 +354,7 @@ func TestBarChart_NoAutoLogScale_NoFinding(t *testing.T) {
 		Output: OutputSpec{Width: 400, Height: 300},
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingWideRangeLinear)
 	if found != nil {
@@ -427,13 +385,7 @@ func TestBarChart_DenseNominalLabelsRequireSplit(t *testing.T) {
 		Output: OutputSpec{Width: 400, Height: 300},
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
+	output := mustRenderFindings(t, req)
 	svg := output.SVG.String()
 	for _, category := range cats {
 		if !strings.Contains(svg, category.(string)) {
@@ -684,13 +636,7 @@ func TestScatterChart_LabelSkippedFinding(t *testing.T) {
 		Style:  StyleSpec{ShowValues: true},
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingScatterLabelSkipped)
 	if found == nil {
@@ -804,13 +750,7 @@ func TestGanttOverflow_EmitsOverflowSuppressed(t *testing.T) {
 		Output: OutputSpec{Width: 400, Height: 100}, // very short
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingOverflowSuppressed)
 	if found == nil {
@@ -851,13 +791,7 @@ func TestOrgChartOverflow_EmitsOverflowSuppressed(t *testing.T) {
 		// Default MaxVisibleSiblings is 9; 15 children triggers collapsing.
 	}
 
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("RenderMultiFormatWithFindings() error = %v", err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
+	output := mustRenderFindings(t, req)
 
 	found := findFindingByCode(output.Findings, FindingOverflowSuppressed)
 	if found == nil {

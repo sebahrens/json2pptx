@@ -31,18 +31,13 @@ var (
 	matrixYAxisTitle = regexp.MustCompile(`translate\(([\d.]+),[\d.]+\) rotate\(-90\)`)
 )
 
-func renderMatrix(t *testing.T, req *RequestEnvelope) string {
-	t.Helper()
-	return mustRender(t, req).String()
-}
-
 // TestMatrix2x2_NeutralQuadrantsOneInk pins go-slide-creator-njdno and
 // go-slide-creator-ckpye: by default the four quadrants share one light field
 // tone (the accent's tint, clearly lighter than the accent) and every point
 // one ink; highlight_quadrant deepens exactly one quadrant; points naming a
 // series get one colour per series.
 func TestMatrix2x2_NeutralQuadrantsOneInk(t *testing.T) {
-	svg := renderMatrix(t, effortValueRequest(nil))
+	svg := mustRender(t, effortValueRequest(nil)).String()
 	quadrantFills := map[string]bool{}
 	accent := DefaultStyleGuide().Palette.Accent1
 	for _, m := range matrixRectFill.FindAllStringSubmatch(svg, 4) {
@@ -63,7 +58,7 @@ func TestMatrix2x2_NeutralQuadrantsOneInk(t *testing.T) {
 	}
 
 	for _, hi := range []any{0.0, "top-left", "Quick wins"} {
-		svg := renderMatrix(t, effortValueRequest(map[string]any{"highlight_quadrant": hi}))
+		svg := mustRender(t, effortValueRequest(map[string]any{"highlight_quadrant": hi})).String()
 		fills := matrixRectFill.FindAllStringSubmatch(svg, 4)
 		if len(fills) != 4 {
 			t.Fatalf("highlight %v: found %d quadrant rects", hi, len(fills))
@@ -82,7 +77,7 @@ func TestMatrix2x2_NeutralQuadrantsOneInk(t *testing.T) {
 		p.(map[string]any)["series"] = []string{"Product", "GTM"}[i%2]
 	}
 	seriesFills := map[string]bool{}
-	for _, m := range matrixCircleFill.FindAllStringSubmatch(renderMatrix(t, series), -1) {
+	for _, m := range matrixCircleFill.FindAllStringSubmatch(mustRender(t, series).String(), -1) {
 		seriesFills[m[1]] = true
 	}
 	if len(seriesFills) != 2 {
@@ -94,7 +89,7 @@ func TestMatrix2x2_NeutralQuadrantsOneInk(t *testing.T) {
 // by a gutter, each axis is one dark bar that carries Low, its title and
 // High, and a highlighted quadrant holding a list is the solid accent.
 func TestMatrix2x2_AxisBars(t *testing.T) {
-	svg := renderMatrix(t, effortValueRequest(nil))
+	svg := mustRender(t, effortValueRequest(nil)).String()
 	rects := regexp.MustCompile(`<path d="M([\d.]+) ([\d.]+)H([\d.]+)V([\d.]+)H[\d.]+z" fill="#[0-9a-f]{6}"`).FindAllStringSubmatch(svg, 4)
 	if len(rects) != 4 {
 		t.Fatalf("found %d quadrant rects", len(rects))
@@ -123,7 +118,7 @@ func TestMatrix2x2_AxisBars(t *testing.T) {
 			map[string]any{"position": "bottom-right", "title": "Time sinks", "items": []any{"E"}},
 		},
 	}}
-	fills := matrixRectFill.FindAllStringSubmatch(renderMatrix(t, lists), 4)
+	fills := matrixRectFill.FindAllStringSubmatch(mustRender(t, lists).String(), 4)
 	if len(fills) != 4 || MustParseColor(fills[0][1]).Hex() != DefaultStyleGuide().Palette.Accent1.Hex() {
 		t.Errorf("highlighted list quadrant fills = %v, want the solid accent first", fills)
 	}
@@ -132,7 +127,7 @@ func TestMatrix2x2_AxisBars(t *testing.T) {
 // TestMatrix2x2_YAxisTitleBesideMatrix pins the y-axis title next to the
 // matrix's left edge rather than at the canvas edge.
 func TestMatrix2x2_YAxisTitleBesideMatrix(t *testing.T) {
-	svg := renderMatrix(t, effortValueRequest(nil))
+	svg := mustRender(t, effortValueRequest(nil)).String()
 	m := matrixYAxisTitle.FindStringSubmatch(svg)
 	if m == nil {
 		t.Fatal("rotated y-axis title not found")

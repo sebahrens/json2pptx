@@ -75,12 +75,5 @@ func renderPieForTest(t *testing.T, typ string, labels, values []any) *RenderOut
 		Style:  StyleSpec{ShowValues: true},
 		Output: OutputSpec{Width: 600, Height: 400},
 	}
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatalf("render %s: %v", typ, err)
-	}
-	if output.SVG == nil {
-		t.Fatal("expected SVG output")
-	}
-	return output
+	return mustRenderFindings(t, req)
 }

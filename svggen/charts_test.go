@@ -3,8 +3,6 @@ package svggen
 import (
 	"fmt"
 	"math"
-	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -1513,13 +1511,6 @@ type rotatedLabel struct {
 	tx, ty, angle, tspanX float64
 }
 
-// rotatedLabelRe matches the canvas library's emission for rotated text:
-//
-//	<text transform="translate(TX,TY) rotate(A)" ...><tspan x="X" y="Y">LABEL</tspan></text>
-var rotatedLabelRe = regexp.MustCompile(
-	`<text transform="translate\(([0-9.\-]+),([0-9.\-]+)\) rotate\(([0-9.\-]+)\)"[^>]*><tspan x="([0-9.\-]+)" y="[0-9.\-]+">([^<]+)</tspan></text>`,
-)
-
 // TestBarLineRotatedLabelParity is the regression test for
 // go-slide-creator-5wun. It renders a BarChart and a LineChart with the same
 // many-long-category data on the same canvas, forcing AdaptXLabels into the
@@ -1585,15 +1576,14 @@ func TestBarLineRotatedLabelParity(t *testing.T) {
 	// so we compare by document order rather than label string.
 	xTickFilterOrdered := func(svg string) []rotatedLabel {
 		out := make([]rotatedLabel, 0)
-		for _, m := range rotatedLabelRe.FindAllStringSubmatch(svg, -1) {
-			tx, _ := strconv.ParseFloat(m[1], 64)
-			ty, _ := strconv.ParseFloat(m[2], 64)
-			ang, _ := strconv.ParseFloat(m[3], 64)
-			tspan, _ := strconv.ParseFloat(m[4], 64)
-			if ang != -45 && ang != -60 && ang != -90 {
+		for _, el := range parseSVGTexts(svg) {
+			if !el.HasRotate || len(el.Tspans) != 1 || !el.HasTspanX {
 				continue
 			}
-			out = append(out, rotatedLabel{tx: tx, ty: ty, angle: ang, tspanX: tspan})
+			if el.Rotation != -45 && el.Rotation != -60 && el.Rotation != -90 {
+				continue
+			}
+			out = append(out, rotatedLabel{tx: el.TranslateX, ty: el.TranslateY, angle: el.Rotation, tspanX: el.TspanX})
 		}
 		return out
 	}

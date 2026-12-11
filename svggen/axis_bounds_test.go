@@ -331,10 +331,7 @@ func TestAxisBounds_AcceptedAndRendered(t *testing.T) {
 func TestAxisNotZeroFinding(t *testing.T) {
 	findingsFor := func(t *testing.T, req *RequestEnvelope) []Finding {
 		t.Helper()
-		out, err := RenderMultiFormatWithFindings(req, "svg")
-		if err != nil {
-			t.Fatalf("render: %v", err)
-		}
+		out := mustRenderFindings(t, req)
 		return out.Findings
 	}
 	has := func(fs []Finding) *Finding {

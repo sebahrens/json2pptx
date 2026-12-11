@@ -136,10 +136,7 @@ func TestRadarChart_OuterRingFollowsDataMax(t *testing.T) {
 		},
 		Output: OutputSpec{Width: 1199, Height: 420},
 	}
-	result, err := RenderMultiFormat(req)
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	result := mustRenderMultiFormat(t, req)
 	svg := string(result.SVG.Content)
 	if !strings.Contains(svg, ">100<") {
 		t.Errorf("outer ring label 100 missing")

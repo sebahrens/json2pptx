@@ -33,6 +33,41 @@ func mustRenderSVG(t *testing.T, req *RequestEnvelope) string {
 	return string(result.SVG.Content)
 }
 
+// mustRenderMultiFormat renders req through the multi-format pipeline with its
+// default formats and fails the test on error.
+func mustRenderMultiFormat(t *testing.T, req *RequestEnvelope) *RenderResult {
+	t.Helper()
+	result, err := RenderMultiFormat(req)
+	if err != nil {
+		t.Fatalf("%s: render failed: %v", req.Type, err)
+	}
+	return result
+}
+
+// mustRenderFindings renders req to SVG and returns the output with its
+// findings, failing the test on error or when no SVG is produced.
+func mustRenderFindings(t *testing.T, req *RequestEnvelope) *RenderOutput {
+	t.Helper()
+	output, err := RenderMultiFormatWithFindings(req, "svg")
+	if err != nil {
+		t.Fatalf("%s: render failed: %v", req.Type, err)
+	}
+	if output.SVG == nil {
+		t.Fatalf("%s: render returned no SVG", req.Type)
+	}
+	return output
+}
+
+// mustRenderSized renders req through Render after giving a request without
+// an output size w x h, and returns the SVG markup.
+func mustRenderSized(t *testing.T, req *RequestEnvelope, w, h int) string {
+	t.Helper()
+	if req.Output.Width == 0 {
+		req.Output = OutputSpec{Width: w, Height: h}
+	}
+	return string(mustRender(t, req).Content)
+}
+
 // validateCase is one request a diagram's Validate accepts or refuses.
 type validateCase struct {
 	name    string

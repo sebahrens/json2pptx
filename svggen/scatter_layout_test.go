@@ -139,8 +139,15 @@ func TestScatterAxisTicksAlignWithGrid(t *testing.T) {
 	// Y-axis tick labels are <text><tspan> elements to the left of the grid
 	// (small X), with numeric content and varying Y coordinates.
 	// Extract all numeric <tspan> elements with their coordinates.
-	tspanRe := regexp.MustCompile(`<tspan[^>]*\bx="([\d.]+)"[^>]*\by="([\d.]+)"[^>]*>(-?\d+\.?\d*)</tspan>`)
-	tspanMatches := tspanRe.FindAllStringSubmatch(svg, -1)
+	numericRe := regexp.MustCompile(`^-?\d+\.?\d*$`)
+	var numericTspans []SVGTspan
+	for _, el := range parseSVGTexts(svg) {
+		for _, ts := range el.Tspans {
+			if ts.HasX && ts.HasY && numericRe.MatchString(ts.Content) {
+				numericTspans = append(numericTspans, ts)
+			}
+		}
+	}
 
 	// The grid's left edge (plotArea.X) is the start X of horizontal grid lines.
 	plotX := 0.0
@@ -150,11 +157,9 @@ func TestScatterAxisTicksAlignWithGrid(t *testing.T) {
 
 	// Y-axis labels sit to the left of plotArea.X.
 	var tickYs []float64
-	for _, m := range tspanMatches {
-		x, _ := strconv.ParseFloat(m[1], 64)
-		y, _ := strconv.ParseFloat(m[2], 64)
-		if x < plotX {
-			tickYs = append(tickYs, y)
+	for _, ts := range numericTspans {
+		if ts.X < plotX {
+			tickYs = append(tickYs, ts.Y)
 		}
 	}
 

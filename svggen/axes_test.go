@@ -198,11 +198,13 @@ func TestRightAxisTitleClearsWideTickLabels(t *testing.T) {
 	builder.Pop()
 	// The canvas backend encodes +90° text as a matrix rather than the
 	// translate/rotate form handled by ParseSVGTexts. Read its X translation.
-	titleMatrix := regexp.MustCompile(`<text transform="matrix\((?:[^,]*,){4}([0-9.]+),[^"]+\)"[^>]*><tspan[^>]*>Revenue</tspan>`).FindStringSubmatch(svg)
-	if len(titleMatrix) != 2 {
-		t.Fatal("right title transform missing from SVG")
+	transform, _ := title.Attr("transform")
+	matrix, ok := strings.CutPrefix(transform, "matrix(")
+	fields := strings.Split(strings.TrimSuffix(matrix, ")"), ",")
+	if !ok || len(fields) != 6 {
+		t.Fatalf("right title transform missing from SVG: %q", transform)
 	}
-	titleX, err := strconv.ParseFloat(titleMatrix[1], 64)
+	titleX, err := strconv.ParseFloat(strings.TrimSpace(fields[4]), 64)
 	if err != nil {
 		t.Fatalf("parse right title X: %v", err)
 	}
@@ -829,10 +831,12 @@ func TestAxis_RotatedLabelsStayBelowAxisLine(t *testing.T) {
 	vbW, _ := strconv.ParseFloat(vb[1], 64)
 	pxToPt := 600.0 / vbW // SVG units are px, builder width is 600pt.
 
-	textRe := regexp.MustCompile(
-		`<text transform="translate\(([0-9.\-]+),([0-9.\-]+)\) rotate\(([0-9.\-]+)\)"[^>]*><tspan x="([0-9.\-]+)" y="[0-9.\-]+">([^<]+)</tspan></text>`,
-	)
-	matches := textRe.FindAllStringSubmatch(svg, -1)
+	var matches []SVGTextElement
+	for _, el := range parseSVGTexts(svg) {
+		if el.HasRotate && len(el.Tspans) == 1 && el.HasTspanX {
+			matches = append(matches, el)
+		}
+	}
 	if len(matches) < len(categories) {
 		t.Fatalf("expected ≥ %d rotated <text> elements, found %d", len(categories), len(matches))
 	}
@@ -853,11 +857,7 @@ func TestAxis_RotatedLabelsStayBelowAxisLine(t *testing.T) {
 
 	axisYpx := axisY / pxToPt
 	for _, m := range matches {
-		txPx, _ := strconv.ParseFloat(m[1], 64)
-		tyPx, _ := strconv.ParseFloat(m[2], 64)
-		angle, _ := strconv.ParseFloat(m[3], 64)
-		tspanXPx, _ := strconv.ParseFloat(m[4], 64)
-		text := m[5]
+		txPx, tyPx, angle, tspanXPx, text := m.TranslateX, m.TranslateY, m.Rotation, m.TspanX, m.Content
 
 		var tickXpt float64
 		matched := false
