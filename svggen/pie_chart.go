@@ -90,8 +90,6 @@ func NewPieChart(builder *SVGBuilder, config PieChartConfig) *PieChart {
 }
 
 // Draw renders the pie chart.
-//
-//nolint:gocognit,gocyclo // complex chart rendering logic
 func (pc *PieChart) Draw(data ChartData) error {
 	if len(data.Series) == 0 || len(data.Series[0].Values) == 0 {
 		return fmt.Errorf("pie chart requires values")
@@ -135,18 +133,7 @@ func (pc *PieChart) Draw(data ChartData) error {
 			},
 		})
 	}
-	labelConfig := ArcSeriesConfig{LabelFormat: pc.config.LabelFormat}
-	if spec := pc.config.ValueFormatSpec; !spec.IsZero() {
-		labelValues := values
-		labelConfig.LabelValuesAreRaw = !strings.EqualFold(strings.TrimSpace(spec.Style), "percent")
-		if !labelConfig.LabelValuesAreRaw && total > 0 {
-			labelValues = make([]float64, len(values))
-			for i, value := range values {
-				labelValues[i] = value / total
-			}
-		}
-		labelConfig.ValueFmt = NewValueFormatter(spec, labelValues, "", false)
-	}
+	labelConfig := pc.sliceLabelConfig(values, total)
 
 	// Calculate layout
 	plotArea := pc.config.PlotArea()
@@ -169,8 +156,7 @@ func (pc *PieChart) Draw(data ChartData) error {
 	// pieDirectLabelMinRadiusFrac — long names in a half-width zone — the
 	// labels were drawn across the slices; the names go to the legend and the
 	// slices keep their values (go-slide-creator-phenw).
-	if pc.config.NameInLabel && pc.config.ShowLabels && pc.config.LabelPosition == ArcLabelOutside &&
-		!pc.directLabelsFit(plotArea, values, labels, labelConfig, total) {
+	if pc.directLabelsOverflow(plotArea, values, labels, labelConfig, total) {
 		nameInLabel, showLegend := pc.config.NameInLabel, pc.config.ShowLegend
 		defer func() { pc.config.NameInLabel, pc.config.ShowLegend = nameInLabel, showLegend }()
 		pc.config.NameInLabel, pc.config.ShowLegend = false, true
@@ -193,69 +179,12 @@ func (pc *PieChart) Draw(data ChartData) error {
 	var legendHeight float64
 
 	if landscapeLegend {
-		// Landscape mode: legend on the RIGHT side (~30% of width).
-		// The pie gets the remaining ~70% of width and the full height.
-		legendW := plotArea.W * pieSideLegendFrac
-		pieW := plotArea.W - legendW - style.Spacing.MD // gap between pie and legend
-
-		pieArea = Rect{
-			X: plotArea.X,
-			Y: plotArea.Y,
-			W: pieW,
-			H: plotArea.H,
-		}
-
-		// Measure legend height for vertical layout within the right column
-		legendConfig := PresentationPieLegendConfig(style)
-		legendConfig.Layout = LegendLayoutVertical
-		legendConfig.HorizontalAlign = "left"
-		legend := NewLegend(b, legendConfig)
-		legend.SetItems(pieLegendItems(values, labels, pc.getColors(style, len(values))))
-		measuredLegendH := legend.Height(legendW)
-
-		// Centre the legend in the plot area, but never above it: the plot
-		// area already excludes the title band, and a legend taller than the
-		// plot area made (plotArea.H-measuredLegendH)/2 negative, lifting the
-		// first rows into the title. On a large-font template the chart title
-		// was drawn straight across them (go-slide-creator-p142).
-		legendBounds = Rect{
-			X: plotArea.X + pieW + style.Spacing.MD,
-			Y: plotArea.Y + math.Max(0, (plotArea.H-measuredLegendH)/2),
-			W: legendW,
-			H: math.Min(measuredLegendH, plotArea.H),
-		}
+		pieArea, legendBounds = pc.landscapeLegendLayout(values, labels, plotArea)
 	} else {
 		// Portrait/square mode: legend at the BOTTOM (existing behavior).
 		legendHeight = 0.0
 		if pc.config.ShowLegend {
-			legendHeight = pc.measureLegendHeight(values, labels, plotArea.W)
-			// Dynamic cap: allow more legend space when there are many items.
-			// The cap prevents the legend from consuming too much vertical space,
-			// but must never clip items — a truncated legend is worse than a
-			// slightly smaller pie.
-			numItems := len(values)
-			capFraction := 0.25
-			if numItems >= 8 {
-				capFraction = 0.40
-			} else if numItems >= 6 {
-				capFraction = 0.35
-			} else if numItems >= 4 {
-				capFraction = 0.30
-			}
-			maxLegend := plotArea.H * capFraction
-			if legendHeight > maxLegend {
-				// Safety: never cap below the measured height if doing so would
-				// clip legend items. Allow up to 45% of plot height as an
-				// absolute ceiling to guarantee all items remain visible.
-				absoluteMax := plotArea.H * 0.45
-				if legendHeight <= absoluteMax {
-					// The measured height fits within the absolute ceiling —
-					// use it uncapped so all items are visible.
-					// (legendHeight stays as-is)
-				} else {
-					legendHeight = absoluteMax
-				}
-			}
+			legendHeight = pc.bottomLegendHeight(values, labels, plotArea)
 		}
 
 		pieArea = Rect{
@@ -274,56 +203,7 @@ func (pc *PieChart) Draw(data ChartData) error {
 		b.AddFinding(Finding{Code: FindingPlotAreaCollapsed, Severity: "warning", Message: "Pie plot area collapsed after reserving labels and legend; increase output dimensions."})
 		return nil
 	}
-	radiusScale := 0.9
-	// labelReachX is how far past the arc the outside labels reach sideways;
-	// the landscape group centring below keeps them clear of the legend.
-	labelReachX := 0.0
-	if pc.config.LabelPosition == ArcLabelOutside && pc.config.ShowLabels {
-		// Dynamically size the radius so the longest outside label fits.
-		// Label extends: outerRadius + spacing.MD (gap) + spacing.XS (pad) + labelWidth
-		// This must fit within halfSize.
-		total := 0.0
-		for _, v := range values {
-			total += v
-		}
-		maxLabelW := 0.0
-		if total > 0 {
-			b.Push()
-			b.SetFontSize(style.Typography.SizeBody)
-			b.SetFontWeight(style.Typography.WeightNormal)
-			// With a legend, outside labels print the value only — budgeting
-			// for "name value" there pinned the radius to its 65% floor
-			// (go-slide-creator-iry0p). Direct labels carry the name too.
-			for i, v := range values {
-				text := labelConfig.formatSliceValue(v, total)
-				if pc.config.NameInLabel && i < len(labels) && labels[i] != "" {
-					text = labels[i] + "  " + text
-				}
-				w, _ := b.MeasureText(text)
-				if w > maxLabelW {
-					maxLabelW = w
-				}
-			}
-			b.Pop()
-		}
-		// Same safety margin drawLabel clamps with: LibreOffice renders SVG
-		// text wider than the Go canvas measures it.
-		maxLabelW *= 1.4
-		labelGap := style.Spacing.MD + style.Spacing.XS // gap from arc + alignment pad
-		// A label beside the pie needs its width; one above or below it only
-		// its line height. Budgeting the width on every side left a wide
-		// frame's pie at ~60% of the height it could use (go-slide-creator-iry0p).
-		labelReachX = labelGap + maxLabelW
-		neededH := labelGap + style.Typography.SizeBody*1.2
-		maxRadius := math.Min(pieArea.W/2-labelReachX, pieArea.H/2-neededH)
-		maxRadius = math.Min(maxRadius, halfSize*radiusScale)
-		// Floor at 65% of halfSize so the chart never becomes too tiny
-		minRadius := halfSize * 0.65
-		if maxRadius < minRadius {
-			maxRadius = minRadius
-		}
-		radiusScale = maxRadius / halfSize
-	}
+	radiusScale, labelReachX := pc.outsideLabelRadiusScale(values, labels, labelConfig, pieArea, halfSize)
 	radius := halfSize * radiusScale
 
 	// In landscape mode the pie circle may be much narrower than pieArea.W
@@ -402,6 +282,161 @@ func (pc *PieChart) Draw(data ChartData) error {
 	}
 
 	return nil
+}
+
+// bottomLegendHeight is the height the bottom legend takes under the pie,
+// capped so a long legend does not crowd the pie out.
+func (pc *PieChart) bottomLegendHeight(values []float64, labels []string, plotArea Rect) float64 {
+	legendHeight := pc.measureLegendHeight(values, labels, plotArea.W)
+	// Dynamic cap: allow more legend space when there are many items.
+	// The cap prevents the legend from consuming too much vertical space,
+	// but must never clip items — a truncated legend is worse than a
+	// slightly smaller pie.
+	numItems := len(values)
+	capFraction := 0.25
+	if numItems >= 8 {
+		capFraction = 0.40
+	} else if numItems >= 6 {
+		capFraction = 0.35
+	} else if numItems >= 4 {
+		capFraction = 0.30
+	}
+	maxLegend := plotArea.H * capFraction
+	if legendHeight > maxLegend {
+		// Safety: never cap below the measured height if doing so would
+		// clip legend items. Allow up to 45% of plot height as an
+		// absolute ceiling to guarantee all items remain visible.
+		absoluteMax := plotArea.H * 0.45
+		if legendHeight <= absoluteMax {
+			// The measured height fits within the absolute ceiling —
+			// use it uncapped so all items are visible.
+			// (legendHeight stays as-is)
+		} else {
+			legendHeight = absoluteMax
+		}
+	}
+	return legendHeight
+}
+
+// outsideLabelRadiusScale sizes the radius so the longest outside label fits
+// beside the pie, and returns how far the labels reach sideways.
+func (pc *PieChart) outsideLabelRadiusScale(values []float64, labels []string, labelConfig ArcSeriesConfig, pieArea Rect, halfSize float64) (radiusScale, labelReachX float64) {
+	b := pc.builder
+	style := b.StyleGuide()
+	radiusScale = 0.9
+	// labelReachX is how far past the arc the outside labels reach sideways;
+	// the landscape group centring below keeps them clear of the legend.
+	labelReachX = 0.0
+	if pc.config.LabelPosition == ArcLabelOutside && pc.config.ShowLabels {
+		// Dynamically size the radius so the longest outside label fits.
+		// Label extends: outerRadius + spacing.MD (gap) + spacing.XS (pad) + labelWidth
+		// This must fit within halfSize.
+		total := 0.0
+		for _, v := range values {
+			total += v
+		}
+		maxLabelW := 0.0
+		if total > 0 {
+			b.Push()
+			b.SetFontSize(style.Typography.SizeBody)
+			b.SetFontWeight(style.Typography.WeightNormal)
+			// With a legend, outside labels print the value only — budgeting
+			// for "name value" there pinned the radius to its 65% floor
+			// (go-slide-creator-iry0p). Direct labels carry the name too.
+			for i, v := range values {
+				text := labelConfig.formatSliceValue(v, total)
+				if pc.config.NameInLabel && i < len(labels) && labels[i] != "" {
+					text = labels[i] + "  " + text
+				}
+				w, _ := b.MeasureText(text)
+				if w > maxLabelW {
+					maxLabelW = w
+				}
+			}
+			b.Pop()
+		}
+		// Same safety margin drawLabel clamps with: LibreOffice renders SVG
+		// text wider than the Go canvas measures it.
+		maxLabelW *= 1.4
+		labelGap := style.Spacing.MD + style.Spacing.XS // gap from arc + alignment pad
+		// A label beside the pie needs its width; one above or below it only
+		// its line height. Budgeting the width on every side left a wide
+		// frame's pie at ~60% of the height it could use (go-slide-creator-iry0p).
+		labelReachX = labelGap + maxLabelW
+		neededH := labelGap + style.Typography.SizeBody*1.2
+		maxRadius := math.Min(pieArea.W/2-labelReachX, pieArea.H/2-neededH)
+		maxRadius = math.Min(maxRadius, halfSize*radiusScale)
+		// Floor at 65% of halfSize so the chart never becomes too tiny
+		minRadius := halfSize * 0.65
+		if maxRadius < minRadius {
+			maxRadius = minRadius
+		}
+		radiusScale = maxRadius / halfSize
+	}
+	return radiusScale, labelReachX
+}
+
+// sliceLabelConfig is the label formatting the slices are drawn and measured with.
+func (pc *PieChart) sliceLabelConfig(values []float64, total float64) ArcSeriesConfig {
+	labelConfig := ArcSeriesConfig{LabelFormat: pc.config.LabelFormat}
+	if spec := pc.config.ValueFormatSpec; !spec.IsZero() {
+		labelValues := values
+		labelConfig.LabelValuesAreRaw = !strings.EqualFold(strings.TrimSpace(spec.Style), "percent")
+		if !labelConfig.LabelValuesAreRaw && total > 0 {
+			labelValues = make([]float64, len(values))
+			for i, value := range values {
+				labelValues[i] = value / total
+			}
+		}
+		labelConfig.ValueFmt = NewValueFormatter(spec, labelValues, "", false)
+	}
+	return labelConfig
+}
+
+// landscapeLegendLayout splits plotArea into the pie area and a right-hand
+// legend column.
+func (pc *PieChart) landscapeLegendLayout(values []float64, labels []string, plotArea Rect) (pieArea, legendBounds Rect) {
+	b := pc.builder
+	style := b.StyleGuide()
+	// Landscape mode: legend on the RIGHT side (~30% of width).
+	// The pie gets the remaining ~70% of width and the full height.
+	legendW := plotArea.W * pieSideLegendFrac
+	pieW := plotArea.W - legendW - style.Spacing.MD // gap between pie and legend
+
+	pieArea = Rect{
+		X: plotArea.X,
+		Y: plotArea.Y,
+		W: pieW,
+		H: plotArea.H,
+	}
+
+	// Measure legend height for vertical layout within the right column
+	legendConfig := PresentationPieLegendConfig(style)
+	legendConfig.Layout = LegendLayoutVertical
+	legendConfig.HorizontalAlign = "left"
+	legend := NewLegend(b, legendConfig)
+	legend.SetItems(pieLegendItems(values, labels, pc.getColors(style, len(values))))
+	measuredLegendH := legend.Height(legendW)
+
+	// Centre the legend in the plot area, but never above it: the plot
+	// area already excludes the title band, and a legend taller than the
+	// plot area made (plotArea.H-measuredLegendH)/2 negative, lifting the
+	// first rows into the title. On a large-font template the chart title
+	// was drawn straight across them (go-slide-creator-p142).
+	legendBounds = Rect{
+		X: plotArea.X + pieW + style.Spacing.MD,
+		Y: plotArea.Y + math.Max(0, (plotArea.H-measuredLegendH)/2),
+		W: legendW,
+		H: math.Min(measuredLegendH, plotArea.H),
+	}
+	return pieArea, legendBounds
+}
+
+// directLabelsOverflow reports whether direct "Name NN%" labels are asked for
+// but do not fit beside the pie.
+func (pc *PieChart) directLabelsOverflow(plotArea Rect, values []float64, labels []string, labelConfig ArcSeriesConfig, total float64) bool {
+	return pc.config.NameInLabel && pc.config.ShowLabels && pc.config.LabelPosition == ArcLabelOutside &&
+		!pc.directLabelsFit(plotArea, values, labels, labelConfig, total)
 }
 
 // pieSideLegendFrac is the share of the plot width a pie's side legend takes.

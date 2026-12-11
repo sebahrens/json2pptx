@@ -66,8 +66,6 @@ func NewRadarChart(builder *SVGBuilder, config RadarChartConfig) *RadarChart {
 }
 
 // Draw renders the radar chart.
-//
-//nolint:gocognit,gocyclo // complex chart rendering logic
 func (rc *RadarChart) Draw(data ChartData) error {
 	if len(data.Series) == 0 || len(data.Categories) == 0 {
 		return fmt.Errorf("radar chart requires series and categories")
@@ -138,62 +136,9 @@ func (rc *RadarChart) Draw(data ChartData) error {
 	radius := math.Min(maxHalfDim*radiusFactor, plotArea.H/2-style.Spacing.MD-lineH)
 	radius = math.Max(radius, maxHalfDim*0.40)
 
-	// Ensure labels are never hyphenated: measure the widest single word at
-	// minimum font size and shrink the radius if the most-constrained label
-	// position (left side) would not have enough room.
-	minLabelFont := math.Max(style.Typography.SizeCaption, 8.0)
-	b.SetFontSize(minLabelFont)
-	b.SetFontWeight(style.Typography.WeightNormal)
-	var widestWord float64
-	for _, cat := range data.Categories {
-		for _, word := range strings.Fields(cat) {
-			w, _ := b.MeasureText(word)
-			if w > widestWord {
-				widestWord = w
-			}
-		}
-	}
-	// The most constrained position is a left-side label whose anchor is at
-	// centerX - (radius + spacing.MD). Available width = anchor - spacing.XS.
-	// Solve for radius: anchor - spacing.XS >= widestWord + padding
-	// centerX - (radius + spacing.MD) - spacing.XS >= widestWord + spacing.XS
-	// radius <= centerX - spacing.MD - widestWord - 2*spacing.XS
-	if widestWord > 0 {
-		neededLabelW := widestWord + 2*style.Spacing.XS
-		maxRadius := (centerX - plotArea.X - style.Spacing.MD - neededLabelW) / 0.81 // worst-case cos ≈ -0.81
-		minRadius := maxHalfDim * 0.40                                               // don't shrink below 40%
-		if maxRadius < minRadius {
-			maxRadius = minRadius
-		}
-		if radius > maxRadius {
-			radius = maxRadius
-		}
-	}
+	radius = rc.fitRadiusToLabels(radius, centerX, plotArea, maxHalfDim, data.Categories)
 
-	// Calculate max value. The outer ring is the data maximum rounded up to
-	// a clean ring step (radarNiceMax below); padding it by 10% first pushed
-	// scores out of 100 onto a 125 ring (go-slide-creator-iry0p).
-	maxValue := rc.config.MaxValue
-	if maxValue == 0 {
-		for _, series := range data.Series {
-			for _, v := range series.Values {
-				if v > maxValue {
-					maxValue = v
-				}
-			}
-		}
-	}
-
-	// Guard against division-by-zero when all values are zero
-	if maxValue == 0 {
-		maxValue = 1.0
-	}
-	if rc.config.MaxValue == 0 {
-		// Round the outer ring up to a value whose per-ring steps are clean,
-		// so ring labels read 0.02 / 0.04 … rather than 0.0 / 0.0 / 0.1
-		// (go-slide-creator-csclk.16).
-		maxValue = radarNiceMax(maxValue, rc.config.Levels)
-	}
+	maxValue := rc.resolveMaxValue(data)
 	rc.config.ResolveValueFormatter(chartDataValues(data), true)
 
 	angleStep := 2 * math.Pi / float64(numAxes)
@@ -247,6 +192,76 @@ func (rc *RadarChart) Draw(data ChartData) error {
 	}
 
 	return nil
+}
+
+// fitRadiusToLabels shrinks radius so the widest single word of a category
+// label fits beside the web without being hyphenated.
+func (rc *RadarChart) fitRadiusToLabels(radius, centerX float64, plotArea Rect, maxHalfDim float64, categories []string) float64 {
+	b := rc.builder
+	style := b.StyleGuide()
+
+	// Ensure labels are never hyphenated: measure the widest single word at
+	// minimum font size and shrink the radius if the most-constrained label
+	// position (left side) would not have enough room.
+	minLabelFont := math.Max(style.Typography.SizeCaption, 8.0)
+	b.SetFontSize(minLabelFont)
+	b.SetFontWeight(style.Typography.WeightNormal)
+	var widestWord float64
+	for _, cat := range categories {
+		for _, word := range strings.Fields(cat) {
+			w, _ := b.MeasureText(word)
+			if w > widestWord {
+				widestWord = w
+			}
+		}
+	}
+	// The most constrained position is a left-side label whose anchor is at
+	// centerX - (radius + spacing.MD). Available width = anchor - spacing.XS.
+	// Solve for radius: anchor - spacing.XS >= widestWord + padding
+	// centerX - (radius + spacing.MD) - spacing.XS >= widestWord + spacing.XS
+	// radius <= centerX - spacing.MD - widestWord - 2*spacing.XS
+	if widestWord > 0 {
+		neededLabelW := widestWord + 2*style.Spacing.XS
+		maxRadius := (centerX - plotArea.X - style.Spacing.MD - neededLabelW) / 0.81 // worst-case cos ≈ -0.81
+		minRadius := maxHalfDim * 0.40                                               // don't shrink below 40%
+		if maxRadius < minRadius {
+			maxRadius = minRadius
+		}
+		if radius > maxRadius {
+			radius = maxRadius
+		}
+	}
+	return radius
+}
+
+// resolveMaxValue is the value of the outer ring: the configured maximum, or
+// the data maximum rounded up to a clean ring step.
+func (rc *RadarChart) resolveMaxValue(data ChartData) float64 {
+	// Calculate max value. The outer ring is the data maximum rounded up to
+	// a clean ring step (radarNiceMax below); padding it by 10% first pushed
+	// scores out of 100 onto a 125 ring (go-slide-creator-iry0p).
+	maxValue := rc.config.MaxValue
+	if maxValue == 0 {
+		for _, series := range data.Series {
+			for _, v := range series.Values {
+				if v > maxValue {
+					maxValue = v
+				}
+			}
+		}
+	}
+
+	// Guard against division-by-zero when all values are zero
+	if maxValue == 0 {
+		maxValue = 1.0
+	}
+	if rc.config.MaxValue == 0 {
+		// Round the outer ring up to a value whose per-ring steps are clean,
+		// so ring labels read 0.02 / 0.04 … rather than 0.0 / 0.0 / 0.1
+		// (go-slide-creator-csclk.16).
+		maxValue = radarNiceMax(maxValue, rc.config.Levels)
+	}
+	return maxValue
 }
 
 // drawGrid draws the radar grid.
