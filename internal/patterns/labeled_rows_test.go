@@ -133,10 +133,7 @@ func TestLabeledRows_ExpandTabDefault(t *testing.T) {
 		if err := p.Validate(vals, o, nil); err != nil {
 			t.Fatalf("Validate(%+v): %v", ovr, err)
 		}
-		grid, err := p.Expand(ctx, vals, o, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ctx, vals, o)
 		rows := contentRows(grid)
 		if len(rows) != len(vals.Rows) {
 			t.Fatalf("content rows = %d, want %d", len(rows), len(vals.Rows))
@@ -194,10 +191,7 @@ func TestLabeledRows_ExpandTabDefault(t *testing.T) {
 	}
 
 	// The tab follows the accent override.
-	grid, err := p.Expand(ctx, vals, &LabeledRowsOverrides{Accent: "accent2"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, vals, &LabeledRowsOverrides{Accent: "accent2"})
 	if got, want := string(contentRows(grid)[0].Cells[0].Shape.Fill), string(tonalContent(ctx, "accent2").fillJSON()); got != want || !strings.Contains(got, `"accent2"`) {
 		t.Errorf("accent override: tab fill = %s, want %s", got, want)
 	}
@@ -209,10 +203,7 @@ func TestLabeledRows_ExpandTabDefault(t *testing.T) {
 func TestLabeledRows_ExpandTinted(t *testing.T) {
 	p := labeledRowsPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*LabeledRowsValues)
-	grid, err := p.Expand(fullThemeCtx(), vals, &LabeledRowsOverrides{LabelStyle: "tinted"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, &LabeledRowsOverrides{LabelStyle: "tinted"})
 	if got := len(contentRows(grid)); got != len(vals.Rows) {
 		t.Fatalf("content rows = %d, want %d", got, len(vals.Rows))
 	}
@@ -240,10 +231,7 @@ func TestLabeledRows_ExpandTinted(t *testing.T) {
 func TestLabeledRows_ExpandFilled(t *testing.T) {
 	p := labeledRowsPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*LabeledRowsValues)
-	grid, err := p.Expand(fullThemeCtx(), vals, &LabeledRowsOverrides{LabelStyle: "filled"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, &LabeledRowsOverrides{LabelStyle: "filled"})
 	// 3 rows + 2 rules between them.
 	if got := len(grid.Rows); got != 5 {
 		t.Fatalf("rows = %d, want 5", got)
@@ -313,10 +301,7 @@ func TestLabeledRows_CellAccentModes(t *testing.T) {
 	p := labeledRowsPattern(t)
 	for _, base := range []string{"accent1", "accent3"} {
 		for _, mode := range []string{"uniform", "alternate", "progressive"} {
-			grid, err := p.Expand(ExpandContext{}, &LabeledRowsValues{Rows: labeledRowItems(4)}, &LabeledRowsOverrides{Accent: base, CellAccentMode: mode, LabelStyle: "filled"}, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
+			grid := mustExpand(t, p, ExpandContext{}, &LabeledRowsValues{Rows: labeledRowItems(4)}, &LabeledRowsOverrides{Accent: base, CellAccentMode: mode, LabelStyle: "filled"})
 			for i, r := range contentRows(grid) {
 				want := `"` + ResolveCellAccent(base, i, mode) + `"`
 				if got := string(r.Cells[0].Shape.Fill); got != want {
@@ -330,10 +315,7 @@ func TestLabeledRows_CellAccentModes(t *testing.T) {
 func TestLabeledRows_ContentSized(t *testing.T) {
 	p := labeledRowsPattern(t)
 	short := &LabeledRowsValues{Rows: []LabeledRow{{Label: "A", Body: "One."}, {Label: "B", Body: "Two."}}}
-	grid, err := p.Expand(fullThemeCtx(), short, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), short, nil)
 	_, areaH := sizingAreaPt(fullThemeCtx())
 	sum := 0.0
 	for _, r := range grid.Rows {
@@ -348,10 +330,7 @@ func TestLabeledRows_ContentSized(t *testing.T) {
 
 	long := &LabeledRowsValues{Rows: labeledRowItems(3)}
 	long.Rows[1].Body = strings.Repeat("Much longer body text that wraps. ", 8)
-	grid, err = p.Expand(fullThemeCtx(), long, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid = mustExpand(t, p, fullThemeCtx(), long, nil)
 	rows := contentRows(grid)
 	if rows[1].MaxHeight <= rows[0].MaxHeight {
 		t.Errorf("the long row should be taller: %.1f vs %.1f", rows[1].MaxHeight, rows[0].MaxHeight)
