@@ -13,10 +13,7 @@ func TestComparisonTickCrossMarkersPreserveInput(t *testing.T) {
 	if err := p.Validate(v, ovr, nil); err != nil {
 		t.Fatal(err)
 	}
-	grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 	raw, _ := json.Marshal(grid)
 	if !strings.Contains(string(raw), "✓ Supported") || !strings.Contains(string(raw), "✗ Unsupported") {
 		t.Fatalf("missing literal markers: %s", raw)
