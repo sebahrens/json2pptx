@@ -100,10 +100,7 @@ func TestRiskHeatmap_PlacesEveryNamedRiskInItsCell(t *testing.T) {
 
 func TestRiskHeatmap_TierFillsFollowLikelihoodTimesImpact(t *testing.T) {
 	p := riskHeatmapPattern(t)
-	grid, err := p.Expand(ExpandContext{}, journeyRisks(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, journeyRisks(), nil)
 	fill := func(l, i int) string { return string(rhmGridCell(t, grid, 3, l, i).Shape.Fill) }
 	low, medium, high := fill(1, 1), fill(2, 2), fill(3, 3)
 	if low == medium || medium == high || low == high {
@@ -131,10 +128,7 @@ func TestRiskHeatmap_TextNeverBelowTwelvePoint(t *testing.T) {
 	for _, size := range []int{3, 5} {
 		v := journeyRisks()
 		v.Size = size
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		raw, _ := json.Marshal(grid)
 		for _, m := range regexp.MustCompile(`"size":([0-9.]+)`).FindAllStringSubmatch(string(raw), -1) {
 			if pt, _ := strconv.ParseFloat(m[1], 64); pt < 12 {
@@ -159,10 +153,7 @@ func TestRiskHeatmap_LevelsAcceptNumbersWordsAndCustomLabels(t *testing.T) {
 	if err := p.Validate(&v, nil, nil); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	grid, err := p.Expand(ExpandContext{}, &v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &v, nil)
 	for name, at := range map[string][2]int{"Cyber": {5, 5}, "Fraud": {2, 1}, "Conduct": {3, 3}} {
 		if !strings.Contains(string(rhmGridCell(t, grid, 5, at[0], at[1]).Shape.Text), name) {
 			t.Errorf("%s is not at likelihood %d / impact %d", name, at[0], at[1])
