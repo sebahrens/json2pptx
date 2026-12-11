@@ -9,10 +9,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -70,7 +68,7 @@ func TestNativeParagraphLossStrictGenerateRefusesBeforeWriting(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				mc := &mcpConfig{templatesDir: "../../templates", outputDir: output, cache: template.NewMemoryCache(24 * time.Hour)}
+				mc := newTestMC(t, withOutputDir(output))
 				params := map[string]any{"presentation": deck, "output_filename": "deck.pptx"}
 				if mode != "" {
 					params["strict_fit"] = mode
@@ -107,7 +105,7 @@ func TestNativeFittingParagraphsGenerateWithoutChangingSource(t *testing.T) {
 	for _, mode := range []string{"", "warn", "off", "strict"} {
 		t.Run(fmt.Sprintf("mode=%q", mode), func(t *testing.T) {
 			output := t.TempDir()
-			mc := &mcpConfig{templatesDir: "../../templates", outputDir: output, cache: template.NewMemoryCache(24 * time.Hour)}
+			mc := newTestMC(t, withOutputDir(output))
 			deck := map[string]any{"template": "abstract", "slides": []any{map[string]any{"layout_id": "content", "content": []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Complete source evidence"}, map[string]any{"placeholder_id": "body", "type": "bullets", "bullets_value": bullets}}}}}
 			params := map[string]any{"presentation": deck, "output_filename": "complete.pptx"}
 			if mode != "" {
