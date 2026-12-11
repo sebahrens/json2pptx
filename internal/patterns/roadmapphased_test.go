@@ -18,10 +18,7 @@ func TestRoadmapPhased_ExpandBasic(t *testing.T) {
 		},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, nil)
 	// 1 header row + 2 one-lane workstreams with a spacer row between = 4
 	if len(grid.Rows) != 4 {
 		t.Errorf("expected 4 rows, got %d", len(grid.Rows))
