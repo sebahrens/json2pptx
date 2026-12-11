@@ -820,10 +820,7 @@ func TestRadialHub_ExpandRejectsBadInput(t *testing.T) {
 
 func TestRadialHub_Golden(t *testing.T) {
 	p := &radialHub{}
-	grid, err := p.Expand(ExpandContext{}, p.ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, p.ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "radial-hub", "default.golden.json"))
 }
 
