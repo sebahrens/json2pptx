@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -587,68 +588,78 @@ func checkDuplicateLayoutSignatures(layouts []types.LayoutMetadata) []Conformanc
 	return checks
 }
 
-// checkSectionNumber verifies the Section Number placeholder on section
-// divider layouts.
-func checkSectionNumber(layouts []types.LayoutMetadata) []ConformanceCheck {
-	var checks []ConformanceCheck
-
-	var sectionLayout *types.LayoutMetadata
-	for i, l := range layouts {
-		for _, tag := range l.Tags {
-			if tag == "section-header" {
-				sectionLayout = &layouts[i]
-				break
-			}
+// sectionNumberFrame returns the placeholder the engine writes a section
+// ordinal into: a shape named "Section Number" (any case), a section_number
+// alias, or a large-font body frame the classifier detects as the number role.
+// Nil when the layout has none.
+func sectionNumberFrame(layout *types.LayoutMetadata) *types.PlaceholderInfo {
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		if strings.EqualFold(ph.ID, "section number") {
+			return ph
 		}
-		if sectionLayout != nil {
-			break
+		if role, _ := ClassifyPlaceholderRole(*ph, layout); role == types.PlaceholderRoleSectionNumber {
+			return ph
 		}
 	}
+	return nil
+}
 
-	if sectionLayout == nil {
+// checkSectionNumber verifies the section-number frame on every section
+// divider layout. The engine accepts any frame it detects by role; a divider
+// without one is not a failure because generation falls back to the divider's
+// first body placeholder, so it is reported as a WARN naming the layouts.
+func checkSectionNumber(layouts []types.LayoutMetadata) []ConformanceCheck {
+	const (
+		name     = "Section Divider: has Section Number placeholder"
+		widthChk = "Section Number: minimum width (3 inches)"
+	)
+	var (
+		dividers, missing, narrow []string
+		measured                  bool
+	)
+	const minWidthEMU int64 = 2743200
+	for i := range layouts {
+		l := &layouts[i]
+		if !slices.Contains(l.Tags, "section-header") {
+			continue
+		}
+		dividers = append(dividers, l.Name)
+		frame := sectionNumberFrame(l)
+		if frame == nil {
+			missing = append(missing, fmt.Sprintf("%q", l.Name))
+			continue
+		}
+		if frame.Bounds.Width > 0 {
+			measured = true
+			if frame.Bounds.Width < minWidthEMU {
+				narrow = append(narrow, fmt.Sprintf("%q (%.1f in)", l.Name, float64(frame.Bounds.Width)/914400.0))
+			}
+		}
+	}
+	if len(dividers) == 0 {
 		return nil
 	}
 
-	var snPh *types.PlaceholderInfo
-	for i, ph := range sectionLayout.Placeholders {
-		if strings.EqualFold(ph.ID, "section number") {
-			snPh = &sectionLayout.Placeholders[i]
-			break
-		}
-	}
-
-	if snPh == nil {
+	var checks []ConformanceCheck
+	if len(missing) > 0 {
 		checks = append(checks, ConformanceCheck{
-			Category: "placeholder",
-			Check:    "Section Divider: has Section Number placeholder",
-			Status:   ConformanceStatusFail,
-			Detail:   fmt.Sprintf("Layout %q has no placeholder named \"Section Number\"", sectionLayout.Name),
+			Category: "placeholder", Check: name, Status: ConformanceStatusWarn,
+			Detail: fmt.Sprintf("No section-number frame (a placeholder named \"Section Number\" or a large body frame the engine detects as section_number) on %s; "+
+				"the ordinal falls back to the layout's first body placeholder", strings.Join(missing, ", ")),
 		})
-		return checks
+	} else {
+		checks = append(checks, ConformanceCheck{Category: "placeholder", Check: name, Status: ConformanceStatusPass})
 	}
-
-	checks = append(checks, ConformanceCheck{
-		Category: "placeholder",
-		Check:    "Section Divider: has Section Number placeholder",
-		Status:   ConformanceStatusPass,
-	})
-
-	const minWidthEMU int64 = 2743200
-	if snPh.Bounds.Width > 0 && snPh.Bounds.Width < minWidthEMU {
+	switch {
+	case len(narrow) > 0:
 		checks = append(checks, ConformanceCheck{
-			Category: "typography",
-			Check:    "Section Number: minimum width (3 inches)",
-			Status:   ConformanceStatusWarn,
-			Detail:   fmt.Sprintf("Width is %.1f inches (need ≥3.0)", float64(snPh.Bounds.Width)/914400.0),
+			Category: "typography", Check: widthChk, Status: ConformanceStatusWarn,
+			Detail: "Width below 3.0 inches on " + strings.Join(narrow, ", "),
 		})
-	} else if snPh.Bounds.Width > 0 {
-		checks = append(checks, ConformanceCheck{
-			Category: "typography",
-			Check:    "Section Number: minimum width (3 inches)",
-			Status:   ConformanceStatusPass,
-		})
+	case measured:
+		checks = append(checks, ConformanceCheck{Category: "typography", Check: widthChk, Status: ConformanceStatusPass})
 	}
-
 	return checks
 }
 
