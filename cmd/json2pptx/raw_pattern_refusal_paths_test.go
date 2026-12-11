@@ -74,7 +74,7 @@ func TestRawPatternReadabilityRefusalNamesValueAndText(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			mc := semanticTestConfig(t)
+			mc := newTestMC(t)
 			spec := rawContractSpec(c.slide)
 			if c.chrome {
 				spec["meta"] = map[string]any{"title": "Raw probe", "chrome": map[string]any{
@@ -161,7 +161,7 @@ func TestRawPatternReadabilityRefusalNamesValueAndText(t *testing.T) {
 // shortened the one text a refusal quoted met the next on the following
 // render.
 func TestRawPatternReadabilityReportsEveryHitAtOnce(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	spec := rawContractSpec(rawRoadmapPhasedSlide)
 	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": spec, "template": "midnight-blue"}))
 	if err != nil {
