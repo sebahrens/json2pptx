@@ -148,10 +148,7 @@ func TestArchStack_DescriptionOnlyUnchanged(t *testing.T) {
 		Tiers:     []ArchStackTier{{Label: "A", Description: "x, y"}, {Label: "B", Description: "z"}, {Label: "C"}},
 		SideRails: []string{"Security"},
 	}
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
 	if len(grid.Rows) != 3 || len(grid.Rows[0].Cells) != 2 || grid.Rows[0].Cells[0].AccentBar == nil {
 		t.Fatalf("description-only stack: %d rows, %d cells in row 0; want the one-cell-per-tier layout", len(grid.Rows), len(grid.Rows[0].Cells))
 	}
