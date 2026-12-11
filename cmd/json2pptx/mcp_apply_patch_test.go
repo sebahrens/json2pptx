@@ -83,7 +83,7 @@ func sameStrings(a, b []string) bool {
 }
 
 func TestApplyDeckPatch_RemoveSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{"op": "remove_slide", "index": 1},
 	})
@@ -102,7 +102,7 @@ func TestApplyDeckPatch_RemoveSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_MoveSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{"op": "move_slide", "from": 2, "to": 0},
 	})
@@ -112,7 +112,7 @@ func TestApplyDeckPatch_MoveSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_DuplicateSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{"op": "duplicate_slide", "index": 0},
 	})
@@ -122,7 +122,7 @@ func TestApplyDeckPatch_DuplicateSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_ReplaceSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{
 			"op":    "replace_slide",
@@ -136,7 +136,7 @@ func TestApplyDeckPatch_ReplaceSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_InsertSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{
 			"op":    "insert_slide",
@@ -161,7 +161,7 @@ func TestApplyDeckPatch_InsertSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_ReplaceField(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{
 			"op":    "replace_field",
@@ -191,7 +191,7 @@ func TestApplyDeckPatch_ReplaceField(t *testing.T) {
 // TestApplyDeckPatch_PreservesUnknownFields confirms the round-trip through the
 // generic tree keeps fields the tool does not model (e.g. speaker_notes).
 func TestApplyDeckPatch_PreservesUnknownFields(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	deck := `{
 		"template": "midnight-blue",
 		"slides": [
@@ -218,7 +218,7 @@ func TestApplyDeckPatch_PreservesUnknownFields(t *testing.T) {
 // TestApplyDeckPatch_RegenerateAfterPatch is the acceptance-criteria end-to-end:
 // a reorder patch produces a deck that generate_presentation accepts.
 func TestApplyDeckPatch_RegenerateAfterPatch(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{"op": "move_slide", "from": 0, "to": 2},
 		map[string]any{"op": "duplicate_slide", "index": 0},
@@ -271,7 +271,7 @@ func expectPatchError(t *testing.T, mc *mcpConfig, deckJSON string, ops []any, w
 }
 
 func TestApplyDeckPatch_RejectsUnsafeAndSchemaBreaking(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	t.Run("index out of range", func(t *testing.T) {
 		expectPatchError(t, mc, threeSlideDeck(), []any{
@@ -321,7 +321,7 @@ func TestApplyDeckPatch_RejectsUnsafeAndSchemaBreaking(t *testing.T) {
 // TestApplyDeckPatch_AtomicAbort verifies that when a later op fails, the earlier
 // (valid) op does not leak a patched_deck — the whole patch is rejected.
 func TestApplyDeckPatch_AtomicAbort(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	result, err := mc.handleApplyDeckPatch(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(threeSlideDeck()),
 		"ops": []any{
@@ -346,7 +346,7 @@ func TestApplyDeckPatch_AtomicAbort(t *testing.T) {
 }
 
 func TestApplyDeckPatch_BoundaryErrors(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	t.Run("missing presentation", func(t *testing.T) {
 		result, err := mc.handleApplyDeckPatch(context.Background(), makeRequest(map[string]any{
@@ -390,7 +390,7 @@ func TestApplyDeckPatch_BoundaryErrors(t *testing.T) {
 // is structurally valid but leaves the deck unusable (e.g. all slides removed)
 // still returns the patched deck, with findings.ok=false flagging the problem.
 func TestApplyDeckPatch_FindingsSurfaceValidationErrors(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	twoSlide := `{
 		"template": "midnight-blue",
 		"slides": [
