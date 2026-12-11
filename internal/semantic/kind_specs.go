@@ -250,6 +250,23 @@ func init() {
 		KindStencil: {
 			compile: slides.CompileStencil,
 		},
+		KindBigStatement: {
+			compile:  slides.CompileBigStatement,
+			validate: validateBigStatement,
+			candidates: func(selected string) []CompositionCandidate {
+				if selected != "" {
+					return []CompositionCandidate{visualCandidate(selected, "one large sentence over its context line, with an optional picture")}
+				}
+				return []CompositionCandidate{{Layout: "blank-title", Reason: "one large sentence set in a plain block"}}
+			},
+		},
+		KindPhotoGrid: {
+			compile:  slides.CompilePhotoGrid,
+			validate: validatePhotoGrid,
+			candidates: func(string) []CompositionCandidate {
+				return []CompositionCandidate{{Layout: "blank-title", Reason: "2-4 pictures, each over a heading and a short line"}}
+			},
+		},
 		KindRawJSON2pptx: {
 			compile: slides.CompileRaw,
 			// The escape hatch carries a verbatim raw slide; validate it structurally

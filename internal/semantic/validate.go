@@ -162,6 +162,11 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"team": shapeArray, "takeaway": shapeString,
 	},
 	KindStencil: {"title": shapeString, "stencil": shapeString, "values": shapeObject, "takeaway": shapeString},
+	KindBigStatement: {
+		"title": shapeString, "statement": shapeString, "context": shapeString, "takeaway": shapeString,
+		"image": shapeStringOrObject,
+	},
+	KindPhotoGrid: {"title": shapeString, "items": shapeArray, "takeaway": shapeString},
 	KindStat: {
 		"title": shapeString, "value": shapeString, "stat": shapeString, "number": shapeString,
 		"metric": shapeString, "label": shapeString, "caption": shapeString, "subtitle": shapeString,
@@ -2221,5 +2226,38 @@ func validateChartInsight(path string, slide SlideSpec, s *semDiags) {
 		s.degrade(path+".insights",
 			fmt.Sprintf("chart-insights-split renders 1–%d insights alongside the chart; found %d — split or shorten the insights (otherwise it degrades to a native two-column slide: chart beside the full insight list)", slides.ChartInsightMaxInsights, n),
 			"chart-insights-split", degradeToTwoColumn, degradeCountOutOfRange)
+	}
+}
+
+// validateBigStatement reports a statement the large type cannot hold: it
+// degrades to text rather than shrinking (go-slide-creator-e7e9k).
+func validateBigStatement(path string, slide SlideSpec, s *semDiags) {
+	if over := slides.BigStatementOverBudget(slide.Body); over != "" {
+		s.degrade(path+".statement",
+			fmt.Sprintf("big statement %s (otherwise it degrades to a content slide)", over),
+			"big-statement", degradeToContent, degradeBudgetExceeded)
+	}
+}
+
+// validatePhotoGrid reports items the grid cannot draw and pictures still
+// missing (go-slide-creator-e7e9k).
+func validatePhotoGrid(path string, slide SlideSpec, s *semDiags) {
+	if field, why := slides.PhotoGridOverBudget(slide.Body); field != "" {
+		msg := fmt.Sprintf("photo grid %s (otherwise it degrades to a content slide)", why)
+		if field == "items" {
+			s.degradeCount(path+"."+field, msg, "photo-grid", degradeToContent, slides.PhotoGridMin, slides.PhotoGridMax)
+		} else {
+			s.degrade(path+"."+field, msg, "photo-grid", degradeToContent, degradeBudgetExceeded)
+		}
+	}
+	sev := diagnostics.SeverityWarning
+	if s.strict == StrictnessStrict {
+		sev = diagnostics.SeverityError
+	}
+	for _, i := range slides.PhotoGridMissingImages(slide.Body) {
+		s.out = append(s.out, diagnostics.Diagnostic{
+			Code: diagnostics.CodeSemanticImageMissing, Path: fmt.Sprintf("%s.items[%d].image", path, i), Severity: sev,
+			Message: "photo grid item is missing its picture; the draft shows a pale block. Set image to a path or URL before delivery",
+		})
 	}
 }

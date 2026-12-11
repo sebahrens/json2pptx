@@ -3719,6 +3719,14 @@ A market-analysis deck has no data-bearing evidence visual.
 - **When emitted:** deck-rhythm analysis finds a market_analysis deck of at least five slides with no chart_insight, table, kpi_snapshot, bridge, or sourced stat. Promoted to an error under strict validation.
 - **Action:** Add a chart_insight, table, kpi_snapshot, bridge, or sourced stat that supports a claim in the narrative. Use source on the slide so readers can assess the evidence.
 
+### `SEMANTIC_LAYOUT_ROUTE`
+
+Says whether a slide of a layout-bindable kind rendered on a template layout or on its pattern.
+
+- **Severity:** review
+- **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid). details.route is "layout" (the slide's fields fill the layout's named slots; details.layout_id names it) or "pattern" (no bound layout fits; details.reason says why). Info only; templates that bind no kind never emit it.
+- **Action:** To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars. To keep the pattern on a slide a layout would take, set the slide's pattern or layout override.
+
 ### `SEMANTIC_PATTERN_NOT_AVAILABLE`
 
 A slide's pattern / layout override names a composition its kind cannot compile to, so the override is ignored.

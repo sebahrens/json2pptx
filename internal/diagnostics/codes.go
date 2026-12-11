@@ -183,6 +183,10 @@ const (
 	// deliberate placeholder label: the slide would ship a dashed placeholder
 	// box where the picture belongs (go-slide-creator-zj4yq).
 	CodeSemanticImageMissing Code = "SEMANTIC_IMAGE_MISSING"
+	// CodeSemanticLayoutRoute is the info finding saying which route a slide
+	// of a layout-bindable kind took: a template layout, or the pattern
+	// (go-slide-creator-w5h5k).
+	CodeSemanticLayoutRoute Code = "SEMANTIC_LAYOUT_ROUTE"
 	// Deck-rhythm advisories — emitted by internal/semantic rhythm analysis over
 	// the normalized DeckIR (not per-slide authoring rules). They flag monotony
 	// and missing narrative structure before a deck is rendered.
@@ -300,6 +304,7 @@ func AllCodes() []Code {
 		CodeSemanticReferenceUnresolved,
 		CodeSemanticRecommendationOutscored,
 		CodeSemanticImageMissing,
+		CodeSemanticLayoutRoute,
 		CodeSemanticRhythmMonotony,
 		CodeSemanticRhythmDensity,
 		CodeSemanticRhythmSectioning,

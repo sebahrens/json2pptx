@@ -145,6 +145,11 @@ var teamMemberKeys = keyGroups(
 	[]string{"photo_label", "initials"}, []string{"photo"},
 )
 
+// photoGridItemKeys are the keys a photo grid item may carry.
+var photoGridItemKeys = keyGroups(
+	[]string{"image"}, []string{"heading"}, []string{"body"},
+)
+
 // agendaSectionKeys are the keys an agenda section object may carry.
 var agendaSectionKeys = keyGroups(
 	[]string{"title", "label", "name", "section"},
@@ -652,6 +657,22 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 			desc: "columns (default) or rows: 2–3 regions. main_left / main_right / main_top / main_bottom: 3, first main and two adjacent. quad: 4. main_left_3 / main_top_3: 4, first main and three adjacent. tiles_over_panels: 3, first kpis and two below. size_pct sets axis shares; main defaults to60%, tiles strip30%."},
 		"regions": {typ: "array", schema: regionsSchema,
 			desc: "2–4 typed regions in reading order: {kind, size_pct?, heading?, source?, …kind fields}. Unset size_pct values share what the set ones leave; every region gets 15–85%."},
+	}, universalFields()),
+	KindBigStatement: withFields(map[string]payloadField{
+		"title":     strField("Slide title."),
+		"takeaway":  strField("One-line takeaway footer."),
+		"statement": strField("The sentence, set large. ≤220 chars."),
+		"context":   strField("Short line under it (attribution, source). ≤60 chars; without it the sentence is set in a plain block."),
+		"image":     {typ: "object", desc: "Optional picture beside the statement: a path/url string or {path|url, alt}."},
+	}, universalFields()),
+	KindPhotoGrid: withFields(map[string]payloadField{
+		"title":    strField("Slide title."),
+		"takeaway": strField("One-line takeaway footer."),
+		"items": {
+			typ:      "array",
+			desc:     "2–4 entries {image, heading, body?}: image is a path/url string or {path|url, alt}; heading ≤60 chars, body ≤160.",
+			itemKeys: photoGridItemKeys,
+		},
 	}, universalFields()),
 	KindStencil: withFields(map[string]payloadField{
 		"title":    strField("Slide title."),

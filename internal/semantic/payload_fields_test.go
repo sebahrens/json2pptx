@@ -143,6 +143,15 @@ func TestKindExamplesValidateClean(t *testing.T) {
 		}
 		spec := &DeckSpec{Meta: DeckMeta{Title: "Deck"}, Slides: []SlideSpec{{Kind: k, Body: body}}}
 		ds := Validate(spec, StrictnessStrict)
+		if k == KindPhotoGrid {
+			// Like image_case, the bundled example omits its pictures: a draft.
+			for _, d := range ds {
+				if d.Code != diagnostics.CodeSemanticImageMissing {
+					t.Errorf("photo_grid example: unexpected %v", d)
+				}
+			}
+			continue
+		}
 		if k == KindImageCase {
 			if len(ds) != 1 || ds[0].Code != diagnostics.CodeSemanticImageMissing || ds[0].Path != "slides[0].image" {
 				t.Errorf("image draft diagnostics: %+v", ds)

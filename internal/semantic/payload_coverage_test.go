@@ -326,6 +326,28 @@ var payloadFieldCoverage = map[SlideKind]map[string]fieldProbe{
 			return b
 		}, rendered: true},
 	},
+	KindBigStatement: {
+		"statement": {inject: func(s string) map[string]any { return map[string]any{"statement": s} }, rendered: true},
+		"context":   {inject: func(s string) map[string]any { return map[string]any{"statement": "We deliver", "context": s} }, rendered: true},
+		"image": {inject: func(s string) map[string]any {
+			return map[string]any{"statement": "We deliver", "image": map[string]any{"path": "/tmp/" + s + ".png", "alt": s}}
+		}, rendered: true},
+		"title":    {inject: func(s string) map[string]any { return map[string]any{"statement": "We deliver", "title": s} }, rendered: true},
+		"takeaway": {inject: func(s string) map[string]any { return map[string]any{"statement": "We deliver", "takeaway": s} }, rendered: true},
+	},
+	KindPhotoGrid: {
+		"items": {inject: func(s string) map[string]any { return covPhotoGrid(map[string]any{"heading": s, "body": s + " body"}) }, rendered: true},
+		"title": {inject: func(s string) map[string]any {
+			b := covPhotoGrid(nil)
+			b["title"] = s
+			return b
+		}, rendered: true},
+		"takeaway": {inject: func(s string) map[string]any {
+			b := covPhotoGrid(nil)
+			b["takeaway"] = s
+			return b
+		}, rendered: true},
+	},
 	KindOrg: {
 		"nodes": {inject: func(s string) map[string]any {
 			b := orgCoverageBody()
@@ -803,4 +825,14 @@ func covTable(overlay map[string]any) map[string]any {
 		body[k] = v
 	}
 	return body
+}
+
+// covPhotoGrid builds a two-item photo grid whose first item carries the
+// overlay.
+func covPhotoGrid(first map[string]any) map[string]any {
+	a := map[string]any{"image": "/tmp/a.png", "heading": "Zurich"}
+	for k, v := range first {
+		a[k] = v
+	}
+	return map[string]any{"items": []any{a, map[string]any{"image": "/tmp/b.png", "heading": "Austin"}}}
 }

@@ -1430,6 +1430,10 @@ type slideKindListEntry struct {
 	// out (it was half of a 22 KB response); naming kinds returns it
 	// (go-slide-creator-mvdt5).
 	Example map[string]any `json:"example,omitempty"`
+	// LayoutSlots lists the slots a template layout bound to this kind declares
+	// (layout_hints kind + slots); present when kinds are named
+	// (go-slide-creator-w5h5k).
+	LayoutSlots string `json:"layout_slots,omitempty"`
 	// Brief maps each canonical payload field to a one-line signature (type,
 	// entry keys, required); budgets ride beside it. Present with
 	// fields:["brief"] — the cheap lookup of one kind's fields
@@ -1644,6 +1648,9 @@ func slideKindEntry(k semantic.SlideKind, kindFilter, fieldFilter map[string]boo
 	// names.
 	if (kindFilter != nil && len(fieldFilter) == 0) || fieldFilter["example"] {
 		entry.Example = semantic.KindExample(k)
+	}
+	if kindFilter != nil && len(fieldFilter) == 0 {
+		entry.LayoutSlots = semantic.KindSlotVocabulary(k)
 	}
 	if !fieldFilter["item_schema"] && !fieldFilter["brief"] {
 		// item_schema names each canonical field's aliases itself, and
@@ -1949,6 +1956,7 @@ func (r renderDeckSpecResponse) MarshalJSON() ([]byte, error) {
 var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"agenda":            "Contents with current section",
 	"architecture":      "System tiers and side rails",
+	"big_statement":     "One large statement and context",
 	"bridge":            "Totals and additive changes",
 	"bullet_chart":      "Actuals versus targets",
 	"chart_insight":     "Chart plus interpretation",
@@ -1973,6 +1981,7 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"option_matrix":     "Score options by criteria",
 	"org":               "Reporting/governance tree",
 	"pestel":            "Six external-force dimensions",
+	"photo_grid":        "Two to four captioned photos",
 	"pillars":           "Strategy pillars/foundation",
 	"process":           "Ordered steps or decisions",
 	"prose_2col":        "Running prose in two columns",
@@ -1988,6 +1997,7 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"spectrum":          "Positions on a continuous axis",
 	"stakeholder_map":   "Influence versus interest",
 	"stat":              "One headline number",
+	"stencil":           "Designer native-shape slide",
 	"status_board":      "Workstream RAG status matrix",
 	"table":             "Exact figures in rows/columns",
 	"team":              "People, roles and biographies",

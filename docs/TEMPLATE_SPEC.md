@@ -314,7 +314,7 @@ Without grid metadata — every bundled template today — the scale is exactly 
 | `max_chars` | The layout's body-text budget: replaces the computed character capacity of its body / content placeholders, shared in proportion to their computed capacity. A slot's own `max_chars` overrides its placeholder. Feeds truncation warnings, `max_chars` in validate / examine output and layout scoring. |
 | `deprecated` | Never auto-selected and never chosen by a canonical `layout_id`; `slideLayoutN`, a display name or an alias still addresses it. |
 | `aliases` | Stable `layout_id` values for this layout (case-insensitive). Must not equal a canonical layout id, a portable alias (`2-col`, `sidebar-right`, ...), a generated id or any `slideLayoutN`, and must be unique across the template. Declare aliases on a `slideLayoutN` key (a display name shared by several layouts is rejected). |
-| `kind` | The semantic kind the layout natively serves; shown by `examine-template` and matched like `preferred_for` for canonical resolution. Binding kinds to layouts for rendering is separate work. |
+| `kind` | The semantic kind the layout natively serves; shown by `examine-template` and matched like `preferred_for` for canonical resolution. A DeckSpec slide of a kind in the table below renders into the layout when its `slots` fit (see "Binding a kind to a layout"). |
 | `intended_use` | One line saying when to use the layout; shown by `examine-template` (`layouts[].catalog`). |
 | `slots` | `{name: {idx, role?, max_chars?}}`: names the placeholder with that OOXML `idx`. The name works as `placeholder_id` on the layout (validate and generate); `idx` must exist on the layout and names and idx values are unique. |
 | `family`, `variant_of`, `variant` | Groups layouts that are colour / photo / count variants of one base. `variant_of` takes an alias, a `slideLayoutN` id or a display name of the base (no cycles, no family without a base). `variant` is descriptive: `tone` light / dark, `image` none / left / right / full, `count`. |
@@ -322,6 +322,22 @@ Without grid metadata — every bundled template today — the scale is exactly 
 | `reviewed` | `true` marks an entry a person checked: `onboard-template` keeps it verbatim on every re-run. No effect on layout resolution. |
 
 Equal selection scores and equal canonical candidates resolve to the lowest `slideLayoutN`, never to archive order.
+
+#### Binding a kind to a layout
+
+A layout whose hint sets `kind` to one of the kinds below, with `slots` naming the placeholders each field fills, renders DeckSpec slides of that kind natively: the slide's fields go into the named placeholders (titles into a slot named `title`) instead of the kind's pattern drawing them. A slide no bound layout fits keeps its pattern, and `SEMANTIC_LAYOUT_ROUTE` (info) says which route it took. Templates with no bound kinds render exactly as before.
+
+| `kind` | Slot names (indexed entries count from 1) | One layout per |
+|--------|-------------------------------------------|----------------|
+| `team` | `title`, `member_N.name` / `.role` / `.bio` / `.photo` (or `member_N.text`: name, role and bio, one per line) | member count (a 3-person and a 4-person layout) |
+| `kpi_snapshot` (`kpi`) | `title`, `kpi_N.value` / `.label` / `.delta` / `.comparator` (or `kpi_N.text`) | KPI count |
+| `stat` | `title`, `value`, `label`, `context` | - |
+| `quote` | `title`, `quote`, `attribution`, `role` | one quote |
+| `image_case` | `title`, `image`, `eyebrow`, `heading`, `body`, `bullets`, `caption` | - |
+| `big_statement` (`statement`) | `title`, `statement`, `context`, `image` | - |
+| `photo_grid` | `title`, `item_N.image` / `.heading` / `.body` (or `item_N.text`: heading and body) | item count |
+
+A layout fits a slide only when it has a slot for every field the slide carries (a field without a slot would be dropped), exactly as many `member_N` / `kpi_N` / `item_N` entries as the slide has, and `max_chars` room for each text; a photo slot the slide has no picture for stays empty. Slot names must name a placeholder `idx` of the layout, like any other `slots` entry. `metrics` and `callouts` on an `image_case` slide have no slots, so such a slide keeps its pattern. Several layouts may declare the same kind (they are tried in layout-id order); deprecated and `selection: "never"` layouts are skipped; spellings `kpi`, `statement`, `imagecase` and `people` are accepted.
 
 #### Onboarding a template
 

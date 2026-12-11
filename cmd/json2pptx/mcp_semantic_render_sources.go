@@ -97,6 +97,7 @@ func (mc *mcpConfig) newSemanticAssetPrep(input *PresentationInput, baseDir stri
 // result with OK=false plus the runner's error (a caller that must tell a
 // cancelled context apart checks it); runRes is valid in both cases.
 func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *semantic.CompileResult, opts RenderOptions, prep *semanticAssetPrep, start time.Time) (semanticRenderResult, RenderResult, error) {
+	bindSemanticKindLayouts(input, cr, opts)
 	opts.AllowedImagePaths = prep.allowed
 	opts.PreConvert = prep.preConvert(input)
 	runRes, cleanup, renderErr := RunPresentation(ctx, input, opts)
