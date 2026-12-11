@@ -450,30 +450,30 @@ func nextStepsMetaColPct(ctx ExpandContext, areaW, basePct, maxPct float64, labe
 // sized on exactly the text it is written with.
 
 func nextStepsHeaderCell(label string, alpha, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("b", padPt, nextStepsParagraph{Content: label, Size: nextStepsHeaderSizePt, Bold: true, Color: "dk1", Alpha: alpha})
+	return nextStepsTextCell("b", padPt, textPara{Content: label, Size: nextStepsHeaderSizePt, Bold: true, Color: "dk1", Alpha: alpha})
 }
 
 func nextStepsNumberCell(i int, size float64, ink string, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, nextStepsParagraph{Content: fmt.Sprintf("%02d", i+1), Size: size, Color: ink, Font: nextStepsNumberFont})
+	return nextStepsTextCell("ctr", padPt, textPara{Content: fmt.Sprintf("%02d", i+1), Size: size, Color: ink, Font: nextStepsNumberFont})
 }
 
 func nextStepsActionCell(action string, size, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, nextStepsParagraph{Content: pptx.ConvertMarkdownEmphasis(action), Size: size, Color: "dk1"})
+	return nextStepsTextCell("ctr", padPt, textPara{Content: pptx.ConvertMarkdownEmphasis(action), Size: size, Color: "dk1"})
 }
 
 func nextStepsOwnerCell(owner string, size, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, nextStepsParagraph{Content: owner, Size: size, Color: "dk1"})
+	return nextStepsTextCell("ctr", padPt, textPara{Content: owner, Size: size, Color: "dk1"})
 }
 
 func nextStepsDateCell(date string, size, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, nextStepsParagraph{Content: date, Size: size, Bold: true, Color: "dk1"})
+	return nextStepsTextCell("ctr", padPt, textPara{Content: date, Size: size, Bold: true, Color: "dk1"})
 }
 
 // nextStepsBandCell is the "Decisions requested" band text: label + bullets.
 func nextStepsBandCell(vals *NextStepsValues, size float64, labelInk, ink string, padPt float64) *jsonschema.GridCellInput {
-	paras := []nextStepsParagraph{{Content: nextStepsLabel(vals), Size: nextStepsBandLabelSize, Bold: true, Color: labelInk, SpaceAfter: 4}}
+	paras := []textPara{{Content: nextStepsLabel(vals), Size: nextStepsBandLabelSize, Bold: true, Color: labelInk, SpaceAfter: 4}}
 	for _, d := range nonEmptyStrings(vals.Decisions) {
-		paras = append(paras, nextStepsParagraph{Content: pptx.ConvertMarkdownEmphasis(d), Size: size, Bold: true, Color: ink, SpaceAfter: 2, Bullet: true})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(d), Size: size, Bold: true, Color: ink, SpaceAfter: 2, Bullet: true})
 	}
 	cell := nextStepsTextCell("ctr", padPt, paras...)
 	cell.Shape.Text = withInsetLeft(cell.Shape.Text, TakeawayTextInsetPt)
@@ -511,29 +511,15 @@ func nonEmptyStrings(in []string) []string {
 	return out
 }
 
-// nextStepsParagraph is one run of next-steps text; the header labels carry
-// an opacity and the numerals the heading font.
-type nextStepsParagraph struct {
-	Content    string  `json:"content"`
-	Size       float64 `json:"size"`
-	Bold       bool    `json:"bold,omitempty"`
-	Color      string  `json:"color,omitempty"`
-	Align      string  `json:"align,omitempty"`
-	Font       string  `json:"font,omitempty"`
-	Alpha      float64 `json:"alpha,omitempty"`
-	SpaceAfter float64 `json:"space_after,omitempty"`
-	Bullet     bool    `json:"bullet,omitempty"`
-}
-
 // nextStepsTextCell is one unfilled row cell. padPt, when set, is its top and
 // bottom text margin (rowPadStepsPt); 0 keeps the uniform margin.
-func nextStepsTextCell(vAlign string, padPt float64, paras ...nextStepsParagraph) *jsonschema.GridCellInput {
+func nextStepsTextCell(vAlign string, padPt float64, paras ...textPara) *jsonschema.GridCellInput {
 	for i := range paras {
 		paras[i].Align = "l"
 	}
 	top, bottom := rowPadInsets(padPt, 0)
 	text, _ := json.Marshal(struct {
-		Paragraphs    []nextStepsParagraph `json:"paragraphs"`
+		Paragraphs    []textPara `json:"paragraphs"`
 		Align         string               `json:"align"`
 		VerticalAlign string               `json:"vertical_align"`
 		InsetTop      *float64             `json:"inset_top,omitempty"`

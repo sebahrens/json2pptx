@@ -762,8 +762,8 @@ func estimateWrappedLines(text string, sizePt, widthPt float64) int {
 // preset's text rectangle clears the tail notch and the point, and the
 // uniform shape text margin sits inside it.
 func buildChevronLabelText(number, label string, numberSize, size float64, numberColor, color string) json.RawMessage {
-	obj := numberedStepTextObj{
-		Paragraphs: []numberedStepParagraph{
+	obj := textBox{
+		Paragraphs: []textPara{
 			{Content: number, Size: numberSize, Bold: true, Color: numberColor, Align: "ctr"},
 			{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
@@ -777,8 +777,8 @@ func buildChevronLabelText(number, label string, numberSize, size float64, numbe
 // buildChevronDescText renders a detail-zone description, top-anchored so it
 // sits directly under its chevron.
 func buildChevronDescText(body string, size float64) json.RawMessage {
-	obj := numberedStepTextObj{
-		Paragraphs: []numberedStepParagraph{
+	obj := textBox{
+		Paragraphs: []textPara{
 			{Content: body, Size: size, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -1071,8 +1071,8 @@ func numberedStepDetailCell(labelCell *jsonschema.GridCellInput, step NumberedSt
 	if body == "" {
 		return &jsonschema.GridCellInput{}
 	}
-	text, _ := json.Marshal(numberedStepTextObj{
-		Paragraphs:    []numberedStepParagraph{{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk2", Align: "l"}},
+	text, _ := json.Marshal(textBox{
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk2", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "ctr",
 	})
@@ -1428,25 +1428,11 @@ func (n *numberedStepStrip) tocRows(ctx ExpandContext, vals *NumberedStepStripVa
 // Text builders
 // ---------------------------------------------------------------------------
 
-type numberedStepParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type numberedStepTextObj struct {
-	Paragraphs    []numberedStepParagraph `json:"paragraphs"`
-	Align         string                  `json:"align"`
-	VerticalAlign string                  `json:"vertical_align"`
-}
-
 // buildNumberedStepNumberText renders a single centered ordinal, used in the
 // number / tip lane of stacked-box and toc styles.
 func buildNumberedStepNumberText(number string, size float64, color string) json.RawMessage {
-	obj := numberedStepTextObj{
-		Paragraphs: []numberedStepParagraph{
+	obj := textBox{
+		Paragraphs: []textPara{
 			{Content: number, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -1466,8 +1452,8 @@ const tocNumeralPadPt = 2.0
 // the content area's left edge, centred on its row.
 func buildTOCNumeralText(number string, size float64, color string) json.RawMessage {
 	pad := tocNumeralPadPt
-	data, _ := json.Marshal(insetText{
-		Paragraphs:    []chartInsightsParagraph{{Content: number, Size: size, Bold: true, Color: color, Align: "l"}},
+	data, _ := json.Marshal(textBox{
+		Paragraphs:    []textPara{{Content: number, Size: size, Bold: true, Color: color, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "ctr",
 		InsetTop:      &pad,
@@ -1479,13 +1465,13 @@ func buildTOCNumeralText(number string, size float64, color string) json.RawMess
 // buildNumberedStepStackedBody renders a bold label and, when present, a body
 // line beneath it — the left-aligned body column for stacked-box and toc.
 func buildNumberedStepStackedBody(label string, labelSize float64, body string, bodySize float64) json.RawMessage {
-	paras := []numberedStepParagraph{
+	paras := []textPara{
 		{Content: label, Size: labelSize, Bold: true, Color: "dk1", Align: "l"},
 	}
 	if body != "" {
-		paras = append(paras, numberedStepParagraph{Content: body, Size: bodySize, Color: "dk2", Align: "l"})
+		paras = append(paras, textPara{Content: body, Size: bodySize, Color: "dk2", Align: "l"})
 	}
-	obj := numberedStepTextObj{
+	obj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "ctr",
@@ -1495,13 +1481,13 @@ func buildNumberedStepStackedBody(label string, labelSize float64, body string, 
 }
 
 func buildNumberedStepRecommendedBody(label string, labelSize float64, body string, bodySize float64, ink string) json.RawMessage {
-	paras := []numberedStepParagraph{
+	paras := []textPara{
 		{Content: "RECOMMENDED", Size: sizeBadgePt, Bold: true, Color: ink, Align: "l"},
 		{Content: label, Size: labelSize, Bold: true, Color: ink, Align: "l"},
 	}
 	if body != "" {
-		paras = append(paras, numberedStepParagraph{Content: body, Size: bodySize, Color: ink, Align: "l"})
+		paras = append(paras, textPara{Content: body, Size: bodySize, Color: ink, Align: "l"})
 	}
-	data, _ := json.Marshal(numberedStepTextObj{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"})
+	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"})
 	return data
 }

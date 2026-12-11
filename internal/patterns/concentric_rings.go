@@ -554,24 +554,16 @@ func crLayerFrame(f ringFrame) jsonschema.LayerFrameInput {
 	return jsonschema.LayerFrameInput{X: x, Y: y, W: math.Min(r(f.W), 1-x), H: math.Min(r(f.H), 1-y)}
 }
 
-type crPara struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align"`
-}
-
 // crLadderText is the ladder text of one layer: the bold label and, when
 // given, the description under it, left-aligned and centred on the leader.
 func crLadderText(l ConcentricRingsLayer, lay crLayout, labelInk string) json.RawMessage {
-	label := crPara{Content: strings.TrimSpace(l.Label), Size: lay.labelSize, Bold: true, Color: labelInk, Align: "l"}
-	paras := []crPara{label}
+	label := textPara{Content: strings.TrimSpace(l.Label), Size: lay.labelSize, Bold: true, Color: labelInk, Align: "l"}
+	paras := []textPara{label}
 	if d := strings.TrimSpace(l.Description); d != "" {
-		paras = append(paras, crPara{Content: d, Size: lay.descSize, Color: "dk1", Align: "l"})
+		paras = append(paras, textPara{Content: d, Size: lay.descSize, Color: "dk1", Align: "l"})
 	}
 	data, _ := json.Marshal(struct {
-		Paragraphs    []crPara `json:"paragraphs"`
+		Paragraphs    []textPara `json:"paragraphs"`
 		Align         string   `json:"align"`
 		VerticalAlign string   `json:"vertical_align"`
 	}{paras, "l", "ctr"})

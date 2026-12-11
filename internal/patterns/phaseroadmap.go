@@ -904,20 +904,6 @@ func phaseRoadmapMilestoneCell(colW float64, label string, size float64, accent,
 // Text builders
 // ---------------------------------------------------------------------------
 
-type phaseRoadmapParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type phaseRoadmapTextObj struct {
-	Paragraphs    []phaseRoadmapParagraph `json:"paragraphs"`
-	Align         string                  `json:"align"`
-	VerticalAlign string                  `json:"vertical_align"`
-}
-
 // phaseRoadmapFallbackText is the header text colour used when the theme
 // cannot be resolved: light text on the full accent, dark on the tint.
 func phaseRoadmapFallbackText(active bool) string {
@@ -928,8 +914,8 @@ func phaseRoadmapFallbackText(active bool) string {
 }
 
 func buildPhaseRoadmapHeaderText(content string, size float64, color string) json.RawMessage {
-	textObj := phaseRoadmapTextObj{
-		Paragraphs: []phaseRoadmapParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -947,8 +933,8 @@ func buildPhaseRoadmapPlainText(content string, size float64, bold bool, color, 
 	if align == "l" {
 		verticalAlign = "t"
 	}
-	textObj := phaseRoadmapTextObj{
-		Paragraphs: []phaseRoadmapParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: bold, Color: color, Align: align},
 		},
 		Align:         align,

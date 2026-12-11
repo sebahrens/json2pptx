@@ -149,7 +149,7 @@ func (c *consultingCanvas) shape(x, y, w, h float64, geometry, fill string, text
 	c.layers = append(c.layers, jsonschema.LayerInput{Name: fmt.Sprintf("%s-%d", c.name, len(c.layers)), Frame: jsonschema.LayerFrameInput{X: x / c.w, Y: y / c.h, W: w / c.w, H: h / c.h}, Shape: &jsonschema.ShapeSpecInput{Geometry: geometry, Fill: visualRaw(fill), Text: text}})
 	return nil
 }
-func (c *consultingCanvas) text(x, y, w, h float64, lines []visualParagraph) error {
+func (c *consultingCanvas) text(x, y, w, h float64, lines []textPara) error {
 	raw, _ := json.Marshal(map[string]any{"paragraphs": lines, "vertical_align": "ctr", "align": "l"})
 	need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
 	if need > h+.1 {
@@ -161,15 +161,8 @@ func (c *consultingCanvas) rule(x, y, w, h float64, fill string) error {
 	return c.shape(x, y, math.Max(.5, w), math.Max(.5, h), "rect", fill, nil)
 }
 
-type visualParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color"`
-}
-
-func visualP(text string, size float64, bold bool) visualParagraph {
-	return visualParagraph{Content: text, Size: size, Bold: bold, Color: "dk1"}
+func visualP(text string, size float64, bold bool) textPara {
+	return textPara{Content: text, Size: size, Bold: bold, Color: "dk1"}
 }
 func visualRaw(s string) json.RawMessage { b, _ := json.Marshal(s); return b }
 func visualStr(m map[string]any, key string) string {
@@ -232,6 +225,6 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	if need+legendH+gap > c.h {
 		return nil, c.refuse(fmt.Sprintf("matrix needs %.0fpt at 12pt but the frame holds %.0fpt", need+legendH+gap, c.h))
 	}
-	legend, _ := json.Marshal(map[string]any{"paragraphs": []visualParagraph{visualP(c.tableLegend, 10, false)}, "vertical_align": "ctr"})
+	legend, _ := json.Marshal(map[string]any{"paragraphs": []textPara{visualP(c.tableLegend, 10, false)}, "vertical_align": "ctr"})
 	return &jsonschema.ShapeGridInput{Gap: gap, Source: "pattern:" + c.name, VerifiedMatrixPattern: c.name, Columns: json.RawMessage(`[100]`), VerticalAlign: "ctr", Rows: []jsonschema.GridRowInput{{MinHeight: need, MaxHeight: need, Cells: []*jsonschema.GridCellInput{{Table: c.table}}}, {MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: visualRaw("none"), Text: legend}}}}}}, nil
 }

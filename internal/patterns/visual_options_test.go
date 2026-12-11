@@ -30,7 +30,7 @@ func TestRAGLegendOnlyUsedColors(t *testing.T) {
 					if c.Shape == nil || len(c.Shape.Text) == 0 {
 						continue
 					}
-					var text chartInsightsText
+					var text textBox
 					if err := json.Unmarshal(c.Shape.Text, &text); err != nil {
 						t.Fatal(err)
 					}
@@ -79,7 +79,7 @@ func TestHeroDetailHeadingColor(t *testing.T) {
 						if cell.Shape == nil {
 							continue
 						}
-						var text heroDetailText
+						var text textBox
 						if json.Unmarshal(cell.Shape.Text, &text) != nil || len(text.Paragraphs) == 0 {
 							continue
 						}

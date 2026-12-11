@@ -509,8 +509,8 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 // ink — bottom-anchored on its rule, or centred in the highlighted column's
 // filled band. It is the ribbon text's size and weight, so both measure alike.
 func buildStylishHeadingText(title string, headerSize float64, ink, vAlign string) json.RawMessage {
-	return insetText{
-		Paragraphs:    []chartInsightsParagraph{{Content: title, Size: headerSize, Bold: true, Color: ink, Align: "l"}},
+	return textBox{
+		Paragraphs:    []textPara{{Content: title, Size: headerSize, Bold: true, Color: ink, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: vAlign,
 	}.json()

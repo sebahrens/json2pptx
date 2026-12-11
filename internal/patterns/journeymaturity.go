@@ -503,23 +503,9 @@ const journeyMaturityMarkerLinePt = 1.5
 // Text builders
 // ---------------------------------------------------------------------------
 
-type journeyMaturityParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type journeyMaturityTextObj struct {
-	Paragraphs    []journeyMaturityParagraph `json:"paragraphs"`
-	Align         string                     `json:"align"`
-	VerticalAlign string                     `json:"vertical_align"`
-}
-
 func buildJourneyMaturityHeaderText(number int, label string, size float64) json.RawMessage {
-	textObj := journeyMaturityTextObj{
-		Paragraphs: []journeyMaturityParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: fmt.Sprintf("%d. %s", number, label), Size: size, Bold: true, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -530,8 +516,8 @@ func buildJourneyMaturityHeaderText(number int, label string, size float64) json
 }
 
 func buildJourneyMaturityDescriptionText(description string, size float64) json.RawMessage {
-	textObj := journeyMaturityTextObj{
-		Paragraphs: []journeyMaturityParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: description, Size: size, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -546,8 +532,8 @@ func buildJourneyMaturityDescriptionText(description string, size float64) json.
 const journeyMaturityMarkerGeometry = "upArrowCallout"
 
 func buildJourneyMaturityMarkerText(label string, size float64, color string) json.RawMessage {
-	textObj := journeyMaturityTextObj{
-		Paragraphs: []journeyMaturityParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",

@@ -520,23 +520,9 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 // Text builders
 // ---------------------------------------------------------------------------
 
-type waterfallBridgeParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type waterfallBridgeTextObj struct {
-	Paragraphs    []waterfallBridgeParagraph `json:"paragraphs"`
-	Align         string                     `json:"align"`
-	VerticalAlign string                     `json:"vertical_align"`
-}
-
 func buildWaterfallBridgeValueTextAnchored(value string, size float64, bold bool, color, anchor string) json.RawMessage {
-	textObj := waterfallBridgeTextObj{
-		Paragraphs: []waterfallBridgeParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: value, Size: size, Bold: bold, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -566,8 +552,8 @@ const (
 // top-right corner, detached from the chart it qualifies
 // (go-slide-creator-cuszt).
 func buildWaterfallBridgeCaptionText(caption string, size float64) json.RawMessage {
-	textObj := waterfallBridgeTextObj{
-		Paragraphs: []waterfallBridgeParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: caption, Size: size, Color: "dk2", Align: "l"},
 		},
 		Align: "l",
@@ -581,8 +567,8 @@ func buildWaterfallBridgeCaptionText(caption string, size float64) json.RawMessa
 }
 
 func buildWaterfallBridgeLabelText(label string, size float64) json.RawMessage {
-	textObj := waterfallBridgeTextObj{
-		Paragraphs: []waterfallBridgeParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",

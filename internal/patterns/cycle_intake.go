@@ -899,11 +899,11 @@ func cycleIntakeRing(ctx ExpandContext, v *CycleIntakeValues, ovr *CycleIntakeOv
 		ring.Layers = append(ring.Layers, ringLinkArrowLayers(lay.spec, lay.ringNodes, ringLinkFillJSON())...)
 		ring.Layers = append(ring.Layers, ringNodeLayers(lay.ringNodes, func(i int) ringNodePaint {
 			return ringNodePaint{Fill: paints[i].fill, Text: ringNodeTextJSON("ctr", "ctr", -1,
-				ringNodePara{Content: strconv.Itoa(i + 1), Size: numeralPt, Bold: true, Color: paints[i].ink})}
+				textPara{Content: strconv.Itoa(i + 1), Size: numeralPt, Bold: true, Color: paints[i].ink})}
 		})...)
 		if label != "" {
 			ring.Layers = append(ring.Layers, ringCentreLabelLayer(lay.centreFr, ringNodeTextJSON("ctr", "ctr", cycleNodesCentreInsetPt,
-				ringNodePara{Content: pptx.ConvertMarkdownEmphasis(label), Size: lay.centrePt, Bold: true, Color: "dk1"})))
+				textPara{Content: pptx.ConvertMarkdownEmphasis(label), Size: lay.centrePt, Bold: true, Color: "dk1"})))
 		}
 		return ring, accents
 	}

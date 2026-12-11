@@ -31,7 +31,7 @@ func drawConsultingBullet(c *consultingCanvas, v map[string]any) error {
 		a, t := visualNum(r, "actual"), visualNum(r, "target")
 		unit := visualStr(r, "unit")
 		label := fmt.Sprintf("%s   %g%s   | target %g%s", visualStr(r, "label"), a, unit, t, unit)
-		if err := c.text(0, y, c.w, h, []visualParagraph{visualP(label, 12, false)}); err != nil {
+		if err := c.text(0, y, c.w, h, []textPara{visualP(label, 12, false)}); err != nil {
 			return err
 		}
 		maxValue := max(a, t) * 1.1

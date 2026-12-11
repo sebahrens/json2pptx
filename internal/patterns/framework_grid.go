@@ -720,8 +720,8 @@ func (p *frameworkGrid) PostExpandWarnings(ctx ExpandContext, values, overrides 
 
 // fgLabelTextJSON is the text object a row-label band is written with.
 func fgLabelTextJSON(label string, sizePt float64, ink string) json.RawMessage {
-	return patternTextObj{
-		Paragraphs:    []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true, Color: ink, Align: "l"}},
+	return textBox{
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true, Color: ink, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "ctr",
 	}.json()
@@ -730,20 +730,20 @@ func fgLabelTextJSON(label string, sizePt float64, ink string) json.RawMessage {
 // fgOpenLabelTextJSON is the open style's row label: top-anchored at the
 // cards' inset so it starts on the card titles' line.
 func fgOpenLabelTextJSON(label string, sizePt float64, ink string, insetTop float64) json.RawMessage {
-	return patternTextObj{
-		Paragraphs:    []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true, Color: ink, Align: "l"}},
+	return textBox{
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(label), Size: sizePt, Bold: true, Color: ink, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "t",
-		InsetTop:      insetTop,
+		InsetTop:      optPt(insetTop),
 	}.json()
 }
 
 // fgCardTextJSON is the text object a framework card is written with.
 func fgCardTextJSON(card FrameworkGridCard, l fgLayout, titleInk, bodyInk string, insetTop float64) json.RawMessage {
 	body := strings.TrimSpace(card.Body)
-	paras := []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(card.Title), Size: l.titlePt, Bold: true, Color: titleInk, Align: "l", SpaceAfter: 2}}
+	paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(card.Title), Size: l.titlePt, Bold: true, Color: titleInk, Align: "l", SpaceAfter: 2}}
 	if body != "" {
-		paras = append(paras, chartInsightsParagraph{Content: pptx.ConvertMarkdownEmphasis(body), Size: l.bodyPt, Color: bodyInk, Align: "l"})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: l.bodyPt, Color: bodyInk, Align: "l"})
 	}
-	return patternTextObj{Paragraphs: paras, Align: "l", VerticalAlign: "t", InsetTop: insetTop}.json()
+	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t", InsetTop: optPt(insetTop)}.json()
 }

@@ -599,23 +599,9 @@ func buildTeamBiosEmptyCell() *jsonschema.GridCellInput {
 // Text content builders
 // ---------------------------------------------------------------------------
 
-type teamBiosParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type teamBiosTextObj struct {
-	Paragraphs    []teamBiosParagraph `json:"paragraphs"`
-	Align         string              `json:"align"`
-	VerticalAlign string              `json:"vertical_align"`
-}
-
 func buildTeamBiosCenteredText(label string, size float64, bold bool, color string) json.RawMessage {
-	obj := teamBiosTextObj{
-		Paragraphs: []teamBiosParagraph{
+	obj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: bold, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -626,19 +612,19 @@ func buildTeamBiosCenteredText(label string, size float64, bold bool, color stri
 }
 
 func buildTeamBiosTextContent(m TeamBiosMember, nameSize, roleSize, bioSize float64, accent string) json.RawMessage {
-	paras := []teamBiosParagraph{
+	paras := []textPara{
 		{Content: m.Name, Size: nameSize, Bold: true, Color: "dk1", Align: "ctr"},
 		{Content: m.Role, Size: roleSize, Color: accent, Align: "ctr"},
 	}
 	if strings.TrimSpace(m.Bio) != "" {
-		paras = append(paras, teamBiosParagraph{
+		paras = append(paras, textPara{
 			Content: m.Bio, Size: bioSize, Color: "dk2", Align: "ctr",
 		})
 	}
 	// Name, role and bio centre under the centred headshot so each column
 	// has one axis, not a centred disc over a left-aligned text block
 	// (go-slide-creator-q4fut, go-slide-creator-wd6p6).
-	obj := teamBiosTextObj{
+	obj := textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "t",

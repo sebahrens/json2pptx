@@ -27,9 +27,9 @@ func journeyStepLayer(t *testing.T, cell *jsonschema.GridCellInput, prefix strin
 }
 
 // journeyParagraphs decodes a text payload's paragraphs.
-func journeyParagraphs(t *testing.T, text json.RawMessage) []journeyMaturityParagraph {
+func journeyParagraphs(t *testing.T, text json.RawMessage) []textPara {
 	t.Helper()
-	var obj journeyMaturityTextObj
+	var obj textBox
 	if err := json.Unmarshal(text, &obj); err != nil {
 		t.Fatalf("text payload: %v: %s", err, text)
 	}

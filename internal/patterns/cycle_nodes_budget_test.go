@@ -192,7 +192,7 @@ func TestRingNodeDraw_Layers(t *testing.T) {
 			t.Fatal(err)
 		}
 		layers := ringNodeLayers(nodes, func(i int) ringNodePaint {
-			return ringNodePaint{Fill: neutralFillJSON(NeutralTint8), Text: ringNodeTextJSON("ctr", "ctr", -1, ringNodePara{Content: fmt.Sprint(i + 1), Size: 18, Bold: true})}
+			return ringNodePaint{Fill: neutralFillJSON(NeutralTint8), Text: ringNodeTextJSON("ctr", "ctr", -1, textPara{Content: fmt.Sprint(i + 1), Size: 18, Bold: true})}
 		})
 		if len(layers) != 5 {
 			t.Fatalf("%d node layers", len(layers))
@@ -271,7 +271,7 @@ func TestRingNodeDraw_CentreAndBadge(t *testing.T) {
 	if !ringNear(centre.X+centre.W/2, 0.5) || !ringNear(centre.W, 2*(0.37-0.13-0.03)) || !ringNear(centre.W, centre.H) {
 		t.Errorf("centre frame %+v", centre)
 	}
-	l := ringCentreLabelLayer(centre, ringNodeTextJSON("ctr", "ctr", 2, ringNodePara{Content: "Loop", Size: 14, Bold: true}))
+	l := ringCentreLabelLayer(centre, ringNodeTextJSON("ctr", "ctr", 2, textPara{Content: "Loop", Size: 14, Bold: true}))
 	if l.Name != "centre" || l.Shape.Geometry != "ellipse" || string(l.Shape.Fill) != `"none"` || !strings.Contains(string(l.Shape.Text), `"inset_left":2`) {
 		t.Errorf("centre layer: %+v %s", l, l.Shape.Text)
 	}

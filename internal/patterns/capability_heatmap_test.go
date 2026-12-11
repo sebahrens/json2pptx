@@ -247,7 +247,7 @@ func TestCapabilityHeatmap_TierInkIsMeasured(t *testing.T) {
 						}
 						fill = fillTone{Color: obj.Color, LumMod: obj.LumMod, LumOff: obj.LumOff}
 					}
-					var text patternTextObj
+					var text textBox
 					if err := json.Unmarshal(cell.Shape.Text, &text); err != nil {
 						t.Fatal(err)
 					}

@@ -57,7 +57,7 @@ func TestMatrix2x2TonalDefault(t *testing.T) {
 		if string(q.Shape.Fill) != field || !strings.Contains(field, "accent1") || field == `"accent1"` {
 			t.Errorf("quadrant %d fill = %s, want one accent tint for all four", i, q.Shape.Fill)
 		}
-		var text patternTextObj
+		var text textBox
 		if err := json.Unmarshal(q.Shape.Text, &text); err != nil {
 			t.Fatal(err)
 		}

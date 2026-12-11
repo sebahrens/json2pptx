@@ -403,12 +403,12 @@ func iconRowOpenNeedPt(ctx ExpandContext, items IconRowValues, ovr *IconRowOverr
 // buildIconRowOpenText is the open style's caption cell: a bold centred
 // caption and, when given, a description line in the body size.
 func buildIconRowOpenText(item IconRowItem, captionSize float64) json.RawMessage {
-	paras := []chartInsightsParagraph{{Content: item.Caption, Size: captionSize, Bold: true, Color: "dk1", Align: "ctr"}}
+	paras := []textPara{{Content: item.Caption, Size: captionSize, Bold: true, Color: "dk1", Align: "ctr"}}
 	if d := strings.TrimSpace(item.Description); d != "" {
 		paras[0].SpaceAfter = 2
-		paras = append(paras, chartInsightsParagraph{Content: d, Size: scaleBodyPt, Color: "dk1", Align: "ctr"})
+		paras = append(paras, textPara{Content: d, Size: scaleBodyPt, Color: "dk1", Align: "ctr"})
 	}
-	return insetText{Paragraphs: paras, Align: "ctr", VerticalAlign: "t"}.json()
+	return textBox{Paragraphs: paras, Align: "ctr", VerticalAlign: "t"}.json()
 }
 
 const (
@@ -523,11 +523,11 @@ func buildIconRowTileText(item IconRowItem, captionSize float64) json.RawMessage
 	if strings.TrimSpace(item.Description) == "" {
 		return buildIconRowCaptionOnly(item.Caption, captionSize)
 	}
-	paras := []chartInsightsParagraph{
+	paras := []textPara{
 		{Content: item.Caption, Size: captionSize, Bold: true, Color: "lt1", Align: "ctr"},
 		{Content: strings.TrimSpace(item.Description), Size: captionSize, Color: "lt1", Align: "ctr"},
 	}
-	return insetText{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}.json()
+	return textBox{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}.json()
 }
 
 // buildIconRowCaptionOnly creates a JSON text object with caption only (for SVG icon mode).

@@ -47,7 +47,7 @@ func drawConsultingChecklist(c *consultingCanvas, v map[string]any) error {
 		if err := c.shape(x+5, y+rowH/2-diam/2, diam, diam, "ellipse", colors[state], nil); err != nil {
 			return err
 		}
-		lines := []visualParagraph{visualP(visualStr(item, "label")+" — "+state, 12, true)}
+		lines := []textPara{visualP(visualStr(item, "label")+" — "+state, 12, true)}
 		if detail := visualStr(item, "detail"); detail != "" {
 			lines = append(lines, visualP(detail, 12, false))
 		}
@@ -68,7 +68,7 @@ func drawConsultingProse(c *consultingCanvas, v map[string]any) error {
 	width := (c.w - gap) / 2
 	for i, raw := range cols {
 		col := visualObj(raw)
-		var lines []visualParagraph
+		var lines []textPara
 		if heading := visualStr(col, "heading"); heading != "" {
 			lines = append(lines, visualP(heading, 14, true))
 		}
@@ -81,8 +81,8 @@ func drawConsultingProse(c *consultingCanvas, v map[string]any) error {
 	}
 	return nil
 }
-func consultingBullets(items []string) []visualParagraph {
-	var out []visualParagraph
+func consultingBullets(items []string) []textPara {
+	var out []textPara
 	for _, item := range items {
 		out = append(out, visualP("• "+item, 12, false))
 	}
@@ -97,7 +97,7 @@ func drawConsultingIPO(c *consultingCanvas, v map[string]any) error {
 		if err := c.shape(x, 0, width, c.h, "rect", "lt2", nil); err != nil {
 			return err
 		}
-		lines := append([]visualParagraph{visualP(visualStr(box, "heading"), 14, true)}, consultingBullets(visualStrings(box, "bullets"))...)
+		lines := append([]textPara{visualP(visualStr(box, "heading"), 14, true)}, consultingBullets(visualStrings(box, "bullets"))...)
 		if err := c.text(x, 0, width, c.h, lines); err != nil {
 			return err
 		}
@@ -121,7 +121,7 @@ func drawConsultingHorizons(c *consultingCanvas, v map[string]any) error {
 		if err := c.rule(x, y, width-8, 4, c.ctx.DefaultAccent()); err != nil {
 			return err
 		}
-		lines := []visualParagraph{visualP(visualStr(h, "title"), 14, true), visualP(visualStr(h, "timeframe"), 12, true)}
+		lines := []textPara{visualP(visualStr(h, "title"), 14, true), visualP(visualStr(h, "timeframe"), 12, true)}
 		lines = append(lines, consultingBullets(visualStrings(h, "items"))...)
 		if err := c.text(x, y+5, width-8, c.h-y-5, lines); err != nil {
 			return err
@@ -130,7 +130,7 @@ func drawConsultingHorizons(c *consultingCanvas, v map[string]any) error {
 	return nil
 }
 func drawConsultingSources(c *consultingCanvas, v map[string]any) error {
-	var lines []visualParagraph
+	var lines []textPara
 	for i, raw := range visualItems(v, "entries") {
 		entry := visualObj(raw)
 		text := fmt.Sprintf("%d. %s", i+1, visualStr(entry, "text"))

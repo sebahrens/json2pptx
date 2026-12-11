@@ -542,24 +542,9 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 // Text builders
 // ---------------------------------------------------------------------------
 
-type driverTreeParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Italic  bool    `json:"italic,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type driverTreeTextObj struct {
-	Paragraphs    []driverTreeParagraph `json:"paragraphs"`
-	Align         string                `json:"align"`
-	VerticalAlign string                `json:"vertical_align"`
-}
-
 // buildDriverTreeNodeText renders a label with an optional unit line beneath.
 func buildDriverTreeNodeText(label, unit string, size float64, color string) json.RawMessage {
-	paras := []driverTreeParagraph{
+	paras := []textPara{
 		{
 			Content: pptx.ConvertMarkdownEmphasis(label),
 			Size:    size,
@@ -569,14 +554,14 @@ func buildDriverTreeNodeText(label, unit string, size float64, color string) jso
 		},
 	}
 	if strings.TrimSpace(unit) != "" {
-		paras = append(paras, driverTreeParagraph{
+		paras = append(paras, textPara{
 			Content: pptx.ConvertMarkdownEmphasis(unit),
 			Size:    driverTreeUnitSize(size),
 			Color:   color,
 			Align:   "ctr",
 		})
 	}
-	textObj := driverTreeTextObj{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "ctr",
@@ -596,8 +581,8 @@ func driverTreeUnitSize(size float64) float64 {
 }
 
 func buildDriverTreeLeafText(content string, size float64) json.RawMessage {
-	textObj := driverTreeTextObj{
-		Paragraphs: []driverTreeParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Color: "dk1", Align: "l"},
 		},
 		Align:         "l",
@@ -608,8 +593,8 @@ func buildDriverTreeLeafText(content string, size float64) json.RawMessage {
 }
 
 func buildDriverTreeAnnotationText(content string, size float64) json.RawMessage {
-	textObj := driverTreeTextObj{
-		Paragraphs: []driverTreeParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Italic: true, Color: "dk1", Align: "l"},
 		},
 		Align:         "l",

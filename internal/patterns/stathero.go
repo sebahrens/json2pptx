@@ -199,28 +199,6 @@ func statHeroUnitSize(valueSize float64) float64 {
 	return math.Max(12, math.Round(valueSize*statHeroUnitRatio))
 }
 
-// statHeroParagraph is a text paragraph for JSON marshalling. Suffix is a
-// trailing run at SuffixSize in the same paragraph (the unit).
-type statHeroParagraph struct {
-	Content    string  `json:"content"`
-	Size       float64 `json:"size"`
-	Bold       bool    `json:"bold,omitempty"`
-	Italic     bool    `json:"italic,omitempty"`
-	Color      string  `json:"color,omitempty"`
-	Align      string  `json:"align,omitempty"`
-	Suffix     string  `json:"suffix,omitempty"`
-	SuffixSize float64 `json:"suffix_size,omitempty"`
-}
-
-// statHeroText is the text object for JSON marshalling.
-type statHeroText struct {
-	Paragraphs    []statHeroParagraph `json:"paragraphs"`
-	Align         string              `json:"align"`
-	VerticalAlign string              `json:"vertical_align"`
-	InsetTop      *float64            `json:"inset_top,omitempty"`
-	InsetBottom   *float64            `json:"inset_bottom,omitempty"`
-}
-
 // ---------------------------------------------------------------------------
 // Sizing to the cell (go-slide-creator-hidji)
 // ---------------------------------------------------------------------------
@@ -342,17 +320,17 @@ func statHeroTextJSON(v *StatHeroValues, accent string, sz statHeroSizes) json.R
 	// size "$2.4B TAM" read as a slogan rather than a figure; consulting
 	// big-number slides set the unit at about a third of the number
 	// (go-slide-creator-yn2pw).
-	valuePara := statHeroParagraph{Content: v.Value, Size: sz.value, Bold: true, Color: accent, Align: "ctr"}
+	valuePara := textPara{Content: v.Value, Size: sz.value, Bold: true, Color: accent, Align: "ctr"}
 	if v.Unit != "" {
 		valuePara.Suffix = " " + v.Unit
 		valuePara.SuffixSize = statHeroUnitSize(sz.value)
 	}
-	paragraphs := []statHeroParagraph{
+	paragraphs := []textPara{
 		valuePara,
 		{Content: v.Label, Size: sz.label, Color: "dk1", Align: "ctr"},
 	}
 	if v.Context != "" {
-		paragraphs = append(paragraphs, statHeroParagraph{
+		paragraphs = append(paragraphs, textPara{
 			Content: v.Context, Size: sz.context, Color: "dk1", Align: "ctr",
 		})
 	}
@@ -360,11 +338,11 @@ func statHeroTextJSON(v *StatHeroValues, accent string, sz statHeroSizes) json.R
 		// One source convention: the same prefix, size and colour the slide
 		// band and every other pattern use. The alignment follows the hero's
 		// own centred stack rather than breaking it (go-slide-creator-7eib).
-		paragraphs = append(paragraphs, statHeroParagraph{
+		paragraphs = append(paragraphs, textPara{
 			Content: SourceNoteText(v.Source), Size: SourceNoteSizePt, Color: SourceNoteScheme, Align: "ctr", Italic: true,
 		})
 	}
-	obj := statHeroText{Paragraphs: paragraphs, Align: "ctr", VerticalAlign: "ctr"}
+	obj := textBox{Paragraphs: paragraphs, Align: "ctr", VerticalAlign: "ctr"}
 	if sz.tight {
 		zero := 0.0
 		obj.InsetTop, obj.InsetBottom = &zero, &zero

@@ -578,23 +578,9 @@ func buildHorizontalBarCalloutCell(callout string, calloutSize float64) *jsonsch
 // Text builders
 // ---------------------------------------------------------------------------
 
-type horizontalBarParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type horizontalBarTextObj struct {
-	Paragraphs    []horizontalBarParagraph `json:"paragraphs"`
-	Align         string                   `json:"align"`
-	VerticalAlign string                   `json:"vertical_align"`
-}
-
 func buildHorizontalBarLabelText(label string, size float64) json.RawMessage {
-	textObj := horizontalBarTextObj{
-		Paragraphs: []horizontalBarParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: true, Color: "dk1", Align: "r"},
 		},
 		Align:         "r",
@@ -607,8 +593,8 @@ func buildHorizontalBarLabelText(label string, size float64) json.RawMessage {
 // buildHorizontalBarValueText renders a value label inside its bar, in ink
 // readable on the bar's fill; it is bold on a highlighted bar.
 func buildHorizontalBarValueText(value string, size float64, ink string, bold bool) json.RawMessage {
-	textObj := horizontalBarTextObj{
-		Paragraphs: []horizontalBarParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: value, Size: size, Bold: bold, Color: ink, Align: "r"},
 		},
 		Align:         "r",
@@ -622,8 +608,8 @@ func buildHorizontalBarValueText(value string, size float64, ink string, bold bo
 // of a bar that is too short to hold it, in dark text on the transparent
 // remainder cell.
 func buildHorizontalBarOutsideValueText(value string, size float64, bold bool) json.RawMessage {
-	textObj := horizontalBarTextObj{
-		Paragraphs: []horizontalBarParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: value, Size: size, Bold: bold, Color: "dk1", Align: "l"},
 		},
 		Align:         "l",
@@ -659,8 +645,8 @@ func valueLabelFitsInBar(label string, fontSize, barWidthPt float64) bool {
 const hbcValueInsetPt = 4.0
 
 func buildHorizontalBarCalloutText(text string, size float64) json.RawMessage {
-	textObj := horizontalBarTextObj{
-		Paragraphs: []horizontalBarParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: text, Size: size, Color: "dk1", Align: "l"},
 		},
 		Align:         "l",

@@ -294,7 +294,7 @@ func TestNumberedStepStripRecommendedRow(t *testing.T) {
 	if string(selected.Fill) == `"none"` {
 		t.Fatalf("selected row has no accent fill: %s", selected.Fill)
 	}
-	var selectedText numberedStepTextObj
+	var selectedText textBox
 	if err := json.Unmarshal(selected.Text, &selectedText); err != nil {
 		t.Fatal(err)
 	}
@@ -856,7 +856,7 @@ func TestNumberedStepStrip_DetailColumnForOneLineBodies(t *testing.T) {
 			if len(row.Cells) != 3 {
 				t.Fatalf("%s row %d: %d cells, want number + label + detail", style, i, len(row.Cells))
 			}
-			var label, detail numberedStepTextObj
+			var label, detail textBox
 			if err := json.Unmarshal(row.Cells[1].Shape.Text, &label); err != nil {
 				t.Fatal(err)
 			}

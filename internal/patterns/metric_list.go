@@ -461,23 +461,6 @@ func measureMetricList(ctx ExpandContext, vals *MetricListValues, ovr *MetricLis
 // shape line honours lumMod / lumOff but not tint.
 func metricListHighlightTone(accent string) fillTone { return inactiveTintTone(accent) }
 
-// insetText is a paragraphs cell text object. It carries no horizontal
-// inset_* fields: every pattern shape keeps the uniform shape text margin.
-type insetText struct {
-	Paragraphs    []chartInsightsParagraph `json:"paragraphs"`
-	Align         string                   `json:"align"`
-	VerticalAlign string                   `json:"vertical_align"`
-	// InsetTop / InsetBottom are set only by a metric-list too tall for the
-	// uniform margin.
-	InsetTop    *float64 `json:"inset_top,omitempty"`
-	InsetBottom *float64 `json:"inset_bottom,omitempty"`
-}
-
-func (t insetText) json() json.RawMessage {
-	data, _ := json.Marshal(t)
-	return data
-}
-
 // hairlineRuleRow is a full-width 0.75pt rule row spanning cols columns.
 func hairlineRuleRow(cols int) jsonschema.GridRowInput {
 	return jsonschema.GridRowInput{
@@ -613,19 +596,19 @@ func (m *metricList) PostExpandWarnings(ctx ExpandContext, values, overrides any
 // metricListValueJSON is the value cell text; measureMetricList sizes the row
 // on the same text Expand writes.
 func metricListValueJSON(value string, size float64, ink string, insetTB *float64) json.RawMessage {
-	return insetText{
-		Paragraphs: []chartInsightsParagraph{{Content: value, Size: size, Bold: true, Color: ink, Align: "r"}},
+	return textBox{
+		Paragraphs: []textPara{{Content: value, Size: size, Bold: true, Color: ink, Align: "r"}},
 		Align:      "r", VerticalAlign: "ctr", InsetTop: insetTB, InsetBottom: insetTB,
 	}.json()
 }
 
 // metricListTextJSON is the label + detail cell text.
 func metricListTextJSON(it MetricListItem, labelSize, detailSize float64, labelInk, detailInk string, insetTB *float64) json.RawMessage {
-	paras := []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(it.Label), Size: labelSize, Bold: true, Color: labelInk, Align: "l", SpaceAfter: 2}}
+	paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(it.Label), Size: labelSize, Bold: true, Color: labelInk, Align: "l", SpaceAfter: 2}}
 	if strings.TrimSpace(it.Detail) != "" {
-		paras = append(paras, chartInsightsParagraph{Content: pptx.ConvertMarkdownEmphasis(it.Detail), Size: detailSize, Color: detailInk, Align: "l"})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(it.Detail), Size: detailSize, Color: detailInk, Align: "l"})
 	}
-	return insetText{Paragraphs: paras, Align: "l", VerticalAlign: "ctr", InsetTop: insetTB, InsetBottom: insetTB}.json()
+	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr", InsetTop: insetTB, InsetBottom: insetTB}.json()
 }
 
 // metricListTakeaway is the callout as a takeaway band spec.

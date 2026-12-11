@@ -686,20 +686,6 @@ func valueChainDescRowHeightPt(ctx ExpandContext, cells []*jsonschema.GridCellIn
 // Text builders
 // ---------------------------------------------------------------------------
 
-type valueChainParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type valueChainTextObj struct {
-	Paragraphs    []valueChainParagraph `json:"paragraphs"`
-	Align         string                `json:"align"`
-	VerticalAlign string                `json:"vertical_align"`
-}
-
 // valueChainHighlightCandidates is the order the default highlight is chosen
 // in: the brand accent first, so the highlighted step reads as "this one" in
 // the template's own primary colour, and the rest only as the measurement
@@ -844,8 +830,8 @@ func valueChainStepFillName(ctx ExpandContext, accent string) string {
 const valueChainHighlightMin = tonalEmphasisMin
 
 func buildValueChainLabelText(label string, size float64, color string) json.RawMessage {
-	textObj := valueChainTextObj{
-		Paragraphs: []valueChainParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -856,8 +842,8 @@ func buildValueChainLabelText(label string, size float64, color string) json.Raw
 }
 
 func buildValueChainDescriptionText(description string, size float64) json.RawMessage {
-	textObj := valueChainTextObj{
-		Paragraphs: []valueChainParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: description, Size: size, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",

@@ -353,17 +353,17 @@ func measureLabeledRows(ctx ExpandContext, vals *LabeledRowsValues, cols []float
 // labeledRowsLabelText is a row's label block text: the keyword, then the
 // sublabel when there is one.
 func labeledRowsLabelText(r LabeledRow, lay labeledRowsLayout, ink, subInk string) json.RawMessage {
-	paras := []chartInsightsParagraph{{Content: r.Label, Size: lay.labelSize, Bold: true, Color: ink, Align: "l", SpaceAfter: 2}}
+	paras := []textPara{{Content: r.Label, Size: lay.labelSize, Bold: true, Color: ink, Align: "l", SpaceAfter: 2}}
 	if strings.TrimSpace(r.Sublabel) != "" {
-		paras = append(paras, chartInsightsParagraph{Content: r.Sublabel, Size: lay.subSize, Color: subInk, Align: "l"})
+		paras = append(paras, textPara{Content: r.Sublabel, Size: lay.subSize, Color: subInk, Align: "l"})
 	}
-	return insetText{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"}.json()
+	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"}.json()
 }
 
 // labeledRowsBodyText is a row's body text.
 func labeledRowsBodyText(r LabeledRow, bodySize float64) json.RawMessage {
-	return insetText{
-		Paragraphs: []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(r.Body), Size: bodySize, Color: "dk1", Align: "l"}},
+	return textBox{
+		Paragraphs: []textPara{{Content: pptx.ConvertMarkdownEmphasis(r.Body), Size: bodySize, Color: "dk1", Align: "l"}},
 		Align:      "l", VerticalAlign: "ctr",
 	}.json()
 }

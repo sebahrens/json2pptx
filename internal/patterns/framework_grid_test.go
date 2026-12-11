@@ -201,7 +201,7 @@ func TestFrameworkGrid_TitleInkIsMeasured(t *testing.T) {
 					if cell.Shape == nil || len(cell.Shape.Text) == 0 {
 						continue
 					}
-					var text patternTextObj
+					var text textBox
 					if err := json.Unmarshal(cell.Shape.Text, &text); err != nil {
 						t.Fatal(err)
 					}

@@ -326,8 +326,8 @@ func journeyMaturitySteps(ctx ExpandContext, vals *JourneyMaturityValues, ovr *J
 // buildJourneyMaturityStepText is a step's tread: the stage numeral over the
 // bold stage name, both at the step's left text edge.
 func buildJourneyMaturityStepText(number int, label string, numeralSize, nameSize float64, ink string) json.RawMessage {
-	data, _ := json.Marshal(journeyMaturityTextObj{
-		Paragraphs: []journeyMaturityParagraph{
+	data, _ := json.Marshal(textBox{
+		Paragraphs: []textPara{
 			{Content: fmt.Sprintf("%02d", number), Size: numeralSize, Color: ink, Align: "l"},
 			{Content: label, Size: nameSize, Bold: true, Color: ink, Align: "l"},
 		},
@@ -340,8 +340,8 @@ func buildJourneyMaturityStepText(number int, label string, numeralSize, nameSiz
 // buildJourneyMaturityStepDescription is the unboxed description under a step,
 // on the step's own left text edge.
 func buildJourneyMaturityStepDescription(description string, size float64) json.RawMessage {
-	data, _ := json.Marshal(journeyMaturityTextObj{
-		Paragraphs:    []journeyMaturityParagraph{{Content: description, Size: size, Color: "dk1", Align: "l"}},
+	data, _ := json.Marshal(textBox{
+		Paragraphs:    []textPara{{Content: description, Size: size, Color: "dk1", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "t",
 	})

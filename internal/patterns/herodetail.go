@@ -447,7 +447,7 @@ func (hd *heroDetail) measure(ctx ExpandContext, v *HeroDetailValues, ovr *HeroD
 			detailCells[i] = hd.buildCardDetailCell(ctx, d, accent, headerSize, detailSize)
 		}
 		if v.DetailTitleColor != "" {
-			var text heroDetailText
+			var text textBox
 			_ = json.Unmarshal(detailCells[i].Shape.Text, &text)
 			text.Paragraphs[0].Color = v.DetailTitleColor
 			detailCells[i].Shape.Text, _ = json.Marshal(text)
@@ -529,17 +529,17 @@ func heroDetailShrinks(ctx ExpandContext, plan heroDetailPlan) bool {
 
 // buildHeroCell produces the hero stat cell for the top row.
 func (hd *heroDetail) buildHeroCell(hero HeroDetailHero, accent string, heroSize, labelSize float64) *jsonschema.GridCellInput {
-	paras := []heroDetailParagraph{
+	paras := []textPara{
 		{Content: hero.Value, Size: heroSize, Bold: true, Color: accent, Align: "ctr"},
 		{Content: hero.Label, Size: labelSize, Color: "dk1", Align: "ctr"},
 	}
 	if hero.Context != "" {
-		paras = append(paras, heroDetailParagraph{
+		paras = append(paras, textPara{
 			Content: hero.Context, Size: labelSize - 2, Color: "dk1", Align: "ctr",
 		})
 	}
 
-	textObj := heroDetailText{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "ctr",
@@ -556,16 +556,16 @@ func (hd *heroDetail) buildHeroCell(hero HeroDetailHero, accent string, heroSize
 
 // buildCardDetailCell produces an accent-filled detail card (default style).
 func (hd *heroDetail) buildCardDetailCell(ctx ExpandContext, d HeroDetailItem, accent string, headerSize, detailSize float64) *jsonschema.GridCellInput {
-	paras := []heroDetailParagraph{
+	paras := []textPara{
 		{Content: d.Title, Size: headerSize, Bold: true, Color: "lt1", Align: "l"},
 	}
 	if d.Body != "" {
-		paras = append(paras, heroDetailParagraph{
+		paras = append(paras, textPara{
 			Content: pptx.ConvertMarkdownEmphasis(d.Body), Size: detailSize, Color: "lt1", Align: "l",
 		})
 	}
 
-	textObj := heroDetailText{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
@@ -592,16 +592,16 @@ func (hd *heroDetail) buildCardDetailCell(ctx ExpandContext, d HeroDetailItem, a
 
 // buildMinimalDetailCell produces a light-background detail card with accent header text.
 func (hd *heroDetail) buildMinimalDetailCell(ctx ExpandContext, d HeroDetailItem, accent string, headerSize, detailSize float64) *jsonschema.GridCellInput {
-	paras := []heroDetailParagraph{
+	paras := []textPara{
 		{Content: d.Title, Size: headerSize, Bold: true, Color: accent, Align: "l"},
 	}
 	if d.Body != "" {
-		paras = append(paras, heroDetailParagraph{
+		paras = append(paras, textPara{
 			Content: pptx.ConvertMarkdownEmphasis(d.Body), Size: detailSize, Color: "dk1", Align: "l",
 		})
 	}
 
-	textObj := heroDetailText{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
@@ -630,22 +630,6 @@ func (hd *heroDetail) buildMinimalDetailCell(ctx ExpandContext, d HeroDetailItem
 	}
 
 	return gc
-}
-
-// heroDetailParagraph is a text paragraph for JSON marshalling.
-type heroDetailParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-// heroDetailText is the text object for JSON marshalling.
-type heroDetailText struct {
-	Paragraphs    []heroDetailParagraph `json:"paragraphs"`
-	Align         string                `json:"align"`
-	VerticalAlign string                `json:"vertical_align"`
 }
 
 func validateHeroDetailTitleColor(color string) error {

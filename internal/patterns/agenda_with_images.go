@@ -417,28 +417,14 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 // Text builders
 // ---------------------------------------------------------------------------
 
-type agendaWithImagesParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type agendaWithImagesTextObj struct {
-	Paragraphs    []agendaWithImagesParagraph `json:"paragraphs"`
-	Align         string                      `json:"align"`
-	VerticalAlign string                      `json:"vertical_align"`
-}
-
 func buildAgendaWithImagesBadgeText(num string, size float64) json.RawMessage {
 	return buildAgendaWithImagesNumberText(num, size, "lt1")
 }
 
 // buildAgendaWithImagesNumberText is the centred bold number in the given ink.
 func buildAgendaWithImagesNumberText(num string, size float64, ink string) json.RawMessage {
-	textObj := agendaWithImagesTextObj{
-		Paragraphs: []agendaWithImagesParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: num, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -449,15 +435,15 @@ func buildAgendaWithImagesNumberText(num string, size float64, ink string) json.
 }
 
 func buildAgendaWithImagesTitleText(title, subtitle string, titleSize, subtitleSize float64) json.RawMessage {
-	paras := []agendaWithImagesParagraph{
+	paras := []textPara{
 		{Content: title, Size: titleSize, Bold: true, Color: "dk1", Align: "l"},
 	}
 	if strings.TrimSpace(subtitle) != "" {
-		paras = append(paras, agendaWithImagesParagraph{
+		paras = append(paras, textPara{
 			Content: subtitle, Size: subtitleSize, Color: "dk1", Align: "l",
 		})
 	}
-	textObj := agendaWithImagesTextObj{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "ctr",
@@ -551,8 +537,8 @@ func anyAgendaImageLabel(items []AgendaWithImagesItem) bool {
 }
 
 func buildAgendaWithImagesImageLabelText(label string, size float64) json.RawMessage {
-	textObj := agendaWithImagesTextObj{
-		Paragraphs: []agendaWithImagesParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Color: "dk2", Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -645,6 +631,6 @@ func buildAgendaNumeralCell(label, ink string, size float64) *jsonschema.GridCel
 		Geometry: "rect",
 		Fill:     noFill,
 		Line:     noLine,
-		Text:     agendaText(agendaParagraph{Content: label, Size: size, Color: ink, Font: agendaNumberFont}),
+		Text:     agendaText(textPara{Content: label, Size: size, Color: ink, Font: agendaNumberFont}),
 	}}
 }

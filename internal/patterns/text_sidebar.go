@@ -364,10 +364,10 @@ func (t *textSidebar) Expand(ctx ExpandContext, values, overrides any, cellOverr
 
 func tsMainCell(ctx ExpandContext, v *TextSidebarValues, lay tsLayout) *jsonschema.GridCellInput {
 	headingInk := inkOnLight(ctx, "dk2", 4.5)
-	var paras []chartInsightsParagraph
+	var paras []textPara
 	hasHeading := strings.TrimSpace(v.Heading) != ""
 	for i, sp := range tsMainParas(v, lay.headingSize, lay.bodySize) {
-		para := chartInsightsParagraph{Content: pptx.ConvertMarkdownEmphasis(sp.text), Size: sp.sizePt, Color: "dk1", Align: "l", SpaceAfter: sp.spaceAfterPt, Bullet: sp.bullet}
+		para := textPara{Content: pptx.ConvertMarkdownEmphasis(sp.text), Size: sp.sizePt, Color: "dk1", Align: "l", SpaceAfter: sp.spaceAfterPt, Bullet: sp.bullet}
 		if i == 0 && hasHeading {
 			para.Bold = true
 			para.Color = headingInk
@@ -383,7 +383,7 @@ func tsMainCell(ctx ExpandContext, v *TextSidebarValues, lay tsLayout) *jsonsche
 	if lay.mainPt < lay.heightPt*0.8 {
 		vAlign = "ctr"
 	}
-	textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: "l", VerticalAlign: vAlign})
+	textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: vAlign})
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}}
 }
 
@@ -401,11 +401,11 @@ func tsSidebarCell(ctx ExpandContext, message string, lay tsLayout, accent, styl
 	// the same bar the generator's contrast pass holds it to.
 	ink := readableInkOn(ctx, tone, fallback, svggen.WCAGAALarge)
 	text := struct {
-		Paragraphs    []chartInsightsParagraph `json:"paragraphs"`
+		Paragraphs    []textPara `json:"paragraphs"`
 		Align         string                   `json:"align"`
 		VerticalAlign string                   `json:"vertical_align"`
 	}{
-		Paragraphs:    []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(message), Size: lay.sidebarSize, Bold: true, Color: ink, Align: "l"}},
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(message), Size: lay.sidebarSize, Bold: true, Color: ink, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "ctr",
 	}

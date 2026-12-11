@@ -497,7 +497,7 @@ func TestCardGrid(t *testing.T) {
 				if got := string(body.Shape.Fill); got != `"none"` {
 					t.Errorf("open default: card %d body fill = %s, want none", n, got)
 				}
-				var headText, bodyText cardTextObj
+				var headText, bodyText textBox
 				if err := json.Unmarshal(head.Shape.Text, &headText); err != nil {
 					t.Fatalf("heading text unmarshal: %v", err)
 				}
@@ -1227,7 +1227,7 @@ func TestCardGridRecommendedSoftCard(t *testing.T) {
 	if string(selected.Fill) == string(plain.Fill) {
 		t.Fatalf("selected fill = %s", selected.Fill)
 	}
-	var selectedText cardTextObj
+	var selectedText textBox
 	if err := json.Unmarshal(selected.Text, &selectedText); err != nil {
 		t.Fatal(err)
 	}
@@ -1356,7 +1356,7 @@ func TestCardGrid_HeadersShareABodyBaseline(t *testing.T) {
 	textW := equalColumnWidthPt(contentW, 3, 10) - 2*defaultShapeInsetLRPt
 	want := -1
 	for i, cell := range grid.Rows[0].Cells {
-		var obj cardTextObj
+		var obj textBox
 		if err := json.Unmarshal(cell.Shape.Text, &obj); err != nil {
 			t.Fatalf("cell %d text: %v", i, err)
 		}
@@ -1380,7 +1380,7 @@ func TestCardGrid_HeadersShareABodyBaseline(t *testing.T) {
 	}
 
 	// The short header ("C | Exit freight") is the one that gained a blank line.
-	var third cardTextObj
+	var third textBox
 	if err := json.Unmarshal(grid.Rows[0].Cells[2].Shape.Text, &third); err != nil {
 		t.Fatalf("third cell text: %v", err)
 	}
@@ -1424,7 +1424,7 @@ func TestCardGrid_OpenHeadingsShareARule(t *testing.T) {
 	}
 	tallest, maxLines, minLines := 0.0, 0, 99
 	for i, cell := range headRow.Cells {
-		var obj cardTextObj
+		var obj textBox
 		if err := json.Unmarshal(cell.Shape.Text, &obj); err != nil {
 			t.Fatalf("heading %d text: %v", i, err)
 		}
@@ -1475,7 +1475,7 @@ func TestCardGrid_OpenHeadingsShareARule(t *testing.T) {
 		t.Errorf("rule row height %v..%v, want %vpt", ruleRow.MinHeight, ruleRow.MaxHeight, cardGridOpenRulePt)
 	}
 	for i, cell := range bodyRow.Cells {
-		var obj cardTextObj
+		var obj textBox
 		if err := json.Unmarshal(cell.Shape.Text, &obj); err != nil {
 			t.Fatalf("body %d text: %v", i, err)
 		}
@@ -1508,7 +1508,7 @@ func TestCardGrid_EqualHeadersAreNotPadded(t *testing.T) {
 		t.Fatalf("want one row of three one-cell cards, got %d rows", len(grid.Rows))
 	}
 	for i, cell := range grid.Rows[0].Cells {
-		var obj cardTextObj
+		var obj textBox
 		if err := json.Unmarshal(cell.Shape.Text, &obj); err != nil {
 			t.Fatalf("cell %d text: %v", i, err)
 		}

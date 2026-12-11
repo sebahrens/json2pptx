@@ -363,26 +363,16 @@ type rhmLayout struct {
 	unfitNames []string
 }
 
-// rhmTextObj is a paragraphs text object whose top / bottom margins may be
-// tightened (rowPadStepsPt); nil keeps the uniform margin.
-type rhmTextObj struct {
-	Paragraphs    []chartInsightsParagraph `json:"paragraphs"`
-	Align         string                   `json:"align"`
-	VerticalAlign string                   `json:"vertical_align"`
-	InsetTop      *float64                 `json:"inset_top,omitempty"`
-	InsetBottom   *float64                 `json:"inset_bottom,omitempty"`
-}
-
 // rhmCellText is the text object of one cell: each risk a centred paragraph.
 func rhmCellText(names []string, size, padPt float64, ink string) json.RawMessage {
-	paras := make([]chartInsightsParagraph, len(names))
+	paras := make([]textPara, len(names))
 	for i, name := range names {
-		paras[i] = chartInsightsParagraph{Content: pptx.ConvertMarkdownEmphasis(name), Size: size, Color: ink, Align: "ctr"}
+		paras[i] = textPara{Content: pptx.ConvertMarkdownEmphasis(name), Size: size, Color: ink, Align: "ctr"}
 		if i < len(names)-1 {
 			paras[i].SpaceAfter = rhmItemGapPt
 		}
 	}
-	obj := rhmTextObj{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}
+	obj := textBox{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}
 	obj.InsetTop, obj.InsetBottom = rowPadInsets(padPt, 0)
 	data, _ := json.Marshal(obj)
 	return data
@@ -390,8 +380,8 @@ func rhmCellText(names []string, size, padPt float64, ink string) json.RawMessag
 
 // rhmLabelText is an axis level label, an axis title or a legend label.
 func rhmLabelText(content string, size float64, bold bool, align, vAlign string) json.RawMessage {
-	return patternTextObj{
-		Paragraphs:    []chartInsightsParagraph{{Content: content, Size: size, Bold: bold, Color: "dk1", Align: align}},
+	return textBox{
+		Paragraphs:    []textPara{{Content: content, Size: size, Bold: bold, Color: "dk1", Align: align}},
 		Align:         align,
 		VerticalAlign: vAlign,
 	}.json()

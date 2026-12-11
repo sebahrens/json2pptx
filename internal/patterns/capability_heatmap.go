@@ -464,8 +464,8 @@ func chmLegendTextPt(ctx ExpandContext, v *CapabilityHeatmapValues, contentW flo
 
 // chmLegendTextJSON is the text object a legend entry is written with.
 func chmLegendTextJSON(t CapabilityHeatmapTier) json.RawMessage {
-	text := patternTextObj{
-		Paragraphs:    []chartInsightsParagraph{{Content: chmLegendText(t), Size: shapegrid.MinTextSizePt, Color: "dk1", Align: "l"}},
+	text := textBox{
+		Paragraphs:    []textPara{{Content: chmLegendText(t), Size: shapegrid.MinTextSizePt, Color: "dk1", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "t",
 	}
@@ -561,21 +561,6 @@ func chmHeaderTone(ctx ExpandContext, accent string, ovr *CapabilityHeatmapOverr
 // Expand
 // ---------------------------------------------------------------------------
 
-// patternTextObj is a paragraphs text object. InsetTop, when set, is the
-// uniform top margin plus an alignment offset (never less than the margin);
-// the other sides always keep the uniform shape text margin.
-type patternTextObj struct {
-	Paragraphs    []chartInsightsParagraph `json:"paragraphs"`
-	Align         string                   `json:"align"`
-	VerticalAlign string                   `json:"vertical_align"`
-	InsetTop      float64                  `json:"inset_top,omitempty"`
-}
-
-func (t patternTextObj) json() json.RawMessage {
-	data, _ := json.Marshal(t)
-	return data
-}
-
 func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
 	vals, err := valuesAs[CapabilityHeatmapValues](chmName, values)
 	if err != nil {
@@ -597,11 +582,11 @@ func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cel
 	headerTone, headerInk := chmHeaderTone(ctx, accent, ovr)
 	headerCells := make([]*jsonschema.GridCellInput, n)
 	for i, col := range vals.Columns {
-		paras := []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(col.Header), Size: l.headerPt, Bold: true, Color: headerInk, Align: "ctr"}}
+		paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(col.Header), Size: l.headerPt, Bold: true, Color: headerInk, Align: "ctr"}}
 		if s := strings.TrimSpace(col.Sublabel); s != "" {
-			paras = append(paras, chartInsightsParagraph{Content: pptx.ConvertMarkdownEmphasis(s), Size: l.sublabelPt, Color: headerInk, Align: "ctr"})
+			paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(s), Size: l.sublabelPt, Color: headerInk, Align: "ctr"})
 		}
-		text := patternTextObj{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}
+		text := textBox{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}
 		shape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: headerTone.fillJSON(), Text: nil}
 		if pointed {
 			shape.Geometry = chmHeaderHomePlate
@@ -633,8 +618,8 @@ func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cel
 			cell := col.Cells[r]
 			tier := min(max(cell.Tier, 0), chmMaxTiers-1)
 			tone, ink := chmLadderTone(ctx, accent, tier, len(vals.Tiers))
-			text := patternTextObj{
-				Paragraphs:    []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(cell.Text), Size: l.cellPt, Color: ink, Align: "ctr"}},
+			text := textBox{
+				Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(cell.Text), Size: l.cellPt, Color: ink, Align: "ctr"}},
 				Align:         "ctr",
 				VerticalAlign: "ctr",
 			}

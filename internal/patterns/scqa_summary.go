@@ -455,25 +455,10 @@ func scqaRowNeeds(ctx ExpandContext, specs []struct {
 // Text builders
 // ---------------------------------------------------------------------------
 
-type scqaParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-	Bullet  bool    `json:"bullet,omitempty"`
-}
-
-type scqaTextObj struct {
-	Paragraphs    []scqaParagraph `json:"paragraphs"`
-	Align         string          `json:"align"`
-	VerticalAlign string          `json:"vertical_align"`
-}
-
 // buildSCQALabelText builds the centred row label in the given ink.
 func buildSCQALabelText(label string, size float64, ink string) json.RawMessage {
-	textObj := scqaTextObj{
-		Paragraphs: []scqaParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -489,10 +474,10 @@ func buildSCQALabelText(label string, size float64, ink string) json.RawMessage 
 // renders as one paragraph (no bullet); multi-item lists render as real
 // bulleted paragraphs with a hanging indent.
 func buildSCQAContentText(items []string, size float64) json.RawMessage {
-	paras := make([]scqaParagraph, 0, len(items))
+	paras := make([]textPara, 0, len(items))
 	singleItem := len(items) == 1
 	for _, item := range items {
-		paras = append(paras, scqaParagraph{
+		paras = append(paras, textPara{
 			Bullet:  !singleItem,
 			Content: pptx.ConvertMarkdownEmphasis(item),
 			Size:    size,
@@ -500,7 +485,7 @@ func buildSCQAContentText(items []string, size float64) json.RawMessage {
 			Align:   "l",
 		})
 	}
-	textObj := scqaTextObj{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "ctr",

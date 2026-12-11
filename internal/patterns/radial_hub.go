@@ -693,7 +693,7 @@ func rhFitCircleText(ctx ExpandContext, dia, ceiling float64, lines ...rhCircleL
 	inner := square - 2*rhCircleInPt
 	floor := shapegrid.MinTextSizePt
 	for size := shapegrid.EffectiveTextSizePt(ceiling); size >= floor; size-- {
-		var paras []rhPara
+		var paras []textPara
 		broken := false
 		for _, ln := range lines {
 			if strings.TrimSpace(ln.text) == "" {
@@ -708,7 +708,7 @@ func rhFitCircleText(ctx ExpandContext, dia, ceiling float64, lines ...rhCircleL
 					broken = true
 				}
 			}
-			paras = append(paras, rhPara{Content: pptx.ConvertMarkdownEmphasis(ln.text), Size: s, Bold: ln.bold})
+			paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(ln.text), Size: s, Bold: ln.bold})
 		}
 		if broken || len(paras) == 0 {
 			continue
@@ -826,9 +826,9 @@ func (p *radialHub) Expand(ctx ExpandContext, values, overrides any, _ map[int]a
 		}
 	}
 	hubInk := readableTextOn(ctx, fillTone{Color: accent}, "lt1")
-	hubParas := []rhPara{{Content: pptx.ConvertMarkdownEmphasis(v.Center.Label), Size: lay.hubSize, Bold: true, Color: hubInk}}
+	hubParas := []textPara{{Content: pptx.ConvertMarkdownEmphasis(v.Center.Label), Size: lay.hubSize, Bold: true, Color: hubInk}}
 	if sub := strings.TrimSpace(v.Center.Sublabel); sub != "" {
-		hubParas = append(hubParas, rhPara{Content: pptx.ConvertMarkdownEmphasis(sub), Size: lay.bodySize, Color: hubInk})
+		hubParas = append(hubParas, textPara{Content: pptx.ConvertMarkdownEmphasis(sub), Size: lay.bodySize, Color: hubInk})
 	}
 	hub := ringFrame{X: 0.5 - lay.hubDia/2, Y: 0.5 - lay.hubDia/2, W: lay.hubDia, H: lay.hubDia}
 	layers = append(layers, jsonschema.LayerInput{
@@ -843,12 +843,12 @@ func (p *radialHub) Expand(ctx ExpandContext, values, overrides any, _ map[int]a
 		icon := rhSpokeIcon(v.Spokes[i], iconFillOn(ctx, shape.Fill, accent), rhIconScale)
 		switch {
 		case lay.mode == rhLabelsInside:
-			shape.Text = rhCircleText(rhPara{Content: pptx.ConvertMarkdownEmphasis(v.Spokes[i].Label), Size: lay.bodySize, Bold: true, Color: ink})
+			shape.Text = rhCircleText(textPara{Content: pptx.ConvertMarkdownEmphasis(v.Spokes[i].Label), Size: lay.bodySize, Bold: true, Color: ink})
 		case icon != nil:
 			// The icon fills the disc; in the legend it is the item's key too.
 			shape.Icon = icon
 		case lay.mode == rhLabelsLegend:
-			shape.Text = rhCircleText(rhPara{Content: rhKey(i), Size: lay.bodySize, Bold: true, Color: ink})
+			shape.Text = rhCircleText(textPara{Content: rhKey(i), Size: lay.bodySize, Bold: true, Color: ink})
 		}
 		layers = append(layers, jsonschema.LayerInput{
 			Name:  fmt.Sprintf("satellite-%d", i+1),
@@ -870,7 +870,7 @@ func (p *radialHub) Expand(ctx ExpandContext, values, overrides any, _ map[int]a
 		switch {
 		case lay.mode == rhLabelsLegend:
 			align, anchor = "l", "t"
-			keyCell := rhTextCell(rhKeyText(rhPara{Content: rhKey(i), Size: lay.labelSize, Bold: true, Color: accentInk}))
+			keyCell := rhTextCell(rhKeyText(textPara{Content: rhKey(i), Size: lay.labelSize, Bold: true, Color: accentInk}))
 			if icon := rhSpokeIcon(v.Spokes[i], accentInk, rhKeyIconScale); icon != nil {
 				// Same mark as in the disc, on the label's first line.
 				icon.Position = "top"
@@ -963,33 +963,14 @@ func rhRound(v float64) float64 {
 // Cell builders
 // ---------------------------------------------------------------------------
 
-type rhPara struct {
-	Content    string  `json:"content"`
-	Size       float64 `json:"size"`
-	Bold       bool    `json:"bold,omitempty"`
-	Color      string  `json:"color,omitempty"`
-	Align      string  `json:"align,omitempty"`
-	SpaceAfter float64 `json:"space_after,omitempty"`
-}
-
-type rhTextObj struct {
-	Paragraphs    []rhPara `json:"paragraphs"`
-	Align         string   `json:"align"`
-	VerticalAlign string   `json:"vertical_align"`
-	InsetLeft     *float64 `json:"inset_left,omitempty"`
-	InsetRight    *float64 `json:"inset_right,omitempty"`
-	InsetTop      *float64 `json:"inset_top,omitempty"`
-	InsetBottom   *float64 `json:"inset_bottom,omitempty"`
-}
-
 // rhTextJSON is a text object with its own margins: lr on the left and right,
 // tb at the top and bottom (points). A negative margin keeps the uniform
 // shape margin on those sides.
-func rhTextJSON(align, anchor string, lr, tb float64, paras ...rhPara) json.RawMessage {
+func rhTextJSON(align, anchor string, lr, tb float64, paras ...textPara) json.RawMessage {
 	for i := range paras {
 		paras[i].Align = align
 	}
-	obj := rhTextObj{Paragraphs: paras, Align: align, VerticalAlign: anchor}
+	obj := textBox{Paragraphs: paras, Align: align, VerticalAlign: anchor}
 	if lr >= 0 {
 		obj.InsetLeft, obj.InsetRight = &lr, &lr
 	}
@@ -1001,22 +982,22 @@ func rhTextJSON(align, anchor string, lr, tb float64, paras ...rhPara) json.RawM
 }
 
 // rhCircleText is centred text inside a circle, with the small circle inset.
-func rhCircleText(paras ...rhPara) json.RawMessage {
+func rhCircleText(paras ...textPara) json.RawMessage {
 	return rhTextJSON("ctr", "ctr", rhCircleInPt, rhCircleInPt, paras...)
 }
 
 // rhKeyText is a legend key letter: top-anchored with the label's own
 // margins, so the two share a first line.
-func rhKeyText(p rhPara) json.RawMessage {
+func rhKeyText(p textPara) json.RawMessage {
 	return rhTextJSON("ctr", "t", 0, rhLabelInsetTBPt, p)
 }
 
 // rhLabelText is a satellite's label and description beside the ring.
 func rhLabelText(s RadialHubSpoke, align, anchor string, lay rhLayout, labelInk string) json.RawMessage {
-	paras := []rhPara{{Content: pptx.ConvertMarkdownEmphasis(s.Label), Size: lay.labelSize, Bold: true, Color: labelInk}}
+	paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(s.Label), Size: lay.labelSize, Bold: true, Color: labelInk}}
 	if d := strings.TrimSpace(s.Description); d != "" {
 		paras[0].SpaceAfter = rhLabelTitle
-		paras = append(paras, rhPara{Content: pptx.ConvertMarkdownEmphasis(d), Size: lay.bodySize, Color: "dk1"})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(d), Size: lay.bodySize, Color: "dk1"})
 	}
 	return rhTextJSON(align, anchor, 0, rhLabelInsetTBPt, paras...)
 }

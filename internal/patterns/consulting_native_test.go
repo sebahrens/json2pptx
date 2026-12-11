@@ -166,7 +166,7 @@ func TestConsultingHeatmapAxisAndValueRoles(t *testing.T) {
 			continue
 		}
 		var text struct {
-			Paragraphs []visualParagraph `json:"paragraphs"`
+			Paragraphs []textPara `json:"paragraphs"`
 		}
 		if err := json.Unmarshal(layer.Shape.Text, &text); err != nil {
 			t.Fatal(err)
@@ -222,7 +222,7 @@ func TestConsultingStakeholderPreservesGeometryAndReadableLabels(t *testing.T) {
 			continue
 		}
 		var text struct {
-			Paragraphs []visualParagraph `json:"paragraphs"`
+			Paragraphs []textPara `json:"paragraphs"`
 		}
 		if err := json.Unmarshal(layer.Shape.Text, &text); err != nil {
 			t.Fatal(err)

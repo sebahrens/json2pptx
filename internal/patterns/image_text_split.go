@@ -423,14 +423,14 @@ func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *
 		// label named the raw field ("values.image.path"), which is wrong for a
 		// DeckSpec author and nonsense to a client. The missing image is
 		// reported by validation instead (go-slide-creator-zj4yq).
-		paras := []chartInsightsParagraph{
+		paras := []textPara{
 			{Content: "Image placeholder", Size: scaleSubheadPt, Bold: true, Color: inkOnLight(ctx, "dk2", 4.5), Align: "ctr"},
 		}
 		if label := strings.TrimSpace(v.ImageLabel); label != "" {
 			paras[0].SpaceAfter = 4
-			paras = append(paras, chartInsightsParagraph{Content: label, Size: scaleBodyPt, Color: "dk1", Align: "ctr"})
+			paras = append(paras, textPara{Content: label, Size: scaleBodyPt, Color: "dk1", Align: "ctr"})
 		}
-		textJSON, _ := json.Marshal(chartInsightsText{
+		textJSON, _ := json.Marshal(textBox{
 			Paragraphs:    paras,
 			Align:         "ctr",
 			VerticalAlign: "ctr",
@@ -447,8 +447,8 @@ func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *
 	if lay.captionPt <= 0 {
 		return picture
 	}
-	capJSON, _ := json.Marshal(chartInsightsText{
-		Paragraphs:    []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(v.Caption), Size: scaleBodyPt, Italic: true, Color: "dk1", Align: "l"}},
+	capJSON, _ := json.Marshal(textBox{
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(v.Caption), Size: scaleBodyPt, Italic: true, Color: "dk1", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "t",
 	})
@@ -472,9 +472,9 @@ func itsMetricRowPt(lay itsLayout) float64 {
 
 // itsTextJSON is the text cell's body: eyebrow, heading, body and bullets.
 func itsTextJSON(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, accent string) json.RawMessage {
-	var paras []chartInsightsParagraph
+	var paras []textPara
 	for _, sp := range itsTextParas(v, lay.headingSize, lay.bodySize) {
-		para := chartInsightsParagraph{Content: pptx.ConvertMarkdownEmphasis(sp.text), Size: sp.sizePt, Bold: sp.bold, Color: "dk1", Align: "l", SpaceAfter: sp.spaceAfterPt, Bullet: sp.bullet}
+		para := textPara{Content: pptx.ConvertMarkdownEmphasis(sp.text), Size: sp.sizePt, Bold: sp.bold, Color: "dk1", Align: "l", SpaceAfter: sp.spaceAfterPt, Bullet: sp.bullet}
 		switch {
 		case v.Eyebrow != "" && len(paras) == 0:
 			para.Color = inkOnLight(ctx, accent, 4.5)
@@ -486,7 +486,7 @@ func itsTextJSON(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, acce
 	if n := len(paras); n > 0 {
 		paras[n-1].SpaceAfter = 0
 	}
-	textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
+	textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
 	return textJSON
 }
 
@@ -501,8 +501,8 @@ func itsTextColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, ac
 	valueInk := inkOnLight(ctx, accent, 3.0)
 	metricCells := make([]*jsonschema.GridCellInput, 0, len(v.Metrics))
 	for _, m := range v.Metrics {
-		mJSON, _ := json.Marshal(chartInsightsText{
-			Paragraphs: []chartInsightsParagraph{
+		mJSON, _ := json.Marshal(textBox{
+			Paragraphs: []textPara{
 				{Content: m.Value, Size: itsMetricValuePt, Bold: true, Color: valueInk, Align: "l"},
 				{Content: pptx.ConvertMarkdownEmphasis(m.Label), Size: itsMetricLabelPt, Color: "dk1", Align: "l"},
 			},

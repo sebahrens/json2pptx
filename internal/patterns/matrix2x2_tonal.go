@@ -155,11 +155,11 @@ func matrix2x2EndSize(labelSize float64) float64 {
 // matrix2x2TonalContent is a tonal quadrant's text: its name bold at the top
 // left, its body under it.
 func matrix2x2TonalContent(q Matrix2x2Quadrant, headerSize, bodySize float64, ink string) json.RawMessage {
-	paras := []chartInsightsParagraph{{Content: q.Header, Size: headerSize, Bold: true, Color: ink, Align: "l", SpaceAfter: 4}}
+	paras := []textPara{{Content: q.Header, Size: headerSize, Bold: true, Color: ink, Align: "l", SpaceAfter: 4}}
 	if q.Body != "" {
-		paras = append(paras, chartInsightsParagraph{Content: q.Body, Size: bodySize, Color: ink, Align: "l"})
+		paras = append(paras, textPara{Content: q.Body, Size: bodySize, Color: ink, Align: "l"})
 	}
-	return patternTextObj{Paragraphs: paras, Align: "l", VerticalAlign: "t"}.json()
+	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"}.json()
 }
 
 // expandMatrix2x2Tonal draws the tonal matrix (see the file comment).

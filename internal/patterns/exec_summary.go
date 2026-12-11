@@ -475,7 +475,7 @@ func execSummaryTakeaway(bottomLine, accent, emphasis string) TakeawaySpec {
 // may push text further from an edge to align baselines, never closer. padPt,
 // when set, is the row's top / bottom text margin (rowPadStepsPt): a summary
 // too tall for its content area tightens every cell of every row together.
-func execSummaryTextCell(paras []chartInsightsParagraph, vAlign string, nudge, padPt float64) *jsonschema.GridCellInput {
+func execSummaryTextCell(paras []textPara, vAlign string, nudge, padPt float64) *jsonschema.GridCellInput {
 	insetTop, insetBottom := 0.0, 0.0
 	if nudge > 0 {
 		insetTop = defaultShapeInsetTBPt + nudge
@@ -483,7 +483,7 @@ func execSummaryTextCell(paras []chartInsightsParagraph, vAlign string, nudge, p
 	if top, bottom := rowPadInsets(padPt, nudge); top != nil {
 		insetTop, insetBottom = *top, *bottom
 	}
-	textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: "l", VerticalAlign: vAlign, InsetTop: insetTop, InsetBottom: insetBottom})
+	textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: vAlign, InsetTop: optPt(insetTop), InsetBottom: optPt(insetBottom)})
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
@@ -503,19 +503,19 @@ func execSummaryTextCell(paras []chartInsightsParagraph, vAlign string, nudge, p
 // exactly the text it is written with. tallest is the row's largest size,
 // which sets the baseline every cell is nudged to.
 func execSummaryNumberCell(i int, size float64, ink string, padPt float64) *jsonschema.GridCellInput {
-	return execSummaryTextCell([]chartInsightsParagraph{
+	return execSummaryTextCell([]textPara{
 		{Content: strconv.Itoa(i + 1), Size: size, Bold: true, Color: ink, Align: "l"},
 	}, "t", 0, padPt)
 }
 
 func execSummaryLeadCell(lead string, size, tallest float64, ink string, padPt float64) *jsonschema.GridCellInput {
-	return execSummaryTextCell([]chartInsightsParagraph{
+	return execSummaryTextCell([]textPara{
 		{Content: pptx.ConvertMarkdownEmphasis(lead), Size: size, Bold: true, Color: ink, Align: "l"},
 	}, "t", baselineInsetPt(tallest, size), padPt)
 }
 
 func execSummarySupportCell(support string, size, tallest, padPt float64) *jsonschema.GridCellInput {
-	return execSummaryTextCell([]chartInsightsParagraph{
+	return execSummaryTextCell([]textPara{
 		{Content: pptx.ConvertMarkdownEmphasis(support), Size: size, Color: "dk1", Align: "l"},
 	}, "t", baselineInsetPt(tallest, size), padPt)
 }

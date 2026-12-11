@@ -97,9 +97,9 @@ func execPoints(n int) []ExecSummaryPoint {
 }
 
 // cellText returns the concatenated paragraph content of a shape cell.
-func cellText(t *testing.T, raw json.RawMessage) chartInsightsText {
+func cellText(t *testing.T, raw json.RawMessage) textBox {
 	t.Helper()
-	var txt chartInsightsText
+	var txt textBox
 	if err := json.Unmarshal(raw, &txt); err != nil {
 		t.Fatalf("unmarshal cell text: %v", err)
 	}

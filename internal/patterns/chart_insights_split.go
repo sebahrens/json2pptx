@@ -521,7 +521,7 @@ const (
 // buildInsightsPanel constructs the right-column cell containing the
 // accent-coloured title label and a bullet list of insights.
 func buildInsightsPanel(title string, insights []string, accent string, titleSize, bulletSize float64) *jsonschema.GridCellInput {
-	paras := []chartInsightsParagraph{
+	paras := []textPara{
 		{Content: title, Size: titleSize, Bold: true, Color: accent, Align: "l", SpaceAfter: insightsTitleSpaceAfterPt},
 	}
 	for i, ins := range insights {
@@ -531,7 +531,7 @@ func buildInsightsPanel(title string, insights []string, accent string, titleSiz
 		if i == len(insights)-1 {
 			spaceAfter = 0
 		}
-		paras = append(paras, chartInsightsParagraph{
+		paras = append(paras, textPara{
 			Bullet:     true,
 			Content:    pptx.ConvertMarkdownEmphasis(ins),
 			Size:       bulletSize,
@@ -541,7 +541,7 @@ func buildInsightsPanel(title string, insights []string, accent string, titleSiz
 		})
 	}
 
-	textObj := chartInsightsText{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
@@ -559,8 +559,8 @@ func buildInsightsPanel(title string, insights []string, accent string, titleSiz
 // buildSourceCell constructs the small italic source line shown below the
 // chart panel.
 func buildSourceCell(source string, sourceSize float64) *jsonschema.GridCellInput {
-	textObj := chartInsightsText{
-		Paragraphs: []chartInsightsParagraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: SourceNoteText(source), Size: sourceSize, Italic: true, Color: SourceNoteScheme, Align: SourceNoteAlign},
 		},
 		Align:         SourceNoteAlign,
@@ -597,34 +597,6 @@ func clampPct(v, fallback, min, max float64) float64 {
 		v = max
 	}
 	return v
-}
-
-// chartInsightsParagraph is a text paragraph for JSON marshalling.
-type chartInsightsParagraph struct {
-	Content    string  `json:"content"`
-	Size       float64 `json:"size"`
-	Bold       bool    `json:"bold,omitempty"`
-	Italic     bool    `json:"italic,omitempty"`
-	Color      string  `json:"color,omitempty"`
-	Align      string  `json:"align,omitempty"`
-	SpaceAfter float64 `json:"space_after,omitempty"`
-	// Bullet renders a real bullet with a hanging indent (go-slide-creator-zieyk).
-	Bullet bool `json:"bullet,omitempty"`
-}
-
-// chartInsightsText is the text object for JSON marshalling.
-type chartInsightsText struct {
-	Paragraphs    []chartInsightsParagraph `json:"paragraphs"`
-	Align         string                   `json:"align"`
-	VerticalAlign string                   `json:"vertical_align"`
-	// InsetTop, in points, is the uniform top margin plus a baseline nudge. It
-	// is what lets two top-anchored cells at different type sizes share a
-	// first baseline (go-slide-creator-kol0); it never goes below the uniform
-	// margin. Zero (omitted) keeps the uniform margin.
-	InsetTop float64 `json:"inset_top,omitempty"`
-	// InsetBottom, in points, is set with InsetTop by a list that tightens its
-	// row padding to fit (rowPadStepsPt). Zero (omitted) keeps the uniform margin.
-	InsetBottom float64 `json:"inset_bottom,omitempty"`
 }
 
 // chartInsightsDefaultPct is the standard chart panel width, and
@@ -803,8 +775,8 @@ const cisCaptionPt = 26.0
 
 // buildChartWithCaption stacks a small bold caption above the chart cell.
 func buildChartWithCaption(ctx ExpandContext, chart *jsonschema.GridCellInput, label string) *jsonschema.GridCellInput {
-	textJSON, _ := json.Marshal(chartInsightsText{
-		Paragraphs:    []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(label), Size: scaleBodyPt, Bold: true, Color: inkOnLight(ctx, "dk2", 4.5), Align: "l"}},
+	textJSON, _ := json.Marshal(textBox{
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(label), Size: scaleBodyPt, Bold: true, Color: inkOnLight(ctx, "dk2", 4.5), Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "b",
 	})
@@ -922,13 +894,13 @@ func stackInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 		if ovr.HeadlineSize == 0 && (compact || len(v.Insights) >= 5) {
 			size = sizeHeadlineFigureCompactPt
 		}
-		paras := []chartInsightsParagraph{{Content: v.Headline.Value, Size: size, Bold: true, Color: inkOnLight(ctx, accent, 3.0), Align: "l"}}
+		paras := []textPara{{Content: v.Headline.Value, Size: size, Bold: true, Color: inkOnLight(ctx, accent, 3.0), Align: "l"}}
 		sized := []sizedPara{{text: v.Headline.Value, sizePt: size, bold: true}}
 		if v.Headline.Label != "" {
-			paras = append(paras, chartInsightsParagraph{Content: pptx.ConvertMarkdownEmphasis(v.Headline.Label), Size: scaleBodyPt, Color: "dk1", Align: "l"})
+			paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(v.Headline.Label), Size: scaleBodyPt, Color: "dk1", Align: "l"})
 			sized = append(sized, sizedPara{text: v.Headline.Label, sizePt: scaleBodyPt})
 		}
-		textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
+		textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
 		h := math.Max(sizedBlockHeightPt(ctx, sized, colW), writtenFitHeightPt(ctx.themeFonts(), textJSON, colW, 0))
 		rows = append(rows, jsonschema.GridRowInput{MinHeight: h, MaxHeight: h, Cells: []*jsonschema.GridCellInput{{
 			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON},

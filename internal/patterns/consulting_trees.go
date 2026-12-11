@@ -110,7 +110,7 @@ func drawConsultingTree(c *consultingCanvas, v map[string]any) error {
 		if err := c.shape(p[0], p[1], p[2], p[3], "rect", "lt2", nil); err != nil {
 			return err
 		}
-		lines := []visualParagraph{}
+		lines := []textPara{}
 		if edge := visualStr(n, "edge"); edge != "" {
 			lines = append(lines, visualP("Branch: "+edge, 12, true))
 		}

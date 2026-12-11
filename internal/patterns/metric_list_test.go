@@ -25,7 +25,7 @@ func metricItems(n int) []MetricListItem {
 
 // metricRow is one expanded item row: the value and text cells.
 type metricRow struct {
-	value, text chartInsightsText
+	value, text textBox
 	valueFill   string
 	bar         bool
 }

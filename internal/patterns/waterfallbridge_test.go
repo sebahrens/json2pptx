@@ -682,9 +682,9 @@ func wbColumnRows(t *testing.T, grid *jsonschema.ShapeGridInput, barRowIdx, col 
 }
 
 // wbTextObj decodes a shape's text payload.
-func wbTextObj(t *testing.T, raw json.RawMessage) waterfallBridgeTextObj {
+func wbTextObj(t *testing.T, raw json.RawMessage) textBox {
 	t.Helper()
-	var obj waterfallBridgeTextObj
+	var obj textBox
 	if err := json.Unmarshal(raw, &obj); err != nil {
 		t.Fatalf("decode text %s: %v", raw, err)
 	}

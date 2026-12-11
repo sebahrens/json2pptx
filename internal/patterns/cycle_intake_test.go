@@ -671,7 +671,7 @@ func TestCycleIntake_NodesStyle(t *testing.T) {
 			}
 		}
 		var obj struct {
-			Paragraphs []ringNodePara `json:"paragraphs"`
+			Paragraphs []textPara `json:"paragraphs"`
 		}
 		if err := json.Unmarshal(n.Shape.Text, &obj); err != nil || len(obj.Paragraphs) != 1 || obj.Paragraphs[0].Content != fmt.Sprint(i+1) || obj.Paragraphs[0].Size < 12 {
 			t.Errorf("node-%d text = %s", i+1, n.Shape.Text)

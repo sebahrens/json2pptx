@@ -318,7 +318,7 @@ func TestSCQASummary_Expand_LabelCellsAreAccentTabs(t *testing.T) {
 				if got, ok := labelCell.Shape.Adjustments["adj"]; !ok || got != wantAdj || len(labelCell.Shape.Adjustments) != 1 {
 					t.Errorf("row[%d] adjustments = %v, want adj=%d (a 12pt point)", i, labelCell.Shape.Adjustments, wantAdj)
 				}
-				var obj scqaTextObj
+				var obj textBox
 				if err := json.Unmarshal(labelCell.Shape.Text, &obj); err != nil {
 					t.Fatalf("row[%d] label text: %v", i, err)
 				}
@@ -547,7 +547,7 @@ func TestSCQASummaryLabelsNeverBreakMidWord(t *testing.T) {
 				labelW := (a.w-scqaColGapPt)*cols[0]/(cols[0]+cols[1]) - 2*defaultShapeInsetLRPt
 				w := textfit.AtomicTokenWidthPt(font, labelW)
 				for _, row := range grid.Rows {
-					var obj scqaTextObj
+					var obj textBox
 					if err := json.Unmarshal(row.Cells[0].Shape.Text, &obj); err != nil {
 						t.Fatal(err)
 					}

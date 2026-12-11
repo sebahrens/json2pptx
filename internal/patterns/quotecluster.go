@@ -534,17 +534,17 @@ func quoteClusterOpenQuoteText(ctx ExpandContext, qt QuoteClusterItem, sc quoteC
 		// the text.
 		quote = "“" + qt.Text + "”"
 	}
-	paras := []quoteClusterParagraph{{Content: quote, Size: sc.quote, Italic: true, Color: ink, Align: "l"}}
+	paras := []textPara{{Content: quote, Size: sc.quote, Italic: true, Color: ink, Align: "l"}}
 	if sc.mark > 0 {
-		mark := quoteClusterParagraph{Content: quoteClusterMark, Size: sc.mark, Bold: true, Align: "l", Font: quoteClusterMarkFont, Figure: true}
+		mark := textPara{Content: quoteClusterMark, Size: sc.mark, Bold: true, Align: "l", Font: quoteClusterMarkFont, Figure: true}
 		if anyHighlight && !qt.Highlight {
 			mark.Color, mark.Alpha = "dk1", readableDimAlpha(ctx, "dk1", quoteClusterMutedMarkAlpha, 4.5)
 		} else {
 			mark.Color = inkOnFill(ctx, accent, surface, 3.0)
 		}
-		paras = append([]quoteClusterParagraph{mark}, paras...)
+		paras = append([]textPara{mark}, paras...)
 	}
-	data, _ := json.Marshal(quoteClusterTextObj{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
+	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
 	if sc.mark <= 0 {
 		return withTextInsetSides(withTextInsetSides(data, quoteClusterDenseMarginPt, "inset_top"), 0.01, "inset_bottom")
 	}
@@ -560,13 +560,13 @@ func quoteClusterOpenAttributionText(qt QuoteClusterItem, sc quoteClusterOpenSca
 	if title := strings.TrimSpace(qt.Title); title != "" {
 		attribution += ", " + title
 	}
-	paras := []quoteClusterParagraph{{Content: attribution, Size: size, Color: ink, Align: "l"}}
+	paras := []textPara{{Content: attribution, Size: size, Color: ink, Align: "l"}}
 	bottom := quoteClusterDenseMarginPt
 	if sc.mark > 0 {
-		paras = append([]quoteClusterParagraph{{Content: quoteClusterOpenRule, Size: size, Color: ink, Align: "l", SpaceAfter: quoteClusterOpenRuleGapPt}}, paras...)
+		paras = append([]textPara{{Content: quoteClusterOpenRule, Size: size, Color: ink, Align: "l", SpaceAfter: quoteClusterOpenRuleGapPt}}, paras...)
 		bottom = quoteClusterOpenAttrBottomPt
 	}
-	data, _ := json.Marshal(quoteClusterTextObj{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
+	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
 	return withTextInsetSides(withTextInsetSides(data, 0.01, "inset_top"), bottom, "inset_bottom")
 }
 
@@ -645,40 +645,17 @@ func quoteClusterBubbleRow(ctx ExpandContext, cells []*jsonschema.GridCellInput,
 // Text builders
 // ---------------------------------------------------------------------------
 
-type quoteClusterParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Italic  bool    `json:"italic,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-	// Alpha is the text opacity in percent (0 = opaque).
-	Alpha      float64 `json:"alpha,omitempty"`
-	SpaceAfter float64 `json:"space_after,omitempty"`
-	// Font is a typeface or theme-font reference ("+mj-lt"); empty is the
-	// template's body font.
-	Font string `json:"font,omitempty"`
-	// Figure marks display type that keeps its size off the word steps.
-	Figure bool `json:"figure,omitempty"`
-}
-
-type quoteClusterTextObj struct {
-	Paragraphs    []quoteClusterParagraph `json:"paragraphs"`
-	Align         string                  `json:"align"`
-	VerticalAlign string                  `json:"vertical_align"`
-}
-
 func buildQuoteClusterBubbleText(qt QuoteClusterItem, quoteSize, nameSize, titleSize float64, accent string) json.RawMessage {
-	paras := []quoteClusterParagraph{
+	paras := []textPara{
 		{Content: "“" + qt.Text + "”", Size: quoteSize, Italic: true, Color: "dk1", Align: "l"},
 		{Content: qt.Name, Size: nameSize, Bold: true, Color: accent, Align: "l"},
 	}
 	if strings.TrimSpace(qt.Title) != "" {
-		paras = append(paras, quoteClusterParagraph{
+		paras = append(paras, textPara{
 			Content: qt.Title, Size: titleSize, Color: "dk2", Align: "l",
 		})
 	}
-	obj := quoteClusterTextObj{
+	obj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",
@@ -695,8 +672,8 @@ func buildQuoteClusterInkText(qt QuoteClusterItem, sizes quoteClusterSizes, ink 
 
 // buildQuoteClusterBubbleQuote is the quote inside a speech bubble.
 func buildQuoteClusterBubbleQuote(qt QuoteClusterItem, quoteSize float64, ink string) json.RawMessage {
-	data, _ := json.Marshal(quoteClusterTextObj{
-		Paragraphs:    []quoteClusterParagraph{{Content: "“" + qt.Text + "”", Size: quoteSize, Italic: true, Color: ink, Align: "l"}},
+	data, _ := json.Marshal(textBox{
+		Paragraphs:    []textPara{{Content: "“" + qt.Text + "”", Size: quoteSize, Italic: true, Color: ink, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "ctr",
 	})
@@ -710,8 +687,8 @@ func buildQuoteClusterAttribution(qt QuoteClusterItem, sizes quoteClusterSizes, 
 	if title := strings.TrimSpace(qt.Title); title != "" {
 		attribution += ", " + title
 	}
-	paras := []quoteClusterParagraph{{Content: attribution, Size: sizes.name, Color: ink, Align: "l"}}
-	data, _ := json.Marshal(quoteClusterTextObj{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
+	paras := []textPara{{Content: attribution, Size: sizes.name, Color: ink, Align: "l"}}
+	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"})
 	return data
 }
 

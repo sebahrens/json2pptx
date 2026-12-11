@@ -1134,14 +1134,14 @@ func (l *thLayout) headerCells() []*jsonschema.GridCellInput {
 		topPt = thHeaderTrimTopPt
 	}
 	cells = append(cells, thTextCellInsets(tones.header, ink, "l", "b", topPt, l.padPt,
-		[]chartInsightsParagraph{{Content: l.corner, Size: l.headerSize, Bold: true}}))
+		[]textPara{{Content: l.corner, Size: l.headerSize, Bold: true}}))
 	for j, c := range l.v.Criteria {
 		colInk := ink
 		if j == l.hlCol {
 			colInk = thTagInk(l.ctx, l.accent, tones.header)
 		}
 		cells = append(cells, thTextCellInsets(tones.header, colInk, "ctr", "b", topPt, l.padPt,
-			[]chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(c.Label), Size: l.headerSize, Bold: true}}))
+			[]textPara{{Content: pptx.ConvertMarkdownEmphasis(c.Label), Size: l.headerSize, Bold: true}}))
 	}
 	// The header row is one line of sibling labels and keeps the header size.
 	// The grid's type scale grows sparse text cell by cell: a short label grew
@@ -1184,10 +1184,10 @@ func (l *thLayout) optionCells(i int, cellOverrides map[int]any) []*jsonschema.G
 
 // nameParas is option row i's name cell text: bold name, optional detail
 // and, on the highlighted row, the highlight tag.
-func (l *thLayout) nameParas(i int, nameInk string, rowTone fillTone) []chartInsightsParagraph {
+func (l *thLayout) nameParas(i int, nameInk string, rowTone fillTone) []textPara {
 	o := l.v.Options[i]
 	tagged := l.hlRows[i] && l.v.HighlightLabel != ""
-	paras := []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(o.Name), Size: l.bodySize, Bold: true, Color: nameInk}}
+	paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(o.Name), Size: l.bodySize, Bold: true, Color: nameInk}}
 	if tagged && l.tagInline {
 		// One line, one ink: the name stays bold and the tag follows it in
 		// the regular weight (a paragraph carries one colour; the row's tint
@@ -1195,10 +1195,10 @@ func (l *thLayout) nameParas(i int, nameInk string, rowTone fillTone) []chartIns
 		paras[0].Content, paras[0].Bold = "<b>"+paras[0].Content+"</b>"+thTagSep+l.v.HighlightLabel, false
 	}
 	if o.Detail != "" {
-		paras = append(paras, chartInsightsParagraph{Content: pptx.ConvertMarkdownEmphasis(o.Detail), Size: l.detailSize, Color: nameInk})
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(o.Detail), Size: l.detailSize, Color: nameInk})
 	}
 	if tagged && !l.tagInline {
-		paras = append(paras, chartInsightsParagraph{Content: l.v.HighlightLabel, Size: l.detailSize, Bold: true, Color: thTagInk(l.ctx, l.accent, rowTone)})
+		paras = append(paras, textPara{Content: l.v.HighlightLabel, Size: l.detailSize, Bold: true, Color: thTagInk(l.ctx, l.accent, rowTone)})
 	}
 	return paras
 }
@@ -1222,29 +1222,29 @@ func thTagInk(ctx ExpandContext, accent string, tone fillTone) string {
 }
 
 // thTextCell builds a filled (or transparent) vertically centred text cell.
-func thTextCell(tone fillTone, ink, align string, padPt float64, paras []chartInsightsParagraph) *jsonschema.GridCellInput {
+func thTextCell(tone fillTone, ink, align string, padPt float64, paras []textPara) *jsonschema.GridCellInput {
 	return thTextCellAnchored(tone, ink, align, "ctr", padPt, paras)
 }
 
 // thTextCellAnchored is thTextCell with an explicit vertical anchor; header
 // labels sit on the rule under them ("b"). padPt, when set, is the cell's top
 // and bottom text margin (thLayout.padPt).
-func thTextCellAnchored(tone fillTone, ink, align, anchor string, padPt float64, paras []chartInsightsParagraph) *jsonschema.GridCellInput {
+func thTextCellAnchored(tone fillTone, ink, align, anchor string, padPt float64, paras []textPara) *jsonschema.GridCellInput {
 	return thTextCellInsets(tone, ink, align, anchor, padPt, padPt, paras)
 }
 
 // thTextCellInsets is thTextCellAnchored with separate top and bottom text
 // margins; bottomPt 0 keeps the uniform margin on both.
-func thTextCellInsets(tone fillTone, ink, align, anchor string, topPt, bottomPt float64, paras []chartInsightsParagraph) *jsonschema.GridCellInput {
+func thTextCellInsets(tone fillTone, ink, align, anchor string, topPt, bottomPt float64, paras []textPara) *jsonschema.GridCellInput {
 	for i := range paras {
 		if paras[i].Color == "" {
 			paras[i].Color = ink
 		}
 		paras[i].Align = align
 	}
-	text := chartInsightsText{Paragraphs: paras, Align: align, VerticalAlign: anchor}
+	text := textBox{Paragraphs: paras, Align: align, VerticalAlign: anchor}
 	if top, bottom := rowPadInsets(bottomPt, topPt-bottomPt); top != nil {
-		text.InsetTop, text.InsetBottom = *top, *bottom
+		text.InsetTop, text.InsetBottom = optPt(*top), optPt(*bottom)
 	}
 	textJSON, _ := json.Marshal(text)
 	return &jsonschema.GridCellInput{
@@ -1271,9 +1271,9 @@ func thScoreCell(ctx ExpandContext, sc thNormalizedScore, tone fillTone, symbolI
 			Icon:  &jsonschema.IconInput{SVGData: svg, Alt: alt, Position: "center", Scale: math.Round(scale*100) / 100},
 		}
 	case thScaleText:
-		return thTextCell(tone, readableTextOn(ctx, tone, "dk1"), "ctr", padPt, []chartInsightsParagraph{{Content: pptx.ConvertMarkdownEmphasis(sc.text), Size: bodySize}})
+		return thTextCell(tone, readableTextOn(ctx, tone, "dk1"), "ctr", padPt, []textPara{{Content: pptx.ConvertMarkdownEmphasis(sc.text), Size: bodySize}})
 	default:
-		return thTextCell(tone, readableTextOn(ctx, tone, "dk1"), "ctr", padPt, []chartInsightsParagraph{{Content: "–", Size: bodySize}})
+		return thTextCell(tone, readableTextOn(ctx, tone, "dk1"), "ctr", padPt, []textPara{{Content: "–", Size: bodySize}})
 	}
 }
 
@@ -1378,12 +1378,12 @@ func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbo
 	for i, sc := range samples {
 		svg, alt := thSymbolSVG(ctx, sc, symbolInk, ragColors)
 		cells = append(cells, &jsonschema.GridCellInput{Fit: "contain", Icon: &jsonschema.IconInput{SVGData: svg, Alt: alt}})
-		textJSON, _ := json.Marshal(chartInsightsText{
-			Paragraphs:    []chartInsightsParagraph{{Content: labels[i], Size: scaleBodyPt, Color: "dk1", Align: "l"}},
+		textJSON, _ := json.Marshal(textBox{
+			Paragraphs:    []textPara{{Content: labels[i], Size: scaleBodyPt, Color: "dk1", Align: "l"}},
 			Align:         "l",
 			VerticalAlign: "ctr",
-			InsetTop:      padPt,
-			InsetBottom:   padPt,
+			InsetTop:      optPt(padPt),
+			InsetBottom:   optPt(padPt),
 		})
 		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}})
 		cols = append(cols, thLegendSwatchPct, labelPct)

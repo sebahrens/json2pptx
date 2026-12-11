@@ -577,8 +577,8 @@ func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, acc
 // buildDualOrgHeadingCell is one org heading: bold text standing on the rule
 // under it, on the same left edge as the names of its column.
 func buildDualOrgHeadingCell(orgName string, size float64) *jsonschema.GridCellInput {
-	text, _ := json.Marshal(dualOrgTextObj{
-		Paragraphs:    []dualOrgParagraph{{Content: orgName, Size: size, Bold: true, Color: "dk1", Align: "l"}},
+	text, _ := json.Marshal(textBox{
+		Paragraphs:    []textPara{{Content: orgName, Size: size, Bold: true, Color: "dk1", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "b",
 	})
@@ -593,8 +593,8 @@ func buildDualOrgHeadingCell(orgName string, size float64) *jsonschema.GridCellI
 // left-aligned, on the band's fill (outlined in its own colour so the band
 // shows no seams).
 func buildDualOrgBandCell(memberName, title string, nameSize, titleSize float64, nameInk, titleInk string, tone fillTone, padPt float64) *jsonschema.GridCellInput {
-	text, _ := json.Marshal(dualOrgTextObj{
-		Paragraphs: []dualOrgParagraph{
+	text, _ := json.Marshal(textBox{
+		Paragraphs: []textPara{
 			{Content: memberName, Size: nameSize, Bold: true, Color: nameInk, Align: "l"},
 			{Content: title, Size: titleSize, Color: titleInk, Align: "l"},
 		},
@@ -694,23 +694,9 @@ func buildDualOrgRoleCell(memberName, title string, nameSize, titleSize float64)
 // Text builders
 // ---------------------------------------------------------------------------
 
-type dualOrgParagraph struct {
-	Content string  `json:"content"`
-	Size    float64 `json:"size"`
-	Bold    bool    `json:"bold,omitempty"`
-	Color   string  `json:"color,omitempty"`
-	Align   string  `json:"align,omitempty"`
-}
-
-type dualOrgTextObj struct {
-	Paragraphs    []dualOrgParagraph `json:"paragraphs"`
-	Align         string             `json:"align"`
-	VerticalAlign string             `json:"vertical_align"`
-}
-
 func buildDualOrgHeaderText(orgName string, size float64) json.RawMessage {
-	obj := dualOrgTextObj{
-		Paragraphs: []dualOrgParagraph{
+	obj := textBox{
+		Paragraphs: []textPara{
 			{Content: orgName, Size: size, Bold: true, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -721,8 +707,8 @@ func buildDualOrgHeaderText(orgName string, size float64) json.RawMessage {
 }
 
 func buildDualOrgRoleText(memberName, title string, nameSize, titleSize float64) json.RawMessage {
-	obj := dualOrgTextObj{
-		Paragraphs: []dualOrgParagraph{
+	obj := textBox{
+		Paragraphs: []textPara{
 			{Content: memberName, Size: nameSize, Bold: true, Color: "dk1", Align: "ctr"},
 			{Content: title, Size: titleSize, Color: "dk2", Align: "ctr"},
 		},
