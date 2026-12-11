@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/config"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // go-slide-creator-n3j96: "screenshot with callouts" is answered with the
@@ -70,7 +71,7 @@ func TestRecommendVisualScreenshotCallouts(t *testing.T) {
 					t.Errorf("%s / %q: recipe raised %s %s at %s", tmpl, intent, d.Severity, d.Code, d.SemanticPath)
 				}
 			}
-			xml := readZipEntry(t, verdict.PptxPath, "ppt/slides/slide1.xml")
+			xml := testutil.ReadZipEntryString(t, verdict.PptxPath, "ppt/slides/slide1.xml")
 			leaders := strings.Count(xml, `name="Overlay callout leader `)
 			labels := strings.Count(xml, `name="Overlay callout `) - leaders
 			if labels != len(callouts) || leaders != len(callouts) {
@@ -112,7 +113,7 @@ func TestScreenshotCalloutRecipeRendersUnderAllowList(t *testing.T) {
 			t.Errorf("recipe raised %s %s at %s: %s", d.Severity, d.Code, d.SemanticPath, d.Message)
 		}
 	}
-	if rels := readZipEntry(t, verdict.PptxPath, "ppt/slides/_rels/slide1.xml.rels"); !strings.Contains(rels, "/image") {
+	if rels := testutil.ReadZipEntryString(t, verdict.PptxPath, "ppt/slides/_rels/slide1.xml.rels"); !strings.Contains(rels, "/image") {
 		t.Errorf("the sample screenshot was not embedded:\n%s", rels)
 	}
 

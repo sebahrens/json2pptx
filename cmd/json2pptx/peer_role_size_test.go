@@ -1,12 +1,10 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -549,26 +547,6 @@ func peerUnevenValues(t *testing.T, pat patterns.Pattern, exemplar any, stretch 
 	return out, grew
 }
 
-// readSlideXML returns slide 1 of a generated deck.
-func readFirstSlideXML(t *testing.T, pptxPath string) string {
-	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	rc, err := zr.Open("ppt/slides/slide1.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer rc.Close()
-	data, err := io.ReadAll(rc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
-}
-
 // peerRoleCheck generates one pattern slide and fails on a role of a peer
 // group written at several sizes. refused reports that generation refused the
 // payload as unreadable: it is past what the pattern holds, and a refusal is
@@ -618,7 +596,7 @@ func peerRoleCheck(t *testing.T, tpl, templatesDir, pattern, variant, scale stri
 		}
 		t.Fatalf("generate: %v", err)
 	}
-	shapes = parsePeerShapes(readFirstSlideXML(t, result.OutputPath))
+	shapes = parsePeerShapes(testutil.SlideXML(t, result.OutputPath, 1))
 	for _, m := range peerRoleMismatches(shapes) {
 		t.Errorf("%s (%s, type_scale %s) on %s sets one role of one peer group at several sizes — %s", pattern, variant, scale, tpl, m)
 	}

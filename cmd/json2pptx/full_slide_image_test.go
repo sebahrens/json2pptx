@@ -72,7 +72,7 @@ func TestFullSlideImages(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			presentation := readZipEntry(t, result.OutputPath, "ppt/presentation.xml")
+			presentation := testutil.ReadZipEntryString(t, result.OutputPath, "ppt/presentation.xml")
 			w := fullSlideXMLInt(t, presentation, "<p:sldSz ", "cx")
 			h := fullSlideXMLInt(t, presentation, "<p:sldSz ", "cy")
 			if w <= h || h <= 0 {
@@ -147,18 +147,18 @@ func verifyFullSlideSVGMedia(t *testing.T, deck string, slide int, pic string, w
 			Target string `xml:"Target,attr"`
 		} `xml:"Relationship"`
 	}
-	if err := xml.Unmarshal([]byte(readZipEntry(t, deck, fmt.Sprintf("ppt/slides/_rels/slide%d.xml.rels", slide))), &rels); err != nil {
+	if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, deck, fmt.Sprintf("ppt/slides/_rels/slide%d.xml.rels", slide))), &rels); err != nil {
 		t.Fatal(err)
 	}
 	parts := map[string]string{}
 	for _, rel := range rels.Items {
 		parts[rel.ID] = path.Clean(path.Join("ppt/slides", rel.Target))
 	}
-	svg := readZipEntry(t, deck, parts[svgID])
+	svg := testutil.ReadZipEntryString(t, deck, parts[svgID])
 	if !strings.Contains(svg, fmt.Sprintf(`viewBox="0 0 %d %d"`, width, height)) {
 		t.Errorf("embedded SVG lost its original viewBox: %s", svg)
 	}
-	fallback, err := png.Decode(bytes.NewReader([]byte(readZipEntry(t, deck, parts[pngID]))))
+	fallback, err := png.Decode(bytes.NewReader([]byte(testutil.ReadZipEntryString(t, deck, parts[pngID]))))
 	if err != nil {
 		t.Fatalf("PNG fallback: %v", err)
 	}

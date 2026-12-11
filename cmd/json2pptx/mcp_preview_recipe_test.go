@@ -1,14 +1,12 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"image"
 	_ "image/png"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -36,26 +34,11 @@ func previewTestTemplates() []string {
 // slide relationships and media, by name.
 func slideParts(t *testing.T, pptxPath string) map[string][]byte {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatalf("open %s: %v", pptxPath, err)
-	}
-	defer func() { _ = zr.Close() }()
 	out := map[string][]byte{}
-	for _, f := range zr.File {
-		if !strings.HasPrefix(f.Name, "ppt/slides/") && !strings.HasPrefix(f.Name, "ppt/media/") {
-			continue
+	for name, data := range testutil.ReadZipFiles(t, pptxPath) {
+		if strings.HasPrefix(name, "ppt/slides/") || strings.HasPrefix(name, "ppt/media/") {
+			out[name] = data
 		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		out[f.Name] = data
 	}
 	return out
 }

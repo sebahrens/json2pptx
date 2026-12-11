@@ -1,9 +1,7 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -11,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -200,23 +199,12 @@ func TestSectionCrumbFlatDeckRenders(t *testing.T) {
 	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: inPath, JSONOutputPath: filepath.Join(dir, "result.json"), TemplatesDir: filepath.Join(root, "templates"), OutputDir: dir, TemplateOverride: "midnight-blue", StrictFit: "off", OutputValidation: "off"}); err != nil {
 		t.Fatalf("generate: %v", err)
 	}
-	zr, err := zip.OpenReader(filepath.Join(dir, "crumb.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
 	var names []string
 	xmlByName := map[string]string{}
-	for _, f := range zr.File {
-		if strings.HasPrefix(f.Name, "ppt/slides/slide") && strings.HasSuffix(f.Name, ".xml") {
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatal(err)
-			}
-			b, _ := io.ReadAll(rc)
-			_ = rc.Close()
-			names = append(names, f.Name)
-			xmlByName[f.Name] = string(b)
+	for name, b := range testutil.ReadZipPrefix(t, filepath.Join(dir, "crumb.pptx"), "ppt/slides/slide") {
+		if strings.HasSuffix(name, ".xml") {
+			names = append(names, name)
+			xmlByName[name] = string(b)
 		}
 	}
 	sort.Strings(names)

@@ -1,13 +1,11 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"encoding/json"
 	"image"
 	"image/color"
 	"image/png"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -18,6 +16,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/resource"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -51,25 +50,7 @@ func imageCaseSpec(image map[string]any) map[string]any {
 // pptxParts reads every part of a rendered deck.
 func pptxParts(t *testing.T, path string) map[string][]byte {
 	t.Helper()
-	z, err := zip.OpenReader(path)
-	if err != nil {
-		t.Fatalf("open %s: %v", path, err)
-	}
-	defer func() { _ = z.Close() }()
-	out := map[string][]byte{}
-	for _, f := range z.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatalf("open part %s: %v", f.Name, err)
-		}
-		b, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatalf("read part %s: %v", f.Name, err)
-		}
-		out[f.Name] = b
-	}
-	return out
+	return testutil.ReadZipFiles(t, path)
 }
 
 func embedsBytes(parts map[string][]byte, want []byte) bool {

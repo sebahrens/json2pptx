@@ -1,7 +1,6 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -260,14 +259,9 @@ func TestLayerIconDeckGeneratesWithTheIconEmbedded(t *testing.T) {
 	if len(matches) != 1 {
 		t.Fatalf("generate wrote %d decks, want 1", len(matches))
 	}
-	zr, err := zip.OpenReader(matches[0])
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
 	svgs := 0
-	for _, f := range zr.File {
-		if strings.HasPrefix(f.Name, "ppt/media/") && strings.HasSuffix(f.Name, ".svg") {
+	for name := range testutil.ReadZipPrefix(t, matches[0], "ppt/media/") {
+		if strings.HasSuffix(name, ".svg") {
 			svgs++
 		}
 	}

@@ -1,14 +1,13 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/json"
-	"io"
 	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
@@ -187,24 +186,7 @@ func TestRecommendVisualRankingIntentGetsHorizontalBars(t *testing.T) {
 // PNG picture or native diagram shapes beyond the title).
 func assertDeckHasVisual(t *testing.T, pptxPath string) {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatalf("open pptx: %v", err)
-	}
-	defer func() { _ = zr.Close() }()
-	var slide string
-	for _, f := range zr.File {
-		if f.Name == "ppt/slides/slide1.xml" {
-			rc, oErr := f.Open()
-			if oErr != nil {
-				t.Fatal(oErr)
-			}
-			buf := new(strings.Builder)
-			_, _ = io.Copy(buf, io.LimitReader(rc, 16<<20))
-			_ = rc.Close()
-			slide = buf.String()
-		}
-	}
+	slide := testutil.SlideXML(t, pptxPath, 1)
 	if !strings.Contains(slide, "<p:pic>") && strings.Count(slide, "<p:sp>") < 3 {
 		t.Errorf("slide 1 carries no rendered visual (no picture, %d shapes)", strings.Count(slide, "<p:sp>"))
 	}

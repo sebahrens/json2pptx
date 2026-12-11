@@ -1,13 +1,10 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
-	"io"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -17,26 +14,9 @@ import (
 // slideXMLParts returns every slide part of a generated deck by name.
 func slideXMLParts(t *testing.T, pptxPath string) map[string]string {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
 	parts := map[string]string{}
-	for _, f := range zr.File {
-		if !strings.HasPrefix(f.Name, "ppt/slides/slide") {
-			continue
-		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		parts[f.Name] = string(data)
+	for name, data := range testutil.ReadZipPrefix(t, pptxPath, "ppt/slides/slide") {
+		parts[name] = string(data)
 	}
 	return parts
 }

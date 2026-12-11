@@ -1,13 +1,10 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
-	"fmt"
 	"image"
 	"image/png"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -125,29 +122,7 @@ func writeImageSlidePNG(t *testing.T, dir, name string, w, h int) string {
 
 func readDeckSlide(t *testing.T, pptxPath string, n int) []byte {
 	t.Helper()
-	z, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer z.Close()
-	want := fmt.Sprintf("ppt/slides/slide%d.xml", n)
-	for _, f := range z.File {
-		if f.Name != want {
-			continue
-		}
-		r, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer r.Close()
-		data, err := io.ReadAll(r)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return data
-	}
-	t.Fatalf("%s not in deck", want)
-	return nil
+	return testutil.ReadZipEntry(t, pptxPath, testutil.SlidePath(n))
 }
 
 var deckSrcRectRE = regexp.MustCompile(`<a:srcRect([^/]*)/>`)

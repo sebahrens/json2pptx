@@ -1,16 +1,15 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/json"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -125,30 +124,10 @@ func TestWarnModeRenumbersSectionInGeneratedDeck(t *testing.T) {
 	if finding := firstFindingCode(output.FitFindings, patterns.ErrCodeSectionNumberRenumbered); finding == nil || finding.Action != "info" {
 		t.Fatalf("missing informational correction in generation output: %+v", output.FitFindings)
 	}
-	reader, err := zip.OpenReader(output.OutputPath)
-	if err != nil {
-		t.Fatal(err)
+	xml := testutil.SlideXML(t, output.OutputPath, 1)
+	if !strings.Contains(xml, ">01</a:t>") || strings.Contains(xml, ">02</a:t>") {
+		t.Fatalf("generated section number not corrected to 01: %s", xml)
 	}
-	defer reader.Close()
-	for _, file := range reader.File {
-		if file.Name != "ppt/slides/slide1.xml" {
-			continue
-		}
-		body, err := file.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		xml, err := io.ReadAll(body)
-		_ = body.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !strings.Contains(string(xml), ">01</a:t>") || strings.Contains(string(xml), ">02</a:t>") {
-			t.Fatalf("generated section number not corrected to 01: %s", xml)
-		}
-		return
-	}
-	t.Fatal("generated deck has no first slide XML")
 }
 
 // The short run takes the decks of shortExampleDecks (every pattern, a styled

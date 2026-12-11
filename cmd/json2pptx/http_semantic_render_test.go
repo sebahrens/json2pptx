@@ -18,6 +18,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/config"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // HTTP integration tests for POST /api/v1/semantic/render driven by the shared
@@ -155,21 +156,7 @@ func themeName(t *testing.T, entries map[string][]byte) string {
 
 func templateThemeName(t *testing.T, path string) string {
 	t.Helper()
-	zr, err := zip.OpenReader(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
-	entries := map[string][]byte{}
-	for _, f := range zr.File {
-		if strings.HasPrefix(f.Name, "ppt/theme/theme") {
-			rc, _ := f.Open()
-			b, _ := io.ReadAll(rc)
-			_ = rc.Close()
-			entries[f.Name] = b
-		}
-	}
-	return themeName(t, entries)
+	return themeName(t, testutil.ReadZipPrefix(t, path, "ppt/theme/theme"))
 }
 
 func testPNG(t *testing.T) string {

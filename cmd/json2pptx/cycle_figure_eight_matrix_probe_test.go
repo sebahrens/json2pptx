@@ -19,6 +19,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // Run with JSON2PPTX_CYCLE_FIGURE_EIGHT_RENDER=1 (needs soffice and pdftoppm
@@ -63,7 +65,7 @@ func TestCycleFigureEightCrossingRendersFilled(t *testing.T) {
 				}
 
 				// The lobes' squares, from the blockArc frames in the slide.
-				m := cfeSldSz.FindStringSubmatch(cfeZipText(t, path, "ppt/presentation.xml"))
+				m := cfeSldSz.FindStringSubmatch(testutil.ReadZipEntryString(t, path, "ppt/presentation.xml"))
 				if m == nil {
 					t.Fatal("no slide size")
 				}
@@ -71,7 +73,7 @@ func TestCycleFigureEightCrossingRendersFilled(t *testing.T) {
 				slideH, _ := strconv.ParseFloat(m[2], 64)
 				var minX, maxX, top, side, bandFrac float64
 				minX = math.Inf(1)
-				for _, sp := range cfeSpRe.FindAllString(cfeZipText(t, path, "ppt/slides/slide1.xml"), -1) {
+				for _, sp := range cfeSpRe.FindAllString(testutil.ReadZipEntryString(t, path, "ppt/slides/slide1.xml"), -1) {
 					if !strings.Contains(sp, `prst="blockArc"`) {
 						continue
 					}
@@ -147,22 +149,3 @@ var (
 	cfeSldSz = regexp.MustCompile(`<p:sldSz cx="(\d+)" cy="(\d+)"`)
 	cfeAdj3  = regexp.MustCompile(`<a:gd name="adj3" fmla="val (\d+)"/>`)
 )
-
-func cfeZipText(t *testing.T, pptxPath, name string) string {
-	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	rc, err := zr.Open(name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer rc.Close()
-	data, err := io.ReadAll(rc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
-}

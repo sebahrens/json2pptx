@@ -1,9 +1,7 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
-	"io"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -11,6 +9,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -70,26 +69,7 @@ type picFrame struct{ x, cx int64 }
 
 func slidePicOffsets(t *testing.T, pptxPath string, n int) []picFrame {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
-	var xml string
-	for _, f := range zr.File {
-		if f.Name == "ppt/slides/slide"+strconv.Itoa(n)+".xml" {
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatal(err)
-			}
-			data, err := io.ReadAll(rc)
-			_ = rc.Close()
-			if err != nil {
-				t.Fatal(err)
-			}
-			xml = string(data)
-		}
-	}
+	xml := testutil.SlideXML(t, pptxPath, n)
 	pic := regexp.MustCompile(`(?s)<p:pic>.*?</p:pic>`)
 	off := regexp.MustCompile(`<a:off x="(-?\d+)" y="-?\d+"/>\s*<a:ext cx="(\d+)"`)
 	var out []picFrame

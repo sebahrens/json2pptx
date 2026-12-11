@@ -1,11 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -107,20 +105,7 @@ var (
 // its first sized run times the autofit scale stored on the shape.
 func writtenShapeSizePt(t *testing.T, pptxPath string, slideNo int, prefix string) (float64, bool) {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	rc, err := zr.Open(fmt.Sprintf("ppt/slides/slide%d.xml", slideNo))
-	if err != nil {
-		t.Fatal(err)
-	}
-	data, err := io.ReadAll(rc)
-	rc.Close()
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := testutil.ReadZipEntry(t, pptxPath, fmt.Sprintf("ppt/slides/slide%d.xml", slideNo))
 	for _, sp := range siblingShapeRe.FindAllString(string(data), -1) {
 		var text []string
 		for _, tm := range shapeRunTextRe.FindAllStringSubmatch(sp, -1) {

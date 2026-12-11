@@ -1,10 +1,8 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"html"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -116,28 +114,22 @@ func TestAuthoredCaseCorpus(t *testing.T) {
 				if _, err := runJSONModeDeck(jsonModeRun{JSONPath: in, JSONOutputPath: filepath.Join(dir, "result.json"), TemplatesDir: templatesDir, OutputDir: dir, TemplateOverride: tmpl, StrictFit: "off", OutputValidation: "off", DesignModeOverride: "free"}); err != nil {
 					t.Fatalf("generate: %v", err)
 				}
-				z, err := zip.OpenReader(filepath.Join(dir, out))
-				if err != nil {
-					t.Fatal(err)
-				}
-				defer z.Close()
-				for _, f := range z.File {
-					if !strings.HasPrefix(f.Name, "ppt/slides/slide") || !strings.HasSuffix(f.Name, ".xml") {
+				files, names := testutil.ReadZipOrdered(t, filepath.Join(dir, out))
+				for _, name := range names {
+					if !strings.HasPrefix(name, "ppt/slides/slide") || !strings.HasSuffix(name, ".xml") {
 						continue
 					}
-					rc, _ := f.Open()
-					xml, _ := io.ReadAll(rc)
-					_ = rc.Close()
+					xml := files[name]
 					for _, m := range corpusRunPropsRE.FindAll(xml, -1) {
 						if corpusCapAttrRE.Match(m) {
-							t.Errorf("%s: run carries caps: %s", f.Name, m)
+							t.Errorf("%s: run carries caps: %s", name, m)
 						}
 					}
 					for _, m := range corpusTextRE.FindAllSubmatch(xml, -1) {
 						text := html.UnescapeString(string(m[1]))
 						if isUpperCased(text) && !strings.Contains(joined, text) &&
 							strings.Contains(strings.ToLower(joined), strings.ToLower(text)) {
-							t.Errorf("%s: %q is upper-cased relative to the authored text", f.Name, text)
+							t.Errorf("%s: %q is upper-cased relative to the authored text", name, text)
 						}
 					}
 				}

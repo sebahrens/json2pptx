@@ -1,11 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/json"
 	"github.com/sebahrens/json2pptx/internal/testutil"
-	"io"
 
 	"strings"
 	"testing"
@@ -268,31 +266,15 @@ func walkJSONStrings(v any, visit func(string)) {
 // phase and milestone.
 func assertThreeRegionContentVisible(t *testing.T, pptxPath string) {
 	t.Helper()
-	zr, err := zip.OpenReader(pptxPath)
-	if err != nil {
-		t.Fatalf("open pptx: %v", err)
-	}
-	defer func() { _ = zr.Close() }()
-	var slide, svgs strings.Builder
-	for _, f := range zr.File {
-		isSlide := f.Name == "ppt/slides/slide1.xml"
-		isSVG := strings.HasPrefix(f.Name, "ppt/media/") && strings.HasSuffix(f.Name, ".svg")
-		if !isSlide && !isSVG {
-			continue
+	slide := testutil.SlideXML(t, pptxPath, 1)
+	var svgs strings.Builder
+	for name, data := range testutil.ReadZipPrefix(t, pptxPath, "ppt/media/") {
+		if strings.HasSuffix(name, ".svg") {
+			svgs.Write(data)
 		}
-		rc, oErr := f.Open()
-		if oErr != nil {
-			t.Fatal(oErr)
-		}
-		dst := &svgs
-		if isSlide {
-			dst = &slide
-		}
-		_, _ = io.Copy(dst, io.LimitReader(rc, 16<<20))
-		_ = rc.Close()
 	}
 	for _, want := range []string{"$2.4B", "Addressable AI consulting market by FY27"} {
-		if !strings.Contains(slide.String(), want) {
+		if !strings.Contains(slide, want) {
 			t.Errorf("KPI text %q missing from slide 1", want)
 		}
 	}
