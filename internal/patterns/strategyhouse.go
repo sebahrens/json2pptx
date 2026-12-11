@@ -447,6 +447,10 @@ func (sh *strategyHouse) Schema() *Schema {
 }
 
 func (sh *strategyHouse) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(sh, overrides, sh.validate(values, overrides, cellOverrides))
+}
+
+func (sh *strategyHouse) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[StrategyHouseValues]("strategy-house", values)
 	if err != nil {
 		return err

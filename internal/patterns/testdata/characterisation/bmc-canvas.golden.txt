@@ -744,12 +744,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.accent of type string
 overrides.bullet_size/bogus	decode: json: cannot unmarshal string into Go struct field BMCCanvasOverrides.bullet_size of type float64
 overrides.bullet_size/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasOverrides.bullet_size of type float64
-overrides.bullet_size/num-neg	validate=ok
+overrides.bullet_size/num-neg	validate=VE {"pattern":"bmc-canvas","path":"overrides.bullet_size","code":"out_of_range","message":"bmc-canvas: overrides.bullet_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.bullet_size"}}} src="" authored=false
 overrides.bullet_size/num-zero	validate=ok
-overrides.bullet_size/num-one	validate=ok
-overrides.bullet_size/num-two	validate=ok
-overrides.bullet_size/num-big	validate=ok
-overrides.bullet_size/num-frac	validate=ok
+overrides.bullet_size/num-one	validate=VE {"pattern":"bmc-canvas","path":"overrides.bullet_size","code":"out_of_range","message":"bmc-canvas: overrides.bullet_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.bullet_size"}}} src="" authored=false
+overrides.bullet_size/num-two	validate=VE {"pattern":"bmc-canvas","path":"overrides.bullet_size","code":"out_of_range","message":"bmc-canvas: overrides.bullet_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.bullet_size"}}} src="" authored=false
+overrides.bullet_size/num-big	validate=VE {"pattern":"bmc-canvas","path":"overrides.bullet_size","code":"out_of_range","message":"bmc-canvas: overrides.bullet_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.bullet_size"}}} src="" authored=false
+overrides.bullet_size/num-frac	validate=VE {"pattern":"bmc-canvas","path":"overrides.bullet_size","code":"out_of_range","message":"bmc-canvas: overrides.bullet_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.bullet_size"}}} src="" authored=false
 overrides.bullet_size/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.bullet_size of type float64
 overrides.bullet_size/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.bullet_size of type float64
 overrides.bullet_size/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.bullet_size of type float64
@@ -757,12 +757,12 @@ overrides.bullet_size/empty-object	decode: json: cannot unmarshal object into Go
 overrides.bullet_size/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.bullet_size of type float64
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field BMCCanvasOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasOverrides.header_size of type float64
-overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-neg	validate=VE {"pattern":"bmc-canvas","path":"overrides.header_size","code":"out_of_range","message":"bmc-canvas: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/num-zero	validate=ok
-overrides.header_size/num-one	validate=ok
-overrides.header_size/num-two	validate=ok
-overrides.header_size/num-big	validate=ok
-overrides.header_size/num-frac	validate=ok
+overrides.header_size/num-one	validate=VE {"pattern":"bmc-canvas","path":"overrides.header_size","code":"out_of_range","message":"bmc-canvas: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-two	validate=VE {"pattern":"bmc-canvas","path":"overrides.header_size","code":"out_of_range","message":"bmc-canvas: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-big	validate=VE {"pattern":"bmc-canvas","path":"overrides.header_size","code":"out_of_range","message":"bmc-canvas: overrides.header_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-frac	validate=VE {"pattern":"bmc-canvas","path":"overrides.header_size","code":"out_of_range","message":"bmc-canvas: overrides.header_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.header_size of type float64
 overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.header_size of type float64
 overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.header_size of type float64
@@ -833,13 +833,13 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.accent of type string
 overrides-expand.bullet_size/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.bullet_size of type float64
 overrides-expand.bullet_size/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.bullet_size of type float64
-overrides-expand.bullet_size/num-one	validate=ok expand=grid 1be6a0a2ccdcb966 warnings=[]
-overrides-expand.bullet_size/num-two	validate=ok expand=grid ed4a81c27b80ed72 warnings=[]
+overrides-expand.bullet_size/num-one	validate=VE {"pattern":"bmc-canvas","path":"overrides.bullet_size","code":"out_of_range","message":"bmc-canvas: overrides.bullet_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.bullet_size"}}} src="" authored=false
+overrides-expand.bullet_size/num-two	validate=VE {"pattern":"bmc-canvas","path":"overrides.bullet_size","code":"out_of_range","message":"bmc-canvas: overrides.bullet_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.bullet_size"}}} src="" authored=false
 overrides-expand.bullet_size/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.bullet_size of type float64
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.header_size of type float64
-overrides-expand.header_size/num-one	validate=ok expand=grid 54f30ba658caa4a2 warnings=[]
-overrides-expand.header_size/num-two	validate=ok expand=grid dae968c8659abe62 warnings=[]
+overrides-expand.header_size/num-one	validate=VE {"pattern":"bmc-canvas","path":"overrides.header_size","code":"out_of_range","message":"bmc-canvas: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/num-two	validate=VE {"pattern":"bmc-canvas","path":"overrides.header_size","code":"out_of_range","message":"bmc-canvas: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.header_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field BMCCanvasOverrides.semantic_accent of type string

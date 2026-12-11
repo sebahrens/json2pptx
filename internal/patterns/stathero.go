@@ -142,6 +142,10 @@ func (sh *statHero) Schema() *Schema {
 }
 
 func (sh *statHero) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(sh, overrides, sh.validate(values, overrides, cellOverrides))
+}
+
+func (sh *statHero) validate(values, _ any, _ map[int]any) error {
 	v, err := valuesAs[StatHeroValues]("stat-hero", values)
 	if err != nil {
 		return err

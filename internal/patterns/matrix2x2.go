@@ -343,6 +343,10 @@ func (m *matrix2x2) Schema() *Schema {
 }
 
 func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(m, overrides, m.validate(values, overrides, cellOverrides))
+}
+
+func (m *matrix2x2) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[Matrix2x2Values]("matrix-2x2", values)
 	if err != nil {
 		return err

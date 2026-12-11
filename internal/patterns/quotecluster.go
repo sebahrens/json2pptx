@@ -226,6 +226,10 @@ func (q *quoteCluster) Schema() *Schema {
 }
 
 func (q *quoteCluster) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(q, overrides, q.validate(values, overrides, cellOverrides))
+}
+
+func (q *quoteCluster) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[QuoteClusterValues]("quote-cluster", values)
 	if err != nil {
 		return err

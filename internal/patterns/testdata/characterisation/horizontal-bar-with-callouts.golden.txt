@@ -190,12 +190,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.body_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.body_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.body_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.body_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.body_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.body_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.body_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.body_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.body_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.body_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
@@ -203,12 +203,12 @@ overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go s
 overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
 overrides.callout_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
 overrides.callout_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
-overrides.callout_size/num-neg	validate=ok
+overrides.callout_size/num-neg	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.callout_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.callout_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.callout_size"}}} src="" authored=false
 overrides.callout_size/num-zero	validate=ok
-overrides.callout_size/num-one	validate=ok
-overrides.callout_size/num-two	validate=ok
-overrides.callout_size/num-big	validate=ok
-overrides.callout_size/num-frac	validate=ok
+overrides.callout_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.callout_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.callout_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.callout_size"}}} src="" authored=false
+overrides.callout_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.callout_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.callout_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.callout_size"}}} src="" authored=false
+overrides.callout_size/num-big	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.callout_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.callout_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.callout_size"}}} src="" authored=false
+overrides.callout_size/num-frac	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.callout_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.callout_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.callout_size"}}} src="" authored=false
 overrides.callout_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
 overrides.callout_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
 overrides.callout_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
@@ -232,12 +232,12 @@ overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid c0245ae6a998ff
 overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid de1dae5a6299d2a5 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
-overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-neg	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.header_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.header_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/num-zero	validate=ok
-overrides.header_size/num-one	validate=ok
-overrides.header_size/num-two	validate=ok
-overrides.header_size/num-big	validate=ok
-overrides.header_size/num-frac	validate=ok
+overrides.header_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.header_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.header_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.header_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.header_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-big	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.header_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.header_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-frac	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.header_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.header_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
 overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
 overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
@@ -245,12 +245,12 @@ overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go
 overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
 overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
 overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
-overrides.label_size/num-neg	validate=ok
+overrides.label_size/num-neg	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.label_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.label_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides.label_size/num-zero	validate=ok
-overrides.label_size/num-one	validate=ok
-overrides.label_size/num-two	validate=ok
-overrides.label_size/num-big	validate=ok
-overrides.label_size/num-frac	validate=ok
+overrides.label_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.label_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.label_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.label_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.label_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-big	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.label_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.label_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-frac	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.label_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.label_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
 overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
 overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
@@ -274,12 +274,12 @@ overrides.semantic_accent/enum-negative	validate=ok expand=grid d5893a5789885748
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid d5893a5789885748 warnings=[]
 overrides.value_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
 overrides.value_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
-overrides.value_size/num-neg	validate=ok
+overrides.value_size/num-neg	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.value_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.value_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
 overrides.value_size/num-zero	validate=ok
-overrides.value_size/num-one	validate=ok
-overrides.value_size/num-two	validate=ok
-overrides.value_size/num-big	validate=ok
-overrides.value_size/num-frac	validate=ok
+overrides.value_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.value_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.value_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.value_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.value_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-big	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.value_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.value_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-frac	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.value_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.value_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
 overrides.value_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
 overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
 overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
@@ -334,13 +334,13 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid e7932072ed285761 warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid d224743fdc9771a0 warnings=[]
+overrides-expand.body_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.body_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.body_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.body_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.body_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
 overrides-expand.callout_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
 overrides-expand.callout_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
-overrides-expand.callout_size/num-one	validate=ok expand=grid e7932072ed285761 warnings=[]
-overrides-expand.callout_size/num-two	validate=ok expand=grid d224743fdc9771a0 warnings=[]
+overrides-expand.callout_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.callout_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.callout_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.callout_size"}}} src="" authored=false
+overrides-expand.callout_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.callout_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.callout_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.callout_size"}}} src="" authored=false
 overrides-expand.callout_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
 overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
@@ -349,13 +349,13 @@ overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number 
 overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
-overrides-expand.header_size/num-one	validate=ok expand=grid e6f72210b5eaeb27 warnings=[]
-overrides-expand.header_size/num-two	validate=ok expand=grid d69e1877b9fe500b warnings=[]
+overrides-expand.header_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.header_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.header_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.header_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.header_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
 overrides-expand.label_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
 overrides-expand.label_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
-overrides-expand.label_size/num-one	validate=ok expand=grid e6f72210b5eaeb27 warnings=[]
-overrides-expand.label_size/num-two	validate=ok expand=grid d69e1877b9fe500b warnings=[]
+overrides-expand.label_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.label_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.label_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides-expand.label_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.label_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.label_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides-expand.label_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
@@ -364,6 +364,6 @@ overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number i
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
 overrides-expand.value_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
 overrides-expand.value_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
-overrides-expand.value_size/num-one	validate=ok expand=grid 43c1ce25716b2cbf warnings=[]
-overrides-expand.value_size/num-two	validate=ok expand=grid eb2e5a0f9dd9efd2 warnings=[]
+overrides-expand.value_size/num-one	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.value_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.value_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
+overrides-expand.value_size/num-two	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.value_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.value_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
 overrides-expand.value_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64

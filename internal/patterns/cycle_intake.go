@@ -270,6 +270,10 @@ func (p *cycleIntake) Schema() *Schema {
 }
 
 func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *cycleIntake) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[CycleIntakeValues]("cycle-intake", values)
 	if err != nil {
 		return err

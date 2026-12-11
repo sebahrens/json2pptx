@@ -294,6 +294,10 @@ func (th *timelineHorizontal) Schema() *Schema {
 }
 
 func (th *timelineHorizontal) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(th, overrides, th.validate(values, overrides, cellOverrides))
+}
+
+func (th *timelineHorizontal) validate(values, overrides any, cellOverrides map[int]any) error {
 	stops := asPtr[TimelineHorizontalValues](values)
 	if stops == nil {
 		return fmt.Errorf("timeline-horizontal: values must be []TimelineStop, got %T", values)

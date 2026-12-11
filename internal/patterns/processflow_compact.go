@@ -138,6 +138,10 @@ func (p *processFlowCompact) Schema() *Schema {
 }
 
 func (p *processFlowCompact) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *processFlowCompact) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[ProcessFlowValues]("process-flow-compact", values)
 	if err != nil {
 		return err

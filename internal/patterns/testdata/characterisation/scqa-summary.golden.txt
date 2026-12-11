@@ -228,12 +228,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field SCQASummaryOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"scqa-summary","path":"overrides.body_size","code":"out_of_range","message":"scqa-summary: overrides.body_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"scqa-summary","path":"overrides.body_size","code":"out_of_range","message":"scqa-summary: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"scqa-summary","path":"overrides.body_size","code":"out_of_range","message":"scqa-summary: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"scqa-summary","path":"overrides.body_size","code":"out_of_range","message":"scqa-summary: overrides.body_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"scqa-summary","path":"overrides.body_size","code":"out_of_range","message":"scqa-summary: overrides.body_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.body_size of type float64
@@ -241,12 +241,12 @@ overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go s
 overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.body_size of type float64
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field SCQASummaryOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryOverrides.header_size of type float64
-overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-neg	validate=VE {"pattern":"scqa-summary","path":"overrides.header_size","code":"out_of_range","message":"scqa-summary: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/num-zero	validate=ok
-overrides.header_size/num-one	validate=ok
-overrides.header_size/num-two	validate=ok
-overrides.header_size/num-big	validate=ok
-overrides.header_size/num-frac	validate=ok
+overrides.header_size/num-one	validate=VE {"pattern":"scqa-summary","path":"overrides.header_size","code":"out_of_range","message":"scqa-summary: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-two	validate=VE {"pattern":"scqa-summary","path":"overrides.header_size","code":"out_of_range","message":"scqa-summary: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-big	validate=VE {"pattern":"scqa-summary","path":"overrides.header_size","code":"out_of_range","message":"scqa-summary: overrides.header_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-frac	validate=VE {"pattern":"scqa-summary","path":"overrides.header_size","code":"out_of_range","message":"scqa-summary: overrides.header_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.header_size of type float64
 overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.header_size of type float64
 overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.header_size of type float64
@@ -317,13 +317,13 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid 66becae6d38acf5c warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid c56f5f3efcc240d6 warnings=[]
+overrides-expand.body_size/num-one	validate=VE {"pattern":"scqa-summary","path":"overrides.body_size","code":"out_of_range","message":"scqa-summary: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"scqa-summary","path":"overrides.body_size","code":"out_of_range","message":"scqa-summary: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.body_size of type float64
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.header_size of type float64
-overrides-expand.header_size/num-one	validate=ok expand=grid d69b5eebe4b75c45 warnings=[]
-overrides-expand.header_size/num-two	validate=ok expand=grid 1fdf2024fd63b489 warnings=[]
+overrides-expand.header_size/num-one	validate=VE {"pattern":"scqa-summary","path":"overrides.header_size","code":"out_of_range","message":"scqa-summary: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/num-two	validate=VE {"pattern":"scqa-summary","path":"overrides.header_size","code":"out_of_range","message":"scqa-summary: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.header_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field SCQASummaryOverrides.semantic_accent of type string

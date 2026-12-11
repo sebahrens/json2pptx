@@ -192,6 +192,10 @@ func (l *labeledRows) Schema() *Schema {
 }
 
 func (l *labeledRows) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(l, overrides, l.validate(values, overrides, cellOverrides))
+}
+
+func (l *labeledRows) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[LabeledRowsValues]("labeled-rows", values)
 	if err != nil {
 		return err

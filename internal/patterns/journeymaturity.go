@@ -145,6 +145,10 @@ func (jm *journeyMaturity) Schema() *Schema {
 }
 
 func (jm *journeyMaturity) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(jm, overrides, jm.validate(values, overrides, cellOverrides))
+}
+
+func (jm *journeyMaturity) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[JourneyMaturityValues]("journey-maturity-model", values)
 	if err != nil {
 		return err
@@ -170,6 +174,10 @@ func (jm *journeyMaturity) Validate(values, overrides any, cellOverrides map[int
 		labelPath := fmt.Sprintf("stages[%d].label", i)
 		checkText(&errs, name, labelPath, stage.Label, 40, textRequiredTrimmed)
 		checkText(&errs, name, fmt.Sprintf("stages[%d].description", i), stage.Description, 180, textOptional)
+		if stage.Number < 0 || stage.Number > 9 {
+			// 0 is "unset" (numbered by position); the badge holds one digit.
+			errs = append(errs, errOutOfRange(name, fmt.Sprintf("stages[%d].number", i), 1, 9, stage.Number))
+		}
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Stages), ""); coErr != nil {

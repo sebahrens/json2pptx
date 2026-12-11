@@ -142,6 +142,10 @@ func (k *kpiInline) Schema() *Schema {
 }
 
 func (k *kpiInline) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(k, overrides, k.validate(values, overrides, cellOverrides))
+}
+
+func (k *kpiInline) validate(values, overrides any, cellOverrides map[int]any) error {
 	const name = "kpi-inline"
 	cells := asPtr[KPINupValues](values)
 	if cells == nil {

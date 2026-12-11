@@ -243,6 +243,10 @@ func (p *frameworkGrid) Schema() *Schema {
 }
 
 func (p *frameworkGrid) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *frameworkGrid) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[FrameworkGridValues](fgName, values)
 	if err != nil {
 		return err

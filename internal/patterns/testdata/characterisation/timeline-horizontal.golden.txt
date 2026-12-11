@@ -154,12 +154,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field TimelineHorizontalOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field TimelineHorizontalOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"timeline-horizontal","path":"overrides.body_size","code":"out_of_range","message":"timeline-horizontal: overrides.body_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"timeline-horizontal","path":"overrides.body_size","code":"out_of_range","message":"timeline-horizontal: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"timeline-horizontal","path":"overrides.body_size","code":"out_of_range","message":"timeline-horizontal: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"timeline-horizontal","path":"overrides.body_size","code":"out_of_range","message":"timeline-horizontal: overrides.body_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"timeline-horizontal","path":"overrides.body_size","code":"out_of_range","message":"timeline-horizontal: overrides.body_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.body_size of type float64
@@ -167,12 +167,12 @@ overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go s
 overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.body_size of type float64
 overrides.date_size/bogus	decode: json: cannot unmarshal string into Go struct field TimelineHorizontalOverrides.date_size of type float64
 overrides.date_size/long-string	decode: json: cannot unmarshal string into Go struct field TimelineHorizontalOverrides.date_size of type float64
-overrides.date_size/num-neg	validate=ok
+overrides.date_size/num-neg	validate=VE {"pattern":"timeline-horizontal","path":"overrides.date_size","code":"out_of_range","message":"timeline-horizontal: overrides.date_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.date_size"}}} src="" authored=false
 overrides.date_size/num-zero	validate=ok
-overrides.date_size/num-one	validate=ok
-overrides.date_size/num-two	validate=ok
-overrides.date_size/num-big	validate=ok
-overrides.date_size/num-frac	validate=ok
+overrides.date_size/num-one	validate=VE {"pattern":"timeline-horizontal","path":"overrides.date_size","code":"out_of_range","message":"timeline-horizontal: overrides.date_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.date_size"}}} src="" authored=false
+overrides.date_size/num-two	validate=VE {"pattern":"timeline-horizontal","path":"overrides.date_size","code":"out_of_range","message":"timeline-horizontal: overrides.date_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.date_size"}}} src="" authored=false
+overrides.date_size/num-big	validate=VE {"pattern":"timeline-horizontal","path":"overrides.date_size","code":"out_of_range","message":"timeline-horizontal: overrides.date_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.date_size"}}} src="" authored=false
+overrides.date_size/num-frac	validate=VE {"pattern":"timeline-horizontal","path":"overrides.date_size","code":"out_of_range","message":"timeline-horizontal: overrides.date_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.date_size"}}} src="" authored=false
 overrides.date_size/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.date_size of type float64
 overrides.date_size/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.date_size of type float64
 overrides.date_size/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.date_size of type float64
@@ -180,12 +180,12 @@ overrides.date_size/empty-object	decode: json: cannot unmarshal object into Go s
 overrides.date_size/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.date_size of type float64
 overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field TimelineHorizontalOverrides.label_size of type float64
 overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field TimelineHorizontalOverrides.label_size of type float64
-overrides.label_size/num-neg	validate=ok
+overrides.label_size/num-neg	validate=VE {"pattern":"timeline-horizontal","path":"overrides.label_size","code":"out_of_range","message":"timeline-horizontal: overrides.label_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides.label_size/num-zero	validate=ok
-overrides.label_size/num-one	validate=ok
-overrides.label_size/num-two	validate=ok
-overrides.label_size/num-big	validate=ok
-overrides.label_size/num-frac	validate=ok
+overrides.label_size/num-one	validate=VE {"pattern":"timeline-horizontal","path":"overrides.label_size","code":"out_of_range","message":"timeline-horizontal: overrides.label_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-two	validate=VE {"pattern":"timeline-horizontal","path":"overrides.label_size","code":"out_of_range","message":"timeline-horizontal: overrides.label_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-big	validate=VE {"pattern":"timeline-horizontal","path":"overrides.label_size","code":"out_of_range","message":"timeline-horizontal: overrides.label_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-frac	validate=VE {"pattern":"timeline-horizontal","path":"overrides.label_size","code":"out_of_range","message":"timeline-horizontal: overrides.label_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.label_size of type float64
 overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.label_size of type float64
 overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.label_size of type float64
@@ -272,18 +272,18 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid f3cc6c04979ee943 warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid 40fc0259a7817f4a warnings=[]
+overrides-expand.body_size/num-one	validate=VE {"pattern":"timeline-horizontal","path":"overrides.body_size","code":"out_of_range","message":"timeline-horizontal: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"timeline-horizontal","path":"overrides.body_size","code":"out_of_range","message":"timeline-horizontal: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.body_size of type float64
 overrides-expand.date_size/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.date_size of type float64
 overrides-expand.date_size/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.date_size of type float64
-overrides-expand.date_size/num-one	validate=ok expand=grid 512bf9d6083b0324 warnings=[]
-overrides-expand.date_size/num-two	validate=ok expand=grid 8771a37948b3365a warnings=[]
+overrides-expand.date_size/num-one	validate=VE {"pattern":"timeline-horizontal","path":"overrides.date_size","code":"out_of_range","message":"timeline-horizontal: overrides.date_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.date_size"}}} src="" authored=false
+overrides-expand.date_size/num-two	validate=VE {"pattern":"timeline-horizontal","path":"overrides.date_size","code":"out_of_range","message":"timeline-horizontal: overrides.date_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.date_size"}}} src="" authored=false
 overrides-expand.date_size/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.date_size of type float64
 overrides-expand.label_size/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.label_size of type float64
 overrides-expand.label_size/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.label_size of type float64
-overrides-expand.label_size/num-one	validate=ok expand=grid e1cdb3be4e9235e5 warnings=[]
-overrides-expand.label_size/num-two	validate=ok expand=grid 0bd33f3ff0bdaeab warnings=[]
+overrides-expand.label_size/num-one	validate=VE {"pattern":"timeline-horizontal","path":"overrides.label_size","code":"out_of_range","message":"timeline-horizontal: overrides.label_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides-expand.label_size/num-two	validate=VE {"pattern":"timeline-horizontal","path":"overrides.label_size","code":"out_of_range","message":"timeline-horizontal: overrides.label_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides-expand.label_size/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.label_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.semantic_accent of type string

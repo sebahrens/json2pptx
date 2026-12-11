@@ -267,6 +267,10 @@ func (sp *stylishPanels) Schema() *Schema {
 }
 
 func (sp *stylishPanels) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(sp, overrides, sp.validate(values, overrides, cellOverrides))
+}
+
+func (sp *stylishPanels) validate(values, overrides any, cellOverrides map[int]any) error {
 	items := asPtr[StylishPanelsValues](values)
 	if items == nil {
 		return fmt.Errorf("stylish-panels: values must be []StylishPanelsItem, got %T", values)

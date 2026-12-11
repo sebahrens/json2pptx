@@ -506,6 +506,10 @@ func validScale(s string) bool {
 }
 
 func (p *tableHighlight) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *tableHighlight) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[TableHighlightValues]("table-highlight", values)
 	if err != nil {
 		return err

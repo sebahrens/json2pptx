@@ -187,6 +187,10 @@ func (t *teamBios) Schema() *Schema {
 }
 
 func (t *teamBios) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(t, overrides, t.validate(values, overrides, cellOverrides))
+}
+
+func (t *teamBios) validate(values, _ any, cellOverrides map[int]any) error {
 	v, err := valuesAs[TeamBiosValues]("team-bios", values)
 	if err != nil {
 		return err

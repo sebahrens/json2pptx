@@ -171,6 +171,10 @@ func (a *agenda) Schema() *Schema {
 }
 
 func (a *agenda) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(a, overrides, a.validate(values, overrides, cellOverrides))
+}
+
+func (a *agenda) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[AgendaValues]("agenda", values)
 	if err != nil {
 		return err

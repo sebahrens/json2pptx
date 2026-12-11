@@ -455,6 +455,10 @@ func (c *cardGrid) Schema() *Schema {
 }
 
 func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(c, overrides, c.validate(values, overrides, cellOverrides))
+}
+
+func (c *cardGrid) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[CardGridValues]("card-grid", values)
 	if err != nil {
 		return err

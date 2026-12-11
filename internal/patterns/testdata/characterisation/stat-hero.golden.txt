@@ -70,12 +70,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.accent of type string
 overrides.context_size/bogus	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.context_size of type float64
 overrides.context_size/long-string	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.context_size of type float64
-overrides.context_size/num-neg	validate=ok
+overrides.context_size/num-neg	validate=VE {"pattern":"stat-hero","path":"overrides.context_size","code":"out_of_range","message":"stat-hero: overrides.context_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.context_size"}}} src="" authored=false
 overrides.context_size/num-zero	validate=ok
-overrides.context_size/num-one	validate=ok
-overrides.context_size/num-two	validate=ok
-overrides.context_size/num-big	validate=ok
-overrides.context_size/num-frac	validate=ok
+overrides.context_size/num-one	validate=VE {"pattern":"stat-hero","path":"overrides.context_size","code":"out_of_range","message":"stat-hero: overrides.context_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.context_size"}}} src="" authored=false
+overrides.context_size/num-two	validate=VE {"pattern":"stat-hero","path":"overrides.context_size","code":"out_of_range","message":"stat-hero: overrides.context_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.context_size"}}} src="" authored=false
+overrides.context_size/num-big	validate=VE {"pattern":"stat-hero","path":"overrides.context_size","code":"out_of_range","message":"stat-hero: overrides.context_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.context_size"}}} src="" authored=false
+overrides.context_size/num-frac	validate=VE {"pattern":"stat-hero","path":"overrides.context_size","code":"out_of_range","message":"stat-hero: overrides.context_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.context_size"}}} src="" authored=false
 overrides.context_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.context_size of type float64
 overrides.context_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.context_size of type float64
 overrides.context_size/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.context_size of type float64
@@ -83,12 +83,12 @@ overrides.context_size/empty-object	decode: json: cannot unmarshal object into G
 overrides.context_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.context_size of type float64
 overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.label_size of type float64
 overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.label_size of type float64
-overrides.label_size/num-neg	validate=ok
+overrides.label_size/num-neg	validate=VE {"pattern":"stat-hero","path":"overrides.label_size","code":"out_of_range","message":"stat-hero: overrides.label_size must be 6–60, got -1","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides.label_size/num-zero	validate=ok
-overrides.label_size/num-one	validate=ok
-overrides.label_size/num-two	validate=ok
-overrides.label_size/num-big	validate=ok
-overrides.label_size/num-frac	validate=ok
+overrides.label_size/num-one	validate=VE {"pattern":"stat-hero","path":"overrides.label_size","code":"out_of_range","message":"stat-hero: overrides.label_size must be 6–60, got 1","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-two	validate=VE {"pattern":"stat-hero","path":"overrides.label_size","code":"out_of_range","message":"stat-hero: overrides.label_size must be 6–60, got 2","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-big	validate=VE {"pattern":"stat-hero","path":"overrides.label_size","code":"out_of_range","message":"stat-hero: overrides.label_size must be 6–60, got 99999","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-frac	validate=VE {"pattern":"stat-hero","path":"overrides.label_size","code":"out_of_range","message":"stat-hero: overrides.label_size must be 6–60, got 0.5","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.label_size of type float64
 overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.label_size of type float64
 overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.label_size of type float64
@@ -112,12 +112,12 @@ overrides.semantic_accent/enum-negative	validate=ok expand=grid 1efff9410f608551
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 1efff9410f608551 warnings=[]
 overrides.value_size/bogus	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.value_size of type float64
 overrides.value_size/long-string	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.value_size of type float64
-overrides.value_size/num-neg	validate=ok
+overrides.value_size/num-neg	validate=VE {"pattern":"stat-hero","path":"overrides.value_size","code":"out_of_range","message":"stat-hero: overrides.value_size must be 40–200, got -1","fix":{"kind":"replace_value","params":{"max":200,"min":40,"path":"overrides.value_size"}}} src="" authored=false
 overrides.value_size/num-zero	validate=ok
-overrides.value_size/num-one	validate=ok
-overrides.value_size/num-two	validate=ok
-overrides.value_size/num-big	validate=ok
-overrides.value_size/num-frac	validate=ok
+overrides.value_size/num-one	validate=VE {"pattern":"stat-hero","path":"overrides.value_size","code":"out_of_range","message":"stat-hero: overrides.value_size must be 40–200, got 1","fix":{"kind":"replace_value","params":{"max":200,"min":40,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-two	validate=VE {"pattern":"stat-hero","path":"overrides.value_size","code":"out_of_range","message":"stat-hero: overrides.value_size must be 40–200, got 2","fix":{"kind":"replace_value","params":{"max":200,"min":40,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-big	validate=VE {"pattern":"stat-hero","path":"overrides.value_size","code":"out_of_range","message":"stat-hero: overrides.value_size must be 40–200, got 99999","fix":{"kind":"replace_value","params":{"max":200,"min":40,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-frac	validate=VE {"pattern":"stat-hero","path":"overrides.value_size","code":"out_of_range","message":"stat-hero: overrides.value_size must be 40–200, got 0.5","fix":{"kind":"replace_value","params":{"max":200,"min":40,"path":"overrides.value_size"}}} src="" authored=false
 overrides.value_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.value_size of type float64
 overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.value_size of type float64
 overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.value_size of type float64
@@ -130,13 +130,13 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.accent of type string
 overrides-expand.context_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.context_size of type float64
 overrides-expand.context_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.context_size of type float64
-overrides-expand.context_size/num-one	validate=ok expand=grid 1efff9410f608551 warnings=[]
-overrides-expand.context_size/num-two	validate=ok expand=grid 1efff9410f608551 warnings=[]
+overrides-expand.context_size/num-one	validate=VE {"pattern":"stat-hero","path":"overrides.context_size","code":"out_of_range","message":"stat-hero: overrides.context_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.context_size"}}} src="" authored=false
+overrides-expand.context_size/num-two	validate=VE {"pattern":"stat-hero","path":"overrides.context_size","code":"out_of_range","message":"stat-hero: overrides.context_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.context_size"}}} src="" authored=false
 overrides-expand.context_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.context_size of type float64
 overrides-expand.label_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.label_size of type float64
 overrides-expand.label_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.label_size of type float64
-overrides-expand.label_size/num-one	validate=ok expand=grid 01d0beaa31365f33 warnings=[]
-overrides-expand.label_size/num-two	validate=ok expand=grid 4e041518ac23b905 warnings=[]
+overrides-expand.label_size/num-one	validate=VE {"pattern":"stat-hero","path":"overrides.label_size","code":"out_of_range","message":"stat-hero: overrides.label_size must be 6–60, got 1","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides-expand.label_size/num-two	validate=VE {"pattern":"stat-hero","path":"overrides.label_size","code":"out_of_range","message":"stat-hero: overrides.label_size must be 6–60, got 2","fix":{"kind":"replace_value","params":{"max":60,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides-expand.label_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.label_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.semantic_accent of type string
@@ -145,6 +145,6 @@ overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number i
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.semantic_accent of type string
 overrides-expand.value_size/true	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.value_size of type float64
 overrides-expand.value_size/false	decode: json: cannot unmarshal bool into Go struct field StatHeroOverrides.value_size of type float64
-overrides-expand.value_size/num-one	validate=ok expand=grid c80720a6e026ee19 warnings=[]
-overrides-expand.value_size/num-two	validate=ok expand=grid c717964fb7f04508 warnings=[]
+overrides-expand.value_size/num-one	validate=VE {"pattern":"stat-hero","path":"overrides.value_size","code":"out_of_range","message":"stat-hero: overrides.value_size must be 40–200, got 1","fix":{"kind":"replace_value","params":{"max":200,"min":40,"path":"overrides.value_size"}}} src="" authored=false
+overrides-expand.value_size/num-two	validate=VE {"pattern":"stat-hero","path":"overrides.value_size","code":"out_of_range","message":"stat-hero: overrides.value_size must be 40–200, got 2","fix":{"kind":"replace_value","params":{"max":200,"min":40,"path":"overrides.value_size"}}} src="" authored=false
 overrides-expand.value_size/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.value_size of type float64

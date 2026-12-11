@@ -127,6 +127,10 @@ func (pq *pullQuote) Schema() *Schema {
 }
 
 func (pq *pullQuote) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(pq, overrides, pq.validate(values, overrides, cellOverrides))
+}
+
+func (pq *pullQuote) validate(values, overrides any, _ map[int]any) error {
 	v, err := valuesAs[PullQuoteValues]("pull-quote", values)
 	if err != nil {
 		return err

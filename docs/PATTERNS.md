@@ -136,6 +136,7 @@ Each pattern's `Schema()` method returns the **authoritative external contract**
 - Call `.WithAdditionalProperties(false)` on objects to reject unknown keys
 - **When the Values struct changes, the Schema must change in the same PR.** The Schema is the discovery surface; the Go `Validate` is the enforcement surface. They must stay in sync.
 - Runtime enforcement (`Validate`) may express semantic invariants beyond what JSON Schema can capture (e.g. "exactly N cells", "no overlapping spans"). That's expected.
+- **Schema limits are enforced, not advisory (go-slide-creator-kyxuz).** Every typed pattern's `Validate` is wrapped by `withOverrideBounds` (`overrides_bounds.go`): a top-level numeric override outside its schema `minimum`/`maximum` (font sizes, `chart_width_pct`, `highlight` indexes) fails `out_of_range`; 0 is "unset". Bounds on `values` fields are enforced in the pattern's own `Validate`. `TestSchemaLimitsMatchValidate` walks every schema limit and fails on a new mismatch; `parityKnownMismatches` lists only what JSON Schema cannot say per field (cross-field rules such as equal-length rows, zero-as-unset decoding), each with its reason. A new pattern with a numeric override bound wraps its `Validate` the same way (`Validate` calls `withOverrideBounds(p, overrides, p.validate(...))`).
 
 ## cell_overrides scope (D15)
 

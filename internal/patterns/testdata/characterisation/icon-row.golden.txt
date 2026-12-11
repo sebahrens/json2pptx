@@ -154,12 +154,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.accent of type string
 overrides.caption_size/bogus	decode: json: cannot unmarshal string into Go struct field IconRowOverrides.caption_size of type float64
 overrides.caption_size/long-string	decode: json: cannot unmarshal string into Go struct field IconRowOverrides.caption_size of type float64
-overrides.caption_size/num-neg	validate=ok
+overrides.caption_size/num-neg	validate=VE {"pattern":"icon-row","path":"overrides.caption_size","code":"out_of_range","message":"icon-row: overrides.caption_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.caption_size"}}} src="" authored=false
 overrides.caption_size/num-zero	validate=ok
-overrides.caption_size/num-one	validate=ok
-overrides.caption_size/num-two	validate=ok
-overrides.caption_size/num-big	validate=ok
-overrides.caption_size/num-frac	validate=ok
+overrides.caption_size/num-one	validate=VE {"pattern":"icon-row","path":"overrides.caption_size","code":"out_of_range","message":"icon-row: overrides.caption_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.caption_size"}}} src="" authored=false
+overrides.caption_size/num-two	validate=VE {"pattern":"icon-row","path":"overrides.caption_size","code":"out_of_range","message":"icon-row: overrides.caption_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.caption_size"}}} src="" authored=false
+overrides.caption_size/num-big	validate=VE {"pattern":"icon-row","path":"overrides.caption_size","code":"out_of_range","message":"icon-row: overrides.caption_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.caption_size"}}} src="" authored=false
+overrides.caption_size/num-frac	validate=VE {"pattern":"icon-row","path":"overrides.caption_size","code":"out_of_range","message":"icon-row: overrides.caption_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.caption_size"}}} src="" authored=false
 overrides.caption_size/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.caption_size of type float64
 overrides.caption_size/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.caption_size of type float64
 overrides.caption_size/empty-array	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.caption_size of type float64
@@ -183,12 +183,12 @@ overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 30bf6ab7f5b15c
 overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 0ed52a86e832068c warnings=[]
 overrides.icon_size/bogus	decode: json: cannot unmarshal string into Go struct field IconRowOverrides.icon_size of type float64
 overrides.icon_size/long-string	decode: json: cannot unmarshal string into Go struct field IconRowOverrides.icon_size of type float64
-overrides.icon_size/num-neg	validate=ok
+overrides.icon_size/num-neg	validate=VE {"pattern":"icon-row","path":"overrides.icon_size","code":"out_of_range","message":"icon-row: overrides.icon_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.icon_size"}}} src="" authored=false
 overrides.icon_size/num-zero	validate=ok
-overrides.icon_size/num-one	validate=ok
-overrides.icon_size/num-two	validate=ok
-overrides.icon_size/num-big	validate=ok
-overrides.icon_size/num-frac	validate=ok
+overrides.icon_size/num-one	validate=VE {"pattern":"icon-row","path":"overrides.icon_size","code":"out_of_range","message":"icon-row: overrides.icon_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.icon_size"}}} src="" authored=false
+overrides.icon_size/num-two	validate=VE {"pattern":"icon-row","path":"overrides.icon_size","code":"out_of_range","message":"icon-row: overrides.icon_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.icon_size"}}} src="" authored=false
+overrides.icon_size/num-big	validate=VE {"pattern":"icon-row","path":"overrides.icon_size","code":"out_of_range","message":"icon-row: overrides.icon_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.icon_size"}}} src="" authored=false
+overrides.icon_size/num-frac	validate=VE {"pattern":"icon-row","path":"overrides.icon_size","code":"out_of_range","message":"icon-row: overrides.icon_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.icon_size"}}} src="" authored=false
 overrides.icon_size/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.icon_size of type float64
 overrides.icon_size/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.icon_size of type float64
 overrides.icon_size/empty-array	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.icon_size of type float64
@@ -274,8 +274,8 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.accent of type string
 overrides-expand.caption_size/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.caption_size of type float64
 overrides-expand.caption_size/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.caption_size of type float64
-overrides-expand.caption_size/num-one	validate=ok expand=grid 87a5a26be9bfca48 warnings=[]
-overrides-expand.caption_size/num-two	validate=ok expand=grid aae5c6eda4e5c4d7 warnings=[]
+overrides-expand.caption_size/num-one	validate=VE {"pattern":"icon-row","path":"overrides.caption_size","code":"out_of_range","message":"icon-row: overrides.caption_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.caption_size"}}} src="" authored=false
+overrides-expand.caption_size/num-two	validate=VE {"pattern":"icon-row","path":"overrides.caption_size","code":"out_of_range","message":"icon-row: overrides.caption_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.caption_size"}}} src="" authored=false
 overrides-expand.caption_size/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.caption_size of type float64
 overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.cell_accent_mode of type string
@@ -284,8 +284,8 @@ overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number 
 overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.cell_accent_mode of type string
 overrides-expand.icon_size/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.icon_size of type float64
 overrides-expand.icon_size/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.icon_size of type float64
-overrides-expand.icon_size/num-one	validate=ok expand=grid 3713ae20a398dfe0 warnings=[]
-overrides-expand.icon_size/num-two	validate=ok expand=grid f46f915d10efc8b7 warnings=[]
+overrides-expand.icon_size/num-one	validate=VE {"pattern":"icon-row","path":"overrides.icon_size","code":"out_of_range","message":"icon-row: overrides.icon_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.icon_size"}}} src="" authored=false
+overrides-expand.icon_size/num-two	validate=VE {"pattern":"icon-row","path":"overrides.icon_size","code":"out_of_range","message":"icon-row: overrides.icon_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.icon_size"}}} src="" authored=false
 overrides-expand.icon_size/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.icon_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.semantic_accent of type string

@@ -40,7 +40,10 @@ type horizontalBarCallouts struct{}
 
 // Pattern budgets (kept near top of file for easy tuning).
 const (
-	hbcMinBars     = 3
+	hbcMinBars = 3
+	// hbcMaxValue bounds a bar value and max_value: the value label prints every
+	// digit, so past a trillion it no longer fits its bar.
+	hbcMaxValue    = 1e12
 	hbcMaxBars     = 8
 	hbcLabelMax    = 40
 	hbcCalloutMax  = 200
@@ -199,7 +202,7 @@ func (h *horizontalBarCallouts) Schema() *Schema {
 	barSchema := ObjectSchema(
 		map[string]*Schema{
 			"label":   StringSchema(hbcLabelMax).WithDescription("Short bar label (1-3 words); about 40 readable characters with 3 bars, 38 with 4, 20 with 5-8"),
-			"value":   NumberSchema(0, 1e12).WithDescription("Numeric value rendered as a proportional bar"),
+			"value":   NumberSchema(0, hbcMaxValue).WithDescription("Numeric value rendered as a proportional bar"),
 			"callout": StringSchema(hbcCalloutMax).WithDescription("One-sentence insight rendered next to the bar; about 200 readable characters per callout with 3 bars, 150 with 4, 100 with 5, or 50 with 6-8 (at default text sizes)"),
 		},
 		[]string{"label", "value"},
@@ -208,7 +211,7 @@ func (h *horizontalBarCallouts) Schema() *Schema {
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
 			"bars":      ArraySchema(barSchema, hbcMinBars, hbcMaxBars).WithDescription("Ranked horizontal bars (3-8)"),
-			"max_value": NumberSchema(0, 1e12).WithDescription("Scale ceiling; defaults to the maximum bar value"),
+			"max_value": NumberSchema(0, hbcMaxValue).WithDescription("Scale ceiling; defaults to the maximum bar value"),
 			"unit":      StringSchema(hbcUnitMax).WithDescription("Optional unit string appended to value labels (e.g. \"%\", \"M\")"),
 			"highlight": highlightSchema("Bars painted in accent1 (0-based indices or bar labels); every other bar is neutral dk1 at 38%. Omit to highlight the top (largest) bar; [] highlights none"),
 		},
@@ -242,6 +245,10 @@ func (h *horizontalBarCallouts) Schema() *Schema {
 }
 
 func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(h, overrides, h.validate(values, overrides, cellOverrides))
+}
+
+func (h *horizontalBarCallouts) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[HorizontalBarCalloutsValues]("horizontal-bar-with-callouts", values)
 	if err != nil {
 		return err
@@ -263,6 +270,15 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 	for i, bar := range vals.Bars {
 		labelPath := fmt.Sprintf("bars[%d].label", i)
 		checkText(&errs, name, labelPath, bar.Label, hbcLabelMax, textRequiredTrimmed)
+		if bar.Value > hbcMaxValue {
+			errs = append(errs, &ValidationError{
+				Pattern: name,
+				Path:    fmt.Sprintf("bars[%d].value", i),
+				Code:    ErrCodeOutOfRange,
+				Message: fmt.Sprintf("%s: bars[%d].value must be at most %g, got %g", name, i, hbcMaxValue, bar.Value),
+				Fix:     ReplaceValueFix(fmt.Sprintf("bars[%d].value", i), 0, int(hbcMaxValue)),
+			})
+		}
 		if bar.Value < 0 {
 			errs = append(errs, &ValidationError{
 				Pattern: name,
@@ -275,6 +291,15 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 		checkText(&errs, name, fmt.Sprintf("bars[%d].callout", i), bar.Callout, hbcCalloutMax, textOptional)
 	}
 
+	if vals.MaxValue > hbcMaxValue {
+		errs = append(errs, &ValidationError{
+			Pattern: name,
+			Path:    "max_value",
+			Code:    ErrCodeOutOfRange,
+			Message: fmt.Sprintf("%s: max_value must be at most %g, got %g", name, hbcMaxValue, vals.MaxValue),
+			Fix:     ReplaceValueFix("max_value", 0, int(hbcMaxValue)),
+		})
+	}
 	if vals.MaxValue < 0 {
 		errs = append(errs, &ValidationError{
 			Pattern: name,

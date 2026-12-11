@@ -275,6 +275,10 @@ func (pr *phaseRoadmap) Schema() *Schema {
 }
 
 func (pr *phaseRoadmap) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(pr, overrides, pr.validate(values, overrides, cellOverrides))
+}
+
+func (pr *phaseRoadmap) validate(values, _ any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[PhaseRoadmapValues]("phase-roadmap", values)
 	if err != nil {
 		return err

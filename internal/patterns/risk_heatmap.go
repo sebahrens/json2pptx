@@ -272,6 +272,10 @@ func rhmTier(likelihood, impact, size int) int {
 }
 
 func (p *riskHeatmap) Validate(values, overrides any, _ map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, nil))
+}
+
+func (p *riskHeatmap) validate(values, overrides any, _ map[int]any) error {
 	v, err := valuesAs[RiskHeatmapValues](rhmName, values)
 	if err != nil {
 		return err

@@ -191,6 +191,10 @@ func (s *stateShiftHub) Schema() *Schema {
 }
 
 func (s *stateShiftHub) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(s, overrides, s.validate(values, overrides, cellOverrides))
+}
+
+func (s *stateShiftHub) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[StateShiftHubValues]("state-shift-hub", values)
 	if err != nil {
 		return err

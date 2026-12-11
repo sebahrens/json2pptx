@@ -92,11 +92,11 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.accent of type string
 overrides.highlight/bogus	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.highlight of type int
 overrides.highlight/long-string	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.highlight of type int
-overrides.highlight/num-neg	validate=ok
+overrides.highlight/num-neg	validate=VE {"pattern":"agenda","path":"overrides.highlight","code":"out_of_range","message":"agenda: overrides.highlight must be 0–10, got -1","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"overrides.highlight"}}} src="" authored=false
 overrides.highlight/num-zero	validate=ok
 overrides.highlight/num-one	validate=ok
 overrides.highlight/num-two	validate=ok
-overrides.highlight/num-big	validate=ERR agenda: overrides.highlight (99999) exceeds item count (4)
+overrides.highlight/num-big	validate=ERR agenda: overrides.highlight (99999) exceeds item count (4) || VE {"pattern":"agenda","path":"overrides.highlight","code":"out_of_range","message":"agenda: overrides.highlight must be 0–10, got 99999","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"overrides.highlight"}}} src="" authored=false
 overrides.highlight/num-frac	decode: json: cannot unmarshal number 0.5 into Go struct field AgendaOverrides.highlight of type int
 overrides.highlight/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.highlight of type int
 overrides.highlight/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.highlight of type int
@@ -105,12 +105,12 @@ overrides.highlight/empty-object	decode: json: cannot unmarshal object into Go s
 overrides.highlight/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.highlight of type int
 overrides.number_size/bogus	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.number_size of type float64
 overrides.number_size/long-string	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.number_size of type float64
-overrides.number_size/num-neg	validate=ok
+overrides.number_size/num-neg	validate=VE {"pattern":"agenda","path":"overrides.number_size","code":"out_of_range","message":"agenda: overrides.number_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.number_size"}}} src="" authored=false
 overrides.number_size/num-zero	validate=ok
-overrides.number_size/num-one	validate=ok
-overrides.number_size/num-two	validate=ok
-overrides.number_size/num-big	validate=ok
-overrides.number_size/num-frac	validate=ok
+overrides.number_size/num-one	validate=VE {"pattern":"agenda","path":"overrides.number_size","code":"out_of_range","message":"agenda: overrides.number_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.number_size"}}} src="" authored=false
+overrides.number_size/num-two	validate=VE {"pattern":"agenda","path":"overrides.number_size","code":"out_of_range","message":"agenda: overrides.number_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.number_size"}}} src="" authored=false
+overrides.number_size/num-big	validate=VE {"pattern":"agenda","path":"overrides.number_size","code":"out_of_range","message":"agenda: overrides.number_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.number_size"}}} src="" authored=false
+overrides.number_size/num-frac	validate=VE {"pattern":"agenda","path":"overrides.number_size","code":"out_of_range","message":"agenda: overrides.number_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.number_size"}}} src="" authored=false
 overrides.number_size/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.number_size of type float64
 overrides.number_size/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.number_size of type float64
 overrides.number_size/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.number_size of type float64
@@ -134,12 +134,12 @@ overrides.semantic_accent/enum-negative	validate=ok expand=grid 562a58c75c83fec2
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 562a58c75c83fec2 warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.title_size of type float64
 overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.title_size of type float64
-overrides.title_size/num-neg	validate=ok
+overrides.title_size/num-neg	validate=VE {"pattern":"agenda","path":"overrides.title_size","code":"out_of_range","message":"agenda: overrides.title_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.title_size"}}} src="" authored=false
 overrides.title_size/num-zero	validate=ok
-overrides.title_size/num-one	validate=ok
-overrides.title_size/num-two	validate=ok
-overrides.title_size/num-big	validate=ok
-overrides.title_size/num-frac	validate=ok
+overrides.title_size/num-one	validate=VE {"pattern":"agenda","path":"overrides.title_size","code":"out_of_range","message":"agenda: overrides.title_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-two	validate=VE {"pattern":"agenda","path":"overrides.title_size","code":"out_of_range","message":"agenda: overrides.title_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-big	validate=VE {"pattern":"agenda","path":"overrides.title_size","code":"out_of_range","message":"agenda: overrides.title_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-frac	validate=VE {"pattern":"agenda","path":"overrides.title_size","code":"out_of_range","message":"agenda: overrides.title_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.title_size"}}} src="" authored=false
 overrides.title_size/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.title_size of type float64
 overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.title_size of type float64
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.title_size of type float64
@@ -199,8 +199,8 @@ overrides-expand.highlight/num-two	validate=ok expand=grid 3fb9c0eed437c4b2 warn
 overrides-expand.highlight/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.highlight of type int
 overrides-expand.number_size/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.number_size of type float64
 overrides-expand.number_size/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.number_size of type float64
-overrides-expand.number_size/num-one	validate=ok expand=grid dd63519d17a4db87 warnings=[]
-overrides-expand.number_size/num-two	validate=ok expand=grid da8ed803a3c8e099 warnings=[]
+overrides-expand.number_size/num-one	validate=VE {"pattern":"agenda","path":"overrides.number_size","code":"out_of_range","message":"agenda: overrides.number_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.number_size"}}} src="" authored=false
+overrides-expand.number_size/num-two	validate=VE {"pattern":"agenda","path":"overrides.number_size","code":"out_of_range","message":"agenda: overrides.number_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.number_size"}}} src="" authored=false
 overrides-expand.number_size/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.number_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.semantic_accent of type string
@@ -209,6 +209,6 @@ overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number i
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.semantic_accent of type string
 overrides-expand.title_size/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.title_size of type float64
 overrides-expand.title_size/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.title_size of type float64
-overrides-expand.title_size/num-one	validate=ok expand=grid bb46bc56f04a07dd warnings=[]
-overrides-expand.title_size/num-two	validate=ok expand=grid 749e7d7c1d7f5002 warnings=[]
+overrides-expand.title_size/num-one	validate=VE {"pattern":"agenda","path":"overrides.title_size","code":"out_of_range","message":"agenda: overrides.title_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.title_size"}}} src="" authored=false
+overrides-expand.title_size/num-two	validate=VE {"pattern":"agenda","path":"overrides.title_size","code":"out_of_range","message":"agenda: overrides.title_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.title_size"}}} src="" authored=false
 overrides-expand.title_size/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.title_size of type float64

@@ -234,6 +234,10 @@ func (hd *heroDetail) Schema() *Schema {
 }
 
 func (hd *heroDetail) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(hd, overrides, hd.validate(values, overrides, cellOverrides))
+}
+
+func (hd *heroDetail) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[HeroDetailValues]("hero-detail", values)
 	if err != nil {
 		return err

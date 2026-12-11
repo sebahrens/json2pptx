@@ -126,12 +126,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.accent of type string
 overrides.big_size/bogus	decode: json: cannot unmarshal string into Go struct field KPIOverrides.big_size of type float64
 overrides.big_size/long-string	decode: json: cannot unmarshal string into Go struct field KPIOverrides.big_size of type float64
-overrides.big_size/num-neg	validate=ok
+overrides.big_size/num-neg	validate=VE {"pattern":"kpi-5up","path":"overrides.big_size","code":"out_of_range","message":"kpi-5up: overrides.big_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.big_size"}}} src="" authored=false
 overrides.big_size/num-zero	validate=ok
-overrides.big_size/num-one	validate=ok
-overrides.big_size/num-two	validate=ok
-overrides.big_size/num-big	validate=ok
-overrides.big_size/num-frac	validate=ok
+overrides.big_size/num-one	validate=VE {"pattern":"kpi-5up","path":"overrides.big_size","code":"out_of_range","message":"kpi-5up: overrides.big_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.big_size"}}} src="" authored=false
+overrides.big_size/num-two	validate=VE {"pattern":"kpi-5up","path":"overrides.big_size","code":"out_of_range","message":"kpi-5up: overrides.big_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.big_size"}}} src="" authored=false
+overrides.big_size/num-big	validate=VE {"pattern":"kpi-5up","path":"overrides.big_size","code":"out_of_range","message":"kpi-5up: overrides.big_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.big_size"}}} src="" authored=false
+overrides.big_size/num-frac	validate=VE {"pattern":"kpi-5up","path":"overrides.big_size","code":"out_of_range","message":"kpi-5up: overrides.big_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.big_size"}}} src="" authored=false
 overrides.big_size/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.big_size of type float64
 overrides.big_size/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.big_size of type float64
 overrides.big_size/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.big_size of type float64
@@ -171,12 +171,12 @@ overrides.semantic_accent/enum-negative	validate=ok expand=grid 7b9a3c0533c0e293
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 7b9a3c0533c0e293 warnings=[]
 overrides.small_size/bogus	decode: json: cannot unmarshal string into Go struct field KPIOverrides.small_size of type float64
 overrides.small_size/long-string	decode: json: cannot unmarshal string into Go struct field KPIOverrides.small_size of type float64
-overrides.small_size/num-neg	validate=ok
+overrides.small_size/num-neg	validate=VE {"pattern":"kpi-5up","path":"overrides.small_size","code":"out_of_range","message":"kpi-5up: overrides.small_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.small_size"}}} src="" authored=false
 overrides.small_size/num-zero	validate=ok
-overrides.small_size/num-one	validate=ok
-overrides.small_size/num-two	validate=ok
-overrides.small_size/num-big	validate=ok
-overrides.small_size/num-frac	validate=ok
+overrides.small_size/num-one	validate=VE {"pattern":"kpi-5up","path":"overrides.small_size","code":"out_of_range","message":"kpi-5up: overrides.small_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.small_size"}}} src="" authored=false
+overrides.small_size/num-two	validate=VE {"pattern":"kpi-5up","path":"overrides.small_size","code":"out_of_range","message":"kpi-5up: overrides.small_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.small_size"}}} src="" authored=false
+overrides.small_size/num-big	validate=VE {"pattern":"kpi-5up","path":"overrides.small_size","code":"out_of_range","message":"kpi-5up: overrides.small_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.small_size"}}} src="" authored=false
+overrides.small_size/num-frac	validate=VE {"pattern":"kpi-5up","path":"overrides.small_size","code":"out_of_range","message":"kpi-5up: overrides.small_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.small_size"}}} src="" authored=false
 overrides.small_size/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.small_size of type float64
 overrides.small_size/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.small_size of type float64
 overrides.small_size/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.small_size of type float64
@@ -246,8 +246,8 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.accent of type string
 overrides-expand.big_size/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.big_size of type float64
 overrides-expand.big_size/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.big_size of type float64
-overrides-expand.big_size/num-one	validate=ok expand=grid 9419934b762e7037 warnings=[]
-overrides-expand.big_size/num-two	validate=ok expand=grid 895e6b4d66430440 warnings=[]
+overrides-expand.big_size/num-one	validate=VE {"pattern":"kpi-5up","path":"overrides.big_size","code":"out_of_range","message":"kpi-5up: overrides.big_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.big_size"}}} src="" authored=false
+overrides-expand.big_size/num-two	validate=VE {"pattern":"kpi-5up","path":"overrides.big_size","code":"out_of_range","message":"kpi-5up: overrides.big_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.big_size"}}} src="" authored=false
 overrides-expand.big_size/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.big_size of type float64
 overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.cell_accent_mode of type string
@@ -261,8 +261,8 @@ overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number i
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.semantic_accent of type string
 overrides-expand.small_size/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.small_size of type float64
 overrides-expand.small_size/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.small_size of type float64
-overrides-expand.small_size/num-one	validate=ok expand=grid ed5239d2543bf87f warnings=[]
-overrides-expand.small_size/num-two	validate=ok expand=grid 06ea147edf387890 warnings=[]
+overrides-expand.small_size/num-one	validate=VE {"pattern":"kpi-5up","path":"overrides.small_size","code":"out_of_range","message":"kpi-5up: overrides.small_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.small_size"}}} src="" authored=false
+overrides-expand.small_size/num-two	validate=VE {"pattern":"kpi-5up","path":"overrides.small_size","code":"out_of_range","message":"kpi-5up: overrides.small_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.small_size"}}} src="" authored=false
 overrides-expand.small_size/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.small_size of type float64
 overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.style of type string
 overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.style of type string

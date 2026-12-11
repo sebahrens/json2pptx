@@ -144,6 +144,10 @@ func (vc *valueChain) Schema() *Schema {
 }
 
 func (vc *valueChain) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(vc, overrides, vc.validate(values, overrides, cellOverrides))
+}
+
+func (vc *valueChain) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[ValueChainValues]("value-chain", values)
 	if err != nil {
 		return err

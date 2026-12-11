@@ -260,6 +260,10 @@ func (e *execSummary) Schema() *Schema {
 }
 
 func (e *execSummary) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(e, overrides, e.validate(values, overrides, cellOverrides))
+}
+
+func (e *execSummary) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[ExecSummaryValues]("exec-summary", values)
 	if err != nil {
 		return err

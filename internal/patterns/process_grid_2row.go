@@ -174,6 +174,10 @@ func (p *processGrid2Row) Schema() *Schema {
 }
 
 func (p *processGrid2Row) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *processGrid2Row) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[ProcessGrid2RowValues]("process-grid-2row", values)
 	if err != nil {
 		return err

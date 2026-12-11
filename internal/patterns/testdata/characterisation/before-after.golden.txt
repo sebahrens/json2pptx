@@ -198,12 +198,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"before-after","path":"overrides.body_size","code":"out_of_range","message":"before-after: overrides.body_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"before-after","path":"overrides.body_size","code":"out_of_range","message":"before-after: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"before-after","path":"overrides.body_size","code":"out_of_range","message":"before-after: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"before-after","path":"overrides.body_size","code":"out_of_range","message":"before-after: overrides.body_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"before-after","path":"overrides.body_size","code":"out_of_range","message":"before-after: overrides.body_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
@@ -242,12 +242,12 @@ overrides.emphasis/enum-before	validate=ok expand=grid 0596bf6ff96edf73 warnings
 overrides.emphasis/enum-after	validate=ok expand=grid e1e7766bc8865f79 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
-overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-neg	validate=VE {"pattern":"before-after","path":"overrides.header_size","code":"out_of_range","message":"before-after: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/num-zero	validate=ok
-overrides.header_size/num-one	validate=ok
-overrides.header_size/num-two	validate=ok
-overrides.header_size/num-big	validate=ok
-overrides.header_size/num-frac	validate=ok
+overrides.header_size/num-one	validate=VE {"pattern":"before-after","path":"overrides.header_size","code":"out_of_range","message":"before-after: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-two	validate=VE {"pattern":"before-after","path":"overrides.header_size","code":"out_of_range","message":"before-after: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-big	validate=VE {"pattern":"before-after","path":"overrides.header_size","code":"out_of_range","message":"before-after: overrides.header_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-frac	validate=VE {"pattern":"before-after","path":"overrides.header_size","code":"out_of_range","message":"before-after: overrides.header_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
 overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
 overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
@@ -333,8 +333,8 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid cb6eb412e3e0e71b warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid 9d914dbfe780857a warnings=[]
+overrides-expand.body_size/num-one	validate=VE {"pattern":"before-after","path":"overrides.body_size","code":"out_of_range","message":"before-after: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"before-after","path":"overrides.body_size","code":"out_of_range","message":"before-after: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
 overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
@@ -348,8 +348,8 @@ overrides-expand.emphasis/num-two	decode: json: cannot unmarshal number into Go 
 overrides-expand.emphasis/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.emphasis of type string
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
-overrides-expand.header_size/num-one	validate=ok expand=grid da76a61629a38869 warnings=[]
-overrides-expand.header_size/num-two	validate=ok expand=grid 8a0431cf3247dff4 warnings=[]
+overrides-expand.header_size/num-one	validate=VE {"pattern":"before-after","path":"overrides.header_size","code":"out_of_range","message":"before-after: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/num-two	validate=VE {"pattern":"before-after","path":"overrides.header_size","code":"out_of_range","message":"before-after: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string

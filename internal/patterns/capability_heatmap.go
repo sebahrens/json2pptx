@@ -230,6 +230,10 @@ func (p *capabilityHeatmap) Schema() *Schema {
 }
 
 func (p *capabilityHeatmap) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *capabilityHeatmap) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[CapabilityHeatmapValues](chmName, values)
 	if err != nil {
 		return err

@@ -249,6 +249,10 @@ func (s *scqaSummary) Schema() *Schema {
 }
 
 func (s *scqaSummary) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(s, overrides, s.validate(values, overrides, cellOverrides))
+}
+
+func (s *scqaSummary) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[SCQASummaryValues]("scqa-summary", values)
 	if err != nil {
 		return err
@@ -257,18 +261,18 @@ func (s *scqaSummary) Validate(values, overrides any, cellOverrides map[int]any)
 	const name = "scqa-summary"
 	var errs []error
 
-	validateBullets := func(label string, items []string, minItems, maxItems int) {
-		checkItemRange(&errs, name, label, len(items), minItems, maxItems, "", "")
+	validateBullets := func(label string, items []string) {
+		checkItemRange(&errs, name, label, len(items), 1, 4, "", "")
 		for i, it := range items {
 			itemPath := fmt.Sprintf("%s[%d]", label, i)
 			checkText(&errs, name, itemPath, it, 240, textRequiredTrimmed)
 		}
 	}
 
-	validateBullets("situation", []string(vals.Situation), 1, 4)
-	validateBullets("complication", []string(vals.Complication), 1, 4)
-	validateBullets("questions", vals.Questions, 1, 4)
-	validateBullets("answer", vals.Answer, 1, 4)
+	validateBullets("situation", []string(vals.Situation))
+	validateBullets("complication", []string(vals.Complication))
+	validateBullets("questions", vals.Questions)
+	validateBullets("answer", vals.Answer)
 
 	checkOverridesType[SCQASummaryOverrides](&errs, "scqa-summary", overrides)
 

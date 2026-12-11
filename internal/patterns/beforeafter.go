@@ -154,6 +154,10 @@ func (b *beforeAfter) PostExpandWarnings(ctx ExpandContext, values, overrides an
 func (b *beforeAfter) Schema() *Schema { return beforeAfterSchema(beforeAfterFullVariant) }
 
 func (b *beforeAfter) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(b, overrides, b.validate(values, overrides, cellOverrides))
+}
+
+func (b *beforeAfter) validate(values, overrides any, cellOverrides map[int]any) error {
 	return beforeAfterValidate(beforeAfterFullVariant, values, overrides, cellOverrides)
 }
 

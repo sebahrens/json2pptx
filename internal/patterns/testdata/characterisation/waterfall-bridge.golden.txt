@@ -190,12 +190,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"waterfall-bridge","path":"overrides.body_size","code":"out_of_range","message":"waterfall-bridge: overrides.body_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"waterfall-bridge","path":"overrides.body_size","code":"out_of_range","message":"waterfall-bridge: overrides.body_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"waterfall-bridge","path":"overrides.body_size","code":"out_of_range","message":"waterfall-bridge: overrides.body_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"waterfall-bridge","path":"overrides.body_size","code":"out_of_range","message":"waterfall-bridge: overrides.body_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"waterfall-bridge","path":"overrides.body_size","code":"out_of_range","message":"waterfall-bridge: overrides.body_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
@@ -219,12 +219,12 @@ overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 4498d8380282b3
 overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 4498d8380282b377 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
-overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-neg	validate=VE {"pattern":"waterfall-bridge","path":"overrides.header_size","code":"out_of_range","message":"waterfall-bridge: overrides.header_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/num-zero	validate=ok
-overrides.header_size/num-one	validate=ok
-overrides.header_size/num-two	validate=ok
-overrides.header_size/num-big	validate=ok
-overrides.header_size/num-frac	validate=ok
+overrides.header_size/num-one	validate=VE {"pattern":"waterfall-bridge","path":"overrides.header_size","code":"out_of_range","message":"waterfall-bridge: overrides.header_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-two	validate=VE {"pattern":"waterfall-bridge","path":"overrides.header_size","code":"out_of_range","message":"waterfall-bridge: overrides.header_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-big	validate=VE {"pattern":"waterfall-bridge","path":"overrides.header_size","code":"out_of_range","message":"waterfall-bridge: overrides.header_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-frac	validate=VE {"pattern":"waterfall-bridge","path":"overrides.header_size","code":"out_of_range","message":"waterfall-bridge: overrides.header_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
 overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
 overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
@@ -232,12 +232,12 @@ overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go
 overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
 overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.label_size of type float64
 overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.label_size of type float64
-overrides.label_size/num-neg	validate=ok
+overrides.label_size/num-neg	validate=VE {"pattern":"waterfall-bridge","path":"overrides.label_size","code":"out_of_range","message":"waterfall-bridge: overrides.label_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides.label_size/num-zero	validate=ok
-overrides.label_size/num-one	validate=ok
-overrides.label_size/num-two	validate=ok
-overrides.label_size/num-big	validate=ok
-overrides.label_size/num-frac	validate=ok
+overrides.label_size/num-one	validate=VE {"pattern":"waterfall-bridge","path":"overrides.label_size","code":"out_of_range","message":"waterfall-bridge: overrides.label_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-two	validate=VE {"pattern":"waterfall-bridge","path":"overrides.label_size","code":"out_of_range","message":"waterfall-bridge: overrides.label_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-big	validate=VE {"pattern":"waterfall-bridge","path":"overrides.label_size","code":"out_of_range","message":"waterfall-bridge: overrides.label_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-frac	validate=VE {"pattern":"waterfall-bridge","path":"overrides.label_size","code":"out_of_range","message":"waterfall-bridge: overrides.label_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.label_size of type float64
 overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.label_size of type float64
 overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.label_size of type float64
@@ -287,12 +287,12 @@ overrides.subtotal_accent/empty-object	decode: json: cannot unmarshal object int
 overrides.subtotal_accent/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
 overrides.value_size/bogus	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.value_size of type float64
 overrides.value_size/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.value_size of type float64
-overrides.value_size/num-neg	validate=ok
+overrides.value_size/num-neg	validate=VE {"pattern":"waterfall-bridge","path":"overrides.value_size","code":"out_of_range","message":"waterfall-bridge: overrides.value_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
 overrides.value_size/num-zero	validate=ok
-overrides.value_size/num-one	validate=ok
-overrides.value_size/num-two	validate=ok
-overrides.value_size/num-big	validate=ok
-overrides.value_size/num-frac	validate=ok
+overrides.value_size/num-one	validate=VE {"pattern":"waterfall-bridge","path":"overrides.value_size","code":"out_of_range","message":"waterfall-bridge: overrides.value_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-two	validate=VE {"pattern":"waterfall-bridge","path":"overrides.value_size","code":"out_of_range","message":"waterfall-bridge: overrides.value_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-big	validate=VE {"pattern":"waterfall-bridge","path":"overrides.value_size","code":"out_of_range","message":"waterfall-bridge: overrides.value_size must be 6–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-frac	validate=VE {"pattern":"waterfall-bridge","path":"overrides.value_size","code":"out_of_range","message":"waterfall-bridge: overrides.value_size must be 6–40, got 0.5","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
 overrides.value_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.value_size of type float64
 overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.value_size of type float64
 overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.value_size of type float64
@@ -347,8 +347,8 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid 863e2c3cb59e3d6f warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid 5ce8b3f2d157b5ac warnings=[]
+overrides-expand.body_size/num-one	validate=VE {"pattern":"waterfall-bridge","path":"overrides.body_size","code":"out_of_range","message":"waterfall-bridge: overrides.body_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"waterfall-bridge","path":"overrides.body_size","code":"out_of_range","message":"waterfall-bridge: overrides.body_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
 overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
@@ -357,13 +357,13 @@ overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number 
 overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
-overrides-expand.header_size/num-one	validate=ok expand=grid e96ad580ff2eddfb warnings=[]
-overrides-expand.header_size/num-two	validate=ok expand=grid f1cebb3eaf5da085 warnings=[]
+overrides-expand.header_size/num-one	validate=VE {"pattern":"waterfall-bridge","path":"overrides.header_size","code":"out_of_range","message":"waterfall-bridge: overrides.header_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/num-two	validate=VE {"pattern":"waterfall-bridge","path":"overrides.header_size","code":"out_of_range","message":"waterfall-bridge: overrides.header_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
 overrides-expand.label_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.label_size of type float64
 overrides-expand.label_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.label_size of type float64
-overrides-expand.label_size/num-one	validate=ok expand=grid e96ad580ff2eddfb warnings=[]
-overrides-expand.label_size/num-two	validate=ok expand=grid f1cebb3eaf5da085 warnings=[]
+overrides-expand.label_size/num-one	validate=VE {"pattern":"waterfall-bridge","path":"overrides.label_size","code":"out_of_range","message":"waterfall-bridge: overrides.label_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
+overrides-expand.label_size/num-two	validate=VE {"pattern":"waterfall-bridge","path":"overrides.label_size","code":"out_of_range","message":"waterfall-bridge: overrides.label_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.label_size"}}} src="" authored=false
 overrides-expand.label_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.label_size of type float64
 overrides-expand.negative_accent/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.negative_accent of type string
 overrides-expand.negative_accent/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.negative_accent of type string
@@ -382,6 +382,6 @@ overrides-expand.subtotal_accent/num-two	decode: json: cannot unmarshal number i
 overrides-expand.subtotal_accent/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
 overrides-expand.value_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.value_size of type float64
 overrides-expand.value_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.value_size of type float64
-overrides-expand.value_size/num-one	validate=ok expand=grid 863e2c3cb59e3d6f warnings=[]
-overrides-expand.value_size/num-two	validate=ok expand=grid 5ce8b3f2d157b5ac warnings=[]
+overrides-expand.value_size/num-one	validate=VE {"pattern":"waterfall-bridge","path":"overrides.value_size","code":"out_of_range","message":"waterfall-bridge: overrides.value_size must be 6–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
+overrides-expand.value_size/num-two	validate=VE {"pattern":"waterfall-bridge","path":"overrides.value_size","code":"out_of_range","message":"waterfall-bridge: overrides.value_size must be 6–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
 overrides-expand.value_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.value_size of type float64

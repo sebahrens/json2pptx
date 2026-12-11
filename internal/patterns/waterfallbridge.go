@@ -50,10 +50,12 @@ type waterfallBridge struct{}
 // Pattern budgets.
 const (
 	wbMinColumns = 3
-	wbMaxColumns = 10
-	wbLabelMax   = 40
-	wbUnitMax    = 8
-	wbCaptionMax = 60
+	// wbMaxMagnitude bounds a column value: the label prints every digit.
+	wbMaxMagnitude = 1e12
+	wbMaxColumns   = 10
+	wbLabelMax     = 40
+	wbUnitMax      = 8
+	wbCaptionMax   = 60
 )
 
 // Column type tokens.
@@ -180,7 +182,7 @@ func (w *waterfallBridge) Schema() *Schema {
 	columnSchema := ObjectSchema(
 		map[string]*Schema{
 			"label": StringSchema(wbLabelMax).WithDescription("Short column label (1-3 words); about 35/26/21/17/15/11/10 readable characters at 4/5/6/7/8/9/10 columns"),
-			"value": NumberSchema(-1e12, 1e12).WithDescription("Numeric value; sign determines direction for delta; omit for subtotal to auto-compute"),
+			"value": NumberSchema(-wbMaxMagnitude, wbMaxMagnitude).WithDescription("Numeric value; sign determines direction for delta; omit for subtotal to auto-compute"),
 			"type":  EnumSchema(wbTypeTotal, wbTypeDelta, wbTypeSubtotal).WithDescription("\"total\" (anchored bar from 0), \"delta\" (floating bar of length value), or \"subtotal\" (running total to date)"),
 		},
 		[]string{"label", "type"},
@@ -223,6 +225,10 @@ func (w *waterfallBridge) Schema() *Schema {
 }
 
 func (w *waterfallBridge) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(w, overrides, w.validate(values, overrides, cellOverrides))
+}
+
+func (w *waterfallBridge) validate(values, overrides any, cellOverrides map[int]any) error {
 	vals, err := valuesAs[WaterfallBridgeValues]("waterfall-bridge", values)
 	if err != nil {
 		return err
@@ -244,6 +250,17 @@ func (w *waterfallBridge) Validate(values, overrides any, cellOverrides map[int]
 	for i, col := range vals.Columns {
 		labelPath := fmt.Sprintf("columns[%d].label", i)
 		checkText(&errs, name, labelPath, col.Label, wbLabelMax, textRequiredTrimmed)
+
+		if col.Value > wbMaxMagnitude || col.Value < -wbMaxMagnitude {
+			valuePath := fmt.Sprintf("columns[%d].value", i)
+			errs = append(errs, &ValidationError{
+				Pattern: name,
+				Path:    valuePath,
+				Code:    ErrCodeOutOfRange,
+				Message: fmt.Sprintf("%s: %s must be between -%g and %g, got %g", name, valuePath, wbMaxMagnitude, wbMaxMagnitude, col.Value),
+				Fix:     ReplaceValueFix(valuePath, -int(wbMaxMagnitude), int(wbMaxMagnitude)),
+			})
+		}
 
 		typePath := fmt.Sprintf("columns[%d].type", i)
 		switch col.Type {

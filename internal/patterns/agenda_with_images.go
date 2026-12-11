@@ -232,6 +232,10 @@ func (a *agendaWithImages) Schema() *Schema {
 }
 
 func (a *agendaWithImages) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(a, overrides, a.validate(values, overrides, cellOverrides))
+}
+
+func (a *agendaWithImages) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[AgendaWithImagesValues]("agenda-with-images", values)
 	if err != nil {
 		return err
@@ -247,12 +251,13 @@ func (a *agendaWithImages) Validate(values, overrides any, cellOverrides map[int
 		checkText(&errs, name, titlePath, item.Title, 80, textRequiredTrimmed)
 		checkText(&errs, name, fmt.Sprintf("items[%d].subtitle", i), item.Subtitle, 160, textOptional)
 		checkText(&errs, name, fmt.Sprintf("items[%d].image_label", i), item.ImageLabel, 60, textOptional)
-		if item.Number < 0 {
+		if item.Number < 0 || item.Number > 999 {
 			errs = append(errs, &ValidationError{
 				Pattern: name,
 				Path:    fmt.Sprintf("items[%d].number", i),
 				Code:    "out_of_range",
-				Message: fmt.Sprintf("agenda-with-images: items[%d].number must be >= 0 (0 = auto), got %d", i, item.Number),
+				Message: fmt.Sprintf("agenda-with-images: items[%d].number must be 0–999 (0 = auto), got %d", i, item.Number),
+				Fix:     ReplaceValueFix(fmt.Sprintf("items[%d].number", i), 0, 999),
 			})
 		}
 	}

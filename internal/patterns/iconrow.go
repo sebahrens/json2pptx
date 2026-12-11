@@ -167,6 +167,10 @@ func (ir *iconRow) Schema() *Schema {
 }
 
 func (ir *iconRow) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(ir, overrides, ir.validate(values, overrides, cellOverrides))
+}
+
+func (ir *iconRow) validate(values, overrides any, cellOverrides map[int]any) error {
 	items := asPtr[IconRowValues](values)
 	if items == nil {
 		return fmt.Errorf("icon-row: values must be []IconRowItem, got %T", values)

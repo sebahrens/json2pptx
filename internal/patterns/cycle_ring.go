@@ -239,6 +239,10 @@ func (p *cycleRing) Schema() *Schema {
 }
 
 func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *cycleRing) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[CycleRingValues]("cycle-ring", values)
 	if err != nil {
 		return err

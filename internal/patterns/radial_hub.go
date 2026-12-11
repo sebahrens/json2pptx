@@ -231,6 +231,10 @@ func (p *radialHub) Schema() *Schema {
 }
 
 func (p *radialHub) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return withOverrideBounds(p, overrides, p.validate(values, overrides, cellOverrides))
+}
+
+func (p *radialHub) validate(values, overrides any, cellOverrides map[int]any) error {
 	v, err := valuesAs[RadialHubValues]("radial-hub", values)
 	if err != nil {
 		return err

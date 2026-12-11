@@ -38,18 +38,18 @@ values.headers/num-zero	decode: json: cannot unmarshal number into Go struct fie
 values.headers/num-big	decode: json: cannot unmarshal number into Go struct field alias.headers of type [2]string
 values.headers/num-frac	decode: json: cannot unmarshal number into Go struct field alias.headers of type [2]string
 values.headers/bool	decode: json: cannot unmarshal bool into Go struct field alias.headers of type [2]string
-values.headers/empty-array	validate=ok
+values.headers/empty-array	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 0
 values.headers/empty-object	decode: json: cannot unmarshal object into Go struct field alias.headers of type [2]string
 values.headers/bogus-enum	decode: json: cannot unmarshal string into Go struct field alias.headers of type [2]string
-values.headers/repeat-1	validate=ok expand=grid d06a936929f0da7e warnings=[]
+values.headers/repeat-1	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 1
 values.headers/repeat-2	validate=ok expand=grid 3ec2268168efe2b3 warnings=[]
-values.headers/repeat-3	validate=ok expand=grid 3ec2268168efe2b3 warnings=[]
-values.headers/repeat-5	validate=ok expand=grid 3ec2268168efe2b3 warnings=[]
-values.headers/repeat-7	validate=ok expand=grid 3ec2268168efe2b3 warnings=[]
-values.headers/repeat-9	validate=ok expand=grid 3ec2268168efe2b3 warnings=[]
-values.headers/repeat-13	validate=ok expand=grid 3ec2268168efe2b3 warnings=[]
-values.headers/repeat-25	validate=ok expand=grid 3ec2268168efe2b3 warnings=[]
-values.headers[0]/delete	validate=ok expand=grid 563e3e65bd62a6da warnings=[]
+values.headers/repeat-3	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 3
+values.headers/repeat-5	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 5
+values.headers/repeat-7	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 7
+values.headers/repeat-9	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 9
+values.headers/repeat-13	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 13
+values.headers/repeat-25	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 25
+values.headers[0]/delete	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 1
 values.headers[0]/null	validate=ok
 values.headers[0]/empty-string	validate=ok
 values.headers[0]/blank-string	validate=ok
@@ -63,7 +63,7 @@ values.headers[0]/bool	decode: json: cannot unmarshal bool into Go struct field 
 values.headers[0]/empty-array	decode: json: cannot unmarshal array into Go struct field alias.headers of type string
 values.headers[0]/empty-object	decode: json: cannot unmarshal object into Go struct field alias.headers of type string
 values.headers[0]/bogus-enum	validate=ok
-values.headers[1]/delete	validate=ok expand=grid d06a936929f0da7e warnings=[]
+values.headers[1]/delete	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 1
 values.headers[1]/null	validate=ok
 values.headers[1]/empty-string	validate=ok
 values.headers[1]/blank-string	validate=ok
@@ -198,12 +198,12 @@ overrides.accent/empty-object	decode: json: cannot unmarshal object into Go stru
 overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.accent of type string
 overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field Comparison2colOverrides.TextOverrides.body_size of type float64
 overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field Comparison2colOverrides.TextOverrides.body_size of type float64
-overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-neg	validate=VE {"pattern":"comparison-2col","path":"overrides.body_size","code":"out_of_range","message":"comparison-2col: overrides.body_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/num-zero	validate=ok
-overrides.body_size/num-one	validate=ok
-overrides.body_size/num-two	validate=ok
-overrides.body_size/num-big	validate=ok
-overrides.body_size/num-frac	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"comparison-2col","path":"overrides.body_size","code":"out_of_range","message":"comparison-2col: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"comparison-2col","path":"overrides.body_size","code":"out_of_range","message":"comparison-2col: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"comparison-2col","path":"overrides.body_size","code":"out_of_range","message":"comparison-2col: overrides.body_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"comparison-2col","path":"overrides.body_size","code":"out_of_range","message":"comparison-2col: overrides.body_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.body_size of type float64
 overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.body_size of type float64
 overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.body_size of type float64
@@ -240,12 +240,12 @@ overrides.connectors/empty-object	decode: json: cannot unmarshal object into Go 
 overrides.connectors/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.connectors of type bool
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field Comparison2colOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field Comparison2colOverrides.TextOverrides.header_size of type float64
-overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-neg	validate=VE {"pattern":"comparison-2col","path":"overrides.header_size","code":"out_of_range","message":"comparison-2col: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/num-zero	validate=ok
-overrides.header_size/num-one	validate=ok
-overrides.header_size/num-two	validate=ok
-overrides.header_size/num-big	validate=ok
-overrides.header_size/num-frac	validate=ok
+overrides.header_size/num-one	validate=VE {"pattern":"comparison-2col","path":"overrides.header_size","code":"out_of_range","message":"comparison-2col: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-two	validate=VE {"pattern":"comparison-2col","path":"overrides.header_size","code":"out_of_range","message":"comparison-2col: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-big	validate=VE {"pattern":"comparison-2col","path":"overrides.header_size","code":"out_of_range","message":"comparison-2col: overrides.header_size must be 6–120, got 99999","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-frac	validate=VE {"pattern":"comparison-2col","path":"overrides.header_size","code":"out_of_range","message":"comparison-2col: overrides.header_size must be 6–120, got 0.5","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.header_size of type float64
 overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.header_size of type float64
 overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.header_size of type float64
@@ -373,8 +373,8 @@ overrides-expand.accent/num-two	decode: json: cannot unmarshal number into Go st
 overrides-expand.accent/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.accent of type string
 overrides-expand.body_size/true	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.body_size of type float64
 overrides-expand.body_size/false	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.body_size of type float64
-overrides-expand.body_size/num-one	validate=ok expand=grid a50644e96f8ce661 warnings=[]
-overrides-expand.body_size/num-two	validate=ok expand=grid e66641062c8c4be7 warnings=[]
+overrides-expand.body_size/num-one	validate=VE {"pattern":"comparison-2col","path":"overrides.body_size","code":"out_of_range","message":"comparison-2col: overrides.body_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
+overrides-expand.body_size/num-two	validate=VE {"pattern":"comparison-2col","path":"overrides.body_size","code":"out_of_range","message":"comparison-2col: overrides.body_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.body_size"}}} src="" authored=false
 overrides-expand.body_size/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.body_size of type float64
 overrides-expand.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.cell_accent_mode of type string
@@ -388,8 +388,8 @@ overrides-expand.connectors/num-two	decode: json: cannot unmarshal number into G
 overrides-expand.connectors/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.connectors of type bool
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.TextOverrides.header_size of type float64
-overrides-expand.header_size/num-one	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
-overrides-expand.header_size/num-two	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
+overrides-expand.header_size/num-one	validate=VE {"pattern":"comparison-2col","path":"overrides.header_size","code":"out_of_range","message":"comparison-2col: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
+overrides-expand.header_size/num-two	validate=VE {"pattern":"comparison-2col","path":"overrides.header_size","code":"out_of_range","message":"comparison-2col: overrides.header_size must be 6–120, got 2","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.header_size of type float64
 overrides-expand.highlight_column/true	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.highlight_column of type string
 overrides-expand.highlight_column/false	decode: json: cannot unmarshal bool into Go struct field Comparison2colOverrides.highlight_column of type string
