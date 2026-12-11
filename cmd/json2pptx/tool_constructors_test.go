@@ -625,7 +625,7 @@ func TestHandleListIcons_QualifiedName(t *testing.T) {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
 	var resp listIconsResponse
-	if err := json.Unmarshal([]byte(res.Content[0].(mcpgo.TextContent).Text), &resp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(res)), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
 	}
 	if len(resp.Sets) == 0 {
@@ -658,7 +658,7 @@ func TestHandleListIcons_QualifiedName(t *testing.T) {
 		t.Fatalf("filled set request failed: err=%v result=%+v", err, filledRes)
 	}
 	var filledResp listIconsResponse
-	if err := json.Unmarshal([]byte(filledRes.Content[0].(mcpgo.TextContent).Text), &filledResp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(filledRes)), &filledResp); err != nil {
 		t.Fatalf("failed to parse filled response: %v", err)
 	}
 	var filledOK bool
@@ -691,7 +691,7 @@ func TestHandleListIcons_Pagination(t *testing.T) {
 		t.Fatalf("baseline call failed: err=%v result=%+v", err, full)
 	}
 	var fullResp listIconsResponse
-	if err := json.Unmarshal([]byte(full.Content[0].(mcpgo.TextContent).Text), &fullResp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(full)), &fullResp); err != nil {
 		t.Fatalf("failed to parse baseline: %v", err)
 	}
 	total := fullResp.TotalCount
@@ -717,7 +717,7 @@ func TestHandleListIcons_Pagination(t *testing.T) {
 			t.Fatalf("page call failed at cursor %q: err=%v result=%+v", cursor, err, res)
 		}
 		var resp listIconsResponse
-		if err := json.Unmarshal([]byte(res.Content[0].(mcpgo.TextContent).Text), &resp); err != nil {
+		if err := json.Unmarshal([]byte(firstText(res)), &resp); err != nil {
 			t.Fatalf("failed to parse page: %v", err)
 		}
 		if resp.TotalCount != total {
