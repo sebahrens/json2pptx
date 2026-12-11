@@ -88,10 +88,7 @@ func TestScoreDeckFlagsTitleOnlyContentLayout(t *testing.T) {
 	if err != nil || result.IsError {
 		t.Fatalf("score_deck failed: err=%v result=%s", err, textContent(result))
 	}
-	data, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := structuredBytes(t, result)
 	var score deterministic.DeckScore
 	if err := json.Unmarshal(data, &score); err != nil {
 		t.Fatal(err)
@@ -127,10 +124,7 @@ func TestScoreDeckRejectsBulletWallsAndTitleOnlyContent(t *testing.T) {
 	if err != nil || result.IsError {
 		t.Fatalf("score_deck failed: err=%v result=%s", err, textContent(result))
 	}
-	data, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := structuredBytes(t, result)
 	var score deterministic.DeckScore
 	if err := json.Unmarshal(data, &score); err != nil {
 		t.Fatal(err)
@@ -236,7 +230,7 @@ func TestScoreDeck_UnknownModeRejected(t *testing.T) {
 	if !result.IsError {
 		t.Fatalf("expected IsError=true for unknown mode; got success")
 	}
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	if !bytes.Contains(b, []byte("UNSUPPORTED_MODE")) {
 		t.Errorf("expected UNSUPPORTED_MODE in diagnostics; got %s", string(b))
 	}
@@ -311,7 +305,7 @@ func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
 			t.Fatalf("full deck score returned error: %v", err)
 		}
 		if rf.IsError {
-			b, _ := json.Marshal(rf.StructuredContent)
+			b := structuredBytes(t, rf)
 			t.Fatalf("full deck score reported tool error: %s", string(b))
 		}
 		if d < fullDur {
@@ -329,7 +323,7 @@ func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
 			t.Fatalf("subset score returned error: %v", err)
 		}
 		if rs.IsError {
-			b, _ := json.Marshal(rs.StructuredContent)
+			b := structuredBytes(t, rs)
 			t.Fatalf("subset score reported tool error: %s", string(b))
 		}
 		if d < subDur {
@@ -340,10 +334,7 @@ func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
 	_ = resultFull
 
 	// Parse the subset structured content as a DeckScore.
-	subBytes, err := json.Marshal(resultSub.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal subset result: %v", err)
-	}
+	subBytes := structuredBytes(t, resultSub)
 	var sub deterministic.DeckScore
 	if err := json.Unmarshal(subBytes, &sub); err != nil {
 		t.Fatalf("unmarshal subset result as DeckScore: %v", err)
@@ -408,14 +399,11 @@ func TestScoreDeck_QualityGateWiredIntoResponse(t *testing.T) {
 		t.Fatalf("handleScoreDeck returned transport error: %v", err)
 	}
 	if result.IsError {
-		b, _ := json.Marshal(result.StructuredContent)
+		b := structuredBytes(t, result)
 		t.Fatalf("expected success; got error envelope: %s", string(b))
 	}
 
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal structured content: %v", err)
-	}
+	b := structuredBytes(t, result)
 	var ds deterministic.DeckScore
 	if err := json.Unmarshal(b, &ds); err != nil {
 		t.Fatalf("unmarshal DeckScore: %v", err)
