@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 // formatDiagramType converts a snake_case diagram type to a human-readable label.

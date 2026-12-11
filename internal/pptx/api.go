@@ -1,4 +1,3 @@
-// Package pptx provides PPTX file manipulation primitives.
 package pptx
 
 import (

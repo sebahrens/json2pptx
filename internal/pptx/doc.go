@@ -9,7 +9,6 @@
 // The main types are:
 //
 //   - Package: Represents an open PPTX archive with access to all parts
-//   - Slide: Represents a single slide with its XML structure
 //   - RectEmu: Rectangle dimensions in EMUs (English Metric Units)
 //
 // # Architecture
@@ -26,16 +25,15 @@
 //
 // # Usage
 //
-//	pkg, err := pptx.Open(templatePath)
+//	pkg, closer, err := pptx.OpenFile(templatePath)
 //	if err != nil {
 //	    return err
 //	}
-//	defer pkg.Close()
+//	defer closer.Close()
 //
-//	doc := pptx.NewDocument(pkg)
-//	doc.InsertImage(slideIdx, imagePath, bounds)
-//
-//	return pkg.Save(outputPath)
+//	enum, err := pptx.NewSlideEnumerator(pkg)
+//	// ... read parts with pkg.ReadEntry, generate shapes with
+//	// GenerateShape / GeneratePic, and insert them with InsertIntoSpTree.
 //
 // # EMU Units
 //

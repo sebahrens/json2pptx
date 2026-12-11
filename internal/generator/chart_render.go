@@ -1,5 +1,5 @@
-// Package generator provides PPTX file generation from slide specifications.
 // This file implements diagram rendering by calling svggen directly.
+
 package generator
 
 import (

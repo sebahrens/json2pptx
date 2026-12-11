@@ -1,4 +1,4 @@
-// Package pptx provides shared XML types for PPTX file parsing and generation.
+// xml_types.go consolidates the XML struct definitions for PPTX parsing and generation.
 //
 // This package consolidates XML struct definitions used across the generator
 // and template packages to avoid duplication and ensure consistency.
@@ -7,6 +7,7 @@
 // XML marshaling/unmarshaling requires specific struct tags for different contexts.
 // This package provides the canonical definitions that can be used directly or
 // embedded in package-specific wrappers.
+
 package pptx
 
 import (

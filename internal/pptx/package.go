@@ -1,7 +1,6 @@
-// Package pptx provides PPTX file manipulation primitives.
-//
 // This file implements the OPC (Open Packaging Convention) layer for PPTX files.
 // PPTX files are ZIP archives with specific structure and relationships.
+
 package pptx
 
 import (

@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import "github.com/sebahrens/json2pptx/internal/types"
