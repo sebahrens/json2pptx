@@ -591,11 +591,6 @@ func DefaultSVGConverter() *SVGConverter {
 	return defaultSVGConverter
 }
 
-// SVGConversionAvailable returns true if SVG conversion is available.
-func SVGConversionAvailable() bool {
-	return DefaultSVGConverter().IsAvailable()
-}
-
 // TempFilePatterns lists the glob patterns for temp files created by SVG conversion.
 // Used by CleanupOrphanedTempFiles to identify files to clean up.
 var TempFilePatterns = []string{

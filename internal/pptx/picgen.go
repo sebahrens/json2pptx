@@ -244,20 +244,6 @@ func GeneratePic(opts PicOptions) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// GeneratePicSimpleNoNS generates a simple p:pic element without namespace declarations.
-// Use this when inserting into a slide that already has namespaces declared at the root.
-func GeneratePicSimpleNoNS(id uint32, pngRelID string, x, y, cx, cy int64) ([]byte, error) {
-	return GeneratePic(PicOptions{
-		ID:             id,
-		PNGRelID:       pngRelID,
-		OffsetX:        x,
-		OffsetY:        y,
-		ExtentCX:       cx,
-		ExtentCY:       cy,
-		OmitNamespaces: true,
-	})
-}
-
 // escapeXMLAttr escapes special characters for XML attribute values and strips
 // XML 1.0 illegal control characters (see IsIllegalXMLChar).
 func EscapeXMLAttr(s string) string {
