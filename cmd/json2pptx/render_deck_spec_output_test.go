@@ -55,7 +55,7 @@ func TestRenderDeckSpecDistinctOutputNames(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	a := renderDeckSpec(t, mc, map[string]any{"spec": renderSpecWithTitle("Nordwind Alpha")})
 	b := renderDeckSpec(t, mc, map[string]any{"spec": renderSpecWithTitle("Nordwind Beta")})
@@ -80,7 +80,7 @@ func TestRenderDeckSpecHonoursOutputFilename(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	r := renderDeckSpec(t, mc, map[string]any{
 		"spec": renderSpecWithTitle("Nordwind"), "output_filename": "nordwind-v2.pptx",
@@ -118,7 +118,7 @@ func TestRenderDeckSpecReportsOverwrote(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	args := map[string]any{"spec": renderSpecWithTitle("Nordwind"), "output_filename": "same.pptx"}
 
 	first := renderDeckSpec(t, mc, args)
@@ -139,7 +139,7 @@ func TestConcurrentRenderDeckSpecHashMatchesFile(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders several decks")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	const n = 4
 	results := make([]renderDeckSpecResponse, n)
@@ -262,7 +262,7 @@ func TestLockOutputPathSerializes(t *testing.T) {
 // A standard second-template review must leave both artifacts available for
 // thumbnails and submit_visual_review, and an edit-free retry stays idempotent.
 func TestRenderDeckSpecPreservesSecondTemplateArtifacts(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
 	first := renderDeckSpec(t, mc, map[string]any{"spec": renderSpecWithTitle("Second template review")})
 	second := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "template": "modern-template"})
