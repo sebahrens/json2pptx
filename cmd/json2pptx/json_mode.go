@@ -1491,44 +1491,7 @@ func validateSlidesChartDiagnostics(slides []SlideInput) []patterns.FitFinding {
 // collectChartDiagnostics extracts structured ChartDiagnostic values from a
 // content item's resolved DiagramSpec and converts them to FitFindings.
 func collectChartDiagnostics(ci ContentInput, slideIdx, contentIdx int) []patterns.FitFinding {
-	resolved, err := ci.ResolveValue()
-	if err != nil {
-		return nil
-	}
-
-	var spec *types.DiagramSpec
-
-	switch ci.Type {
-	case "chart":
-		if resolved != nil {
-			chart, ok := resolved.(*types.ChartSpec) //nolint:staticcheck // backward compat
-			if !ok {
-				return nil
-			}
-			spec = chart.ToDiagramSpec()
-		} else if len(ci.Value) > 0 {
-			var chart types.ChartSpec //nolint:staticcheck // backward compat
-			if err := json.Unmarshal(ci.Value, &chart); err != nil {
-				return nil
-			}
-			spec = chart.ToDiagramSpec()
-		}
-	case "diagram":
-		if resolved != nil {
-			diagram, ok := resolved.(*types.DiagramSpec)
-			if !ok {
-				return nil
-			}
-			spec = diagram
-		} else if len(ci.Value) > 0 {
-			var diagram types.DiagramSpec
-			if err := json.Unmarshal(ci.Value, &diagram); err != nil {
-				return nil
-			}
-			spec = &diagram
-		}
-	}
-
+	spec := contentDiagramSpec(ci)
 	if spec == nil {
 		return nil
 	}
@@ -1590,45 +1553,7 @@ func collectChartDiagnostics(ci ContentInput, slideIdx, contentIdx int) []patter
 // and validates its data structure via the svggen registry. Returns warning
 // strings for validation failures and flat-map auto-conversions.
 func validateContentDiagramData(ci ContentInput, slideNum, contentNum int) []string {
-	resolved, err := ci.ResolveValue()
-	if err != nil {
-		return nil // parse errors are caught elsewhere
-	}
-
-	var spec *types.DiagramSpec
-
-	switch ci.Type {
-	case "chart":
-		if resolved != nil {
-			chart, ok := resolved.(*types.ChartSpec) //nolint:staticcheck // backward compat
-			if !ok {
-				return nil
-			}
-			spec = chart.ToDiagramSpec()
-		} else if len(ci.Value) > 0 {
-			var chart types.ChartSpec //nolint:staticcheck // backward compat
-			if err := json.Unmarshal(ci.Value, &chart); err != nil {
-				return nil
-			}
-			spec = chart.ToDiagramSpec()
-		}
-	case "diagram":
-		if resolved != nil {
-			diagram, ok := resolved.(*types.DiagramSpec)
-			if !ok {
-				return nil
-			}
-			spec = diagram
-		} else if len(ci.Value) > 0 {
-			var diagram types.DiagramSpec
-			if err := json.Unmarshal(ci.Value, &diagram); err != nil {
-				return nil
-			}
-			spec = &diagram
-		}
-	}
-
-	return validateDiagramSpecAll(spec, slideNum, contentNum)
+	return validateDiagramSpecAll(contentDiagramSpec(ci), slideNum, contentNum)
 }
 
 // validateDiagramSpecAll checks a DiagramSpec for both flat-map conversion warnings
@@ -1935,7 +1860,7 @@ func computeQualityScoreWithLayouts(slides []SlideInput, warnings []string, layo
 					}
 				}
 			case "chart":
-				chartIssues := scoreChartData(item)
+				chartIssues := scoreDiagramData(item)
 				for _, ci := range chartIssues {
 					slideScore -= 0.3
 					issues = append(issues, ci)
@@ -2092,34 +2017,13 @@ func isLikelySubtitle(placeholderID string) bool {
 	return strings.Contains(lower, "subtitle") || strings.Contains(lower, "subheading")
 }
 
-// scoreChartData checks a chart content item for basic data structure problems.
-// Returns a list of issue strings (empty if no problems detected).
-func scoreChartData(item ContentInput) []string {
-	spec := item.ChartValue
-	if spec == nil && len(item.Value) > 0 {
-		var parsed types.ChartSpec //nolint:staticcheck // backward compat
-		if err := json.Unmarshal(item.Value, &parsed); err == nil {
-			spec = &parsed
-		}
-	}
+// scoreDiagramData checks a chart or diagram content item for basic data
+// structure problems. Returns a list of issue strings (empty if no problems
+// detected).
+func scoreDiagramData(item ContentInput) []string {
+	spec := contentDiagramSpec(item)
 	if spec == nil {
 		return nil // no data to inspect
-	}
-	return checkDiagramDataStructure(string(spec.Type), spec.Data)
-}
-
-// scoreDiagramData checks a diagram content item for basic data structure problems.
-// Returns a list of issue strings (empty if no problems detected).
-func scoreDiagramData(item ContentInput) []string {
-	spec := item.DiagramValue
-	if spec == nil && len(item.Value) > 0 {
-		var parsed types.DiagramSpec
-		if err := json.Unmarshal(item.Value, &parsed); err == nil {
-			spec = &parsed
-		}
-	}
-	if spec == nil {
-		return nil
 	}
 	return checkDiagramDataStructure(spec.Type, spec.Data)
 }
@@ -2379,23 +2283,9 @@ func jsonSlideToDefinition(slide SlideInput) types.SlideDefinition { //nolint:go
 					def.Content.Body = bg.Body
 				}
 			}
-		case "chart":
-			if chart, ok := resolved.(*types.ChartSpec); ok { //nolint:staticcheck // backward compat
-				def.Content.DiagramSpec = chart.ToDiagramSpec()
-			} else if len(item.Value) > 0 {
-				var chart types.ChartSpec //nolint:staticcheck // backward compat
-				if json.Unmarshal(item.Value, &chart) == nil {
-					def.Content.DiagramSpec = chart.ToDiagramSpec()
-				}
-			}
-		case "diagram":
-			if diagram, ok := resolved.(*types.DiagramSpec); ok {
-				def.Content.DiagramSpec = diagram
-			} else if len(item.Value) > 0 {
-				var diagram types.DiagramSpec
-				if json.Unmarshal(item.Value, &diagram) == nil {
-					def.Content.DiagramSpec = &diagram
-				}
+		case "chart", "diagram":
+			if spec := contentDiagramSpec(item); spec != nil {
+				def.Content.DiagramSpec = spec
 			}
 		case "table":
 			def.Content.TableRaw = "table" // Signal presence for heuristic
@@ -2516,14 +2406,7 @@ func synthesizeContentSlots(content []ContentInput) map[int]*types.SlotContent {
 		// Attach the diagram spec so width-sensitive scoring (narrow-diagram
 		// penalty) can evaluate this slot's placeholder.
 		if sc.Type == types.SlotContentChart || sc.Type == types.SlotContentInfographic {
-			if resolved, err := item.ResolveValue(); err == nil {
-				switch v := resolved.(type) {
-				case *types.DiagramSpec:
-					sc.DiagramSpec = v
-				case *types.ChartSpec: //nolint:staticcheck // backward compat
-					sc.DiagramSpec = v.ToDiagramSpec()
-				}
-			}
+			sc.DiagramSpec = contentDiagramSpec(item)
 		}
 		slots[slotNum] = sc
 	}

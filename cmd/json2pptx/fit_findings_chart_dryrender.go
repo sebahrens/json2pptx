@@ -192,7 +192,10 @@ func collectChartDryRenderFindingsResolved(
 				if item.ChartValue == nil {
 					continue
 				}
-				spec := tmpl.apply(generator.WithoutDuplicateChartTitle(chartValueToDiagramSpec(item.ChartValue), slideTitle), false)
+				// ToDiagramSpec is the SAME conversion the render path runs: a
+				// dry run must validate the payload the renderer builds, not
+				// the authored shorthand (go-slide-creator-r87g).
+				spec := tmpl.apply(generator.WithoutDuplicateChartTitle(item.ChartValue.ToDiagramSpec(), slideTitle), false)
 				path := slidepath.ContentField(slideIdx, contentIdx, "chart_value")
 				findings = append(findings,
 					dryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
@@ -325,24 +328,6 @@ func resolvedGridCellBounds(result *shapegrid.ResolveResult, row, col int, kind 
 		}
 	}
 	return types.BoundingBox{}
-}
-
-// chartValueToDiagramSpec adapts the authored ChartSpec into the DiagramSpec
-// svggen consumes — through ToDiagramSpec, the SAME conversion the render path
-// runs.
-//
-// It used to copy c.Data verbatim, which meant the dry run validated the
-// shorthand the author wrote rather than the payload the renderer builds from
-// it. svggen then refused shapes it never sees: a waterfall authored as
-// {"Revenue": 100, "Costs": -40} came back "requires 'points' array", a radar
-// as "does not accept field Architecture". Four of the shipped example decks
-// carried refuse-class findings for charts that render correctly
-// (go-slide-creator-r87g). A dry run has to dry-run what actually happens.
-func chartValueToDiagramSpec(c *types.ChartSpec) *types.DiagramSpec { //nolint:staticcheck // ChartSpec is deprecated but still used for backward compat
-	if c == nil {
-		return nil
-	}
-	return c.ToDiagramSpec()
 }
 
 // dryRenderGridSpecInBounds is dryRenderSpec for shape_grid
