@@ -472,13 +472,6 @@ type FixSuggestion struct {
 	Params map[string]any `json:"params,omitempty"` // kind-specific parameters
 }
 
-// TextFix creates a FixSuggestion with kind "text" wrapping a free-form message.
-// Deprecated: use structured fix kinds (provide_value, reduce_items, etc.) instead.
-// Retained only for external callers; internal constructors use structured kinds.
-func TextFix(msg string) *FixSuggestion {
-	return &FixSuggestion{Kind: "text", Params: map[string]any{"message": msg}}
-}
-
 // ProvideValueFix creates a fix suggestion telling the agent to supply a value.
 func ProvideValueFix(path string) *FixSuggestion {
 	return &FixSuggestion{Kind: "provide_value", Params: map[string]any{"path": path}}

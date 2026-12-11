@@ -68,20 +68,6 @@ func AccentForStrategy(strategy AccentStrategy, slideIndex, sectionIndex int) st
 	}
 }
 
-// ResolveAccent returns the accent color for a pattern invocation.
-// Priority: explicit accent > semantic_accent resolved via metadata > strategy-derived default > "accent1".
-func ResolveAccent(accent, semanticAccent string, metadata *types.TemplateMetadata) string {
-	if accent != "" {
-		return accent
-	}
-	if semanticAccent != "" && metadata != nil && len(metadata.SemanticAccents) > 0 {
-		if resolved, ok := metadata.SemanticAccents[semanticAccent]; ok {
-			return resolved
-		}
-	}
-	return "accent1"
-}
-
 // rotatedAccent picks a content-stable slot from the template-safe rotation
 // set: the theme accents that can carry normal-size lt1 text and are not the
 // template's negative semantic hue. Explicit accent and semantic_accent

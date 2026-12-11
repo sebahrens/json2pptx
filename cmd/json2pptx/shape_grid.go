@@ -238,7 +238,7 @@ func resolveVirtualLayout(layouts []types.LayoutMetadata, slideWidth, slideHeigh
 		zone := fallbackContentZone(&layouts[i], content, slideWidth, slideHeight)
 		return &virtualLayoutResult{
 			LayoutID: layouts[i].ID,
-			Bounds:   shapegrid.BoundsFromPlaceholder(content),
+			Bounds:   content,
 			Zone:     &zone,
 		}
 	}
@@ -301,7 +301,7 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 }
 
 // pickBlankLayout tries the blank (with title) layout first, then blank-title.
-// Both use BoundsFromTitleAndFooter with a 9pt gap.
+// Both place the grid between the title and the footer with a 9pt gap.
 func pickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideHeight int64) *virtualLayoutResult {
 	candidates := []*types.LayoutMetadata{blank, blankTitle}
 	for _, layout := range candidates {
