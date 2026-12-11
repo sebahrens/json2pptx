@@ -32,7 +32,7 @@ func callRecommendVisual(t *testing.T, mc *mcpConfig, args map[string]any) patte
 // TestMCPRecommendVisual_NoTemplate_NoSupport confirms that without template
 // context, candidates carry no template_support (backward compatible).
 func TestMCPRecommendVisual_NoTemplate_NoSupport(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	rec := callRecommendVisual(t, mc, map[string]any{
 		"intent": "show our Q3 revenue trend",
 	})
@@ -52,7 +52,7 @@ func TestMCPRecommendVisual_NoTemplate_NoSupport(t *testing.T) {
 // TestMCPRecommendVisual_WithTemplate_AnnotatesSupport confirms that passing a
 // bundled template annotates every candidate with a valid template_support.
 func TestMCPRecommendVisual_WithTemplate_AnnotatesSupport(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	rec := callRecommendVisual(t, mc, map[string]any{
 		"intent":   "show our Q3 revenue trend",
 		"template": "midnight-blue",
@@ -86,7 +86,7 @@ func TestMCPRecommendVisual_WithTemplate_AnnotatesSupport(t *testing.T) {
 // support-aware demotion keeps the top recommendation feasible for the template
 // (it is not "unsupported" when any supported/risky candidate exists).
 func TestMCPRecommendVisual_WithTemplate_TopIsNotUnsupported(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	rec := callRecommendVisual(t, mc, map[string]any{
 		"intent":   "show our Q3 revenue trend",
 		"template": "midnight-blue",
@@ -112,7 +112,7 @@ func TestMCPRecommendVisual_WithTemplate_TopIsNotUnsupported(t *testing.T) {
 
 // TestMCPRecommendVisual_UnknownTemplate errors with TEMPLATE_NOT_FOUND.
 func TestMCPRecommendVisual_UnknownTemplate(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	result, err := mc.handleRecommendVisual(context.Background(), makeRequest(map[string]any{
 		"intent":   "show a chart",
 		"template": "no-such-template-xyz",
@@ -128,7 +128,7 @@ func TestMCPRecommendVisual_UnknownTemplate(t *testing.T) {
 // TestMCPRecommendVisual_CandidatesMode_WithTemplate confirms candidates mode
 // still returns every supplied name, each annotated with template_support.
 func TestMCPRecommendVisual_CandidatesMode_WithTemplate(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	rec := callRecommendVisual(t, mc, map[string]any{
 		"intent":     "compare top KPIs",
 		"template":   "midnight-blue",
