@@ -64,10 +64,7 @@ type panelAuditCase struct {
 // or, when unshrunk is set, written with any autofit shrink at all.
 func panelAuditFloorViolations(t *testing.T, p Pattern, ctx ExpandContext, values, overrides any, unshrunk ...bool) []string {
 	t.Helper()
-	grid, err := p.Expand(ctx, values, overrides, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, values, overrides)
 	ApplyGridDefaults(grid)
 	res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 	var out []string
