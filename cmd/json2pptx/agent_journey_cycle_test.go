@@ -16,7 +16,7 @@ const opsRhythmJourneyBrief = "Build the operations review for \"Harbourline Log
 // that slide — untouched but for its title — validates and renders ready, with
 // the same findings from both tools, on the two templates the journey uses.
 func TestOpsLeadOperatingRhythmJourney(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	var plan struct {
 		DeckSpec struct {
 			Slides []map[string]any `json:"slides"`
