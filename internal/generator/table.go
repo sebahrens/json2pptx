@@ -565,7 +565,7 @@ func calculateColumnWidths(numCols int, availableWidth int64, headers []string, 
 	return widths
 }
 
-func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []string, rows [][]types.TableCell, fontSize int, fonts ...string) ([]int64, bool) { //nolint:gocognit,gocyclo
+func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []string, rows [][]types.TableCell, fontSize int, fonts ...string) ([]int64, bool) {
 	if numCols == 0 {
 		return nil, false
 	}
@@ -578,57 +578,12 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 		}
 	}
 
-	// Measure max content length per column (header + all data cells).
-	// Headers are rendered at 1.1× bold, so weight them ~20% heavier
-	// to prevent awkward wrapping (e.g., "Category" → "Categ"/"ory").
-	maxLen := make([]int, numCols)
-	for i, h := range headers {
-		weighted := len(h) * 6 / 5 // ~1.2× to account for bold+size
-		if i < numCols && weighted > maxLen[i] {
-			maxLen[i] = weighted
-		}
-	}
-	for _, row := range rows {
-		for i, cell := range row {
-			if i < numCols && len(cell.Content) > maxLen[i] {
-				maxLen[i] = len(cell.Content)
-			}
-		}
-	}
-
-	// Ensure no column has zero length (avoids div-by-zero)
-	var totalLen int
-	for i := range maxLen {
-		if maxLen[i] == 0 {
-			maxLen[i] = 1
-		}
-		totalLen += maxLen[i]
-	}
-
+	maxLen, totalLen := columnContentLengths(numCols, headers, rows)
 	if totalLen == 0 {
 		return equalColumnWidths(numCols, availableWidth), false
 	}
 
-	// ---- Pass 1: pure proportional allocation ----
-	widths := make([]int64, numCols)
-	var allocated int64
-	for i, l := range maxLen {
-		w := availableWidth * int64(l) / int64(totalLen)
-		widths[i] = w
-		allocated += w
-	}
-
-	// Distribute rounding residual to the widest column so sum == availableWidth.
-	residual := availableWidth - allocated
-	if residual != 0 {
-		widest := 0
-		for i := 1; i < numCols; i++ {
-			if widths[i] > widths[widest] {
-				widest = i
-			}
-		}
-		widths[widest] += residual
-	}
+	widths := proportionalColumnWidths(maxLen, totalLen, availableWidth)
 
 	// ---- Pass 2: enforce minimum floor ----
 	// Two floors are combined per column:
@@ -653,10 +608,92 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 		globalFloor = 1
 	}
 
-	// Content-aware floor per column: estimate EMU width for the longest
-	// non-breakable token at the current font size.
-	// Character width ≈ 60% of font em height (conservative for Calibri).
-	// Em height in EMU = fontSize × 914400 / 7200 = fontSize × 127.
+	contentFloor := columnContentFloors(numCols, headers, rows, fontSize)
+
+	// Compute effective per-column minimum: max(globalFloor, contentFloor).
+	// If the total exceeds availableWidth, fall back to globalFloor only.
+	effectiveMin := make([]int64, numCols)
+	var totalEffective int64
+	for i := range effectiveMin {
+		m := globalFloor
+		if contentFloor[i] > m {
+			m = contentFloor[i]
+		}
+		effectiveMin[i] = m
+		totalEffective += m
+	}
+	floorFallback := totalEffective > availableWidth
+	if floorFallback {
+		for i := range effectiveMin {
+			effectiveMin[i] = globalFloor
+		}
+	}
+
+	clampColumnsToMinimum(widths, effectiveMin)
+
+	return widths, floorFallback
+}
+
+// columnContentLengths measures the max content length per column (header +
+// all data cells) and their total. Headers are rendered at 1.1× bold, so they
+// are weighted ~20% heavier to prevent awkward wrapping (e.g., "Category" →
+// "Categ"/"ory"). No column has zero length (avoids div-by-zero).
+func columnContentLengths(numCols int, headers []string, rows [][]types.TableCell) ([]int, int) {
+	maxLen := make([]int, numCols)
+	for i, h := range headers {
+		weighted := len(h) * 6 / 5 // ~1.2× to account for bold+size
+		if i < numCols && weighted > maxLen[i] {
+			maxLen[i] = weighted
+		}
+	}
+	for _, row := range rows {
+		for i, cell := range row {
+			if i < numCols && len(cell.Content) > maxLen[i] {
+				maxLen[i] = len(cell.Content)
+			}
+		}
+	}
+
+	var totalLen int
+	for i := range maxLen {
+		if maxLen[i] == 0 {
+			maxLen[i] = 1
+		}
+		totalLen += maxLen[i]
+	}
+	return maxLen, totalLen
+}
+
+// proportionalColumnWidths is pass 1: pure proportional allocation, with the
+// rounding residual given to the widest column so the sum is availableWidth.
+func proportionalColumnWidths(maxLen []int, totalLen int, availableWidth int64) []int64 {
+	numCols := len(maxLen)
+	widths := make([]int64, numCols)
+	var allocated int64
+	for i, l := range maxLen {
+		w := availableWidth * int64(l) / int64(totalLen)
+		widths[i] = w
+		allocated += w
+	}
+
+	residual := availableWidth - allocated
+	if residual != 0 {
+		widest := 0
+		for i := 1; i < numCols; i++ {
+			if widths[i] > widths[widest] {
+				widest = i
+			}
+		}
+		widths[widest] += residual
+	}
+	return widths
+}
+
+// columnContentFloors estimates, per column, the EMU width its longest
+// non-breakable token needs at the current font size.
+// Character width ≈ 60% of font em height (conservative for Calibri).
+// Em height in EMU = fontSize × 914400 / 7200 = fontSize × 127.
+func columnContentFloors(numCols int, headers []string, rows [][]types.TableCell, fontSize int) []int64 {
 	emHeight := int64(fontSize) * 127
 	charWidthEst := emHeight * 6 / 10
 
@@ -679,27 +716,13 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 			contentFloor[i] = int64(maxToken)*charWidthEst + 2*cellMargin
 		}
 	}
+	return contentFloor
+}
 
-	// Compute effective per-column minimum: max(globalFloor, contentFloor).
-	// If the total exceeds availableWidth, fall back to globalFloor only.
-	effectiveMin := make([]int64, numCols)
-	var totalEffective int64
-	for i := range effectiveMin {
-		m := globalFloor
-		if contentFloor[i] > m {
-			m = contentFloor[i]
-		}
-		effectiveMin[i] = m
-		totalEffective += m
-	}
-	floorFallback := totalEffective > availableWidth
-	if floorFallback {
-		for i := range effectiveMin {
-			effectiveMin[i] = globalFloor
-		}
-	}
-
-	// Identify columns below their effective minimum and clamp them up.
+// clampColumnsToMinimum raises columns below their effective minimum and
+// reclaims the deficit from columns with surplus (above their effective
+// minimum), proportional to how much they exceed it.
+func clampColumnsToMinimum(widths, effectiveMin []int64) {
 	var deficit int64
 	for i := range widths {
 		if widths[i] < effectiveMin[i] {
@@ -708,35 +731,33 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 		}
 	}
 
-	// Reclaim the deficit from columns with surplus (above their effective
-	// minimum), proportional to how much they exceed it.
-	if deficit > 0 {
-		var surplusTotal int64
-		for i := range widths {
-			if widths[i] > effectiveMin[i] {
-				surplusTotal += widths[i] - effectiveMin[i]
-			}
-		}
-		if surplusTotal > 0 {
-			var reclaimed int64
-			lastSurplus := -1
-			for i := range widths {
-				excess := widths[i] - effectiveMin[i]
-				if excess > 0 {
-					share := deficit * excess / surplusTotal
-					widths[i] -= share
-					reclaimed += share
-					lastSurplus = i
-				}
-			}
-			// Fix rounding residual in deficit redistribution
-			if remainder := deficit - reclaimed; remainder != 0 && lastSurplus >= 0 {
-				widths[lastSurplus] -= remainder
-			}
+	if deficit == 0 {
+		return
+	}
+	var surplusTotal int64
+	for i := range widths {
+		if widths[i] > effectiveMin[i] {
+			surplusTotal += widths[i] - effectiveMin[i]
 		}
 	}
-
-	return widths, floorFallback
+	if surplusTotal == 0 {
+		return
+	}
+	var reclaimed int64
+	lastSurplus := -1
+	for i := range widths {
+		excess := widths[i] - effectiveMin[i]
+		if excess > 0 {
+			share := deficit * excess / surplusTotal
+			widths[i] -= share
+			reclaimed += share
+			lastSurplus = i
+		}
+	}
+	// Fix rounding residual in deficit redistribution
+	if remainder := deficit - reclaimed; remainder != 0 && lastSurplus >= 0 {
+		widths[lastSurplus] -= remainder
+	}
 }
 
 // financialTableColumns identifies a label column followed by numeric values.
