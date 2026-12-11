@@ -160,10 +160,7 @@ func TestBMCCanvas(t *testing.T) {
 	// Expand tests
 	t.Run("expand_default", func(t *testing.T) {
 		vals := defaultBMCValues()
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -215,10 +212,7 @@ func TestBMCCanvas(t *testing.T) {
 		// (go-slide-creator-pgdkp, superseding the go-slide-creator-kkcc
 		// borders).
 		vals := defaultBMCValues()
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 		var cellCount int
 		for ri, row := range grid.Rows {
 			for ci, c := range row.Cells {
@@ -242,10 +236,7 @@ func TestBMCCanvas(t *testing.T) {
 	t.Run("expand_accent_override", func(t *testing.T) {
 		vals := defaultBMCValues()
 		ovr := &BMCCanvasOverrides{Accent: "accent5"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		// Header color in text should reference accent5
 		var textObj struct {
 			Paragraphs []struct {
@@ -365,10 +356,7 @@ func TestBMCCanvas(t *testing.T) {
 	// Golden file test
 	t.Run("golden_default", func(t *testing.T) {
 		vals := defaultBMCValues()
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {
