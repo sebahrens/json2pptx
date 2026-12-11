@@ -136,7 +136,7 @@ func TestMetricList_Validate(t *testing.T) {
 func TestMetricList_ExpandStructure(t *testing.T) {
 	p := metricListPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*MetricListValues)
-	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 	// 4 item rows + 3 rules + the callout.
 	if got := len(grid.Rows); got != 8 {
 		t.Fatalf("rows = %d, want 8", got)
@@ -144,7 +144,7 @@ func TestMetricList_ExpandStructure(t *testing.T) {
 	if grid.ColGap <= 0 || grid.ColGap >= 1 {
 		t.Errorf("col_gap = %v: a highlighted row tints both cells, so the gap must be a hair above zero (0 resolves to 8pt)", grid.ColGap)
 	}
-	rows := expandMetricRows(t, p, fullThemeCtx(), vals, nil, nil)
+	rows := expandMetricRows(t, p, themeCtx(), vals, nil, nil)
 	sizes := map[float64]bool{}
 	for i, r := range rows {
 		v := r.value.Paragraphs[0]
@@ -187,7 +187,7 @@ func TestMetricList_Highlight(t *testing.T) {
 	p := metricListPattern(t)
 	vals := &MetricListValues{Items: metricItems(4)}
 	vals.Items[1].Highlight = true
-	rows := expandMetricRows(t, p, fullThemeCtx(), vals, nil, nil)
+	rows := expandMetricRows(t, p, themeCtx(), vals, nil, nil)
 	for i, r := range rows {
 		highlighted := i == 1
 		if r.bar != highlighted {
@@ -201,7 +201,7 @@ func TestMetricList_Highlight(t *testing.T) {
 
 	// A light accent is not readable on white: the value ink is measured and
 	// falls back to a theme ink instead of painting an invisible number.
-	light := fullThemeCtx()
+	light := themeCtx()
 	for i := range light.Theme.Colors {
 		if light.Theme.Colors[i].Name == "accent3" {
 			light.Theme.Colors[i].RGB = "#FFE680"
@@ -228,7 +228,7 @@ func TestMetricList_AccentModesAndOverrides(t *testing.T) {
 		}
 	}
 
-	rows := expandMetricRows(t, p, fullThemeCtx(), &MetricListValues{Items: metricItems(3)},
+	rows := expandMetricRows(t, p, themeCtx(), &MetricListValues{Items: metricItems(3)},
 		&MetricListOverrides{ValueSize: 20, LabelSize: 22}, map[int]any{2: &CellOverride{AccentBar: true, Color: "accent2"}})
 	if rows[0].value.Paragraphs[0].Size != 20 || rows[0].text.Paragraphs[0].Size != 22 {
 		t.Errorf("size overrides not applied: value=%v label=%v", rows[0].value.Paragraphs[0].Size, rows[0].text.Paragraphs[0].Size)
@@ -237,7 +237,7 @@ func TestMetricList_AccentModesAndOverrides(t *testing.T) {
 		t.Errorf("cell override not applied: bar=%v colour=%q", rows[2].bar, rows[2].value.Paragraphs[0].Color)
 	}
 
-	narrow := mustExpand(t, p, fullThemeCtx(), &MetricListValues{Items: metricItems(3)}, &MetricListOverrides{ValueWidthPct: 20})
+	narrow := mustExpand(t, p, themeCtx(), &MetricListValues{Items: metricItems(3)}, &MetricListOverrides{ValueWidthPct: 20})
 	if string(narrow.Columns) != "[20,80]" {
 		t.Errorf("value_width_pct not applied: columns=%s", narrow.Columns)
 	}
@@ -247,7 +247,7 @@ func TestMetricList_ValuesShrinkToOneLine(t *testing.T) {
 	p := metricListPattern(t)
 	vals := &MetricListValues{Items: metricItems(3)}
 	vals.Items[0].Value = "$186.4M→$2B"
-	rows := expandMetricRows(t, p, fullThemeCtx(), vals, &MetricListOverrides{ValueWidthPct: 15}, nil)
+	rows := expandMetricRows(t, p, themeCtx(), vals, &MetricListOverrides{ValueWidthPct: 15}, nil)
 	if rows[0].value.Paragraphs[0].Size >= 40 {
 		t.Errorf("a long value in a narrow column should shrink the shared size, got %v", rows[0].value.Paragraphs[0].Size)
 	}
@@ -258,12 +258,12 @@ func TestMetricList_ValuesShrinkToOneLine(t *testing.T) {
 
 func TestMetricList_PostExpandWarnings(t *testing.T) {
 	p := metricListPattern(t).(PostExpandWarner)
-	if got := p.PostExpandWarnings(fullThemeCtx(), &MetricListValues{Items: metricItems(4)}, nil); len(got) != 0 {
+	if got := p.PostExpandWarnings(themeCtx(), &MetricListValues{Items: metricItems(4)}, nil); len(got) != 0 {
 		t.Fatalf("ordinary list warned: %v", got)
 	}
 	wide := &MetricListValues{Items: metricItems(3)}
 	wide.Items[1].Value = "WWWWWWWWWWWW"
-	got := p.PostExpandWarnings(fullThemeCtx(), wide, &MetricListOverrides{ValueWidthPct: 15})
+	got := p.PostExpandWarnings(themeCtx(), wide, &MetricListOverrides{ValueWidthPct: 15})
 	if len(got) != 1 || !strings.HasPrefix(got[0], ErrCodeTextExceedsShape+":") || !strings.Contains(got[0], "items[1].value") {
 		t.Fatalf("unfit value warning = %v", got)
 	}
@@ -272,11 +272,11 @@ func TestMetricList_PostExpandWarnings(t *testing.T) {
 		dense.Items[i].Label = strings.Repeat("Label words ", 5)
 		dense.Items[i].Detail = strings.Repeat("Detail words here ", 6)
 	}
-	got = p.PostExpandWarnings(fullThemeCtx(), dense, nil)
+	got = p.PostExpandWarnings(themeCtx(), dense, nil)
 	if len(got) == 0 || !strings.HasPrefix(got[len(got)-1], ErrCodeBodyTooLong+":") {
 		t.Fatalf("overfull list should warn BODY_TOO_LONG, got %v", got)
 	}
-	if p.PostExpandWarnings(fullThemeCtx(), nil, nil) != nil {
+	if p.PostExpandWarnings(themeCtx(), nil, nil) != nil {
 		t.Error("nil values should not warn")
 	}
 }
@@ -296,7 +296,7 @@ func TestMetricList_ValuesStayOnTheLadder(t *testing.T) {
 	}
 	for _, vals := range []*MetricListValues{exemplar, {Items: metricItems(3)}, {Items: metricItems(5)}, seven} {
 		for h := 180.0; h <= 420; h += 20 {
-			ctx := fullThemeCtx()
+			ctx := themeCtx()
 			ctx.LayoutBounds = LayoutBounds{Width: 660 * 12700, Height: int64(h * 12700)}
 			rows := expandMetricRows(t, p, ctx, vals, nil, nil)
 			size := rows[0].value.Paragraphs[0].Size
@@ -315,7 +315,7 @@ func TestMetricList_ValuesStayOnTheLadder(t *testing.T) {
 	}
 
 	// The exemplar on a titled slide (about 660 x 300pt of content).
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{Width: 660 * 12700, Height: 300 * 12700}
 	if size := expandMetricRows(t, p, ctx, exemplar, nil, nil)[0].value.Paragraphs[0].Size; size < 24 {
 		t.Errorf("exemplar values render at %vpt, want 24pt or larger", size)
@@ -328,7 +328,7 @@ func TestMetricList_ValuesStayOnTheLadder(t *testing.T) {
 // One long value widens the value column instead of shrinking every value.
 func TestMetricList_LongValueWidensItsColumn(t *testing.T) {
 	p := metricListPattern(t)
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{Width: 660 * 12700, Height: 400 * 12700}
 	short := &MetricListValues{Items: metricItems(3)}
 	long := &MetricListValues{Items: metricItems(3)}
@@ -394,13 +394,13 @@ func TestMetricList_TallListDropsSpacingThenReports(t *testing.T) {
 	}
 	warner := p.(PostExpandWarner)
 
-	roomy := fullThemeCtx()
+	roomy := themeCtx()
 	roomy.LayoutBounds = LayoutBounds{Width: 660 * 12700, Height: 460 * 12700}
 	if _, tight := tightRows(roomy); tight {
 		t.Error("a list that fits keeps the uniform row margin")
 	}
 
-	snug := fullThemeCtx()
+	snug := themeCtx()
 	snug.LayoutBounds = LayoutBounds{Width: 660 * 12700, Height: 300 * 12700}
 	size, tight := tightRows(snug)
 	if size != 24 || !tight {
@@ -410,7 +410,7 @@ func TestMetricList_TallListDropsSpacingThenReports(t *testing.T) {
 		t.Errorf("7 rows that fit on tight rows warn: %v", got)
 	}
 
-	short := fullThemeCtx()
+	short := themeCtx()
 	short.LayoutBounds = LayoutBounds{Width: 660 * 12700, Height: 200 * 12700}
 	if size, _ := tightRows(short); size != 24 {
 		t.Errorf("7 rows in 200pt: value %vpt, want the 24pt floor kept", size)
@@ -424,7 +424,7 @@ func TestMetricList_TallListDropsSpacingThenReports(t *testing.T) {
 // overrides.value_size is still honoured, and still shrinks for a long value.
 func TestMetricList_AuthoredValueSizeHonoured(t *testing.T) {
 	p := metricListPattern(t)
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.LayoutBounds = LayoutBounds{Width: 660 * 12700, Height: 400 * 12700}
 	for _, size := range []float64{20, 30, 48} {
 		rows := expandMetricRows(t, p, ctx, &MetricListValues{Items: metricItems(3)}, &MetricListOverrides{ValueSize: size}, nil)
