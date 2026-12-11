@@ -65,7 +65,7 @@ func TestRoadmapPhased_BarsSpanPeriods(t *testing.T) {
 	if err := p.Validate(vals, nil, nil); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 
 	// Header, Platform's two lanes, a spacer, Data's one lane.
 	if got := len(grid.Rows); got != 5 {
@@ -125,7 +125,7 @@ func TestRoadmapPhased_ItemsRenderAsOnePeriodBars(t *testing.T) {
 	if err := p.Validate(vals, nil, nil); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
+	grid := mustExpand(t, p, themeCtx(), vals, nil)
 	if got := len(grid.Rows); got != 4 {
 		t.Fatalf("rows = %d, want header + lane + spacer + lane", got)
 	}
@@ -135,7 +135,7 @@ func TestRoadmapPhased_ItemsRenderAsOnePeriodBars(t *testing.T) {
 	}
 	// cell_overrides indices keep the one-slot-per-period scheme.
 	co := map[int]any{3 + 1 + 2: &CellOverride{AccentBar: true}}
-	marked, err := p.Expand(fullThemeCtx(), vals, nil, co)
+	marked, err := p.Expand(themeCtx(), vals, nil, co)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func TestRoadmapPhased_ItemsRenderAsOnePeriodBars(t *testing.T) {
 		t.Error("cell_overrides[6] did not reach Platform's third item")
 	}
 
-	legacy := mustExpand(t, p, fullThemeCtx(), vals, &RoadmapPhasedOverrides{Layout: "grid"})
+	legacy := mustExpand(t, p, themeCtx(), vals, &RoadmapPhasedOverrides{Layout: "grid"})
 	if len(legacy.Rows) != 3 || len(legacy.Rows[1].Cells) != 4 || legacy.Rows[1].MaxHeight != 0 {
 		t.Errorf("layout grid: %d rows, %d cells in row 1; want the 3-row table of full-height tiles", len(legacy.Rows), len(legacy.Rows[1].Cells))
 	}
@@ -185,7 +185,7 @@ func TestRoadmapPhased_BarValidation(t *testing.T) {
 // name; a roadmap that fits reports nothing.
 func TestRoadmapPhased_BarWarnings(t *testing.T) {
 	pat := &roadmapPhased{}
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	if got := pat.PostExpandWarnings(ctx, roadmapBarsValues(), nil); len(got) != 0 {
 		t.Fatalf("fitting roadmap warned: %v", got)
 	}
