@@ -38,6 +38,7 @@ func ParseTheme(reader *Reader) types.ThemeInfo {
 // with (go-slide-creator-sw78d). Unreadable metadata is left out, as
 // generation leaves it out.
 func withTemplateMetadata(theme types.ThemeInfo, reader *Reader) types.ThemeInfo {
+	theme.ColorMap = firstMasterColorMap(reader)
 	metadata, err := ParseMetadata(reader)
 	if err != nil || metadata == nil {
 		return theme
@@ -46,6 +47,21 @@ func withTemplateMetadata(theme types.ThemeInfo, reader *Reader) types.ThemeInfo
 	theme.SemanticAccents = metadata.SemanticAccents
 	theme.SurfaceTints = metadata.SurfaceTints
 	return theme
+}
+
+// firstMasterColorMap is the first slide master's <p:clrMap> (nil for the
+// identity map or no master), the base mapping pattern ink resolves its scheme
+// names through (go-slide-creator-xuqbu).
+func firstMasterColorMap(reader *Reader) map[string]string {
+	masters, err := reader.ListFiles("ppt/slideMasters/slideMaster*.xml")
+	if err != nil || len(masters) == 0 {
+		return nil
+	}
+	data, err := reader.ReadFile(masters[0])
+	if err != nil {
+		return nil
+	}
+	return ParseMasterColorMap(data)
 }
 
 func parseThemeData(data []byte) types.ThemeInfo {
@@ -152,7 +168,7 @@ func normalizeRGB(rgb string) string {
 	// Validate format (#RRGGBB with hex digits). A non-hex value such as
 	// "GGHHII" is not a colour; treating it as missing keeps it out of chart
 	// palettes and lets template-check report it (go-slide-creator-csclk.34).
-	if !isHex6(rgb[1:]) {
+	if !types.IsHex6(rgb[1:]) {
 		return ""
 	}
 

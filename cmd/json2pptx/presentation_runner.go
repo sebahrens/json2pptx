@@ -270,6 +270,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	diagCtx := &GridDiagramContext{
 		TableStyleResolver: styleReader,
 		ThemeColors:        templateTheme.Colors,
+		ColorMap:           templateTheme.ColorMap,
 		DataPalette:        dataPalette,
 		FontFamily:         templateTheme.BodyFont,
 		TitleFont:          templateTheme.TitleFont,

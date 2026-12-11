@@ -997,6 +997,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo
 			slideDiagCtx = &GridDiagramContext{
 				TableStyleResolver: diagCtx.TableStyleResolver,
 				ThemeColors:        diagCtx.ThemeColors,
+				ColorMap:           diagCtx.ColorMap,
 				DataPalette:        diagCtx.DataPalette,
 				FontFamily:         diagCtx.FontFamily,
 				TitleFont:          diagCtx.TitleFont,
@@ -3317,7 +3318,7 @@ func patternThemeFromDiag(diagCtx *GridDiagramContext) types.ThemeInfo {
 	}
 	// Both theme fonts: a pattern sizes its heading-font text (the agenda and
 	// next-steps numerals) in the title font the slide writes it in.
-	return types.ThemeInfo{Colors: diagCtx.ThemeColors, BodyFont: diagCtx.FontFamily, TitleFont: diagCtx.TitleFont}
+	return types.ThemeInfo{Colors: diagCtx.ThemeColors, ColorMap: diagCtx.ColorMap, BodyFont: diagCtx.FontFamily, TitleFont: diagCtx.TitleFont}
 }
 
 // droppedPlaceholdersBySlide indexes hard content drops — content targeting a

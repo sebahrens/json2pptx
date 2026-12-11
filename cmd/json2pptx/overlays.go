@@ -30,6 +30,7 @@ func overlayThemeColors(diagCtx *GridDiagramContext) []types.ThemeColor {
 func overlayEnvFor(slideIdx int, diagCtx *GridDiagramContext) overlayEnv {
 	env := overlayEnv{SlideIdx: slideIdx, ThemeColors: overlayThemeColors(diagCtx)}
 	if diagCtx != nil {
+		env.ColorMap = diagCtx.ColorMap
 		env.FontFamily = diagCtx.FontFamily
 	}
 	return env
@@ -39,6 +40,7 @@ func overlayEnvFor(slideIdx int, diagCtx *GridDiagramContext) overlayEnv {
 type overlayEnv struct {
 	SlideIdx    int                // 0-based slide index, for finding paths
 	ThemeColors []types.ThemeColor // stroke-contrast flips and callout label ink
+	ColorMap    map[string]string  // master clrMap for scheme names in those colours
 	FontFamily  string             // theme body face, for sizing callout labels
 }
 
@@ -196,7 +198,7 @@ func (ctx *overlayCtx) renderOverlayConnector(
 	// cell's fill (e.g., dark stroke on a dark accent quadrant). Only applies
 	// to anchor_cell endpoints with a resolvable fill — free-floating
 	// percent-positioned arrows are left untouched.
-	color = adjustOverlayStrokeForContrast(color, ov, ctx.cellByRC, ctx.env.ThemeColors)
+	color = adjustOverlayStrokeForContrast(color, ov, ctx.cellByRC, ctx.env.ThemeColors, ctx.env.ColorMap)
 	var head *pptx.ArrowHead
 	if withArrowhead {
 		head = &pptx.ArrowHead{Type: "triangle", W: "med", Len: "med"}
@@ -400,7 +402,7 @@ func (ctx *overlayCtx) renderOverlayCallout(idx int, ov *OverlayShapeInput, allo
 				Text:     line,
 				FontSize: int(calloutFontPt * 100),
 				Bold:     true,
-				Color:    pptx.SolidFill(calloutInk(color, ctx.env.ThemeColors)),
+				Color:    pptx.SolidFill(calloutInk(color, ctx.env.ThemeColors, ctx.env.ColorMap)),
 			}},
 		})
 	}
@@ -552,8 +554,8 @@ func (ctx *overlayCtx) calloutLabelRect(x, y int64, text string, wPct, hPct floa
 
 // calloutInk returns white or near-black, whichever contrasts more with the
 // label fill (white when the fill cannot be resolved).
-func calloutInk(fill string, themeColors []types.ThemeColor) string {
-	fc, err := svggen.ParseColor(resolveColorRefToHex(fill, themeColors))
+func calloutInk(fill string, themeColors []types.ThemeColor, clrMap map[string]string) string {
+	fc, err := svggen.ParseColor(resolveColorRefToHexMapped(fill, themeColors, clrMap))
 	if err != nil {
 		return "FFFFFF"
 	}
@@ -851,8 +853,9 @@ func adjustOverlayStrokeForContrast(
 	ov *OverlayShapeInput,
 	cellByRC map[[2]int]shapegrid.ResolvedCell,
 	themeColors []types.ThemeColor,
+	clrMap map[string]string,
 ) string {
-	strokeHex := resolveColorRefToHex(color, themeColors)
+	strokeHex := resolveColorRefToHexMapped(color, themeColors, clrMap)
 	if strokeHex == "" {
 		return color
 	}
@@ -861,7 +864,7 @@ func adjustOverlayStrokeForContrast(
 		return color
 	}
 
-	endpointFills := collectEndpointFillHex(ov, cellByRC, themeColors)
+	endpointFills := collectEndpointFillHex(ov, cellByRC, themeColors, clrMap)
 	if len(endpointFills) == 0 {
 		return color
 	}
@@ -917,6 +920,7 @@ func collectEndpointFillHex(
 	ov *OverlayShapeInput,
 	cellByRC map[[2]int]shapegrid.ResolvedCell,
 	themeColors []types.ThemeColor,
+	clrMap map[string]string,
 ) []string {
 	var out []string
 	for _, pt := range []*OverlayPointInput{ov.From, ov.To} {
@@ -924,7 +928,7 @@ func collectEndpointFillHex(
 		if !ok || cell.ShapeSpec == nil {
 			continue
 		}
-		if hex := extractFillHex(cell.ShapeSpec.Fill, themeColors); hex != "" {
+		if hex := extractFillHex(cell.ShapeSpec.Fill, themeColors, clrMap); hex != "" {
 			out = append(out, hex)
 		}
 	}
@@ -934,26 +938,33 @@ func collectEndpointFillHex(
 // extractFillHex pulls a hex color from a ShapeSpec.Fill JSON blob. Supports
 // both string ("accent1", "#FF0000") and object ({"color": "..."}) forms.
 // Returns empty when the fill is missing, "none", or unparseable.
-func extractFillHex(raw json.RawMessage, themeColors []types.ThemeColor) string {
+func extractFillHex(raw json.RawMessage, themeColors []types.ThemeColor, clrMap map[string]string) string {
 	if len(raw) == 0 {
 		return ""
 	}
 	var s string
 	if err := json.Unmarshal(raw, &s); err == nil {
-		return resolveColorRefToHex(s, themeColors)
+		return resolveColorRefToHexMapped(s, themeColors, clrMap)
 	}
 	var obj struct {
 		Color string `json:"color"`
 	}
 	if err := json.Unmarshal(raw, &obj); err == nil {
-		return resolveColorRefToHex(obj.Color, themeColors)
+		return resolveColorRefToHexMapped(obj.Color, themeColors, clrMap)
 	}
 	return ""
 }
 
 // resolveColorRefToHex normalizes a color reference (scheme name, "#RRGGBB",
-// or bare "RRGGBB") to a "#RRGGBB" string. Returns empty for "none" / empty.
+// or bare "RRGGBB") to a "#RRGGBB" string through the identity colour map.
+// Returns empty for "none" / empty.
 func resolveColorRefToHex(s string, themeColors []types.ThemeColor) string {
+	return resolveColorRefToHexMapped(s, themeColors, nil)
+}
+
+// resolveColorRefToHexMapped is resolveColorRefToHex with the slide master's
+// <p:clrMap> applied to scheme names (go-slide-creator-xuqbu).
+func resolveColorRefToHexMapped(s string, themeColors []types.ThemeColor, clrMap map[string]string) string {
 	s = strings.TrimSpace(s)
 	if s == "" || strings.EqualFold(s, "none") {
 		return ""
@@ -961,23 +972,8 @@ func resolveColorRefToHex(s string, themeColors []types.ThemeColor) string {
 	if strings.HasPrefix(s, "#") {
 		return s
 	}
-	// Scheme color lookup (accent1..accent6, dk1, lt1, ...).
-	schemeAliases := map[string]string{
-		"tx1": "dk1", "tx2": "dk2",
-		"bg1": "lt1", "bg2": "lt2",
-	}
-	name := s
-	if alias, ok := schemeAliases[name]; ok {
-		name = alias
-	}
-	for _, tc := range themeColors {
-		if tc.Name == name {
-			hex := tc.RGB
-			if !strings.HasPrefix(hex, "#") {
-				hex = "#" + hex
-			}
-			return hex
-		}
+	if hex, ok := types.ThemeColorHex(s, themeColors, clrMap); ok {
+		return hex
 	}
 	// Bare hex without '#'.
 	if len(s) == 6 || len(s) == 8 {

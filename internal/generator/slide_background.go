@@ -217,22 +217,10 @@ func resolveBackgroundHex(color string, themeColors []types.ThemeColor) string {
 	if pptx.SchemeColorNames[trimmed] {
 		return resolveSchemeColorToHex(trimmed, themeColors)
 	}
-	if len(trimmed) == 6 && isHexDigits(trimmed) {
+	if types.IsHex6(trimmed) {
 		return "#" + strings.ToUpper(trimmed)
 	}
 	return ""
-}
-
-// isHexDigits reports whether s is all hexadecimal digits.
-func isHexDigits(s string) bool {
-	for _, r := range s {
-		switch {
-		case r >= '0' && r <= '9', r >= 'a' && r <= 'f', r >= 'A' && r <= 'F':
-		default:
-			return false
-		}
-	}
-	return true
 }
 
 // EffectiveSlideBackgroundHex exposes the rule above to preflight callers. A

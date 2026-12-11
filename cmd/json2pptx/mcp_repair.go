@@ -24,6 +24,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/visualqa"
 )
 
@@ -1272,7 +1273,7 @@ func replaceAllHexFills(grid *ShapeGridInput, semanticColor string) bool {
 			// Check string form.
 			var s string
 			if err := json.Unmarshal(cell.Shape.Fill, &s); err == nil {
-				if isHexColor(s) {
+				if types.IsHexColor(s) {
 					newFill, _ := json.Marshal(semanticColor)
 					cell.Shape.Fill = newFill
 					modified = true
@@ -1282,7 +1283,7 @@ func replaceAllHexFills(grid *ShapeGridInput, semanticColor string) bool {
 			// Check object form.
 			var obj ShapeFillInput
 			if err := json.Unmarshal(cell.Shape.Fill, &obj); err == nil {
-				if isHexColor(obj.Color) {
+				if types.IsHexColor(obj.Color) {
 					obj.Color = semanticColor
 					newFill, _ := json.Marshal(obj)
 					cell.Shape.Fill = newFill
@@ -1300,20 +1301,6 @@ func normalizeColor(c string) string {
 	c = strings.ToLower(strings.TrimSpace(c))
 	c = strings.TrimPrefix(c, "#")
 	return c
-}
-
-// isHexColor reports whether a string looks like a hex color (#RGB, #RRGGBB, or without #).
-func isHexColor(s string) bool {
-	s = strings.TrimPrefix(s, "#")
-	if len(s) != 3 && len(s) != 6 {
-		return false
-	}
-	for _, c := range s {
-		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
-			return false
-		}
-	}
-	return true
 }
 
 // contentMatchesPath reports whether a content item at the given slide/content

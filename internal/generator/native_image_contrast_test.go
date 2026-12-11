@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -87,11 +88,11 @@ func TestNativeImageContrastExclusionPreservesTextStyle(t *testing.T) {
 
 func TestNativeImageContrastExclusionPreservesInheritedColor(t *testing.T) {
 	slide := bodySlide("Visible")
-	swaps := enforceInheritedTextContrastExcept(slide, []byte(invertedSectionLayout), []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, parseLayoutColorMapOverride([]byte(invertedSectionLayout)), map[int]bool{0: true})
+	swaps := enforceInheritedTextContrastExcept(slide, []byte(invertedSectionLayout), []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, template.ParseLayoutColorMapOverride([]byte(invertedSectionLayout)), map[int]bool{0: true})
 	if len(swaps) != 0 || slideRunFills(slide)[0] != "" {
 		t.Fatalf("image-dependent inherited text must not be recolored against the canvas: %+v %v", swaps, slideRunFills(slide))
 	}
-	if swaps := enforceInheritedTextContrastExcept(slide, []byte(invertedSectionLayout), []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, parseLayoutColorMapOverride([]byte(invertedSectionLayout)), nil); len(swaps) != 1 {
+	if swaps := enforceInheritedTextContrastExcept(slide, []byte(invertedSectionLayout), []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, template.ParseLayoutColorMapOverride([]byte(invertedSectionLayout)), nil); len(swaps) != 1 {
 		t.Fatalf("ordinary inherited canvas text still requires repair: %+v", swaps)
 	}
 }

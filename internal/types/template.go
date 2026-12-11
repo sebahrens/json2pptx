@@ -2,7 +2,6 @@ package types
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -589,6 +588,10 @@ type ThemeInfo struct {
 	// generation hands it: semantic accents, surface tints and the template
 	// grid. It is not an OOXML theme slot (go-slide-creator-sw78d).
 	Metadata *TemplateMetadata `json:"-" yaml:"-"`
+	// ColorMap is the slide master's <p:clrMap> renaming of bg1/tx1/bg2/tx2
+	// (nil = identity: bg1=lt1, tx1=dk1). Pattern ink resolves its scheme
+	// names through it (go-slide-creator-xuqbu); it is not an OOXML theme slot.
+	ColorMap map[string]string `json:"-" yaml:"-"`
 }
 
 // ThemeColor represents a single color in the theme.
@@ -597,15 +600,11 @@ type ThemeColor struct {
 	RGB  string // Hex color value (e.g., "#FF0000")
 }
 
-// themeOverrideHexPattern is the accepted shape of a theme_override colour:
-// six hex digits with an optional leading '#'.
-var themeOverrideHexPattern = regexp.MustCompile(`^#?[0-9A-Fa-f]{6}$`)
-
 // IsThemeOverrideHex reports whether s is a valid theme_override colour value
 // (six hex digits, optional leading '#'). Anything else would be written
 // verbatim into the theme part's srgbClr val attribute.
 func IsThemeOverrideHex(s string) bool {
-	return themeOverrideHexPattern.MatchString(strings.TrimSpace(s))
+	return IsHexRGB(strings.TrimSpace(s))
 }
 
 // ApplyOverride merges a ThemeOverride into this ThemeInfo, returning a new copy
@@ -624,6 +623,7 @@ func (t ThemeInfo) ApplyOverride(o *ThemeOverride) (ThemeInfo, []string) {
 		SemanticAccents: t.SemanticAccents,
 		SurfaceTints:    t.SurfaceTints,
 		Metadata:        t.Metadata,
+		ColorMap:        t.ColorMap,
 	}
 	copy(result.Colors, t.Colors)
 

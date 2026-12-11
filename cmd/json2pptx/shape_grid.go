@@ -57,6 +57,7 @@ type GridDiagramContext struct {
 	SlideWidthEMU      int64
 	TableStyleResolver generator.TableStyleResolver // Template table defaults and definitions
 	ThemeColors        []types.ThemeColor           // Template theme colors for chart styling
+	ColorMap           map[string]string            // Slide master <p:clrMap> (nil = identity), applied to scheme names in overlay colours
 	DataPalette        []string                     // Ordered hex palette for chart series (from TemplateMetadata)
 	FontFamily         string                       // Template body font, injected when a diagram omits style.font_family
 	TitleFont          string                       // Template title font for generated canvas headlines

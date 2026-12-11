@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
@@ -67,14 +68,6 @@ func (t fillTone) fillJSON() json.RawMessage {
 	return data
 }
 
-// schemeAliases maps the bg/tx aliases to their underlying theme slots.
-var schemeAliases = map[string]string{
-	"bg1": "lt1",
-	"tx1": "dk1",
-	"bg2": "lt2",
-	"tx2": "dk2",
-}
-
 // resolveThemeColor resolves a scheme colour name (or a hex literal) against
 // the expand context's theme. ok is false when the colour cannot be resolved
 // (no theme loaded, unknown name).
@@ -83,11 +76,8 @@ func resolveThemeColor(ctx ExpandContext, name string) (svggen.Color, bool) {
 	if name == "" {
 		return svggen.Color{}, false
 	}
-	if alias, isAlias := schemeAliases[name]; isAlias {
-		name = alias
-	}
 	for _, tc := range ctx.Theme.Colors {
-		if tc.Name == name {
+		if tc.Name == types.ThemeSlotName(name, ctx.Theme.ColorMap) {
 			c, err := svggen.ParseColor(tc.RGB)
 			if err != nil {
 				return svggen.Color{}, false
@@ -95,7 +85,7 @@ func resolveThemeColor(ctx ExpandContext, name string) (svggen.Color, bool) {
 			return c, true
 		}
 	}
-	if isHexColor(name) {
+	if types.IsHexRGB(name) {
 		c, err := svggen.ParseColor(name)
 		if err == nil {
 			return c, true
@@ -104,18 +94,8 @@ func resolveThemeColor(ctx ExpandContext, name string) (svggen.Color, bool) {
 	return svggen.Color{}, false
 }
 
-func isHexColor(s string) bool {
-	s = strings.TrimPrefix(s, "#")
-	if len(s) != 6 {
-		return false
-	}
-	for _, r := range s {
-		if !strings.ContainsRune("0123456789abcdefABCDEF", r) {
-			return false
-		}
-	}
-	return true
-}
+// isHexColor reports whether s is a six-digit hex colour, '#' optional.
+func isHexColor(s string) bool { return types.IsHexRGB(s) }
 
 // effectiveFillColor returns the opaque colour a viewer sees for tone,
 // applying lumMod/lumOff in HSL space (as PowerPoint does) and compositing
@@ -323,11 +303,7 @@ func shadeForLightInk(ctx ExpandContext, tone fillTone, minContrast float64) (fi
 	if tone.Tint > 0 || tone.LumOff > 0 || (tone.Alpha > 0 && tone.Alpha < 80) {
 		return fillTone{}, false
 	}
-	name := strings.TrimSpace(tone.Color)
-	if alias, isAlias := schemeAliases[name]; isAlias {
-		name = alias
-	}
-	switch name {
+	switch types.ThemeSlotName(strings.TrimSpace(tone.Color), ctx.Theme.ColorMap) {
 	case "lt1", "lt2", "dk1", "dk2":
 		return fillTone{}, false
 	}
