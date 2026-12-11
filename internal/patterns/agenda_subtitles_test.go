@@ -22,10 +22,7 @@ func TestAgendaSubtitlesRenderUnderTheirTitles(t *testing.T) {
 	if w := p.PostExpandWarnings(ctx, v, &AgendaOverrides{Highlight: 2}); len(w) != 0 {
 		t.Fatalf("warnings: %v", w)
 	}
-	grid, err := p.Expand(ctx, v, &AgendaOverrides{Highlight: 2}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, v, &AgendaOverrides{Highlight: 2})
 	var rows int
 	for _, row := range grid.Rows {
 		if len(row.Cells) != 2 {
