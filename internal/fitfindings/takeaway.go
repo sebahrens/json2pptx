@@ -1,10 +1,12 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/textcapacity"
@@ -13,15 +15,15 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// takeawayBandBudget returns the tallest takeaway band a slide on these
+// TakeawayBandBudget returns the tallest takeaway band a slide on these
 // layouts can carry — the two-line band; the frame reserves one line for a
 // takeaway that does not wrap (go-slide-creator-me53q) — and the 14pt text
 // budget it holds: the text width generation writes into, and the lines and
 // characters that fit. It is the one measurement both the takeaway fit
 // finding and list_slide_kinds' takeaway budget report
 // (go-slide-creator-iubjb).
-func takeawayBandBudget(slide SlideInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) (bandHeight, textWidth int64, budget textcapacity.Density) {
-	layout := findLayoutByID(layouts, slide.LayoutID)
+func TakeawayBandBudget(slide deckinput.SlideInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) (bandHeight, textWidth int64, budget textcapacity.Density) {
+	layout := slideinfer.FindLayoutByID(layouts, slide.LayoutID)
 	band := template.ResolveChromeFrameLines(layout, template.ChromeReferenceLayout(layouts), slideWidth, slideHeight, patterns.TakeawayMaxLines, slide.Source != "").Takeaway
 	// The band carries the uniform shape text margin, clamped on a band
 	// too short for it (pptx.EffectiveTextInsets). textcapacity and
@@ -40,9 +42,9 @@ func takeawayBandBudget(slide SlideInput, layouts []types.LayoutMetadata, slideW
 	return band.CY, textWidth, budget
 }
 
-// collectTakeawayFitFindings measures the late-injected 14pt takeaway against
+// CollectTakeawayFitFindings measures the late-injected 14pt takeaway against
 // the same chrome frame generation uses. No other text-fit pass sees this shape.
-func collectTakeawayFitFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
+func CollectTakeawayFitFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -51,7 +53,7 @@ func collectTakeawayFitFindings(input *PresentationInput, layouts []types.Layout
 		if slide.Takeaway == "" {
 			continue
 		}
-		bandHeight, width, budget := takeawayBandBudget(slide, layouts, slideWidth, slideHeight)
+		bandHeight, width, budget := TakeawayBandBudget(slide, layouts, slideWidth, slideHeight)
 		fontPt := float64(tokens.TypeScaleSubheadHPt) / 100
 		measured, err := textfit.MeasureRun(slide.Takeaway, "Liberation Sans", fontPt, width, budget.MaxLines)
 		if err != nil || measured.Lines <= budget.MaxLines {

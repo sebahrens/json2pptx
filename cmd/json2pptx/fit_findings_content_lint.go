@@ -213,20 +213,6 @@ func numberedListFinding(slideIdx int, path string, bullets []string) *patterns.
 	}
 }
 
-// isHeadlinePlaceholderID reports whether the placeholder ID names a
-// title-class slot for the headline word-count budget. Subtitles are
-// excluded — taglines have different length expectations.
-func isHeadlinePlaceholderID(id string) bool {
-	if isTitlePlaceholderID(id) {
-		return true
-	}
-	switch id {
-	case "headline", "ctrTitle":
-		return true
-	}
-	return false
-}
-
 // countWords returns the number of whitespace-separated tokens in s.
 func countWords(s string) int {
 	return len(strings.Fields(s))

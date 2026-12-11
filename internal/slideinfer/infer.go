@@ -879,3 +879,17 @@ func IsBlankCanvasLayout(layoutID string, layouts []types.LayoutMetadata) bool {
 	}
 	return false
 }
+
+// IsHeadlinePlaceholderID reports whether the placeholder ID names a
+// title-class slot for the headline word-count budget. Subtitles are
+// excluded — taglines have different length expectations.
+func IsHeadlinePlaceholderID(id string) bool {
+	if IsTitlePlaceholderID(id) {
+		return true
+	}
+	switch id {
+	case "headline", "ctrTitle":
+		return true
+	}
+	return false
+}

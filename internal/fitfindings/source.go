@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 )
@@ -29,7 +31,7 @@ var dataSourcePatterns = map[string]bool{
 	"numeric-heatmap":              true,
 }
 
-// collectDataWithoutSourceFindings flags content slides that show data — a
+// CollectDataWithoutSourceFindings flags content slides that show data — a
 // chart, a chart-shaped diagram, a table with numbers in it, or a chart / KPI /
 // stat pattern — and cite no source (DATA_WITHOUT_SOURCE,
 // go-slide-creator-cuszt). A board deck with unsourced numbers gets sent back.
@@ -40,14 +42,14 @@ var dataSourcePatterns = map[string]bool{
 // which renders at the chart's bottom. Review-weighted: an unsourced data slide
 // is the first thing a senior reviewer sends back, and at info it cost nothing
 // and never reached the gate (go-slide-creator-mp2p4).
-func collectDataWithoutSourceFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectDataWithoutSourceFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
 	var out []patterns.FitFinding
 	for si := range input.Slides {
 		slide := input.Slides[si]
-		if !slideQualifiesForDuplicateTitleCheck(slide) || slideCitesSource(slide) {
+		if !SlideQualifiesForDuplicateTitleCheck(slide) || slideCitesSource(slide) {
 			continue
 		}
 		// A split_slide keeps its source on the first page only; the later
@@ -56,7 +58,7 @@ func collectDataWithoutSourceFindings(input *PresentationInput) []patterns.FitFi
 		if o := slide.Origin; o != nil && o.SplitPage && o.RowOffset > 0 {
 			continue
 		}
-		what := slideDataKind(slide)
+		what := SlideDataKind(slide)
 		if what == "" {
 			continue
 		}
@@ -82,7 +84,7 @@ func collectDataWithoutSourceFindings(input *PresentationInput) []patterns.FitFi
 
 // slideCitesSource reports whether the slide carries a source, either its own
 // or one a pattern will lift into the slide's source zone.
-func slideCitesSource(slide SlideInput) bool {
+func slideCitesSource(slide deckinput.SlideInput) bool {
 	if strings.TrimSpace(slide.Source) != "" {
 		return true
 	}
@@ -97,12 +99,12 @@ func slideCitesSource(slide SlideInput) bool {
 	return slide.Compose != nil && composeCitesSource(slide.Compose)
 }
 
-func patternCitesSource(p *PatternInput) bool {
+func patternCitesSource(p *deckinput.PatternInput) bool {
 	_, _, ok := patterns.LiftPatternSource(p.Name, p.Values)
 	return ok
 }
 
-func composeCitesSource(c *ComposeInput) bool {
+func composeCitesSource(c *deckinput.ComposeInput) bool {
 	for i := range c.Segments {
 		seg := &c.Segments[i]
 		if seg.HasPattern() && patternCitesSource(&seg.Pattern) {
@@ -115,37 +117,37 @@ func composeCitesSource(c *ComposeInput) bool {
 	return false
 }
 
-// applyDeckSourceDefault gives every data slide that cites no source of its
+// ApplyDeckSourceDefault gives every data slide that cites no source of its
 // own the deck-level default (raw top-level source, DeckSpec meta.source), so
 // a deck built from one data set states it once instead of on every slide
 // (go-slide-creator-mp2p4). It runs after pattern sources are lifted, so a
 // pattern's own values.source still wins.
-func applyDeckSourceDefault(input *PresentationInput) {
+func ApplyDeckSourceDefault(input *deckinput.PresentationInput) {
 	source := strings.TrimSpace(input.Source)
 	if source == "" {
 		return
 	}
 	for i := range input.Slides {
 		slide := &input.Slides[i]
-		if !slideQualifiesForDuplicateTitleCheck(*slide) || slideCitesSource(*slide) || slideDataKind(*slide) == "" {
+		if !SlideQualifiesForDuplicateTitleCheck(*slide) || slideCitesSource(*slide) || SlideDataKind(*slide) == "" {
 			continue
 		}
 		slide.Source = source
 	}
 }
 
-// slideDataKind names the data a slide shows ("a chart", "a table of
+// SlideDataKind names the data a slide shows ("a chart", "a table of
 // figures", "the kpi-4up pattern"), or "" when it shows none. It is the one
 // rule both the deck-source default and DATA_WITHOUT_SOURCE use, and it looks
 // wherever a slide can carry figures: content items, a pattern, a compose
 // tree and shape-grid cells — the shape every semantic table, region and
 // matrix compiles to (go-slide-creator-q2emv, go-slide-creator-1jtn7).
-func slideDataKind(slide SlideInput) string {
+func SlideDataKind(slide deckinput.SlideInput) string {
 	for _, item := range slide.Content {
 		switch {
 		case item.Type == "chart" || item.ChartValue != nil:
 			return "a chart"
-		case item.Type == "diagram" && item.DiagramValue != nil && isChartishDiagramType(item.DiagramValue.Type):
+		case item.Type == "diagram" && item.DiagramValue != nil && IsChartishDiagramType(item.DiagramValue.Type):
 			return "a chart"
 		case item.Type == "table" || item.TableValue != nil:
 			if tableHasNumbers(item) {
@@ -179,7 +181,7 @@ func patternDataKind(name string, values json.RawMessage) string {
 		return "the " + name + " pattern"
 	case name == "table-highlight" && tableHighlightHasFigures(values):
 		return "a matrix of figures"
-	case comparisonHasFigures(name, values):
+	case ComparisonHasFigures(name, values):
 		return "a comparison of figures"
 	}
 	return ""
@@ -199,7 +201,7 @@ func hasComparisonFigure(text string) bool {
 	return comparisonFigure.MatchString(comparisonYear.ReplaceAllString(text, ""))
 }
 
-// comparisonHasFigures reports whether a comparison sets figures against each
+// ComparisonHasFigures reports whether a comparison sets figures against each
 // other (go-slide-creator-0d9xy): a comparison-2col row with a figure on both
 // sides ("€320k fee" against "€410k fee"), or — in the stylish-panels and
 // card-grid renderings a comparison of three or more columns compiles to — a
@@ -207,7 +209,7 @@ func hasComparisonFigure(text string) bool {
 // one side only ("ISO 27001 certified" against "not certified"), cite nothing
 // an audience would ask the origin of and stay exempt. Headers are names, not
 // data.
-func comparisonHasFigures(name string, values json.RawMessage) bool {
+func ComparisonHasFigures(name string, values json.RawMessage) bool {
 	if len(values) == 0 {
 		return false
 	}
@@ -276,7 +278,7 @@ func tableHighlightHasFigures(values json.RawMessage) bool {
 	return false
 }
 
-func composeDataKind(c *ComposeInput) string {
+func composeDataKind(c *deckinput.ComposeInput) string {
 	for i := range c.Segments {
 		seg := &c.Segments[i]
 		if seg.HasPattern() {
@@ -295,7 +297,7 @@ func composeDataKind(c *ComposeInput) string {
 
 // gridDataKind names the data a shape grid's cells show, recursing into
 // sub-grids and cell-hosted patterns, or "" when it shows none.
-func gridDataKind(g *ShapeGridInput) string {
+func gridDataKind(g *jsonschema.ShapeGridInput) string {
 	for _, row := range g.Rows {
 		for _, cell := range row.Cells {
 			if what := cellDataKind(cell); what != "" {
@@ -306,19 +308,19 @@ func gridDataKind(g *ShapeGridInput) string {
 	return ""
 }
 
-func cellDataKind(cell *GridCellInput) string {
+func cellDataKind(cell *jsonschema.GridCellInput) string {
 	switch {
 	case cell == nil:
 		return ""
 	case cell.Table != nil && tableInputHasNumbers(cell.Table):
 		return "a table of figures"
-	case cell.Diagram != nil && isChartishDiagramType(cell.Diagram.Type),
-		cell.Composite != nil && cell.Composite.SubDiagram != nil && isChartishDiagramType(cell.Composite.SubDiagram.Type):
+	case cell.Diagram != nil && IsChartishDiagramType(cell.Diagram.Type),
+		cell.Composite != nil && cell.Composite.SubDiagram != nil && IsChartishDiagramType(cell.Composite.SubDiagram.Type):
 		return "a chart"
 	case cell.Grid != nil:
 		return gridDataKind(cell.Grid)
 	case len(cell.Pattern) > 0:
-		var p PatternInput
+		var p deckinput.PatternInput
 		if json.Unmarshal(cell.Pattern, &p) == nil {
 			return patternDataKind(p.Name, p.Values)
 		}
@@ -328,16 +330,16 @@ func cellDataKind(cell *GridCellInput) string {
 
 // tableHasNumbers reports whether any body cell of a table content item holds
 // a digit. A table of words (a RACI, a glossary) is not data to be sourced.
-func tableHasNumbers(item ContentInput) bool {
+func tableHasNumbers(item deckinput.ContentInput) bool {
 	resolved, err := item.ResolveValue()
 	if err != nil {
 		return false
 	}
-	table, ok := resolved.(*TableInput)
+	table, ok := resolved.(*jsonschema.TableInput)
 	return ok && tableInputHasNumbers(table)
 }
 
-func tableInputHasNumbers(table *TableInput) bool {
+func tableInputHasNumbers(table *jsonschema.TableInput) bool {
 	if table == nil {
 		return false
 	}

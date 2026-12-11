@@ -1,15 +1,18 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/gridcells"
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 )
 
-// collectAltTextFindings emits MISSING_ALT_TEXT advisory findings when a slide
+// CollectAltTextFindings emits MISSING_ALT_TEXT advisory findings when a slide
 // carries a visual with no alt text: an image or icon whose source is a file
 // path, URL, or inline SVG markup, or a chart, diagram or table with nothing
 // authored to announce. Bundled built-in icons referenced by name are exempt
@@ -17,9 +20,9 @@ import (
 //
 // Coverage:
 //   - slide.Content[].ImageValue                       (image_value)
-//   - slide.ShapeGrid.Rows[].Cells[].Image             (GridImageInput)
-//   - slide.ShapeGrid.Rows[].Cells[].Icon              (cell-level IconInput)
-//   - slide.ShapeGrid.Rows[].Cells[].Shape.Icon        (shape-overlay IconInput)
+//   - slide.ShapeGrid.Rows[].Cells[].Image             (jsonschema.GridImageInput)
+//   - slide.ShapeGrid.Rows[].Cells[].Icon              (cell-level jsonschema.IconInput)
+//   - slide.ShapeGrid.Rows[].Cells[].Shape.Icon        (shape-overlay jsonschema.IconInput)
 //   - slide.Content[].ChartValue / DiagramValue        (chart_value, diagram_value)
 //   - slide.Content[].TableValue                       (table_value)
 //
@@ -36,7 +39,7 @@ import (
 // already exempt by the source test.
 //
 // All findings have action "review"; they never block render.
-func collectAltTextFindings(input *PresentationInput, patternSlides map[int]bool) []patterns.FitFinding {
+func CollectAltTextFindings(input *deckinput.PresentationInput, patternSlides map[int]bool) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -44,14 +47,14 @@ func collectAltTextFindings(input *PresentationInput, patternSlides map[int]bool
 	for si, slide := range input.Slides {
 		findings = append(findings, contentImageAltFindings(si, slide.Content)...)
 		findings = append(findings, contentVisualAltFindings(si, slide.Content)...)
-		findings = append(findings, gridAltFindings(si, slide.ShapeGrid, !patternSlides[si])...)
+		findings = append(findings, GridAltFindings(si, slide.ShapeGrid, !patternSlides[si])...)
 	}
 	return findings
 }
 
 // contentVisualAltFindings emits MISSING_ALT_TEXT for chart, diagram and table
 // content items with no authored alt.
-func contentVisualAltFindings(slideIdx int, content []ContentInput) []patterns.FitFinding {
+func contentVisualAltFindings(slideIdx int, content []deckinput.ContentInput) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 	for ci := range content {
 		kind, field, alt := visualAltSurface(&content[ci])
@@ -69,7 +72,7 @@ func contentVisualAltFindings(slideIdx int, content []ContentInput) []patterns.F
 // is set there. It returns an empty kind for every other content type and for
 // an item that carries no payload at all (an empty item is a different defect,
 // reported elsewhere).
-func visualAltSurface(c *ContentInput) (kind, field, alt string) {
+func visualAltSurface(c *deckinput.ContentInput) (kind, field, alt string) {
 	switch c.Type {
 	case "chart":
 		if c.ChartValue != nil {
@@ -93,7 +96,7 @@ func visualAltSurface(c *ContentInput) (kind, field, alt string) {
 // legacyVisualAltSurface reads the alt out of the legacy untyped "value"
 // payload, so a deck written before the typed fields existed is linted the same
 // way as one written after.
-func legacyVisualAltSurface(c *ContentInput, kind, field string) (string, string, string) {
+func legacyVisualAltSurface(c *deckinput.ContentInput, kind, field string) (string, string, string) {
 	if len(c.Value) == 0 {
 		return "", "", ""
 	}
@@ -108,7 +111,7 @@ func legacyVisualAltSurface(c *ContentInput, kind, field string) (string, string
 
 // contentImageAltFindings emits MISSING_ALT_TEXT for content-level image_value
 // items whose source is set but whose alt is empty.
-func contentImageAltFindings(slideIdx int, content []ContentInput) []patterns.FitFinding {
+func contentImageAltFindings(slideIdx int, content []deckinput.ContentInput) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 	for ci, c := range content {
 		if c.Type != "image" || c.ImageValue == nil {
@@ -124,15 +127,15 @@ func contentImageAltFindings(slideIdx int, content []ContentInput) []patterns.Fi
 	return findings
 }
 
-// gridAltFindings walks shape_grid cells and emits MISSING_ALT_TEXT for grid
+// GridAltFindings walks shape_grid cells and emits MISSING_ALT_TEXT for grid
 // image, cell-level icon, and shape-overlay icon assets. When authored is true
 // the cells came from the author's own shape_grid, so the diagram and table
 // cells are checked too.
-func gridAltFindings(slideIdx int, grid *ShapeGridInput, authored bool) []patterns.FitFinding {
+func GridAltFindings(slideIdx int, grid *jsonschema.ShapeGridInput, authored bool) []patterns.FitFinding {
 	return gridAltFindingsAt(slideIdx, grid, authored, slidepath.ShapeGrid(slideIdx))
 }
 
-func gridAltFindingsAt(slideIdx int, grid *ShapeGridInput, authored bool, base string) []patterns.FitFinding {
+func gridAltFindingsAt(slideIdx int, grid *jsonschema.ShapeGridInput, authored bool, base string) []patterns.FitFinding {
 	if grid == nil {
 		return nil
 	}
@@ -140,7 +143,7 @@ func gridAltFindingsAt(slideIdx int, grid *ShapeGridInput, authored bool, base s
 	for ri, row := range grid.Rows {
 		for ci, cell := range row.Cells {
 			cellPath := fmt.Sprintf("%s/rows/%d/cells/%d", base, ri, ci)
-			findings = append(findings, cellAltFindingsAt(slideIdx, cell, authored, cellPath)...)
+			findings = append(findings, CellAltFindingsAt(slideIdx, cell, authored, cellPath)...)
 			if cell != nil && cell.Grid != nil {
 				findings = append(findings, gridAltFindingsAt(slideIdx, cell.Grid, authored, cellPath+"/grid")...)
 			}
@@ -152,7 +155,7 @@ func gridAltFindingsAt(slideIdx int, grid *ShapeGridInput, authored bool, base s
 // cellAltFindings checks a single grid cell's image / icon / shape.icon
 // surfaces for missing alt text, plus its diagram and table surfaces when the
 // cell was authored rather than expanded from a pattern.
-func cellAltFindingsAt(slideIdx int, cell *GridCellInput, authored bool, cellPath string) []patterns.FitFinding {
+func CellAltFindingsAt(slideIdx int, cell *jsonschema.GridCellInput, authored bool, cellPath string) []patterns.FitFinding {
 	if cell == nil {
 		return nil
 	}
@@ -173,7 +176,7 @@ func cellAltFindingsAt(slideIdx int, cell *GridCellInput, authored bool, cellPat
 			findings = append(findings, makeAltTextFinding(path, slideIdx, "image", src))
 		}
 	}
-	for _, ref := range gridCellIcons(cell) {
+	for _, ref := range gridcells.Icons(cell) {
 		if src := iconSourceKind(ref.Icon); src != "" && strings.TrimSpace(ref.Icon.Alt) == "" {
 			findings = append(findings, makeAltTextFinding(cellPath+"/"+ref.Field, slideIdx, "icon", src))
 		}
@@ -197,9 +200,9 @@ func imageSourceKind(path, url, svgData string) string {
 	return ""
 }
 
-// iconSourceKind returns the IconInput source kind, treating a bundled name as
+// iconSourceKind returns the jsonschema.IconInput source kind, treating a bundled name as
 // "" (exempt — the qualified name supplies an implicit caption).
-func iconSourceKind(icon *IconInput) string {
+func iconSourceKind(icon *jsonschema.IconInput) string {
 	if icon == nil {
 		return ""
 	}
