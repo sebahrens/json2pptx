@@ -14,7 +14,7 @@ import (
 // run carries a next_state block reporting a clean, non-resumable convergence —
 // the shape MCP clients can always rely on.
 func TestAutoRepair_NextStatePresentOnConvergedRun(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := map[string]any{
 		"template": "midnight-blue",
@@ -63,7 +63,7 @@ func TestAutoRepair_NextStatePresentOnConvergedRun(t *testing.T) {
 // resume token; a second call with that token continues from the saved deck,
 // preserves the completed pass in the trace (does NOT re-run it), and converges.
 func TestAutoRepair_ResumeAfterDeterministicPass(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	// autoRepairDeck(3): three BODY_TOO_LONG slides → score 85. min_score=95 with
 	// max_passes=1 records pass 1 (score 85) and stops without converging.
@@ -149,7 +149,7 @@ func TestAutoRepair_ResumeAfterDeterministicPass(t *testing.T) {
 // with completion=render_incomplete and one recorded pass. Resuming must
 // continue from pass 2 (not repeat pass 1) and produce a fresh, valid result.
 func TestAutoRepair_ResumeAfterRenderFailureCheckpoint(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	input := renderEvidenceInput(t) // minimal, cleanly-rendering deck
 	cp := &loopCheckpoint{
@@ -207,7 +207,7 @@ func TestAutoRepair_ResumeAfterRenderFailureCheckpoint(t *testing.T) {
 // TestAutoRepair_ResumeTokenNotFound asserts an unknown/expired token is a clean
 // structured error, not a silent fresh run.
 func TestAutoRepair_ResumeTokenNotFound(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
 		"resume_token": "rs_unknown",
 	}))
@@ -222,7 +222,7 @@ func TestAutoRepair_ResumeTokenNotFound(t *testing.T) {
 // TestAutoRepair_ResumeTokenMismatch asserts a make_deck token cannot be resumed
 // through auto_repair (their provenance and required fields differ).
 func TestAutoRepair_ResumeTokenMismatch(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	token := mc.loopSessions.Save(&loopCheckpoint{Tool: "make_deck", Input: renderEvidenceInput(t), NextPass: 2})
 
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
@@ -240,7 +240,7 @@ func TestAutoRepair_ResumeTokenMismatch(t *testing.T) {
 // next_state and that resuming reproduces the plan summary (carried in the
 // checkpoint) without re-planning.
 func TestMakeDeck_ResumePreservesPlan(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	lenientGate := map[string]any{
 		"min_score":                  float64(0),
@@ -300,7 +300,7 @@ func TestMakeDeck_ResumePreservesPlan(t *testing.T) {
 // resume would begin from the first resume's already-repaired deck and observe a
 // different finding count on its first new pass.
 func TestAutoRepair_ResumeSameTokenIsDeterministic(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	var input PresentationInput
 	if err := strictUnmarshalJSON([]byte(autoRepairDeck(3)), &input); err != nil {
