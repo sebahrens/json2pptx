@@ -292,10 +292,7 @@ func TestStateShiftHub_ExpandStyling(t *testing.T) {
 	p := &stateShiftHub{}
 	v := sshValues(3)
 	v.Pairs[2].BeforeTitle, v.Pairs[2].AfterTitle = "Legacy", "Modern"
-	grid, err := p.Expand(ExpandContext{}, v, &StateShiftHubOverrides{Accent: "accent3", TitleSize: 16, BodySize: 13}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, &StateShiftHubOverrides{Accent: "accent3", TitleSize: 16, BodySize: 13})
 	raw, _ := json.Marshal(grid)
 	out := string(raw)
 	for _, want := range []string{`"accent3"`, `"01"`, `"03"`, `"Legacy"`, `"Modern"`, `"size":16`, `"size":13`, "Today's state vs. agentic state"} {
@@ -310,10 +307,7 @@ func TestStateShiftHub_ExpandStyling(t *testing.T) {
 	// semantic_accent resolves through theme semantic accents.
 	ctx := ExpandContext{}
 	ctx.Theme.SemanticAccents = map[string]string{"positive": "accent6"}
-	grid, err = p.Expand(ctx, sshValues(3), &StateShiftHubOverrides{SemanticAccent: "positive"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid = mustExpand(t, p, ctx, sshValues(3), &StateShiftHubOverrides{SemanticAccent: "positive"})
 	raw, _ = json.Marshal(grid)
 	if !strings.Contains(string(raw), `"accent6"`) {
 		t.Error("semantic_accent not resolved")
@@ -357,10 +351,7 @@ func TestStateShiftHub_PostExpandWarnings(t *testing.T) {
 
 func TestStateShiftHub_Golden(t *testing.T) {
 	p := &stateShiftHub{}
-	grid, err := p.Expand(ExpandContext{}, p.ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, p.ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "state-shift-hub", "default.golden.json"))
 }
 
