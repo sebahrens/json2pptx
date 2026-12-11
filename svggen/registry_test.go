@@ -435,7 +435,7 @@ func TestRegistry_RenderMultiFormat(t *testing.T) {
 			Data: map[string]any{"key": "value"},
 		}
 
-		result, err := renderMultiFormat(r, req)
+		result, err := RegistryRenderMultiFormat(r, req)
 		if err != nil {
 			t.Fatalf("RenderMultiFormat() error = %v", err)
 		}
@@ -464,7 +464,7 @@ func TestRegistry_RenderMultiFormat(t *testing.T) {
 			},
 		}
 
-		result, err := renderMultiFormat(r, req, "png")
+		result, err := RegistryRenderMultiFormat(r, req, "png")
 		if err != nil {
 			t.Fatalf("RenderMultiFormat() error = %v", err)
 		}
@@ -492,7 +492,7 @@ func TestRegistry_RenderMultiFormat(t *testing.T) {
 			Data: map[string]any{"key": "value"},
 		}
 
-		result, err := renderMultiFormat(r, req, "pdf")
+		result, err := RegistryRenderMultiFormat(r, req, "pdf")
 		if err != nil {
 			t.Fatalf("RenderMultiFormat() error = %v", err)
 		}
@@ -524,7 +524,7 @@ func TestRegistry_RenderMultiFormat(t *testing.T) {
 			},
 		}
 
-		result, err := renderMultiFormat(r, req)
+		result, err := RegistryRenderMultiFormat(r, req)
 		if err != nil {
 			t.Fatalf("RenderMultiFormat() error = %v", err)
 		}
@@ -545,7 +545,7 @@ func TestRegistry_RenderMultiFormat(t *testing.T) {
 			Data: map[string]any{"key": "value"},
 		}
 
-		_, err := renderMultiFormat(r, req, "png")
+		_, err := RegistryRenderMultiFormat(r, req, "png")
 		if err == nil {
 			t.Error("Expected error when requesting PNG from diagram without builder support")
 		}
@@ -559,7 +559,7 @@ func TestRegistry_RenderMultiFormat(t *testing.T) {
 			Data: map[string]any{"key": "value"},
 		}
 
-		_, err := renderMultiFormat(r, req)
+		_, err := RegistryRenderMultiFormat(r, req)
 		if err == nil {
 			t.Error("Expected error for unknown diagram type")
 		}
