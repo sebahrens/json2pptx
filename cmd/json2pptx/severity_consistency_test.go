@@ -163,10 +163,7 @@ func TestOneFactIsReportedOnce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("validate_input: %v", err)
 	}
-	raw, err := json.Marshal(res.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := structuredBytes(t, res)
 	// The deck is one generation refuses (its table would lose rows), so the
 	// answer is the refusal envelope, whose findings are the list itself; a
 	// deck validation accepts nests them one level down. Read either.
