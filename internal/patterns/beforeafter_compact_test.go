@@ -49,7 +49,7 @@ func TestBeforeAfterCompact_LightPanelsTallChevronAndMargins(t *testing.T) {
 		Before: BeforeAfterColumn{Header: "Today", Items: []string{"Manual handoffs"}},
 		After:  BeforeAfterColumn{Header: "Target", Items: []string{"Automated routing"}},
 	}
-	grid, err := (&beforeAfterCompact{}).Expand(fullThemeCtx(), vals, &BeforeAfterOverrides{Style: "panels"}, nil)
+	grid, err := (&beforeAfterCompact{}).Expand(themeCtx(), vals, &BeforeAfterOverrides{Style: "panels"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
