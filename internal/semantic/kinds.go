@@ -74,6 +74,9 @@ const (
 	// KindRawJSON2pptx is an escape hatch carrying a raw json2pptx slide
 	// payload verbatim, bypassing the semantic abstraction.
 	KindRawJSON2pptx SlideKind = "raw_json2pptx"
+	// KindStencil is a designer's native-shape slide from the template's
+	// stencil pack, filled by slot (go-slide-creator-5hdh9).
+	KindStencil SlideKind = "stencil"
 )
 
 // KindInfo describes a slide kind for discrimination, schema export, and
@@ -291,6 +294,12 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 			"gap sets nonnegative point spacing; divider adds vertical column-seam rules. Region sources join the slide's source line.",
 		RequiredFields: []string{"regions"},
 		TypicalFields:  []string{"title", "arrangement", "gap", "divider", "takeaway", "source"},
+	},
+	KindStencil: {
+		Kind:           KindStencil,
+		Summary:        "A native-shape slide from the template's stencil pack: a stencil id and its slot values.",
+		RequiredFields: []string{"stencil"},
+		TypicalFields:  []string{"title", "values", "takeaway"},
 	},
 	KindRawJSON2pptx: {
 		Kind:           KindRawJSON2pptx,

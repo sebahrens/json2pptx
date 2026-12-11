@@ -622,6 +622,7 @@ func TestMCPToolCatalog_MatchesRegisteredTools(t *testing.T) {
 		"mcpExplainDeckSpecTool":          mcpExplainDeckSpecTool,
 		"mcpListDeckArchetypesTool":       mcpListDeckArchetypesTool,
 		"mcpListSlideKindsTool":           mcpListSlideKindsTool,
+		"mcpShowStencilTool":              mcpShowStencilTool,
 	}
 
 	// Build the set of tool names that are actually registered in runMCP.

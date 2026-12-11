@@ -15,7 +15,7 @@ mentions is in `hidden_tools`. Folded aliases are never listed:
 ## Workflow contract
 
 <!-- workflow-contract:start -->
-Default for content-bearing decks: author real content as a DeckSpec; call `list_slide_kinds` → `validate_deck_spec` → `render_deck_spec`. Revise a DeckSpec with `deck_id` + `patch` on `validate_deck_spec` / `render_deck_spec`. Use the raw PresentationInput path only when the spec cannot express a needed feature or the source deck is already raw; on that path, inspect chosen patterns with `show_pattern` / `expand_pattern`, then call `validate_input` (with `fit_report: true`) before `generate_presentation`. `make_deck` creates an exemplar skeleton, never a publishable deck. On either path, render every slide of the final revision and inspect its image before approval.
+Default for content-bearing decks: author real content as a DeckSpec; call `list_slide_kinds` → `validate_deck_spec` → `render_deck_spec`. Revise a DeckSpec with `deck_id` + `patch` on `validate_deck_spec` / `render_deck_spec`. Use the raw PresentationInput path only when the spec cannot express a needed feature or the source deck is already raw; on that path, inspect chosen patterns with `show_pattern` / `expand_pattern`, then call `validate_input` (with `fit_report: true`) before `generate_presentation`. On either path, render every slide of the final revision and inspect its image before approval.
 <!-- workflow-contract:end -->
 
 ## Phase map
@@ -28,6 +28,7 @@ Default for content-bearing decks: author real content as a DeckSpec; call `list
 | Semantic escape hatch | `compile_deck_spec` | `validate_input`, `generate_presentation` |
 | Raw planning | `recommend_visual` | `plan_deck`, `analyze_deck_rhythm` |
 | Raw pattern | `list_patterns`, `show_pattern` | `validate_pattern`, `expand_pattern`, `expand_patterns` |
+| Template stencils | `show_stencil` | — |
 | Raw schema and visual inputs | `get_shape_catalog`, `list_icons`, `preview_icon` | `table_density_guide`, `list_assets` |
 | Raw preflight/generation | `validate_input` | `preview_presentation_plan`, `preview_slide_wireframe`, `generate_presentation` |
 | Repair and quality | `describe_finding`, `score_deck` | `score_candidates`, `propose_repairs`, `repair_slide`, `apply_deck_patch`, `auto_repair` |

@@ -141,7 +141,9 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// 5.1.0 includes the shared image contracts and normalized focal point.
 	// 5.2.0 adds the raw slide-level `stencil` block (go-slide-creator-s8toe)
 	// and the list_assets MCP tool.
-	const wantFingerprint = "2dfaba4539f4a47b"
+	// 5.3.0 adds the show_stencil MCP tool and the DeckSpec `stencil` kind; the
+	// tool-name set changes.
+	const wantFingerprint = "29dd28f9116dea46"
 
 	got := schemaFingerprint()
 

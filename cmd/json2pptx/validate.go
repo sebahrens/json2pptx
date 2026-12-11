@@ -228,6 +228,7 @@ func fitReportGeometry(templateName, templatesDir string) ([]types.LayoutMetadat
 	if templateName == "" {
 		return nil, nil, 0, 0
 	}
+	noteStencilTemplatesDir(templatesDir)
 	templatePath, cleanup, err := resolveTemplatePath(templateName, templatesDir)
 	if err != nil {
 		return nil, nil, 0, 0

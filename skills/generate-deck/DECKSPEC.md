@@ -16,8 +16,7 @@ with `__FILL__` titles (and `meta.date`), `slots[]` each slot's `path`,
 guidance and routed facts, `unplaced_facts` every clause no slot holds, and
 `constraints[]` the deck instructions ("8 slides", "with an agenda"). A
 sentence naming a kind (bridge, heat map, loop, team, options, roadmap, a series)
-becomes that kind, in brief order, facts in its fields: edit, do not
-retype. "Ask:" is the one closer; the cover title is the brief's deck name.
+becomes that kind, in brief order, facts in its fields. "Ask:" is the one closer; the cover title is the brief's deck name.
 A brief listing its slides gets one slide per item, in order; `budget_note`
 says how the budget was spent (no agenda or dividers under 12 slides unless
 asked). Facts are never truncated.
@@ -32,7 +31,7 @@ slides). A section (or `section` slide) with
 their numbers), outside `auto_agenda`, crumb "Appendix: <title>". Dividers
 titled Appendix, Backup, Annex, Q&A or Thank you need no flag. Appendix
 slides skip the rhythm run checks and number A1, A2, …; `{total}` counts the
-main deck only. Keep a narrative. `explain_deck_spec` previews story and rhythm
+main deck only. `explain_deck_spec` previews story and rhythm
 without rendering.
 
 When the request explicitly asks to exercise native layouts, put canonical
@@ -74,8 +73,7 @@ slide's `pattern` is a string, never an object.
 ## Validation and content budgets
 
 The kind schema is closed: unknown fields are dropped and surfaced as
-`SEMANTIC_UNKNOWN_FIELD` (even a warning is lost content); a wrong JSON type
-is `SEMANTIC_FIELD_TYPE`, not a request to guess a coercion. Numbers in text
+`SEMANTIC_UNKNOWN_FIELD`; a wrong JSON type is `SEMANTIC_FIELD_TYPE`. Numbers in text
 positions render as plain decimals; quote literals such as `"1.10"`.
 `SEMANTIC_REFERENCE_UNRESOLVED`: a `recommended` / `decisive_criterion` /
 `highlight_column` / agenda `current` matched nothing. Placeholder copy the
@@ -112,10 +110,11 @@ numbers do not say:
 | `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`) — a status board is `rag` + `text` columns. `recommended` takes one option (name or 0-based index) or a list; a higher-scoring rival is `SEMANTIC_RECOMMENDATION_OUTSCORED`. One-line `detail`s fit at 5 options on every template; 6 need ~271pt. |
 | `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. The ask goes in `recommendation`. |
 | `team` | 1–8 people, each with a role; a `photo` (path / url, or `{path|url, alt}`) or an initials `photo_label`. |
-| `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` (source fractions) or `fit: "contain"`. `image_width_pct` 30–60 (default 45): a wide `contain` screenshot wants 55–60, else it is letterboxed. No image: a draft renders, but `SEMANTIC_IMAGE_MISSING` blocks readiness (`image_label` only labels the frame). `regions` images have no callouts. |
+| `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` (source fractions) or `fit: "contain"`. `image_width_pct` 30–60 (default 45): a wide `contain` screenshot wants 55–60, else it is letterboxed. No image: a draft renders, but `SEMANTIC_IMAGE_MISSING` blocks readiness. `regions` images have no callouts. |
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–7 milestones; one with an `end_date` turns the line into bars drawn to scale. A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); workstreams go in `parallel_tracks` (0–4, ≤90 each; `parallel_label` ≤24): bars under the phases. |
+| `stencil` | `stencil` id + `values` by slot path, from `show_stencil` (hidden: call by name). Slot text is fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` renders at 40% of its size on the baseline. |
 | `agenda` | 2–10 sections; `current` bolds one section and dims the rest. |
 | `quote` | One named speaker is a pull quote; 2–8 a cluster (two paired columns); missing names degrade to bullets. |

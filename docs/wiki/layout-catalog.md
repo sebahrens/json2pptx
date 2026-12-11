@@ -76,6 +76,7 @@ field that caused it.
 | `next_steps` | 2–6 `actions[] {action ≤90, owner ≤30, date ≤20}` + 0–3 `decisions` (≤120), `decisions_label` (`next-steps`). A phase prefix repeated in every action ("Before the pilot: …") belongs in `date` (≤20 chars); with no `owner` and no `date` the slide is a bare numbered list, so give every action an owner (a role is enough). Actions that fall into 3–6 phases with several items each are a `roadmap` | owner / date columns drop when no action has one | bullets |
 | `closing` | the template's closing layout: short title + subtitle, or a few bullets | — | — |
 | `regions` | one title over 2–4 typed regions (`chart`, `stat`, `kpis`, `table`, `timeline`, `image`, `text`, `cycle`, `process`), `arrangement` one of ten | see [slide-estate-and-segments.md](slide-estate-and-segments.md) | — |
+| `stencil` | `stencil` id from the template's pack + `values` by slot path (`steps[{heading, body}]`); `show_stencil` lists ids, slots, item counts and an example | the designer's native-shape slide; slots checked for fit and contrast | refused on a bad slot or item count |
 | `raw_json2pptx` | a raw slide verbatim: a `pattern`, a `compose` envelope or a `shape_grid` | the escape hatch for raw-only patterns and the svggen / native diagrams | — |
 
 Additional kinds use measured fit refusals rather than degrading to bullets.

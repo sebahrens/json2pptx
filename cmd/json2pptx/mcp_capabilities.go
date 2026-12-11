@@ -369,6 +369,8 @@ func mcpToolCatalog() []mcpToolEntry {
 		{Name: "export_deck", AddedIn: "4.72.0"},
 		// Tools from 5.2.0
 		{Name: "list_assets", AddedIn: "5.2.0"},
+		// Tools from 5.3.0
+		{Name: "show_stencil", AddedIn: "5.3.0"},
 	}
 	// Merge the per-tool classification metadata so every entry is
 	// self-describing. A missing classification leaves Kind/Phase empty;
@@ -726,6 +728,7 @@ func toolConstructors() map[string]func() mcp.Tool {
 		mcpRecommendVisualTool,
 		mcpListPatternsTool,
 		mcpShowPatternTool,
+		mcpShowStencilTool,
 		mcpValidatePatternTool,
 		mcpExpandPatternTool,
 		mcpExpandPatternsTool,

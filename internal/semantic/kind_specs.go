@@ -247,6 +247,9 @@ func init() {
 			validate:   validateClosing,
 			candidates: structuralCandidates(KindClosing),
 		},
+		KindStencil: {
+			compile: slides.CompileStencil,
+		},
 		KindRawJSON2pptx: {
 			compile: slides.CompileRaw,
 			// The escape hatch carries a verbatim raw slide; validate it structurally
