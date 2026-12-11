@@ -1385,19 +1385,15 @@ func (d *Matrix2x2Diagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 		config.AxisBars = true
 
 		// Apply custom axis labels (support multiple key formats)
-		if xLabel, ok := req.Data["x_axis_label"].(string); ok {
-			config.XAxisLabel = xLabel
-		} else if xLabel, ok := req.Data["x_label"].(string); ok {
-			config.XAxisLabel = xLabel
-		} else if xAxis, ok := req.Data["x_axis"].(map[string]any); ok {
-			opt(xAxis, "label", &config.XAxisLabel)
+		if !optFirstStr(req.Data, &config.XAxisLabel, "x_axis_label", "x_label") {
+			if xAxis, ok := req.Data["x_axis"].(map[string]any); ok {
+				opt(xAxis, "label", &config.XAxisLabel)
+			}
 		}
-		if yLabel, ok := req.Data["y_axis_label"].(string); ok {
-			config.YAxisLabel = yLabel
-		} else if yLabel, ok := req.Data["y_label"].(string); ok {
-			config.YAxisLabel = yLabel
-		} else if yAxis, ok := req.Data["y_axis"].(map[string]any); ok {
-			opt(yAxis, "label", &config.YAxisLabel)
+		if !optFirstStr(req.Data, &config.YAxisLabel, "y_axis_label", "y_label") {
+			if yAxis, ok := req.Data["y_axis"].(map[string]any); ok {
+				opt(yAxis, "label", &config.YAxisLabel)
+			}
 		}
 		config.QuadrantLabels = defaultMatrixQuadrantLabels(config.XAxisLabel, config.YAxisLabel)
 
@@ -1451,7 +1447,8 @@ func (d *Matrix2x2Diagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 
 		// Apply custom quadrant opacity (to authored quadrant_colors; the
 		// neutral default and the highlight keep their calibrated tints).
-		if opacity, ok := req.Data["quadrant_opacity"].(float64); ok && req.Data["quadrant_colors"] != nil {
+		var opacity float64
+		if req.Data["quadrant_colors"] != nil && opt(req.Data, "quadrant_opacity", &opacity) {
 			config.QuadrantOpacity = opacity
 			// Re-apply opacity to existing colors
 			for i := range config.QuadrantColors {
@@ -1460,24 +1457,10 @@ func (d *Matrix2x2Diagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 		}
 
 		// Apply axis ranges
-		xRangeSet := false
-		yRangeSet := false
-		if xMin, ok := req.Data["x_min"].(float64); ok {
-			config.XAxisMin = xMin
-			xRangeSet = true
-		}
-		if xMax, ok := req.Data["x_max"].(float64); ok {
-			config.XAxisMax = xMax
-			xRangeSet = true
-		}
-		if yMin, ok := req.Data["y_min"].(float64); ok {
-			config.YAxisMin = yMin
-			yRangeSet = true
-		}
-		if yMax, ok := req.Data["y_max"].(float64); ok {
-			config.YAxisMax = yMax
-			yRangeSet = true
-		}
+		xRangeSet := opt(req.Data, "x_min", &config.XAxisMin)
+		xRangeSet = opt(req.Data, "x_max", &config.XAxisMax) || xRangeSet
+		yRangeSet := opt(req.Data, "y_min", &config.YAxisMin)
+		yRangeSet = opt(req.Data, "y_max", &config.YAxisMax) || yRangeSet
 
 		// Rescale normalized 0-1 coordinates to the axis range. Agents sometimes
 		// supply x/y in [0,1] instead of the documented 0-100 scale; without
@@ -1632,11 +1615,7 @@ func parseMatrix2x2Data(req *RequestEnvelope) (Matrix2x2Data, []Finding, error) 
 				optNum(p, "x", &point.X)
 				optNum(p, "y", &point.Y)
 				optNum(p, "size", &point.Size)
-				if colorStr, ok := p["color"].(string); ok {
-					if c, err := ParseColor(colorStr); err == nil {
-						point.Color = &c
-					}
-				}
+				optColorPtr(p, "color", &point.Color)
 				opt(p, "description", &point.Description)
 				for _, key := range []string{"series", "group", "category"} {
 					if s, ok := p[key].(string); ok && strings.TrimSpace(s) != "" {

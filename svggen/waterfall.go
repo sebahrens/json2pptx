@@ -875,21 +875,9 @@ func (d *WaterfallDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 
 		// Apply custom colors if specified (overrides theme defaults)
 		if colors, ok := req.Data["colors"].(map[string]any); ok {
-			if inc, ok := colors["increase"].(string); ok {
-				if c, err := ParseColor(inc); err == nil {
-					config.IncreaseColor = c
-				}
-			}
-			if dec, ok := colors["decrease"].(string); ok {
-				if c, err := ParseColor(dec); err == nil {
-					config.DecreaseColor = c
-				}
-			}
-			if tot, ok := colors["total"].(string); ok {
-				if c, err := ParseColor(tot); err == nil {
-					config.TotalColor = c
-				}
-			}
+			optColor(colors, "increase", &config.IncreaseColor)
+			optColor(colors, "decrease", &config.DecreaseColor)
+			optColor(colors, "total", &config.TotalColor)
 		}
 
 		chart := NewWaterfallChart(builder, config)
@@ -1018,11 +1006,7 @@ func parseWaterfallData(req *RequestEnvelope) (WaterfallData, error) {
 			}
 			point.Type = typ
 		}
-		if colorStr, ok := p["color"].(string); ok {
-			if c, err := ParseColor(colorStr); err == nil {
-				point.Color = &c
-			}
-		}
+		optColorPtr(p, "color", &point.Color)
 
 		if point.Type == "" {
 			point.Type = inferWaterfallPointType(point.Label, point.Value)

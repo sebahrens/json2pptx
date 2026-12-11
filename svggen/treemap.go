@@ -856,11 +856,7 @@ func parseTreemapNodes(raw []any) []*TreemapNode {
 
 			opt(m, "label", &node.Label)
 			optNum(m, "value", &node.Value)
-			if colorStr, ok := m["color"].(string); ok {
-				if c, err := ParseColor(colorStr); err == nil {
-					node.Color = &c
-				}
-			}
+			optColorPtr(m, "color", &node.Color)
 
 			// Parse children recursively
 			if children, ok := m["children"].([]any); ok {

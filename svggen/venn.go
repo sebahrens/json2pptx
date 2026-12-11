@@ -1311,13 +1311,11 @@ func (d *VennDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVG
 		config := DefaultVennConfig(width, height)
 
 		// Apply custom options
-		if opacity, ok := req.Data["circle_opacity"].(float64); ok {
-			config.CircleOpacity = opacity
+		if opt(req.Data, "circle_opacity", &config.CircleOpacity) {
 			config.Translucent = true
 		}
 		opt(req.Data, "stroke_width", &config.StrokeWidth)
-		if overlap, ok := req.Data["overlap_ratio"].(float64); ok {
-			config.OverlapRatio = overlap
+		if opt(req.Data, "overlap_ratio", &config.OverlapRatio) {
 			config.FixedOverlap = true
 		}
 

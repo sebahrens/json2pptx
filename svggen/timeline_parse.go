@@ -101,8 +101,7 @@ func (d *Timeline) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVGDoc
 		opt(req.Data, "time_unit", &data.TimeUnit)
 		opt(req.Data, "show_progress", &config.ShowProgress)
 		opt(req.Data, "show_labels", &config.ShowLabels)
-		if labelPos, ok := req.Data["label_position"].(string); ok {
-			config.LabelPosition = labelPos
+		if opt(req.Data, "label_position", &config.LabelPosition) {
 			config.LegacyLayout = true
 		}
 		if !NewTimelineChart(builder, config).timelineNeedsLegacy(data) {
@@ -281,25 +280,13 @@ func parseTimelineActivity(raw any, index int) TimelineActivity {
 	case map[string]any:
 		opt(a, "id", &activity.ID)
 		// Handle "label", "title", and "name" aliases
-		if label, ok := a["label"].(string); ok {
-			activity.Label = label
-		} else if title, ok := a["title"].(string); ok {
-			activity.Label = title
-		} else if name, ok := a["name"].(string); ok {
-			activity.Label = name
-		} else if event, ok := a["event"].(string); ok {
-			activity.Label = event
-		}
+		optFirstStr(a, &activity.Label, "label", "title", "name", "event")
 		opt(a, "description", &activity.Description)
 		opt(a, "icon", &activity.Icon)
 		if typ, ok := a["type"].(string); ok {
 			activity.Type = TimelineActivityType(typ)
 		}
-		if colorStr, ok := a["color"].(string); ok {
-			if c, err := ParseColor(colorStr); err == nil {
-				activity.Color = &c
-			}
-		}
+		optColorPtr(a, "color", &activity.Color)
 		if row, ok := a["row"].(float64); ok {
 			activity.Row = int(row)
 		}

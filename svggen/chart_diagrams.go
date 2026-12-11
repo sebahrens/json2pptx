@@ -1022,11 +1022,7 @@ func extractAnnotations(data map[string]any) []Annotation {
 		}
 		opt(m, "label", &ann.Label)
 		opt(m, "style", &ann.Style)
-		if colorStr, ok := m["color"].(string); ok {
-			if c, err := ParseColor(colorStr); err == nil {
-				ann.Color = &c
-			}
-		}
+		optColorPtr(m, "color", &ann.Color)
 		opt(m, "series", &ann.Series)
 		opt(m, "method", &ann.Method)
 		if x, ok := toFloat64(m["x"]); ok {

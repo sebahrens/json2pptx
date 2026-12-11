@@ -1075,10 +1075,8 @@ func (d *GaugeDiagram) Validate(req *RequestEnvelope) error {
 	// An empty or inverted range has no geometry: every value-to-angle ratio
 	// divides by max-min, which wrote NaN coordinates into the needle, tick
 	// and threshold paths (go-slide-creator-s1uvj.31).
-	value, _ := req.Data["value"].(float64)
-	if v, ok := req.Data["value"].(int); ok {
-		value = float64(v)
-	}
+	var value float64
+	optNum(req.Data, "value", &value)
 	minValue, maxValue := resolveGaugeRange(req.Data, value, DefaultGaugeChartConfig(0, 0))
 	if err := validateGaugeRange(minValue, maxValue); err != nil {
 		return err
@@ -1167,11 +1165,7 @@ func parseGaugeData(req *RequestEnvelope) (GaugeData, error) {
 	}
 
 	// Parse value
-	if value, ok := req.Data["value"].(float64); ok {
-		data.Value = value
-	} else if value, ok := req.Data["value"].(int); ok {
-		data.Value = float64(value)
-	} else {
+	if !optNum(req.Data, "value", &data.Value) {
 		return data, fmt.Errorf("invalid value format")
 	}
 
@@ -1213,11 +1207,7 @@ func parseThresholds(raw []any) []GaugeThreshold {
 
 			optNum(m, "value", &t.Value)
 
-			if colorStr, ok := m["color"].(string); ok {
-				if c, err := ParseColor(colorStr); err == nil {
-					t.Color = c
-				}
-			}
+			optColor(m, "color", &t.Color)
 
 			opt(m, "label", &t.Label)
 

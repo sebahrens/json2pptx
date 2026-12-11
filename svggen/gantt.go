@@ -1532,11 +1532,7 @@ func parseGanttTask(raw any, index int) GanttTask {
 	if progress, ok := toFloat64(m["progress"]); ok {
 		task.Progress = progress
 	}
-	if colorStr, ok := m["color"].(string); ok {
-		if c, err := ParseColor(colorStr); err == nil {
-			task.Color = &c
-		}
-	}
+	optColorPtr(m, "color", &task.Color)
 
 	// Parse dates
 	task.StartDate = mapDateField(m, "start", "start_date")
@@ -1600,11 +1596,7 @@ func parseGanttMilestone(raw any, index int) GanttMilestone {
 			ms.Date = t
 		}
 	}
-	if colorStr, ok := m["color"].(string); ok {
-		if c, err := ParseColor(colorStr); err == nil {
-			ms.Color = &c
-		}
-	}
+	optColorPtr(m, "color", &ms.Color)
 	optFirstStr(m, &ms.Swimlane, "swimlane", "team")
 
 	return ms

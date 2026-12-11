@@ -1091,11 +1091,7 @@ func parseFunnelPointMap(p map[string]any) FunnelDataPoint {
 	point := FunnelDataPoint{}
 	opt(p, "label", &point.Label)
 	optNum(p, "value", &point.Value)
-	if colorStr, ok := p["color"].(string); ok {
-		if c, err := ParseColor(colorStr); err == nil {
-			point.Color = &c
-		}
-	}
+	optColorPtr(p, "color", &point.Color)
 	return point
 }
 
