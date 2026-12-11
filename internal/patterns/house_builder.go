@@ -358,187 +358,34 @@ func houseBaseLevel(levels []HouseLevel) int {
 	return -1
 }
 
+// houseLevelRow is one level of the house as it is measured: its cells and
+// the height they need.
+type houseLevelRow struct {
+	cells  []*jsonschema.GridCellInput
+	need   float64 // text height at its written size
+	pad    float64 // breathing room when the height allows it
+	margin float64 // top + bottom text margin the cells are written with
+	pillar bool
+	// caps are the pillar caps of a row of pillars with bullets, one per
+	// cell, and capPt their shared height.
+	caps  []*jsonschema.ShapeSpecInput
+	capPt float64
+	// squeeze is the share of its height a row keeps in a house short of
+	// height (1 otherwise): the cap gives way with the shaft.
+	squeeze float64
+}
+
 // buildHouse lays the house out at the sizes st carries.
-func buildHouse(m HouseModel, st HouseStyle, widthPt, availPt float64) (*HouseLayout, error) { //nolint:gocognit,gocyclo // one pass per level kind
+func buildHouse(m HouseModel, st HouseStyle, widthPt, availPt float64) (*HouseLayout, error) {
 	cols := houseColumns(m.Levels)
 	if cols > shapegrid.MaxColumns {
 		return nil, fmt.Errorf("house: levels with %s cells cannot share one column grid; use cell counts that divide a common number of at most %d", houseCountList(m.Levels), shapegrid.MaxColumns)
 	}
-	unitW := (widthPt - float64(cols-1)*st.ColGapPt) / float64(cols)
-	cellWidth := func(n int) float64 {
-		span := cols / max(n, 1)
-		return math.Max(float64(span)*unitW+float64(span-1)*st.ColGapPt, 1)
-	}
-	override := func(idx int, cell *jsonschema.GridCellInput, accent string) {
-		if st.Override != nil && idx >= 0 {
-			st.Override(idx, cell, accent)
-		}
-	}
-
-	type levelRow struct {
-		cells  []*jsonschema.GridCellInput
-		need   float64 // text height at its written size
-		pad    float64 // breathing room when the height allows it
-		margin float64 // top + bottom text margin the cells are written with
-		pillar bool
-		// caps are the pillar caps of a row of pillars with bullets, one per
-		// cell, and capPt their shared height.
-		caps  []*jsonschema.ShapeSpecInput
-		capPt float64
-		// squeeze is the share of its height a row keeps in a house short of
-		// height (1 otherwise): the cap gives way with the shaft.
-		squeeze float64
-	}
-	base := houseBaseLevel(m.Levels)
-	bodyFont := st.Fonts.Minor
-	wordBroken := false
-	// noteWords records a word of text too wide for a line lineW wide.
-	noteWords := func(text string, sizePt float64, bold bool, lineW float64) {
-		for _, word := range strings.Fields(inlineMarkupRe.ReplaceAllString(text, "")) {
-			if need, ok := pptx.WordLineNeedEMU(word, bodyFont, sizePt, bold, 0); ok && float64(need) > lineW*sizingEMUPerPt {
-				wordBroken = true
-			}
-		}
-	}
-	var (
-		roofText                 json.RawMessage
-		roofBar                  *jsonschema.AccentBarInput
-		roofBand, roofMargin     float64
-		rows                     []levelRow
-		lean, pads, ink, roofPad float64
-	)
-	gaps := 0.0
-	// measure builds the roof text and every level at a band text margin of
-	// padPt (0: the uniform margin) and sums what they need.
-	measure := func(padPt float64) {
-		bandMargin := 2*defaultShapeInsetTBPt - rowPadTrimPt(padPt)
-		// Roof: the objective, under the badge line when there is one.
-		// A roof with nothing to say is the bare gable.
-		roofText, roofBar, roofBand, roofMargin, roofPad = nil, nil, 0, bandMargin, houseRoofPadPt
-		if len(m.Badges) > 0 || st.grown {
-			roofPad = 0
-		}
-		if strings.TrimSpace(m.Roof) != "" || len(m.Badges) > 0 {
-			roofText, roofBar = buildHouseRoofText(m, st, override)
-			roofText = houseTextPad(roofText, padPt)
-			roofBand = houseNeedPt(st.Fonts, roofText, widthPt)
-		}
-
-		rows = make([]levelRow, 0, len(m.Levels))
-		wordBroken = false
-		for li, l := range m.Levels {
-			n := len(l.Cells)
-			if n == 0 {
-				continue
-			}
-			w := cellWidth(n)
-			lineW := w - 2*defaultShapeInsetLRPt
-			span := cols / n
-			lr := levelRow{pillar: l.Kind == HousePillars, pad: houseBandPadPt, margin: bandMargin}
-			if st.grown {
-				lr.pad = 0
-			}
-			if lr.pillar {
-				// A pillar keeps the uniform margin: it is a column of the
-				// house and takes an accent rule along its top edge only
-				// where cell_overrides asks for one (go-slide-creator-mot7a).
-				lr.pad, lr.margin = cardPadPt, 2*defaultShapeInsetTBPt
-			}
-			anyBody := false
-			for _, c := range l.Cells {
-				anyBody = anyBody || len(c.Body) > 0
-			}
-			for i, c := range l.Cells {
-				cell := &jsonschema.GridCellInput{ColSpan: span}
-				accent := st.Accent
-				idx := -1
-				if l.OverrideIndex >= 0 {
-					idx = l.OverrideIndex + i
-				}
-				switch {
-				case lr.pillar && anyBody:
-					// A pillar with bullets is a column: a tinted cap that
-					// carries the bold title over a pale shaft that carries
-					// the bullets. The cap is a layer of the shaft's cell, so
-					// a level stays one row of one cell per pillar.
-					if st.PillarAccent != nil {
-						accent = st.PillarAccent(i)
-					}
-					capFill, capInk := st.CapTone(accent)
-					capCell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
-						Geometry: "rect", Fill: capFill, Line: noLine,
-						Text: houseText([]textPara{{Content: pptx.ConvertMarkdownEmphasis(c.Title), Size: st.HeaderPt, Bold: true, Color: capInk, Align: "ctr"}}, "ctr", "ctr"),
-					}}
-					override(idx, capCell, accent)
-					capCell.Shape.Text = houseTextPad(capCell.Shape.Text, houseCapPadPt)
-					noteWords(c.Title, st.HeaderPt, true, lineW)
-					lr.caps = append(lr.caps, capCell.Shape)
-					lr.capPt = math.Max(lr.capPt, houseNeedPt(st.Fonts, capCell.Shape.Text, w))
-					cell.Shape = &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: st.PillarSurface}
-					if len(c.Body) > 0 {
-						cell.Shape.Text = buildHouseShaftText(c, st.BodyPt)
-					}
-					override(idx, cell, accent)
-					for _, b := range c.Body {
-						noteWords(b, st.BodyPt, false, lineW-houseBulletIndentPt)
-					}
-				case lr.pillar:
-					// A row of titles alone: each pillar is one tinted block.
-					if st.PillarAccent != nil {
-						accent = st.PillarAccent(i)
-					}
-					capFill, capInk := st.CapTone(accent)
-					cell.Shape = &jsonschema.ShapeSpecInput{
-						Geometry: "rect", Fill: capFill,
-						Text: houseText([]textPara{{Content: pptx.ConvertMarkdownEmphasis(c.Title), Size: st.HeaderPt, Bold: true, Color: capInk, Align: "ctr"}}, "ctr", "ctr"),
-					}
-					override(idx, cell, accent)
-					noteWords(c.Title, st.HeaderPt, true, lineW)
-				default:
-					fill, ink := st.BandFill, st.BandInk
-					if li == base {
-						fill, ink = st.BaseFill, st.BaseInk
-					}
-					cell.Shape = &jsonschema.ShapeSpecInput{
-						Geometry: "rect",
-						Fill:     fill,
-						Text:     buildHouseBandText(c, st.BandPt, st.BodyPt, ink),
-					}
-					override(idx, cell, accent)
-					cell.Shape.Text = houseTextPad(cell.Shape.Text, padPt)
-					noteWords(c.Title, st.BandPt, true, lineW)
-				}
-				lr.cells = append(lr.cells, cell)
-			}
-			// Heights: a capped pillar needs its cap and, under it, its
-			// bullets (or a stub of shaft); any other cell its own text.
-			for _, cell := range lr.cells {
-				need := 0.0
-				switch {
-				case len(lr.caps) > 0 && len(cell.Shape.Text) > 0:
-					cell.Shape.Text = houseTextInsets(cell.Shape.Text, lr.capPt+houseShaftGapPt, houseShaftBottomPt)
-					need = houseNeedPt(st.Fonts, cell.Shape.Text, w)
-				case len(lr.caps) > 0:
-					need = lr.capPt + houseShaftMinPt
-				default:
-					need = houseNeedPt(st.Fonts, cell.Shape.Text, w)
-				}
-				lr.need = math.Max(lr.need, need)
-			}
-			rows = append(rows, lr)
-		}
-
-		gaps = float64(len(rows)) * st.RowGapPt
-		lean, pads = roofBand+gaps, 0.0
-		if roofBand > 0 {
-			pads = roofPad
-		}
-		ink = math.Max(roofBand-roofMargin, 0)
-		for _, lr := range rows {
-			lean += lr.need
-			pads += lr.pad
-			ink += math.Max(lr.need-lr.margin, 0)
-		}
+	hm := &houseMeasure{
+		m: m, st: st, widthPt: widthPt, cols: cols,
+		unitW:    (widthPt - float64(cols-1)*st.ColGapPt) / float64(cols),
+		base:     houseBaseLevel(m.Levels),
+		bodyFont: st.Fonts.Minor,
 	}
 
 	// Heights. Every level needs its text; what is left over is spent, in
@@ -556,14 +403,228 @@ func buildHouse(m HouseModel, st HouseStyle, widthPt, availPt float64) (*HouseLa
 	rise := math.Max(math.Round(widthPt*houseRoofPitch), minRise)
 	tightened := false
 	for _, padPt := range append([]float64{0}, rowPadStepsPt...) {
-		measure(padPt)
+		hm.measure(padPt)
 		tightened = padPt > 0
-		if availPt <= 0 || availPt-lean >= minRise {
+		if availPt <= 0 || availPt-hm.lean >= minRise {
 			break
 		}
 	}
-	layout := &HouseLayout{NeedPt: lean + floorRise, InkPt: ink, wordBroken: wordBroken}
-	padShare, spare := 1.0, 0.0
+	roofText, roofBar, roofBand, roofMargin, roofPad := hm.roofText, hm.roofBar, hm.roofBand, hm.roofMargin, hm.roofPad
+	rows, lean, pads, ink, gaps := hm.rows, hm.lean, hm.pads, hm.ink, hm.gaps
+	layout := &HouseLayout{NeedPt: lean + floorRise, InkPt: ink, wordBroken: hm.wordBroken}
+	rise, padShare, spare := houseSpendSlack(layout, availPt, lean, pads, rise, minRise, floorRise)
+	// Roomy enough for a type step: a gable at the minimum pitch or steeper
+	// and at least houseGrowPadShare of the breathing room.
+	layout.roomy = availPt > 0 && !layout.RoofFlattened && !tightened && padShare >= houseGrowPadShare
+	if roofBand > 0 {
+		roofBand += math.Floor(roofPad * padShare)
+	}
+	for i := range rows {
+		rows[i].need += math.Floor(rows[i].pad * padShare)
+	}
+	if spare > 0 {
+		rise = houseSpendSpare(rows, spare, rise, widthPt, availPt)
+	}
+	layout.RoofRisePt = rise
+
+	// A house that does not fit keeps every row's text margin and shares what
+	// is left in proportion to each row's text, so the roof, the bands and
+	// the pillars are all written a little smaller instead of the pillars
+	// alone being crushed between full-size bands.
+	if layout.Tight && ink > 0 {
+		roofBand = houseSqueeze(rows, roofBand, roofMargin, math.Max(availPt-rise-(lean-ink), 0)/ink)
+	}
+
+	layout.Grid = houseGrid(layout, rows, st, houseRoof{text: roofText, bar: roofBar, band: roofBand, rise: rise}, cols, widthPt, gaps)
+	return layout, nil
+}
+
+// houseMeasure measures the roof and the levels of a house at one band text
+// margin after another (measure) and keeps what they need.
+type houseMeasure struct {
+	m        HouseModel
+	st       HouseStyle
+	widthPt  float64
+	cols     int
+	unitW    float64
+	base     int // houseBaseLevel
+	bodyFont string
+
+	wordBroken               bool // a word is too wide for its line
+	roofText                 json.RawMessage
+	roofBar                  *jsonschema.AccentBarInput
+	roofBand, roofMargin     float64
+	rows                     []houseLevelRow
+	lean, pads, ink, roofPad float64
+	gaps                     float64
+}
+
+func (hm *houseMeasure) cellWidth(n int) float64 {
+	span := hm.cols / max(n, 1)
+	return math.Max(float64(span)*hm.unitW+float64(span-1)*hm.st.ColGapPt, 1)
+}
+
+func (hm *houseMeasure) override(idx int, cell *jsonschema.GridCellInput, accent string) {
+	if hm.st.Override != nil && idx >= 0 {
+		hm.st.Override(idx, cell, accent)
+	}
+}
+
+// noteWords records a word of text too wide for a line lineW wide.
+func (hm *houseMeasure) noteWords(text string, sizePt float64, bold bool, lineW float64) {
+	for _, word := range strings.Fields(inlineMarkupRe.ReplaceAllString(text, "")) {
+		if need, ok := pptx.WordLineNeedEMU(word, hm.bodyFont, sizePt, bold, 0); ok && float64(need) > lineW*sizingEMUPerPt {
+			hm.wordBroken = true
+		}
+	}
+}
+
+// measure builds the roof text and every level at a band text margin of
+// padPt (0: the uniform margin) and sums what they need.
+func (hm *houseMeasure) measure(padPt float64) {
+	m, st := hm.m, hm.st
+	bandMargin := 2*defaultShapeInsetTBPt - rowPadTrimPt(padPt)
+	// Roof: the objective, under the badge line when there is one.
+	// A roof with nothing to say is the bare gable.
+	hm.roofText, hm.roofBar, hm.roofBand, hm.roofMargin, hm.roofPad = nil, nil, 0, bandMargin, houseRoofPadPt
+	if len(m.Badges) > 0 || st.grown {
+		hm.roofPad = 0
+	}
+	if strings.TrimSpace(m.Roof) != "" || len(m.Badges) > 0 {
+		hm.roofText, hm.roofBar = buildHouseRoofText(m, st, hm.override)
+		hm.roofText = houseTextPad(hm.roofText, padPt)
+		hm.roofBand = houseNeedPt(st.Fonts, hm.roofText, hm.widthPt)
+	}
+
+	hm.rows = make([]houseLevelRow, 0, len(m.Levels))
+	hm.wordBroken = false
+	for li, l := range m.Levels {
+		if len(l.Cells) == 0 {
+			continue
+		}
+		hm.rows = append(hm.rows, hm.level(li, l, padPt, bandMargin))
+	}
+
+	hm.gaps = float64(len(hm.rows)) * st.RowGapPt
+	hm.lean, hm.pads = hm.roofBand+hm.gaps, 0.0
+	if hm.roofBand > 0 {
+		hm.pads = hm.roofPad
+	}
+	hm.ink = math.Max(hm.roofBand-hm.roofMargin, 0)
+	for _, lr := range hm.rows {
+		hm.lean += lr.need
+		hm.pads += lr.pad
+		hm.ink += math.Max(lr.need-lr.margin, 0)
+	}
+}
+
+// level builds the cells of level l (the li-th) and the height they need.
+func (hm *houseMeasure) level(li int, l HouseLevel, padPt, bandMargin float64) houseLevelRow {
+	st := hm.st
+	n := len(l.Cells)
+	w := hm.cellWidth(n)
+	lineW := w - 2*defaultShapeInsetLRPt
+	span := hm.cols / n
+	lr := houseLevelRow{pillar: l.Kind == HousePillars, pad: houseBandPadPt, margin: bandMargin}
+	if st.grown {
+		lr.pad = 0
+	}
+	if lr.pillar {
+		// A pillar keeps the uniform margin: it is a column of the
+		// house and takes an accent rule along its top edge only
+		// where cell_overrides asks for one (go-slide-creator-mot7a).
+		lr.pad, lr.margin = cardPadPt, 2*defaultShapeInsetTBPt
+	}
+	anyBody := false
+	for _, c := range l.Cells {
+		anyBody = anyBody || len(c.Body) > 0
+	}
+	for i, c := range l.Cells {
+		cell := &jsonschema.GridCellInput{ColSpan: span}
+		accent := st.Accent
+		idx := -1
+		if l.OverrideIndex >= 0 {
+			idx = l.OverrideIndex + i
+		}
+		switch {
+		case lr.pillar && anyBody:
+			// A pillar with bullets is a column: a tinted cap that
+			// carries the bold title over a pale shaft that carries
+			// the bullets. The cap is a layer of the shaft's cell, so
+			// a level stays one row of one cell per pillar.
+			if st.PillarAccent != nil {
+				accent = st.PillarAccent(i)
+			}
+			capFill, capInk := st.CapTone(accent)
+			capCell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
+				Geometry: "rect", Fill: capFill, Line: noLine,
+				Text: houseText([]textPara{{Content: pptx.ConvertMarkdownEmphasis(c.Title), Size: st.HeaderPt, Bold: true, Color: capInk, Align: "ctr"}}, "ctr", "ctr"),
+			}}
+			hm.override(idx, capCell, accent)
+			capCell.Shape.Text = houseTextPad(capCell.Shape.Text, houseCapPadPt)
+			hm.noteWords(c.Title, st.HeaderPt, true, lineW)
+			lr.caps = append(lr.caps, capCell.Shape)
+			lr.capPt = math.Max(lr.capPt, houseNeedPt(st.Fonts, capCell.Shape.Text, w))
+			cell.Shape = &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: st.PillarSurface}
+			if len(c.Body) > 0 {
+				cell.Shape.Text = buildHouseShaftText(c, st.BodyPt)
+			}
+			hm.override(idx, cell, accent)
+			for _, b := range c.Body {
+				hm.noteWords(b, st.BodyPt, false, lineW-houseBulletIndentPt)
+			}
+		case lr.pillar:
+			// A row of titles alone: each pillar is one tinted block.
+			if st.PillarAccent != nil {
+				accent = st.PillarAccent(i)
+			}
+			capFill, capInk := st.CapTone(accent)
+			cell.Shape = &jsonschema.ShapeSpecInput{
+				Geometry: "rect", Fill: capFill,
+				Text: houseText([]textPara{{Content: pptx.ConvertMarkdownEmphasis(c.Title), Size: st.HeaderPt, Bold: true, Color: capInk, Align: "ctr"}}, "ctr", "ctr"),
+			}
+			hm.override(idx, cell, accent)
+			hm.noteWords(c.Title, st.HeaderPt, true, lineW)
+		default:
+			fill, ink := st.BandFill, st.BandInk
+			if li == hm.base {
+				fill, ink = st.BaseFill, st.BaseInk
+			}
+			cell.Shape = &jsonschema.ShapeSpecInput{
+				Geometry: "rect",
+				Fill:     fill,
+				Text:     buildHouseBandText(c, st.BandPt, st.BodyPt, ink),
+			}
+			hm.override(idx, cell, accent)
+			cell.Shape.Text = houseTextPad(cell.Shape.Text, padPt)
+			hm.noteWords(c.Title, st.BandPt, true, lineW)
+		}
+		lr.cells = append(lr.cells, cell)
+	}
+	// Heights: a capped pillar needs its cap and, under it, its
+	// bullets (or a stub of shaft); any other cell its own text.
+	for _, cell := range lr.cells {
+		need := 0.0
+		switch {
+		case len(lr.caps) > 0 && len(cell.Shape.Text) > 0:
+			cell.Shape.Text = houseTextInsets(cell.Shape.Text, lr.capPt+houseShaftGapPt, houseShaftBottomPt)
+			need = houseNeedPt(st.Fonts, cell.Shape.Text, w)
+		case len(lr.caps) > 0:
+			need = lr.capPt + houseShaftMinPt
+		default:
+			need = houseNeedPt(st.Fonts, cell.Shape.Text, w)
+		}
+		lr.need = math.Max(lr.need, need)
+	}
+	return lr
+}
+
+// houseSpendSlack spends the height st has left over lean (the text of every
+// level) in the order buildHouse documents: it returns the gable's rise, the
+// share of the breathing room kept (padShare) and the height still spare
+// after both, and marks layout when the roof is flattened or the house tight.
+func houseSpendSlack(layout *HouseLayout, availPt, lean, pads, rise, minRise, floorRise float64) (newRise, padShare, spare float64) {
+	padShare = 1.0
 	if availPt > 0 {
 		rise = math.Max(math.Min(rise, math.Round(availPt*houseRoofMaxShare)), minRise)
 		switch slack := availPt - lean; {
@@ -581,62 +642,70 @@ func buildHouse(m HouseModel, st HouseStyle, widthPt, availPt float64) (*HouseLa
 			layout.RoofFlattened, layout.Tight = true, true
 		}
 	}
-	// Roomy enough for a type step: a gable at the minimum pitch or steeper
-	// and at least houseGrowPadShare of the breathing room.
-	layout.roomy = availPt > 0 && !layout.RoofFlattened && !tightened && padShare >= houseGrowPadShare
-	if roofBand > 0 {
-		roofBand += math.Floor(roofPad * padShare)
+	return rise, padShare, spare
+}
+
+// houseSpendSpare spends height still spare: the pillars grow first, then
+// the gable steepens. It returns the gable's rise.
+func houseSpendSpare(rows []houseLevelRow, spare, rise, widthPt, availPt float64) float64 {
+	pillars := 0
+	for _, lr := range rows {
+		if lr.pillar {
+			pillars++
+		}
 	}
 	for i := range rows {
-		rows[i].need += math.Floor(rows[i].pad * padShare)
+		if !rows[i].pillar {
+			continue
+		}
+		grow := math.Min(math.Floor(spare/float64(pillars)), math.Round(rows[i].need*(housePillarGrow-1)))
+		rows[i].need += grow
+		spare -= grow
+		pillars--
 	}
-	if spare > 0 {
-		pillars := 0
-		for _, lr := range rows {
-			if lr.pillar {
-				pillars++
-			}
-		}
-		for i := range rows {
-			if !rows[i].pillar {
-				continue
-			}
-			grow := math.Min(math.Floor(spare/float64(pillars)), math.Round(rows[i].need*(housePillarGrow-1)))
-			rows[i].need += grow
-			spare -= grow
-			pillars--
-		}
-		// Height still spare goes into the roof: a steeper gable, up to the
-		// steep pitch, before the house is left short in its area
-		// (go-slide-creator-yhzxt).
-		if steep := math.Min(math.Round(widthPt*houseRoofSteepPitch), math.Round(availPt*houseRoofSteepMaxShare)); steep > rise {
-			rise += math.Min(math.Floor(spare), steep-rise)
-		}
+	// Height still spare goes into the roof: a steeper gable, up to the
+	// steep pitch, before the house is left short in its area
+	// (go-slide-creator-yhzxt).
+	if steep := math.Min(math.Round(widthPt*houseRoofSteepPitch), math.Round(availPt*houseRoofSteepMaxShare)); steep > rise {
+		rise += math.Min(math.Floor(spare), steep-rise)
 	}
-	layout.RoofRisePt = rise
+	return rise
+}
 
-	// A house that does not fit keeps every row's text margin and shares what
-	// is left in proportion to each row's text, so the roof, the bands and
-	// the pillars are all written a little smaller instead of the pillars
-	// alone being crushed between full-size bands.
-	if layout.Tight && ink > 0 {
-		squeeze := math.Max(availPt-rise-(lean-ink), 0) / ink
-		shrink := func(h, margin float64) float64 {
-			margin = math.Min(margin, h)
-			return math.Max(math.Floor(margin+(h-margin)*squeeze), 1)
-		}
-		if roofBand > 0 {
-			roofBand = shrink(roofBand, roofMargin)
-		}
-		for i := range rows {
-			was := rows[i].need
-			rows[i].need = shrink(was, rows[i].margin)
-			if was > 0 {
-				rows[i].squeeze = rows[i].need / was
-			}
+// houseSqueeze shrinks the roof band and every row to squeeze of what they
+// need above their text margins, and returns the roof band. A house that does
+// not fit keeps every row's text margin and shares what is left in proportion
+// to each row's text.
+func houseSqueeze(rows []houseLevelRow, roofBand, roofMargin, squeeze float64) float64 {
+	shrink := func(h, margin float64) float64 {
+		margin = math.Min(margin, h)
+		return math.Max(math.Floor(margin+(h-margin)*squeeze), 1)
+	}
+	if roofBand > 0 {
+		roofBand = shrink(roofBand, roofMargin)
+	}
+	for i := range rows {
+		was := rows[i].need
+		rows[i].need = shrink(was, rows[i].margin)
+		if was > 0 {
+			rows[i].squeeze = rows[i].need / was
 		}
 	}
+	return roofBand
+}
 
+// houseRoof is the measured roof: its text and accent bar, the eaves band
+// height under the slope and the gable's rise.
+type houseRoof struct {
+	text       json.RawMessage
+	bar        *jsonschema.AccentBarInput
+	band, rise float64
+}
+
+// houseGrid is the grid of the roof and the measured level rows, every row
+// pinned to its height; it also sets layout.HeightPt.
+func houseGrid(layout *HouseLayout, rows []houseLevelRow, st HouseStyle, roof houseRoof, cols int, widthPt, gaps float64) *jsonschema.ShapeGridInput {
+	rise, roofBand, roofText, roofBar := roof.rise, roof.band, roof.text, roof.bar
 	roofH := rise + roofBand
 	roofCell := &jsonschema.GridCellInput{
 		ColSpan:   cols,
@@ -684,14 +753,13 @@ func buildHouse(m HouseModel, st HouseStyle, widthPt, availPt float64) (*HouseLa
 		gridRows = append(gridRows, jsonschema.GridRowInput{MinHeight: lr.need, MaxHeight: lr.need, Cells: lr.cells})
 	}
 
-	layout.Grid = &jsonschema.ShapeGridInput{
+	return &jsonschema.ShapeGridInput{
 		Columns:       json.RawMessage(fmt.Sprintf("%d", cols)),
 		Gap:           st.ColGapPt,
 		RowGap:        st.RowGapPt,
 		Rows:          gridRows,
 		VerticalAlign: GridVerticalAlignDefault,
 	}
-	return layout, nil
 }
 
 // houseUnfittedPt stands in for the height of text the fit search gives up
