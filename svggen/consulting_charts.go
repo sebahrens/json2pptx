@@ -423,7 +423,7 @@ func drawConsultingCombo(b *SVGBuilder, req *RequestEnvelope) error {
 		maxBar = max(maxBar, maxLine)
 		maxLine = maxBar
 	}
-	if err := consultingComboAxes(b, req, left, right, top, bottom, maxBar, maxLine, secondary); err != nil {
+	if err := consultingComboAxes(b, req, comboFrame{left: left, right: right, top: top, bottom: bottom, maxBar: maxBar, maxLine: maxLine, secondary: secondary}); err != nil {
 		return err
 	}
 	colors := consultingChartColors(req, b)
@@ -474,7 +474,18 @@ func drawConsultingCombo(b *SVGBuilder, req *RequestEnvelope) error {
 	}
 	return nil
 }
-func consultingComboAxes(b *SVGBuilder, req *RequestEnvelope, left, right, top, bottom, maxBar, maxLine float64, secondary bool) error {
+
+// comboFrame is the plot rectangle of a bar-and-line combo chart with the
+// scale maxima of its two value axes; secondary says the line has its own
+// right-hand axis.
+type comboFrame struct {
+	left, right, top, bottom float64
+	maxBar, maxLine          float64
+	secondary                bool
+}
+
+func consultingComboAxes(b *SVGBuilder, req *RequestEnvelope, f comboFrame) error {
+	left, right, top, bottom, maxBar, maxLine, secondary := f.left, f.right, f.top, f.bottom, f.maxBar, f.maxLine, f.secondary
 	ink := b.style.Palette.TextPrimary
 	b.SetStrokeColor(ink).SetStrokeWidth(.6).DrawLine(left, bottom, right, bottom)
 	b.DrawLine(left, top, left, bottom)
