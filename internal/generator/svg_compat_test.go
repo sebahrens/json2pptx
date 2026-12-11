@@ -5,14 +5,15 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // createTestPPTXWithAppVersion creates a minimal PPTX with specified app version metadata.
 func createTestPPTXWithAppVersion(t *testing.T, appVersion, application string) []byte {
 	t.Helper()
 
-	var buf bytes.Buffer
-	w := zip.NewWriter(&buf)
+	files := map[string]string{}
 
 	// Required [Content_Types].xml
 	contentTypes := `<?xml version="1.0" encoding="UTF-8"?>
@@ -21,7 +22,7 @@ func createTestPPTXWithAppVersion(t *testing.T, appVersion, application string) 
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
 </Types>`
-	writeZipEntry(t, w, "[Content_Types].xml", contentTypes)
+	files["[Content_Types].xml"] = contentTypes
 
 	// Required _rels/.rels
 	rels := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -30,14 +31,14 @@ func createTestPPTXWithAppVersion(t *testing.T, appVersion, application string) 
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
 </Relationships>`
-	writeZipEntry(t, w, "_rels/.rels", rels)
+	files["_rels/.rels"] = rels
 
 	// Minimal presentation.xml
 	presentation := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
   <p:sldIdLst/>
 </p:presentation>`
-	writeZipEntry(t, w, "ppt/presentation.xml", presentation)
+	files["ppt/presentation.xml"] = presentation
 
 	// docProps/app.xml with version info
 	if appVersion != "" || application != "" {
@@ -46,50 +47,30 @@ func createTestPPTXWithAppVersion(t *testing.T, appVersion, application string) 
   <Application>` + application + `</Application>
   <AppVersion>` + appVersion + `</AppVersion>
 </Properties>`
-		writeZipEntry(t, w, "docProps/app.xml", appXML)
+		files["docProps/app.xml"] = appXML
 	}
 
-	if err := w.Close(); err != nil {
-		t.Fatalf("failed to close zip writer: %v", err)
-	}
-
-	return buf.Bytes()
+	return testutil.ZipBytes(t, files)
 }
 
 // createTestPPTXWithoutAppXML creates a minimal PPTX without docProps/app.xml.
 func createTestPPTXWithoutAppXML(t *testing.T) []byte {
 	t.Helper()
 
-	var buf bytes.Buffer
-	w := zip.NewWriter(&buf)
+	files := map[string]string{}
 
 	contentTypes := `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
 </Types>`
-	writeZipEntry(t, w, "[Content_Types].xml", contentTypes)
+	files["[Content_Types].xml"] = contentTypes
 
 	rels := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`
-	writeZipEntry(t, w, "_rels/.rels", rels)
+	files["_rels/.rels"] = rels
 
-	if err := w.Close(); err != nil {
-		t.Fatalf("failed to close zip writer: %v", err)
-	}
-
-	return buf.Bytes()
-}
-
-func writeZipEntry(t *testing.T, w *zip.Writer, name, content string) {
-	t.Helper()
-	f, err := w.Create(name)
-	if err != nil {
-		t.Fatalf("failed to create zip entry %s: %v", name, err)
-	}
-	if _, err := f.Write([]byte(content)); err != nil {
-		t.Fatalf("failed to write zip entry %s: %v", name, err)
-	}
+	return testutil.ZipBytes(t, files)
 }
 
 func TestCheckSVGCompatibility_PowerPoint2016(t *testing.T) {

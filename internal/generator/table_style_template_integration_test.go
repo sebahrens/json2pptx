@@ -45,7 +45,7 @@ func TestGenerateTableUsesTemplateDefaultStyle(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer z.Close()
-			slide := zipSlideXML(t, &z.Reader, 1)
+			slide := testutil.SlideXMLFrom(t, &z.Reader, 1)
 			if !bytes.Contains(slide, []byte("<a:tableStyleId>"+wantGUID+"</a:tableStyleId>")) {
 				t.Errorf("rendered table does not reference template default %s", wantGUID)
 			}
@@ -198,7 +198,7 @@ func TestGenerateExplicitStylePreservesTemplateDefinition(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer z.Close()
-	frame := tableFrameFromSlide(t, zipSlideXML(t, &z.Reader, 1))
+	frame := tableFrameFromSlide(t, testutil.SlideXMLFrom(t, &z.Reader, 1))
 	if bytes.Contains(frame, []byte(`<a:solidFill><a:schemeClr val="accent1"/>`)) || bytes.Contains(frame, []byte(`b="1"`)) {
 		t.Error("explicit GUID with a real template definition was replaced by fallback styling")
 	}

@@ -773,7 +773,7 @@ func TestGenerate_ImageScaling_AC6(t *testing.T) {
 	if !foundMedia {
 		t.Error("AC6: Scaled image not found in output")
 	}
-	if slide := string(zipSlideXML(t, &r.Reader, 1)); !strings.Contains(slide, "<a:srcRect ") {
+	if slide := string(testutil.SlideXMLFrom(t, &r.Reader, 1)); !strings.Contains(slide, "<a:srcRect ") {
 		t.Error("AC6: non-matching image ratio did not emit a source crop")
 	}
 
@@ -1316,7 +1316,7 @@ func TestGenerate_SVGImageEmbedding(t *testing.T) {
 	if !foundSVG {
 		t.Error("Expected SVG image in media folder (native SVG embedding)")
 	}
-	if slide := string(zipSlideXML(t, &r.Reader, 1)); !strings.Contains(slide, "<a:srcRect ") {
+	if slide := string(testutil.SlideXMLFrom(t, &r.Reader, 1)); !strings.Contains(slide, "<a:srcRect ") {
 		t.Error("SVG image did not cover-crop its non-square placeholder")
 	}
 

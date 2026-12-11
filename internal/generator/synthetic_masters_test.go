@@ -4,12 +4,13 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // zipFixture is a template package held as ordered named parts.
@@ -21,24 +22,8 @@ type zipFixture struct {
 
 func readZipFixture(t testing.TB, path string) *zipFixture {
 	t.Helper()
-	zr, err := zip.OpenReader(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	fx := &zipFixture{t: t, files: map[string][]byte{}}
-	for _, f := range zr.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		b, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		fx.set(f.Name, b)
-	}
+	files, order := testutil.ReadZipOrdered(t, path)
+	fx := &zipFixture{t: t, files: files, order: order}
 	return fx
 }
 
@@ -147,17 +132,7 @@ func TestSyntheticLayoutsRegisterInOneMasterWithGloballyUniqueIDs(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	parts := map[string]string{}
-	for _, f := range zr.File {
-		rc, _ := f.Open()
-		b, _ := io.ReadAll(rc)
-		_ = rc.Close()
-		parts[f.Name] = string(b)
-	}
+	parts := testutil.ReadZipBytesParts(t, data)
 
 	layoutRel := func(master, layout string) bool {
 		return strings.Contains(parts["ppt/slideMasters/_rels/"+master+".rels"], "../slideLayouts/"+layout+`"`)

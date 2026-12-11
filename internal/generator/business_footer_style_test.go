@@ -3,6 +3,7 @@ package generator
 import (
 	"context"
 	"encoding/xml"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -26,7 +27,7 @@ func TestBusinessNativeFooterPreservesReadableStyleAndLegalText(t *testing.T) {
 				} `xml:"txBody>lstStyle>lvl1pPr>defRPr"`
 			} `xml:"cSld>spTree>sp"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/slideMasters/slideMaster1.xml")), &master); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/slideMasters/slideMaster1.xml")), &master); err != nil {
 			t.Fatal(err)
 		}
 		found := 0
@@ -58,7 +59,7 @@ func TestBusinessNativeFooterPreservesReadableStyleAndLegalText(t *testing.T) {
 			var slide struct {
 				Text []string `xml:"cSld>spTree>sp>txBody>p>r>t"`
 			}
-			if err := xml.Unmarshal([]byte(readZipFileString(t, output, "ppt/slides/slide1.xml")), &slide); err != nil {
+			if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")), &slide); err != nil {
 				t.Fatal(err)
 			}
 			text := strings.Join(slide.Text, "\n")
@@ -88,7 +89,7 @@ func TestSkippedChromeSlideDropsTemplateFooterText(t *testing.T) {
 		t.Fatal(err)
 	}
 	for slide, want := range map[string]string{"ppt/slides/slide1.xml": "", "ppt/slides/slide2.xml": "Deck chrome"} {
-		xmlText := readZipFileString(t, output, slide)
+		xmlText := testutil.ReadZipEntryString(t, output, slide)
 		if strings.Contains(xmlText, "Confidential 2024") {
 			t.Errorf("%s keeps the template's stale footer text", slide)
 		}
@@ -118,7 +119,7 @@ func TestBusinessTitleBackgroundPreservesQuietNativeAccentFill(t *testing.T) {
 				Gradient *struct{} `xml:"gradFill"`
 			} `xml:"cSld>bg>bgPr"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/slideLayouts/slideLayout4.xml")), &layout); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/slideLayouts/slideLayout4.xml")), &layout); err != nil {
 			t.Fatal(err)
 		}
 		if layout.Fill.Gradient != nil || layout.Fill.Solid == nil {

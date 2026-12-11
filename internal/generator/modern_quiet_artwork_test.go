@@ -3,6 +3,7 @@ package generator
 import (
 	"context"
 	"encoding/xml"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -22,7 +23,7 @@ func TestModernTitleSectionQuietArtwork(t *testing.T) {
 				} `xml:"blipFill>blip"`
 			} `xml:"cSld>spTree>pic"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, part)), &layout); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, part)), &layout); err != nil {
 			t.Fatal(err)
 		}
 		found := 0
@@ -64,7 +65,7 @@ func TestModernTitleSectionQuietArtwork(t *testing.T) {
 					t.Fatal(err)
 				}
 				check(t, output, part)
-				slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+				slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 				for _, item := range content {
 					if !strings.Contains(slide, item.Value.(string)) {
 						t.Errorf("wording lost: %v", item.Value)

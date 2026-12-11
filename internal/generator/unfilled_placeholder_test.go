@@ -1,14 +1,13 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
-	"io"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // TestGenerate_UnfilledPicturePlaceholderDropped covers go-slide-creator-rlzgv:
@@ -30,20 +29,7 @@ func TestGenerate_UnfilledPicturePlaceholderDropped(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	zr, err := zip.OpenReader(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	var slide string
-	for _, f := range zr.File {
-		if f.Name == "ppt/slides/slide1.xml" {
-			rc, _ := f.Open()
-			b, _ := io.ReadAll(rc)
-			_ = rc.Close()
-			slide = string(b)
-		}
-	}
+	slide := testutil.SlideXML(t, out, 1)
 	if strings.Contains(slide, "Click icon to add picture") || strings.Contains(slide, `type="pic"`) {
 		t.Errorf("unfilled picture placeholder left on the slide:\n%s", slide)
 	}

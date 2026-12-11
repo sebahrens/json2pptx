@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/xml"
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"io"
 	"path/filepath"
 	"strings"
@@ -67,7 +68,7 @@ func TestNativeCompatibilityPrefixListsInGeneratedPPTX(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+				slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 				for _, text := range []string{"Required title", "Required disclosure"} {
 					if strings.Count(slide, "<a:t>"+text+"</a:t>") != 1 {
 						t.Fatalf("source text missing or duplicated: %s", text)
@@ -166,7 +167,7 @@ func TestNativeQNameBindingsInGeneratedPPTX(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+			slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 			if !strings.Contains(slide, "Required disclosure") {
 				t.Fatal("source missing")
 			}
@@ -238,7 +239,7 @@ func TestNativeReservedQNameScopeReproduction(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+				slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 				for _, text := range []string{"Required title", "Required disclosure"} {
 					if strings.Count(slide, "<a:t>"+text+"</a:t>") != 1 {
 						t.Fatalf("source text missing or duplicated: %s", text)

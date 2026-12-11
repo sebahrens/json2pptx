@@ -56,7 +56,7 @@ func TestModernFullBleedImageLeavesTitleVisible(t *testing.T) {
 	}
 	defer z.Close()
 	for _, slideNum := range []int{2, 4} {
-		data := zipSlideXML(t, &z.Reader, slideNum)
+		data := testutil.SlideXMLFrom(t, &z.Reader, slideNum)
 		pic := bytes.Index(data, []byte("<p:pic>"))
 		title := bytes.Index(data, []byte(`name="title"`))
 		if pic < 0 || title < 0 || pic >= title {
@@ -113,28 +113,6 @@ func TestModernFullBleedImageLeavesTitleVisible(t *testing.T) {
 			}
 		})
 	}
-}
-
-func zipSlideXML(t *testing.T, z *zip.Reader, slideNum int) []byte {
-	t.Helper()
-	name := SlidePath(slideNum)
-	for _, f := range z.File {
-		if f.Name != name {
-			continue
-		}
-		r, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer r.Close()
-		var buf bytes.Buffer
-		if _, err := buf.ReadFrom(r); err != nil {
-			t.Fatal(err)
-		}
-		return buf.Bytes()
-	}
-	t.Fatalf("%s not found in generated deck", name)
-	return nil
 }
 
 func decodePNGFile(t *testing.T, path string) image.Image {
@@ -200,7 +178,7 @@ func TestModernNativeSVGImageBelowTitle(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer z.Close()
-	data := zipSlideXML(t, &z.Reader, 1)
+	data := testutil.SlideXMLFrom(t, &z.Reader, 1)
 	pic := bytes.Index(data, []byte("<p:pic>"))
 	title := bytes.Index(data, []byte(`name="title"`))
 	if pic < 0 || title < 0 || pic >= title {

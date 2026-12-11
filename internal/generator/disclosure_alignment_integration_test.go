@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
@@ -71,7 +72,7 @@ func TestDisclosureNativeAlignmentInGeneratedPPTX(t *testing.T) {
 								} `xml:"txBody"`
 							} `xml:"cSld>spTree>sp"`
 						}
-						data := readZipFileString(t, outputPath, "ppt/slides/slide1.xml")
+						data := testutil.ReadZipEntryString(t, outputPath, "ppt/slides/slide1.xml")
 						if err := xml.Unmarshal([]byte(data), &slide); err != nil {
 							t.Fatal(err)
 						}

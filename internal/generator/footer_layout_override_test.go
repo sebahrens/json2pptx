@@ -1,14 +1,13 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
-	"io"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // TestGenerate_FooterUsesLayoutPlaceholderPosition covers go-slide-creator-43ylo:
@@ -35,20 +34,7 @@ func TestGenerate_FooterUsesLayoutPlaceholderPosition(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	zr, err := zip.OpenReader(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
-	var slide string
-	for _, f := range zr.File {
-		if f.Name == "ppt/slides/slide2.xml" {
-			rc, _ := f.Open()
-			b, _ := io.ReadAll(rc)
-			_ = rc.Close()
-			slide = string(b)
-		}
-	}
+	slide := testutil.SlideXML(t, out, 2)
 	// The drawn slide-number box is the shape that carries the slidenum field.
 	sp := ""
 	for _, part := range strings.Split(slide, "<p:sp>") {

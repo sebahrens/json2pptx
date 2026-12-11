@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/xml"
 	"github.com/sebahrens/json2pptx/internal/testutil"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -185,28 +184,7 @@ func TestGenerate_LayoutAccuracy(t *testing.T) {
 	}
 
 	// Open output and verify slide uses correct layout
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Failed to open output: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
-	// Read first slide
-	var slideData []byte
-	for _, f := range r.File {
-		if f.Name == "ppt/slides/slide1.xml" {
-			rc, err := f.Open()
-			if err != nil {
-				t.Fatalf("Failed to open slide1.xml: %v", err)
-			}
-			slideData, err = io.ReadAll(rc)
-			_ = rc.Close()
-			if err != nil {
-				t.Fatalf("Failed to read slide1.xml: %v", err)
-			}
-			break
-		}
-	}
+	slideData := testutil.ReadZipEntry(t, outputPath, "ppt/slides/slide1.xml")
 
 	if len(slideData) == 0 {
 		t.Fatal("slide1.xml not found")

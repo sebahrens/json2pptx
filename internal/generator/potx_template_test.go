@@ -1,16 +1,14 @@
 package generator
 
 import (
-	"archive/zip"
-	"bytes"
 	"context"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // generateFromTemplateFixture generates a one-slide deck and returns its parts.
@@ -31,18 +29,7 @@ func generateFromTemplateFixture(t *testing.T, tpl string, excludeSlides bool) (
 	if err != nil {
 		t.Fatal(err)
 	}
-	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	parts := map[string]string{}
-	for _, f := range zr.File {
-		rc, _ := f.Open()
-		b, _ := io.ReadAll(rc)
-		_ = rc.Close()
-		parts[f.Name] = string(b)
-	}
-	return parts, data
+	return testutil.ReadZipBytesParts(t, data), data
 }
 
 // TestGenerate_TemplateMainContentTypeBecomesPresentation covers

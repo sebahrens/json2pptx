@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/xml"
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"testing"
 )
@@ -22,7 +23,7 @@ func TestModernClosingArtworkDescriptionRetained(t *testing.T) {
 				} `xml:"nvPicPr>cNvPr"`
 			} `xml:"cSld>spTree>pic"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/slideLayouts/slideLayout5.xml")), &layout); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/slideLayouts/slideLayout5.xml")), &layout); err != nil {
 			t.Fatal(err)
 		}
 		found := 0

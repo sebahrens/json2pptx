@@ -1,10 +1,8 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/xml"
-	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -12,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // TestGenerate_NotesSlidesRelateToNotesMaster is the regression test for
@@ -45,7 +44,7 @@ func TestGenerate_NotesSlidesRelateToNotesMaster(t *testing.T) {
 				t.Fatalf("Generate: %v", err)
 			}
 
-			files := readZipFiles(t, outputPath)
+			files := testutil.ReadZipFiles(t, outputPath)
 			masterPart := ""
 			for i := 1; i <= 2; i++ {
 				rels := parseRels(t, files, NotesSlideRelsPath(i))
@@ -130,30 +129,4 @@ func relTarget(rels []relEntry, relType string) string {
 		}
 	}
 	return ""
-}
-
-func readZipFiles(t *testing.T, p string) map[string][]byte {
-	t.Helper()
-	zr, err := zip.OpenReader(p)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
-	out := map[string][]byte{}
-	for _, f := range zr.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, dup := out[f.Name]; dup {
-			t.Errorf("duplicate zip entry %s", f.Name)
-		}
-		out[f.Name] = data
-	}
-	return out
 }

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/xml"
 	"fmt"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -45,7 +46,7 @@ func TestYellowNativeArtworkStaysInGutter(t *testing.T) {
 				} `xml:"spPr"`
 			} `xml:"cSld>spTree>sp"`
 		}
-		if err := xml.Unmarshal([]byte(readZipFileString(t, path, "ppt/slideMasters/slideMaster1.xml")), &master); err != nil {
+		if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, "ppt/slideMasters/slideMaster1.xml")), &master); err != nil {
 			t.Fatal(err)
 		}
 		found := 0
@@ -80,7 +81,7 @@ func TestYellowNativeArtworkStaysInGutter(t *testing.T) {
 					} `xml:"spPr>xfrm>off"`
 				} `xml:"cSld>spTree>sp"`
 			}
-			if err := xml.Unmarshal([]byte(readZipFileString(t, path, fmt.Sprintf("ppt/slideLayouts/slideLayout%d.xml", index))), &layout); err != nil {
+			if err := xml.Unmarshal([]byte(testutil.ReadZipEntryString(t, path, fmt.Sprintf("ppt/slideLayouts/slideLayout%d.xml", index))), &layout); err != nil {
 				t.Fatal(err)
 			}
 			for _, shape := range layout.Shapes {
@@ -114,11 +115,11 @@ func TestYellowNativeArtworkStaysInGutter(t *testing.T) {
 		parts = append(parts, fmt.Sprintf("ppt/slideLayouts/slideLayout%d.xml", index), fmt.Sprintf("ppt/slideLayouts/_rels/slideLayout%d.xml.rels", index))
 	}
 	for _, part := range parts {
-		if readZipFileString(t, templatePath, part) != readZipFileString(t, output, part) {
+		if testutil.ReadZipEntryString(t, templatePath, part) != testutil.ReadZipEntryString(t, output, part) {
 			t.Fatalf("generation changed preserved native theme/layout payload: %s", part)
 		}
 	}
-	slide := readZipFileString(t, output, "ppt/slides/slide1.xml")
+	slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 	for _, text := range []string{"Required review title", "Required parent wording", "Required child wording", "Required final wording"} {
 		if strings.Count(slide, "<a:t>"+text+"</a:t>") != 1 {
 			t.Fatalf("complete source wording missing or duplicated: %s", text)
