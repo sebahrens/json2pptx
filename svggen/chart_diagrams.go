@@ -11,6 +11,29 @@ import (
 	"github.com/sebahrens/json2pptx/svggen/core"
 )
 
+// applyAxisTitles reads the axis titles from the request data and widens the
+// margins that carry them.
+func applyAxisTitles(cfg *ChartConfig, data map[string]any) {
+	cfg.XAxisTitle = extractAxisTitle(data, "x_label", "x_axis_title")
+	cfg.YAxisTitle = extractAxisTitle(data, "y_label", "y_axis_title")
+	if cfg.XAxisTitle != "" {
+		cfg.MarginBottom += 20
+	}
+	if cfg.YAxisTitle != "" {
+		cfg.MarginLeft += 20
+	}
+}
+
+// applyCartesianRequest applies what every cartesian chart takes from its
+// request: color overrides (data.colors), axis titles, data_labels and the
+// per-slide chart_style token overrides.
+func applyCartesianRequest(cfg *ChartConfig, req *RequestEnvelope, builder *SVGBuilder, chartData ChartData) {
+	cfg.Colors = extractChartColorsForRequest(req, builder)
+	applyAxisTitles(cfg, req.Data)
+	applyDataLabelsToConfig(cfg, chartData.DataLabels)
+	applyChartStyleOverrides(cfg, req.Style)
+}
+
 // applyChartStyleOverrides applies a request's legend intent to a ChartConfig:
 // the general style.show_legend flag first, then the narrower
 // style.chart_style.* token overrides, which win because they are the more
@@ -102,63 +125,63 @@ func (d *BarChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, 
 // drawBarChartRequest draws a bar chart from a request. The area chart calls
 // it too, for categories that are not a sequence (see areaFallsBackToBars).
 func drawBarChartRequest(builder *SVGBuilder, req *RequestEnvelope) error {
-	{
-		chartData, err := extractChartData(req)
-		if err != nil {
-			return err
-		}
-		if err := sortBarCategories(req, &chartData, true); err != nil {
-			return err
-		}
-		horizontal, err := resolveOrientation(req.Data)
-		if err != nil {
-			return err
-		}
+	return drawBarVariant(builder, req, barVariant{name: "bar_chart", sortAscending: true, applyScale: true})
+}
 
-		width, height := builder.Width(), builder.Height()
-		config := DefaultBarChartConfig(width, height)
-		config.Horizontal = horizontal
-		config.ShowTitle = req.Title != ""
-		// ShowLegend defaults to true in DefaultChartConfig; the Draw method
-		// only renders legends for multi-series data (len(series) > 1).
-		// Do not override with req.Style.ShowLegend because Go's bool
-		// zero-value (false) is indistinguishable from "not set", which
-		// would suppress legends on multi-series charts when callers omit
-		// the show_legend field from JSON. Instead, treat an explicit
-		// ShowLegend=true as a force-on signal that disables the direct-label
-		// path (which would otherwise replace the legend with inline labels).
-		config.PreferDirectLabels = !req.Style.ShowLegend
-		config.ShowValues = resolveDefaultShowValues(req, "bar_chart", chartData)
-		config.Scale = req.Style.Scale
-		// ShowGrid defaults to true in DefaultChartConfig for professional dashboards.
-		// Only disable if the request explicitly sets show_grid (Go zero-value means unset).
+// barVariant is what tells the bar, stacked bar and grouped bar diagrams apart.
+type barVariant struct {
+	name          string // diagram type, used for defaults and error text
+	stacked       bool   // segments stack on one bar and the legend is forced on
+	checkBounds   bool   // reject data outside the axis bounds before sorting
+	sortAscending bool   // sort_by orders ascending (bar) instead of as given
+	applyScale    bool   // honour style.scale
+}
 
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		// Extract axis titles from request data.
-		config.XAxisTitle = extractAxisTitle(req.Data, "x_label", "x_axis_title")
-		config.YAxisTitle = extractAxisTitle(req.Data, "y_label", "y_axis_title")
-		if config.XAxisTitle != "" {
-			config.MarginBottom += 20
-		}
-		if config.YAxisTitle != "" {
-			config.MarginLeft += 20
-		}
-
-		// Apply data_labels config to chart config
-		applyDataLabelsToConfig(&config.ChartConfig, chartData.DataLabels)
-
-		// Apply per-slide chart_style token overrides (vertical gridlines,
-		// single-series legend, etc.).
-		applyChartStyleOverrides(&config.ChartConfig, req.Style)
-
-		chart := NewBarChart(builder, config)
-		if err := chart.Draw(chartData); err != nil {
-			return fmt.Errorf("bar_chart render failed: %w", err)
-		}
-		return nil
+// drawBarVariant draws a bar chart from a request.
+func drawBarVariant(builder *SVGBuilder, req *RequestEnvelope, v barVariant) error {
+	chartData, err := extractChartData(req)
+	if err != nil {
+		return err
 	}
+	if v.checkBounds {
+		if err := checkChartAxisBounds(chartData, true); err != nil {
+			return err
+		}
+	}
+	if err := sortBarCategories(req, &chartData, v.sortAscending); err != nil {
+		return err
+	}
+	horizontal, err := resolveOrientation(req.Data)
+	if err != nil {
+		return err
+	}
+
+	config := DefaultBarChartConfig(builder.Width(), builder.Height())
+	config.Horizontal = horizontal
+	config.ShowTitle = req.Title != ""
+	// ShowLegend defaults to true in DefaultChartConfig; Draw only renders a
+	// legend for multi-series data. Do not override it with req.Style.ShowLegend
+	// because Go's bool zero value cannot tell "false" from "not set": an
+	// explicit true is a force-on signal that disables the direct-label path,
+	// which would otherwise replace the legend with inline labels.
+	config.PreferDirectLabels = !req.Style.ShowLegend
+	config.ShowValues = resolveDefaultShowValues(req, v.name, chartData)
+	if v.applyScale {
+		config.Scale = req.Style.Scale
+	}
+	config.Stacked = v.stacked
+	if v.stacked {
+		// A stack always shows its legend: it is how the segments are told apart.
+		config.ShowLegend = true
+	}
+
+	applyCartesianRequest(&config.ChartConfig, req, builder, chartData)
+
+	chart := NewBarChart(builder, config)
+	if err := chart.Draw(chartData); err != nil {
+		return fmt.Errorf("%s render failed: %w", v.name, err)
+	}
+	return nil
 }
 
 // areaFallsBackToBars reports whether an area chart's x axis is a set of
@@ -267,24 +290,7 @@ func (d *LineChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 		config.ShowValues = resolveDefaultShowValues(req, "line_chart", chartData)
 		// ShowGrid defaults to true in DefaultChartConfig for professional dashboards.
 
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		// Extract axis titles from request data.
-		config.XAxisTitle = extractAxisTitle(req.Data, "x_label", "x_axis_title")
-		config.YAxisTitle = extractAxisTitle(req.Data, "y_label", "y_axis_title")
-		if config.XAxisTitle != "" {
-			config.MarginBottom += 20
-		}
-		if config.YAxisTitle != "" {
-			config.MarginLeft += 20
-		}
-
-		// Apply data_labels config to chart config
-		applyDataLabelsToConfig(&config.ChartConfig, chartData.DataLabels)
-
-		// Apply per-slide chart_style token overrides.
-		applyChartStyleOverrides(&config.ChartConfig, req.Style)
+		applyCartesianRequest(&config.ChartConfig, req, builder, chartData)
 
 		chart := NewLineChart(builder, config)
 		if err := chart.Draw(chartData); err != nil {
@@ -327,38 +333,37 @@ func (d *PieChartDiagram) Render(req *RequestEnvelope) (*SVGDocument, error) {
 // RenderWithBuilder implements DiagramWithBuilder for multi-format support.
 func (d *PieChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVGDocument, error) {
 	return RenderWithHelper(req, func(builder *SVGBuilder, req *RequestEnvelope) error {
-		chartData, err := extractPieChartData(req)
-		if err != nil {
-			return err
-		}
-		if err := preparePieData(req, &chartData); err != nil {
-			return err
-		}
-
-		width, height := builder.Width(), builder.Height()
-		config := DefaultPieChartConfig(width, height)
-		config.ValueFormatSpec = req.Style.ValueFormat
-		config.ShowTitle = req.Title != ""
-		// Pie charts ALWAYS show legend by default - it's essential to know what each segment represents
-		// The percentage labels on slices show values (40.0%) but not category names (Development, Marketing)
-		// Without the legend, viewers cannot understand what the chart is showing
-		// Note: DefaultPieChartConfig sets ShowLegend=true, so we keep that default
-
-		// Up to PieDirectLabelMaxSlices slices are labelled "Name NN%" with no
-		// legend; above that (or with style.show_legend) the legend names them
-		// (go-slide-creator-ihlsr).
-		config.NameInLabel = pieUsesDirectLabels(req, pieSliceCount(chartData))
-		config.ShowLegend = !config.NameInLabel
-
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		chart := NewPieChart(builder, config)
-		if err := chart.Draw(chartData); err != nil {
-			return fmt.Errorf("pie_chart render failed: %w", err)
-		}
-		return nil
+		return drawPieVariant(builder, req, DefaultPieChartConfig, "pie_chart")
 	})
+}
+
+// drawPieVariant draws a pie or donut chart from a request; the two differ
+// only in their default config and the name in the error.
+func drawPieVariant(builder *SVGBuilder, req *RequestEnvelope, defaults func(width, height float64) PieChartConfig, name string) error {
+	chartData, err := extractPieChartData(req)
+	if err != nil {
+		return err
+	}
+	if err := preparePieData(req, &chartData); err != nil {
+		return err
+	}
+
+	config := defaults(builder.Width(), builder.Height())
+	config.ValueFormatSpec = req.Style.ValueFormat
+	config.ShowTitle = req.Title != ""
+	// The legend is on by default (the slices show values, not names), unless
+	// few enough slices are labelled "Name NN%" directly
+	// (go-slide-creator-ihlsr).
+	config.NameInLabel = pieUsesDirectLabels(req, pieSliceCount(chartData))
+	config.ShowLegend = !config.NameInLabel
+
+	config.Colors = extractChartColorsForRequest(req, builder)
+
+	chart := NewPieChart(builder, config)
+	if err := chart.Draw(chartData); err != nil {
+		return fmt.Errorf("%s render failed: %w", name, err)
+	}
+	return nil
 }
 
 // =============================================================================
@@ -394,37 +399,7 @@ func (d *DonutChartDiagram) Render(req *RequestEnvelope) (*SVGDocument, error) {
 // RenderWithBuilder implements DiagramWithBuilder for multi-format support.
 func (d *DonutChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVGDocument, error) {
 	return RenderWithHelper(req, func(builder *SVGBuilder, req *RequestEnvelope) error {
-		chartData, err := extractPieChartData(req)
-		if err != nil {
-			return err
-		}
-		if err := preparePieData(req, &chartData); err != nil {
-			return err
-		}
-
-		width, height := builder.Width(), builder.Height()
-		config := DefaultDonutChartConfig(width, height)
-		config.ValueFormatSpec = req.Style.ValueFormat
-		config.ShowTitle = req.Title != ""
-		// Donut charts ALWAYS show legend by default - it's essential to know what each segment represents
-		// The percentage labels on slices show values (40.0%) but not category names (Development, Marketing)
-		// Without the legend, viewers cannot understand what the chart is showing
-		// Note: DefaultDonutChartConfig sets ShowLegend=true, so we keep that default
-
-		// Up to PieDirectLabelMaxSlices slices are labelled "Name NN%" with no
-		// legend; above that (or with style.show_legend) the legend names them
-		// (go-slide-creator-ihlsr).
-		config.NameInLabel = pieUsesDirectLabels(req, pieSliceCount(chartData))
-		config.ShowLegend = !config.NameInLabel
-
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		chart := NewPieChart(builder, config)
-		if err := chart.Draw(chartData); err != nil {
-			return fmt.Errorf("donut_chart render failed: %w", err)
-		}
-		return nil
+		return drawPieVariant(builder, req, DefaultDonutChartConfig, "donut_chart")
 	})
 }
 
@@ -469,24 +444,7 @@ func (d *AreaChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 		config.ShowValues = resolveDefaultShowValues(req, "area_chart", chartData)
 		// ShowGrid defaults to true in DefaultChartConfig for professional dashboards.
 
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		// Extract axis titles from request data.
-		config.XAxisTitle = extractAxisTitle(req.Data, "x_label", "x_axis_title")
-		config.YAxisTitle = extractAxisTitle(req.Data, "y_label", "y_axis_title")
-		if config.XAxisTitle != "" {
-			config.MarginBottom += 20
-		}
-		if config.YAxisTitle != "" {
-			config.MarginLeft += 20
-		}
-
-		// Apply data_labels config to chart config
-		applyDataLabelsToConfig(&config.ChartConfig, chartData.DataLabels)
-
-		// Apply per-slide chart_style token overrides.
-		applyChartStyleOverrides(&config.ChartConfig, req.Style)
+		applyCartesianRequest(&config.ChartConfig, req, builder, chartData)
 
 		chart := NewAreaChart(builder, config)
 		if err := chart.Draw(chartData); err != nil {
@@ -827,58 +785,7 @@ func (d *StackedBarChartDiagram) Render(req *RequestEnvelope) (*SVGDocument, err
 // RenderWithBuilder implements DiagramWithBuilder for multi-format support.
 func (d *StackedBarChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVGDocument, error) {
 	return RenderWithHelper(req, func(builder *SVGBuilder, req *RequestEnvelope) error {
-		chartData, err := extractChartData(req)
-		if err != nil {
-			return err
-		}
-		if err := checkChartAxisBounds(chartData, true); err != nil {
-			return err
-		}
-		if err := sortBarCategories(req, &chartData, false); err != nil {
-			return err
-		}
-		horizontal, err := resolveOrientation(req.Data)
-		if err != nil {
-			return err
-		}
-
-		width, height := builder.Width(), builder.Height()
-		config := DefaultBarChartConfig(width, height)
-		config.Horizontal = horizontal
-		config.ShowTitle = req.Title != ""
-		// A stack of a few series names its segments beside the last column;
-		// an explicit ShowLegend=true keeps the legend.
-		config.PreferDirectLabels = !req.Style.ShowLegend
-		config.ShowValues = resolveDefaultShowValues(req, "stacked_bar_chart", chartData)
-		// ShowGrid defaults to true in DefaultChartConfig for professional dashboards.
-		config.Stacked = true // Enable stacking
-		// Stacked bar charts always show legend - it's essential to identify segments
-		config.ShowLegend = true
-
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		// Extract axis titles from request data.
-		config.XAxisTitle = extractAxisTitle(req.Data, "x_label", "x_axis_title")
-		config.YAxisTitle = extractAxisTitle(req.Data, "y_label", "y_axis_title")
-		if config.XAxisTitle != "" {
-			config.MarginBottom += 20
-		}
-		if config.YAxisTitle != "" {
-			config.MarginLeft += 20
-		}
-
-		// Apply data_labels config to chart config
-		applyDataLabelsToConfig(&config.ChartConfig, chartData.DataLabels)
-
-		// Apply per-slide chart_style token overrides.
-		applyChartStyleOverrides(&config.ChartConfig, req.Style)
-
-		chart := NewBarChart(builder, config)
-		if err := chart.Draw(chartData); err != nil {
-			return fmt.Errorf("stacked_bar_chart render failed: %w", err)
-		}
-		return nil
+		return drawBarVariant(builder, req, barVariant{name: "stacked_bar_chart", stacked: true, checkBounds: true})
 	})
 }
 
@@ -1777,15 +1684,7 @@ func (d *BubbleChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilde
 		// Apply color overrides from data.colors (array of hex strings).
 		config.Colors = extractChartColorsForRequest(req, builder)
 
-		// Extract axis titles from request data.
-		config.XAxisTitle = extractAxisTitle(req.Data, "x_label", "x_axis_title")
-		config.YAxisTitle = extractAxisTitle(req.Data, "y_label", "y_axis_title")
-		if config.XAxisTitle != "" {
-			config.MarginBottom += 20
-		}
-		if config.YAxisTitle != "" {
-			config.MarginLeft += 20
-		}
+		applyAxisTitles(&config.ChartConfig, req.Data)
 
 		// Apply per-slide chart_style token overrides.
 		applyChartStyleOverrides(&config.ChartConfig, req.Style)
@@ -2030,15 +1929,7 @@ func (d *StackedAreaChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGB
 		// Apply color overrides from data.colors (array of hex strings).
 		config.Colors = extractChartColorsForRequest(req, builder)
 
-		// Extract axis titles from request data.
-		config.XAxisTitle = extractAxisTitle(req.Data, "x_label", "x_axis_title")
-		config.YAxisTitle = extractAxisTitle(req.Data, "y_label", "y_axis_title")
-		if config.XAxisTitle != "" {
-			config.MarginBottom += 20
-		}
-		if config.YAxisTitle != "" {
-			config.MarginLeft += 20
-		}
+		applyAxisTitles(&config.ChartConfig, req.Data)
 
 		// Apply per-slide chart_style token overrides.
 		applyChartStyleOverrides(&config.ChartConfig, req.Style)
@@ -2077,55 +1968,7 @@ func (d *GroupedBarChartDiagram) Render(req *RequestEnvelope) (*SVGDocument, err
 // RenderWithBuilder implements DiagramWithBuilder for multi-format support.
 func (d *GroupedBarChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVGDocument, error) {
 	return RenderWithHelper(req, func(builder *SVGBuilder, req *RequestEnvelope) error {
-		chartData, err := extractChartData(req)
-		if err != nil {
-			return err
-		}
-		if err := sortBarCategories(req, &chartData, false); err != nil {
-			return err
-		}
-		horizontal, err := resolveOrientation(req.Data)
-		if err != nil {
-			return err
-		}
-
-		width, height := builder.Width(), builder.Height()
-		config := DefaultBarChartConfig(width, height)
-		config.Horizontal = horizontal
-		config.ShowTitle = req.Title != ""
-		// ShowLegend kept at default true; Draw only renders for multi-series.
-		// Explicit ShowLegend=true forces the legend back on by disabling the
-		// direct-label path.
-		config.PreferDirectLabels = !req.Style.ShowLegend
-		config.ShowValues = resolveDefaultShowValues(req, "grouped_bar_chart", chartData)
-		config.Scale = req.Style.Scale
-		// ShowGrid defaults to true in DefaultChartConfig for professional dashboards.
-		config.Stacked = false // Explicit: side-by-side bars
-
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		// Extract axis titles from request data.
-		config.XAxisTitle = extractAxisTitle(req.Data, "x_label", "x_axis_title")
-		config.YAxisTitle = extractAxisTitle(req.Data, "y_label", "y_axis_title")
-		if config.XAxisTitle != "" {
-			config.MarginBottom += 20
-		}
-		if config.YAxisTitle != "" {
-			config.MarginLeft += 20
-		}
-
-		// Apply data_labels config to chart config
-		applyDataLabelsToConfig(&config.ChartConfig, chartData.DataLabels)
-
-		// Apply per-slide chart_style token overrides.
-		applyChartStyleOverrides(&config.ChartConfig, req.Style)
-
-		chart := NewBarChart(builder, config)
-		if err := chart.Draw(chartData); err != nil {
-			return fmt.Errorf("grouped_bar_chart render failed: %w", err)
-		}
-		return nil
+		return drawBarVariant(builder, req, barVariant{name: "grouped_bar_chart", applyScale: true})
 	})
 }
 
