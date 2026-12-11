@@ -23,6 +23,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
+	"github.com/sebahrens/json2pptx/internal/textdist"
 )
 
 // payloadField describes one payload key a kind's compiler reads.
@@ -807,21 +808,12 @@ func (s *semDiags) unknownField(path, key string, known []string, where string) 
 // closestKey returns the known key nearest to key within a small edit
 // distance, or "" when nothing is close.
 func closestKey(key string, known []string) string {
-	best, bestDist := "", -1
-	for _, k := range known {
-		d := editDistance(key, k)
-		if bestDist < 0 || d < bestDist {
-			best, bestDist = k, d
-		}
-	}
 	limit := 2
 	if len(key) >= 8 {
 		limit = 3
 	}
-	if bestDist >= 0 && bestDist <= limit {
-		return best
-	}
-	return ""
+	best, _ := textdist.Within(key, known, limit)
+	return best
 }
 
 func joinQuoted(keys []string) string {

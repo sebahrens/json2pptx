@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/svggen/safeyaml"
 	"gopkg.in/yaml.v3"
 )
@@ -403,14 +404,7 @@ func checkUnknownKeysAt(path string, object map[string]any, allowed []string, ds
 	sort.Strings(keys)
 	for _, key := range keys {
 		message := fmt.Sprintf("unknown field %q; expected one of %s", key, strings.Join(allowed, ", "))
-		best, bestDistance := "", -1
-		for _, candidate := range allowed {
-			distance := editDistance(strings.ToLower(key), candidate)
-			if bestDistance < 0 || distance < bestDistance {
-				best, bestDistance = candidate, distance
-			}
-		}
-		if bestDistance >= 0 && bestDistance <= 2 {
+		if best, d := textdist.Within(strings.ToLower(key), allowed, 2); d >= 0 {
 			message = fmt.Sprintf("unknown field %q; did you mean %q?", key, best)
 		}
 		ds.add(path+"."+key, CodeUnknownField, message)
@@ -500,17 +494,8 @@ func suggestTopLevel(key string) string {
 	if hint, ok := topLevelMigrations[lower]; ok {
 		return hint
 	}
-	best, bestDist := "", -1
-	for _, k := range knownTopLevelKeys {
-		d := editDistance(lower, k)
-		if bestDist < 0 || d < bestDist {
-			best, bestDist = k, d
-		}
-	}
-	if bestDist >= 0 && bestDist <= 2 {
-		return best
-	}
-	return ""
+	best, _ := textdist.Within(lower, knownTopLevelKeys, 2)
+	return best
 }
 
 // checkUnknownMeta emits a diagnostic for every key inside the meta object that
@@ -559,51 +544,8 @@ func suggestMeta(key string) string {
 	if hint, ok := metaMigrations[lower]; ok {
 		return hint
 	}
-	best, bestDist := "", -1
-	for _, k := range knownMetaKeys {
-		d := editDistance(lower, k)
-		if bestDist < 0 || d < bestDist {
-			best, bestDist = k, d
-		}
-	}
-	if bestDist >= 0 && bestDist <= 2 {
-		return best
-	}
-	return ""
-}
-
-// editDistance returns the Levenshtein distance between a and b.
-func editDistance(a, b string) int {
-	ar, br := []rune(a), []rune(b)
-	prev := make([]int, len(br)+1)
-	for j := range prev {
-		prev[j] = j
-	}
-	for i := 1; i <= len(ar); i++ {
-		cur := make([]int, len(br)+1)
-		cur[0] = i
-		for j := 1; j <= len(br); j++ {
-			cost := 1
-			if ar[i-1] == br[j-1] {
-				cost = 0
-			}
-			cur[j] = min3(cur[j-1]+1, prev[j]+1, prev[j-1]+cost)
-		}
-		prev = cur
-	}
-	return prev[len(br)]
-}
-
-// min3 returns the smallest of three ints.
-func min3(a, b, c int) int {
-	m := a
-	if b < m {
-		m = b
-	}
-	if c < m {
-		m = c
-	}
-	return m
+	best, _ := textdist.Within(lower, knownMetaKeys, 2)
+	return best
 }
 
 // joinStrings renders string-typed names (kinds, archetypes) for diagnostic
