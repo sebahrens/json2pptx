@@ -57,36 +57,13 @@ func cycleNodesExpand(t *testing.T, ctx ExpandContext, v *CycleNodesValues, ovr 
 // carries layers.
 func cycleNodesRing(t *testing.T, grid *jsonschema.ShapeGridInput) *jsonschema.GridCellInput {
 	t.Helper()
-	var ring *jsonschema.GridCellInput
-	for _, r := range grid.Rows {
-		for _, c := range r.Cells {
-			if c != nil && len(c.Layers) > 0 {
-				if ring != nil {
-					t.Fatal("more than one cell carries layers")
-				}
-				ring = c
-			}
-		}
-	}
-	if ring == nil {
-		t.Fatal("no ring cell")
-	}
+	ring := soleLayerCell(t, grid)
 	// The square cell of the legend and inside layouts is fit contain; the
 	// spine cell of the outside layout takes the square of its own height.
 	if ring.Fit != "contain" && ring.Fit != ringSpineFit {
 		t.Errorf("ring cell fit = %q, want contain or %s (the ring must stay round)", ring.Fit, ringSpineFit)
 	}
 	return ring
-}
-
-func cycleNodesLayersNamed(ring *jsonschema.GridCellInput, prefix string) []jsonschema.LayerInput {
-	var out []jsonschema.LayerInput
-	for _, l := range ring.Layers {
-		if strings.HasPrefix(l.Name, prefix) {
-			out = append(out, l)
-		}
-	}
-	return out
 }
 
 // cycleNodesTextCells returns the lattice's text cells (number cues and
@@ -351,9 +328,9 @@ func TestCycleNodes_ExpandLayout(t *testing.T) {
 					t.Errorf("vertical_align = %q", grid.VerticalAlign)
 				}
 				ring := cycleNodesRing(t, grid)
-				nodes := cycleNodesLayersNamed(ring, "node-")
-				links := cycleNodesLayersNamed(ring, "link-")
-				if len(nodes) != n || len(links) != n || len(cycleNodesLayersNamed(ring, "centre")) != 1 || len(ring.Layers) != 2*n+1 {
+				nodes := layersNamed(ring, "node-")
+				links := layersNamed(ring, "link-")
+				if len(nodes) != n || len(links) != n || len(layersNamed(ring, "centre")) != 1 || len(ring.Layers) != 2*n+1 {
 					t.Fatalf("%d node, %d link layers of %d, want %d + %d + centre", len(nodes), len(links), len(ring.Layers), n, n)
 				}
 				// Links are drawn first, so a node always covers an arrow end.
@@ -440,7 +417,7 @@ func TestCycleNodesArrowsClearNodes(t *testing.T) {
 			radius := 0.5 - dia/2
 			nodeHalf := 2 * radToDeg(math.Asin(dia/(4*radius)))
 			step := 360 / float64(n)
-			for i, l := range cycleNodesLayersNamed(ring, "link-") {
+			for i, l := range layersNamed(ring, "link-") {
 				s := l.Shape
 				if s.Geometry != "circularArrow" || s.FlipH == clockwise {
 					t.Fatalf("n=%d %s link %d: %s flip_h=%v", n, direction, i+1, s.Geometry, s.FlipH)
@@ -613,7 +590,7 @@ func TestCycleNodes_LegendEngagesInANarrowArea(t *testing.T) {
 func cycleNodesNodeFills(t *testing.T, ring *jsonschema.GridCellInput) []string {
 	t.Helper()
 	var fills []string
-	for _, l := range cycleNodesLayersNamed(ring, "node-") {
+	for _, l := range layersNamed(ring, "node-") {
 		fills = append(fills, string(l.Shape.Fill))
 	}
 	return fills
@@ -637,7 +614,7 @@ func TestCycleNodes_ExpandStyling(t *testing.T) {
 		}
 	}
 	accent := ExpandContext{}.DefaultAccent()
-	for _, l := range cycleNodesLayersNamed(ring, "node-") {
+	for _, l := range layersNamed(ring, "node-") {
 		if !strings.Contains(string(l.Shape.Text), fmt.Sprintf(`"color":%q`, accent)) {
 			t.Errorf("%s numeral is not in %s: %s", l.Name, accent, l.Shape.Text)
 		}
@@ -651,7 +628,7 @@ func TestCycleNodes_ExpandStyling(t *testing.T) {
 		}
 	}
 	// The link arrows are the neutral dk1 at 24%: structure, not accent.
-	for _, l := range cycleNodesLayersNamed(ring, "link-") {
+	for _, l := range layersNamed(ring, "link-") {
 		if string(l.Shape.Fill) != string(ringLinkFillJSON()) || string(l.Shape.Fill) != `{"color":"dk1","lumMod":24000,"lumOff":76000}` {
 			t.Errorf("%s fill %s, want the neutral link grey (dk1 24%%)", l.Name, l.Shape.Fill)
 		}
@@ -742,7 +719,7 @@ func TestCycleNodes_ExpandStyling(t *testing.T) {
 
 	// arrows "none" draws a nondirectional cycle.
 	ring = cycleNodesRing(t, cycleNodesExpand(t, ExpandContext{}, v, &CycleNodesOverrides{Arrows: "none"}))
-	if n := len(cycleNodesLayersNamed(ring, "link-")); n != 0 || len(ring.Layers) != 5 {
+	if n := len(layersNamed(ring, "link-")); n != 0 || len(ring.Layers) != 5 {
 		t.Errorf("arrows none: %d link layers of %d", n, len(ring.Layers))
 	}
 
@@ -767,7 +744,7 @@ func TestCycleNodes_MeasuredInk(t *testing.T) {
 	v := cycleNodesTestValues(4)
 	v.Highlight = 2
 	ring := cycleNodesRing(t, cycleNodesExpand(t, ctx, v, &CycleNodesOverrides{TextOverrides: TextOverrides{Accent: "accent1"}}))
-	nodes := cycleNodesLayersNamed(ring, "node-")
+	nodes := layersNamed(ring, "node-")
 	if strings.Contains(string(nodes[0].Shape.Text), `"color":"accent1"`) {
 		t.Errorf("a pale accent numeral on its node's tint: %s", nodes[0].Shape.Text)
 	}
@@ -777,7 +754,7 @@ func TestCycleNodes_MeasuredInk(t *testing.T) {
 	// A mid blue is under 4.5:1 on its own Lighter 80% swatch: the numeral
 	// takes the theme's dark instead.
 	ring = cycleNodesRing(t, cycleNodesExpand(t, ctx, v, &CycleNodesOverrides{TextOverrides: TextOverrides{Accent: "accent2"}}))
-	nodes = cycleNodesLayersNamed(ring, "node-")
+	nodes = layersNamed(ring, "node-")
 	if string(nodes[0].Shape.Fill) != `{"color":"accent2","lumMod":20000,"lumOff":80000}` {
 		t.Errorf("a mid accent: node fill %s, want its Lighter 80%% swatch", nodes[0].Shape.Fill)
 	}
@@ -786,14 +763,14 @@ func TestCycleNodes_MeasuredInk(t *testing.T) {
 	}
 	// A dark accent reads on its own swatch and stays the numeral's ink.
 	ring = cycleNodesRing(t, cycleNodesExpand(t, ctx, v, &CycleNodesOverrides{TextOverrides: TextOverrides{Accent: "accent3"}}))
-	nodes = cycleNodesLayersNamed(ring, "node-")
+	nodes = layersNamed(ring, "node-")
 	if !strings.Contains(string(nodes[0].Shape.Text), `"color":"accent3"`) || !strings.Contains(string(nodes[1].Shape.Text), `"color":"lt1"`) {
 		t.Errorf("a dark accent: numeral %s, highlighted %s", nodes[0].Shape.Text, nodes[1].Shape.Text)
 	}
 	// Whatever ink was chosen clears the bar on the fill it sits on.
 	for _, accent := range []string{"accent1", "accent2", "accent3"} {
 		ring = cycleNodesRing(t, cycleNodesExpand(t, ctx, v, &CycleNodesOverrides{TextOverrides: TextOverrides{Accent: accent}}))
-		for _, l := range cycleNodesLayersNamed(ring, "node-") {
+		for _, l := range layersNamed(ring, "node-") {
 			var text struct {
 				Paragraphs []textPara `json:"paragraphs"`
 			}
@@ -818,7 +795,7 @@ func TestCycleNodes_InsideLabels(t *testing.T) {
 	if cells := cycleNodesTextCells(t, grid); len(cells) != 0 {
 		t.Errorf("inside labels still draw %d label cells", len(cells))
 	}
-	nodes, badges := cycleNodesLayersNamed(ring, "node-"), cycleNodesLayersNamed(ring, "badge-")
+	nodes, badges := layersNamed(ring, "node-"), layersNamed(ring, "badge-")
 	if len(nodes) != 4 || len(badges) != 4 {
 		t.Fatalf("%d nodes, %d badges", len(nodes), len(badges))
 	}
