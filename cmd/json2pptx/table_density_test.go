@@ -5,15 +5,12 @@ import (
 	"encoding/json"
 	"path/filepath"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 func TestTableDensityGuide_NoArgs(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	result, err := mc.handleTableDensityGuide(context.Background(), makeRequest(nil))
 	if err != nil {
@@ -50,7 +47,7 @@ func TestTableDensityGuide_NoArgs(t *testing.T) {
 }
 
 func TestTableDensityGuide_WithTemplate(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	result, err := mc.handleTableDensityGuide(context.Background(), makeRequest(map[string]any{
 		"template": "modern-template",
@@ -80,7 +77,7 @@ func TestTableDensityGuide_WithTemplate(t *testing.T) {
 }
 
 func TestTableDensityGuide_UnknownTemplate(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	result, err := mc.handleTableDensityGuide(context.Background(), makeRequest(map[string]any{
 		"template": "nonexistent-template",
@@ -100,13 +97,7 @@ func TestTableDensityGuide_UnknownTemplate(t *testing.T) {
 // couldn't reach bundled templates that generation can use.
 func TestTableDensityGuide_EmbeddedTemplate(t *testing.T) {
 	withClearedTemplateEnv(t)
-	mc := &mcpConfig{
-		// Point at a non-existent on-disk dir so resolution must fall through
-		// to embedded templates.
-		templatesDir: filepath.Join(t.TempDir(), "no-such-dir"),
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t, withTemplatesDir(filepath.Join(t.TempDir(), "no-such-dir")))
 
 	result, err := mc.handleTableDensityGuide(context.Background(), makeRequest(map[string]any{
 		"template": "midnight-blue",
@@ -129,7 +120,7 @@ func TestTableDensityGuide_EmbeddedTemplate(t *testing.T) {
 }
 
 func TestTableDensityGuide_StyleIDWithoutTemplate(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	result, err := mc.handleTableDensityGuide(context.Background(), makeRequest(map[string]any{
 		"style_id": "some-style",
