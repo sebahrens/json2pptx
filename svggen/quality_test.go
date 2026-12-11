@@ -654,10 +654,7 @@ func TestQualityGate_GoldenTests(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			doc, err := Render(tc.req)
-			if err != nil {
-				t.Fatalf("failed to render %s: %v", tc.name, err)
-			}
+			doc := mustRender(t, tc.req)
 			AssertSVGQuality(t, string(doc.Content))
 		})
 	}
@@ -670,10 +667,7 @@ func TestQualityGate_MultiColumnLayouts(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			doc, err := Render(tc.req)
-			if err != nil {
-				t.Fatalf("failed to render %s: %v", tc.name, err)
-			}
+			doc := mustRender(t, tc.req)
 			AssertSVGQuality(t, string(doc.Content))
 		})
 	}

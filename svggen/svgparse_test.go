@@ -54,27 +54,6 @@ type SVGTextElement struct {
 	HasRotate  bool
 }
 
-// HasTransform reports whether the <text> carried a transform="translate(...)
-// rotate(...)" attribute. When false, X / Y are the on-screen pivot.
-func (t SVGTextElement) HasTransform() bool { return t.HasRotate }
-
-// PivotX returns the on-screen x of the rotation pivot. For an untransformed
-// element this is X; for a transformed element it is TranslateX.
-func (t SVGTextElement) PivotX() float64 {
-	if t.HasTransform() {
-		return t.TranslateX
-	}
-	return t.X
-}
-
-// PivotY returns the on-screen y of the rotation pivot (analogous to PivotX).
-func (t SVGTextElement) PivotY() float64 {
-	if t.HasTransform() {
-		return t.TranslateY
-	}
-	return t.Y
-}
-
 // TransformPoint maps a local (lx, ly) coordinate inside the text element's
 // rotated frame to on-screen (sx, sy). For an unrotated element it returns
 // (lx + X, ly + Y); for a rotated element it applies translate-then-rotate.

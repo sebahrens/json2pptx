@@ -69,10 +69,7 @@ func TestGlyphMissing_LatinOnlyEmitsNothing(t *testing.T) {
 // their own x; under text-anchor="middle" the second was drawn LEFT of the
 // first. It must be one tspan holding the whole logical string.
 func TestCJKLabelIsOneTspan(t *testing.T) {
-	doc, err := Render(unicodeBarRequest("日本語テキスト", "한국어 텍스트", "中文 mixed Latin"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := mustRender(t, unicodeBarRequest("日本語テキスト", "한국어 텍스트", "中文 mixed Latin"))
 	svg := string(doc.Content)
 	for _, label := range []string{"日本語テキスト", "한국어 텍스트", "中文 mixed Latin"} {
 		re := regexp.MustCompile(`<text[^>]*>((?:<tspan[^>]*>[^<]*</tspan>)+)</text>`)
@@ -95,10 +92,7 @@ func TestCJKLabelIsOneTspan(t *testing.T) {
 // direction:rtl on a tspan makes text-anchor="start" mean the RIGHT edge, so
 // left-aligned RTL text hung outside its box. It must not be emitted.
 func TestRTLLabelsCarryNoDirectionOverride(t *testing.T) {
-	doc, err := Render(unicodeBarRequest("שלום עולם", "مرحبا بالعالم", "plain"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := mustRender(t, unicodeBarRequest("שלום עולם", "مرحبا بالعالم", "plain"))
 	svg := string(doc.Content)
 	if strings.Contains(svg, "direction:rtl") {
 		t.Error("SVG still carries direction:rtl")

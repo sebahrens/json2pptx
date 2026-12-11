@@ -336,10 +336,7 @@ func TestRenderViaRegistry(t *testing.T) {
 		},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("Render() via registry error = %v", err)
-	}
+	doc := mustRender(t, req)
 	if doc == nil {
 		t.Fatal("Render() via registry returned nil")
 	}

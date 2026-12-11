@@ -40,10 +40,7 @@ func TestBarLegendWrappedRowsStayInsideCanvas(t *testing.T) {
 				map[string]any{"name": "Freight brokerage", "values": []any{1.2, 1.1, 1.3, 1.1}},
 			},
 		}}
-		doc, err := Render(req)
-		if err != nil {
-			t.Fatal(err)
-		}
+		doc := mustRender(t, req)
 		if maxY, vbH := maxTextBaseline(t, string(doc.Content)); maxY > vbH {
 			t.Errorf("%v: text baseline %.1f below viewBox height %.1f", size, maxY, vbH)
 		}
@@ -60,10 +57,7 @@ func TestVerticalLegendOverflowStartsInsideBounds(t *testing.T) {
 		vals[i] = float64(i + 1)
 	}
 	req := &RequestEnvelope{Type: "pie_chart", Data: map[string]any{"categories": cats, "values": vals}}
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := mustRender(t, req)
 	if m := regexp.MustCompile(`y="-[0-9.]+"[^>]*>Category`).FindString(string(doc.Content)); m != "" {
 		t.Errorf("legend item drawn above canvas: %s", m)
 	}
@@ -102,10 +96,7 @@ func TestTimelineTickCountBounded(t *testing.T) {
 			map[string]any{"label": "Era", "start": "1900-01-01", "end": "2100-01-01"},
 		}}}
 		start := time.Now()
-		doc, err := Render(req)
-		if err != nil {
-			t.Fatal(err)
-		}
+		doc := mustRender(t, req)
 		if el := time.Since(start); el > 3*time.Second {
 			t.Errorf("%s render took %v", typ, el)
 		}
@@ -173,10 +164,7 @@ func TestWaterfallTypeSignTotalsAndPrecision(t *testing.T) {
 		map[string]any{"label": "Tiny", "value": -0.04, "type": "decrease"},
 		map[string]any{"label": "End", "value": 9.96, "type": "total"},
 	}}}
-	doc, err := Render(small)
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := mustRender(t, small)
 	if strings.Contains(string(doc.Content), ">-0.0<") {
 		t.Error("small delta printed as -0.0")
 	}
@@ -206,10 +194,7 @@ func TestRadarRingLabelsUsePercentFormat(t *testing.T) {
 		"categories": []any{"A", "B", "C"},
 		"series":     []any{map[string]any{"name": "S", "values": []any{0.02, 0.05, 0.08}}},
 	}}
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := mustRender(t, req)
 	if !strings.Contains(string(doc.Content), "%<") {
 		t.Error("radar ring labels should carry the percent format")
 	}
@@ -225,10 +210,7 @@ func TestShortEmbeddedLineChartLabelsInsideViewBox(t *testing.T) {
 				"categories": []any{"Q1", "Q2", "Q3", "Q4"},
 				"series":     []any{map[string]any{"name": "Revenue", "values": []any{4.2, 5.1, 6.3, 8.1}}},
 			}}
-		doc, err := Render(req)
-		if err != nil {
-			t.Fatal(err)
-		}
+		doc := mustRender(t, req)
 		if maxY, vbH := maxTextBaseline(t, string(doc.Content)); maxY > vbH {
 			t.Errorf("h=%d: text baseline %.1f below viewBox height %.1f", h, maxY, vbH)
 		}

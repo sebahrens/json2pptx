@@ -93,10 +93,7 @@ func TestConsistency_TitlePosition(t *testing.T) {
 	titleYPositions := make(map[string]float64)
 
 	for chartType, req := range charts {
-		doc, err := Render(req)
-		if err != nil {
-			t.Fatalf("failed to render %s: %v", chartType, err)
-		}
+		doc := mustRender(t, req)
 
 		svg := string(doc.Content)
 
@@ -143,10 +140,7 @@ func TestConsistency_ViewBoxDimensions(t *testing.T) {
 	viewBoxes := make(map[string]viewBoxDims)
 
 	for chartType, req := range charts {
-		doc, err := Render(req)
-		if err != nil {
-			t.Fatalf("failed to render %s: %v", chartType, err)
-		}
+		doc := mustRender(t, req)
 
 		svg := string(doc.Content)
 		vb := extractViewBox(svg)
@@ -186,10 +180,7 @@ func TestConsistency_AllTypesProduceValidSVG(t *testing.T) {
 
 	for chartType, req := range charts {
 		t.Run(chartType, func(t *testing.T) {
-			doc, err := Render(req)
-			if err != nil {
-				t.Fatalf("failed to render %s: %v", chartType, err)
-			}
+			doc := mustRender(t, req)
 
 			svg := string(doc.Content)
 
@@ -218,10 +209,7 @@ func TestConsistency_SameDataDifferentTypes(t *testing.T) {
 
 	for chartType, req := range charts {
 		t.Run("quality_"+chartType, func(t *testing.T) {
-			doc, err := Render(req)
-			if err != nil {
-				t.Fatalf("failed to render %s: %v", chartType, err)
-			}
+			doc := mustRender(t, req)
 
 			issues := collectSVGQualityIssues(string(doc.Content))
 			for _, issue := range issues {
@@ -264,14 +252,8 @@ func TestConsistency_WaterfallVsBar(t *testing.T) {
 		Style:  StyleSpec{ShowGrid: true, ShowValues: true},
 	}
 
-	barDoc, err := Render(barReq)
-	if err != nil {
-		t.Fatalf("failed to render bar chart: %v", err)
-	}
-	waterfallDoc, err := Render(waterfallReq)
-	if err != nil {
-		t.Fatalf("failed to render waterfall: %v", err)
-	}
+	barDoc := mustRender(t, barReq)
+	waterfallDoc := mustRender(t, waterfallReq)
 
 	barVB := extractViewBox(string(barDoc.Content))
 	wfVB := extractViewBox(string(waterfallDoc.Content))
@@ -306,10 +288,7 @@ func TestConsistency_ScatterVsOtherCartesian(t *testing.T) {
 		Style:  StyleSpec{ShowGrid: true},
 	}
 
-	doc, err := Render(scatterReq)
-	if err != nil {
-		t.Fatalf("failed to render scatter chart: %v", err)
-	}
+	doc := mustRender(t, scatterReq)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)

@@ -97,10 +97,7 @@ func TestSmallMultiples_CommonTickPrecision(t *testing.T) {
 	if m.tickDecimals < 1 {
 		t.Fatalf("common precision should cover the 0.x panel, got %d decimals", m.tickDecimals)
 	}
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := mustRender(t, req)
 	svg := string(doc.Content)
 	if !strings.Contains(svg, "100.0") && !strings.Contains(svg, "150.0") && !strings.Contains(svg, "200.0") {
 		t.Errorf("the Volume panel ticks should carry the shared decimal precision")
@@ -109,10 +106,7 @@ func TestSmallMultiples_CommonTickPrecision(t *testing.T) {
 
 func TestSmallMultiples_IndependentIsExplicitAndLabelled(t *testing.T) {
 	values := [][]any{{10, 20, 15, 25}, {100, 200, 150, 250}}
-	shared, err := Render(smRequest(900, 500, []string{"Low", "High"}, values, nil))
-	if err != nil {
-		t.Fatal(err)
-	}
+	shared := mustRender(t, smRequest(900, 500, []string{"Low", "High"}, values, nil))
 	if strings.Contains(string(shared.Content), "Independent y-axes") {
 		t.Error("the default (shared) chart must not carry the independent-scale label")
 	}
@@ -121,10 +115,7 @@ func TestSmallMultiples_IndependentIsExplicitAndLabelled(t *testing.T) {
 	if m.domains[0] == m.domains[1] {
 		t.Error("independent mode should give each panel its own domain")
 	}
-	ind, err := Render(req)
-	if err != nil {
-		t.Fatal(err)
-	}
+	ind := mustRender(t, req)
 	if !strings.Contains(string(ind.Content), "Independent y-axes") {
 		t.Error("an independent-scale chart must be labelled so on the canvas")
 	}

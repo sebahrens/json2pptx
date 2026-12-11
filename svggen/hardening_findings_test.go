@@ -100,10 +100,7 @@ func TestTimeline_UnparseableDatesAreReportedAndDeterministic(t *testing.T) {
 		}
 	}
 
-	doc, err := Render(build())
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := mustRender(t, build())
 	svg := string(doc.Content)
 	// Only the two event labels may be drawn: no invented date tick labels.
 	for _, m := range regexp.MustCompile(`<tspan[^>]*>([^<]*)</tspan>`).FindAllStringSubmatch(svg, -1) {
@@ -111,10 +108,7 @@ func TestTimeline_UnparseableDatesAreReportedAndDeterministic(t *testing.T) {
 			t.Errorf("dateless timeline drew %q (an invented date axis label?)", m[1])
 		}
 	}
-	again, err := Render(build())
-	if err != nil {
-		t.Fatal(err)
-	}
+	again := mustRender(t, build())
 	if string(again.Content) != svg {
 		t.Error("dateless timeline renders non-deterministically")
 	}

@@ -118,10 +118,7 @@ func TestRenderedSmallRatesKeepTheirDistinctions(t *testing.T) {
 		if dataLabels != nil {
 			data["data_labels"] = dataLabels
 		}
-		doc, err := Render(&RequestEnvelope{Type: "line_chart", Title: "Failed payments (% of attempts)", Data: data})
-		if err != nil {
-			t.Fatalf("render: %v", err)
-		}
+		doc := mustRender(t, &RequestEnvelope{Type: "line_chart", Title: "Failed payments (% of attempts)", Data: data})
 		return string(doc.Content)
 	}
 

@@ -4,6 +4,35 @@ import (
 	"testing"
 )
 
+// mustRender renders req through the default registry and fails the test on
+// error.
+func mustRender(t *testing.T, req *RequestEnvelope) *SVGDocument {
+	t.Helper()
+	doc, err := Render(req)
+	if err != nil {
+		t.Fatalf("%s: render failed: %v", req.Type, err)
+	}
+	return doc
+}
+
+// mustRenderSVG renders req to SVG through the multi-format pipeline and
+// returns the markup, failing the test on error or when no SVG is produced.
+// A request without an output size gets 1200x420.
+func mustRenderSVG(t *testing.T, req *RequestEnvelope) string {
+	t.Helper()
+	if req.Output.Width == 0 {
+		req.Output = OutputSpec{Width: 1200, Height: 420}
+	}
+	result, err := RenderMultiFormat(req)
+	if err != nil {
+		t.Fatalf("%s: render failed: %v", req.Type, err)
+	}
+	if result == nil || result.SVG == nil {
+		t.Fatalf("%s: render returned no SVG", req.Type)
+	}
+	return string(result.SVG.Content)
+}
+
 // colorPtr returns a pointer to the given Color.
 func colorPtr(c Color) *Color {
 	return &c

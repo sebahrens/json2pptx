@@ -37,10 +37,7 @@ func highlightReq(categories []any, values []any, extra map[string]any, showValu
 // barFills returns the fill of every bar-like rect in render order.
 func barFills(t *testing.T, req *RequestEnvelope) []string {
 	t.Helper()
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	doc := mustRender(t, req)
 	var fills []string
 	for _, m := range regexp.MustCompile(`<path d="M[^"]*z" fill="(#[0-9a-f]+)"/>`).FindAllStringSubmatch(string(doc.Content), -1) {
 		fills = append(fills, m[1])
@@ -128,10 +125,7 @@ func TestBarLabelledMode_DropsValueAxis(t *testing.T) {
 	cats := []any{"2023", "2024", "2025", "2026"}
 	vals := []any{22.0, 35.0, 58.0, 78.0}
 	render := func(show bool) string {
-		doc, err := Render(highlightReq(cats, vals, nil, show))
-		if err != nil {
-			t.Fatal(err)
-		}
+		doc := mustRender(t, highlightReq(cats, vals, nil, show))
 		return string(doc.Content)
 	}
 	tickRe := regexp.MustCompile(`>(0|20|40|60|80)</tspan>`)

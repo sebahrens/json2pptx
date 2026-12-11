@@ -81,10 +81,7 @@ func TestBarChart_LongCategoriesWrapWithoutEllipsisOrRotation(t *testing.T) {
 			"series":     []any{map[string]any{"name": "Savings", "values": values}},
 		},
 	}
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("Render: %v", err)
-	}
+	doc := mustRender(t, req)
 	svg := doc.String()
 	if strings.Contains(svg, "…") {
 		t.Errorf("rendered SVG contains an ellipsized label")

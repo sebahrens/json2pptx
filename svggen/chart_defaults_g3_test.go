@@ -50,10 +50,7 @@ func renderG3(t *testing.T, req *RequestEnvelope) string {
 	if req.Output.Width == 0 {
 		req.Output = OutputSpec{Width: 800, Height: 500}
 	}
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("render %s: %v", req.Type, err)
-	}
+	doc := mustRender(t, req)
 	return string(doc.Content)
 }
 
