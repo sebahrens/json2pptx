@@ -715,20 +715,8 @@ func allStepsPointed(steps []ProcessFlowStep) bool {
 // narrow steps. An arrow's text rectangle is also only as tall as its shaft:
 // buildProcessFlowCells tightens its vertical margin.
 func buildProcessFlowPointedText(content string, size float64, ink string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -740,20 +728,8 @@ func buildProcessFlowPointedText(content string, size float64, ink string) json.
 }
 
 func buildProcessFlowTextContent(content string, size float64, ink string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",

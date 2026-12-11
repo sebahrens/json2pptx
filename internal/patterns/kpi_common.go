@@ -325,21 +325,11 @@ const kpiBlankLine = " "
 // captions start on one line whatever their line counts. A centred block rode
 // up by half a line for every extra caption line (go-slide-creator-0cy3p).
 func (t kpiText) json() json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-		// Figure keeps the value at the size it was fitted to (shapegrid's
-		// paragraph "figure").
-		Figure bool `json:"figure,omitempty"`
-	}
-	line := func(content string, size float64) paragraph {
-		return paragraph{Content: content, Size: size, Color: t.ink, Align: "ctr"}
+	line := func(content string, size float64) textPara {
+		return textPara{Content: content, Size: size, Color: t.ink, Align: "ctr"}
 	}
 
-	paragraphs := []paragraph{
+	paragraphs := []textPara{
 		{Content: t.big, Size: t.bigSize, Bold: true, Color: t.valueInk, Align: "ctr", Figure: true},
 		line(t.small, t.smallSize),
 	}
@@ -375,14 +365,7 @@ func (t kpiText) json() json.RawMessage {
 		tightPt := kpiTightInsetPt
 		inset = &tightPt
 	}
-	data, _ := json.Marshal(struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-		InsetTop      *float64    `json:"inset_top,omitempty"`
-		InsetBottom   *float64    `json:"inset_bottom,omitempty"`
-	}{paragraphs, "ctr", "t", inset, inset})
-	return data
+	return textBox{Paragraphs: paragraphs, Align: "ctr", VerticalAlign: "t", InsetTop: inset, InsetBottom: inset}.json()
 }
 
 // kpiCaptionPadMaxLines is the most blank caption lines a card takes so its

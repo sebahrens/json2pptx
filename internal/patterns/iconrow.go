@@ -532,19 +532,8 @@ func buildIconRowTileText(item IconRowItem, captionSize float64) json.RawMessage
 
 // buildIconRowCaptionOnly creates a JSON text object with caption only (for SVG icon mode).
 func buildIconRowCaptionOnly(caption string, captionSize float64) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: caption, Size: captionSize, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",

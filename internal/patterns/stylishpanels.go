@@ -518,19 +518,8 @@ func buildStylishHeadingText(title string, headerSize float64, ink, vAlign strin
 
 // buildStylishHeaderText creates bold centered white text for the accent header band.
 func buildStylishHeaderText(title string, headerSize float64) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: title, Size: headerSize, Bold: true, Color: "lt1", Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -542,16 +531,9 @@ func buildStylishHeaderText(title string, headerSize float64) json.RawMessage {
 
 // buildStylishBodyText creates bullet-list text on a light background.
 func buildStylishBodyText(bullets []string, bodySize float64, accent string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-		Bullet  bool    `json:"bullet,omitempty"`
-	}
-	paras := make([]paragraph, len(bullets))
+	paras := make([]textPara, len(bullets))
 	for i, b := range bullets {
-		paras[i] = paragraph{
+		paras[i] = textPara{
 			Bullet:  true,
 			Content: pptx.ConvertMarkdownEmphasis(b),
 			Size:    bodySize,
@@ -559,11 +541,7 @@ func buildStylishBodyText(bullets []string, bodySize float64, accent string) jso
 			Align:   "l",
 		}
 	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",

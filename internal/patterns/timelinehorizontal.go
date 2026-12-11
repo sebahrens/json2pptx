@@ -697,28 +697,15 @@ type timelineDotsPara struct {
 // buildTimelineDotsText renders centred paragraphs anchored at vAlign,
 // without the top and / or bottom text inset when asked.
 func buildTimelineDotsText(paras []timelineDotsPara, vAlign string, noTopInset, noBottomInset bool) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	out := make([]paragraph, 0, len(paras))
+	out := make([]textPara, 0, len(paras))
 	for _, p := range paras {
 		content := p.content
 		if content == "" {
 			content = " "
 		}
-		out = append(out, paragraph{Content: content, Size: p.size, Bold: p.bold, Color: p.color, Align: "ctr"})
+		out = append(out, textPara{Content: content, Size: p.size, Bold: p.bold, Color: p.color, Align: "ctr"})
 	}
-	obj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-		InsetTop      *float64    `json:"inset_top,omitempty"`
-		InsetBottom   *float64    `json:"inset_bottom,omitempty"`
-	}{Paragraphs: out, Align: "ctr", VerticalAlign: vAlign}
+	obj := textBox{Paragraphs: out, Align: "ctr", VerticalAlign: vAlign}
 	zero := 0.0
 	if noTopInset {
 		obj.InsetTop = &zero
@@ -1040,26 +1027,14 @@ func timelineGradientInkReads(ctx ExpandContext, tone fillTone) bool {
 // buildChevronTextContent creates text for inside a chevron shape (label +
 // optional body, no date), in the given text colour.
 func buildChevronTextContent(stop TimelineStop, labelSize, bodySize float64, textColor string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	paras := []paragraph{
+	paras := []textPara{
 		{Content: stop.Label, Size: labelSize, Bold: true, Color: textColor, Align: "ctr"},
 	}
 	if stop.Body != "" {
-		paras = append(paras, paragraph{Content: stop.Body, Size: bodySize, Color: textColor, Align: "ctr"})
+		paras = append(paras, textPara{Content: stop.Body, Size: bodySize, Color: textColor, Align: "ctr"})
 	}
 
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "ctr",

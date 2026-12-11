@@ -520,10 +520,10 @@ func nextStepsTextCell(vAlign string, padPt float64, paras ...textPara) *jsonsch
 	top, bottom := rowPadInsets(padPt, 0)
 	text, _ := json.Marshal(struct {
 		Paragraphs    []textPara `json:"paragraphs"`
-		Align         string               `json:"align"`
-		VerticalAlign string               `json:"vertical_align"`
-		InsetTop      *float64             `json:"inset_top,omitempty"`
-		InsetBottom   *float64             `json:"inset_bottom,omitempty"`
+		Align         string     `json:"align"`
+		VerticalAlign string     `json:"vertical_align"`
+		InsetTop      *float64   `json:"inset_top,omitempty"`
+		InsetBottom   *float64   `json:"inset_bottom,omitempty"`
 	}{paras, "l", vAlign, top, bottom})
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",

@@ -664,20 +664,8 @@ func buildProcessGrid2RowPhaseCell(ctx ExpandContext, phase, color string, size 
 }
 
 func buildProcessGrid2RowTextContent(content string, size float64, bold bool, color string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: bold, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",

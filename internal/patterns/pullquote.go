@@ -425,4 +425,3 @@ func pullQuoteCell(paras []textPara, vAlign, align string) *jsonschema.GridCellI
 		},
 	}
 }
-

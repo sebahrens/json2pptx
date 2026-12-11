@@ -370,20 +370,8 @@ const archStackTierMaxHeightFrac = 0.20
 const archStackTierPadPt = 8.0
 
 func buildArchStackTierContent(label string, labelSize float64, desc string, descSize float64) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: labelSize, Bold: true, Color: "lt1", Align: "ctr"},
 			{Content: desc, Size: descSize, Color: "lt1", Align: "ctr"},
 		},
@@ -412,20 +400,8 @@ const archStackRailLabelSize = scaleCaptionPt
 // buildArchStackRailContent renders a cross-cutting rail label rotated to read
 // bottom-to-top, so the band only needs to be as wide as one line of text.
 func buildArchStackRailContent(label string, size float64, ink string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-		Vert          string      `json:"vert"`
-	}{
-		Paragraphs: []paragraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: label, Size: size, Bold: true, Color: ink, Align: "ctr"},
 		},
 		Align:         "ctr",
@@ -439,20 +415,8 @@ func buildArchStackRailContent(label string, size float64, ink string) json.RawM
 }
 
 func buildArchStackSimpleContent(content string, size float64) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs: []paragraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: "dk1", Align: "ctr"},
 		},
 		Align:         "ctr",

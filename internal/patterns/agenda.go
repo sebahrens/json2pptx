@@ -244,8 +244,8 @@ func agendaText(ps ...textPara) json.RawMessage {
 	}
 	data, _ := json.Marshal(struct {
 		Paragraphs    []textPara `json:"paragraphs"`
-		Align         string            `json:"align"`
-		VerticalAlign string            `json:"vertical_align"`
+		Align         string     `json:"align"`
+		VerticalAlign string     `json:"vertical_align"`
 	}{ps, "l", "ctr"})
 	return data
 }

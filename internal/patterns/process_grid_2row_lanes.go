@@ -138,15 +138,8 @@ type processGrid2RowLaneText struct {
 }
 
 func (t processGrid2RowLaneText) json() json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
 	obj := map[string]any{
-		"paragraphs":     []paragraph{{Content: pptx.ConvertMarkdownEmphasis(t.content), Size: t.size, Bold: true, Color: t.color, Align: "ctr"}},
+		"paragraphs":     []textPara{{Content: pptx.ConvertMarkdownEmphasis(t.content), Size: t.size, Bold: true, Color: t.color, Align: "ctr"}},
 		"align":          "ctr",
 		"vertical_align": "ctr",
 		"inset_left":     processGrid2RowLaneInsetPt,

@@ -402,8 +402,8 @@ func tsSidebarCell(ctx ExpandContext, message string, lay tsLayout, accent, styl
 	ink := readableInkOn(ctx, tone, fallback, svggen.WCAGAALarge)
 	text := struct {
 		Paragraphs    []textPara `json:"paragraphs"`
-		Align         string                   `json:"align"`
-		VerticalAlign string                   `json:"vertical_align"`
+		Align         string     `json:"align"`
+		VerticalAlign string     `json:"vertical_align"`
 	}{
 		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(message), Size: lay.sidebarSize, Bold: true, Color: ink, Align: "l"}},
 		Align:         "l",

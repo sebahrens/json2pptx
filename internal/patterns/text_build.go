@@ -30,6 +30,7 @@ type textBox struct {
 	Paragraphs    []textPara `json:"paragraphs"`
 	Align         string     `json:"align"`
 	VerticalAlign string     `json:"vertical_align"`
+	Vert          string     `json:"vert,omitempty"`
 	InsetLeft     *float64   `json:"inset_left,omitempty"`
 	InsetRight    *float64   `json:"inset_right,omitempty"`
 	InsetTop      *float64   `json:"inset_top,omitempty"`

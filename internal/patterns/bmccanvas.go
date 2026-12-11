@@ -436,27 +436,14 @@ func bmcMeasuredWarning(ctx ExpandContext, v *BMCCanvasValues, headerSize, bulle
 
 // buildBMCCellContent creates a JSON text object with a bold header and bullet list.
 func buildBMCCellContent(cell BMCCell, headerSize, bulletSize float64, accent string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-		Bullet  bool    `json:"bullet,omitempty"`
-	}
-
-	paras := []paragraph{
+	paras := []textPara{
 		{Content: cell.Header, Size: headerSize, Bold: true, Color: accent, Align: "l"},
 	}
 	for _, bullet := range cell.Bullets {
-		paras = append(paras, paragraph{Content: bullet, Size: bulletSize, Color: "dk1", Align: "l", Bullet: true})
+		paras = append(paras, textPara{Content: bullet, Size: bulletSize, Color: "dk1", Align: "l", Bullet: true})
 	}
 
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "l",
 		VerticalAlign: "t",

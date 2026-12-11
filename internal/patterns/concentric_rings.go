@@ -564,8 +564,8 @@ func crLadderText(l ConcentricRingsLayer, lay crLayout, labelInk string) json.Ra
 	}
 	data, _ := json.Marshal(struct {
 		Paragraphs    []textPara `json:"paragraphs"`
-		Align         string   `json:"align"`
-		VerticalAlign string   `json:"vertical_align"`
+		Align         string     `json:"align"`
+		VerticalAlign string     `json:"vertical_align"`
 	}{paras, "l", "ctr"})
 	return data
 }

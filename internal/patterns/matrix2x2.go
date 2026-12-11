@@ -739,20 +739,8 @@ func matrix2x2QuadrantNeedPt(fitPt, widthPt float64, icon bool) float64 {
 // OOXML text-direction so a label can read vertically inside an unrotated band
 // without rotating the band's fill geometry.
 func buildMatrix2x2LabelContent(content string, size float64, color, align, vert string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-		Vert          string      `json:"vert,omitempty"`
-	}{
-		Paragraphs: []paragraph{
+	textObj := textBox{
+		Paragraphs: []textPara{
 			{Content: content, Size: size, Bold: true, Color: color, Align: align},
 		},
 		Align:         align,
@@ -766,24 +754,13 @@ func buildMatrix2x2LabelContent(content string, size float64, color, align, vert
 // buildMatrix2x2QuadrantContent creates a JSON text object for a quadrant cell
 // with a bold header and optional body text.
 func buildMatrix2x2QuadrantContent(q Matrix2x2Quadrant, headerSize, bodySize float64, accent string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Bold    bool    `json:"bold,omitempty"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	paras := []paragraph{
+	paras := []textPara{
 		{Content: q.Header, Size: headerSize, Bold: true, Color: accent, Align: "ctr"},
 	}
 	if q.Body != "" {
-		paras = append(paras, paragraph{Content: q.Body, Size: bodySize, Color: "dk1", Align: "ctr"})
+		paras = append(paras, textPara{Content: q.Body, Size: bodySize, Color: "dk1", Align: "ctr"})
 	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
+	textObj := textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
 		VerticalAlign: "ctr",
@@ -815,18 +792,8 @@ func axisEnds(low, high string) (string, string) {
 
 // matrix2x2AxisEndText renders a small low/high end label next to an axis arrow.
 func matrix2x2AxisEndText(content string, size float64, align, vAlign string) json.RawMessage {
-	type paragraph struct {
-		Content string  `json:"content"`
-		Size    float64 `json:"size"`
-		Color   string  `json:"color,omitempty"`
-		Align   string  `json:"align,omitempty"`
-	}
-	textObj := struct {
-		Paragraphs    []paragraph `json:"paragraphs"`
-		Align         string      `json:"align"`
-		VerticalAlign string      `json:"vertical_align"`
-	}{
-		Paragraphs:    []paragraph{{Content: content, Size: size, Color: "dk1", Align: align}},
+	textObj := textBox{
+		Paragraphs:    []textPara{{Content: content, Size: size, Color: "dk1", Align: align}},
 		Align:         align,
 		VerticalAlign: vAlign,
 	}

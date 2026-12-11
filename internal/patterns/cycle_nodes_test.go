@@ -107,7 +107,7 @@ func cycleNodesTextCells(t *testing.T, grid *jsonschema.ShapeGridInput) []cycleN
 				continue
 			}
 			var obj struct {
-				Align      string         `json:"align"`
+				Align      string     `json:"align"`
 				Paragraphs []textPara `json:"paragraphs"`
 			}
 			if err := json.Unmarshal(c.Shape.Text, &obj); err != nil {
