@@ -144,10 +144,7 @@ func TestTableHighlight_Validate(t *testing.T) {
 func TestTableHighlight_ExpandStructure(t *testing.T) {
 	p := tableHighlightPattern(t)
 	v := p.(Exemplar).ExemplarValues().(*TableHighlightValues)
-	grid, err := p.Expand(fullThemeCtx(), v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
 	// header + header rule + 3 options + 2 hairlines + legend.
 	if len(grid.Rows) != 8 {
 		t.Fatalf("rows = %d, want 8", len(grid.Rows))
@@ -274,10 +271,7 @@ func TestTableHighlight_HighlightColumnAndTextCells(t *testing.T) {
 		"options": [{"name": "A", "scores": [4, "Q1 FY26", "g"]}, {"name": "B", "scores": [2, "-", "r"]}],
 		"highlight_col": 0, "show_legend": false
 	}`)
-	grid, err := p.Expand(fullThemeCtx(), v, &TableHighlightOverrides{Accent: "accent2"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), v, &TableHighlightOverrides{Accent: "accent2"})
 	// header + rule + 2 options + 1 hairline, no legend.
 	if len(grid.Rows) != 5 {
 		t.Fatalf("show_legend=false should drop the legend row, got %d rows", len(grid.Rows))
@@ -309,10 +303,7 @@ func TestTableHighlight_DenseStaysAtTableTypeScale(t *testing.T) {
 		opts = append(opts, `{"name":"Vendor option with a longer name","detail":"A one-line descriptor for the vendor","scores":[1,2,3,4,0,2]}`)
 	}
 	v := decodeTableHighlight(t, `{"criteria":["Functional fit","Total cost of ownership","Security posture","Integration effort","Vendor viability","Support"],"options":[`+strings.Join(opts, ",")+`]}`)
-	grid, err := p.Expand(fullThemeCtx(), v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
 	// Rows are 12pt, the table type scale and the readability floor.
 	name := cellText(t, grid.Rows[2].Cells[0].Shape.Text).Paragraphs[0]
 	if name.Size != 12 {
@@ -348,10 +339,7 @@ func TestTableHighlight_HighlightRows(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	grid, err := p.Expand(fullThemeCtx(), v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
 	for option, want := range []bool{true, false, true} {
 		cell := grid.Rows[2+2*option].Cells[0]
 		tagged := strings.Contains(string(cell.Shape.Text), "Recommended")
