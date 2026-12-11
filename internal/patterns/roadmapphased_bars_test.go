@@ -65,10 +65,7 @@ func TestRoadmapPhased_BarsSpanPeriods(t *testing.T) {
 	if err := p.Validate(vals, nil, nil); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
 
 	// Header, Platform's two lanes, a spacer, Data's one lane.
 	if got := len(grid.Rows); got != 5 {
@@ -128,10 +125,7 @@ func TestRoadmapPhased_ItemsRenderAsOnePeriodBars(t *testing.T) {
 	if err := p.Validate(vals, nil, nil); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
 	if got := len(grid.Rows); got != 4 {
 		t.Fatalf("rows = %d, want header + lane + spacer + lane", got)
 	}
