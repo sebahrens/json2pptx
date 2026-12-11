@@ -728,6 +728,17 @@ func CapXLabelBand(b *SVGBuilder, layout *XLabelLayout, prelimPlotH float64, cat
 	})
 }
 
+// adaptCategoryLabels lays out the x-axis category labels for a chart of cfg's
+// width: AdaptXLabels (narrow below 500pt) followed by CapXLabelBand against
+// the preliminary plot height. The preliminary plot width and height are the
+// caller's, since each chart derives them differently.
+func adaptCategoryLabels(b *SVGBuilder, cfg ChartConfig, categories []string, prelimPlotW, prelimPlotH float64) XLabelLayout {
+	isNarrow := cfg.Width < 500
+	layout := AdaptXLabels(b, categories, prelimPlotW, b.StyleGuide().Typography.SizeSmall, isNarrow)
+	CapXLabelBand(b, &layout, prelimPlotH, categories)
+	return layout
+}
+
 // Ellipsize only when a rotated label would otherwise be clipped by the
 // bounded label band. Keep the original categories as scale identities.
 func ellipsizeXLabelsToBand(b *SVGBuilder, layout *XLabelLayout, categories []string, maxBand float64) {

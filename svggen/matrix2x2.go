@@ -191,7 +191,7 @@ type Matrix2x2Chart struct {
 	// markerBoxes are the boxes of the point markers of the drawing in
 	// progress: what a point label must keep clear of besides the headings
 	// and the labels placed before it.
-	markerBoxes []placedLabel
+	markerBoxes []Rect
 }
 
 // NewMatrix2x2Chart creates a new matrix 2x2 chart renderer.
@@ -525,7 +525,7 @@ func (mc *Matrix2x2Chart) drawAxisLabels(plotArea Rect) {
 
 // drawQuadrantLabels draws the labels and returns the occupied header bands so
 // point markers and point labels can stay out of them.
-func (mc *Matrix2x2Chart) drawQuadrantLabels(plotArea Rect) [4]placedLabel {
+func (mc *Matrix2x2Chart) drawQuadrantLabels(plotArea Rect) [4]Rect {
 	b := mc.builder
 	style := b.StyleGuide()
 
@@ -593,7 +593,7 @@ func (mc *Matrix2x2Chart) drawQuadrantLabels(plotArea Rect) [4]placedLabel {
 	b.SetFontSize(fontSize)
 	b.SetFontWeight(style.Typography.WeightBold)
 
-	var bands [4]placedLabel
+	var bands [4]Rect
 	for i, label := range labels {
 		if label == "" {
 			continue
@@ -611,7 +611,7 @@ func (mc *Matrix2x2Chart) drawQuadrantLabels(plotArea Rect) [4]placedLabel {
 		if aligns[i].Horizontal == HorizontalAlignRight {
 			bandX = rects[i].X + rects[i].W + pad - bandW
 		}
-		bands[i] = placedLabel{x: bandX, y: rects[i].Y - pad, w: bandW, h: bandH}
+		bands[i] = Rect{X: bandX, Y: rects[i].Y - pad, W: bandW, H: bandH}
 		labelRect := rects[i]
 		labelRect.H = math.Max(1, bandH-2*pad)
 		b.SetTextColor(mc.quadrantInk(i, style.Palette.TextPrimary))
@@ -715,18 +715,8 @@ func (mc *Matrix2x2Chart) quadrantListSizes(data Matrix2x2Data, rect Rect) (titl
 	return titleSize, itemSize
 }
 
-// placedLabel tracks a rendered label's bounding box for collision avoidance.
-type placedLabel struct {
-	x, y, w, h float64
-}
-
-// overlaps checks whether two label bounding boxes overlap.
-func (a placedLabel) overlaps(b placedLabel) bool {
-	return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y
-}
-
 // drawPoints draws the data points.
-func (mc *Matrix2x2Chart) drawPoints(points []Matrix2x2Point, plotArea Rect, captionBands [4]placedLabel) {
+func (mc *Matrix2x2Chart) drawPoints(points []Matrix2x2Point, plotArea Rect, captionBands [4]Rect) {
 	b := mc.builder
 	style := b.StyleGuide()
 	palette := style.Palette
@@ -765,9 +755,9 @@ func (mc *Matrix2x2Chart) drawPoints(points []Matrix2x2Point, plotArea Rect, cap
 	// Quadrant captions occupy the first collision boxes. The old pass only
 	// compared point labels with earlier point labels, letting them print over
 	// headings such as "Strategic bets".
-	placed := make([]placedLabel, 0, len(captionBands)+len(points))
+	placed := make([]Rect, 0, len(captionBands)+len(points))
 	for _, band := range captionBands {
-		if band.w > 0 && band.h > 0 {
+		if band.W > 0 && band.H > 0 {
 			placed = append(placed, band)
 		}
 	}
@@ -838,7 +828,7 @@ func (mc *Matrix2x2Chart) drawPoints(points []Matrix2x2Point, plotArea Rect, cap
 		// Draw the point
 		mc.drawPoint(x, y, size, color, shape)
 		marks = append(marks, plotted{x: x, y: y, size: size, label: point.Label})
-		mc.markerBoxes = append(mc.markerBoxes, placedLabel{x: x - size/2, y: y - size/2, w: size, h: size})
+		mc.markerBoxes = append(mc.markerBoxes, Rect{X: x - size/2, Y: y - size/2, W: size, H: size})
 	}
 	defer func() { mc.markerBoxes = nil }()
 
@@ -865,7 +855,7 @@ const (
 // reserveMatrixCaptionBand moves only markers that would cover a heading. The
 // numeric scale is otherwise untouched; each adjustment is disclosed as a
 // finding because its rendered position no longer exactly encodes the value.
-func reserveMatrixCaptionBand(x, y, size float64, plot Rect, bands [4]placedLabel, pad float64) (float64, captionBandStatus) {
+func reserveMatrixCaptionBand(x, y, size float64, plot Rect, bands [4]Rect, pad float64) (float64, captionBandStatus) {
 	q := 0
 	if x >= plot.X+plot.W/2 {
 		q++
@@ -874,11 +864,11 @@ func reserveMatrixCaptionBand(x, y, size float64, plot Rect, bands [4]placedLabe
 		q += 2
 	}
 	band := bands[q]
-	if band.h <= 0 || x+size/2 < band.x-pad || x-size/2 > band.x+band.w+pad ||
-		y+size/2 < band.y-pad || y-size/2 >= band.y+band.h+pad {
+	if band.H <= 0 || x+size/2 < band.X-pad || x-size/2 > band.X+band.W+pad ||
+		y+size/2 < band.Y-pad || y-size/2 >= band.Y+band.H+pad {
 		return y, captionBandClear
 	}
-	target := band.y + band.h + pad + size/2
+	target := band.Y + band.H + pad + size/2
 	quadrantBottom := plot.Y + plot.H
 	if q < 2 {
 		quadrantBottom = plot.Y + plot.H/2
@@ -939,32 +929,8 @@ func (mc *Matrix2x2Chart) drawPoint(x, y, size float64, color Color, shape Marke
 	b.SetStrokeColor(style.Palette.Background)
 	b.SetStrokeWidth(style.Strokes.WidthNormal)
 
-	switch shape {
-	case MarkerCircle:
-		b.DrawCircle(x, y, radius)
-
-	case MarkerSquare:
-		b.DrawRect(Rect{X: x - radius, Y: y - radius, W: size, H: size})
-
-	case MarkerDiamond:
-		pts := []Point{
-			{X: x, Y: y - radius},
-			{X: x + radius, Y: y},
-			{X: x, Y: y + radius},
-			{X: x - radius, Y: y},
-		}
-		b.DrawPolygon(pts)
-
-	case MarkerTriangle:
-		h := radius * math.Sqrt(3)
-		pts := []Point{
-			{X: x, Y: y - radius},
-			{X: x + h/2, Y: y + radius/2},
-			{X: x - h/2, Y: y + radius/2},
-		}
-		b.DrawPolygon(pts)
-
-	default:
+	// The matrix has no down-triangle marker: it, like any other shape, is a circle.
+	if shape == MarkerTriangleDown || !b.DrawMarker(shape, x, y, radius) {
 		b.DrawCircle(x, y, radius)
 	}
 
@@ -992,7 +958,7 @@ type labelDirection struct {
 // data points so that dense charts get smaller, tighter labels.
 //
 //nolint:gocognit,gocyclo // complex chart rendering logic
-func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label string, plotArea Rect, placed []placedLabel, fontSize, offset float64) placedLabel {
+func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label string, plotArea Rect, placed []Rect, fontSize, offset float64) Rect {
 	b := mc.builder
 	style := b.StyleGuide()
 
@@ -1060,7 +1026,7 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 	// runs wider than the measure drew two labels that just cleared one
 	// another into each other.
 	boxW := labelW * matrixLabelBoxSlack
-	buildCandidate := func(dir labelDirection) (placedLabel, float64, TextAlign) {
+	buildCandidate := func(dir labelDirection) (Rect, float64, TextAlign) {
 		lx := x + dir.dx*offset
 		ly := y + dir.dy*offset
 
@@ -1071,17 +1037,17 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 		case TextAlignCenter:
 			bx = lx - boxW/2
 		}
-		return placedLabel{x: bx, y: ly - labelH/2, w: boxW, h: labelH}, lx, dir.align
+		return Rect{X: bx, Y: ly - labelH/2, W: boxW, H: labelH}, lx, dir.align
 	}
 	// A label stays inside the plot vertically as well: one placed above a
 	// point near the top edge was drawn over the diagram's title.
-	inPlotY := func(c placedLabel) bool {
-		return c.y >= plotArea.Y && c.y+c.h <= plotArea.Y+plotArea.H
+	inPlotY := func(c Rect) bool {
+		return c.Y >= plotArea.Y && c.Y+c.H <= plotArea.Y+plotArea.H
 	}
 
-	collidesWith := func(c placedLabel) bool {
+	collidesWith := func(c Rect) bool {
 		for _, p := range placed {
-			if c.overlaps(p) {
+			if c.Intersects(p) {
 				return true
 			}
 		}
@@ -1089,12 +1055,12 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 	}
 	// hitsMarker reports whether c covers another point's marker (the
 	// label's own marker is the one centred on its point).
-	hitsMarker := func(c placedLabel) bool {
+	hitsMarker := func(c Rect) bool {
 		for _, m := range mc.markerBoxes {
-			if math.Abs(m.x+m.w/2-x) < 0.01 && math.Abs(m.y+m.h/2-y) < 0.01 {
+			if math.Abs(m.X+m.W/2-x) < 0.01 && math.Abs(m.Y+m.H/2-y) < 0.01 {
 				continue
 			}
-			if c.overlaps(m) {
+			if c.Intersects(m) {
 				return true
 			}
 		}
@@ -1125,7 +1091,7 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 	// Two-pass: prefer a collision-free direction with a full-width run, then
 	// the widest available run for wrapping. This keeps labels inside the plot
 	// and preserves complete names when the opposite side has room.
-	var bestCandidate placedLabel
+	var bestCandidate Rect
 	var bestLabelX float64
 	var bestAlign TextAlign
 	found := false
@@ -1173,10 +1139,10 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 	// down until it was clear, up to six lines away: a label that far from
 	// its marker names the wrong point.
 	if !found {
-		overlap := func(c placedLabel) float64 {
-			area := func(o placedLabel) float64 {
-				w := math.Min(c.x+c.w, o.x+o.w) - math.Max(c.x, o.x)
-				h := math.Min(c.y+c.h, o.y+o.h) - math.Max(c.y, o.y)
+		overlap := func(c Rect) float64 {
+			area := func(o Rect) float64 {
+				w := math.Min(c.X+c.W, o.X+o.W) - math.Max(c.X, o.X)
+				h := math.Min(c.Y+c.H, o.Y+o.H) - math.Max(c.Y, o.Y)
 				if w <= 0 || h <= 0 {
 					return 0
 				}
@@ -1187,7 +1153,7 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 				total += area(o)
 			}
 			for _, m := range mc.markerBoxes {
-				if math.Abs(m.x+m.w/2-x) < 0.01 && math.Abs(m.y+m.h/2-y) < 0.01 {
+				if math.Abs(m.X+m.W/2-x) < 0.01 && math.Abs(m.Y+m.H/2-y) < 0.01 {
 					continue
 				}
 				total += area(m)
@@ -1216,7 +1182,7 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 				}
 			}
 			bestCandidate, bestLabelX, bestAlign = buildCandidate(fallback)
-			bestCandidate.y = math.Min(math.Max(bestCandidate.y, plotArea.Y), math.Max(plotArea.Y, plotArea.Y+plotArea.H-labelH))
+			bestCandidate.Y = math.Min(math.Max(bestCandidate.Y, plotArea.Y), math.Max(plotArea.Y, plotArea.Y+plotArea.H-labelH))
 		}
 	}
 	if overMarker {
@@ -1237,7 +1203,7 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 	}
 
 	// Draw at the resolved position
-	resolvedY := bestCandidate.y + labelH/2 // center Y of the label
+	resolvedY := bestCandidate.Y + labelH/2 // center Y of the label
 
 	b.Push()
 	b.SetFontSize(fontSize)
@@ -1257,21 +1223,21 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 		var wrapAlign BoxAlign
 		switch bestAlign {
 		case TextAlignLeft:
-			wrapRect = Rect{X: bestLabelX, Y: bestCandidate.y, W: availW, H: wrapH}
+			wrapRect = Rect{X: bestLabelX, Y: bestCandidate.Y, W: availW, H: wrapH}
 			wrapAlign = AlignTopLeft
 		case TextAlignRight:
-			wrapRect = Rect{X: bestLabelX - availW, Y: bestCandidate.y, W: availW, H: wrapH}
+			wrapRect = Rect{X: bestLabelX - availW, Y: bestCandidate.Y, W: availW, H: wrapH}
 			wrapAlign = AlignTopRight
 		default: // TextAlignCenter
-			wrapRect = Rect{X: bestLabelX - availW/2, Y: bestCandidate.y, W: availW, H: wrapH}
+			wrapRect = Rect{X: bestLabelX - availW/2, Y: bestCandidate.Y, W: availW, H: wrapH}
 			wrapAlign = AlignTopCenter
 		}
 		b.DrawWrappedText(label, wrapRect, wrapAlign)
 		// A wrapped label occupies its actual run, not its old one-line width;
 		// otherwise subsequent points are pushed away from empty space.
-		bestCandidate.x = wrapRect.X
-		bestCandidate.w = wrapRect.W
-		bestCandidate.h = wrapH
+		bestCandidate.X = wrapRect.X
+		bestCandidate.W = wrapRect.W
+		bestCandidate.H = wrapH
 	} else {
 		b.DrawText(label, bestLabelX, resolvedY, bestAlign, TextBaselineMiddle)
 	}
@@ -1382,18 +1348,14 @@ func (d *Matrix2x2Diagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 		} else if xLabel, ok := req.Data["x_label"].(string); ok {
 			config.XAxisLabel = xLabel
 		} else if xAxis, ok := req.Data["x_axis"].(map[string]any); ok {
-			if label, ok := xAxis["label"].(string); ok {
-				config.XAxisLabel = label
-			}
+			opt(xAxis, "label", &config.XAxisLabel)
 		}
 		if yLabel, ok := req.Data["y_axis_label"].(string); ok {
 			config.YAxisLabel = yLabel
 		} else if yLabel, ok := req.Data["y_label"].(string); ok {
 			config.YAxisLabel = yLabel
 		} else if yAxis, ok := req.Data["y_axis"].(map[string]any); ok {
-			if label, ok := yAxis["label"].(string); ok {
-				config.YAxisLabel = label
-			}
+			opt(yAxis, "label", &config.YAxisLabel)
 		}
 		config.QuadrantLabels = defaultMatrixQuadrantLabels(config.XAxisLabel, config.YAxisLabel)
 
@@ -1417,11 +1379,7 @@ func (d *Matrix2x2Diagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 				}
 				idx, _ := resolvedQuadrantIndex(qMap, i)
 				// Prefer "title", fall back to "label"
-				if title, ok := qMap["title"].(string); ok {
-					config.QuadrantLabels[idx] = title
-				} else if label, ok := qMap["label"].(string); ok {
-					config.QuadrantLabels[idx] = label
-				}
+				optFirstStr(qMap, &config.QuadrantLabels[idx], "title", "label")
 			}
 		}
 
@@ -1627,35 +1585,17 @@ func parseMatrix2x2Data(req *RequestEnvelope) (Matrix2x2Data, []Finding, error) 
 			point := Matrix2x2Point{}
 
 			if p, ok := pRaw.(map[string]any); ok {
-				if status, ok := p["status"].(string); ok {
-					point.Status = status
-				}
-				if label, ok := p["label"].(string); ok {
-					point.Label = label
-				}
-				if x, ok := p["x"].(float64); ok {
-					point.X = x
-				} else if x, ok := p["x"].(int); ok {
-					point.X = float64(x)
-				}
-				if y, ok := p["y"].(float64); ok {
-					point.Y = y
-				} else if y, ok := p["y"].(int); ok {
-					point.Y = float64(y)
-				}
-				if size, ok := p["size"].(float64); ok {
-					point.Size = size
-				} else if size, ok := p["size"].(int); ok {
-					point.Size = float64(size)
-				}
+				opt(p, "status", &point.Status)
+				opt(p, "label", &point.Label)
+				optNum(p, "x", &point.X)
+				optNum(p, "y", &point.Y)
+				optNum(p, "size", &point.Size)
 				if colorStr, ok := p["color"].(string); ok {
 					if c, err := ParseColor(colorStr); err == nil {
 						point.Color = &c
 					}
 				}
-				if desc, ok := p["description"].(string); ok {
-					point.Description = desc
-				}
+				opt(p, "description", &point.Description)
 				for _, key := range []string{"series", "group", "category"} {
 					if s, ok := p[key].(string); ok && strings.TrimSpace(s) != "" {
 						point.Series = strings.TrimSpace(s)
@@ -1676,9 +1616,7 @@ func parseMatrix2x2Data(req *RequestEnvelope) (Matrix2x2Data, []Finding, error) 
 	}
 
 	// Parse footnote
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	return data, findings, nil
 }

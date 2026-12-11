@@ -136,10 +136,7 @@ func normalizeIDs(s string) string {
 func GoldenTest(t *testing.T, name string, req *RequestEnvelope) {
 	t.Helper()
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render %s: %v", name, err)
-	}
+	doc := mustRender(t, req)
 
 	// Quality gate: log structural quality issues as warnings on every golden
 	// test render. This runs regardless of whether we are updating or comparing

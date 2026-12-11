@@ -1105,12 +1105,8 @@ func resolveGaugeRange(data map[string]any, value float64, config GaugeChartConf
 	minValue, maxValue = config.MinValue, config.MaxValue
 	_, hasMin := data["min"]
 	_, hasMax := data["max"]
-	if v, ok := data["min"].(float64); ok {
-		minValue = v
-	}
-	if v, ok := data["max"].(float64); ok {
-		maxValue = v
-	}
+	opt(data, "min", &minValue)
+	opt(data, "max", &maxValue)
 
 	// Auto-detect 0-1 scale: if no explicit min/max was provided and
 	// the value is in [0,1], assume a 0-1 range instead of the default
@@ -1142,21 +1138,15 @@ func (d *GaugeDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SV
 
 		// Apply custom min/max (or the auto-detected 0-1 scale).
 		config.MinValue, config.MaxValue = resolveGaugeRange(req.Data, data.Value, config)
-		if startAngle, ok := req.Data["start_angle"].(float64); ok {
-			config.StartAngle = startAngle
-		}
-		if endAngle, ok := req.Data["end_angle"].(float64); ok {
-			config.EndAngle = endAngle
-		}
+		opt(req.Data, "start_angle", &config.StartAngle)
+		opt(req.Data, "end_angle", &config.EndAngle)
 		// Arc angles describe the dial; asking for either keeps it.
 		_, hasStart := req.Data["start_angle"]
 		_, hasEnd := req.Data["end_angle"]
 		if hasStart || hasEnd {
 			config.Style = GaugeStyleDial
 		}
-		if st, ok := req.Data["style"].(string); ok {
-			config.Style = st
-		}
+		opt(req.Data, "style", &config.Style)
 
 		// Parse thresholds
 		if thresholdsRaw, ok := req.Data["thresholds"].([]any); ok {
@@ -1188,15 +1178,9 @@ func parseGaugeData(req *RequestEnvelope) (GaugeData, error) {
 	}
 
 	// Parse optional fields
-	if label, ok := req.Data["label"].(string); ok {
-		data.Label = label
-	}
-	if unit, ok := req.Data["unit"].(string); ok {
-		data.Unit = unit
-	}
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "label", &data.Label)
+	opt(req.Data, "unit", &data.Unit)
+	opt(req.Data, "footnote", &data.Footnote)
 
 	return data, nil
 }
@@ -1229,11 +1213,7 @@ func parseThresholds(raw []any) []GaugeThreshold {
 		if m, ok := item.(map[string]any); ok {
 			t := GaugeThreshold{}
 
-			if value, ok := m["value"].(float64); ok {
-				t.Value = value
-			} else if value, ok := m["value"].(int); ok {
-				t.Value = float64(value)
-			}
+			optNum(m, "value", &t.Value)
 
 			if colorStr, ok := m["color"].(string); ok {
 				if c, err := ParseColor(colorStr); err == nil {
@@ -1241,9 +1221,7 @@ func parseThresholds(raw []any) []GaugeThreshold {
 				}
 			}
 
-			if label, ok := m["label"].(string); ok {
-				t.Label = label
-			}
+			opt(m, "label", &t.Label)
 
 			thresholds = append(thresholds, t)
 		}

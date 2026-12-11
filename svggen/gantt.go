@@ -230,7 +230,7 @@ func (gc *GanttChart) Draw(data GanttData) error {
 	// Detect time unit if not specified
 	timeUnit := data.TimeUnit
 	if timeUnit == "" {
-		timeUnit = gc.detectTimeUnit(dateRange)
+		timeUnit = detectTimeUnit(dateRange)
 	}
 	timeUnit = coarsenTimeUnit(gc.builder, dateRange, timeUnit)
 
@@ -365,37 +365,12 @@ func (gc *GanttChart) calculateDateRange(data GanttData) timelineRange {
 	}
 
 	// Add padding (5% on each side)
-	duration := maxDate.Sub(minDate)
-	padding := time.Duration(float64(duration) * 0.05)
-	if padding < 24*time.Hour {
-		padding = 24 * time.Hour
-	}
-
-	minDate = minDate.Add(-padding)
-	maxDate = maxDate.Add(padding)
+	minDate, maxDate = padDateRange(minDate, maxDate)
 
 	return timelineRange{
 		start:    minDate,
 		end:      maxDate,
 		duration: maxDate.Sub(minDate),
-	}
-}
-
-// detectTimeUnit determines the appropriate time unit for the axis.
-func (gc *GanttChart) detectTimeUnit(dateRange timelineRange) string {
-	days := float64(dateRange.duration) / float64(24*time.Hour)
-
-	switch {
-	case days <= 14:
-		return "day"
-	case days <= 60:
-		return "week"
-	case days <= 365:
-		return "month"
-	case days <= 365*3:
-		return "quarter"
-	default:
-		return "year"
 	}
 }
 
@@ -600,23 +575,7 @@ func (r ganttRow) rowLabel() string {
 
 // drawGrid draws vertical grid lines at time intervals.
 func (gc *GanttChart) drawGrid(dateRange timelineRange, timeUnit string, chartArea Rect) {
-	b := gc.builder
-	style := b.StyleGuide()
-
-	// Reuse the timeline's time tick generation logic
-	tc := &TimelineChart{config: TimelineConfig{ChartConfig: gc.config.ChartConfig}}
-	ticks := tc.generateTimeTicks(dateRange, timeUnit)
-
-	b.Push()
-	b.SetStrokeColor(gc.config.GridColor)
-	b.SetStrokeWidth(style.Strokes.WidthThin)
-
-	for _, tick := range ticks {
-		x := dateRange.dateToX(tick, chartArea)
-		b.DrawLine(x, chartArea.Y, x, chartArea.Y+chartArea.H)
-	}
-
-	b.Pop()
+	drawTimeGridLines(gc.builder, dateRange, timeUnit, chartArea, gc.config.GridColor)
 }
 
 // drawTaskBar draws a single task bar.
@@ -693,59 +652,29 @@ func (gc *GanttChart) drawTaskBar(task GanttTask, rowY float64, dateRange timeli
 // drawMilestoneMarker draws a milestone diamond for a task.
 // A milestone is the dark anchor ink with a page-coloured hairline.
 func (gc *GanttChart) drawMilestoneMarker(task GanttTask, rowY float64, dateRange timelineRange, chartArea Rect) {
-	b := gc.builder
-	style := b.StyleGuide()
-
-	x := dateRange.dateToX(task.Date, chartArea)
-	y := rowY + gc.config.RowHeight/2
-	halfSize := gc.config.MilestoneSize / 2
-
-	// A milestone is an anchor on the time axis: the dark neutral ink, the
-	// same in every lane, where the bars carry the accent. Explicit per-task
-	// color overrides still win.
-	fillColor := style.Palette.TextPrimary
-	if task.Color != nil {
-		fillColor = *task.Color
-	}
-
-	points := []Point{
-		{X: x, Y: y - halfSize},
-		{X: x + halfSize, Y: y},
-		{X: x, Y: y + halfSize},
-		{X: x - halfSize, Y: y},
-	}
-
-	b.Push()
-	b.SetFillColor(fillColor)
-	// A page-coloured hairline separates the diamond from a bar it sits on.
-	b.SetStrokeColor(style.Palette.Background)
-	b.SetStrokeWidth(style.Strokes.WidthHairline)
-	b.DrawPolygon(points)
-	b.Pop()
-
-	gc.drawMilestoneDateLabel(task.Date, x, y, halfSize, chartArea, style)
+	gc.drawMilestoneDiamond(task.Date, task.Color, rowY, dateRange, chartArea)
 }
 
 // drawStandaloneMilestone draws a standalone milestone from the Milestones list.
 // Drawn in the same dark anchor ink as task milestones.
 func (gc *GanttChart) drawStandaloneMilestone(ms GanttMilestone, rowY float64, dateRange timelineRange, chartArea Rect) {
+	gc.drawMilestoneDiamond(ms.Date, ms.Color, rowY, dateRange, chartArea)
+}
+
+// drawMilestoneDiamond draws a milestone diamond and its date label. A
+// milestone is an anchor on the time axis: the dark neutral ink, the same in
+// every lane, where the bars carry the accent; an explicit color wins.
+func (gc *GanttChart) drawMilestoneDiamond(date time.Time, color *Color, rowY float64, dateRange timelineRange, chartArea Rect) {
 	b := gc.builder
 	style := b.StyleGuide()
 
-	x := dateRange.dateToX(ms.Date, chartArea)
+	x := dateRange.dateToX(date, chartArea)
 	y := rowY + gc.config.RowHeight/2
 	halfSize := gc.config.MilestoneSize / 2
 
-	fillColor := style.Palette.TextPrimary // the dark anchor ink, as on task milestones
-	if ms.Color != nil {
-		fillColor = *ms.Color
-	}
-
-	points := []Point{
-		{X: x, Y: y - halfSize},
-		{X: x + halfSize, Y: y},
-		{X: x, Y: y + halfSize},
-		{X: x - halfSize, Y: y},
+	fillColor := style.Palette.TextPrimary
+	if color != nil {
+		fillColor = *color
 	}
 
 	b.Push()
@@ -753,10 +682,10 @@ func (gc *GanttChart) drawStandaloneMilestone(ms GanttMilestone, rowY float64, d
 	// A page-coloured hairline separates the diamond from a bar it sits on.
 	b.SetStrokeColor(style.Palette.Background)
 	b.SetStrokeWidth(style.Strokes.WidthHairline)
-	b.DrawPolygon(points)
+	b.DrawMarker(MarkerDiamond, x, y, halfSize)
 	b.Pop()
 
-	gc.drawMilestoneDateLabel(ms.Date, x, y, halfSize, chartArea, style)
+	gc.drawMilestoneDateLabel(date, x, y, halfSize, chartArea, style)
 }
 
 // drawMilestoneDateLabel keeps the date in its row when a below-diamond label
@@ -1234,9 +1163,7 @@ func (gc *GanttChart) drawTimeAxis(dateRange timelineRange, timeUnit string, axi
 	b := gc.builder
 	style := b.StyleGuide()
 
-	// Reuse the timeline's time tick generation logic
-	tc := &TimelineChart{config: TimelineConfig{ChartConfig: gc.config.ChartConfig}}
-	ticks := tc.generateTimeTicks(dateRange, timeUnit)
+	ticks := generateTimeTicks(dateRange, timeUnit)
 
 	// Draw axis line
 	b.Push()
@@ -1281,7 +1208,7 @@ func (gc *GanttChart) drawTimeAxis(dateRange timelineRange, timeUnit string, axi
 		// Only draw label if this tick passes the thinning filter.
 		// Always show the first and last tick labels.
 		if i == 0 || i == lastIdx || i%labelEvery == 0 {
-			label := tc.formatTickLabel(tick, timeUnit)
+			label := formatTickLabel(tick, timeUnit)
 			b.DrawText(label, x, axisArea.Y+style.Spacing.SM, TextAlignCenter, TextBaselineTop)
 		}
 	}
@@ -1469,18 +1396,10 @@ func (d *GanttDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SV
 		config := DefaultGanttConfig(width, height)
 
 		// Apply custom settings from data
-		if timeUnit, ok := req.Data["time_unit"].(string); ok {
-			data.TimeUnit = timeUnit
-		}
-		if showProgress, ok := req.Data["show_progress"].(bool); ok {
-			config.ShowProgress = showProgress
-		}
-		if showGrid, ok := req.Data["show_grid"].(bool); ok {
-			config.ShowGrid = showGrid
-		}
-		if labelWidth, ok := req.Data["label_width"].(float64); ok {
-			config.LabelWidth = labelWidth
-		}
+		opt(req.Data, "time_unit", &data.TimeUnit)
+		opt(req.Data, "show_progress", &config.ShowProgress)
+		opt(req.Data, "show_grid", &config.ShowGrid)
+		opt(req.Data, "label_width", &config.LabelWidth)
 
 		chart := NewGanttChart(builder, config)
 		return chart.Draw(data)
@@ -1519,14 +1438,10 @@ func parseGanttData(req *RequestEnvelope) (GanttData, error) {
 	}
 
 	// Parse footnote
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	// Parse time unit
-	if timeUnit, ok := req.Data["time_unit"].(string); ok {
-		data.TimeUnit = timeUnit
-	}
+	opt(req.Data, "time_unit", &data.TimeUnit)
 
 	return data, nil
 }
@@ -1678,14 +1593,8 @@ func parseGanttMilestone(raw any, index int) GanttMilestone {
 		return ms
 	}
 
-	if id, ok := m["id"].(string); ok {
-		ms.ID = id
-	}
-	if label, ok := m["label"].(string); ok {
-		ms.Label = label
-	} else if name, ok := m["name"].(string); ok {
-		ms.Label = name
-	}
+	opt(m, "id", &ms.ID)
+	optFirstStr(m, &ms.Label, "label", "name")
 	if dateStr, ok := m["date"].(string); ok {
 		if t, err := parseDate(dateStr); err == nil {
 			ms.Date = t
@@ -1696,11 +1605,7 @@ func parseGanttMilestone(raw any, index int) GanttMilestone {
 			ms.Color = &c
 		}
 	}
-	if swimlane, ok := m["swimlane"].(string); ok {
-		ms.Swimlane = swimlane
-	} else if team, ok := m["team"].(string); ok {
-		ms.Swimlane = team
-	}
+	optFirstStr(m, &ms.Swimlane, "swimlane", "team")
 
 	return ms
 }

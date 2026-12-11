@@ -74,26 +74,26 @@ func TestMatrixPointLabelAvoidsMarkersHeadingsAndThePlotEdge(t *testing.T) {
 	// A point in the right half prefers its right side; another point's
 	// marker sits exactly there.
 	x, y := 360.0, 200.0
-	other := placedLabel{x: x + offset + 20 - size/2, y: y - size/2, w: size, h: size}
-	chart.markerBoxes = []placedLabel{{x: x - size/2, y: y - size/2, w: size, h: size}, other}
+	other := Rect{X: x + offset + 20 - size/2, Y: y - size/2, W: size, H: size}
+	chart.markerBoxes = []Rect{{X: x - size/2, Y: y - size/2, W: size, H: size}, other}
 	box := chart.drawPointLabelAvoiding(x, y, size, "Claims intake", plot, nil, fontSize, offset)
-	if box.overlaps(other) {
+	if box.Intersects(other) {
 		t.Errorf("label box %+v covers another point's marker %+v", box, other)
 	}
 
 	// A point at the top edge under a heading band: not above the plot, not
 	// on the heading, and within a line and a half of its point.
 	chart.markerBoxes = nil
-	heading := placedLabel{x: plot.X, y: plot.Y, w: 200, h: 24}
+	heading := Rect{X: plot.X, Y: plot.Y, W: 200, H: 24}
 	x, y = plot.X+230, plot.Y+10
-	box = chart.drawPointLabelAvoiding(x, y, size, "Contract review", plot, []placedLabel{heading}, fontSize, offset)
-	if box.y < plot.Y || box.y+box.h > plot.Y+plot.H {
+	box = chart.drawPointLabelAvoiding(x, y, size, "Contract review", plot, []Rect{heading}, fontSize, offset)
+	if box.Y < plot.Y || box.Y+box.H > plot.Y+plot.H {
 		t.Errorf("label box %+v leaves the plot %+v", box, plot)
 	}
-	if box.overlaps(heading) {
+	if box.Intersects(heading) {
 		t.Errorf("label box %+v covers the quadrant heading %+v", box, heading)
 	}
-	if dy := box.y + box.h/2 - y; dy > 2*fontSize*1.3 || dy < -2*fontSize*1.3 {
+	if dy := box.Y + box.H/2 - y; dy > 2*fontSize*1.3 || dy < -2*fontSize*1.3 {
 		t.Errorf("label sits %.0fpt from its point vertically: it reads as another point's", dy)
 	}
 	if n := labelOverlapFindings(b); n != 0 {

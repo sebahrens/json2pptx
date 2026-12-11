@@ -364,10 +364,7 @@ func TestReferenceLineLabelIsDrawn(t *testing.T) {
 			}},
 		},
 	}
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("Render: %v", err)
-	}
+	doc := mustRender(t, req)
 	if !strings.Contains(string(doc.Content), "Target: $180M") {
 		t.Error("rendered SVG does not carry the reference-line label")
 	}

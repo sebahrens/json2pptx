@@ -5,6 +5,8 @@ import (
 	"io/fs"
 	"sort"
 	"strings"
+
+	"github.com/sebahrens/json2pptx/svggen/internal/textdist"
 )
 
 // DefaultSet is the icon set used when no prefix is specified.
@@ -98,7 +100,7 @@ func Suggest(name string, maxResults int) []string {
 
 	addSet := func(setName string, names []string, qualify bool) {
 		for _, n := range names {
-			d := levenshteinDist(base, n)
+			d := textdist.Distance(base, n)
 			full := n
 			if qualify {
 				full = setName + ":" + n
@@ -153,52 +155,6 @@ func Suggest(name string, maxResults int) []string {
 		return nil
 	}
 	return out
-}
-
-// levenshteinDist computes the Levenshtein edit distance between two strings.
-// Standard O(m*n) dynamic programming with single-row memory.
-func levenshteinDist(a, b string) int {
-	if a == b {
-		return 0
-	}
-	la, lb := len(a), len(b)
-	if la == 0 {
-		return lb
-	}
-	if lb == 0 {
-		return la
-	}
-	if la > lb {
-		a, b = b, a
-		la, lb = lb, la
-	}
-	prev := make([]int, la+1)
-	for j := range prev {
-		prev[j] = j
-	}
-	for i := 1; i <= lb; i++ {
-		curr := make([]int, la+1)
-		curr[0] = i
-		for j := 1; j <= la; j++ {
-			cost := 1
-			if b[i-1] == a[j-1] {
-				cost = 0
-			}
-			ins := curr[j-1] + 1
-			del := prev[j] + 1
-			sub := prev[j-1] + cost
-			m := ins
-			if del < m {
-				m = del
-			}
-			if sub < m {
-				m = sub
-			}
-			curr[j] = m
-		}
-		prev = curr
-	}
-	return prev[la]
 }
 
 // conceptSuggestions returns the icons a business concept maps to, filtered to

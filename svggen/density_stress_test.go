@@ -53,10 +53,7 @@ func TestDensityStress_BarChart25Categories(t *testing.T) {
 		Style:  StyleSpec{ShowGrid: true, ShowLegend: true, ShowValues: true},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense bar chart: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -111,10 +108,7 @@ func TestDensityStress_Waterfall15Points(t *testing.T) {
 		Style:  StyleSpec{ShowValues: true, ShowGrid: true},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense waterfall: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -161,10 +155,7 @@ func TestDensityStress_Scatter50Points(t *testing.T) {
 		Style:  StyleSpec{ShowGrid: true},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense scatter chart: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -205,10 +196,7 @@ func TestDensityStress_Pie12Slices(t *testing.T) {
 		Style:  StyleSpec{ShowLegend: true, ShowValues: true},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense pie chart: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -286,10 +274,7 @@ func TestDensityStress_OrgChart4Levels(t *testing.T) {
 		Output: OutputSpec{Width: 800, Height: 600},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense org chart: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -330,10 +315,7 @@ func TestDensityStress_LineChart30Points(t *testing.T) {
 		Style:  StyleSpec{ShowGrid: true},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense line chart: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -375,10 +357,7 @@ func TestDensityStress_Fishbone7CategoriesDense(t *testing.T) {
 		Output: OutputSpec{Width: 900, Height: 600},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense fishbone: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -427,10 +406,7 @@ func TestDensityStress_StackedBar20Categories(t *testing.T) {
 		Style:  StyleSpec{ShowGrid: true, ShowLegend: true},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense stacked bar: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -480,10 +456,7 @@ func TestDensityStress_GroupedBar15Categories(t *testing.T) {
 		Style:  StyleSpec{ShowGrid: true, ShowLegend: true, ShowValues: true},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense grouped bar: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -522,10 +495,7 @@ func TestDensityStress_AreaChart25Points(t *testing.T) {
 		Style:  StyleSpec{ShowGrid: true, ShowLegend: true},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense area chart: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -564,10 +534,7 @@ func TestDensityStress_RadarChart10Axes(t *testing.T) {
 		Style:  StyleSpec{ShowLegend: true},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense radar chart: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -609,10 +576,7 @@ func TestDensityStress_Funnel10Stages(t *testing.T) {
 		Output: OutputSpec{Width: 800, Height: 600},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense funnel: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -642,10 +606,7 @@ func TestDensityStress_Treemap20Items(t *testing.T) {
 		Output: OutputSpec{Width: 800, Height: 600},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render dense treemap: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -727,10 +688,7 @@ func TestDensityStress_SmallDimensions(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			doc, err := Render(tc.req)
-			if err != nil {
-				t.Fatalf("failed to render %s: %v", tc.name, err)
-			}
+			doc := mustRender(t, tc.req)
 			AssertSVGQuality(t, string(doc.Content))
 		})
 	}

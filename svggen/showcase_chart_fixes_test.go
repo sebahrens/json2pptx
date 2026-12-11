@@ -24,7 +24,7 @@ func renderShowcase(t *testing.T, typ string, data map[string]any, out OutputSpe
 	req.Style.PlacementWidthPt = float64(out.Width) * 0.9
 	req.Style.PlacementHeightPt = float64(out.Height) * 0.9
 	req.Style.MinReadablePt = 12
-	return renderPolishSVG(t, req)
+	return mustRenderSVG(t, req)
 }
 
 // showcaseText is one drawn text run with its anchor position.

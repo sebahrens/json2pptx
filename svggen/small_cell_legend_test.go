@@ -88,10 +88,7 @@ func TestBottomLegendClearsCategoryLabelsInSmallCell(t *testing.T) {
 					req.Style.PlacementHeightPt = sz.placeH
 					req.Style.MinReadablePt = 12
 				}
-				doc, err := Render(req)
-				if err != nil {
-					t.Fatalf("render: %v", err)
-				}
+				doc := mustRender(t, req)
 				svg := string(doc.Content)
 
 				// Lowest glyph bottom of anything the x axis draws.

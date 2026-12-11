@@ -73,7 +73,7 @@ func (tc *TimelineChart) Draw(data TimelineData) error {
 	// Detect time unit if not specified
 	timeUnit := data.TimeUnit
 	if timeUnit == "" {
-		timeUnit = tc.detectTimeUnit(dateRange)
+		timeUnit = detectTimeUnit(dateRange)
 	}
 	timeUnit = coarsenTimeUnit(tc.builder, dateRange, timeUnit)
 
@@ -909,18 +909,11 @@ func (tc *TimelineChart) drawMilestone(activity TimelineActivity, index, row int
 	}
 
 	// Draw diamond
-	points := []Point{
-		{X: x, Y: y - halfSize}, // Top
-		{X: x + halfSize, Y: y}, // Right
-		{X: x, Y: y + halfSize}, // Bottom
-		{X: x - halfSize, Y: y}, // Left
-	}
-
 	b.Push()
 	b.SetFillColor(fillColor)
 	b.SetStrokeColor(fillColor.Darken(0.2))
 	b.SetStrokeWidth(style.Strokes.WidthNormal)
-	b.DrawPolygon(points)
+	b.DrawMarker(MarkerDiamond, x, y, halfSize)
 	b.Pop()
 
 	// Draw icon centered on the diamond if present.
@@ -992,7 +985,7 @@ func (tc *TimelineChart) drawBandMilestone(activity TimelineActivity, index int,
 	b.Push()
 	b.SetFillColor(fillColor)
 	b.SetStrokeWidth(0)
-	b.DrawPolygon([]Point{{X: x, Y: y - half}, {X: x + half, Y: y}, {X: x, Y: y + half}, {X: x - half, Y: y}})
+	b.DrawMarker(MarkerDiamond, x, y, half)
 	b.Pop()
 
 	if p, ok := tc.labelPlans[index]; ok {

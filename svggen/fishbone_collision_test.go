@@ -150,10 +150,7 @@ func TestFishbone_SixCategories(t *testing.T) {
 		Output: OutputSpec{Width: 900, Height: 500},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render 6-category fishbone: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -189,10 +186,7 @@ func TestFishbone_TenCategories(t *testing.T) {
 		Output: OutputSpec{Width: 900, Height: 500},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render 10-category fishbone: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -228,10 +222,7 @@ func TestFishbone_TwelveCategories_Overflow(t *testing.T) {
 		Output: OutputSpec{Width: 900, Height: 500},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render 12-category fishbone: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -277,10 +268,7 @@ func TestFishbone_SixCategories_Narrow(t *testing.T) {
 		Output: OutputSpec{Width: 500, Height: 400},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render narrow 6-category fishbone: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -301,10 +289,7 @@ func TestFishbone_EightCategories(t *testing.T) {
 		Output: OutputSpec{Width: 900, Height: 600},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render 8-category fishbone: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -351,10 +336,7 @@ func TestFishbone_LongLabelsNoEllipsis(t *testing.T) {
 		Output: OutputSpec{Width: 900, Height: 500},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render fishbone with long labels: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -409,10 +391,7 @@ func TestFishbone_NarrowSlotNoTruncation(t *testing.T) {
 		Output: OutputSpec{Preset: "third_16x9"},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("failed to render fishbone: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)

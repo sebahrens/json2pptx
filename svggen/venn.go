@@ -1288,9 +1288,7 @@ func (d *VennDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVG
 			config.CircleOpacity = opacity
 			config.Translucent = true
 		}
-		if strokeW, ok := req.Data["stroke_width"].(float64); ok {
-			config.StrokeWidth = strokeW
-		}
+		opt(req.Data, "stroke_width", &config.StrokeWidth)
 		if overlap, ok := req.Data["overlap_ratio"].(float64); ok {
 			config.OverlapRatio = overlap
 			config.FixedOverlap = true
@@ -1355,9 +1353,7 @@ func parseVennData(req *RequestEnvelope) (VennData, error) {
 		}
 
 		circle := VennCircle{}
-		if label, ok := c["label"].(string); ok {
-			circle.Label = label
-		}
+		opt(c, "label", &circle.Label)
 		circle.Items = parseStringList(c["items"])
 		data.Circles = append(data.Circles, circle)
 	}
@@ -1369,9 +1365,7 @@ func parseVennData(req *RequestEnvelope) (VennData, error) {
 			switch v := vRaw.(type) {
 			case map[string]any:
 				region := VennRegion{}
-				if label, ok := v["label"].(string); ok {
-					region.Label = label
-				}
+				opt(v, "label", &region.Label)
 				region.Items = parseStringList(v["items"])
 				data.Intersections[key] = region
 			case string:
@@ -1381,9 +1375,7 @@ func parseVennData(req *RequestEnvelope) (VennData, error) {
 	}
 
 	// Parse footnote
-	if footnote, ok := req.Data["footnote"].(string); ok {
-		data.Footnote = footnote
-	}
+	opt(req.Data, "footnote", &data.Footnote)
 
 	return data, nil
 }

@@ -40,10 +40,7 @@ func TestChartSVGEmbedsSubsettedFonts(t *testing.T) {
 			},
 		},
 	}
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	doc := mustRender(t, req)
 	svg := string(doc.Content)
 
 	if len(svg) > maxChartSVGBytes {
@@ -114,10 +111,7 @@ func TestSVGRenderOptionsSubsetFonts(t *testing.T) {
 
 func TestChartSVGStableAcrossFontTimestampChanges(t *testing.T) {
 	req := &RequestEnvelope{Type: "bar_chart", Title: "Stable font emission", Output: OutputSpec{Width: 900, Height: 500}, Data: map[string]any{"categories": []any{"Q1", "Q2"}, "series": []any{map[string]any{"name": "Revenue", "values": []any{12.0, 18.0}}}}}
-	first, err := Render(req)
-	if err != nil {
-		t.Fatal(err)
-	}
+	first := mustRender(t, req)
 	if len(svgBase64Blob.FindAll(first.Content, -1)) == 0 {
 		t.Fatal("reproduction requires embedded fonts")
 	}
@@ -154,10 +148,7 @@ func TestChartSVGStableAcrossFontTimestampChanges(t *testing.T) {
 	if !bytes.Equal(first.Content, normalized) {
 		t.Fatal("font timestamp normalization changed SVG")
 	}
-	second, err := Render(req)
-	if err != nil {
-		t.Fatal(err)
-	}
+	second := mustRender(t, req)
 	if !bytes.Equal(first.Content, second.Content) {
 		t.Fatal("identical chart changed SVG bytes across clock boundary")
 	}

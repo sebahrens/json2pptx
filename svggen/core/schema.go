@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/sebahrens/json2pptx/svggen/internal/textdist"
 )
 
 // DataSchema is a lightweight JSON Schema representation for diagram data
@@ -315,16 +317,7 @@ func SuggestField(key string, expected []string) string {
 	if limit > 3 {
 		limit = 3
 	}
-	best, bestDist := "", limit+1
-	for _, k := range expected {
-		if d := editDistance(lower, strings.ToLower(k)); d < bestDist || (d == bestDist && k < best) {
-			best, bestDist = k, d
-		}
-	}
-	if bestDist > limit {
-		return ""
-	}
-	return best
+	return textdist.Closest(key, expected, limit)
 }
 
 func intPtr(v int) *int { return &v }

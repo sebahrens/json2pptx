@@ -356,24 +356,28 @@ func drawCell(b *SVGBuilder, r Rect, c WireframeCell, fill, border, labelDark, l
 	}
 }
 
+// drawFindingBadges stacks small severity-coded badges downwards from the
+// top-right anchor (right, top), one per finding, each bw wide and labelled
+// with the action code.
+func drawFindingBadges(b *SVGBuilder, right, top, bw float64, marks []WireframeFinding) {
+	const bh = 12.0
+	y := top
+	for _, m := range marks {
+		bx := right - bw
+		b.SetFillColor(severityColor(m.Action))
+		b.SetStrokeColor(Color{R: 0, G: 0, B: 0, A: 1.0}).SetStrokeWidth(0.25)
+		b.DrawRoundedRect(Rect{X: bx, Y: y, W: bw, H: bh}, 2)
+		b.SetFontSize(8).SetFontWeight(700).
+			SetTextColor(Color{R: 0xff, G: 0xff, B: 0xff, A: 1.0}).
+			DrawText(shortAction(m.Action), bx+bw/2, y+bh/2, TextAlignCenter, TextBaselineMiddle)
+		y += bh + 2
+	}
+}
+
 // drawCellFindingBadges paints small severity-coded badges at the top-right
 // corner of a cell, one per attached finding, with the action code.
 func drawCellFindingBadges(b *SVGBuilder, r Rect, marks []WireframeFinding) {
-	x := r.X + r.W - 6
-	y := r.Y + 4
-	for _, m := range marks {
-		bw := 22.0
-		bh := 12.0
-		bx := x - bw
-		by := y
-		b.SetFillColor(severityColor(m.Action))
-		b.SetStrokeColor(Color{R: 0, G: 0, B: 0, A: 1.0}).SetStrokeWidth(0.25)
-		b.DrawRoundedRect(Rect{X: bx, Y: by, W: bw, H: bh}, 2)
-		b.SetFontSize(8).SetFontWeight(700).
-			SetTextColor(Color{R: 0xff, G: 0xff, B: 0xff, A: 1.0}).
-			DrawText(shortAction(m.Action), bx+bw/2, by+bh/2, TextAlignCenter, TextBaselineMiddle)
-		y += bh + 2
-	}
+	drawFindingBadges(b, r.X+r.W-6, r.Y+4, 22, marks)
 }
 
 func drawFindingLine(b *SVGBuilder, x, y, maxW float64, f WireframeFinding, labelDark, labelMid Color) {
@@ -505,21 +509,7 @@ func renderWireframeOverlay(req *WireframeRequest, opts RenderWireframeOptions) 
 	// Off-cell findings: stack small badges in the top-right of the canvas
 	// so the overlay still surfaces them.
 	if off := offCellFindings(req.Findings); len(off) > 0 {
-		x := canvasW - 6
-		y := 4.0
-		for _, m := range off {
-			bw := 28.0
-			bh := 12.0
-			bx := x - bw
-			by := y
-			b.SetFillColor(severityColor(m.Action))
-			b.SetStrokeColor(Color{R: 0, G: 0, B: 0, A: 1.0}).SetStrokeWidth(0.25)
-			b.DrawRoundedRect(Rect{X: bx, Y: by, W: bw, H: bh}, 2)
-			b.SetFontSize(8).SetFontWeight(700).
-				SetTextColor(Color{R: 0xff, G: 0xff, B: 0xff, A: 1.0}).
-				DrawText(shortAction(m.Action), bx+bw/2, by+bh/2, TextAlignCenter, TextBaselineMiddle)
-			y += bh + 2
-		}
+		drawFindingBadges(b, canvasW-6, 4, 28, off)
 	}
 
 	out := &WireframeOutput{

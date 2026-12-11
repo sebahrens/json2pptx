@@ -87,10 +87,7 @@ func TestLineChartConvergingSeriesLabelsDoNotOverlap(t *testing.T) {
 			},
 		},
 	}
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	// Collect the y positions of the three series labels.
 	svg := string(doc.Content)

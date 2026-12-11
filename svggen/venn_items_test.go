@@ -74,10 +74,7 @@ func TestVenn_SevenItemsPerCircleAllRender(t *testing.T) {
 		}
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	doc := mustRender(t, req)
 	svg := string(doc.Content)
 	for i := 1; i <= 7; i++ {
 		item := "Capability A" + string(rune('0'+i))
@@ -102,10 +99,7 @@ func TestVenn_ShortItemListRendersAndStaysQuiet(t *testing.T) {
 	}
 
 	// And they must actually appear in the drawn output.
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	doc := mustRender(t, req)
 	svg := string(doc.Content)
 	for _, want := range []string{"Capability A1", "Capability A2", "Capability C2"} {
 		if !strings.Contains(svg, want) {

@@ -499,16 +499,16 @@ func (sc *ScatterChart) drawPointLabels(labels []scatterLabel) {
 	}
 }
 
-// scatterLabelRect is a label's box.
-type scatterLabelRect struct {
-	x1, y1, x2, y2 float64
+// cornerRect builds a Rect from its top-left and bottom-right corners.
+func cornerRect(x1, y1, x2, y2 float64) Rect {
+	return Rect{X: x1, Y: y1, W: x2 - x1, H: y2 - y1}
 }
 
 // scatterLabelSpot is one place a label can go beside its point.
 type scatterLabelSpot struct {
 	x, y  float64
 	align TextAlign
-	rect  scatterLabelRect
+	rect  Rect
 }
 
 // scatterLabelPlacer places the point labels of one chart against one shared
@@ -519,17 +519,17 @@ type scatterLabelPlacer struct {
 	area   Rect // where a label may go; zero constrains nothing
 	font   float64
 	labelH float64
-	placed []scatterLabelRect
+	placed []Rect
 }
 
 // scatterLabelPad is the clearance kept between two labels.
 const scatterLabelPad = 2.0
 
 // overlaps reports whether r comes within the pad of a label already placed.
-func (p *scatterLabelPlacer) overlaps(r scatterLabelRect) bool {
+func (p *scatterLabelPlacer) overlaps(r Rect) bool {
+	grown := r.Inset(-scatterLabelPad, -scatterLabelPad, -scatterLabelPad, -scatterLabelPad)
 	for _, o := range p.placed {
-		if r.x1-scatterLabelPad < o.x2+scatterLabelPad && r.x2+scatterLabelPad > o.x1-scatterLabelPad &&
-			r.y1-scatterLabelPad < o.y2+scatterLabelPad && r.y2+scatterLabelPad > o.y1-scatterLabelPad {
+		if grown.Intersects(o.Inset(-scatterLabelPad, -scatterLabelPad, -scatterLabelPad, -scatterLabelPad)) {
 			return true
 		}
 	}
@@ -539,23 +539,23 @@ func (p *scatterLabelPlacer) overlaps(r scatterLabelRect) bool {
 // inArea reports whether r lies in the label area. A label placed right of a
 // point near the plot's right edge ran off the canvas ("Vendor onboardi"): it
 // now goes to the left, above or below instead (go-slide-creator-fchaq).
-func (p *scatterLabelPlacer) inArea(r scatterLabelRect) bool {
+func (p *scatterLabelPlacer) inArea(r Rect) bool {
 	a := p.area
 	if a.W <= 0 || a.H <= 0 {
 		return true
 	}
-	return r.x1 >= a.X-0.5 && r.x2 <= a.X+a.W+0.5 && r.y1 >= a.Y-p.labelH*0.5 && r.y2 <= a.Y+a.H+0.5
+	return r.X >= a.X-0.5 && r.X+r.W <= a.X+a.W+0.5 && r.Y >= a.Y-p.labelH*0.5 && r.Y+r.H <= a.Y+a.H+0.5
 }
 
 // onMarker reports whether r covers another point's marker: a label must not
 // be set across its neighbour's dot or bubble.
-func (p *scatterLabelPlacer) onMarker(r scatterLabelRect, self int) bool {
+func (p *scatterLabelPlacer) onMarker(r Rect, self int) bool {
 	for i, other := range p.labels {
 		if i == self || other.radius <= 0 {
 			continue
 		}
-		nx := clampF(other.x, r.x1, r.x2)
-		ny := clampF(other.y, r.y1, r.y2)
+		nx := clampF(other.x, r.X, r.X+r.W)
+		ny := clampF(other.y, r.Y, r.Y+r.H)
 		if math.Hypot(nx-other.x, ny-other.y) < other.radius-1 {
 			return true
 		}
@@ -564,7 +564,7 @@ func (p *scatterLabelPlacer) onMarker(r scatterLabelRect, self int) bool {
 }
 
 // free reports whether a label may take r.
-func (p *scatterLabelPlacer) free(r scatterLabelRect, self int) bool {
+func (p *scatterLabelPlacer) free(r Rect, self int) bool {
 	return p.inArea(r) && !p.overlaps(r) && !p.onMarker(r, self)
 }
 
@@ -575,7 +575,7 @@ func (p *scatterLabelPlacer) placeInside(lab scatterLabel, text string, w float6
 		return false
 	}
 	half := math.Sqrt(math.Max(0, lab.radius*lab.radius-(p.labelH/2)*(p.labelH/2)))
-	r := scatterLabelRect{lab.x - w/2, lab.y - p.labelH/2, lab.x + w/2, lab.y + p.labelH/2}
+	r := cornerRect(lab.x-w/2, lab.y-p.labelH/2, lab.x+w/2, lab.y+p.labelH/2)
 	if w/2+scatterLabelPad > half || p.overlaps(r) {
 		return false
 	}
@@ -593,10 +593,10 @@ func (p *scatterLabelPlacer) placeInside(lab scatterLabel, text string, w float6
 func (p *scatterLabelPlacer) spots(px, py, w, offset float64) []scatterLabelSpot {
 	h := p.labelH
 	out := []scatterLabelSpot{
-		{x: px + offset, y: py - h/4, align: TextAlignLeft, rect: scatterLabelRect{px + offset, py - h, px + offset + w, py}},
-		{x: px, y: py - offset - 2, align: TextAlignCenter, rect: scatterLabelRect{px - w/2, py - offset - h - 2, px + w/2, py - offset - 2}},
-		{x: px - offset, y: py - h/4, align: TextAlignRight, rect: scatterLabelRect{px - offset - w, py - h, px - offset, py}},
-		{x: px, y: py + offset + h, align: TextAlignCenter, rect: scatterLabelRect{px - w/2, py + offset, px + w/2, py + offset + h}},
+		{x: px + offset, y: py - h/4, align: TextAlignLeft, rect: cornerRect(px+offset, py-h, px+offset+w, py)},
+		{x: px, y: py - offset - 2, align: TextAlignCenter, rect: cornerRect(px-w/2, py-offset-h-2, px+w/2, py-offset-2)},
+		{x: px - offset, y: py - h/4, align: TextAlignRight, rect: cornerRect(px-offset-w, py-h, px-offset, py)},
+		{x: px, y: py + offset + h, align: TextAlignCenter, rect: cornerRect(px-w/2, py+offset, px+w/2, py+offset+h)},
 	}
 	diag := offset * 0.72
 	for _, d := range [][2]float64{{1, -1}, {1, 1}, {-1, -1}, {-1, 1}} {
@@ -611,7 +611,7 @@ func (p *scatterLabelPlacer) spots(px, py, w, offset float64) []scatterLabelSpot
 			y2 = py + diag + h
 		}
 		spot.y = y2 - h/4
-		spot.rect = scatterLabelRect{x1, y2 - h, x1 + w, y2}
+		spot.rect = cornerRect(x1, y2-h, x1+w, y2)
 		out = append(out, spot)
 	}
 	return out
@@ -633,8 +633,8 @@ func (p *scatterLabelPlacer) placeBeside(self int, lab scatterLabel, text string
 	if p.area.W <= 0 {
 		return false
 	}
-	side, avail := spots[0], p.area.X+p.area.W-spots[0].rect.x1
-	if left := spots[2].rect.x2 - p.area.X; left > avail {
+	side, avail := spots[0], p.area.X+p.area.W-spots[0].rect.X
+	if left := (spots[2].rect.X + spots[2].rect.W) - p.area.X; left > avail {
 		side, avail = spots[2], left
 	}
 	short := p.b.TruncateToWidth(text, avail/1.1)
@@ -643,9 +643,9 @@ func (p *scatterLabelPlacer) placeBeside(self int, lab scatterLabel, text string
 	}
 	sw, _ := p.b.MeasureText(short)
 	sw *= 1.1
-	r := scatterLabelRect{side.rect.x1, side.rect.y1, side.rect.x1 + sw, side.rect.y2}
+	r := Rect{X: side.rect.X, Y: side.rect.Y, W: sw, H: side.rect.H}
 	if side.align == TextAlignRight {
-		r = scatterLabelRect{side.rect.x2 - sw, side.rect.y1, side.rect.x2, side.rect.y2}
+		r.X = side.rect.X + side.rect.W - sw
 	}
 	if !p.free(r, self) {
 		return false

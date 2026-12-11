@@ -60,10 +60,7 @@ func TestGroupedBarHighlightedLabelsBold(t *testing.T) {
 				req := highlightReq([]any{"A", "B"}, []any{3.3, 0.7}, map[string]any{"highlight": []any{highlight}, "orientation": orientation}, true)
 				req.Type = "grouped_bar_chart"
 				req.Data["series"] = []any{map[string]any{"name": "North", "values": []any{3.3, 0.7}}, map[string]any{"name": "South", "values": []any{3.2, 0.6}}}
-				doc, err := Render(req)
-				if err != nil {
-					t.Fatal(err)
-				}
+				doc := mustRender(t, req)
 				boldValue := regexp.MustCompile(`<text[^>]*font-weight:700[^>]*><tspan[^>]*>3\.3</tspan></text>`)
 				if !boldValue.Match(doc.Content) {
 					t.Fatal("highlighted value 3.3 must be bold")
@@ -152,10 +149,7 @@ func TestGroupedBarCategoryHighlightPreservesSeriesPalette(t *testing.T) {
 	if !reflect.DeepEqual(highlighted, baseline) {
 		t.Fatalf("category highlight changed series colours: %v -> %v", baseline, highlighted)
 	}
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatal(err)
-	}
+	doc := mustRender(t, req)
 	for _, value := range []string{"0.7", "0.6"} {
 		re := regexp.MustCompile(`<text[^>]*font-weight:700[^>]*><tspan[^>]*>` + regexp.QuoteMeta(value) + `</tspan></text>`)
 		if !re.Match(doc.Content) {

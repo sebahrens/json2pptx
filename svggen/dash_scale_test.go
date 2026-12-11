@@ -121,10 +121,7 @@ func TestDashedStrokesReadAsDashed(t *testing.T) {
 	}
 	for name, req := range reqs {
 		req.Output = OutputSpec{Width: 800, Height: 500}
-		doc, err := Render(req)
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
+		doc := mustRender(t, req)
 		strokes := dashedStrokes(t, string(doc.Content))
 		if name == "radar target outline" && len(strokes) == 0 {
 			t.Errorf("%s: no dashed stroke drawn", name)

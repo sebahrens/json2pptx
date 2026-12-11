@@ -659,9 +659,7 @@ func extractFishboneData(req *RequestEnvelope) (FishboneData, error) {
 		Subtitle: req.Subtitle,
 	}
 
-	if effect, ok := data["effect"].(string); ok {
-		fbData.Effect = effect
-	}
+	opt(data, "effect", &fbData.Effect)
 
 	if categories, ok := data["categories"]; ok {
 		catSlice, ok := categories.([]any)
@@ -676,11 +674,7 @@ func extractFishboneData(req *RequestEnvelope) (FishboneData, error) {
 			}
 
 			cat := FishboneCategory{}
-			if name, ok := catMap["name"].(string); ok {
-				cat.Name = name
-			} else if label, ok := catMap["label"].(string); ok {
-				cat.Name = label
-			}
+			optFirstStr(catMap, &cat.Name, "name", "label")
 
 			if causes, ok := catMap["causes"]; ok {
 				if causeSlice, ok := toStringSlice(causes); ok {

@@ -38,10 +38,7 @@ func TestFishbone_EffectTextNotTruncated(t *testing.T) {
 				req.Output = OutputSpec{Preset: tt.preset}
 			}
 
-			doc, err := Render(req)
-			if err != nil {
-				t.Fatalf("render: %v", err)
-			}
+			doc := mustRender(t, req)
 
 			svg := string(doc.Content)
 			AssertSVGQuality(t, svg)
@@ -96,10 +93,7 @@ func TestFishbone_EffectTextNotTruncatedAtSmallSizes(t *testing.T) {
 				Output: OutputSpec{Width: sz.w, Height: sz.h},
 			}
 
-			doc, err := Render(req)
-			if err != nil {
-				t.Fatalf("render: %v", err)
-			}
+			doc := mustRender(t, req)
 
 			svg := string(doc.Content)
 			AssertSVGQuality(t, svg)
@@ -138,10 +132,7 @@ func TestFishbone_ThirdWidthNoTruncation(t *testing.T) {
 		Output: OutputSpec{Preset: "third_16x9"},
 	}
 
-	doc, err := Render(req)
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	doc := mustRender(t, req)
 
 	svg := string(doc.Content)
 	AssertSVGQuality(t, svg)
@@ -196,10 +187,7 @@ func TestFishbone_DenseCauseLabelNoTruncation(t *testing.T) {
 				Output: OutputSpec{Width: sz.w, Height: sz.h},
 			}
 
-			doc, err := Render(req)
-			if err != nil {
-				t.Fatalf("render: %v", err)
-			}
+			doc := mustRender(t, req)
 
 			svg := string(doc.Content)
 
@@ -249,10 +237,7 @@ func TestFishbone_VeryNarrow_AllCategoriesVisible(t *testing.T) {
 				Output: OutputSpec{Width: sz.w, Height: sz.h},
 			}
 
-			doc, err := Render(req)
-			if err != nil {
-				t.Fatalf("render: %v", err)
-			}
+			doc := mustRender(t, req)
 
 			svg := string(doc.Content)
 			AssertSVGQuality(t, svg)

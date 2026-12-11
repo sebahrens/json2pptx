@@ -126,15 +126,9 @@ func TestOrgChart_OrphanOrderIsDeterministic(t *testing.T) {
 			map[string]any{"id": "d", "name": "Orphan D", "parent": "x4"},
 		)
 	}
-	first, err := Render(build())
-	if err != nil {
-		t.Fatal(err)
-	}
+	first := mustRender(t, build())
 	for i := 0; i < 20; i++ {
-		doc, err := Render(build())
-		if err != nil {
-			t.Fatal(err)
-		}
+		doc := mustRender(t, build())
 		if string(doc.Content) != string(first.Content) {
 			t.Fatal("org chart with orphans renders non-deterministically")
 		}

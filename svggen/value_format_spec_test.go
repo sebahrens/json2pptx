@@ -279,10 +279,7 @@ func TestRenderedChartUsesOneNumberFormat(t *testing.T) {
 	}
 	extract := func(t *testing.T, req *RequestEnvelope) []string {
 		t.Helper()
-		doc, err := Render(req)
-		if err != nil {
-			t.Fatalf("render: %v", err)
-		}
+		doc := mustRender(t, req)
 		var out []string
 		for _, m := range regexp.MustCompile(`>([^<>]+)</tspan>`).FindAllStringSubmatch(string(doc.Content), -1) {
 			out = append(out, m[1])

@@ -131,10 +131,7 @@ func TestViewingFloorRaisesEveryTextRole(t *testing.T) {
 // the background and the areas are painted tallest first.
 func TestOverlappingAreasAreOpaque(t *testing.T) {
 	for _, chartType := range []string{"area_chart", "stacked_area_chart"} {
-		doc, err := Render(&RequestEnvelope{Type: chartType, Data: heroSeriesData()})
-		if err != nil {
-			t.Fatalf("render %s: %v", chartType, err)
-		}
+		doc := mustRender(t, &RequestEnvelope{Type: chartType, Data: heroSeriesData()})
 		svg := string(doc.Content)
 		for _, path := range regexp.MustCompile(`<path[^>]*>`).FindAllString(svg, -1) {
 			if !strings.Contains(path, "z\"") && !strings.Contains(path, "Z\"") {

@@ -6,22 +6,6 @@ import (
 	"testing"
 )
 
-// renderPolishSVG renders a request on a slide-body-shaped canvas.
-func renderPolishSVG(t *testing.T, req *RequestEnvelope) string {
-	t.Helper()
-	if req.Output.Width == 0 {
-		req.Output = OutputSpec{Width: 1200, Height: 420}
-	}
-	result, err := RenderMultiFormat(req)
-	if err != nil {
-		t.Fatalf("%s: render failed: %v", req.Type, err)
-	}
-	if result == nil || result.SVG == nil {
-		t.Fatalf("%s: render returned no SVG", req.Type)
-	}
-	return string(result.SVG.Content)
-}
-
 // polishTextTag returns the opening <text> tag of the element that prints s.
 func polishTextTag(t *testing.T, svg, s string) string {
 	t.Helper()
@@ -54,7 +38,7 @@ func TestChartTitleIsALeftAlignedExhibitHeading(t *testing.T) {
 		case "scatter_chart":
 			req.Data = map[string]any{"series": []any{map[string]any{"name": "S", "x_values": []any{1.0, 2.0}, "values": []any{1.0, 2.0}}}}
 		}
-		svg := renderPolishSVG(t, req)
+		svg := mustRenderSVG(t, req)
 		for _, line := range []string{"Exhibit heading", "Unit line"} {
 			if tag := polishTextTag(t, svg, line); strings.Contains(tag, "text-anchor") {
 				t.Errorf("%s: %q is not left-aligned: %s", typ, line, tag)
@@ -63,7 +47,7 @@ func TestChartTitleIsALeftAlignedExhibitHeading(t *testing.T) {
 	}
 
 	req := &RequestEnvelope{Type: "bar_chart", Subtitle: "Unit line", Data: data}
-	if svg := renderPolishSVG(t, req); !strings.Contains(svg, "Unit line") {
+	if svg := mustRenderSVG(t, req); !strings.Contains(svg, "Unit line") {
 		t.Errorf("the unit line is dropped with the title")
 	}
 }
@@ -79,8 +63,8 @@ func TestFunnelAndGaugeDefaults(t *testing.T) {
 	if cfg := DefaultFunnelChartConfig(1200, 420); cfg.Style == FunnelStyleTapered {
 		t.Fatalf("the tapered funnel is still the default")
 	}
-	steps := renderPolishSVG(t, &RequestEnvelope{Type: "funnel_chart", Data: map[string]any{"values": stages}})
-	tapered := renderPolishSVG(t, &RequestEnvelope{Type: "funnel_chart", Data: map[string]any{"values": stages, "style": "tapered"}})
+	steps := mustRenderSVG(t, &RequestEnvelope{Type: "funnel_chart", Data: map[string]any{"values": stages}})
+	tapered := mustRenderSVG(t, &RequestEnvelope{Type: "funnel_chart", Data: map[string]any{"values": stages, "style": "tapered"}})
 	if steps == tapered {
 		t.Errorf("style: tapered draws the default funnel")
 	}
@@ -93,9 +77,9 @@ func TestFunnelAndGaugeDefaults(t *testing.T) {
 		t.Errorf("tapered funnel lost its inside label")
 	}
 
-	bullet := renderPolishSVG(t, &RequestEnvelope{Type: "gauge_chart", Data: map[string]any{"value": 72.0}})
-	dial := renderPolishSVG(t, &RequestEnvelope{Type: "gauge_chart", Data: map[string]any{"value": 72.0, "style": "dial"}})
-	angled := renderPolishSVG(t, &RequestEnvelope{Type: "gauge_chart", Data: map[string]any{"value": 72.0, "start_angle": 135.0, "end_angle": 405.0}})
+	bullet := mustRenderSVG(t, &RequestEnvelope{Type: "gauge_chart", Data: map[string]any{"value": 72.0}})
+	dial := mustRenderSVG(t, &RequestEnvelope{Type: "gauge_chart", Data: map[string]any{"value": 72.0, "style": "dial"}})
+	angled := mustRenderSVG(t, &RequestEnvelope{Type: "gauge_chart", Data: map[string]any{"value": 72.0, "start_angle": 135.0, "end_angle": 405.0}})
 	// The dial labels its five ticks; the bar labels only the ends of its range.
 	for _, tick := range []string{">20<", ">40<", ">60<", ">80<"} {
 		if strings.Contains(bullet, tick) {

@@ -351,14 +351,7 @@ func (tc *TimelineChart) calculateDateRange(data TimelineData) timelineRange {
 	dataEnd := maxDate
 
 	// Add padding (5% on each side) for visual breathing room
-	duration := maxDate.Sub(minDate)
-	padding := time.Duration(float64(duration) * 0.05)
-	if padding < 24*time.Hour {
-		padding = 24 * time.Hour
-	}
-
-	minDate = minDate.Add(-padding)
-	maxDate = maxDate.Add(padding)
+	minDate, maxDate = padDateRange(minDate, maxDate)
 
 	return timelineRange{
 		start:     minDate,
@@ -366,24 +359,6 @@ func (tc *TimelineChart) calculateDateRange(data TimelineData) timelineRange {
 		duration:  maxDate.Sub(minDate),
 		dataStart: dataStart,
 		dataEnd:   dataEnd,
-	}
-}
-
-// detectTimeUnit determines the appropriate time unit for the axis.
-func (tc *TimelineChart) detectTimeUnit(dateRange timelineRange) string {
-	days := float64(dateRange.duration) / float64(24*time.Hour)
-
-	switch {
-	case days <= 14:
-		return "day"
-	case days <= 60:
-		return "week"
-	case days <= 365:
-		return "month"
-	case days <= 365*3:
-		return "quarter"
-	default:
-		return "year"
 	}
 }
 

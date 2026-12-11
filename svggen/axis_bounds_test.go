@@ -286,20 +286,14 @@ func TestAxisBounds_Validation(t *testing.T) {
 
 func TestAxisBounds_AcceptedAndRendered(t *testing.T) {
 	t.Run("waterfall with an authored y_min keeps its value axis", func(t *testing.T) {
-		doc, err := Render(&RequestEnvelope{Type: "waterfall", Data: ebitdaBridgeData(map[string]any{"y_min": 20.0})})
-		if err != nil {
-			t.Fatalf("render: %v", err)
-		}
+		doc := mustRender(t, &RequestEnvelope{Type: "waterfall", Data: ebitdaBridgeData(map[string]any{"y_min": 20.0})})
 		if !hasAxisTick(string(doc.Content), "20") {
 			t.Error("a zoomed waterfall must keep its value axis so the truncated totals do not read as true lengths")
 		}
 	})
 
 	t.Run("default waterfall draws the totals from zero", func(t *testing.T) {
-		doc, err := Render(&RequestEnvelope{Type: "waterfall", Data: ebitdaBridgeData(nil)})
-		if err != nil {
-			t.Fatalf("render: %v", err)
-		}
+		doc := mustRender(t, &RequestEnvelope{Type: "waterfall", Data: ebitdaBridgeData(nil)})
 		svg := string(doc.Content)
 		for _, tick := range []string{"22", "20"} {
 			if hasAxisTick(svg, tick) {

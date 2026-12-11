@@ -19,14 +19,7 @@ func deltaE76(a, b Color) float64 {
 
 // lab converts the colour to CIE L*a*b* (D65 white point).
 func (c Color) lab() (l, a, b float64) {
-	lin := func(v uint8) float64 {
-		f := float64(v) / 255
-		if f <= 0.04045 {
-			return f / 12.92
-		}
-		return math.Pow((f+0.055)/1.055, 2.4)
-	}
-	r, g, bl := lin(c.R), lin(c.G), lin(c.B)
+	r, g, bl := toLinear(float64(c.R)/255), toLinear(float64(c.G)/255), toLinear(float64(c.B)/255)
 	x := (r*0.4124 + g*0.3576 + bl*0.1805) / 0.95047
 	y := r*0.2126 + g*0.7152 + bl*0.0722
 	z := (r*0.0193 + g*0.1192 + bl*0.9505) / 1.08883
