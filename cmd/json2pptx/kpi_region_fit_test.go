@@ -49,7 +49,7 @@ func TestKPIRegionTooShortIsRefusedAtValidateAndRender(t *testing.T) {
 		name, heading string
 	}{{"bare", ""}, {"under a heading", "Run-rate"}} {
 		t.Run(tc.name, func(t *testing.T) {
-			mc := refusalTestConfig(t)
+			mc := newTestMC(t, withDeckHandles())
 			spec := kpiRegionSpec(15, tc.heading)
 
 			res, err := mc.handleValidateDeckSpec(ctx, makeRequest(map[string]any{"spec": spec}))
@@ -114,7 +114,7 @@ func TestKPIRegionTooShortIsRefusedAtValidateAndRender(t *testing.T) {
 func TestKPIRegionThatFitsRendersUnshrunk(t *testing.T) {
 	ctx := context.Background()
 	for _, pct := range []int{30, 40, 50} {
-		mc := refusalTestConfig(t)
+		mc := newTestMC(t, withDeckHandles())
 		spec := kpiRegionSpec(pct, "")
 		res, err := mc.handleValidateDeckSpec(ctx, makeRequest(map[string]any{"spec": spec}))
 		if err != nil {
