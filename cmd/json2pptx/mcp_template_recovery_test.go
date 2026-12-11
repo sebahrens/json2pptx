@@ -27,7 +27,7 @@ func templateRecoveryFinding(t *testing.T, result any) diagnostics.Finding {
 
 func TestTemplateNameRecoveryAcrossDiscoveryAndAuthoring(t *testing.T) {
 	for _, custom := range []bool{false, true} {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		typo, want := "midnite-blue", "midnight-blue"
 		if custom {
 			mc.templatesDir = t.TempDir()
@@ -89,7 +89,7 @@ func TestTemplateNameRecoveryAcrossDiscoveryAndAuthoring(t *testing.T) {
 }
 
 func TestTemplateRetryPreservesStoredDeckAndRequest(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	mc.deckHandles = newDeckHandleStore(time.Hour)
 	stored := mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": validSemanticSpec})
 	var saved struct {
