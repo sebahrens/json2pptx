@@ -169,10 +169,7 @@ func TestPhaseRoadmap_Validate_CellOverrideBadKey(t *testing.T) {
 
 func TestPhaseRoadmap_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("phase-roadmap")
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validPhaseRoadmapValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, validPhaseRoadmapValues(), nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -241,10 +238,7 @@ func TestPhaseRoadmap_Expand_DefaultLayout(t *testing.T) {
 func TestPhaseRoadmap_Expand_ActivePhaseGetsAccent(t *testing.T) {
 	p, _ := Default().Get("phase-roadmap")
 	ctx := testThemeCtx()
-	grid, err := p.Expand(ctx, validPhaseRoadmapValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, validPhaseRoadmapValues(), nil)
 	// In valid values, phase index 1 is active and should fill with accent1.
 	// Non-active phases are the light tint of the accent — never solid dk1
 	// black, never a second solid accent (go-slide-creator-dlfm6).
@@ -294,10 +288,7 @@ func TestPhaseRoadmap_Expand_ActivePhaseGetsAccent(t *testing.T) {
 func TestPhaseRoadmap_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("phase-roadmap")
 	ovr := &PhaseRoadmapOverrides{Accent: "accent3"}
-	grid, err := p.Expand(ExpandContext{}, validPhaseRoadmapValues(), ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validPhaseRoadmapValues(), ovr)
 	var fill string
 	if err := json.Unmarshal(grid.Rows[0].Cells[1].Shape.Fill, &fill); err != nil {
 		t.Fatalf("active cell fill unmarshal: %v", err)
@@ -319,10 +310,7 @@ func TestPhaseRoadmap_Expand_MinPhases(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Fatalf("validation failed: %v", err)
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if len(grid.Rows[0].Cells) != 3 {
 		t.Errorf("expected 3 phase cells, got %d", len(grid.Rows[0].Cells))
 	}
@@ -341,10 +329,7 @@ func TestPhaseRoadmap_Expand_MaxPhases(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Fatalf("validation failed: %v", err)
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if len(grid.Rows[0].Cells) != 6 {
 		t.Errorf("expected 6 phase cells, got %d", len(grid.Rows[0].Cells))
 	}
@@ -358,10 +343,7 @@ func TestPhaseRoadmap_Expand_MilestoneRowOnlyWhenSet(t *testing.T) {
 	p, _ := Default().Get("phase-roadmap")
 
 	// No milestone -> band + panels.
-	grid, err := p.Expand(ExpandContext{}, validPhaseRoadmapValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validPhaseRoadmapValues(), nil)
 	if got := len(grid.Rows); got != 2 {
 		t.Errorf("expected 2 rows without milestones, got %d", got)
 	}
@@ -373,10 +355,7 @@ func TestPhaseRoadmap_Expand_MilestoneRowOnlyWhenSet(t *testing.T) {
 	// it belongs to (go-slide-creator-dlfm6).
 	v := validPhaseRoadmapValues()
 	v.Phases[2].Milestone = "Pilot go-live"
-	grid, err = p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid = mustExpand(t, p, ExpandContext{}, v, nil)
 	if got := len(grid.Rows); got != 3 {
 		t.Fatalf("expected 3 rows with milestones, got %d", got)
 	}
