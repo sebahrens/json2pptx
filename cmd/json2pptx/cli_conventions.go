@@ -8,7 +8,6 @@ import (
 	"io"
 	"log/slog"
 	"os"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -421,15 +420,4 @@ func setupCLILogging() {
 		cliLogLevel.Set(slog.LevelError)
 	}
 	slog.SetDefault(slog.New(newCLILogHandler(os.Stderr, cliLogLevel)))
-}
-
-// cliFlagSetNames returns the sorted flag set names the convention table
-// covers.
-func cliFlagSetNames() []string {
-	names := make([]string, 0, len(cliConventions()))
-	for name := range cliConventions() {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	return names
 }

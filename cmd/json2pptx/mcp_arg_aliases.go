@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"sort"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
@@ -86,22 +85,4 @@ func argAliasMiddleware() server.ToolHandlerMiddleware {
 			return next(ctx, request)
 		}
 	}
-}
-
-// acceptedArgNames returns every argument name a tool accepts: the names its
-// schema declares, plus the sibling aliases and legacy undeclared names.
-func acceptedArgNames(tool mcp.Tool) []string {
-	seen := map[string]bool{}
-	for _, n := range toolArgNames(tool) {
-		seen[n] = true
-	}
-	for alias := range mcpArgAliasTargets[tool.Name] {
-		seen[alias] = true
-	}
-	out := make([]string, 0, len(seen))
-	for n := range seen {
-		out = append(out, n)
-	}
-	sort.Strings(out)
-	return out
 }

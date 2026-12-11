@@ -1504,12 +1504,6 @@ func slideKindCompositions(k semantic.SlideKind) []slideKindComposition {
 	return out
 }
 
-// handleListSlideKinds serves list_slide_kinds without a server config: the
-// CLI's `semantic kinds` reads the same catalogue through it.
-func handleListSlideKinds(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	return (&mcpConfig{cache: newBudgetTemplateCache()}).handleListSlideKinds(ctx, request)
-}
-
 // slideKindBudgetSource resolves the measured budgets a request asks for: the
 // named template's, or the tightest across the shipped templates when budgets
 // are requested without one. wanted is false when the request asks for none.

@@ -150,27 +150,6 @@ func cliCommandClassifications() map[string]cliCommandClass {
 	}
 }
 
-// previewPatternsMCPRecipe lists, in call order, the MCP tools an agent composes
-// to reproduce one tile of the CLI-only `preview-patterns` gallery: discover a
-// pattern, learn its value schema + example_values, expand it against a template
-// theme into a shape_grid, then render that single-slide JSON to a PNG. The agent
-// loops this over the patterns/templates it cares about and assembles its own
-// preview manifest from the returned image hashes.
-//
-// This is the single source of truth behind the preview-patterns CLIOnlyReason
-// (surfaced in get_capabilities().cli_only_commands) and the TOOLS.md
-// "Composition recipes" section. TestPreviewPatternsCompositionRecipe asserts
-// every step is a registered MCP tool and is named on both surfaces, so the
-// documented composition path cannot drift away from the tool catalog.
-func previewPatternsMCPRecipe() []string {
-	return []string{
-		"list_patterns",
-		"show_pattern",
-		"expand_pattern",
-		"render_slide_image_from_json",
-	}
-}
-
 // cliOnlyCommandNames returns the sorted names of every dispatchable CLI command
 // that has no MCP tool — i.e. its classification carries a non-empty
 // CLIOnlyReason. This is the reverse of mcpOnlyToolNames() and the single source

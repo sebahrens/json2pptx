@@ -1747,10 +1747,6 @@ func patternRenderingCapabilities(name string) *renderingCapabilities {
 	}
 }
 
-func handleValidatePattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	return (&mcpConfig{}).handleValidatePattern(ctx, request)
-}
-
 func (mc *mcpConfig) handleExpandPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	reg := patterns.Default()
 	pi, errResult := patternInputFromRequest("expand_pattern", request, reg, false)

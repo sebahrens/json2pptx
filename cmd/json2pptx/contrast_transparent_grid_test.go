@@ -140,22 +140,6 @@ func TestGridContrastPreflightRespectsSlideOptOut(t *testing.T) {
 	}
 }
 
-func TestTransparentShapeFillDoesNotTreatUnknownFillAsNoFill(t *testing.T) {
-	for _, tc := range []struct {
-		fill string
-		want bool
-	}{
-		{`"none"`, true},
-		{`{"color":"none"}`, true},
-		{`{"gradient":["#FFFFFF","#000000"]}`, false},
-		{`{"color":"unknown"}`, false},
-	} {
-		if got := transparentShapeFill(json.RawMessage(tc.fill)); got != tc.want {
-			t.Errorf("fill %s transparent=%t, want %t", tc.fill, got, tc.want)
-		}
-	}
-}
-
 func TestTransparentGridPreflightReResolvesLayoutBackgroundAfterThemeOverride(t *testing.T) {
 	slide := transparentGridSlide(nil, `"none"`, "#1A1A1A")
 	slide.LayoutID = "slideLayout1"

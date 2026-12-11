@@ -938,29 +938,6 @@ type deckTemplateSource struct {
 	BaseDir      string
 }
 
-// rememberDeckSource is rememberDeck carrying the full template source, so a
-// bring-your-own template survives on the handle (go-slide-creator-b7qqg.8).
-func (mc *mcpConfig) rememberDeckSource(existingID string, base, spec []byte, filename string, src deckTemplateSource) (string, bool) {
-	h := newDeckHandleFor(spec, filename, src.Template)
-	h.TemplatePath = src.TemplatePath
-	h.BaseDir = src.BaseDir
-	if h.TemplatePath != "" {
-		h.Template = ""
-	}
-	if existingID != "" {
-		if filename == "" {
-			// newDeckHandleFor gives an unnamed new deck a default filename;
-			// for an existing deck omission instead means retain its name.
-			h.Filename = ""
-		}
-		if !mc.deckHandles.Update(existingID, base, h) {
-			return existingID, bytes.Equal(h.Spec, base)
-		}
-		return existingID, true
-	}
-	return mc.deckHandles.Save(h), true
-}
-
 // staleDeckSpecResult reports a deck_id patch that lost a race with another
 // call on the same handle.
 func staleDeckSpecResult(tool, deckID string) *mcp.CallToolResult {

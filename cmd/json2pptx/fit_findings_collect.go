@@ -2119,25 +2119,6 @@ func contrastGridSource(slide SlideInput) string {
 	return "shape_grid"
 }
 
-// transparentShapeFill distinguishes a true no-fill cell from an unsupported
-// fill specification whose visible color cannot be inferred.
-func transparentShapeFill(raw json.RawMessage) bool {
-	if len(raw) == 0 {
-		return true
-	}
-	var value string
-	if err := json.Unmarshal(raw, &value); err == nil {
-		return strings.TrimSpace(value) == "" || strings.EqualFold(strings.TrimSpace(value), "none")
-	}
-	var object struct {
-		Color string `json:"color"`
-	}
-	if err := json.Unmarshal(raw, &object); err == nil {
-		return strings.EqualFold(strings.TrimSpace(object.Color), "none")
-	}
-	return false
-}
-
 // placeholderContrastPairs pairs the text colour each populated placeholder
 // inherits with the background the renderer checks, authored or inherited.
 //
@@ -2340,35 +2321,6 @@ func backgroundSpecFor(slide *SlideInput) *generator.BackgroundImage {
 		spec.Overlay = &generator.BackgroundOverlay{Color: bg.Overlay.Color, Alpha: bg.Overlay.Alpha}
 	}
 	return spec
-}
-
-// extractShapeFillColor extracts a color string from a shape fill RawMessage.
-// Returns "" when fill is empty, "none", or unparseable.
-func extractShapeFillColor(raw json.RawMessage) string {
-	if len(raw) == 0 {
-		return ""
-	}
-	// String form.
-	var s string
-	if err := json.Unmarshal(raw, &s); err == nil {
-		s = strings.TrimSpace(s)
-		if s == "" || strings.EqualFold(s, "none") {
-			return ""
-		}
-		return s
-	}
-	// Object form.
-	var obj struct {
-		Color string `json:"color"`
-	}
-	if err := json.Unmarshal(raw, &obj); err == nil && obj.Color != "" {
-		c := strings.TrimSpace(obj.Color)
-		if strings.EqualFold(c, "none") {
-			return ""
-		}
-		return c
-	}
-	return ""
 }
 
 // extractShapeTextColors extracts all authored text colors from a shape text
