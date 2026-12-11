@@ -25,10 +25,7 @@ func fingerprintFromResult(t *testing.T, result *mcp.CallToolResult) string {
 	}
 	// Marshal StructuredContent through JSON so we get the same view the agent
 	// receives over the wire.
-	raw, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal StructuredContent: %v", err)
-	}
+	raw := structuredBytes(t, result)
 	var envelope map[string]any
 	if err := json.Unmarshal(raw, &envelope); err != nil {
 		t.Fatalf("unmarshal StructuredContent: %v: %s", err, string(raw))
