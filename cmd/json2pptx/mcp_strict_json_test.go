@@ -33,7 +33,7 @@ func parseMCPFindingEnvelope(t *testing.T, result *mcp.CallToolResult) diagnosti
 	if !result.IsError {
 		t.Fatal("expected IsError=true")
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var fe diagnostics.FindingEnvelope
 	if err := json.Unmarshal([]byte(text), &fe); err != nil {
 		t.Fatalf("failed to parse finding envelope: %v\nraw: %s", err, text)
@@ -58,10 +58,7 @@ func structuredErrorEnvelope(t *testing.T, result *mcp.CallToolResult) mcpErrorE
 	if result.StructuredContent == nil {
 		t.Fatal("StructuredContent is nil, want non-nil")
 	}
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("failed to marshal StructuredContent: %v", err)
-	}
+	b := structuredBytes(t, result)
 	var fe diagnostics.FindingEnvelope
 	if err := json.Unmarshal(b, &fe); err != nil {
 		t.Fatalf("StructuredContent is not a FindingEnvelope: %v", err)
@@ -203,7 +200,7 @@ func TestHandleGenerate_UnknownKey_DefaultWarning(t *testing.T) {
 		t.Fatal("expected IsError=false (unknown keys are warnings by default)")
 	}
 	// The warning should appear in the output warnings.
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	if !strings.Contains(text, "tmplate") {
 		t.Errorf("expected unknown key 'tmplate' in warnings, got: %s", text)
 	}
