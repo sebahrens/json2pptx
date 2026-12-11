@@ -804,10 +804,7 @@ func TestCycleIntake_Deterministic(t *testing.T) {
 
 func TestCycleIntake_Golden(t *testing.T) {
 	p := &cycleIntake{}
-	grid, err := p.Expand(ExpandContext{}, p.ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, p.ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "cycle-intake", "default.golden.json"))
 }
 
