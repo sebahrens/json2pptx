@@ -9,6 +9,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path"
 	"regexp"
 	"sort"
 	"strconv"
@@ -20,6 +21,9 @@ import (
 
 // regexSldLayoutID extracts the id attribute from <p:sldLayoutId id="NNN" .../> entries.
 var regexSldLayoutID = regexp.MustCompile(`<p:sldLayoutId\b[^>]*\bid="(\d+)"`)
+
+// regexSldMasterID extracts the id attribute from <p:sldMasterId id="NNN" .../> entries.
+var regexSldMasterID = regexp.MustCompile(`<p:sldMasterId\b[^>]*\bid="(\d+)"`)
 
 // tableFrameIDRegex matches the table frame's cNvPr so insertTableFrames can
 // renumber its id. The optional trailing group is the alt text GenerateTableXML
@@ -422,8 +426,10 @@ func (ctx *singlePassContext) writeSlideMasterRelsWithSynthetic(f *zip.File) err
 		}
 	}
 
-	// Collect synthetic layout filenames (sorted for deterministic rId assignment)
-	layoutNames := ctx.syntheticLayoutNames()
+	// Collect the synthetic layouts this master owns (sorted for deterministic
+	// rId assignment); a layout is related from the one master its own rels name.
+	layoutNames := ctx.syntheticLayoutNamesFor(strings.Replace(
+		strings.Replace(f.Name, "slideMasters/_rels/", "slideMasters/", 1), ".xml.rels", ".xml", 1))
 
 	// Add a relationship for each synthetic layout
 	for _, name := range layoutNames {
@@ -482,12 +488,98 @@ func (ctx *singlePassContext) syntheticLayoutNames() []string {
 	return names
 }
 
+// slideMasterPathRe matches a slide master part path.
+var slideMasterPathRe = regexp.MustCompile(`^ppt/slideMasters/slideMaster\d+\.xml$`)
+
+// templateMasterPaths returns the template's slide master parts, sorted.
+func (ctx *singlePassContext) templateMasterPaths() []string {
+	var masters []string
+	for name := range ctx.templateIndex {
+		if slideMasterPathRe.MatchString(name) {
+			masters = append(masters, name)
+		}
+	}
+	sort.Strings(masters)
+	return masters
+}
+
+// syntheticLayoutOwner returns the slide master part a synthetic layout is
+// registered in: the one its own rels relate to. A layout whose rels name no
+// master the template has goes to the first master, so it is registered once.
+func (ctx *singlePassContext) syntheticLayoutOwner(layoutName string) string {
+	masters := ctx.templateMasterPaths()
+	if relsData, ok := ctx.syntheticFiles["ppt/slideLayouts/_rels/"+layoutName+".rels"]; ok {
+		var rels pptx.RelationshipsXML
+		if xml.Unmarshal(relsData, &rels) == nil {
+			for _, rel := range rels.Relationships {
+				if rel.Type != pptx.RelTypeSlideMaster {
+					continue
+				}
+				target := path.Clean(path.Join("ppt/slideLayouts", rel.Target))
+				if _, ok := ctx.templateIndex[target]; ok {
+					return target
+				}
+			}
+		}
+	}
+	if len(masters) > 0 {
+		return masters[0]
+	}
+	return ""
+}
+
+// syntheticLayoutNamesFor returns the synthetic layouts registered in one
+// slide master, sorted.
+func (ctx *singlePassContext) syntheticLayoutNamesFor(masterPath string) []string {
+	var names []string
+	for _, name := range ctx.syntheticLayoutNames() {
+		if owner := ctx.syntheticLayoutOwner(name); owner == masterPath || owner == "" {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// syntheticLayoutIDs allocates one sldLayoutId per synthetic layout, above
+// every sldMasterId (presentation.xml) and sldLayoutId (every master) already
+// in the package, in the order of the sorted layout names.
+func (ctx *singlePassContext) syntheticLayoutIDs() map[string]int64 {
+	if ctx.syntheticIDs != nil {
+		return ctx.syntheticIDs
+	}
+	maxID := int64(2147483648)
+	scan := func(re *regexp.Regexp, data []byte) {
+		for _, match := range re.FindAllSubmatch(data, -1) {
+			if id, err := strconv.ParseInt(string(match[1]), 10, 64); err == nil && id > maxID {
+				maxID = id
+			}
+		}
+	}
+	if data, ok := ctx.modifiedFiles[PathPresentationXML]; ok {
+		scan(regexSldMasterID, data)
+	} else if data, err := utils.ReadFileFromZipIndex(ctx.templateIndex, PathPresentationXML); err == nil {
+		scan(regexSldMasterID, data)
+	}
+	for _, master := range ctx.templateMasterPaths() {
+		if data, err := utils.ReadFileFromZipIndex(ctx.templateIndex, master); err == nil {
+			scan(regexSldLayoutID, data)
+		}
+	}
+	ids := map[string]int64{}
+	for _, name := range ctx.syntheticLayoutNames() {
+		maxID++
+		ids[name] = maxID
+	}
+	ctx.syntheticIDs = ids
+	return ids
+}
+
 // writeSlideMasterXMLWithSynthetic reads a slide master XML from the template,
 // appends <p:sldLayoutId> entries in <p:sldLayoutIdLst> for all synthetic layouts,
 // and writes the updated version. The r:id values are derived using the same logic
 // as writeSlideMasterRelsWithSynthetic to ensure consistency.
 func (ctx *singlePassContext) writeSlideMasterXMLWithSynthetic(f *zip.File) error {
-	layoutNames := ctx.syntheticLayoutNames()
+	layoutNames := ctx.syntheticLayoutNamesFor(f.Name)
 	if len(layoutNames) == 0 {
 		// No synthetic layout XMLs; just copy the master file unchanged
 		return utils.CopyZipFile(ctx.outputWriter, f)
@@ -532,23 +624,14 @@ func (ctx *singlePassContext) writeSlideMasterXMLWithSynthetic(f *zip.File) erro
 		return fmt.Errorf("failed to read %s: %w", f.Name, err)
 	}
 
-	// Find max existing layout ID in <p:sldLayoutIdLst>
-	// Layout IDs are in the 2147483648+ range (0x80000000+)
-	maxLayoutID := int64(2147483648)
 	masterStr := string(masterData)
 
-	// Extract existing id values from <p:sldLayoutId id="NNN" .../>
-	for _, match := range regexSldLayoutID.FindAllStringSubmatch(masterStr, -1) {
-		if id, err := strconv.ParseInt(match[1], 10, 64); err == nil && id > maxLayoutID {
-			maxLayoutID = id
-		}
-	}
-
-	// Build the new entries
+	// Build the new entries. The ids come from one allocation above every
+	// sldMasterId and sldLayoutId in the package, so no two collide.
+	ids := ctx.syntheticLayoutIDs()
 	var entries strings.Builder
 	for _, name := range layoutNames {
-		maxLayoutID++
-		fmt.Fprintf(&entries, `<p:sldLayoutId id="%d" r:id="%s"/>`, maxLayoutID, rIDMap[name])
+		fmt.Fprintf(&entries, `<p:sldLayoutId id="%d" r:id="%s"/>`, ids[name], rIDMap[name])
 	}
 
 	// Find </p:sldLayoutIdLst> and insert before it

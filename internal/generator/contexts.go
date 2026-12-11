@@ -206,6 +206,8 @@ type OutputContext struct {
 	// Maps ZIP paths (e.g., "ppt/slideLayouts/slideLayout99.xml") to XML bytes.
 	// Checked before the template ZIP in readLayoutFile and getMasterPositionsForLayout.
 	syntheticFiles map[string][]byte
+	// syntheticIDs caches the sldLayoutId allocated per synthetic layout.
+	syntheticIDs map[string]int64
 
 	// notesMaster is the notes master every notes slide relates to, set by
 	// prepareNotesMaster when the deck has speaker notes

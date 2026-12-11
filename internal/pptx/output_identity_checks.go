@@ -1,0 +1,64 @@
+package pptx
+
+import (
+	"fmt"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+var (
+	sldMasterIDAttrRe = regexp.MustCompile(`<(?:\w+:)?sldMasterId\b[^>]*\bid="(\d+)"`)
+	sldLayoutIDAttrRe = regexp.MustCompile(`<(?:\w+:)?sldLayoutId\b[^>]*\bid="(\d+)"`)
+	slideMasterPartRe = regexp.MustCompile(`^ppt/slideMasters/slideMaster\d+\.xml$`)
+)
+
+func (ov *OutputValidator) packageFinding(code, path, message string) Finding {
+	return Finding{
+		Code:       code,
+		Severity:   SeverityBlocking,
+		Path:       path,
+		Message:    message,
+		Phase:      "opc",
+		Validator:  "structural",
+		SlideIndex: -1,
+		Scope:      RepairScopeGenerator,
+	}
+}
+
+// masterAndLayoutIDFindings reports an id that more than one <p:sldMasterId>
+// (presentation.xml) or <p:sldLayoutId> (a slide master) carries: the two lists
+// share one id space, and a duplicate there is a package PowerPoint repairs
+// (go-slide-creator-fj1tv).
+func (ov *OutputValidator) masterAndLayoutIDFindings() []Finding {
+	owners := map[string][]string{}
+	collect := func(path string, re *regexp.Regexp, kind string) {
+		data, err := ov.pkg.ReadEntry(path)
+		if err != nil {
+			return
+		}
+		for _, m := range re.FindAllSubmatch(data, -1) {
+			owners[string(m[1])] = append(owners[string(m[1])], kind+" in "+path)
+		}
+	}
+	collect("ppt/presentation.xml", sldMasterIDAttrRe, "sldMasterId")
+	for _, entry := range ov.pkg.Entries() {
+		if slideMasterPartRe.MatchString(entry) {
+			collect(entry, sldLayoutIDAttrRe, "sldLayoutId")
+		}
+	}
+	var dup []string
+	for id, where := range owners {
+		if len(where) > 1 {
+			dup = append(dup, id)
+		}
+	}
+	sort.Strings(dup)
+	var findings []Finding
+	for _, id := range dup {
+		findings = append(findings, ov.packageFinding("OPC_DUPLICATE_LAYOUT_ID", "ppt/presentation.xml",
+			fmt.Sprintf("id %s is used %d times across master and layout lists (%s); the ids must be unique",
+				id, len(owners[id]), strings.Join(owners[id], ", "))))
+	}
+	return findings
+}

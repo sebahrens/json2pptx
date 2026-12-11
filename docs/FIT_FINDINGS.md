@@ -3012,6 +3012,14 @@ A slide repeats a shape identifier.
 - **When emitted:** OOXML validation finds duplicate non-visual property IDs.
 - **Action:** Assign unique shape IDs or regenerate the slide.
 
+### `DUPLICATE_LAYOUT_ID`
+
+A slide master or layout id is used more than once.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds one id on two <p:sldMasterId> / <p:sldLayoutId> entries.
+- **Action:** Give every master and layout entry a unique id or regenerate the package.
+
 ### `DUPLICATE_REL_ID`
 
 A PPTX relationships file reuses an ID.
@@ -3308,6 +3316,14 @@ A table has invalid OOXML structure.
 - **When emitted:** OOXML validation finds a malformed table grid, row, or cell.
 - **Action:** Correct table dimensions or regenerate the table.
 
+### `LAYOUT.MISSING_ROLE`
+
+The template has no layout for one of the four canonical content families (title slide, section divider, one-content, Q&A / closing).
+
+- **Severity:** review
+- **When emitted:** examine_template reports TPL.LAYOUT.MISSING_ROLE once per absent family, with details.family and details.expected_layout_type; the finding is a warning, not a refusal.
+- **Action:** Slide kinds that need the missing family cannot resolve a native layout: title, section and closing slides fall back to synthesis where supported, otherwise pick another kind. Add a layout of that family to the template (see docs/TEMPLATE_SPEC.md) and re-run examine_template.
+
 ### `LAYOUT_DERIVED`
 
 An asymmetric two-column slide was derived from a template layout.
@@ -3483,6 +3499,14 @@ A PPTX relationship points to a missing part.
 - **Severity:** refuse
 - **When emitted:** OPC validation resolves a relationship target that does not exist.
 - **Action:** Repair the relationship target or regenerate the affected slide.
+
+### `OPC_DUPLICATE_LAYOUT_ID`
+
+A slide master or layout id is used more than once.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds one id on two <p:sldMasterId> / <p:sldLayoutId> entries.
+- **Action:** Give every master and layout entry a unique id or regenerate the package.
 
 ### `OPC_DUPLICATE_REL_ID`
 
