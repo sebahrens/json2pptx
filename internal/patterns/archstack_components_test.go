@@ -30,10 +30,7 @@ func TestArchStack_ComponentsRenderAsBlocks(t *testing.T) {
 	if err := p.Validate(vals, nil, nil); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
 	if got := len(grid.Rows); got != 4 {
 		t.Fatalf("rows = %d, want one per tier", got)
 	}
