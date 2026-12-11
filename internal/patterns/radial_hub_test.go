@@ -46,36 +46,6 @@ var rhAreas = []struct {
 	{"square", 300, 300},
 }
 
-// rhRingCell is the one cell that carries layers.
-func rhRingCell(t *testing.T, grid *jsonschema.ShapeGridInput) *jsonschema.GridCellInput {
-	t.Helper()
-	var ring *jsonschema.GridCellInput
-	for _, row := range grid.Rows {
-		for _, c := range row.Cells {
-			if c != nil && len(c.Layers) > 0 {
-				if ring != nil {
-					t.Fatal("more than one cell carries layers")
-				}
-				ring = c
-			}
-		}
-	}
-	if ring == nil {
-		t.Fatal("no ring cell")
-	}
-	return ring
-}
-
-func rhLayersNamed(ring *jsonschema.GridCellInput, prefix string) []jsonschema.LayerInput {
-	var out []jsonschema.LayerInput
-	for _, l := range ring.Layers {
-		if strings.HasPrefix(l.Name, prefix) {
-			out = append(out, l)
-		}
-	}
-	return out
-}
-
 // rhTextCells are the lattice cells that hold text, in grid order.
 func rhTextCells(grid *jsonschema.ShapeGridInput) []*jsonschema.GridCellInput {
 	var out []*jsonschema.GridCellInput
@@ -287,11 +257,11 @@ func TestRadialHub_ExpandLayout(t *testing.T) {
 	for n := rhMinSpokes; n <= rhMaxSpokes; n++ {
 		t.Run(fmt.Sprintf("n=%d", n), func(t *testing.T) {
 			grid := mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), rhValues(n, true), nil)
-			ring := rhRingCell(t, grid)
+			ring := soleLayerCell(t, grid)
 			if ring.Fit != ringSpineFit || ring.Shape != nil {
 				t.Errorf("ring cell: fit %q, shape %v; want the spine canvas (%s) with layers only", ring.Fit, ring.Shape, ringSpineFit)
 			}
-			spokes, sats, hubs := rhLayersNamed(ring, "spoke-"), rhLayersNamed(ring, "satellite-"), rhLayersNamed(ring, "hub")
+			spokes, sats, hubs := layersNamed(ring, "spoke-"), layersNamed(ring, "satellite-"), layersNamed(ring, "hub")
 			if len(spokes) != n || len(sats) != n || len(hubs) != 1 || len(ring.Layers) != 2*n+1 {
 				t.Fatalf("layers: %d spokes, %d satellites, %d hubs of %d", len(spokes), len(sats), len(hubs), len(ring.Layers))
 			}
@@ -395,11 +365,11 @@ func TestRadialHubSpokesTouchBothEnds(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			ring := rhRingCell(t, mustExpandTyped(t, &radialHub{}, ctx, v, ovr))
-			hub := rhLayersNamed(ring, "hub")[0].Frame
-			sats := rhLayersNamed(ring, "satellite-")
+			ring := soleLayerCell(t, mustExpandTyped(t, &radialHub{}, ctx, v, ovr))
+			hub := layersNamed(ring, "hub")[0].Frame
+			sats := layersNamed(ring, "satellite-")
 			onePt := 1 / lay.side()
-			for i, sp := range rhLayersNamed(ring, "spoke-") {
+			for i, sp := range layersNamed(ring, "spoke-") {
 				if sp.Shape.Geometry != "rect" {
 					t.Fatalf("spoke %d is a %s", i+1, sp.Shape.Geometry)
 				}
@@ -443,12 +413,12 @@ func TestRadialHubHubIsTheOnlySolidAccent(t *testing.T) {
 		for n := rhMinSpokes; n <= rhMaxSpokes; n++ {
 			v := rhValues(n, true)
 			v.Highlight = hl
-			ring := rhRingCell(t, mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), v, nil))
+			ring := soleLayerCell(t, mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), v, nil))
 			// 0.1 of a 360pt square is 0.5in, the accent-restraint block size.
 			if got := rhSolidAccentLayers(ring, 0.1); len(got) != 1 || got[0] != "hub" {
 				t.Errorf("highlight %d, n=%d: solid accent blocks %v, want the hub only", hl, n, got)
 			}
-			for i, s := range rhLayersNamed(ring, "satellite-") {
+			for i, s := range layersNamed(ring, "satellite-") {
 				tone, ok := opaqueFillTone(s.Shape.Fill)
 				if !ok {
 					t.Fatalf("satellite %d fill %s", i+1, s.Shape.Fill)
@@ -469,14 +439,14 @@ func TestRadialHub_ExpandStyling(t *testing.T) {
 	ctx := rhCtx(899, 360)
 
 	t.Run("default accent and override", func(t *testing.T) {
-		ring := rhRingCell(t, mustExpandTyped(t, &radialHub{}, ctx, rhValues(6, true), nil))
-		if got := string(rhLayersNamed(ring, "hub")[0].Shape.Fill); got != fmt.Sprintf("%q", ctx.DefaultAccent()) {
+		ring := soleLayerCell(t, mustExpandTyped(t, &radialHub{}, ctx, rhValues(6, true), nil))
+		if got := string(layersNamed(ring, "hub")[0].Shape.Fill); got != fmt.Sprintf("%q", ctx.DefaultAccent()) {
 			t.Errorf("hub fill %s, want the default accent %s", got, ctx.DefaultAccent())
 		}
-		ring = rhRingCell(t, mustExpandTyped(t, &radialHub{}, ctx, rhValues(6, true), &RadialHubOverrides{TextOverrides: TextOverrides{Accent: "accent3"}}))
-		hub := rhLayersNamed(ring, "hub")[0]
-		if string(hub.Shape.Fill) != `"accent3"` || string(rhLayersNamed(ring, "spoke-")[0].Shape.Fill) != `"accent3"` {
-			t.Errorf("accent override: hub %s, spoke %s", hub.Shape.Fill, rhLayersNamed(ring, "spoke-")[0].Shape.Fill)
+		ring = soleLayerCell(t, mustExpandTyped(t, &radialHub{}, ctx, rhValues(6, true), &RadialHubOverrides{TextOverrides: TextOverrides{Accent: "accent3"}}))
+		hub := layersNamed(ring, "hub")[0]
+		if string(hub.Shape.Fill) != `"accent3"` || string(layersNamed(ring, "spoke-")[0].Shape.Fill) != `"accent3"` {
+			t.Errorf("accent override: hub %s, spoke %s", hub.Shape.Fill, layersNamed(ring, "spoke-")[0].Shape.Fill)
 		}
 		// accent3 is a light amber in the test theme: white fails on it, so the
 		// hub's ink is chosen by measurement.
@@ -490,8 +460,8 @@ func TestRadialHub_ExpandStyling(t *testing.T) {
 		for _, base := range []string{"accent1", "accent3"} {
 			for _, mode := range []string{CellAccentUniform, CellAccentAlternate, CellAccentProgressive} {
 				ovr := &RadialHubOverrides{TextOverrides: TextOverrides{Accent: base, CellAccentMode: mode}}
-				ring := rhRingCell(t, mustExpandTyped(t, &radialHub{}, ctx, rhValues(6, false), ovr))
-				for i, s := range rhLayersNamed(ring, "satellite-") {
+				ring := soleLayerCell(t, mustExpandTyped(t, &radialHub{}, ctx, rhValues(6, false), ovr))
+				for i, s := range layersNamed(ring, "satellite-") {
 					// Uniform: the base accent's Lighter 80% swatch; the varied
 					// modes ask for accent-filled satellites.
 					want := `{"color":"` + base + `","lumMod":20000,"lumOff":80000}`
@@ -513,9 +483,9 @@ func TestRadialHub_ExpandStyling(t *testing.T) {
 		v := rhValues(6, true)
 		v.Highlight = 2
 		grid := mustExpandTyped(t, &radialHub{}, ctx, v, nil)
-		ring := rhRingCell(t, grid)
+		ring := soleLayerCell(t, grid)
 		lay, _ := rhMeasure(ctx, v, &RadialHubOverrides{})
-		for i, sp := range rhLayersNamed(ring, "spoke-") {
+		for i, sp := range layersNamed(ring, "spoke-") {
 			stroke := sp.Frame.H * lay.side()
 			if i == 1 {
 				if string(sp.Shape.Fill) != `"accent1"` || math.Abs(stroke-rhSpokeHiPt) > 0.01 {
@@ -540,8 +510,8 @@ func TestRadialHub_ExpandStyling(t *testing.T) {
 	})
 
 	t.Run("spokes none", func(t *testing.T) {
-		ring := rhRingCell(t, mustExpandTyped(t, &radialHub{}, ctx, rhValues(5, true), &RadialHubOverrides{Spokes: rhSpokesNone}))
-		if n := len(rhLayersNamed(ring, "spoke-")); n != 0 || len(ring.Layers) != 6 {
+		ring := soleLayerCell(t, mustExpandTyped(t, &radialHub{}, ctx, rhValues(5, true), &RadialHubOverrides{Spokes: rhSpokesNone}))
+		if n := len(layersNamed(ring, "spoke-")); n != 0 || len(ring.Layers) != 6 {
 			t.Errorf("%d spokes of %d layers, want none of 6", n, len(ring.Layers))
 		}
 	})
@@ -576,8 +546,8 @@ func TestRadialHub_LabelModes(t *testing.T) {
 		if n := len(rhTextCells(grid)); n != 0 {
 			t.Errorf("%d label cells with labels inside", n)
 		}
-		ring := rhRingCell(t, grid)
-		for i, s := range rhLayersNamed(ring, "satellite-") {
+		ring := soleLayerCell(t, grid)
+		for i, s := range layersNamed(ring, "satellite-") {
 			if math.Abs(s.Frame.W-rhInsideSatDia) > 1e-6 || !strings.Contains(string(s.Shape.Text), v.Spokes[i].Label) {
 				t.Errorf("satellite %d: %+v %s", i+1, s.Frame, s.Shape.Text)
 			}
@@ -591,8 +561,8 @@ func TestRadialHub_LabelModes(t *testing.T) {
 	t.Run("legend", func(t *testing.T) {
 		ctx, v, ovr := rhCtx(687, 294), rhValues(5, true), &RadialHubOverrides{Labels: rhLabelsLegend}
 		grid := mustExpandTyped(t, &radialHub{}, ctx, v, ovr)
-		ring := rhRingCell(t, grid)
-		for i, s := range rhLayersNamed(ring, "satellite-") {
+		ring := soleLayerCell(t, grid)
+		for i, s := range layersNamed(ring, "satellite-") {
 			if !strings.Contains(string(s.Shape.Text), fmt.Sprintf(`"content":%q`, rhKey(i))) {
 				t.Errorf("satellite %d is not keyed %s: %s", i+1, rhKey(i), s.Shape.Text)
 			}
@@ -658,8 +628,8 @@ func TestRadialHub_SatelliteIsADiscOnlyWithAnIcon(t *testing.T) {
 		if tc.icon {
 			v.Spokes[2].Icon = &IconRef{Name: "bulb"}
 		}
-		ring := rhRingCell(t, mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), v, nil))
-		for i, s := range rhLayersNamed(ring, "satellite-") {
+		ring := soleLayerCell(t, mustExpandTyped(t, &radialHub{}, rhCtx(899, 360), v, nil))
+		for i, s := range layersNamed(ring, "satellite-") {
 			if math.Abs(s.Frame.W-tc.want) > 1e-6 {
 				t.Errorf("icon %v: satellite %d is %.3f across, want %.3f", tc.icon, i+1, s.Frame.W, tc.want)
 			}
