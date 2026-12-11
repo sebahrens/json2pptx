@@ -82,6 +82,14 @@ linters:
           - staticcheck
         text: "SA1019"
 
+      # gosec's G703 taint finding on checkAssetSize appears only when the whole
+      # module is loaded (./...), so a partial run (./cmd/...) sees the directive
+      # as unused. Keep the directive; do not let nolintlint flag it.
+      - path: cmd/json2pptx/asset_limits\.go
+        linters:
+          - nolintlint
+        text: "gosec"
+
       # Allow ChartSpec usage in CLI tools that still support the old format
       - path: cmd/json2pptx/main\.go
         linters:
