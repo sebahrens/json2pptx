@@ -139,7 +139,8 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// 5.0.0 flattens validation responses and adds MCP transport aliases; the
 	// hashed authoring structs and enums are unchanged.
 	// 5.1.0 includes the shared image contracts and normalized focal point.
-	const wantFingerprint = "51c83e54be34d817"
+	// 5.2.0 adds the raw slide-level `stencil` block (go-slide-creator-s8toe).
+	const wantFingerprint = "3f1bb976ab8769ca"
 
 	got := schemaFingerprint()
 
