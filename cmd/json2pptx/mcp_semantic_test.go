@@ -7,25 +7,12 @@ import (
 	"os"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
-
-// semanticTestConfig builds an mcpConfig wired at the bundled templates and a
-// per-test output dir, matching the other MCP handler tests.
-func semanticTestConfig(t *testing.T) *mcpConfig {
-	t.Helper()
-	return &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
-}
 
 // structuredInto re-encodes a tool result's StructuredContent into v.
 func structuredInto(t *testing.T, sc any, v any) {
@@ -81,7 +68,7 @@ func TestSemanticMCP_ValidateDeckSpec(t *testing.T) {
 }
 
 func TestSemanticMCP_ValidateTemplateMatchesRenderAndHandle(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := strings.Replace(validSemanticSpec, "  template: midnight-blue\n", "  archetype: strategy_proposal\n", 1)
 	validated := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{
 		"spec": spec, "template": "midnight-blue",
@@ -135,7 +122,7 @@ func TestSemanticMCP_ValidateTemplateMatchesRenderAndHandle(t *testing.T) {
 }
 
 func TestSemanticMCP_ValidateSelectedTemplateUsesRotatedAccent(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	const spec = `{"meta":{"title":"Review","archetype":"strategy_proposal","accent_strategy":"section-keyed"},"slides":[{"kind":"title","title":"Review"},{"kind":"section","title":"Results"},{"kind":"kpi_snapshot","title":"Results at a glance","kpis":[{"value":"42%","label":"Growth"},{"value":"1.2M","label":"ARR"}]}]}`
 	var forest deckSpecEnvelopeResponse
 	structuredInto(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{
@@ -161,7 +148,7 @@ func TestSemanticMCP_ValidateSelectedTemplateUsesRotatedAccent(t *testing.T) {
 
 func TestSemanticMCP_ValidateAndExplainRejectUnknownTemplate(t *testing.T) {
 	ctx := context.Background()
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	spec := `meta:
   title: Missing template
   template: definitely-not-a-template
@@ -197,7 +184,7 @@ slides:
 }
 
 func TestSemanticMCP_ParseFailuresReturnFindingsWithoutHandles(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	for _, spec := range []string{
 		"meta: [unterminated",
 		"meta:\n  title: Review\nslides:\n  - kind: not_a_kind\n    title: Bad slide\n",
@@ -270,7 +257,7 @@ func TestSemanticMCP_ParseFailuresReturnFindingsWithoutHandles(t *testing.T) {
 }
 
 func TestSemanticMCP_InvalidPatchDoesNotReplaceStoredDeck(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	var validated deckSpecEnvelopeResponse
 	structuredInto(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": validSemanticSpec}).StructuredContent, &validated)
 	if validated.DeckID == "" {
@@ -297,7 +284,7 @@ func TestSemanticMCP_InvalidPatchDoesNotReplaceStoredDeck(t *testing.T) {
 }
 
 func TestSemanticMCP_MissingTemplateHasAvailableNamesAndSuggestion(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	spec := strings.Replace(validSemanticSpec, "  template: midnight-blue\n", "", 1)
 	for _, call := range []struct {
 		name string
@@ -390,7 +377,7 @@ func TestSemanticMCP_CompileDeckSpec(t *testing.T) {
 // the artifact, quality summary, and explanation summary are returned.
 func TestSemanticMCP_RenderDeckSpec(t *testing.T) {
 	ctx := context.Background()
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	res, err := mc.handleRenderDeckSpec(ctx, makeRequest(map[string]any{"spec": validSemanticSpec}))
 	if err != nil {
@@ -572,7 +559,7 @@ func TestSemanticMCP_SpecAsObject(t *testing.T) {
 // pointing at the offending path — not a quiet warn-mode / non-strict run.
 func TestSemanticMCP_WrongTypedEnumArgs(t *testing.T) {
 	ctx := context.Background()
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	cases := []struct {
 		name     string
@@ -685,7 +672,7 @@ func TestSemanticMCP_UnknownRegionKindListsRegionKinds(t *testing.T) {
 		t.Errorf("next_tool_call = %+v, want list_slide_kinds for regions", ds[0].NextToolCall)
 	}
 
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := "meta:\n  title: Deal\nslides:\n  - kind: regions\n    title: The walk beside the story\n    regions:\n      - kind: bridge\n        columns: [{label: Start, type: total, value: 10}]\n      - kind: text\n        body: Narrative\n"
 	validated := mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec})
 	var response deckSpecEnvelopeResponse
