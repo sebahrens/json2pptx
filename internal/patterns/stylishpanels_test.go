@@ -81,10 +81,7 @@ func TestStylishPanels_Expand(t *testing.T) {
 		SlideWidth:  12192000,
 		SlideHeight: 6858000,
 	}
-	grid, err := p.Expand(ctx, vals, &StylishPanelsOverrides{Style: "ribbon"}, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, &StylishPanelsOverrides{Style: "ribbon"})
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
