@@ -31,7 +31,7 @@ func pStylePalette() *Palette {
 
 func TestDistinctSeriesPalette_SeparatesSingleHueAccents(t *testing.T) {
 	p := pStylePalette()
-	if d := deltaE76(p.Accent1, p.Accent2); d >= MinSeriesDeltaE {
+	if d := DeltaE76(p.Accent1, p.Accent2); d >= MinSeriesDeltaE {
 		t.Fatalf("fixture accents already distinct (ΔE %.1f)", d)
 	}
 	got := distinctSeriesPalette(p, 3)
@@ -40,7 +40,7 @@ func TestDistinctSeriesPalette_SeparatesSingleHueAccents(t *testing.T) {
 	}
 	for i := 0; i < 3; i++ {
 		for j := 0; j < i; j++ {
-			if d := deltaE76(got[i], got[j]); d < MinSeriesDeltaE {
+			if d := DeltaE76(got[i], got[j]); d < MinSeriesDeltaE {
 				t.Errorf("series %d (%s) and %d (%s) ΔE %.1f < %.0f",
 					i, got[i].Hex(), j, got[j].Hex(), d, MinSeriesDeltaE)
 			}
@@ -61,7 +61,7 @@ func TestDistinctSeriesPalette_FallsBackBeyondTemplateAccents(t *testing.T) {
 	got := distinctSeriesPalette(p, 3)
 	for i := 0; i < 3; i++ {
 		for j := 0; j < i; j++ {
-			if d := deltaE76(got[i], got[j]); d < MinSeriesDeltaE {
+			if d := DeltaE76(got[i], got[j]); d < MinSeriesDeltaE {
 				t.Errorf("series %d (%s) and %d (%s) ΔE %.1f", i, got[i].Hex(), j, got[j].Hex(), d)
 			}
 		}
@@ -98,7 +98,7 @@ func TestDistinctSeriesPalette_DefersSemanticAndNearBlack(t *testing.T) {
 	ps.TextSecondary = MustParseColor("#000000")
 	for n := 2; n <= 5; n++ {
 		for i, c := range distinctSeriesPalette(ps, n)[:n] {
-			if d := deltaE76(c, ps.TextPrimary); d < MinSeriesDeltaE {
+			if d := DeltaE76(c, ps.TextPrimary); d < MinSeriesDeltaE {
 				t.Errorf("n=%d series %d = %s is within ΔE %.1f of dk1", n, i, c.Hex(), d)
 			}
 		}

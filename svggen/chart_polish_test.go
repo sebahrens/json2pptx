@@ -138,7 +138,7 @@ func TestRadarReferenceSeriesAndTreemapTiles(t *testing.T) {
 		t.Errorf("largest tile = %s, want the accent %s", colors[1].Hex(), accent.Hex())
 	}
 	for _, i := range []int{0, 2} {
-		if d := deltaE76(colors[i], accent); d < MinSeriesDeltaE {
+		if d := DeltaE76(colors[i], accent); d < MinSeriesDeltaE {
 			t.Errorf("tile %d = %s is not apart from the accent (ΔE %.1f)", i, colors[i].Hex(), d)
 		}
 	}
