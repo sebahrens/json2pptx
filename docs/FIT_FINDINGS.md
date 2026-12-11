@@ -3341,7 +3341,7 @@ The template has no layout for one of the four canonical content families (title
 
 - **Severity:** review
 - **When emitted:** examine_template reports TPL.LAYOUT.MISSING_ROLE once per absent family, with details.family and details.expected_layout_type; the finding is a warning, not a refusal.
-- **Action:** Slide kinds that need the missing family cannot resolve a native layout: title, section and closing slides fall back to synthesis where supported, otherwise pick another kind. Add a layout of that family to the template (see docs/TEMPLATE_SPEC.md) and re-run examine_template.
+- **Action:** Slide kinds that need the missing family cannot resolve a native layout: title, section and closing slides fall back to synthesis where supported, otherwise pick another kind. Add a layout of that family to the template (the get_started(task=onboard-template) sequence lists the required roles) and re-run examine_template.
 
 ### `LAYOUT_DEPRECATED`
 

@@ -61,6 +61,18 @@ and custom template names. Review the proposed name, then send the retry; the
 failed lookup does not change a stored deck. A distant unknown name still
 points to `list_templates`.
 
+**Your own template.** `get_started(task: "onboard-template")` returns the
+sequence: `examine_template` with `template_path` and `base_dir` (the template
+is read-only input; nothing is registered), `describe_finding` for each
+finding, a short smoke deck through `render_deck_spec` with the same
+`template_path`, then `render_deck_thumbnails` and a look at the slides. A
+template with many layouts is read as an index first (`examine_template`
+`fields: "index"`), then in detail for the layouts you need (`layouts: [id]`);
+address layouts by alias, display name or `slideLayoutN` and slots by canonical
+id, `idx:N` or the catalog's slot names. Drafting a `layout_hints` catalog is a
+CLI job (`json2pptx onboard-template`): see
+[Large designer templates](https://github.com/sebahrens/json2pptx/blob/main/docs/LARGE_TEMPLATES.md).
+
 ### 2. Discover, then write the storyline
 
 `list_slide_kinds()` is the catalogue: supported kinds, one line each. Call it again

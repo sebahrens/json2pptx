@@ -25,6 +25,8 @@ docs/**
 !docs/PATH_GRAMMAR.md
 !docs/PATTERNS.md
 !docs/TEMPLATE_ANALYSIS.md
+!docs/LARGE_TEMPLATES.md
+!docs/STENCILS.md
 specs/
 
 # IDE and editor files
