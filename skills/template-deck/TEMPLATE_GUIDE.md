@@ -97,7 +97,7 @@ Each layout receives classification tags based on its placeholder structure and 
 
 ## Layout-to-Slide-Type Mapping
 
-Use the **canonical ID** in `layout_id` — not the display name:
+Use the **canonical ID** in `layout_id`:
 
 | Slide type | Canonical `layout_id` | Placeholders |
 |---|---|---|
@@ -136,7 +136,7 @@ The `full` mode output shows normalized placeholder IDs, character limits, and E
 
 ## Example: Selecting a Layout by Canonical ID
 
-> **Important:** `layout_id` must use canonical IDs (e.g., `"title"`, `"content"`, `"section"`), not display names (e.g., `"Title Slide"`, `"One Content"`). Display names will fail to resolve.
+> **Important:** prefer canonical IDs in `layout_id` (e.g., `"title"`, `"content"`, `"section"`). Resolution order: exact `slideLayoutN`, canonical id or alias, then a layout display name (`"Six Content"`; case- and whitespace-insensitive). A display name shared by several layouts (multi-master templates repeat them) is an error that lists the candidate ids; use `slideLayoutN` there. An unknown `layout_id` error lists `name (slideLayoutN)` pairs. A canonical id always wins over a display name, and picks the same layout whatever order the template's layouts are stored in: the one with the fewest content slots, then the lowest layout number.
 
 > **`layout_id` and `slide_type` are different vocabularies.** `slide_type` is a HINT for auto-selection and accepts only `title`, `content`, `section`, `two-column`, `blank`, `chart`, `diagram`, `image`, `comparison`. Canonical layout names outside that list — `closing`, `quote`, `agenda`, `image-left`, `image-right`, `blank-title`, `blank-canvas`, the two-column variants — PIN a layout and go in `layout_id`. Writing one in `slide_type` is reported as `UNKNOWN_ENUM` with a `rename_field` fix pointing at `layout_id`, which `repair_slide` can apply.
 
