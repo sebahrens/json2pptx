@@ -37,6 +37,9 @@ const (
 	// already has, without a lookup table.
 	deckURIScheme = "json2pptx://deck/"
 
+	// maxDeckResourceBytes is the largest deck served as a blob resource.
+	maxDeckResourceBytes int64 = 64 << 20
+
 	// Static resource URIs. Each answers a question agents currently pay a tool
 	// call (and its tokens) for on every session, and each is cacheable by the
 	// host because its content only changes when the server does.
@@ -134,6 +137,11 @@ func (mc *mcpConfig) readDeckResource(_ context.Context, request mcp.ReadResourc
 		return nil, fmt.Errorf("resource %q is not a .pptx", request.Params.URI)
 	}
 	path := filepath.Join(mc.outputDir, name)
+	// A blob is the whole deck, base64-encoded in memory and again in the JSON
+	// reply; past the cap the host reads the file from the output directory.
+	if info, err := os.Stat(path); err == nil && info.Size() > maxDeckResourceBytes {
+		return nil, fmt.Errorf("deck %q is %d bytes, over the %d-byte resource limit; read it from the output directory instead", name, info.Size(), maxDeckResourceBytes)
+	}
 	data, err := os.ReadFile(path) //nolint:gosec // path is outputDir joined with a base name
 	if err != nil {
 		return nil, fmt.Errorf("deck %q not found in the output directory: %w", name, err)

@@ -2,7 +2,6 @@ package pptx
 
 import (
 	"fmt"
-	"os"
 	"regexp"
 	"strconv"
 )
@@ -249,6 +248,8 @@ func (ov *OutputValidator) Validate() *Report {
 			Scope:      scope,
 		})
 	}
+	report.Findings = append(report.Findings, ov.masterAndLayoutIDFindings()...)
+	report.Findings = append(report.Findings, ov.mainContentTypeFindings()...)
 	report.Findings = append(report.Findings, ov.fallbackDPIFindings()...)
 
 	return report
@@ -276,10 +277,15 @@ func ValidateOutputBytes(data []byte) (*Report, error) {
 }
 
 // ValidateOutputFile runs the unified output-validation suite on a PPTX file.
+//
+// The archive is read part by part from disk, never loaded whole, and is judged
+// by the output size policy: validating a deck costs what its XML parts cost,
+// not what its media weigh (go-slide-creator-2o5sa).
 func ValidateOutputFile(path string) (*Report, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // CLI tool - path from command-line argument
+	pkg, closer, err := OpenOutputFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read file: %w", err)
+		return nil, fmt.Errorf("failed to open PPTX: %w", err)
 	}
-	return ValidateOutputBytes(data)
+	defer func() { _ = closer.Close() }()
+	return NewOutputValidatorFromPackage(pkg).Validate(), nil
 }

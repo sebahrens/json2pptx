@@ -3012,6 +3012,14 @@ A slide repeats a shape identifier.
 - **When emitted:** OOXML validation finds duplicate non-visual property IDs.
 - **Action:** Assign unique shape IDs or regenerate the slide.
 
+### `DUPLICATE_LAYOUT_ID`
+
+A slide master or layout id is used more than once.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds one id on two <p:sldMasterId> / <p:sldLayoutId> entries.
+- **Action:** Give every master and layout entry a unique id or regenerate the package.
+
 ### `DUPLICATE_REL_ID`
 
 A PPTX relationships file reuses an ID.
@@ -3508,6 +3516,14 @@ A PPTX relationship points to a missing part.
 - **When emitted:** OPC validation resolves a relationship target that does not exist.
 - **Action:** Repair the relationship target or regenerate the affected slide.
 
+### `OPC_DUPLICATE_LAYOUT_ID`
+
+A slide master or layout id is used more than once.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds one id on two <p:sldMasterId> / <p:sldLayoutId> entries.
+- **Action:** Give every master and layout entry a unique id or regenerate the package.
+
 ### `OPC_DUPLICATE_REL_ID`
 
 A PPTX relationships file reuses an ID.
@@ -3563,6 +3579,14 @@ A required PPTX package part is missing.
 - **Severity:** refuse
 - **When emitted:** OPC validation cannot find a referenced package part.
 - **Action:** Regenerate the deck or restore the missing part and its relationship.
+
+### `OPC_TEMPLATE_MAIN_CONTENT_TYPE`
+
+The deck declares its presentation part as a template.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds /ppt/presentation.xml declared with a .potx / .potm template content type.
+- **Action:** Declare the part as presentation.main+xml in [Content_Types].xml or regenerate the deck.
 
 ### `OUTPUT_DIR`
 
@@ -3931,6 +3955,14 @@ A layout hint in the metadata is malformed or contradicts the template's layouts
 - **Severity:** review
 - **When emitted:** validate-template finds a layout_hints entry with an empty key, a negative max_bullets or max_chars, or one that contradicts the template: a key that matches no layout, a colliding alias, a slot idx the layout lacks, or an unknown variant_of or selection. The contradicting entries fail validation.
 - **Action:** Give every layout_hints entry a non-empty layout key. Set max_bullets and max_chars to non-negative integers (0 means "no hint"). Key each hint by a layout's slideLayoutN id or display name, keep aliases unique and distinct from canonical layout ids, and point slots and variant_of at things the template has.
+
+### `TEMPLATE_MAIN_CONTENT_TYPE`
+
+The deck declares its presentation part as a template.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds /ppt/presentation.xml declared with a .potx / .potm template content type.
+- **Action:** Declare the part as presentation.main+xml in [Content_Types].xml or regenerate the deck.
 
 ### `TEMPLATE_METADATA_PARSE`
 

@@ -60,10 +60,10 @@ func resolveGuardedTemplatePath(tool, argPath, rawPath, baseDir string) (string,
 		return "", d
 	}
 
-	// Extension allow-list: a template is a .pptx package.
-	if ext := strings.ToLower(filepath.Ext(rawPath)); ext != ".pptx" {
+	// Extension allow-list: a template is a .pptx, .potx or .potm package.
+	if ext := strings.ToLower(filepath.Ext(rawPath)); !isTemplatePackageExt(ext) {
 		return invalid(diagnostics.CodeInvalidParameter,
-			fmt.Sprintf("%s %q: unsupported extension %q (want .pptx)", argPath, rawPath, ext), false)
+			fmt.Sprintf("%s %q: unsupported extension %q (want .pptx, .potx or .potm)", argPath, rawPath, ext), false)
 	}
 
 	// Pre-clean traversal check on the raw input so "../x.pptx" is rejected
@@ -268,13 +268,13 @@ func lastPathSegment(arg string) string {
 }
 
 // looksLikeTemplatePath reports whether a template value is a filesystem path
-// rather than a registered name: it carries a separator, a ".pptx" suffix, or a
+// rather than a registered name: it carries a separator, a ".pptx" / ".potx" / ".potm" suffix, or a
 // "~"/"$" expansion prefix. Registered names are bare slugs.
 func looksLikeTemplatePath(name string) bool {
 	if name == "" {
 		return false
 	}
-	if strings.HasSuffix(strings.ToLower(name), ".pptx") {
+	if isTemplatePackageExt(filepath.Ext(strings.ToLower(name))) {
 		return true
 	}
 	if strings.ContainsAny(name, `/\`) {
@@ -304,6 +304,12 @@ func resolveRequestTemplatePath(request mcp.CallToolRequest, tool, rawPath strin
 	return resolveGuardedTemplatePath(tool, "template_path", rawPath, baseDir)
 }
 
+// isTemplatePackageExt reports whether ext names a template package: a
+// .pptx, or a .potx / .potm design-system template.
+func isTemplatePackageExt(ext string) bool {
+	return ext == ".pptx" || ext == ".potx" || ext == ".potm"
+}
+
 // resolveDeckTemplatePath resolves a deck's template_path for the CLI. Relative
 // values resolve against the deck file's own directory — the same frame the CLI
 // already uses for relative asset paths — so a deck and the template it names
@@ -323,8 +329,8 @@ func resolveDeckTemplatePath(rawPath, jsonPath string) (string, error) {
 	refuse := func(code diagnostics.Code, format string, args ...any) (string, error) {
 		return "", &cliCodedError{code: code, path: "/template_path", err: fmt.Errorf(format, args...)}
 	}
-	if ext := strings.ToLower(filepath.Ext(rawPath)); ext != ".pptx" {
-		return refuse(diagnostics.CodeInvalidParameter, "template_path %q: unsupported extension %q (want .pptx)", rawPath, ext)
+	if ext := strings.ToLower(filepath.Ext(rawPath)); !isTemplatePackageExt(ext) {
+		return refuse(diagnostics.CodeInvalidParameter, "template_path %q: unsupported extension %q (want .pptx, .potx or .potm)", rawPath, ext)
 	}
 	expanded, unsetVar := expandAssetPath(rawPath)
 	if unsetVar != "" {

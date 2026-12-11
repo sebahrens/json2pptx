@@ -134,6 +134,11 @@ type GenerationRequest struct {
 	// a *ContentDropRefusal and writes no file, instead of writing a deck that
 	// lacks the block and reporting the drop as a finding.
 	RefuseDroppedContent bool
+	// BeforeCommit, when set, is called with the path of the finished temporary
+	// archive before it is renamed onto OutputPath. A non-nil error aborts the
+	// generation: the temporary file is removed, OutputPath is neither created
+	// nor overwritten, and Generate returns the error (go-slide-creator-kw2tq).
+	BeforeCommit func(tempPath string) error
 }
 
 // ContentDropRefusal is the error for a deck generation refuses because it
@@ -756,6 +761,11 @@ type transformXML struct {
 	FlipV  bool      `xml:"flipV,attr,omitempty"`
 	Offset offsetXML `xml:"off"`
 	Extent extentXML `xml:"ext"`
+
+	// fontSize is the text size, in hundredths of a point, the template's own
+	// footer placeholder declares for this slot; 0 means none. It is carried
+	// on footer slot positions only and never serialized.
+	fontSize int
 }
 
 // offsetXML represents position offset using x and y attributes.

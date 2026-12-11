@@ -19,6 +19,8 @@ aspect ratio.
 
 This document defines what a json2pptx-compatible PPTX template must contain. Templates that conform to this spec work out of the box with the generator, the layout selector, and the MCP agent. Templates that violate mandatory rules will fail `json2pptx template-check`.
 
+A template may be a `.pptx`, `.potx` or `.potm` package; the generated deck is always written as a presentation (`presentation.main+xml`), and a `.potm` macro project is not carried into it.
+
 > **Canonical doc — template *authoring & validation*.** This is the
 > authoritative reference for *building or validating* a template (mandatory
 > layouts, placeholder naming, theme requirements, conformance checks). Other
@@ -111,6 +113,18 @@ parked wholly outside the slide (the usual way to hide the date) is not an
 anchor: the line then starts at the visible `ftr` placeholder and takes its
 width, as it does when the master has no `dt`. Size `ftr` for the line you
 expect: `CHROME_TRUNCATED` reports how many characters the slot holds.
+
+Footer policy (go-slide-creator-sx8m7). Each slot is the layout's own
+placeholder when it positions one, else the master's. The line and the page
+number start at the text size that placeholder declares (layout first, then
+master; clamped to 8–14pt) and shrink from there; colour and alignment stay
+generator-managed so footers keep their contrast. A layout that merely has no
+`dt` / `ftr` / `sldNum` still carries the footer, drawn at the master's slots —
+most layouts of the bundled templates rely on this. To opt a layout out, give
+it a `<p:hf>`: `sldNum="0"` hides the page number, `dt="0" ftr="0"` hides the
+footer line (the generator reports a warning naming the layout). A master's
+`<p:hf>` is ignored: it is a default for new slides, and bundled masters set
+flags to 0 while expecting chrome.
 
 ### Section Number Placeholder
 

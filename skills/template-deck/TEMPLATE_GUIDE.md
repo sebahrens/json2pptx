@@ -28,6 +28,8 @@ Reference for template selection, layout capabilities, and placeholder naming in
 > conformance checks), see the companion canonical doc
 > [docs/TEMPLATE_SPEC.md](../../docs/TEMPLATE_SPEC.md).
 
+`template_path` accepts `.pptx`, `.potx` and `.potm` files; the deck is always written as a presentation.
+
 ## Placeholder IDs
 
 All placeholders use **normalized canonical IDs**. The binary automatically normalizes OOXML placeholder names at load time, so JSON input and skill-info output always use these IDs:
