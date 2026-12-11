@@ -463,10 +463,7 @@ func TestPhaseRoadmap_Taxonomy(t *testing.T) {
 
 func TestPhaseRoadmap_Golden_Default(t *testing.T) {
 	p, _ := Default().Get("phase-roadmap")
-	grid, err := p.Expand(ExpandContext{}, validPhaseRoadmapValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validPhaseRoadmapValues(), nil)
 
 	assertPatternGolden(t, grid, filepath.Join("testdata", "phase-roadmap", "default.golden.json"))
 }
@@ -569,10 +566,7 @@ func TestPhaseRoadmap_ParallelTracks_Expand(t *testing.T) {
 
 	v := phaseRoadmapWithTracks(3)
 	v.ParallelLabel = "Enablers"
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	if !strings.Contains(string(grid.Rows[len(grid.Rows)-1].Cells[0].Grid.Rows[0].Cells[0].Shape.Text), "Enablers") {
 		t.Error("custom parallel_label not rendered")
 	}
