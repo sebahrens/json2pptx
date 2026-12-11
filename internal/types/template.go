@@ -2,6 +2,7 @@ package types
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -253,6 +254,14 @@ type LayoutMetadata struct {
 	MasterPath string
 	ThemePath  string
 	Theme      ThemeInfo
+	// ColorMap is the scheme-slot map a slide on this layout renders with: its
+	// own <a:overrideClrMapping> when it has one, else its master's <p:clrMap>
+	// (nil = identity). It is meaningful only when HasColorMap is set, which
+	// ParseLayouts does when the map differs from the one its theme already
+	// carries (the primary master's, or Theme.ColorMap on another master's
+	// theme); ThemeInfo.ForLayout then returns it as ThemeInfo.ColorMap.
+	ColorMap    map[string]string `json:"-"`
+	HasColorMap bool              `json:"-"`
 	// BackgroundHex is the visible solid background inherited from this
 	// layout or its master. Empty means it cannot be resolved to one color.
 	BackgroundHex string
@@ -655,15 +664,23 @@ func IsThemeOverrideHex(s string) bool {
 // template-level (primary master) theme; when the layout's master names a
 // different theme part, the layout's own colours, fonts and master colour map
 // replace the primary's while the template metadata (semantic accents, surface
-// tints) stays the template's. A nil layout, or one that shares the primary
-// theme, yields t unchanged (go-slide-creator-m6wue).
+// tints) stays the template's. A layout whose own clrMapOvr (or master clrMap)
+// differs from its theme's map also gets that effective colour map. A nil
+// layout, or one that shares the primary theme and colour map, yields t
+// unchanged (go-slide-creator-m6wue).
 func (t ThemeInfo) ForLayout(l *LayoutMetadata) ThemeInfo {
-	if l == nil || len(l.Theme.Colors) == 0 || sameThemeSlots(t, l.Theme) {
+	if l == nil {
 		return t
 	}
-	own := l.Theme
-	own.SemanticAccents, own.SurfaceTints, own.Metadata = t.SemanticAccents, t.SurfaceTints, t.Metadata
-	return own
+	out := t
+	if len(l.Theme.Colors) != 0 && !sameThemeSlots(t, l.Theme) {
+		out = l.Theme
+		out.SemanticAccents, out.SurfaceTints, out.Metadata = t.SemanticAccents, t.SurfaceTints, t.Metadata
+	}
+	if l.HasColorMap {
+		out.ColorMap = l.ColorMap
+	}
+	return out
 }
 
 // ForLayoutID is ForLayout for the layout with the given ID in layouts (t when
@@ -675,6 +692,27 @@ func (t ThemeInfo) ForLayoutID(layouts []LayoutMetadata, layoutID string) ThemeI
 		}
 	}
 	return t
+}
+
+// ForLayoutRef is ForLayout for the layout whose ID or display name is ref
+// (the form an authored layout_id takes); t when ref is empty or names none.
+func (t ThemeInfo) ForLayoutRef(layouts []LayoutMetadata, ref string) ThemeInfo {
+	if ref == "" {
+		return t
+	}
+	for i := range layouts {
+		if layouts[i].ID == ref || layouts[i].Name == ref {
+			return t.ForLayout(&layouts[i])
+		}
+	}
+	return t
+}
+
+// SameRenderSlots reports whether t and o resolve every colour, font and
+// scheme-slot rename identically, so a consumer can keep using t for a layout
+// whose ForLayout theme is o.
+func (t ThemeInfo) SameRenderSlots(o ThemeInfo) bool {
+	return sameThemeSlots(t, o) && maps.Equal(t.ColorMap, o.ColorMap)
 }
 
 func sameThemeSlots(a, b ThemeInfo) bool {

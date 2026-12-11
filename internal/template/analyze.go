@@ -1,7 +1,6 @@
 package template
 
 import (
-	"encoding/xml"
 	"fmt"
 	"log/slog"
 	"reflect"
@@ -152,16 +151,12 @@ func synthesisFindings(analysis *types.TemplateAnalysis) []patterns.FitFinding {
 // to show an author which shape of the source file a canonical id came from.
 // It returns nil when the part cannot be read or parsed.
 func PlaceholderShapeNames(reader *Reader, layoutID string) []string {
-	data, err := reader.ReadFile(fmt.Sprintf("ppt/slideLayouts/%s.xml", layoutID))
-	if err != nil {
-		return nil
-	}
-	var layout slideLayoutXML
-	if err := xml.Unmarshal(data, &layout); err != nil {
+	parsed := reader.parsedLayoutPart(fmt.Sprintf("ppt/slideLayouts/%s.xml", layoutID))
+	if parsed.readErr != nil || parsed.parseErr != nil {
 		return nil
 	}
 	var names []string
-	for _, shape := range layout.CommonSlideData.ShapeTree.Shapes {
+	for _, shape := range parsed.layout.CommonSlideData.ShapeTree.Shapes {
 		if shape.NonVisualProperties.Placeholder != nil {
 			names = append(names, shape.NonVisualProperties.ConnectionNonVisual.Name)
 		}
