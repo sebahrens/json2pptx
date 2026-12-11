@@ -40,10 +40,7 @@ func TestShortContentAreaExemplarsStayAboveFloor(t *testing.T) {
 						t.Errorf("exemplar reports %s", msg)
 					}
 				}
-				grid, err := p.Expand(ctx, values, nil, nil)
-				if err != nil {
-					t.Fatal(err)
-				}
+				grid := mustExpand(t, p, ctx, values, nil)
 				ApplyGridDefaults(grid)
 				res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 				for _, c := range res.Cells {
