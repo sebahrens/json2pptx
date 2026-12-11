@@ -113,7 +113,7 @@ func TestAuthoredCaseCorpus(t *testing.T) {
 				if err := os.WriteFile(in, patched, 0o644); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := runJSONModeDeck(in, filepath.Join(dir, "result.json"), templatesDir, dir, "", false, false, tmpl, "off", false, "off", "free", false); err != nil {
+				if _, err := runJSONModeDeck(jsonModeRun{JSONPath: in, JSONOutputPath: filepath.Join(dir, "result.json"), TemplatesDir: templatesDir, OutputDir: dir, TemplateOverride: tmpl, StrictFit: "off", OutputValidation: "off", DesignModeOverride: "free"}); err != nil {
 					t.Fatalf("generate: %v", err)
 				}
 				z, err := zip.OpenReader(filepath.Join(dir, out))
