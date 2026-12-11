@@ -91,18 +91,15 @@ func SemanticSchemaHandler() http.HandlerFunc {
 	}
 }
 
-// SemanticValidateHandler returns POST /api/v1/semantic/validate — validate a
+// SemanticValidator validates a semantic deck spec on behalf of the validate handler.
+type SemanticValidator func(context.Context, []byte, string, semantic.Strictness, string) (SemanticValidationOutcome, error)
+
+// semanticValidateHandler returns POST /api/v1/semantic/validate — validate a
 // semantic deck spec and return a FindingEnvelope of semantic-path diagnostics.
 // The request body is the spec document (JSON or YAML by Content-Type); the
 // optional strict query parameter (off|warn|strict, default warn) controls
 // advisory-rule severity. Always responds 200: validation completing is the
 // success case, and valid/findings.ok report whether the spec is clean.
-type SemanticValidator func(context.Context, []byte, string, semantic.Strictness, string) (SemanticValidationOutcome, error)
-
-func SemanticValidateHandler(finish ...SemanticFindingsFinisher) http.HandlerFunc {
-	return semanticValidateHandler(nil, nil, finish...)
-}
-
 func semanticValidateHandler(validator SemanticValidator, sem chan struct{}, finish ...SemanticFindingsFinisher) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		data, filename, ok := readSemanticBody(w, r)

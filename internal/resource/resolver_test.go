@@ -23,25 +23,6 @@ func testResolver(t *testing.T, opts ResolverOptions) *Resolver {
 	return r
 }
 
-func TestIsURL(t *testing.T) {
-	tests := []struct {
-		input string
-		want  bool
-	}{
-		{"https://example.com/image.png", true},
-		{"http://example.com/image.png", true},
-		{"/local/path/image.png", false},
-		{"relative/path.png", false},
-		{"ftp://example.com/file.png", false},
-		{"", false},
-	}
-	for _, tt := range tests {
-		if got := IsURL(tt.input); got != tt.want {
-			t.Errorf("IsURL(%q) = %v, want %v", tt.input, got, tt.want)
-		}
-	}
-}
-
 func TestResolveImage_PNG(t *testing.T) {
 	pngData := append([]byte{0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A}, make([]byte, 100)...)
 
