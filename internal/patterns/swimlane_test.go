@@ -24,10 +24,7 @@ func TestSwimlane_ExpandBasic(t *testing.T) {
 		},
 	}
 
-	grid, err := p.Expand(ExpandContext{}, vals, swimlaneTiles, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, swimlaneTiles)
 	if len(grid.Rows) != 2 {
 		t.Fatalf("expected 2 rows, got %d", len(grid.Rows))
 	}
