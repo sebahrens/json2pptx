@@ -81,10 +81,7 @@ func TestTimelineGanttBarsAreScaledToTheirDates(t *testing.T) {
 	if err := p.Validate(&stops, ovr, nil); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	grid, err := p.Expand(ExpandContext{}, &stops, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &stops, ovr)
 
 	pointX, pointW, pointGeom := ganttExtent(t, grid, 0)
 	shortX, shortW, shortGeom := ganttExtent(t, grid, 1)
@@ -141,10 +138,7 @@ func TestTimelineGanttOffsetsAndDayPrecision(t *testing.T) {
 		{Label: "Design", Date: "Q2 2026", EndDate: "Q3 2026"},
 		{Label: "Rollout", Date: "2026-10", EndDate: "2026-12"},
 	}
-	grid, err := p.Expand(ExpandContext{}, &stops, &TimelineHorizontalOverrides{Style: "gantt"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &stops, &TimelineHorizontalOverrides{Style: "gantt"})
 	x0, w0, _ := ganttExtent(t, grid, 0)
 	x1, w1, _ := ganttExtent(t, grid, 1)
 	x2, w2, _ := ganttExtent(t, grid, 2)
@@ -178,10 +172,7 @@ func TestTimelineGanttUnparseableDatesAreReported(t *testing.T) {
 	if err := p.Validate(&stops, ovr, nil); err != nil {
 		t.Fatalf("free-text dates stay valid input: %v", err)
 	}
-	grid, err := p.Expand(ExpandContext{}, &stops, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &stops, ovr)
 	for _, stop := range []int{1, 2} {
 		row := grid.Rows[len(grid.Rows)-len(stops)+stop]
 		for _, cell := range row.Cells {
@@ -209,10 +200,7 @@ func TestTimelineGanttUnparseableDatesAreReported(t *testing.T) {
 		{Label: "Build", Date: "Summer", EndDate: "Year end"},
 		{Label: "Rollout", Date: "Next year", EndDate: "Later"},
 	}
-	grid, err = p.Expand(ExpandContext{}, &none, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid = mustExpand(t, p, ExpandContext{}, &none, ovr)
 	if len(grid.Rows) != 3 {
 		t.Errorf("undated gantt has %d rows, want 3 (no axis)", len(grid.Rows))
 	}
@@ -240,10 +228,7 @@ func TestTimelineGanttYearlessDates(t *testing.T) {
 		{Label: "Launch", Date: "Feb", EndDate: "Mar"},
 	}
 	ovr := &TimelineHorizontalOverrides{Style: "gantt"}
-	grid, err := p.Expand(ExpandContext{}, &stops, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &stops, ovr)
 	x0, _, _ := ganttExtent(t, grid, 0)
 	x1, _, _ := ganttExtent(t, grid, 1)
 	x2, _, _ := ganttExtent(t, grid, 2)
