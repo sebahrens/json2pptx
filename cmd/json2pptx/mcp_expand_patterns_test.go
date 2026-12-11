@@ -24,10 +24,7 @@ func decodeBatchResponse(t *testing.T, result *mcp.CallToolResult) batchExpansio
 }
 
 func TestMCPExpandPatternsBatch(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-	}
+	mc := newTestMC(t, withoutCache())
 
 	t.Run("expands multiple patterns with per-pattern content", func(t *testing.T) {
 		result, err := mc.handleExpandPatterns(context.Background(), makeRequest(map[string]any{
