@@ -41,7 +41,7 @@ func TestMCPGenerate_StrictOutputValidationIsDefault(t *testing.T) {
 		t.Fatalf("strict default rejected a valid deck — engine produced findings that broke strict mode: %+v", result.StructuredContent)
 	}
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(b, &raw); err != nil {
 		t.Fatalf("response is not a JSON object: %v", err)
@@ -89,10 +89,7 @@ func TestMCPOutputValidationError_EnvelopeShape(t *testing.T) {
 		t.Fatal("expected StructuredContent to be populated for programmatic agents")
 	}
 
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal StructuredContent: %v", err)
-	}
+	b := structuredBytes(t, result)
 
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(b, &raw); err != nil {
@@ -172,7 +169,7 @@ func TestMCPOutputValidationError_NextCallIsExecutable(t *testing.T) {
 	for name, report := range reports {
 		t.Run(name, func(t *testing.T) {
 			result := mcpOutputValidationError(report)
-			b, _ := json.Marshal(result.StructuredContent)
+			b := structuredBytes(t, result)
 			var raw map[string]json.RawMessage
 			if err := json.Unmarshal(b, &raw); err != nil {
 				t.Fatalf("envelope is not a JSON object: %v", err)
