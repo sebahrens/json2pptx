@@ -195,7 +195,7 @@ func buildPagesFromBullets(original types.SlideDefinition, pages [][]string) []t
 func newPage(original types.SlideDefinition, i, total int) types.SlideDefinition {
 	s := types.SlideDefinition{
 		SourceLine:        original.SourceLine,
-		Title:             paginatedTitle(original.Title, i+1, total),
+		Title:             PaginatedTitle(original.Title, i+1, total),
 		Type:              original.Type,
 		RawContent:        original.RawContent,
 		Transition:        original.Transition,
@@ -214,9 +214,9 @@ func newPage(original types.SlideDefinition, i, total int) types.SlideDefinition
 	return s
 }
 
-// paginatedTitle adds a page suffix to the slide title.
+// PaginatedTitle adds a page suffix to the slide title.
 // Example: "Market Analysis" -> "Market Analysis (1/3)"
-func paginatedTitle(title string, page, total int) string {
+func PaginatedTitle(title string, page, total int) string {
 	if total <= 1 {
 		return title
 	}
