@@ -64,7 +64,7 @@ func answerFindingsWithCode(t *testing.T, findings []any, code string) []map[str
 // surface lists two notes, and the slide pays for two.
 func TestDiagramNoteIsListedOnceOnEverySurface(t *testing.T) {
 	const code = "diagram.quadrant_position_defaulted"
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	deck := func() map[string]any {
 		return matrixDiagramDeck("midnight-blue", []any{
 			matrixQuadrant("diagonal", "Quick Wins", "Dark Mode", "Export PDF"),
@@ -161,7 +161,7 @@ func TestDiagramNoteIsListedOnceOnEverySurface(t *testing.T) {
 // documented way to author one: nothing is reported and the slide keeps its
 // hundred points.
 func TestMatrixInListOrderCostsNothing(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	deck := matrixDiagramDeck("midnight-blue", []any{
 		matrixQuadrant("", "Quick Wins", "Dark Mode", "Export PDF"),
 		matrixQuadrant("", "Major Projects", "AI Assistant"),
@@ -187,7 +187,7 @@ func TestScoreCLIArgsResolveAssetsBesideTheDeck(t *testing.T) {
 	if args["base_dir"] != wantDir {
 		t.Fatalf("base_dir = %v, want the deck's directory %s", args["base_dir"], wantDir)
 	}
-	res, err := testMCPConfig(t).handleScoreDeck(context.Background(), makeRequest(args))
+	res, err := newTestMC(t).handleScoreDeck(context.Background(), makeRequest(args))
 	if err != nil || res.IsError {
 		t.Fatalf("score of a deck with images beside it: %v %s", err, resultText(res))
 	}
@@ -211,7 +211,7 @@ var shortScoreAuditDecks = map[string]string{
 // every deck on midnight-blue, modern-template and the local p-style when
 // present; -short scores shortScoreAuditDecks.
 func TestExampleCorpusScoreListsEachFindingOnce(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	root, err := filepath.Abs(filepath.Join("..", "..", "examples"))
 	if err != nil {
 		t.Fatal(err)
