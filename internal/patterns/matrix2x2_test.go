@@ -213,10 +213,7 @@ func TestMatrix2x2(t *testing.T) {
 			BottomLeft:  Matrix2x2Quadrant{Header: "Cash Cows", Body: "Low growth, high share"},
 			BottomRight: Matrix2x2Quadrant{Header: "Dogs", Body: "Low growth, low share"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"})
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -331,10 +328,7 @@ func TestMatrix2x2(t *testing.T) {
 			BottomRight: Matrix2x2Quadrant{Header: "D"},
 		}
 		ovr := &Matrix2x2Overrides{TextOverrides: TextOverrides{Accent: "accent5"}, Style: "tiles"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		// X-axis arrow should use the overridden accent.
 		var fill string
 		if err := json.Unmarshal(grid.Rows[0].Cells[1].Grid.Rows[0].Cells[1].Grid.Rows[0].Cells[1].Shape.Fill, &fill); err != nil {
@@ -384,10 +378,7 @@ func TestMatrix2x2(t *testing.T) {
 			BottomLeft:  Matrix2x2Quadrant{Header: "C"},
 			BottomRight: Matrix2x2Quadrant{Header: "D"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"})
 		// Should still produce a valid grid
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
@@ -496,10 +487,7 @@ func TestMatrix2x2(t *testing.T) {
 		if err := json.Unmarshal([]byte(input), &vals); err != nil {
 			t.Fatalf("unmarshal: %v", err)
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"})
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -518,10 +506,7 @@ func TestMatrix2x2(t *testing.T) {
 			BottomLeft:  Matrix2x2Quadrant{Header: "Cash Cows", Body: "Low growth, high share"},
 			BottomRight: Matrix2x2Quadrant{Header: "Dogs", Body: "Low growth, low share"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &Matrix2x2Overrides{Style: "tiles"})
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {
