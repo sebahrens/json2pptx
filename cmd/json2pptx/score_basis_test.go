@@ -54,7 +54,7 @@ func TestScoreScaleUnified(t *testing.T) {
 	})
 
 	t.Run("score_deck", func(t *testing.T) {
-		mc := repairMC(t)
+		mc := newTestMC(t, withLoopSessions())
 		res, err := mc.handleScoreDeck(context.Background(), makeRequest(map[string]any{
 			"presentation": mustParseJSON(autoRepairDeck(1)),
 		}))
@@ -73,7 +73,7 @@ func TestScoreScaleUnified(t *testing.T) {
 	})
 
 	t.Run("auto_repair", func(t *testing.T) {
-		mc := repairMC(t)
+		mc := newTestMC(t, withLoopSessions())
 		res, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
 			"presentation":    mustParseJSON(autoRepairDeck(1)),
 			"max_passes":      float64(1),
