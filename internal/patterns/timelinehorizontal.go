@@ -616,7 +616,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 			Fill:     noFill,
 			Text:     text,
 		}}
-		dateH = math.Max(dateH, legacyTextBlockHeightPt(font, textW, textParagraph{text: stop.Date, size: dateSize, bold: true}))
+		dateH = math.Max(dateH, sizedTextHeightPt(font, textW, textParagraph{text: stop.Date, size: dateSize, bold: true}))
 		if stop.Date != "" {
 			dateNeed = math.Max(dateNeed, writtenFitHeightPt(ctx.themeFonts(), text, colW, 0))
 		}
@@ -645,7 +645,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 		}}
 		applyCellOverride(cell, cellOverrides, i, accent, "top", 4)
 		fit.stopCells[i] = cell
-		labelH = math.Max(labelH, legacyTextBlockHeightPt(font, textW,
+		labelH = math.Max(labelH, sizedTextHeightPt(font, textW,
 			textParagraph{text: stop.Label, size: labelSize, bold: true},
 			textParagraph{text: stop.Body, size: bodySize}))
 		fit.stopNeedPt = math.Max(fit.stopNeedPt, writtenFitHeightPt(ctx.themeFonts(), cell.Shape.Text, colW, 0))

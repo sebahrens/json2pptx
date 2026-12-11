@@ -28,7 +28,7 @@ const (
 )
 
 // contentAreaPt is the content-area size for the fit-helper stack in this file
-// (measuredLines / legacyTextBlockHeightPt / fitSingleLineSize); sizingAreaPt
+// (measuredLines / fitSingleLineSize); sizingAreaPt
 // (content_sizing.go) is the row-sizing stack's counterpart and shrinks its
 // default fallback (0.955 x 0.855) where this one does not. It returns the
 // pattern's content-area width and height in points, falling back to the default 16:9 grid bounds when the context carries no
@@ -132,34 +132,6 @@ type textParagraph struct {
 	text string
 	size float64
 	bold bool
-}
-
-// legacyTextBlockHeightPt estimates the height (points) of stacked paragraphs
-// wrapped in a text box widthPt wide (insets already removed) from measured
-// line counts alone. It is the pre-sizing-stack estimator and sizes tighter
-// than sizedTextHeightPt (no bold-width allowance, no capacity-model lines).
-//
-// It stays for the callers the one sizing stack made worse when their exemplar
-// and dense / sparse variants were rendered before and after on midnight-blue,
-// modern-template, warm-coral, forest-green and p-style
-// (go-slide-creator-l2dqs): card-grid, hero-detail and timeline-horizontal
-// stepped their text down a size; value-chain shrank its chevron band for a
-// taller description row; phase-roadmap's reported field budget (the
-// characters it says fit) no longer fit under the stricter estimate
-// (TestPhaseRoadmapTracksOverflowReportsFieldBudgets); the written-fit refusal (writtenNeed) and the
-// consulting native canvases (checklist, stakeholder-map) refused dense input
-// that fits. Every other pattern sizes with sizedTextHeightPt.
-func legacyTextBlockHeightPt(font string, widthPt float64, paras ...textParagraph) float64 {
-	var h float64
-	for _, p := range paras {
-		if p.text == "" {
-			continue
-		}
-		size := shapegrid.EffectiveTextSizePt(p.size)
-		lines := measuredLines(p.text, font, p.bold, size, widthPt)
-		h += float64(lines) * size * contentLineHeight
-	}
-	return h
 }
 
 // clampPt clamps v into [lo, hi]; hi <= 0 means "no upper bound".

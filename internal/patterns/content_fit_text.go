@@ -19,22 +19,9 @@ var inlineMarkupRe = regexp.MustCompile(`<[^>]+>`)
 // object ({"paragraphs":[{content,size,bold}]} or a plain string) wrapped at
 // widthPt (insets already removed).
 func shapeTextHeightPt(font string, text json.RawMessage, widthPt float64) float64 {
-	return shapeTextHeightWith(sizedTextHeightPt, font, text, widthPt)
-}
-
-// legacyShapeTextHeightPt is shapeTextHeightPt on legacyTextBlockHeightPt, for
-// the callers that stay on the tighter estimator (see there).
-func legacyShapeTextHeightPt(font string, text json.RawMessage, widthPt float64) float64 {
-	return shapeTextHeightWith(legacyTextBlockHeightPt, font, text, widthPt)
-}
-
-// blockHeightFunc measures stacked paragraphs in a box widthPt wide.
-type blockHeightFunc func(font string, widthPt float64, paras ...textParagraph) float64
-
-func shapeTextHeightWith(measure blockHeightFunc, font string, text json.RawMessage, widthPt float64) float64 {
 	var s string
 	if json.Unmarshal(text, &s) == nil {
-		return measure(font, widthPt, textParagraph{text: inlineMarkupRe.ReplaceAllString(s, ""), size: scaleSubheadPt})
+		return sizedTextHeightPt(font, widthPt, textParagraph{text: inlineMarkupRe.ReplaceAllString(s, ""), size: scaleSubheadPt})
 	}
 	var obj struct {
 		Paragraphs []struct {
@@ -54,7 +41,7 @@ func shapeTextHeightWith(measure blockHeightFunc, font string, text json.RawMess
 		}
 		paras = append(paras, textParagraph{text: inlineMarkupRe.ReplaceAllString(p.Content, ""), size: size, bold: p.Bold})
 	}
-	return measure(font, widthPt, paras...)
+	return sizedTextHeightPt(font, widthPt, paras...)
 }
 
 // withVerticalAlign returns text with its top-level vertical_align replaced.
@@ -97,10 +84,9 @@ const contentSizedRowGapPt = 10.0
 // content shrinks the box, and centring the sparse cards' text fixes what is
 // left.
 //
-// measure is the text-height estimator (shapeTextHeightPt, or legacyShapeTextHeightPt
-// for card-grid). Returns the row untouched when any cell is not a plain shape
+// Returns the row untouched when any cell is not a plain shape
 // (a composite cell carries a chart that needs the flex height).
-func contentSizedRow(ctx ExpandContext, cells []*jsonschema.GridCellInput, cols int, measure func(font string, text json.RawMessage, widthPt float64) float64) jsonschema.GridRowInput {
+func contentSizedRow(ctx ExpandContext, cells []*jsonschema.GridCellInput, cols int) jsonschema.GridRowInput {
 	row := jsonschema.GridRowInput{Cells: cells}
 	for _, c := range cells {
 		if c == nil || c.Shape == nil || c.Composite != nil {
@@ -116,7 +102,7 @@ func contentSizedRow(ctx ExpandContext, cells []*jsonschema.GridCellInput, cols 
 	textHs := make([]float64, len(cells))
 	cardH := 0.0
 	for i, c := range cells {
-		textHs[i] = measure(font, c.Shape.Text, textW)
+		textHs[i] = shapeTextHeightPt(font, c.Shape.Text, textW)
 		cardH = math.Max(cardH, contentCardHeightPt(textHs[i], cardW, c.Shape.Icon != nil))
 	}
 	for i, c := range cells {

@@ -559,7 +559,7 @@ func (b phaseRoadmapBuild) panelRow(fit phaseRoadmapFit, descSize float64) (json
 				model += phaseRoadmapDateGapPt
 			}
 			paras = append(paras, b.overridden([]textPara{date}, b.dateIdx0+i)...)
-			model += legacyTextBlockHeightPt(ctx.Theme.BodyFont, textW, textParagraph{text: p.DateLabel, size: dateSize, bold: true})
+			model += sizedTextHeightPt(ctx.Theme.BodyFont, textW, textParagraph{text: p.DateLabel, size: dateSize, bold: true})
 		}
 		if p.Description != "" {
 			var desc []textPara
@@ -736,7 +736,7 @@ func buildPhaseRoadmapTracks(ctx ExpandContext, vals *PhaseRoadmapValues, accent
 	barTextH, barWrittenH := shapegrid.EffectiveTextSizePt(bodySize)*contentLineHeight, 0.0
 	texts := make([]json.RawMessage, k)
 	for i, t := range vals.ParallelTracks {
-		barTextH = math.Max(barTextH, legacyTextBlockHeightPt(ctx.Theme.BodyFont, barTextW, textParagraph{text: t, size: bodySize}))
+		barTextH = math.Max(barTextH, sizedTextHeightPt(ctx.Theme.BodyFont, barTextW, textParagraph{text: t, size: bodySize}))
 		// As for the panels: the writer's fit, not only the theme-font
 		// model, sets the bar height.
 		texts[i] = withRowPad(withVerticalAlign(buildPhaseRoadmapPlainText(pptx.ConvertMarkdownEmphasis(t), bodySize, false, textColor, "l"), "ctr"), fit.barPad)
@@ -936,7 +936,7 @@ func phaseRoadmapDescHeightPt(font string, widthPt float64, desc string, size fl
 		if rest, ok := strings.CutPrefix(line, "- "); ok {
 			line, w = rest, widthPt-phaseRoadmapBulletIndentPt
 		}
-		h += legacyTextBlockHeightPt(font, w, textParagraph{text: line, size: size})
+		h += sizedTextHeightPt(font, w, textParagraph{text: line, size: size})
 	}
 	return h
 }
@@ -1109,7 +1109,7 @@ func phaseRoadmapFitWarnings(b phaseRoadmapBuild) []string {
 	dateH := 0.0
 	for _, p := range vals.Phases {
 		if p.DateLabel != "" {
-			dateH = math.Max(dateH, phaseRoadmapDateGapPt+legacyTextBlockHeightPt(b.ctx.Theme.BodyFont, textW, textParagraph{text: p.DateLabel, size: phaseRoadmapDatePt, bold: true}))
+			dateH = math.Max(dateH, phaseRoadmapDateGapPt+sizedTextHeightPt(b.ctx.Theme.BodyFont, textW, textParagraph{text: p.DateLabel, size: phaseRoadmapDatePt, bold: true}))
 		}
 	}
 	lines := int(math.Floor((t.areaPt - (t.needPt - t.panelPt) - margin - dateH) / lineH))

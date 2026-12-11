@@ -99,8 +99,7 @@ func TestCycleIntakeListKeepsOnePitch(t *testing.T) {
 // the descriptions stay.
 func TestCycleIntakeRingGivesWidthForOnePitch(t *testing.T) {
 	v := cycleIntakeValues(3, 8)
-	for i, d := range []string{"Every company files its monthly", "Against the plan", "Top five per company", "Quartiles by return",
-		"Follow-on or hold", "Operating partners", "Buyer long list", "Quarterly letter"} {
+	for i, d := range []string{"Every company files its monthly pack", "Compared with the monthly plan", "Top five per company by variance", "Quartiles ranked by return", "Follow-on or hold per holding", "Operating partners per company", "Buyer long list per exit", "Quarterly letter to partners"} {
 		v.Loop[i].Description = d
 	}
 	const w, h = 828.0, 349.0 // midnight-blue

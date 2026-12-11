@@ -192,9 +192,9 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 			}
 			// Never under the written fit: the theme-font model alone can
 			// hand the writer a row it stores with an autofit shrink.
-			headH = math.Max(headH, math.Max(legacyShapeTextHeightPt(font, head.Shape.Text, textW)+cardGridOpenHeadTopPt+cardGridOpenHeadBottomPt,
+			headH = math.Max(headH, math.Max(shapeTextHeightPt(font, head.Shape.Text, textW)+cardGridOpenHeadTopPt+cardGridOpenHeadBottomPt,
 				writtenFitHeightPt(fonts, head.Shape.Text, cardW, 0)))
-			bodyH = math.Max(bodyH, math.Max(legacyShapeTextHeightPt(font, body.Shape.Text, textW)+cardGridOpenBodyTopPt+cardGridOpenBodyBottomPt,
+			bodyH = math.Max(bodyH, math.Max(shapeTextHeightPt(font, body.Shape.Text, textW)+cardGridOpenBodyTopPt+cardGridOpenBodyBottomPt,
 				writtenFitHeightPt(fonts, body.Shape.Text, cardW, 0)))
 			heads[col], rules[col], bodies[col] = head, rule, body
 			idx++
