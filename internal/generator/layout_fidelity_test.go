@@ -66,6 +66,7 @@ func generateSynthetic(t *testing.T, tpl, layoutID string, content []ContentItem
 		TemplatePath:          tpl,
 		OutputPath:            outPath,
 		Slides:                []SlideSpec{{LayoutID: layoutID, Content: content}},
+		AllowedImagePaths:     []string{os.TempDir()},
 		ExcludeTemplateSlides: true,
 	}); err != nil {
 		t.Fatalf("Generate: %v", err)

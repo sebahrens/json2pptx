@@ -333,6 +333,10 @@ type mediaRel struct {
 
 	// geometry is the picture frame's preset shape ("" = rect).
 	geometry string
+
+	// origin is the picture placeholder the picture fills: its identity,
+	// rotation, mask and outline (zero for a free picture).
+	origin pictureOrigin
 }
 
 // nativeSVGInsert tracks a native SVG+PNG insert for a slide.

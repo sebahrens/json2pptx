@@ -523,6 +523,7 @@ func createSlideFromLayout(layoutData []byte, slideNum int, masterPositions map[
 		}
 	}
 	layout.CommonSlideData.ShapeTree.Shapes = phOnly
+	attachLayoutFrames(layout.CommonSlideData.ShapeTree.Shapes, layoutData)
 
 	// Create slide XML structure from layout
 	slide := &slideXML{
@@ -706,6 +707,11 @@ type shapeXML struct {
 	NonVisualProperties nonVisualPropertiesXML `xml:"nvSpPr"`
 	ShapeProperties     shapePropertiesXML     `xml:"spPr"`
 	TextBody            *textBodyXML           `xml:"txBody,omitempty"`
+
+	// layoutFrame is the layout's raw geometry / outline for a placeholder;
+	// it never marshals (the slide inherits it) and feeds pictures that fill
+	// the placeholder.
+	layoutFrame *layoutFrame `xml:"-"`
 }
 
 type nonVisualPropertiesXML struct {
