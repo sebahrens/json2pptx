@@ -3,6 +3,7 @@ package template
 
 import (
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"log/slog"
 
@@ -41,6 +42,41 @@ func (t *MasterTransform) ToBoundingBox() types.BoundingBox {
 	}
 }
 
+// errNoMasterRel reports a layout whose rels file names no slide master.
+var errNoMasterRel = errors.New("no slideMaster relationship")
+
+// MasterTargetForLayout reads a layout's relationship file through read and
+// returns the raw Target of its slideMaster relationship (for example
+// "../slideMasters/slideMaster2.xml"). It is the one place that walks a
+// layout's rels to find its master.
+func MasterTargetForLayout(read func(string) ([]byte, error), layoutID string) (string, error) {
+	relsPath := fmt.Sprintf("ppt/slideLayouts/_rels/%s.xml.rels", layoutID)
+	data, err := read(relsPath)
+	if err != nil {
+		return "", fmt.Errorf("layout rels %s: %w", relsPath, err)
+	}
+	var rels pptx.RelationshipsXML
+	if err := xml.Unmarshal(data, &rels); err != nil {
+		return "", fmt.Errorf("layout rels %s: %w", relsPath, err)
+	}
+	for _, rel := range rels.Relationships {
+		if rel.Type == pptx.RelTypeSlideMaster {
+			return rel.Target, nil
+		}
+	}
+	return "", fmt.Errorf("layout rels %s: %w", relsPath, errNoMasterRel)
+}
+
+// MasterPathForLayout returns the package path of the slide master a layout
+// belongs to (for example "ppt/slideMasters/slideMaster1.xml").
+func MasterPathForLayout(read func(string) ([]byte, error), layoutID string) (string, error) {
+	target, err := MasterTargetForLayout(read, layoutID)
+	if err != nil {
+		return "", err
+	}
+	return ResolveRelativePath("ppt/slideLayouts", target), nil
+}
+
 // NewMasterPositionResolver creates a resolver for the given template.
 func NewMasterPositionResolver(reader *Reader) *MasterPositionResolver {
 	return &MasterPositionResolver{
@@ -52,46 +88,13 @@ func NewMasterPositionResolver(reader *Reader) *MasterPositionResolver {
 // GetMasterPositionsForLayout retrieves placeholder positions from the slide master
 // associated with the given layout. Results are cached to avoid re-parsing.
 func (r *MasterPositionResolver) GetMasterPositionsForLayout(layoutID string) map[string]*MasterTransform {
-	// Find the master for this layout by reading the layout's relationships
-	layoutRelsPath := fmt.Sprintf("ppt/slideLayouts/_rels/%s.xml.rels", layoutID)
-	relsData, err := r.reader.ReadFile(layoutRelsPath)
+	masterPath, err := MasterPathForLayout(r.reader.ReadFile, layoutID)
 	if err != nil {
-		slog.Debug("master position resolution failed: layout rels file not found",
+		slog.Debug("master position resolution failed",
 			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
-			slog.String("error", err.Error()),
-		)
-		return nil // No rels file, can't determine master
-	}
-
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(relsData, &rels); err != nil {
-		slog.Debug("master position resolution failed: layout rels XML parse error",
-			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
 			slog.String("error", err.Error()),
 		)
 		return nil
-	}
-
-	// Find the slideMaster relationship
-	var masterPath string
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			// Target is relative (e.g., "../slideMasters/slideMaster1.xml")
-			// Convert to absolute path within the ZIP
-			masterPath = ResolveRelativePath("ppt/slideLayouts", rel.Target)
-			break
-		}
-	}
-
-	if masterPath == "" {
-		slog.Debug("master position resolution failed: no slideMaster relationship",
-			slog.String("layout_id", layoutID),
-			slog.String("rels_path", layoutRelsPath),
-			slog.Int("relationship_count", len(rels.Relationships)),
-		)
-		return nil // No master relationship found
 	}
 
 	// Check cache

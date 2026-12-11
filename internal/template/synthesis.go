@@ -2,7 +2,6 @@ package template
 
 import (
 	"bytes"
-	"encoding/xml"
 	"fmt"
 	"log/slog"
 	"sort"
@@ -819,29 +818,15 @@ func resolveMasterTarget(reader *Reader, baseLayoutID string) string {
 	if reader == nil || baseLayoutID == "" {
 		return defaultMasterTarget
 	}
-	relsPath := fmt.Sprintf("ppt/slideLayouts/_rels/%s.xml.rels", baseLayoutID)
-	data, err := reader.ReadFile(relsPath)
+	target, err := MasterTargetForLayout(reader.ReadFile, baseLayoutID)
 	if err != nil {
-		slog.Debug("cannot read base layout rels, using default master",
+		slog.Debug("cannot resolve base layout master, using default master",
 			slog.String("layout_id", baseLayoutID),
 			slog.String("error", err.Error()),
 		)
 		return defaultMasterTarget
 	}
-	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(data, &rels); err != nil {
-		slog.Debug("cannot parse base layout rels, using default master",
-			slog.String("layout_id", baseLayoutID),
-			slog.String("error", err.Error()),
-		)
-		return defaultMasterTarget
-	}
-	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
-			return rel.Target
-		}
-	}
-	return defaultMasterTarget
+	return target
 }
 
 // GenerateLayoutRelsXMLBytes generates the relationship file XML for a synthetic layout.
