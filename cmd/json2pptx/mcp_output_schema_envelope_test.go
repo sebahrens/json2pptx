@@ -3,11 +3,8 @@ package main
 import (
 	"encoding/json"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/server"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // successSchemaBranch returns the success-shaped branch of a tool's output
@@ -106,11 +103,7 @@ func TestWithErrorEnvelope(t *testing.T) {
 // Every registered tool that declares an output schema must declare a wrapped
 // one, so no error response can be schema-invalid.
 func TestAllToolOutputSchemasAdmitTheErrorEnvelope(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	srv := server.NewMCPServer("json2pptx-schema-envelope", "test")
 	registerMCPTools(srv, mc)
 
