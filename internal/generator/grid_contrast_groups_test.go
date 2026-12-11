@@ -48,7 +48,7 @@ func TestGridSiblingsShareOneTextColor(t *testing.T) {
 		tintedCell("#C6A9D7", "#FFFFFF"),
 	}
 
-	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 4)
+	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 4, slideCanvas{})
 
 	if len(swaps) != 1 {
 		t.Fatalf("got %d swaps, want 1 for the group: %+v", len(swaps), swaps)
@@ -115,7 +115,7 @@ func TestKPIGroupContrastUsesRegularCaptionThreshold(t *testing.T) {
 			`<a:r><a:rPr sz="1400"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>Caption</a:t></a:r>`+
 			`</a:p></p:txBody></p:sp>`, strings.TrimPrefix(fill, "#")))
 	}
-	fixed, _ := enforceShapeGridContrast(shapes, theme, computeWhiteTextSafeHex(theme), 0)
+	fixed, _ := enforceShapeGridContrast(shapes, theme, computeWhiteTextSafeHex(theme), 0, slideCanvas{})
 	colors := map[string]bool{}
 	for i, shape := range fixed {
 		inkHexes := textColorsIn(shapeTextBody(shape), theme)
@@ -144,7 +144,7 @@ func TestGroupPrefersATonalShadeOverPureBlack(t *testing.T) {
 		tintedCell("#BD9DD1", "#FFFFFF"),
 		tintedCell("#C6A9D7", "#FFFFFF"),
 	}
-	_, swaps := enforceShapeGridContrast(shapes, theme, nil, 0)
+	_, swaps := enforceShapeGridContrast(shapes, theme, nil, 0, slideCanvas{})
 	if len(swaps) != 1 {
 		t.Fatalf("got %d swaps, want 1", len(swaps))
 	}
@@ -175,7 +175,7 @@ func TestGroupLeavesMixedFillsToThePerShapePass(t *testing.T) {
 		tintedCell("#1B2A4A", "#FFFFFF"), // white reads fine here
 		tintedCell("#F2EFF6", "#FFFFFF"), // and not at all here
 	}
-	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 0)
+	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 0, slideCanvas{})
 
 	for _, s := range swaps {
 		if s.Source == gridGroupSwapSource {
@@ -200,7 +200,7 @@ func TestGroupLeavesReadableSiblingsAlone(t *testing.T) {
 		tintedCell("#22335C", "#FFFFFF"),
 	}
 	before := []string{string(shapes[0]), string(shapes[1])}
-	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 0)
+	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 0, slideCanvas{})
 	if len(swaps) != 0 {
 		t.Errorf("readable siblings should produce no swap: %+v", swaps)
 	}
@@ -221,7 +221,7 @@ func TestGroupHandlesSchemeSpelledText(t *testing.T) {
 		`<a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>Tier</a:t></a:r></a:p></p:txBody></p:sp>`)
 	shapes := [][]byte{tintedCell("#AD84C6", "#FFFFFF"), schemeCell}
 
-	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 0)
+	fixed, swaps := enforceShapeGridContrast(shapes, theme, nil, 0, slideCanvas{})
 	if len(swaps) != 1 || swaps[0].Cells != 2 {
 		t.Fatalf("scheme-spelled white should join the group: %+v", swaps)
 	}

@@ -193,7 +193,7 @@ func renderTimeShapeGridSwap(t *testing.T, fillHex, textHex string, themeColors 
 		`<p:sp><p:spPr><a:solidFill><a:srgbClr val="` + fillHex + `"/></a:solidFill></p:spPr>` +
 			`<p:txBody><a:p><a:r><a:rPr><a:solidFill><a:srgbClr val="` + textHex + `"/></a:solidFill></a:rPr>` +
 			`<a:t>Hi</a:t></a:r></a:p></p:txBody></p:sp>`)
-	_, swaps := fixShapeXMLContrast(shape, themeColors, nil)
+	_, swaps := fixShapeXMLContrast(shape, themeColors, nil, slideCanvas{})
 	if len(swaps) != 1 {
 		t.Fatalf("expected exactly 1 render-time swap, got %d (%v)", len(swaps), swaps)
 	}

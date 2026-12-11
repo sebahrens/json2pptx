@@ -64,11 +64,11 @@ func TestDarkMasterClrMapKeepsInheritedTextLight(t *testing.T) {
 	}
 	clrMap := template.EffectiveColorMap(layout, master)
 	slide := bodySlide("Light text on a dark master")
-	if swaps := enforceInheritedTextContrastExcept(slide, layout, master, bg, theme, 0, clrMap, nil); len(swaps) != 0 {
+	if swaps := enforceInheritedTextContrastExcept(slide, layout, master, bg, theme, 0, clrMap, nil, nil); len(swaps) != 0 {
 		t.Errorf("light inherited text on dark master was swapped: %+v", swaps)
 	}
 	slide = bodySlide("Black text")
-	swaps := enforceInheritedTextContrastExcept(slide, layout, master, bg, theme, 0, nil, nil)
+	swaps := enforceInheritedTextContrastExcept(slide, layout, master, bg, theme, 0, nil, nil, nil)
 	if len(swaps) != 1 {
 		t.Fatalf("control: unmapped tx1 -> dk1 must read as black on black and be swapped, got %+v", swaps)
 	}

@@ -154,7 +154,7 @@ func TestShapeGridMixedWeightCaptionGetsNormalTextContrast(t *testing.T) {
 		`<a:r><a:rPr sz="3600" b="1"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>$12.4M</a:t></a:r>` +
 		`<a:r><a:rPr sz="1400"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>ARR</a:t></a:r>` +
 		`</a:p></p:txBody></p:sp>`
-	fixed, swaps := enforceShapeGridContrast([][]byte{[]byte(shape)}, nil, nil, 0)
+	fixed, swaps := enforceShapeGridContrast([][]byte{[]byte(shape)}, nil, nil, 0, slideCanvas{})
 	if len(swaps) == 0 {
 		t.Error("14pt regular caption was not corrected")
 	}

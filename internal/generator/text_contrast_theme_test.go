@@ -24,7 +24,7 @@ func TestContrastFix_WhiteOnAccent2PicksThemeColor(t *testing.T) {
 	shape := []byte(`<p:sp><p:spPr><a:solidFill><a:schemeClr val="accent2"/></a:solidFill></p:spPr>` +
 		`<p:txBody><a:bodyPr/><a:p><a:r><a:rPr><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:rPr><a:t>Situation</a:t></a:r></a:p>` +
 		`<a:p><a:r><a:rPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>Detail</a:t></a:r></a:p></p:txBody></p:sp>`)
-	fixed, swaps := fixShapeXMLContrast(shape, forestGreenTheme, nil)
+	fixed, swaps := fixShapeXMLContrast(shape, forestGreenTheme, nil, slideCanvas{})
 	if len(swaps) != 2 {
 		t.Fatalf("expected 2 swaps, got %d: %s", len(swaps), fixed)
 	}

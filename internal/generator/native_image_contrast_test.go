@@ -75,24 +75,24 @@ func TestNativeImageContrastExclusionPreservesTextStyle(t *testing.T) {
 	slide := bodySlide("Visible")
 	const style = `<a:lvl1pPr><a:defRPr sz="1200"><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></a:defRPr></a:lvl1pPr>`
 	slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner = style
-	if swaps := enforceTextContrastInSlideExcept(slide, "#FFFFFF", modernLikeTheme(), 0, nil, true, map[int]bool{0: true}); len(swaps) != 0 {
+	if swaps := enforceTextContrastInSlideExcept(slide, "#FFFFFF", modernLikeTheme(), 0, nil, true, map[int]bool{0: true}, nil); len(swaps) != 0 {
 		t.Fatalf("unverified picture text recolored using canvas: %+v", swaps)
 	}
 	if slide.CommonSlideData.ShapeTree.Shapes[0].TextBody.ListStyle.Inner != style {
 		t.Fatal("excluded text style changed")
 	}
-	if swaps := enforceTextContrastInSlideExcept(slide, "#FFFFFF", modernLikeTheme(), 0, nil, true, nil); len(swaps) != 1 {
+	if swaps := enforceTextContrastInSlideExcept(slide, "#FFFFFF", modernLikeTheme(), 0, nil, true, nil, nil); len(swaps) != 1 {
 		t.Fatalf("ordinary canvas text must still be repaired: %+v", swaps)
 	}
 }
 
 func TestNativeImageContrastExclusionPreservesInheritedColor(t *testing.T) {
 	slide := bodySlide("Visible")
-	swaps := enforceInheritedTextContrastExcept(slide, []byte(invertedSectionLayout), []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, template.ParseLayoutColorMapOverride([]byte(invertedSectionLayout)), map[int]bool{0: true})
+	swaps := enforceInheritedTextContrastExcept(slide, []byte(invertedSectionLayout), []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, template.ParseLayoutColorMapOverride([]byte(invertedSectionLayout)), map[int]bool{0: true}, nil)
 	if len(swaps) != 0 || slideRunFills(slide)[0] != "" {
 		t.Fatalf("image-dependent inherited text must not be recolored against the canvas: %+v %v", swaps, slideRunFills(slide))
 	}
-	if swaps := enforceInheritedTextContrastExcept(slide, []byte(invertedSectionLayout), []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, template.ParseLayoutColorMapOverride([]byte(invertedSectionLayout)), nil); len(swaps) != 1 {
+	if swaps := enforceInheritedTextContrastExcept(slide, []byte(invertedSectionLayout), []byte(masterWithTx1Body), "#FFFFFF", modernLikeTheme(), 0, template.ParseLayoutColorMapOverride([]byte(invertedSectionLayout)), nil, nil); len(swaps) != 1 {
 		t.Fatalf("ordinary inherited canvas text still requires repair: %+v", swaps)
 	}
 }

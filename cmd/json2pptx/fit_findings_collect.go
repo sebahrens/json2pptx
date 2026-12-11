@@ -2332,7 +2332,7 @@ func resolvedPlaceholderFillColors(ph *types.PlaceholderInfo, themeColors []type
 		if ph.FillGradient && stop.Mods.HasAlpha && stop.Mods.Alpha < 100000 {
 			return nil
 		}
-		color := template.ResolveBackgroundRefHexWithMods(stop.Ref, stop.Mods, themeColors, canvas)
+		color := template.ResolveBackgroundRefHexOverCanvas(stop.Ref, stop.Mods, themeColors, canvas)
 		if color == "" {
 			return nil
 		}

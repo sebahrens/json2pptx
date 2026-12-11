@@ -73,7 +73,7 @@ func PredictCompiledGridContrast(shapes [][]byte, themeColors []types.ThemeColor
 		return nil
 	}
 	input := append([][]byte(nil), shapes...)
-	_, swaps := enforceShapeGridContrast(input, themeColors, computeWhiteTextSafeHex(themeColors), slideIndex, slideBackground)
+	_, swaps := enforceShapeGridContrast(input, themeColors, computeWhiteTextSafeHex(themeColors), slideIndex, canvasOf(slideBackground))
 	return swaps
 }
 
