@@ -26,6 +26,7 @@ var mcpToCLI = map[string]string{
 	"expand_pattern":               "patterns expand",
 	"expand_patterns":              "patterns expand", // batch is an MCP convenience; CLI users loop with the singular subcommand
 	"list_icons":                   "icons",
+	"list_assets":                  "list-assets",
 	"preview_icon":                 "preview-icon",
 	"table_density_guide":          "tables",
 	"get_capabilities":             "capabilities",

@@ -461,6 +461,7 @@ collapse a whole chain into one call:
 | `list_template_settings` | List template-side named table/cell styles | `template-settings list` |
 | `examine_template` | Deep read-only template capability report (canonical roles, bounds, findings) | `examine-template` |
 | `describe_finding` | Resolve a finding code to summary, severity, remediation steps | `describe-finding` |
+| `list_assets` | Installed image packs, or one pack's images (`pack:name` refs) with optional tag filter | `list-assets` |
 
 **Plan** (`phase: plan`)
 
@@ -703,6 +704,7 @@ Every command follows one convention (`json2pptx help` prints it):
 | `capabilities` | Show schema version, tools (with classification), features, and vocabularies |
 | `get-started` | Print the recommended fast path + manual sequence for a task (`get-started [brief\|revise\|validate-only]`), with the CLI command for each step |
 | `describe-finding` | Print the agent-facing description for a single finding code |
+| `list-assets` | List installed image packs, or one pack's images and their `pack:name` references (`--tag`) |
 | `input-schema` | Print the JSON input schema |
 | `resolve-theme` | Resolve theme colors and fonts for a template |
 | `recommend-pattern` | Recommend patterns matching an intent |

@@ -36,6 +36,7 @@ func TestMCPToolConstructors(t *testing.T) {
 		{"expand_patterns", mcpExpandPatternsTool},
 		{"recommend_visual", mcpRecommendVisualTool},
 		{"list_icons", mcpListIconsTool},
+		{"list_assets", mcpListAssetsTool},
 		{"preview_icon", mcpPreviewIconTool},
 		{"render_slide_image", mcpRenderSlideImageTool},
 		{"render_slide_image_from_json", mcpRenderSlideImageFromJSONTool},

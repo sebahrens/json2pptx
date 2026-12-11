@@ -145,7 +145,7 @@ Wherever an image takes a local `path` (`image_value`, grid / compose / pattern 
 - The entry's `focal_point` is used when the deck's own image sets none; an explicit `focal_point` wins.
 - Not pack references: URLs (`https:`, `http:`, `data:`, `file:`), Windows drive paths (`C:\x`, `C:/x`) and anything with a path separator after the colon.
 - An unknown pack or name reports `IMAGE_PATH` (`BACKGROUND_IMAGE_PATH` for a background) at the authored field; `details.did_you_mean` lists close `<pack>:<name>` references. The same size caps as local images apply.
-- Decks without pack references are unaffected. Listing and tag filtering exist as `imagepack.List` (library); a CLI / MCP listing command is not wired yet.
+- Decks without pack references are unaffected. `json2pptx list-assets [<pack>] [--tag t]` / MCP `list_assets` list the installed packs, or one pack's images (`ref`, tags, aspect, description, focal point) filtered by tag.
 
 ## Charts and diagrams
 

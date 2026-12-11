@@ -151,6 +151,7 @@ func toolClassifications() map[string]toolClassification {
 		"get_shape_catalog":        {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "shape-catalog"},
 		"resolve_theme":            {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "resolve-theme"},
 		"list_icons":               {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "icons"},
+		"list_assets":              {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "list-assets"},
 		"preview_icon":             {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "preview-icon"},
 		"list_patterns":            {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "patterns list"},
 		"show_pattern":             {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "patterns show"},

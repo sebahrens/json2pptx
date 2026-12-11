@@ -367,6 +367,8 @@ func mcpToolCatalog() []mcpToolEntry {
 		{Name: "purge_render_cache", AddedIn: "4.64.0"},
 		// Tools from 4.72.0
 		{Name: "export_deck", AddedIn: "4.72.0"},
+		// Tools from 5.2.0
+		{Name: "list_assets", AddedIn: "5.2.0"},
 	}
 	// Merge the per-tool classification metadata so every entry is
 	// self-describing. A missing classification leaves Kind/Phase empty;
@@ -758,6 +760,7 @@ func toolConstructors() map[string]func() mcp.Tool {
 		mcpExportDeckTool,
 		mcpValidateOutputTool,
 		mcpDescribeFindingTool,
+		mcpListAssetsTool,
 		mcpPreviewIconTool,
 		mcpAuditPaletteTool,
 		mcpExamineTemplateTool,

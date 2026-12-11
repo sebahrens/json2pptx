@@ -213,6 +213,7 @@ var cliStepCommands = map[string]string{
 	"read_presentation":         "json2pptx read <deck.pptx>",
 	"examine_template":          "json2pptx examine-template <template.pptx>",
 	"describe_finding":          "json2pptx describe-finding <code>",
+	"list_assets":               "json2pptx list-assets [<pack>]",
 }
 
 // cliStepFollowUps is the second command of a tool whose job takes two on the

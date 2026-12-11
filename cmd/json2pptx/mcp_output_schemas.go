@@ -281,6 +281,32 @@ var outputSchemaShowPattern = json.RawMessage(`{
   "required": ["name", "description", "use_when", "not_when", "version", "schema"]
 }`)
 
+// --- list_assets ---
+var outputSchemaListAssets = json.RawMessage(`{
+  "type": "object",
+  "properties": {
+    "packs":  {"type": "array", "items": {"type": "string"}, "description": "Installed pack names; present when no pack was requested."},
+    "hint":   {"type": "string", "description": "How to install packs; present when none are installed."},
+    "pack":   {"type": "string", "description": "The requested pack."},
+    "count":  {"type": "integer", "description": "Images returned (after the tag filter)."},
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref":         {"type": "string", "description": "pack:name, usable wherever an image path goes."},
+          "name":        {"type": "string"},
+          "tags":        {"type": "array", "items": {"type": "string"}},
+          "aspect":      {"type": "string"},
+          "description": {"type": "string"},
+          "focal_point": {"type": "object", "properties": {"x": {"type": "number"}, "y": {"type": "number"}}, "description": "Subject position in source-image fractions [0,1]."}
+        },
+        "required": ["ref", "name"]
+      }
+    }
+  }
+}`)
+
 // --- describe_finding ---
 var outputSchemaDescribeFinding = json.RawMessage(`{
   "type": "object",

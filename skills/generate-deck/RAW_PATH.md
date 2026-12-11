@@ -74,10 +74,10 @@ transform (insert, remove, replace, move, duplicate, field replace); validate an
 
 For a local relative asset, send an absolute `base_dir` to MCP calls (CLI
 resolves relative to the input file). `base_dir` bounds relative paths only:
-an absolute image, background or icon path is read wherever it points unless
+an absolute image, background or icon path is read as given unless
 the server sets `ALLOWED_IMAGE_PATHS`. Asset paths expand only `$HOME`,
 `$BRAND_ASSETS`, `$JSON2PPTX_*`. An image `path` `<pack>:<name>` names an
-installed image pack (a miss: `IMAGE_PATH` + `did_you_mean`). A picture that cannot be embedded is
+installed pack (`list_assets`; a miss: `IMAGE_PATH` + `did_you_mean`). A picture that cannot be embedded is
 refuse-class `IMAGE_ASSET_UNAVAILABLE` at the authored field, blocking
 `deterministic_ready`; `score_deck` fetches image `url`s like generation
 (`URL_FETCH_FAILED` refuses).

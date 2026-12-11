@@ -89,6 +89,7 @@ func cliConventions() map[string]cliConvention {
 		"capabilities":      {},
 		"get-started":       {Input: "task"},
 		"describe-finding":  {Input: "code"},
+		"list-assets":       {Positional: true},
 		"input-schema":      {},
 		"resolve-theme":     {Input: "template"},
 		"recommend-pattern": {Input: "intent"},
