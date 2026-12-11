@@ -54,16 +54,6 @@ var ValidAccentStrategies = []string{
 	string(AccentStrategySectionKeyed),
 }
 
-// IsValidAccentStrategy returns true if s is a recognised accent strategy.
-func IsValidAccentStrategy(s string) bool {
-	for _, v := range ValidAccentStrategies {
-		if s == v {
-			return true
-		}
-	}
-	return false
-}
-
 // AccentForStrategy returns the default accent name (e.g. "accent2") for the
 // given strategy, slide index, and section index. The caller should only use
 // this when no explicit accent or semantic_accent was provided.
@@ -90,21 +80,6 @@ func ResolveAccent(accent, semanticAccent string, metadata *types.TemplateMetada
 		}
 	}
 	return "accent1"
-}
-
-// ResolveAccentWithStrategy is like ResolveAccent but uses the deck-level
-// accent strategy to choose the default when neither explicit accent nor
-// semantic_accent is specified.
-func ResolveAccentWithStrategy(accent, semanticAccent string, metadata *types.TemplateMetadata, strategy AccentStrategy, slideIndex, sectionIndex int) string {
-	if accent != "" {
-		return accent
-	}
-	if semanticAccent != "" && metadata != nil && len(metadata.SemanticAccents) > 0 {
-		if resolved, ok := metadata.SemanticAccents[semanticAccent]; ok {
-			return resolved
-		}
-	}
-	return AccentForStrategy(strategy, slideIndex, sectionIndex)
 }
 
 // rotatedAccent picks a content-stable slot from the template-safe rotation

@@ -71,9 +71,6 @@ var kpiVariants = []KPINupConfig{
 // Backward-compatible type aliases
 // ---------------------------------------------------------------------------
 
-// Kpi3upCell is a single KPI cell: a big number and a short caption.
-type Kpi3upCell = KPICell
-
 // Kpi3upValues is the values type: exactly 3 KPI cells.
 type Kpi3upValues = KPINupValues
 
