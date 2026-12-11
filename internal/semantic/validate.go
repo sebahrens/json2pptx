@@ -12,9 +12,10 @@ package semantic
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -532,7 +533,7 @@ func validateMeta(spec *DeckSpec, s *semDiags) {
 
 	if spec.Meta.Archetype != "" && !spec.Meta.Archetype.Valid() {
 		s.hard("meta.archetype", diagnostics.CodeSemanticUnknownArchetype,
-			fmt.Sprintf("unknown archetype %q; expected one of %s", spec.Meta.Archetype, joinArchetypes()))
+			fmt.Sprintf("unknown archetype %q; expected one of %s", spec.Meta.Archetype, joinStrings(AllArchetypes())))
 	}
 	validateMetaWaivers(spec, s)
 	validateMetaRequiredLayouts(spec, s)
@@ -588,7 +589,7 @@ func validateSlideAt(path string, slide SlideSpec, s *semDiags) {
 	// be interpreted.
 	if slide.Kind == "" {
 		s.hard(path+".kind", diagnostics.CodeSemanticUnknownKind,
-			fmt.Sprintf("slide is missing the required \"kind\" field; expected one of %s", joinKinds()))
+			fmt.Sprintf("slide is missing the required \"kind\" field; expected one of %s", joinStrings(AllSlideKinds())))
 		scanWeakBody(path, slide.Body, s)
 		return
 	}
@@ -679,7 +680,7 @@ func validateFieldShapes(path string, slide SlideSpec, s *semDiags) {
 	if !ok {
 		return
 	}
-	for _, field := range sortedKeys(slide.Body) {
+	for _, field := range slices.Sorted(maps.Keys(slide.Body)) {
 		want, governed := shapes[field]
 		if !governed {
 			continue
@@ -1300,7 +1301,7 @@ func validateChartData(chartPath string, chart map[string]any, s *semDiags) {
 	}
 
 	s.degradeFix(dataPath,
-		fmt.Sprintf("chart_insight chart.data declares no data series (found keys %s); expected chart.data as %s", joinQuoted(sortedKeys(data)), shape), fix,
+		fmt.Sprintf("chart_insight chart.data declares no data series (found keys %s); expected chart.data as %s", joinQuoted(slices.Sorted(maps.Keys(data))), shape), fix,
 		"chart-insights-split", degradeToInsightsOnly, degradeChartDataMissing)
 }
 
@@ -1339,7 +1340,7 @@ func describeJSONKind(v any) string {
 		return "null"
 	case map[string]any:
 		if len(val) > 0 {
-			return fmt.Sprintf("an object (keys %s)", joinQuoted(sortedKeys(val)))
+			return fmt.Sprintf("an object (keys %s)", joinQuoted(slices.Sorted(maps.Keys(val))))
 		}
 		return "an empty object"
 	case string:
@@ -1607,7 +1608,7 @@ func firstNonEmptyString(m map[string]any, keys ...string) string {
 
 // scanWeakBody scans a slide payload for placeholder/filler content.
 func scanWeakBody(path string, body map[string]any, s *semDiags) {
-	for _, k := range sortedKeys(body) {
+	for _, k := range slices.Sorted(maps.Keys(body)) {
 		scanWeak(path+"."+k, body[k], s)
 	}
 }
@@ -1627,7 +1628,7 @@ func scanWeak(path string, v any, s *semDiags) {
 				fmt.Sprintf("content looks like a placeholder (%q); replace it with real text", marker))
 		}
 	case map[string]any:
-		for _, k := range sortedKeys(t) {
+		for _, k := range slices.Sorted(maps.Keys(t)) {
 			scanWeak(path+"."+k, t[k], s)
 		}
 	case []any:
@@ -1754,16 +1755,6 @@ func comparisonColumnItemCount(m map[string]any) (int, bool) {
 		}
 	}
 	return count, found
-}
-
-// sortedKeys returns the keys of a map in sorted order for deterministic walks.
-func sortedKeys(m map[string]any) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
 }
 
 // ToDiagnostics adapts the parser's path-scoped semantic.Diagnostics into the
@@ -2109,7 +2100,7 @@ func validateCompositionOverride(path string, slide SlideSpec, s *semDiags) {
 		}
 	}
 
-	if requestedPattern != "" && !containsString(patterns, requestedPattern) {
+	if requestedPattern != "" && !slices.Contains(patterns, requestedPattern) {
 		s.advisoryFix(path+".pattern", diagnostics.CodeSemanticPatternNotAvailable,
 			fmt.Sprintf("%q is not one of the patterns a %q slide compiles to, so the override is ignored and the compiler keeps its own choice; available: %s",
 				requestedPattern, slide.Kind, joinOrNone(patterns)),
@@ -2118,7 +2109,7 @@ func validateCompositionOverride(path string, slide SlideSpec, s *semDiags) {
 				Params: map[string]any{"path": path + ".pattern", "allowed": patterns},
 			})
 	}
-	if requestedLayout != "" && !containsString(layouts, requestedLayout) {
+	if requestedLayout != "" && !slices.Contains(layouts, requestedLayout) {
 		s.advisoryFix(path+".layout", diagnostics.CodeSemanticPatternNotAvailable,
 			fmt.Sprintf("%q is not one of the layouts a %q slide compiles to, so the override is ignored and the compiler keeps its own choice; available: %s",
 				requestedLayout, slide.Kind, joinOrNone(layouts)),
@@ -2173,7 +2164,7 @@ func validateDeclinedOverride(path string, slide SlideSpec, alternatives []Compo
 		switch {
 		case field == "pattern" && c.Pattern != "":
 			allowed = append(allowed, c.Pattern)
-		case field == "layout" && c.Pattern == "" && !containsString(allowed, c.Layout):
+		case field == "layout" && c.Pattern == "" && !slices.Contains(allowed, c.Layout):
 			allowed = append(allowed, c.Layout)
 		}
 	}
@@ -2202,16 +2193,6 @@ func compositionLabel(c slides.Composition) string {
 		return "pattern " + c.Pattern
 	}
 	return "layout " + c.Layout
-}
-
-// containsString reports whether list holds v.
-func containsString(list []string, v string) bool {
-	for _, s := range list {
-		if s == v {
-			return true
-		}
-	}
-	return false
 }
 
 // joinOrNone renders a candidate list for a message, naming the empty case

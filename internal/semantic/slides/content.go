@@ -3,6 +3,8 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -259,7 +261,7 @@ func applyTakeaway(slide *deckinput.SlideInput, in Input) []SourceLink {
 // order for determinism) and its entries, skipping known scalar/structural
 // fields. It backs the generic fallback compiler.
 func firstListField(body map[string]any) (string, []string) {
-	for _, k := range sortedKeys(body) {
+	for _, k := range slices.Sorted(maps.Keys(body)) {
 		switch k {
 		case "title", "subtitle", "takeaway", "insight", "eyebrow":
 			continue

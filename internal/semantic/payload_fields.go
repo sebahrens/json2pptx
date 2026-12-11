@@ -16,6 +16,8 @@ package semantic
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"strings"
 
@@ -708,7 +710,7 @@ func validateUnknownFields(path string, slide SlideSpec, s *semDiags) {
 		return
 	}
 	known := PayloadFieldNames(slide.Kind)
-	for _, key := range sortedKeys(slide.Body) {
+	for _, key := range slices.Sorted(maps.Keys(slide.Body)) {
 		f, ok := fields[key]
 		if !ok {
 			s.unknownSlideField(path, slide.Kind, key, known)
@@ -723,21 +725,21 @@ func validateUnknownFields(path string, slide SlideSpec, s *semDiags) {
 				if !isMap {
 					continue
 				}
-				for _, ik := range sortedKeys(m) {
-					if !containsKey(f.itemKeys, ik) {
-						s.unknownField(fmt.Sprintf("%s.%s[%d].%s", path, key, i, ik), ik, sortedCopy(f.itemKeys),
+				for _, ik := range slices.Sorted(maps.Keys(m)) {
+					if !slices.Contains(f.itemKeys, ik) {
+						s.unknownField(fmt.Sprintf("%s.%s[%d].%s", path, key, i, ik), ik, slices.Sorted(slices.Values(f.itemKeys)),
 							fmt.Sprintf("%s.%s entry", slide.Kind, key))
 					}
 				}
 			}
 		case f.typ == "object" && len(f.objectKeys) > 0:
 			m, _ := v.(map[string]any)
-			if containsKey(f.objectKeys, "focal_point") {
+			if slices.Contains(f.objectKeys, "focal_point") {
 				validateImageFocalPoint(path+"."+key, m, s)
 			}
-			for _, ck := range sortedKeys(m) {
-				if !containsKey(f.objectKeys, ck) {
-					s.unknownField(path+"."+key+"."+ck, ck, sortedCopy(f.objectKeys),
+			for _, ck := range slices.Sorted(maps.Keys(m)) {
+				if !slices.Contains(f.objectKeys, ck) {
+					s.unknownField(path+"."+key+"."+ck, ck, slices.Sorted(slices.Values(f.objectKeys)),
 						fmt.Sprintf("%s.%s object", slide.Kind, key))
 				}
 			}
@@ -793,21 +795,6 @@ func closestKey(key string, known []string) string {
 		return best
 	}
 	return ""
-}
-
-func containsKey(list []string, k string) bool {
-	for _, v := range list {
-		if v == k {
-			return true
-		}
-	}
-	return false
-}
-
-func sortedCopy(in []string) []string {
-	out := append([]string(nil), in...)
-	sort.Strings(out)
-	return out
 }
 
 func joinQuoted(keys []string) string {

@@ -1,6 +1,7 @@
 package deckplan
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -221,8 +222,8 @@ func TestContainsStr(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := containsStr(tc.slice, tc.needle); got != tc.want {
-				t.Errorf("containsStr(%v, %q) = %v, want %v", tc.slice, tc.needle, got, tc.want)
+			if got := slices.Contains(tc.slice, tc.needle); got != tc.want {
+				t.Errorf("slices.Contains(%v, %q) = %v, want %v", tc.slice, tc.needle, got, tc.want)
 			}
 		})
 	}
