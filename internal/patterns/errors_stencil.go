@@ -1,18 +1,11 @@
 package patterns
 
-import "errors"
-
 // ErrCodeStencilLowContrast reports text in a stencil slot that does not meet
 // WCAG AA against the fill it sits on. Stencil shapes are cloned verbatim, so
 // unlike shape_grid text the renderer never auto-replaces the colour.
 const ErrCodeStencilLowContrast = "STENCIL_LOW_CONTRAST"
 
-// ErrStencilLowContrast is the sentinel for ErrCodeStencilLowContrast.
-var ErrStencilLowContrast = errors.New("stencil slot text has low contrast against its fill")
-
 func init() {
-	codeSentinel[ErrCodeStencilLowContrast] = ErrStencilLowContrast
-
 	findingMetaRegistry[ErrCodeStencilLowContrast] = FindingMeta{
 		Code:        ErrCodeStencilLowContrast,
 		Summary:     "Text in a stencil slot is below the WCAG AA contrast ratio for its size against the stencil's own fill or the slide background.",

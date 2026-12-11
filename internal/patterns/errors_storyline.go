@@ -1,7 +1,5 @@
 package patterns
 
-import "errors"
-
 // Storyline and density findings: the consulting rules the skill states but
 // the deterministic loop used to leave unenforced (go-slide-creator-kuurd,
 // go-slide-creator-fle6s). All are review-level: they cost score points and
@@ -28,17 +26,7 @@ const (
 	ErrCodeSlideTextDense          = "SLIDE_TEXT_DENSE"
 )
 
-var (
-	ErrNoExecutiveSummary      = errors.New("deck has no executive summary")
-	ErrClosingWithoutNextSteps = errors.New("deck closes on a thank-you slide without next steps")
-	ErrSlideTextDense          = errors.New("slide carries more body text than an audience can read at a glance")
-)
-
 func init() {
-	codeSentinel[ErrCodeNoExecutiveSummary] = ErrNoExecutiveSummary
-	codeSentinel[ErrCodeClosingWithoutNextSteps] = ErrClosingWithoutNextSteps
-	codeSentinel[ErrCodeSlideTextDense] = ErrSlideTextDense
-
 	contentCodes[ErrCodeNoExecutiveSummary] = true
 	contentCodes[ErrCodeClosingWithoutNextSteps] = true
 	contentCodes[ErrCodeSlideTextDense] = true

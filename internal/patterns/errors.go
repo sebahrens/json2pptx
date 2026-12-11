@@ -283,182 +283,146 @@ const (
 	ErrCodeComparisonPreferPattern = "COMPARISON_PREFER_PATTERN"
 )
 
+// sentinelTable is the one list of fit-finding codes and the text of the
+// sentinel error each ValidationError wraps. codeSentinel is built from it, so a
+// code and its sentinel cannot drift apart; a duplicate code panics at start-up.
+var sentinelTable = []struct{ code, text string }{
+	{ErrCodeRequired, "required field missing"},
+	{ErrCodeMaxLength, "value exceeds maximum length"},
+	{ErrCodeOutOfRange, "value out of range"},
+	{ErrCodeCountMismatch, "item count mismatch"},
+	{ErrCodeUnknownKey, "unknown key"},
+	{ErrCodeMinItems, "too few items"},
+	{ErrCodeMaxItems, "too many items"},
+	{ErrCodeEmptyValue, "empty value"},
+	{ErrCodeHexFillNonBrand, "hex fill color is not in brand allowlist"},
+	{ErrCodeUnknownLayoutID, "layout_id not found in template"},
+	{ErrCodeCalloutUnsupported, "pattern does not support callout"},
+	{ErrCodeUnknownEnum, "unknown enum value"},
+	{ErrCodePlaceholderNotFound, "placeholder_id not found in layout"},
+	{ErrCodeUnknownTableStyleID, "style_id not found in template table styles"},
+	{ErrCodeWrongPattern, "content shape matches a different pattern"},
+	{ErrCodeInvalidShape, "value has wrong structure"},
+	{ErrCodePatternUnknownField, "pattern does not read this field; its content is dropped"},
+	{ErrCodeFitOverflow, "text exceeds cell dimensions"},
+	{ErrCodeDensityExceeded, "table density exceeds TDR ceiling"},
+	{ErrCodeStackedTables, "stacked tables with insufficient gap"},
+	{ErrCodeDividerTooThin, "divider shape too thin"},
+	{ErrCodeMixedFillScheme, "slide mixes hex and semantic fill colors"},
+	{ErrCodePlaceholderOverflow, "placeholder text overflows frame"},
+	{ErrCodeSlideBoundsOverflow, "shape center falls outside slide bounds"},
+	{ErrCodeFooterCollision, "shape intrudes into footer reserved area"},
+	{ErrCodeTitleWraps, "title text wraps to multiple lines"},
+	{ErrCodeSparseLayout, "content occupies less than 40% of bounds height"},
+	{ErrCodePatternUnderfilled, "pattern grid less than 50% filled"},
+	{ErrCodePatternOvercrowded, "pattern grid exceeds recommended cell count"},
+	{ErrCodeCellUnderfilled, "cell content is well below capacity"},
+	{ErrCodeTakeawayMissing, "slide is missing a takeaway / so-what headline"},
+	{ErrCodeChromeBandNoFit, "takeaway/source band does not fit the layout"},
+	{ErrCodeChromeCollision, "authored content intersects opaque template artwork"},
+	{ErrCodeAccentOverload, "slide uses more than two distinct accent hues"},
+	{ErrCodeFilledShapeOutlined, "filled shape also carries an outline"},
+	{ErrCodeSparseSingleRowFlow, "single-row flow pattern with sparse per-cell text is the slide's only content"},
+	{ErrCodeFlowDiamondNoContent, "process-flow decision diamond has no supporting content zone"},
+	{ErrCodeTocFlowchartVocab, "agenda / table-of-contents slide uses sequential flowchart vocabulary"},
+	{ErrCodeMatrixAxisImbalance, "rotated axis band spans rows/columns and intrudes after rotation"},
+	{ErrCodeHeadlineTooLong, "headline exceeds word count budget"},
+	{ErrCodeBodyTooLong, "body text block exceeds word count budget"},
+	{ErrCodeNodeLabelTooLong, "label set inside a circle does not fit it"},
+	{ErrCodeBulletNestingDeep, "bullet list nests more than two levels deep"},
+	{ErrCodeMissingAltText, "image or icon asset is missing alt text"},
+	{ErrCodeDuplicateTitle, "slide title duplicates another content slide's title"},
+	{ErrCodeTitleNotAction, "content slide title names a topic instead of stating a point"},
+	{ErrCodeDataWithoutSource, "slide shows data but cites no source"},
+	{ErrCodeTitleTooLong, "content slide title renders on more than two lines"},
+	{ErrCodeContentDropped, "author-provided content was dropped without being placed"},
+	{ErrCodeChartValueCoerced, "non-numeric chart value coerced to zero"},
+	{ErrCodeChartShapeInferred, "chart data shape inferred from flat input"},
+	{ErrCodeChartDataEmpty, "chart data is empty; output will be blank"},
+	{ErrCodeChartPlaceholderEmpty, "chart placeholder rendered without chart spec"},
+	{ErrCodeTimelineDateUnparseable, "gantt timeline date could not be placed on the time axis"},
+	{ErrCodePlaceholderRemapped, "placeholder remapped to fallback target"},
+	{ErrCodeTextTrimmed, "trailing paragraphs trimmed to fit placeholder"},
+	{ErrCodeTextOverflow, "text overflows placeholder even after trimming"},
+	{ErrCodeReadabilityTrimmed, "paragraphs trimmed for readability"},
+	{ErrCodeNoAutofitOverflow, "text overflows placeholder with noAutofit"},
+	{ErrCodeTableRowsTruncated, "table rows truncated to fit height"},
+	{ErrCodeTableFontScaled, "table font scaled to minimum floor"},
+	{ErrCodeDiagramClamped, "diagram placeholder dimensions clamped to minimum"},
+	{ErrCodeDiagramRenderFailed, "diagram rendering failed, placeholder image inserted"},
+	{ErrCodeDiagramRegionTooSmall, "native diagram region too small for readable text"},
+	{ErrCodeColumnWidthDeficit, "column widths fell back to global floor"},
+	{ErrCodeContrastPredicted, "text color is predicted to be auto-replaced for WCAG AA contrast"},
+	{ErrCodeContrastUnresolved, "placeholder text contrast cannot be verified or safely auto-fixed"},
+	{ErrCodeTextOverImageUnverified, "text sits on a background image with no scrim, so its contrast cannot be checked"},
+	{ErrCodeImageAssetUnavailable, "authored image could not be embedded; its frame renders empty"},
+	{ErrCodeImageHeavyCrop, "cover fit discards a large share of the picture"},
+	{ErrCodePlaceholderUnfilled, "layout picture / chart / table slot left unfilled and dropped"},
+	{ErrCodeOverlayTargetCropped, "overlay image target is cropped out of the visible picture"},
+	{ErrCodeChromeOverImage, "footer chrome omitted because a picture covers the footer band"},
+	{ErrCodeChromeTruncated, "footer line does not fit the template's footer slot"},
+	{ErrCodeSubtitleWraps, "title-slide subtitle wraps onto a second line"},
+	{ErrCodeComparisonPreferPattern, "slide_type comparison renders plain columns; a comparison pattern is designed for it"},
+	{ErrCodeDiagramAspectMismatch, "diagram cell aspect differs from rendered SVG aspect"},
+	{ErrCodeVerticalImbalance, "slide content leaves a large empty band on one side"},
+	{ErrCodeSparsePlaceholder, "body text fills a small share of its placeholder"},
+	{ErrCodeHorizontalImbalance, "slide content leaves a wide empty band on one side"},
+	{ErrCodeTextWrapsNarrow, "text wraps into a tall column of very short lines"},
+	{ErrCodeSiblingSizeMismatch, "sibling cells render at different font sizes"},
+	{ErrCodeTextExceedsShape, "text is wider than the shape's text area"},
+	{ErrCodeSparseFill, "large filled shape is mostly empty"},
+	{ErrCodeSlideUnderused, "slide content covers too little of the safe area"},
+	{ErrCodeStencilLowContrast, "stencil slot text has low contrast against its fill"},
+	{ErrCodeNoExecutiveSummary, "deck has no executive summary"},
+	{ErrCodeClosingWithoutNextSteps, "deck closes on a thank-you slide without next steps"},
+	{ErrCodeSlideTextDense, "slide carries more body text than an audience can read at a glance"},
+	{ErrCodeTitleOverflow, "title does not fit its placeholder at the minimum autofit size"},
+	{ErrCodeTitleTruncated, "section title cannot fit its divider at the readable floor"},
+	{ErrCodeTextBelowReadableMin, "text renders below the viewing-mode readability minimum"},
+	{ErrCodeTextSizeOffTarget, "body text size differs from its density target"},
+}
+
+// codeSentinel maps error code strings to their sentinel errors.
+var codeSentinel = buildCodeSentinel()
+
+func buildCodeSentinel() map[string]error {
+	m := make(map[string]error, len(sentinelTable))
+	for _, row := range sentinelTable {
+		if _, dup := m[row.code]; dup {
+			panic("patterns: duplicate sentinel code " + row.code)
+		}
+		m[row.code] = errors.New(row.text)
+	}
+	return m
+}
+
 // Sentinel errors for matching with errors.Is. Each ValidationError wraps the
 // sentinel corresponding to its Code, so callers can write:
 //
 //	if errors.Is(err, patterns.ErrRequired) { ... }
+//
+// Only the sentinels callers match on are exported; every other code's sentinel
+// is reachable through ValidationError.Unwrap.
 var (
-	ErrRequired            = errors.New("required field missing")
-	ErrMaxLength           = errors.New("value exceeds maximum length")
-	ErrOutOfRange          = errors.New("value out of range")
-	ErrCountMismatch       = errors.New("item count mismatch")
-	ErrUnknownKey          = errors.New("unknown key")
-	ErrMinItems            = errors.New("too few items")
-	ErrMaxItems            = errors.New("too many items")
-	ErrEmptyValue          = errors.New("empty value")
-	ErrHexFillNonBrand     = errors.New("hex fill color is not in brand allowlist")
-	ErrUnknownLayoutID     = errors.New("layout_id not found in template")
-	ErrCalloutUnsupported  = errors.New("pattern does not support callout")
-	ErrUnknownEnum         = errors.New("unknown enum value")
-	ErrPlaceholderNotFound = errors.New("placeholder_id not found in layout")
-	ErrUnknownTableStyleID = errors.New("style_id not found in template table styles")
-	ErrWrongPattern        = errors.New("content shape matches a different pattern")
-	ErrInvalidShape        = errors.New("value has wrong structure")
-	ErrPatternUnknownField = errors.New("pattern does not read this field; its content is dropped")
-
-	ErrFitOverflow          = errors.New("text exceeds cell dimensions")
-	ErrDensityExceeded      = errors.New("table density exceeds TDR ceiling")
-	ErrStackedTables        = errors.New("stacked tables with insufficient gap")
-	ErrDividerTooThin       = errors.New("divider shape too thin")
-	ErrMixedFillScheme      = errors.New("slide mixes hex and semantic fill colors")
-	ErrPlaceholderOverflow  = errors.New("placeholder text overflows frame")
-	ErrSlideBoundsOverflow  = errors.New("shape center falls outside slide bounds")
-	ErrFooterCollision      = errors.New("shape intrudes into footer reserved area")
-	ErrTitleWraps           = errors.New("title text wraps to multiple lines")
-	ErrSparseLayout         = errors.New("content occupies less than 40% of bounds height")
-	ErrPatternUnderfilled   = errors.New("pattern grid less than 50% filled")
-	ErrPatternOvercrowded   = errors.New("pattern grid exceeds recommended cell count")
-	ErrCellUnderfilled      = errors.New("cell content is well below capacity")
-	ErrTakeawayMissing      = errors.New("slide is missing a takeaway / so-what headline")
-	ErrChromeBandNoFit      = errors.New("takeaway/source band does not fit the layout")
-	ErrChromeCollision      = errors.New("authored content intersects opaque template artwork")
-	ErrAccentOverload       = errors.New("slide uses more than two distinct accent hues")
-	ErrFilledShapeOutlined  = errors.New("filled shape also carries an outline")
-	ErrSparseSingleRowFlow  = errors.New("single-row flow pattern with sparse per-cell text is the slide's only content")
-	ErrFlowDiamondNoContent = errors.New("process-flow decision diamond has no supporting content zone")
-	ErrTocFlowchartVocab    = errors.New("agenda / table-of-contents slide uses sequential flowchart vocabulary")
-	ErrMatrixAxisImbalance  = errors.New("rotated axis band spans rows/columns and intrudes after rotation")
-
-	ErrHeadlineTooLong   = errors.New("headline exceeds word count budget")
-	ErrBodyTooLong       = errors.New("body text block exceeds word count budget")
-	ErrNodeLabelTooLong  = errors.New("label set inside a circle does not fit it")
-	ErrBulletNestingDeep = errors.New("bullet list nests more than two levels deep")
-	ErrMissingAltText    = errors.New("image or icon asset is missing alt text")
-	ErrDuplicateTitle    = errors.New("slide title duplicates another content slide's title")
-	ErrTitleNotAction    = errors.New("content slide title names a topic instead of stating a point")
-	ErrDataWithoutSource = errors.New("slide shows data but cites no source")
-	ErrTitleTooLong      = errors.New("content slide title renders on more than two lines")
-	ErrContentDropped    = errors.New("author-provided content was dropped without being placed")
-
-	ErrChartValueCoerced       = errors.New("non-numeric chart value coerced to zero")
-	ErrChartShapeInferred      = errors.New("chart data shape inferred from flat input")
-	ErrChartDataEmpty          = errors.New("chart data is empty; output will be blank")
-	ErrChartPlaceholderEmpty   = errors.New("chart placeholder rendered without chart spec")
-	ErrTimelineDateUnparseable = errors.New("gantt timeline date could not be placed on the time axis")
-
-	ErrPlaceholderRemapped   = errors.New("placeholder remapped to fallback target")
-	ErrTextTrimmed           = errors.New("trailing paragraphs trimmed to fit placeholder")
-	ErrTextOverflow          = errors.New("text overflows placeholder even after trimming")
-	ErrReadabilityTrimmed    = errors.New("paragraphs trimmed for readability")
-	ErrNoAutofitOverflow     = errors.New("text overflows placeholder with noAutofit")
-	ErrTableRowsTruncated    = errors.New("table rows truncated to fit height")
-	ErrTableFontScaled       = errors.New("table font scaled to minimum floor")
-	ErrDiagramClamped        = errors.New("diagram placeholder dimensions clamped to minimum")
-	ErrDiagramRenderFailed   = errors.New("diagram rendering failed, placeholder image inserted")
-	ErrDiagramRegionTooSmall = errors.New("native diagram region too small for readable text")
-	ErrColumnWidthDeficit    = errors.New("column widths fell back to global floor")
-
-	ErrContrastPredicted  = errors.New("text color is predicted to be auto-replaced for WCAG AA contrast")
-	ErrContrastUnresolved = errors.New("placeholder text contrast cannot be verified or safely auto-fixed")
-
-	ErrTextOverImageUnverified = errors.New("text sits on a background image with no scrim, so its contrast cannot be checked")
-
-	ErrImageAssetUnavailable = errors.New("authored image could not be embedded; its frame renders empty")
-
-	ErrImageHeavyCrop = errors.New("cover fit discards a large share of the picture")
-
-	ErrPlaceholderUnfilled = errors.New("layout picture / chart / table slot left unfilled and dropped")
-
-	ErrOverlayTargetCropped = errors.New("overlay image target is cropped out of the visible picture")
-	ErrChromeOverImage      = errors.New("footer chrome omitted because a picture covers the footer band")
-	ErrChromeTruncated      = errors.New("footer line does not fit the template's footer slot")
-	ErrSubtitleWraps        = errors.New("title-slide subtitle wraps onto a second line")
-
-	ErrComparisonPreferPattern = errors.New("slide_type comparison renders plain columns; a comparison pattern is designed for it")
-
-	ErrDiagramAspectMismatch = errors.New("diagram cell aspect differs from rendered SVG aspect")
+	ErrAccentOverload     = codeSentinel[ErrCodeAccentOverload]
+	ErrContentDropped     = codeSentinel[ErrCodeContentDropped]
+	ErrCountMismatch      = codeSentinel[ErrCodeCountMismatch]
+	ErrDividerTooThin     = codeSentinel[ErrCodeDividerTooThin]
+	ErrEmptyValue         = codeSentinel[ErrCodeEmptyValue]
+	ErrFitOverflow        = codeSentinel[ErrCodeFitOverflow]
+	ErrMaxItems           = codeSentinel[ErrCodeMaxItems]
+	ErrMaxLength          = codeSentinel[ErrCodeMaxLength]
+	ErrMinItems           = codeSentinel[ErrCodeMinItems]
+	ErrMixedFillScheme    = codeSentinel[ErrCodeMixedFillScheme]
+	ErrOutOfRange         = codeSentinel[ErrCodeOutOfRange]
+	ErrRequired           = codeSentinel[ErrCodeRequired]
+	ErrStackedTables      = codeSentinel[ErrCodeStackedTables]
+	ErrTableRowsTruncated = codeSentinel[ErrCodeTableRowsTruncated]
+	ErrTextTrimmed        = codeSentinel[ErrCodeTextTrimmed]
+	ErrUnknownEnum        = codeSentinel[ErrCodeUnknownEnum]
+	ErrUnknownKey         = codeSentinel[ErrCodeUnknownKey]
+	ErrWrongPattern       = codeSentinel[ErrCodeWrongPattern]
 )
-
-// codeSentinel maps error code strings to their sentinel errors.
-var codeSentinel = map[string]error{
-	ErrCodeRequired:                ErrRequired,
-	ErrCodeMaxLength:               ErrMaxLength,
-	ErrCodeOutOfRange:              ErrOutOfRange,
-	ErrCodeCountMismatch:           ErrCountMismatch,
-	ErrCodeUnknownKey:              ErrUnknownKey,
-	ErrCodeMinItems:                ErrMinItems,
-	ErrCodeMaxItems:                ErrMaxItems,
-	ErrCodeEmptyValue:              ErrEmptyValue,
-	ErrCodeHexFillNonBrand:         ErrHexFillNonBrand,
-	ErrCodeUnknownLayoutID:         ErrUnknownLayoutID,
-	ErrCodeCalloutUnsupported:      ErrCalloutUnsupported,
-	ErrCodeUnknownEnum:             ErrUnknownEnum,
-	ErrCodePlaceholderNotFound:     ErrPlaceholderNotFound,
-	ErrCodeUnknownTableStyleID:     ErrUnknownTableStyleID,
-	ErrCodeWrongPattern:            ErrWrongPattern,
-	ErrCodeInvalidShape:            ErrInvalidShape,
-	ErrCodePatternUnknownField:     ErrPatternUnknownField,
-	ErrCodeFitOverflow:             ErrFitOverflow,
-	ErrCodeDensityExceeded:         ErrDensityExceeded,
-	ErrCodeStackedTables:           ErrStackedTables,
-	ErrCodeDividerTooThin:          ErrDividerTooThin,
-	ErrCodeMixedFillScheme:         ErrMixedFillScheme,
-	ErrCodePlaceholderOverflow:     ErrPlaceholderOverflow,
-	ErrCodeSlideBoundsOverflow:     ErrSlideBoundsOverflow,
-	ErrCodeFooterCollision:         ErrFooterCollision,
-	ErrCodeTitleWraps:              ErrTitleWraps,
-	ErrCodeSparseLayout:            ErrSparseLayout,
-	ErrCodePatternUnderfilled:      ErrPatternUnderfilled,
-	ErrCodePatternOvercrowded:      ErrPatternOvercrowded,
-	ErrCodeCellUnderfilled:         ErrCellUnderfilled,
-	ErrCodeTakeawayMissing:         ErrTakeawayMissing,
-	ErrCodeChromeBandNoFit:         ErrChromeBandNoFit,
-	ErrCodeChromeCollision:         ErrChromeCollision,
-	ErrCodeAccentOverload:          ErrAccentOverload,
-	ErrCodeFilledShapeOutlined:     ErrFilledShapeOutlined,
-	ErrCodeSparseSingleRowFlow:     ErrSparseSingleRowFlow,
-	ErrCodeFlowDiamondNoContent:    ErrFlowDiamondNoContent,
-	ErrCodeTocFlowchartVocab:       ErrTocFlowchartVocab,
-	ErrCodeMatrixAxisImbalance:     ErrMatrixAxisImbalance,
-	ErrCodeHeadlineTooLong:         ErrHeadlineTooLong,
-	ErrCodeBodyTooLong:             ErrBodyTooLong,
-	ErrCodeNodeLabelTooLong:        ErrNodeLabelTooLong,
-	ErrCodeBulletNestingDeep:       ErrBulletNestingDeep,
-	ErrCodeMissingAltText:          ErrMissingAltText,
-	ErrCodeDuplicateTitle:          ErrDuplicateTitle,
-	ErrCodeTitleNotAction:          ErrTitleNotAction,
-	ErrCodeDataWithoutSource:       ErrDataWithoutSource,
-	ErrCodeTitleTooLong:            ErrTitleTooLong,
-	ErrCodeContentDropped:          ErrContentDropped,
-	ErrCodeChartValueCoerced:       ErrChartValueCoerced,
-	ErrCodeChartShapeInferred:      ErrChartShapeInferred,
-	ErrCodeChartDataEmpty:          ErrChartDataEmpty,
-	ErrCodeChartPlaceholderEmpty:   ErrChartPlaceholderEmpty,
-	ErrCodeTimelineDateUnparseable: ErrTimelineDateUnparseable,
-	ErrCodePlaceholderRemapped:     ErrPlaceholderRemapped,
-	ErrCodeTextTrimmed:             ErrTextTrimmed,
-	ErrCodeTextOverflow:            ErrTextOverflow,
-	ErrCodeReadabilityTrimmed:      ErrReadabilityTrimmed,
-	ErrCodeNoAutofitOverflow:       ErrNoAutofitOverflow,
-	ErrCodeTableRowsTruncated:      ErrTableRowsTruncated,
-	ErrCodeTableFontScaled:         ErrTableFontScaled,
-	ErrCodeDiagramClamped:          ErrDiagramClamped,
-	ErrCodeDiagramRenderFailed:     ErrDiagramRenderFailed,
-	ErrCodeDiagramRegionTooSmall:   ErrDiagramRegionTooSmall,
-	ErrCodeColumnWidthDeficit:      ErrColumnWidthDeficit,
-	ErrCodeContrastPredicted:       ErrContrastPredicted,
-	ErrCodeContrastUnresolved:      ErrContrastUnresolved,
-	ErrCodeTextOverImageUnverified: ErrTextOverImageUnverified,
-	ErrCodeImageAssetUnavailable:   ErrImageAssetUnavailable,
-	ErrCodeImageHeavyCrop:          ErrImageHeavyCrop,
-	ErrCodePlaceholderUnfilled:     ErrPlaceholderUnfilled,
-	ErrCodeOverlayTargetCropped:    ErrOverlayTargetCropped,
-	ErrCodeChromeOverImage:         ErrChromeOverImage,
-	ErrCodeChromeTruncated:         ErrChromeTruncated,
-	ErrCodeSubtitleWraps:           ErrSubtitleWraps,
-	ErrCodeComparisonPreferPattern: ErrComparisonPreferPattern,
-	ErrCodeDiagramAspectMismatch:   ErrDiagramAspectMismatch,
-}
 
 // AllFitFindingCodes returns the sorted list of all fit-finding error codes.
 // Used by get_capabilities to expose the vocabulary programmatically.

@@ -1,7 +1,5 @@
 package patterns
 
-import "errors"
-
 // Layout-balance advisories (go-slide-creator-u9xfy). Emitted by the preflight
 // fit pass; both are review-level and never block.
 //
@@ -14,15 +12,7 @@ const (
 	ErrCodeSparsePlaceholder = "SPARSE_PLACEHOLDER"
 )
 
-var (
-	ErrVerticalImbalance = errors.New("slide content leaves a large empty band on one side")
-	ErrSparsePlaceholder = errors.New("body text fills a small share of its placeholder")
-)
-
 func init() {
-	codeSentinel[ErrCodeVerticalImbalance] = ErrVerticalImbalance
-	codeSentinel[ErrCodeSparsePlaceholder] = ErrSparsePlaceholder
-
 	patternChoiceCodes[ErrCodeVerticalImbalance] = true
 	patternChoiceCodes[ErrCodeSparsePlaceholder] = true
 	contentCodes[ErrCodeTitleNotAction] = true

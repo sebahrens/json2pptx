@@ -1,7 +1,5 @@
 package patterns
 
-import "errors"
-
 // Measured-fit finding codes. These are emitted from real font-metric
 // measurement against the resolved (inherited) placeholder geometry and text
 // style, not from character-count heuristics. They live in their own file so
@@ -23,20 +21,7 @@ const (
 	ErrCodeTextSizeOffTarget = "TEXT_SIZE_OFF_TARGET"
 )
 
-// ErrTitleOverflow is the sentinel for ErrCodeTitleOverflow.
-var ErrTitleOverflow = errors.New("title does not fit its placeholder at the minimum autofit size")
-var ErrTitleTruncated = errors.New("section title cannot fit its divider at the readable floor")
-
-// ErrTextBelowReadableMin is the sentinel for ErrCodeTextBelowReadableMin.
-var ErrTextBelowReadableMin = errors.New("text renders below the viewing-mode readability minimum")
-var ErrTextSizeOffTarget = errors.New("body text size differs from its density target")
-
 func init() {
-	codeSentinel[ErrCodeTitleOverflow] = ErrTitleOverflow
-	codeSentinel[ErrCodeTitleTruncated] = ErrTitleTruncated
-	codeSentinel[ErrCodeTextBelowReadableMin] = ErrTextBelowReadableMin
-	codeSentinel[ErrCodeTextSizeOffTarget] = ErrTextSizeOffTarget
-
 	findingMetaRegistry[ErrCodeTextSizeOffTarget] = FindingMeta{
 		Code:             ErrCodeTextSizeOffTarget,
 		Summary:          "Body text inherited from a template was normalised to a density target, or autofit shrank it outside that target range.",
