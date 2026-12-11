@@ -454,12 +454,7 @@ func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellO
 				Text:     crLadderText(l, lay, labelInk),
 			},
 		}
-		if co, ok := cellOverrides[i].(*CellOverride); ok {
-			applyCellTextOverride(cell, co)
-			if co.AccentBar {
-				cell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 3}
-			}
-		}
+		applyCellOverride(cell, cellOverrides, i, accent, "left", 3)
 		top := float64(m-k) * lay.rowPt()
 		places = append(places, ringPlacement{X0: lay.ladderX, X1: lay.ladderX + lay.ladderW, Y0: top, Y1: top + lay.rowPt(), Cell: cell})
 	}

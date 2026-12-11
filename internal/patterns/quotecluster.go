@@ -315,18 +315,7 @@ func (q *quoteCluster) Expand(ctx ExpandContext, values, overrides any, cellOver
 				// height is known; the override target is the bubble text.
 				cell = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Text: buildQuoteClusterBubbleQuote(qt, quoteSize, "dk1")}}
 			}
-			if co, coOk := cellOverrides[idx]; coOk {
-				if cellOvr, ok2 := co.(*CellOverride); ok2 {
-					applyCellTextOverride(cell, cellOvr)
-					if cellOvr.AccentBar {
-						cell.AccentBar = &jsonschema.AccentBarInput{
-							Position: "left",
-							Color:    accent,
-							Width:    3,
-						}
-					}
-				}
-			}
+			applyCellOverride(cell, cellOverrides, idx, accent, "left", 3)
 			cells[c] = cell
 		}
 		switch style {
@@ -504,12 +493,7 @@ func (q *quoteCluster) expandOpenAt(ctx ExpandContext, v *QuoteClusterValues, ce
 			if qt.Highlight {
 				attr.BleedTop = quoteClusterOpenPanelLapPt
 			}
-			if co, ok := cellOverrides[idx].(*CellOverride); ok {
-				applyCellTextOverride(quote, co)
-				if co.AccentBar {
-					quote.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 3}
-				}
-			}
+			applyCellOverride(quote, cellOverrides, idx, accent, "left", 3)
 			quoteH = math.Max(quoteH, rowTextNeedPt(fonts, quote.Shape.Text, colW))
 			attrH = math.Max(attrH, rowTextNeedPt(fonts, attr.Shape.Text, colW))
 			quotes[c], attrs[c] = quote, attr

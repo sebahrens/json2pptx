@@ -191,18 +191,7 @@ func buildProcessFlowCells(ctx ExpandContext, steps []ProcessFlowStep, ovr *Proc
 			cell.Shape.Text = withTextInsetSides(text, processFlowArrowInsetPt, "inset_top", "inset_bottom")
 		}
 
-		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*CellOverride); ok2 {
-				applyCellTextOverride(cell, cellOvr)
-				if cellOvr.AccentBar {
-					cell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    accent,
-						Width:    4,
-					}
-				}
-			}
-		}
+		applyCellOverride(cell, cellOverrides, i, accent, "left", 4)
 		cells[i] = cell
 	}
 	return cells

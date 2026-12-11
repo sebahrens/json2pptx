@@ -339,12 +339,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			cells = append(cells, execSummaryNumberCell(i, numSize, inkOnLight(ctx, accent, 3.0), lay.padPt))
 		}
 		leadCell := execSummaryLeadCell(p.Lead, leadSize, tallest, leadInk, lay.padPt)
-		if co, ok := cellOverrides[i].(*CellOverride); ok {
-			applyCellTextOverride(leadCell, co)
-			if co.AccentBar {
-				leadCell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
-			}
-		}
+		applyCellOverride(leadCell, cellOverrides, i, accent, "left", 4)
 		cells = append(cells, leadCell)
 		if len(cells) < len(cols) {
 			cells = append(cells, execSummarySupportCell(p.Support, supportSize, tallest, lay.padPt))

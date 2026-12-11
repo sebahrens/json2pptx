@@ -484,18 +484,7 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		}
 
 		// Apply cell overrides
-		if co, ok := cellOverrides[i]; ok {
-			if cellOvr, coOk := co.(*CellOverride); coOk {
-				applyCellTextOverride(titleCell, cellOvr)
-				if cellOvr.AccentBar {
-					titleCell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    accent,
-						Width:    4,
-					}
-				}
-			}
-		}
+		applyCellOverride(titleCell, cellOverrides, i, accent, "left", 4)
 
 		rows = append(rows, jsonschema.GridRowInput{
 			MinHeight: lay.rowPt[i],

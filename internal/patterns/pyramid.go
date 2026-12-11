@@ -216,18 +216,7 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 		}
 
 		// Apply cell overrides
-		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*CellOverride); ok2 {
-				applyCellTextOverride(cell, cellOvr)
-				if cellOvr.AccentBar {
-					cell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    accent,
-						Width:    4,
-					}
-				}
-			}
-		}
+		applyCellOverride(cell, cellOverrides, i, accent, "left", 4)
 
 		// Leading empty cells advance the column cursor to the tier's
 		// first column; trailing columns are simply left unfilled.

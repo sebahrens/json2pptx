@@ -319,18 +319,7 @@ func (t *teamBios) Expand(ctx ExpandContext, values, overrides any, cellOverride
 				textCells[col] = buildTeamBiosTextCell(m, accent, nameSize, roleSize, bioSize)
 
 				// Cell overrides apply to the text cell (where name/role/bio live).
-				if co, ok := cellOverrides[memberIdx]; ok {
-					if cellOvr, ok2 := co.(*CellOverride); ok2 {
-						applyCellTextOverride(textCells[col], cellOvr)
-						if cellOvr.AccentBar {
-							textCells[col].AccentBar = &jsonschema.AccentBarInput{
-								Position: "left",
-								Color:    accent,
-								Width:    3,
-							}
-						}
-					}
-				}
+				applyCellOverride(textCells[col], cellOverrides, memberIdx, accent, "left", 3)
 			} else {
 				// Empty filler cell so the grid stays uniform when the row is short.
 				photoCells[col] = buildTeamBiosEmptyCell()

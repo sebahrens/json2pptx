@@ -335,18 +335,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 		}
 		markerCells[i] = &jsonschema.GridCellInput{Shape: markerShape}
 
-		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*CellOverride); ok2 {
-				applyCellTextOverride(headerCell, cellOvr)
-				if cellOvr.AccentBar {
-					headerCell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    baseAccent,
-						Width:    4,
-					}
-				}
-			}
-		}
+		applyCellOverride(headerCell, cellOverrides, i, baseAccent, "left", 4)
 
 		headerCells[i] = headerCell
 		bodyCells[i] = bodyCell

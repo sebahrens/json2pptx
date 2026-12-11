@@ -480,18 +480,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 				Text:     buildWaterfallBridgeLabelText(pptx.ConvertMarkdownEmphasis(col.label), labelSize),
 			},
 		}
-		if co, coOk := cellOverrides[i]; coOk {
-			if cellOvr, ok2 := co.(*CellOverride); ok2 {
-				applyCellTextOverride(labelCell, cellOvr)
-				if cellOvr.AccentBar {
-					labelCell.AccentBar = &jsonschema.AccentBarInput{
-						Position: "left",
-						Color:    baseAccent,
-						Width:    2,
-					}
-				}
-			}
-		}
+		applyCellOverride(labelCell, cellOverrides, i, baseAccent, "left", 2)
 		labelCells[i] = labelCell
 	}
 

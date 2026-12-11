@@ -643,14 +643,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 			Fill:     noFill,
 			Text:     buildTimelineDotsText(paras, "t", trim == timelineTrimAll, trim >= timelineTrimOuter),
 		}}
-		if co, ok := cellOverrides[i]; ok {
-			if cellOvr, coOk := co.(*CellOverride); coOk {
-				applyCellTextOverride(cell, cellOvr)
-				if cellOvr.AccentBar {
-					cell.AccentBar = &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: 4}
-				}
-			}
-		}
+		applyCellOverride(cell, cellOverrides, i, accent, "top", 4)
 		fit.stopCells[i] = cell
 		labelH = math.Max(labelH, textBlockHeightPt(font, textW,
 			textParagraph{text: stop.Label, size: labelSize, bold: true},
@@ -766,20 +759,7 @@ func (th *timelineHorizontal) expandChevron(ctx ExpandContext, stops *TimelineHo
 			Shape: shape,
 		}
 
-		// Apply cell overrides
-		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*CellOverride)
-			if coOk {
-				applyCellTextOverride(gc, cellOvr)
-			}
-			if coOk && cellOvr.AccentBar {
-				gc.AccentBar = &jsonschema.AccentBarInput{
-					Position: "top",
-					Color:    accent,
-					Width:    4,
-				}
-			}
-		}
+		applyCellOverride(gc, cellOverrides, i, accent, "top", 4)
 
 		chevronCells[i] = gc
 	}

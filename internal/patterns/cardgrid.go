@@ -600,18 +600,7 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 			gc := c.expandCell(ctx, cell, cellIdx, style, accent, headerSize, bodySize, ovr)
 
 			// Apply cell overrides
-			if co, ok := cellOverrides[cellIdx]; ok {
-				if cellOvr, coOk := co.(*CellOverride); coOk {
-					applyCellTextOverride(gc, cellOvr)
-					if cellOvr.AccentBar {
-						gc.AccentBar = &jsonschema.AccentBarInput{
-							Position: "top",
-							Color:    accent,
-							Width:    4,
-						}
-					}
-				}
-			}
+			applyCellOverride(gc, cellOverrides, cellIdx, accent, "top", 4)
 
 			gridCells[col] = gc
 			cellIdx++

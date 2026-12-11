@@ -597,12 +597,7 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 			nextStepsActionCell(a.Action, lay.actionSize, lay.padPt),
 		}
 		cells[0].ColSpan = lead
-		if co, ok := cellOverrides[i].(*CellOverride); ok && co != nil {
-			applyCellTextOverride(cells[1], co)
-			if co.AccentBar {
-				cells[1].AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
-			}
-		}
+		applyCellOverride(cells[1], cellOverrides, i, accent, "left", 4)
 		if lay.hasOwner {
 			cells = append(cells, nextStepsOwnerCell(a.Owner, lay.metaSize, lay.padPt))
 		}

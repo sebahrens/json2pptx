@@ -398,20 +398,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 			},
 		}
 
-		// Apply cell overrides
-		if co, ok := cellOverrides[i]; ok {
-			cellOvr, coOk := co.(*CellOverride)
-			if coOk {
-				applyCellTextOverride(bodyCells[i], cellOvr)
-			}
-			if coOk && cellOvr.AccentBar {
-				bodyCells[i].AccentBar = &jsonschema.AccentBarInput{
-					Position: "top",
-					Color:    accent,
-					Width:    4,
-				}
-			}
-		}
+		applyCellOverride(bodyCells[i], cellOverrides, i, accent, "top", 4)
 	}
 
 	// Content-sized rows (go-slide-creator-3i7c): the ribbon header is a
