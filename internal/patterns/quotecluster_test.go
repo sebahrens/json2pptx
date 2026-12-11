@@ -9,33 +9,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func TestQuoteCluster_Registration(t *testing.T) {
-	p, ok := Default().Get("quote-cluster")
-	if !ok {
-		t.Fatal("expected quote-cluster to be registered in default registry")
-	}
-	if p.Name() != "quote-cluster" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "quote-cluster")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty")
-	}
-}
-
-func TestQuoteCluster_Taxonomy(t *testing.T) {
-	p, _ := Default().Get("quote-cluster")
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" {
-		t.Errorf("taxonomy fields must be populated: %+v", tx)
-	}
-	if len(tx.NarrativeRole) == 0 {
-		t.Errorf("narrative role must have at least one value")
-	}
-}
-
 func validQuoteClusterValues(n int) *QuoteClusterValues {
 	pool := []QuoteClusterItem{
 		{Text: "The new platform cut our cycle time in half.", Name: "J. Lin", Title: "Head of Operations"},

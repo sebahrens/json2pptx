@@ -41,25 +41,6 @@ func TestSCQASummarySharedRowBudget(t *testing.T) {
 	}
 }
 
-func TestSCQASummary_Registration(t *testing.T) {
-	p, ok := Default().Get("scqa-summary")
-	if !ok {
-		t.Fatal("expected scqa-summary to be registered in default registry")
-	}
-	if p.Name() != "scqa-summary" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "scqa-summary")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-	if !strings.Contains(p.UseWhen(), "prefer") {
-		t.Errorf("UseWhen() should contain contrastive language: %q", p.UseWhen())
-	}
-}
-
 func validSCQAValues() *SCQASummaryValues {
 	return &SCQASummaryValues{
 		Situation:    SCQAText{"Cloud spend grew 38% YoY in FY25."},
@@ -486,26 +467,6 @@ func TestSCQASummary_Schema(t *testing.T) {
 	}
 }
 
-func TestSCQASummary_Taxonomy(t *testing.T) {
-	p, _ := Default().Get("scqa-summary")
-	tax := p.Taxonomy()
-	if tax.Category == "" {
-		t.Error("Category should be set")
-	}
-	if tax.DensityClass == "" {
-		t.Error("DensityClass should be set")
-	}
-	if tax.AccentWeight == "" {
-		t.Error("AccentWeight should be set")
-	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("NarrativeRole should be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("PairsWith should be non-empty")
-	}
-}
-
 func TestSCQASummary_Golden_Default(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
 	grid, err := p.Expand(ExpandContext{}, validSCQAValues(), nil, nil)
@@ -561,5 +522,14 @@ func TestSCQASummaryLabelsNeverBreakMidWord(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// UseWhen must steer away from siblings with the word "prefer" (stronger than
+// the registry-wide contrastive-keyword check in TestUseWhenContrastive).
+func TestSCQASummary_UseWhenPrefers(t *testing.T) {
+	p, _ := Default().Get("scqa-summary")
+	if !strings.Contains(p.UseWhen(), "prefer") {
+		t.Errorf("UseWhen() should contain contrastive language: %q", p.UseWhen())
 	}
 }

@@ -6,33 +6,6 @@ import (
 	"testing"
 )
 
-func TestTeamBios_Registration(t *testing.T) {
-	p, ok := Default().Get("team-bios")
-	if !ok {
-		t.Fatal("expected team-bios to be registered in default registry")
-	}
-	if p.Name() != "team-bios" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "team-bios")
-	}
-	if p.Version() != 2 {
-		t.Errorf("Version() = %d, want 2", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
-func TestTeamBios_Taxonomy(t *testing.T) {
-	p, _ := Default().Get("team-bios")
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" {
-		t.Errorf("taxonomy fields must be populated: %+v", tx)
-	}
-	if len(tx.NarrativeRole) == 0 {
-		t.Errorf("narrative role must have at least one value")
-	}
-}
-
 func validTeamBiosValues(n int) *TeamBiosValues {
 	pool := []TeamBiosMember{
 		{Name: "Jane Smith", Role: "Project Lead", Bio: "10 years in supply-chain strategy."},

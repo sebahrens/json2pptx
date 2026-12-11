@@ -37,22 +37,6 @@ func TestValueChainDenseUnbrokenDescriptionWarning(t *testing.T) {
 	}
 }
 
-func TestValueChain_Registration(t *testing.T) {
-	p, ok := Default().Get("value-chain")
-	if !ok {
-		t.Fatal("expected value-chain to be registered in default registry")
-	}
-	if p.Name() != "value-chain" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "value-chain")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validValueChainValues(n int) *ValueChainValues {
 	steps := make([]ValueChainStep, n)
 	labels := []string{"Extraction", "Processing", "Manufacturing", "Distribution", "Retail", "Service", "Recycling", "Disposal", "Recovery", "Renewal"}
@@ -306,40 +290,14 @@ func TestValueChain_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want %q", tax.DensityClass, "medium")
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected NarrativeRole to be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("expected PairsWith to be non-empty")
-	}
 }
 
 func TestValueChain_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "value-chain", []recommendCase{
 		{"porter value chain", "Porter value chain across primary activities", &ContentHints{ItemCount: 6}},
 		{"supply chain mapping", "supply chain mapping with 5 steps", &ContentHints{ItemCount: 5}},
 		{"operations chain", "operations chain from raw to retail", &ContentHints{ItemCount: 4}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "value-chain" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected value-chain in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 // TestValueChain_DescriptionRowIsContentSized pins the fix for

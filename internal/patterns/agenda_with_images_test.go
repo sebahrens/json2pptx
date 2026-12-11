@@ -9,33 +9,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
-func TestAgendaWithImages_Registration(t *testing.T) {
-	p, ok := Default().Get("agenda-with-images")
-	if !ok {
-		t.Fatal("expected agenda-with-images to be registered in default registry")
-	}
-	if p.Name() != "agenda-with-images" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "agenda-with-images")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
-func TestAgendaWithImages_Taxonomy(t *testing.T) {
-	p, _ := Default().Get("agenda-with-images")
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" {
-		t.Errorf("taxonomy fields must be populated: %+v", tx)
-	}
-	if len(tx.NarrativeRole) == 0 {
-		t.Errorf("narrative role must have at least one value")
-	}
-}
-
 func validAgendaWithImagesValues(n int) *AgendaWithImagesValues {
 	items := make([]AgendaWithImagesItem, n)
 	titles := []string{"Executive Summary", "Market Analysis", "Strategy", "Roadmap", "Next Steps", "Appendix"}

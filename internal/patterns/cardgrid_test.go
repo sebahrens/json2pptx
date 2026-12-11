@@ -141,27 +141,6 @@ func TestCardGrid(t *testing.T) {
 		}
 	})
 
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
-		}
-	})
-
 	tests := []struct {
 		name      string
 		values    CardGridValues
@@ -371,18 +350,7 @@ func TestCardGrid(t *testing.T) {
 				ovr = tc.overrides
 			}
 			err := p.Validate(&tc.values, ovr, tc.cellOvr)
-			if tc.wantNoErr {
-				if err != nil {
-					t.Errorf("unexpected error: %v", err)
-				}
-			} else {
-				if err == nil {
-					t.Fatal("expected error, got nil")
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("error %q does not contain %q", err.Error(), tc.wantErr)
-				}
-			}
+			assertValidateResult(t, err, tc.wantNoErr, tc.wantErr)
 		})
 	}
 

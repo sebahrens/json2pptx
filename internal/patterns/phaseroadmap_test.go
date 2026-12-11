@@ -7,25 +7,6 @@ import (
 	"testing"
 )
 
-func TestPhaseRoadmap_Registration(t *testing.T) {
-	p, ok := Default().Get("phase-roadmap")
-	if !ok {
-		t.Fatal("expected phase-roadmap to be registered in default registry")
-	}
-	if p.Name() != "phase-roadmap" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "phase-roadmap")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-	if !strings.Contains(p.UseWhen(), "prefer") {
-		t.Errorf("UseWhen() should contain contrastive language: %q", p.UseWhen())
-	}
-}
-
 func validPhaseRoadmapValues() *PhaseRoadmapValues {
 	return &PhaseRoadmapValues{
 		Phases: []PhaseRoadmapPhase{
@@ -478,18 +459,6 @@ func TestPhaseRoadmap_Taxonomy(t *testing.T) {
 	if tax.Category != "structural" {
 		t.Errorf("Category = %q, want %q", tax.Category, "structural")
 	}
-	if tax.DensityClass == "" {
-		t.Error("DensityClass should be set")
-	}
-	if tax.AccentWeight == "" {
-		t.Error("AccentWeight should be set")
-	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("NarrativeRole should be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("PairsWith should be non-empty")
-	}
 }
 
 func TestPhaseRoadmap_Golden_Default(t *testing.T) {
@@ -633,4 +602,13 @@ func TestPhaseRoadmapWrittenFitOnShortAreas(t *testing.T) {
 		"three-phase": {values: threePhase, fits: true},
 		"four-phase":  {values: fourPhase, fits: true},
 	})
+}
+
+// UseWhen must steer away from siblings with the word "prefer" (stronger than
+// the registry-wide contrastive-keyword check in TestUseWhenContrastive).
+func TestPhaseRoadmap_UseWhenPrefers(t *testing.T) {
+	p, _ := Default().Get("phase-roadmap")
+	if !strings.Contains(p.UseWhen(), "prefer") {
+		t.Errorf("UseWhen() should contain contrastive language: %q", p.UseWhen())
+	}
 }

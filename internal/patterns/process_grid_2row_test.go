@@ -6,22 +6,6 @@ import (
 	"testing"
 )
 
-func TestProcessGrid2Row_Registration(t *testing.T) {
-	p, ok := Default().Get("process-grid-2row")
-	if !ok {
-		t.Fatal("expected process-grid-2row to be registered in default registry")
-	}
-	if p.Name() != "process-grid-2row" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "process-grid-2row")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validProcessGrid2RowValues(n int) *ProcessGrid2RowValues {
 	row1 := []string{"DESIGN", "EDIT", "ASSETS", "UX / UI", "QA", "RELEASE"}
 	row2 := []string{"PROTOTYPE", "DEVELOP", "USER TESTING", "RELEASE", "MONITOR", "ITERATE"}
@@ -406,9 +390,6 @@ func TestProcessGrid2Row_Taxonomy(t *testing.T) {
 	}
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want %q", tax.DensityClass, "medium")
-	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected NarrativeRole to be non-empty")
 	}
 }
 

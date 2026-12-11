@@ -43,36 +43,6 @@ func TestDualOrgLadderDenseTitleWarning(t *testing.T) {
 	}
 }
 
-func TestDualOrgLadder_Registration(t *testing.T) {
-	p, ok := Default().Get("dual-org-ladder")
-	if !ok {
-		t.Fatal("expected dual-org-ladder to be registered in default registry")
-	}
-	if p.Name() != "dual-org-ladder" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "dual-org-ladder")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
-func TestDualOrgLadder_Taxonomy(t *testing.T) {
-	p, _ := Default().Get("dual-org-ladder")
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" {
-		t.Errorf("taxonomy fields must be populated: %+v", tx)
-	}
-	if len(tx.NarrativeRole) == 0 {
-		t.Errorf("narrative role must have at least one value")
-	}
-	if len(tx.PairsWith) == 0 {
-		t.Errorf("PairsWith must have at least one sibling")
-	}
-}
-
 func validDualOrgLadderValues(n int) *DualOrgLadderValues {
 	pool := []DualOrgLadderRow{
 		{ANameField: "Bob Jones", ATitle: "Executive Sponsor", BNameField: "Betty Smith", BTitle: "Engagement Partner"},
@@ -419,29 +389,9 @@ func TestDualOrgLadder_ExemplarValues_ExpandsCleanly(t *testing.T) {
 }
 
 func TestDualOrgLadder_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "dual-org-ladder", []recommendCase{
 		{"joint venture team", "joint venture engagement team", &ContentHints{ItemCount: 4}},
 		{"dual org ladder", "dual org ladder for client/consultant pairs", &ContentHints{ItemCount: 5}},
 		{"client team pairs", "client and consulting partner team pairs", &ContentHints{ItemCount: 3}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "dual-org-ladder" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected dual-org-ladder in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }

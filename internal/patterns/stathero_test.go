@@ -137,27 +137,6 @@ func TestStatHero(t *testing.T) {
 		}
 	})
 
-	t.Run("schema_valid_json_schema", func(t *testing.T) {
-		s := p.Schema()
-		if s == nil {
-			t.Fatal("Schema() returned nil")
-		}
-		data, err := json.MarshalIndent(s, "", "  ")
-		if err != nil {
-			t.Fatalf("Schema marshal: %v", err)
-		}
-		var m map[string]any
-		if err := json.Unmarshal(data, &m); err != nil {
-			t.Fatalf("Schema unmarshal: %v", err)
-		}
-		if m["$schema"] != "https://json-schema.org/draft/2020-12/schema" {
-			t.Errorf("missing $schema draft 2020-12")
-		}
-		if m["type"] != "object" {
-			t.Errorf("root type = %v, want object", m["type"])
-		}
-	})
-
 	t.Run("validate_happy_path", func(t *testing.T) {
 		v := &StatHeroValues{Value: "$2.4B", Label: "TAM by FY27"}
 		if err := p.Validate(v, nil, nil); err != nil {

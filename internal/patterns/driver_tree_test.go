@@ -7,22 +7,6 @@ import (
 	"testing"
 )
 
-func TestDriverTree_Registration(t *testing.T) {
-	p, ok := Default().Get("driver-tree")
-	if !ok {
-		t.Fatal("expected driver-tree to be registered in default registry")
-	}
-	if p.Name() != "driver-tree" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "driver-tree")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validDriverTreeValues(branches, leavesPerBranch int) *DriverTreeValues {
 	v := &DriverTreeValues{
 		Root: DriverTreeNode{Label: "Net Benefits", Unit: "($m USD)"},
@@ -321,37 +305,14 @@ func TestDriverTree_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want medium", tax.DensityClass)
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected non-empty NarrativeRole")
-	}
 }
 
 func TestDriverTree_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "driver-tree", []recommendCase{
 		{"value driver tree", "value driver tree showing benefit decomposition", &ContentHints{ItemCount: 3}},
 		{"cost driver tree", "cost driver tree across 3 categories", &ContentHints{ItemCount: 3}},
 		{"metric decomposition", "decompose net benefits into revenue and cost drivers", &ContentHints{ItemCount: 2}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "driver-tree" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected driver-tree in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 // go-slide-creator-xj2sl: by default every node is sized to its label — the

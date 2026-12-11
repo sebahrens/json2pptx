@@ -26,22 +26,6 @@ func validNumberedStepStripValues(style string, n int) *NumberedStepStripValues 
 	return &NumberedStepStripValues{Style: style, Steps: steps}
 }
 
-func TestNumberedStepStrip_Registration(t *testing.T) {
-	p, ok := Default().Get("numbered-step-strip")
-	if !ok {
-		t.Fatal("expected numbered-step-strip to be registered")
-	}
-	if p.Name() != "numbered-step-strip" {
-		t.Errorf("Name() = %q, want numbered-step-strip", p.Name())
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Error("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func TestNumberedStepStrip_Validate_Valid(t *testing.T) {
 	p, _ := Default().Get("numbered-step-strip")
 	for _, style := range []string{"", "chevron", "stacked-box", "toc"} {
@@ -526,40 +510,14 @@ func TestNumberedStepStrip_Taxonomy(t *testing.T) {
 	if tax.Category != "structural" {
 		t.Errorf("Category = %q, want structural", tax.Category)
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected non-empty NarrativeRole")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("expected non-empty PairsWith")
-	}
 }
 
 func TestNumberedStepStrip_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "numbered-step-strip", []recommendCase{
 		{"ordered steps", "our approach in four ordered steps", &ContentHints{ItemCount: 4}},
 		{"numbered steps", "the process in numbered steps", &ContentHints{ItemCount: 5}},
 		{"toc with detail", "annotated agenda with descriptions", &ContentHints{ItemCount: 4}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "numbered-step-strip" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected numbered-step-strip in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 // chevronLabelSizes reads the label paragraph size and the adjustment value out

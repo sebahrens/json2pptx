@@ -163,22 +163,6 @@ func TestWaterfallBridge_Expand_ThinBarLabelsAndBridgeLines(t *testing.T) {
 	}
 }
 
-func TestWaterfallBridge_Registration(t *testing.T) {
-	p, ok := Default().Get("waterfall-bridge")
-	if !ok {
-		t.Fatal("expected waterfall-bridge to be registered in default registry")
-	}
-	if p.Name() != "waterfall-bridge" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "waterfall-bridge")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validWaterfallBridgeValues() *WaterfallBridgeValues {
 	return &WaterfallBridgeValues{
 		Unit: "$m",
@@ -548,40 +532,14 @@ func TestWaterfallBridge_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want %q", tax.DensityClass, "medium")
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected NarrativeRole to be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("expected PairsWith to be non-empty")
-	}
 }
 
 func TestWaterfallBridge_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "waterfall-bridge", []recommendCase{
 		{"p&l walk", "P&L walk from revenue to EBITDA", &ContentHints{ItemCount: 5}},
 		{"cost bridge", "cost driver bridge showing components of cost variance", &ContentHints{ItemCount: 6}},
 		{"gap to target", "gap to target waterfall with subtotals", &ContentHints{ItemCount: 5}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "waterfall-bridge" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected waterfall-bridge in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 // go-slide-creator-n978t: the bridge's story is its deltas, so increases take

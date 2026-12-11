@@ -8,22 +8,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
-func TestHorizontalBarCallouts_Registration(t *testing.T) {
-	p, ok := Default().Get("horizontal-bar-with-callouts")
-	if !ok {
-		t.Fatal("expected horizontal-bar-with-callouts to be registered in default registry")
-	}
-	if p.Name() != "horizontal-bar-with-callouts" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "horizontal-bar-with-callouts")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validHBCValues(n int) *HorizontalBarCalloutsValues {
 	bars := make([]HorizontalBarCalloutsBar, n)
 	labels := []string{"Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta"}
@@ -325,40 +309,14 @@ func TestHorizontalBarCallouts_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want %q", tax.DensityClass, "medium")
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected NarrativeRole to be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("expected PairsWith to be non-empty")
-	}
 }
 
 func TestHorizontalBarCallouts_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "horizontal-bar-with-callouts", []recommendCase{
 		{"vendor scoring", "ranked vendor scoring with per-vendor insight", &ContentHints{ItemCount: 4}},
 		{"opportunity sizing", "opportunity sizing with per-bar callouts", &ContentHints{ItemCount: 5}},
 		{"driver list", "ranked driver list horizontal bars with insight callouts", &ContentHints{ItemCount: 6}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "horizontal-bar-with-callouts" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected horizontal-bar-with-callouts in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
 
 // go-slide-creator-d6zo: bar values concatenated the raw number and the unit,

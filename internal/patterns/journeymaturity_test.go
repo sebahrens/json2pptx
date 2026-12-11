@@ -42,22 +42,6 @@ func TestJourneyMaturityDenseUnbrokenDescriptionWarning(t *testing.T) {
 	}
 }
 
-func TestJourneyMaturity_Registration(t *testing.T) {
-	p, ok := Default().Get("journey-maturity-model")
-	if !ok {
-		t.Fatal("expected journey-maturity-model to be registered in default registry")
-	}
-	if p.Name() != "journey-maturity-model" {
-		t.Errorf("Name() = %q, want %q", p.Name(), "journey-maturity-model")
-	}
-	if p.Version() != 1 {
-		t.Errorf("Version() = %d, want 1", p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" {
-		t.Errorf("UseWhen()/NotWhen() must be non-empty (D6)")
-	}
-}
-
 func validJourneyMaturityValues(n int) *JourneyMaturityValues {
 	labels := []string{"Initial", "Developing", "Defined", "Managed", "Optimising", "Innovating"}
 	descs := []string{
@@ -384,38 +368,12 @@ func TestJourneyMaturity_Taxonomy(t *testing.T) {
 	if tax.DensityClass != "medium" {
 		t.Errorf("DensityClass = %q, want %q", tax.DensityClass, "medium")
 	}
-	if len(tax.NarrativeRole) == 0 {
-		t.Error("expected NarrativeRole to be non-empty")
-	}
-	if len(tax.PairsWith) == 0 {
-		t.Error("expected PairsWith to be non-empty")
-	}
 }
 
 func TestJourneyMaturity_Recommend(t *testing.T) {
-	reg := Default()
-	cases := []struct {
-		name   string
-		intent string
-		hints  *ContentHints
-	}{
+	assertRecommended(t, "journey-maturity-model", []recommendCase{
 		{"digital maturity", "digital maturity model with 5 stages", &ContentHints{ItemCount: 5}},
 		{"capability maturity", "capability maturity ladder across 4 stages", &ContentHints{ItemCount: 4}},
 		{"customer journey maturity", "customer journey maturity progression", &ContentHints{ItemCount: 5}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			result := Recommend(reg, tc.intent, tc.hints, 5)
-			found := false
-			for _, c := range result.Candidates {
-				if c.PatternName == "journey-maturity-model" {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("expected journey-maturity-model in recommendations for intent %q; got %+v", tc.intent, result.Candidates)
-			}
-		})
-	}
+	})
 }
