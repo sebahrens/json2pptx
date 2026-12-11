@@ -274,7 +274,6 @@ func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int
 			errs = append(errs, errOutOfRange(name, "left_count", lo, hi, v.LeftCount))
 		}
 	}
-	highlights := 0
 	for i, ph := range v.Phases {
 		path := fmt.Sprintf("phases[%d].label", i)
 		switch {
@@ -287,14 +286,10 @@ func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int
 			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].description", i), cfeDescMax, runeLen(ph.Description)))
 		}
 		errs = append(errs, validateCyclePhaseStatus(name, i, ph.Status))
-		if ph.Highlight {
-			highlights++
-		}
 	}
-	if highlights > 1 {
-		errs = append(errs, newValidationError(name, "phases", ErrCodeOutOfRange,
-			fmt.Sprintf("cycle-figure-eight: %d phases set highlight; at most one phase is highlighted (the single solid accent segment)", highlights), nil))
-	}
+	errs = append(errs, singleHighlightErrors(name, "phase", "phases", len(v.Phases),
+		func(i int) bool { return v.Phases[i].Highlight },
+		func(i int) string { return fmt.Sprintf("phases[%d].highlight", i) })...)
 	for _, e := range []struct{ path, val string }{{"left_label", v.LeftLabel}, {"right_label", v.RightLabel}} {
 		if runeLen(e.val) > cfeLobeLabelMax {
 			errs = append(errs, errMaxLength(name, e.path, cfeLobeLabelMax, runeLen(e.val)))

@@ -312,17 +312,12 @@ func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any)
 	} else if n > ringMaxItems {
 		errs = append(errs, errMaxItems(name, "loop", ringMaxItems, n, "(hint: merge related phases, or use cycle-figure-eight for two coupled loops)"))
 	}
-	highlights := 0
 	for i, ph := range v.Loop {
 		errs = append(errs, cycleIntakeTextErrors(fmt.Sprintf("loop[%d]", i), ph.Label, ph.Description, cycleIntakeLabelMax, cycleIntakeDescMax)...)
-		if ph.Highlight {
-			highlights++
-		}
 	}
-	if highlights > 1 {
-		errs = append(errs, newValidationError(name, "loop", ErrCodeOutOfRange,
-			fmt.Sprintf("cycle-intake: %d phases set highlight; at most one phase is highlighted (the single solid accent of the loop)", highlights), nil))
-	}
+	errs = append(errs, singleHighlightErrors(name, "phase", "phases", len(v.Loop),
+		func(i int) bool { return v.Loop[i].Highlight },
+		func(i int) string { return fmt.Sprintf("loop[%d].highlight", i) })...)
 	if c := v.Center; c != nil {
 		switch l := runeLen(c.Label); {
 		case strings.TrimSpace(c.Label) == "":

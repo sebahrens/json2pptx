@@ -99,19 +99,9 @@ func validateProcessFlowStyle(name string, steps []ProcessFlowStep, overrides an
 			errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, processFlowStyles))
 		}
 	}
-	highlighted := 0
-	for i, st := range steps {
-		if !st.Highlight {
-			continue
-		}
-		highlighted++
-		if highlighted > 1 {
-			path := fmt.Sprintf("steps[%d].highlight", i)
-			errs = append(errs, newValidationError(name, path, ErrCodeOutOfRange,
-				fmt.Sprintf("%s: %s: at most one step may set highlight — a second highlight dilutes the first; keep the one step the slide is about", name, path),
-				RemoveFieldFix(path)))
-		}
-	}
+	errs = append(errs, singleHighlightErrors(name, "step", "steps", len(steps),
+		func(i int) bool { return steps[i].Highlight },
+		func(i int) string { return fmt.Sprintf("steps[%d].highlight", i) })...)
 	return errs
 }
 

@@ -226,7 +226,6 @@ func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) 
 	if len(vals.Items) > metricListMaxItems {
 		errs = append(errs, errMaxItems(name, "items", metricListMaxItems, len(vals.Items), "(hint: keep the strongest 7 or split across two slides)"))
 	}
-	highlighted := 0
 	for i, it := range vals.Items {
 		for _, f := range []struct {
 			field, text string
@@ -245,15 +244,10 @@ func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) 
 				errs = append(errs, errMaxLength(name, path, f.max, runeLen(f.text)))
 			}
 		}
-		if it.Highlight {
-			highlighted++
-			if highlighted == 2 {
-				errs = append(errs, newValidationError(name, fmt.Sprintf("items[%d].highlight", i), ErrCodeOutOfRange,
-					fmt.Sprintf("metric-list: items[%d].highlight: at most one item may set highlight — a second highlight dilutes the first; keep the one row the slide is about", i),
-					RemoveFieldFix(fmt.Sprintf("items[%d].highlight", i))))
-			}
-		}
 	}
+	errs = append(errs, singleHighlightErrors(name, "item", "items", len(vals.Items),
+		func(i int) bool { return vals.Items[i].Highlight },
+		func(i int) string { return fmt.Sprintf("items[%d].highlight", i) })...)
 	if runeLen(vals.Callout) > metricListCalloutMax {
 		errs = append(errs, errMaxLength(name, "callout", metricListCalloutMax, runeLen(vals.Callout)))
 	}
