@@ -120,10 +120,7 @@ var driverTreeSlabs = &DriverTreeOverrides{Style: "slabs"}
 func TestDriverTree_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(3, 2)
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, driverTreeSlabs)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -140,10 +137,7 @@ func TestDriverTree_Expand_DefaultLayout(t *testing.T) {
 func TestDriverTree_Expand_RootSpansAllRows(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 3) // 6 total leaves
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	// Root cell lives at the very first slot of row 0 with rowspan = totalLeaves.
 	rootCell := grid.Rows[0].Cells[0]
 	if rootCell == nil {
@@ -157,10 +151,7 @@ func TestDriverTree_Expand_RootSpansAllRows(t *testing.T) {
 func TestDriverTree_Expand_BranchSpansLeaves(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 3)
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	// Row 0 cells: [root(rs=6), branch1(rs=3), leaf, …]
 	if len(grid.Rows[0].Cells) < 3 {
 		t.Fatalf("row 0 expected at least 3 cells, got %d", len(grid.Rows[0].Cells))
@@ -187,10 +178,7 @@ func TestDriverTree_Expand_AnnotationColumnPresent(t *testing.T) {
 	v := validDriverTreeValues(2, 2)
 	v.Branches[0].Annotation = "Primary value driver"
 	v.Branches[1].Annotation = "Secondary value driver"
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	// Row 0 holds root + branch1 + leaf + annot1 (4 cells).
 	if got := len(grid.Rows[0].Cells); got != 4 {
 		t.Errorf("row 0: expected 4 cells (root+branch+leaf+annot), got %d", got)
@@ -211,10 +199,7 @@ func TestDriverTree_Expand_AnnotationColumnPresent(t *testing.T) {
 func TestDriverTree_Expand_AnnotationColumnAbsent(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	// Row 0: root + branch1 + leaf (3 cells, no annotation column).
 	if got := len(grid.Rows[0].Cells); got != 3 {
 		t.Errorf("row 0: expected 3 cells, got %d", got)
@@ -228,10 +213,7 @@ func TestDriverTree_Expand_AnnotationColumnAbsent(t *testing.T) {
 func TestDriverTree_Expand_ConnectorPresent(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
-	grid, err := p.Expand(ExpandContext{}, v, driverTreeSlabs, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, driverTreeSlabs)
 	for i, row := range grid.Rows {
 		if row.Connector == nil {
 			t.Errorf("row %d: expected connector spec for visible tree lines", i)
@@ -242,10 +224,7 @@ func TestDriverTree_Expand_ConnectorPresent(t *testing.T) {
 func TestDriverTree_Expand_RootFillIsAccent(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	root := grid.Rows[0].Cells[0]
 	if root.Shape == nil {
 		t.Fatal("expected root cell to have shape")
@@ -259,10 +238,7 @@ func TestDriverTree_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("driver-tree")
 	v := validDriverTreeValues(2, 2)
 	ovr := &DriverTreeOverrides{TextOverrides: TextOverrides{Accent: "accent4"}, Style: "slabs"}
-	grid, err := p.Expand(ExpandContext{}, v, ovr, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 	root := grid.Rows[0].Cells[0]
 	if !strings.Contains(string(root.Shape.Fill), "accent4") {
 		t.Errorf("expected root fill to honour accent override, got %q", string(root.Shape.Fill))
