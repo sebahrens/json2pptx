@@ -10,7 +10,7 @@ import (
 // argument — not only one written to meta.template. Both sides used to be read
 // on the handle's current template, and the change did not show.
 func TestDeckRevisionDiffShowsATemplateArgumentChange(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	unpinned := strings.Replace(revisionTestSpec, `, "template": "midnight-blue"`, "", 1)
 	validate := func(args map[string]any) deckSpecEnvelopeResponse {
 		t.Helper()
@@ -75,7 +75,7 @@ func TestDeckRevisionDiffShowsATemplateArgumentChange(t *testing.T) {
 // revision with the one before it. The diff spans every patch between the
 // two, names edited fields, and reads either way round.
 func TestDeckRevisionDiffOfArbitraryRevisions(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	id := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": revisionTestSpec})).DeckID
 	// Revision 2 edits costs, 3 removes s2, 4 adds a slide before the closing,
 	// 5 retitles the closing slide.
