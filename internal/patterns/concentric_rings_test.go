@@ -699,10 +699,7 @@ func TestConcentricRings_CopyBudgets(t *testing.T) {
 
 func TestConcentricRings_Golden(t *testing.T) {
 	p := &concentricRings{}
-	grid, err := p.Expand(ExpandContext{}, p.ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, p.ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "concentric-rings", "default.golden.json"))
 }
 
