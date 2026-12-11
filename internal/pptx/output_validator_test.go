@@ -2,6 +2,7 @@ package pptx
 
 import (
 	"bytes"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"image"
 	"image/png"
 	"strings"
@@ -36,7 +37,7 @@ func TestOutputValidator_SVGFallbackDPI(t *testing.T) {
 			}
 			files["ppt/media/fallback.png"] = buf.String()
 			files["ppt/media/image.svg"] = `<svg xmlns="http://www.w3.org/2000/svg"/>`
-			report, err := ValidateOutputBytes(createValidatorTestZIP(files))
+			report, err := ValidateOutputBytes(testutil.ZipBytes(t, files))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -98,7 +99,7 @@ func validPPTXFiles() map[string]string {
 func TestOutputValidator_ValidPPTX(t *testing.T) {
 	t.Parallel()
 
-	data := createValidatorTestZIP(validPPTXFiles())
+	data := testutil.ZipBytes(t, validPPTXFiles())
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -119,7 +120,7 @@ func TestOutputValidator_StructuralFailure_IsBlocking(t *testing.T) {
 	files := validPPTXFiles()
 	delete(files, "ppt/presentation.xml")
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -163,7 +164,7 @@ func TestOutputValidator_Provenance_SourceMappableOOXML(t *testing.T) {
   </p:spTree></p:cSld>
 </p:sld>`
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -199,7 +200,7 @@ func TestOutputValidator_Provenance_UnmappablePackageLevel(t *testing.T) {
 	files := validPPTXFiles()
 	delete(files, "_rels/.rels")
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -254,7 +255,7 @@ func TestOutputValidator_OOXMLFailure_IsWarning(t *testing.T) {
   </p:spTree></p:cSld>
 </p:sld>`
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -299,7 +300,7 @@ func TestOutputValidator_BothFamilies(t *testing.T) {
   </p:spTree></p:cSld>
 </p:sld>`
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -340,7 +341,7 @@ func TestOutputValidator_DanglingRel_IsBlocking(t *testing.T) {
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide99.xml"/>
 </Relationships>`
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -373,7 +374,7 @@ func TestOutputValidator_DuplicateRelID_IsBlocking(t *testing.T) {
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
 </Relationships>`
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -414,7 +415,7 @@ func TestOutputValidator_DuplicateRelID_OnePerID(t *testing.T) {
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
 </Relationships>`
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -473,7 +474,7 @@ func TestOutputValidator_IllegalXMLChar_IsBlocking(t *testing.T) {
 		"<p:spPr/><p:txBody><a:p><a:r><a:t>bad\x01char</a:t></a:r></a:p></p:txBody>" +
 		"</p:sp></p:spTree></p:cSld></p:sld>"
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -511,7 +512,7 @@ func TestOutputValidator_SlideCountMismatch_IsBlocking(t *testing.T) {
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 </Relationships>`
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -546,7 +547,7 @@ func TestOutputValidator_MissingContentTypeOverride_IsBlocking(t *testing.T) {
   <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
 </Types>`
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -594,7 +595,7 @@ func TestOutputValidator_ContentTypeCoverage_DefaultExtensionSatisfies(t *testin
 	// TestOutputValidator_ContentTypeCoverage_SlideNeedsOverride.)
 	files := validPPTXFiles()
 	files["ppt/customXml/item1.xml"] = `<?xml version="1.0"?><root/>`
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
@@ -619,7 +620,7 @@ func TestOutputValidator_ContentTypeCoverage_SlideNeedsOverride(t *testing.T) {
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
 </Types>`
-	report, err := ValidateOutputBytes(createValidatorTestZIP(files))
+	report, err := ValidateOutputBytes(testutil.ZipBytes(t, files))
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
 	}
@@ -669,7 +670,7 @@ func TestOutputValidator_DetectsPartCorruption(t *testing.T) {
 			t.Parallel()
 			files := validPPTXFiles()
 			tc.mutate(files)
-			report, err := ValidateOutputBytes(createValidatorTestZIP(files))
+			report, err := ValidateOutputBytes(testutil.ZipBytes(t, files))
 			if err != nil {
 				t.Fatalf("ValidateOutputBytes: %v", err)
 			}
@@ -690,7 +691,7 @@ func TestOutputValidator_AlternateContentIsNotDuplicateID(t *testing.T) {
 <mc:AlternateContent><mc:Choice Requires="a14"><p:sp><p:nvSpPr><p:cNvPr id="50" name="Eq"/></p:nvSpPr></p:sp></mc:Choice>
 <mc:Fallback><p:sp><p:nvSpPr><p:cNvPr id="50" name="Eq"/></p:nvSpPr></p:sp></mc:Fallback></mc:AlternateContent>
 </p:spTree></p:cSld></p:sld>`
-	report, err := ValidateOutputBytes(createValidatorTestZIP(files))
+	report, err := ValidateOutputBytes(testutil.ZipBytes(t, files))
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)
 	}
@@ -723,7 +724,7 @@ func TestOutputValidator_ContentTypeCoverage_UnknownXMLPart(t *testing.T) {
 </Types>`
 	files["ppt/customXml/item1.xml"] = `<?xml version="1.0"?><root/>`
 
-	data := createValidatorTestZIP(files)
+	data := testutil.ZipBytes(t, files)
 	report, err := ValidateOutputBytes(data)
 	if err != nil {
 		t.Fatalf("ValidateOutputBytes: %v", err)

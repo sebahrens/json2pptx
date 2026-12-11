@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/xml"
@@ -85,12 +84,7 @@ func TestGridSVGImageDeckMedia(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				z, err := zip.OpenReader(output)
-				if err != nil {
-					t.Fatal(err)
-				}
-				defer z.Close()
-				slide := string(testutil.SlideXMLFrom(t, &z.Reader, 1))
+				slide := testutil.SlideXML(t, output, 1)
 				if got := strings.Contains(slide, "asvg:svgBlip"); got != (strategy == "native") {
 					t.Errorf("native SVG = %v for strategy %s", got, strategy)
 				}
@@ -140,7 +134,7 @@ func TestGridSVGImageDeckMedia(t *testing.T) {
 				if relID == "" {
 					t.Fatal("image relationship missing")
 				}
-				relData := testutil.EntryBytes(t, &z.Reader, "ppt/slides/_rels/slide1.xml.rels")
+				relData := testutil.ReadZipEntry(t, output, "ppt/slides/_rels/slide1.xml.rels")
 				var rels struct {
 					Items []struct {
 						ID     string `xml:"Id,attr"`
@@ -156,7 +150,7 @@ func TestGridSVGImageDeckMedia(t *testing.T) {
 						target = filepath.ToSlash(filepath.Clean(filepath.Join("ppt/slides", rel.Target)))
 					}
 				}
-				data := testutil.EntryBytes(t, &z.Reader, target)
+				data := testutil.ReadZipEntry(t, output, target)
 				image, err := png.Decode(bytes.NewReader(data))
 				if err != nil {
 					t.Fatal(err)

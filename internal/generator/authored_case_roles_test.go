@@ -1,10 +1,7 @@
 package generator
 
 import (
-	"archive/zip"
-	"bytes"
 	"context"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -12,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -20,51 +18,31 @@ import (
 // way an all-caps house template does (go-slide-creator-rq3c7).
 func capsAllTemplate(t *testing.T, name string) string {
 	t.Helper()
-	src, err := os.ReadFile(filepath.Join("..", "..", "templates", name+".pptx"))
-	if err != nil {
+	src := filepath.Join("..", "..", "templates", name+".pptx")
+	if _, err := os.Stat(src); err != nil {
 		t.Skipf("template %s unavailable: %v", name, err)
 	}
-	zr, err := zip.NewReader(bytes.NewReader(src), int64(len(src)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
 	defRPr := regexp.MustCompile(`<a:defRPr\b([^>]*?)(/?)>`)
 	capAttr := regexp.MustCompile(`\scap="[a-z]+"`)
 	patched := 0
-	for _, f := range zr.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, _ := io.ReadAll(rc)
-		_ = rc.Close()
-		if strings.HasPrefix(f.Name, "ppt/slideMasters/slideMaster") || strings.HasPrefix(f.Name, "ppt/slideLayouts/slideLayout") {
-			if strings.HasSuffix(f.Name, ".xml") {
-				data = defRPr.ReplaceAllFunc(data, func(m []byte) []byte {
-					patched++
-					m = capAttr.ReplaceAll(m, nil)
-					return defRPr.ReplaceAll(m, []byte(`<a:defRPr cap="all"$1$2>`))
-				})
+	replace := map[string][]byte{}
+	for _, prefix := range []string{"ppt/slideMasters/slideMaster", "ppt/slideLayouts/slideLayout"} {
+		for partName, data := range testutil.ReadZipPrefix(t, src, prefix) {
+			if !strings.HasSuffix(partName, ".xml") {
+				continue
 			}
+			replace[partName] = defRPr.ReplaceAllFunc(data, func(m []byte) []byte {
+				patched++
+				m = capAttr.ReplaceAll(m, nil)
+				return defRPr.ReplaceAll(m, []byte(`<a:defRPr cap="all"$1$2>`))
+			})
 		}
-		w, err := zw.Create(f.Name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		_, _ = w.Write(data)
-	}
-	if err := zw.Close(); err != nil {
-		t.Fatal(err)
 	}
 	if patched == 0 {
 		t.Fatal("no defRPr to patch")
 	}
 	out := filepath.Join(t.TempDir(), name+"-caps.pptx")
-	if err := os.WriteFile(out, buf.Bytes(), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	testutil.RewriteZip(t, src, out, replace, nil)
 	return out
 }
 
@@ -140,26 +118,18 @@ func TestAllPlaceholderRolesPinAuthoredCase(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	z, err := zip.OpenReader(output)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer z.Close()
 	checked := 0
 	var all []byte
-	for _, f := range z.File {
-		if !strings.HasPrefix(f.Name, "ppt/slides/slide") || !strings.HasSuffix(f.Name, ".xml") {
+	for name, data := range testutil.ReadZipPrefix(t, output, "ppt/slides/slide") {
+		if !strings.HasSuffix(name, ".xml") {
 			continue
 		}
-		rc, _ := f.Open()
-		data, _ := io.ReadAll(rc)
-		_ = rc.Close()
 		all = append(all, data...)
 		for _, m := range capsRunRE.FindAllSubmatch(data, -1) {
 			checked++
 			cm := capsAttrRE.FindSubmatch(m[1])
 			if cm == nil || string(cm[1]) != "none" {
-				t.Errorf("%s: run does not pin cap=none: %s", f.Name, m[0])
+				t.Errorf("%s: run does not pin cap=none: %s", name, m[0])
 			}
 		}
 	}

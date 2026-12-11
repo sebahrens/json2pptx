@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"path/filepath"
 	"strings"
@@ -205,12 +204,7 @@ func TestGeneratedFiveBulletsUsePortableBodySize(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			z, err := zip.OpenReader(output)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer z.Close()
-			slideXML := string(testutil.SlideXMLFrom(t, &z.Reader, 1))
+			slideXML := testutil.SlideXML(t, output, 1)
 			pos := strings.Index(slideXML, ">Manual handoffs<")
 			if pos < 0 {
 				t.Fatal("rendered slide missing first bullet")

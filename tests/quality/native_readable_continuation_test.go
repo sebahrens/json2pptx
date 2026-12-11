@@ -1,13 +1,11 @@
 package quality
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -258,27 +256,7 @@ func TestNativeReadableContinuationsCoverEveryReviewedDenseCase(t *testing.T) {
 					if err != nil || !bytes.Equal(authoredBefore, authoredAfter) {
 						t.Fatal("generation mutated authored continuation source/composition")
 					}
-					z, err := zip.OpenReader(output)
-					if err != nil {
-						t.Fatal(err)
-					}
-					defer z.Close()
-					parts := map[string][]byte{}
-					for _, part := range z.File {
-						if !strings.HasPrefix(part.Name, "ppt/") {
-							continue
-						}
-						r, err := part.Open()
-						if err != nil {
-							t.Fatal(err)
-						}
-						data, err := io.ReadAll(r)
-						closeErr := r.Close()
-						if err != nil || closeErr != nil {
-							t.Fatalf("read written slide: %v; %v", err, closeErr)
-						}
-						parts[part.Name] = data
-					}
+					parts := testutil.ReadZipPrefix(t, output, "ppt/")
 					if visualParts == nil {
 						visualParts = parts
 					} else if !reflect.DeepEqual(visualParts, parts) {

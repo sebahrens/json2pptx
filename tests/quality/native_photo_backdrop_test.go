@@ -1,11 +1,9 @@
 package quality
 
 import (
-	"archive/zip"
 	"bytes"
 	"encoding/xml"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -80,14 +78,13 @@ func TestNativePhotoBackdropPreservesExactTextAndSource(t *testing.T) {
 	}
 }
 
-func checkNativeBackgroundSource(z *zip.ReadCloser, slide int, source string) error {
+func checkNativeBackgroundSource(parts map[string][]byte, slide int, source string) error {
 	read := func(name string) ([]byte, error) {
-		f, err := z.Open(name)
-		if err != nil {
-			return nil, err
+		data, ok := parts[name]
+		if !ok {
+			return nil, fmt.Errorf("zip entry %q not found", name)
 		}
-		defer f.Close()
-		return io.ReadAll(f)
+		return data, nil
 	}
 	body, err := read(fmt.Sprintf("ppt/slides/slide%d.xml", slide))
 	if err != nil {
@@ -170,34 +167,12 @@ func TestNativePhotoBackgroundPackageRequiresExactEmbeddedSource(t *testing.T) {
 		{"malformed XML", `<sld`, rel, "original-source-bytes", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			var archive bytes.Buffer
-			writer := zip.NewWriter(&archive)
 			parts := map[string]string{"ppt/slides/slide1.xml": tc.body, "ppt/slides/_rels/slide1.xml.rels": tc.relationships}
 			if tc.media != "" {
 				parts["ppt/media/photo.png"] = tc.media
 			}
-			for name, body := range parts {
-				part, err := writer.Create(name)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if _, err := io.WriteString(part, body); err != nil {
-					t.Fatal(err)
-				}
-			}
-			if err := writer.Close(); err != nil {
-				t.Fatal(err)
-			}
-			deck := filepath.Join(t.TempDir(), "deck.pptx")
-			if err := os.WriteFile(deck, archive.Bytes(), 0600); err != nil {
-				t.Fatal(err)
-			}
-			z, err := zip.OpenReader(deck)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer z.Close()
-			if err := checkNativeBackgroundSource(z, 1, source); (err != nil) != tc.wantError {
+			deck := testutil.WriteZip(t, "deck.pptx", parts)
+			if err := checkNativeBackgroundSource(testutil.ReadZipFiles(t, deck), 1, source); (err != nil) != tc.wantError {
 				t.Fatalf("got %v, wantError=%v", err, tc.wantError)
 			}
 		})

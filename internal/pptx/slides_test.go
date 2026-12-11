@@ -1,8 +1,6 @@
 package pptx
 
 import (
-	"archive/zip"
-	"bytes"
 	"os"
 	"path/filepath"
 	"testing"
@@ -111,13 +109,7 @@ func TestResolveRelativePath(t *testing.T) {
 
 func TestNewSlideEnumerator_MissingPresentationXML(t *testing.T) {
 	// Create empty package without presentation.xml
-	buf := new(bytes.Buffer)
-	zw := zip.NewWriter(buf)
-	if err := zw.Close(); err != nil {
-		t.Fatal(err)
-	}
-
-	pkg, err := OpenFromBytes(buf.Bytes())
+	pkg, err := OpenFromBytes(testutil.ZipBytes(t, nil))
 	if err != nil {
 		t.Fatal(err)
 	}

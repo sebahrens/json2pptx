@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -38,12 +37,7 @@ func TestGridPicturesUsePhotoFooterProtection(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			z, err := zip.OpenReader(output)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer z.Close()
-			slide := testutil.SlideXMLFrom(t, &z.Reader, 1)
+			slide := testutil.ReadZipEntry(t, output, testutil.SlidePath(1))
 			if present := bytes.Contains(slide, []byte("Picture chrome sentinel")); present == tc.suppress {
 				t.Fatalf("footer present=%v suppress=%v", present, tc.suppress)
 			}

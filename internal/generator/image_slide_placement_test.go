@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"github.com/sebahrens/json2pptx/internal/testutil"
@@ -37,12 +36,7 @@ func generateImageDeck(t *testing.T, templateName string, footer *FooterConfig, 
 	if err != nil {
 		t.Fatal(err)
 	}
-	z, err := zip.OpenReader(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer z.Close()
-	return result, testutil.SlideXMLFrom(t, &z.Reader, 1)
+	return result, testutil.ReadZipEntry(t, out, testutil.SlidePath(1))
 }
 
 func hasFinding(findings []patterns.FitFinding, code, path string) bool {

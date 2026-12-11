@@ -1,9 +1,7 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -18,45 +16,17 @@ import (
 func templateWithLayout(t *testing.T, edits map[string]func(string) string) string {
 	t.Helper()
 	src := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
-	zr, err := zip.OpenReader(src)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer zr.Close()
 	out := filepath.Join(t.TempDir(), "synthetic.pptx")
-	f, err := os.Create(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	zw := zip.NewWriter(f)
-	seen := map[string]bool{}
-	for _, zf := range zr.File {
-		rc, err := zf.Open()
-		if err != nil {
-			t.Fatal(err)
+	replace := map[string][]byte{}
+	for name, fn := range edits {
+		b := testutil.ReadZipEntry(t, src, name)
+		nb := fn(string(b))
+		if nb == string(b) {
+			t.Fatalf("edit of %s changed nothing", name)
 		}
-		b, _ := io.ReadAll(rc)
-		_ = rc.Close()
-		if fn, ok := edits[zf.Name]; ok {
-			seen[zf.Name] = true
-			nb := fn(string(b))
-			if nb == string(b) {
-				t.Fatalf("edit of %s changed nothing", zf.Name)
-			}
-			b = []byte(nb)
-		}
-		w, _ := zw.Create(zf.Name)
-		_, _ = w.Write(b)
+		replace[name] = []byte(nb)
 	}
-	for name := range edits {
-		if !seen[name] {
-			t.Fatalf("template has no part %s", name)
-		}
-	}
-	if err := zw.Close(); err != nil {
-		t.Fatal(err)
-	}
-	_ = f.Close()
+	testutil.RewriteZip(t, src, out, replace, nil)
 	return out
 }
 

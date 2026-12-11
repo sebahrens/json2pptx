@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/xml"
 	"path/filepath"
@@ -27,13 +26,8 @@ func TestExternalHyperlinksInGeneratedDeck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	zr, err := zip.OpenReader(output)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
-	slide := string(testutil.EntryBytes(t, &zr.Reader, "ppt/slides/slide1.xml"))
-	relsData := testutil.EntryBytes(t, &zr.Reader, "ppt/slides/_rels/slide1.xml.rels")
+	slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
+	relsData := testutil.ReadZipEntry(t, output, "ppt/slides/_rels/slide1.xml.rels")
 	var rels pptx.RelationshipsXML
 	if err := xml.Unmarshal(relsData, &rels); err != nil {
 		t.Fatal(err)
@@ -96,14 +90,9 @@ func TestShapeSlideJumpInGeneratedDeck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	zr, err := zip.OpenReader(output)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = zr.Close() }()
-	slide := string(testutil.EntryBytes(t, &zr.Reader, "ppt/slides/slide1.xml"))
+	slide := testutil.ReadZipEntryString(t, output, "ppt/slides/slide1.xml")
 	var rels pptx.RelationshipsXML
-	if err := xml.Unmarshal(testutil.EntryBytes(t, &zr.Reader, "ppt/slides/_rels/slide1.xml.rels"), &rels); err != nil {
+	if err := xml.Unmarshal(testutil.ReadZipEntry(t, output, "ppt/slides/_rels/slide1.xml.rels"), &rels); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(slide, "Go to appendix") || !strings.Contains(slide, `action="ppaction://hlinksldjump"`) {

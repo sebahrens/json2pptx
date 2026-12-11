@@ -1,11 +1,10 @@
 package generator
 
 import (
-	"archive/zip"
-	"bytes"
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
@@ -161,7 +160,7 @@ func TestInstallTableStylesOverride_NoOverrideWhenTemplateCoversAllGUIDs(t *test
 		`<a:tblStyle styleId="` + brand + `" styleName="Brand Table 3"><a:wholeTbl/></a:tblStyle>` +
 		`</a:tblStyleLst>`
 
-	idx := buildZipIndex(t, map[string][]byte{PathTableStyles: []byte(templateXML)})
+	idx := utils.BuildZipIndex(testutil.OpenZipBytes(t, testutil.ZipBytes(t, map[string]string{PathTableStyles: templateXML})))
 
 	ctx := &singlePassContext{}
 	ctx.templateIndex = idx
@@ -184,7 +183,7 @@ func TestInstallTableStylesOverride_MergesWhenGUIDMissing(t *testing.T) {
 		`<a:tblStyle styleId="` + brand + `" styleName="Brand Table 3"><a:wholeTbl/></a:tblStyle>` +
 		`</a:tblStyleLst>`
 
-	idx := buildZipIndex(t, map[string][]byte{PathTableStyles: []byte(templateXML)})
+	idx := utils.BuildZipIndex(testutil.OpenZipBytes(t, testutil.ZipBytes(t, map[string]string{PathTableStyles: templateXML})))
 
 	ctx := &singlePassContext{}
 	ctx.templateIndex = idx
@@ -211,7 +210,7 @@ func TestInstallTableStylesOverride_SelfClosingTemplate(t *testing.T) {
 	templateXML := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
 		`<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="` + types.DefaultTableStyleID + `"/>`
 
-	idx := buildZipIndex(t, map[string][]byte{PathTableStyles: []byte(templateXML)})
+	idx := utils.BuildZipIndex(testutil.OpenZipBytes(t, testutil.ZipBytes(t, map[string]string{PathTableStyles: templateXML})))
 
 	ctx := &singlePassContext{}
 	ctx.templateIndex = idx
@@ -229,31 +228,6 @@ func TestInstallTableStylesOverride_SelfClosingTemplate(t *testing.T) {
 	if !strings.Contains(out, `</a:tblStyleLst>`) {
 		t.Errorf("expected proper closing tag in merged output: %s", out)
 	}
-}
-
-// buildZipIndex builds a utils.ZipIndex backed by an in-memory ZIP archive
-// containing the provided name→content entries.
-func buildZipIndex(t *testing.T, files map[string][]byte) utils.ZipIndex {
-	t.Helper()
-	var buf bytes.Buffer
-	w := zip.NewWriter(&buf)
-	for name, content := range files {
-		fw, err := w.Create(name)
-		if err != nil {
-			t.Fatalf("failed to create ZIP entry %q: %v", name, err)
-		}
-		if _, err := fw.Write(content); err != nil {
-			t.Fatalf("failed to write ZIP entry %q: %v", name, err)
-		}
-	}
-	if err := w.Close(); err != nil {
-		t.Fatalf("failed to close ZIP writer: %v", err)
-	}
-	r, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
-	if err != nil {
-		t.Fatalf("failed to open in-memory ZIP: %v", err)
-	}
-	return utils.BuildZipIndex(r)
 }
 
 func TestGridTableReferencesAreDeclared(t *testing.T) {

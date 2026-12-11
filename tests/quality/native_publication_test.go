@@ -1,11 +1,9 @@
 package quality
 
 import (
-	"archive/zip"
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -48,27 +46,14 @@ func classifyNativePublication(t *testing.T, path string, probe nativeProbe, mod
 	if result == nil || result.SlideCount != 1 || len(result.MediaFailures) != 0 || len(result.ValidationErrors) != 0 {
 		return "", nil, fmt.Errorf("incomplete generation: %+v", result)
 	}
-	zr, err := zip.OpenReader(out)
+	entries, err := testutil.ReadZipEntriesErr(out)
 	if err != nil {
 		return "", nil, err
 	}
-	defer zr.Close()
 	var body []byte
-	for _, file := range zr.File {
-		if file.Name != "ppt/slides/slide1.xml" {
-			continue
-		}
-		r, err := file.Open()
-		if err != nil {
-			return "", nil, err
-		}
-		body, err = io.ReadAll(r)
-		closeErr := r.Close()
-		if err != nil {
-			return "", nil, err
-		}
-		if closeErr != nil {
-			return "", nil, closeErr
+	for _, entry := range entries {
+		if entry.Name == "ppt/slides/slide1.xml" {
+			body = entry.Data
 		}
 	}
 	if len(body) == 0 {

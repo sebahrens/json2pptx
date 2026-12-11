@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/xml"
 	"path/filepath"
@@ -50,15 +49,10 @@ func TestDerivedTwoColumnSlidesAcrossTemplateCorpus(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			z, err := zip.OpenReader(output)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer z.Close()
 			var leftEdges, rightEdges [3]int64
 			for slideNum, wantPercent := range []int{65, 35, 0} {
 				var slide slideXML
-				if err := xml.Unmarshal(testutil.SlideXMLFrom(t, &z.Reader, slideNum+1), &slide); err != nil {
+				if err := xml.Unmarshal(testutil.ReadZipEntry(t, output, testutil.SlidePath(slideNum+1)), &slide); err != nil {
 					t.Fatal(err)
 				}
 				shapes := slide.CommonSlideData.ShapeTree.Shapes

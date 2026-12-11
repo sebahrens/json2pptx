@@ -1,10 +1,9 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/xml"
-	"io"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"os"
 	"path/filepath"
 	"strings"
@@ -110,11 +109,6 @@ func TestNativeDisplayAlignmentInGeneratedPPTX(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			r, err := zip.OpenReader(out)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer r.Close()
 			// Use namespace-aware decoding structs, independent of the generator's
 			// prefix-oriented serialization structs.
 			var slide struct {
@@ -128,27 +122,8 @@ func TestNativeDisplayAlignmentInGeneratedPPTX(t *testing.T) {
 					} `xml:"txBody"`
 				} `xml:"cSld>spTree>sp"`
 			}
-			found := false
-			for _, f := range r.File {
-				if f.Name != "ppt/slides/slide1.xml" {
-					continue
-				}
-				rd, err := f.Open()
-				if err != nil {
-					t.Fatal(err)
-				}
-				data, err := io.ReadAll(rd)
-				_ = rd.Close()
-				if err != nil {
-					t.Fatal(err)
-				}
-				if err := xml.Unmarshal(data, &slide); err != nil {
-					t.Fatal(err)
-				}
-				found = true
-			}
-			if !found {
-				t.Fatal("generated slide is missing")
+			if err := xml.Unmarshal(testutil.ReadZipEntry(t, out, "ppt/slides/slide1.xml"), &slide); err != nil {
+				t.Fatal(err)
 			}
 			matched := 0
 			for _, shape := range slide.Shapes {

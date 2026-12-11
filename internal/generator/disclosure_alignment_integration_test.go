@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/xml"
 	"fmt"
@@ -11,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/testutil"
-	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
 // A copied built-in layout supplies a real package relationship chain. Only
@@ -114,68 +112,22 @@ func TestDisclosureNativeAlignmentInGeneratedPPTX(t *testing.T) {
 
 func writeDisclosureAlignmentTemplate(t *testing.T, path, fixture string, layoutRelationships ...string) {
 	t.Helper()
-	r, err := zip.OpenReader("../../templates/forest-green.pptx")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer r.Close()
-	f, err := os.Create(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	w := zip.NewWriter(f)
-	changed := false
-	for _, entry := range r.File {
-		if entry.Name == "ppt/slideLayouts/_rels/slideLayout7.xml.rels" && len(layoutRelationships) > 0 {
-			data, err := readDisclosureZipEntry(entry)
-			if err != nil {
-				t.Fatal(err)
-			}
-			out, err := utils.ZipCreateDeterministic(w, entry.Name)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, err := out.Write([]byte(strings.Replace(string(data), "</Relationships>", strings.Join(layoutRelationships, "")+"</Relationships>", 1))); err != nil {
-				t.Fatal(err)
-			}
-			continue
-		}
-		if entry.Name != "ppt/slideLayouts/slideLayout7.xml" {
-			if err := utils.CopyZipFile(w, entry); err != nil {
-				t.Fatal(err)
-			}
-			continue
-		}
-		data, err := readDisclosureZipEntry(entry)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if strings.Count(string(data), "</p:spTree>") != 1 {
-			t.Fatal("fixture layout shape tree missing or ambiguous")
-		}
-		out, err := utils.ZipCreateDeterministic(w, entry.Name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := out.Write([]byte(strings.Replace(string(data), "</p:spTree>", fixture+"</p:spTree>", 1))); err != nil {
-			t.Fatal(err)
-		}
-		changed = true
-	}
-	if !changed {
+	src := "../../templates/forest-green.pptx"
+	const layoutPart = "ppt/slideLayouts/slideLayout7.xml"
+	const relsPart = "ppt/slideLayouts/_rels/slideLayout7.xml.rels"
+	files := testutil.ReadZipPrefix(t, src, "ppt/slideLayouts/")
+	layout, ok := files[layoutPart]
+	if !ok {
 		t.Fatal("fixture layout missing")
 	}
-	if err := w.Close(); err != nil {
-		t.Fatal(err)
+	if strings.Count(string(layout), "</p:spTree>") != 1 {
+		t.Fatal("fixture layout shape tree missing or ambiguous")
 	}
-}
-
-func readDisclosureZipEntry(entry *zip.File) ([]byte, error) {
-	rc, err := entry.Open()
-	if err != nil {
-		return nil, err
+	replace := map[string][]byte{
+		layoutPart: []byte(strings.Replace(string(layout), "</p:spTree>", fixture+"</p:spTree>", 1)),
 	}
-	defer func() { _ = rc.Close() }()
-	return utils.ReadZipEntryLimited(rc, entry.Name)
+	if rels, ok := files[relsPart]; ok && len(layoutRelationships) > 0 {
+		replace[relsPart] = []byte(strings.Replace(string(rels), "</Relationships>", strings.Join(layoutRelationships, "")+"</Relationships>", 1))
+	}
+	testutil.RewriteZip(t, src, path, replace, nil)
 }

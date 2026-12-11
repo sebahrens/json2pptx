@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/xml"
 	"github.com/sebahrens/json2pptx/internal/testutil"
@@ -47,11 +46,7 @@ func TestGenerate_ValidPPTX(t *testing.T) {
 	}
 
 	// Verify it's a valid ZIP (PPTX is ZIP format)
-	r, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("Output is not a valid ZIP: %v", err)
-	}
-	defer func() { _ = r.Close() }()
+	fileMap := testutil.ReadZipFiles(t, outputPath)
 
 	// Verify required PPTX structure
 	requiredFiles := []string{
@@ -60,13 +55,8 @@ func TestGenerate_ValidPPTX(t *testing.T) {
 		"_rels/.rels",
 	}
 
-	fileMap := make(map[string]bool)
-	for _, f := range r.File {
-		fileMap[f.Name] = true
-	}
-
 	for _, required := range requiredFiles {
-		if !fileMap[required] {
+		if _, ok := fileMap[required]; !ok {
 			t.Errorf("Required file missing: %s", required)
 		}
 	}
@@ -137,15 +127,9 @@ func TestGenerate_SlideCount(t *testing.T) {
 			}
 
 			// Verify actual slide files in PPTX
-			r, err := zip.OpenReader(outputPath)
-			if err != nil {
-				t.Fatalf("Failed to open output: %v", err)
-			}
-			defer func() { _ = r.Close() }()
-
 			slideFiles := 0
-			for _, f := range r.File {
-				if matched, _ := filepath.Match("ppt/slides/slide*.xml", f.Name); matched {
+			for name := range testutil.ReadZipPrefix(t, outputPath, "ppt/slides/slide") {
+				if matched, _ := filepath.Match("ppt/slides/slide*.xml", name); matched {
 					slideFiles++
 				}
 			}

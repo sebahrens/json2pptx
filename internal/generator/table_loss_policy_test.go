@@ -1,7 +1,7 @@
 package generator
 
 import (
-	"archive/zip"
+	"bytes"
 	"context"
 	"encoding/xml"
 	"errors"
@@ -93,43 +93,26 @@ func TestDirectStrictGeneratorDoesNotPublishTableLoss(t *testing.T) {
 						if result, err := Generate(context.Background(), req); err != nil || result == nil {
 							t.Fatalf("fitting table refused: %+v %v", result, err)
 						}
-						zr, err := zip.OpenReader(output)
-						if err != nil {
-							t.Fatal(err)
-						}
-						defer zr.Close()
 						var texts []string
 						tables := 0
-						for _, f := range zr.File {
-							if f.Name != "ppt/slides/slide1.xml" {
-								continue
+						decoder := xml.NewDecoder(bytes.NewReader(testutil.ReadZipEntry(t, output, "ppt/slides/slide1.xml")))
+						for {
+							token, err := decoder.Token()
+							if err == io.EOF {
+								break
 							}
-							r, err := f.Open()
 							if err != nil {
 								t.Fatal(err)
 							}
-							decoder := xml.NewDecoder(r)
-							for {
-								token, err := decoder.Token()
-								if err == io.EOF {
-									break
-								}
-								if err != nil {
+							if start, ok := token.(xml.StartElement); ok && start.Name.Local == "tbl" && start.Name.Space == "http://schemas.openxmlformats.org/drawingml/2006/main" {
+								tables++
+							}
+							if start, ok := token.(xml.StartElement); ok && start.Name.Local == "t" {
+								var text string
+								if err := decoder.DecodeElement(&text, &start); err != nil {
 									t.Fatal(err)
 								}
-								if start, ok := token.(xml.StartElement); ok && start.Name.Local == "tbl" && start.Name.Space == "http://schemas.openxmlformats.org/drawingml/2006/main" {
-									tables++
-								}
-								if start, ok := token.(xml.StartElement); ok && start.Name.Local == "t" {
-									var text string
-									if err := decoder.DecodeElement(&text, &start); err != nil {
-										t.Fatal(err)
-									}
-									texts = append(texts, text)
-								}
-							}
-							if err := r.Close(); err != nil {
-								t.Fatal(err)
+								texts = append(texts, text)
 							}
 						}
 						if tables != 1 {

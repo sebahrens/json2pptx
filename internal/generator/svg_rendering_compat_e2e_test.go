@@ -27,73 +27,6 @@ const (
 	svgBlipNamespace    = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
 )
 
-// createCompatTestPPTXWithVersion creates a minimal PPTX with specified PowerPoint version.
-// This allows testing compatibility detection logic.
-func createCompatTestPPTXWithVersion(t *testing.T, version string, appName string) []byte {
-	t.Helper()
-
-	files := map[string]string{
-		"[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
-  <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>
-</Types>`,
-		"_rels/.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
-</Relationships>`,
-		"ppt/presentation.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
-                xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <p:sldIdLst>
-    <p:sldId id="256" r:id="rId2"/>
-  </p:sldIdLst>
-</p:presentation>`,
-		"ppt/_rels/presentation.xml.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
-</Relationships>`,
-		"ppt/slides/slide1.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
-       xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
-       xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <p:cSld>
-    <p:spTree>
-      <p:nvGrpSpPr>
-        <p:cNvPr id="1" name=""/>
-        <p:cNvGrpSpPr/>
-        <p:nvPr/>
-      </p:nvGrpSpPr>
-      <p:grpSpPr>
-        <a:xfrm>
-          <a:off x="0" y="0"/>
-          <a:ext cx="0" cy="0"/>
-          <a:chOff x="0" y="0"/>
-          <a:chExt cx="0" cy="0"/>
-        </a:xfrm>
-      </p:grpSpPr>
-    </p:spTree>
-  </p:cSld>
-</p:sld>`,
-		"ppt/slides/_rels/slide1.xml.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`,
-	}
-
-	// Add app.xml with version info if provided
-	if version != "" {
-		files["docProps/app.xml"] = fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">
-  <Application>%s</Application>
-  <AppVersion>%s</AppVersion>
-</Properties>`, appName, version)
-	}
-
-	return testutil.ZipBytes(t, files)
-}
-
 // CompatibilityError provides detailed diagnostic information for test failures.
 type CompatibilityError struct {
 	Viewer         string // Which viewer/version was expected
@@ -157,7 +90,7 @@ func TestPNGFallback_OlderPowerPoint(t *testing.T) {
 	t.Parallel()
 
 	// Create a template with older PowerPoint version (2013)
-	pptxData := createCompatTestPPTXWithVersion(t, "15.0000", "Microsoft PowerPoint")
+	pptxData := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1, Application: "Microsoft PowerPoint", AppVersion: "15.0000"})
 
 	// First, verify compatibility checker detects the old version
 	reader, err := zip.NewReader(bytes.NewReader(pptxData), int64(len(pptxData)))
@@ -297,7 +230,7 @@ func TestCompatibilityModes(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			pptxData := createCompatTestPPTXWithVersion(t, tc.version, tc.appName)
+			pptxData := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1, Application: tc.appName, AppVersion: tc.version})
 
 			reader, err := zip.NewReader(bytes.NewReader(pptxData), int64(len(pptxData)))
 			if err != nil {
@@ -386,7 +319,7 @@ func TestWarningMessages(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			pptxData := createCompatTestPPTXWithVersion(t, tc.version, "Microsoft PowerPoint")
+			pptxData := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1, Application: "Microsoft PowerPoint", AppVersion: tc.version})
 
 			reader, err := zip.NewReader(bytes.NewReader(pptxData), int64(len(pptxData)))
 			if err != nil {
@@ -484,7 +417,7 @@ func TestVersionParsing(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			pptxData := createCompatTestPPTXWithVersion(t, tc.version, tc.appName)
+			pptxData := testutil.MinimalPPTX(t, testutil.MinimalPPTXOptions{Slides: 1, Application: tc.appName, AppVersion: tc.version})
 
 			reader, err := zip.NewReader(bytes.NewReader(pptxData), int64(len(pptxData)))
 			if err != nil {

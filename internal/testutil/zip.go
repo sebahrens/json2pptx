@@ -143,6 +143,22 @@ func ReadZipPartsString(t testing.TB, path string) map[string]string {
 	return out
 }
 
+// ZipEntryNames returns the entry names of the zip at path in archive order,
+// without reading any entry body.
+func ZipEntryNames(t testing.TB, path string) []string {
+	t.Helper()
+	zr, err := zip.OpenReader(path)
+	if err != nil {
+		t.Fatalf("open %s: %v", path, err)
+	}
+	defer func() { _ = zr.Close() }()
+	names := make([]string, 0, len(zr.File))
+	for _, f := range zr.File {
+		names = append(names, f.Name)
+	}
+	return names
+}
+
 // ReadZipOrdered returns every entry of the zip at path keyed by name together
 // with the entry names in archive order.
 func ReadZipOrdered(t testing.TB, path string) (map[string][]byte, []string) {

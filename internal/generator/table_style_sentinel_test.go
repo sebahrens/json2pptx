@@ -1,10 +1,8 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"github.com/sebahrens/json2pptx/internal/testutil"
-	"io"
 
 	"path/filepath"
 	"regexp"
@@ -73,32 +71,17 @@ func TestGenerate_NoSentinelsInOutput(t *testing.T) {
 		t.Fatalf("Generate failed: %v", err)
 	}
 
-	zr, err := zip.OpenReader(outputPath)
-	if err != nil {
-		t.Fatalf("open output zip: %v", err)
-	}
-	defer func() { _ = zr.Close() }()
-
 	var tableStylesXML string
-	for _, f := range zr.File {
-		if !strings.HasSuffix(f.Name, ".xml") {
+	for name, data := range testutil.ReadZipFiles(t, outputPath) {
+		if !strings.HasSuffix(name, ".xml") {
 			continue
-		}
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatalf("open %s: %v", f.Name, err)
-		}
-		data, err := io.ReadAll(rc)
-		_ = rc.Close()
-		if err != nil {
-			t.Fatalf("read %s: %v", f.Name, err)
 		}
 		if loc := templateSentinelPattern.FindIndex(data); loc != nil {
 			t.Errorf("file %s contains unresolved sentinel %q (offset %d). Context: %q",
-				f.Name, data[loc[0]:loc[1]], loc[0],
+				name, data[loc[0]:loc[1]], loc[0],
 				snippet(data, loc[0], loc[1]))
 		}
-		if f.Name == PathTableStyles {
+		if name == PathTableStyles {
 			tableStylesXML = string(data)
 		}
 	}

@@ -1,10 +1,8 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/xml"
-	"io"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -115,26 +113,12 @@ func TestTitleEyebrowAcrossTemplateCorpus(t *testing.T) {
 					t.Error("eyebrow on blank layout must report missing title placeholder")
 				}
 			}
-			z, err := zip.OpenReader(output)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer z.Close()
 			var slide eyebrowWireSlide
 			located := false
 			eyebrowOnlyFound := false
-			for _, entry := range z.File {
-				if !strings.HasPrefix(entry.Name, "ppt/slides/slide") || !strings.HasSuffix(entry.Name, ".xml") {
+			for name, data := range testutil.ReadZipPrefix(t, output, "ppt/slides/slide") {
+				if !strings.HasSuffix(name, ".xml") {
 					continue
-				}
-				r, err := entry.Open()
-				if err != nil {
-					t.Fatal(err)
-				}
-				data, readErr := io.ReadAll(r)
-				_ = r.Close()
-				if readErr != nil {
-					t.Fatal(readErr)
 				}
 				if strings.Contains(string(data), "ONLY EYEBROW") {
 					eyebrowOnlyFound = true

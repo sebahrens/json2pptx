@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
@@ -157,15 +156,10 @@ func TestModernOriginalEmbeddedFontsPreserved(t *testing.T) {
 				t.Fatal(err)
 			}
 			check(t, output)
-			z, err := zip.OpenReader(output)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer z.Close()
 			found := false
-			for _, part := range z.File {
-				if strings.HasPrefix(part.Name, "ppt/slides/slide") && strings.HasSuffix(part.Name, ".xml") {
-					slide := testutil.ReadZipEntryString(t, output, part.Name)
+			for name, data := range testutil.ReadZipPrefix(t, output, "ppt/slides/slide") {
+				if strings.HasSuffix(name, ".xml") {
+					slide := string(data)
 					if strings.Contains(slide, title) {
 						found = true
 						for _, wording := range []string{"Original native typography", "07"} {
