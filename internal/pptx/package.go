@@ -32,11 +32,16 @@ type Package struct {
 // This allows reading from any source (file, memory, network) without
 // requiring a file path.
 func Open(r io.ReaderAt, size int64) (*Package, error) {
+	return openWithLimits(r, size, utils.CheckZipLimits)
+}
+
+// openWithLimits opens a package, judging its archive by check.
+func openWithLimits(r io.ReaderAt, size int64, check func([]*zip.File) error) (*Package, error) {
 	zr, err := zip.NewReader(r, size)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open ZIP: %w", err)
 	}
-	if err := utils.CheckZipLimits(zr.File); err != nil {
+	if err := check(zr.File); err != nil {
 		return nil, err
 	}
 
@@ -73,6 +78,23 @@ func OpenFile(path string) (*Package, io.Closer, error) {
 		return nil, nil, err
 	}
 
+	return pkg, f, nil
+}
+
+// OpenOutputFile opens a deck this tool generated, reading parts from disk on
+// demand rather than loading the archive. It applies the output size policy
+// (utils.CheckZipOutputLimits), not the stricter one for untrusted input. The
+// caller closes the returned Closer when done with the package.
+func OpenOutputFile(path string) (*Package, io.Closer, error) {
+	f, err := newFileReaderAt(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	pkg, err := openWithLimits(f, f.size, utils.CheckZipOutputLimits)
+	if err != nil {
+		_ = f.Close()
+		return nil, nil, err
+	}
 	return pkg, f, nil
 }
 

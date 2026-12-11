@@ -3,6 +3,7 @@ package utils
 
 import (
 	"archive/zip"
+	"encoding/binary"
 	"fmt"
 	"io"
 	"time"
@@ -46,6 +47,34 @@ func CheckZipLimits(files []*zip.File) error {
 	return nil
 }
 
+// MaxZipOutputTotalSize caps the summed declared uncompressed size of a deck
+// this tool generated. It is larger than MaxZipTotalSize because a deck holds
+// the template (itself capped at MaxZipTotalSize) plus the author's images.
+const MaxZipOutputTotalSize = 1 << 30 // 1 GiB
+
+// CheckZipOutputLimits is CheckZipLimits for an archive the generator itself
+// wrote: every entry still obeys MaxZipEntrySize and the ratio guard, but the
+// total is judged against MaxZipOutputTotalSize, so a deck is not written and
+// then rejected for the template and images it was asked to carry
+// (go-slide-creator-2o5sa).
+func CheckZipOutputLimits(files []*zip.File) error {
+	var total uint64
+	for _, f := range files {
+		size := f.UncompressedSize64
+		if size > MaxZipEntrySize {
+			return fmt.Errorf("ZIP entry %s: uncompressed size %d exceeds %d byte limit", f.Name, size, MaxZipEntrySize)
+		}
+		if size > zipRatioMinSize && size > f.CompressedSize64*maxZipEntryRatio {
+			return fmt.Errorf("ZIP entry %s: compression ratio exceeds %d:1 (possible zip bomb)", f.Name, maxZipEntryRatio)
+		}
+		total += size
+		if total > MaxZipOutputTotalSize {
+			return fmt.Errorf("ZIP archive: total uncompressed size exceeds %d byte limit", MaxZipOutputTotalSize)
+		}
+	}
+	return nil
+}
+
 // ReadZipEntryLimited reads up to MaxZipEntrySize bytes from r and returns an
 // error, rather than silently truncating, when the entry is larger.
 func ReadZipEntryLimited(r io.Reader, name string) ([]byte, error) {
@@ -81,9 +110,21 @@ func readLimited(r io.Reader, name string) ([]byte, error) {
 	return data, nil
 }
 
+// rawCopyThreshold is the compressed size from which CopyZipFile copies an
+// entry's compressed bytes verbatim instead of decompressing and deflating it
+// again. Large parts are media, which are already compressed: re-deflating
+// 80 MB of JPEG cost a second of CPU for no gain (go-slide-creator-2o5sa). Below it entries are recompressed so a deck's
+// bytes do not depend on how the template's author compressed its XML.
+const rawCopyThreshold = 1 << 20 // 1 MiB
+
 // CopyZipFile copies a file from one ZIP to another.
-// It preserves the file name and uses a deterministic timestamp.
+// It preserves the file name and uses a deterministic timestamp. Entries of
+// rawCopyThreshold or more keep their compressed bytes (deterministic: the
+// output depends only on the template).
 func CopyZipFile(w *zip.Writer, f *zip.File) error {
+	if f.CompressedSize64 >= rawCopyThreshold && (f.Method == zip.Deflate || f.Method == zip.Store) {
+		return copyZipFileRaw(w, f)
+	}
 	fw, err := ZipCreateDeterministic(w, f.Name)
 	if err != nil {
 		return err
@@ -96,6 +137,41 @@ func CopyZipFile(w *zip.Writer, f *zip.File) error {
 	defer func() { _ = fr.Close() }()
 
 	_, err = io.Copy(fw, io.LimitReader(fr, MaxZipEntrySize))
+	return err
+}
+
+// copyZipFileRaw writes f's compressed bytes unchanged under a deterministic
+// header.
+func copyZipFileRaw(w *zip.Writer, f *zip.File) error {
+	rc, err := f.OpenRaw()
+	if err != nil {
+		return err
+	}
+	// CreateRaw, unlike CreateHeader, does not derive the DOS date/time and the
+	// extended-timestamp field from Modified, so they are set here to the
+	// values CreateHeader gives every other entry.
+	ts := DeterministicTimestamp.UTC()
+	dosDate := uint16((ts.Year()-1980)<<9 | int(ts.Month())<<5 | ts.Day()) //nolint:gosec // fixed 2000-01-01 value
+	dosTime := uint16(ts.Hour()<<11 | ts.Minute()<<5 | ts.Second()/2)      //nolint:gosec // fixed 2000-01-01 value
+	extra := binary.LittleEndian.AppendUint16(nil, 0x5455)                 // extended timestamp
+	extra = binary.LittleEndian.AppendUint16(extra, 5)
+	extra = append(extra, 1)                                           // modification time present
+	extra = binary.LittleEndian.AppendUint32(extra, uint32(ts.Unix())) //nolint:gosec // fixed 2000-01-01 value
+	fw, err := w.CreateRaw(&zip.FileHeader{
+		Name:               f.Name,
+		Method:             f.Method,
+		Modified:           ts,
+		ModifiedDate:       dosDate,
+		ModifiedTime:       dosTime,
+		Extra:              extra,
+		CRC32:              f.CRC32,
+		CompressedSize64:   f.CompressedSize64,
+		UncompressedSize64: f.UncompressedSize64,
+	})
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(fw, rc)
 	return err
 }
 

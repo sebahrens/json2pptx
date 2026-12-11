@@ -261,7 +261,12 @@ func (ctx *singlePassContext) writeTemplateFiles() error { //nolint:gocognit,goc
 			continue
 		}
 
-		// Copy unchanged file
+		// Copy unchanged file. A no-write run discards the archive, so the
+		// copy (the cost of the template's size) is skipped: every phase that
+		// can refuse a deck has already run.
+		if ctx.noWrite {
+			continue
+		}
 		if err := utils.CopyZipFile(ctx.outputWriter, f); err != nil {
 			return fmt.Errorf("failed to copy %s: %w", f.Name, err)
 		}

@@ -14,12 +14,12 @@ import (
 
 // zipFixture is a template package held as ordered named parts.
 type zipFixture struct {
-	t     *testing.T
+	t     testing.TB
 	files map[string][]byte
 	order []string
 }
 
-func readZipFixture(t *testing.T, path string) *zipFixture {
+func readZipFixture(t testing.TB, path string) *zipFixture {
 	t.Helper()
 	zr, err := zip.OpenReader(path)
 	if err != nil {
