@@ -4,10 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // TestMCPGenerate_StrictOutputValidationIsDefault verifies that omitting the
@@ -18,11 +16,7 @@ import (
 // pre-guarantee behavior where agents were free to ship structurally broken
 // decks. This test pins down the new contract.
 func TestMCPGenerate_StrictOutputValidationIsDefault(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	deckJSON := `{
 		"template": "midnight-blue",
