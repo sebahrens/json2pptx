@@ -496,7 +496,7 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 		body := strings.TrimSpace(step.Body)
 		descShape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}
 		if body != "" {
-			descShape.Text = buildChevronDescText(pptx.ConvertMarkdownEmphasis(body), descSize)
+			descShape.Text = simpleText(pptx.ConvertMarkdownEmphasis(body), descSize, false, "dk1", "ctr", "t")
 			if lines := estimateWrappedLines(body, descSize, geo.stepWPt-2*chevronDescInsetPt); lines > maxDescLines {
 				maxDescLines = lines
 			}
@@ -763,26 +763,9 @@ func estimateWrappedLines(text string, sizePt, widthPt float64) int {
 // preset's text rectangle clears the tail notch and the point, and the
 // uniform shape text margin sits inside it.
 func buildChevronLabelText(number, label string, numberSize, size float64, numberColor, color string) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: number, Size: numberSize, Bold: true, Color: numberColor, Align: "ctr"},
-			{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
-}
-
-// buildChevronDescText renders a detail-zone description, top-anchored so it
-// sits directly under its chevron.
-func buildChevronDescText(body string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: body, Size: size, Color: "dk1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "t",
-	}.json()
+	return textOf("ctr", "ctr",
+		textPara{Content: number, Size: numberSize, Bold: true, Color: numberColor, Align: "ctr"},
+		textPara{Content: label, Size: size, Bold: true, Color: color, Align: "ctr"})
 }
 
 // ---------------------------------------------------------------------------
@@ -1068,11 +1051,11 @@ func numberedStepDetailCell(labelCell *jsonschema.GridCellInput, step NumberedSt
 	if body == "" {
 		return &jsonschema.GridCellInput{}
 	}
-	text, _ := json.Marshal(textBox{
+	text := textBox{
 		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk2", Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "ctr",
-	})
+	}.json()
 	cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: text}}
 	if co, ok := cellOverrides[idx].(*CellOverride); ok {
 		applyCellTextOverride(cell, co)
@@ -1435,14 +1418,13 @@ const tocNumeralPadPt = 2.0
 // the content area's left edge, centred on its row.
 func buildTOCNumeralText(number string, size float64, color string) json.RawMessage {
 	pad := tocNumeralPadPt
-	data, _ := json.Marshal(textBox{
+	return textBox{
 		Paragraphs:    []textPara{{Content: number, Size: size, Bold: true, Color: color, Align: "l"}},
 		Align:         "l",
 		VerticalAlign: "ctr",
 		InsetTop:      &pad,
 		InsetBottom:   &pad,
-	})
-	return data
+	}.json()
 }
 
 // buildNumberedStepStackedBody renders a bold label and, when present, a body
@@ -1469,6 +1451,5 @@ func buildNumberedStepRecommendedBody(label string, labelSize float64, body stri
 	if body != "" {
 		paras = append(paras, textPara{Content: body, Size: bodySize, Color: ink, Align: "l"})
 	}
-	data, _ := json.Marshal(textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"})
-	return data
+	return textOf("l", "ctr", paras...)
 }

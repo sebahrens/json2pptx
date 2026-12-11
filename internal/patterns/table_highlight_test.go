@@ -24,21 +24,6 @@ func decodeTableHighlight(t *testing.T, raw string) *TableHighlightValues {
 	return v
 }
 
-func TestTableHighlight_Metadata(t *testing.T) {
-	p := tableHighlightPattern(t)
-	if p.Version() != 1 || p.UseWhen() == "" || p.NotWhen() == "" || p.CellsHint() == "" {
-		t.Fatal("metadata incomplete")
-	}
-	tax := p.Taxonomy()
-	if tax.Category == "" || tax.DensityClass == "" || tax.AccentWeight == "" || len(tax.NarrativeRole) == 0 || len(tax.PairsWith) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tax)
-	}
-	data, err := json.Marshal(p.Schema())
-	if err != nil || !json.Valid(data) || !strings.Contains(string(data), "2020-12") {
-		t.Fatalf("schema invalid: %v", err)
-	}
-}
-
 func TestTableHighlight_DecodeFlexibleForms(t *testing.T) {
 	v := decodeTableHighlight(t, `{
 		"criteria": ["Cost", {"label": "Status", "scale": "rag"}, {"label": "Go-live", "scale": "text"}],
@@ -354,11 +339,10 @@ func TestTableHighlight_HighlightRows(t *testing.T) {
 }
 
 func TestTableHighlight_Recommend(t *testing.T) {
-	res := Recommend(Default(), "evaluate vendor options against criteria with harvey balls", &ContentHints{ItemCount: 4}, 3)
-	if len(res.Candidates) == 0 || res.Candidates[0].PatternName != "table-highlight" {
-		t.Errorf("evaluation-matrix intent should rank table-highlight first, got %+v", res.Candidates)
-	}
-	res = Recommend(Default(), "compare two options", &ContentHints{Columns: 2}, 3)
+	assertTopRecommended(t, []topCase{
+		{"evaluate vendor options against criteria with harvey balls", &ContentHints{ItemCount: 4}, "table-highlight"},
+	})
+	res := Recommend(Default(), "compare two options", &ContentHints{Columns: 2}, 3)
 	if len(res.Candidates) > 0 && res.Candidates[0].PatternName == "table-highlight" {
 		t.Error("two-option prose comparison should not route to table-highlight")
 	}

@@ -30,29 +30,16 @@ func sshValues(n int) *StateShiftHubValues {
 	}
 }
 
+// TestStateShiftHub_Metadata keeps what is specific to state-shift-hub; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestStateShiftHub_Metadata(t *testing.T) {
 	p, ok := Default().Get("state-shift-hub")
 	if !ok {
 		t.Fatal("state-shift-hub not registered")
 	}
-	if p.Name() != "state-shift-hub" || p.Version() != 1 {
-		t.Errorf("name/version = %q/%d", p.Name(), p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" || p.Description() == "" || p.CellsHint() == "" {
-		t.Error("UseWhen/NotWhen/Description/CellsHint must be non-empty (D6)")
-	}
 	for _, sibling := range []string{"before-after", "comparison-2col", "journey-maturity-model"} {
 		if !strings.Contains(p.UseWhen(), sibling) || !strings.Contains(p.NotWhen(), sibling) {
 			t.Errorf("UseWhen/NotWhen should contrast with %s", sibling)
-		}
-	}
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" || len(tx.NarrativeRole) == 0 || len(tx.PairsWith) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tx)
-	}
-	for _, sib := range tx.PairsWith {
-		if _, ok := Default().Get(sib); !ok {
-			t.Errorf("PairsWith names unregistered pattern %q", sib)
 		}
 	}
 }
@@ -356,22 +343,12 @@ func TestStateShiftHub_Golden(t *testing.T) {
 }
 
 func TestStateShiftHub_RecommendIntents(t *testing.T) {
-	cases := []struct {
-		intent string
-		hints  *ContentHints
-		want   string
-	}{
+	assertTopRecommended(t, []topCase{
 		{"today vs future state across the workflow", &ContentHints{ItemCount: 4}, "state-shift-hub"},
 		{"current vs target state for the finance close", &ContentHints{ItemCount: 5}, "state-shift-hub"},
 		{"state shift from manual to agentic operations", nil, "state-shift-hub"},
 		{"from-to shifts in how we work", &ContentHints{ItemCount: 4}, "state-shift-hub"},
 		// A single before/after contrast still belongs to before-after.
 		{"current state assessment", nil, "before-after"},
-	}
-	for _, tc := range cases {
-		res := Recommend(Default(), tc.intent, tc.hints, 5)
-		if len(res.Candidates) == 0 || res.Candidates[0].PatternName != tc.want {
-			t.Errorf("intent %q: top = %v, want %s", tc.intent, res.Candidates, tc.want)
-		}
-	}
+	})
 }

@@ -704,9 +704,7 @@ func sshTextJSON(align string, paras ...textPara) json.RawMessage {
 	for i := range paras {
 		paras[i].Align = align
 	}
-	obj := textBox{Paragraphs: paras, Align: align, VerticalAlign: "ctr"}
-	data, _ := json.Marshal(obj)
-	return data
+	return textOf(align, "ctr", paras...)
 }
 
 func sshHeaderCell(text, align, color string) *jsonschema.GridCellInput {

@@ -90,24 +90,15 @@ func cellText(t *testing.T, raw json.RawMessage) textBox {
 	return txt
 }
 
+// TestExecSummary_Metadata keeps what is specific to exec-summary; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestExecSummary_Metadata(t *testing.T) {
 	p := execSummaryPattern(t)
-	if p.Version() != 1 || p.UseWhen() == "" || p.NotWhen() == "" || p.CellsHint() == "" {
-		t.Fatalf("metadata incomplete: v=%d", p.Version())
-	}
 	if !strings.Contains(p.UseWhen(), "scqa-summary") {
 		t.Errorf("UseWhen should contrast with scqa-summary: %q", p.UseWhen())
 	}
-	tax := p.Taxonomy()
-	if tax.Category != "narrative" || tax.DensityClass == "" || tax.AccentWeight == "" || len(tax.NarrativeRole) == 0 {
-		t.Errorf("taxonomy incomplete: %+v", tax)
-	}
-	data, err := json.Marshal(p.Schema())
-	if err != nil || !json.Valid(data) {
-		t.Fatalf("schema invalid: %v", err)
-	}
-	if !strings.Contains(string(data), "2020-12") {
-		t.Error("schema missing draft 2020-12 marker")
+	if tax := p.Taxonomy(); tax.Category != "narrative" {
+		t.Errorf("taxonomy category = %q, want narrative", tax.Category)
 	}
 }
 
@@ -287,12 +278,9 @@ func TestExecSummary_LowContrastAccentFallsBackToDark(t *testing.T) {
 }
 
 func TestExecSummary_Recommend(t *testing.T) {
-	res := Recommend(Default(), "key messages for the board", &ContentHints{ItemCount: 4}, 3)
-	if len(res.Candidates) == 0 || res.Candidates[0].PatternName != "exec-summary" {
-		t.Errorf("key messages intent should rank exec-summary first, got %+v", res.Candidates)
-	}
-	res = Recommend(Default(), "SCQA executive summary", nil, 3)
-	if len(res.Candidates) == 0 || res.Candidates[0].PatternName != "scqa-summary" {
-		t.Errorf("SCQA intent must stay on scqa-summary, got %+v", res.Candidates)
-	}
+	assertTopRecommended(t, []topCase{
+		{"key messages for the board", &ContentHints{ItemCount: 4}, "exec-summary"},
+		// SCQA must stay on scqa-summary.
+		{"SCQA executive summary", nil, "scqa-summary"},
+	})
 }

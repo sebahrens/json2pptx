@@ -268,13 +268,13 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 	}
 	pad := s.pad()
 	left := TakeawayTextInsetPt
-	text, _ := json.Marshal(textBox{
+	text := textBox{
 		Paragraphs: []textPara{{
 			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: true, Italic: s.Italic, Color: ink, Align: "l",
 		}},
 		Align: "l", VerticalAlign: "t",
 		InsetLeft: &left, InsetRight: &right, InsetTop: &pad, InsetBottom: &pad,
-	})
+	}.json()
 
 	band := jsonschema.GridRowInput{
 		MinHeight: bandPt, MaxHeight: bandPt,
@@ -339,13 +339,13 @@ func takeawayBandTone(ctx ExpandContext) fillTone {
 func takeawayBandGrid(ctx ExpandContext, s TakeawaySpec, spacerPt, bandPt float64) *jsonschema.ShapeGridInput {
 	fill, ink := TakeawayBandTone(ctx)
 	pad, side := s.pad(), TakeawayTextInsetPt
-	text, _ := json.Marshal(textBox{
+	text := textBox{
 		Paragraphs: []textPara{{
 			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: true, Italic: s.Italic, Color: ink, Align: "l",
 		}},
 		Align: "l", VerticalAlign: "ctr",
 		InsetLeft: &side, InsetRight: &side, InsetTop: &pad, InsetBottom: &pad,
-	})
+	}.json()
 	rows := []jsonschema.GridRowInput{{
 		MinHeight: bandPt, MaxHeight: bandPt,
 		Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{

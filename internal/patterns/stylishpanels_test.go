@@ -116,16 +116,7 @@ func TestStylishPanels_Taxonomy(t *testing.T) {
 }
 
 func TestStylishPanels_Recommend(t *testing.T) {
-	reg := Default()
-	result := Recommend(reg, "3 strategic pillars with bullet details", &ContentHints{ItemCount: 3}, 5)
-	found := false
-	for _, c := range result.Candidates {
-		if c.PatternName == "stylish-panels" {
-			found = true
-			break
-		}
-	}
-	if !found {
-		t.Errorf("expected stylish-panels in recommendations for 'pillars' intent; got %+v", result.Candidates)
-	}
+	assertRecommended(t, "stylish-panels", []recommendCase{
+		{"pillars", "3 strategic pillars with bullet details", &ContentHints{ItemCount: 3}},
+	})
 }

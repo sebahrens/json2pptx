@@ -978,8 +978,7 @@ func rhTextJSON(align, anchor string, lr, tb float64, paras ...textPara) json.Ra
 	if tb >= 0 {
 		obj.InsetTop, obj.InsetBottom = &tb, &tb
 	}
-	data, _ := json.Marshal(obj)
-	return data
+	return obj.json()
 }
 
 // rhCircleText is centred text inside a circle, with the small circle inset.

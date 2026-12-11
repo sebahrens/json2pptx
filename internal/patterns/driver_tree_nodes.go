@@ -168,11 +168,8 @@ const driverTreeSparseMaxFrac = 0.85
 // expandNodesAt lays the tree out at the given sizes. It also returns the
 // height of the rows with their gaps and whether the first row plan (every
 // leaf at one node height) fits the content area.
-//
-//nolint:gocognit,gocyclo // one pass builds the nodes, a second sizes columns and rows
 func (dt *driverTree) expandNodesAt(ctx ExpandContext, vals *DriverTreeValues, ovr *DriverTreeOverrides, cellOverrides map[int]any, sizes driverTreeSizes) (*jsonschema.ShapeGridInput, float64, bool) {
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
-	rootSize, branchSize, leafSize := sizes.root, sizes.branch, sizes.leaf
 	fonts := ctx.themeFonts()
 
 	totalLeaves, hasAnnotation := 0, false
@@ -180,13 +177,37 @@ func (dt *driverTree) expandNodesAt(ctx ExpandContext, vals *DriverTreeValues, o
 		totalLeaves += len(b.Leaves)
 		hasAnnotation = hasAnnotation || strings.TrimSpace(b.Annotation) != ""
 	}
-	nBranches := len(vals.Branches)
 	// Cell indices for cell_overrides: root, branches, leaves (flat), then
 	// the annotations present.
-	leafIdx0 := 1 + nBranches
+	leafIdx0 := 1 + len(vals.Branches)
 	annotIdx0 := leafIdx0 + totalLeaves
 
-	// --- Nodes -----------------------------------------------------------
+	rootCell, groups := driverTreeNodes(ctx, vals, ovr, cellOverrides, sizes, baseAccent, leafIdx0, annotIdx0)
+	contentW, contentH := contentAreaPt(ctx)
+	widths, colGap, colsJSON, lineColor := driverTreeColumns(ctx, fonts, rootCell, groups, hasAnnotation, contentW)
+	rows, links, rowGap, blockPt, uniform := driverTreeRows(ctx, fonts, sizes, rootCell, groups, widths, totalLeaves, contentH, lineColor)
+
+	return &jsonschema.ShapeGridInput{
+		Columns:       json.RawMessage(colsJSON),
+		ColGap:        colGap,
+		RowGap:        rowGap,
+		Rows:          rows,
+		Links:         links,
+		VerticalAlign: GridVerticalAlignDefault,
+	}, blockPt, uniform
+}
+
+// driverTreeGroup is one branch node with its leaf nodes and, when it has
+// one, its annotation.
+type driverTreeGroup struct {
+	branch, annot *jsonschema.GridCellInput
+	leaves        []*jsonschema.GridCellInput
+}
+
+// driverTreeNodes builds the root cell and the cells of every branch group.
+func driverTreeNodes(ctx ExpandContext, vals *DriverTreeValues, ovr *DriverTreeOverrides, cellOverrides map[int]any, sizes driverTreeSizes, baseAccent string, leafIdx0, annotIdx0 int) (*jsonschema.GridCellInput, []driverTreeGroup) {
+	rootSize, branchSize, leafSize := sizes.root, sizes.branch, sizes.leaf
+	nBranches := len(vals.Branches)
 	rootCell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     json.RawMessage(`"` + baseAccent + `"`),
@@ -195,16 +216,12 @@ func (dt *driverTree) expandNodesAt(ctx ExpandContext, vals *DriverTreeValues, o
 	}}
 	applyCellOverride(rootCell, cellOverrides, 0, baseAccent, "left", 4)
 
-	type group struct {
-		branch, annot *jsonschema.GridCellInput
-		leaves        []*jsonschema.GridCellInput
-	}
-	groups := make([]group, nBranches)
+	groups := make([]driverTreeGroup, nBranches)
 	leafCounter, annotCounter := 0, 0
 	for i, branch := range vals.Branches {
 		accent := ctx.ResolveCellAccent(baseAccent, i, ovr.CellAccentMode)
 		tone := inactiveTintTone(accent)
-		g := group{branch: &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
+		g := driverTreeGroup{branch: &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     tone.fillJSON(),
 			Line:     noLine,
@@ -239,11 +256,15 @@ func (dt *driverTree) expandNodesAt(ctx ExpandContext, vals *DriverTreeValues, o
 		}
 		groups[i] = g
 	}
+	return rootCell, groups
+}
 
-	// --- Columns ---------------------------------------------------------
+// driverTreeColumns sizes the columns of the tree to its node texts and
+// places the annotation brackets. It returns the column widths, the gap
+// between levels, the grid's columns as JSON and the connector colour.
+func driverTreeColumns(ctx ExpandContext, fonts pptx.ThemeFonts, rootCell *jsonschema.GridCellInput, groups []driverTreeGroup, hasAnnotation bool, contentW float64) ([]float64, float64, []byte, string) {
 	// The widest a column gets is its share in the slabs layout, so the
 	// character budgets measured there still hold.
-	contentW, contentH := contentAreaPt(ctx)
 	maxPct := []float64{22, 28, 50}
 	if hasAnnotation {
 		maxPct = []float64{20, 24, 36, 20}
@@ -304,8 +325,16 @@ func (dt *driverTree) expandNodesAt(ctx ExpandContext, vals *DriverTreeValues, o
 			}}
 		}
 	}
+	return widths, colGap, colsJSON, lineColor
+}
 
-	// --- Rows ------------------------------------------------------------
+// driverTreeRows lays the rows out at the first of the three plans that fits
+// contentH. It returns the rows, the links between the nodes, the row gap,
+// the height of the rows with their gaps and whether the first plan (every
+// leaf at one node height) fits.
+func driverTreeRows(ctx ExpandContext, fonts pptx.ThemeFonts, sizes driverTreeSizes, rootCell *jsonschema.GridCellInput, groups []driverTreeGroup, widths []float64, totalLeaves int, contentH float64, lineColor string) ([]jsonschema.GridRowInput, []jsonschema.GridLinkInput, float64, float64, bool) {
+	branchSize, leafSize := sizes.branch, sizes.leaf
+	nBranches := len(groups)
 	// A leaf row is as tall as its text needs, and a branch whose own label
 	// (or annotation) needs more than its leaves stretches its rows. Three
 	// plans, the first that fits the content area:
@@ -370,6 +399,15 @@ func (dt *driverTree) expandNodesAt(ctx ExpandContext, vals *DriverTreeValues, o
 		rowH, _ = plan(0, rowGap, rowGap)
 	}
 
+	rows, links := driverTreeRowCells(fonts, sizes, rootCell, groups, widths, totalLeaves, branchNeed, rowH, compact, lineColor)
+	return rows, links, rowGap, blockPt, uniform
+}
+
+// driverTreeRowCells places the nodes on the planned row heights rowH, joined
+// by links: one row per leaf, with a spacer row between groups unless the
+// plan is compact.
+func driverTreeRowCells(fonts pptx.ThemeFonts, sizes driverTreeSizes, rootCell *jsonschema.GridCellInput, groups []driverTreeGroup, widths []float64, totalLeaves int, branchNeed []float64, rowH [][]float64, compact bool, lineColor string) ([]jsonschema.GridRowInput, []jsonschema.GridLinkInput) {
+	rootSize, nBranches := sizes.root, len(groups)
 	var rows []jsonschema.GridRowInput
 	var links []jsonschema.GridLinkInput
 	link := func(fromRow, fromCol, toRow, toCol int) {
@@ -414,13 +452,5 @@ func (dt *driverTree) expandNodesAt(ctx ExpandContext, vals *DriverTreeValues, o
 			rows = append(rows, row)
 		}
 	}
-
-	return &jsonschema.ShapeGridInput{
-		Columns:       json.RawMessage(colsJSON),
-		ColGap:        colGap,
-		RowGap:        rowGap,
-		Rows:          rows,
-		Links:         links,
-		VerticalAlign: GridVerticalAlignDefault,
-	}, blockPt, uniform
+	return rows, links
 }

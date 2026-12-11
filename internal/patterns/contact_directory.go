@@ -682,11 +682,11 @@ func (c *contactDirectory) Expand(ctx ExpandContext, values, overrides any, cell
 
 	var rows []jsonschema.GridRowInput
 	for g, grp := range v.Groups {
-		headJSON, _ := json.Marshal(textBox{
+		headJSON := textBox{
 			Paragraphs:    []textPara{{Content: grp.Name, Size: lay.headSize, Bold: true, Color: headInk, Align: "l"}},
 			Align:         "l",
 			VerticalAlign: "b",
-		})
+		}.json()
 		// The rule under the heading is the heading cell's bottom accent bar,
 		// drawn in the row gap, so it costs no row of its own.
 		rows = append(rows, jsonschema.GridRowInput{
@@ -774,7 +774,7 @@ func cdTextCellAligned(p ContactDirectoryPerson, lay cdLayout, nameInk, titleInk
 	if t := strings.TrimSpace(p.Title); t != "" {
 		paras = append(paras, textPara{Content: t, Size: lay.titleSize, Color: titleInk, Align: align})
 	}
-	textJSON, _ := json.Marshal(textBox{Paragraphs: paras, Align: align, VerticalAlign: vAlign})
+	textJSON := textBox{Paragraphs: paras, Align: align, VerticalAlign: vAlign}.json()
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     noFill,

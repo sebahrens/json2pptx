@@ -1245,7 +1245,7 @@ func thTextCellInsets(tone fillTone, ink, align, anchor string, topPt, bottomPt 
 	if top, bottom := rowPadInsets(bottomPt, topPt-bottomPt); top != nil {
 		text.InsetTop, text.InsetBottom = optPt(*top), optPt(*bottom)
 	}
-	textJSON, _ := json.Marshal(text)
+	textJSON := text.json()
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: thFill(tone), Text: textJSON},
 	}
@@ -1377,13 +1377,13 @@ func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbo
 	for i, sc := range samples {
 		svg, alt := thSymbolSVG(ctx, sc, symbolInk, ragColors)
 		cells = append(cells, &jsonschema.GridCellInput{Fit: "contain", Icon: &jsonschema.IconInput{SVGData: svg, Alt: alt}})
-		textJSON, _ := json.Marshal(textBox{
+		textJSON := textBox{
 			Paragraphs:    []textPara{{Content: labels[i], Size: scaleBodyPt, Color: "dk1", Align: "l"}},
 			Align:         "l",
 			VerticalAlign: "ctr",
 			InsetTop:      optPt(padPt),
 			InsetBottom:   optPt(padPt),
-		})
+		}.json()
 		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}})
 		cols = append(cols, thLegendSwatchPct, labelPct)
 	}

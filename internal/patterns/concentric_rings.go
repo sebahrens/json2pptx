@@ -556,10 +556,5 @@ func crLadderText(l ConcentricRingsLayer, lay crLayout, labelInk string) json.Ra
 	if d := strings.TrimSpace(l.Description); d != "" {
 		paras = append(paras, textPara{Content: d, Size: lay.descSize, Color: "dk1", Align: "l"})
 	}
-	data, _ := json.Marshal(struct {
-		Paragraphs    []textPara `json:"paragraphs"`
-		Align         string     `json:"align"`
-		VerticalAlign string     `json:"vertical_align"`
-	}{paras, "l", "ctr"})
-	return data
+	return textOf("l", "ctr", paras...)
 }

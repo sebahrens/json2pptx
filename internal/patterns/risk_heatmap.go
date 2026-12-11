@@ -374,17 +374,12 @@ func rhmCellText(names []string, size, padPt float64, ink string) json.RawMessag
 	}
 	obj := textBox{Paragraphs: paras, Align: "ctr", VerticalAlign: "ctr"}
 	obj.InsetTop, obj.InsetBottom = rowPadInsets(padPt, 0)
-	data, _ := json.Marshal(obj)
-	return data
+	return obj.json()
 }
 
 // rhmLabelText is an axis level label, an axis title or a legend label.
 func rhmLabelText(content string, size float64, bold bool, align, vAlign string) json.RawMessage {
-	return textBox{
-		Paragraphs:    []textPara{{Content: content, Size: size, Bold: bold, Color: "dk1", Align: align}},
-		Align:         align,
-		VerticalAlign: vAlign,
-	}.json()
+	return simpleText(content, size, bold, "dk1", align, vAlign)
 }
 
 // rhmLabelNeedPt is the height an axis label needs in a box widthPt wide. A

@@ -917,13 +917,7 @@ func buildPhaseRoadmapPlainText(content string, size float64, bold bool, color, 
 	if align == "l" {
 		verticalAlign = "t"
 	}
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: bold, Color: color, Align: align},
-		},
-		Align:         align,
-		VerticalAlign: verticalAlign,
-	}.json()
+	return simpleText(content, size, bold, color, align, verticalAlign)
 }
 
 // peerTextTypeScale opts a run of peer labels out of per-cell grow-to-fill.

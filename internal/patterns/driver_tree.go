@@ -561,11 +561,7 @@ func buildDriverTreeNodeText(label, unit string, size float64, color string) jso
 			Align:   "ctr",
 		})
 	}
-	return textBox{
-		Paragraphs:    paras,
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
+	return textOf("ctr", "ctr", paras...)
 }
 
 // driverTreeUnitSize is the size of the unit under a node label of size: one
@@ -579,23 +575,11 @@ func driverTreeUnitSize(size float64) float64 {
 }
 
 func buildDriverTreeLeafText(content string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Color: "dk1", Align: "l"},
-		},
-		Align:         "l",
-		VerticalAlign: "ctr",
-	}.json()
+	return labelText(content, size, false, "dk1", "l")
 }
 
 func buildDriverTreeAnnotationText(content string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: content, Size: size, Italic: true, Color: "dk1", Align: "l"},
-		},
-		Align:         "l",
-		VerticalAlign: "ctr",
-	}.json()
+	return textOf("l", "ctr", textPara{Content: content, Size: size, Italic: true, Color: "dk1", Align: "l"})
 }
 
 // driverTreeColGapPt is the column gap: wide enough for the elbow

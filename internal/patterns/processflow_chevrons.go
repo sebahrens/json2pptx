@@ -188,14 +188,8 @@ func (l processFlowLook) stepText(label string, size float64, ink string, number
 		paras = append(paras, textPara{Content: fmt.Sprintf("%02d", number), Size: l.numeralPt, Bold: true, Color: numeralInk, Align: align, SpaceAfter: processFlowNumeralGapPt})
 	}
 	paras = append(paras, textPara{Content: label, Size: size, Bold: true, Color: ink, Align: align})
-	data, _ := json.Marshal(struct {
-		Paragraphs    []textPara `json:"paragraphs"`
-		Align         string     `json:"align"`
-		VerticalAlign string     `json:"vertical_align"`
-		InsetLeft     float64    `json:"inset_left"`
-		InsetRight    float64    `json:"inset_right"`
-	}{paras, align, anchor, processFlowChevronInsetPt, processFlowChevronInsetPt})
-	return data
+	inset := processFlowChevronInsetPt
+	return textBox{Paragraphs: paras, Align: align, VerticalAlign: anchor, InsetLeft: &inset, InsetRight: &inset}.json()
 }
 
 // processFlowNumeralInk is the colour of a step numeral on the tinted step

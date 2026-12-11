@@ -68,30 +68,20 @@ func crParts(t *testing.T, grid *jsonschema.ShapeGridInput) (ring *jsonschema.Gr
 	return ring, ladder
 }
 
+// TestConcentricRings_Metadata keeps what is specific to concentric-rings; the
+// registry-wide metadata checks live in TestPatternContract.
 func TestConcentricRings_Metadata(t *testing.T) {
 	p, ok := Default().Get("concentric-rings")
 	if !ok {
 		t.Fatal("concentric-rings not registered")
-	}
-	if p.Name() != "concentric-rings" || p.Version() != 1 {
-		t.Errorf("name/version = %q/%d", p.Name(), p.Version())
-	}
-	if p.UseWhen() == "" || p.NotWhen() == "" || p.Description() == "" || p.CellsHint() == "" {
-		t.Error("UseWhen/NotWhen/Description/CellsHint must be non-empty (D6)")
 	}
 	for _, sibling := range []string{"pyramid", "radial-hub", "cycle-ring"} {
 		if !strings.Contains(p.UseWhen(), sibling) || !strings.Contains(p.NotWhen(), sibling) {
 			t.Errorf("UseWhen/NotWhen should contrast with %s", sibling)
 		}
 	}
-	tx := p.Taxonomy()
-	if tx.Category == "" || tx.DensityClass == "" || tx.AccentWeight == "" || len(tx.NarrativeRole) == 0 || len(tx.PairsWith) == 0 || tx.DataVisual {
-		t.Errorf("taxonomy: %+v", tx)
-	}
-	for _, sib := range tx.PairsWith {
-		if _, ok := Default().Get(sib); !ok {
-			t.Errorf("PairsWith names unregistered pattern %q", sib)
-		}
+	if p.Taxonomy().DataVisual {
+		t.Errorf("taxonomy: %+v", p.Taxonomy())
 	}
 	if got := PatternMotif("concentric-rings"); got != MotifDiagram {
 		t.Errorf("motif = %v, want diagram", got)
@@ -704,22 +694,12 @@ func TestConcentricRings_Golden(t *testing.T) {
 }
 
 func TestConcentricRings_RecommendIntents(t *testing.T) {
-	cases := []struct {
-		intent string
-		hints  *ContentHints
-		want   string
-	}{
+	assertTopRecommended(t, []topCase{
 		{"onion model of the stakeholders", &ContentHints{ItemCount: 4}, "concentric-rings"},
 		{"layers of influence around the sponsor", nil, "concentric-rings"},
 		{"core adjacent ecosystem view of the portfolio", &ContentHints{ItemCount: 3}, "concentric-rings"},
 		{"nested layers of the operating model", &ContentHints{ItemCount: 5}, "concentric-rings"},
 		// A ranked hierarchy still belongs to pyramid.
 		{"pyramid of needs", &ContentHints{ItemCount: 4}, "pyramid"},
-	}
-	for _, tc := range cases {
-		res := Recommend(Default(), tc.intent, tc.hints, 5)
-		if len(res.Candidates) == 0 || res.Candidates[0].PatternName != tc.want {
-			t.Errorf("intent %q: top = %v, want %s", tc.intent, res.Candidates, tc.want)
-		}
-	}
+	})
 }

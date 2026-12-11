@@ -242,12 +242,7 @@ func agendaText(ps ...textPara) json.RawMessage {
 	for i := range ps {
 		ps[i].Align = "l"
 	}
-	data, _ := json.Marshal(struct {
-		Paragraphs    []textPara `json:"paragraphs"`
-		Align         string     `json:"align"`
-		VerticalAlign string     `json:"vertical_align"`
-	}{ps, "l", "ctr"})
-	return data
+	return textOf("l", "ctr", ps...)
 }
 
 // agendaSubtitleSize is the subtitle size under a title of titleSize: four

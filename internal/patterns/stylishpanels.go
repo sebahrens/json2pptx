@@ -356,7 +356,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 				Geometry: "rect",
 				Fill:     ribbon.fillJSON(),
 				Line:     noLine,
-				Text:     buildStylishHeaderText(item.Title, headerSize),
+				Text:     boldCtrText(item.Title, headerSize, "lt1"),
 			},
 		}
 		if !open {
@@ -368,11 +368,11 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 		if item.Highlight {
 			tone, ink := accentFillAndInk(ctx, fillTone{Color: accent}, 4.5)
 			headerCells[i].Shape.Fill = tone.fillJSON()
-			headerCells[i].Shape.Text = buildStylishHeadingText(item.Title, headerSize, ink, "ctr")
+			headerCells[i].Shape.Text = simpleText(item.Title, headerSize, true, ink, "l", "ctr")
 			continue
 		}
 		headerCells[i].Shape.Fill = noFill
-		headerCells[i].Shape.Text = buildStylishHeadingText(item.Title, headerSize, "dk1", "b")
+		headerCells[i].Shape.Text = simpleText(item.Title, headerSize, true, "dk1", "l", "b")
 	}
 
 	// Row 2: body cells (neutral tint, with bullet text). An lt1 body
@@ -484,7 +484,7 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		// The ribbon keeps the band padding the model gives it.
 		r.headerPt = headerRowPt(ctx.Theme.BodyFont, titles, st.header, colW-2*defaultShapeInsetLRPt)
 		for _, item := range items {
-			r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishHeaderText(item.Title, st.header), colW))
+			r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW))
 			r.bodyPt = math.Max(r.bodyPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(item.Body, st.body, "accent2"), colW))
 		}
 		r.totalPt = r.headerPt + ctx.Gap(stylishPanelsGapPt) + r.bodyPt
@@ -501,28 +501,6 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 	return measure(steps[0])
 }
 
-// buildStylishHeadingText is an open column's heading: bold, left-aligned, in
-// ink — bottom-anchored on its rule, or centred in the highlighted column's
-// filled band. It is the ribbon text's size and weight, so both measure alike.
-func buildStylishHeadingText(title string, headerSize float64, ink, vAlign string) json.RawMessage {
-	return textBox{
-		Paragraphs:    []textPara{{Content: title, Size: headerSize, Bold: true, Color: ink, Align: "l"}},
-		Align:         "l",
-		VerticalAlign: vAlign,
-	}.json()
-}
-
-// buildStylishHeaderText creates bold centered white text for the accent header band.
-func buildStylishHeaderText(title string, headerSize float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: title, Size: headerSize, Bold: true, Color: "lt1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
-}
-
 // buildStylishBodyText creates bullet-list text on a light background.
 func buildStylishBodyText(bullets []string, bodySize float64, accent string) json.RawMessage {
 	paras := make([]textPara, len(bullets))
@@ -535,9 +513,5 @@ func buildStylishBodyText(bullets []string, bodySize float64, accent string) jso
 			Align:   "l",
 		}
 	}
-	return textBox{
-		Paragraphs:    paras,
-		Align:         "l",
-		VerticalAlign: "t",
-	}.json()
+	return textOf("l", "t", paras...)
 }

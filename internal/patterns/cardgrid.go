@@ -730,7 +730,7 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 		paras = append(paras, filler...)
 		paras = append(paras, ref.obj.Paragraphs[ref.index+1:]...)
 		ref.obj.Paragraphs = paras
-		ref.cell.Shape.Text = marshalTextObj(ref.obj)
+		ref.cell.Shape.Text = ref.obj.json()
 	}
 }
 
@@ -855,14 +855,10 @@ func (c *cardGrid) expandSoftCard(ctx ExpandContext, cell CardGridCell, accent s
 	if cell.Recommended {
 		tone, ink := accentFillAndInk(ctx, fillTone{Color: accent}, 4.5)
 		fillJSON = tone.fillJSON()
-		textContent = marshalTextObj(textBox{
-			Paragraphs: []textPara{
-				{Content: "RECOMMENDED", Size: sizeBadgePt, Bold: true, Color: ink, Align: "l"},
-				{Content: cell.Header, Size: headerSize, Bold: true, Color: ink, Align: "l"},
-				{Content: pptx.ConvertMarkdownEmphasis(cell.Body), Size: bodySize, Color: ink, Align: "l"},
-			},
-			Align: "l", VerticalAlign: "t",
-		})
+		textContent = textOf("l", "t",
+			textPara{Content: "RECOMMENDED", Size: sizeBadgePt, Bold: true, Color: ink, Align: "l"},
+			textPara{Content: cell.Header, Size: headerSize, Bold: true, Color: ink, Align: "l"},
+			textPara{Content: pptx.ConvertMarkdownEmphasis(cell.Body), Size: bodySize, Color: ink, Align: "l"})
 	}
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
@@ -1006,48 +1002,28 @@ func isCardGridColor(s string) bool {
 // Text content builders
 // ---------------------------------------------------------------------------
 
-func marshalTextObj(obj textBox) json.RawMessage {
-	data, _ := json.Marshal(obj)
-	return data
-}
-
 // buildCardGridTextContent creates a JSON text object with header + body paragraphs
 // using light text (for dark/accent backgrounds).
 func buildCardGridTextContent(header string, headerSize float64, body string, bodySize float64) json.RawMessage {
-	return marshalTextObj(textBox{
-		Paragraphs: []textPara{
-			{Content: header, Size: headerSize, Bold: true, Color: "lt1", Align: "l"},
-			{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "lt1", Align: "l"},
-		},
-		Align:         "l",
-		VerticalAlign: "t",
-	})
+	return textOf("l", "t",
+		textPara{Content: header, Size: headerSize, Bold: true, Color: "lt1", Align: "l"},
+		textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "lt1", Align: "l"})
 }
 
 // buildCardGridDarkTextContent creates text for light backgrounds: accent-colored header, dk1 body.
 func buildCardGridDarkTextContent(header string, headerSize float64, body string, bodySize float64, accent string) json.RawMessage {
-	return marshalTextObj(textBox{
-		Paragraphs: []textPara{
-			{Content: header, Size: headerSize, Bold: true, Color: accent, Align: "l"},
-			{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"},
-		},
-		Align:         "l",
-		VerticalAlign: "t",
-	})
+	return textOf("l", "t",
+		textPara{Content: header, Size: headerSize, Bold: true, Color: accent, Align: "l"},
+		textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"})
 }
 
 // buildNumberedBadgeTextContent renders a large number badge, header, and body.
 func buildNumberedBadgeTextContent(badge, header string, headerSize float64, body string, bodySize float64, accent string) json.RawMessage {
 	badgeSize := math.Min(headerSize*1.5, sizeBadgeNumeralMaxPt)
-	return marshalTextObj(textBox{
-		Paragraphs: []textPara{
-			{Content: badge, Size: badgeSize, Bold: true, Color: accent, Align: "l"},
-			{Content: header, Size: headerSize, Bold: true, Color: "dk1", Align: "l"},
-			{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"},
-		},
-		Align:         "l",
-		VerticalAlign: "t",
-	})
+	return textOf("l", "t",
+		textPara{Content: badge, Size: badgeSize, Bold: true, Color: accent, Align: "l"},
+		textPara{Content: header, Size: headerSize, Bold: true, Color: "dk1", Align: "l"},
+		textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"})
 }
 
 // extractNumberPrefix extracts a leading "N. " or "N) " prefix from header text.

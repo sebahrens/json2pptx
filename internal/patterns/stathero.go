@@ -347,6 +347,6 @@ func statHeroTextJSON(v *StatHeroValues, accent string, sz statHeroSizes) json.R
 		zero := 0.0
 		obj.InsetTop, obj.InsetBottom = &zero, &zero
 	}
-	text, _ := json.Marshal(obj)
+	text := obj.json()
 	return text
 }

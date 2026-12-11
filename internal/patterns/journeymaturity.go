@@ -279,7 +279,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 			headerFill = json.RawMessage(fmt.Sprintf(`"%s"`, baseAccent))
 		}
 
-		labelText := buildJourneyMaturityHeaderText(number, pptx.ConvertMarkdownEmphasis(stage.Label), labelSize)
+		labelText := boldCtrText(fmt.Sprintf("%d. %s", number, pptx.ConvertMarkdownEmphasis(stage.Label)), labelSize, "lt1")
 		headerCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
@@ -291,21 +291,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 		// on it rendered outside the cell, in the column gap over the
 		// previous stage's arrow (go-slide-creator-8gbmn).
 
-		descContent := strings.TrimSpace(stage.Description)
-		var descShape *jsonschema.ShapeSpecInput
-		if descContent == "" {
-			descShape = &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     bodyFill,
-			}
-		} else {
-			descShape = &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     bodyFill,
-				Text:     buildJourneyMaturityDescriptionText(pptx.ConvertMarkdownEmphasis(descContent), descSize),
-			}
-		}
-		bodyCell := &jsonschema.GridCellInput{Shape: descShape}
+		bodyCell := &jsonschema.GridCellInput{Shape: journeyMaturityDescriptionShape(stage.Description, bodyFill, descSize)}
 
 		// Marker row: only the current stage renders a "We are here" callout
 		// in the resolved base accent — an up-arrow callout whose arrow
@@ -318,22 +304,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 		// header stays the slide's one solid emphasis (go-slide-creator-fl11f),
 		// and the other cells are unfilled rects: bg1 painted white tiles on
 		// a tinted slide background (go-slide-creator-8gbmn).
-		var markerShape *jsonschema.ShapeSpecInput
-		if stage.Current {
-			markerLine, _ := json.Marshal(map[string]any{"color": baseAccent, "width": journeyMaturityMarkerLinePt})
-			markerShape = &jsonschema.ShapeSpecInput{
-				Geometry: journeyMaturityMarkerGeometry,
-				Fill:     noFill,
-				Line:     markerLine,
-				Text:     boldCtrText("We are here", descSize, inkOnLight(ctx, baseAccent, 4.5)),
-			}
-		} else {
-			markerShape = &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     noFill,
-			}
-		}
-		markerCells[i] = &jsonschema.GridCellInput{Shape: markerShape}
+		markerCells[i] = &jsonschema.GridCellInput{Shape: journeyMaturityMarkerShape(ctx, stage.Current, baseAccent, descSize)}
 
 		applyCellOverride(headerCell, cellOverrides, i, baseAccent, "left", 4)
 
@@ -369,6 +340,44 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 	}
 
 	return grid, nil
+}
+
+// journeyMaturityDescriptionShape is a stage's description box: the text, in
+// the body fill, or the empty box when the stage has no description.
+func journeyMaturityDescriptionShape(description string, bodyFill json.RawMessage, descSize float64) *jsonschema.ShapeSpecInput {
+	descContent := strings.TrimSpace(description)
+	if descContent == "" {
+		return &jsonschema.ShapeSpecInput{
+			Geometry: "rect",
+			Fill:     bodyFill,
+		}
+	}
+	return &jsonschema.ShapeSpecInput{
+		Geometry: "rect",
+		Fill:     bodyFill,
+		Text:     simpleText(pptx.ConvertMarkdownEmphasis(descContent), descSize, false, "dk1", "ctr", "ctr"),
+	}
+}
+
+// journeyMaturityMarkerShape is a marker-row shape: the "We are here" callout
+// for the current stage, outlined in the base accent so the accent-filled
+// header stays the slide's one solid emphasis (go-slide-creator-fl11f); an
+// unfilled rect for the others (bg1 painted white tiles on a tinted slide
+// background, go-slide-creator-8gbmn).
+func journeyMaturityMarkerShape(ctx ExpandContext, current bool, baseAccent string, descSize float64) *jsonschema.ShapeSpecInput {
+	if current {
+		markerLine, _ := json.Marshal(map[string]any{"color": baseAccent, "width": journeyMaturityMarkerLinePt})
+		return &jsonschema.ShapeSpecInput{
+			Geometry: journeyMaturityMarkerGeometry,
+			Fill:     noFill,
+			Line:     markerLine,
+			Text:     boldCtrText("We are here", descSize, inkOnLight(ctx, baseAccent, 4.5)),
+		}
+	}
+	return &jsonschema.ShapeSpecInput{
+		Geometry: "rect",
+		Fill:     noFill,
+	}
 }
 
 // "columns" style geometry (go-slide-creator-j8t7o).
@@ -502,26 +511,6 @@ const journeyMaturityMarkerLinePt = 1.5
 // ---------------------------------------------------------------------------
 // Text builders
 // ---------------------------------------------------------------------------
-
-func buildJourneyMaturityHeaderText(number int, label string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: fmt.Sprintf("%d. %s", number, label), Size: size, Bold: true, Color: "lt1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
-}
-
-func buildJourneyMaturityDescriptionText(description string, size float64) json.RawMessage {
-	return textBox{
-		Paragraphs: []textPara{
-			{Content: description, Size: size, Color: "dk1", Align: "ctr"},
-		},
-		Align:         "ctr",
-		VerticalAlign: "ctr",
-	}.json()
-}
 
 // journeyMaturityMarkerGeometry is an upright callout box with an arrow
 // pointing up at the current stage (never rotated, so its label reads upright).

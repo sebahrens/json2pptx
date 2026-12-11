@@ -78,11 +78,7 @@ func cardGridStyle(vals *CardGridValues, ovr *CardGridOverrides) string {
 // cardGridOpenText is one open text cell: unfilled, left-aligned, with the
 // given top and bottom text margins.
 func cardGridOpenText(content string, size float64, bold bool, ink, vAlign string, topPt, bottomPt float64) json.RawMessage {
-	text := marshalTextObj(textBox{
-		Paragraphs:    []textPara{{Content: content, Size: size, Bold: bold, Color: ink, Align: "l"}},
-		Align:         "l",
-		VerticalAlign: vAlign,
-	})
+	text := simpleText(content, size, bold, ink, "l", vAlign)
 	return withTextInsetSides(withTextInsetSides(text, topPt, "inset_top"), bottomPt, "inset_bottom")
 }
 

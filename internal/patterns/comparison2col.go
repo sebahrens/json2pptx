@@ -758,7 +758,6 @@ func comparisonShrinks(ctx ExpandContext, plan comparisonPlan) bool {
 // one row per comparison at the given type sizes.
 func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr *Comparison2colOverrides, cellOverrides map[int]any, headerSize, bodySize float64) []jsonschema.GridRowInput {
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
-	cellAccentMode := ovr.CellAccentMode
 
 	// Body-row fills. When no explicit row_fill is given, alternate body rows
 	// between two surface tints (zebra striping). The banding is a grouping cue:
@@ -792,41 +791,8 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 
 	// Header row (optional)
 	if hasHeaders {
-		leftAccent := ctx.ResolveCellAccent(baseAccent, 0, cellAccentMode)
-		rightAccent := ctx.ResolveCellAccent(baseAccent, 1, cellAccentMode)
-
-		leftHeader := labelText(vals.HeaderLeft, headerSize, true, "lt1", "ctr")
-		rightHeader := labelText(vals.HeaderRight, headerSize, true, "lt1", "ctr")
-
-		leftCell := &jsonschema.GridCellInput{
-			Shape: &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, leftAccent)),
-				Text:     leftHeader,
-			},
-		}
-		rightCell := &jsonschema.GridCellInput{
-			Shape: &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, rightAccent)),
-				Text:     rightHeader,
-			},
-		}
-		if open {
-			openComparisonHeader(ctx, leftCell, vals.HeaderLeft, headerSize, leftAccent, ovr.HighlightColumn == "left")
-			openComparisonHeader(ctx, rightCell, vals.HeaderRight, headerSize, rightAccent, ovr.HighlightColumn == "right")
-		}
-		applyCellOverride(leftCell, cellOverrides, cellIdx, leftAccent, "left", 4)
-		cellIdx++
-
-		applyCellOverride(rightCell, cellOverrides, cellIdx, rightAccent, "left", 4)
-		cellIdx++
-
-		headerCells := []*jsonschema.GridCellInput{leftCell, rightCell}
-		if ovr.Connectors {
-			headerCells = []*jsonschema.GridCellInput{leftCell, {}, rightCell}
-		}
-		rows = append(rows, jsonschema.GridRowInput{Cells: headerCells})
+		rows = append(rows, comparison2colHeaderRow(ctx, vals, ovr, cellOverrides, baseAccent, headerSize, open))
+		cellIdx += 2
 	}
 
 	// Connector mode: right cells sit on an accent tint (their text colour is
@@ -905,6 +871,44 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 	}
 
 	return rows
+}
+
+// comparison2colHeaderRow is the header row: the two column headers (with a
+// gap cell between them in connector mode), taking cell indices 0 and 1 of
+// cell_overrides.
+func comparison2colHeaderRow(ctx ExpandContext, vals *Comparison2colValues, ovr *Comparison2colOverrides, cellOverrides map[int]any, baseAccent string, headerSize float64, open bool) jsonschema.GridRowInput {
+	leftAccent := ctx.ResolveCellAccent(baseAccent, 0, ovr.CellAccentMode)
+	rightAccent := ctx.ResolveCellAccent(baseAccent, 1, ovr.CellAccentMode)
+
+	leftHeader := labelText(vals.HeaderLeft, headerSize, true, "lt1", "ctr")
+	rightHeader := labelText(vals.HeaderRight, headerSize, true, "lt1", "ctr")
+
+	leftCell := &jsonschema.GridCellInput{
+		Shape: &jsonschema.ShapeSpecInput{
+			Geometry: "rect",
+			Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, leftAccent)),
+			Text:     leftHeader,
+		},
+	}
+	rightCell := &jsonschema.GridCellInput{
+		Shape: &jsonschema.ShapeSpecInput{
+			Geometry: "rect",
+			Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, rightAccent)),
+			Text:     rightHeader,
+		},
+	}
+	if open {
+		openComparisonHeader(ctx, leftCell, vals.HeaderLeft, headerSize, leftAccent, ovr.HighlightColumn == "left")
+		openComparisonHeader(ctx, rightCell, vals.HeaderRight, headerSize, rightAccent, ovr.HighlightColumn == "right")
+	}
+	applyCellOverride(leftCell, cellOverrides, 0, leftAccent, "left", 4)
+	applyCellOverride(rightCell, cellOverrides, 1, rightAccent, "left", 4)
+
+	headerCells := []*jsonschema.GridCellInput{leftCell, rightCell}
+	if ovr.Connectors {
+		headerCells = []*jsonschema.GridCellInput{leftCell, {}, rightCell}
+	}
+	return jsonschema.GridRowInput{Cells: headerCells}
 }
 
 // openComparisonHeader restyles a header cell for the open style: a bold
