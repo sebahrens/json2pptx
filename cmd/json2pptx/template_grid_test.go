@@ -18,8 +18,9 @@ import (
 
 // writeTemplateWithGrid copies a bundled template and sets its metadata
 // "grid" block (go-slide-creator-5ms8c).
-func writeTemplateWithGrid(t *testing.T, name string, grid map[string]any) string {
+func writeTemplateWithGrid(t *testing.T, grid map[string]any) string {
 	t.Helper()
+	const name = "midnight-blue"
 	src, err := zip.OpenReader(filepath.Join("..", "..", "templates", name+".pptx"))
 	if err != nil {
 		t.Fatal(err)
@@ -101,7 +102,7 @@ func TestTemplateGridMetadataReachesEngine(t *testing.T) {
 	if types.TemplateGridOf(plain) != nil {
 		t.Fatal("bundled midnight-blue unexpectedly declares a grid")
 	}
-	gridded, _, _ := parseTemplateLayouts(t, writeTemplateWithGrid(t, "midnight-blue", map[string]any{
+	gridded, _, _ := parseTemplateLayouts(t, writeTemplateWithGrid(t, map[string]any{
 		"margin_pct": 10, "columns": 6, "gutter_pt": 20, "title_gap_pt": 40,
 	}))
 	g := types.TemplateGridOf(gridded)
@@ -172,7 +173,7 @@ func TestTemplateGridMetadataReachesEngine(t *testing.T) {
 
 // Out-of-range grid values are reported by validate-template and ignored.
 func TestTemplateGridInvalidValuesAreReportedAndIgnored(t *testing.T) {
-	path := writeTemplateWithGrid(t, "midnight-blue", map[string]any{"gutter_pt": -4, "columns": 12})
+	path := writeTemplateWithGrid(t, map[string]any{"gutter_pt": -4, "columns": 12})
 	reader, err := template.OpenTemplate(path)
 	if err != nil {
 		t.Fatal(err)

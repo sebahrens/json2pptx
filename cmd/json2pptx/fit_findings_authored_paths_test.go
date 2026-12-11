@@ -7,7 +7,7 @@ import (
 )
 
 func TestPlaceholderAndContrastPreflightPathsResolveAgainstAuthoredDeck(t *testing.T) {
-	slide := denseBulletsSlide("layout1", 14)
+	slide := denseBulletsSlide("layout1")
 	slide.Background = &BackgroundInput{Color: "#000000"}
 	input := &PresentationInput{Slides: []SlideInput{slide}}
 	layout := types.LayoutMetadata{ID: "layout1", Placeholders: []types.PlaceholderInfo{{

@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -53,14 +54,14 @@ func nativeSlideLayoutReview(si int, slide SlideInput, layout *types.LayoutMetad
 		stats.record(item, ph, path)
 	}
 	if stats.title > 0 && stats.body > 0 && stats.title <= stats.body+2 || stats.caption > 0 && stats.body > 0 && stats.caption >= stats.body {
-		out = append(out, layoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, slidepath.Slide(si), "review", "The resolved title/body/caption type hierarchy is flat or inverted; retain a title more than 2pt above body and captions smaller than body.", map[string]any{"title_pt": stats.title, "body_pt": stats.body, "caption_pt": stats.caption, "template_layout": layout.ID}))
+		out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, slidepath.Slide(si), "review", "The resolved title/body/caption type hierarchy is flat or inverted; retain a title more than 2pt above body and captions smaller than body.", map[string]any{"title_pt": stats.title, "body_pt": stats.body, "caption_pt": stats.caption, "template_layout": layout.ID}))
 	}
 	if stats.visuals == 1 && slide.ShapeGrid == nil && slide.Pattern == nil && slide.Compose == nil {
 		geom := resolveGridGeometry(slide, layouts, w, h)
 		safe := contentRelativeBoundsBase(geom.OverrideBounds, geom.Zone, w, h)
 		area := float64(safe.CX) * float64(safe.CY)
 		if area > 0 && stats.visualArea/area < 0.35 {
-			out = append(out, layoutReviewFinding(patterns.ErrCodeExhibitTooSmall, stats.visualPath, "review", fmt.Sprintf("The evidence visual occupies %.0f%% of the content area; enlarge it or give it a dedicated slide.", 100*stats.visualArea/area), map[string]any{"visual_area_share": stats.visualArea / area, "min_area_share": 0.35}))
+			out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeExhibitTooSmall, stats.visualPath, "review", fmt.Sprintf("The evidence visual occupies %.0f%% of the content area; enlarge it or give it a dedicated slide.", 100*stats.visualArea/area), map[string]any{"visual_area_share": stats.visualArea / area, "min_area_share": 0.35}))
 		}
 	}
 	return out
@@ -105,6 +106,6 @@ func nativeTitleLayoutReview(item *ContentInput, ph *types.PlaceholderInfo, path
 	if reason == "" {
 		return size, nil
 	}
-	f := layoutReviewFinding(patterns.ErrCodeTitleOrphan, path, "info", reason+"; rewrite the title or keep number/unit pairs together with a non-breaking space.", nil)
+	f := fitfindings.LayoutReviewFinding(patterns.ErrCodeTitleOrphan, path, "info", reason+"; rewrite the title or keep number/unit pairs together with a non-breaking space.", nil)
 	return size, &f
 }

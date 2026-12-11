@@ -23,7 +23,7 @@ func TestVerdictParityCorpus(t *testing.T) {
 	mc := newTestMC(t)
 	for _, examplePath := range examples {
 		t.Run(strings.TrimSuffix(filepath.Base(examplePath), ".json"), func(t *testing.T) {
-			verdict := assertOneVerdict(t, verdictSurfaces(t, mc, examplePath, true))
+			verdict := assertOneVerdict(t, verdictSurfaces(t, mc, examplePath))
 			if !verdict.Valid {
 				t.Errorf("a shipped example is refused: %s", verdict)
 			}

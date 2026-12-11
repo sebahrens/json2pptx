@@ -232,7 +232,8 @@ func bulletContentSlide(bullets ...string) SlideInput {
 	}
 }
 
-func decisionsSwap(decisions map[contrastDecision]bool, original string) bool {
+func decisionsSwap(decisions map[contrastDecision]bool) bool {
+	const original = "#E8ECF1"
 	for decision := range decisions {
 		if decision.Original == original {
 			return true
@@ -257,7 +258,7 @@ func TestContrastParityOnUsedDeeperListLevel(t *testing.T) {
 	if !reflect.DeepEqual(predicted, actual) {
 		t.Fatalf("shipped template is out of parity before the fixture is applied: predicted=%v actual=%v", predicted, actual)
 	}
-	if decisionsSwap(actual, lt2) {
+	if decisionsSwap(actual) {
 		t.Fatalf("shipped template already swaps %s: %v", lt2, actual)
 	}
 
@@ -277,7 +278,7 @@ func TestContrastParityOnUsedDeeperListLevel(t *testing.T) {
 			if !reflect.DeepEqual(predicted, actual) {
 				t.Errorf("sub-bullet on the low-contrast level: predicted=%v actual=%v", predicted, actual)
 			}
-			if !decisionsSwap(actual, lt2) {
+			if !decisionsSwap(actual) {
 				t.Errorf("lt2 on the level the sub-bullet uses was not swapped: %v", actual)
 			}
 
@@ -285,7 +286,7 @@ func TestContrastParityOnUsedDeeperListLevel(t *testing.T) {
 			if !reflect.DeepEqual(predicted, actual) {
 				t.Errorf("no sub-bullet: predicted=%v actual=%v", predicted, actual)
 			}
-			if decisionsSwap(actual, lt2) || decisionsSwap(predicted, lt2) {
+			if decisionsSwap(actual) || decisionsSwap(predicted) {
 				t.Errorf("a level no bullet uses drew a decision: predicted=%v actual=%v", predicted, actual)
 			}
 		})

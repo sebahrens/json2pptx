@@ -162,3 +162,9 @@ func slidePatternDiagnostics(slide *SlideInput, slideIdx int, ctx patterns.Expan
 	}
 	return nil
 }
+
+// expandSlidePatternGridDefault is expandSlidePatternGrid at the default slide
+// size with no theme; the signature internal/fitfindings expects.
+func expandSlidePatternGridDefault(slide *SlideInput, slideIdx int) *ShapeGridInput {
+	return expandSlidePatternGrid(slide, slideIdx, 0, 0, nil)
+}

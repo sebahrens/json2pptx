@@ -1,6 +1,9 @@
 package main
 
-import "github.com/sebahrens/json2pptx/internal/patterns"
+import (
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
+	"github.com/sebahrens/json2pptx/internal/patterns"
+)
 
 // assembleGenerationFindings merges all finding sources before deduplication
 // and budgeting. CLI and MCP differ only in whether full preflight is requested.
@@ -11,7 +14,7 @@ func assembleGenerationFindings(input *PresentationInput, run RenderResult, full
 	} else {
 		findings = unresolvedPlaceholderContrastFindings(input, run.TemplateLayouts, run.TemplateTheme.Colors)
 		findings = append(findings, collectPatternPostExpandFindings(input, run.SlideWidth, run.SlideHeight, &run.TemplateTheme)...)
-		findings = append(findings, collectDiagramIconFindings(input)...)
+		findings = append(findings, fitfindings.CollectDiagramIconFindings(input, expandSlidePatternGridDefault)...)
 	}
 	findings = append(findings, run.SynthesisFindings...)
 	if run.GenResult != nil {

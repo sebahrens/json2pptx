@@ -1103,7 +1103,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 	// The handle keeps the guarded template_path and its root even when the
 	// spec does not compile, so the next validate measures on the file and
 	// not on "no template" (go-slide-creator-k2v61).
-	if bd, tp, d := semanticRenderRoots("render_deck_spec", request, src, argTemplate, rawTemplatePath, spec.Meta.Template); d == nil {
+	if bd, tp, d := semanticRenderRoots(request, src, argTemplate, rawTemplatePath, spec.Meta.Template); d == nil {
 		assetBaseDir, byoTemplatePath = bd, tp
 	}
 
@@ -1227,7 +1227,7 @@ func (mc *mcpConfig) handleExplainDeckSpec(ctx context.Context, request mcp.Call
 	explanation := explainSpecWithTemplate(choice.evaluated(spec), choice.Default)
 	// A template file (the call's template_path, else the deck_id's) plans the
 	// deck when the spec pins no template of its own (go-slide-creator-vobk1).
-	_, byoPath, byoDiag := semanticRenderRoots("explain_deck_spec", request, src, argTemplate, rawTemplatePath, spec.Meta.Template)
+	_, byoPath, byoDiag := semanticRenderRoots(request, src, argTemplate, rawTemplatePath, spec.Meta.Template)
 	if byoDiag != nil {
 		return api.MCPDiagnosticsError([]diagnostics.Diagnostic{*byoDiag}), nil
 	}
@@ -1726,7 +1726,7 @@ func semanticSuccessOrInternal(ctx context.Context, tool string, v any) (*mcp.Ca
 // templatePrecedenceWarning explains a template_path argument the spec's
 // meta.template overrides; empty when nothing was overridden. (A template
 // argument overrides meta.template: see resolveSpecTemplate.)
-func templatePrecedenceWarning(metaTemplate, argTemplate, argTemplatePath string) string {
+func templatePrecedenceWarning(metaTemplate, argTemplatePath string) string {
 	if metaTemplate == "" || argTemplatePath == "" {
 		return ""
 	}

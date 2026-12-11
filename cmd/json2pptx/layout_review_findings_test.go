@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -106,7 +107,7 @@ func TestLayoutReviewNumberFormatsKeepUnitContextsSeparate(t *testing.T) {
 				v := value
 				input.Slides = append(input.Slides, SlideInput{Content: []ContentInput{{PlaceholderID: "body", Type: "text", TextValue: &v}}})
 			}
-			fs := collectNumberFormatFindings(input)
+			fs := fitfindings.CollectNumberFormatFindings(input)
 			if (len(fs) > 0) != tt.want {
 				t.Fatalf("findings=%+v want=%v", fs, tt.want)
 			}
@@ -120,12 +121,12 @@ func TestLayoutReviewNumberFormatsKeepUnitContextsSeparate(t *testing.T) {
 func TestLayoutReviewUsedStatusColorsOnly(t *testing.T) {
 	input := geomSlides(t, `[{"pattern":{"name":"table-highlight","values":{"criteria":[{"label":"Risk","scale":"rag"}],"options":[{"name":"A","scores":["red"]},{"name":"B","scores":["amber"]}]},"overrides":{"rag_colors":{"red":"accent1","amber":"accent2"}}}}]`)
 	theme := &types.ThemeInfo{Colors: []types.ThemeColor{{Name: "accent1", RGB: "C62828"}, {Name: "accent2", RGB: "C62828"}}}
-	fs := collectStatusColorFindings(input, theme)
+	fs := fitfindings.CollectStatusColorFindings(input, theme, resolveColorRefToHexMapped)
 	if len(fs) != 1 || fs[0].Code != patterns.ErrCodeStatusColorsIndistinct {
 		t.Fatalf("identical used status colors not flagged: %+v", fs)
 	}
 	input.Slides[0].Pattern.Values = json.RawMessage(`{"criteria":[{"label":"Risk","scale":"rag"}],"options":[{"name":"A","scores":["red"]},{"name":"B","scores":["red"]}]}`)
-	if fs := collectStatusColorFindings(input, theme); len(fs) != 0 {
+	if fs := fitfindings.CollectStatusColorFindings(input, theme, resolveColorRefToHexMapped); len(fs) != 0 {
 		t.Fatalf("unused amber produced a finding: %+v", fs)
 	}
 }

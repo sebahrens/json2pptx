@@ -6,6 +6,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
@@ -63,14 +64,6 @@ func (a *geomAccumulator) recordLayoutText(cell shapegrid.ResolvedCell, path str
 	a.reviewText = append(a.reviewText, layoutReviewText{path: path, gridGap: a.reviewGridGap, pattern: a.reviewPattern, figure: reviewFigureText(cell), geometry: cell.ShapeSpec.Geometry, anchor: txt.vAlign, frame: frame, ink: pptx.RectEmu{X: x, Y: int64(y * emuPerPt), CX: int64(w * emuPerPt), CY: int64(h * emuPerPt)}, paragraphs: txt.paragraphs, baseline: y + txt.paragraphs[0].sizePt*0.8, widthPt: widthPt})
 }
 
-func layoutReviewFinding(code, path, action, hint string, params map[string]any) patterns.FitFinding {
-	if params == nil {
-		params = map[string]any{}
-	}
-	params["hint"] = hint
-	return patterns.FitFinding{ValidationError: patterns.ValidationError{Code: code, Path: path, Message: hint, Fix: &patterns.FixSuggestion{Kind: "review_layout", Params: params}}, Action: action}
-}
-
 func (a *geomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.FitFinding {
 	out := a.baselineReviewFindings()
 	out = append(out, a.paneFillReviewFindings()...)
@@ -85,13 +78,13 @@ func (a *geomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.Fit
 		box := intersectRect(v.frame, safe)
 		share := float64(box.CX) * float64(box.CY) / (float64(safe.CX) * float64(safe.CY))
 		if share > 0 && share < 0.35 {
-			out = append(out, layoutReviewFinding(patterns.ErrCodeExhibitTooSmall, v.path, "review", "The only evidence visual occupies less than 35% of the content area; enlarge its pane or give it a dedicated slide.", map[string]any{"visual_area_share": round1(share*100) / 100, "min_area_share": 0.35}))
+			out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeExhibitTooSmall, v.path, "review", "The only evidence visual occupies less than 35% of the content area; enlarge its pane or give it a dedicated slide.", map[string]any{"visual_area_share": round1(share*100) / 100, "min_area_share": 0.35}))
 		}
 	}
 	for _, text := range a.reviewText {
 		if layoutReviewIsHeading(text) {
 			if reason := headingOrphanReason(a.m, text.paragraphs[0], text.widthPt); reason != "" {
-				out = append(out, layoutReviewFinding(patterns.ErrCodeTitleOrphan, text.path+"/shape/text", "info", reason+"; rewrite the heading or use a non-breaking space between a number and its unit.", nil))
+				out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeTitleOrphan, text.path+"/shape/text", "info", reason+"; rewrite the heading or use a non-breaking space between a number and its unit.", nil))
 			}
 		}
 	}
@@ -141,7 +134,7 @@ func (a *geomAccumulator) baselineReviewFindings() []patterns.FitFinding {
 		if math.Abs(float64(low.frame.Y-high.frame.Y))/emuPerPt > 2 || math.Abs(float64(low.frame.CY-high.frame.CY))/emuPerPt > 2 || high.baseline-low.baseline <= 2 {
 			continue
 		}
-		f := layoutReviewFinding(patterns.ErrCodeBaselineMisalign, high.path+"/shape/text", "review", "Peer text alignment points differ by more than 2pt; align the peers' text anchors and insets.", map[string]any{"cells": []string{low.path, high.path}, "baseline_spread_pt": round1(high.baseline - low.baseline), "alignment_reference": reference})
+		f := fitfindings.LayoutReviewFinding(patterns.ErrCodeBaselineMisalign, high.path+"/shape/text", "review", "Peer text alignment points differ by more than 2pt; align the peers' text anchors and insets.", map[string]any{"cells": []string{low.path, high.path}, "baseline_spread_pt": round1(high.baseline - low.baseline), "alignment_reference": reference})
 		f.Fix = &patterns.FixSuggestion{Kind: "align_top_insets", Params: f.Fix.Params}
 		out = append(out, f)
 	}
@@ -190,7 +183,7 @@ func (a *geomAccumulator) paneFillReviewFindings() []patterns.FitFinding {
 			}
 		}
 		if high.ratio-low.ratio > 0.4 {
-			out = append(out, layoutReviewFinding(patterns.ErrCodePaneFillImbalance, low.pane.path, "review", "Sibling prose panes differ in measured fill by more than 0.4; rebalance size_pct or distribute the text between the panes.", map[string]any{"cells": []string{low.pane.path, high.pane.path}, "fill_ratios": []float64{low.ratio, high.ratio}}))
+			out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodePaneFillImbalance, low.pane.path, "review", "Sibling prose panes differ in measured fill by more than 0.4; rebalance size_pct or distribute the text between the panes.", map[string]any{"cells": []string{low.pane.path, high.pane.path}, "fill_ratios": []float64{low.ratio, high.ratio}}))
 		}
 	}
 	return out
@@ -228,7 +221,7 @@ func (a *geomAccumulator) detachedLabelFindings() []patterns.FitFinding {
 			}
 		}
 		if gap > limit {
-			out = append(out, layoutReviewFinding(patterns.ErrCodeDetachedLabel, caption.path, "review", "A caption is detached from its KPI or hero figure; move it closer to its parent.", map[string]any{"parent": parent.path, "gap_pt": gap, "max_gap_pt": limit}))
+			out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeDetachedLabel, caption.path, "review", "A caption is detached from its KPI or hero figure; move it closer to its parent.", map[string]any{"parent": parent.path, "gap_pt": gap, "max_gap_pt": limit}))
 		}
 	}
 	return out
@@ -305,7 +298,7 @@ func (a *geomAccumulator) gridHierarchyFindings() []patterns.FitFinding {
 	var out []patterns.FitFinding
 	for _, g := range groups {
 		if g.heading > 0 && g.body > 0 && g.heading <= g.body+2 {
-			out = append(out, layoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, g.path, "review", "The measured grid heading is within 2pt of its prose; increase heading contrast or reduce the body size while retaining readability.", map[string]any{"title_pt": g.heading, "body_pt": g.body}))
+			out = append(out, fitfindings.LayoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, g.path, "review", "The measured grid heading is within 2pt of its prose; increase heading contrast or reduce the body size while retaining readability.", map[string]any{"title_pt": g.heading, "body_pt": g.body}))
 		}
 	}
 	return out

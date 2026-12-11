@@ -92,7 +92,7 @@ func TestNestedComposeNativeDiagramFindingPathsMatchValidate(t *testing.T) {
 			t.Run(tpl+"/"+tc.name, func(t *testing.T) {
 				slides := []any{tc.slide}
 				input := nestedComposeInput(t, tpl, slides)
-				_, _, validate := gateFor(t, input)
+				_, validate := gateFor(t, input)
 				predicted := findingPathsWithCode(validate, patterns.ErrCodeTextExceedsShape)
 				if _, ok := predicted[tc.want]; tpl == "midnight-blue" && !ok {
 					t.Fatalf("validate did not predict the mid-word break at %s: %v", tc.want, predicted)
@@ -136,7 +136,7 @@ func TestNestedComposeRegionRefusalPathMatchesValidate(t *testing.T) {
 	const want = "/slides/0/shape_grid/rows/0/cells/1/grid/rows/1/cells/0/grid/rows/0/cells/0/diagram"
 
 	in := nestedComposeInput(t, "midnight-blue", slides)
-	_, _, validate := gateFor(t, in)
+	_, validate := gateFor(t, in)
 	if _, ok := findingPathsWithCode(validate, patterns.ErrCodeDiagramRegionTooSmall)[want]; !ok {
 		t.Fatalf("validate did not predict %s at %s: %+v", patterns.ErrCodeDiagramRegionTooSmall, want, validate)
 	}

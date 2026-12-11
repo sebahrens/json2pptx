@@ -31,12 +31,12 @@ func chevronDeck(labels ...string) *PresentationInput {
 }
 
 // gateFor scores a deck the way score_deck does.
-func gateFor(t *testing.T, in *PresentationInput) (*deterministic.DeckScore, *deterministic.QualityGate, []patterns.FitFinding) {
+func gateFor(t *testing.T, in *PresentationInput) (*deterministic.QualityGate, []patterns.FitFinding) {
 	t.Helper()
 	layouts, theme, w, h := fitReportGeometry(in.Template, filepath.Join("..", "..", "templates"))
 	findings := collectFitFindings(in, layouts, w, h, theme)
 	ds := deterministic.ScoreFromFindings(findings, len(in.Slides))
-	return ds, deterministic.EvaluateQualityGate(ds, findings, deterministic.DefaultQualityGateCriteria()), findings
+	return deterministic.EvaluateQualityGate(ds, findings, deterministic.DefaultQualityGateCriteria()), findings
 }
 
 // TestMeasuredMidWordBreakFailsTheGate is go-slide-creator-rxkt: the deck
@@ -46,7 +46,7 @@ func TestMeasuredMidWordBreakFailsTheGate(t *testing.T) {
 		"Organisational restructuring", "Internationalisation programme",
 		"Decommissioning infrastructure", "Institutionalisation",
 		"Operationalisation readiness", "Commercialisation")
-	_, gate, findings := gateFor(t, long)
+	gate, findings := gateFor(t, long)
 
 	var blocking *patterns.FitFinding
 	for i := range findings {
@@ -72,7 +72,7 @@ func TestMeasuredMidWordBreakFailsTheGate(t *testing.T) {
 // about the pattern.
 func TestShortLabelsPassTheGateAgain(t *testing.T) {
 	short := chevronDeck("Reshape", "Expand", "Retire", "Embed", "Operate", "Sell")
-	_, gate, findings := gateFor(t, short)
+	gate, findings := gateFor(t, short)
 	for _, f := range findings {
 		if f.Code == patterns.ErrCodeTextExceedsShape && f.Action == "shrink_or_split" {
 			t.Fatalf("short labels raised a blocking finding: %s", f.Message)
@@ -107,7 +107,7 @@ func TestPredictedTextExceedsShapeStaysAdvisory(t *testing.T) {
 	if err := json.Unmarshal(data, &in); err != nil {
 		t.Fatal(err)
 	}
-	if _, gate, _ := gateFor(t, &in); !gate.Passed {
+	if gate, _ := gateFor(t, &in); !gate.Passed {
 		t.Errorf("a bundled example that renders correctly must not fail the gate: %v", gate.Reasons)
 	}
 
@@ -126,7 +126,7 @@ func TestPredictedTextExceedsShapeStaysAdvisory(t *testing.T) {
 		Content:   []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: strPtr("Predicted overflow")}},
 		ShapeGrid: &ShapeGridInput{Columns: json.RawMessage(`9`), Rows: []GridRowInput{{Cells: cells}}},
 	}}}
-	_, gate, findings := gateFor(t, predicted)
+	gate, findings := gateFor(t, predicted)
 	sawPredicted := false
 	for _, f := range findings {
 		if f.Code != patterns.ErrCodeTextExceedsShape {

@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -7,24 +7,25 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
 // mismatchDeck wraps one pattern slide in a presentation.
-func mismatchDeck(t *testing.T, pattern, values string) *PresentationInput {
+func mismatchDeck(t *testing.T, pattern, values string) *deckinput.PresentationInput {
 	t.Helper()
-	return &PresentationInput{
-		Slides: []SlideInput{{
+	return &deckinput.PresentationInput{
+		Slides: []deckinput.SlideInput{{
 			SlideType: "content",
-			Pattern:   &PatternInput{Name: pattern, Values: json.RawMessage(values)},
+			Pattern:   &deckinput.PatternInput{Name: pattern, Values: json.RawMessage(values)},
 		}},
 	}
 }
 
 // mismatchCodes returns the mismatch findings a deck produces.
-func mismatchCodes(t *testing.T, in *PresentationInput) []patterns.FitFinding {
+func mismatchCodes(t *testing.T, in *deckinput.PresentationInput) []patterns.FitFinding {
 	t.Helper()
-	return collectPatternMismatchFindings(in)
+	return CollectPatternMismatchFindings(in)
 }
 
 // TestPatternMismatchFires pins the three shapes the check exists to catch
@@ -122,7 +123,7 @@ func TestPatternMismatchStaysQuiet(t *testing.T) {
 // TestPatternMismatchQuietOnBundledDecks sweeps every bundled example and every
 // calibration deck: only the deck built to carry this defect may report it.
 func TestPatternMismatchQuietOnBundledDecks(t *testing.T) {
-	dirs := []string{filepath.Join("..", "..", "examples"), filepath.Join("testdata", "calibration")}
+	dirs := []string{filepath.Join("..", "..", "examples"), filepath.Join("..", "..", "cmd", "json2pptx", "testdata", "calibration")}
 	for _, dir := range dirs {
 		entries, err := os.ReadDir(dir)
 		if err != nil {
@@ -136,11 +137,11 @@ func TestPatternMismatchQuietOnBundledDecks(t *testing.T) {
 			if err != nil {
 				continue
 			}
-			var input PresentationInput
+			var input deckinput.PresentationInput
 			if json.Unmarshal(data, &input) != nil || len(input.Slides) == 0 {
 				continue
 			}
-			findings := collectPatternMismatchFindings(&input)
+			findings := CollectPatternMismatchFindings(&input)
 			if len(findings) == 0 {
 				continue
 			}

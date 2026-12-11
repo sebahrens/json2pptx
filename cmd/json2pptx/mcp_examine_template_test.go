@@ -15,8 +15,9 @@ import (
 // copyBundledTemplate resolves a bundled template by name and copies its bytes
 // to dst, returning dst. It is the fixture builder for the guarded
 // template_path tests: a real .pptx on disk that examine_template can open.
-func copyBundledTemplate(t *testing.T, mc *mcpConfig, name, dst string) string {
+func copyBundledTemplate(t *testing.T, mc *mcpConfig, dst string) string {
 	t.Helper()
+	const name = "midnight-blue"
 	src, cleanup, err := resolveTemplatePath(name, mc.templatesDir)
 	if err != nil {
 		t.Fatalf("resolve bundled template %q: %v", name, err)
@@ -186,7 +187,7 @@ func TestMCPExamineTemplateUnknown(t *testing.T) {
 func TestMCPExamineTemplatePathAllowed(t *testing.T) {
 	mc := newTestMC(t)
 	dir := t.TempDir()
-	copyBundledTemplate(t, mc, "midnight-blue", filepath.Join(dir, "candidate.pptx"))
+	copyBundledTemplate(t, mc, filepath.Join(dir, "candidate.pptx"))
 
 	// Relative template_path resolves against base_dir.
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
@@ -219,7 +220,7 @@ func TestMCPExamineTemplatePathForbiddenOutsideBase(t *testing.T) {
 	mc := newTestMC(t)
 	allowed := t.TempDir()
 	outside := t.TempDir()
-	victim := copyBundledTemplate(t, mc, "midnight-blue", filepath.Join(outside, "victim.pptx"))
+	victim := copyBundledTemplate(t, mc, filepath.Join(outside, "victim.pptx"))
 
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
 		"template_path": victim, // absolute, exists, but outside `allowed`
@@ -251,7 +252,7 @@ func TestMCPExamineTemplatePathTraversal(t *testing.T) {
 	}
 	// Place a real template in the parent so only the ".." guard — not a
 	// missing file — can be the reason for rejection.
-	copyBundledTemplate(t, mc, "midnight-blue", filepath.Join(parent, "escape.pptx"))
+	copyBundledTemplate(t, mc, filepath.Join(parent, "escape.pptx"))
 
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
 		"template_path": "../escape.pptx",
@@ -322,7 +323,7 @@ func TestMCPExamineTemplatePathWrongExt(t *testing.T) {
 func TestMCPExamineTemplateAmbiguous(t *testing.T) {
 	mc := newTestMC(t)
 	dir := t.TempDir()
-	candidate := copyBundledTemplate(t, mc, "midnight-blue", filepath.Join(dir, "candidate.pptx"))
+	candidate := copyBundledTemplate(t, mc, filepath.Join(dir, "candidate.pptx"))
 
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
 		"template_name": "midnight-blue",
@@ -347,7 +348,7 @@ func TestMCPExamineTemplateAmbiguous(t *testing.T) {
 func TestMCPExamineTemplatePathParityWithName(t *testing.T) {
 	mc := newTestMC(t)
 	dir := t.TempDir()
-	copyBundledTemplate(t, mc, "midnight-blue", filepath.Join(dir, "candidate.pptx"))
+	copyBundledTemplate(t, mc, filepath.Join(dir, "candidate.pptx"))
 
 	pathResult, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
 		"template_path": "candidate.pptx",

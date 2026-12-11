@@ -37,7 +37,7 @@ func recipeArgs(t *testing.T, c patterns.VisualCandidate) map[string]any {
 }
 
 // compileRecipe compiles a candidate's recipe spec and returns its one slide.
-func compileRecipe(t *testing.T, c patterns.VisualCandidate) (pattern string, raw string) {
+func compileRecipe(t *testing.T, c patterns.VisualCandidate) (pattern string) {
 	t.Helper()
 	specJSON, err := json.Marshal(recipeArgs(t, c)["spec"])
 	if err != nil {
@@ -51,7 +51,6 @@ func compileRecipe(t *testing.T, c patterns.VisualCandidate) (pattern string, ra
 	if err != nil || deck == nil || len(deck.Slides) != 1 {
 		t.Fatalf("%s: recipe spec does not compile to one slide: %v", c.Name, err)
 	}
-	out, _ := json.Marshal(deck.Slides[0])
 	if p := deck.Slides[0].Pattern; p != nil {
 		pattern = p.Name
 	} else {
@@ -61,7 +60,7 @@ func compileRecipe(t *testing.T, c patterns.VisualCandidate) (pattern string, ra
 			}
 		})
 	}
-	return pattern, string(out)
+	return pattern
 }
 
 // assertRecipeRenders is the second half of the recipe rule (the first is
@@ -107,7 +106,7 @@ func TestRecommendVisualEveryPatternIsAuthorable(t *testing.T) {
 			if !known {
 				t.Fatalf("%s is missing from the reachability table", name)
 			}
-			compiled, _ := compileRecipe(t, c)
+			compiled := compileRecipe(t, c)
 			if compiled != name {
 				t.Errorf("%s: recipe compiles to pattern %q", name, compiled)
 			}
@@ -806,7 +805,7 @@ func assertSupportingRecipeContract(t *testing.T, c patterns.VisualCandidate) {
 	if lookupSpecPath(spec, c.DataContract.FieldPath) == nil {
 		t.Fatal("supporting pattern contract points at missing values")
 	}
-	if pattern, _ := compileRecipe(t, c); pattern != c.Name {
+	if pattern := compileRecipe(t, c); pattern != c.Name {
 		t.Fatalf("supporting recipe lost target leaf%s", c.Name)
 	}
 	companion := lookupSpecPath(spec, "slides[0].slide.compose.segments[1].text")

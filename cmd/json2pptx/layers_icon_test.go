@@ -248,7 +248,7 @@ func TestLayerIconDeckGeneratesWithTheIconEmbedded(t *testing.T) {
 	  ]}]}]}}`
 	mc := newTestMC(t)
 	path, _ := writeLayerDeck(t, slide)
-	if verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true)); !verdict.Valid {
+	if verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path)); !verdict.Valid {
 		t.Fatalf("verdict = %s, want a layer with an icon valid", verdict)
 	}
 

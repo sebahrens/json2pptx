@@ -133,7 +133,7 @@ func TestDryRenderChartStyleUnresolvedColorFinding(t *testing.T) {
 		},
 	}
 	theme := []types.ThemeColor{{Name: "accent1", RGB: "#123456"}, {Name: "lt1", RGB: "#FFFFFF"}}
-	findings := dryRenderSpec(spec, theme, "", "warn", "/slides/0/content/0/diagram_value", false)
+	findings := dryRenderSpec(spec, theme, "", "/slides/0/content/0/diagram_value")
 	var dropped []string
 	for _, finding := range findings {
 		if finding.Code == "CUSTOM_COLOR_DROPPED" {
@@ -149,14 +149,14 @@ func TestDryRenderChartStyleUnresolvedColorFinding(t *testing.T) {
 
 	spec.Style.Colors = []string{"accent1"}
 	spec.Style.Background = "lt1"
-	for _, finding := range dryRenderSpec(spec, theme, "", "warn", "/valid", false) {
+	for _, finding := range dryRenderSpec(spec, theme, "", "/valid") {
 		if finding.Code == "CUSTOM_COLOR_DROPPED" {
 			t.Errorf("valid template color reported dropped: %+v", finding)
 		}
 	}
 	spec.Style.Colors = []string{"accent1", "accent1", "accent1", "accent1", "accent1", "accent1", "accent9"}
 	var seventhFound bool
-	for _, finding := range dryRenderSpec(spec, theme, "", "warn", "/seven", false) {
+	for _, finding := range dryRenderSpec(spec, theme, "", "/seven") {
 		if finding.Code == "CUSTOM_COLOR_DROPPED" {
 			if finding.Path != "/seven/style/colors/6" {
 				t.Errorf("unexpected seventh-color finding path: %+v", finding)
@@ -523,7 +523,7 @@ func TestDryRender_NativeDiagramsAreNotSvggenBusiness(t *testing.T) {
 	for _, typ := range []string{"swot", "business_model_canvas", "value_chain", "heatmap", "panel_layout", "pyramid", "kpi_dashboard"} {
 		spec := &types.DiagramSpec{Type: typ, Data: map[string]any{"whatever": "the native builder reads"}}
 		var got []patterns.FitFinding
-		for _, f := range dryRenderSpec(spec, nil, "", "warn", "/slides/0/content/0/diagram_value", false) {
+		for _, f := range dryRenderSpec(spec, nil, "", "/slides/0/content/0/diagram_value") {
 			// The canvas names the key it does not read (go-slide-creator-b7qqg.17);
 			// that review finding is the native builder's own, not svggen's.
 			if typ == "business_model_canvas" && f.Code == "diagram.data_key_ignored" && f.Action == "review" {
@@ -538,7 +538,7 @@ func TestDryRender_NativeDiagramsAreNotSvggenBusiness(t *testing.T) {
 	// A type NEITHER renderer owns still refuses: that one really does become a
 	// placeholder.
 	spec := &types.DiagramSpec{Type: "sankey_of_the_mind", Data: map[string]any{"a": 1}}
-	got := dryRenderSpec(spec, nil, "", "warn", "/slides/0/content/0/diagram_value", false)
+	got := dryRenderSpec(spec, nil, "", "/slides/0/content/0/diagram_value")
 	if len(got) != 1 || got[0].Action != "refuse" {
 		t.Fatalf("an unknown type must still refuse, got %+v", got)
 	}
@@ -552,7 +552,7 @@ func TestDryRender_NativeDiagramGeometryFindings(t *testing.T) {
 	spec := &types.DiagramSpec{Type: "business_model_canvas", Data: map[string]any{
 		"key_partners": items, "key_activities": items, "value_propositions": items,
 	}}
-	got := dryRenderSpec(spec, nil, "Arial", "warn", "/slides/0/content/0/diagram_value", false)
+	got := dryRenderSpec(spec, nil, "Arial", "/slides/0/content/0/diagram_value")
 	if len(got) == 0 || got[0].Code != "diagram.text_overlap" || !strings.Contains(got[0].Path, "/data/key_partners") {
 		t.Fatalf("native BMC findings = %+v", got)
 	}
@@ -590,7 +590,7 @@ func TestDryRender_NormalizesAuthoredChartShorthand(t *testing.T) {
 			if spec == nil {
 				t.Fatal("no spec")
 			}
-			for _, f := range dryRenderSpec(spec, nil, "", "warn", "/slides/0/content/0/chart_value", false) {
+			for _, f := range dryRenderSpec(spec, nil, "", "/slides/0/content/0/chart_value") {
 				if f.Action == "refuse" {
 					t.Errorf("a chart the renderer draws was refused: %s", f.Message)
 				}

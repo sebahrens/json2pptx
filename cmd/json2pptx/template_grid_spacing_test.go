@@ -22,7 +22,7 @@ import (
 // style; an open strip's cells are a divider's width apart.
 func TestTemplateGridGutterReachesPatternGaps(t *testing.T) {
 	plain, w, h := parseTemplateLayouts(t, filepath.Join("..", "..", "templates", "midnight-blue.pptx"))
-	gridded, _, _ := parseTemplateLayouts(t, writeTemplateWithGrid(t, "midnight-blue", map[string]any{"gutter_pt": 16}))
+	gridded, _, _ := parseTemplateLayouts(t, writeTemplateWithGrid(t, map[string]any{"gutter_pt": 16}))
 
 	title := "Results so far"
 	var slide SlideInput
@@ -109,7 +109,7 @@ func slidePicOffsets(t *testing.T, pptxPath string, n int) []picFrame {
 // (go-slide-creator-5ms8c).
 func TestTemplateGridMarginFramesPlaceholderCharts(t *testing.T) {
 	const marginPct = 12.0
-	griddedPath := writeTemplateWithGrid(t, "midnight-blue", map[string]any{"margin_pct": marginPct})
+	griddedPath := writeTemplateWithGrid(t, map[string]any{"margin_pct": marginPct})
 	slide := map[string]any{
 		"slide_type": "chart",
 		"content": []any{

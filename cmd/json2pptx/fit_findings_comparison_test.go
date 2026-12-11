@@ -3,6 +3,7 @@ package main
 import (
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -26,7 +27,7 @@ func TestComparisonSlideSteersToPattern(t *testing.T) {
 			{PlaceholderID: "body_2", Type: "bullets", BulletsValue: &right},
 		}},
 	}}
-	got := collectComparisonSlideFindings(in)
+	got := fitfindings.CollectComparisonSlideFindings(in)
 	if len(got) != 1 || got[0].Code != patterns.ErrCodeComparisonPreferPattern || got[0].Path != "/slides/0/slide_type" ||
 		got[0].Action != "info" || got[0].Fix == nil || got[0].Fix.Params["to"] != "comparison-2col" {
 		t.Fatalf("findings = %+v, want one COMPARISON_PREFER_PATTERN on slide 0", got)

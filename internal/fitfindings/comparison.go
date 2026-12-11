@@ -1,18 +1,19 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// collectComparisonSlideFindings steers slide_type "comparison" slides to
+// CollectComparisonSlideFindings steers slide_type "comparison" slides to
 // the designed comparison patterns. The slide type renders as Two Content
 // with bold column headers; before go-slide-creator-gndpw it was
 // indistinguishable from two-column and no doc said so.
-func collectComparisonSlideFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectComparisonSlideFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	var out []patterns.FitFinding
 	for i, slide := range input.Slides {
 		if types.SlideType(slide.SlideType) != types.SlideTypeComparison || slide.Pattern != nil || slide.ShapeGrid != nil {

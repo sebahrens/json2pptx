@@ -135,7 +135,7 @@ func TestTemplatePathContainment(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, d := resolveGuardedTemplatePath("generate_presentation", "template_path", tt.rawPath, tt.baseDir)
+			got, d := resolveGuardedTemplatePath("template_path", tt.rawPath, tt.baseDir)
 			if d == nil {
 				t.Fatalf("path %q was accepted inside base_dir %q (resolved %q)", tt.rawPath, tt.baseDir, got)
 			}
@@ -149,7 +149,7 @@ func TestTemplatePathContainment(t *testing.T) {
 	}
 
 	// And the affirmative case: a relative path INSIDE base_dir resolves.
-	got, d := resolveGuardedTemplatePath("generate_presentation", "template_path", "client-brand.pptx", dir)
+	got, d := resolveGuardedTemplatePath("template_path", "client-brand.pptx", dir)
 	if d != nil {
 		t.Fatalf("relative path inside base_dir was refused: %s", d.Message)
 	}

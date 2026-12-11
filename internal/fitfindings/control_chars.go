@@ -1,17 +1,18 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
-// collectControlCharFindings reports the string values from which
+// CollectControlCharFindings reports the string values from which
 // PresentationInput.UnmarshalJSON removed invisible bidi override / isolate
 // controls or byte-order marks (go-slide-creator-7oz3c). The characters are
 // already gone from the input, so the finding is informational: it tells the
 // author the rendered text differs from the source.
-func collectControlCharFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectControlCharFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	if input == nil || len(input.ControlCharSites) == 0 {
 		return nil
 	}

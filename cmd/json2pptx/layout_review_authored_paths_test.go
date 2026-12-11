@@ -2,11 +2,13 @@ package main
 
 import (
 	"encoding/json"
-	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/testutil"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
+	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func TestLayoutReviewExhibitAfterSpanNamesAuthoredCell(t *testing.T) {
@@ -23,7 +25,7 @@ func TestLayoutReviewGeneratedPathsKeepAdvisoriesAtAuthoredContainers(t *testing
 	for _, code := range codes {
 		path := "/slides/0/pattern/rows/1/cells/4/shape/text"
 		peer := "/slides/1/shape_grid/rows/0/cells/0/grid/rows/1/cells/4"
-		fs := layoutReviewFindingsAtAuthoredPaths(input, []patterns.FitFinding{layoutReviewFinding(code, path, "review", "retain measured advisory", map[string]any{"cells": []string{path, peer}, "parent": peer})})
+		fs := layoutReviewFindingsAtAuthoredPaths(input, []patterns.FitFinding{fitfindings.LayoutReviewFinding(code, path, "review", "retain measured advisory", map[string]any{"cells": []string{path, peer}, "parent": peer})})
 		if len(fs) != 1 || fs[0].Code != code || fs[0].Action != "review" || fs[0].Path != "/slides/0/pattern" {
 			t.Fatalf("finding altered or not mapped: %+v", fs)
 		}
