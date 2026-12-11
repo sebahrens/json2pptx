@@ -100,10 +100,7 @@ func TestAgendaWithImages_Expand_FiveItems_ProducesRows(t *testing.T) {
 func TestAgendaWithImagesRowsFillContentHeight(t *testing.T) {
 	p, _ := Default().Get("agenda-with-images")
 	for _, count := range []int{3, 6} {
-		grid, err := p.Expand(ExpandContext{}, validAgendaWithImagesValues(count), nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, validAgendaWithImagesValues(count), nil)
 		_, areaH := sizingAreaPt(ExpandContext{})
 		occupied := float64(2*count-2) * grid.RowGap
 		for _, row := range grid.Rows {
