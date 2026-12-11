@@ -7,8 +7,6 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/examine"
 	"github.com/sebahrens/json2pptx/internal/layoutpreview"
 )
@@ -61,7 +59,7 @@ func TestMCPExamineTemplateLayoutProjection(t *testing.T) {
 			t.Fatalf("call %v: %v %v", args, err, res.Content)
 		}
 		var out map[string]any
-		if err := json.Unmarshal([]byte(res.Content[0].(mcp.TextContent).Text), &out); err != nil {
+		if err := json.Unmarshal([]byte(firstText(res)), &out); err != nil {
 			t.Fatal(err)
 		}
 		return out
@@ -112,7 +110,7 @@ func TestMCPListTemplatesLayoutProjection(t *testing.T) {
 			t.Fatalf("call %v: %v %v", args, err, res.Content)
 		}
 		var out map[string]any
-		if err := json.Unmarshal([]byte(res.Content[0].(mcp.TextContent).Text), &out); err != nil {
+		if err := json.Unmarshal([]byte(firstText(res)), &out); err != nil {
 			t.Fatal(err)
 		}
 		return out
