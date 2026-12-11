@@ -178,8 +178,12 @@ func CheckConformanceReader(reader *Reader, name string) (*ConformanceReport, er
 	var checks []ConformanceCheck
 	checks = append(checks, sizeChecks...)
 	checks = append(checks, checkMandatoryLayouts(layouts)...)
-	checks = append(checks, checkLayoutNameMismatches(layouts)...)
-	checks = append(checks, checkDuplicateLayoutSignatures(layouts)...)
+	// A layout the template's metadata declares a variant (variant_of) is an
+	// intentional sibling of its base: it is neither asked to rename nor
+	// reported as a duplicate signature (go-slide-creator-r4afr).
+	catalog := withoutDeclaredVariants(reader, layouts)
+	checks = append(checks, checkLayoutNameMismatches(catalog)...)
+	checks = append(checks, checkDuplicateLayoutSignatures(catalog)...)
 	checks = append(checks, checkSectionNumber(layouts)...)
 	checks = append(checks, checkPlaceholdersOnCanvas(layouts, slideW, slideH)...)
 	checks = append(checks, checkFooterChromeCompleteness(layouts))
@@ -626,6 +630,23 @@ func checkLayoutNameMismatches(layouts []types.LayoutMetadata) []ConformanceChec
 		})
 	}
 	return checks
+}
+
+// withoutDeclaredVariants returns layouts minus those whose layout_hints entry
+// sets variant_of. Without readable metadata it returns layouts unchanged.
+func withoutDeclaredVariants(reader *Reader, layouts []types.LayoutMetadata) []types.LayoutMetadata {
+	metadata, err := ParseMetadata(reader)
+	if err != nil || metadata == nil || len(metadata.LayoutHints) == 0 {
+		return layouts
+	}
+	out := make([]types.LayoutMetadata, 0, len(layouts))
+	for _, l := range layouts {
+		if _, hint, ok := lookupLayoutHint(metadata.LayoutHints, l); ok && hint.VariantOf != "" {
+			continue
+		}
+		out = append(out, l)
+	}
+	return out
 }
 
 // layoutNameFamily reduces a layout name to its family: lower-cased, digits
