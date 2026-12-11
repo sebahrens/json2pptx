@@ -9,7 +9,7 @@ import (
 // CompileTitle compiles a title slide: a title placeholder plus an optional
 // subtitle. The deck's opening chrome carries no body content.
 func CompileTitle(in Input) (*deckinput.SlideInput, []SourceLink, error) {
-	slide := &deckinput.SlideInput{SlideType: "title", LayoutID: in.Layout}
+	slide := &deckinput.SlideInput{SlideType: "title", LayoutID: in.Layout, OptionalPictureSlots: true}
 	var links []SourceLink
 
 	if in.Title != "" {
@@ -35,8 +35,21 @@ func CompileTitle(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 			SemanticPath: in.semSlide() + ".subtitle",
 		})
 	}
+	links = append(links, appendCoverImage(slide, in)...)
 
 	return slide, links, nil
+}
+
+// appendCoverImage fills the layout's picture slot with the payload's optional
+// image (title and closing kinds). A layout without a picture slot remaps it
+// and says so (placeholder_remapped); a layout with one the slide does not fill
+// drops it silently (OptionalPictureSlots).
+func appendCoverImage(slide *deckinput.SlideInput, in Input) []SourceLink {
+	img := imageCaseImageFrom(in.Body)
+	if img == nil {
+		return nil
+	}
+	return []SourceLink{appendSlotField(slide, in, slotField{Slot: "image", Sem: ".image", Image: img, Text: in.Title})}
 }
 
 // CompileSection compiles a section-divider slide. Shipped templates reserve
@@ -112,7 +125,7 @@ func CompileClosing(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return slide, links, nil
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "title", LayoutID: in.Layout}
+	slide := &deckinput.SlideInput{SlideType: "title", LayoutID: in.Layout, OptionalPictureSlots: true}
 	if in.Title != "" {
 		idx := appendContent(slide, textContent("title", in.Title))
 		links = append(links, SourceLink{
@@ -127,6 +140,7 @@ func CompileClosing(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 			SemanticPath: in.semSlide() + ".subtitle",
 		})
 	}
+	links = append(links, appendCoverImage(slide, in)...)
 	return slide, links, nil
 }
 

@@ -308,6 +308,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"title":    strField("Headline."),
 		"subtitle": strField("Subtitle line."),
 		"eyebrow":  strField("Small kicker text above the title."),
+		"image":    {typ: "object", desc: "Optional cover picture: a path/url string or {path|url, alt}. Fills the layout's picture slot.", objectKeys: imageCaseImageKeys},
 	}, universalFields()),
 	KindSection: withFields(map[string]payloadField{
 		"show_chapters": {typ: "boolean", desc: "Show the deck chapter list beside the current section, with the current chapter emphasized."},
@@ -648,6 +649,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"subtitle": strField("Subtitle line."),
 		"bullets":  textList("Optional closing bullets (renders a content slide)."),
 		"points":   textList("Alias for bullets."),
+		"image":    {typ: "object", desc: "Optional picture: a path/url string or {path|url, alt}. Fills the layout's picture slot.", objectKeys: imageCaseImageKeys},
 	}, universalFields()),
 	KindRegions: withFields(map[string]payloadField{
 		"gap":      {typ: "number", desc: "Nonnegative finite gap between regions, in points."},

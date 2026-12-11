@@ -242,7 +242,7 @@ func catalogue(o Options) []layoutDef {
 	add(layoutDef{key: "section", name: "Section Divider", typ: "secHead", phs: []ph{title("title"), {name: "Text Placeholder 2", typ: "body", idx: 1, hasIdx: true, sz: "quarter"}}})
 	add(layoutDef{key: "blank", name: "Blank", typ: "blank"})
 	add(layoutDef{key: "blank-title", name: "Blank + Title", typ: "titleOnly", phs: []ph{title("title")}, hint: map[string]any{"preferred_for": []string{"blank-title"}}})
-	add(layoutDef{key: "closing", name: "Closing", typ: "title", phs: titleSlidePhs()})
+	add(layoutDef{key: "closing", name: "Closing", typ: "title", phs: titleSlidePhs(), hint: map[string]any{"kind": "closing", "slots": map[string]any{"title": map[string]any{"idx": 0}, "subtitle": map[string]any{"idx": 1}}}})
 	add(layoutDef{key: "comparison", name: "Comparison", typ: "twoTxTwoObj", phs: append([]ph{title("title")}, columns(2, "Content Placeholder", 1)...)})
 
 	// Title Only family: dark via bgRef, clrMapOvr, gradient, full-bleed shape;
@@ -267,8 +267,8 @@ func catalogue(o Options) []layoutDef {
 	half := (contW - gutter) / 2
 	add(layoutDef{key: "picture-left", name: "Picture Left", typ: "cust", phs: []ph{title("Title 1"), pic("Picture Placeholder 2", 10, left, top, half, contH), body("Text Placeholder 3", 11, left+half+gutter, top, half, contH)}, alias: "photo-left", hint: map[string]any{"family": "picture-text", "variant": map[string]any{"image": "left"}, "kind": "image_case", "slots": map[string]any{"title": map[string]any{"idx": 0}, "image": map[string]any{"idx": 10}, "body": map[string]any{"idx": 11}}}})
 	add(layoutDef{key: "picture-right", name: "Picture Right", typ: "cust", phs: []ph{title("Title 1"), body("Text Placeholder 3", 11, left, top, half, contH), pic("Picture Placeholder 2", 10, left+half+gutter, top, half, contH)}, hint: map[string]any{"family": "picture-text", "variant_of": "photo-left", "variant": map[string]any{"image": "right"}}})
-	add(layoutDef{key: "picture-full", name: "Picture Full Bleed", typ: "cust", phs: []ph{pic("Picture Placeholder 1", 10, 0, 0, slideW, slideH), title("Title 2")}})
-	add(layoutDef{key: "picture-top", name: "Picture Top", typ: "cust", phs: []ph{pic("Picture Placeholder 1", 10, left, 365125, contW, 2400000), title("Title 2"), body("Text Placeholder 3", 11, left, 3600000, contW, 2500000)}})
+	add(layoutDef{key: "picture-full", name: "Picture Full Bleed", typ: "cust", phs: []ph{pic("Picture Placeholder 1", 10, 0, 0, slideW, slideH), title("Title 2")}, hint: map[string]any{"kind": "title", "slots": map[string]any{"title": map[string]any{"idx": 0}, "image": map[string]any{"idx": 10}}}})
+	add(layoutDef{key: "picture-top", name: "Picture Top", typ: "cust", phs: []ph{pic("Picture Placeholder 1", 10, left, 365125, contW, 2400000), title("Title 2"), body("Text Placeholder 3", 11, left, 3600000, contW, 2500000)}, hint: map[string]any{"kind": "closing", "slots": map[string]any{"title": map[string]any{"idx": 0}, "image": map[string]any{"idx": 10}, "subtitle": map[string]any{"idx": 11}}}})
 	add(layoutDef{key: "picture-circle", name: "Circle Photo", typ: "cust", phs: []ph{title("Title 1"), {name: "Picture Placeholder 2", typ: "pic", idx: 10, hasIdx: true, x: left, y: top, w: 3200000, h: 3200000, geom: "ellipse"}, body("Text Placeholder 3", 11, 4600000, top, 6700000, contH)}})
 	add(layoutDef{key: "picture-rotated", name: "Tilted Photo", typ: "cust", phs: []ph{title("Title 1"), {name: "Picture Placeholder 2", typ: "pic", idx: 10, hasIdx: true, x: 6400000, y: top, w: 4600000, h: 3400000, rot: 300000}, body("Text Placeholder 3", 11, left, top, 5200000, contH)}})
 	add(layoutDef{key: "picture-grid-4", name: "Picture Grid 4", typ: "cust", phs: func() []ph {

@@ -284,6 +284,12 @@ type SlideInput struct {
 	Sticker         string `json:"sticker,omitempty"`
 	StackedSplit    bool   `json:"-"`
 	ImageColumnSide string `json:"-"`
+	// OptionalPictureSlots marks a slide whose layout may carry picture slots
+	// the slide's kind never asked for (a closing slide on a layout with a
+	// photo): an unfilled one is dropped without a PLACEHOLDER_UNFILLED note
+	// no edit could clear (go-slide-creator-8lrlz). Set by the DeckSpec
+	// compiler; never serialized.
+	OptionalPictureSlots bool `json:"-"`
 	// Origin is where the slide was authored when the deck's slide list is
 	// not the one the author wrote (split_slide pages, a structure block);
 	// nil when the slide's index is its address. Never serialized.

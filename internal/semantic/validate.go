@@ -120,7 +120,7 @@ func (k shapeKind) label() string {
 // read are absent here and left untouched (a later phase may interpret them).
 // raw_json2pptx's "slide" is validated structurally by validateRawEscapeHatch.
 var kindFieldShapes = map[SlideKind]map[string]shapeKind{
-	KindTitle:            {"title": shapeString, "subtitle": shapeString, "eyebrow": shapeString},
+	KindTitle:            {"title": shapeString, "subtitle": shapeString, "eyebrow": shapeString, "image": shapeStringOrObject},
 	KindSection:          {"title": shapeString, "subtitle": shapeString, "show_chapters": shapeBoolean},
 	KindExecutiveSummary: {"title": shapeString, "points": shapeArray, "takeaways": shapeArray, "takeaway": shapeString, "bottom_line": shapeString},
 	KindKPISnapshot:      {"title": shapeString, "kpis": shapeArray, "metrics": shapeArray, "takeaway": shapeString},
@@ -223,7 +223,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"decisions": shapeArray, "decisions_requested": shapeArray, "asks": shapeArray,
 		"decisions_label": shapeString, "takeaway": shapeString,
 	},
-	KindClosing: {"title": shapeString, "subtitle": shapeString},
+	KindClosing: {"title": shapeString, "subtitle": shapeString, "image": shapeStringOrObject},
 	KindRegions: {"gap": shapeNumber, "divider": shapeBoolean, "title": shapeString, "arrangement": shapeString, "regions": shapeArray, "takeaway": shapeString},
 }
 

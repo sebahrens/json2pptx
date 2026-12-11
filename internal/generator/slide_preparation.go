@@ -162,6 +162,9 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 	// Contrast findings must describe visible output, not template prompts that
 	// the final cleanup removes. Preserve mapped shapes and native utility text.
 	for _, slot := range clearSlideUnmappedPlaceholders(slide, input.slideSpec.Content) {
+		if slot.kind == "pic" && input.slideSpec.OptionalPictureSlots {
+			continue
+		}
 		ctx.emitFitFinding(patterns.PlaceholderUnfilled(slidepath.Slide(input.slideIndex), input.slideIndex+1, slot.kind, slot.name))
 	}
 
