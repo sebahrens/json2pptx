@@ -297,25 +297,64 @@ func BudgetFitFindings(findings []patterns.FitFinding, budget int, verbose bool)
 		budget = DefaultFindingBudget
 	}
 
-	// Group findings by slide index.
+	result := budgetPerSlide(findings, budget, fitBudgetOps[patterns.FitFinding]{
+		path:   func(f patterns.FitFinding) string { return f.Path },
+		code:   func(f patterns.FitFinding) string { return f.Code },
+		action: func(f patterns.FitFinding) string { return f.Action },
+		hasFix: func(f patterns.FitFinding) bool { return f.Fix != nil },
+		summary: func(si int, suppressed []patterns.FitFinding) patterns.FitFinding {
+			return patterns.FitFinding{
+				ValidationError: patterns.ValidationError{
+					Path:    suppressedSlidePath(si),
+					Code:    "findings_truncated",
+					Message: fmt.Sprintf("%d more findings suppressed on this slide; use verbose_fit to see all", len(suppressed)),
+					Fix:     truncationSummaryFix(len(suppressed), findingCodeHistogram(suppressed)),
+				},
+				Action: "info",
+			}
+		},
+	})
+
+	// The per-slide budget selection groups findings by insertion-order of
+	// slide index, which can scramble the global (severity desc, slide asc,
+	// code asc) invariant. Re-apply the canonical sort so the post-budget
+	// slice still satisfies it.
+	patterns.SortCanonical(result, slidepath.SlideIndex)
+
+	return result
+}
+
+// fitBudgetOps adapts a finding type to budgetPerSlide.
+type fitBudgetOps[T any] struct {
+	path, code, action func(T) string
+	hasFix             func(T) bool
+	// summary builds the findings_truncated finding for a slide's suppressed
+	// tail.
+	summary func(slideIdx int, suppressed []T) T
+}
+
+// budgetPerSlide groups findings by slide in first-seen order, ranks each
+// slide's findings (mandatory first, then ActionRank descending, then those
+// with a Fix) and keeps max(budget, mandatory) of them, appending a summary
+// finding for the rest. Callers re-sort the result into their canonical order.
+func budgetPerSlide[T any](findings []T, budget int, ops fitBudgetOps[T]) []T {
 	type group struct {
-		slideIdx int
 		required int
-		items    []patterns.FitFinding
+		items    []T
 	}
 	order := []int{} // insertion-order slide indices
 	bySlide := map[int]*group{}
 
 	for _, f := range findings {
-		si := slidepath.SlideIndex(f.Path)
+		si := slidepath.SlideIndex(ops.path(f))
 		g, ok := bySlide[si]
 		if !ok {
-			g = &group{slideIdx: si}
+			g = &group{}
 			bySlide[si] = g
 			order = append(order, si)
 		}
 		g.items = append(g.items, f)
-		if mandatoryFitFinding(f.Code, f.Action) {
+		if mandatoryFitFinding(ops.code(f), ops.action(f)) {
 			g.required++
 		}
 	}
@@ -325,18 +364,18 @@ func BudgetFitFindings(findings []patterns.FitFinding, budget int, verbose bool)
 	for _, si := range order {
 		g := bySlide[si]
 		sort.SliceStable(g.items, func(i, j int) bool {
-			mi := mandatoryFitFinding(g.items[i].Code, g.items[i].Action)
-			mj := mandatoryFitFinding(g.items[j].Code, g.items[j].Action)
+			a, b := g.items[i], g.items[j]
+			mi := mandatoryFitFinding(ops.code(a), ops.action(a))
+			mj := mandatoryFitFinding(ops.code(b), ops.action(b))
 			if mi != mj {
 				return mi
 			}
-			ri := patterns.ActionRank(g.items[i].Action)
-			rj := patterns.ActionRank(g.items[j].Action)
+			ri := patterns.ActionRank(ops.action(a))
+			rj := patterns.ActionRank(ops.action(b))
 			if ri != rj {
 				return ri > rj
 			}
-			fi := g.items[i].Fix != nil
-			fj := g.items[j].Fix != nil
+			fi, fj := ops.hasFix(a), ops.hasFix(b)
 			if fi != fj {
 				return fi
 			}
@@ -345,7 +384,7 @@ func BudgetFitFindings(findings []patterns.FitFinding, budget int, verbose bool)
 	}
 
 	// Apply budget per slide.
-	var result []patterns.FitFinding
+	var result []T
 	for _, si := range order {
 		g := bySlide[si]
 		keep := max(budget, g.required)
@@ -354,36 +393,28 @@ func BudgetFitFindings(findings []patterns.FitFinding, budget int, verbose bool)
 			continue
 		}
 		result = append(result, g.items[:keep]...)
-		suppressed := g.items[keep:]
-		path := slidepath.Slide(si)
-		if si < 0 {
-			path = "/slides/?"
-		}
-		topCodes := findingCodeHistogram(suppressed)
-		result = append(result, patterns.FitFinding{
-			ValidationError: patterns.ValidationError{
-				Path:    path,
-				Code:    "findings_truncated",
-				Message: fmt.Sprintf("%d more findings suppressed on this slide; use verbose_fit to see all", len(suppressed)),
-				Fix: &patterns.FixSuggestion{
-					Kind: "truncation_summary",
-					Params: map[string]any{
-						"suppressed_count": len(suppressed),
-						"top_codes":        topCodes,
-					},
-				},
-			},
-			Action: "info",
-		})
+		result = append(result, ops.summary(si, g.items[keep:]))
 	}
-
-	// The per-slide budget selection groups findings by insertion-order of
-	// slide index, which can scramble the global (severity desc, slide asc,
-	// code asc) invariant. Re-apply the canonical sort so the post-budget
-	// slice still satisfies it.
-	patterns.SortCanonical(result, slidepath.SlideIndex)
-
 	return result
+}
+
+// suppressedSlidePath is the path of a slide's findings_truncated summary.
+func suppressedSlidePath(slideIdx int) string {
+	if slideIdx < 0 {
+		return "/slides/?"
+	}
+	return slidepath.Slide(slideIdx)
+}
+
+// truncationSummaryFix is the fix payload of a findings_truncated summary.
+func truncationSummaryFix(suppressed int, topCodes []string) *patterns.FixSuggestion {
+	return &patterns.FixSuggestion{
+		Kind: "truncation_summary",
+		Params: map[string]any{
+			"suppressed_count": suppressed,
+			"top_codes":        topCodes,
+		},
+	}
 }
 
 // mandatoryFitFinding protects the deck verdict and explicit source omissions
@@ -402,79 +433,21 @@ func budgetLocalFindings(findings []fitFinding, budget int, verbose bool) []fitF
 		budget = DefaultFindingBudget
 	}
 
-	type group struct {
-		slideIdx int
-		required int
-		items    []fitFinding
-	}
-	order := []int{}
-	bySlide := map[int]*group{}
-
-	for _, f := range findings {
-		si := slidepath.SlideIndex(f.Path)
-		g, ok := bySlide[si]
-		if !ok {
-			g = &group{slideIdx: si}
-			bySlide[si] = g
-			order = append(order, si)
-		}
-		g.items = append(g.items, f)
-		if mandatoryFitFinding(f.Code, f.Action) {
-			g.required++
-		}
-	}
-
-	for _, si := range order {
-		g := bySlide[si]
-		sort.SliceStable(g.items, func(i, j int) bool {
-			mi := mandatoryFitFinding(g.items[i].Code, g.items[i].Action)
-			mj := mandatoryFitFinding(g.items[j].Code, g.items[j].Action)
-			if mi != mj {
-				return mi
+	result := budgetPerSlide(findings, budget, fitBudgetOps[fitFinding]{
+		path:   func(f fitFinding) string { return f.Path },
+		code:   func(f fitFinding) string { return f.Code },
+		action: func(f fitFinding) string { return f.Action },
+		hasFix: func(f fitFinding) bool { return f.Fix != nil },
+		summary: func(si int, suppressed []fitFinding) fitFinding {
+			return fitFinding{
+				Code:    "findings_truncated",
+				Path:    suppressedSlidePath(si),
+				Message: fmt.Sprintf("%d more findings suppressed on this slide; use --verbose-fit to see all", len(suppressed)),
+				Action:  "info",
+				Fix:     truncationSummaryFix(len(suppressed), localFindingCodeHistogram(suppressed)),
 			}
-			ri := patterns.ActionRank(g.items[i].Action)
-			rj := patterns.ActionRank(g.items[j].Action)
-			if ri != rj {
-				return ri > rj
-			}
-			fi := g.items[i].Fix != nil
-			fj := g.items[j].Fix != nil
-			if fi != fj {
-				return fi
-			}
-			return false
-		})
-	}
-
-	var result []fitFinding
-	for _, si := range order {
-		g := bySlide[si]
-		keep := max(budget, g.required)
-		if len(g.items) <= keep {
-			result = append(result, g.items...)
-			continue
-		}
-		result = append(result, g.items[:keep]...)
-		suppressed := g.items[keep:]
-		path := slidepath.Slide(si)
-		if si < 0 {
-			path = "/slides/?"
-		}
-		topCodes := localFindingCodeHistogram(suppressed)
-		result = append(result, fitFinding{
-			Code:    "findings_truncated",
-			Path:    path,
-			Message: fmt.Sprintf("%d more findings suppressed on this slide; use --verbose-fit to see all", len(suppressed)),
-			Action:  "info",
-			Fix: &patterns.FixSuggestion{
-				Kind: "truncation_summary",
-				Params: map[string]any{
-					"suppressed_count": len(suppressed),
-					"top_codes":        topCodes,
-				},
-			},
-		})
-	}
+		},
+	})
 
 	// Mirror collectFitFindings' canonical post-budget order:
 	// (severity desc, slide_index asc, code asc).
