@@ -10,7 +10,7 @@ import (
 func TestDenseSemanticTableOffersVerifiedLosslessSplit(t *testing.T) {
 	for _, structured := range []bool{false, true} {
 		t.Run(fmt.Sprintf("structured=%t", structured), func(t *testing.T) {
-			mc := refusalTestConfig(t)
+			mc := newTestMC(t, withDeckHandles())
 			var rows []any
 			for i := range 12 {
 				rows = append(rows, []any{fmt.Sprintf("Team %d", i+1), fmt.Sprintf("%d", i+1)})
