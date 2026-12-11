@@ -156,21 +156,7 @@ func TestScoreDeckRejectsBulletWallsAndTitleOnlyContent(t *testing.T) {
 func TestScoreDeck_WithHeuristicsModeRejected(t *testing.T) {
 	mc := newTestMC(t)
 
-	presentation := map[string]any{
-		"template": "midnight-blue",
-		"slides": []any{
-			map[string]any{
-				"layout_id": "slideLayout2",
-				"content": []any{
-					map[string]any{
-						"placeholder_id": "title",
-						"type":           "text",
-						"text_value":     "Hello",
-					},
-				},
-			},
-		},
-	}
+	presentation := helloTitleDeck("slideLayout2")
 
 	result, err := mc.handleScoreDeck(context.Background(), makeRequest(map[string]any{
 		"presentation": presentation,
