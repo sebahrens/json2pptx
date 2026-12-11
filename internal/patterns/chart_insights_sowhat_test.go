@@ -98,7 +98,7 @@ func TestChartInsightsSplit_HeadlineAndSoWhatColumn(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Fatalf("exemplar must validate: %v", err)
 	}
-	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
+	grid := mustExpand(t, p, themeCtx(), v, nil)
 	col := grid.Rows[0].Cells[1]
 	if col.Grid == nil || len(col.Grid.Rows) != 3 {
 		t.Fatalf("insights column should stack headline / insights / so-what, got %+v", col)
@@ -143,7 +143,7 @@ func TestChartInsightsSplit_DenseColumnStepsDown(t *testing.T) {
 		Insights: []string{"a", "b", "c", "d", "e", "f"},
 		SoWhat:   "Act now.",
 	}
-	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
+	grid := mustExpand(t, p, themeCtx(), v, nil)
 	col := grid.Rows[0].Cells[1].Grid
 	if got := cellText(t, col.Rows[0].Cells[0].Shape.Text).Paragraphs[0].Size; got != 26 {
 		t.Errorf("headline should step down to 26pt with 6 insights, got %v", got)
@@ -152,7 +152,7 @@ func TestChartInsightsSplit_DenseColumnStepsDown(t *testing.T) {
 	if got := cellText(t, band[len(band)-1].Cells[1].Shape.Text).Paragraphs[0].Size; got != 12 {
 		t.Errorf("so-what should step down to 12pt with 6 insights, got %v", got)
 	}
-	pinned, _ := p.Expand(fullThemeCtx(), v, &ChartInsightsSplitOverrides{HeadlineSize: 40}, nil)
+	pinned, _ := p.Expand(themeCtx(), v, &ChartInsightsSplitOverrides{HeadlineSize: 40}, nil)
 	if got := cellText(t, pinned.Rows[0].Cells[1].Grid.Rows[0].Cells[0].Shape.Text).Paragraphs[0].Size; got != 40 {
 		t.Errorf("headline_size override should pin the size, got %v", got)
 	}
@@ -161,7 +161,7 @@ func TestChartInsightsSplit_DenseColumnStepsDown(t *testing.T) {
 func TestChartInsightsSplit_NoChartKeepsExtras(t *testing.T) {
 	p := &chartInsightsSplit{}
 	v := &ChartInsightsSplitValues{Insights: []string{"a"}, SoWhat: "Act."}
-	grid := mustExpand(t, p, fullThemeCtx(), v, nil)
+	grid := mustExpand(t, p, themeCtx(), v, nil)
 	if c := grid.Rows[0].Cells; len(c) != 1 || c[0].Grid == nil {
 		t.Fatalf("insights-only fallback should still carry the so-what column: %+v", c)
 	}
