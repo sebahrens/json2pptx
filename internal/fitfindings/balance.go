@@ -234,7 +234,7 @@ func CollectSparsePlaceholderFindings(input *deckinput.PresentationInput, layout
 		if item == nil || si >= len(predicted) || predicted[si] == nil {
 			continue
 		}
-		ph := FindPlaceholderByID(item.PlaceholderID, predicted[si].Placeholders)
+		ph := slideinfer.FindPlaceholderByID(item.PlaceholderID, predicted[si].Placeholders)
 		if ph == nil || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 {
 			continue
 		}

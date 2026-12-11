@@ -911,16 +911,6 @@ func onePerDefaultsField(ds []diagnostics.Diagnostic) []diagnostics.Diagnostic {
 	return out
 }
 
-// contentTablePath is the JSON Pointer of the table a content block authored:
-// its table_value, or the legacy value field when that carries the table.
-func contentTablePath(c *ContentInput, slideIdx, contentIdx int) string {
-	key := "table_value"
-	if c.TableValue == nil && len(c.Value) > 0 {
-		key = "value"
-	}
-	return slidepath.ContentField(slideIdx, contentIdx, key)
-}
-
 // contentValuePath is the JSON Pointer of the field a content block's value
 // is written in: the legacy value field, or <type>_value — the field to add
 // when the block carries no value. A block whose type has no value field (an

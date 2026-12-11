@@ -49,7 +49,7 @@ var (
 	applyChromeTracker                     = slideinfer.ApplyChromeTracker
 	applyChromeSectionCrumb                = slideinfer.ApplyChromeSectionCrumb
 	findLayoutForSlide                     = fitfindings.FindLayoutForSlide
-	findPlaceholderByID                    = fitfindings.FindPlaceholderByID
+	findPlaceholderByID                    = slideinfer.FindPlaceholderByID
 	extractContentParagraphs               = fitfindings.ExtractContentParagraphs
 	authoredOrTemplateFontSizeHPt          = fitfindings.AuthoredOrTemplateFontSizeHPt
 	contentUsesBodyTypography              = fitfindings.ContentUsesBodyTypography
@@ -60,7 +60,7 @@ var (
 	hasBodyPlaceholderContent              = fitfindings.HasBodyPlaceholderContent
 	intersectRect                          = fitfindings.IntersectRect
 	round1                                 = fitfindings.Round1
-	placeholderByID                        = fitfindings.PlaceholderByID
+	placeholderByID                        = slideinfer.PlaceholderByID
 	patternName                            = fitfindings.PatternName
 	collectChromeLineFindings              = fitfindings.CollectChromeLineFindings
 	collectContentLintFindings             = fitfindings.CollectContentLintFindings
@@ -162,3 +162,36 @@ var (
 )
 
 type GridGeometry = gridgeom.GridGeometry
+
+const patternSourcePrefix = gridgeom.PatternSourcePrefix
+
+const maxGeomNestingDepth = gridgeom.MaxGeomNestingDepth
+
+var (
+	contentTablePath          = gridgeom.ContentTablePath
+	nestedPeerScope           = gridgeom.NestedPeerScope
+	resolveGridForStructural  = gridgeom.ResolveGridForStructural
+	structuralGrid            = gridgeom.StructuralGrid
+	subGridBounds             = gridgeom.SubGridBounds
+	tablePlaceholderBounds    = gridgeom.TablePlaceholderBounds
+	heroStatementPatterns     = gridgeom.HeroStatementPatterns
+	supportingBandPatterns    = gridgeom.SupportingBandPatterns
+	resolveTableFromContent   = gridgeom.ResolveTableFromContent
+	authoredGridCellPath      = gridgeom.AuthoredGridCellPath
+	defaultFitImageSpecs      = gridgeom.DefaultFitImageSpecs
+	fillDefaultFitImages      = gridgeom.FillDefaultFitImages
+	clipDerivedColumnToChrome = gridgeom.ClipDerivedColumnToChrome
+	cellTextParts             = gridgeom.CellTextParts
+	bandScalesToSquare        = gridgeom.BandScalesToSquare
+	composesSlideBlock        = gridgeom.ComposesSlideBlock
+	convertGridCell           = gridgeom.ConvertGridCell
+	convertGridRows           = gridgeom.ConvertGridRows
+	gridCanvasScale           = gridgeom.GridCanvasScale
+	growsLoneRow              = gridgeom.GrowsLoneRow
+	isLayerOf                 = gridgeom.IsLayerOf
+	resolveColumnsDTO         = gridgeom.ResolveColumnsDTO
+	scalesToBand              = gridgeom.ScalesToBand
+	zoomsSlideBlock           = gridgeom.ZoomsSlideBlock
+)
+
+const sparseFlowMaxAvgChars = gridgeom.SparseFlowMaxAvgChars

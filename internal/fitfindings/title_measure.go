@@ -238,7 +238,7 @@ func TitlePlaceholderIn(l *types.LayoutMetadata, placeholderID string) *types.Pl
 	if l == nil {
 		return nil
 	}
-	ph := FindPlaceholderByID(placeholderID, l.Placeholders)
+	ph := slideinfer.FindPlaceholderByID(placeholderID, l.Placeholders)
 	if ph == nil || ph.Type != types.PlaceholderTitle {
 		return nil
 	}

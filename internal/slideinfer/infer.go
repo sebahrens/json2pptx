@@ -937,3 +937,35 @@ func ExtractTitleTextAt(slide deckinput.SlideInput) (string, string, int) {
 func NormalizeTitleText(s string) string {
 	return strings.ToLower(strings.Join(strings.Fields(s), " "))
 }
+
+// FindPlaceholderByID finds a placeholder by its ID within a layout.
+func FindPlaceholderByID(id string, phs []types.PlaceholderInfo) *types.PlaceholderInfo {
+	for i := range phs {
+		if _, ok := PlaceholderByID(phs[i:i+1], id); ok {
+			return &phs[i]
+		}
+	}
+	return nil
+}
+
+// PlaceholderByID resolves a placeholder_id against a layout: an exact ID, or
+// "idx:N" for the placeholder whose OOXML index is N (the form the generator's
+// resolver accepts and its ambiguity warning recommends).
+func PlaceholderByID(placeholders []types.PlaceholderInfo, id string) (types.PlaceholderInfo, bool) {
+	if rest, ok := strings.CutPrefix(id, "idx:"); ok {
+		if n, err := strconv.Atoi(rest); err == nil {
+			for _, ph := range placeholders {
+				if ph.Index == n {
+					return ph, true
+				}
+			}
+		}
+		return types.PlaceholderInfo{}, false
+	}
+	for _, ph := range placeholders {
+		if ph.ID == id {
+			return ph, true
+		}
+	}
+	return types.PlaceholderInfo{}, false
+}

@@ -611,7 +611,7 @@ func countLongBullets(item *deckinput.ContentInput, bullets []string, si int, pr
 	if len(bullets) == 0 || si >= len(predicted) || predicted[si] == nil {
 		return 0
 	}
-	ph := FindPlaceholderByID(item.PlaceholderID, predicted[si].Placeholders)
+	ph := slideinfer.FindPlaceholderByID(item.PlaceholderID, predicted[si].Placeholders)
 	if ph == nil || ph.Bounds.Width <= slideDenseBulletIndentsEMU {
 		return 0
 	}

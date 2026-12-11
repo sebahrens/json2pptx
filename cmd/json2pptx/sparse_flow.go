@@ -31,12 +31,6 @@ const (
 	// process-flow is on two rows and a timeline's stops fill the width.
 	sparseFlowMinItems = 3
 	sparseFlowMaxItems = 6
-
-	// sparseFlowMaxAvgChars is the average per-cell text length (label, plus
-	// date/body for timelines) below which the row is considered sparse. A flow
-	// whose cells average more than this carries enough text to justify the
-	// height, so it is left alone.
-	sparseFlowMaxAvgChars = 40.0
 )
 
 // collectSparseSingleRowFlowFindings emits a SPARSE_SINGLE_ROW_FLOW finding for

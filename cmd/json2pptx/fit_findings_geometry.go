@@ -280,10 +280,6 @@ func (c balanceContext) imbalanceFinding(balance *geomAccumulator, slide SlideIn
 	return checkHorizontalImbalance(balance.textInk, safe, &slide, si, patternName)
 }
 
-// maxGeomNestingDepth bounds native-grid inspection, including the heading,
-// caption and band wrappers around up to three authored compose levels.
-const maxGeomNestingDepth = 16
-
 // textExceedsHit / sparseFillHit record one offending cell.
 type textExceedsHit struct {
 	path            string
@@ -883,15 +879,6 @@ var contentSizedBoxPatterns = map[string]bool{
 	"comparison-2col": true,
 }
 
-// heroStatementPatterns are the patterns that set one statement — a figure, a
-// quote — alone at the optical centre of the slide. The white space around it
-// is the composition, so the slide reports only when even the statement is
-// small (go-slide-creator-ttpae).
-var heroStatementPatterns = map[string]bool{
-	"stat-hero":  true,
-	"pull-quote": true,
-}
-
 // contentSizedStripPatterns are the time-line patterns whose rows are
 // content-sized (go-slide-creator-7km8, -n1muf) and hang from the template's
 // body line (go-slide-creator-e17xy): a three-phase roadmap or a four-stop
@@ -1019,19 +1006,6 @@ func checkSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInpu
 // Tiles, which keep their content height, and the supporting bands
 // (supportingBandPatterns) do not grow and report.
 const slideLowerBandMaxFrac = 1.0 / 3
-
-// supportingBandPatterns are not full-slide exhibits: each is one
-// content-sized band meant for a compose segment or a regions cell, and alone
-// on a slide it reports SLIDE_UNDERUSED — process-flow-compact by coverage,
-// kpi-inline and before-after-compact by the lower-third rule. Their
-// descriptions and docs/PATTERNS.md say so; the value names the full-slide
-// pattern the remedy points to.
-var supportingBandPatterns = map[string]string{
-	"spectrum":             "matrix-2x2",
-	"process-flow-compact": "process-flow",
-	"kpi-inline":           "kpi-Nup",
-	"before-after-compact": "before-after",
-}
 
 // lowerBandHint is the remedy of a lower-third finding for a pattern and the
 // source of the block's height cap (bandCapSource).

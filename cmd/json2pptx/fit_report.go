@@ -149,21 +149,6 @@ func generateFitReport(input *PresentationInput, layouts []types.LayoutMetadata,
 	return findings
 }
 
-// resolveTableFromContent extracts a TableInput from a ContentInput.
-func resolveTableFromContent(c *ContentInput) *jsonschema.TableInput {
-	if c.TableValue != nil {
-		return c.TableValue
-	}
-	// Try legacy Value field.
-	if len(c.Value) > 0 {
-		var t jsonschema.TableInput
-		if json.Unmarshal(c.Value, &t) == nil && len(t.Headers) > 0 {
-			return &t
-		}
-	}
-	return nil
-}
-
 // measureTable measures all cells in a table and returns findings for overflow.
 //
 // bounds is the table's resolved frame (a grid cell or the body placeholder)
