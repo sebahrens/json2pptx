@@ -343,9 +343,7 @@ func TestChartSchemasAcceptAnnotationsAndDataLabels(t *testing.T) {
 			if _, err := DryRender(req); err != nil {
 				t.Fatalf("%s rejects annotations/data_labels: %v", ct, err)
 			}
-			if _, err := Render(req); err != nil {
-				t.Fatalf("%s failed to render with annotations: %v", ct, err)
-			}
+			mustRender(t, req)
 		})
 	}
 }

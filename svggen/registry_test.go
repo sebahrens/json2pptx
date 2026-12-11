@@ -578,10 +578,7 @@ func TestRenderMultiFormat_PackageLevel(t *testing.T) {
 		Data: map[string]any{"key": "value"},
 	}
 
-	result, err := RenderMultiFormat(req, "png")
-	if err != nil {
-		t.Fatalf("RenderMultiFormat() error = %v", err)
-	}
+	result := mustRenderMultiFormat(t, req, "png")
 	if result.SVG == nil || result.PNG == nil {
 		t.Error("Both SVG and PNG should be present")
 	}

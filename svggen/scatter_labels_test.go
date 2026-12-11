@@ -37,10 +37,7 @@ func scatterLabelRequest(seriesCount, perSeries int, showValues bool) *RequestEn
 // count the labels are dropped and the chart says so, once
 // (go-slide-creator-daqp).
 func TestScatterDropsLabelsPastTheReadableCount(t *testing.T) {
-	out, err := RenderMultiFormatWithFindings(scatterLabelRequest(6, 9, false), "svg")
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	out := mustRenderFindings(t, scatterLabelRequest(6, 9, false))
 	svg := string(out.SVG.Bytes())
 	if strings.Contains(svg, ">A-1<") {
 		t.Error("54 labelled points still drew their labels")
@@ -69,10 +66,7 @@ func TestScatterDropsLabelsPastTheReadableCount(t *testing.T) {
 // Under the count the labels are drawn, and the collision set is now shared
 // across series.
 func TestScatterLabelsEveryPointUnderTheThreshold(t *testing.T) {
-	out, err := RenderMultiFormatWithFindings(scatterLabelRequest(2, 6, false), "svg")
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	out := mustRenderFindings(t, scatterLabelRequest(2, 6, false))
 	svg := string(out.SVG.Bytes())
 	for _, want := range []string{">A-1<", ">B-1<"} {
 		if !strings.Contains(svg, want) {
@@ -89,10 +83,7 @@ func TestScatterLabelsEveryPointUnderTheThreshold(t *testing.T) {
 // An explicit show_values means the caller has asked for every label and knows
 // what that costs.
 func TestScatterShowValuesForcesLabelsPastTheThreshold(t *testing.T) {
-	out, err := RenderMultiFormatWithFindings(scatterLabelRequest(6, 9, true), "svg")
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
+	out := mustRenderFindings(t, scatterLabelRequest(6, 9, true))
 	if !strings.Contains(string(out.SVG.Bytes()), ">A-1<") {
 		t.Error("show_values did not force the labels")
 	}

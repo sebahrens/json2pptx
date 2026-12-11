@@ -287,10 +287,7 @@ func TestBarChart_ExplicitLogAxisIsLabelled(t *testing.T) {
 				},
 				Output: OutputSpec{Width: 800, Height: 600},
 			}
-			output, err := RenderMultiFormatWithFindings(req, "svg")
-			if err != nil {
-				t.Fatal(err)
-			}
+			output := mustRenderFindings(t, req)
 			if !strings.Contains(string(output.SVG.Bytes()), tc.want) {
 				t.Errorf("SVG does not label explicit log axis %q", tc.want)
 			}
@@ -425,10 +422,7 @@ func TestBarChart_MostLongCategoryLabelsRequireRepair(t *testing.T) {
 		},
 		Output: OutputSpec{Width: 800, Height: 360},
 	}
-	output, err := RenderMultiFormatWithFindings(req, "svg")
-	if err != nil {
-		t.Fatal(err)
-	}
+	output := mustRenderFindings(t, req)
 	finding := findFindingByCode(output.Findings, FindingLabelEllipsized)
 	if finding == nil || finding.Severity != "shrink_or_split" {
 		t.Fatalf("mostly ellipsized categories must require repair, got %+v", output.Findings)

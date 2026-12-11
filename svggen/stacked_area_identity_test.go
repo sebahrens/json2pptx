@@ -59,14 +59,11 @@ func TestStackedArea_ValueLabelsShowAuthoredValues(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			doc, err := Render(&RequestEnvelope{
+			doc := mustRender(t, &RequestEnvelope{
 				Type:  "stacked_area_chart",
 				Style: StyleSpec{ShowValues: true},
 				Data:  tc.data,
 			})
-			if err != nil {
-				t.Fatalf("render: %v", err)
-			}
 			texts := map[string]int{}
 			for _, s := range svgTexts(string(doc.Content)) {
 				texts[s]++
@@ -145,13 +142,10 @@ func TestStackedArea_SeriesColorsMatchOtherCartesianTypes(t *testing.T) {
 			return d
 		}
 		render := func(ct string) string {
-			doc, err := Render(&RequestEnvelope{
+			doc := mustRender(t, &RequestEnvelope{
 				Type: ct,
 				Data: data(),
 			})
-			if err != nil {
-				t.Fatalf("render %s: %v", ct, err)
-			}
 			return string(doc.Content)
 		}
 		ref := render("grouped_bar_chart")

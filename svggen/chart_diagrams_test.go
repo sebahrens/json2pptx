@@ -363,10 +363,7 @@ func TestRenderMultiFormatViaRegistry(t *testing.T) {
 		},
 	}
 
-	result, err := RenderMultiFormat(req, "svg", "png")
-	if err != nil {
-		t.Fatalf("RenderMultiFormat() error = %v", err)
-	}
+	result := mustRenderMultiFormat(t, req, "svg", "png")
 	if result == nil {
 		t.Fatal("RenderMultiFormat() returned nil")
 	}

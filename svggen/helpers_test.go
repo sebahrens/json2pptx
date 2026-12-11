@@ -33,11 +33,11 @@ func mustRenderSVG(t *testing.T, req *RequestEnvelope) string {
 	return string(result.SVG.Content)
 }
 
-// mustRenderMultiFormat renders req through the multi-format pipeline with its
-// default formats and fails the test on error.
-func mustRenderMultiFormat(t *testing.T, req *RequestEnvelope) *RenderResult {
+// mustRenderMultiFormat renders req through the multi-format pipeline in the
+// given formats (the defaults when none) and fails the test on error.
+func mustRenderMultiFormat(t *testing.T, req *RequestEnvelope, formats ...string) *RenderResult {
 	t.Helper()
-	result, err := RenderMultiFormat(req)
+	result, err := RenderMultiFormat(req, formats...)
 	if err != nil {
 		t.Fatalf("%s: render failed: %v", req.Type, err)
 	}

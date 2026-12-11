@@ -303,25 +303,19 @@ func TestAxisBounds_AcceptedAndRendered(t *testing.T) {
 	})
 
 	t.Run("integer bounds are accepted", func(t *testing.T) {
-		_, err := Render(&RequestEnvelope{Type: "line_chart", Data: map[string]any{
+		mustRender(t, &RequestEnvelope{Type: "line_chart", Data: map[string]any{
 			"categories": []any{"2024", "2025", "2026"},
 			"series":     []any{map[string]any{"name": "S", "values": []any{11.0, 9.0, 7.0}}},
 			"y_min":      5, "y_max": 12,
 		}})
-		if err != nil {
-			t.Fatalf("render with integer y_min / y_max: %v", err)
-		}
 	})
 
 	t.Run("bar with an authored y_min keeps its value axis", func(t *testing.T) {
-		doc, err := Render(&RequestEnvelope{Type: "bar_chart", Data: map[string]any{
+		doc := mustRender(t, &RequestEnvelope{Type: "bar_chart", Data: map[string]any{
 			"categories": []any{"A", "B", "C"},
 			"series":     []any{map[string]any{"name": "S", "values": []any{80.0, 90.0, 95.0}}},
 			"y_min":      60.0,
 		}})
-		if err != nil {
-			t.Fatalf("render: %v", err)
-		}
 		if !hasAxisTick(string(doc.Content), "60") {
 			t.Error("a bar chart with a zoomed axis must keep its value axis")
 		}

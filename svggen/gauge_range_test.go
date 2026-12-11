@@ -86,7 +86,7 @@ func TestGaugeThresholdZones_ClampToDial(t *testing.T) {
 	}
 
 	// End to end: the gauge still renders without error or NaN.
-	doc, err := Render(&RequestEnvelope{
+	doc := mustRender(t, &RequestEnvelope{
 		Type: "gauge_chart",
 		Data: map[string]any{
 			"value": 65.0, "min": 0.0, "max": 100.0,
@@ -97,9 +97,6 @@ func TestGaugeThresholdZones_ClampToDial(t *testing.T) {
 		},
 		Output: OutputSpec{Width: 400, Height: 300},
 	})
-	if err != nil {
-		t.Fatalf("render: %v", err)
-	}
 	if strings.Contains(string(doc.Content), "NaN") {
 		t.Error("rendered gauge contains NaN")
 	}

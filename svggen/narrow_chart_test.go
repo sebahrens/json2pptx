@@ -134,10 +134,7 @@ func TestNarrowWidthCharts(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result, err := svggen.RenderMultiFormat(tt.req, "svg", "png")
-			if err != nil {
-				t.Fatalf("render failed: %v", err)
-			}
+			result := svggen.MustRenderMultiFormat(t, tt.req, "svg", "png")
 			if len(result.PNG) == 0 {
 				t.Fatal("returned empty PNG")
 			}
