@@ -1,0 +1,255 @@
+exemplar	validate=ok expand=grid 925c77423d23fea8 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 925c77423d23fea8 warnings=[]
+zero-values	validate=VE {"pattern":"text-sidebar","path":"paragraphs","code":"min_items","message":"text-sidebar: paragraphs must contain at least 1 items, got 0 (hint: the main column needs at least one paragraph of prose)","fix":{"kind":"add_items","params":{"min_items":1,"path":"paragraphs"}}} src="" authored=false || VE {"pattern":"text-sidebar","path":"sidebar","code":"required","message":"text-sidebar: sidebar is required","fix":{"kind":"provide_value","params":{"path":"sidebar"}}} src="" authored=false
+values-nil/validate	ERR text-sidebar: values must be *TextSidebarValues, got <nil>
+values-nil/expand	expand-err ERR text-sidebar: values must be *TextSidebarValues, got <nil>
+values-string/validate	ERR text-sidebar: values must be *TextSidebarValues, got string
+values-string/expand	expand-err ERR text-sidebar: values must be *TextSidebarValues, got string
+values-struct/validate	ERR text-sidebar: values must be *TextSidebarValues, got *patterns.odd
+values-struct/expand	expand-err ERR text-sidebar: values must be *TextSidebarValues, got *patterns.odd
+values-typed-nil/validate	ERR text-sidebar: values must be *TextSidebarValues, got *patterns.TextSidebarValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR text-sidebar: values must be *TextSidebarValues, got map[string]interface {}
+values-map/expand	expand-err ERR text-sidebar: values must be *TextSidebarValues, got map[string]interface {}
+overrides-string/validate	ERR text-sidebar: overrides must be *TextSidebarOverrides, got string
+overrides-string/expand	expand-err ERR text-sidebar: overrides must be *TextSidebarOverrides, got string
+overrides-struct/validate	ERR text-sidebar: overrides must be *TextSidebarOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR text-sidebar: overrides must be *TextSidebarOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ERR text-sidebar: overrides must be *TextSidebarOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR text-sidebar: overrides must be *TextSidebarOverrides, got map[string]interface {}
+cell-overrides-string/validate	VE {"pattern":"text-sidebar","path":"cell_overrides","code":"unknown_key","message":"text-sidebar: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-string/expand	grid 925c77423d23fea8 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"text-sidebar","path":"cell_overrides","code":"unknown_key","message":"text-sidebar: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-struct/expand	grid 925c77423d23fea8 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"text-sidebar","path":"cell_overrides","code":"unknown_key","message":"text-sidebar: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 925c77423d23fea8 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"text-sidebar","path":"cell_overrides","code":"unknown_key","message":"text-sidebar: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 925c77423d23fea8 warnings=[]
+values.bullets/delete	validate=ok expand=grid b26694ce7c838db4 warnings=[]
+values.bullets/null	validate=ok
+values.bullets/empty-string	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/blank-string	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/long-string	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/huge-string	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/bool	decode: json: cannot unmarshal bool into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/empty-array	validate=ok
+values.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.bullets of type []string
+values.bullets/repeat-1	validate=ok expand=grid b2cd3b81cdacd16a warnings=[]
+values.bullets/repeat-2	validate=ok expand=grid e4cd2969d2130ee8 warnings=[]
+values.bullets/repeat-3	validate=ok expand=grid 925c77423d23fea8 warnings=[]
+values.bullets/repeat-5	validate=ok expand=grid 736ae64172fb4f04 warnings=[]
+values.bullets/repeat-7	validate=VE {"pattern":"text-sidebar","path":"bullets","code":"max_items","message":"text-sidebar: bullets must contain at most 6 items, got 7 (hint: keep the strongest six or move detail to a card-grid slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"bullets"}}} src="" authored=false
+values.bullets/repeat-9	validate=VE {"pattern":"text-sidebar","path":"bullets","code":"max_items","message":"text-sidebar: bullets must contain at most 6 items, got 9 (hint: keep the strongest six or move detail to a card-grid slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"bullets"}}} src="" authored=false
+values.bullets/repeat-13	validate=VE {"pattern":"text-sidebar","path":"bullets","code":"max_items","message":"text-sidebar: bullets must contain at most 6 items, got 13 (hint: keep the strongest six or move detail to a card-grid slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"bullets"}}} src="" authored=false
+values.bullets/repeat-25	validate=VE {"pattern":"text-sidebar","path":"bullets","code":"max_items","message":"text-sidebar: bullets must contain at most 6 items, got 25 (hint: keep the strongest six or move detail to a card-grid slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"bullets"}}} src="" authored=false
+values.bullets[0]/delete	validate=ok expand=grid 68305a964a87f7d1 warnings=[]
+values.bullets[0]/null	validate=VE {"pattern":"text-sidebar","path":"bullets[0]","code":"required","message":"text-sidebar: bullets[0] is required","fix":{"kind":"provide_value","params":{"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/empty-string	validate=VE {"pattern":"text-sidebar","path":"bullets[0]","code":"required","message":"text-sidebar: bullets[0] is required","fix":{"kind":"provide_value","params":{"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/blank-string	validate=VE {"pattern":"text-sidebar","path":"bullets[0]","code":"required","message":"text-sidebar: bullets[0] is required","fix":{"kind":"provide_value","params":{"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/long-string	validate=VE {"pattern":"text-sidebar","path":"bullets[0]","code":"max_length","message":"text-sidebar: bullets[0] exceeds maxLength 150 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":150,"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/huge-string	validate=VE {"pattern":"text-sidebar","path":"bullets[0]","code":"max_length","message":"text-sidebar: bullets[0] exceeds maxLength 150 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":150,"path":"bullets[0]"}}} src="" authored=false
+values.bullets[0]/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type string
+values.bullets[0]/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type string
+values.bullets[0]/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type string
+values.bullets[0]/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type string
+values.bullets[0]/bool	decode: json: cannot unmarshal bool into Go struct field TextSidebarValues.bullets of type string
+values.bullets[0]/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarValues.bullets of type string
+values.bullets[0]/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarValues.bullets of type string
+values.bullets[0]/bogus-enum	validate=ok
+values.bullets[1]/delete	validate=ok expand=grid e9984b1136ef9a14 warnings=[]
+values.bullets[1]/null	validate=VE {"pattern":"text-sidebar","path":"bullets[1]","code":"required","message":"text-sidebar: bullets[1] is required","fix":{"kind":"provide_value","params":{"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/empty-string	validate=VE {"pattern":"text-sidebar","path":"bullets[1]","code":"required","message":"text-sidebar: bullets[1] is required","fix":{"kind":"provide_value","params":{"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/blank-string	validate=VE {"pattern":"text-sidebar","path":"bullets[1]","code":"required","message":"text-sidebar: bullets[1] is required","fix":{"kind":"provide_value","params":{"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/long-string	validate=VE {"pattern":"text-sidebar","path":"bullets[1]","code":"max_length","message":"text-sidebar: bullets[1] exceeds maxLength 150 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":150,"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/huge-string	validate=VE {"pattern":"text-sidebar","path":"bullets[1]","code":"max_length","message":"text-sidebar: bullets[1] exceeds maxLength 150 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":150,"path":"bullets[1]"}}} src="" authored=false
+values.bullets[1]/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type string
+values.bullets[1]/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type string
+values.bullets[1]/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type string
+values.bullets[1]/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.bullets of type string
+values.bullets[1]/bool	decode: json: cannot unmarshal bool into Go struct field TextSidebarValues.bullets of type string
+values.bullets[1]/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarValues.bullets of type string
+values.bullets[1]/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarValues.bullets of type string
+values.bullets[1]/bogus-enum	validate=ok
+values.heading/delete	validate=ok expand=grid 946fa8f0265fd903 warnings=[]
+values.heading/null	validate=ok
+values.heading/empty-string	validate=ok
+values.heading/blank-string	validate=ok
+values.heading/long-string	validate=VE {"pattern":"text-sidebar","path":"heading","code":"max_length","message":"text-sidebar: heading exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"heading"}}} src="" authored=false
+values.heading/huge-string	validate=VE {"pattern":"text-sidebar","path":"heading","code":"max_length","message":"text-sidebar: heading exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"heading"}}} src="" authored=false
+values.heading/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.heading of type string
+values.heading/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.heading of type string
+values.heading/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.heading of type string
+values.heading/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.heading of type string
+values.heading/bool	decode: json: cannot unmarshal bool into Go struct field TextSidebarValues.heading of type string
+values.heading/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarValues.heading of type string
+values.heading/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarValues.heading of type string
+values.heading/bogus-enum	validate=ok
+values.paragraphs/delete	validate=VE {"pattern":"text-sidebar","path":"paragraphs","code":"min_items","message":"text-sidebar: paragraphs must contain at least 1 items, got 0 (hint: the main column needs at least one paragraph of prose)","fix":{"kind":"add_items","params":{"min_items":1,"path":"paragraphs"}}} src="" authored=false
+values.paragraphs/null	validate=VE {"pattern":"text-sidebar","path":"paragraphs","code":"min_items","message":"text-sidebar: paragraphs must contain at least 1 items, got 0 (hint: the main column needs at least one paragraph of prose)","fix":{"kind":"add_items","params":{"min_items":1,"path":"paragraphs"}}} src="" authored=false
+values.paragraphs/empty-string	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/blank-string	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/long-string	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/huge-string	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/bool	decode: json: cannot unmarshal bool into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/empty-array	validate=VE {"pattern":"text-sidebar","path":"paragraphs","code":"min_items","message":"text-sidebar: paragraphs must contain at least 1 items, got 0 (hint: the main column needs at least one paragraph of prose)","fix":{"kind":"add_items","params":{"min_items":1,"path":"paragraphs"}}} src="" authored=false
+values.paragraphs/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/bogus-enum	decode: json: cannot unmarshal string into Go struct field TextSidebarValues.paragraphs of type []string
+values.paragraphs/repeat-1	validate=ok expand=grid 665f8a62e511ba89 warnings=[]
+values.paragraphs/repeat-2	validate=ok expand=grid 925c77423d23fea8 warnings=[]
+values.paragraphs/repeat-3	validate=ok expand=grid d2909eb51d1c3d5c warnings=[]
+values.paragraphs/repeat-5	validate=VE {"pattern":"text-sidebar","path":"paragraphs","code":"max_items","message":"text-sidebar: paragraphs must contain at most 4 items, got 5 (hint: merge paragraphs or continue on a second slide)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"paragraphs"}}} src="" authored=false
+values.paragraphs/repeat-7	validate=VE {"pattern":"text-sidebar","path":"paragraphs","code":"max_items","message":"text-sidebar: paragraphs must contain at most 4 items, got 7 (hint: merge paragraphs or continue on a second slide)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"paragraphs"}}} src="" authored=false
+values.paragraphs/repeat-9	validate=VE {"pattern":"text-sidebar","path":"paragraphs","code":"max_items","message":"text-sidebar: paragraphs must contain at most 4 items, got 9 (hint: merge paragraphs or continue on a second slide)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"paragraphs"}}} src="" authored=false
+values.paragraphs/repeat-13	validate=VE {"pattern":"text-sidebar","path":"paragraphs","code":"max_items","message":"text-sidebar: paragraphs must contain at most 4 items, got 13 (hint: merge paragraphs or continue on a second slide)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"paragraphs"}}} src="" authored=false
+values.paragraphs/repeat-25	validate=VE {"pattern":"text-sidebar","path":"paragraphs","code":"max_items","message":"text-sidebar: paragraphs must contain at most 4 items, got 25 (hint: merge paragraphs or continue on a second slide)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"paragraphs"}}} src="" authored=false
+values.paragraphs[0]/delete	validate=ok expand=grid a104a80afb212c1a warnings=[]
+values.paragraphs[0]/null	validate=VE {"pattern":"text-sidebar","path":"paragraphs[0]","code":"required","message":"text-sidebar: paragraphs[0] is required","fix":{"kind":"provide_value","params":{"path":"paragraphs[0]"}}} src="" authored=false
+values.paragraphs[0]/empty-string	validate=VE {"pattern":"text-sidebar","path":"paragraphs[0]","code":"required","message":"text-sidebar: paragraphs[0] is required","fix":{"kind":"provide_value","params":{"path":"paragraphs[0]"}}} src="" authored=false
+values.paragraphs[0]/blank-string	validate=VE {"pattern":"text-sidebar","path":"paragraphs[0]","code":"required","message":"text-sidebar: paragraphs[0] is required","fix":{"kind":"provide_value","params":{"path":"paragraphs[0]"}}} src="" authored=false
+values.paragraphs[0]/long-string	validate=ok expand=grid b44dd4f8869505eb warnings=[]
+values.paragraphs[0]/huge-string	validate=VE {"pattern":"text-sidebar","path":"paragraphs[0]","code":"max_length","message":"text-sidebar: paragraphs[0] exceeds maxLength 450 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":450,"path":"paragraphs[0]"}}} src="" authored=false
+values.paragraphs[0]/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[0]/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[0]/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[0]/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[0]/bool	decode: json: cannot unmarshal bool into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[0]/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[0]/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[0]/bogus-enum	validate=ok
+values.paragraphs[1]/delete	validate=ok expand=grid 665f8a62e511ba89 warnings=[]
+values.paragraphs[1]/null	validate=VE {"pattern":"text-sidebar","path":"paragraphs[1]","code":"required","message":"text-sidebar: paragraphs[1] is required","fix":{"kind":"provide_value","params":{"path":"paragraphs[1]"}}} src="" authored=false
+values.paragraphs[1]/empty-string	validate=VE {"pattern":"text-sidebar","path":"paragraphs[1]","code":"required","message":"text-sidebar: paragraphs[1] is required","fix":{"kind":"provide_value","params":{"path":"paragraphs[1]"}}} src="" authored=false
+values.paragraphs[1]/blank-string	validate=VE {"pattern":"text-sidebar","path":"paragraphs[1]","code":"required","message":"text-sidebar: paragraphs[1] is required","fix":{"kind":"provide_value","params":{"path":"paragraphs[1]"}}} src="" authored=false
+values.paragraphs[1]/long-string	validate=ok expand=grid 1eaecb9060a8c571 warnings=[]
+values.paragraphs[1]/huge-string	validate=VE {"pattern":"text-sidebar","path":"paragraphs[1]","code":"max_length","message":"text-sidebar: paragraphs[1] exceeds maxLength 450 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":450,"path":"paragraphs[1]"}}} src="" authored=false
+values.paragraphs[1]/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[1]/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[1]/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[1]/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[1]/bool	decode: json: cannot unmarshal bool into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[1]/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[1]/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarValues.paragraphs of type string
+values.paragraphs[1]/bogus-enum	validate=ok
+values.sidebar/delete	validate=VE {"pattern":"text-sidebar","path":"sidebar","code":"required","message":"text-sidebar: sidebar is required","fix":{"kind":"provide_value","params":{"path":"sidebar"}}} src="" authored=false
+values.sidebar/null	validate=VE {"pattern":"text-sidebar","path":"sidebar","code":"required","message":"text-sidebar: sidebar is required","fix":{"kind":"provide_value","params":{"path":"sidebar"}}} src="" authored=false
+values.sidebar/empty-string	validate=VE {"pattern":"text-sidebar","path":"sidebar","code":"required","message":"text-sidebar: sidebar is required","fix":{"kind":"provide_value","params":{"path":"sidebar"}}} src="" authored=false
+values.sidebar/blank-string	validate=VE {"pattern":"text-sidebar","path":"sidebar","code":"required","message":"text-sidebar: sidebar is required","fix":{"kind":"provide_value","params":{"path":"sidebar"}}} src="" authored=false
+values.sidebar/long-string	validate=VE {"pattern":"text-sidebar","path":"sidebar","code":"max_length","message":"text-sidebar: sidebar exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"sidebar"}}} src="" authored=false
+values.sidebar/huge-string	validate=VE {"pattern":"text-sidebar","path":"sidebar","code":"max_length","message":"text-sidebar: sidebar exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"sidebar"}}} src="" authored=false
+values.sidebar/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.sidebar of type string
+values.sidebar/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.sidebar of type string
+values.sidebar/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.sidebar of type string
+values.sidebar/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarValues.sidebar of type string
+values.sidebar/bool	decode: json: cannot unmarshal bool into Go struct field TextSidebarValues.sidebar of type string
+values.sidebar/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarValues.sidebar of type string
+values.sidebar/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarValues.sidebar of type string
+values.sidebar/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field TextSidebarOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field TextSidebarOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=VE {"pattern":"text-sidebar","path":"overrides.body_size","code":"out_of_range","message":"text-sidebar: overrides.body_size must be 12–20, got -1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"text-sidebar","path":"overrides.body_size","code":"out_of_range","message":"text-sidebar: overrides.body_size must be 12–20, got 1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"text-sidebar","path":"overrides.body_size","code":"out_of_range","message":"text-sidebar: overrides.body_size must be 12–20, got 2","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"text-sidebar","path":"overrides.body_size","code":"out_of_range","message":"text-sidebar: overrides.body_size must be 12–20, got 99999","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"text-sidebar","path":"overrides.body_size","code":"out_of_range","message":"text-sidebar: overrides.body_size must be 12–20, got 0","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.body_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 925c77423d23fea8 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 925c77423d23fea8 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 925c77423d23fea8 warnings=[]
+overrides.sidebar_side/bogus	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_side","code":"UNKNOWN_ENUM","message":"text-sidebar: overrides.sidebar_side must be right or left, got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["right","left"],"path":"overrides.sidebar_side"}}} src="" authored=false
+overrides.sidebar_side/long-string	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_side","code":"UNKNOWN_ENUM","message":"text-sidebar: overrides.sidebar_side must be right or left, got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["right","left"],"path":"overrides.sidebar_side"}}} src="" authored=false
+overrides.sidebar_side/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/num-one	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/num-two	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_side of type string
+overrides.sidebar_side/enum-right	validate=ok expand=grid 925c77423d23fea8 warnings=[]
+overrides.sidebar_side/enum-left	validate=ok expand=grid a8a6fd0c367262ee warnings=[]
+overrides.sidebar_size/bogus	decode: json: cannot unmarshal string into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides.sidebar_size/long-string	decode: json: cannot unmarshal string into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides.sidebar_size/num-neg	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_size","code":"out_of_range","message":"text-sidebar: overrides.sidebar_size must be 14–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.sidebar_size"}}} src="" authored=false
+overrides.sidebar_size/num-zero	validate=ok
+overrides.sidebar_size/num-one	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_size","code":"out_of_range","message":"text-sidebar: overrides.sidebar_size must be 14–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.sidebar_size"}}} src="" authored=false
+overrides.sidebar_size/num-two	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_size","code":"out_of_range","message":"text-sidebar: overrides.sidebar_size must be 14–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.sidebar_size"}}} src="" authored=false
+overrides.sidebar_size/num-big	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_size","code":"out_of_range","message":"text-sidebar: overrides.sidebar_size must be 14–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.sidebar_size"}}} src="" authored=false
+overrides.sidebar_size/num-frac	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_size","code":"out_of_range","message":"text-sidebar: overrides.sidebar_size must be 14–40, got 0","fix":{"kind":"replace_value","params":{"max":40,"min":14,"path":"overrides.sidebar_size"}}} src="" authored=false
+overrides.sidebar_size/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides.sidebar_size/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides.sidebar_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides.sidebar_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides.sidebar_size/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_size of type float64
+overrides.sidebar_style/bogus	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_style","code":"UNKNOWN_ENUM","message":"text-sidebar: overrides.sidebar_style must be tinted or filled, got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["tinted","filled"],"path":"overrides.sidebar_style"}}} src="" authored=false
+overrides.sidebar_style/long-string	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_style","code":"UNKNOWN_ENUM","message":"text-sidebar: overrides.sidebar_style must be tinted or filled, got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["tinted","filled"],"path":"overrides.sidebar_style"}}} src="" authored=false
+overrides.sidebar_style/num-neg	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/num-zero	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/num-one	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/num-two	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/num-big	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/num-frac	decode: json: cannot unmarshal number into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_style of type string
+overrides.sidebar_style/enum-tinted	validate=ok expand=grid 925c77423d23fea8 warnings=[]
+overrides.sidebar_style/enum-filled	validate=ok expand=grid 7423e8af6e746217 warnings=[]
+overrides.sidebar_width_pct/bogus	decode: json: cannot unmarshal string into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
+overrides.sidebar_width_pct/long-string	decode: json: cannot unmarshal string into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
+overrides.sidebar_width_pct/num-neg	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_width_pct","code":"out_of_range","message":"text-sidebar: overrides.sidebar_width_pct must be 25–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":25,"path":"overrides.sidebar_width_pct"}}} src="" authored=false
+overrides.sidebar_width_pct/num-zero	validate=ok
+overrides.sidebar_width_pct/num-one	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_width_pct","code":"out_of_range","message":"text-sidebar: overrides.sidebar_width_pct must be 25–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":25,"path":"overrides.sidebar_width_pct"}}} src="" authored=false
+overrides.sidebar_width_pct/num-two	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_width_pct","code":"out_of_range","message":"text-sidebar: overrides.sidebar_width_pct must be 25–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":25,"path":"overrides.sidebar_width_pct"}}} src="" authored=false
+overrides.sidebar_width_pct/num-big	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_width_pct","code":"out_of_range","message":"text-sidebar: overrides.sidebar_width_pct must be 25–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":25,"path":"overrides.sidebar_width_pct"}}} src="" authored=false
+overrides.sidebar_width_pct/num-frac	validate=VE {"pattern":"text-sidebar","path":"overrides.sidebar_width_pct","code":"out_of_range","message":"text-sidebar: overrides.sidebar_width_pct must be 25–40, got 0","fix":{"kind":"replace_value","params":{"max":40,"min":25,"path":"overrides.sidebar_width_pct"}}} src="" authored=false
+overrides.sidebar_width_pct/true	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
+overrides.sidebar_width_pct/false	decode: json: cannot unmarshal bool into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
+overrides.sidebar_width_pct/empty-array	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
+overrides.sidebar_width_pct/empty-object	decode: json: cannot unmarshal object into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64
+overrides.sidebar_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field TextSidebarOverrides.sidebar_width_pct of type float64

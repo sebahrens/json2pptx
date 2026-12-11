@@ -1,0 +1,227 @@
+exemplar	validate=ok expand=grid aebf8c498a79d7b4 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid aebf8c498a79d7b4 warnings=[]
+zero-values	validate=VE {"pattern":"icon-row","path":"values","code":"min_items","message":"icon-row: values must contain at least 3 items, got 0 (hint: use pattern kpi-3up for KPI-style cards)","fix":{"kind":"add_items","params":{"min_items":3,"path":"values"}}} src="" authored=false
+values-nil/validate	ERR icon-row: values must be []IconRowItem, got <nil>
+values-nil/expand	expand-err ERR icon-row: values must be *IconRowValues, got <nil>
+values-string/validate	ERR icon-row: values must be []IconRowItem, got string
+values-string/expand	expand-err ERR icon-row: values must be *IconRowValues, got string
+values-struct/validate	ERR icon-row: values must be []IconRowItem, got *patterns.odd
+values-struct/expand	expand-err ERR icon-row: values must be *IconRowValues, got *patterns.odd
+values-typed-nil/validate	ERR icon-row: values must be []IconRowItem, got *[]patterns.IconRowItem
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR icon-row: values must be []IconRowItem, got map[string]interface {}
+values-map/expand	expand-err ERR icon-row: values must be *IconRowValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR icon-row: overrides must be *IconRowOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR icon-row: overrides must be *IconRowOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR icon-row: overrides must be *IconRowOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR icon-row: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid aebf8c498a79d7b4 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"icon-row","path":"cell_overrides[0]","code":"unknown_key","message":"icon-row: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid aebf8c498a79d7b4 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"icon-row","path":"cell_overrides[999]","code":"out_of_range","message":"icon-row: cell_overrides key 999 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid aebf8c498a79d7b4 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"icon-row","path":"cell_overrides[-1]","code":"out_of_range","message":"icon-row: cell_overrides key -1 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid aebf8c498a79d7b4 warnings=[]
+values[0]/delete	validate=ok expand=grid aebf8c498a79d7b4 warnings=[]
+values[0]/null	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[0].caption","code":"required","message":"icon-row: values[0].caption is required","fix":{"kind":"provide_value","params":{"path":"values[0].caption"}}} src="" authored=false
+values[0]/empty-string	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[0].caption","code":"required","message":"icon-row: values[0].caption is required","fix":{"kind":"provide_value","params":{"path":"values[0].caption"}}} src="" authored=false
+values[0]/blank-string	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false
+values[0]/long-string	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[0].caption","code":"max_length","message":"icon-row: values[0].caption exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"values[0].caption"}}} src="" authored=false
+values[0]/huge-string	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[0].caption","code":"max_length","message":"icon-row: values[0].caption exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"values[0].caption"}}} src="" authored=false
+values[0]/num-neg	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go value of type patterns.alias
+values[0]/num-zero	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go value of type patterns.alias
+values[0]/num-big	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go value of type patterns.alias
+values[0]/num-frac	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go value of type patterns.alias
+values[0]/bool	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal bool into Go value of type patterns.alias
+values[0]/empty-array	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal array into Go value of type patterns.alias
+values[0]/empty-object	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[0].caption","code":"required","message":"icon-row: values[0].caption is required","fix":{"kind":"provide_value","params":{"path":"values[0].caption"}}} src="" authored=false
+values[0]/bogus-enum	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false
+values[0].caption/delete	validate=VE {"pattern":"icon-row","path":"values[0].caption","code":"required","message":"icon-row: values[0].caption is required","fix":{"kind":"provide_value","params":{"path":"values[0].caption"}}} src="" authored=false
+values[0].caption/null	validate=VE {"pattern":"icon-row","path":"values[0].caption","code":"required","message":"icon-row: values[0].caption is required","fix":{"kind":"provide_value","params":{"path":"values[0].caption"}}} src="" authored=false
+values[0].caption/empty-string	validate=VE {"pattern":"icon-row","path":"values[0].caption","code":"required","message":"icon-row: values[0].caption is required","fix":{"kind":"provide_value","params":{"path":"values[0].caption"}}} src="" authored=false
+values[0].caption/blank-string	validate=ok
+values[0].caption/long-string	validate=VE {"pattern":"icon-row","path":"values[0].caption","code":"max_length","message":"icon-row: values[0].caption exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"values[0].caption"}}} src="" authored=false
+values[0].caption/huge-string	validate=VE {"pattern":"icon-row","path":"values[0].caption","code":"max_length","message":"icon-row: values[0].caption exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"values[0].caption"}}} src="" authored=false
+values[0].caption/num-neg	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.caption of type string
+values[0].caption/num-zero	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.caption of type string
+values[0].caption/num-big	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.caption of type string
+values[0].caption/num-frac	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.caption of type string
+values[0].caption/bool	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal bool into Go struct field alias.caption of type string
+values[0].caption/empty-array	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal array into Go struct field alias.caption of type string
+values[0].caption/empty-object	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal object into Go struct field alias.caption of type string
+values[0].caption/bogus-enum	validate=ok
+values[0].description/delete	validate=ok expand=grid fefb4664332f470b warnings=[]
+values[0].description/null	validate=ok
+values[0].description/empty-string	validate=ok
+values[0].description/blank-string	validate=ok
+values[0].description/long-string	validate=VE {"pattern":"icon-row","path":"values[0].description","code":"max_length","message":"icon-row: values[0].description exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values[0].description"}}} src="" authored=false
+values[0].description/huge-string	validate=VE {"pattern":"icon-row","path":"values[0].description","code":"max_length","message":"icon-row: values[0].description exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values[0].description"}}} src="" authored=false
+values[0].description/num-neg	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.description of type string
+values[0].description/num-zero	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.description of type string
+values[0].description/num-big	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.description of type string
+values[0].description/num-frac	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.description of type string
+values[0].description/bool	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal bool into Go struct field alias.description of type string
+values[0].description/empty-array	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal array into Go struct field alias.description of type string
+values[0].description/empty-object	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal object into Go struct field alias.description of type string
+values[0].description/bogus-enum	validate=ok
+values[0].icon/delete	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false
+values[0].icon/null	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false
+values[0].icon/empty-string	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false
+values[0].icon/blank-string	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false
+values[0].icon/long-string	validate=VE {"pattern":"icon-row","path":"values[0].icon.name","code":"invalid_shape","message":"icon-row: values[0].icon must be a bundled icon name (e.g. \"rocket\"); emoji glyphs and unknown names are rejected — call list_icons or supply path/url/svg_data instead, got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+values[0].icon/huge-string	validate=VE {"pattern":"icon-row","path":"values[0].icon.name","code":"invalid_shape","message":"icon-row: values[0].icon must be a bundled icon name (e.g. \"rocket\"); emoji glyphs and unknown names are rejected — call list_icons or supply path/url/svg_data instead, got \"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \""} src="" authored=false
+values[0].icon/num-neg	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal number into Go value of type jsonschema.IconInput
+values[0].icon/num-zero	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal number into Go value of type jsonschema.IconInput
+values[0].icon/num-big	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal number into Go value of type jsonschema.IconInput
+values[0].icon/num-frac	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal number into Go value of type jsonschema.IconInput
+values[0].icon/bool	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal bool into Go value of type jsonschema.IconInput
+values[0].icon/empty-array	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal array into Go value of type jsonschema.IconInput
+values[0].icon/empty-object	validate=VE {"pattern":"icon-row","path":"values[0].icon","code":"required","message":"icon-row: values[0].icon is required","fix":{"kind":"provide_value","params":{"path":"values[0].icon"}}} src="" authored=false
+values[0].icon/bogus-enum	validate=VE {"pattern":"icon-row","path":"values[0].icon.name","code":"invalid_shape","message":"icon-row: values[0].icon must be a bundled icon name (e.g. \"rocket\"); emoji glyphs and unknown names are rejected — call list_icons or supply path/url/svg_data instead, got \"bogus\""} src="" authored=false
+values[1]/delete	validate=ok expand=grid aebf8c498a79d7b4 warnings=[]
+values[1]/null	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[1].caption","code":"required","message":"icon-row: values[1].caption is required","fix":{"kind":"provide_value","params":{"path":"values[1].caption"}}} src="" authored=false
+values[1]/empty-string	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[1].caption","code":"required","message":"icon-row: values[1].caption is required","fix":{"kind":"provide_value","params":{"path":"values[1].caption"}}} src="" authored=false
+values[1]/blank-string	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false
+values[1]/long-string	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[1].caption","code":"max_length","message":"icon-row: values[1].caption exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"values[1].caption"}}} src="" authored=false
+values[1]/huge-string	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[1].caption","code":"max_length","message":"icon-row: values[1].caption exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"values[1].caption"}}} src="" authored=false
+values[1]/num-neg	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go value of type patterns.alias
+values[1]/num-zero	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go value of type patterns.alias
+values[1]/num-big	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go value of type patterns.alias
+values[1]/num-frac	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go value of type patterns.alias
+values[1]/bool	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal bool into Go value of type patterns.alias
+values[1]/empty-array	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal array into Go value of type patterns.alias
+values[1]/empty-object	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false || VE {"pattern":"icon-row","path":"values[1].caption","code":"required","message":"icon-row: values[1].caption is required","fix":{"kind":"provide_value","params":{"path":"values[1].caption"}}} src="" authored=false
+values[1]/bogus-enum	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false
+values[1].caption/delete	validate=VE {"pattern":"icon-row","path":"values[1].caption","code":"required","message":"icon-row: values[1].caption is required","fix":{"kind":"provide_value","params":{"path":"values[1].caption"}}} src="" authored=false
+values[1].caption/null	validate=VE {"pattern":"icon-row","path":"values[1].caption","code":"required","message":"icon-row: values[1].caption is required","fix":{"kind":"provide_value","params":{"path":"values[1].caption"}}} src="" authored=false
+values[1].caption/empty-string	validate=VE {"pattern":"icon-row","path":"values[1].caption","code":"required","message":"icon-row: values[1].caption is required","fix":{"kind":"provide_value","params":{"path":"values[1].caption"}}} src="" authored=false
+values[1].caption/blank-string	validate=ok
+values[1].caption/long-string	validate=VE {"pattern":"icon-row","path":"values[1].caption","code":"max_length","message":"icon-row: values[1].caption exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"values[1].caption"}}} src="" authored=false
+values[1].caption/huge-string	validate=VE {"pattern":"icon-row","path":"values[1].caption","code":"max_length","message":"icon-row: values[1].caption exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"values[1].caption"}}} src="" authored=false
+values[1].caption/num-neg	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.caption of type string
+values[1].caption/num-zero	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.caption of type string
+values[1].caption/num-big	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.caption of type string
+values[1].caption/num-frac	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.caption of type string
+values[1].caption/bool	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal bool into Go struct field alias.caption of type string
+values[1].caption/empty-array	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal array into Go struct field alias.caption of type string
+values[1].caption/empty-object	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal object into Go struct field alias.caption of type string
+values[1].caption/bogus-enum	validate=ok
+values[1].description/delete	validate=ok expand=grid 38eec3f74a0b3b7d warnings=[]
+values[1].description/null	validate=ok
+values[1].description/empty-string	validate=ok
+values[1].description/blank-string	validate=ok
+values[1].description/long-string	validate=VE {"pattern":"icon-row","path":"values[1].description","code":"max_length","message":"icon-row: values[1].description exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values[1].description"}}} src="" authored=false
+values[1].description/huge-string	validate=VE {"pattern":"icon-row","path":"values[1].description","code":"max_length","message":"icon-row: values[1].description exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values[1].description"}}} src="" authored=false
+values[1].description/num-neg	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.description of type string
+values[1].description/num-zero	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.description of type string
+values[1].description/num-big	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.description of type string
+values[1].description/num-frac	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal number into Go struct field alias.description of type string
+values[1].description/bool	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal bool into Go struct field alias.description of type string
+values[1].description/empty-array	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal array into Go struct field alias.description of type string
+values[1].description/empty-object	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: json: cannot unmarshal object into Go struct field alias.description of type string
+values[1].description/bogus-enum	validate=ok
+values[1].icon/delete	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false
+values[1].icon/null	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false
+values[1].icon/empty-string	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false
+values[1].icon/blank-string	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false
+values[1].icon/long-string	validate=VE {"pattern":"icon-row","path":"values[1].icon.name","code":"invalid_shape","message":"icon-row: values[1].icon must be a bundled icon name (e.g. \"rocket\"); emoji glyphs and unknown names are rejected — call list_icons or supply path/url/svg_data instead, got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+values[1].icon/huge-string	validate=VE {"pattern":"icon-row","path":"values[1].icon.name","code":"invalid_shape","message":"icon-row: values[1].icon must be a bundled icon name (e.g. \"rocket\"); emoji glyphs and unknown names are rejected — call list_icons or supply path/url/svg_data instead, got \"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \""} src="" authored=false
+values[1].icon/num-neg	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal number into Go value of type jsonschema.IconInput
+values[1].icon/num-zero	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal number into Go value of type jsonschema.IconInput
+values[1].icon/num-big	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal number into Go value of type jsonschema.IconInput
+values[1].icon/num-frac	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal number into Go value of type jsonschema.IconInput
+values[1].icon/bool	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal bool into Go value of type jsonschema.IconInput
+values[1].icon/empty-array	decode: IconRowItem must be string "icon | Caption" or {icon, caption}: icon must be a string shorthand or {name|path|url|svg_data} object: json: cannot unmarshal array into Go value of type jsonschema.IconInput
+values[1].icon/empty-object	validate=VE {"pattern":"icon-row","path":"values[1].icon","code":"required","message":"icon-row: values[1].icon is required","fix":{"kind":"provide_value","params":{"path":"values[1].icon"}}} src="" authored=false
+values[1].icon/bogus-enum	validate=VE {"pattern":"icon-row","path":"values[1].icon.name","code":"invalid_shape","message":"icon-row: values[1].icon must be a bundled icon name (e.g. \"rocket\"); emoji glyphs and unknown names are rejected — call list_icons or supply path/url/svg_data instead, got \"bogus\""} src="" authored=false
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field IconRowOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.accent of type string
+overrides.caption_size/bogus	decode: json: cannot unmarshal string into Go struct field IconRowOverrides.caption_size of type float64
+overrides.caption_size/long-string	decode: json: cannot unmarshal string into Go struct field IconRowOverrides.caption_size of type float64
+overrides.caption_size/num-neg	validate=ok
+overrides.caption_size/num-zero	validate=ok
+overrides.caption_size/num-one	validate=ok
+overrides.caption_size/num-two	validate=ok
+overrides.caption_size/num-big	validate=ok
+overrides.caption_size/num-frac	validate=ok
+overrides.caption_size/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.caption_size of type float64
+overrides.caption_size/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.caption_size of type float64
+overrides.caption_size/empty-array	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.caption_size of type float64
+overrides.caption_size/empty-object	decode: json: cannot unmarshal object into Go struct field IconRowOverrides.caption_size of type float64
+overrides.caption_size/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.caption_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"icon-row","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"icon-row: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"icon-row","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"icon-row: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid aebf8c498a79d7b4 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 30bf6ab7f5b15c7a warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 0ed52a86e832068c warnings=[]
+overrides.icon_size/bogus	decode: json: cannot unmarshal string into Go struct field IconRowOverrides.icon_size of type float64
+overrides.icon_size/long-string	decode: json: cannot unmarshal string into Go struct field IconRowOverrides.icon_size of type float64
+overrides.icon_size/num-neg	validate=ok
+overrides.icon_size/num-zero	validate=ok
+overrides.icon_size/num-one	validate=ok
+overrides.icon_size/num-two	validate=ok
+overrides.icon_size/num-big	validate=ok
+overrides.icon_size/num-frac	validate=ok
+overrides.icon_size/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.icon_size of type float64
+overrides.icon_size/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.icon_size of type float64
+overrides.icon_size/empty-array	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.icon_size of type float64
+overrides.icon_size/empty-object	decode: json: cannot unmarshal object into Go struct field IconRowOverrides.icon_size of type float64
+overrides.icon_size/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.icon_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid aebf8c498a79d7b4 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid aebf8c498a79d7b4 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid aebf8c498a79d7b4 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"icon-row","path":"overrides.style","code":"invalid_enum","message":"icon-row: overrides.style must be one of open, tile; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"icon-row","path":"overrides.style","code":"invalid_enum","message":"icon-row: overrides.style must be one of open, tile; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field IconRowOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field IconRowOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field IconRowOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.style of type string
+overrides.style/enum-open	validate=ok expand=grid aebf8c498a79d7b4 warnings=[]
+overrides.style/enum-tile	validate=ok expand=grid b1a66267783329e9 warnings=[]

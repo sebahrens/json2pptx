@@ -1,0 +1,300 @@
+exemplar	validate=ok expand=grid 45df324745b9bac2 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 45df324745b9bac2 warnings=[]
+zero-values	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"required","message":"dual-org-ladder: org_a is required","fix":{"kind":"provide_value","params":{"path":"org_a"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"org_b","code":"required","message":"dual-org-ladder: org_b is required","fix":{"kind":"provide_value","params":{"path":"org_b"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows","code":"min_items","message":"dual-org-ladder: rows must contain at least 2 items, got 0 (hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values-nil/validate	ERR dual-org-ladder: values must be *DualOrgLadderValues, got <nil>
+values-nil/expand	expand-err ERR dual-org-ladder: values must be *DualOrgLadderValues, got <nil>
+values-string/validate	ERR dual-org-ladder: values must be *DualOrgLadderValues, got string
+values-string/expand	expand-err ERR dual-org-ladder: values must be *DualOrgLadderValues, got string
+values-struct/validate	ERR dual-org-ladder: values must be *DualOrgLadderValues, got *patterns.odd
+values-struct/expand	expand-err ERR dual-org-ladder: values must be *DualOrgLadderValues, got *patterns.odd
+values-typed-nil/validate	ERR dual-org-ladder: values must be *DualOrgLadderValues, got *patterns.DualOrgLadderValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR dual-org-ladder: values must be *DualOrgLadderValues, got map[string]interface {}
+values-map/expand	expand-err ERR dual-org-ladder: values must be *DualOrgLadderValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR dual-org-ladder: overrides must be *DualOrgLadderOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR dual-org-ladder: overrides must be *DualOrgLadderOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR dual-org-ladder: overrides must be *DualOrgLadderOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR dual-org-ladder: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 45df324745b9bac2 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"dual-org-ladder","path":"cell_overrides[0]","code":"unknown_key","message":"dual-org-ladder: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 45df324745b9bac2 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"dual-org-ladder","path":"cell_overrides[999]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key 999 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 45df324745b9bac2 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"dual-org-ladder","path":"cell_overrides[-1]","code":"out_of_range","message":"dual-org-ladder: cell_overrides key -1 out of range [0,4] (keys: 0 = header row, 1..N = body rows)","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 45df324745b9bac2 warnings=[]
+values.org_a/delete	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"required","message":"dual-org-ladder: org_a is required","fix":{"kind":"provide_value","params":{"path":"org_a"}}} src="" authored=false
+values.org_a/null	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"required","message":"dual-org-ladder: org_a is required","fix":{"kind":"provide_value","params":{"path":"org_a"}}} src="" authored=false
+values.org_a/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"required","message":"dual-org-ladder: org_a is required","fix":{"kind":"provide_value","params":{"path":"org_a"}}} src="" authored=false
+values.org_a/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"required","message":"dual-org-ladder: org_a is required","fix":{"kind":"provide_value","params":{"path":"org_a"}}} src="" authored=false
+values.org_a/long-string	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"max_length","message":"dual-org-ladder: org_a exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"org_a"}}} src="" authored=false
+values.org_a/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"org_a","code":"max_length","message":"dual-org-ladder: org_a exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"org_a"}}} src="" authored=false
+values.org_a/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.org_a of type string
+values.org_a/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.org_a of type string
+values.org_a/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.org_a of type string
+values.org_a/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.org_a of type string
+values.org_a/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderValues.org_a of type string
+values.org_a/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderValues.org_a of type string
+values.org_a/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderValues.org_a of type string
+values.org_a/bogus-enum	validate=ok
+values.org_b/delete	validate=VE {"pattern":"dual-org-ladder","path":"org_b","code":"required","message":"dual-org-ladder: org_b is required","fix":{"kind":"provide_value","params":{"path":"org_b"}}} src="" authored=false
+values.org_b/null	validate=VE {"pattern":"dual-org-ladder","path":"org_b","code":"required","message":"dual-org-ladder: org_b is required","fix":{"kind":"provide_value","params":{"path":"org_b"}}} src="" authored=false
+values.org_b/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"org_b","code":"required","message":"dual-org-ladder: org_b is required","fix":{"kind":"provide_value","params":{"path":"org_b"}}} src="" authored=false
+values.org_b/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"org_b","code":"required","message":"dual-org-ladder: org_b is required","fix":{"kind":"provide_value","params":{"path":"org_b"}}} src="" authored=false
+values.org_b/long-string	validate=VE {"pattern":"dual-org-ladder","path":"org_b","code":"max_length","message":"dual-org-ladder: org_b exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"org_b"}}} src="" authored=false
+values.org_b/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"org_b","code":"max_length","message":"dual-org-ladder: org_b exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"org_b"}}} src="" authored=false
+values.org_b/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.org_b of type string
+values.org_b/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.org_b of type string
+values.org_b/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.org_b of type string
+values.org_b/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.org_b of type string
+values.org_b/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderValues.org_b of type string
+values.org_b/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderValues.org_b of type string
+values.org_b/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderValues.org_b of type string
+values.org_b/bogus-enum	validate=ok
+values.rows/delete	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"min_items","message":"dual-org-ladder: rows must contain at least 2 items, got 0 (hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/null	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"min_items","message":"dual-org-ladder: rows must contain at least 2 items, got 0 (hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/empty-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/blank-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/long-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/huge-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/empty-array	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"min_items","message":"dual-org-ladder: rows must contain at least 2 items, got 0 (hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type []patterns.DualOrgLadderRow
+values.rows/repeat-1	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"min_items","message":"dual-org-ladder: rows must contain at least 2 items, got 1 (hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/repeat-2	validate=ok expand=grid b6b72203eb4a0534 warnings=[]
+values.rows/repeat-3	validate=ok expand=grid befc89ab9dc089d1 warnings=[]
+values.rows/repeat-5	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 5 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
+values.rows/repeat-7	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 7 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
+values.rows/repeat-9	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 9 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
+values.rows/repeat-13	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 13 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
+values.rows/repeat-25	validate=VE {"pattern":"dual-org-ladder","path":"rows","code":"max_items","message":"dual-org-ladder: rows must contain at most 4 items, got 25 (hint: split the team across two slides — each slide supports up to 4 paired rows)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows"}}} src="" authored=false
+values.rows[0]/delete	validate=ok expand=grid 9fd1d782285a2985 warnings=[]
+values.rows[0]/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_name","code":"required","message":"dual-org-ladder: rows[0].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[0].a_title","code":"required","message":"dual-org-ladder: rows[0].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_title"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[0].b_name","code":"required","message":"dual-org-ladder: rows[0].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[0].b_title","code":"required","message":"dual-org-ladder: rows[0].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_title"}}} src="" authored=false
+values.rows[0]/empty-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/blank-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/long-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/huge-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0]/empty-object	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_name","code":"required","message":"dual-org-ladder: rows[0].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[0].a_title","code":"required","message":"dual-org-ladder: rows[0].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_title"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[0].b_name","code":"required","message":"dual-org-ladder: rows[0].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[0].b_title","code":"required","message":"dual-org-ladder: rows[0].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_title"}}} src="" authored=false
+values.rows[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[0].a_name/delete	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_name","code":"required","message":"dual-org-ladder: rows[0].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_name"}}} src="" authored=false
+values.rows[0].a_name/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_name","code":"required","message":"dual-org-ladder: rows[0].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_name"}}} src="" authored=false
+values.rows[0].a_name/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_name","code":"required","message":"dual-org-ladder: rows[0].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_name"}}} src="" authored=false
+values.rows[0].a_name/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_name","code":"required","message":"dual-org-ladder: rows[0].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_name"}}} src="" authored=false
+values.rows[0].a_name/long-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_name","code":"max_length","message":"dual-org-ladder: rows[0].a_name exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[0].a_name"}}} src="" authored=false
+values.rows[0].a_name/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_name","code":"max_length","message":"dual-org-ladder: rows[0].a_name exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[0].a_name"}}} src="" authored=false
+values.rows[0].a_name/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[0].a_name/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[0].a_name/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[0].a_name/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[0].a_name/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[0].a_name/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[0].a_name/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[0].a_name/bogus-enum	validate=ok
+values.rows[0].a_title/delete	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_title","code":"required","message":"dual-org-ladder: rows[0].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_title"}}} src="" authored=false
+values.rows[0].a_title/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_title","code":"required","message":"dual-org-ladder: rows[0].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_title"}}} src="" authored=false
+values.rows[0].a_title/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_title","code":"required","message":"dual-org-ladder: rows[0].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_title"}}} src="" authored=false
+values.rows[0].a_title/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_title","code":"required","message":"dual-org-ladder: rows[0].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].a_title"}}} src="" authored=false
+values.rows[0].a_title/long-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_title","code":"max_length","message":"dual-org-ladder: rows[0].a_title exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"rows[0].a_title"}}} src="" authored=false
+values.rows[0].a_title/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].a_title","code":"max_length","message":"dual-org-ladder: rows[0].a_title exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"rows[0].a_title"}}} src="" authored=false
+values.rows[0].a_title/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[0].a_title/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[0].a_title/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[0].a_title/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[0].a_title/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[0].a_title/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[0].a_title/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[0].a_title/bogus-enum	validate=ok
+values.rows[0].b_name/delete	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_name","code":"required","message":"dual-org-ladder: rows[0].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_name"}}} src="" authored=false
+values.rows[0].b_name/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_name","code":"required","message":"dual-org-ladder: rows[0].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_name"}}} src="" authored=false
+values.rows[0].b_name/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_name","code":"required","message":"dual-org-ladder: rows[0].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_name"}}} src="" authored=false
+values.rows[0].b_name/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_name","code":"required","message":"dual-org-ladder: rows[0].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_name"}}} src="" authored=false
+values.rows[0].b_name/long-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_name","code":"max_length","message":"dual-org-ladder: rows[0].b_name exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[0].b_name"}}} src="" authored=false
+values.rows[0].b_name/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_name","code":"max_length","message":"dual-org-ladder: rows[0].b_name exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[0].b_name"}}} src="" authored=false
+values.rows[0].b_name/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[0].b_name/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[0].b_name/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[0].b_name/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[0].b_name/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[0].b_name/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[0].b_name/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[0].b_name/bogus-enum	validate=ok
+values.rows[0].b_title/delete	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_title","code":"required","message":"dual-org-ladder: rows[0].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_title"}}} src="" authored=false
+values.rows[0].b_title/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_title","code":"required","message":"dual-org-ladder: rows[0].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_title"}}} src="" authored=false
+values.rows[0].b_title/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_title","code":"required","message":"dual-org-ladder: rows[0].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_title"}}} src="" authored=false
+values.rows[0].b_title/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_title","code":"required","message":"dual-org-ladder: rows[0].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].b_title"}}} src="" authored=false
+values.rows[0].b_title/long-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_title","code":"max_length","message":"dual-org-ladder: rows[0].b_title exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"rows[0].b_title"}}} src="" authored=false
+values.rows[0].b_title/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[0].b_title","code":"max_length","message":"dual-org-ladder: rows[0].b_title exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"rows[0].b_title"}}} src="" authored=false
+values.rows[0].b_title/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[0].b_title/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[0].b_title/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[0].b_title/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[0].b_title/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[0].b_title/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[0].b_title/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[0].b_title/bogus-enum	validate=ok
+values.rows[1]/delete	validate=ok expand=grid bd52cac73e3115cd warnings=[]
+values.rows[1]/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_name","code":"required","message":"dual-org-ladder: rows[1].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[1].a_title","code":"required","message":"dual-org-ladder: rows[1].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_title"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[1].b_name","code":"required","message":"dual-org-ladder: rows[1].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[1].b_title","code":"required","message":"dual-org-ladder: rows[1].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_title"}}} src="" authored=false
+values.rows[1]/empty-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/blank-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/long-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/huge-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1]/empty-object	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_name","code":"required","message":"dual-org-ladder: rows[1].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[1].a_title","code":"required","message":"dual-org-ladder: rows[1].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_title"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[1].b_name","code":"required","message":"dual-org-ladder: rows[1].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_name"}}} src="" authored=false || VE {"pattern":"dual-org-ladder","path":"rows[1].b_title","code":"required","message":"dual-org-ladder: rows[1].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_title"}}} src="" authored=false
+values.rows[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field DualOrgLadderValues.rows of type patterns.DualOrgLadderRow
+values.rows[1].a_name/delete	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_name","code":"required","message":"dual-org-ladder: rows[1].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_name"}}} src="" authored=false
+values.rows[1].a_name/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_name","code":"required","message":"dual-org-ladder: rows[1].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_name"}}} src="" authored=false
+values.rows[1].a_name/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_name","code":"required","message":"dual-org-ladder: rows[1].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_name"}}} src="" authored=false
+values.rows[1].a_name/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_name","code":"required","message":"dual-org-ladder: rows[1].a_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_name"}}} src="" authored=false
+values.rows[1].a_name/long-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_name","code":"max_length","message":"dual-org-ladder: rows[1].a_name exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[1].a_name"}}} src="" authored=false
+values.rows[1].a_name/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_name","code":"max_length","message":"dual-org-ladder: rows[1].a_name exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[1].a_name"}}} src="" authored=false
+values.rows[1].a_name/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[1].a_name/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[1].a_name/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[1].a_name/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[1].a_name/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[1].a_name/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[1].a_name/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderRow.rows.a_name of type string
+values.rows[1].a_name/bogus-enum	validate=ok
+values.rows[1].a_title/delete	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_title","code":"required","message":"dual-org-ladder: rows[1].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_title"}}} src="" authored=false
+values.rows[1].a_title/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_title","code":"required","message":"dual-org-ladder: rows[1].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_title"}}} src="" authored=false
+values.rows[1].a_title/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_title","code":"required","message":"dual-org-ladder: rows[1].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_title"}}} src="" authored=false
+values.rows[1].a_title/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_title","code":"required","message":"dual-org-ladder: rows[1].a_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].a_title"}}} src="" authored=false
+values.rows[1].a_title/long-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_title","code":"max_length","message":"dual-org-ladder: rows[1].a_title exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"rows[1].a_title"}}} src="" authored=false
+values.rows[1].a_title/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].a_title","code":"max_length","message":"dual-org-ladder: rows[1].a_title exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"rows[1].a_title"}}} src="" authored=false
+values.rows[1].a_title/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[1].a_title/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[1].a_title/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[1].a_title/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[1].a_title/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[1].a_title/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[1].a_title/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderRow.rows.a_title of type string
+values.rows[1].a_title/bogus-enum	validate=ok
+values.rows[1].b_name/delete	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_name","code":"required","message":"dual-org-ladder: rows[1].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_name"}}} src="" authored=false
+values.rows[1].b_name/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_name","code":"required","message":"dual-org-ladder: rows[1].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_name"}}} src="" authored=false
+values.rows[1].b_name/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_name","code":"required","message":"dual-org-ladder: rows[1].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_name"}}} src="" authored=false
+values.rows[1].b_name/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_name","code":"required","message":"dual-org-ladder: rows[1].b_name is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_name"}}} src="" authored=false
+values.rows[1].b_name/long-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_name","code":"max_length","message":"dual-org-ladder: rows[1].b_name exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[1].b_name"}}} src="" authored=false
+values.rows[1].b_name/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_name","code":"max_length","message":"dual-org-ladder: rows[1].b_name exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[1].b_name"}}} src="" authored=false
+values.rows[1].b_name/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[1].b_name/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[1].b_name/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[1].b_name/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[1].b_name/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[1].b_name/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[1].b_name/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderRow.rows.b_name of type string
+values.rows[1].b_name/bogus-enum	validate=ok
+values.rows[1].b_title/delete	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_title","code":"required","message":"dual-org-ladder: rows[1].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_title"}}} src="" authored=false
+values.rows[1].b_title/null	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_title","code":"required","message":"dual-org-ladder: rows[1].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_title"}}} src="" authored=false
+values.rows[1].b_title/empty-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_title","code":"required","message":"dual-org-ladder: rows[1].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_title"}}} src="" authored=false
+values.rows[1].b_title/blank-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_title","code":"required","message":"dual-org-ladder: rows[1].b_title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].b_title"}}} src="" authored=false
+values.rows[1].b_title/long-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_title","code":"max_length","message":"dual-org-ladder: rows[1].b_title exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"rows[1].b_title"}}} src="" authored=false
+values.rows[1].b_title/huge-string	validate=VE {"pattern":"dual-org-ladder","path":"rows[1].b_title","code":"max_length","message":"dual-org-ladder: rows[1].b_title exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"rows[1].b_title"}}} src="" authored=false
+values.rows[1].b_title/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[1].b_title/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[1].b_title/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[1].b_title/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[1].b_title/bool	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[1].b_title/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[1].b_title/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderRow.rows.b_title of type string
+values.rows[1].b_title/bogus-enum	validate=ok
+overrides.accent_a/bogus	validate=ok
+overrides.accent_a/long-string	validate=ok
+overrides.accent_a/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/num-one	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/num-two	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_a/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.accent_a of type string
+overrides.accent_b/bogus	validate=ok
+overrides.accent_b/long-string	validate=ok
+overrides.accent_b/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/num-one	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/num-two	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.accent_b/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.accent_b of type string
+overrides.name_size/bogus	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides.name_size/long-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides.name_size/num-neg	validate=ok
+overrides.name_size/num-zero	validate=ok
+overrides.name_size/num-one	validate=ok
+overrides.name_size/num-two	validate=ok
+overrides.name_size/num-big	validate=ok
+overrides.name_size/num-frac	validate=ok
+overrides.name_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides.name_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides.name_size/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides.name_size/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides.name_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.name_size of type float64
+overrides.org_size/bogus	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides.org_size/long-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides.org_size/num-neg	validate=ok
+overrides.org_size/num-zero	validate=ok
+overrides.org_size/num-one	validate=ok
+overrides.org_size/num-two	validate=ok
+overrides.org_size/num-big	validate=ok
+overrides.org_size/num-frac	validate=ok
+overrides.org_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides.org_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides.org_size/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides.org_size/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides.org_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.org_size of type float64
+overrides.style/bogus	validate=VE {"pattern":"dual-org-ladder","path":"overrides.style","code":"invalid_enum","message":"dual-org-ladder: overrides.style must be one of open, lines, tiles; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"dual-org-ladder","path":"overrides.style","code":"invalid_enum","message":"dual-org-ladder: overrides.style must be one of open, lines, tiles; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.style of type string
+overrides.style/enum-open	validate=ok expand=grid 45df324745b9bac2 warnings=[]
+overrides.style/enum-lines	validate=ok expand=grid f07dc07be5740843 warnings=[]
+overrides.style/enum-tiles	validate=ok expand=grid b1f020bc07f4d8e2 warnings=[]
+overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.title_size of type float64
+overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field DualOrgLadderOverrides.title_size of type float64
+overrides.title_size/num-neg	validate=ok
+overrides.title_size/num-zero	validate=ok
+overrides.title_size/num-one	validate=ok
+overrides.title_size/num-two	validate=ok
+overrides.title_size/num-big	validate=ok
+overrides.title_size/num-frac	validate=ok
+overrides.title_size/true	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
+overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct field DualOrgLadderOverrides.title_size of type float64
+overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.title_size of type float64
+overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field DualOrgLadderOverrides.title_size of type float64
+overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field DualOrgLadderOverrides.title_size of type float64

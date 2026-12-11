@@ -1,0 +1,428 @@
+exemplar	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+zero-values	validate=VE {"pattern":"strategy-house","path":"objective","code":"required","message":"strategy-house: objective is required","fix":{"kind":"provide_value","params":{"path":"objective"}}} src="" authored=false || VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false || VE {"pattern":"strategy-house","path":"pillars","code":"min_items","message":"strategy-house: pillars must contain at least 3 items, got 0 (hint: use stylish-panels for fewer pillars)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pillars"}}} src="" authored=false
+values-nil/validate	ERR strategy-house: values must be *StrategyHouseValues, got <nil>
+values-nil/expand	expand-err ERR strategy-house: values must be *StrategyHouseValues, got <nil>
+values-string/validate	ERR strategy-house: values must be *StrategyHouseValues, got string
+values-string/expand	expand-err ERR strategy-house: values must be *StrategyHouseValues, got string
+values-struct/validate	ERR strategy-house: values must be *StrategyHouseValues, got *patterns.odd
+values-struct/expand	expand-err ERR strategy-house: values must be *StrategyHouseValues, got *patterns.odd
+values-typed-nil/validate	ERR strategy-house: values must be *StrategyHouseValues, got *patterns.StrategyHouseValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR strategy-house: values must be *StrategyHouseValues, got map[string]interface {}
+values-map/expand	expand-err ERR strategy-house: values must be *StrategyHouseValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR strategy-house: overrides must be *StrategyHouseOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR strategy-house: overrides must be *StrategyHouseOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR strategy-house: overrides must be *StrategyHouseOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR strategy-house: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 52e6299a6ceb95c0 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"strategy-house","path":"cell_overrides[0]","code":"unknown_key","message":"strategy-house: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 52e6299a6ceb95c0 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"strategy-house","path":"cell_overrides[999]","code":"out_of_range","message":"strategy-house: cell_overrides key 999 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 52e6299a6ceb95c0 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"strategy-house","path":"cell_overrides[-1]","code":"out_of_range","message":"strategy-house: cell_overrides key -1 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 52e6299a6ceb95c0 warnings=[]
+values.foundation/delete	validate=VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false
+values.foundation/null	validate=VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false
+values.foundation/empty-string	validate=VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false
+values.foundation/blank-string	validate=VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false
+values.foundation/long-string	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_length","message":"strategy-house: foundation exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"foundation"}}} src="" authored=false
+values.foundation/huge-string	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_length","message":"strategy-house: foundation exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"foundation"}}} src="" authored=false
+values.foundation/num-neg	decode: json: cannot unmarshal number into Go value of type string
+values.foundation/num-zero	decode: json: cannot unmarshal number into Go value of type string
+values.foundation/num-big	decode: json: cannot unmarshal number into Go value of type string
+values.foundation/num-frac	decode: json: cannot unmarshal number into Go value of type string
+values.foundation/bool	decode: json: cannot unmarshal bool into Go value of type string
+values.foundation/empty-array	validate=VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false
+values.foundation/empty-object	decode: json: cannot unmarshal object into Go value of type string
+values.foundation/bogus-enum	validate=ok
+values.foundation/repeat-1	validate=ok expand=grid 68a1316da8e492dc warnings=[]
+values.foundation/repeat-2	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+values.foundation/repeat-3	validate=ok expand=grid fd4e6e803936f51e warnings=[]
+values.foundation/repeat-5	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 5 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
+values.foundation/repeat-7	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 7 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
+values.foundation/repeat-9	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 9 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
+values.foundation/repeat-13	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 13 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
+values.foundation/repeat-25	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 25 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
+values.foundation[0]/delete	validate=ok expand=grid e0b5cca8af22d2b3 warnings=[]
+values.foundation[0]/null	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"required","message":"strategy-house: foundation[0] is required","fix":{"kind":"provide_value","params":{"path":"foundation[0]"}}} src="" authored=false
+values.foundation[0]/empty-string	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"required","message":"strategy-house: foundation[0] is required","fix":{"kind":"provide_value","params":{"path":"foundation[0]"}}} src="" authored=false
+values.foundation[0]/blank-string	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"required","message":"strategy-house: foundation[0] is required","fix":{"kind":"provide_value","params":{"path":"foundation[0]"}}} src="" authored=false
+values.foundation[0]/long-string	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"max_length","message":"strategy-house: foundation[0] exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"foundation[0]"}}} src="" authored=false
+values.foundation[0]/huge-string	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"max_length","message":"strategy-house: foundation[0] exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"foundation[0]"}}} src="" authored=false
+values.foundation[0]/num-neg	decode: foundation[0] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[0]/num-zero	decode: foundation[0] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[0]/num-big	decode: foundation[0] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[0]/num-frac	decode: foundation[0] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[0]/bool	decode: foundation[0] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[0]/empty-array	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"min_items","message":"strategy-house: foundation[0] must contain at least 1 items, got 0 (hint: a level is a string or a list of 2-5 short strings)","fix":{"kind":"add_items","params":{"min_items":1,"path":"foundation[0]"}}} src="" authored=false
+values.foundation[0]/empty-object	decode: foundation[0] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[0]/bogus-enum	validate=ok
+values.foundation[1]/delete	validate=ok expand=grid 68a1316da8e492dc warnings=[]
+values.foundation[1]/null	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"required","message":"strategy-house: foundation[1] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1]/empty-string	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"required","message":"strategy-house: foundation[1] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1]/blank-string	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"required","message":"strategy-house: foundation[1] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1]/long-string	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"max_length","message":"strategy-house: foundation[1] exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1]/huge-string	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"max_length","message":"strategy-house: foundation[1] exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1]/num-neg	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1]/num-zero	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1]/num-big	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1]/num-frac	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1]/bool	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1]/empty-array	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"min_items","message":"strategy-house: foundation[1] must contain at least 1 items, got 0 (hint: a level is a string or a list of 2-5 short strings)","fix":{"kind":"add_items","params":{"min_items":1,"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1]/empty-object	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1]/bogus-enum	validate=ok
+values.foundation[1]/repeat-1	validate=ok expand=grid 30a324549b9cc43a warnings=[]
+values.foundation[1]/repeat-2	validate=ok expand=grid 5ab47f5eef99c51b warnings=[]
+values.foundation[1]/repeat-3	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+values.foundation[1]/repeat-5	validate=ok expand=grid 837b14e6ebb55d7a warnings=[]
+values.foundation[1]/repeat-7	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"max_items","message":"strategy-house: foundation[1] must contain at most 5 items, got 7 (hint: a level split into more than 5 cells cannot keep its labels readable; group the cells or use two levels)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1]/repeat-9	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"max_items","message":"strategy-house: foundation[1] must contain at most 5 items, got 9 (hint: a level split into more than 5 cells cannot keep its labels readable; group the cells or use two levels)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1]/repeat-13	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"max_items","message":"strategy-house: foundation[1] must contain at most 5 items, got 13 (hint: a level split into more than 5 cells cannot keep its labels readable; group the cells or use two levels)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1]/repeat-25	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"max_items","message":"strategy-house: foundation[1] must contain at most 5 items, got 25 (hint: a level split into more than 5 cells cannot keep its labels readable; group the cells or use two levels)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"foundation[1]"}}} src="" authored=false
+values.foundation[1][0]/delete	validate=ok
+values.foundation[1][0]/null	validate=VE {"pattern":"strategy-house","path":"foundation[1][0]","code":"required","message":"strategy-house: foundation[1][0] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1][0]"}}} src="" authored=false
+values.foundation[1][0]/empty-string	validate=VE {"pattern":"strategy-house","path":"foundation[1][0]","code":"required","message":"strategy-house: foundation[1][0] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1][0]"}}} src="" authored=false
+values.foundation[1][0]/blank-string	validate=VE {"pattern":"strategy-house","path":"foundation[1][0]","code":"required","message":"strategy-house: foundation[1][0] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1][0]"}}} src="" authored=false
+values.foundation[1][0]/long-string	validate=VE {"pattern":"strategy-house","path":"foundation[1][0]","code":"max_length","message":"strategy-house: foundation[1][0] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"foundation[1][0]"}}} src="" authored=false
+values.foundation[1][0]/huge-string	validate=VE {"pattern":"strategy-house","path":"foundation[1][0]","code":"max_length","message":"strategy-house: foundation[1][0] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"foundation[1][0]"}}} src="" authored=false
+values.foundation[1][0]/num-neg	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][0]/num-zero	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][0]/num-big	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][0]/num-frac	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][0]/bool	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][0]/empty-array	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][0]/empty-object	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][0]/bogus-enum	validate=ok
+values.foundation[1][1]/delete	validate=ok
+values.foundation[1][1]/null	validate=VE {"pattern":"strategy-house","path":"foundation[1][1]","code":"required","message":"strategy-house: foundation[1][1] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1][1]"}}} src="" authored=false
+values.foundation[1][1]/empty-string	validate=VE {"pattern":"strategy-house","path":"foundation[1][1]","code":"required","message":"strategy-house: foundation[1][1] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1][1]"}}} src="" authored=false
+values.foundation[1][1]/blank-string	validate=VE {"pattern":"strategy-house","path":"foundation[1][1]","code":"required","message":"strategy-house: foundation[1][1] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1][1]"}}} src="" authored=false
+values.foundation[1][1]/long-string	validate=VE {"pattern":"strategy-house","path":"foundation[1][1]","code":"max_length","message":"strategy-house: foundation[1][1] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"foundation[1][1]"}}} src="" authored=false
+values.foundation[1][1]/huge-string	validate=VE {"pattern":"strategy-house","path":"foundation[1][1]","code":"max_length","message":"strategy-house: foundation[1][1] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"foundation[1][1]"}}} src="" authored=false
+values.foundation[1][1]/num-neg	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][1]/num-zero	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][1]/num-big	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][1]/num-frac	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][1]/bool	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][1]/empty-array	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][1]/empty-object	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
+values.foundation[1][1]/bogus-enum	validate=ok
+values.objective/delete	validate=VE {"pattern":"strategy-house","path":"objective","code":"required","message":"strategy-house: objective is required","fix":{"kind":"provide_value","params":{"path":"objective"}}} src="" authored=false
+values.objective/null	validate=VE {"pattern":"strategy-house","path":"objective","code":"required","message":"strategy-house: objective is required","fix":{"kind":"provide_value","params":{"path":"objective"}}} src="" authored=false
+values.objective/empty-string	validate=VE {"pattern":"strategy-house","path":"objective","code":"required","message":"strategy-house: objective is required","fix":{"kind":"provide_value","params":{"path":"objective"}}} src="" authored=false
+values.objective/blank-string	validate=VE {"pattern":"strategy-house","path":"objective","code":"required","message":"strategy-house: objective is required","fix":{"kind":"provide_value","params":{"path":"objective"}}} src="" authored=false
+values.objective/long-string	validate=VE {"pattern":"strategy-house","path":"objective","code":"max_length","message":"strategy-house: objective exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"objective"}}} src="" authored=false
+values.objective/huge-string	validate=VE {"pattern":"strategy-house","path":"objective","code":"max_length","message":"strategy-house: objective exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"objective"}}} src="" authored=false
+values.objective/num-neg	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.objective of type string
+values.objective/num-zero	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.objective of type string
+values.objective/num-big	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.objective of type string
+values.objective/num-frac	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.objective of type string
+values.objective/bool	decode: json: cannot unmarshal bool into Go struct field strategyHouseValuesJSON.objective of type string
+values.objective/empty-array	decode: json: cannot unmarshal array into Go struct field strategyHouseValuesJSON.objective of type string
+values.objective/empty-object	decode: json: cannot unmarshal object into Go struct field strategyHouseValuesJSON.objective of type string
+values.objective/bogus-enum	validate=ok
+values.pillars/delete	validate=VE {"pattern":"strategy-house","path":"pillars","code":"min_items","message":"strategy-house: pillars must contain at least 3 items, got 0 (hint: use stylish-panels for fewer pillars)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pillars"}}} src="" authored=false
+values.pillars/null	validate=VE {"pattern":"strategy-house","path":"pillars","code":"min_items","message":"strategy-house: pillars must contain at least 3 items, got 0 (hint: use stylish-panels for fewer pillars)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pillars"}}} src="" authored=false
+values.pillars/empty-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/blank-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/long-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/huge-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/num-neg	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/num-zero	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/num-big	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/num-frac	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/bool	decode: json: cannot unmarshal bool into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/empty-array	validate=VE {"pattern":"strategy-house","path":"pillars","code":"min_items","message":"strategy-house: pillars must contain at least 3 items, got 0 (hint: use stylish-panels for fewer pillars)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pillars"}}} src="" authored=false
+values.pillars/empty-object	decode: json: cannot unmarshal object into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/bogus-enum	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
+values.pillars/repeat-1	validate=VE {"pattern":"strategy-house","path":"pillars","code":"min_items","message":"strategy-house: pillars must contain at least 3 items, got 1 (hint: use stylish-panels for fewer pillars)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pillars"}}} src="" authored=false
+values.pillars/repeat-2	validate=VE {"pattern":"strategy-house","path":"pillars","code":"min_items","message":"strategy-house: pillars must contain at least 3 items, got 2 (hint: use stylish-panels for fewer pillars)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pillars"}}} src="" authored=false
+values.pillars/repeat-3	validate=ok expand=grid 6a739221303fb493 warnings=[]
+values.pillars/repeat-5	validate=ok expand=grid 5cd67b6ad8396a27 warnings=[]
+values.pillars/repeat-7	validate=VE {"pattern":"strategy-house","path":"pillars","code":"max_items","message":"strategy-house: pillars must contain at most 5 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars"}}} src="" authored=false
+values.pillars/repeat-9	validate=VE {"pattern":"strategy-house","path":"pillars","code":"max_items","message":"strategy-house: pillars must contain at most 5 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars"}}} src="" authored=false
+values.pillars/repeat-13	validate=VE {"pattern":"strategy-house","path":"pillars","code":"max_items","message":"strategy-house: pillars must contain at most 5 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars"}}} src="" authored=false
+values.pillars/repeat-25	validate=VE {"pattern":"strategy-house","path":"pillars","code":"max_items","message":"strategy-house: pillars must contain at most 5 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars"}}} src="" authored=false
+values.pillars[0]/delete	validate=ok expand=grid f3ad94ae80a8fa3e warnings=[]
+values.pillars[0]/null	validate=VE {"pattern":"strategy-house","path":"pillars[0].title","code":"required","message":"strategy-house: pillars[0].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].title"}}} src="" authored=false
+values.pillars[0]/empty-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/blank-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/long-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/huge-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/num-neg	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/num-zero	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/num-big	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/num-frac	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/bool	decode: json: cannot unmarshal bool into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/empty-array	decode: json: cannot unmarshal array into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0]/empty-object	validate=VE {"pattern":"strategy-house","path":"pillars[0].title","code":"required","message":"strategy-house: pillars[0].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].title"}}} src="" authored=false
+values.pillars[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[0].body/delete	validate=ok
+values.pillars[0].body/null	validate=ok
+values.pillars[0].body/empty-string	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/blank-string	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/long-string	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/huge-string	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/num-neg	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/num-zero	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/num-big	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/num-frac	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/bool	decode: json: cannot unmarshal bool into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/empty-array	validate=ok
+values.pillars[0].body/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/bogus-enum	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[0].body/repeat-1	validate=ok
+values.pillars[0].body/repeat-2	validate=ok
+values.pillars[0].body/repeat-3	validate=ok
+values.pillars[0].body/repeat-5	validate=ok
+values.pillars[0].body/repeat-7	validate=VE {"pattern":"strategy-house","path":"pillars[0].body","code":"max_items","message":"strategy-house: pillars[0].body must contain at most 5 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars[0].body"}}} src="" authored=false
+values.pillars[0].body/repeat-9	validate=VE {"pattern":"strategy-house","path":"pillars[0].body","code":"max_items","message":"strategy-house: pillars[0].body must contain at most 5 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars[0].body"}}} src="" authored=false
+values.pillars[0].body/repeat-13	validate=VE {"pattern":"strategy-house","path":"pillars[0].body","code":"max_items","message":"strategy-house: pillars[0].body must contain at most 5 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars[0].body"}}} src="" authored=false
+values.pillars[0].body/repeat-25	validate=VE {"pattern":"strategy-house","path":"pillars[0].body","code":"max_items","message":"strategy-house: pillars[0].body must contain at most 5 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars[0].body"}}} src="" authored=false
+values.pillars[0].body[0]/delete	validate=ok
+values.pillars[0].body[0]/null	validate=VE {"pattern":"strategy-house","path":"pillars[0].body[0]","code":"required","message":"strategy-house: pillars[0].body[0] is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].body[0]"}}} src="" authored=false
+values.pillars[0].body[0]/empty-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].body[0]","code":"required","message":"strategy-house: pillars[0].body[0] is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].body[0]"}}} src="" authored=false
+values.pillars[0].body[0]/blank-string	validate=ok
+values.pillars[0].body[0]/long-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].body[0]","code":"max_length","message":"strategy-house: pillars[0].body[0] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"pillars[0].body[0]"}}} src="" authored=false
+values.pillars[0].body[0]/huge-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].body[0]","code":"max_length","message":"strategy-house: pillars[0].body[0] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"pillars[0].body[0]"}}} src="" authored=false
+values.pillars[0].body[0]/num-neg	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[0]/num-zero	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[0]/num-big	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[0]/num-frac	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[0]/bool	decode: json: cannot unmarshal bool into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[0]/empty-array	decode: json: cannot unmarshal array into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[0]/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[0]/bogus-enum	validate=ok
+values.pillars[0].body[1]/delete	validate=ok
+values.pillars[0].body[1]/null	validate=VE {"pattern":"strategy-house","path":"pillars[0].body[1]","code":"required","message":"strategy-house: pillars[0].body[1] is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].body[1]"}}} src="" authored=false
+values.pillars[0].body[1]/empty-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].body[1]","code":"required","message":"strategy-house: pillars[0].body[1] is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].body[1]"}}} src="" authored=false
+values.pillars[0].body[1]/blank-string	validate=ok
+values.pillars[0].body[1]/long-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].body[1]","code":"max_length","message":"strategy-house: pillars[0].body[1] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"pillars[0].body[1]"}}} src="" authored=false
+values.pillars[0].body[1]/huge-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].body[1]","code":"max_length","message":"strategy-house: pillars[0].body[1] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"pillars[0].body[1]"}}} src="" authored=false
+values.pillars[0].body[1]/num-neg	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[1]/num-zero	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[1]/num-big	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[1]/num-frac	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[1]/bool	decode: json: cannot unmarshal bool into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[1]/empty-array	decode: json: cannot unmarshal array into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[1]/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[0].body[1]/bogus-enum	validate=ok
+values.pillars[0].title/delete	validate=VE {"pattern":"strategy-house","path":"pillars[0].title","code":"required","message":"strategy-house: pillars[0].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].title"}}} src="" authored=false
+values.pillars[0].title/null	validate=VE {"pattern":"strategy-house","path":"pillars[0].title","code":"required","message":"strategy-house: pillars[0].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].title"}}} src="" authored=false
+values.pillars[0].title/empty-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].title","code":"required","message":"strategy-house: pillars[0].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].title"}}} src="" authored=false
+values.pillars[0].title/blank-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].title","code":"required","message":"strategy-house: pillars[0].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].title"}}} src="" authored=false
+values.pillars[0].title/long-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].title","code":"max_length","message":"strategy-house: pillars[0].title exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"pillars[0].title"}}} src="" authored=false
+values.pillars[0].title/huge-string	validate=VE {"pattern":"strategy-house","path":"pillars[0].title","code":"max_length","message":"strategy-house: pillars[0].title exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"pillars[0].title"}}} src="" authored=false
+values.pillars[0].title/num-neg	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[0].title/num-zero	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[0].title/num-big	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[0].title/num-frac	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[0].title/bool	decode: json: cannot unmarshal bool into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[0].title/empty-array	decode: json: cannot unmarshal array into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[0].title/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[0].title/bogus-enum	validate=ok
+values.pillars[1]/delete	validate=ok expand=grid 13dca80525249949 warnings=[]
+values.pillars[1]/null	validate=VE {"pattern":"strategy-house","path":"pillars[1].title","code":"required","message":"strategy-house: pillars[1].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].title"}}} src="" authored=false
+values.pillars[1]/empty-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/blank-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/long-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/huge-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/num-neg	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/num-zero	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/num-big	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/num-frac	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/bool	decode: json: cannot unmarshal bool into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/empty-array	decode: json: cannot unmarshal array into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1]/empty-object	validate=VE {"pattern":"strategy-house","path":"pillars[1].title","code":"required","message":"strategy-house: pillars[1].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].title"}}} src="" authored=false
+values.pillars[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
+values.pillars[1].body/delete	validate=ok
+values.pillars[1].body/null	validate=ok
+values.pillars[1].body/empty-string	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/blank-string	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/long-string	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/huge-string	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/num-neg	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/num-zero	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/num-big	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/num-frac	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/bool	decode: json: cannot unmarshal bool into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/empty-array	validate=ok
+values.pillars[1].body/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/bogus-enum	decode: json: cannot unmarshal string into Go struct field StrategyHousePillar.pillars.body of type []string
+values.pillars[1].body/repeat-1	validate=ok
+values.pillars[1].body/repeat-2	validate=ok
+values.pillars[1].body/repeat-3	validate=ok
+values.pillars[1].body/repeat-5	validate=ok
+values.pillars[1].body/repeat-7	validate=VE {"pattern":"strategy-house","path":"pillars[1].body","code":"max_items","message":"strategy-house: pillars[1].body must contain at most 5 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars[1].body"}}} src="" authored=false
+values.pillars[1].body/repeat-9	validate=VE {"pattern":"strategy-house","path":"pillars[1].body","code":"max_items","message":"strategy-house: pillars[1].body must contain at most 5 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars[1].body"}}} src="" authored=false
+values.pillars[1].body/repeat-13	validate=VE {"pattern":"strategy-house","path":"pillars[1].body","code":"max_items","message":"strategy-house: pillars[1].body must contain at most 5 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars[1].body"}}} src="" authored=false
+values.pillars[1].body/repeat-25	validate=VE {"pattern":"strategy-house","path":"pillars[1].body","code":"max_items","message":"strategy-house: pillars[1].body must contain at most 5 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"pillars[1].body"}}} src="" authored=false
+values.pillars[1].body[0]/delete	validate=ok
+values.pillars[1].body[0]/null	validate=VE {"pattern":"strategy-house","path":"pillars[1].body[0]","code":"required","message":"strategy-house: pillars[1].body[0] is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].body[0]"}}} src="" authored=false
+values.pillars[1].body[0]/empty-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].body[0]","code":"required","message":"strategy-house: pillars[1].body[0] is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].body[0]"}}} src="" authored=false
+values.pillars[1].body[0]/blank-string	validate=ok
+values.pillars[1].body[0]/long-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].body[0]","code":"max_length","message":"strategy-house: pillars[1].body[0] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"pillars[1].body[0]"}}} src="" authored=false
+values.pillars[1].body[0]/huge-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].body[0]","code":"max_length","message":"strategy-house: pillars[1].body[0] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"pillars[1].body[0]"}}} src="" authored=false
+values.pillars[1].body[0]/num-neg	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[0]/num-zero	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[0]/num-big	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[0]/num-frac	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[0]/bool	decode: json: cannot unmarshal bool into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[0]/empty-array	decode: json: cannot unmarshal array into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[0]/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[0]/bogus-enum	validate=ok
+values.pillars[1].body[1]/delete	validate=ok
+values.pillars[1].body[1]/null	validate=VE {"pattern":"strategy-house","path":"pillars[1].body[1]","code":"required","message":"strategy-house: pillars[1].body[1] is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].body[1]"}}} src="" authored=false
+values.pillars[1].body[1]/empty-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].body[1]","code":"required","message":"strategy-house: pillars[1].body[1] is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].body[1]"}}} src="" authored=false
+values.pillars[1].body[1]/blank-string	validate=ok
+values.pillars[1].body[1]/long-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].body[1]","code":"max_length","message":"strategy-house: pillars[1].body[1] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"pillars[1].body[1]"}}} src="" authored=false
+values.pillars[1].body[1]/huge-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].body[1]","code":"max_length","message":"strategy-house: pillars[1].body[1] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"pillars[1].body[1]"}}} src="" authored=false
+values.pillars[1].body[1]/num-neg	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[1]/num-zero	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[1]/num-big	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[1]/num-frac	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[1]/bool	decode: json: cannot unmarshal bool into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[1]/empty-array	decode: json: cannot unmarshal array into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[1]/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.body of type string
+values.pillars[1].body[1]/bogus-enum	validate=ok
+values.pillars[1].title/delete	validate=VE {"pattern":"strategy-house","path":"pillars[1].title","code":"required","message":"strategy-house: pillars[1].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].title"}}} src="" authored=false
+values.pillars[1].title/null	validate=VE {"pattern":"strategy-house","path":"pillars[1].title","code":"required","message":"strategy-house: pillars[1].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].title"}}} src="" authored=false
+values.pillars[1].title/empty-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].title","code":"required","message":"strategy-house: pillars[1].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].title"}}} src="" authored=false
+values.pillars[1].title/blank-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].title","code":"required","message":"strategy-house: pillars[1].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].title"}}} src="" authored=false
+values.pillars[1].title/long-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].title","code":"max_length","message":"strategy-house: pillars[1].title exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"pillars[1].title"}}} src="" authored=false
+values.pillars[1].title/huge-string	validate=VE {"pattern":"strategy-house","path":"pillars[1].title","code":"max_length","message":"strategy-house: pillars[1].title exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"pillars[1].title"}}} src="" authored=false
+values.pillars[1].title/num-neg	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[1].title/num-zero	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[1].title/num-big	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[1].title/num-frac	decode: json: cannot unmarshal number into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[1].title/bool	decode: json: cannot unmarshal bool into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[1].title/empty-array	decode: json: cannot unmarshal array into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[1].title/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.title of type string
+values.pillars[1].title/bogus-enum	validate=ok
+values.roof_badges/delete	validate=ok expand=grid ef2db325e35e44b1 warnings=[]
+values.roof_badges/null	validate=ok
+values.roof_badges/empty-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/blank-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/long-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/huge-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/num-neg	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/num-zero	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/num-big	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/num-frac	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/bool	decode: json: cannot unmarshal bool into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/empty-array	validate=ok
+values.roof_badges/empty-object	decode: json: cannot unmarshal object into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/bogus-enum	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.roof_badges of type []string
+values.roof_badges/repeat-1	validate=ok expand=grid 5041e5a9688f9213 warnings=[]
+values.roof_badges/repeat-2	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+values.roof_badges/repeat-3	validate=ok expand=grid eac34a765b4256e4 warnings=[]
+values.roof_badges/repeat-5	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
+values.roof_badges/repeat-7	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
+values.roof_badges/repeat-9	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
+values.roof_badges/repeat-13	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
+values.roof_badges/repeat-25	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
+values.roof_badges[0]/delete	validate=ok expand=grid f28b650130812732 warnings=[]
+values.roof_badges[0]/null	validate=VE {"pattern":"strategy-house","path":"roof_badges[0]","code":"required","message":"strategy-house: roof_badges[0] is required","fix":{"kind":"provide_value","params":{"path":"roof_badges[0]"}}} src="" authored=false
+values.roof_badges[0]/empty-string	validate=VE {"pattern":"strategy-house","path":"roof_badges[0]","code":"required","message":"strategy-house: roof_badges[0] is required","fix":{"kind":"provide_value","params":{"path":"roof_badges[0]"}}} src="" authored=false
+values.roof_badges[0]/blank-string	validate=ok
+values.roof_badges[0]/long-string	validate=VE {"pattern":"strategy-house","path":"roof_badges[0]","code":"max_length","message":"strategy-house: roof_badges[0] exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"roof_badges[0]"}}} src="" authored=false
+values.roof_badges[0]/huge-string	validate=VE {"pattern":"strategy-house","path":"roof_badges[0]","code":"max_length","message":"strategy-house: roof_badges[0] exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"roof_badges[0]"}}} src="" authored=false
+values.roof_badges[0]/num-neg	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[0]/num-zero	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[0]/num-big	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[0]/num-frac	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[0]/bool	decode: json: cannot unmarshal bool into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[0]/empty-array	decode: json: cannot unmarshal array into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[0]/empty-object	decode: json: cannot unmarshal object into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[0]/bogus-enum	validate=ok
+values.roof_badges[1]/delete	validate=ok expand=grid 5041e5a9688f9213 warnings=[]
+values.roof_badges[1]/null	validate=VE {"pattern":"strategy-house","path":"roof_badges[1]","code":"required","message":"strategy-house: roof_badges[1] is required","fix":{"kind":"provide_value","params":{"path":"roof_badges[1]"}}} src="" authored=false
+values.roof_badges[1]/empty-string	validate=VE {"pattern":"strategy-house","path":"roof_badges[1]","code":"required","message":"strategy-house: roof_badges[1] is required","fix":{"kind":"provide_value","params":{"path":"roof_badges[1]"}}} src="" authored=false
+values.roof_badges[1]/blank-string	validate=ok
+values.roof_badges[1]/long-string	validate=VE {"pattern":"strategy-house","path":"roof_badges[1]","code":"max_length","message":"strategy-house: roof_badges[1] exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"roof_badges[1]"}}} src="" authored=false
+values.roof_badges[1]/huge-string	validate=VE {"pattern":"strategy-house","path":"roof_badges[1]","code":"max_length","message":"strategy-house: roof_badges[1] exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"roof_badges[1]"}}} src="" authored=false
+values.roof_badges[1]/num-neg	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[1]/num-zero	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[1]/num-big	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[1]/num-frac	decode: json: cannot unmarshal number into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[1]/bool	decode: json: cannot unmarshal bool into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[1]/empty-array	decode: json: cannot unmarshal array into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[1]/empty-object	decode: json: cannot unmarshal object into Go struct field strategyHouseValuesJSON.roof_badges of type string
+values.roof_badges[1]/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"strategy-house","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"strategy-house: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"strategy-house","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"strategy-house: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid f524a380706afb6f warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid c40734b2539ae281 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]

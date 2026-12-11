@@ -1,0 +1,328 @@
+exemplar	validate=ok expand=grid b86e0c0ca1a3bec3 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid b86e0c0ca1a3bec3 warnings=[]
+zero-values	validate=VE {"pattern":"arch-stack","path":"tiers","code":"min_items","message":"arch-stack: tiers must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values-nil/validate	ERR arch-stack: values must be *ArchStackValues, got <nil>
+values-nil/expand	expand-err ERR arch-stack: values must be *ArchStackValues, got <nil>
+values-string/validate	ERR arch-stack: values must be *ArchStackValues, got string
+values-string/expand	expand-err ERR arch-stack: values must be *ArchStackValues, got string
+values-struct/validate	ERR arch-stack: values must be *ArchStackValues, got *patterns.odd
+values-struct/expand	expand-err ERR arch-stack: values must be *ArchStackValues, got *patterns.odd
+values-typed-nil/validate	ERR arch-stack: values must be *ArchStackValues, got *patterns.ArchStackValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR arch-stack: values must be *ArchStackValues, got map[string]interface {}
+values-map/expand	expand-err ERR arch-stack: values must be *ArchStackValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR arch-stack: overrides must be *ArchStackOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR arch-stack: overrides must be *ArchStackOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	grid b86e0c0ca1a3bec3 warnings=[]
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR arch-stack: overrides must be *ArchStackOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR arch-stack: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid b86e0c0ca1a3bec3 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"arch-stack","path":"cell_overrides[0]","code":"unknown_key","message":"arch-stack: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid b86e0c0ca1a3bec3 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"arch-stack","path":"cell_overrides[999]","code":"out_of_range","message":"arch-stack: cell_overrides key 999 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid b86e0c0ca1a3bec3 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"arch-stack","path":"cell_overrides[-1]","code":"out_of_range","message":"arch-stack: cell_overrides key -1 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid b86e0c0ca1a3bec3 warnings=[]
+values.side_rails/delete	validate=ok expand=grid 46a12c4217f7b998 warnings=[]
+values.side_rails/null	validate=ok
+values.side_rails/empty-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/blank-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/long-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/huge-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/empty-array	validate=ok
+values.side_rails/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/bogus-enum	decode: json: cannot unmarshal string into Go struct field ArchStackValues.side_rails of type []string
+values.side_rails/repeat-1	validate=ok expand=grid d4f3a22de97de101 warnings=[]
+values.side_rails/repeat-2	validate=ok expand=grid b86e0c0ca1a3bec3 warnings=[]
+values.side_rails/repeat-3	validate=ok expand=grid 62ea742e078d6ee1 warnings=[]
+values.side_rails/repeat-5	validate=VE {"pattern":"arch-stack","path":"side_rails","code":"max_items","message":"arch-stack: side_rails must contain at most 3 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"side_rails"}}} src="" authored=false
+values.side_rails/repeat-7	validate=VE {"pattern":"arch-stack","path":"side_rails","code":"max_items","message":"arch-stack: side_rails must contain at most 3 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"side_rails"}}} src="" authored=false
+values.side_rails/repeat-9	validate=VE {"pattern":"arch-stack","path":"side_rails","code":"max_items","message":"arch-stack: side_rails must contain at most 3 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"side_rails"}}} src="" authored=false
+values.side_rails/repeat-13	validate=VE {"pattern":"arch-stack","path":"side_rails","code":"max_items","message":"arch-stack: side_rails must contain at most 3 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"side_rails"}}} src="" authored=false
+values.side_rails/repeat-25	validate=VE {"pattern":"arch-stack","path":"side_rails","code":"max_items","message":"arch-stack: side_rails must contain at most 3 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"side_rails"}}} src="" authored=false
+values.side_rails[0]/delete	validate=ok expand=grid 23337c75a6192cfa warnings=[]
+values.side_rails[0]/null	validate=VE {"pattern":"arch-stack","path":"side_rails[0]","code":"required","message":"arch-stack: side_rails[0] is required","fix":{"kind":"provide_value","params":{"path":"side_rails[0]"}}} src="" authored=false
+values.side_rails[0]/empty-string	validate=VE {"pattern":"arch-stack","path":"side_rails[0]","code":"required","message":"arch-stack: side_rails[0] is required","fix":{"kind":"provide_value","params":{"path":"side_rails[0]"}}} src="" authored=false
+values.side_rails[0]/blank-string	validate=ok
+values.side_rails[0]/long-string	validate=VE {"pattern":"arch-stack","path":"side_rails[0]","code":"max_length","message":"arch-stack: side_rails[0] exceeds maxLength 30 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"side_rails[0]"}}} src="" authored=false
+values.side_rails[0]/huge-string	validate=VE {"pattern":"arch-stack","path":"side_rails[0]","code":"max_length","message":"arch-stack: side_rails[0] exceeds maxLength 30 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"side_rails[0]"}}} src="" authored=false
+values.side_rails[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[0]/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[0]/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[0]/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[0]/bogus-enum	validate=ok
+values.side_rails[1]/delete	validate=ok expand=grid d4f3a22de97de101 warnings=[]
+values.side_rails[1]/null	validate=VE {"pattern":"arch-stack","path":"side_rails[1]","code":"required","message":"arch-stack: side_rails[1] is required","fix":{"kind":"provide_value","params":{"path":"side_rails[1]"}}} src="" authored=false
+values.side_rails[1]/empty-string	validate=VE {"pattern":"arch-stack","path":"side_rails[1]","code":"required","message":"arch-stack: side_rails[1] is required","fix":{"kind":"provide_value","params":{"path":"side_rails[1]"}}} src="" authored=false
+values.side_rails[1]/blank-string	validate=ok
+values.side_rails[1]/long-string	validate=VE {"pattern":"arch-stack","path":"side_rails[1]","code":"max_length","message":"arch-stack: side_rails[1] exceeds maxLength 30 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"side_rails[1]"}}} src="" authored=false
+values.side_rails[1]/huge-string	validate=VE {"pattern":"arch-stack","path":"side_rails[1]","code":"max_length","message":"arch-stack: side_rails[1] exceeds maxLength 30 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"side_rails[1]"}}} src="" authored=false
+values.side_rails[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[1]/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[1]/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[1]/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackValues.side_rails of type string
+values.side_rails[1]/bogus-enum	validate=ok
+values.tiers/delete	validate=VE {"pattern":"arch-stack","path":"tiers","code":"min_items","message":"arch-stack: tiers must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/null	validate=VE {"pattern":"arch-stack","path":"tiers","code":"min_items","message":"arch-stack: tiers must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/empty-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/blank-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/long-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/huge-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/empty-array	validate=VE {"pattern":"arch-stack","path":"tiers","code":"min_items","message":"arch-stack: tiers must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/bogus-enum	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type []patterns.ArchStackTier
+values.tiers/repeat-1	validate=VE {"pattern":"arch-stack","path":"tiers","code":"min_items","message":"arch-stack: tiers must contain at least 3 items, got 1","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-2	validate=VE {"pattern":"arch-stack","path":"tiers","code":"min_items","message":"arch-stack: tiers must contain at least 3 items, got 2","fix":{"kind":"add_items","params":{"min_items":3,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-3	validate=ok expand=grid 3ebb57dcf3cc759b warnings=[]
+values.tiers/repeat-5	validate=ok expand=grid 1ff2fbdb17400199 warnings=[]
+values.tiers/repeat-7	validate=VE {"pattern":"arch-stack","path":"tiers","code":"max_items","message":"arch-stack: tiers must contain at most 6 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-9	validate=VE {"pattern":"arch-stack","path":"tiers","code":"max_items","message":"arch-stack: tiers must contain at most 6 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-13	validate=VE {"pattern":"arch-stack","path":"tiers","code":"max_items","message":"arch-stack: tiers must contain at most 6 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-25	validate=VE {"pattern":"arch-stack","path":"tiers","code":"max_items","message":"arch-stack: tiers must contain at most 6 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"tiers"}}} src="" authored=false
+values.tiers[0]/delete	validate=ok expand=grid 57f340506999d22b warnings=[]
+values.tiers[0]/null	validate=VE {"pattern":"arch-stack","path":"tiers[0].label","code":"required","message":"arch-stack: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0]/empty-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/blank-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/long-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/huge-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0]/empty-object	validate=VE {"pattern":"arch-stack","path":"tiers[0].label","code":"required","message":"arch-stack: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[0].components/delete	validate=ok
+values.tiers[0].components/null	validate=ok
+values.tiers[0].components/empty-string	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/blank-string	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/long-string	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/huge-string	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/empty-array	validate=ok
+values.tiers[0].components/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/bogus-enum	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[0].components/repeat-1	validate=ok
+values.tiers[0].components/repeat-2	validate=ok
+values.tiers[0].components/repeat-3	validate=ok
+values.tiers[0].components/repeat-5	validate=ok
+values.tiers[0].components/repeat-7	validate=ok
+values.tiers[0].components/repeat-9	validate=ok
+values.tiers[0].components/repeat-13	validate=VE {"pattern":"arch-stack","path":"tiers[0].components","code":"max_items","message":"arch-stack: tiers[0].components must contain at most 12 items, got 13 (hint: group related components, or split the tier in two)","fix":{"kind":"reduce_items","params":{"max_items":12,"path":"tiers[0].components"}}} src="" authored=false
+values.tiers[0].components/repeat-25	validate=VE {"pattern":"arch-stack","path":"tiers[0].components","code":"max_items","message":"arch-stack: tiers[0].components must contain at most 12 items, got 25 (hint: group related components, or split the tier in two)","fix":{"kind":"reduce_items","params":{"max_items":12,"path":"tiers[0].components"}}} src="" authored=false
+values.tiers[0].components[0]/delete	validate=ok
+values.tiers[0].components[0]/null	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[0]","code":"required","message":"arch-stack: tiers[0].components[0] is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].components[0]"}}} src="" authored=false
+values.tiers[0].components[0]/empty-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[0]","code":"required","message":"arch-stack: tiers[0].components[0] is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].components[0]"}}} src="" authored=false
+values.tiers[0].components[0]/blank-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[0]","code":"required","message":"arch-stack: tiers[0].components[0] is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].components[0]"}}} src="" authored=false
+values.tiers[0].components[0]/long-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[0]","code":"max_length","message":"arch-stack: tiers[0].components[0] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"tiers[0].components[0]"}}} src="" authored=false
+values.tiers[0].components[0]/huge-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[0]","code":"max_length","message":"arch-stack: tiers[0].components[0] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"tiers[0].components[0]"}}} src="" authored=false
+values.tiers[0].components[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[0]/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[0]/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[0]/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[0]/bogus-enum	validate=ok
+values.tiers[0].components[1]/delete	validate=ok
+values.tiers[0].components[1]/null	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[1]","code":"required","message":"arch-stack: tiers[0].components[1] is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].components[1]"}}} src="" authored=false
+values.tiers[0].components[1]/empty-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[1]","code":"required","message":"arch-stack: tiers[0].components[1] is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].components[1]"}}} src="" authored=false
+values.tiers[0].components[1]/blank-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[1]","code":"required","message":"arch-stack: tiers[0].components[1] is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].components[1]"}}} src="" authored=false
+values.tiers[0].components[1]/long-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[1]","code":"max_length","message":"arch-stack: tiers[0].components[1] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"tiers[0].components[1]"}}} src="" authored=false
+values.tiers[0].components[1]/huge-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].components[1]","code":"max_length","message":"arch-stack: tiers[0].components[1] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"tiers[0].components[1]"}}} src="" authored=false
+values.tiers[0].components[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[1]/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[1]/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[1]/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[0].components[1]/bogus-enum	validate=ok
+values.tiers[0].label/delete	validate=VE {"pattern":"arch-stack","path":"tiers[0].label","code":"required","message":"arch-stack: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/null	validate=VE {"pattern":"arch-stack","path":"tiers[0].label","code":"required","message":"arch-stack: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/empty-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].label","code":"required","message":"arch-stack: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/blank-string	validate=ok
+values.tiers[0].label/long-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].label","code":"max_length","message":"arch-stack: tiers[0].label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/huge-string	validate=VE {"pattern":"arch-stack","path":"tiers[0].label","code":"max_length","message":"arch-stack: tiers[0].label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[0].label/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[0].label/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[0].label/bogus-enum	validate=ok
+values.tiers[1]/delete	validate=ok expand=grid 11c81e6ced571dce warnings=[]
+values.tiers[1]/null	validate=VE {"pattern":"arch-stack","path":"tiers[1].label","code":"required","message":"arch-stack: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1]/empty-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/blank-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/long-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/huge-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1]/empty-object	validate=VE {"pattern":"arch-stack","path":"tiers[1].label","code":"required","message":"arch-stack: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ArchStackValues.tiers of type patterns.ArchStackTier
+values.tiers[1].components/delete	validate=ok
+values.tiers[1].components/null	validate=ok
+values.tiers[1].components/empty-string	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/blank-string	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/long-string	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/huge-string	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/empty-array	validate=ok
+values.tiers[1].components/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/bogus-enum	decode: json: cannot unmarshal string into Go struct field ArchStackTier.tiers.components of type []string
+values.tiers[1].components/repeat-1	validate=ok
+values.tiers[1].components/repeat-2	validate=ok
+values.tiers[1].components/repeat-3	validate=ok
+values.tiers[1].components/repeat-5	validate=ok
+values.tiers[1].components/repeat-7	validate=ok
+values.tiers[1].components/repeat-9	validate=ok
+values.tiers[1].components/repeat-13	validate=VE {"pattern":"arch-stack","path":"tiers[1].components","code":"max_items","message":"arch-stack: tiers[1].components must contain at most 12 items, got 13 (hint: group related components, or split the tier in two)","fix":{"kind":"reduce_items","params":{"max_items":12,"path":"tiers[1].components"}}} src="" authored=false
+values.tiers[1].components/repeat-25	validate=VE {"pattern":"arch-stack","path":"tiers[1].components","code":"max_items","message":"arch-stack: tiers[1].components must contain at most 12 items, got 25 (hint: group related components, or split the tier in two)","fix":{"kind":"reduce_items","params":{"max_items":12,"path":"tiers[1].components"}}} src="" authored=false
+values.tiers[1].components[0]/delete	validate=ok
+values.tiers[1].components[0]/null	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[0]","code":"required","message":"arch-stack: tiers[1].components[0] is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].components[0]"}}} src="" authored=false
+values.tiers[1].components[0]/empty-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[0]","code":"required","message":"arch-stack: tiers[1].components[0] is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].components[0]"}}} src="" authored=false
+values.tiers[1].components[0]/blank-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[0]","code":"required","message":"arch-stack: tiers[1].components[0] is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].components[0]"}}} src="" authored=false
+values.tiers[1].components[0]/long-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[0]","code":"max_length","message":"arch-stack: tiers[1].components[0] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"tiers[1].components[0]"}}} src="" authored=false
+values.tiers[1].components[0]/huge-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[0]","code":"max_length","message":"arch-stack: tiers[1].components[0] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"tiers[1].components[0]"}}} src="" authored=false
+values.tiers[1].components[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[0]/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[0]/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[0]/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[0]/bogus-enum	validate=ok
+values.tiers[1].components[1]/delete	validate=ok
+values.tiers[1].components[1]/null	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[1]","code":"required","message":"arch-stack: tiers[1].components[1] is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].components[1]"}}} src="" authored=false
+values.tiers[1].components[1]/empty-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[1]","code":"required","message":"arch-stack: tiers[1].components[1] is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].components[1]"}}} src="" authored=false
+values.tiers[1].components[1]/blank-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[1]","code":"required","message":"arch-stack: tiers[1].components[1] is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].components[1]"}}} src="" authored=false
+values.tiers[1].components[1]/long-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[1]","code":"max_length","message":"arch-stack: tiers[1].components[1] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"tiers[1].components[1]"}}} src="" authored=false
+values.tiers[1].components[1]/huge-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].components[1]","code":"max_length","message":"arch-stack: tiers[1].components[1] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"tiers[1].components[1]"}}} src="" authored=false
+values.tiers[1].components[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[1]/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[1]/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[1]/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackTier.tiers.components of type string
+values.tiers[1].components[1]/bogus-enum	validate=ok
+values.tiers[1].label/delete	validate=VE {"pattern":"arch-stack","path":"tiers[1].label","code":"required","message":"arch-stack: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/null	validate=VE {"pattern":"arch-stack","path":"tiers[1].label","code":"required","message":"arch-stack: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/empty-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].label","code":"required","message":"arch-stack: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/blank-string	validate=ok
+values.tiers[1].label/long-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].label","code":"max_length","message":"arch-stack: tiers[1].label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/huge-string	validate=VE {"pattern":"arch-stack","path":"tiers[1].label","code":"max_length","message":"arch-stack: tiers[1].label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[1].label/num-big	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[1].label/bool	decode: json: cannot unmarshal bool into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackTier.tiers.label of type string
+values.tiers[1].label/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"arch-stack","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"arch-stack: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"arch-stack","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"arch-stack: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid b86e0c0ca1a3bec3 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid b86e0c0ca1a3bec3 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid b86e0c0ca1a3bec3 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid b86e0c0ca1a3bec3 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid b86e0c0ca1a3bec3 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid b86e0c0ca1a3bec3 warnings=[]

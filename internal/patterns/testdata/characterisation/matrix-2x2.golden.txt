@@ -1,0 +1,309 @@
+exemplar	validate=ok expand=grid 27fc9688d2b6e43b warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 27fc9688d2b6e43b warnings=[]
+zero-values	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"required","message":"matrix-2x2: x_axis_label is required","fix":{"kind":"provide_value","params":{"path":"x_axis_label"}}} src="" authored=false || VE {"pattern":"matrix-2x2","path":"y_axis_label","code":"required","message":"matrix-2x2: y_axis_label is required","fix":{"kind":"provide_value","params":{"path":"y_axis_label"}}} src="" authored=false || VE {"pattern":"matrix-2x2","path":"top_left.header","code":"required","message":"matrix-2x2: top_left.header is required","fix":{"kind":"provide_value","params":{"path":"top_left.header"}}} src="" authored=false || VE {"pattern":"matrix-2x2","path":"top_right.header","code":"required","message":"matrix-2x2: top_right.header is required","fix":{"kind":"provide_value","params":{"path":"top_right.header"}}} src="" authored=false || VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"required","message":"matrix-2x2: bottom_left.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_left.header"}}} src="" authored=false || VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"required","message":"matrix-2x2: bottom_right.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_right.header"}}} src="" authored=false
+values-nil/validate	ERR matrix-2x2: values must be *Matrix2x2Values, got <nil>
+values-nil/expand	expand-err ERR matrix-2x2: values must be *Matrix2x2Values, got <nil>
+values-string/validate	ERR matrix-2x2: values must be *Matrix2x2Values, got string
+values-string/expand	expand-err ERR matrix-2x2: values must be *Matrix2x2Values, got string
+values-struct/validate	ERR matrix-2x2: values must be *Matrix2x2Values, got *patterns.odd
+values-struct/expand	expand-err ERR matrix-2x2: values must be *Matrix2x2Values, got *patterns.odd
+values-typed-nil/validate	ERR matrix-2x2: values must be *Matrix2x2Values, got *patterns.Matrix2x2Values
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR matrix-2x2: values must be *Matrix2x2Values, got map[string]interface {}
+values-map/expand	expand-err ERR matrix-2x2: values must be *Matrix2x2Values, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR matrix-2x2: overrides must be *Matrix2x2Overrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR matrix-2x2: overrides must be *Matrix2x2Overrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR matrix-2x2: overrides must be *Matrix2x2Overrides, got map[string]interface {}
+cell-overrides-string/validate	ERR matrix-2x2: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 27fc9688d2b6e43b warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"matrix-2x2","path":"cell_overrides[0]","code":"unknown_key","message":"matrix-2x2: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 27fc9688d2b6e43b warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"matrix-2x2","path":"cell_overrides[999]","code":"out_of_range","message":"matrix-2x2: cell_overrides key 999 out of range [0,3] (hint: 0=top_left, 1=top_right, 2=bottom_left, 3=bottom_right)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 27fc9688d2b6e43b warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"matrix-2x2","path":"cell_overrides[-1]","code":"out_of_range","message":"matrix-2x2: cell_overrides key -1 out of range [0,3] (hint: 0=top_left, 1=top_right, 2=bottom_left, 3=bottom_right)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 27fc9688d2b6e43b warnings=[]
+values.bottom_left/delete	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"required","message":"matrix-2x2: bottom_left.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left/null	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"required","message":"matrix-2x2: bottom_left.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left/empty-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"required","message":"matrix-2x2: bottom_left.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left/blank-string	validate=ok
+values.bottom_left/long-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"max_length","message":"matrix-2x2: bottom_left.header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"max_length","message":"matrix-2x2: bottom_left.header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.bottom_left/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.bottom_left/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.bottom_left/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.bottom_left/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go value of type patterns.alias
+values.bottom_left/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go value of type patterns.alias
+values.bottom_left/empty-object	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"required","message":"matrix-2x2: bottom_left.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left/bogus-enum	validate=ok
+values.bottom_left.body/delete	validate=ok expand=grid 818236459c9b1acd warnings=[]
+values.bottom_left.body/null	validate=ok
+values.bottom_left.body/empty-string	validate=ok
+values.bottom_left.body/blank-string	validate=ok
+values.bottom_left.body/long-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.body","code":"max_length","message":"matrix-2x2: bottom_left.body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bottom_left.body"}}} src="" authored=false
+values.bottom_left.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.body","code":"max_length","message":"matrix-2x2: bottom_left.body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bottom_left.body"}}} src="" authored=false
+values.bottom_left.body/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.bottom_left.body/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.bottom_left.body/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.bottom_left.body/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.bottom_left.body/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values.bottom_left.body/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values.bottom_left.body/empty-object	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values.bottom_left.body/bogus-enum	validate=ok
+values.bottom_left.header/delete	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"required","message":"matrix-2x2: bottom_left.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left.header/null	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"required","message":"matrix-2x2: bottom_left.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left.header/empty-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"required","message":"matrix-2x2: bottom_left.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left.header/blank-string	validate=ok
+values.bottom_left.header/long-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"max_length","message":"matrix-2x2: bottom_left.header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left.header/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.header","code":"max_length","message":"matrix-2x2: bottom_left.header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"bottom_left.header"}}} src="" authored=false
+values.bottom_left.header/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.bottom_left.header/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.bottom_left.header/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.bottom_left.header/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.bottom_left.header/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go struct field alias.header of type string
+values.bottom_left.header/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go struct field alias.header of type string
+values.bottom_left.header/empty-object	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal object into Go struct field alias.header of type string
+values.bottom_left.header/bogus-enum	validate=ok
+values.bottom_right/delete	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"required","message":"matrix-2x2: bottom_right.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right/null	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"required","message":"matrix-2x2: bottom_right.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right/empty-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"required","message":"matrix-2x2: bottom_right.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right/blank-string	validate=ok
+values.bottom_right/long-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"max_length","message":"matrix-2x2: bottom_right.header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"max_length","message":"matrix-2x2: bottom_right.header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.bottom_right/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.bottom_right/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.bottom_right/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.bottom_right/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go value of type patterns.alias
+values.bottom_right/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go value of type patterns.alias
+values.bottom_right/empty-object	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"required","message":"matrix-2x2: bottom_right.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right/bogus-enum	validate=ok
+values.bottom_right.body/delete	validate=ok expand=grid 06221732c999d357 warnings=[]
+values.bottom_right.body/null	validate=ok
+values.bottom_right.body/empty-string	validate=ok
+values.bottom_right.body/blank-string	validate=ok
+values.bottom_right.body/long-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.body","code":"max_length","message":"matrix-2x2: bottom_right.body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bottom_right.body"}}} src="" authored=false
+values.bottom_right.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.body","code":"max_length","message":"matrix-2x2: bottom_right.body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bottom_right.body"}}} src="" authored=false
+values.bottom_right.body/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.bottom_right.body/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.bottom_right.body/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.bottom_right.body/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.bottom_right.body/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values.bottom_right.body/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values.bottom_right.body/empty-object	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values.bottom_right.body/bogus-enum	validate=ok
+values.bottom_right.header/delete	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"required","message":"matrix-2x2: bottom_right.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right.header/null	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"required","message":"matrix-2x2: bottom_right.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right.header/empty-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"required","message":"matrix-2x2: bottom_right.header is required","fix":{"kind":"provide_value","params":{"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right.header/blank-string	validate=ok
+values.bottom_right.header/long-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"max_length","message":"matrix-2x2: bottom_right.header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right.header/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.header","code":"max_length","message":"matrix-2x2: bottom_right.header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"bottom_right.header"}}} src="" authored=false
+values.bottom_right.header/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.bottom_right.header/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.bottom_right.header/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.bottom_right.header/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.bottom_right.header/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go struct field alias.header of type string
+values.bottom_right.header/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go struct field alias.header of type string
+values.bottom_right.header/empty-object	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal object into Go struct field alias.header of type string
+values.bottom_right.header/bogus-enum	validate=ok
+values.top_left/delete	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"required","message":"matrix-2x2: top_left.header is required","fix":{"kind":"provide_value","params":{"path":"top_left.header"}}} src="" authored=false
+values.top_left/null	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"required","message":"matrix-2x2: top_left.header is required","fix":{"kind":"provide_value","params":{"path":"top_left.header"}}} src="" authored=false
+values.top_left/empty-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"required","message":"matrix-2x2: top_left.header is required","fix":{"kind":"provide_value","params":{"path":"top_left.header"}}} src="" authored=false
+values.top_left/blank-string	validate=ok
+values.top_left/long-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"max_length","message":"matrix-2x2: top_left.header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"top_left.header"}}} src="" authored=false
+values.top_left/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"max_length","message":"matrix-2x2: top_left.header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"top_left.header"}}} src="" authored=false
+values.top_left/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.top_left/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.top_left/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.top_left/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.top_left/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go value of type patterns.alias
+values.top_left/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go value of type patterns.alias
+values.top_left/empty-object	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"required","message":"matrix-2x2: top_left.header is required","fix":{"kind":"provide_value","params":{"path":"top_left.header"}}} src="" authored=false
+values.top_left/bogus-enum	validate=ok
+values.top_left.body/delete	validate=ok expand=grid 9f70ade1b5b1c78d warnings=[]
+values.top_left.body/null	validate=ok
+values.top_left.body/empty-string	validate=ok
+values.top_left.body/blank-string	validate=ok
+values.top_left.body/long-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.body","code":"max_length","message":"matrix-2x2: top_left.body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"top_left.body"}}} src="" authored=false
+values.top_left.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.body","code":"max_length","message":"matrix-2x2: top_left.body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"top_left.body"}}} src="" authored=false
+values.top_left.body/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.top_left.body/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.top_left.body/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.top_left.body/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.top_left.body/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values.top_left.body/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values.top_left.body/empty-object	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values.top_left.body/bogus-enum	validate=ok
+values.top_left.header/delete	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"required","message":"matrix-2x2: top_left.header is required","fix":{"kind":"provide_value","params":{"path":"top_left.header"}}} src="" authored=false
+values.top_left.header/null	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"required","message":"matrix-2x2: top_left.header is required","fix":{"kind":"provide_value","params":{"path":"top_left.header"}}} src="" authored=false
+values.top_left.header/empty-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"required","message":"matrix-2x2: top_left.header is required","fix":{"kind":"provide_value","params":{"path":"top_left.header"}}} src="" authored=false
+values.top_left.header/blank-string	validate=ok
+values.top_left.header/long-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"max_length","message":"matrix-2x2: top_left.header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"top_left.header"}}} src="" authored=false
+values.top_left.header/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.header","code":"max_length","message":"matrix-2x2: top_left.header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"top_left.header"}}} src="" authored=false
+values.top_left.header/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.top_left.header/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.top_left.header/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.top_left.header/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.top_left.header/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go struct field alias.header of type string
+values.top_left.header/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go struct field alias.header of type string
+values.top_left.header/empty-object	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal object into Go struct field alias.header of type string
+values.top_left.header/bogus-enum	validate=ok
+values.top_right/delete	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"required","message":"matrix-2x2: top_right.header is required","fix":{"kind":"provide_value","params":{"path":"top_right.header"}}} src="" authored=false
+values.top_right/null	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"required","message":"matrix-2x2: top_right.header is required","fix":{"kind":"provide_value","params":{"path":"top_right.header"}}} src="" authored=false
+values.top_right/empty-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"required","message":"matrix-2x2: top_right.header is required","fix":{"kind":"provide_value","params":{"path":"top_right.header"}}} src="" authored=false
+values.top_right/blank-string	validate=ok
+values.top_right/long-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"max_length","message":"matrix-2x2: top_right.header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"top_right.header"}}} src="" authored=false
+values.top_right/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"max_length","message":"matrix-2x2: top_right.header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"top_right.header"}}} src="" authored=false
+values.top_right/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.top_right/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.top_right/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.top_right/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.top_right/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go value of type patterns.alias
+values.top_right/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go value of type patterns.alias
+values.top_right/empty-object	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"required","message":"matrix-2x2: top_right.header is required","fix":{"kind":"provide_value","params":{"path":"top_right.header"}}} src="" authored=false
+values.top_right/bogus-enum	validate=ok
+values.top_right.body/delete	validate=ok expand=grid 83f1dbbaf07c9890 warnings=[]
+values.top_right.body/null	validate=ok
+values.top_right.body/empty-string	validate=ok
+values.top_right.body/blank-string	validate=ok
+values.top_right.body/long-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.body","code":"max_length","message":"matrix-2x2: top_right.body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"top_right.body"}}} src="" authored=false
+values.top_right.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.body","code":"max_length","message":"matrix-2x2: top_right.body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"top_right.body"}}} src="" authored=false
+values.top_right.body/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.top_right.body/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.top_right.body/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.top_right.body/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.top_right.body/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values.top_right.body/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values.top_right.body/empty-object	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values.top_right.body/bogus-enum	validate=ok
+values.top_right.header/delete	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"required","message":"matrix-2x2: top_right.header is required","fix":{"kind":"provide_value","params":{"path":"top_right.header"}}} src="" authored=false
+values.top_right.header/null	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"required","message":"matrix-2x2: top_right.header is required","fix":{"kind":"provide_value","params":{"path":"top_right.header"}}} src="" authored=false
+values.top_right.header/empty-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"required","message":"matrix-2x2: top_right.header is required","fix":{"kind":"provide_value","params":{"path":"top_right.header"}}} src="" authored=false
+values.top_right.header/blank-string	validate=ok
+values.top_right.header/long-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"max_length","message":"matrix-2x2: top_right.header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"top_right.header"}}} src="" authored=false
+values.top_right.header/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.header","code":"max_length","message":"matrix-2x2: top_right.header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"top_right.header"}}} src="" authored=false
+values.top_right.header/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.top_right.header/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.top_right.header/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.top_right.header/num-frac	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.top_right.header/bool	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal bool into Go struct field alias.header of type string
+values.top_right.header/empty-array	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal array into Go struct field alias.header of type string
+values.top_right.header/empty-object	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal object into Go struct field alias.header of type string
+values.top_right.header/bogus-enum	validate=ok
+values.x_axis_label/delete	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"required","message":"matrix-2x2: x_axis_label is required","fix":{"kind":"provide_value","params":{"path":"x_axis_label"}}} src="" authored=false
+values.x_axis_label/null	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"required","message":"matrix-2x2: x_axis_label is required","fix":{"kind":"provide_value","params":{"path":"x_axis_label"}}} src="" authored=false
+values.x_axis_label/empty-string	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"required","message":"matrix-2x2: x_axis_label is required","fix":{"kind":"provide_value","params":{"path":"x_axis_label"}}} src="" authored=false
+values.x_axis_label/blank-string	validate=ok
+values.x_axis_label/long-string	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"max_length","message":"matrix-2x2: x_axis_label exceeds maxLength 16 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":16,"path":"x_axis_label"}}} src="" authored=false
+values.x_axis_label/huge-string	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"max_length","message":"matrix-2x2: x_axis_label exceeds maxLength 16 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":16,"path":"x_axis_label"}}} src="" authored=false
+values.x_axis_label/num-neg	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.x_axis_label of type string
+values.x_axis_label/num-zero	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.x_axis_label of type string
+values.x_axis_label/num-big	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.x_axis_label of type string
+values.x_axis_label/num-frac	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.x_axis_label of type string
+values.x_axis_label/bool	decode: Matrix2x2Values: json: cannot unmarshal bool into Go struct field alias.x_axis_label of type string
+values.x_axis_label/empty-array	decode: Matrix2x2Values: json: cannot unmarshal array into Go struct field alias.x_axis_label of type string
+values.x_axis_label/empty-object	decode: Matrix2x2Values: json: cannot unmarshal object into Go struct field alias.x_axis_label of type string
+values.x_axis_label/bogus-enum	validate=ok
+values.y_axis_label/delete	validate=VE {"pattern":"matrix-2x2","path":"y_axis_label","code":"required","message":"matrix-2x2: y_axis_label is required","fix":{"kind":"provide_value","params":{"path":"y_axis_label"}}} src="" authored=false
+values.y_axis_label/null	validate=VE {"pattern":"matrix-2x2","path":"y_axis_label","code":"required","message":"matrix-2x2: y_axis_label is required","fix":{"kind":"provide_value","params":{"path":"y_axis_label"}}} src="" authored=false
+values.y_axis_label/empty-string	validate=VE {"pattern":"matrix-2x2","path":"y_axis_label","code":"required","message":"matrix-2x2: y_axis_label is required","fix":{"kind":"provide_value","params":{"path":"y_axis_label"}}} src="" authored=false
+values.y_axis_label/blank-string	validate=ok
+values.y_axis_label/long-string	validate=VE {"pattern":"matrix-2x2","path":"y_axis_label","code":"max_length","message":"matrix-2x2: y_axis_label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"y_axis_label"}}} src="" authored=false
+values.y_axis_label/huge-string	validate=VE {"pattern":"matrix-2x2","path":"y_axis_label","code":"max_length","message":"matrix-2x2: y_axis_label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"y_axis_label"}}} src="" authored=false
+values.y_axis_label/num-neg	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.y_axis_label of type string
+values.y_axis_label/num-zero	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.y_axis_label of type string
+values.y_axis_label/num-big	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.y_axis_label of type string
+values.y_axis_label/num-frac	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.y_axis_label of type string
+values.y_axis_label/bool	decode: Matrix2x2Values: json: cannot unmarshal bool into Go struct field alias.y_axis_label of type string
+values.y_axis_label/empty-array	decode: Matrix2x2Values: json: cannot unmarshal array into Go struct field alias.y_axis_label of type string
+values.y_axis_label/empty-object	decode: Matrix2x2Values: json: cannot unmarshal object into Go struct field alias.y_axis_label of type string
+values.y_axis_label/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field Matrix2x2Overrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field Matrix2x2Overrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field Matrix2x2Overrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.TextOverrides.body_size of type float64
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field Matrix2x2Overrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field Matrix2x2Overrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field Matrix2x2Overrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.TextOverrides.header_size of type float64
+overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field Matrix2x2Overrides.label_size of type float64
+overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field Matrix2x2Overrides.label_size of type float64
+overrides.label_size/num-neg	validate=ok
+overrides.label_size/num-zero	validate=ok
+overrides.label_size/num-one	validate=ok
+overrides.label_size/num-two	validate=ok
+overrides.label_size/num-big	validate=ok
+overrides.label_size/num-frac	validate=ok
+overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.label_size of type float64
+overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.label_size of type float64
+overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.label_size of type float64
+overrides.label_size/empty-object	decode: json: cannot unmarshal object into Go struct field Matrix2x2Overrides.label_size of type float64
+overrides.label_size/array-3	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.label_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 27fc9688d2b6e43b warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 27fc9688d2b6e43b warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 27fc9688d2b6e43b warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"matrix-2x2","path":"overrides.style","code":"invalid_enum","message":"matrix-2x2: overrides.style must be one of tonal, open, tiles; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"matrix-2x2","path":"overrides.style","code":"invalid_enum","message":"matrix-2x2: overrides.style must be one of tonal, open, tiles; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field Matrix2x2Overrides.style of type string
+overrides.style/enum-tonal	validate=ok expand=grid 27fc9688d2b6e43b warnings=[]
+overrides.style/enum-open	validate=ok expand=grid 5dd4359fd08e6565 warnings=[]
+overrides.style/enum-tiles	validate=ok expand=grid 6b15a430f0c3fde0 warnings=[]

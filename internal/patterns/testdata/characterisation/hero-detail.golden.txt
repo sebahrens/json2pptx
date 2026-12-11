@@ -1,0 +1,273 @@
+exemplar	validate=ok expand=grid 123af641814445c6 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 123af641814445c6 warnings=[]
+zero-values	validate=VE {"pattern":"hero-detail","path":"hero.value","code":"required","message":"hero-detail: hero.value is required","fix":{"kind":"provide_value","params":{"path":"hero.value"}}} src="" authored=false || VE {"pattern":"hero-detail","path":"hero.label","code":"required","message":"hero-detail: hero.label is required","fix":{"kind":"provide_value","params":{"path":"hero.label"}}} src="" authored=false || VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 0","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values-nil/validate	ERR hero-detail: values must be *HeroDetailValues, got <nil>
+values-nil/expand	expand-err ERR hero-detail: values must be *HeroDetailValues, got <nil>
+values-string/validate	ERR hero-detail: values must be *HeroDetailValues, got string
+values-string/expand	expand-err ERR hero-detail: values must be *HeroDetailValues, got string
+values-struct/validate	ERR hero-detail: values must be *HeroDetailValues, got *patterns.odd
+values-struct/expand	expand-err ERR hero-detail: values must be *HeroDetailValues, got *patterns.odd
+values-typed-nil/validate	ERR hero-detail: values must be *HeroDetailValues, got *patterns.HeroDetailValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR hero-detail: values must be *HeroDetailValues, got map[string]interface {}
+values-map/expand	expand-err ERR hero-detail: values must be *HeroDetailValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR hero-detail: overrides must be *HeroDetailOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR hero-detail: overrides must be *HeroDetailOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR hero-detail: overrides must be *HeroDetailOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR hero-detail: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 123af641814445c6 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"hero-detail","path":"cell_overrides[0]","code":"unknown_key","message":"hero-detail: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 123af641814445c6 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"hero-detail","path":"cell_overrides[999]","code":"out_of_range","message":"hero-detail: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 123af641814445c6 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"hero-detail","path":"cell_overrides[-1]","code":"out_of_range","message":"hero-detail: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 123af641814445c6 warnings=[]
+values.details/delete	validate=VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 0","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values.details/null	validate=VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 0","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values.details/empty-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/blank-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/long-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/huge-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/empty-array	validate=VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 0","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values.details/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/bogus-enum	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type []patterns.HeroDetailItem
+values.details/repeat-1	validate=VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 1","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values.details/repeat-2	validate=ok expand=grid c237726ec7ba8d92 warnings=[]
+values.details/repeat-3	validate=ok expand=grid 123af641814445c6 warnings=[]
+values.details/repeat-5	validate=VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 5","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values.details/repeat-7	validate=VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 7","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values.details/repeat-9	validate=VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 9","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values.details/repeat-13	validate=VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 13","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values.details/repeat-25	validate=VE {"pattern":"hero-detail","path":"details count","code":"out_of_range","message":"hero-detail: details count must be 2–4, got 25","fix":{"kind":"replace_value","params":{"max":4,"min":2,"path":"details count"}}} src="" authored=false
+values.details[0]/delete	validate=ok expand=grid 6858b2c53f976080 warnings=[]
+values.details[0]/null	validate=VE {"pattern":"hero-detail","path":"details[0].title","code":"required","message":"hero-detail: details[0].title is required","fix":{"kind":"provide_value","params":{"path":"details[0].title"}}} src="" authored=false
+values.details[0]/empty-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/blank-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/long-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/huge-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0]/empty-object	validate=VE {"pattern":"hero-detail","path":"details[0].title","code":"required","message":"hero-detail: details[0].title is required","fix":{"kind":"provide_value","params":{"path":"details[0].title"}}} src="" authored=false
+values.details[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[0].body/delete	validate=ok
+values.details[0].body/null	validate=ok
+values.details[0].body/empty-string	validate=ok
+values.details[0].body/blank-string	validate=ok
+values.details[0].body/long-string	validate=VE {"pattern":"hero-detail","path":"details[0].body","code":"max_length","message":"hero-detail: details[0].body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"details[0].body"}}} src="" authored=false
+values.details[0].body/huge-string	validate=VE {"pattern":"hero-detail","path":"details[0].body","code":"max_length","message":"hero-detail: details[0].body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"details[0].body"}}} src="" authored=false
+values.details[0].body/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.body of type string
+values.details[0].body/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.body of type string
+values.details[0].body/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.body of type string
+values.details[0].body/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.body of type string
+values.details[0].body/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailItem.details.body of type string
+values.details[0].body/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailItem.details.body of type string
+values.details[0].body/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailItem.details.body of type string
+values.details[0].body/bogus-enum	validate=ok
+values.details[0].title/delete	validate=VE {"pattern":"hero-detail","path":"details[0].title","code":"required","message":"hero-detail: details[0].title is required","fix":{"kind":"provide_value","params":{"path":"details[0].title"}}} src="" authored=false
+values.details[0].title/null	validate=VE {"pattern":"hero-detail","path":"details[0].title","code":"required","message":"hero-detail: details[0].title is required","fix":{"kind":"provide_value","params":{"path":"details[0].title"}}} src="" authored=false
+values.details[0].title/empty-string	validate=VE {"pattern":"hero-detail","path":"details[0].title","code":"required","message":"hero-detail: details[0].title is required","fix":{"kind":"provide_value","params":{"path":"details[0].title"}}} src="" authored=false
+values.details[0].title/blank-string	validate=ok
+values.details[0].title/long-string	validate=VE {"pattern":"hero-detail","path":"details[0].title","code":"max_length","message":"hero-detail: details[0].title exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"details[0].title"}}} src="" authored=false
+values.details[0].title/huge-string	validate=VE {"pattern":"hero-detail","path":"details[0].title","code":"max_length","message":"hero-detail: details[0].title exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"details[0].title"}}} src="" authored=false
+values.details[0].title/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.title of type string
+values.details[0].title/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.title of type string
+values.details[0].title/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.title of type string
+values.details[0].title/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.title of type string
+values.details[0].title/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailItem.details.title of type string
+values.details[0].title/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailItem.details.title of type string
+values.details[0].title/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailItem.details.title of type string
+values.details[0].title/bogus-enum	validate=ok
+values.details[1]/delete	validate=ok expand=grid 699e2504fc72248e warnings=[]
+values.details[1]/null	validate=VE {"pattern":"hero-detail","path":"details[1].title","code":"required","message":"hero-detail: details[1].title is required","fix":{"kind":"provide_value","params":{"path":"details[1].title"}}} src="" authored=false
+values.details[1]/empty-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/blank-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/long-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/huge-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1]/empty-object	validate=VE {"pattern":"hero-detail","path":"details[1].title","code":"required","message":"hero-detail: details[1].title is required","fix":{"kind":"provide_value","params":{"path":"details[1].title"}}} src="" authored=false
+values.details[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.details of type patterns.HeroDetailItem
+values.details[1].body/delete	validate=ok
+values.details[1].body/null	validate=ok
+values.details[1].body/empty-string	validate=ok
+values.details[1].body/blank-string	validate=ok
+values.details[1].body/long-string	validate=VE {"pattern":"hero-detail","path":"details[1].body","code":"max_length","message":"hero-detail: details[1].body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"details[1].body"}}} src="" authored=false
+values.details[1].body/huge-string	validate=VE {"pattern":"hero-detail","path":"details[1].body","code":"max_length","message":"hero-detail: details[1].body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"details[1].body"}}} src="" authored=false
+values.details[1].body/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.body of type string
+values.details[1].body/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.body of type string
+values.details[1].body/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.body of type string
+values.details[1].body/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.body of type string
+values.details[1].body/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailItem.details.body of type string
+values.details[1].body/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailItem.details.body of type string
+values.details[1].body/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailItem.details.body of type string
+values.details[1].body/bogus-enum	validate=ok
+values.details[1].title/delete	validate=VE {"pattern":"hero-detail","path":"details[1].title","code":"required","message":"hero-detail: details[1].title is required","fix":{"kind":"provide_value","params":{"path":"details[1].title"}}} src="" authored=false
+values.details[1].title/null	validate=VE {"pattern":"hero-detail","path":"details[1].title","code":"required","message":"hero-detail: details[1].title is required","fix":{"kind":"provide_value","params":{"path":"details[1].title"}}} src="" authored=false
+values.details[1].title/empty-string	validate=VE {"pattern":"hero-detail","path":"details[1].title","code":"required","message":"hero-detail: details[1].title is required","fix":{"kind":"provide_value","params":{"path":"details[1].title"}}} src="" authored=false
+values.details[1].title/blank-string	validate=ok
+values.details[1].title/long-string	validate=VE {"pattern":"hero-detail","path":"details[1].title","code":"max_length","message":"hero-detail: details[1].title exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"details[1].title"}}} src="" authored=false
+values.details[1].title/huge-string	validate=VE {"pattern":"hero-detail","path":"details[1].title","code":"max_length","message":"hero-detail: details[1].title exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"details[1].title"}}} src="" authored=false
+values.details[1].title/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.title of type string
+values.details[1].title/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.title of type string
+values.details[1].title/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.title of type string
+values.details[1].title/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailItem.details.title of type string
+values.details[1].title/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailItem.details.title of type string
+values.details[1].title/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailItem.details.title of type string
+values.details[1].title/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailItem.details.title of type string
+values.details[1].title/bogus-enum	validate=ok
+values.hero/delete	validate=VE {"pattern":"hero-detail","path":"hero.value","code":"required","message":"hero-detail: hero.value is required","fix":{"kind":"provide_value","params":{"path":"hero.value"}}} src="" authored=false || VE {"pattern":"hero-detail","path":"hero.label","code":"required","message":"hero-detail: hero.label is required","fix":{"kind":"provide_value","params":{"path":"hero.label"}}} src="" authored=false
+values.hero/null	validate=VE {"pattern":"hero-detail","path":"hero.value","code":"required","message":"hero-detail: hero.value is required","fix":{"kind":"provide_value","params":{"path":"hero.value"}}} src="" authored=false || VE {"pattern":"hero-detail","path":"hero.label","code":"required","message":"hero-detail: hero.label is required","fix":{"kind":"provide_value","params":{"path":"hero.label"}}} src="" authored=false
+values.hero/empty-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/blank-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/long-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/huge-string	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero/empty-object	validate=VE {"pattern":"hero-detail","path":"hero.value","code":"required","message":"hero-detail: hero.value is required","fix":{"kind":"provide_value","params":{"path":"hero.value"}}} src="" authored=false || VE {"pattern":"hero-detail","path":"hero.label","code":"required","message":"hero-detail: hero.label is required","fix":{"kind":"provide_value","params":{"path":"hero.label"}}} src="" authored=false
+values.hero/bogus-enum	decode: json: cannot unmarshal string into Go struct field HeroDetailValues.hero of type patterns.HeroDetailHero
+values.hero.label/delete	validate=VE {"pattern":"hero-detail","path":"hero.label","code":"required","message":"hero-detail: hero.label is required","fix":{"kind":"provide_value","params":{"path":"hero.label"}}} src="" authored=false
+values.hero.label/null	validate=VE {"pattern":"hero-detail","path":"hero.label","code":"required","message":"hero-detail: hero.label is required","fix":{"kind":"provide_value","params":{"path":"hero.label"}}} src="" authored=false
+values.hero.label/empty-string	validate=VE {"pattern":"hero-detail","path":"hero.label","code":"required","message":"hero-detail: hero.label is required","fix":{"kind":"provide_value","params":{"path":"hero.label"}}} src="" authored=false
+values.hero.label/blank-string	validate=ok
+values.hero.label/long-string	validate=VE {"pattern":"hero-detail","path":"hero.label","code":"max_length","message":"hero-detail: hero.label exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"hero.label"}}} src="" authored=false
+values.hero.label/huge-string	validate=VE {"pattern":"hero-detail","path":"hero.label","code":"max_length","message":"hero-detail: hero.label exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"hero.label"}}} src="" authored=false
+values.hero.label/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailHero.hero.label of type string
+values.hero.label/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailHero.hero.label of type string
+values.hero.label/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailHero.hero.label of type string
+values.hero.label/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailHero.hero.label of type string
+values.hero.label/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailHero.hero.label of type string
+values.hero.label/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailHero.hero.label of type string
+values.hero.label/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailHero.hero.label of type string
+values.hero.label/bogus-enum	validate=ok
+values.hero.value/delete	validate=VE {"pattern":"hero-detail","path":"hero.value","code":"required","message":"hero-detail: hero.value is required","fix":{"kind":"provide_value","params":{"path":"hero.value"}}} src="" authored=false
+values.hero.value/null	validate=VE {"pattern":"hero-detail","path":"hero.value","code":"required","message":"hero-detail: hero.value is required","fix":{"kind":"provide_value","params":{"path":"hero.value"}}} src="" authored=false
+values.hero.value/empty-string	validate=VE {"pattern":"hero-detail","path":"hero.value","code":"required","message":"hero-detail: hero.value is required","fix":{"kind":"provide_value","params":{"path":"hero.value"}}} src="" authored=false
+values.hero.value/blank-string	validate=ok
+values.hero.value/long-string	validate=VE {"pattern":"hero-detail","path":"hero.value","code":"max_length","message":"hero-detail: hero.value exceeds maxLength 20 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":20,"path":"hero.value"}}} src="" authored=false
+values.hero.value/huge-string	validate=VE {"pattern":"hero-detail","path":"hero.value","code":"max_length","message":"hero-detail: hero.value exceeds maxLength 20 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":20,"path":"hero.value"}}} src="" authored=false
+values.hero.value/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailHero.hero.value of type string
+values.hero.value/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailHero.hero.value of type string
+values.hero.value/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailHero.hero.value of type string
+values.hero.value/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailHero.hero.value of type string
+values.hero.value/bool	decode: json: cannot unmarshal bool into Go struct field HeroDetailHero.hero.value of type string
+values.hero.value/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailHero.hero.value of type string
+values.hero.value/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailHero.hero.value of type string
+values.hero.value/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.accent of type string
+overrides.detail_size/bogus	decode: json: cannot unmarshal string into Go struct field HeroDetailOverrides.detail_size of type float64
+overrides.detail_size/long-string	decode: json: cannot unmarshal string into Go struct field HeroDetailOverrides.detail_size of type float64
+overrides.detail_size/num-neg	validate=ok
+overrides.detail_size/num-zero	validate=ok
+overrides.detail_size/num-one	validate=ok
+overrides.detail_size/num-two	validate=ok
+overrides.detail_size/num-big	validate=ok
+overrides.detail_size/num-frac	validate=ok
+overrides.detail_size/true	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.detail_size of type float64
+overrides.detail_size/false	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.detail_size of type float64
+overrides.detail_size/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.detail_size of type float64
+overrides.detail_size/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailOverrides.detail_size of type float64
+overrides.detail_size/array-3	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.detail_size of type float64
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field HeroDetailOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field HeroDetailOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.header_size of type float64
+overrides.hero_size/bogus	decode: json: cannot unmarshal string into Go struct field HeroDetailOverrides.hero_size of type float64
+overrides.hero_size/long-string	decode: json: cannot unmarshal string into Go struct field HeroDetailOverrides.hero_size of type float64
+overrides.hero_size/num-neg	validate=ok
+overrides.hero_size/num-zero	validate=ok
+overrides.hero_size/num-one	validate=ok
+overrides.hero_size/num-two	validate=ok
+overrides.hero_size/num-big	validate=ok
+overrides.hero_size/num-frac	validate=ok
+overrides.hero_size/true	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.hero_size of type float64
+overrides.hero_size/false	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.hero_size of type float64
+overrides.hero_size/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.hero_size of type float64
+overrides.hero_size/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailOverrides.hero_size of type float64
+overrides.hero_size/array-3	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.hero_size of type float64
+overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field HeroDetailOverrides.label_size of type float64
+overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field HeroDetailOverrides.label_size of type float64
+overrides.label_size/num-neg	validate=ok
+overrides.label_size/num-zero	validate=ok
+overrides.label_size/num-one	validate=ok
+overrides.label_size/num-two	validate=ok
+overrides.label_size/num-big	validate=ok
+overrides.label_size/num-frac	validate=ok
+overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.label_size of type float64
+overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.label_size of type float64
+overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.label_size of type float64
+overrides.label_size/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailOverrides.label_size of type float64
+overrides.label_size/array-3	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.label_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 123af641814445c6 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 123af641814445c6 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 123af641814445c6 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"hero-detail","path":"overrides.style","code":"invalid_enum","message":"hero-detail: overrides.style must be one of cards, minimal; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"hero-detail","path":"overrides.style","code":"invalid_enum","message":"hero-detail: overrides.style must be one of cards, minimal; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field HeroDetailOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field HeroDetailOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field HeroDetailOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field HeroDetailOverrides.style of type string
+overrides.style/enum-minimal	validate=ok expand=grid 123af641814445c6 warnings=[]
+overrides.style/enum-cards	validate=ok expand=grid 345b13b4b128e5cb warnings=[]

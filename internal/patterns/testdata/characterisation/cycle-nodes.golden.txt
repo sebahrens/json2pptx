@@ -1,0 +1,266 @@
+exemplar	validate=ok expand=grid e1f2201d42248e60 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid e1f2201d42248e60 warnings=[]
+zero-values	validate=VE {"pattern":"cycle-nodes","path":"steps","code":"min_items","message":"cycle-nodes: steps must contain at least 3 items, got 0 (hint: a loop needs at least 3 steps; use before-after or comparison-2col for two states)","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values-nil/validate	ERR cycle-nodes: values must be *CycleNodesValues, got <nil>
+values-nil/expand	expand-err ERR cycle-nodes: values must be *CycleNodesValues, got <nil>
+values-string/validate	ERR cycle-nodes: values must be *CycleNodesValues, got string
+values-string/expand	expand-err ERR cycle-nodes: values must be *CycleNodesValues, got string
+values-struct/validate	ERR cycle-nodes: values must be *CycleNodesValues, got *patterns.odd
+values-struct/expand	expand-err ERR cycle-nodes: values must be *CycleNodesValues, got *patterns.odd
+values-typed-nil/validate	ERR cycle-nodes: values must be *CycleNodesValues, got *patterns.CycleNodesValues
+values-typed-nil/expand	expand-err ERR cycle-nodes: values must be *CycleNodesValues, got *patterns.CycleNodesValues
+values-map/validate	ERR cycle-nodes: values must be *CycleNodesValues, got map[string]interface {}
+values-map/expand	expand-err ERR cycle-nodes: values must be *CycleNodesValues, got map[string]interface {}
+overrides-string/validate	ERR cycle-nodes: overrides must be *CycleNodesOverrides, got string
+overrides-string/expand	expand-err ERR cycle-nodes: overrides must be *CycleNodesOverrides, got string
+overrides-struct/validate	ERR cycle-nodes: overrides must be *CycleNodesOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR cycle-nodes: overrides must be *CycleNodesOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid e1f2201d42248e60 warnings=[]
+overrides-map/validate	ERR cycle-nodes: overrides must be *CycleNodesOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR cycle-nodes: overrides must be *CycleNodesOverrides, got map[string]interface {}
+cell-overrides-string/validate	VE {"pattern":"cycle-nodes","path":"cell_overrides","code":"unknown_key","message":"cycle-nodes: cell_overrides are not supported (use overrides, and values.highlight for the emphasised step)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-string/expand	grid e1f2201d42248e60 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"cycle-nodes","path":"cell_overrides","code":"unknown_key","message":"cycle-nodes: cell_overrides are not supported (use overrides, and values.highlight for the emphasised step)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-struct/expand	grid e1f2201d42248e60 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"cycle-nodes","path":"cell_overrides","code":"unknown_key","message":"cycle-nodes: cell_overrides are not supported (use overrides, and values.highlight for the emphasised step)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-far-index/expand	grid e1f2201d42248e60 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"cycle-nodes","path":"cell_overrides","code":"unknown_key","message":"cycle-nodes: cell_overrides are not supported (use overrides, and values.highlight for the emphasised step)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid e1f2201d42248e60 warnings=[]
+values.highlight/delete	validate=ok expand=grid 8d4f6d960fdff029 warnings=[]
+values.highlight/null	validate=ok
+values.highlight/empty-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.highlight of type int
+values.highlight/blank-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.highlight of type int
+values.highlight/long-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.highlight of type int
+values.highlight/huge-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.highlight of type int
+values.highlight/num-neg	validate=VE {"pattern":"cycle-nodes","path":"highlight","code":"invalid_shape","message":"cycle-nodes: highlight is -1; it is the 1-based number of a step (1-4), or 0 for none"} src="" authored=false
+values.highlight/num-zero	validate=ok
+values.highlight/num-big	validate=VE {"pattern":"cycle-nodes","path":"highlight","code":"invalid_shape","message":"cycle-nodes: highlight is 99999; it is the 1-based number of a step (1-4), or 0 for none"} src="" authored=false
+values.highlight/num-frac	decode: json: cannot unmarshal number 2.5 into Go struct field CycleNodesValues.highlight of type int
+values.highlight/bool	decode: json: cannot unmarshal bool into Go struct field CycleNodesValues.highlight of type int
+values.highlight/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesValues.highlight of type int
+values.highlight/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesValues.highlight of type int
+values.highlight/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.highlight of type int
+values.steps/delete	validate=VE {"pattern":"cycle-nodes","path":"steps","code":"min_items","message":"cycle-nodes: steps must contain at least 3 items, got 0 (hint: a loop needs at least 3 steps; use before-after or comparison-2col for two states)","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/null	validate=VE {"pattern":"cycle-nodes","path":"steps","code":"min_items","message":"cycle-nodes: steps must contain at least 3 items, got 0 (hint: a loop needs at least 3 steps; use before-after or comparison-2col for two states)","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/empty-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/blank-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/long-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/huge-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/bool	decode: json: cannot unmarshal bool into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/empty-array	validate=VE {"pattern":"cycle-nodes","path":"steps","code":"min_items","message":"cycle-nodes: steps must contain at least 3 items, got 0 (hint: a loop needs at least 3 steps; use before-after or comparison-2col for two states)","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type []patterns.CycleNodesStep
+values.steps/repeat-1	validate=VE {"pattern":"cycle-nodes","path":"steps","code":"min_items","message":"cycle-nodes: steps must contain at least 3 items, got 1 (hint: a loop needs at least 3 steps; use before-after or comparison-2col for two states)","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/repeat-2	validate=VE {"pattern":"cycle-nodes","path":"steps","code":"min_items","message":"cycle-nodes: steps must contain at least 3 items, got 2 (hint: a loop needs at least 3 steps; use before-after or comparison-2col for two states)","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/repeat-3	validate=ok expand=grid 9996d9fdc231ff90 warnings=[]
+values.steps/repeat-5	validate=ok expand=grid fe65a80b50d35d4b warnings=[]
+values.steps/repeat-7	validate=ok expand=grid 8bc310438e2b6154 warnings=[]
+values.steps/repeat-9	validate=VE {"pattern":"cycle-nodes","path":"steps","code":"max_items","message":"cycle-nodes: steps must contain at most 8 items, got 9 (hint: merge related steps, or use numbered-step-strip / process-flow for a long sequence)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"steps"}}} src="" authored=false
+values.steps/repeat-13	validate=VE {"pattern":"cycle-nodes","path":"steps","code":"max_items","message":"cycle-nodes: steps must contain at most 8 items, got 13 (hint: merge related steps, or use numbered-step-strip / process-flow for a long sequence)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"steps"}}} src="" authored=false
+values.steps/repeat-25	validate=VE {"pattern":"cycle-nodes","path":"steps","code":"max_items","message":"cycle-nodes: steps must contain at most 8 items, got 25 (hint: merge related steps, or use numbered-step-strip / process-flow for a long sequence)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"steps"}}} src="" authored=false
+values.steps[0]/delete	validate=ok expand=grid db947f52b2a87cb4 warnings=[]
+values.steps[0]/null	validate=VE {"pattern":"cycle-nodes","path":"steps[0].label","code":"required","message":"cycle-nodes: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/long-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/huge-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/bool	decode: json: cannot unmarshal bool into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0]/empty-object	validate=VE {"pattern":"cycle-nodes","path":"steps[0].label","code":"required","message":"cycle-nodes: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[0].description/delete	validate=ok
+values.steps[0].description/null	validate=ok
+values.steps[0].description/empty-string	validate=ok
+values.steps[0].description/blank-string	validate=ok
+values.steps[0].description/long-string	validate=VE {"pattern":"cycle-nodes","path":"steps[0].description","code":"max_length","message":"cycle-nodes: steps[0].description exceeds maxLength 70 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"steps[0].description"}}} src="" authored=false
+values.steps[0].description/huge-string	validate=VE {"pattern":"cycle-nodes","path":"steps[0].description","code":"max_length","message":"cycle-nodes: steps[0].description exceeds maxLength 70 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"steps[0].description"}}} src="" authored=false
+values.steps[0].description/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.description of type string
+values.steps[0].description/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.description of type string
+values.steps[0].description/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.description of type string
+values.steps[0].description/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.description of type string
+values.steps[0].description/bool	decode: json: cannot unmarshal bool into Go struct field CycleNodesStep.steps.description of type string
+values.steps[0].description/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesStep.steps.description of type string
+values.steps[0].description/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesStep.steps.description of type string
+values.steps[0].description/bogus-enum	validate=ok
+values.steps[0].label/delete	validate=VE {"pattern":"cycle-nodes","path":"steps[0].label","code":"required","message":"cycle-nodes: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/null	validate=VE {"pattern":"cycle-nodes","path":"steps[0].label","code":"required","message":"cycle-nodes: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/empty-string	validate=VE {"pattern":"cycle-nodes","path":"steps[0].label","code":"required","message":"cycle-nodes: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/blank-string	validate=VE {"pattern":"cycle-nodes","path":"steps[0].label","code":"required","message":"cycle-nodes: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/long-string	validate=VE {"pattern":"cycle-nodes","path":"steps[0].label","code":"max_length","message":"cycle-nodes: steps[0].label exceeds maxLength 28 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":28,"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/huge-string	validate=VE {"pattern":"cycle-nodes","path":"steps[0].label","code":"max_length","message":"cycle-nodes: steps[0].label exceeds maxLength 28 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":28,"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.label of type string
+values.steps[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.label of type string
+values.steps[0].label/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.label of type string
+values.steps[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.label of type string
+values.steps[0].label/bool	decode: json: cannot unmarshal bool into Go struct field CycleNodesStep.steps.label of type string
+values.steps[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesStep.steps.label of type string
+values.steps[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesStep.steps.label of type string
+values.steps[0].label/bogus-enum	validate=ok
+values.steps[1]/delete	validate=ok expand=grid 3e8a5290065f5213 warnings=[]
+values.steps[1]/null	validate=VE {"pattern":"cycle-nodes","path":"steps[1].label","code":"required","message":"cycle-nodes: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/long-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/huge-string	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/bool	decode: json: cannot unmarshal bool into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1]/empty-object	validate=VE {"pattern":"cycle-nodes","path":"steps[1].label","code":"required","message":"cycle-nodes: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleNodesValues.steps of type patterns.CycleNodesStep
+values.steps[1].description/delete	validate=ok
+values.steps[1].description/null	validate=ok
+values.steps[1].description/empty-string	validate=ok
+values.steps[1].description/blank-string	validate=ok
+values.steps[1].description/long-string	validate=VE {"pattern":"cycle-nodes","path":"steps[1].description","code":"max_length","message":"cycle-nodes: steps[1].description exceeds maxLength 70 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"steps[1].description"}}} src="" authored=false
+values.steps[1].description/huge-string	validate=VE {"pattern":"cycle-nodes","path":"steps[1].description","code":"max_length","message":"cycle-nodes: steps[1].description exceeds maxLength 70 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"steps[1].description"}}} src="" authored=false
+values.steps[1].description/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.description of type string
+values.steps[1].description/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.description of type string
+values.steps[1].description/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.description of type string
+values.steps[1].description/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.description of type string
+values.steps[1].description/bool	decode: json: cannot unmarshal bool into Go struct field CycleNodesStep.steps.description of type string
+values.steps[1].description/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesStep.steps.description of type string
+values.steps[1].description/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesStep.steps.description of type string
+values.steps[1].description/bogus-enum	validate=ok
+values.steps[1].label/delete	validate=VE {"pattern":"cycle-nodes","path":"steps[1].label","code":"required","message":"cycle-nodes: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/null	validate=VE {"pattern":"cycle-nodes","path":"steps[1].label","code":"required","message":"cycle-nodes: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/empty-string	validate=VE {"pattern":"cycle-nodes","path":"steps[1].label","code":"required","message":"cycle-nodes: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/blank-string	validate=VE {"pattern":"cycle-nodes","path":"steps[1].label","code":"required","message":"cycle-nodes: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/long-string	validate=VE {"pattern":"cycle-nodes","path":"steps[1].label","code":"max_length","message":"cycle-nodes: steps[1].label exceeds maxLength 28 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":28,"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/huge-string	validate=VE {"pattern":"cycle-nodes","path":"steps[1].label","code":"max_length","message":"cycle-nodes: steps[1].label exceeds maxLength 28 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":28,"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.label of type string
+values.steps[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.label of type string
+values.steps[1].label/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.label of type string
+values.steps[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesStep.steps.label of type string
+values.steps[1].label/bool	decode: json: cannot unmarshal bool into Go struct field CycleNodesStep.steps.label of type string
+values.steps[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesStep.steps.label of type string
+values.steps[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesStep.steps.label of type string
+values.steps[1].label/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.accent of type string
+overrides.arrows/bogus	validate=VE {"pattern":"cycle-nodes","path":"overrides.arrows","code":"invalid_enum","message":"cycle-nodes: overrides.arrows must be one of curved, none; got \"bogus\""} src="" authored=false
+overrides.arrows/long-string	validate=VE {"pattern":"cycle-nodes","path":"overrides.arrows","code":"invalid_enum","message":"cycle-nodes: overrides.arrows must be one of curved, none; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.arrows/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/num-one	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/num-two	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/true	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/false	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/array-3	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.arrows of type string
+overrides.arrows/enum-curved	validate=ok expand=grid e1f2201d42248e60 warnings=[]
+overrides.arrows/enum-none	validate=ok expand=grid 038055c32ab10695 warnings=[]
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field CycleNodesOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field CycleNodesOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"cycle-nodes","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"cycle-nodes: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"cycle-nodes","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"cycle-nodes: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid e1f2201d42248e60 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 44d54b9c2aa3d2c7 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 6164b7ff5da53901 warnings=[]
+overrides.direction/bogus	validate=VE {"pattern":"cycle-nodes","path":"overrides.direction","code":"invalid_enum","message":"cycle-nodes: overrides.direction must be one of clockwise, counter_clockwise; got \"bogus\""} src="" authored=false
+overrides.direction/long-string	validate=VE {"pattern":"cycle-nodes","path":"overrides.direction","code":"invalid_enum","message":"cycle-nodes: overrides.direction must be one of clockwise, counter_clockwise; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.direction/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/num-one	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/num-two	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/true	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/false	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/array-3	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.direction of type string
+overrides.direction/enum-clockwise	validate=ok expand=grid e1f2201d42248e60 warnings=[]
+overrides.direction/enum-counter_clockwise	validate=ok expand=grid fba71ae69715a5d4 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CycleNodesOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CycleNodesOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.header_size of type float64
+overrides.labels/bogus	validate=VE {"pattern":"cycle-nodes","path":"overrides.labels","code":"invalid_enum","message":"cycle-nodes: overrides.labels must be one of outside, inside, legend; got \"bogus\""} src="" authored=false
+overrides.labels/long-string	validate=VE {"pattern":"cycle-nodes","path":"overrides.labels","code":"invalid_enum","message":"cycle-nodes: overrides.labels must be one of outside, inside, legend; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.labels/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/num-one	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/num-two	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/true	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/false	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/array-3	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.labels of type string
+overrides.labels/enum-outside	validate=ok expand=grid e1f2201d42248e60 warnings=[]
+overrides.labels/enum-inside	validate=VE {"pattern":"cycle-nodes","path":"steps[0].description","code":"invalid_shape","message":"cycle-nodes: steps[0].description is set but labels \"inside\" draws no descriptions — remove it or use labels \"outside\"","fix":{"kind":"remove_field","params":{"path":"steps[0].description"}}} src="" authored=false || VE {"pattern":"cycle-nodes","path":"steps[1].description","code":"invalid_shape","message":"cycle-nodes: steps[1].description is set but labels \"inside\" draws no descriptions — remove it or use labels \"outside\"","fix":{"kind":"remove_field","params":{"path":"steps[1].description"}}} src="" authored=false || VE {"pattern":"cycle-nodes","path":"steps[2].description","code":"invalid_shape","message":"cycle-nodes: steps[2].description is set but labels \"inside\" draws no descriptions — remove it or use labels \"outside\"","fix":{"kind":"remove_field","params":{"path":"steps[2].description"}}} src="" authored=false || VE {"pattern":"cycle-nodes","path":"steps[3].description","code":"invalid_shape","message":"cycle-nodes: steps[3].description is set but labels \"inside\" draws no descriptions — remove it or use labels \"outside\"","fix":{"kind":"remove_field","params":{"path":"steps[3].description"}}} src="" authored=false
+overrides.labels/enum-legend	validate=ok expand=grid ad0588aee826624c warnings=[]
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleNodesOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid e1f2201d42248e60 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid e1f2201d42248e60 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid e1f2201d42248e60 warnings=[]

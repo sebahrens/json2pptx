@@ -1,0 +1,244 @@
+exemplar	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
+zero-values	validate=VE {"pattern":"process-grid-2row","path":"row1_label","code":"required","message":"process-grid-2row: row1_label is required","fix":{"kind":"provide_value","params":{"path":"row1_label"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_label","code":"required","message":"process-grid-2row: row2_label is required","fix":{"kind":"provide_value","params":{"path":"row2_label"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row1_phases","code":"min_items","message":"process-grid-2row: row1_phases must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"min_items","message":"process-grid-2row: row2_phases must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"row2_phases"}}} src="" authored=false
+values-nil/validate	ERR process-grid-2row: values must be *ProcessGrid2RowValues, got <nil>
+values-nil/expand	expand-err ERR process-grid-2row: values must be *ProcessGrid2RowValues, got <nil>
+values-string/validate	ERR process-grid-2row: values must be *ProcessGrid2RowValues, got string
+values-string/expand	expand-err ERR process-grid-2row: values must be *ProcessGrid2RowValues, got string
+values-struct/validate	ERR process-grid-2row: values must be *ProcessGrid2RowValues, got *patterns.odd
+values-struct/expand	expand-err ERR process-grid-2row: values must be *ProcessGrid2RowValues, got *patterns.odd
+values-typed-nil/validate	ERR process-grid-2row: values must be *ProcessGrid2RowValues, got *patterns.ProcessGrid2RowValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR process-grid-2row: values must be *ProcessGrid2RowValues, got map[string]interface {}
+values-map/expand	expand-err ERR process-grid-2row: values must be *ProcessGrid2RowValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR process-grid-2row: overrides must be *ProcessGrid2RowOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR process-grid-2row: overrides must be *ProcessGrid2RowOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR process-grid-2row: overrides must be *ProcessGrid2RowOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR process-grid-2row: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 6595fb5fe77ca894 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"process-grid-2row","path":"cell_overrides[0]","code":"unknown_key","message":"process-grid-2row: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 6595fb5fe77ca894 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"process-grid-2row","path":"cell_overrides[999]","code":"out_of_range","message":"process-grid-2row: cell_overrides key 999 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 6595fb5fe77ca894 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"process-grid-2row","path":"cell_overrides[-1]","code":"out_of_range","message":"process-grid-2row: cell_overrides key -1 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 6595fb5fe77ca894 warnings=[]
+values.row1_label/delete	validate=VE {"pattern":"process-grid-2row","path":"row1_label","code":"required","message":"process-grid-2row: row1_label is required","fix":{"kind":"provide_value","params":{"path":"row1_label"}}} src="" authored=false
+values.row1_label/null	validate=VE {"pattern":"process-grid-2row","path":"row1_label","code":"required","message":"process-grid-2row: row1_label is required","fix":{"kind":"provide_value","params":{"path":"row1_label"}}} src="" authored=false
+values.row1_label/empty-string	validate=VE {"pattern":"process-grid-2row","path":"row1_label","code":"required","message":"process-grid-2row: row1_label is required","fix":{"kind":"provide_value","params":{"path":"row1_label"}}} src="" authored=false
+values.row1_label/blank-string	validate=VE {"pattern":"process-grid-2row","path":"row1_label","code":"required","message":"process-grid-2row: row1_label is required","fix":{"kind":"provide_value","params":{"path":"row1_label"}}} src="" authored=false
+values.row1_label/long-string	validate=VE {"pattern":"process-grid-2row","path":"row1_label","code":"max_length","message":"process-grid-2row: row1_label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row1_label"}}} src="" authored=false
+values.row1_label/huge-string	validate=VE {"pattern":"process-grid-2row","path":"row1_label","code":"max_length","message":"process-grid-2row: row1_label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row1_label"}}} src="" authored=false
+values.row1_label/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_label of type string
+values.row1_label/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_label of type string
+values.row1_label/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_label of type string
+values.row1_label/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_label of type string
+values.row1_label/bool	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowValues.row1_label of type string
+values.row1_label/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowValues.row1_label of type string
+values.row1_label/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowValues.row1_label of type string
+values.row1_label/bogus-enum	validate=ok
+values.row1_phases/delete	validate=VE {"pattern":"process-grid-2row","path":"row1_phases","code":"min_items","message":"process-grid-2row: row1_phases must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 0, row2 has 4)","fix":{"kind":"resize_list","params":{"count":0,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/null	validate=VE {"pattern":"process-grid-2row","path":"row1_phases","code":"min_items","message":"process-grid-2row: row1_phases must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 0, row2 has 4)","fix":{"kind":"resize_list","params":{"count":0,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/empty-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/blank-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/long-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/huge-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/bool	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/empty-array	validate=VE {"pattern":"process-grid-2row","path":"row1_phases","code":"min_items","message":"process-grid-2row: row1_phases must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 0, row2 has 4)","fix":{"kind":"resize_list","params":{"count":0,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/bogus-enum	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row1_phases of type []string
+values.row1_phases/repeat-1	validate=VE {"pattern":"process-grid-2row","path":"row1_phases","code":"min_items","message":"process-grid-2row: row1_phases must contain at least 3 items, got 1","fix":{"kind":"add_items","params":{"min_items":3,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 1, row2 has 4)","fix":{"kind":"resize_list","params":{"count":1,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/repeat-2	validate=VE {"pattern":"process-grid-2row","path":"row1_phases","code":"min_items","message":"process-grid-2row: row1_phases must contain at least 3 items, got 2","fix":{"kind":"add_items","params":{"min_items":3,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 2, row2 has 4)","fix":{"kind":"resize_list","params":{"count":2,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/repeat-3	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 3, row2 has 4)","fix":{"kind":"resize_list","params":{"count":3,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/repeat-5	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 5, row2 has 4)","fix":{"kind":"resize_list","params":{"count":5,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/repeat-7	validate=VE {"pattern":"process-grid-2row","path":"row1_phases","code":"max_items","message":"process-grid-2row: row1_phases must contain at most 6 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 7, row2 has 4)","fix":{"kind":"resize_list","params":{"count":7,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/repeat-9	validate=VE {"pattern":"process-grid-2row","path":"row1_phases","code":"max_items","message":"process-grid-2row: row1_phases must contain at most 6 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 9, row2 has 4)","fix":{"kind":"resize_list","params":{"count":9,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/repeat-13	validate=VE {"pattern":"process-grid-2row","path":"row1_phases","code":"max_items","message":"process-grid-2row: row1_phases must contain at most 6 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 13, row2 has 4)","fix":{"kind":"resize_list","params":{"count":13,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases/repeat-25	validate=VE {"pattern":"process-grid-2row","path":"row1_phases","code":"max_items","message":"process-grid-2row: row1_phases must contain at most 6 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"row1_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 25, row2 has 4)","fix":{"kind":"resize_list","params":{"count":25,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases[0]/delete	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 3, row2 has 4)","fix":{"kind":"resize_list","params":{"count":3,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases[0]/null	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[0]","code":"required","message":"process-grid-2row: row1_phases[0] is required","fix":{"kind":"provide_value","params":{"path":"row1_phases[0]"}}} src="" authored=false
+values.row1_phases[0]/empty-string	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[0]","code":"required","message":"process-grid-2row: row1_phases[0] is required","fix":{"kind":"provide_value","params":{"path":"row1_phases[0]"}}} src="" authored=false
+values.row1_phases[0]/blank-string	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[0]","code":"required","message":"process-grid-2row: row1_phases[0] is required","fix":{"kind":"provide_value","params":{"path":"row1_phases[0]"}}} src="" authored=false
+values.row1_phases[0]/long-string	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[0]","code":"max_length","message":"process-grid-2row: row1_phases[0] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row1_phases[0]"}}} src="" authored=false
+values.row1_phases[0]/huge-string	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[0]","code":"max_length","message":"process-grid-2row: row1_phases[0] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row1_phases[0]"}}} src="" authored=false
+values.row1_phases[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[0]/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[0]/bool	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[0]/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[0]/bogus-enum	validate=ok
+values.row1_phases[1]/delete	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 3, row2 has 4)","fix":{"kind":"resize_list","params":{"count":3,"path":"row2_phases"}}} src="" authored=false
+values.row1_phases[1]/null	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[1]","code":"required","message":"process-grid-2row: row1_phases[1] is required","fix":{"kind":"provide_value","params":{"path":"row1_phases[1]"}}} src="" authored=false
+values.row1_phases[1]/empty-string	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[1]","code":"required","message":"process-grid-2row: row1_phases[1] is required","fix":{"kind":"provide_value","params":{"path":"row1_phases[1]"}}} src="" authored=false
+values.row1_phases[1]/blank-string	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[1]","code":"required","message":"process-grid-2row: row1_phases[1] is required","fix":{"kind":"provide_value","params":{"path":"row1_phases[1]"}}} src="" authored=false
+values.row1_phases[1]/long-string	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[1]","code":"max_length","message":"process-grid-2row: row1_phases[1] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row1_phases[1]"}}} src="" authored=false
+values.row1_phases[1]/huge-string	validate=VE {"pattern":"process-grid-2row","path":"row1_phases[1]","code":"max_length","message":"process-grid-2row: row1_phases[1] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row1_phases[1]"}}} src="" authored=false
+values.row1_phases[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[1]/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[1]/bool	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[1]/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowValues.row1_phases of type string
+values.row1_phases[1]/bogus-enum	validate=ok
+values.row2_label/delete	validate=VE {"pattern":"process-grid-2row","path":"row2_label","code":"required","message":"process-grid-2row: row2_label is required","fix":{"kind":"provide_value","params":{"path":"row2_label"}}} src="" authored=false
+values.row2_label/null	validate=VE {"pattern":"process-grid-2row","path":"row2_label","code":"required","message":"process-grid-2row: row2_label is required","fix":{"kind":"provide_value","params":{"path":"row2_label"}}} src="" authored=false
+values.row2_label/empty-string	validate=VE {"pattern":"process-grid-2row","path":"row2_label","code":"required","message":"process-grid-2row: row2_label is required","fix":{"kind":"provide_value","params":{"path":"row2_label"}}} src="" authored=false
+values.row2_label/blank-string	validate=VE {"pattern":"process-grid-2row","path":"row2_label","code":"required","message":"process-grid-2row: row2_label is required","fix":{"kind":"provide_value","params":{"path":"row2_label"}}} src="" authored=false
+values.row2_label/long-string	validate=VE {"pattern":"process-grid-2row","path":"row2_label","code":"max_length","message":"process-grid-2row: row2_label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row2_label"}}} src="" authored=false
+values.row2_label/huge-string	validate=VE {"pattern":"process-grid-2row","path":"row2_label","code":"max_length","message":"process-grid-2row: row2_label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row2_label"}}} src="" authored=false
+values.row2_label/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_label of type string
+values.row2_label/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_label of type string
+values.row2_label/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_label of type string
+values.row2_label/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_label of type string
+values.row2_label/bool	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowValues.row2_label of type string
+values.row2_label/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowValues.row2_label of type string
+values.row2_label/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowValues.row2_label of type string
+values.row2_label/bogus-enum	validate=ok
+values.row2_phases/delete	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"min_items","message":"process-grid-2row: row2_phases must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"row2_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 0)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/null	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"min_items","message":"process-grid-2row: row2_phases must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"row2_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 0)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/empty-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/blank-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/long-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/huge-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/bool	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/empty-array	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"min_items","message":"process-grid-2row: row2_phases must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"row2_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 0)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/bogus-enum	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowValues.row2_phases of type []string
+values.row2_phases/repeat-1	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"min_items","message":"process-grid-2row: row2_phases must contain at least 3 items, got 1","fix":{"kind":"add_items","params":{"min_items":3,"path":"row2_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 1)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/repeat-2	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"min_items","message":"process-grid-2row: row2_phases must contain at least 3 items, got 2","fix":{"kind":"add_items","params":{"min_items":3,"path":"row2_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 2)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/repeat-3	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 3)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/repeat-5	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 5)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/repeat-7	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"max_items","message":"process-grid-2row: row2_phases must contain at most 6 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"row2_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 7)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/repeat-9	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"max_items","message":"process-grid-2row: row2_phases must contain at most 6 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"row2_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 9)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/repeat-13	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"max_items","message":"process-grid-2row: row2_phases must contain at most 6 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"row2_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 13)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases/repeat-25	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"max_items","message":"process-grid-2row: row2_phases must contain at most 6 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"row2_phases"}}} src="" authored=false || VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 25)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases[0]/delete	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 3)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases[0]/null	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[0]","code":"required","message":"process-grid-2row: row2_phases[0] is required","fix":{"kind":"provide_value","params":{"path":"row2_phases[0]"}}} src="" authored=false
+values.row2_phases[0]/empty-string	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[0]","code":"required","message":"process-grid-2row: row2_phases[0] is required","fix":{"kind":"provide_value","params":{"path":"row2_phases[0]"}}} src="" authored=false
+values.row2_phases[0]/blank-string	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[0]","code":"required","message":"process-grid-2row: row2_phases[0] is required","fix":{"kind":"provide_value","params":{"path":"row2_phases[0]"}}} src="" authored=false
+values.row2_phases[0]/long-string	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[0]","code":"max_length","message":"process-grid-2row: row2_phases[0] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row2_phases[0]"}}} src="" authored=false
+values.row2_phases[0]/huge-string	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[0]","code":"max_length","message":"process-grid-2row: row2_phases[0] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row2_phases[0]"}}} src="" authored=false
+values.row2_phases[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[0]/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[0]/bool	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[0]/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[0]/bogus-enum	validate=ok
+values.row2_phases[1]/delete	validate=VE {"pattern":"process-grid-2row","path":"row2_phases","code":"count_mismatch","message":"process-grid-2row: row1_phases and row2_phases must have the same length (row1 has 4, row2 has 3)","fix":{"kind":"resize_list","params":{"count":4,"path":"row2_phases"}}} src="" authored=false
+values.row2_phases[1]/null	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[1]","code":"required","message":"process-grid-2row: row2_phases[1] is required","fix":{"kind":"provide_value","params":{"path":"row2_phases[1]"}}} src="" authored=false
+values.row2_phases[1]/empty-string	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[1]","code":"required","message":"process-grid-2row: row2_phases[1] is required","fix":{"kind":"provide_value","params":{"path":"row2_phases[1]"}}} src="" authored=false
+values.row2_phases[1]/blank-string	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[1]","code":"required","message":"process-grid-2row: row2_phases[1] is required","fix":{"kind":"provide_value","params":{"path":"row2_phases[1]"}}} src="" authored=false
+values.row2_phases[1]/long-string	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[1]","code":"max_length","message":"process-grid-2row: row2_phases[1] exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row2_phases[1]"}}} src="" authored=false
+values.row2_phases[1]/huge-string	validate=VE {"pattern":"process-grid-2row","path":"row2_phases[1]","code":"max_length","message":"process-grid-2row: row2_phases[1] exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"row2_phases[1]"}}} src="" authored=false
+values.row2_phases[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[1]/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[1]/bool	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[1]/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowValues.row2_phases of type string
+values.row2_phases[1]/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"process-grid-2row","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"process-grid-2row: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"process-grid-2row","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"process-grid-2row: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"process-grid-2row","path":"overrides.style","code":"invalid_enum","message":"process-grid-2row: overrides.style must be one of lanes, tinted, solid; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"process-grid-2row","path":"overrides.style","code":"invalid_enum","message":"process-grid-2row: overrides.style must be one of lanes, tinted, solid; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field ProcessGrid2RowOverrides.style of type string
+overrides.style/enum-lanes	validate=ok expand=grid 6595fb5fe77ca894 warnings=[]
+overrides.style/enum-tinted	validate=ok expand=grid 7fc9bd4476dc693e warnings=[]
+overrides.style/enum-solid	validate=ok expand=grid f7f599af31318442 warnings=[]

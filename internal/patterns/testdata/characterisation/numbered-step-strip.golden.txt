@@ -1,0 +1,236 @@
+exemplar	validate=ok expand=grid 312cfb75c22cf54a warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 312cfb75c22cf54a warnings=[]
+zero-values	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values-nil/validate	ERR numbered-step-strip: values must be *NumberedStepStripValues, got <nil>
+values-nil/expand	expand-err ERR numbered-step-strip: values must be *NumberedStepStripValues, got <nil>
+values-string/validate	ERR numbered-step-strip: values must be *NumberedStepStripValues, got string
+values-string/expand	expand-err ERR numbered-step-strip: values must be *NumberedStepStripValues, got string
+values-struct/validate	ERR numbered-step-strip: values must be *NumberedStepStripValues, got *patterns.odd
+values-struct/expand	expand-err ERR numbered-step-strip: values must be *NumberedStepStripValues, got *patterns.odd
+values-typed-nil/validate	ERR numbered-step-strip: values must be *NumberedStepStripValues, got *patterns.NumberedStepStripValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR numbered-step-strip: values must be *NumberedStepStripValues, got map[string]interface {}
+values-map/expand	expand-err ERR numbered-step-strip: values must be *NumberedStepStripValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR numbered-step-strip: overrides must be *NumberedStepStripOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR numbered-step-strip: overrides must be *NumberedStepStripOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR numbered-step-strip: overrides must be *NumberedStepStripOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR numbered-step-strip: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 312cfb75c22cf54a warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"numbered-step-strip","path":"cell_overrides[0]","code":"unknown_key","message":"numbered-step-strip: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 312cfb75c22cf54a warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"numbered-step-strip","path":"cell_overrides[999]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 312cfb75c22cf54a warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"numbered-step-strip","path":"cell_overrides[-1]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 312cfb75c22cf54a warnings=[]
+values.steps/delete	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/null	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/empty-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/blank-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/long-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/huge-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/bool	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/empty-array	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/bogus-enum	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
+values.steps/repeat-1	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 1","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/repeat-2	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 2","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/repeat-3	validate=ok expand=grid fdd6f6534b2c9528 warnings=[]
+values.steps/repeat-5	validate=ok expand=grid a9abe79f633dc7a2 warnings=[]
+values.steps/repeat-7	validate=ok expand=grid 6b91563602f57794 warnings=["BODY_TOO_LONG: numbered-step-strip steps[0].body is 50 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[1].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[2].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[3].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[4].body is 50 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[5].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[6].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps"]
+values.steps/repeat-9	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"max_items","message":"numbered-step-strip: steps must contain at most 7 items, got 9 (hint: split across two slides or use agenda for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":7,"path":"steps"}}} src="" authored=false
+values.steps/repeat-13	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"max_items","message":"numbered-step-strip: steps must contain at most 7 items, got 13 (hint: split across two slides or use agenda for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":7,"path":"steps"}}} src="" authored=false
+values.steps/repeat-25	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"max_items","message":"numbered-step-strip: steps must contain at most 7 items, got 25 (hint: split across two slides or use agenda for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":7,"path":"steps"}}} src="" authored=false
+values.steps[0]/delete	validate=ok expand=grid 1a12afd66d2bd8ae warnings=[]
+values.steps[0]/null	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].label","code":"required","message":"numbered-step-strip: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0]/empty-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/blank-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/long-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/huge-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/bool	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0]/empty-object	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].label","code":"required","message":"numbered-step-strip: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[0].body/delete	validate=ok
+values.steps[0].body/null	validate=ok
+values.steps[0].body/empty-string	validate=ok
+values.steps[0].body/blank-string	validate=ok
+values.steps[0].body/long-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].body","code":"max_length","message":"numbered-step-strip: steps[0].body exceeds maxLength 180 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":180,"path":"steps[0].body"}}} src="" authored=false
+values.steps[0].body/huge-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].body","code":"max_length","message":"numbered-step-strip: steps[0].body exceeds maxLength 180 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":180,"path":"steps[0].body"}}} src="" authored=false
+values.steps[0].body/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[0].body/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[0].body/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[0].body/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[0].body/bool	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[0].body/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[0].body/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[0].body/bogus-enum	validate=ok
+values.steps[0].label/delete	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].label","code":"required","message":"numbered-step-strip: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/null	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].label","code":"required","message":"numbered-step-strip: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/empty-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].label","code":"required","message":"numbered-step-strip: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/blank-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].label","code":"required","message":"numbered-step-strip: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/long-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].label","code":"max_length","message":"numbered-step-strip: steps[0].label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/huge-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].label","code":"max_length","message":"numbered-step-strip: steps[0].label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[0].label/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[0].label/bool	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[0].label/bogus-enum	validate=ok
+values.steps[1]/delete	validate=ok expand=grid e0952c8cd1b39269 warnings=[]
+values.steps[1]/null	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].label","code":"required","message":"numbered-step-strip: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1]/empty-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/blank-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/long-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/huge-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/bool	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1]/empty-object	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].label","code":"required","message":"numbered-step-strip: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
+values.steps[1].body/delete	validate=ok
+values.steps[1].body/null	validate=ok
+values.steps[1].body/empty-string	validate=ok
+values.steps[1].body/blank-string	validate=ok
+values.steps[1].body/long-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].body","code":"max_length","message":"numbered-step-strip: steps[1].body exceeds maxLength 180 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":180,"path":"steps[1].body"}}} src="" authored=false
+values.steps[1].body/huge-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].body","code":"max_length","message":"numbered-step-strip: steps[1].body exceeds maxLength 180 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":180,"path":"steps[1].body"}}} src="" authored=false
+values.steps[1].body/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[1].body/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[1].body/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[1].body/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[1].body/bool	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[1].body/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[1].body/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripStep.steps.body of type string
+values.steps[1].body/bogus-enum	validate=ok
+values.steps[1].label/delete	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].label","code":"required","message":"numbered-step-strip: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/null	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].label","code":"required","message":"numbered-step-strip: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/empty-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].label","code":"required","message":"numbered-step-strip: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/blank-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].label","code":"required","message":"numbered-step-strip: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/long-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].label","code":"max_length","message":"numbered-step-strip: steps[1].label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/huge-string	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].label","code":"max_length","message":"numbered-step-strip: steps[1].label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[1].label/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[1].label/bool	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripStep.steps.label of type string
+values.steps[1].label/bogus-enum	validate=ok
+values.style/delete	validate=ok expand=grid 312cfb75c22cf54a warnings=[]
+values.style/null	validate=ok
+values.style/empty-string	validate=ok
+values.style/blank-string	validate=VE {"pattern":"numbered-step-strip","path":"style","code":"UNKNOWN_ENUM","message":"numbered-step-strip: style must be \"chevron\", \"stacked-box\", or \"toc\", got \"   \"","fix":{"kind":"use_one_of","params":{"allowed":["chevron","stacked-box","toc"],"path":"style"}}} src="" authored=false
+values.style/long-string	validate=VE {"pattern":"numbered-step-strip","path":"style","code":"UNKNOWN_ENUM","message":"numbered-step-strip: style must be \"chevron\", \"stacked-box\", or \"toc\", got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["chevron","stacked-box","toc"],"path":"style"}}} src="" authored=false
+values.style/huge-string	validate=VE {"pattern":"numbered-step-strip","path":"style","code":"UNKNOWN_ENUM","message":"numbered-step-strip: style must be \"chevron\", \"stacked-box\", or \"toc\", got \"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \"","fix":{"kind":"use_one_of","params":{"allowed":["chevron","stacked-box","toc"],"path":"style"}}} src="" authored=false
+values.style/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.style of type string
+values.style/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.style of type string
+values.style/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.style of type string
+values.style/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripValues.style of type string
+values.style/bool	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripValues.style of type string
+values.style/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripValues.style of type string
+values.style/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripValues.style of type string
+values.style/bogus-enum	validate=VE {"pattern":"numbered-step-strip","path":"style","code":"UNKNOWN_ENUM","message":"numbered-step-strip: style must be \"chevron\", \"stacked-box\", or \"toc\", got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["chevron","stacked-box","toc"],"path":"style"}}} src="" authored=false
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field NumberedStepStripOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"numbered-step-strip","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"numbered-step-strip: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"numbered-step-strip","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"numbered-step-strip: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid e0e50329aee7a59b warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 899c128e961a2ff8 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid e2df44f81b4e9a7f warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 312cfb75c22cf54a warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 312cfb75c22cf54a warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 312cfb75c22cf54a warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"numbered-step-strip","path":"overrides.style","code":"invalid_enum","message":"numbered-step-strip: overrides.style must be one of badge, tinted, solid; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"numbered-step-strip","path":"overrides.style","code":"invalid_enum","message":"numbered-step-strip: overrides.style must be one of badge, tinted, solid; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.style of type string
+overrides.style/enum-badge	validate=ok expand=grid 312cfb75c22cf54a warnings=[]
+overrides.style/enum-tinted	validate=ok expand=grid 94f06f3b3f8a2305 warnings=[]
+overrides.style/enum-solid	validate=ok expand=grid b7e70498a2edd217 warnings=[]

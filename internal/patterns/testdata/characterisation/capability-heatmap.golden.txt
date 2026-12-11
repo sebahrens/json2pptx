@@ -1,0 +1,439 @@
+exemplar	validate=ok expand=grid 5e559f408fed63d2 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 5e559f408fed63d2 warnings=[]
+zero-values	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"min_items","message":"capability-heatmap: tiers must contain at least 2 items, got 0 (hint: a single tier carries no rating — use card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"tiers"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 0 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values-nil/validate	ERR capability-heatmap: values must be *CapabilityHeatmapValues, got <nil>
+values-nil/expand	expand-err ERR capability-heatmap: values must be *CapabilityHeatmapValues, got <nil>
+values-string/validate	ERR capability-heatmap: values must be *CapabilityHeatmapValues, got string
+values-string/expand	expand-err ERR capability-heatmap: values must be *CapabilityHeatmapValues, got string
+values-struct/validate	ERR capability-heatmap: values must be *CapabilityHeatmapValues, got *patterns.odd
+values-struct/expand	expand-err ERR capability-heatmap: values must be *CapabilityHeatmapValues, got *patterns.odd
+values-typed-nil/validate	ERR capability-heatmap: values must be *CapabilityHeatmapValues, got *patterns.CapabilityHeatmapValues
+values-typed-nil/expand	expand-err ERR capability-heatmap: values must be *CapabilityHeatmapValues, got *patterns.CapabilityHeatmapValues
+values-map/validate	ERR capability-heatmap: values must be *CapabilityHeatmapValues, got map[string]interface {}
+values-map/expand	expand-err ERR capability-heatmap: values must be *CapabilityHeatmapValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR capability-heatmap: overrides must be *CapabilityHeatmapOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR capability-heatmap: overrides must be *CapabilityHeatmapOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid 5e559f408fed63d2 warnings=[]
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR capability-heatmap: overrides must be *CapabilityHeatmapOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR capability-heatmap: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 5e559f408fed63d2 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"capability-heatmap","path":"cell_overrides[0]","code":"unknown_key","message":"capability-heatmap: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 5e559f408fed63d2 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"capability-heatmap","path":"cell_overrides[999]","code":"out_of_range","message":"capability-heatmap: cell_overrides key 999 out of range [0,15] (indices: headers 0..N-1, then each column's cells top to bottom)","fix":{"kind":"replace_value","params":{"max":15,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 5e559f408fed63d2 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"capability-heatmap","path":"cell_overrides[-1]","code":"out_of_range","message":"capability-heatmap: cell_overrides key -1 out of range [0,15] (indices: headers 0..N-1, then each column's cells top to bottom)","fix":{"kind":"replace_value","params":{"max":15,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 5e559f408fed63d2 warnings=[]
+values.columns/delete	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 0 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/null	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 0 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/empty-array	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 0 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
+values.columns/repeat-1	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 1 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/repeat-2	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 2 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/repeat-3	validate=ok expand=grid d13a7e8f40007cce warnings=[]
+values.columns/repeat-5	validate=ok expand=grid 7062b3ef6f31eb4f warnings=[]
+values.columns/repeat-7	validate=ok expand=grid 01cb0b9b47776f53 warnings=["BODY_TOO_LONG: capability-heatmap columns[0].cells[0].text sets a 65pt cell height; 4 cell rows plus the header and legend need about 448pt but the content area holds 370pt, so every cell shrinks — shorten the longest activities, drop a row, or hide the legend"]
+values.columns/repeat-9	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"max_items","message":"capability-heatmap: columns must contain at most 8 items, got 9 (hint: split the functions across two slides)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"columns"}}} src="" authored=false
+values.columns/repeat-13	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"max_items","message":"capability-heatmap: columns must contain at most 8 items, got 13 (hint: split the functions across two slides)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"columns"}}} src="" authored=false
+values.columns/repeat-25	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"max_items","message":"capability-heatmap: columns must contain at most 8 items, got 25 (hint: split the functions across two slides)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"columns"}}} src="" authored=false
+values.columns[0]/delete	validate=ok expand=grid 6853d13f3ff73526 warnings=[]
+values.columns[0]/null	validate=VE {"pattern":"capability-heatmap","path":"columns[0].header","code":"required","message":"capability-heatmap: columns[0].header is required","fix":{"kind":"provide_value","params":{"path":"columns[0].header"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"min_items","message":"capability-heatmap: columns[0].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[0].cells"}}} src="" authored=false
+values.columns[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0]/empty-object	validate=VE {"pattern":"capability-heatmap","path":"columns[0].header","code":"required","message":"capability-heatmap: columns[0].header is required","fix":{"kind":"provide_value","params":{"path":"columns[0].header"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"min_items","message":"capability-heatmap: columns[0].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[0].cells"}}} src="" authored=false
+values.columns[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[0].cells/delete	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"min_items","message":"capability-heatmap: columns[0].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[0].cells"}}} src="" authored=false
+values.columns[0].cells/null	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"min_items","message":"capability-heatmap: columns[0].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[0].cells"}}} src="" authored=false
+values.columns[0].cells/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/empty-array	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"min_items","message":"capability-heatmap: columns[0].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[0].cells"}}} src="" authored=false
+values.columns[0].cells/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[0].cells/repeat-1	validate=ok
+values.columns[0].cells/repeat-2	validate=ok
+values.columns[0].cells/repeat-3	validate=ok
+values.columns[0].cells/repeat-5	validate=ok
+values.columns[0].cells/repeat-7	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"max_items","message":"capability-heatmap: columns[0].cells must contain at most 6 items, got 7 (hint: group minor activities or split the slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"columns[0].cells"}}} src="" authored=false
+values.columns[0].cells/repeat-9	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"max_items","message":"capability-heatmap: columns[0].cells must contain at most 6 items, got 9 (hint: group minor activities or split the slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"columns[0].cells"}}} src="" authored=false
+values.columns[0].cells/repeat-13	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"max_items","message":"capability-heatmap: columns[0].cells must contain at most 6 items, got 13 (hint: group minor activities or split the slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"columns[0].cells"}}} src="" authored=false
+values.columns[0].cells/repeat-25	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"max_items","message":"capability-heatmap: columns[0].cells must contain at most 6 items, got 25 (hint: group minor activities or split the slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"columns[0].cells"}}} src="" authored=false
+values.columns[0].cells[0]/delete	validate=ok
+values.columns[0].cells[0]/null	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells[0].text","code":"required","message":"capability-heatmap: columns[0].cells[0].text is required","fix":{"kind":"provide_value","params":{"path":"columns[0].cells[0].text"}}} src="" authored=false
+values.columns[0].cells[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[0]/empty-object	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells[0].text","code":"required","message":"capability-heatmap: columns[0].cells[0].text is required","fix":{"kind":"provide_value","params":{"path":"columns[0].cells[0].text"}}} src="" authored=false
+values.columns[0].cells[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/delete	validate=ok
+values.columns[0].cells[1]/null	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells[1].text","code":"required","message":"capability-heatmap: columns[0].cells[1].text is required","fix":{"kind":"provide_value","params":{"path":"columns[0].cells[1].text"}}} src="" authored=false
+values.columns[0].cells[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].cells[1]/empty-object	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells[1].text","code":"required","message":"capability-heatmap: columns[0].cells[1].text is required","fix":{"kind":"provide_value","params":{"path":"columns[0].cells[1].text"}}} src="" authored=false
+values.columns[0].cells[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[0].header/delete	validate=VE {"pattern":"capability-heatmap","path":"columns[0].header","code":"required","message":"capability-heatmap: columns[0].header is required","fix":{"kind":"provide_value","params":{"path":"columns[0].header"}}} src="" authored=false
+values.columns[0].header/null	validate=VE {"pattern":"capability-heatmap","path":"columns[0].header","code":"required","message":"capability-heatmap: columns[0].header is required","fix":{"kind":"provide_value","params":{"path":"columns[0].header"}}} src="" authored=false
+values.columns[0].header/empty-string	validate=VE {"pattern":"capability-heatmap","path":"columns[0].header","code":"required","message":"capability-heatmap: columns[0].header is required","fix":{"kind":"provide_value","params":{"path":"columns[0].header"}}} src="" authored=false
+values.columns[0].header/blank-string	validate=VE {"pattern":"capability-heatmap","path":"columns[0].header","code":"required","message":"capability-heatmap: columns[0].header is required","fix":{"kind":"provide_value","params":{"path":"columns[0].header"}}} src="" authored=false
+values.columns[0].header/long-string	validate=VE {"pattern":"capability-heatmap","path":"columns[0].header","code":"max_length","message":"capability-heatmap: columns[0].header exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[0].header"}}} src="" authored=false
+values.columns[0].header/huge-string	validate=VE {"pattern":"capability-heatmap","path":"columns[0].header","code":"max_length","message":"capability-heatmap: columns[0].header exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[0].header"}}} src="" authored=false
+values.columns[0].header/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[0].header/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[0].header/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[0].header/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[0].header/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[0].header/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[0].header/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[0].header/bogus-enum	validate=ok
+values.columns[0].sublabel/delete	validate=ok
+values.columns[0].sublabel/null	validate=ok
+values.columns[0].sublabel/empty-string	validate=ok
+values.columns[0].sublabel/blank-string	validate=ok
+values.columns[0].sublabel/long-string	validate=VE {"pattern":"capability-heatmap","path":"columns[0].sublabel","code":"max_length","message":"capability-heatmap: columns[0].sublabel exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[0].sublabel"}}} src="" authored=false
+values.columns[0].sublabel/huge-string	validate=VE {"pattern":"capability-heatmap","path":"columns[0].sublabel","code":"max_length","message":"capability-heatmap: columns[0].sublabel exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[0].sublabel"}}} src="" authored=false
+values.columns[0].sublabel/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[0].sublabel/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[0].sublabel/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[0].sublabel/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[0].sublabel/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[0].sublabel/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[0].sublabel/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[0].sublabel/bogus-enum	validate=ok
+values.columns[1]/delete	validate=ok expand=grid c7d3957cbe9a0c23 warnings=[]
+values.columns[1]/null	validate=VE {"pattern":"capability-heatmap","path":"columns[1].header","code":"required","message":"capability-heatmap: columns[1].header is required","fix":{"kind":"provide_value","params":{"path":"columns[1].header"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"min_items","message":"capability-heatmap: columns[1].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[1].cells"}}} src="" authored=false
+values.columns[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1]/empty-object	validate=VE {"pattern":"capability-heatmap","path":"columns[1].header","code":"required","message":"capability-heatmap: columns[1].header is required","fix":{"kind":"provide_value","params":{"path":"columns[1].header"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"min_items","message":"capability-heatmap: columns[1].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[1].cells"}}} src="" authored=false
+values.columns[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
+values.columns[1].cells/delete	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"min_items","message":"capability-heatmap: columns[1].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[1].cells"}}} src="" authored=false
+values.columns[1].cells/null	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"min_items","message":"capability-heatmap: columns[1].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[1].cells"}}} src="" authored=false
+values.columns[1].cells/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/empty-array	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"min_items","message":"capability-heatmap: columns[1].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[1].cells"}}} src="" authored=false
+values.columns[1].cells/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type []patterns.CapabilityHeatmapCell
+values.columns[1].cells/repeat-1	validate=ok
+values.columns[1].cells/repeat-2	validate=ok
+values.columns[1].cells/repeat-3	validate=ok
+values.columns[1].cells/repeat-5	validate=ok
+values.columns[1].cells/repeat-7	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"max_items","message":"capability-heatmap: columns[1].cells must contain at most 6 items, got 7 (hint: group minor activities or split the slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"columns[1].cells"}}} src="" authored=false
+values.columns[1].cells/repeat-9	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"max_items","message":"capability-heatmap: columns[1].cells must contain at most 6 items, got 9 (hint: group minor activities or split the slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"columns[1].cells"}}} src="" authored=false
+values.columns[1].cells/repeat-13	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"max_items","message":"capability-heatmap: columns[1].cells must contain at most 6 items, got 13 (hint: group minor activities or split the slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"columns[1].cells"}}} src="" authored=false
+values.columns[1].cells/repeat-25	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"max_items","message":"capability-heatmap: columns[1].cells must contain at most 6 items, got 25 (hint: group minor activities or split the slide)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"columns[1].cells"}}} src="" authored=false
+values.columns[1].cells[0]/delete	validate=ok
+values.columns[1].cells[0]/null	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells[0].text","code":"required","message":"capability-heatmap: columns[1].cells[0].text is required","fix":{"kind":"provide_value","params":{"path":"columns[1].cells[0].text"}}} src="" authored=false
+values.columns[1].cells[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[0]/empty-object	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells[0].text","code":"required","message":"capability-heatmap: columns[1].cells[0].text is required","fix":{"kind":"provide_value","params":{"path":"columns[1].cells[0].text"}}} src="" authored=false
+values.columns[1].cells[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/delete	validate=ok
+values.columns[1].cells[1]/null	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells[1].text","code":"required","message":"capability-heatmap: columns[1].cells[1].text is required","fix":{"kind":"provide_value","params":{"path":"columns[1].cells[1].text"}}} src="" authored=false
+values.columns[1].cells[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].cells[1]/empty-object	validate=VE {"pattern":"capability-heatmap","path":"columns[1].cells[1].text","code":"required","message":"capability-heatmap: columns[1].cells[1].text is required","fix":{"kind":"provide_value","params":{"path":"columns[1].cells[1].text"}}} src="" authored=false
+values.columns[1].cells[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapColumn.columns.cells of type patterns.CapabilityHeatmapCell
+values.columns[1].header/delete	validate=VE {"pattern":"capability-heatmap","path":"columns[1].header","code":"required","message":"capability-heatmap: columns[1].header is required","fix":{"kind":"provide_value","params":{"path":"columns[1].header"}}} src="" authored=false
+values.columns[1].header/null	validate=VE {"pattern":"capability-heatmap","path":"columns[1].header","code":"required","message":"capability-heatmap: columns[1].header is required","fix":{"kind":"provide_value","params":{"path":"columns[1].header"}}} src="" authored=false
+values.columns[1].header/empty-string	validate=VE {"pattern":"capability-heatmap","path":"columns[1].header","code":"required","message":"capability-heatmap: columns[1].header is required","fix":{"kind":"provide_value","params":{"path":"columns[1].header"}}} src="" authored=false
+values.columns[1].header/blank-string	validate=VE {"pattern":"capability-heatmap","path":"columns[1].header","code":"required","message":"capability-heatmap: columns[1].header is required","fix":{"kind":"provide_value","params":{"path":"columns[1].header"}}} src="" authored=false
+values.columns[1].header/long-string	validate=VE {"pattern":"capability-heatmap","path":"columns[1].header","code":"max_length","message":"capability-heatmap: columns[1].header exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[1].header"}}} src="" authored=false
+values.columns[1].header/huge-string	validate=VE {"pattern":"capability-heatmap","path":"columns[1].header","code":"max_length","message":"capability-heatmap: columns[1].header exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[1].header"}}} src="" authored=false
+values.columns[1].header/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[1].header/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[1].header/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[1].header/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[1].header/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[1].header/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[1].header/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapColumn.columns.header of type string
+values.columns[1].header/bogus-enum	validate=ok
+values.columns[1].sublabel/delete	validate=ok
+values.columns[1].sublabel/null	validate=ok
+values.columns[1].sublabel/empty-string	validate=ok
+values.columns[1].sublabel/blank-string	validate=ok
+values.columns[1].sublabel/long-string	validate=VE {"pattern":"capability-heatmap","path":"columns[1].sublabel","code":"max_length","message":"capability-heatmap: columns[1].sublabel exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[1].sublabel"}}} src="" authored=false
+values.columns[1].sublabel/huge-string	validate=VE {"pattern":"capability-heatmap","path":"columns[1].sublabel","code":"max_length","message":"capability-heatmap: columns[1].sublabel exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[1].sublabel"}}} src="" authored=false
+values.columns[1].sublabel/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[1].sublabel/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[1].sublabel/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[1].sublabel/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[1].sublabel/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[1].sublabel/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[1].sublabel/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapColumn.columns.sublabel of type string
+values.columns[1].sublabel/bogus-enum	validate=ok
+values.tiers/delete	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"min_items","message":"capability-heatmap: tiers must contain at least 2 items, got 0 (hint: a single tier carries no rating — use card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"tiers"}}} src="" authored=false
+values.tiers/null	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"min_items","message":"capability-heatmap: tiers must contain at least 2 items, got 0 (hint: a single tier carries no rating — use card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"tiers"}}} src="" authored=false
+values.tiers/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/empty-array	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"min_items","message":"capability-heatmap: tiers must contain at least 2 items, got 0 (hint: a single tier carries no rating — use card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"tiers"}}} src="" authored=false
+values.tiers/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
+values.tiers/repeat-1	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"min_items","message":"capability-heatmap: tiers must contain at least 2 items, got 1 (hint: a single tier carries no rating — use card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"tiers"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[0].cells[1].tier","code":"out_of_range","message":"capability-heatmap: columns[0].cells[1].tier must be 0–0, got 1","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[0].cells[1].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[0].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[0].cells[2].tier must be 0–0, got 2","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[0].cells[2].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[1].cells[2].tier must be 0–0, got 1","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[1].cells[2].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells[3].tier","code":"out_of_range","message":"capability-heatmap: columns[1].cells[3].tier must be 0–0, got 2","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[1].cells[3].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[2].cells[1].tier","code":"out_of_range","message":"capability-heatmap: columns[2].cells[1].tier must be 0–0, got 1","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[2].cells[1].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[3].cells[1].tier","code":"out_of_range","message":"capability-heatmap: columns[3].cells[1].tier must be 0–0, got 1","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[3].cells[1].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[3].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[3].cells[2].tier must be 0–0, got 2","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[3].cells[2].tier"}}} src="" authored=false
+values.tiers/repeat-2	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[0].cells[2].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[0].cells[2].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells[3].tier","code":"out_of_range","message":"capability-heatmap: columns[1].cells[3].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[1].cells[3].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[3].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[3].cells[2].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[3].cells[2].tier"}}} src="" authored=false
+values.tiers/repeat-3	validate=ok expand=grid 5e559f408fed63d2 warnings=[]
+values.tiers/repeat-5	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"max_items","message":"capability-heatmap: tiers must contain at most 4 items, got 5 (hint: merge adjacent levels; more than four fills stop reading as a scale)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-7	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"max_items","message":"capability-heatmap: tiers must contain at most 4 items, got 7 (hint: merge adjacent levels; more than four fills stop reading as a scale)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-9	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"max_items","message":"capability-heatmap: tiers must contain at most 4 items, got 9 (hint: merge adjacent levels; more than four fills stop reading as a scale)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-13	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"max_items","message":"capability-heatmap: tiers must contain at most 4 items, got 13 (hint: merge adjacent levels; more than four fills stop reading as a scale)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"tiers"}}} src="" authored=false
+values.tiers/repeat-25	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"max_items","message":"capability-heatmap: tiers must contain at most 4 items, got 25 (hint: merge adjacent levels; more than four fills stop reading as a scale)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"tiers"}}} src="" authored=false
+values.tiers[0]/delete	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[0].cells[2].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[0].cells[2].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells[3].tier","code":"out_of_range","message":"capability-heatmap: columns[1].cells[3].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[1].cells[3].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[3].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[3].cells[2].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[3].cells[2].tier"}}} src="" authored=false
+values.tiers[0]/null	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].label","code":"required","message":"capability-heatmap: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0]/empty-object	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].label","code":"required","message":"capability-heatmap: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[0].description/delete	validate=ok
+values.tiers[0].description/null	validate=ok
+values.tiers[0].description/empty-string	validate=ok
+values.tiers[0].description/blank-string	validate=ok
+values.tiers[0].description/long-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].description","code":"max_length","message":"capability-heatmap: tiers[0].description exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"tiers[0].description"}}} src="" authored=false
+values.tiers[0].description/huge-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].description","code":"max_length","message":"capability-heatmap: tiers[0].description exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"tiers[0].description"}}} src="" authored=false
+values.tiers[0].description/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[0].description/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[0].description/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[0].description/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[0].description/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[0].description/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[0].description/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[0].description/bogus-enum	validate=ok
+values.tiers[0].label/delete	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].label","code":"required","message":"capability-heatmap: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/null	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].label","code":"required","message":"capability-heatmap: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/empty-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].label","code":"required","message":"capability-heatmap: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/blank-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].label","code":"required","message":"capability-heatmap: tiers[0].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/long-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].label","code":"max_length","message":"capability-heatmap: tiers[0].label exceeds maxLength 30 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/huge-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[0].label","code":"max_length","message":"capability-heatmap: tiers[0].label exceeds maxLength 30 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"tiers[0].label"}}} src="" authored=false
+values.tiers[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[0].label/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[0].label/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[0].label/bogus-enum	validate=ok
+values.tiers[1]/delete	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[0].cells[2].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[0].cells[2].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells[3].tier","code":"out_of_range","message":"capability-heatmap: columns[1].cells[3].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[1].cells[3].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[3].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[3].cells[2].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[3].cells[2].tier"}}} src="" authored=false
+values.tiers[1]/null	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].label","code":"required","message":"capability-heatmap: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/huge-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1]/empty-object	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].label","code":"required","message":"capability-heatmap: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type patterns.CapabilityHeatmapTier
+values.tiers[1].description/delete	validate=ok
+values.tiers[1].description/null	validate=ok
+values.tiers[1].description/empty-string	validate=ok
+values.tiers[1].description/blank-string	validate=ok
+values.tiers[1].description/long-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].description","code":"max_length","message":"capability-heatmap: tiers[1].description exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"tiers[1].description"}}} src="" authored=false
+values.tiers[1].description/huge-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].description","code":"max_length","message":"capability-heatmap: tiers[1].description exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"tiers[1].description"}}} src="" authored=false
+values.tiers[1].description/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[1].description/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[1].description/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[1].description/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[1].description/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[1].description/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[1].description/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapTier.tiers.description of type string
+values.tiers[1].description/bogus-enum	validate=ok
+values.tiers[1].label/delete	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].label","code":"required","message":"capability-heatmap: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/null	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].label","code":"required","message":"capability-heatmap: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/empty-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].label","code":"required","message":"capability-heatmap: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/blank-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].label","code":"required","message":"capability-heatmap: tiers[1].label is required","fix":{"kind":"provide_value","params":{"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/long-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].label","code":"max_length","message":"capability-heatmap: tiers[1].label exceeds maxLength 30 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/huge-string	validate=VE {"pattern":"capability-heatmap","path":"tiers[1].label","code":"max_length","message":"capability-heatmap: tiers[1].label exceeds maxLength 30 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"tiers[1].label"}}} src="" authored=false
+values.tiers[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[1].label/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[1].label/bool	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapTier.tiers.label of type string
+values.tiers[1].label/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.accent of type string
+overrides.cell_size/bogus	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides.cell_size/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides.cell_size/num-neg	validate=VE {"pattern":"capability-heatmap","path":"overrides.cell_size","code":"out_of_range","message":"capability-heatmap: overrides.cell_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.cell_size"}}} src="" authored=false
+overrides.cell_size/num-zero	validate=ok
+overrides.cell_size/num-one	validate=VE {"pattern":"capability-heatmap","path":"overrides.cell_size","code":"out_of_range","message":"capability-heatmap: overrides.cell_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.cell_size"}}} src="" authored=false
+overrides.cell_size/num-two	validate=VE {"pattern":"capability-heatmap","path":"overrides.cell_size","code":"out_of_range","message":"capability-heatmap: overrides.cell_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.cell_size"}}} src="" authored=false
+overrides.cell_size/num-big	validate=VE {"pattern":"capability-heatmap","path":"overrides.cell_size","code":"out_of_range","message":"capability-heatmap: overrides.cell_size must be 12–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.cell_size"}}} src="" authored=false
+overrides.cell_size/num-frac	validate=VE {"pattern":"capability-heatmap","path":"overrides.cell_size","code":"out_of_range","message":"capability-heatmap: overrides.cell_size must be 12–40, got 0","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.cell_size"}}} src="" authored=false
+overrides.cell_size/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides.cell_size/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides.cell_size/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides.cell_size/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides.cell_size/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.cell_size of type float64
+overrides.header_fill/bogus	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_fill","code":"invalid_enum","message":"capability-heatmap: overrides.header_fill must be one of neutral, accent; got \"bogus\""} src="" authored=false
+overrides.header_fill/long-string	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_fill","code":"invalid_enum","message":"capability-heatmap: overrides.header_fill must be one of neutral, accent; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.header_fill/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_fill of type string
+overrides.header_fill/enum-neutral	validate=ok expand=grid 5e559f408fed63d2 warnings=[]
+overrides.header_fill/enum-accent	validate=ok expand=grid ad0cb1f20401068e warnings=[]
+overrides.header_shape/bogus	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_shape","code":"invalid_enum","message":"capability-heatmap: overrides.header_shape must be one of homePlate, rect; got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["homePlate","rect"],"path":"overrides.header_shape"}}} src="" authored=false
+overrides.header_shape/long-string	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_shape","code":"invalid_enum","message":"capability-heatmap: overrides.header_shape must be one of homePlate, rect; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["homePlate","rect"],"path":"overrides.header_shape"}}} src="" authored=false
+overrides.header_shape/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_shape of type string
+overrides.header_shape/enum-homePlate	validate=ok expand=grid 5e559f408fed63d2 warnings=[]
+overrides.header_shape/enum-rect	validate=ok expand=grid 849fb910ce4c1115 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_size","code":"out_of_range","message":"capability-heatmap: overrides.header_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_size","code":"out_of_range","message":"capability-heatmap: overrides.header_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-two	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_size","code":"out_of_range","message":"capability-heatmap: overrides.header_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-big	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_size","code":"out_of_range","message":"capability-heatmap: overrides.header_size must be 12–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/num-frac	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_size","code":"out_of_range","message":"capability-heatmap: overrides.header_size must be 12–40, got 0","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 5e559f408fed63d2 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 5e559f408fed63d2 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 5e559f408fed63d2 warnings=[]
+overrides.show_legend/bogus	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/num-zero	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/num-big	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/num-frac	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/true	validate=ok
+overrides.show_legend/false	validate=ok
+overrides.show_legend/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
+overrides.show_legend/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.show_legend of type bool

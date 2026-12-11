@@ -1,0 +1,264 @@
+exemplar	validate=ok expand=grid 5241f9053bfd71aa warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 5241f9053bfd71aa warnings=[]
+zero-values	validate=VE {"pattern":"labeled-rows","path":"rows","code":"min_items","message":"labeled-rows: rows must contain at least 2 items, got 0 (hint: use pull-quote or stat-hero for a single message)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values-nil/validate	ERR labeled-rows: values must be *LabeledRowsValues, got <nil>
+values-nil/expand	expand-err ERR labeled-rows: values must be *LabeledRowsValues, got <nil>
+values-string/validate	ERR labeled-rows: values must be *LabeledRowsValues, got string
+values-string/expand	expand-err ERR labeled-rows: values must be *LabeledRowsValues, got string
+values-struct/validate	ERR labeled-rows: values must be *LabeledRowsValues, got *patterns.odd
+values-struct/expand	expand-err ERR labeled-rows: values must be *LabeledRowsValues, got *patterns.odd
+values-typed-nil/validate	ERR labeled-rows: values must be *LabeledRowsValues, got *patterns.LabeledRowsValues
+values-typed-nil/expand	expand-err ERR labeled-rows: values must be *LabeledRowsValues, got *patterns.LabeledRowsValues
+values-map/validate	ERR labeled-rows: values must be *LabeledRowsValues, got map[string]interface {}
+values-map/expand	expand-err ERR labeled-rows: values must be *LabeledRowsValues, got map[string]interface {}
+overrides-string/validate	ERR labeled-rows: overrides must be *LabeledRowsOverrides, got string
+overrides-string/expand	expand-err ERR labeled-rows: overrides must be *LabeledRowsOverrides, got string
+overrides-struct/validate	ERR labeled-rows: overrides must be *LabeledRowsOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR labeled-rows: overrides must be *LabeledRowsOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ERR labeled-rows: overrides must be *LabeledRowsOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR labeled-rows: overrides must be *LabeledRowsOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR labeled-rows: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 5241f9053bfd71aa warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"labeled-rows","path":"cell_overrides[0]","code":"unknown_key","message":"labeled-rows: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 5241f9053bfd71aa warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"labeled-rows","path":"cell_overrides[999]","code":"out_of_range","message":"labeled-rows: cell_overrides key 999 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 5241f9053bfd71aa warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"labeled-rows","path":"cell_overrides[-1]","code":"out_of_range","message":"labeled-rows: cell_overrides key -1 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 5241f9053bfd71aa warnings=[]
+values.rows/delete	validate=VE {"pattern":"labeled-rows","path":"rows","code":"min_items","message":"labeled-rows: rows must contain at least 2 items, got 0 (hint: use pull-quote or stat-hero for a single message)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/null	validate=VE {"pattern":"labeled-rows","path":"rows","code":"min_items","message":"labeled-rows: rows must contain at least 2 items, got 0 (hint: use pull-quote or stat-hero for a single message)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/empty-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/blank-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/long-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/huge-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/bool	decode: json: cannot unmarshal bool into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/empty-array	validate=VE {"pattern":"labeled-rows","path":"rows","code":"min_items","message":"labeled-rows: rows must contain at least 2 items, got 0 (hint: use pull-quote or stat-hero for a single message)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
+values.rows/repeat-1	validate=VE {"pattern":"labeled-rows","path":"rows","code":"min_items","message":"labeled-rows: rows must contain at least 2 items, got 1 (hint: use pull-quote or stat-hero for a single message)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/repeat-2	validate=ok expand=grid ee74df71406e38be warnings=[]
+values.rows/repeat-3	validate=ok expand=grid 5241f9053bfd71aa warnings=[]
+values.rows/repeat-5	validate=ok expand=grid 9e966874b8b29346 warnings=["BODY_TOO_LONG: labeled-rows rows[].body needs 421pt at the smallest type scale but the content area holds about 370pt — shorten the body text (4 rows hold about 211 characters per row, 5-6 rows about 101, without sublabels) or split the rows across two slides"]
+values.rows/repeat-7	validate=VE {"pattern":"labeled-rows","path":"rows","code":"max_items","message":"labeled-rows: rows must contain at most 6 items, got 7 (hint: merge rows or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
+values.rows/repeat-9	validate=VE {"pattern":"labeled-rows","path":"rows","code":"max_items","message":"labeled-rows: rows must contain at most 6 items, got 9 (hint: merge rows or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
+values.rows/repeat-13	validate=VE {"pattern":"labeled-rows","path":"rows","code":"max_items","message":"labeled-rows: rows must contain at most 6 items, got 13 (hint: merge rows or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
+values.rows/repeat-25	validate=VE {"pattern":"labeled-rows","path":"rows","code":"max_items","message":"labeled-rows: rows must contain at most 6 items, got 25 (hint: merge rows or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
+values.rows[0]/delete	validate=ok expand=grid 640811c6b637d2e3 warnings=[]
+values.rows[0]/null	validate=VE {"pattern":"labeled-rows","path":"rows[0].label","code":"required","message":"labeled-rows: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false || VE {"pattern":"labeled-rows","path":"rows[0].body","code":"required","message":"labeled-rows: rows[0].body is required","fix":{"kind":"provide_value","params":{"path":"rows[0].body"}}} src="" authored=false
+values.rows[0]/empty-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/blank-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/long-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/huge-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/bool	decode: json: cannot unmarshal bool into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0]/empty-object	validate=VE {"pattern":"labeled-rows","path":"rows[0].label","code":"required","message":"labeled-rows: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false || VE {"pattern":"labeled-rows","path":"rows[0].body","code":"required","message":"labeled-rows: rows[0].body is required","fix":{"kind":"provide_value","params":{"path":"rows[0].body"}}} src="" authored=false
+values.rows[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[0].body/delete	validate=VE {"pattern":"labeled-rows","path":"rows[0].body","code":"required","message":"labeled-rows: rows[0].body is required","fix":{"kind":"provide_value","params":{"path":"rows[0].body"}}} src="" authored=false
+values.rows[0].body/null	validate=VE {"pattern":"labeled-rows","path":"rows[0].body","code":"required","message":"labeled-rows: rows[0].body is required","fix":{"kind":"provide_value","params":{"path":"rows[0].body"}}} src="" authored=false
+values.rows[0].body/empty-string	validate=VE {"pattern":"labeled-rows","path":"rows[0].body","code":"required","message":"labeled-rows: rows[0].body is required","fix":{"kind":"provide_value","params":{"path":"rows[0].body"}}} src="" authored=false
+values.rows[0].body/blank-string	validate=VE {"pattern":"labeled-rows","path":"rows[0].body","code":"required","message":"labeled-rows: rows[0].body is required","fix":{"kind":"provide_value","params":{"path":"rows[0].body"}}} src="" authored=false
+values.rows[0].body/long-string	validate=ok
+values.rows[0].body/huge-string	validate=VE {"pattern":"labeled-rows","path":"rows[0].body","code":"max_length","message":"labeled-rows: rows[0].body exceeds maxLength 300 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":300,"path":"rows[0].body"}}} src="" authored=false
+values.rows[0].body/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.body of type string
+values.rows[0].body/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.body of type string
+values.rows[0].body/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.body of type string
+values.rows[0].body/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.body of type string
+values.rows[0].body/bool	decode: json: cannot unmarshal bool into Go struct field LabeledRow.rows.body of type string
+values.rows[0].body/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRow.rows.body of type string
+values.rows[0].body/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRow.rows.body of type string
+values.rows[0].body/bogus-enum	validate=ok
+values.rows[0].label/delete	validate=VE {"pattern":"labeled-rows","path":"rows[0].label","code":"required","message":"labeled-rows: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/null	validate=VE {"pattern":"labeled-rows","path":"rows[0].label","code":"required","message":"labeled-rows: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/empty-string	validate=VE {"pattern":"labeled-rows","path":"rows[0].label","code":"required","message":"labeled-rows: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/blank-string	validate=VE {"pattern":"labeled-rows","path":"rows[0].label","code":"required","message":"labeled-rows: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/long-string	validate=VE {"pattern":"labeled-rows","path":"rows[0].label","code":"max_length","message":"labeled-rows: rows[0].label exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/huge-string	validate=VE {"pattern":"labeled-rows","path":"rows[0].label","code":"max_length","message":"labeled-rows: rows[0].label exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.label of type string
+values.rows[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.label of type string
+values.rows[0].label/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.label of type string
+values.rows[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.label of type string
+values.rows[0].label/bool	decode: json: cannot unmarshal bool into Go struct field LabeledRow.rows.label of type string
+values.rows[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRow.rows.label of type string
+values.rows[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRow.rows.label of type string
+values.rows[0].label/bogus-enum	validate=ok
+values.rows[0].sublabel/delete	validate=ok
+values.rows[0].sublabel/null	validate=ok
+values.rows[0].sublabel/empty-string	validate=ok
+values.rows[0].sublabel/blank-string	validate=ok
+values.rows[0].sublabel/long-string	validate=VE {"pattern":"labeled-rows","path":"rows[0].sublabel","code":"max_length","message":"labeled-rows: rows[0].sublabel exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[0].sublabel"}}} src="" authored=false
+values.rows[0].sublabel/huge-string	validate=VE {"pattern":"labeled-rows","path":"rows[0].sublabel","code":"max_length","message":"labeled-rows: rows[0].sublabel exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[0].sublabel"}}} src="" authored=false
+values.rows[0].sublabel/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[0].sublabel/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[0].sublabel/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[0].sublabel/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[0].sublabel/bool	decode: json: cannot unmarshal bool into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[0].sublabel/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[0].sublabel/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[0].sublabel/bogus-enum	validate=ok
+values.rows[1]/delete	validate=ok expand=grid b79b88eeed90f17b warnings=[]
+values.rows[1]/null	validate=VE {"pattern":"labeled-rows","path":"rows[1].label","code":"required","message":"labeled-rows: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false || VE {"pattern":"labeled-rows","path":"rows[1].body","code":"required","message":"labeled-rows: rows[1].body is required","fix":{"kind":"provide_value","params":{"path":"rows[1].body"}}} src="" authored=false
+values.rows[1]/empty-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/blank-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/long-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/huge-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/bool	decode: json: cannot unmarshal bool into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1]/empty-object	validate=VE {"pattern":"labeled-rows","path":"rows[1].label","code":"required","message":"labeled-rows: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false || VE {"pattern":"labeled-rows","path":"rows[1].body","code":"required","message":"labeled-rows: rows[1].body is required","fix":{"kind":"provide_value","params":{"path":"rows[1].body"}}} src="" authored=false
+values.rows[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
+values.rows[1].body/delete	validate=VE {"pattern":"labeled-rows","path":"rows[1].body","code":"required","message":"labeled-rows: rows[1].body is required","fix":{"kind":"provide_value","params":{"path":"rows[1].body"}}} src="" authored=false
+values.rows[1].body/null	validate=VE {"pattern":"labeled-rows","path":"rows[1].body","code":"required","message":"labeled-rows: rows[1].body is required","fix":{"kind":"provide_value","params":{"path":"rows[1].body"}}} src="" authored=false
+values.rows[1].body/empty-string	validate=VE {"pattern":"labeled-rows","path":"rows[1].body","code":"required","message":"labeled-rows: rows[1].body is required","fix":{"kind":"provide_value","params":{"path":"rows[1].body"}}} src="" authored=false
+values.rows[1].body/blank-string	validate=VE {"pattern":"labeled-rows","path":"rows[1].body","code":"required","message":"labeled-rows: rows[1].body is required","fix":{"kind":"provide_value","params":{"path":"rows[1].body"}}} src="" authored=false
+values.rows[1].body/long-string	validate=ok
+values.rows[1].body/huge-string	validate=VE {"pattern":"labeled-rows","path":"rows[1].body","code":"max_length","message":"labeled-rows: rows[1].body exceeds maxLength 300 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":300,"path":"rows[1].body"}}} src="" authored=false
+values.rows[1].body/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.body of type string
+values.rows[1].body/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.body of type string
+values.rows[1].body/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.body of type string
+values.rows[1].body/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.body of type string
+values.rows[1].body/bool	decode: json: cannot unmarshal bool into Go struct field LabeledRow.rows.body of type string
+values.rows[1].body/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRow.rows.body of type string
+values.rows[1].body/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRow.rows.body of type string
+values.rows[1].body/bogus-enum	validate=ok
+values.rows[1].label/delete	validate=VE {"pattern":"labeled-rows","path":"rows[1].label","code":"required","message":"labeled-rows: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/null	validate=VE {"pattern":"labeled-rows","path":"rows[1].label","code":"required","message":"labeled-rows: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/empty-string	validate=VE {"pattern":"labeled-rows","path":"rows[1].label","code":"required","message":"labeled-rows: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/blank-string	validate=VE {"pattern":"labeled-rows","path":"rows[1].label","code":"required","message":"labeled-rows: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/long-string	validate=VE {"pattern":"labeled-rows","path":"rows[1].label","code":"max_length","message":"labeled-rows: rows[1].label exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/huge-string	validate=VE {"pattern":"labeled-rows","path":"rows[1].label","code":"max_length","message":"labeled-rows: rows[1].label exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.label of type string
+values.rows[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.label of type string
+values.rows[1].label/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.label of type string
+values.rows[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.label of type string
+values.rows[1].label/bool	decode: json: cannot unmarshal bool into Go struct field LabeledRow.rows.label of type string
+values.rows[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRow.rows.label of type string
+values.rows[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRow.rows.label of type string
+values.rows[1].label/bogus-enum	validate=ok
+values.rows[1].sublabel/delete	validate=ok
+values.rows[1].sublabel/null	validate=ok
+values.rows[1].sublabel/empty-string	validate=ok
+values.rows[1].sublabel/blank-string	validate=ok
+values.rows[1].sublabel/long-string	validate=VE {"pattern":"labeled-rows","path":"rows[1].sublabel","code":"max_length","message":"labeled-rows: rows[1].sublabel exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[1].sublabel"}}} src="" authored=false
+values.rows[1].sublabel/huge-string	validate=VE {"pattern":"labeled-rows","path":"rows[1].sublabel","code":"max_length","message":"labeled-rows: rows[1].sublabel exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"rows[1].sublabel"}}} src="" authored=false
+values.rows[1].sublabel/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[1].sublabel/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[1].sublabel/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[1].sublabel/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[1].sublabel/bool	decode: json: cannot unmarshal bool into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[1].sublabel/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[1].sublabel/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRow.rows.sublabel of type string
+values.rows[1].sublabel/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=VE {"pattern":"labeled-rows","path":"overrides.body_size","code":"out_of_range","message":"labeled-rows: overrides.body_size must be 12–28, got -1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"labeled-rows","path":"overrides.body_size","code":"out_of_range","message":"labeled-rows: overrides.body_size must be 12–28, got 1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"labeled-rows","path":"overrides.body_size","code":"out_of_range","message":"labeled-rows: overrides.body_size must be 12–28, got 2","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"labeled-rows","path":"overrides.body_size","code":"out_of_range","message":"labeled-rows: overrides.body_size must be 12–28, got 99999","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"labeled-rows","path":"overrides.body_size","code":"out_of_range","message":"labeled-rows: overrides.body_size must be 12–28, got 0","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"labeled-rows","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"labeled-rows: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"labeled-rows","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"labeled-rows: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 5241f9053bfd71aa warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 045420f693523478 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 5549d6b551862620 warnings=[]
+overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.label_size of type float64
+overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.label_size of type float64
+overrides.label_size/num-neg	validate=VE {"pattern":"labeled-rows","path":"overrides.label_size","code":"out_of_range","message":"labeled-rows: overrides.label_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-zero	validate=ok
+overrides.label_size/num-one	validate=VE {"pattern":"labeled-rows","path":"overrides.label_size","code":"out_of_range","message":"labeled-rows: overrides.label_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-two	validate=VE {"pattern":"labeled-rows","path":"overrides.label_size","code":"out_of_range","message":"labeled-rows: overrides.label_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-big	validate=VE {"pattern":"labeled-rows","path":"overrides.label_size","code":"out_of_range","message":"labeled-rows: overrides.label_size must be 12–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-frac	validate=VE {"pattern":"labeled-rows","path":"overrides.label_size","code":"out_of_range","message":"labeled-rows: overrides.label_size must be 12–40, got 0","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.label_size of type float64
+overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.label_size of type float64
+overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.label_size of type float64
+overrides.label_size/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.label_size of type float64
+overrides.label_size/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.label_size of type float64
+overrides.label_style/bogus	validate=VE {"pattern":"labeled-rows","path":"overrides.label_style","code":"UNKNOWN_ENUM","message":"labeled-rows: overrides.label_style must be one of tab, tinted, filled, text, got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["tab","tinted","filled","text"],"path":"overrides.label_style"}}} src="" authored=false
+overrides.label_style/long-string	validate=VE {"pattern":"labeled-rows","path":"overrides.label_style","code":"UNKNOWN_ENUM","message":"labeled-rows: overrides.label_style must be one of tab, tinted, filled, text, got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["tab","tinted","filled","text"],"path":"overrides.label_style"}}} src="" authored=false
+overrides.label_style/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/num-one	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/num-two	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/true	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/false	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.label_style of type string
+overrides.label_style/enum-tab	validate=ok expand=grid 5241f9053bfd71aa warnings=[]
+overrides.label_style/enum-tinted	validate=ok expand=grid 2358f9db07494c29 warnings=[]
+overrides.label_style/enum-filled	validate=ok expand=grid 1d6a604d63a41bd9 warnings=[]
+overrides.label_style/enum-text	validate=ok expand=grid 5ae4f62165d6959c warnings=[]
+overrides.label_width_pct/bogus	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.label_width_pct of type float64
+overrides.label_width_pct/long-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.label_width_pct of type float64
+overrides.label_width_pct/num-neg	validate=VE {"pattern":"labeled-rows","path":"overrides.label_width_pct","code":"out_of_range","message":"labeled-rows: overrides.label_width_pct must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/num-zero	validate=ok
+overrides.label_width_pct/num-one	validate=VE {"pattern":"labeled-rows","path":"overrides.label_width_pct","code":"out_of_range","message":"labeled-rows: overrides.label_width_pct must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/num-two	validate=VE {"pattern":"labeled-rows","path":"overrides.label_width_pct","code":"out_of_range","message":"labeled-rows: overrides.label_width_pct must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/num-big	validate=VE {"pattern":"labeled-rows","path":"overrides.label_width_pct","code":"out_of_range","message":"labeled-rows: overrides.label_width_pct must be 12–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/num-frac	validate=VE {"pattern":"labeled-rows","path":"overrides.label_width_pct","code":"out_of_range","message":"labeled-rows: overrides.label_width_pct must be 12–40, got 0","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/true	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.label_width_pct of type float64
+overrides.label_width_pct/false	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.label_width_pct of type float64
+overrides.label_width_pct/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.label_width_pct of type float64
+overrides.label_width_pct/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.label_width_pct of type float64
+overrides.label_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.label_width_pct of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 5241f9053bfd71aa warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 5241f9053bfd71aa warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 5241f9053bfd71aa warnings=[]

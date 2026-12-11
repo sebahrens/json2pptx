@@ -1,0 +1,236 @@
+exemplar	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
+zero-values	validate=VE {"pattern":"process-flow","path":"steps","code":"min_items","message":"process-flow: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values-nil/validate	ERR process-flow: values must be *ProcessFlowValues, got <nil>
+values-nil/expand	expand-err ERR process-flow: values must be *ProcessFlowValues, got <nil>
+values-string/validate	ERR process-flow: values must be *ProcessFlowValues, got string
+values-string/expand	expand-err ERR process-flow: values must be *ProcessFlowValues, got string
+values-struct/validate	ERR process-flow: values must be *ProcessFlowValues, got *patterns.odd
+values-struct/expand	expand-err ERR process-flow: values must be *ProcessFlowValues, got *patterns.odd
+values-typed-nil/validate	ERR process-flow: values must be *ProcessFlowValues, got *patterns.ProcessFlowValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR process-flow: values must be *ProcessFlowValues, got map[string]interface {}
+values-map/expand	expand-err ERR process-flow: values must be *ProcessFlowValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR process-flow: overrides must be *ProcessFlowOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR process-flow: overrides must be *ProcessFlowOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR process-flow: overrides must be *ProcessFlowOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR process-flow: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 49fd05df7f4484cf warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"process-flow","path":"cell_overrides[0]","code":"unknown_key","message":"process-flow: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 49fd05df7f4484cf warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"process-flow","path":"cell_overrides[999]","code":"out_of_range","message":"process-flow: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 49fd05df7f4484cf warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"process-flow","path":"cell_overrides[-1]","code":"out_of_range","message":"process-flow: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 49fd05df7f4484cf warnings=[]
+values.steps/delete	validate=VE {"pattern":"process-flow","path":"steps","code":"min_items","message":"process-flow: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/null	validate=VE {"pattern":"process-flow","path":"steps","code":"min_items","message":"process-flow: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/empty-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/blank-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/long-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/huge-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/bool	decode: json: cannot unmarshal bool into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/empty-array	validate=VE {"pattern":"process-flow","path":"steps","code":"min_items","message":"process-flow: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/bogus-enum	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type []patterns.ProcessFlowStep
+values.steps/repeat-1	validate=VE {"pattern":"process-flow","path":"steps","code":"min_items","message":"process-flow: steps must contain at least 3 items, got 1","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/repeat-2	validate=VE {"pattern":"process-flow","path":"steps","code":"min_items","message":"process-flow: steps must contain at least 3 items, got 2","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
+values.steps/repeat-3	validate=ok expand=grid 8a6bf106857b125d warnings=[]
+values.steps/repeat-5	validate=ok expand=grid 307e5aad3df041ea warnings=[]
+values.steps/repeat-7	validate=VE {"pattern":"process-flow","path":"steps[5].highlight","code":"invalid_shape","message":"process-flow: steps[5].highlight: at most one step may set highlight; an emphasis shared by several steps is no emphasis","fix":{"kind":"remove_field","params":{"path":"steps[5].highlight"}}} src="" authored=false
+values.steps/repeat-9	validate=VE {"pattern":"process-flow","path":"steps[5].highlight","code":"invalid_shape","message":"process-flow: steps[5].highlight: at most one step may set highlight; an emphasis shared by several steps is no emphasis","fix":{"kind":"remove_field","params":{"path":"steps[5].highlight"}}} src="" authored=false || VE {"pattern":"process-flow","path":"steps","code":"max_items","message":"process-flow: steps must contain at most 8 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"steps"}}} src="" authored=false
+values.steps/repeat-13	validate=VE {"pattern":"process-flow","path":"steps[5].highlight","code":"invalid_shape","message":"process-flow: steps[5].highlight: at most one step may set highlight; an emphasis shared by several steps is no emphasis","fix":{"kind":"remove_field","params":{"path":"steps[5].highlight"}}} src="" authored=false || VE {"pattern":"process-flow","path":"steps","code":"max_items","message":"process-flow: steps must contain at most 8 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"steps"}}} src="" authored=false
+values.steps/repeat-25	validate=VE {"pattern":"process-flow","path":"steps[5].highlight","code":"invalid_shape","message":"process-flow: steps[5].highlight: at most one step may set highlight; an emphasis shared by several steps is no emphasis","fix":{"kind":"remove_field","params":{"path":"steps[5].highlight"}}} src="" authored=false || VE {"pattern":"process-flow","path":"steps","code":"max_items","message":"process-flow: steps must contain at most 8 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"steps"}}} src="" authored=false
+values.steps[0]/delete	validate=ok expand=grid d21550483e91419b warnings=[]
+values.steps[0]/null	validate=VE {"pattern":"process-flow","path":"steps[0].label","code":"required","message":"process-flow: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0]/empty-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/blank-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/long-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/huge-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/bool	decode: json: cannot unmarshal bool into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0]/empty-object	validate=VE {"pattern":"process-flow","path":"steps[0].label","code":"required","message":"process-flow: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[0].label/delete	validate=VE {"pattern":"process-flow","path":"steps[0].label","code":"required","message":"process-flow: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/null	validate=VE {"pattern":"process-flow","path":"steps[0].label","code":"required","message":"process-flow: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/empty-string	validate=VE {"pattern":"process-flow","path":"steps[0].label","code":"required","message":"process-flow: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/blank-string	validate=ok
+values.steps[0].label/long-string	validate=VE {"pattern":"process-flow","path":"steps[0].label","code":"max_length","message":"process-flow: steps[0].label exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/huge-string	validate=VE {"pattern":"process-flow","path":"steps[0].label","code":"max_length","message":"process-flow: steps[0].label exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"steps[0].label"}}} src="" authored=false
+values.steps[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[0].label/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[0].label/bool	decode: json: cannot unmarshal bool into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[0].label/bogus-enum	validate=ok
+values.steps[0].type/delete	validate=ok
+values.steps[0].type/null	validate=ok
+values.steps[0].type/empty-string	validate=ok
+values.steps[0].type/blank-string	validate=VE {"pattern":"process-flow","path":"steps[0].type","code":"UNKNOWN_ENUM","message":"process-flow: steps[0].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got \"   \"","fix":{"kind":"use_one_of","params":{"allowed":["step","decision","chevron","arrow"],"path":"steps[0].type"}}} src="" authored=false
+values.steps[0].type/long-string	validate=VE {"pattern":"process-flow","path":"steps[0].type","code":"UNKNOWN_ENUM","message":"process-flow: steps[0].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["step","decision","chevron","arrow"],"path":"steps[0].type"}}} src="" authored=false
+values.steps[0].type/huge-string	validate=VE {"pattern":"process-flow","path":"steps[0].type","code":"UNKNOWN_ENUM","message":"process-flow: steps[0].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got \"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \"","fix":{"kind":"use_one_of","params":{"allowed":["step","decision","chevron","arrow"],"path":"steps[0].type"}}} src="" authored=false
+values.steps[0].type/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[0].type/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[0].type/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[0].type/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[0].type/bool	decode: json: cannot unmarshal bool into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[0].type/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[0].type/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[0].type/bogus-enum	validate=VE {"pattern":"process-flow","path":"steps[0].type","code":"UNKNOWN_ENUM","message":"process-flow: steps[0].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["step","decision","chevron","arrow"],"path":"steps[0].type"}}} src="" authored=false
+values.steps[1]/delete	validate=ok expand=grid 68085cfe30dce184 warnings=[]
+values.steps[1]/null	validate=VE {"pattern":"process-flow","path":"steps[1].label","code":"required","message":"process-flow: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1]/empty-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/blank-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/long-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/huge-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/bool	decode: json: cannot unmarshal bool into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1]/empty-object	validate=VE {"pattern":"process-flow","path":"steps[1].label","code":"required","message":"process-flow: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ProcessFlowValues.steps of type patterns.ProcessFlowStep
+values.steps[1].highlight/delete	validate=ok
+values.steps[1].highlight/null	validate=ok
+values.steps[1].highlight/empty-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/blank-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/long-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/huge-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/bool	validate=ok
+values.steps[1].highlight/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].highlight/bogus-enum	decode: json: cannot unmarshal string into Go struct field ProcessFlowStep.steps.highlight of type bool
+values.steps[1].label/delete	validate=VE {"pattern":"process-flow","path":"steps[1].label","code":"required","message":"process-flow: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/null	validate=VE {"pattern":"process-flow","path":"steps[1].label","code":"required","message":"process-flow: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/empty-string	validate=VE {"pattern":"process-flow","path":"steps[1].label","code":"required","message":"process-flow: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/blank-string	validate=ok
+values.steps[1].label/long-string	validate=VE {"pattern":"process-flow","path":"steps[1].label","code":"max_length","message":"process-flow: steps[1].label exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/huge-string	validate=VE {"pattern":"process-flow","path":"steps[1].label","code":"max_length","message":"process-flow: steps[1].label exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"steps[1].label"}}} src="" authored=false
+values.steps[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[1].label/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[1].label/bool	decode: json: cannot unmarshal bool into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowStep.steps.label of type string
+values.steps[1].label/bogus-enum	validate=ok
+values.steps[1].type/delete	validate=ok
+values.steps[1].type/null	validate=ok
+values.steps[1].type/empty-string	validate=ok
+values.steps[1].type/blank-string	validate=VE {"pattern":"process-flow","path":"steps[1].type","code":"UNKNOWN_ENUM","message":"process-flow: steps[1].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got \"   \"","fix":{"kind":"use_one_of","params":{"allowed":["step","decision","chevron","arrow"],"path":"steps[1].type"}}} src="" authored=false
+values.steps[1].type/long-string	validate=VE {"pattern":"process-flow","path":"steps[1].type","code":"UNKNOWN_ENUM","message":"process-flow: steps[1].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["step","decision","chevron","arrow"],"path":"steps[1].type"}}} src="" authored=false
+values.steps[1].type/huge-string	validate=VE {"pattern":"process-flow","path":"steps[1].type","code":"UNKNOWN_ENUM","message":"process-flow: steps[1].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got \"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \"","fix":{"kind":"use_one_of","params":{"allowed":["step","decision","chevron","arrow"],"path":"steps[1].type"}}} src="" authored=false
+values.steps[1].type/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[1].type/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[1].type/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[1].type/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[1].type/bool	decode: json: cannot unmarshal bool into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[1].type/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[1].type/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowStep.steps.type of type string
+values.steps[1].type/bogus-enum	validate=VE {"pattern":"process-flow","path":"steps[1].type","code":"UNKNOWN_ENUM","message":"process-flow: steps[1].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["step","decision","chevron","arrow"],"path":"steps[1].type"}}} src="" authored=false
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"process-flow","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"process-flow: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"process-flow","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"process-flow: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
+overrides.rows/bogus	decode: json: cannot unmarshal string into Go struct field ProcessFlowOverrides.rows of type int
+overrides.rows/long-string	decode: json: cannot unmarshal string into Go struct field ProcessFlowOverrides.rows of type int
+overrides.rows/num-neg	validate=VE {"pattern":"process-flow","path":"overrides.rows","code":"out_of_range","message":"process-flow: overrides.rows must be 1–2, got -1","fix":{"kind":"replace_value","params":{"max":2,"min":1,"path":"overrides.rows"}}} src="" authored=false
+overrides.rows/num-zero	validate=ok
+overrides.rows/num-one	validate=ok
+overrides.rows/num-two	validate=ok
+overrides.rows/num-big	validate=VE {"pattern":"process-flow","path":"overrides.rows","code":"out_of_range","message":"process-flow: overrides.rows must be 1–2, got 99999","fix":{"kind":"replace_value","params":{"max":2,"min":1,"path":"overrides.rows"}}} src="" authored=false
+overrides.rows/num-frac	decode: json: cannot unmarshal number 0.5 into Go struct field ProcessFlowOverrides.rows of type int
+overrides.rows/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.rows of type int
+overrides.rows/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.rows of type int
+overrides.rows/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.rows of type int
+overrides.rows/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.rows of type int
+overrides.rows/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.rows of type int
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"process-flow","path":"overrides.style","code":"invalid_enum","message":"process-flow: overrides.style must be one of chevrons, tinted, solid; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"process-flow","path":"overrides.style","code":"invalid_enum","message":"process-flow: overrides.style must be one of chevrons, tinted, solid; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.style of type string
+overrides.style/enum-chevrons	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
+overrides.style/enum-tinted	validate=ok expand=grid a97c785168a0cfcd warnings=[]
+overrides.style/enum-solid	validate=ok expand=grid 4dd935c3ae0a58a7 warnings=[]

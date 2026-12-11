@@ -1,0 +1,324 @@
+exemplar	validate=ok expand=grid 9830679e9f645468 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 9830679e9f645468 warnings=[]
+zero-values	validate=VE {"pattern":"card-grid","path":"cells","code":"min_items","message":"card-grid: cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"cells"}}} src="" authored=false
+values-nil/validate	ERR card-grid: values must be *CardGridValues, got <nil>
+values-nil/expand	expand-err ERR card-grid: values must be *CardGridValues, got <nil>
+values-string/validate	ERR card-grid: values must be *CardGridValues, got string
+values-string/expand	expand-err ERR card-grid: values must be *CardGridValues, got string
+values-struct/validate	ERR card-grid: values must be *CardGridValues, got *patterns.odd
+values-struct/expand	expand-err ERR card-grid: values must be *CardGridValues, got *patterns.odd
+values-typed-nil/validate	ERR card-grid: values must be *CardGridValues, got *patterns.CardGridValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR card-grid: values must be *CardGridValues, got map[string]interface {}
+values-map/expand	expand-err ERR card-grid: values must be *CardGridValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR card-grid: overrides must be *CardGridOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR card-grid: overrides must be *CardGridOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR card-grid: overrides must be *CardGridOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR card-grid: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 9830679e9f645468 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"card-grid","path":"cell_overrides[0]","code":"unknown_key","message":"card-grid: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 9830679e9f645468 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"card-grid","path":"cell_overrides[999]","code":"out_of_range","message":"card-grid: cell_overrides key 999 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 9830679e9f645468 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"card-grid","path":"cell_overrides[-1]","code":"out_of_range","message":"card-grid: cell_overrides key -1 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 9830679e9f645468 warnings=[]
+values.cells/delete	validate=VE {"pattern":"card-grid","path":"cells","code":"min_items","message":"card-grid: cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"cells"}}} src="" authored=false
+values.cells/null	validate=VE {"pattern":"card-grid","path":"cells","code":"min_items","message":"card-grid: cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"cells"}}} src="" authored=false
+values.cells/empty-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/blank-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/long-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/huge-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/num-zero	decode: json: cannot unmarshal number into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/num-big	decode: json: cannot unmarshal number into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/num-frac	decode: json: cannot unmarshal number into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/bool	decode: json: cannot unmarshal bool into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/empty-array	validate=VE {"pattern":"card-grid","path":"cells","code":"min_items","message":"card-grid: cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"cells"}}} src="" authored=false
+values.cells/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/bogus-enum	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
+values.cells/repeat-1	validate=ok expand=grid 5926e071dc4d0845 warnings=[]
+values.cells/repeat-2	validate=ok expand=grid 585f44153f4858bf warnings=[]
+values.cells/repeat-3	validate=ok expand=grid 156e16f3f064156e warnings=[]
+values.cells/repeat-5	validate=ok expand=grid f5ee76f49fbf6467 warnings=[]
+values.cells/repeat-7	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 7 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
+values.cells/repeat-9	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 9 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
+values.cells/repeat-13	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 13 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
+values.cells/repeat-25	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 25 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
+values.cells[0]/delete	validate=ok expand=grid 3c9dae942358f0fc warnings=[]
+values.cells[0]/null	decode: CardGridCell string must be "Header | Body", got ""
+values.cells[0]/empty-string	decode: CardGridCell string must be "Header | Body", got ""
+values.cells[0]/blank-string	decode: CardGridCell string must be "Header | Body", got "   "
+values.cells[0]/long-string	decode: CardGridCell string must be "Header | Body", got "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+values.cells[0]/huge-string	decode: CardGridCell string must be "Header | Body", got "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+values.cells[0]/num-neg	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.cells[0]/num-zero	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.cells[0]/num-big	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.cells[0]/num-frac	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.cells[0]/bool	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal bool into Go value of type patterns.alias
+values.cells[0]/empty-array	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal array into Go value of type patterns.alias
+values.cells[0]/empty-object	validate=VE {"pattern":"card-grid","path":"cells[0].header","code":"required","message":"card-grid: cells[0].header is required","fix":{"kind":"provide_value","params":{"path":"cells[0].header"}}} src="" authored=false || VE {"pattern":"card-grid","path":"cells[0].body","code":"required","message":"card-grid: cells[0].body is required","fix":{"kind":"provide_value","params":{"path":"cells[0].body"}}} src="" authored=false
+values.cells[0]/bogus-enum	decode: CardGridCell string must be "Header | Body", got "bogus"
+values.cells[0].body/delete	validate=VE {"pattern":"card-grid","path":"cells[0].body","code":"required","message":"card-grid: cells[0].body is required","fix":{"kind":"provide_value","params":{"path":"cells[0].body"}}} src="" authored=false
+values.cells[0].body/null	validate=VE {"pattern":"card-grid","path":"cells[0].body","code":"required","message":"card-grid: cells[0].body is required","fix":{"kind":"provide_value","params":{"path":"cells[0].body"}}} src="" authored=false
+values.cells[0].body/empty-string	validate=VE {"pattern":"card-grid","path":"cells[0].body","code":"required","message":"card-grid: cells[0].body is required","fix":{"kind":"provide_value","params":{"path":"cells[0].body"}}} src="" authored=false
+values.cells[0].body/blank-string	validate=ok
+values.cells[0].body/long-string	validate=ok
+values.cells[0].body/huge-string	validate=VE {"pattern":"card-grid","path":"cells[0].body","code":"max_length","message":"card-grid: cells[0].body exceeds maxLength 300 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":300,"path":"cells[0].body"}}} src="" authored=false
+values.cells[0].body/num-neg	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.cells[0].body/num-zero	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.cells[0].body/num-big	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.cells[0].body/num-frac	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.cells[0].body/bool	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values.cells[0].body/empty-array	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values.cells[0].body/empty-object	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values.cells[0].body/bogus-enum	validate=ok
+values.cells[0].header/delete	validate=VE {"pattern":"card-grid","path":"cells[0].header","code":"required","message":"card-grid: cells[0].header is required","fix":{"kind":"provide_value","params":{"path":"cells[0].header"}}} src="" authored=false
+values.cells[0].header/null	validate=VE {"pattern":"card-grid","path":"cells[0].header","code":"required","message":"card-grid: cells[0].header is required","fix":{"kind":"provide_value","params":{"path":"cells[0].header"}}} src="" authored=false
+values.cells[0].header/empty-string	validate=VE {"pattern":"card-grid","path":"cells[0].header","code":"required","message":"card-grid: cells[0].header is required","fix":{"kind":"provide_value","params":{"path":"cells[0].header"}}} src="" authored=false
+values.cells[0].header/blank-string	validate=ok
+values.cells[0].header/long-string	validate=VE {"pattern":"card-grid","path":"cells[0].header","code":"max_length","message":"card-grid: cells[0].header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"cells[0].header"}}} src="" authored=false
+values.cells[0].header/huge-string	validate=VE {"pattern":"card-grid","path":"cells[0].header","code":"max_length","message":"card-grid: cells[0].header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"cells[0].header"}}} src="" authored=false
+values.cells[0].header/num-neg	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.cells[0].header/num-zero	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.cells[0].header/num-big	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.cells[0].header/num-frac	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.cells[0].header/bool	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal bool into Go struct field alias.header of type string
+values.cells[0].header/empty-array	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal array into Go struct field alias.header of type string
+values.cells[0].header/empty-object	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal object into Go struct field alias.header of type string
+values.cells[0].header/bogus-enum	validate=ok
+values.cells[1]/delete	validate=ok expand=grid 89f2af320d16d798 warnings=[]
+values.cells[1]/null	decode: CardGridCell string must be "Header | Body", got ""
+values.cells[1]/empty-string	decode: CardGridCell string must be "Header | Body", got ""
+values.cells[1]/blank-string	decode: CardGridCell string must be "Header | Body", got "   "
+values.cells[1]/long-string	decode: CardGridCell string must be "Header | Body", got "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+values.cells[1]/huge-string	decode: CardGridCell string must be "Header | Body", got "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+values.cells[1]/num-neg	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.cells[1]/num-zero	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.cells[1]/num-big	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.cells[1]/num-frac	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values.cells[1]/bool	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal bool into Go value of type patterns.alias
+values.cells[1]/empty-array	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal array into Go value of type patterns.alias
+values.cells[1]/empty-object	validate=VE {"pattern":"card-grid","path":"cells[1].header","code":"required","message":"card-grid: cells[1].header is required","fix":{"kind":"provide_value","params":{"path":"cells[1].header"}}} src="" authored=false || VE {"pattern":"card-grid","path":"cells[1].body","code":"required","message":"card-grid: cells[1].body is required","fix":{"kind":"provide_value","params":{"path":"cells[1].body"}}} src="" authored=false
+values.cells[1]/bogus-enum	decode: CardGridCell string must be "Header | Body", got "bogus"
+values.cells[1].body/delete	validate=VE {"pattern":"card-grid","path":"cells[1].body","code":"required","message":"card-grid: cells[1].body is required","fix":{"kind":"provide_value","params":{"path":"cells[1].body"}}} src="" authored=false
+values.cells[1].body/null	validate=VE {"pattern":"card-grid","path":"cells[1].body","code":"required","message":"card-grid: cells[1].body is required","fix":{"kind":"provide_value","params":{"path":"cells[1].body"}}} src="" authored=false
+values.cells[1].body/empty-string	validate=VE {"pattern":"card-grid","path":"cells[1].body","code":"required","message":"card-grid: cells[1].body is required","fix":{"kind":"provide_value","params":{"path":"cells[1].body"}}} src="" authored=false
+values.cells[1].body/blank-string	validate=ok
+values.cells[1].body/long-string	validate=ok
+values.cells[1].body/huge-string	validate=VE {"pattern":"card-grid","path":"cells[1].body","code":"max_length","message":"card-grid: cells[1].body exceeds maxLength 300 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":300,"path":"cells[1].body"}}} src="" authored=false
+values.cells[1].body/num-neg	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.cells[1].body/num-zero	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.cells[1].body/num-big	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.cells[1].body/num-frac	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values.cells[1].body/bool	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values.cells[1].body/empty-array	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values.cells[1].body/empty-object	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values.cells[1].body/bogus-enum	validate=ok
+values.cells[1].header/delete	validate=VE {"pattern":"card-grid","path":"cells[1].header","code":"required","message":"card-grid: cells[1].header is required","fix":{"kind":"provide_value","params":{"path":"cells[1].header"}}} src="" authored=false
+values.cells[1].header/null	validate=VE {"pattern":"card-grid","path":"cells[1].header","code":"required","message":"card-grid: cells[1].header is required","fix":{"kind":"provide_value","params":{"path":"cells[1].header"}}} src="" authored=false
+values.cells[1].header/empty-string	validate=VE {"pattern":"card-grid","path":"cells[1].header","code":"required","message":"card-grid: cells[1].header is required","fix":{"kind":"provide_value","params":{"path":"cells[1].header"}}} src="" authored=false
+values.cells[1].header/blank-string	validate=ok
+values.cells[1].header/long-string	validate=VE {"pattern":"card-grid","path":"cells[1].header","code":"max_length","message":"card-grid: cells[1].header exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"cells[1].header"}}} src="" authored=false
+values.cells[1].header/huge-string	validate=VE {"pattern":"card-grid","path":"cells[1].header","code":"max_length","message":"card-grid: cells[1].header exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"cells[1].header"}}} src="" authored=false
+values.cells[1].header/num-neg	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.cells[1].header/num-zero	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.cells[1].header/num-big	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.cells[1].header/num-frac	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal number into Go struct field alias.header of type string
+values.cells[1].header/bool	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal bool into Go struct field alias.header of type string
+values.cells[1].header/empty-array	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal array into Go struct field alias.header of type string
+values.cells[1].header/empty-object	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal object into Go struct field alias.header of type string
+values.cells[1].header/bogus-enum	validate=ok
+values.columns/delete	validate=ok expand=grid 9830679e9f645468 warnings=[]
+values.columns/null	validate=ok
+values.columns/empty-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.columns of type int
+values.columns/blank-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.columns of type int
+values.columns/long-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.columns of type int
+values.columns/huge-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.columns of type int
+values.columns/num-neg	validate=VE {"pattern":"card-grid","path":"columns","code":"out_of_range","message":"card-grid: columns must be 1–5, got -1","fix":{"kind":"replace_value","params":{"max":5,"min":1,"path":"columns"}}} src="" authored=false
+values.columns/num-zero	validate=ok
+values.columns/num-big	validate=VE {"pattern":"card-grid","path":"columns","code":"out_of_range","message":"card-grid: columns must be 1–5, got 99999","fix":{"kind":"replace_value","params":{"max":5,"min":1,"path":"columns"}}} src="" authored=false
+values.columns/num-frac	decode: json: cannot unmarshal number 2.5 into Go struct field CardGridValues.columns of type int
+values.columns/bool	decode: json: cannot unmarshal bool into Go struct field CardGridValues.columns of type int
+values.columns/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridValues.columns of type int
+values.columns/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridValues.columns of type int
+values.columns/bogus-enum	decode: json: cannot unmarshal string into Go struct field CardGridValues.columns of type int
+values.rows/delete	validate=ok expand=grid 9830679e9f645468 warnings=[]
+values.rows/null	validate=ok
+values.rows/empty-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.rows of type int
+values.rows/blank-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.rows of type int
+values.rows/long-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.rows of type int
+values.rows/huge-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.rows of type int
+values.rows/num-neg	validate=VE {"pattern":"card-grid","path":"rows","code":"out_of_range","message":"card-grid: rows must be 1–5, got -1","fix":{"kind":"replace_value","params":{"max":5,"min":1,"path":"rows"}}} src="" authored=false
+values.rows/num-zero	validate=ok
+values.rows/num-big	validate=VE {"pattern":"card-grid","path":"rows","code":"out_of_range","message":"card-grid: rows must be 1–5, got 99999","fix":{"kind":"replace_value","params":{"max":5,"min":1,"path":"rows"}}} src="" authored=false
+values.rows/num-frac	decode: json: cannot unmarshal number 2.5 into Go struct field CardGridValues.rows of type int
+values.rows/bool	decode: json: cannot unmarshal bool into Go struct field CardGridValues.rows of type int
+values.rows/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridValues.rows of type int
+values.rows/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridValues.rows of type int
+values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct field CardGridValues.rows of type int
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.body_size of type float64
+overrides.border/bogus	validate=VE {"pattern":"card-grid","path":"overrides.border","code":"invalid_enum","message":"card-grid: overrides.border must be one of none, subtle, accent; got \"bogus\""} src="" authored=false
+overrides.border/long-string	validate=VE {"pattern":"card-grid","path":"overrides.border","code":"invalid_enum","message":"card-grid: overrides.border must be one of none, subtle, accent; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.border/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.border of type string
+overrides.border/num-zero	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.border of type string
+overrides.border/num-one	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.border of type string
+overrides.border/num-two	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.border of type string
+overrides.border/num-big	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.border of type string
+overrides.border/num-frac	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.border of type string
+overrides.border/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.border of type string
+overrides.border/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.border of type string
+overrides.border/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.border of type string
+overrides.border/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.border of type string
+overrides.border/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.border of type string
+overrides.border/enum-none	validate=ok expand=grid 4144aa874f0ece0b warnings=[]
+overrides.border/enum-subtle	validate=ok expand=grid ed6eac118d09bb68 warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
+overrides.border/enum-accent	validate=ok expand=grid a77f8d21279046a2 warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
+overrides.card_fill/bogus	validate=VE {"pattern":"card-grid","path":"overrides.card_fill","code":"invalid_color","message":"card-grid: overrides.card_fill must be a hex color (e.g. \"#FFF5ED\") or scheme color name; got \"bogus\""} src="" authored=false
+overrides.card_fill/long-string	validate=VE {"pattern":"card-grid","path":"overrides.card_fill","code":"invalid_color","message":"card-grid: overrides.card_fill must be a hex color (e.g. \"#FFF5ED\") or scheme color name; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.card_fill/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/num-zero	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/num-one	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/num-two	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/num-big	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/num-frac	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.card_fill of type string
+overrides.card_fill/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.card_fill of type string
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"card-grid","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"card-grid: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"card-grid","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"card-grid: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 9830679e9f645468 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 9830679e9f645468 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 9830679e9f645468 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
+overrides.last_row/bogus	validate=VE {"pattern":"card-grid","path":"overrides.last_row","code":"invalid_enum","message":"card-grid: overrides.last_row must be one of center, left; got \"bogus\""} src="" authored=false
+overrides.last_row/long-string	validate=VE {"pattern":"card-grid","path":"overrides.last_row","code":"invalid_enum","message":"card-grid: overrides.last_row must be one of center, left; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.last_row/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/num-zero	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/num-one	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/num-two	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/num-big	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/num-frac	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.last_row of type string
+overrides.last_row/enum-center	validate=ok expand=grid 9830679e9f645468 warnings=[]
+overrides.last_row/enum-left	validate=ok expand=grid 9830679e9f645468 warnings=[]
+overrides.line_color/bogus	validate=VE {"pattern":"card-grid","path":"overrides.line_color","code":"invalid_color","message":"card-grid: overrides.line_color must be a hex color (e.g. \"#888888\") or scheme color name; got \"bogus\""} src="" authored=false
+overrides.line_color/long-string	validate=VE {"pattern":"card-grid","path":"overrides.line_color","code":"invalid_color","message":"card-grid: overrides.line_color must be a hex color (e.g. \"#888888\") or scheme color name; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.line_color/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/num-zero	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/num-one	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/num-two	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/num-big	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/num-frac	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.line_color of type string
+overrides.line_color/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.line_color of type string
+overrides.line_width/bogus	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.line_width of type float64
+overrides.line_width/long-string	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.line_width of type float64
+overrides.line_width/num-neg	validate=VE {"pattern":"card-grid","path":"overrides.line_width","code":"out_of_range","message":"card-grid: overrides.line_width must be between 0 and 12 points; got -1"} src="" authored=false
+overrides.line_width/num-zero	validate=ok
+overrides.line_width/num-one	validate=ok
+overrides.line_width/num-two	validate=ok
+overrides.line_width/num-big	validate=VE {"pattern":"card-grid","path":"overrides.line_width","code":"out_of_range","message":"card-grid: overrides.line_width must be between 0 and 12 points; got 99999"} src="" authored=false
+overrides.line_width/num-frac	validate=ok
+overrides.line_width/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.line_width of type float64
+overrides.line_width/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.line_width of type float64
+overrides.line_width/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.line_width of type float64
+overrides.line_width/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.line_width of type float64
+overrides.line_width/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.line_width of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 9830679e9f645468 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 9830679e9f645468 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 9830679e9f645468 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"card-grid","path":"overrides.style","code":"invalid_enum","message":"card-grid: overrides.style must be one of open, filled, accent-stripe, numbered-badge, icon-card, tinted, soft-card; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"card-grid","path":"overrides.style","code":"invalid_enum","message":"card-grid: overrides.style must be one of open, filled, accent-stripe, numbered-badge, icon-card, tinted, soft-card; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.style of type string
+overrides.style/enum-open	validate=ok expand=grid 9830679e9f645468 warnings=[]
+overrides.style/enum-filled	validate=ok expand=grid 2634e5445400ea9a warnings=[]
+overrides.style/enum-accent-stripe	validate=ok expand=grid b0a8e3139eafc120 warnings=[]
+overrides.style/enum-numbered-badge	validate=ok expand=grid ff64d78140d51239 warnings=[]
+overrides.style/enum-icon-card	validate=ok expand=grid bee5715aed0c6ac0 warnings=[]
+overrides.style/enum-tinted	validate=ok expand=grid d68fac3ce5c4774c warnings=[]
+overrides.style/enum-soft-card	validate=ok expand=grid 6e04061399ba455b warnings=[]

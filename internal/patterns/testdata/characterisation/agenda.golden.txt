@@ -1,0 +1,147 @@
+exemplar	validate=ok expand=grid 562a58c75c83fec2 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 562a58c75c83fec2 warnings=[]
+zero-values	validate=VE {"pattern":"agenda","path":"items","code":"min_items","message":"agenda: items must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"items"}}} src="" authored=false
+values-nil/validate	ERR agenda: values must be *AgendaValues, got <nil>
+values-nil/expand	expand-err ERR agenda: values must be *AgendaValues, got <nil>
+values-string/validate	ERR agenda: values must be *AgendaValues, got string
+values-string/expand	expand-err ERR agenda: values must be *AgendaValues, got string
+values-struct/validate	ERR agenda: values must be *AgendaValues, got *patterns.odd
+values-struct/expand	expand-err ERR agenda: values must be *AgendaValues, got *patterns.odd
+values-typed-nil/validate	ERR agenda: values must be *AgendaValues, got *patterns.AgendaValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR agenda: values must be *AgendaValues, got map[string]interface {}
+values-map/expand	expand-err ERR agenda: values must be *AgendaValues, got map[string]interface {}
+overrides-string/validate	ERR agenda: overrides must be *AgendaOverrides, got string
+overrides-string/expand	expand-err ERR agenda: overrides must be *AgendaOverrides, got string
+overrides-struct/validate	ERR agenda: overrides must be *AgendaOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR agenda: overrides must be *AgendaOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ERR agenda: overrides must be *AgendaOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR agenda: overrides must be *AgendaOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR agenda: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 562a58c75c83fec2 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"agenda","path":"cell_overrides[0]","code":"unknown_key","message":"agenda: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 562a58c75c83fec2 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"agenda","path":"cell_overrides[999]","code":"out_of_range","message":"agenda: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 562a58c75c83fec2 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"agenda","path":"cell_overrides[-1]","code":"out_of_range","message":"agenda: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 562a58c75c83fec2 warnings=[]
+values.items/delete	validate=VE {"pattern":"agenda","path":"items","code":"min_items","message":"agenda: items must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"items"}}} src="" authored=false
+values.items/null	validate=VE {"pattern":"agenda","path":"items","code":"min_items","message":"agenda: items must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"items"}}} src="" authored=false
+values.items/empty-string	decode: json: cannot unmarshal string into Go struct field AgendaValues.items of type []string
+values.items/blank-string	decode: json: cannot unmarshal string into Go struct field AgendaValues.items of type []string
+values.items/long-string	decode: json: cannot unmarshal string into Go struct field AgendaValues.items of type []string
+values.items/huge-string	decode: json: cannot unmarshal string into Go struct field AgendaValues.items of type []string
+values.items/num-neg	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type []string
+values.items/num-zero	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type []string
+values.items/num-big	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type []string
+values.items/num-frac	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type []string
+values.items/bool	decode: json: cannot unmarshal bool into Go struct field AgendaValues.items of type []string
+values.items/empty-array	validate=VE {"pattern":"agenda","path":"items","code":"min_items","message":"agenda: items must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"items"}}} src="" authored=false
+values.items/empty-object	decode: json: cannot unmarshal object into Go struct field AgendaValues.items of type []string
+values.items/bogus-enum	decode: json: cannot unmarshal string into Go struct field AgendaValues.items of type []string
+values.items/repeat-1	validate=VE {"pattern":"agenda","path":"items","code":"min_items","message":"agenda: items must contain at least 2 items, got 1","fix":{"kind":"add_items","params":{"min_items":2,"path":"items"}}} src="" authored=false
+values.items/repeat-2	validate=ok expand=grid 320d91867f3a761e warnings=[]
+values.items/repeat-3	validate=ok expand=grid b0dbfd86afc24b5a warnings=[]
+values.items/repeat-5	validate=ok expand=grid 7b1a635ffc54c719 warnings=[]
+values.items/repeat-7	validate=ok expand=grid e816395813e239ff warnings=[]
+values.items/repeat-9	validate=ok expand=grid 260a35b6db08a74e warnings=[]
+values.items/repeat-13	validate=VE {"pattern":"agenda","path":"items","code":"max_items","message":"agenda: items must contain at most 10 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"items"}}} src="" authored=false
+values.items/repeat-25	validate=VE {"pattern":"agenda","path":"items","code":"max_items","message":"agenda: items must contain at most 10 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"items"}}} src="" authored=false
+values.items[0]/delete	validate=ok expand=grid 8b4cd94451551bdd warnings=[]
+values.items[0]/null	validate=VE {"pattern":"agenda","path":"items[0]","code":"required","message":"agenda: items[0] is required","fix":{"kind":"provide_value","params":{"path":"items[0]"}}} src="" authored=false
+values.items[0]/empty-string	validate=VE {"pattern":"agenda","path":"items[0]","code":"required","message":"agenda: items[0] is required","fix":{"kind":"provide_value","params":{"path":"items[0]"}}} src="" authored=false
+values.items[0]/blank-string	validate=ok
+values.items[0]/long-string	validate=VE {"pattern":"agenda","path":"items[0]","code":"max_length","message":"agenda: items[0] exceeds maxLength 100 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":100,"path":"items[0]"}}} src="" authored=false
+values.items[0]/huge-string	validate=VE {"pattern":"agenda","path":"items[0]","code":"max_length","message":"agenda: items[0] exceeds maxLength 100 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":100,"path":"items[0]"}}} src="" authored=false
+values.items[0]/num-neg	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type string
+values.items[0]/num-zero	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type string
+values.items[0]/num-big	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type string
+values.items[0]/num-frac	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type string
+values.items[0]/bool	decode: json: cannot unmarshal bool into Go struct field AgendaValues.items of type string
+values.items[0]/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaValues.items of type string
+values.items[0]/empty-object	decode: json: cannot unmarshal object into Go struct field AgendaValues.items of type string
+values.items[0]/bogus-enum	validate=ok
+values.items[1]/delete	validate=ok expand=grid d74ef5cf8597a27f warnings=[]
+values.items[1]/null	validate=VE {"pattern":"agenda","path":"items[1]","code":"required","message":"agenda: items[1] is required","fix":{"kind":"provide_value","params":{"path":"items[1]"}}} src="" authored=false
+values.items[1]/empty-string	validate=VE {"pattern":"agenda","path":"items[1]","code":"required","message":"agenda: items[1] is required","fix":{"kind":"provide_value","params":{"path":"items[1]"}}} src="" authored=false
+values.items[1]/blank-string	validate=ok
+values.items[1]/long-string	validate=VE {"pattern":"agenda","path":"items[1]","code":"max_length","message":"agenda: items[1] exceeds maxLength 100 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":100,"path":"items[1]"}}} src="" authored=false
+values.items[1]/huge-string	validate=VE {"pattern":"agenda","path":"items[1]","code":"max_length","message":"agenda: items[1] exceeds maxLength 100 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":100,"path":"items[1]"}}} src="" authored=false
+values.items[1]/num-neg	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type string
+values.items[1]/num-zero	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type string
+values.items[1]/num-big	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type string
+values.items[1]/num-frac	decode: json: cannot unmarshal number into Go struct field AgendaValues.items of type string
+values.items[1]/bool	decode: json: cannot unmarshal bool into Go struct field AgendaValues.items of type string
+values.items[1]/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaValues.items of type string
+values.items[1]/empty-object	decode: json: cannot unmarshal object into Go struct field AgendaValues.items of type string
+values.items[1]/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field AgendaOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.accent of type string
+overrides.highlight/bogus	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.highlight of type int
+overrides.highlight/long-string	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.highlight of type int
+overrides.highlight/num-neg	validate=ok
+overrides.highlight/num-zero	validate=ok
+overrides.highlight/num-one	validate=ok
+overrides.highlight/num-two	validate=ok
+overrides.highlight/num-big	validate=ERR agenda: overrides.highlight (99999) exceeds item count (4)
+overrides.highlight/num-frac	decode: json: cannot unmarshal number 0.5 into Go struct field AgendaOverrides.highlight of type int
+overrides.highlight/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.highlight of type int
+overrides.highlight/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.highlight of type int
+overrides.highlight/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.highlight of type int
+overrides.highlight/empty-object	decode: json: cannot unmarshal object into Go struct field AgendaOverrides.highlight of type int
+overrides.highlight/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.highlight of type int
+overrides.number_size/bogus	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.number_size of type float64
+overrides.number_size/long-string	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.number_size of type float64
+overrides.number_size/num-neg	validate=ok
+overrides.number_size/num-zero	validate=ok
+overrides.number_size/num-one	validate=ok
+overrides.number_size/num-two	validate=ok
+overrides.number_size/num-big	validate=ok
+overrides.number_size/num-frac	validate=ok
+overrides.number_size/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.number_size of type float64
+overrides.number_size/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.number_size of type float64
+overrides.number_size/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.number_size of type float64
+overrides.number_size/empty-object	decode: json: cannot unmarshal object into Go struct field AgendaOverrides.number_size of type float64
+overrides.number_size/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.number_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 562a58c75c83fec2 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 562a58c75c83fec2 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 562a58c75c83fec2 warnings=[]
+overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.title_size of type float64
+overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field AgendaOverrides.title_size of type float64
+overrides.title_size/num-neg	validate=ok
+overrides.title_size/num-zero	validate=ok
+overrides.title_size/num-one	validate=ok
+overrides.title_size/num-two	validate=ok
+overrides.title_size/num-big	validate=ok
+overrides.title_size/num-frac	validate=ok
+overrides.title_size/true	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.title_size of type float64
+overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct field AgendaOverrides.title_size of type float64
+overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.title_size of type float64
+overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field AgendaOverrides.title_size of type float64
+overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field AgendaOverrides.title_size of type float64

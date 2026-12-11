@@ -1,0 +1,300 @@
+exemplar	validate=ok expand=grid 4498d8380282b377 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 4498d8380282b377 warnings=[]
+zero-values	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 0 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values-nil/validate	ERR waterfall-bridge: values must be *WaterfallBridgeValues, got <nil>
+values-nil/expand	expand-err ERR waterfall-bridge: values must be *WaterfallBridgeValues, got <nil>
+values-string/validate	ERR waterfall-bridge: values must be *WaterfallBridgeValues, got string
+values-string/expand	expand-err ERR waterfall-bridge: values must be *WaterfallBridgeValues, got string
+values-struct/validate	ERR waterfall-bridge: values must be *WaterfallBridgeValues, got *patterns.odd
+values-struct/expand	expand-err ERR waterfall-bridge: values must be *WaterfallBridgeValues, got *patterns.odd
+values-typed-nil/validate	ERR waterfall-bridge: values must be *WaterfallBridgeValues, got *patterns.WaterfallBridgeValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR waterfall-bridge: values must be *WaterfallBridgeValues, got map[string]interface {}
+values-map/expand	expand-err ERR waterfall-bridge: values must be *WaterfallBridgeValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR waterfall-bridge: overrides must be *WaterfallBridgeOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR waterfall-bridge: overrides must be *WaterfallBridgeOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR waterfall-bridge: overrides must be *WaterfallBridgeOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR waterfall-bridge: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 4498d8380282b377 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"waterfall-bridge","path":"cell_overrides[0]","code":"unknown_key","message":"waterfall-bridge: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 4498d8380282b377 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"waterfall-bridge","path":"cell_overrides[999]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 999 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 4498d8380282b377 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"waterfall-bridge","path":"cell_overrides[-1]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key -1 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 4498d8380282b377 warnings=[]
+values.columns/delete	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 0 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/null	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 0 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/empty-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/blank-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/huge-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/empty-array	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 0 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/bogus-enum	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
+values.columns/repeat-1	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 1 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/repeat-2	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 2 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
+values.columns/repeat-3	validate=ok expand=grid 2833afc82f995cee warnings=[]
+values.columns/repeat-5	validate=ok expand=grid 4498d8380282b377 warnings=[]
+values.columns/repeat-7	validate=ok expand=grid 7971d79fdc9612e7 warnings=[]
+values.columns/repeat-9	validate=ok expand=grid 0baaaffd4a8793aa warnings=["BODY_TOO_LONG: waterfall-bridge columns[2].label has 12 characters; 9 columns hold about 11 readable label characters — shorten the label or split the bridge" "BODY_TOO_LONG: waterfall-bridge columns[7].label has 12 characters; 9 columns hold about 11 readable label characters — shorten the label or split the bridge"]
+values.columns/repeat-13	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 13 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
+values.columns/repeat-25	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 25 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
+values.columns[0]/delete	validate=ok expand=grid ec33789a7606ad61 warnings=[]
+values.columns[0]/null	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"required","message":"waterfall-bridge: columns[0].label is required","fix":{"kind":"provide_value","params":{"path":"columns[0].label"}}} src="" authored=false || VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"required","message":"waterfall-bridge: columns[0].type is required","fix":{"kind":"provide_value","params":{"path":"columns[0].type"}}} src="" authored=false
+values.columns[0]/empty-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/blank-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/huge-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0]/empty-object	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"required","message":"waterfall-bridge: columns[0].label is required","fix":{"kind":"provide_value","params":{"path":"columns[0].label"}}} src="" authored=false || VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"required","message":"waterfall-bridge: columns[0].type is required","fix":{"kind":"provide_value","params":{"path":"columns[0].type"}}} src="" authored=false
+values.columns[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[0].label/delete	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"required","message":"waterfall-bridge: columns[0].label is required","fix":{"kind":"provide_value","params":{"path":"columns[0].label"}}} src="" authored=false
+values.columns[0].label/null	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"required","message":"waterfall-bridge: columns[0].label is required","fix":{"kind":"provide_value","params":{"path":"columns[0].label"}}} src="" authored=false
+values.columns[0].label/empty-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"required","message":"waterfall-bridge: columns[0].label is required","fix":{"kind":"provide_value","params":{"path":"columns[0].label"}}} src="" authored=false
+values.columns[0].label/blank-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"required","message":"waterfall-bridge: columns[0].label is required","fix":{"kind":"provide_value","params":{"path":"columns[0].label"}}} src="" authored=false
+values.columns[0].label/long-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"max_length","message":"waterfall-bridge: columns[0].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[0].label"}}} src="" authored=false
+values.columns[0].label/huge-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"max_length","message":"waterfall-bridge: columns[0].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[0].label"}}} src="" authored=false
+values.columns[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[0].label/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[0].label/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[0].label/bogus-enum	validate=ok
+values.columns[0].type/delete	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"required","message":"waterfall-bridge: columns[0].type is required","fix":{"kind":"provide_value","params":{"path":"columns[0].type"}}} src="" authored=false
+values.columns[0].type/null	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"required","message":"waterfall-bridge: columns[0].type is required","fix":{"kind":"provide_value","params":{"path":"columns[0].type"}}} src="" authored=false
+values.columns[0].type/empty-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"required","message":"waterfall-bridge: columns[0].type is required","fix":{"kind":"provide_value","params":{"path":"columns[0].type"}}} src="" authored=false
+values.columns[0].type/blank-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"unknown_key","message":"waterfall-bridge: columns[0].type must be one of \"total\", \"delta\", \"subtotal\"; got \"   \"","fix":{"kind":"use_one_of","params":{"allowed":["total","delta","subtotal"],"path":"columns[0].type"}}} src="" authored=false
+values.columns[0].type/long-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"unknown_key","message":"waterfall-bridge: columns[0].type must be one of \"total\", \"delta\", \"subtotal\"; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["total","delta","subtotal"],"path":"columns[0].type"}}} src="" authored=false
+values.columns[0].type/huge-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"unknown_key","message":"waterfall-bridge: columns[0].type must be one of \"total\", \"delta\", \"subtotal\"; got \"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \"","fix":{"kind":"use_one_of","params":{"allowed":["total","delta","subtotal"],"path":"columns[0].type"}}} src="" authored=false
+values.columns[0].type/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[0].type/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[0].type/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[0].type/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[0].type/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[0].type/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[0].type/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[0].type/bogus-enum	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"unknown_key","message":"waterfall-bridge: columns[0].type must be one of \"total\", \"delta\", \"subtotal\"; got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["total","delta","subtotal"],"path":"columns[0].type"}}} src="" authored=false
+values.columns[0].value/delete	validate=ok
+values.columns[0].value/null	validate=ok
+values.columns[0].value/empty-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[0].value/blank-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[0].value/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[0].value/huge-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[0].value/num-neg	validate=ok
+values.columns[0].value/num-zero	validate=ok
+values.columns[0].value/num-big	validate=ok
+values.columns[0].value/num-frac	validate=ok
+values.columns[0].value/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[0].value/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[0].value/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[0].value/bogus-enum	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[1]/delete	validate=ok expand=grid 6010f860c3e4f12e warnings=[]
+values.columns[1]/null	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].label","code":"required","message":"waterfall-bridge: columns[1].label is required","fix":{"kind":"provide_value","params":{"path":"columns[1].label"}}} src="" authored=false || VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"required","message":"waterfall-bridge: columns[1].type is required","fix":{"kind":"provide_value","params":{"path":"columns[1].type"}}} src="" authored=false
+values.columns[1]/empty-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/blank-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/huge-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1]/empty-object	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].label","code":"required","message":"waterfall-bridge: columns[1].label is required","fix":{"kind":"provide_value","params":{"path":"columns[1].label"}}} src="" authored=false || VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"required","message":"waterfall-bridge: columns[1].type is required","fix":{"kind":"provide_value","params":{"path":"columns[1].type"}}} src="" authored=false
+values.columns[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
+values.columns[1].label/delete	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].label","code":"required","message":"waterfall-bridge: columns[1].label is required","fix":{"kind":"provide_value","params":{"path":"columns[1].label"}}} src="" authored=false
+values.columns[1].label/null	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].label","code":"required","message":"waterfall-bridge: columns[1].label is required","fix":{"kind":"provide_value","params":{"path":"columns[1].label"}}} src="" authored=false
+values.columns[1].label/empty-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].label","code":"required","message":"waterfall-bridge: columns[1].label is required","fix":{"kind":"provide_value","params":{"path":"columns[1].label"}}} src="" authored=false
+values.columns[1].label/blank-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].label","code":"required","message":"waterfall-bridge: columns[1].label is required","fix":{"kind":"provide_value","params":{"path":"columns[1].label"}}} src="" authored=false
+values.columns[1].label/long-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].label","code":"max_length","message":"waterfall-bridge: columns[1].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[1].label"}}} src="" authored=false
+values.columns[1].label/huge-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].label","code":"max_length","message":"waterfall-bridge: columns[1].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"columns[1].label"}}} src="" authored=false
+values.columns[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[1].label/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[1].label/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeColumn.columns.label of type string
+values.columns[1].label/bogus-enum	validate=ok
+values.columns[1].type/delete	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"required","message":"waterfall-bridge: columns[1].type is required","fix":{"kind":"provide_value","params":{"path":"columns[1].type"}}} src="" authored=false
+values.columns[1].type/null	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"required","message":"waterfall-bridge: columns[1].type is required","fix":{"kind":"provide_value","params":{"path":"columns[1].type"}}} src="" authored=false
+values.columns[1].type/empty-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"required","message":"waterfall-bridge: columns[1].type is required","fix":{"kind":"provide_value","params":{"path":"columns[1].type"}}} src="" authored=false
+values.columns[1].type/blank-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"unknown_key","message":"waterfall-bridge: columns[1].type must be one of \"total\", \"delta\", \"subtotal\"; got \"   \"","fix":{"kind":"use_one_of","params":{"allowed":["total","delta","subtotal"],"path":"columns[1].type"}}} src="" authored=false
+values.columns[1].type/long-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"unknown_key","message":"waterfall-bridge: columns[1].type must be one of \"total\", \"delta\", \"subtotal\"; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["total","delta","subtotal"],"path":"columns[1].type"}}} src="" authored=false
+values.columns[1].type/huge-string	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"unknown_key","message":"waterfall-bridge: columns[1].type must be one of \"total\", \"delta\", \"subtotal\"; got \"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \"","fix":{"kind":"use_one_of","params":{"allowed":["total","delta","subtotal"],"path":"columns[1].type"}}} src="" authored=false
+values.columns[1].type/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[1].type/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[1].type/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[1].type/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[1].type/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[1].type/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[1].type/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeColumn.columns.type of type string
+values.columns[1].type/bogus-enum	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"unknown_key","message":"waterfall-bridge: columns[1].type must be one of \"total\", \"delta\", \"subtotal\"; got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["total","delta","subtotal"],"path":"columns[1].type"}}} src="" authored=false
+values.columns[1].value/delete	validate=ok
+values.columns[1].value/null	validate=ok
+values.columns[1].value/empty-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[1].value/blank-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[1].value/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[1].value/huge-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[1].value/num-neg	validate=ok
+values.columns[1].value/num-zero	validate=ok
+values.columns[1].value/num-big	validate=ok
+values.columns[1].value/num-frac	validate=ok
+values.columns[1].value/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[1].value/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[1].value/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.columns[1].value/bogus-enum	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
+values.unit/delete	validate=ok expand=grid 09955a23bf05dbdc warnings=[]
+values.unit/null	validate=ok
+values.unit/empty-string	validate=ok
+values.unit/blank-string	validate=ok
+values.unit/long-string	validate=VE {"pattern":"waterfall-bridge","path":"unit","code":"max_length","message":"waterfall-bridge: unit exceeds maxLength 8 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":8,"path":"unit"}}} src="" authored=false
+values.unit/huge-string	validate=VE {"pattern":"waterfall-bridge","path":"unit","code":"max_length","message":"waterfall-bridge: unit exceeds maxLength 8 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":8,"path":"unit"}}} src="" authored=false
+values.unit/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.unit of type string
+values.unit/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.unit of type string
+values.unit/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.unit of type string
+values.unit/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeValues.unit of type string
+values.unit/bool	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeValues.unit of type string
+values.unit/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeValues.unit of type string
+values.unit/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeValues.unit of type string
+values.unit/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"waterfall-bridge","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"waterfall-bridge: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"waterfall-bridge","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"waterfall-bridge: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 4498d8380282b377 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 4498d8380282b377 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 4498d8380282b377 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
+overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.label_size of type float64
+overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.label_size of type float64
+overrides.label_size/num-neg	validate=ok
+overrides.label_size/num-zero	validate=ok
+overrides.label_size/num-one	validate=ok
+overrides.label_size/num-two	validate=ok
+overrides.label_size/num-big	validate=ok
+overrides.label_size/num-frac	validate=ok
+overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.label_size of type float64
+overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.label_size of type float64
+overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.label_size of type float64
+overrides.label_size/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.label_size of type float64
+overrides.label_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.label_size of type float64
+overrides.negative_accent/bogus	validate=ok
+overrides.negative_accent/long-string	validate=ok
+overrides.negative_accent/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/num-one	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/num-two	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.negative_accent/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.negative_accent of type string
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 4498d8380282b377 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 4498d8380282b377 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 4498d8380282b377 warnings=[]
+overrides.subtotal_accent/bogus	validate=ok
+overrides.subtotal_accent/long-string	validate=ok
+overrides.subtotal_accent/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/num-zero	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/num-one	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/num-two	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/num-big	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/num-frac	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.subtotal_accent/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
+overrides.value_size/bogus	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.value_size of type float64
+overrides.value_size/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.value_size of type float64
+overrides.value_size/num-neg	validate=ok
+overrides.value_size/num-zero	validate=ok
+overrides.value_size/num-one	validate=ok
+overrides.value_size/num-two	validate=ok
+overrides.value_size/num-big	validate=ok
+overrides.value_size/num-frac	validate=ok
+overrides.value_size/true	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.value_size of type float64
+overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct field WaterfallBridgeOverrides.value_size of type float64
+overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.value_size of type float64
+overrides.value_size/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.value_size of type float64
+overrides.value_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.value_size of type float64

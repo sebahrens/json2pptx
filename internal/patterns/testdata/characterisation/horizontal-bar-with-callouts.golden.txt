@@ -1,0 +1,287 @@
+exemplar	validate=ok expand=grid d5893a5789885748 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid d5893a5789885748 warnings=[]
+zero-values	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 0 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
+values-nil/validate	ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got <nil>
+values-nil/expand	expand-err ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got <nil>
+values-string/validate	ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got string
+values-string/expand	expand-err ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got string
+values-struct/validate	ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got *patterns.odd
+values-struct/expand	expand-err ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got *patterns.odd
+values-typed-nil/validate	ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got *patterns.HorizontalBarCalloutsValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got map[string]interface {}
+values-map/expand	expand-err ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR horizontal-bar-with-callouts: overrides must be *HorizontalBarCalloutsOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR horizontal-bar-with-callouts: overrides must be *HorizontalBarCalloutsOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR horizontal-bar-with-callouts: overrides must be *HorizontalBarCalloutsOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR horizontal-bar-with-callouts: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid d5893a5789885748 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[0]","code":"unknown_key","message":"horizontal-bar-with-callouts: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid d5893a5789885748 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[999]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid d5893a5789885748 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[-1]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid d5893a5789885748 warnings=[]
+values.bars/delete	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 0 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
+values.bars/null	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 0 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
+values.bars/empty-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/blank-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/huge-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/empty-array	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 0 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
+values.bars/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/bogus-enum	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
+values.bars/repeat-1	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 1 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
+values.bars/repeat-2	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 2 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
+values.bars/repeat-3	validate=ok expand=grid 67d302db4633480c warnings=[]
+values.bars/repeat-5	validate=ok expand=grid 0da1e4f9ca50a4b6 warnings=[]
+values.bars/repeat-7	validate=ok expand=grid b83621c33f38af8c warnings=["BODY_TOO_LONG: horizontal-bar-with-callouts bars[1].callout is 53 characters; 7 bars hold about 50 characters per callout before text shrinks below the readable minimum — shorten the insight or use fewer bars" "BODY_TOO_LONG: horizontal-bar-with-callouts bars[5].callout is 53 characters; 7 bars hold about 50 characters per callout before text shrinks below the readable minimum — shorten the insight or use fewer bars"]
+values.bars/repeat-9	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"max_items","message":"horizontal-bar-with-callouts: bars must contain at most 8 items, got 9 (hint: split into two slides or switch to a chart)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"bars"}}} src="" authored=false
+values.bars/repeat-13	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"max_items","message":"horizontal-bar-with-callouts: bars must contain at most 8 items, got 13 (hint: split into two slides or switch to a chart)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"bars"}}} src="" authored=false
+values.bars/repeat-25	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"max_items","message":"horizontal-bar-with-callouts: bars must contain at most 8 items, got 25 (hint: split into two slides or switch to a chart)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"bars"}}} src="" authored=false
+values.bars[0]/delete	validate=ok expand=grid 5ca3942dee2f888c warnings=[]
+values.bars[0]/null	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].label","code":"required","message":"horizontal-bar-with-callouts: bars[0].label is required","fix":{"kind":"provide_value","params":{"path":"bars[0].label"}}} src="" authored=false
+values.bars[0]/empty-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/blank-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/huge-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0]/empty-object	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].label","code":"required","message":"horizontal-bar-with-callouts: bars[0].label is required","fix":{"kind":"provide_value","params":{"path":"bars[0].label"}}} src="" authored=false
+values.bars[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[0].callout/delete	validate=ok
+values.bars[0].callout/null	validate=ok
+values.bars[0].callout/empty-string	validate=ok
+values.bars[0].callout/blank-string	validate=ok
+values.bars[0].callout/long-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].callout","code":"max_length","message":"horizontal-bar-with-callouts: bars[0].callout exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bars[0].callout"}}} src="" authored=false
+values.bars[0].callout/huge-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].callout","code":"max_length","message":"horizontal-bar-with-callouts: bars[0].callout exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bars[0].callout"}}} src="" authored=false
+values.bars[0].callout/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[0].callout/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[0].callout/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[0].callout/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[0].callout/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[0].callout/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[0].callout/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[0].callout/bogus-enum	validate=ok
+values.bars[0].label/delete	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].label","code":"required","message":"horizontal-bar-with-callouts: bars[0].label is required","fix":{"kind":"provide_value","params":{"path":"bars[0].label"}}} src="" authored=false
+values.bars[0].label/null	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].label","code":"required","message":"horizontal-bar-with-callouts: bars[0].label is required","fix":{"kind":"provide_value","params":{"path":"bars[0].label"}}} src="" authored=false
+values.bars[0].label/empty-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].label","code":"required","message":"horizontal-bar-with-callouts: bars[0].label is required","fix":{"kind":"provide_value","params":{"path":"bars[0].label"}}} src="" authored=false
+values.bars[0].label/blank-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].label","code":"required","message":"horizontal-bar-with-callouts: bars[0].label is required","fix":{"kind":"provide_value","params":{"path":"bars[0].label"}}} src="" authored=false
+values.bars[0].label/long-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].label","code":"max_length","message":"horizontal-bar-with-callouts: bars[0].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"bars[0].label"}}} src="" authored=false
+values.bars[0].label/huge-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].label","code":"max_length","message":"horizontal-bar-with-callouts: bars[0].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"bars[0].label"}}} src="" authored=false
+values.bars[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[0].label/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[0].label/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[0].label/bogus-enum	validate=ok
+values.bars[0].value/delete	validate=ok
+values.bars[0].value/null	validate=ok
+values.bars[0].value/empty-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[0].value/blank-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[0].value/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[0].value/huge-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[0].value/num-neg	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].value","code":"out_of_range","message":"horizontal-bar-with-callouts: bars[0].value must be \u003e= 0, got -1","fix":{"kind":"provide_value","params":{"path":"bars[0].value"}}} src="" authored=false
+values.bars[0].value/num-zero	validate=ok
+values.bars[0].value/num-big	validate=ok
+values.bars[0].value/num-frac	validate=ok
+values.bars[0].value/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[0].value/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[0].value/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[0].value/bogus-enum	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[1]/delete	validate=ok expand=grid aaeab25e383a64cc warnings=[]
+values.bars[1]/null	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].label","code":"required","message":"horizontal-bar-with-callouts: bars[1].label is required","fix":{"kind":"provide_value","params":{"path":"bars[1].label"}}} src="" authored=false
+values.bars[1]/empty-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/blank-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/huge-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1]/empty-object	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].label","code":"required","message":"horizontal-bar-with-callouts: bars[1].label is required","fix":{"kind":"provide_value","params":{"path":"bars[1].label"}}} src="" authored=false
+values.bars[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
+values.bars[1].callout/delete	validate=ok
+values.bars[1].callout/null	validate=ok
+values.bars[1].callout/empty-string	validate=ok
+values.bars[1].callout/blank-string	validate=ok
+values.bars[1].callout/long-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].callout","code":"max_length","message":"horizontal-bar-with-callouts: bars[1].callout exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bars[1].callout"}}} src="" authored=false
+values.bars[1].callout/huge-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].callout","code":"max_length","message":"horizontal-bar-with-callouts: bars[1].callout exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bars[1].callout"}}} src="" authored=false
+values.bars[1].callout/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[1].callout/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[1].callout/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[1].callout/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[1].callout/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[1].callout/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[1].callout/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsBar.bars.callout of type string
+values.bars[1].callout/bogus-enum	validate=ok
+values.bars[1].label/delete	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].label","code":"required","message":"horizontal-bar-with-callouts: bars[1].label is required","fix":{"kind":"provide_value","params":{"path":"bars[1].label"}}} src="" authored=false
+values.bars[1].label/null	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].label","code":"required","message":"horizontal-bar-with-callouts: bars[1].label is required","fix":{"kind":"provide_value","params":{"path":"bars[1].label"}}} src="" authored=false
+values.bars[1].label/empty-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].label","code":"required","message":"horizontal-bar-with-callouts: bars[1].label is required","fix":{"kind":"provide_value","params":{"path":"bars[1].label"}}} src="" authored=false
+values.bars[1].label/blank-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].label","code":"required","message":"horizontal-bar-with-callouts: bars[1].label is required","fix":{"kind":"provide_value","params":{"path":"bars[1].label"}}} src="" authored=false
+values.bars[1].label/long-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].label","code":"max_length","message":"horizontal-bar-with-callouts: bars[1].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"bars[1].label"}}} src="" authored=false
+values.bars[1].label/huge-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].label","code":"max_length","message":"horizontal-bar-with-callouts: bars[1].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"bars[1].label"}}} src="" authored=false
+values.bars[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[1].label/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[1].label/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsBar.bars.label of type string
+values.bars[1].label/bogus-enum	validate=ok
+values.bars[1].value/delete	validate=ok
+values.bars[1].value/null	validate=ok
+values.bars[1].value/empty-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[1].value/blank-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[1].value/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[1].value/huge-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[1].value/num-neg	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].value","code":"out_of_range","message":"horizontal-bar-with-callouts: bars[1].value must be \u003e= 0, got -1","fix":{"kind":"provide_value","params":{"path":"bars[1].value"}}} src="" authored=false
+values.bars[1].value/num-zero	validate=ok
+values.bars[1].value/num-big	validate=ok
+values.bars[1].value/num-frac	validate=ok
+values.bars[1].value/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[1].value/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[1].value/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.bars[1].value/bogus-enum	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
+values.unit/delete	validate=ok expand=grid d5b73158ca0880b6 warnings=[]
+values.unit/null	validate=ok
+values.unit/empty-string	validate=ok
+values.unit/blank-string	validate=ok
+values.unit/long-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"unit","code":"max_length","message":"horizontal-bar-with-callouts: unit exceeds maxLength 8 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":8,"path":"unit"}}} src="" authored=false
+values.unit/huge-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"unit","code":"max_length","message":"horizontal-bar-with-callouts: unit exceeds maxLength 8 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":8,"path":"unit"}}} src="" authored=false
+values.unit/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.unit of type string
+values.unit/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.unit of type string
+values.unit/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.unit of type string
+values.unit/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsValues.unit of type string
+values.unit/bool	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsValues.unit of type string
+values.unit/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsValues.unit of type string
+values.unit/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsValues.unit of type string
+values.unit/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.body_size of type float64
+overrides.callout_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
+overrides.callout_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
+overrides.callout_size/num-neg	validate=ok
+overrides.callout_size/num-zero	validate=ok
+overrides.callout_size/num-one	validate=ok
+overrides.callout_size/num-two	validate=ok
+overrides.callout_size/num-big	validate=ok
+overrides.callout_size/num-frac	validate=ok
+overrides.callout_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
+overrides.callout_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
+overrides.callout_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
+overrides.callout_size/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
+overrides.callout_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.callout_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"horizontal-bar-with-callouts: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"horizontal-bar-with-callouts: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 0e0ca2b3026c8731 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid c0245ae6a998ff54 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid de1dae5a6299d2a5 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
+overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
+overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
+overrides.label_size/num-neg	validate=ok
+overrides.label_size/num-zero	validate=ok
+overrides.label_size/num-one	validate=ok
+overrides.label_size/num-two	validate=ok
+overrides.label_size/num-big	validate=ok
+overrides.label_size/num-frac	validate=ok
+overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
+overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
+overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
+overrides.label_size/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
+overrides.label_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.label_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid d5893a5789885748 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid d5893a5789885748 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid d5893a5789885748 warnings=[]
+overrides.value_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
+overrides.value_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
+overrides.value_size/num-neg	validate=ok
+overrides.value_size/num-zero	validate=ok
+overrides.value_size/num-one	validate=ok
+overrides.value_size/num-two	validate=ok
+overrides.value_size/num-big	validate=ok
+overrides.value_size/num-frac	validate=ok
+overrides.value_size/true	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
+overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
+overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
+overrides.value_size/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
+overrides.value_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64

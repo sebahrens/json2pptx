@@ -1,0 +1,307 @@
+exemplar	validate=ok expand=grid 44e7ac0a46fb77ca warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 44e7ac0a46fb77ca warnings=[]
+zero-values	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 0 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values-nil/validate	ERR framework-grid: values must be *FrameworkGridValues, got <nil>
+values-nil/expand	expand-err ERR framework-grid: values must be *FrameworkGridValues, got <nil>
+values-string/validate	ERR framework-grid: values must be *FrameworkGridValues, got string
+values-string/expand	expand-err ERR framework-grid: values must be *FrameworkGridValues, got string
+values-struct/validate	ERR framework-grid: values must be *FrameworkGridValues, got *patterns.odd
+values-struct/expand	expand-err ERR framework-grid: values must be *FrameworkGridValues, got *patterns.odd
+values-typed-nil/validate	ERR framework-grid: values must be *FrameworkGridValues, got *patterns.FrameworkGridValues
+values-typed-nil/expand	expand-err ERR framework-grid: values must be *FrameworkGridValues, got *patterns.FrameworkGridValues
+values-map/validate	ERR framework-grid: values must be *FrameworkGridValues, got map[string]interface {}
+values-map/expand	expand-err ERR framework-grid: values must be *FrameworkGridValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR framework-grid: overrides must be *FrameworkGridOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR framework-grid: overrides must be *FrameworkGridOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid 44e7ac0a46fb77ca warnings=[]
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR framework-grid: overrides must be *FrameworkGridOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR framework-grid: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 44e7ac0a46fb77ca warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"framework-grid","path":"cell_overrides[0]","code":"unknown_key","message":"framework-grid: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 44e7ac0a46fb77ca warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"framework-grid","path":"cell_overrides[999]","code":"out_of_range","message":"framework-grid: cell_overrides key 999 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 44e7ac0a46fb77ca warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"framework-grid","path":"cell_overrides[-1]","code":"out_of_range","message":"framework-grid: cell_overrides key -1 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 44e7ac0a46fb77ca warnings=[]
+values.rows/delete	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 0 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/null	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 0 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/huge-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/empty-array	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 0 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
+values.rows/repeat-1	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 1 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
+values.rows/repeat-2	validate=ok expand=grid aa07724dfc29ff9e warnings=[]
+values.rows/repeat-3	validate=ok expand=grid 44e7ac0a46fb77ca warnings=[]
+values.rows/repeat-5	validate=ok expand=grid 287c308a67c3db6d warnings=[]
+values.rows/repeat-7	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 7 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
+values.rows/repeat-9	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 9 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
+values.rows/repeat-13	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 13 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
+values.rows/repeat-25	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 25 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
+values.rows[0]/delete	validate=ok expand=grid 641eb9234a132469 warnings=[]
+values.rows[0]/null	validate=VE {"pattern":"framework-grid","path":"rows[0].label","code":"required","message":"framework-grid: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false || VE {"pattern":"framework-grid","path":"rows[0].cards","code":"min_items","message":"framework-grid: rows[0].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0]/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/huge-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0]/empty-object	validate=VE {"pattern":"framework-grid","path":"rows[0].label","code":"required","message":"framework-grid: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false || VE {"pattern":"framework-grid","path":"rows[0].cards","code":"min_items","message":"framework-grid: rows[0].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[0].cards/delete	validate=VE {"pattern":"framework-grid","path":"rows[0].cards","code":"min_items","message":"framework-grid: rows[0].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0].cards/null	validate=VE {"pattern":"framework-grid","path":"rows[0].cards","code":"min_items","message":"framework-grid: rows[0].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0].cards/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/huge-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/empty-array	validate=VE {"pattern":"framework-grid","path":"rows[0].cards","code":"min_items","message":"framework-grid: rows[0].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0].cards/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[0].cards/repeat-1	validate=ok
+values.rows[0].cards/repeat-2	validate=ok
+values.rows[0].cards/repeat-3	validate=ok
+values.rows[0].cards/repeat-5	validate=VE {"pattern":"framework-grid","path":"rows[0].cards","code":"max_items","message":"framework-grid: rows[0].cards must contain at most 4 items, got 5 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0].cards/repeat-7	validate=VE {"pattern":"framework-grid","path":"rows[0].cards","code":"max_items","message":"framework-grid: rows[0].cards must contain at most 4 items, got 7 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0].cards/repeat-9	validate=VE {"pattern":"framework-grid","path":"rows[0].cards","code":"max_items","message":"framework-grid: rows[0].cards must contain at most 4 items, got 9 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0].cards/repeat-13	validate=VE {"pattern":"framework-grid","path":"rows[0].cards","code":"max_items","message":"framework-grid: rows[0].cards must contain at most 4 items, got 13 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0].cards/repeat-25	validate=VE {"pattern":"framework-grid","path":"rows[0].cards","code":"max_items","message":"framework-grid: rows[0].cards must contain at most 4 items, got 25 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[0].cards"}}} src="" authored=false
+values.rows[0].cards[0]/delete	validate=ok
+values.rows[0].cards[0]/null	validate=VE {"pattern":"framework-grid","path":"rows[0].cards[0].title","code":"required","message":"framework-grid: rows[0].cards[0].title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].cards[0].title"}}} src="" authored=false
+values.rows[0].cards[0]/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/huge-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[0]/empty-object	validate=VE {"pattern":"framework-grid","path":"rows[0].cards[0].title","code":"required","message":"framework-grid: rows[0].cards[0].title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].cards[0].title"}}} src="" authored=false
+values.rows[0].cards[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/delete	validate=ok
+values.rows[0].cards[1]/null	validate=VE {"pattern":"framework-grid","path":"rows[0].cards[1].title","code":"required","message":"framework-grid: rows[0].cards[1].title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].cards[1].title"}}} src="" authored=false
+values.rows[0].cards[1]/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/huge-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].cards[1]/empty-object	validate=VE {"pattern":"framework-grid","path":"rows[0].cards[1].title","code":"required","message":"framework-grid: rows[0].cards[1].title is required","fix":{"kind":"provide_value","params":{"path":"rows[0].cards[1].title"}}} src="" authored=false
+values.rows[0].cards[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[0].label/delete	validate=VE {"pattern":"framework-grid","path":"rows[0].label","code":"required","message":"framework-grid: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/null	validate=VE {"pattern":"framework-grid","path":"rows[0].label","code":"required","message":"framework-grid: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/empty-string	validate=VE {"pattern":"framework-grid","path":"rows[0].label","code":"required","message":"framework-grid: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/blank-string	validate=VE {"pattern":"framework-grid","path":"rows[0].label","code":"required","message":"framework-grid: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/long-string	validate=VE {"pattern":"framework-grid","path":"rows[0].label","code":"max_length","message":"framework-grid: rows[0].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/huge-string	validate=VE {"pattern":"framework-grid","path":"rows[0].label","code":"max_length","message":"framework-grid: rows[0].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"rows[0].label"}}} src="" authored=false
+values.rows[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[0].label/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[0].label/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[0].label/bogus-enum	validate=ok
+values.rows[1]/delete	validate=ok expand=grid f5c6e31835e58200 warnings=[]
+values.rows[1]/null	validate=VE {"pattern":"framework-grid","path":"rows[1].label","code":"required","message":"framework-grid: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false || VE {"pattern":"framework-grid","path":"rows[1].cards","code":"min_items","message":"framework-grid: rows[1].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1]/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/huge-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1]/empty-object	validate=VE {"pattern":"framework-grid","path":"rows[1].label","code":"required","message":"framework-grid: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false || VE {"pattern":"framework-grid","path":"rows[1].cards","code":"min_items","message":"framework-grid: rows[1].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
+values.rows[1].cards/delete	validate=VE {"pattern":"framework-grid","path":"rows[1].cards","code":"min_items","message":"framework-grid: rows[1].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1].cards/null	validate=VE {"pattern":"framework-grid","path":"rows[1].cards","code":"min_items","message":"framework-grid: rows[1].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1].cards/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/huge-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/empty-array	validate=VE {"pattern":"framework-grid","path":"rows[1].cards","code":"min_items","message":"framework-grid: rows[1].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1].cards/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type []patterns.FrameworkGridCard
+values.rows[1].cards/repeat-1	validate=ok
+values.rows[1].cards/repeat-2	validate=ok
+values.rows[1].cards/repeat-3	validate=ok
+values.rows[1].cards/repeat-5	validate=VE {"pattern":"framework-grid","path":"rows[1].cards","code":"max_items","message":"framework-grid: rows[1].cards must contain at most 4 items, got 5 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1].cards/repeat-7	validate=VE {"pattern":"framework-grid","path":"rows[1].cards","code":"max_items","message":"framework-grid: rows[1].cards must contain at most 4 items, got 7 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1].cards/repeat-9	validate=VE {"pattern":"framework-grid","path":"rows[1].cards","code":"max_items","message":"framework-grid: rows[1].cards must contain at most 4 items, got 9 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1].cards/repeat-13	validate=VE {"pattern":"framework-grid","path":"rows[1].cards","code":"max_items","message":"framework-grid: rows[1].cards must contain at most 4 items, got 13 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1].cards/repeat-25	validate=VE {"pattern":"framework-grid","path":"rows[1].cards","code":"max_items","message":"framework-grid: rows[1].cards must contain at most 4 items, got 25 (hint: group levers or add a row)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"rows[1].cards"}}} src="" authored=false
+values.rows[1].cards[0]/delete	validate=ok
+values.rows[1].cards[0]/null	validate=VE {"pattern":"framework-grid","path":"rows[1].cards[0].title","code":"required","message":"framework-grid: rows[1].cards[0].title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].cards[0].title"}}} src="" authored=false
+values.rows[1].cards[0]/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/huge-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[0]/empty-object	validate=VE {"pattern":"framework-grid","path":"rows[1].cards[0].title","code":"required","message":"framework-grid: rows[1].cards[0].title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].cards[0].title"}}} src="" authored=false
+values.rows[1].cards[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/delete	validate=ok
+values.rows[1].cards[1]/null	validate=VE {"pattern":"framework-grid","path":"rows[1].cards[1].title","code":"required","message":"framework-grid: rows[1].cards[1].title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].cards[1].title"}}} src="" authored=false
+values.rows[1].cards[1]/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/huge-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].cards[1]/empty-object	validate=VE {"pattern":"framework-grid","path":"rows[1].cards[1].title","code":"required","message":"framework-grid: rows[1].cards[1].title is required","fix":{"kind":"provide_value","params":{"path":"rows[1].cards[1].title"}}} src="" authored=false
+values.rows[1].cards[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridRow.rows.cards of type patterns.FrameworkGridCard
+values.rows[1].label/delete	validate=VE {"pattern":"framework-grid","path":"rows[1].label","code":"required","message":"framework-grid: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/null	validate=VE {"pattern":"framework-grid","path":"rows[1].label","code":"required","message":"framework-grid: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/empty-string	validate=VE {"pattern":"framework-grid","path":"rows[1].label","code":"required","message":"framework-grid: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/blank-string	validate=VE {"pattern":"framework-grid","path":"rows[1].label","code":"required","message":"framework-grid: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/long-string	validate=VE {"pattern":"framework-grid","path":"rows[1].label","code":"max_length","message":"framework-grid: rows[1].label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/huge-string	validate=VE {"pattern":"framework-grid","path":"rows[1].label","code":"max_length","message":"framework-grid: rows[1].label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"rows[1].label"}}} src="" authored=false
+values.rows[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[1].label/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[1].label/bool	decode: json: cannot unmarshal bool into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridRow.rows.label of type string
+values.rows[1].label/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=VE {"pattern":"framework-grid","path":"overrides.body_size","code":"out_of_range","message":"framework-grid: overrides.body_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=VE {"pattern":"framework-grid","path":"overrides.body_size","code":"out_of_range","message":"framework-grid: overrides.body_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-two	validate=VE {"pattern":"framework-grid","path":"overrides.body_size","code":"out_of_range","message":"framework-grid: overrides.body_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-big	validate=VE {"pattern":"framework-grid","path":"overrides.body_size","code":"out_of_range","message":"framework-grid: overrides.body_size must be 12–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/num-frac	validate=VE {"pattern":"framework-grid","path":"overrides.body_size","code":"out_of_range","message":"framework-grid: overrides.body_size must be 12–40, got 0","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.body_size"}}} src="" authored=false
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"framework-grid","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"framework-grid: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"framework-grid","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"framework-grid: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 44e7ac0a46fb77ca warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 7de9af3fe7746303 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 84885dd4859cfffa warnings=[]
+overrides.label_width_pct/bogus	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides.label_width_pct/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides.label_width_pct/num-neg	validate=VE {"pattern":"framework-grid","path":"overrides.label_width_pct","code":"out_of_range","message":"framework-grid: overrides.label_width_pct must be 10–35, got -1","fix":{"kind":"replace_value","params":{"max":35,"min":10,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/num-zero	validate=ok
+overrides.label_width_pct/num-one	validate=VE {"pattern":"framework-grid","path":"overrides.label_width_pct","code":"out_of_range","message":"framework-grid: overrides.label_width_pct must be 10–35, got 1","fix":{"kind":"replace_value","params":{"max":35,"min":10,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/num-two	validate=VE {"pattern":"framework-grid","path":"overrides.label_width_pct","code":"out_of_range","message":"framework-grid: overrides.label_width_pct must be 10–35, got 2","fix":{"kind":"replace_value","params":{"max":35,"min":10,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/num-big	validate=VE {"pattern":"framework-grid","path":"overrides.label_width_pct","code":"out_of_range","message":"framework-grid: overrides.label_width_pct must be 10–35, got 99999","fix":{"kind":"replace_value","params":{"max":35,"min":10,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/num-frac	validate=VE {"pattern":"framework-grid","path":"overrides.label_width_pct","code":"out_of_range","message":"framework-grid: overrides.label_width_pct must be 10–35, got 0.5","fix":{"kind":"replace_value","params":{"max":35,"min":10,"path":"overrides.label_width_pct"}}} src="" authored=false
+overrides.label_width_pct/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides.label_width_pct/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides.label_width_pct/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides.label_width_pct/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides.label_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.label_width_pct of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 44e7ac0a46fb77ca warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 44e7ac0a46fb77ca warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 44e7ac0a46fb77ca warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"framework-grid","path":"overrides.style","code":"invalid_enum","message":"framework-grid: overrides.style must be one of tabs, open, tiles; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"framework-grid","path":"overrides.style","code":"invalid_enum","message":"framework-grid: overrides.style must be one of tabs, open, tiles; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.style of type string
+overrides.style/enum-tabs	validate=ok expand=grid 44e7ac0a46fb77ca warnings=[]
+overrides.style/enum-open	validate=ok expand=grid 504ce52404e97bd2 warnings=[]
+overrides.style/enum-tiles	validate=ok expand=grid ab940f1db5d2eb80 warnings=[]
+overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.title_size of type float64
+overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.title_size of type float64
+overrides.title_size/num-neg	validate=VE {"pattern":"framework-grid","path":"overrides.title_size","code":"out_of_range","message":"framework-grid: overrides.title_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-zero	validate=ok
+overrides.title_size/num-one	validate=VE {"pattern":"framework-grid","path":"overrides.title_size","code":"out_of_range","message":"framework-grid: overrides.title_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-two	validate=VE {"pattern":"framework-grid","path":"overrides.title_size","code":"out_of_range","message":"framework-grid: overrides.title_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-big	validate=VE {"pattern":"framework-grid","path":"overrides.title_size","code":"out_of_range","message":"framework-grid: overrides.title_size must be 12–40, got 99999","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/num-frac	validate=VE {"pattern":"framework-grid","path":"overrides.title_size","code":"out_of_range","message":"framework-grid: overrides.title_size must be 12–40, got 0","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.title_size"}}} src="" authored=false
+overrides.title_size/true	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.title_size of type float64
+overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct field FrameworkGridOverrides.title_size of type float64
+overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.title_size of type float64
+overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.title_size of type float64
+overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.title_size of type float64

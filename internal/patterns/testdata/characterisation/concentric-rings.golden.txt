@@ -1,0 +1,206 @@
+exemplar	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
+zero-values	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 0 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
+values-nil/validate	ERR concentric-rings: values must be *ConcentricRingsValues, got <nil>
+values-nil/expand	expand-err ERR concentric-rings: values must be *ConcentricRingsValues, got <nil>
+values-string/validate	ERR concentric-rings: values must be *ConcentricRingsValues, got string
+values-string/expand	expand-err ERR concentric-rings: values must be *ConcentricRingsValues, got string
+values-struct/validate	ERR concentric-rings: values must be *ConcentricRingsValues, got *patterns.odd
+values-struct/expand	expand-err ERR concentric-rings: values must be *ConcentricRingsValues, got *patterns.odd
+values-typed-nil/validate	ERR concentric-rings: values must be *ConcentricRingsValues, got *patterns.ConcentricRingsValues
+values-typed-nil/expand	expand-err ERR concentric-rings: values must be *ConcentricRingsValues, got *patterns.ConcentricRingsValues
+values-map/validate	ERR concentric-rings: values must be *ConcentricRingsValues, got map[string]interface {}
+values-map/expand	expand-err ERR concentric-rings: values must be *ConcentricRingsValues, got map[string]interface {}
+overrides-string/validate	ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got string
+overrides-string/expand	expand-err ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got string
+overrides-struct/validate	ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid cb34f7a07f1dff79 warnings=[]
+overrides-map/validate	ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR concentric-rings: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid cb34f7a07f1dff79 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"concentric-rings","path":"cell_overrides[0]","code":"unknown_key","message":"concentric-rings: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid cb34f7a07f1dff79 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"concentric-rings","path":"cell_overrides[999]","code":"out_of_range","message":"concentric-rings: cell_overrides key 999 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid cb34f7a07f1dff79 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"concentric-rings","path":"cell_overrides[-1]","code":"out_of_range","message":"concentric-rings: cell_overrides key -1 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid cb34f7a07f1dff79 warnings=[]
+values.layers/delete	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 0 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
+values.layers/null	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 0 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
+values.layers/empty-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/blank-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/long-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/huge-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/num-neg	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/num-zero	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/num-big	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/num-frac	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/bool	decode: json: cannot unmarshal bool into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/empty-array	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 0 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
+values.layers/empty-object	decode: json: cannot unmarshal object into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/bogus-enum	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
+values.layers/repeat-1	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 1 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
+values.layers/repeat-2	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 2 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
+values.layers/repeat-3	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
+values.layers/repeat-5	validate=ok expand=grid c6bfc3691db003ef warnings=[]
+values.layers/repeat-7	validate=VE {"pattern":"concentric-rings","path":"layers","code":"max_items","message":"concentric-rings: layers must contain at most 5 items, got 7 (hint: merge related layers, or use labeled-rows for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"layers"}}} src="" authored=false
+values.layers/repeat-9	validate=VE {"pattern":"concentric-rings","path":"layers","code":"max_items","message":"concentric-rings: layers must contain at most 5 items, got 9 (hint: merge related layers, or use labeled-rows for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"layers"}}} src="" authored=false
+values.layers/repeat-13	validate=VE {"pattern":"concentric-rings","path":"layers","code":"max_items","message":"concentric-rings: layers must contain at most 5 items, got 13 (hint: merge related layers, or use labeled-rows for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"layers"}}} src="" authored=false
+values.layers/repeat-25	validate=VE {"pattern":"concentric-rings","path":"layers","code":"max_items","message":"concentric-rings: layers must contain at most 5 items, got 25 (hint: merge related layers, or use labeled-rows for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"layers"}}} src="" authored=false
+values.layers[0]/delete	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 2 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
+values.layers[0]/null	validate=VE {"pattern":"concentric-rings","path":"layers[0].label","code":"required","message":"concentric-rings: layers[0].label is required","fix":{"kind":"provide_value","params":{"path":"layers[0].label"}}} src="" authored=false
+values.layers[0]/empty-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/blank-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/long-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/huge-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/num-neg	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/num-zero	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/num-big	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/num-frac	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/bool	decode: json: cannot unmarshal bool into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0]/empty-object	validate=VE {"pattern":"concentric-rings","path":"layers[0].label","code":"required","message":"concentric-rings: layers[0].label is required","fix":{"kind":"provide_value","params":{"path":"layers[0].label"}}} src="" authored=false
+values.layers[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[0].description/delete	validate=ok
+values.layers[0].description/null	validate=ok
+values.layers[0].description/empty-string	validate=ok
+values.layers[0].description/blank-string	validate=ok
+values.layers[0].description/long-string	validate=VE {"pattern":"concentric-rings","path":"layers[0].description","code":"max_length","message":"concentric-rings: layers[0].description exceeds maxLength 70 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"layers[0].description"}}} src="" authored=false
+values.layers[0].description/huge-string	validate=VE {"pattern":"concentric-rings","path":"layers[0].description","code":"max_length","message":"concentric-rings: layers[0].description exceeds maxLength 70 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"layers[0].description"}}} src="" authored=false
+values.layers[0].description/num-neg	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[0].description/num-zero	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[0].description/num-big	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[0].description/num-frac	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[0].description/bool	decode: json: cannot unmarshal bool into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[0].description/empty-array	decode: json: cannot unmarshal array into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[0].description/empty-object	decode: json: cannot unmarshal object into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[0].description/bogus-enum	validate=ok
+values.layers[0].label/delete	validate=VE {"pattern":"concentric-rings","path":"layers[0].label","code":"required","message":"concentric-rings: layers[0].label is required","fix":{"kind":"provide_value","params":{"path":"layers[0].label"}}} src="" authored=false
+values.layers[0].label/null	validate=VE {"pattern":"concentric-rings","path":"layers[0].label","code":"required","message":"concentric-rings: layers[0].label is required","fix":{"kind":"provide_value","params":{"path":"layers[0].label"}}} src="" authored=false
+values.layers[0].label/empty-string	validate=VE {"pattern":"concentric-rings","path":"layers[0].label","code":"required","message":"concentric-rings: layers[0].label is required","fix":{"kind":"provide_value","params":{"path":"layers[0].label"}}} src="" authored=false
+values.layers[0].label/blank-string	validate=VE {"pattern":"concentric-rings","path":"layers[0].label","code":"required","message":"concentric-rings: layers[0].label is required","fix":{"kind":"provide_value","params":{"path":"layers[0].label"}}} src="" authored=false
+values.layers[0].label/long-string	validate=VE {"pattern":"concentric-rings","path":"layers[0].label","code":"max_length","message":"concentric-rings: layers[0].label exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"layers[0].label"}}} src="" authored=false
+values.layers[0].label/huge-string	validate=VE {"pattern":"concentric-rings","path":"layers[0].label","code":"max_length","message":"concentric-rings: layers[0].label exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"layers[0].label"}}} src="" authored=false
+values.layers[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[0].label/num-big	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[0].label/bool	decode: json: cannot unmarshal bool into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[0].label/bogus-enum	validate=ok
+values.layers[1]/delete	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 2 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
+values.layers[1]/null	validate=VE {"pattern":"concentric-rings","path":"layers[1].label","code":"required","message":"concentric-rings: layers[1].label is required","fix":{"kind":"provide_value","params":{"path":"layers[1].label"}}} src="" authored=false
+values.layers[1]/empty-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/blank-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/long-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/huge-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/num-neg	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/num-zero	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/num-big	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/num-frac	decode: json: cannot unmarshal number into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/bool	decode: json: cannot unmarshal bool into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1]/empty-object	validate=VE {"pattern":"concentric-rings","path":"layers[1].label","code":"required","message":"concentric-rings: layers[1].label is required","fix":{"kind":"provide_value","params":{"path":"layers[1].label"}}} src="" authored=false
+values.layers[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type patterns.ConcentricRingsLayer
+values.layers[1].description/delete	validate=ok
+values.layers[1].description/null	validate=ok
+values.layers[1].description/empty-string	validate=ok
+values.layers[1].description/blank-string	validate=ok
+values.layers[1].description/long-string	validate=VE {"pattern":"concentric-rings","path":"layers[1].description","code":"max_length","message":"concentric-rings: layers[1].description exceeds maxLength 70 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"layers[1].description"}}} src="" authored=false
+values.layers[1].description/huge-string	validate=VE {"pattern":"concentric-rings","path":"layers[1].description","code":"max_length","message":"concentric-rings: layers[1].description exceeds maxLength 70 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":70,"path":"layers[1].description"}}} src="" authored=false
+values.layers[1].description/num-neg	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[1].description/num-zero	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[1].description/num-big	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[1].description/num-frac	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[1].description/bool	decode: json: cannot unmarshal bool into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[1].description/empty-array	decode: json: cannot unmarshal array into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[1].description/empty-object	decode: json: cannot unmarshal object into Go struct field ConcentricRingsLayer.layers.description of type string
+values.layers[1].description/bogus-enum	validate=ok
+values.layers[1].label/delete	validate=VE {"pattern":"concentric-rings","path":"layers[1].label","code":"required","message":"concentric-rings: layers[1].label is required","fix":{"kind":"provide_value","params":{"path":"layers[1].label"}}} src="" authored=false
+values.layers[1].label/null	validate=VE {"pattern":"concentric-rings","path":"layers[1].label","code":"required","message":"concentric-rings: layers[1].label is required","fix":{"kind":"provide_value","params":{"path":"layers[1].label"}}} src="" authored=false
+values.layers[1].label/empty-string	validate=VE {"pattern":"concentric-rings","path":"layers[1].label","code":"required","message":"concentric-rings: layers[1].label is required","fix":{"kind":"provide_value","params":{"path":"layers[1].label"}}} src="" authored=false
+values.layers[1].label/blank-string	validate=VE {"pattern":"concentric-rings","path":"layers[1].label","code":"required","message":"concentric-rings: layers[1].label is required","fix":{"kind":"provide_value","params":{"path":"layers[1].label"}}} src="" authored=false
+values.layers[1].label/long-string	validate=VE {"pattern":"concentric-rings","path":"layers[1].label","code":"max_length","message":"concentric-rings: layers[1].label exceeds maxLength 24 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"layers[1].label"}}} src="" authored=false
+values.layers[1].label/huge-string	validate=VE {"pattern":"concentric-rings","path":"layers[1].label","code":"max_length","message":"concentric-rings: layers[1].label exceeds maxLength 24 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":24,"path":"layers[1].label"}}} src="" authored=false
+values.layers[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[1].label/num-big	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[1].label/bool	decode: json: cannot unmarshal bool into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field ConcentricRingsLayer.layers.label of type string
+values.layers[1].label/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"concentric-rings","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"concentric-rings: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"concentric-rings","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"concentric-rings: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 2e815e5f93858219 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 9d297b657f8830b5 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]

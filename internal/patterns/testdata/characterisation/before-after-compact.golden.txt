@@ -1,0 +1,286 @@
+exemplar	validate=ok expand=grid 4cef45e1c45fb728 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 4cef45e1c45fb728 warnings=[]
+zero-values	validate=VE {"pattern":"before-after-compact","path":"before.header","code":"required","message":"before-after-compact: before.header is required","fix":{"kind":"provide_value","params":{"path":"before.header"}}} src="" authored=false || VE {"pattern":"before-after-compact","path":"before.items","code":"min_items","message":"before-after-compact: before.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"before.items"}}} src="" authored=false || VE {"pattern":"before-after-compact","path":"after.header","code":"required","message":"before-after-compact: after.header is required","fix":{"kind":"provide_value","params":{"path":"after.header"}}} src="" authored=false || VE {"pattern":"before-after-compact","path":"after.items","code":"min_items","message":"before-after-compact: after.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"after.items"}}} src="" authored=false
+values-nil/validate	ERR before-after-compact: values must be *BeforeAfterValues, got <nil>
+values-nil/expand	expand-err ERR before-after-compact: values must be *BeforeAfterValues, got <nil>
+values-string/validate	ERR before-after-compact: values must be *BeforeAfterValues, got string
+values-string/expand	expand-err ERR before-after-compact: values must be *BeforeAfterValues, got string
+values-struct/validate	ERR before-after-compact: values must be *BeforeAfterValues, got *patterns.odd
+values-struct/expand	expand-err ERR before-after-compact: values must be *BeforeAfterValues, got *patterns.odd
+values-typed-nil/validate	ERR before-after-compact: values must be *BeforeAfterValues, got *patterns.BeforeAfterValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR before-after-compact: values must be *BeforeAfterValues, got map[string]interface {}
+values-map/expand	expand-err ERR before-after-compact: values must be *BeforeAfterValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR before-after-compact: overrides must be *BeforeAfterOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR before-after-compact: overrides must be *BeforeAfterOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR before-after-compact: overrides must be *BeforeAfterOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR before-after-compact: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 4cef45e1c45fb728 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"before-after-compact","path":"cell_overrides[0]","code":"unknown_key","message":"before-after-compact: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 4cef45e1c45fb728 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"before-after-compact","path":"cell_overrides[999]","code":"out_of_range","message":"before-after-compact: cell_overrides key 999 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 4cef45e1c45fb728 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"before-after-compact","path":"cell_overrides[-1]","code":"out_of_range","message":"before-after-compact: cell_overrides key -1 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 4cef45e1c45fb728 warnings=[]
+values.after/delete	validate=VE {"pattern":"before-after-compact","path":"after.header","code":"required","message":"before-after-compact: after.header is required","fix":{"kind":"provide_value","params":{"path":"after.header"}}} src="" authored=false || VE {"pattern":"before-after-compact","path":"after.items","code":"min_items","message":"before-after-compact: after.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"after.items"}}} src="" authored=false
+values.after/null	validate=VE {"pattern":"before-after-compact","path":"after.header","code":"required","message":"before-after-compact: after.header is required","fix":{"kind":"provide_value","params":{"path":"after.header"}}} src="" authored=false || VE {"pattern":"before-after-compact","path":"after.items","code":"min_items","message":"before-after-compact: after.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"after.items"}}} src="" authored=false
+values.after/empty-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/blank-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/long-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/huge-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after/empty-object	validate=VE {"pattern":"before-after-compact","path":"after.header","code":"required","message":"before-after-compact: after.header is required","fix":{"kind":"provide_value","params":{"path":"after.header"}}} src="" authored=false || VE {"pattern":"before-after-compact","path":"after.items","code":"min_items","message":"before-after-compact: after.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"after.items"}}} src="" authored=false
+values.after/bogus-enum	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.after of type patterns.BeforeAfterColumn
+values.after.header/delete	validate=VE {"pattern":"before-after-compact","path":"after.header","code":"required","message":"before-after-compact: after.header is required","fix":{"kind":"provide_value","params":{"path":"after.header"}}} src="" authored=false
+values.after.header/null	validate=VE {"pattern":"before-after-compact","path":"after.header","code":"required","message":"before-after-compact: after.header is required","fix":{"kind":"provide_value","params":{"path":"after.header"}}} src="" authored=false
+values.after.header/empty-string	validate=VE {"pattern":"before-after-compact","path":"after.header","code":"required","message":"before-after-compact: after.header is required","fix":{"kind":"provide_value","params":{"path":"after.header"}}} src="" authored=false
+values.after.header/blank-string	validate=ok
+values.after.header/long-string	validate=VE {"pattern":"before-after-compact","path":"after.header","code":"max_length","message":"before-after-compact: after.header exceeds maxLength 46 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":46,"path":"after.header"}}} src="" authored=false
+values.after.header/huge-string	validate=VE {"pattern":"before-after-compact","path":"after.header","code":"max_length","message":"before-after-compact: after.header exceeds maxLength 46 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":46,"path":"after.header"}}} src="" authored=false
+values.after.header/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.header of type string
+values.after.header/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.header of type string
+values.after.header/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.header of type string
+values.after.header/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.header of type string
+values.after.header/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterColumn.after.header of type string
+values.after.header/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterColumn.after.header of type string
+values.after.header/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterColumn.after.header of type string
+values.after.header/bogus-enum	validate=ok
+values.after.items/delete	validate=VE {"pattern":"before-after-compact","path":"after.items","code":"min_items","message":"before-after-compact: after.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"after.items"}}} src="" authored=false
+values.after.items/null	validate=VE {"pattern":"before-after-compact","path":"after.items","code":"min_items","message":"before-after-compact: after.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"after.items"}}} src="" authored=false
+values.after.items/empty-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/blank-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/long-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/huge-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/empty-array	validate=VE {"pattern":"before-after-compact","path":"after.items","code":"min_items","message":"before-after-compact: after.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"after.items"}}} src="" authored=false
+values.after.items/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/bogus-enum	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.after.items of type []string
+values.after.items/repeat-1	validate=ok expand=grid 3e5ea057169630f3 warnings=[]
+values.after.items/repeat-2	validate=ok expand=grid 4cef45e1c45fb728 warnings=[]
+values.after.items/repeat-3	validate=ok expand=grid b73b5fa62b4a0e39 warnings=[]
+values.after.items/repeat-5	validate=VE {"pattern":"before-after-compact","path":"after.items","code":"max_items","message":"before-after-compact: after.items must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"after.items"}}} src="" authored=false
+values.after.items/repeat-7	validate=VE {"pattern":"before-after-compact","path":"after.items","code":"max_items","message":"before-after-compact: after.items must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"after.items"}}} src="" authored=false
+values.after.items/repeat-9	validate=VE {"pattern":"before-after-compact","path":"after.items","code":"max_items","message":"before-after-compact: after.items must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"after.items"}}} src="" authored=false
+values.after.items/repeat-13	validate=VE {"pattern":"before-after-compact","path":"after.items","code":"max_items","message":"before-after-compact: after.items must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"after.items"}}} src="" authored=false
+values.after.items/repeat-25	validate=VE {"pattern":"before-after-compact","path":"after.items","code":"max_items","message":"before-after-compact: after.items must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"after.items"}}} src="" authored=false
+values.after.items[0]/delete	validate=ok
+values.after.items[0]/null	validate=VE {"pattern":"before-after-compact","path":"after.items[0]","code":"required","message":"before-after-compact: after.items[0] is required","fix":{"kind":"provide_value","params":{"path":"after.items[0]"}}} src="" authored=false
+values.after.items[0]/empty-string	validate=VE {"pattern":"before-after-compact","path":"after.items[0]","code":"required","message":"before-after-compact: after.items[0] is required","fix":{"kind":"provide_value","params":{"path":"after.items[0]"}}} src="" authored=false
+values.after.items[0]/blank-string	validate=ok
+values.after.items[0]/long-string	validate=VE {"pattern":"before-after-compact","path":"after.items[0]","code":"max_length","message":"before-after-compact: after.items[0] exceeds maxLength 133 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":133,"path":"after.items[0]"}}} src="" authored=false
+values.after.items[0]/huge-string	validate=VE {"pattern":"before-after-compact","path":"after.items[0]","code":"max_length","message":"before-after-compact: after.items[0] exceeds maxLength 133 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":133,"path":"after.items[0]"}}} src="" authored=false
+values.after.items[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[0]/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[0]/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[0]/bogus-enum	validate=ok
+values.after.items[1]/delete	validate=ok
+values.after.items[1]/null	validate=VE {"pattern":"before-after-compact","path":"after.items[1]","code":"required","message":"before-after-compact: after.items[1] is required","fix":{"kind":"provide_value","params":{"path":"after.items[1]"}}} src="" authored=false
+values.after.items[1]/empty-string	validate=VE {"pattern":"before-after-compact","path":"after.items[1]","code":"required","message":"before-after-compact: after.items[1] is required","fix":{"kind":"provide_value","params":{"path":"after.items[1]"}}} src="" authored=false
+values.after.items[1]/blank-string	validate=ok
+values.after.items[1]/long-string	validate=VE {"pattern":"before-after-compact","path":"after.items[1]","code":"max_length","message":"before-after-compact: after.items[1] exceeds maxLength 133 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":133,"path":"after.items[1]"}}} src="" authored=false
+values.after.items[1]/huge-string	validate=VE {"pattern":"before-after-compact","path":"after.items[1]","code":"max_length","message":"before-after-compact: after.items[1] exceeds maxLength 133 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":133,"path":"after.items[1]"}}} src="" authored=false
+values.after.items[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[1]/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[1]/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterColumn.after.items of type string
+values.after.items[1]/bogus-enum	validate=ok
+values.before/delete	validate=VE {"pattern":"before-after-compact","path":"before.header","code":"required","message":"before-after-compact: before.header is required","fix":{"kind":"provide_value","params":{"path":"before.header"}}} src="" authored=false || VE {"pattern":"before-after-compact","path":"before.items","code":"min_items","message":"before-after-compact: before.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"before.items"}}} src="" authored=false
+values.before/null	validate=VE {"pattern":"before-after-compact","path":"before.header","code":"required","message":"before-after-compact: before.header is required","fix":{"kind":"provide_value","params":{"path":"before.header"}}} src="" authored=false || VE {"pattern":"before-after-compact","path":"before.items","code":"min_items","message":"before-after-compact: before.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"before.items"}}} src="" authored=false
+values.before/empty-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/blank-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/long-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/huge-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before/empty-object	validate=VE {"pattern":"before-after-compact","path":"before.header","code":"required","message":"before-after-compact: before.header is required","fix":{"kind":"provide_value","params":{"path":"before.header"}}} src="" authored=false || VE {"pattern":"before-after-compact","path":"before.items","code":"min_items","message":"before-after-compact: before.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"before.items"}}} src="" authored=false
+values.before/bogus-enum	decode: json: cannot unmarshal string into Go struct field BeforeAfterValues.before of type patterns.BeforeAfterColumn
+values.before.header/delete	validate=VE {"pattern":"before-after-compact","path":"before.header","code":"required","message":"before-after-compact: before.header is required","fix":{"kind":"provide_value","params":{"path":"before.header"}}} src="" authored=false
+values.before.header/null	validate=VE {"pattern":"before-after-compact","path":"before.header","code":"required","message":"before-after-compact: before.header is required","fix":{"kind":"provide_value","params":{"path":"before.header"}}} src="" authored=false
+values.before.header/empty-string	validate=VE {"pattern":"before-after-compact","path":"before.header","code":"required","message":"before-after-compact: before.header is required","fix":{"kind":"provide_value","params":{"path":"before.header"}}} src="" authored=false
+values.before.header/blank-string	validate=ok
+values.before.header/long-string	validate=VE {"pattern":"before-after-compact","path":"before.header","code":"max_length","message":"before-after-compact: before.header exceeds maxLength 46 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":46,"path":"before.header"}}} src="" authored=false
+values.before.header/huge-string	validate=VE {"pattern":"before-after-compact","path":"before.header","code":"max_length","message":"before-after-compact: before.header exceeds maxLength 46 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":46,"path":"before.header"}}} src="" authored=false
+values.before.header/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.header of type string
+values.before.header/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.header of type string
+values.before.header/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.header of type string
+values.before.header/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.header of type string
+values.before.header/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterColumn.before.header of type string
+values.before.header/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterColumn.before.header of type string
+values.before.header/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterColumn.before.header of type string
+values.before.header/bogus-enum	validate=ok
+values.before.items/delete	validate=VE {"pattern":"before-after-compact","path":"before.items","code":"min_items","message":"before-after-compact: before.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"before.items"}}} src="" authored=false
+values.before.items/null	validate=VE {"pattern":"before-after-compact","path":"before.items","code":"min_items","message":"before-after-compact: before.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"before.items"}}} src="" authored=false
+values.before.items/empty-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/blank-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/long-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/huge-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/empty-array	validate=VE {"pattern":"before-after-compact","path":"before.items","code":"min_items","message":"before-after-compact: before.items must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"before.items"}}} src="" authored=false
+values.before.items/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/bogus-enum	decode: json: cannot unmarshal string into Go struct field BeforeAfterColumn.before.items of type []string
+values.before.items/repeat-1	validate=ok expand=grid 6646161bae2f0465 warnings=[]
+values.before.items/repeat-2	validate=ok expand=grid 4cef45e1c45fb728 warnings=[]
+values.before.items/repeat-3	validate=ok expand=grid f9778dcc87b76ac9 warnings=[]
+values.before.items/repeat-5	validate=VE {"pattern":"before-after-compact","path":"before.items","code":"max_items","message":"before-after-compact: before.items must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"before.items"}}} src="" authored=false
+values.before.items/repeat-7	validate=VE {"pattern":"before-after-compact","path":"before.items","code":"max_items","message":"before-after-compact: before.items must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"before.items"}}} src="" authored=false
+values.before.items/repeat-9	validate=VE {"pattern":"before-after-compact","path":"before.items","code":"max_items","message":"before-after-compact: before.items must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"before.items"}}} src="" authored=false
+values.before.items/repeat-13	validate=VE {"pattern":"before-after-compact","path":"before.items","code":"max_items","message":"before-after-compact: before.items must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"before.items"}}} src="" authored=false
+values.before.items/repeat-25	validate=VE {"pattern":"before-after-compact","path":"before.items","code":"max_items","message":"before-after-compact: before.items must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"before.items"}}} src="" authored=false
+values.before.items[0]/delete	validate=ok
+values.before.items[0]/null	validate=VE {"pattern":"before-after-compact","path":"before.items[0]","code":"required","message":"before-after-compact: before.items[0] is required","fix":{"kind":"provide_value","params":{"path":"before.items[0]"}}} src="" authored=false
+values.before.items[0]/empty-string	validate=VE {"pattern":"before-after-compact","path":"before.items[0]","code":"required","message":"before-after-compact: before.items[0] is required","fix":{"kind":"provide_value","params":{"path":"before.items[0]"}}} src="" authored=false
+values.before.items[0]/blank-string	validate=ok
+values.before.items[0]/long-string	validate=VE {"pattern":"before-after-compact","path":"before.items[0]","code":"max_length","message":"before-after-compact: before.items[0] exceeds maxLength 133 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":133,"path":"before.items[0]"}}} src="" authored=false
+values.before.items[0]/huge-string	validate=VE {"pattern":"before-after-compact","path":"before.items[0]","code":"max_length","message":"before-after-compact: before.items[0] exceeds maxLength 133 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":133,"path":"before.items[0]"}}} src="" authored=false
+values.before.items[0]/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[0]/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[0]/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[0]/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[0]/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[0]/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[0]/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[0]/bogus-enum	validate=ok
+values.before.items[1]/delete	validate=ok
+values.before.items[1]/null	validate=VE {"pattern":"before-after-compact","path":"before.items[1]","code":"required","message":"before-after-compact: before.items[1] is required","fix":{"kind":"provide_value","params":{"path":"before.items[1]"}}} src="" authored=false
+values.before.items[1]/empty-string	validate=VE {"pattern":"before-after-compact","path":"before.items[1]","code":"required","message":"before-after-compact: before.items[1] is required","fix":{"kind":"provide_value","params":{"path":"before.items[1]"}}} src="" authored=false
+values.before.items[1]/blank-string	validate=ok
+values.before.items[1]/long-string	validate=VE {"pattern":"before-after-compact","path":"before.items[1]","code":"max_length","message":"before-after-compact: before.items[1] exceeds maxLength 133 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":133,"path":"before.items[1]"}}} src="" authored=false
+values.before.items[1]/huge-string	validate=VE {"pattern":"before-after-compact","path":"before.items[1]","code":"max_length","message":"before-after-compact: before.items[1] exceeds maxLength 133 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":133,"path":"before.items[1]"}}} src="" authored=false
+values.before.items[1]/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[1]/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[1]/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[1]/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[1]/bool	decode: json: cannot unmarshal bool into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[1]/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[1]/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterColumn.before.items of type string
+values.before.items[1]/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"before-after-compact","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"before-after-compact: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"before-after-compact","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"before-after-compact: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 4cef45e1c45fb728 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 6616008398bff970 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 6616008398bff970 warnings=[]
+overrides.emphasis/bogus	validate=VE {"pattern":"before-after-compact","path":"overrides.emphasis","code":"invalid_enum","message":"before-after-compact: overrides.emphasis must be one of before, after; got \"bogus\""} src="" authored=false
+overrides.emphasis/long-string	validate=VE {"pattern":"before-after-compact","path":"overrides.emphasis","code":"invalid_enum","message":"before-after-compact: overrides.emphasis must be one of before, after; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.emphasis/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/num-one	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/num-two	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.emphasis of type string
+overrides.emphasis/enum-before	validate=ok expand=grid c20fbd10e45b43fa warnings=[]
+overrides.emphasis/enum-after	validate=ok expand=grid 00ffdfce26fb2869 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 4cef45e1c45fb728 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 4cef45e1c45fb728 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 4cef45e1c45fb728 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"before-after-compact","path":"overrides.style","code":"invalid_enum","message":"before-after-compact: overrides.style must be one of open, panels; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"before-after-compact","path":"overrides.style","code":"invalid_enum","message":"before-after-compact: overrides.style must be one of open, panels; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.style of type string
+overrides.style/enum-open	validate=ok expand=grid 4cef45e1c45fb728 warnings=[]
+overrides.style/enum-panels	validate=ok expand=grid 44da3be6ad590d86 warnings=[]

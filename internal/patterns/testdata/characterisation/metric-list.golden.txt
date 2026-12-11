@@ -1,0 +1,292 @@
+exemplar	validate=ok expand=grid 704edaf04ec98490 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 704edaf04ec98490 warnings=[]
+zero-values	validate=VE {"pattern":"metric-list","path":"items","code":"min_items","message":"metric-list: items must contain at least 3 items, got 0 (hint: use stat-hero for one number or kpi-2up for two)","fix":{"kind":"add_items","params":{"min_items":3,"path":"items"}}} src="" authored=false
+values-nil/validate	ERR metric-list: values must be *MetricListValues, got <nil>
+values-nil/expand	expand-err ERR metric-list: values must be *MetricListValues, got <nil>
+values-string/validate	ERR metric-list: values must be *MetricListValues, got string
+values-string/expand	expand-err ERR metric-list: values must be *MetricListValues, got string
+values-struct/validate	ERR metric-list: values must be *MetricListValues, got *patterns.odd
+values-struct/expand	expand-err ERR metric-list: values must be *MetricListValues, got *patterns.odd
+values-typed-nil/validate	ERR metric-list: values must be *MetricListValues, got *patterns.MetricListValues
+values-typed-nil/expand	expand-err ERR metric-list: values must be *MetricListValues, got *patterns.MetricListValues
+values-map/validate	ERR metric-list: values must be *MetricListValues, got map[string]interface {}
+values-map/expand	expand-err ERR metric-list: values must be *MetricListValues, got map[string]interface {}
+overrides-string/validate	ERR metric-list: overrides must be *MetricListOverrides, got string
+overrides-string/expand	expand-err ERR metric-list: overrides must be *MetricListOverrides, got string
+overrides-struct/validate	ERR metric-list: overrides must be *MetricListOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR metric-list: overrides must be *MetricListOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ERR metric-list: overrides must be *MetricListOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR metric-list: overrides must be *MetricListOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR metric-list: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 704edaf04ec98490 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"metric-list","path":"cell_overrides[0]","code":"unknown_key","message":"metric-list: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 704edaf04ec98490 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"metric-list","path":"cell_overrides[999]","code":"out_of_range","message":"metric-list: cell_overrides key 999 out of range [0,3] (index = item)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 704edaf04ec98490 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"metric-list","path":"cell_overrides[-1]","code":"out_of_range","message":"metric-list: cell_overrides key -1 out of range [0,3] (index = item)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 704edaf04ec98490 warnings=[]
+values.callout/delete	validate=ok expand=grid 3e3cc80e448e6aea warnings=[]
+values.callout/null	validate=ok
+values.callout/empty-string	validate=ok
+values.callout/blank-string	validate=ok
+values.callout/long-string	validate=VE {"pattern":"metric-list","path":"callout","code":"max_length","message":"metric-list: callout exceeds maxLength 140 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"callout"}}} src="" authored=false
+values.callout/huge-string	validate=VE {"pattern":"metric-list","path":"callout","code":"max_length","message":"metric-list: callout exceeds maxLength 140 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":140,"path":"callout"}}} src="" authored=false
+values.callout/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListValues.callout of type string
+values.callout/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListValues.callout of type string
+values.callout/num-big	decode: json: cannot unmarshal number into Go struct field MetricListValues.callout of type string
+values.callout/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListValues.callout of type string
+values.callout/bool	decode: json: cannot unmarshal bool into Go struct field MetricListValues.callout of type string
+values.callout/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListValues.callout of type string
+values.callout/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListValues.callout of type string
+values.callout/bogus-enum	validate=ok
+values.items/delete	validate=VE {"pattern":"metric-list","path":"items","code":"min_items","message":"metric-list: items must contain at least 3 items, got 0 (hint: use stat-hero for one number or kpi-2up for two)","fix":{"kind":"add_items","params":{"min_items":3,"path":"items"}}} src="" authored=false
+values.items/null	validate=VE {"pattern":"metric-list","path":"items","code":"min_items","message":"metric-list: items must contain at least 3 items, got 0 (hint: use stat-hero for one number or kpi-2up for two)","fix":{"kind":"add_items","params":{"min_items":3,"path":"items"}}} src="" authored=false
+values.items/empty-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/blank-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/long-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/huge-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/num-big	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/bool	decode: json: cannot unmarshal bool into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/empty-array	validate=VE {"pattern":"metric-list","path":"items","code":"min_items","message":"metric-list: items must contain at least 3 items, got 0 (hint: use stat-hero for one number or kpi-2up for two)","fix":{"kind":"add_items","params":{"min_items":3,"path":"items"}}} src="" authored=false
+values.items/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/bogus-enum	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type []patterns.MetricListItem
+values.items/repeat-1	validate=VE {"pattern":"metric-list","path":"items","code":"min_items","message":"metric-list: items must contain at least 3 items, got 1 (hint: use stat-hero for one number or kpi-2up for two)","fix":{"kind":"add_items","params":{"min_items":3,"path":"items"}}} src="" authored=false
+values.items/repeat-2	validate=VE {"pattern":"metric-list","path":"items","code":"min_items","message":"metric-list: items must contain at least 3 items, got 2 (hint: use stat-hero for one number or kpi-2up for two)","fix":{"kind":"add_items","params":{"min_items":3,"path":"items"}}} src="" authored=false
+values.items/repeat-3	validate=ok expand=grid 8bf5d6567ee34765 warnings=[]
+values.items/repeat-5	validate=VE {"pattern":"metric-list","path":"items[4].highlight","code":"invalid_shape","message":"metric-list: items[4].highlight: at most one item may set highlight; an emphasis shared by several items is no emphasis","fix":{"kind":"remove_field","params":{"path":"items[4].highlight"}}} src="" authored=false
+values.items/repeat-7	validate=VE {"pattern":"metric-list","path":"items[4].highlight","code":"invalid_shape","message":"metric-list: items[4].highlight: at most one item may set highlight; an emphasis shared by several items is no emphasis","fix":{"kind":"remove_field","params":{"path":"items[4].highlight"}}} src="" authored=false
+values.items/repeat-9	validate=VE {"pattern":"metric-list","path":"items","code":"max_items","message":"metric-list: items must contain at most 7 items, got 9 (hint: keep the strongest 7 or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":7,"path":"items"}}} src="" authored=false || VE {"pattern":"metric-list","path":"items[4].highlight","code":"invalid_shape","message":"metric-list: items[4].highlight: at most one item may set highlight; an emphasis shared by several items is no emphasis","fix":{"kind":"remove_field","params":{"path":"items[4].highlight"}}} src="" authored=false
+values.items/repeat-13	validate=VE {"pattern":"metric-list","path":"items","code":"max_items","message":"metric-list: items must contain at most 7 items, got 13 (hint: keep the strongest 7 or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":7,"path":"items"}}} src="" authored=false || VE {"pattern":"metric-list","path":"items[4].highlight","code":"invalid_shape","message":"metric-list: items[4].highlight: at most one item may set highlight; an emphasis shared by several items is no emphasis","fix":{"kind":"remove_field","params":{"path":"items[4].highlight"}}} src="" authored=false
+values.items/repeat-25	validate=VE {"pattern":"metric-list","path":"items","code":"max_items","message":"metric-list: items must contain at most 7 items, got 25 (hint: keep the strongest 7 or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":7,"path":"items"}}} src="" authored=false || VE {"pattern":"metric-list","path":"items[4].highlight","code":"invalid_shape","message":"metric-list: items[4].highlight: at most one item may set highlight; an emphasis shared by several items is no emphasis","fix":{"kind":"remove_field","params":{"path":"items[4].highlight"}}} src="" authored=false
+values.items[0]/delete	validate=ok expand=grid 53904e6ef8cb7d10 warnings=[]
+values.items[0]/null	validate=VE {"pattern":"metric-list","path":"items[0].value","code":"required","message":"metric-list: items[0].value is required","fix":{"kind":"provide_value","params":{"path":"items[0].value"}}} src="" authored=false || VE {"pattern":"metric-list","path":"items[0].label","code":"required","message":"metric-list: items[0].label is required","fix":{"kind":"provide_value","params":{"path":"items[0].label"}}} src="" authored=false
+values.items[0]/empty-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/blank-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/long-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/huge-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/num-big	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/bool	decode: json: cannot unmarshal bool into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0]/empty-object	validate=VE {"pattern":"metric-list","path":"items[0].value","code":"required","message":"metric-list: items[0].value is required","fix":{"kind":"provide_value","params":{"path":"items[0].value"}}} src="" authored=false || VE {"pattern":"metric-list","path":"items[0].label","code":"required","message":"metric-list: items[0].label is required","fix":{"kind":"provide_value","params":{"path":"items[0].label"}}} src="" authored=false
+values.items[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[0].detail/delete	validate=ok
+values.items[0].detail/null	validate=ok
+values.items[0].detail/empty-string	validate=ok
+values.items[0].detail/blank-string	validate=ok
+values.items[0].detail/long-string	validate=VE {"pattern":"metric-list","path":"items[0].detail","code":"max_length","message":"metric-list: items[0].detail exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"items[0].detail"}}} src="" authored=false
+values.items[0].detail/huge-string	validate=VE {"pattern":"metric-list","path":"items[0].detail","code":"max_length","message":"metric-list: items[0].detail exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"items[0].detail"}}} src="" authored=false
+values.items[0].detail/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.detail of type string
+values.items[0].detail/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.detail of type string
+values.items[0].detail/num-big	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.detail of type string
+values.items[0].detail/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.detail of type string
+values.items[0].detail/bool	decode: json: cannot unmarshal bool into Go struct field MetricListItem.items.detail of type string
+values.items[0].detail/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListItem.items.detail of type string
+values.items[0].detail/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListItem.items.detail of type string
+values.items[0].detail/bogus-enum	validate=ok
+values.items[0].highlight/delete	validate=ok
+values.items[0].highlight/null	validate=ok
+values.items[0].highlight/empty-string	decode: json: cannot unmarshal string into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/blank-string	decode: json: cannot unmarshal string into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/long-string	decode: json: cannot unmarshal string into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/huge-string	decode: json: cannot unmarshal string into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/num-big	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/bool	validate=ok
+values.items[0].highlight/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].highlight/bogus-enum	decode: json: cannot unmarshal string into Go struct field MetricListItem.items.highlight of type bool
+values.items[0].label/delete	validate=VE {"pattern":"metric-list","path":"items[0].label","code":"required","message":"metric-list: items[0].label is required","fix":{"kind":"provide_value","params":{"path":"items[0].label"}}} src="" authored=false
+values.items[0].label/null	validate=VE {"pattern":"metric-list","path":"items[0].label","code":"required","message":"metric-list: items[0].label is required","fix":{"kind":"provide_value","params":{"path":"items[0].label"}}} src="" authored=false
+values.items[0].label/empty-string	validate=VE {"pattern":"metric-list","path":"items[0].label","code":"required","message":"metric-list: items[0].label is required","fix":{"kind":"provide_value","params":{"path":"items[0].label"}}} src="" authored=false
+values.items[0].label/blank-string	validate=VE {"pattern":"metric-list","path":"items[0].label","code":"required","message":"metric-list: items[0].label is required","fix":{"kind":"provide_value","params":{"path":"items[0].label"}}} src="" authored=false
+values.items[0].label/long-string	validate=VE {"pattern":"metric-list","path":"items[0].label","code":"max_length","message":"metric-list: items[0].label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"items[0].label"}}} src="" authored=false
+values.items[0].label/huge-string	validate=VE {"pattern":"metric-list","path":"items[0].label","code":"max_length","message":"metric-list: items[0].label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"items[0].label"}}} src="" authored=false
+values.items[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.label of type string
+values.items[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.label of type string
+values.items[0].label/num-big	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.label of type string
+values.items[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.label of type string
+values.items[0].label/bool	decode: json: cannot unmarshal bool into Go struct field MetricListItem.items.label of type string
+values.items[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListItem.items.label of type string
+values.items[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListItem.items.label of type string
+values.items[0].label/bogus-enum	validate=ok
+values.items[0].value/delete	validate=VE {"pattern":"metric-list","path":"items[0].value","code":"required","message":"metric-list: items[0].value is required","fix":{"kind":"provide_value","params":{"path":"items[0].value"}}} src="" authored=false
+values.items[0].value/null	validate=VE {"pattern":"metric-list","path":"items[0].value","code":"required","message":"metric-list: items[0].value is required","fix":{"kind":"provide_value","params":{"path":"items[0].value"}}} src="" authored=false
+values.items[0].value/empty-string	validate=VE {"pattern":"metric-list","path":"items[0].value","code":"required","message":"metric-list: items[0].value is required","fix":{"kind":"provide_value","params":{"path":"items[0].value"}}} src="" authored=false
+values.items[0].value/blank-string	validate=VE {"pattern":"metric-list","path":"items[0].value","code":"required","message":"metric-list: items[0].value is required","fix":{"kind":"provide_value","params":{"path":"items[0].value"}}} src="" authored=false
+values.items[0].value/long-string	validate=VE {"pattern":"metric-list","path":"items[0].value","code":"max_length","message":"metric-list: items[0].value exceeds maxLength 12 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":12,"path":"items[0].value"}}} src="" authored=false
+values.items[0].value/huge-string	validate=VE {"pattern":"metric-list","path":"items[0].value","code":"max_length","message":"metric-list: items[0].value exceeds maxLength 12 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":12,"path":"items[0].value"}}} src="" authored=false
+values.items[0].value/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.value of type string
+values.items[0].value/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.value of type string
+values.items[0].value/num-big	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.value of type string
+values.items[0].value/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.value of type string
+values.items[0].value/bool	decode: json: cannot unmarshal bool into Go struct field MetricListItem.items.value of type string
+values.items[0].value/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListItem.items.value of type string
+values.items[0].value/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListItem.items.value of type string
+values.items[0].value/bogus-enum	validate=ok
+values.items[1]/delete	validate=ok expand=grid 153484d8cc419f4c warnings=[]
+values.items[1]/null	validate=VE {"pattern":"metric-list","path":"items[1].value","code":"required","message":"metric-list: items[1].value is required","fix":{"kind":"provide_value","params":{"path":"items[1].value"}}} src="" authored=false || VE {"pattern":"metric-list","path":"items[1].label","code":"required","message":"metric-list: items[1].label is required","fix":{"kind":"provide_value","params":{"path":"items[1].label"}}} src="" authored=false
+values.items[1]/empty-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/blank-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/long-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/huge-string	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/num-big	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/bool	decode: json: cannot unmarshal bool into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1]/empty-object	validate=VE {"pattern":"metric-list","path":"items[1].value","code":"required","message":"metric-list: items[1].value is required","fix":{"kind":"provide_value","params":{"path":"items[1].value"}}} src="" authored=false || VE {"pattern":"metric-list","path":"items[1].label","code":"required","message":"metric-list: items[1].label is required","fix":{"kind":"provide_value","params":{"path":"items[1].label"}}} src="" authored=false
+values.items[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field MetricListValues.items of type patterns.MetricListItem
+values.items[1].detail/delete	validate=ok
+values.items[1].detail/null	validate=ok
+values.items[1].detail/empty-string	validate=ok
+values.items[1].detail/blank-string	validate=ok
+values.items[1].detail/long-string	validate=VE {"pattern":"metric-list","path":"items[1].detail","code":"max_length","message":"metric-list: items[1].detail exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"items[1].detail"}}} src="" authored=false
+values.items[1].detail/huge-string	validate=VE {"pattern":"metric-list","path":"items[1].detail","code":"max_length","message":"metric-list: items[1].detail exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"items[1].detail"}}} src="" authored=false
+values.items[1].detail/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.detail of type string
+values.items[1].detail/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.detail of type string
+values.items[1].detail/num-big	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.detail of type string
+values.items[1].detail/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.detail of type string
+values.items[1].detail/bool	decode: json: cannot unmarshal bool into Go struct field MetricListItem.items.detail of type string
+values.items[1].detail/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListItem.items.detail of type string
+values.items[1].detail/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListItem.items.detail of type string
+values.items[1].detail/bogus-enum	validate=ok
+values.items[1].label/delete	validate=VE {"pattern":"metric-list","path":"items[1].label","code":"required","message":"metric-list: items[1].label is required","fix":{"kind":"provide_value","params":{"path":"items[1].label"}}} src="" authored=false
+values.items[1].label/null	validate=VE {"pattern":"metric-list","path":"items[1].label","code":"required","message":"metric-list: items[1].label is required","fix":{"kind":"provide_value","params":{"path":"items[1].label"}}} src="" authored=false
+values.items[1].label/empty-string	validate=VE {"pattern":"metric-list","path":"items[1].label","code":"required","message":"metric-list: items[1].label is required","fix":{"kind":"provide_value","params":{"path":"items[1].label"}}} src="" authored=false
+values.items[1].label/blank-string	validate=VE {"pattern":"metric-list","path":"items[1].label","code":"required","message":"metric-list: items[1].label is required","fix":{"kind":"provide_value","params":{"path":"items[1].label"}}} src="" authored=false
+values.items[1].label/long-string	validate=VE {"pattern":"metric-list","path":"items[1].label","code":"max_length","message":"metric-list: items[1].label exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"items[1].label"}}} src="" authored=false
+values.items[1].label/huge-string	validate=VE {"pattern":"metric-list","path":"items[1].label","code":"max_length","message":"metric-list: items[1].label exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"items[1].label"}}} src="" authored=false
+values.items[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.label of type string
+values.items[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.label of type string
+values.items[1].label/num-big	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.label of type string
+values.items[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.label of type string
+values.items[1].label/bool	decode: json: cannot unmarshal bool into Go struct field MetricListItem.items.label of type string
+values.items[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListItem.items.label of type string
+values.items[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListItem.items.label of type string
+values.items[1].label/bogus-enum	validate=ok
+values.items[1].value/delete	validate=VE {"pattern":"metric-list","path":"items[1].value","code":"required","message":"metric-list: items[1].value is required","fix":{"kind":"provide_value","params":{"path":"items[1].value"}}} src="" authored=false
+values.items[1].value/null	validate=VE {"pattern":"metric-list","path":"items[1].value","code":"required","message":"metric-list: items[1].value is required","fix":{"kind":"provide_value","params":{"path":"items[1].value"}}} src="" authored=false
+values.items[1].value/empty-string	validate=VE {"pattern":"metric-list","path":"items[1].value","code":"required","message":"metric-list: items[1].value is required","fix":{"kind":"provide_value","params":{"path":"items[1].value"}}} src="" authored=false
+values.items[1].value/blank-string	validate=VE {"pattern":"metric-list","path":"items[1].value","code":"required","message":"metric-list: items[1].value is required","fix":{"kind":"provide_value","params":{"path":"items[1].value"}}} src="" authored=false
+values.items[1].value/long-string	validate=VE {"pattern":"metric-list","path":"items[1].value","code":"max_length","message":"metric-list: items[1].value exceeds maxLength 12 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":12,"path":"items[1].value"}}} src="" authored=false
+values.items[1].value/huge-string	validate=VE {"pattern":"metric-list","path":"items[1].value","code":"max_length","message":"metric-list: items[1].value exceeds maxLength 12 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":12,"path":"items[1].value"}}} src="" authored=false
+values.items[1].value/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.value of type string
+values.items[1].value/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.value of type string
+values.items[1].value/num-big	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.value of type string
+values.items[1].value/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListItem.items.value of type string
+values.items[1].value/bool	decode: json: cannot unmarshal bool into Go struct field MetricListItem.items.value of type string
+values.items[1].value/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListItem.items.value of type string
+values.items[1].value/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListItem.items.value of type string
+values.items[1].value/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.accent of type string
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"metric-list","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"metric-list: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"metric-list","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"metric-list: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 704edaf04ec98490 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 96bbeca41cae02c7 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 67e09e060a39542b warnings=[]
+overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field MetricListOverrides.label_size of type float64
+overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field MetricListOverrides.label_size of type float64
+overrides.label_size/num-neg	validate=VE {"pattern":"metric-list","path":"overrides.label_size","code":"out_of_range","message":"metric-list: overrides.label_size must be 12–32, got -1","fix":{"kind":"replace_value","params":{"max":32,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-zero	validate=ok
+overrides.label_size/num-one	validate=VE {"pattern":"metric-list","path":"overrides.label_size","code":"out_of_range","message":"metric-list: overrides.label_size must be 12–32, got 1","fix":{"kind":"replace_value","params":{"max":32,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-two	validate=VE {"pattern":"metric-list","path":"overrides.label_size","code":"out_of_range","message":"metric-list: overrides.label_size must be 12–32, got 2","fix":{"kind":"replace_value","params":{"max":32,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-big	validate=VE {"pattern":"metric-list","path":"overrides.label_size","code":"out_of_range","message":"metric-list: overrides.label_size must be 12–32, got 99999","fix":{"kind":"replace_value","params":{"max":32,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/num-frac	validate=VE {"pattern":"metric-list","path":"overrides.label_size","code":"out_of_range","message":"metric-list: overrides.label_size must be 12–32, got 0","fix":{"kind":"replace_value","params":{"max":32,"min":12,"path":"overrides.label_size"}}} src="" authored=false
+overrides.label_size/true	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.label_size of type float64
+overrides.label_size/false	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.label_size of type float64
+overrides.label_size/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.label_size of type float64
+overrides.label_size/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListOverrides.label_size of type float64
+overrides.label_size/array-3	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.label_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 704edaf04ec98490 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 704edaf04ec98490 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 704edaf04ec98490 warnings=[]
+overrides.takeaway_emphasis/bogus	validate=VE {"pattern":"metric-list","path":"overrides.takeaway_emphasis","code":"invalid_enum","message":"metric-list: overrides.takeaway_emphasis must be bar, band, subtle or strong (omit for the default bar); got \"bogus\""} src="" authored=false
+overrides.takeaway_emphasis/long-string	validate=VE {"pattern":"metric-list","path":"overrides.takeaway_emphasis","code":"invalid_enum","message":"metric-list: overrides.takeaway_emphasis must be bar, band, subtle or strong (omit for the default bar); got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.takeaway_emphasis/num-neg	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-zero	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-one	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-two	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-big	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/num-frac	decode: json: cannot unmarshal number into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/true	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/false	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/array-3	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.takeaway_emphasis of type string
+overrides.takeaway_emphasis/enum-bar	validate=ok expand=grid 704edaf04ec98490 warnings=[]
+overrides.takeaway_emphasis/enum-band	validate=ok expand=grid ddf289c5f1714830 warnings=[]
+overrides.takeaway_emphasis/enum-subtle	validate=ok expand=grid d9ffa180009adf9a warnings=[]
+overrides.takeaway_emphasis/enum-strong	validate=ok expand=grid 20e8d8d1e6ef0a70 warnings=[]
+overrides.value_size/bogus	decode: json: cannot unmarshal string into Go struct field MetricListOverrides.value_size of type float64
+overrides.value_size/long-string	decode: json: cannot unmarshal string into Go struct field MetricListOverrides.value_size of type float64
+overrides.value_size/num-neg	validate=VE {"pattern":"metric-list","path":"overrides.value_size","code":"out_of_range","message":"metric-list: overrides.value_size must be 16–72, got -1","fix":{"kind":"replace_value","params":{"max":72,"min":16,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-zero	validate=ok
+overrides.value_size/num-one	validate=VE {"pattern":"metric-list","path":"overrides.value_size","code":"out_of_range","message":"metric-list: overrides.value_size must be 16–72, got 1","fix":{"kind":"replace_value","params":{"max":72,"min":16,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-two	validate=VE {"pattern":"metric-list","path":"overrides.value_size","code":"out_of_range","message":"metric-list: overrides.value_size must be 16–72, got 2","fix":{"kind":"replace_value","params":{"max":72,"min":16,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-big	validate=VE {"pattern":"metric-list","path":"overrides.value_size","code":"out_of_range","message":"metric-list: overrides.value_size must be 16–72, got 99999","fix":{"kind":"replace_value","params":{"max":72,"min":16,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/num-frac	validate=VE {"pattern":"metric-list","path":"overrides.value_size","code":"out_of_range","message":"metric-list: overrides.value_size must be 16–72, got 0","fix":{"kind":"replace_value","params":{"max":72,"min":16,"path":"overrides.value_size"}}} src="" authored=false
+overrides.value_size/true	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.value_size of type float64
+overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.value_size of type float64
+overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.value_size of type float64
+overrides.value_size/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListOverrides.value_size of type float64
+overrides.value_size/array-3	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.value_size of type float64
+overrides.value_width_pct/bogus	decode: json: cannot unmarshal string into Go struct field MetricListOverrides.value_width_pct of type float64
+overrides.value_width_pct/long-string	decode: json: cannot unmarshal string into Go struct field MetricListOverrides.value_width_pct of type float64
+overrides.value_width_pct/num-neg	validate=VE {"pattern":"metric-list","path":"overrides.value_width_pct","code":"out_of_range","message":"metric-list: overrides.value_width_pct must be 15–50, got -1","fix":{"kind":"replace_value","params":{"max":50,"min":15,"path":"overrides.value_width_pct"}}} src="" authored=false
+overrides.value_width_pct/num-zero	validate=ok
+overrides.value_width_pct/num-one	validate=VE {"pattern":"metric-list","path":"overrides.value_width_pct","code":"out_of_range","message":"metric-list: overrides.value_width_pct must be 15–50, got 1","fix":{"kind":"replace_value","params":{"max":50,"min":15,"path":"overrides.value_width_pct"}}} src="" authored=false
+overrides.value_width_pct/num-two	validate=VE {"pattern":"metric-list","path":"overrides.value_width_pct","code":"out_of_range","message":"metric-list: overrides.value_width_pct must be 15–50, got 2","fix":{"kind":"replace_value","params":{"max":50,"min":15,"path":"overrides.value_width_pct"}}} src="" authored=false
+overrides.value_width_pct/num-big	validate=VE {"pattern":"metric-list","path":"overrides.value_width_pct","code":"out_of_range","message":"metric-list: overrides.value_width_pct must be 15–50, got 99999","fix":{"kind":"replace_value","params":{"max":50,"min":15,"path":"overrides.value_width_pct"}}} src="" authored=false
+overrides.value_width_pct/num-frac	validate=VE {"pattern":"metric-list","path":"overrides.value_width_pct","code":"out_of_range","message":"metric-list: overrides.value_width_pct must be 15–50, got 0","fix":{"kind":"replace_value","params":{"max":50,"min":15,"path":"overrides.value_width_pct"}}} src="" authored=false
+overrides.value_width_pct/true	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.value_width_pct of type float64
+overrides.value_width_pct/false	decode: json: cannot unmarshal bool into Go struct field MetricListOverrides.value_width_pct of type float64
+overrides.value_width_pct/empty-array	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.value_width_pct of type float64
+overrides.value_width_pct/empty-object	decode: json: cannot unmarshal object into Go struct field MetricListOverrides.value_width_pct of type float64
+overrides.value_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field MetricListOverrides.value_width_pct of type float64

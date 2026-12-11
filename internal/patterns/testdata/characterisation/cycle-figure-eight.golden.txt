@@ -1,0 +1,250 @@
+exemplar	validate=ok expand=grid e008a690f3a3eb26 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid e008a690f3a3eb26 warnings=[]
+zero-values	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 0 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
+values-nil/validate	ERR cycle-figure-eight: values must be *CycleFigureEightValues, got <nil>
+values-nil/expand	expand-err ERR cycle-figure-eight: values must be *CycleFigureEightValues, got <nil>
+values-string/validate	ERR cycle-figure-eight: values must be *CycleFigureEightValues, got string
+values-string/expand	expand-err ERR cycle-figure-eight: values must be *CycleFigureEightValues, got string
+values-struct/validate	ERR cycle-figure-eight: values must be *CycleFigureEightValues, got *patterns.odd
+values-struct/expand	expand-err ERR cycle-figure-eight: values must be *CycleFigureEightValues, got *patterns.odd
+values-typed-nil/validate	ERR cycle-figure-eight: values must be *CycleFigureEightValues, got *patterns.CycleFigureEightValues
+values-typed-nil/expand	expand-err ERR cycle-figure-eight: values must be *CycleFigureEightValues, got *patterns.CycleFigureEightValues
+values-map/validate	ERR cycle-figure-eight: values must be *CycleFigureEightValues, got map[string]interface {}
+values-map/expand	expand-err ERR cycle-figure-eight: values must be *CycleFigureEightValues, got map[string]interface {}
+overrides-string/validate	ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got string
+overrides-string/expand	expand-err ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got string
+overrides-struct/validate	ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got *patterns.odd
+overrides-struct/expand	expand-err ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid e008a690f3a3eb26 warnings=[]
+overrides-map/validate	ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got map[string]interface {}
+overrides-map/expand	expand-err ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got map[string]interface {}
+cell-overrides-string/validate	VE {"pattern":"cycle-figure-eight","path":"cell_overrides","code":"unknown_key","message":"cycle-figure-eight: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-string/expand	grid e008a690f3a3eb26 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"cycle-figure-eight","path":"cell_overrides","code":"unknown_key","message":"cycle-figure-eight: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-struct/expand	grid e008a690f3a3eb26 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"cycle-figure-eight","path":"cell_overrides","code":"unknown_key","message":"cycle-figure-eight: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-far-index/expand	grid e008a690f3a3eb26 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"cycle-figure-eight","path":"cell_overrides","code":"unknown_key","message":"cycle-figure-eight: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid e008a690f3a3eb26 warnings=[]
+values.left_label/delete	validate=ok expand=grid 9889f7f7fe892105 warnings=[]
+values.left_label/null	validate=ok
+values.left_label/empty-string	validate=ok
+values.left_label/blank-string	validate=ok
+values.left_label/long-string	validate=VE {"pattern":"cycle-figure-eight","path":"left_label","code":"max_length","message":"cycle-figure-eight: left_label exceeds maxLength 16 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":16,"path":"left_label"}}} src="" authored=false
+values.left_label/huge-string	validate=VE {"pattern":"cycle-figure-eight","path":"left_label","code":"max_length","message":"cycle-figure-eight: left_label exceeds maxLength 16 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":16,"path":"left_label"}}} src="" authored=false
+values.left_label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.left_label of type string
+values.left_label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.left_label of type string
+values.left_label/num-big	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.left_label of type string
+values.left_label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.left_label of type string
+values.left_label/bool	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightValues.left_label of type string
+values.left_label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightValues.left_label of type string
+values.left_label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightValues.left_label of type string
+values.left_label/bogus-enum	validate=ok
+values.phases/delete	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 0 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
+values.phases/null	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 0 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
+values.phases/empty-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/blank-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/long-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/huge-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/num-zero	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/num-big	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/num-frac	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/bool	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/empty-array	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 0 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
+values.phases/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type []patterns.CycleRingPhase
+values.phases/repeat-1	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 1 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
+values.phases/repeat-2	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 2 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
+values.phases/repeat-3	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 3 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
+values.phases/repeat-5	validate=ok expand=grid 8f3c1b148205febc warnings=[]
+values.phases/repeat-7	validate=ok expand=grid 985169d83bc3f6e7 warnings=[]
+values.phases/repeat-9	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"max_items","message":"cycle-figure-eight: phases must contain at most 8 items, got 9 (hint: merge related phases or give each loop its own cycle-ring slide)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"phases"}}} src="" authored=false
+values.phases/repeat-13	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"max_items","message":"cycle-figure-eight: phases must contain at most 8 items, got 13 (hint: merge related phases or give each loop its own cycle-ring slide)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"phases"}}} src="" authored=false
+values.phases/repeat-25	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"max_items","message":"cycle-figure-eight: phases must contain at most 8 items, got 25 (hint: merge related phases or give each loop its own cycle-ring slide)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"phases"}}} src="" authored=false
+values.phases[0]/delete	validate=ok expand=grid d54e3aab1c9d433e warnings=[]
+values.phases[0]/null	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].label","code":"required","message":"cycle-figure-eight: phases[0].label is required","fix":{"kind":"provide_value","params":{"path":"phases[0].label"}}} src="" authored=false
+values.phases[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/long-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/huge-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/num-zero	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/num-big	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/num-frac	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/bool	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0]/empty-object	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].label","code":"required","message":"cycle-figure-eight: phases[0].label is required","fix":{"kind":"provide_value","params":{"path":"phases[0].label"}}} src="" authored=false
+values.phases[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[0].description/delete	validate=ok
+values.phases[0].description/null	validate=ok
+values.phases[0].description/empty-string	validate=ok
+values.phases[0].description/blank-string	validate=ok
+values.phases[0].description/long-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].description","code":"max_length","message":"cycle-figure-eight: phases[0].description exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"phases[0].description"}}} src="" authored=false
+values.phases[0].description/huge-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].description","code":"max_length","message":"cycle-figure-eight: phases[0].description exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"phases[0].description"}}} src="" authored=false
+values.phases[0].description/num-neg	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.description of type string
+values.phases[0].description/num-zero	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.description of type string
+values.phases[0].description/num-big	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.description of type string
+values.phases[0].description/num-frac	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.description of type string
+values.phases[0].description/bool	decode: json: cannot unmarshal bool into Go struct field CycleRingPhase.phases.description of type string
+values.phases[0].description/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingPhase.phases.description of type string
+values.phases[0].description/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingPhase.phases.description of type string
+values.phases[0].description/bogus-enum	validate=ok
+values.phases[0].label/delete	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].label","code":"required","message":"cycle-figure-eight: phases[0].label is required","fix":{"kind":"provide_value","params":{"path":"phases[0].label"}}} src="" authored=false
+values.phases[0].label/null	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].label","code":"required","message":"cycle-figure-eight: phases[0].label is required","fix":{"kind":"provide_value","params":{"path":"phases[0].label"}}} src="" authored=false
+values.phases[0].label/empty-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].label","code":"required","message":"cycle-figure-eight: phases[0].label is required","fix":{"kind":"provide_value","params":{"path":"phases[0].label"}}} src="" authored=false
+values.phases[0].label/blank-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].label","code":"required","message":"cycle-figure-eight: phases[0].label is required","fix":{"kind":"provide_value","params":{"path":"phases[0].label"}}} src="" authored=false
+values.phases[0].label/long-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].label","code":"max_length","message":"cycle-figure-eight: phases[0].label exceeds maxLength 26 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":26,"path":"phases[0].label"}}} src="" authored=false
+values.phases[0].label/huge-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].label","code":"max_length","message":"cycle-figure-eight: phases[0].label exceeds maxLength 26 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":26,"path":"phases[0].label"}}} src="" authored=false
+values.phases[0].label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.label of type string
+values.phases[0].label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.label of type string
+values.phases[0].label/num-big	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.label of type string
+values.phases[0].label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.label of type string
+values.phases[0].label/bool	decode: json: cannot unmarshal bool into Go struct field CycleRingPhase.phases.label of type string
+values.phases[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingPhase.phases.label of type string
+values.phases[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingPhase.phases.label of type string
+values.phases[0].label/bogus-enum	validate=ok
+values.phases[1]/delete	validate=ok expand=grid 6a2626b0e86cc67c warnings=[]
+values.phases[1]/null	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].label","code":"required","message":"cycle-figure-eight: phases[1].label is required","fix":{"kind":"provide_value","params":{"path":"phases[1].label"}}} src="" authored=false
+values.phases[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/long-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/huge-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/num-zero	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/num-big	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/num-frac	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/bool	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1]/empty-object	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].label","code":"required","message":"cycle-figure-eight: phases[1].label is required","fix":{"kind":"provide_value","params":{"path":"phases[1].label"}}} src="" authored=false
+values.phases[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
+values.phases[1].description/delete	validate=ok
+values.phases[1].description/null	validate=ok
+values.phases[1].description/empty-string	validate=ok
+values.phases[1].description/blank-string	validate=ok
+values.phases[1].description/long-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].description","code":"max_length","message":"cycle-figure-eight: phases[1].description exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"phases[1].description"}}} src="" authored=false
+values.phases[1].description/huge-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].description","code":"max_length","message":"cycle-figure-eight: phases[1].description exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"phases[1].description"}}} src="" authored=false
+values.phases[1].description/num-neg	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.description of type string
+values.phases[1].description/num-zero	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.description of type string
+values.phases[1].description/num-big	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.description of type string
+values.phases[1].description/num-frac	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.description of type string
+values.phases[1].description/bool	decode: json: cannot unmarshal bool into Go struct field CycleRingPhase.phases.description of type string
+values.phases[1].description/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingPhase.phases.description of type string
+values.phases[1].description/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingPhase.phases.description of type string
+values.phases[1].description/bogus-enum	validate=ok
+values.phases[1].label/delete	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].label","code":"required","message":"cycle-figure-eight: phases[1].label is required","fix":{"kind":"provide_value","params":{"path":"phases[1].label"}}} src="" authored=false
+values.phases[1].label/null	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].label","code":"required","message":"cycle-figure-eight: phases[1].label is required","fix":{"kind":"provide_value","params":{"path":"phases[1].label"}}} src="" authored=false
+values.phases[1].label/empty-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].label","code":"required","message":"cycle-figure-eight: phases[1].label is required","fix":{"kind":"provide_value","params":{"path":"phases[1].label"}}} src="" authored=false
+values.phases[1].label/blank-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].label","code":"required","message":"cycle-figure-eight: phases[1].label is required","fix":{"kind":"provide_value","params":{"path":"phases[1].label"}}} src="" authored=false
+values.phases[1].label/long-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].label","code":"max_length","message":"cycle-figure-eight: phases[1].label exceeds maxLength 26 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":26,"path":"phases[1].label"}}} src="" authored=false
+values.phases[1].label/huge-string	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].label","code":"max_length","message":"cycle-figure-eight: phases[1].label exceeds maxLength 26 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":26,"path":"phases[1].label"}}} src="" authored=false
+values.phases[1].label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.label of type string
+values.phases[1].label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.label of type string
+values.phases[1].label/num-big	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.label of type string
+values.phases[1].label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleRingPhase.phases.label of type string
+values.phases[1].label/bool	decode: json: cannot unmarshal bool into Go struct field CycleRingPhase.phases.label of type string
+values.phases[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingPhase.phases.label of type string
+values.phases[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingPhase.phases.label of type string
+values.phases[1].label/bogus-enum	validate=ok
+values.right_label/delete	validate=ok expand=grid 7527be5db44b09e1 warnings=[]
+values.right_label/null	validate=ok
+values.right_label/empty-string	validate=ok
+values.right_label/blank-string	validate=ok
+values.right_label/long-string	validate=VE {"pattern":"cycle-figure-eight","path":"right_label","code":"max_length","message":"cycle-figure-eight: right_label exceeds maxLength 16 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":16,"path":"right_label"}}} src="" authored=false
+values.right_label/huge-string	validate=VE {"pattern":"cycle-figure-eight","path":"right_label","code":"max_length","message":"cycle-figure-eight: right_label exceeds maxLength 16 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":16,"path":"right_label"}}} src="" authored=false
+values.right_label/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.right_label of type string
+values.right_label/num-zero	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.right_label of type string
+values.right_label/num-big	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.right_label of type string
+values.right_label/num-frac	decode: json: cannot unmarshal number into Go struct field CycleFigureEightValues.right_label of type string
+values.right_label/bool	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightValues.right_label of type string
+values.right_label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightValues.right_label of type string
+values.right_label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightValues.right_label of type string
+values.right_label/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field CycleFigureEightOverrides.TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightOverrides.TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightOverrides.TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"cycle-figure-eight","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"cycle-figure-eight: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"cycle-figure-eight","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"cycle-figure-eight: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid e008a690f3a3eb26 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 9f54a9a20fc2c983 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 09421f89a801029d warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CycleFigureEightOverrides.TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightOverrides.TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightOverrides.TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid e008a690f3a3eb26 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid e008a690f3a3eb26 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid e008a690f3a3eb26 warnings=[]
+overrides.thickness/bogus	validate=VE {"pattern":"cycle-figure-eight","path":"overrides.thickness","code":"invalid_enum","message":"cycle-figure-eight: overrides.thickness must be one of thin, regular, thick; got \"bogus\""} src="" authored=false
+overrides.thickness/long-string	validate=VE {"pattern":"cycle-figure-eight","path":"overrides.thickness","code":"invalid_enum","message":"cycle-figure-eight: overrides.thickness must be one of thin, regular, thick; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.thickness/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/num-zero	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/num-one	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/num-two	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/num-big	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/num-frac	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/true	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/false	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/array-3	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.thickness of type string
+overrides.thickness/enum-thin	validate=ok expand=grid 2b8b58686882e7f2 warnings=[]
+overrides.thickness/enum-regular	validate=ok expand=grid e008a690f3a3eb26 warnings=[]
+overrides.thickness/enum-thick	validate=ok expand=grid 05c05079361a2ebe warnings=[]

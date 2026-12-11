@@ -1,0 +1,199 @@
+exemplar	validate=ok expand=grid 7a0aeaf119727732 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 7a0aeaf119727732 warnings=[]
+zero-values	validate=VE {"pattern":"kpi-5up","path":"values","code":"count_mismatch","message":"kpi-5up: values must contain exactly 5 cells, got 0","fix":{"kind":"resize_list","params":{"count":5,"path":"values"}}} src="" authored=false
+values-nil/validate	ERR kpi-5up: values must be []KPICell, got <nil>
+values-nil/expand	expand-err ERR kpi-5up: values must be *[]KPICell, got <nil>
+values-string/validate	ERR kpi-5up: values must be []KPICell, got string
+values-string/expand	expand-err ERR kpi-5up: values must be *[]KPICell, got string
+values-struct/validate	ERR kpi-5up: values must be []KPICell, got *patterns.odd
+values-struct/expand	expand-err ERR kpi-5up: values must be *[]KPICell, got *patterns.odd
+values-typed-nil/validate	ERR kpi-5up: values must be []KPICell, got *patterns.KPINupValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR kpi-5up: values must be []KPICell, got map[string]interface {}
+values-map/expand	expand-err ERR kpi-5up: values must be *[]KPICell, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR kpi-5up: overrides must be *KPIOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR kpi-5up: overrides must be *KPIOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid 7a0aeaf119727732 warnings=[]
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR kpi-5up: overrides must be *KPIOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR kpi-5up: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid 7a0aeaf119727732 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"kpi-5up","path":"cell_overrides[0]","code":"unknown_key","message":"kpi-5up: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid 7a0aeaf119727732 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"kpi-5up","path":"cell_overrides[999]","code":"out_of_range","message":"kpi-5up: cell_overrides key 999 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid 7a0aeaf119727732 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"kpi-5up","path":"cell_overrides[-1]","code":"out_of_range","message":"kpi-5up: cell_overrides key -1 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid 7a0aeaf119727732 warnings=[]
+values[0]/delete	validate=ok expand=grid 7a0aeaf119727732 warnings=[]
+values[0]/null	decode: KPICell string must be "Big | Small", got ""
+values[0]/empty-string	decode: KPICell string must be "Big | Small", got ""
+values[0]/blank-string	decode: KPICell string must be "Big | Small", got "   "
+values[0]/long-string	decode: KPICell string must be "Big | Small", got "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+values[0]/huge-string	decode: KPICell string must be "Big | Small", got "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+values[0]/num-neg	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[0]/num-zero	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[0]/num-big	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[0]/num-frac	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[0]/bool	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal bool into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[0]/empty-array	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal array into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[0]/empty-object	validate=VE {"pattern":"kpi-5up","path":"values[0].big","code":"required","message":"kpi-5up: values[0].big is required","fix":{"kind":"provide_value","params":{"path":"values[0].big"}}} src="" authored=false || VE {"pattern":"kpi-5up","path":"values[0].small","code":"required","message":"kpi-5up: values[0].small is required","fix":{"kind":"provide_value","params":{"path":"values[0].small"}}} src="" authored=false
+values[0]/bogus-enum	decode: KPICell string must be "Big | Small", got "bogus"
+values[0].big/delete	validate=VE {"pattern":"kpi-5up","path":"values[0].big","code":"required","message":"kpi-5up: values[0].big is required","fix":{"kind":"provide_value","params":{"path":"values[0].big"}}} src="" authored=false
+values[0].big/null	validate=VE {"pattern":"kpi-5up","path":"values[0].big","code":"required","message":"kpi-5up: values[0].big is required","fix":{"kind":"provide_value","params":{"path":"values[0].big"}}} src="" authored=false
+values[0].big/empty-string	validate=VE {"pattern":"kpi-5up","path":"values[0].big","code":"required","message":"kpi-5up: values[0].big is required","fix":{"kind":"provide_value","params":{"path":"values[0].big"}}} src="" authored=false
+values[0].big/blank-string	validate=ok
+values[0].big/long-string	validate=VE {"pattern":"kpi-5up","path":"values[0].big","code":"max_length","message":"kpi-5up: values[0].big exceeds maxLength 12 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":12,"path":"values[0].big"}}} src="" authored=false
+values[0].big/huge-string	validate=VE {"pattern":"kpi-5up","path":"values[0].big","code":"max_length","message":"kpi-5up: values[0].big exceeds maxLength 12 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":12,"path":"values[0].big"}}} src="" authored=false
+values[0].big/num-neg	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .big of type string
+values[0].big/num-zero	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .big of type string
+values[0].big/num-big	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .big of type string
+values[0].big/num-frac	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .big of type string
+values[0].big/bool	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal bool into Go struct field .big of type string
+values[0].big/empty-array	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal array into Go struct field .big of type string
+values[0].big/empty-object	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal object into Go struct field .big of type string
+values[0].big/bogus-enum	validate=ok
+values[0].small/delete	validate=VE {"pattern":"kpi-5up","path":"values[0].small","code":"required","message":"kpi-5up: values[0].small is required","fix":{"kind":"provide_value","params":{"path":"values[0].small"}}} src="" authored=false
+values[0].small/null	validate=VE {"pattern":"kpi-5up","path":"values[0].small","code":"required","message":"kpi-5up: values[0].small is required","fix":{"kind":"provide_value","params":{"path":"values[0].small"}}} src="" authored=false
+values[0].small/empty-string	validate=VE {"pattern":"kpi-5up","path":"values[0].small","code":"required","message":"kpi-5up: values[0].small is required","fix":{"kind":"provide_value","params":{"path":"values[0].small"}}} src="" authored=false
+values[0].small/blank-string	validate=ok
+values[0].small/long-string	validate=VE {"pattern":"kpi-5up","path":"values[0].small","code":"max_length","message":"kpi-5up: values[0].small exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"values[0].small"}}} src="" authored=false
+values[0].small/huge-string	validate=VE {"pattern":"kpi-5up","path":"values[0].small","code":"max_length","message":"kpi-5up: values[0].small exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"values[0].small"}}} src="" authored=false
+values[0].small/num-neg	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .small of type string
+values[0].small/num-zero	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .small of type string
+values[0].small/num-big	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .small of type string
+values[0].small/num-frac	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .small of type string
+values[0].small/bool	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal bool into Go struct field .small of type string
+values[0].small/empty-array	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal array into Go struct field .small of type string
+values[0].small/empty-object	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal object into Go struct field .small of type string
+values[0].small/bogus-enum	validate=ok
+values[1]/delete	validate=ok expand=grid 7a0aeaf119727732 warnings=[]
+values[1]/null	decode: KPICell string must be "Big | Small", got ""
+values[1]/empty-string	decode: KPICell string must be "Big | Small", got ""
+values[1]/blank-string	decode: KPICell string must be "Big | Small", got "   "
+values[1]/long-string	decode: KPICell string must be "Big | Small", got "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+values[1]/huge-string	decode: KPICell string must be "Big | Small", got "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+values[1]/num-neg	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[1]/num-zero	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[1]/num-big	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[1]/num-frac	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[1]/bool	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal bool into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[1]/empty-array	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal array into Go value of type struct { Big string "json:\"big\""; Small string "json:\"small\""; Value string "json:\"value\""; Number string "json:\"number\""; Label string "json:\"label\""; Caption string "json:\"caption\""; Sub string "json:\"sub\""; Delta string "json:\"delta\""; Trend string "json:\"trend\""; Change string "json:\"change\""; Comparator string "json:\"comparator\""; Vs string "json:\"vs\""; Icon *patterns.IconRef "json:\"icon\"" }
+values[1]/empty-object	validate=VE {"pattern":"kpi-5up","path":"values[1].big","code":"required","message":"kpi-5up: values[1].big is required","fix":{"kind":"provide_value","params":{"path":"values[1].big"}}} src="" authored=false || VE {"pattern":"kpi-5up","path":"values[1].small","code":"required","message":"kpi-5up: values[1].small is required","fix":{"kind":"provide_value","params":{"path":"values[1].small"}}} src="" authored=false
+values[1]/bogus-enum	decode: KPICell string must be "Big | Small", got "bogus"
+values[1].big/delete	validate=VE {"pattern":"kpi-5up","path":"values[1].big","code":"required","message":"kpi-5up: values[1].big is required","fix":{"kind":"provide_value","params":{"path":"values[1].big"}}} src="" authored=false
+values[1].big/null	validate=VE {"pattern":"kpi-5up","path":"values[1].big","code":"required","message":"kpi-5up: values[1].big is required","fix":{"kind":"provide_value","params":{"path":"values[1].big"}}} src="" authored=false
+values[1].big/empty-string	validate=VE {"pattern":"kpi-5up","path":"values[1].big","code":"required","message":"kpi-5up: values[1].big is required","fix":{"kind":"provide_value","params":{"path":"values[1].big"}}} src="" authored=false
+values[1].big/blank-string	validate=ok
+values[1].big/long-string	validate=VE {"pattern":"kpi-5up","path":"values[1].big","code":"max_length","message":"kpi-5up: values[1].big exceeds maxLength 12 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":12,"path":"values[1].big"}}} src="" authored=false
+values[1].big/huge-string	validate=VE {"pattern":"kpi-5up","path":"values[1].big","code":"max_length","message":"kpi-5up: values[1].big exceeds maxLength 12 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":12,"path":"values[1].big"}}} src="" authored=false
+values[1].big/num-neg	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .big of type string
+values[1].big/num-zero	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .big of type string
+values[1].big/num-big	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .big of type string
+values[1].big/num-frac	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .big of type string
+values[1].big/bool	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal bool into Go struct field .big of type string
+values[1].big/empty-array	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal array into Go struct field .big of type string
+values[1].big/empty-object	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal object into Go struct field .big of type string
+values[1].big/bogus-enum	validate=ok
+values[1].small/delete	validate=VE {"pattern":"kpi-5up","path":"values[1].small","code":"required","message":"kpi-5up: values[1].small is required","fix":{"kind":"provide_value","params":{"path":"values[1].small"}}} src="" authored=false
+values[1].small/null	validate=VE {"pattern":"kpi-5up","path":"values[1].small","code":"required","message":"kpi-5up: values[1].small is required","fix":{"kind":"provide_value","params":{"path":"values[1].small"}}} src="" authored=false
+values[1].small/empty-string	validate=VE {"pattern":"kpi-5up","path":"values[1].small","code":"required","message":"kpi-5up: values[1].small is required","fix":{"kind":"provide_value","params":{"path":"values[1].small"}}} src="" authored=false
+values[1].small/blank-string	validate=ok
+values[1].small/long-string	validate=VE {"pattern":"kpi-5up","path":"values[1].small","code":"max_length","message":"kpi-5up: values[1].small exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"values[1].small"}}} src="" authored=false
+values[1].small/huge-string	validate=VE {"pattern":"kpi-5up","path":"values[1].small","code":"max_length","message":"kpi-5up: values[1].small exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"values[1].small"}}} src="" authored=false
+values[1].small/num-neg	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .small of type string
+values[1].small/num-zero	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .small of type string
+values[1].small/num-big	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .small of type string
+values[1].small/num-frac	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal number into Go struct field .small of type string
+values[1].small/bool	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal bool into Go struct field .small of type string
+values[1].small/empty-array	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal array into Go struct field .small of type string
+values[1].small/empty-object	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal object into Go struct field .small of type string
+values[1].small/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field KPIOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field KPIOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field KPIOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field KPIOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field KPIOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field KPIOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.accent of type string
+overrides.big_size/bogus	decode: json: cannot unmarshal string into Go struct field KPIOverrides.big_size of type float64
+overrides.big_size/long-string	decode: json: cannot unmarshal string into Go struct field KPIOverrides.big_size of type float64
+overrides.big_size/num-neg	validate=ok
+overrides.big_size/num-zero	validate=ok
+overrides.big_size/num-one	validate=ok
+overrides.big_size/num-two	validate=ok
+overrides.big_size/num-big	validate=ok
+overrides.big_size/num-frac	validate=ok
+overrides.big_size/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.big_size of type float64
+overrides.big_size/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.big_size of type float64
+overrides.big_size/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.big_size of type float64
+overrides.big_size/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.big_size of type float64
+overrides.big_size/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.big_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"kpi-5up","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"kpi-5up: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"kpi-5up","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"kpi-5up: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 7a0aeaf119727732 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid e1e93d228154cb7a warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 6ece936556de44ef warnings=[]
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 7b9a3c0533c0e293 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 7b9a3c0533c0e293 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 7b9a3c0533c0e293 warnings=[]
+overrides.small_size/bogus	decode: json: cannot unmarshal string into Go struct field KPIOverrides.small_size of type float64
+overrides.small_size/long-string	decode: json: cannot unmarshal string into Go struct field KPIOverrides.small_size of type float64
+overrides.small_size/num-neg	validate=ok
+overrides.small_size/num-zero	validate=ok
+overrides.small_size/num-one	validate=ok
+overrides.small_size/num-two	validate=ok
+overrides.small_size/num-big	validate=ok
+overrides.small_size/num-frac	validate=ok
+overrides.small_size/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.small_size of type float64
+overrides.small_size/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.small_size of type float64
+overrides.small_size/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.small_size of type float64
+overrides.small_size/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.small_size of type float64
+overrides.small_size/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.small_size of type float64
+overrides.style/bogus	validate=VE {"pattern":"kpi-5up","path":"overrides.style","code":"invalid_enum","message":"kpi-5up: overrides.style must be one of open, tiles; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"kpi-5up","path":"overrides.style","code":"invalid_enum","message":"kpi-5up: overrides.style must be one of open, tiles; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field KPIOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field KPIOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field KPIOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field KPIOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field KPIOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field KPIOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field KPIOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.style of type string
+overrides.style/enum-open	validate=ok expand=grid 7a0aeaf119727732 warnings=[]
+overrides.style/enum-tiles	validate=ok expand=grid 7b9a3c0533c0e293 warnings=[]

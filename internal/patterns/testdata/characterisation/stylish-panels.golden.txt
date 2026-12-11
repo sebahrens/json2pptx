@@ -1,0 +1,286 @@
+exemplar	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+zero-values	validate=VE {"pattern":"stylish-panels","path":"values","code":"min_items","message":"stylish-panels: values must contain at least 3 items, got 0 (hint: use card-grid for fewer items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"values"}}} src="" authored=false
+values-nil/validate	ERR stylish-panels: values must be []StylishPanelsItem, got <nil>
+values-nil/expand	expand-err ERR stylish-panels: values must be *StylishPanelsValues, got <nil>
+values-string/validate	ERR stylish-panels: values must be []StylishPanelsItem, got string
+values-string/expand	expand-err ERR stylish-panels: values must be *StylishPanelsValues, got string
+values-struct/validate	ERR stylish-panels: values must be []StylishPanelsItem, got *patterns.odd
+values-struct/expand	expand-err ERR stylish-panels: values must be *StylishPanelsValues, got *patterns.odd
+values-typed-nil/validate	ERR stylish-panels: values must be []StylishPanelsItem, got *[]patterns.StylishPanelsItem
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR stylish-panels: values must be []StylishPanelsItem, got map[string]interface {}
+values-map/expand	expand-err ERR stylish-panels: values must be *StylishPanelsValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR stylish-panels: overrides must be *StylishPanelsOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR stylish-panels: overrides must be *StylishPanelsOverrides, got *patterns.odd
+overrides-typed-nil/validate	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR stylish-panels: overrides must be *StylishPanelsOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR stylish-panels: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid e3cbb65037afd445 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"stylish-panels","path":"cell_overrides[0]","code":"unknown_key","message":"stylish-panels: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid e3cbb65037afd445 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"stylish-panels","path":"cell_overrides[999]","code":"out_of_range","message":"stylish-panels: cell_overrides key 999 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid e3cbb65037afd445 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"stylish-panels","path":"cell_overrides[-1]","code":"out_of_range","message":"stylish-panels: cell_overrides key -1 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid e3cbb65037afd445 warnings=[]
+values[0]/delete	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+values[0]/null	validate=VE {"pattern":"stylish-panels","path":"values[0].title","code":"required","message":"stylish-panels: values[0].title is required","fix":{"kind":"provide_value","params":{"path":"values[0].title"}}} src="" authored=false || VE {"pattern":"stylish-panels","path":"values[0].body","code":"required","message":"stylish-panels: values[0].body is required","fix":{"kind":"provide_value","params":{"path":"values[0].body"}}} src="" authored=false
+values[0]/empty-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[0]/blank-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[0]/long-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[0]/huge-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[0]/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values[0]/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values[0]/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values[0]/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values[0]/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go value of type patterns.alias
+values[0]/empty-array	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal array into Go value of type patterns.alias
+values[0]/empty-object	validate=VE {"pattern":"stylish-panels","path":"values[0].title","code":"required","message":"stylish-panels: values[0].title is required","fix":{"kind":"provide_value","params":{"path":"values[0].title"}}} src="" authored=false || VE {"pattern":"stylish-panels","path":"values[0].body","code":"required","message":"stylish-panels: values[0].body is required","fix":{"kind":"provide_value","params":{"path":"values[0].body"}}} src="" authored=false
+values[0]/bogus-enum	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[0].body/delete	validate=VE {"pattern":"stylish-panels","path":"values[0].body","code":"required","message":"stylish-panels: values[0].body is required","fix":{"kind":"provide_value","params":{"path":"values[0].body"}}} src="" authored=false
+values[0].body/null	validate=VE {"pattern":"stylish-panels","path":"values[0].body","code":"required","message":"stylish-panels: values[0].body is required","fix":{"kind":"provide_value","params":{"path":"values[0].body"}}} src="" authored=false
+values[0].body/empty-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[0].body/blank-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[0].body/long-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[0].body/huge-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[0].body/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type []string
+values[0].body/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type []string
+values[0].body/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type []string
+values[0].body/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type []string
+values[0].body/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go struct field alias.body of type []string
+values[0].body/empty-array	validate=VE {"pattern":"stylish-panels","path":"values[0].body","code":"required","message":"stylish-panels: values[0].body is required","fix":{"kind":"provide_value","params":{"path":"values[0].body"}}} src="" authored=false
+values[0].body/empty-object	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal object into Go struct field alias.body of type []string
+values[0].body/bogus-enum	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[0].body/repeat-1	validate=ok expand=grid bacfc716bf013aa6 warnings=[]
+values[0].body/repeat-2	validate=ok expand=grid 986c58d961212d46 warnings=[]
+values[0].body/repeat-3	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+values[0].body/repeat-5	validate=ok expand=grid f44819a40d4cb056 warnings=[]
+values[0].body/repeat-7	validate=ok expand=grid 1532d928dcb57fc3 warnings=[]
+values[0].body/repeat-9	validate=VE {"pattern":"stylish-panels","path":"values[0].body","code":"max_items","message":"stylish-panels: values[0].body must contain at most 8 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[0].body"}}} src="" authored=false
+values[0].body/repeat-13	validate=VE {"pattern":"stylish-panels","path":"values[0].body","code":"max_items","message":"stylish-panels: values[0].body must contain at most 8 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[0].body"}}} src="" authored=false
+values[0].body/repeat-25	validate=VE {"pattern":"stylish-panels","path":"values[0].body","code":"max_items","message":"stylish-panels: values[0].body must contain at most 8 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[0].body"}}} src="" authored=false
+values[0].body[0]/delete	validate=ok
+values[0].body[0]/null	validate=VE {"pattern":"stylish-panels","path":"values[0].body[0]","code":"required","message":"stylish-panels: values[0].body[0] is required","fix":{"kind":"provide_value","params":{"path":"values[0].body[0]"}}} src="" authored=false
+values[0].body[0]/empty-string	validate=VE {"pattern":"stylish-panels","path":"values[0].body[0]","code":"required","message":"stylish-panels: values[0].body[0] is required","fix":{"kind":"provide_value","params":{"path":"values[0].body[0]"}}} src="" authored=false
+values[0].body[0]/blank-string	validate=ok
+values[0].body[0]/long-string	validate=VE {"pattern":"stylish-panels","path":"values[0].body[0]","code":"max_length","message":"stylish-panels: values[0].body[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"values[0].body[0]"}}} src="" authored=false
+values[0].body[0]/huge-string	validate=VE {"pattern":"stylish-panels","path":"values[0].body[0]","code":"max_length","message":"stylish-panels: values[0].body[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"values[0].body[0]"}}} src="" authored=false
+values[0].body[0]/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[0].body[0]/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[0].body[0]/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[0].body[0]/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[0].body[0]/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values[0].body[0]/empty-array	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values[0].body[0]/empty-object	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values[0].body[0]/bogus-enum	validate=ok
+values[0].body[1]/delete	validate=ok
+values[0].body[1]/null	validate=VE {"pattern":"stylish-panels","path":"values[0].body[1]","code":"required","message":"stylish-panels: values[0].body[1] is required","fix":{"kind":"provide_value","params":{"path":"values[0].body[1]"}}} src="" authored=false
+values[0].body[1]/empty-string	validate=VE {"pattern":"stylish-panels","path":"values[0].body[1]","code":"required","message":"stylish-panels: values[0].body[1] is required","fix":{"kind":"provide_value","params":{"path":"values[0].body[1]"}}} src="" authored=false
+values[0].body[1]/blank-string	validate=ok
+values[0].body[1]/long-string	validate=VE {"pattern":"stylish-panels","path":"values[0].body[1]","code":"max_length","message":"stylish-panels: values[0].body[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"values[0].body[1]"}}} src="" authored=false
+values[0].body[1]/huge-string	validate=VE {"pattern":"stylish-panels","path":"values[0].body[1]","code":"max_length","message":"stylish-panels: values[0].body[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"values[0].body[1]"}}} src="" authored=false
+values[0].body[1]/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[0].body[1]/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[0].body[1]/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[0].body[1]/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[0].body[1]/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values[0].body[1]/empty-array	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values[0].body[1]/empty-object	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values[0].body[1]/bogus-enum	validate=ok
+values[0].title/delete	validate=VE {"pattern":"stylish-panels","path":"values[0].title","code":"required","message":"stylish-panels: values[0].title is required","fix":{"kind":"provide_value","params":{"path":"values[0].title"}}} src="" authored=false
+values[0].title/null	validate=VE {"pattern":"stylish-panels","path":"values[0].title","code":"required","message":"stylish-panels: values[0].title is required","fix":{"kind":"provide_value","params":{"path":"values[0].title"}}} src="" authored=false
+values[0].title/empty-string	validate=VE {"pattern":"stylish-panels","path":"values[0].title","code":"required","message":"stylish-panels: values[0].title is required","fix":{"kind":"provide_value","params":{"path":"values[0].title"}}} src="" authored=false
+values[0].title/blank-string	validate=ok
+values[0].title/long-string	validate=VE {"pattern":"stylish-panels","path":"values[0].title","code":"max_length","message":"stylish-panels: values[0].title exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values[0].title"}}} src="" authored=false
+values[0].title/huge-string	validate=VE {"pattern":"stylish-panels","path":"values[0].title","code":"max_length","message":"stylish-panels: values[0].title exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values[0].title"}}} src="" authored=false
+values[0].title/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.title of type string
+values[0].title/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.title of type string
+values[0].title/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.title of type string
+values[0].title/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.title of type string
+values[0].title/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go struct field alias.title of type string
+values[0].title/empty-array	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal array into Go struct field alias.title of type string
+values[0].title/empty-object	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal object into Go struct field alias.title of type string
+values[0].title/bogus-enum	validate=ok
+values[1]/delete	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+values[1]/null	validate=VE {"pattern":"stylish-panels","path":"values[1].title","code":"required","message":"stylish-panels: values[1].title is required","fix":{"kind":"provide_value","params":{"path":"values[1].title"}}} src="" authored=false || VE {"pattern":"stylish-panels","path":"values[1].body","code":"required","message":"stylish-panels: values[1].body is required","fix":{"kind":"provide_value","params":{"path":"values[1].body"}}} src="" authored=false
+values[1]/empty-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[1]/blank-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[1]/long-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[1]/huge-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[1]/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values[1]/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values[1]/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values[1]/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go value of type patterns.alias
+values[1]/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go value of type patterns.alias
+values[1]/empty-array	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal array into Go value of type patterns.alias
+values[1]/empty-object	validate=VE {"pattern":"stylish-panels","path":"values[1].title","code":"required","message":"stylish-panels: values[1].title is required","fix":{"kind":"provide_value","params":{"path":"values[1].title"}}} src="" authored=false || VE {"pattern":"stylish-panels","path":"values[1].body","code":"required","message":"stylish-panels: values[1].body is required","fix":{"kind":"provide_value","params":{"path":"values[1].body"}}} src="" authored=false
+values[1]/bogus-enum	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go value of type patterns.alias
+values[1].body/delete	validate=VE {"pattern":"stylish-panels","path":"values[1].body","code":"required","message":"stylish-panels: values[1].body is required","fix":{"kind":"provide_value","params":{"path":"values[1].body"}}} src="" authored=false
+values[1].body/null	validate=VE {"pattern":"stylish-panels","path":"values[1].body","code":"required","message":"stylish-panels: values[1].body is required","fix":{"kind":"provide_value","params":{"path":"values[1].body"}}} src="" authored=false
+values[1].body/empty-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[1].body/blank-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[1].body/long-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[1].body/huge-string	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[1].body/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type []string
+values[1].body/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type []string
+values[1].body/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type []string
+values[1].body/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type []string
+values[1].body/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go struct field alias.body of type []string
+values[1].body/empty-array	validate=VE {"pattern":"stylish-panels","path":"values[1].body","code":"required","message":"stylish-panels: values[1].body is required","fix":{"kind":"provide_value","params":{"path":"values[1].body"}}} src="" authored=false
+values[1].body/empty-object	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal object into Go struct field alias.body of type []string
+values[1].body/bogus-enum	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal string into Go struct field alias.body of type []string
+values[1].body/repeat-1	validate=ok expand=grid a6b2000479ca643f warnings=[]
+values[1].body/repeat-2	validate=ok expand=grid 5ab301bfc4429645 warnings=[]
+values[1].body/repeat-3	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+values[1].body/repeat-5	validate=ok expand=grid 21e4d9667545793e warnings=[]
+values[1].body/repeat-7	validate=ok expand=grid 3f14392b0c49f022 warnings=[]
+values[1].body/repeat-9	validate=VE {"pattern":"stylish-panels","path":"values[1].body","code":"max_items","message":"stylish-panels: values[1].body must contain at most 8 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[1].body"}}} src="" authored=false
+values[1].body/repeat-13	validate=VE {"pattern":"stylish-panels","path":"values[1].body","code":"max_items","message":"stylish-panels: values[1].body must contain at most 8 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[1].body"}}} src="" authored=false
+values[1].body/repeat-25	validate=VE {"pattern":"stylish-panels","path":"values[1].body","code":"max_items","message":"stylish-panels: values[1].body must contain at most 8 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[1].body"}}} src="" authored=false
+values[1].body[0]/delete	validate=ok
+values[1].body[0]/null	validate=VE {"pattern":"stylish-panels","path":"values[1].body[0]","code":"required","message":"stylish-panels: values[1].body[0] is required","fix":{"kind":"provide_value","params":{"path":"values[1].body[0]"}}} src="" authored=false
+values[1].body[0]/empty-string	validate=VE {"pattern":"stylish-panels","path":"values[1].body[0]","code":"required","message":"stylish-panels: values[1].body[0] is required","fix":{"kind":"provide_value","params":{"path":"values[1].body[0]"}}} src="" authored=false
+values[1].body[0]/blank-string	validate=ok
+values[1].body[0]/long-string	validate=VE {"pattern":"stylish-panels","path":"values[1].body[0]","code":"max_length","message":"stylish-panels: values[1].body[0] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"values[1].body[0]"}}} src="" authored=false
+values[1].body[0]/huge-string	validate=VE {"pattern":"stylish-panels","path":"values[1].body[0]","code":"max_length","message":"stylish-panels: values[1].body[0] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"values[1].body[0]"}}} src="" authored=false
+values[1].body[0]/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[1].body[0]/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[1].body[0]/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[1].body[0]/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[1].body[0]/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values[1].body[0]/empty-array	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values[1].body[0]/empty-object	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values[1].body[0]/bogus-enum	validate=ok
+values[1].body[1]/delete	validate=ok
+values[1].body[1]/null	validate=VE {"pattern":"stylish-panels","path":"values[1].body[1]","code":"required","message":"stylish-panels: values[1].body[1] is required","fix":{"kind":"provide_value","params":{"path":"values[1].body[1]"}}} src="" authored=false
+values[1].body[1]/empty-string	validate=VE {"pattern":"stylish-panels","path":"values[1].body[1]","code":"required","message":"stylish-panels: values[1].body[1] is required","fix":{"kind":"provide_value","params":{"path":"values[1].body[1]"}}} src="" authored=false
+values[1].body[1]/blank-string	validate=ok
+values[1].body[1]/long-string	validate=VE {"pattern":"stylish-panels","path":"values[1].body[1]","code":"max_length","message":"stylish-panels: values[1].body[1] exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"values[1].body[1]"}}} src="" authored=false
+values[1].body[1]/huge-string	validate=VE {"pattern":"stylish-panels","path":"values[1].body[1]","code":"max_length","message":"stylish-panels: values[1].body[1] exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"values[1].body[1]"}}} src="" authored=false
+values[1].body[1]/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[1].body[1]/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[1].body[1]/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[1].body[1]/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.body of type string
+values[1].body[1]/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go struct field alias.body of type string
+values[1].body[1]/empty-array	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal array into Go struct field alias.body of type string
+values[1].body[1]/empty-object	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal object into Go struct field alias.body of type string
+values[1].body[1]/bogus-enum	validate=ok
+values[1].title/delete	validate=VE {"pattern":"stylish-panels","path":"values[1].title","code":"required","message":"stylish-panels: values[1].title is required","fix":{"kind":"provide_value","params":{"path":"values[1].title"}}} src="" authored=false
+values[1].title/null	validate=VE {"pattern":"stylish-panels","path":"values[1].title","code":"required","message":"stylish-panels: values[1].title is required","fix":{"kind":"provide_value","params":{"path":"values[1].title"}}} src="" authored=false
+values[1].title/empty-string	validate=VE {"pattern":"stylish-panels","path":"values[1].title","code":"required","message":"stylish-panels: values[1].title is required","fix":{"kind":"provide_value","params":{"path":"values[1].title"}}} src="" authored=false
+values[1].title/blank-string	validate=ok
+values[1].title/long-string	validate=VE {"pattern":"stylish-panels","path":"values[1].title","code":"max_length","message":"stylish-panels: values[1].title exceeds maxLength 80 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values[1].title"}}} src="" authored=false
+values[1].title/huge-string	validate=VE {"pattern":"stylish-panels","path":"values[1].title","code":"max_length","message":"stylish-panels: values[1].title exceeds maxLength 80 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":80,"path":"values[1].title"}}} src="" authored=false
+values[1].title/num-neg	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.title of type string
+values[1].title/num-zero	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.title of type string
+values[1].title/num-big	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.title of type string
+values[1].title/num-frac	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal number into Go struct field alias.title of type string
+values[1].title/bool	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal bool into Go struct field alias.title of type string
+values[1].title/empty-array	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal array into Go struct field alias.title of type string
+values[1].title/empty-object	decode: StylishPanelsItem must be {title, body}: json: cannot unmarshal object into Go struct field alias.title of type string
+values[1].title/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field StylishPanelsOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field StylishPanelsOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=VE {"pattern":"stylish-panels","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"stylish-panels: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"bogus\""} src="" authored=false
+overrides.cell_accent_mode/long-string	validate=VE {"pattern":"stylish-panels","path":"overrides.cell_accent_mode","code":"invalid_enum","message":"stylish-panels: overrides.cell_accent_mode must be one of uniform, alternate, progressive; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 3d1b7ff276e90257 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 126ef670d0b159a6 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field StylishPanelsOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field StylishPanelsOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.header_size of type float64
+overrides.ribbon/bogus	validate=VE {"pattern":"stylish-panels","path":"overrides.ribbon","code":"invalid_enum","message":"stylish-panels: overrides.ribbon must be one of dark, accent; got \"bogus\""} src="" authored=false
+overrides.ribbon/long-string	validate=VE {"pattern":"stylish-panels","path":"overrides.ribbon","code":"invalid_enum","message":"stylish-panels: overrides.ribbon must be one of dark, accent; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.ribbon/num-neg	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/num-zero	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/num-one	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/num-two	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/num-big	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/num-frac	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/true	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/false	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/empty-array	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.ribbon of type string
+overrides.ribbon/enum-dark	validate=ok expand=grid 52719b7bd1e4f26d warnings=[]
+overrides.ribbon/enum-accent	validate=ok expand=grid a39287f4e749a967 warnings=[]
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+overrides.style/bogus	validate=VE {"pattern":"stylish-panels","path":"overrides.style","code":"invalid_enum","message":"stylish-panels: overrides.style must be one of open, ribbon; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"stylish-panels","path":"overrides.style","code":"invalid_enum","message":"stylish-panels: overrides.style must be one of open, ribbon; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/num-two	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/num-big	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/num-frac	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/true	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/false	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.style of type string
+overrides.style/enum-open	validate=ok expand=grid e3cbb65037afd445 warnings=[]
+overrides.style/enum-ribbon	validate=ok expand=grid 52719b7bd1e4f26d warnings=[]

@@ -1,0 +1,262 @@
+exemplar	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+zero-values	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 0 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
+values-nil/validate	ERR phase-roadmap: values must be *PhaseRoadmapValues, got <nil>
+values-nil/expand	expand-err ERR phase-roadmap: values must be *PhaseRoadmapValues, got <nil>
+values-string/validate	ERR phase-roadmap: values must be *PhaseRoadmapValues, got string
+values-string/expand	expand-err ERR phase-roadmap: values must be *PhaseRoadmapValues, got string
+values-struct/validate	ERR phase-roadmap: values must be *PhaseRoadmapValues, got *patterns.odd
+values-struct/expand	expand-err ERR phase-roadmap: values must be *PhaseRoadmapValues, got *patterns.odd
+values-typed-nil/validate	ERR phase-roadmap: values must be *PhaseRoadmapValues, got *patterns.PhaseRoadmapValues
+values-typed-nil/expand	PANIC runtime error: invalid memory address or nil pointer dereference
+values-map/validate	ERR phase-roadmap: values must be *PhaseRoadmapValues, got map[string]interface {}
+values-map/expand	expand-err ERR phase-roadmap: values must be *PhaseRoadmapValues, got map[string]interface {}
+overrides-string/validate	ok
+overrides-string/expand	expand-err ERR phase-roadmap: overrides must be *PhaseRoadmapOverrides, got string
+overrides-struct/validate	ok
+overrides-struct/expand	expand-err ERR phase-roadmap: overrides must be *PhaseRoadmapOverrides, got *patterns.odd
+overrides-typed-nil/validate	ok
+overrides-typed-nil/expand	grid f9d03b060a6fbba0 warnings=[]
+overrides-map/validate	ok
+overrides-map/expand	expand-err ERR phase-roadmap: overrides must be *PhaseRoadmapOverrides, got map[string]interface {}
+cell-overrides-string/validate	ERR phase-roadmap: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
+cell-overrides-string/expand	grid f9d03b060a6fbba0 warnings=[]
+cell-overrides-struct/validate	VE {"pattern":"phase-roadmap","path":"cell_overrides[0]","code":"unknown_key","message":"phase-roadmap: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
+cell-overrides-struct/expand	grid f9d03b060a6fbba0 warnings=[]
+cell-overrides-far-index/validate	VE {"pattern":"phase-roadmap","path":"cell_overrides[999]","code":"out_of_range","message":"phase-roadmap: cell_overrides key 999 out of range [0,16]","fix":{"kind":"replace_value","params":{"max":16,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
+cell-overrides-far-index/expand	grid f9d03b060a6fbba0 warnings=[]
+cell-overrides-neg-index/validate	VE {"pattern":"phase-roadmap","path":"cell_overrides[-1]","code":"out_of_range","message":"phase-roadmap: cell_overrides key -1 out of range [0,16]","fix":{"kind":"replace_value","params":{"max":16,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
+cell-overrides-neg-index/expand	grid f9d03b060a6fbba0 warnings=[]
+values.phases/delete	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 0 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
+values.phases/null	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 0 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
+values.phases/empty-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/blank-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/long-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/huge-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/empty-array	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 0 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
+values.phases/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/bogus-enum	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
+values.phases/repeat-1	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 1 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
+values.phases/repeat-2	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 2 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
+values.phases/repeat-3	validate=ok expand=grid b4c1c57ba0ade2d6 warnings=[]
+values.phases/repeat-5	validate=ok expand=grid fcc57f76e870aaa5 warnings=[]
+values.phases/repeat-7	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"max_items","message":"phase-roadmap: phases must contain at most 6 items, got 7 (hint: use roadmap-phased when workstreams cross many phases)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"phases"}}} src="" authored=false || VE {"pattern":"phase-roadmap","path":"phases","code":"count_mismatch","message":"phase-roadmap: at most one phase may set active=true, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"phases[].active"}}} src="" authored=false
+values.phases/repeat-9	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"max_items","message":"phase-roadmap: phases must contain at most 6 items, got 9 (hint: use roadmap-phased when workstreams cross many phases)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"phases"}}} src="" authored=false || VE {"pattern":"phase-roadmap","path":"phases","code":"count_mismatch","message":"phase-roadmap: at most one phase may set active=true, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"phases[].active"}}} src="" authored=false
+values.phases/repeat-13	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"max_items","message":"phase-roadmap: phases must contain at most 6 items, got 13 (hint: use roadmap-phased when workstreams cross many phases)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"phases"}}} src="" authored=false || VE {"pattern":"phase-roadmap","path":"phases","code":"count_mismatch","message":"phase-roadmap: at most one phase may set active=true, got 3","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"phases[].active"}}} src="" authored=false
+values.phases/repeat-25	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"max_items","message":"phase-roadmap: phases must contain at most 6 items, got 25 (hint: use roadmap-phased when workstreams cross many phases)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"phases"}}} src="" authored=false || VE {"pattern":"phase-roadmap","path":"phases","code":"count_mismatch","message":"phase-roadmap: at most one phase may set active=true, got 6","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"phases[].active"}}} src="" authored=false
+values.phases[0]/delete	validate=ok expand=grid 382d2535a7a40b92 warnings=[]
+values.phases[0]/null	validate=VE {"pattern":"phase-roadmap","path":"phases[0].name","code":"required","message":"phase-roadmap: phases[0].name is required","fix":{"kind":"provide_value","params":{"path":"phases[0].name"}}} src="" authored=false
+values.phases[0]/empty-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/blank-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/long-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/huge-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0]/empty-object	validate=VE {"pattern":"phase-roadmap","path":"phases[0].name","code":"required","message":"phase-roadmap: phases[0].name is required","fix":{"kind":"provide_value","params":{"path":"phases[0].name"}}} src="" authored=false
+values.phases[0]/bogus-enum	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[0].date_label/delete	validate=ok
+values.phases[0].date_label/null	validate=ok
+values.phases[0].date_label/empty-string	validate=ok
+values.phases[0].date_label/blank-string	validate=ok
+values.phases[0].date_label/long-string	validate=VE {"pattern":"phase-roadmap","path":"phases[0].date_label","code":"max_length","message":"phase-roadmap: phases[0].date_label exceeds maxLength 30 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"phases[0].date_label"}}} src="" authored=false
+values.phases[0].date_label/huge-string	validate=VE {"pattern":"phase-roadmap","path":"phases[0].date_label","code":"max_length","message":"phase-roadmap: phases[0].date_label exceeds maxLength 30 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"phases[0].date_label"}}} src="" authored=false
+values.phases[0].date_label/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[0].date_label/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[0].date_label/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[0].date_label/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[0].date_label/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[0].date_label/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[0].date_label/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[0].date_label/bogus-enum	validate=ok
+values.phases[0].description/delete	validate=ok
+values.phases[0].description/null	validate=ok
+values.phases[0].description/empty-string	validate=ok
+values.phases[0].description/blank-string	validate=ok
+values.phases[0].description/long-string	validate=VE {"pattern":"phase-roadmap","path":"phases[0].description","code":"max_length","message":"phase-roadmap: phases[0].description exceeds maxLength 160 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"phases[0].description"}}} src="" authored=false
+values.phases[0].description/huge-string	validate=VE {"pattern":"phase-roadmap","path":"phases[0].description","code":"max_length","message":"phase-roadmap: phases[0].description exceeds maxLength 160 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"phases[0].description"}}} src="" authored=false
+values.phases[0].description/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[0].description/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[0].description/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[0].description/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[0].description/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[0].description/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[0].description/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[0].description/bogus-enum	validate=ok
+values.phases[0].name/delete	validate=VE {"pattern":"phase-roadmap","path":"phases[0].name","code":"required","message":"phase-roadmap: phases[0].name is required","fix":{"kind":"provide_value","params":{"path":"phases[0].name"}}} src="" authored=false
+values.phases[0].name/null	validate=VE {"pattern":"phase-roadmap","path":"phases[0].name","code":"required","message":"phase-roadmap: phases[0].name is required","fix":{"kind":"provide_value","params":{"path":"phases[0].name"}}} src="" authored=false
+values.phases[0].name/empty-string	validate=VE {"pattern":"phase-roadmap","path":"phases[0].name","code":"required","message":"phase-roadmap: phases[0].name is required","fix":{"kind":"provide_value","params":{"path":"phases[0].name"}}} src="" authored=false
+values.phases[0].name/blank-string	validate=ok
+values.phases[0].name/long-string	validate=VE {"pattern":"phase-roadmap","path":"phases[0].name","code":"max_length","message":"phase-roadmap: phases[0].name exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"phases[0].name"}}} src="" authored=false
+values.phases[0].name/huge-string	validate=VE {"pattern":"phase-roadmap","path":"phases[0].name","code":"max_length","message":"phase-roadmap: phases[0].name exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"phases[0].name"}}} src="" authored=false
+values.phases[0].name/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[0].name/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[0].name/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[0].name/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[0].name/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[0].name/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[0].name/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[0].name/bogus-enum	validate=ok
+values.phases[1]/delete	validate=ok expand=grid 6e659af6378d327e warnings=[]
+values.phases[1]/null	validate=VE {"pattern":"phase-roadmap","path":"phases[1].name","code":"required","message":"phase-roadmap: phases[1].name is required","fix":{"kind":"provide_value","params":{"path":"phases[1].name"}}} src="" authored=false
+values.phases[1]/empty-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/blank-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/long-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/huge-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1]/empty-object	validate=VE {"pattern":"phase-roadmap","path":"phases[1].name","code":"required","message":"phase-roadmap: phases[1].name is required","fix":{"kind":"provide_value","params":{"path":"phases[1].name"}}} src="" authored=false
+values.phases[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
+values.phases[1].active/delete	validate=ok
+values.phases[1].active/null	validate=ok
+values.phases[1].active/empty-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/blank-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/long-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/huge-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/bool	validate=ok
+values.phases[1].active/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].active/bogus-enum	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapPhase.phases.active of type bool
+values.phases[1].date_label/delete	validate=ok
+values.phases[1].date_label/null	validate=ok
+values.phases[1].date_label/empty-string	validate=ok
+values.phases[1].date_label/blank-string	validate=ok
+values.phases[1].date_label/long-string	validate=VE {"pattern":"phase-roadmap","path":"phases[1].date_label","code":"max_length","message":"phase-roadmap: phases[1].date_label exceeds maxLength 30 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"phases[1].date_label"}}} src="" authored=false
+values.phases[1].date_label/huge-string	validate=VE {"pattern":"phase-roadmap","path":"phases[1].date_label","code":"max_length","message":"phase-roadmap: phases[1].date_label exceeds maxLength 30 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"phases[1].date_label"}}} src="" authored=false
+values.phases[1].date_label/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[1].date_label/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[1].date_label/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[1].date_label/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[1].date_label/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[1].date_label/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[1].date_label/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapPhase.phases.date_label of type string
+values.phases[1].date_label/bogus-enum	validate=ok
+values.phases[1].description/delete	validate=ok
+values.phases[1].description/null	validate=ok
+values.phases[1].description/empty-string	validate=ok
+values.phases[1].description/blank-string	validate=ok
+values.phases[1].description/long-string	validate=VE {"pattern":"phase-roadmap","path":"phases[1].description","code":"max_length","message":"phase-roadmap: phases[1].description exceeds maxLength 160 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"phases[1].description"}}} src="" authored=false
+values.phases[1].description/huge-string	validate=VE {"pattern":"phase-roadmap","path":"phases[1].description","code":"max_length","message":"phase-roadmap: phases[1].description exceeds maxLength 160 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"phases[1].description"}}} src="" authored=false
+values.phases[1].description/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[1].description/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[1].description/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[1].description/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[1].description/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[1].description/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[1].description/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapPhase.phases.description of type string
+values.phases[1].description/bogus-enum	validate=ok
+values.phases[1].milestone/delete	validate=ok
+values.phases[1].milestone/null	validate=ok
+values.phases[1].milestone/empty-string	validate=ok
+values.phases[1].milestone/blank-string	validate=ok
+values.phases[1].milestone/long-string	validate=VE {"pattern":"phase-roadmap","path":"phases[1].milestone","code":"max_length","message":"phase-roadmap: phases[1].milestone exceeds maxLength 60 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"phases[1].milestone"}}} src="" authored=false
+values.phases[1].milestone/huge-string	validate=VE {"pattern":"phase-roadmap","path":"phases[1].milestone","code":"max_length","message":"phase-roadmap: phases[1].milestone exceeds maxLength 60 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":60,"path":"phases[1].milestone"}}} src="" authored=false
+values.phases[1].milestone/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.milestone of type string
+values.phases[1].milestone/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.milestone of type string
+values.phases[1].milestone/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.milestone of type string
+values.phases[1].milestone/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.milestone of type string
+values.phases[1].milestone/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapPhase.phases.milestone of type string
+values.phases[1].milestone/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapPhase.phases.milestone of type string
+values.phases[1].milestone/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapPhase.phases.milestone of type string
+values.phases[1].milestone/bogus-enum	validate=ok
+values.phases[1].name/delete	validate=VE {"pattern":"phase-roadmap","path":"phases[1].name","code":"required","message":"phase-roadmap: phases[1].name is required","fix":{"kind":"provide_value","params":{"path":"phases[1].name"}}} src="" authored=false
+values.phases[1].name/null	validate=VE {"pattern":"phase-roadmap","path":"phases[1].name","code":"required","message":"phase-roadmap: phases[1].name is required","fix":{"kind":"provide_value","params":{"path":"phases[1].name"}}} src="" authored=false
+values.phases[1].name/empty-string	validate=VE {"pattern":"phase-roadmap","path":"phases[1].name","code":"required","message":"phase-roadmap: phases[1].name is required","fix":{"kind":"provide_value","params":{"path":"phases[1].name"}}} src="" authored=false
+values.phases[1].name/blank-string	validate=ok
+values.phases[1].name/long-string	validate=VE {"pattern":"phase-roadmap","path":"phases[1].name","code":"max_length","message":"phase-roadmap: phases[1].name exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"phases[1].name"}}} src="" authored=false
+values.phases[1].name/huge-string	validate=VE {"pattern":"phase-roadmap","path":"phases[1].name","code":"max_length","message":"phase-roadmap: phases[1].name exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"phases[1].name"}}} src="" authored=false
+values.phases[1].name/num-neg	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[1].name/num-zero	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[1].name/num-big	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[1].name/num-frac	decode: json: cannot unmarshal number into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[1].name/bool	decode: json: cannot unmarshal bool into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[1].name/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[1].name/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapPhase.phases.name of type string
+values.phases[1].name/bogus-enum	validate=ok
+overrides.accent/bogus	validate=ok
+overrides.accent/long-string	validate=ok
+overrides.accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string
+overrides.accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.accent of type string
+overrides.accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.accent of type string
+overrides.body_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/num-neg	validate=ok
+overrides.body_size/num-zero	validate=ok
+overrides.body_size/num-one	validate=ok
+overrides.body_size/num-two	validate=ok
+overrides.body_size/num-big	validate=ok
+overrides.body_size/num-frac	validate=ok
+overrides.body_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.body_size of type float64
+overrides.body_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.body_size of type float64
+overrides.cell_accent_mode/bogus	validate=ok
+overrides.cell_accent_mode/long-string	validate=ok
+overrides.cell_accent_mode/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/num-neg	validate=ok
+overrides.header_size/num-zero	validate=ok
+overrides.header_size/num-one	validate=ok
+overrides.header_size/num-two	validate=ok
+overrides.header_size/num-big	validate=ok
+overrides.header_size/num-frac	validate=ok
+overrides.header_size/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.header_size of type float64
+overrides.header_size/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.header_size of type float64
+overrides.semantic_accent/bogus	validate=ok
+overrides.semantic_accent/long-string	validate=ok
+overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-zero	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-big	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/num-frac	decode: json: cannot unmarshal number into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
+overrides.semantic_accent/enum-positive	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid f9d03b060a6fbba0 warnings=[]
