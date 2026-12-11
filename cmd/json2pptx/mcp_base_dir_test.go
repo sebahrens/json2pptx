@@ -147,7 +147,7 @@ func TestHandleValidate_BaseDirResolvesRelativeAsset(t *testing.T) {
 		t.Fatalf("unexpected error result: %+v", result.StructuredContent)
 	}
 
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	var resp dryRunOutput
 	if err := json.Unmarshal(b, &resp); err != nil {
 		t.Fatalf("parse: %v", err)
