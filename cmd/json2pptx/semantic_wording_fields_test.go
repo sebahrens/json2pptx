@@ -103,7 +103,7 @@ func crowdedHeatmapSpec(template string, more int) map[string]any {
 // cell's finding names the risk it is about in its sentence as in its path,
 // and gives no advice the kind cannot follow.
 func TestCrowdedHeatmapFindingNamesTheRisk(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	more := map[string]int{"modern-template": 0}
 	if slices.Contains(testutil.AllTestTemplateNames(), "p-style") {
 		more["p-style"] = 2
@@ -444,7 +444,7 @@ func lengthenListTexts(node any, clause string, underList bool) any {
 // provokes a pattern's own finding on a field (the longer two mostly degrade
 // the slide before its pattern is asked).
 func TestLongListFindingsNameTheirField(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	findings, quoted := 0, 0
 	clauses := []string{
 		" for the year",
