@@ -13,26 +13,25 @@ import (
 // fit-finding collectors can use it without importing package main; these
 // names keep the existing package-main call sites unchanged.
 var (
-	inferSlideType                    = slideinfer.InferSlideType
-	isSectionSlideInput               = slideinfer.IsSectionSlideInput
-	isTitlePlaceholderID              = slideinfer.IsTitlePlaceholderID
-	jsonSlideToDefinition             = slideinfer.JSONSlideToDefinition
-	findLayoutMetadataByID            = slideinfer.FindLayoutMetadataByID
-	isCompositionLayoutCompatible     = slideinfer.IsCompositionLayoutCompatible
-	hasPatternContent                 = slideinfer.HasPatternContent
-	autoMapPlaceholders               = slideinfer.AutoMapPlaceholders
-	injectSectionNumber               = slideinfer.InjectSectionNumber
-	isSectionNumberContentTarget      = slideinfer.IsSectionNumberContentTarget
-	layoutHasSectionNumberPlaceholder = slideinfer.LayoutHasSectionNumberPlaceholder
-	hasVirtualPlaceholders            = slideinfer.HasVirtualPlaceholders
-	usesLayoutSlotNames               = slideinfer.UsesLayoutSlotNames
-	isBodyNMarker                     = slideinfer.IsBodyNMarker
-	isSlotMarker                      = slideinfer.IsSlotMarker
-	compositionFallbackLayoutID       = slideinfer.CompositionFallbackLayoutID
-	authoredSlideType                 = slideinfer.AuthoredSlideType
-	compositionKind                   = slideinfer.CompositionKind
-	imageHasText                      = slideinfer.ImageHasText
-	portableImageContent              = slideinfer.PortableImageContent
+	inferSlideType                = slideinfer.InferSlideType
+	isSectionSlideInput           = slideinfer.IsSectionSlideInput
+	isTitlePlaceholderID          = slideinfer.IsTitlePlaceholderID
+	jsonSlideToDefinition         = slideinfer.JSONSlideToDefinition
+	findLayoutMetadataByID        = slideinfer.FindLayoutMetadataByID
+	isCompositionLayoutCompatible = slideinfer.IsCompositionLayoutCompatible
+	hasPatternContent             = slideinfer.HasPatternContent
+	autoMapPlaceholders           = slideinfer.AutoMapPlaceholders
+	injectSectionNumber           = slideinfer.InjectSectionNumber
+	isSectionNumberContentTarget  = slideinfer.IsSectionNumberContentTarget
+	hasVirtualPlaceholders        = slideinfer.HasVirtualPlaceholders
+	usesLayoutSlotNames           = slideinfer.UsesLayoutSlotNames
+	isBodyNMarker                 = slideinfer.IsBodyNMarker
+	isSlotMarker                  = slideinfer.IsSlotMarker
+	compositionFallbackLayoutID   = slideinfer.CompositionFallbackLayoutID
+	authoredSlideType             = slideinfer.AuthoredSlideType
+	compositionKind               = slideinfer.CompositionKind
+	imageHasText                  = slideinfer.ImageHasText
+	portableImageContent          = slideinfer.PortableImageContent
 )
 
 // resolveAutoLayout picks a layout for a slide that declared none.

@@ -17,7 +17,6 @@ var (
 	gridCellIcons                          = gridcells.Icons
 	pointerDescend                         = slidepath.PointerDescend
 	unescapeJSONPointerToken               = slidepath.UnescapeJSONPointerToken
-	isHeadlinePlaceholderID                = slideinfer.IsHeadlinePlaceholderID
 	isChartishDiagramType                  = fitfindings.IsChartishDiagramType
 	collectAltTextFindings                 = fitfindings.CollectAltTextFindings
 	collectLayoutResolutionFindings        = fitfindings.CollectLayoutResolutionFindings
@@ -27,9 +26,6 @@ var (
 	chartFindingsAtAuthoredPaths           = fitfindings.ChartFindingsAtAuthoredPaths
 	deepestAuthoredPointer                 = fitfindings.DeepestAuthoredPointer
 	extractTitleText                       = slideinfer.ExtractTitleText
-	extractTitleTextAt                     = slideinfer.ExtractTitleTextAt
-	normalizeTitleText                     = slideinfer.NormalizeTitleText
-	slideQualifiesForDuplicateTitleCheck   = fitfindings.SlideQualifiesForDuplicateTitleCheck
 	duplicateTitleSummary                  = fitfindings.DuplicateTitleSummary
 	takeawayBandBudget                     = fitfindings.TakeawayBandBudget
 	applyDeckSourceDefault                 = fitfindings.ApplyDeckSourceDefault
@@ -141,7 +137,6 @@ var (
 	contentZoneFromLayout     = gridgeom.ContentZoneFromLayout
 	firstBodyOrContentBounds  = gridgeom.FirstBodyOrContentBounds
 	gridCellAtResolved        = gridgeom.GridCellAtResolved
-	gridCellIndexAtResolved   = gridgeom.GridCellIndexAtResolved
 	gridCellResolvedColumn    = gridgeom.GridCellResolvedColumn
 	gridFooterTop             = gridgeom.GridFooterTop
 	isKPINupPattern           = gridgeom.IsKPINupPattern
@@ -155,7 +150,6 @@ var (
 	slideChromeFrame          = gridgeom.SlideChromeFrame
 	titleOnlyContentZone      = gridgeom.TitleOnlyContentZone
 	bodyAnchorTop             = gridgeom.BodyAnchorTop
-	bodyStartTop              = gridgeom.BodyStartTop
 	layoutTitlePlaceholder    = gridgeom.LayoutTitlePlaceholder
 	measuredTitleBottom       = gridgeom.MeasuredTitleBottom
 	reserveMeasuredTitle      = gridgeom.ReserveMeasuredTitle
