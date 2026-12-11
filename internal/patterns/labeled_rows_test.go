@@ -120,7 +120,7 @@ func TestLabeledRows_Validate(t *testing.T) {
 func TestLabeledRows_ExpandTabDefault(t *testing.T) {
 	p := labeledRowsPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*LabeledRowsValues)
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	for _, ovr := range []*LabeledRowsOverrides{nil, {}, {LabelStyle: "tab"}} {
 		eff := &LabeledRowsOverrides{}
 		var o any
@@ -203,7 +203,7 @@ func TestLabeledRows_ExpandTabDefault(t *testing.T) {
 func TestLabeledRows_ExpandTinted(t *testing.T) {
 	p := labeledRowsPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*LabeledRowsValues)
-	grid := mustExpand(t, p, fullThemeCtx(), vals, &LabeledRowsOverrides{LabelStyle: "tinted"})
+	grid := mustExpand(t, p, themeCtx(), vals, &LabeledRowsOverrides{LabelStyle: "tinted"})
 	if got := len(contentRows(grid)); got != len(vals.Rows) {
 		t.Fatalf("content rows = %d, want %d", got, len(vals.Rows))
 	}
@@ -231,7 +231,7 @@ func TestLabeledRows_ExpandTinted(t *testing.T) {
 func TestLabeledRows_ExpandFilled(t *testing.T) {
 	p := labeledRowsPattern(t)
 	vals := p.(Exemplar).ExemplarValues().(*LabeledRowsValues)
-	grid := mustExpand(t, p, fullThemeCtx(), vals, &LabeledRowsOverrides{LabelStyle: "filled"})
+	grid := mustExpand(t, p, themeCtx(), vals, &LabeledRowsOverrides{LabelStyle: "filled"})
 	// 3 rows + 2 rules between them.
 	if got := len(grid.Rows); got != 5 {
 		t.Fatalf("rows = %d, want 5", got)
@@ -270,7 +270,7 @@ func TestLabeledRows_ExpandFilled(t *testing.T) {
 
 func TestLabeledRows_TextStyleAndOverrides(t *testing.T) {
 	p := labeledRowsPattern(t)
-	grid, err := p.Expand(fullThemeCtx(), &LabeledRowsValues{Rows: labeledRowItems(3)},
+	grid, err := p.Expand(themeCtx(), &LabeledRowsValues{Rows: labeledRowItems(3)},
 		&LabeledRowsOverrides{LabelStyle: "text", LabelWidthPct: 30, LabelSize: 24, BodySize: 16},
 		map[int]any{1: &CellOverride{AccentBar: true}})
 	if err != nil {
@@ -315,8 +315,8 @@ func TestLabeledRows_CellAccentModes(t *testing.T) {
 func TestLabeledRows_ContentSized(t *testing.T) {
 	p := labeledRowsPattern(t)
 	short := &LabeledRowsValues{Rows: []LabeledRow{{Label: "A", Body: "One."}, {Label: "B", Body: "Two."}}}
-	grid := mustExpand(t, p, fullThemeCtx(), short, nil)
-	_, areaH := sizingAreaPt(fullThemeCtx())
+	grid := mustExpand(t, p, themeCtx(), short, nil)
+	_, areaH := sizingAreaPt(themeCtx())
 	sum := 0.0
 	for _, r := range grid.Rows {
 		sum += r.MaxHeight
@@ -330,7 +330,7 @@ func TestLabeledRows_ContentSized(t *testing.T) {
 
 	long := &LabeledRowsValues{Rows: labeledRowItems(3)}
 	long.Rows[1].Body = strings.Repeat("Much longer body text that wraps. ", 8)
-	grid = mustExpand(t, p, fullThemeCtx(), long, nil)
+	grid = mustExpand(t, p, themeCtx(), long, nil)
 	rows := contentRows(grid)
 	if rows[1].MaxHeight <= rows[0].MaxHeight {
 		t.Errorf("the long row should be taller: %.1f vs %.1f", rows[1].MaxHeight, rows[0].MaxHeight)
@@ -339,12 +339,12 @@ func TestLabeledRows_ContentSized(t *testing.T) {
 
 func TestLabeledRows_PostExpandWarnings(t *testing.T) {
 	p := labeledRowsPattern(t).(PostExpandWarner)
-	if got := p.PostExpandWarnings(fullThemeCtx(), &LabeledRowsValues{Rows: labeledRowItems(4)}, nil); len(got) != 0 {
+	if got := p.PostExpandWarnings(themeCtx(), &LabeledRowsValues{Rows: labeledRowItems(4)}, nil); len(got) != 0 {
 		t.Fatalf("ordinary rows warned: %v", got)
 	}
 	wide := &LabeledRowsValues{Rows: labeledRowItems(2)}
 	wide.Rows[0].Label = "Internationalization"
-	got := p.PostExpandWarnings(fullThemeCtx(), wide, &LabeledRowsOverrides{LabelWidthPct: 12})
+	got := p.PostExpandWarnings(themeCtx(), wide, &LabeledRowsOverrides{LabelWidthPct: 12})
 	if len(got) != 1 || !strings.HasPrefix(got[0], ErrCodeTextExceedsShape+":") || !strings.Contains(got[0], "rows[0].label") {
 		t.Fatalf("unfit keyword warning = %v", got)
 	}
@@ -352,11 +352,11 @@ func TestLabeledRows_PostExpandWarnings(t *testing.T) {
 	for i := range dense.Rows {
 		dense.Rows[i].Body = strings.Repeat("Body words that keep going. ", 11)[:labeledRowsBodyMax]
 	}
-	got = p.PostExpandWarnings(fullThemeCtx(), dense, nil)
+	got = p.PostExpandWarnings(themeCtx(), dense, nil)
 	if len(got) != 1 || !strings.HasPrefix(got[0], ErrCodeBodyTooLong+":") {
 		t.Fatalf("overfull rows should warn BODY_TOO_LONG, got %v", got)
 	}
-	if p.PostExpandWarnings(fullThemeCtx(), nil, nil) != nil {
+	if p.PostExpandWarnings(themeCtx(), nil, nil) != nil {
 		t.Error("nil values should not warn")
 	}
 }
