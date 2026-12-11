@@ -26,8 +26,8 @@ func (p *consultingPattern) ImageAssets(values any) []ImageAssetRef {
 	if p.name != "image-hero" {
 		return nil
 	}
-	v, ok := values.(*map[string]any)
-	if !ok || v == nil {
+	v := asPtr[map[string]any](values)
+	if v == nil {
 		return nil
 	}
 	raw, _ := json.Marshal((*v)["image"])

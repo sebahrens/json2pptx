@@ -408,13 +408,9 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		return nil, err
 	}
 
-	ovr := &AgendaOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*AgendaOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("agenda: overrides must be *AgendaOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAs[AgendaOverrides]("agenda", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

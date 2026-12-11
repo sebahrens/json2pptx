@@ -161,8 +161,8 @@ func (p *imageTextSplit) NewCellOverride() any { return nil }
 
 // ImageAssets exposes values.image so hosts resolve its path / url.
 func (p *imageTextSplit) ImageAssets(values any) []ImageAssetRef {
-	v, ok := values.(*ImageTextSplitValues)
-	if !ok || v == nil || v.Image == nil {
+	v := asPtr[ImageTextSplitValues](values)
+	if v == nil || v.Image == nil {
 		return nil
 	}
 	return []ImageAssetRef{{Field: "image", Image: v.Image}}

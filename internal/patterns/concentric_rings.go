@@ -179,14 +179,10 @@ func (p *concentricRings) Validate(values, overrides any, cellOverrides map[int]
 		return err
 	}
 	var errs []error
-	if overrides != nil {
-		ovr, ok := overrides.(*ConcentricRingsOverrides)
-		if !ok {
-			errs = append(errs, fmt.Errorf("concentric-rings: overrides must be *ConcentricRingsOverrides, got %T", overrides))
-		} else if ovr != nil {
-			if err := ValidateCellAccentMode(crName, ovr.CellAccentMode); err != nil {
-				errs = append(errs, err)
-			}
+	checkOverridesTypeNamed[ConcentricRingsOverrides](&errs, "concentric-rings", "ConcentricRingsOverrides", overrides)
+	if ovr := asPtr[ConcentricRingsOverrides](overrides); ovr != nil {
+		if err := ValidateCellAccentMode(crName, ovr.CellAccentMode); err != nil {
+			errs = append(errs, err)
 		}
 	}
 
@@ -360,8 +356,8 @@ func crRowNeedPt(ctx ExpandContext, l ConcentricRingsLayer, lay crLayout) float6
 // PostExpandWarnings reports, by measurement, every layer whose label and
 // description outgrow their ladder row at the readable floor.
 func (p *concentricRings) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ConcentricRingsValues)
-	if !ok || v == nil || len(v.Layers) == 0 {
+	v := asPtr[ConcentricRingsValues](values)
+	if v == nil || len(v.Layers) == 0 {
 		return nil
 	}
 	lay := crMeasure(ctx, v, overridesOrZero[ConcentricRingsOverrides](overrides))
@@ -404,10 +400,8 @@ func (p *concentricRings) Expand(ctx ExpandContext, values, overrides any, cellO
 	if err != nil {
 		return nil, err
 	}
-	if overrides != nil {
-		if _, ok := overrides.(*ConcentricRingsOverrides); !ok {
-			return nil, fmt.Errorf("concentric-rings: overrides must be *ConcentricRingsOverrides, got %T", overrides)
-		}
+	if err := overridesTypeErrorNamed[ConcentricRingsOverrides]("concentric-rings", "ConcentricRingsOverrides", overrides); err != nil {
+		return nil, err
 	}
 	m := len(v.Layers)
 	if m == 0 {

@@ -323,13 +323,9 @@ func (pr *phaseRoadmap) Expand(ctx ExpandContext, values, overrides any, cellOve
 	if err != nil {
 		return nil, err
 	}
-	ovr := &PhaseRoadmapOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*PhaseRoadmapOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("phase-roadmap: overrides must be *PhaseRoadmapOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAsNamed[PhaseRoadmapOverrides]("phase-roadmap", "PhaseRoadmapOverrides", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	b := newPhaseRoadmapBuild(ctx, vals, ovr, cellOverrides)

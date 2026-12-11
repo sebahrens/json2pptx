@@ -86,8 +86,8 @@ type PullQuoteOverrides struct {
 // ImageAssets exposes values.image so hosts resolve its path / url the way they
 // do for shape_grid image cells (go-slide-creator-hdpq).
 func (pq *pullQuote) ImageAssets(values any) []ImageAssetRef {
-	v, ok := values.(*PullQuoteValues)
-	if !ok || v == nil || v.Image == nil {
+	v := asPtr[PullQuoteValues](values)
+	if v == nil || v.Image == nil {
 		return nil
 	}
 	return []ImageAssetRef{{Field: "image", Image: v.Image}}

@@ -705,8 +705,8 @@ func fgTabTextJSON(label string, sizePt float64, ink string) json.RawMessage {
 // tallest card, need more height than the content area has — every card
 // then autofits smaller.
 func (p *frameworkGrid) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*FrameworkGridValues)
-	if !ok || v == nil || len(v.Rows) == 0 {
+	v := asPtr[FrameworkGridValues](values)
+	if v == nil || len(v.Rows) == 0 {
 		return nil
 	}
 	l := fgMeasure(ctx, v, overridesOrZero[FrameworkGridOverrides](overrides))

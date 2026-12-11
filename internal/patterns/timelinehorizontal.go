@@ -345,17 +345,13 @@ func (th *timelineHorizontal) Validate(values, overrides any, cellOverrides map[
 }
 
 func (th *timelineHorizontal) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	stops, ok := values.(*TimelineHorizontalValues)
-	if !ok {
-		return nil, fmt.Errorf("timeline-horizontal: values must be *TimelineHorizontalValues, got %T", values)
+	stops, err := expandValuesAsNamed[TimelineHorizontalValues]("timeline-horizontal", "TimelineHorizontalValues", values)
+	if err != nil {
+		return nil, err
 	}
-	ovr := &TimelineHorizontalOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*TimelineHorizontalOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("timeline-horizontal: overrides must be *TimelineHorizontalOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAs[TimelineHorizontalOverrides]("timeline-horizontal", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	style := ovr.Style

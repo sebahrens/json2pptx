@@ -318,17 +318,13 @@ func (sp *stylishPanels) Validate(values, overrides any, cellOverrides map[int]a
 }
 
 func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	items, ok := values.(*StylishPanelsValues)
-	if !ok {
-		return nil, fmt.Errorf("stylish-panels: values must be *StylishPanelsValues, got %T", values)
+	items, err := expandValuesAsNamed[StylishPanelsValues]("stylish-panels", "StylishPanelsValues", values)
+	if err != nil {
+		return nil, err
 	}
-	ovr := &StylishPanelsOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*StylishPanelsOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("stylish-panels: overrides must be *StylishPanelsOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAs[StylishPanelsOverrides]("stylish-panels", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

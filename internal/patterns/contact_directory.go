@@ -614,8 +614,8 @@ func cdFont(ctx ExpandContext) string {
 // PostExpandWarnings reports names that wrap past two lines and directories
 // that do not fit the content area even at the smallest type and headshot.
 func (c *contactDirectory) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*ContactDirectoryValues)
-	if !ok || v == nil || len(v.Groups) == 0 {
+	v := asPtr[ContactDirectoryValues](values)
+	if v == nil || len(v.Groups) == 0 {
 		return nil
 	}
 	ovr := asPtr[ContactDirectoryOverrides](overrides)

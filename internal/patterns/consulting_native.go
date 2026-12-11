@@ -63,8 +63,8 @@ func (p *consultingPattern) Schema() *Schema {
 	return ObjectSchema(map[string]*Schema{"values": p.valuesSchema, "overrides": RefSchema("overrides")}, []string{"values"}).WithAdditionalProperties(false).AsRoot().WithDefs(map[string]*Schema{"overrides": ObjectSchema(nil, nil).WithAdditionalProperties(false)})
 }
 func (p *consultingPattern) Validate(values, overrides any, cellOverrides map[int]any) error {
-	v, ok := values.(*map[string]any)
-	if !ok || v == nil {
+	v := asPtr[map[string]any](values)
+	if v == nil {
 		return fmt.Errorf("%s: values must be an object", p.name)
 	}
 	if len(cellOverrides) > 0 {
@@ -112,8 +112,8 @@ func (p *consultingPattern) Expand(ctx ExpandContext, values, overrides any, cel
 	}
 	w, h := contentAreaPt(ctx)
 	c := &consultingCanvas{ctx: ctx, name: p.name, w: w, h: h}
-	typed, ok := values.(*map[string]any)
-	if !ok || typed == nil {
+	typed := asPtr[map[string]any](values)
+	if typed == nil {
 		return nil, fmt.Errorf("%s: values must be an object", p.name)
 	}
 	if err := p.draw(c, *typed); err != nil {

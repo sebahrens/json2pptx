@@ -277,17 +277,13 @@ func (p *cycleIntake) Validate(values, overrides any, cellOverrides map[int]any)
 	const name = cycleIntakeName
 	var errs []error
 
-	if overrides != nil {
-		ovr, ok := overrides.(*CycleIntakeOverrides)
-		if !ok {
-			errs = append(errs, fmt.Errorf("cycle-intake: overrides must be *CycleIntakeOverrides, got %T", overrides))
-		} else if ovr != nil {
-			if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
-				errs = append(errs, err)
-			}
-			if ovr.LoopStyle != "" && !slices.Contains(cycleIntakeStyles, ovr.LoopStyle) {
-				errs = append(errs, errInvalidEnum(name, "overrides.loop_style", ovr.LoopStyle, cycleIntakeStyles))
-			}
+	checkOverridesType[CycleIntakeOverrides](&errs, "cycle-intake", overrides)
+	if ovr := asPtr[CycleIntakeOverrides](overrides); ovr != nil {
+		if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
+			errs = append(errs, err)
+		}
+		if ovr.LoopStyle != "" && !slices.Contains(cycleIntakeStyles, ovr.LoopStyle) {
+			errs = append(errs, errInvalidEnum(name, "overrides.loop_style", ovr.LoopStyle, cycleIntakeStyles))
 		}
 	}
 
@@ -720,8 +716,8 @@ func cycleIntakeEvenRows(ctx ExpandContext, v *CycleRingValues, lay *cycleRingLa
 // stacked layout, list rows that cannot hold their text, loop descriptions the
 // list left off and a centre label that does not fit the ring.
 func (p *cycleIntake) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*CycleIntakeValues)
-	if !ok || v == nil || !cycleIntakeCountsOK(v) {
+	v := asPtr[CycleIntakeValues](values)
+	if v == nil || !cycleIntakeCountsOK(v) {
 		return nil
 	}
 	lay, err := cycleIntakeMeasure(ctx, v, overridesOrZero[CycleIntakeOverrides](overrides))

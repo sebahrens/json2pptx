@@ -237,13 +237,9 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	if err != nil {
 		return nil, err
 	}
-	ovr := &ArchStackOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*ArchStackOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("arch-stack: overrides must be *ArchStackOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAsNamed[ArchStackOverrides]("arch-stack", "ArchStackOverrides", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	if ovr == nil {

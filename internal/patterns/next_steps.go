@@ -641,8 +641,8 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 // PostExpandWarnings reports a slide the rows cannot fit even at the smaller
 // type scale.
 func (n *nextSteps) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*NextStepsValues)
-	if !ok || v == nil || len(v.Actions) == 0 {
+	v := asPtr[NextStepsValues](values)
+	if v == nil || len(v.Actions) == 0 {
 		return nil
 	}
 	ovr := overridesOrZero[NextStepsOverrides](overrides)

@@ -702,8 +702,8 @@ func chmLegendCell(ctx ExpandContext, v *CapabilityHeatmapValues, accent string,
 // (it breaks mid-word), and a heatmap whose content-sized rows need more
 // height than the content area has (every cell autofits smaller).
 func (p *capabilityHeatmap) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*CapabilityHeatmapValues)
-	if !ok || v == nil || len(v.Columns) == 0 {
+	v := asPtr[CapabilityHeatmapValues](values)
+	if v == nil || len(v.Columns) == 0 {
 		return nil
 	}
 	ovr := overridesOrZero[CapabilityHeatmapOverrides](overrides)

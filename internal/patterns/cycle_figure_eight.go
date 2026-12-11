@@ -240,17 +240,13 @@ func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int
 	const name = cycleFigureEightName
 	var errs []error
 
-	if overrides != nil {
-		ovr, ok := overrides.(*CycleFigureEightOverrides)
-		if !ok {
-			errs = append(errs, fmt.Errorf("cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got %T", overrides))
-		} else if ovr != nil {
-			if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
-				errs = append(errs, err)
-			}
-			if ovr.Thickness != "" && !slices.Contains(cycleRingThicknesses, ovr.Thickness) {
-				errs = append(errs, errInvalidEnum(name, "overrides.thickness", ovr.Thickness, cycleRingThicknesses))
-			}
+	checkOverridesType[CycleFigureEightOverrides](&errs, "cycle-figure-eight", overrides)
+	if ovr := asPtr[CycleFigureEightOverrides](overrides); ovr != nil {
+		if err := ValidateCellAccentMode(name, ovr.CellAccentMode); err != nil {
+			errs = append(errs, err)
+		}
+		if ovr.Thickness != "" && !slices.Contains(cycleRingThicknesses, ovr.Thickness) {
+			errs = append(errs, errInvalidEnum(name, "overrides.thickness", ovr.Thickness, cycleRingThicknesses))
 		}
 	}
 
@@ -535,8 +531,8 @@ func cfePlace(ctx ExpandContext, v *CycleFigureEightValues, ovr *CycleFigureEigh
 // cannot hold its text on this template and a lobe title that does not fit
 // its lobe.
 func (p *cycleFigureEight) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*CycleFigureEightValues)
-	if !ok || v == nil || len(v.Phases) < cfeMinPhases || len(v.Phases) > cfeMaxPhases {
+	v := asPtr[CycleFigureEightValues](values)
+	if v == nil || len(v.Phases) < cfeMinPhases || len(v.Phases) > cfeMaxPhases {
 		return nil
 	}
 	lay, err := cfeMeasure(ctx, v, overridesOrZero[CycleFigureEightOverrides](overrides))

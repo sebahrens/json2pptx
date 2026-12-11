@@ -212,17 +212,13 @@ func (ir *iconRow) Validate(values, overrides any, cellOverrides map[int]any) er
 }
 
 func (ir *iconRow) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	items, ok := values.(*IconRowValues)
-	if !ok {
-		return nil, fmt.Errorf("icon-row: values must be *IconRowValues, got %T", values)
+	items, err := expandValuesAsNamed[IconRowValues]("icon-row", "IconRowValues", values)
+	if err != nil {
+		return nil, err
 	}
-	ovr := &IconRowOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*IconRowOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("icon-row: overrides must be *IconRowOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAs[IconRowOverrides]("icon-row", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
@@ -489,8 +485,8 @@ func iconRowCardNeedPt(ctx ExpandContext, cells []*jsonschema.GridCellInput) (ne
 // readable floor (go-slide-creator-n1muf). Without a known content area the
 // schema's 60-character caption limit is the contract.
 func (ir *iconRow) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	items, ok := values.(*IconRowValues)
-	if !ok || items == nil || len(*items) == 0 || iconRowHasSecondary(*items) ||
+	items := asPtr[IconRowValues](values)
+	if items == nil || len(*items) == 0 || iconRowHasSecondary(*items) ||
 		ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
 		return nil
 	}

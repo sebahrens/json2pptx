@@ -72,8 +72,8 @@ func (p *pyramid) NewCellOverride() any { return &CellOverride{} }
 const pyramidFiveTierBudget = 81
 
 func (p *pyramid) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
-	v, ok := values.(*PyramidValues)
-	if !ok || v == nil || len(v.Tiers) < 4 {
+	v := asPtr[PyramidValues](values)
+	if v == nil || len(v.Tiers) < 4 {
 		return nil
 	}
 	// Measured against the written size on every shipped template, every
@@ -156,13 +156,9 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 	if err != nil {
 		return nil, err
 	}
-	ovr := &PyramidOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*PyramidOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("pyramid: overrides must be *PyramidOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAsNamed[PyramidOverrides]("pyramid", "PyramidOverrides", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)

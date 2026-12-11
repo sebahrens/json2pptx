@@ -763,8 +763,8 @@ func rhmLegendCell(ctx ExpandContext, l rhmLayout, accent string) *jsonschema.Gr
 // cannot rescue: cells whose risks need more height than the grid has even at
 // the 12pt floor, and a name with a word wider than its cell.
 func (p *riskHeatmap) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*RiskHeatmapValues)
-	if !ok || v == nil || len(v.Items) == 0 {
+	v := asPtr[RiskHeatmapValues](values)
+	if v == nil || len(v.Items) == 0 {
 		return nil
 	}
 	l := rhmMeasure(ctx, v, overridesOrZero[RiskHeatmapOverrides](overrides))

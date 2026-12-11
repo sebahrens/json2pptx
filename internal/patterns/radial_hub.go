@@ -742,8 +742,8 @@ func rhWordWidthPt(ctx ExpandContext, word string, bold bool, sizePt float64) fl
 // satellite (NODE_LABEL_TOO_LONG, whose fix moves the labels outside) and a hub
 // label that does not fit the hub circle at the readable floor (BODY_TOO_LONG).
 func (p *radialHub) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*RadialHubValues)
-	if !ok || v == nil || len(v.Spokes) < rhMinSpokes || len(v.Spokes) > rhMaxSpokes {
+	v := asPtr[RadialHubValues](values)
+	if v == nil || len(v.Spokes) < rhMinSpokes || len(v.Spokes) > rhMaxSpokes {
 		return nil
 	}
 	lay, err := rhMeasure(ctx, v, overridesOrZero[RadialHubOverrides](overrides))

@@ -275,8 +275,8 @@ const (
 )
 
 func (sh *strategyHouse) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*StrategyHouseValues)
-	if !ok || v == nil || len(v.Pillars) < 3 {
+	v := asPtr[StrategyHouseValues](values)
+	if v == nil || len(v.Pillars) < 3 {
 		return nil
 	}
 	var warnings []string
@@ -592,13 +592,9 @@ func (sh *strategyHouse) Expand(ctx ExpandContext, values, overrides any, cellOv
 	if err != nil {
 		return nil, err
 	}
-	ovr := &StrategyHouseOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*StrategyHouseOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("strategy-house: overrides must be *StrategyHouseOverrides, got %T", overrides)
-		}
+	ovr, err := expandOverridesAsNamed[StrategyHouseOverrides]("strategy-house", "StrategyHouseOverrides", overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	// The house is content-sized (go-slide-creator-wntyw): the roof's eaves

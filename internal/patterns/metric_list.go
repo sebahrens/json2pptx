@@ -572,8 +572,8 @@ func (m *metricList) Expand(ctx ExpandContext, values, overrides any, cellOverri
 // value that wraps even at the 24pt floor in the widest column, and a list too
 // tall for its area with 24pt values and no row spacing left to give.
 func (m *metricList) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*MetricListValues)
-	if !ok || v == nil || len(v.Items) == 0 {
+	v := asPtr[MetricListValues](values)
+	if v == nil || len(v.Items) == 0 {
 		return nil
 	}
 	ovr := overridesOrZero[MetricListOverrides](overrides)

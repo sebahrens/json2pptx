@@ -773,8 +773,8 @@ func cycleNodesPlain(s string) string {
 // (NODE_LABEL_TOO_LONG, whose fix moves the labels outside) and a centre label
 // that does not fit the ring (BODY_TOO_LONG).
 func (c *cycleNodes) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*CycleNodesValues)
-	if !ok || v == nil || len(v.Steps) < ringMinItems || len(v.Steps) > ringMaxItems {
+	v := asPtr[CycleNodesValues](values)
+	if v == nil || len(v.Steps) < ringMinItems || len(v.Steps) > ringMaxItems {
 		return nil
 	}
 	lay, err := cycleNodesMeasure(ctx, v, overridesOrZero[CycleNodesOverrides](overrides))

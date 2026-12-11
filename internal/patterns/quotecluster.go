@@ -114,8 +114,8 @@ func (q *quoteCluster) NewOverrides() any    { return &QuoteClusterOverrides{} }
 func (q *quoteCluster) NewCellOverride() any { return &CellOverride{} }
 
 func (q *quoteCluster) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*QuoteClusterValues)
-	if !ok || v == nil || len(v.Quotes) <= 3 {
+	v := asPtr[QuoteClusterValues](values)
+	if v == nil || len(v.Quotes) <= 3 {
 		return nil
 	}
 	height, ok := q.budgetHeight(ctx, v, overrides)

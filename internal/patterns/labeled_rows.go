@@ -505,8 +505,8 @@ func labeledRowsPointTabs(rows []jsonschema.GridRowInput, labelColW float64) {
 // PostExpandWarnings reports a keyword that breaks mid-word even at the floor
 // and a block too tall for the content area at the smallest type scale.
 func (l *labeledRows) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*LabeledRowsValues)
-	if !ok || v == nil || len(v.Rows) == 0 {
+	v := asPtr[LabeledRowsValues](values)
+	if v == nil || len(v.Rows) == 0 {
 		return nil
 	}
 	ovr := overridesOrZero[LabeledRowsOverrides](overrides)

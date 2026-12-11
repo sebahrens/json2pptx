@@ -197,8 +197,8 @@ func (d *dualOrgLadder) NewOverrides() any    { return &DualOrgLadderOverrides{}
 func (d *dualOrgLadder) NewCellOverride() any { return &CellOverride{} }
 
 func (d *dualOrgLadder) PostExpandWarnings(_ ExpandContext, values, overrides any) []string {
-	v, ok := values.(*DualOrgLadderValues)
-	if !ok || v == nil || len(v.Rows) < dualOrgLadderMaxRows {
+	v := asPtr[DualOrgLadderValues](values)
+	if v == nil || len(v.Rows) < dualOrgLadderMaxRows {
 		return nil
 	}
 	ovr := asPtr[DualOrgLadderOverrides](overrides)

@@ -171,8 +171,8 @@ func (k *kpiNup) layout(ctx ExpandContext, cells []KPICell, ovr *KPIOverrides) (
 // card-grid. A legal metric may still be too wide for the chosen template,
 // density, icon position, or font at the readable 16pt floor.
 func (k *kpiNup) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	cells, ok := values.(*KPINupValues)
-	if !ok || cells == nil || len(*cells) == 0 {
+	cells := asPtr[KPINupValues](values)
+	if cells == nil || len(*cells) == 0 {
 		return nil
 	}
 	ovr, _ := nupOverrides(overrides)
@@ -207,9 +207,9 @@ func (k *kpiNup) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 	name := k.Name()
 	n := k.cfg.Count
 
-	cells, ok := values.(*KPINupValues)
-	if !ok {
-		return nil, fmt.Errorf("%s: values must be *[]KPICell, got %T", name, values)
+	cells, err := expandValuesAsNamed[KPINupValues](name, "[]KPICell", values)
+	if err != nil {
+		return nil, err
 	}
 	ovr, ovrOk := nupOverrides(overrides)
 	if !ovrOk {

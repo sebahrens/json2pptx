@@ -207,17 +207,9 @@ func (o *KPIInlineOverrides) style(cells []KPICell) string {
 func (k *kpiInline) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
 	const name = "kpi-inline"
 
-	cells, ok := values.(*KPINupValues)
-	if !ok {
-		return nil, fmt.Errorf("%s: values must be *[]KPICell, got %T", name, values)
-	}
-	ovr := &KPIInlineOverrides{}
-	if overrides != nil {
-		var ovrOk bool
-		ovr, ovrOk = overrides.(*KPIInlineOverrides)
-		if !ovrOk {
-			return nil, fmt.Errorf("%s: overrides must be *KPIInlineOverrides, got %T", name, overrides)
-		}
+	cells, ovr, err := expandTypedNamed[KPINupValues, KPIInlineOverrides](name, "[]KPICell", "KPIInlineOverrides", values, overrides)
+	if err != nil {
+		return nil, err
 	}
 
 	baseAccent := resolveKPIAccent(&ovr.KPIOverrides, ctx)

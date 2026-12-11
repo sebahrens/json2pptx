@@ -497,8 +497,8 @@ func sshTitleBlockPt(ctx ExpandContext, lay sshLayout, title string, frameW floa
 // PostExpandWarnings reports, by measurement, a description that outgrows its
 // stage row and a hub label that does not fit the circle at the readable floor.
 func (s *stateShiftHub) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
-	v, ok := values.(*StateShiftHubValues)
-	if !ok || v == nil || len(v.Pairs) == 0 {
+	v := asPtr[StateShiftHubValues](values)
+	if v == nil || len(v.Pairs) == 0 {
 		return nil
 	}
 	lay := sshMeasure(ctx, v, overridesOrZero[StateShiftHubOverrides](overrides))
