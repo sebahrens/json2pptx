@@ -2,7 +2,7 @@ package generator
 
 import (
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 )
 
@@ -95,7 +95,7 @@ func ClosestMatch(target string, candidates []string, maxDistance int) (string, 
 func FormatAvailableIDs(ids []string) string {
 	sorted := make([]string, len(ids))
 	copy(sorted, ids)
-	sort.Strings(sorted)
+	slices.Sort(sorted)
 	return "[" + strings.Join(sorted, ", ") + "]"
 }
 
@@ -120,7 +120,7 @@ func LayoutNotFoundError(layoutID string, availableLayouts []string) string {
 // spelling match. It never suggests opaque slideLayoutN IDs.
 func SuggestedCanonicalLayout(name string, available []string) string {
 	available = append([]string(nil), available...)
-	sort.Strings(available)
+	slices.Sort(available)
 	preferred := map[string]string{
 		"image-left":  "image-right",
 		"image-right": "image-left",

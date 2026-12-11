@@ -3,7 +3,7 @@ package generator
 import (
 	"encoding/xml"
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -163,7 +163,7 @@ func (ctx *singlePassContext) writeNotesSlides() error {
 	for slideNum := range ctx.slideNotes {
 		noteSlideNums = append(noteSlideNums, slideNum)
 	}
-	sort.Ints(noteSlideNums)
+	slices.Sort(noteSlideNums)
 
 	for _, slideNum := range noteSlideNums {
 		notesText := ctx.slideNotes[slideNum]
@@ -210,7 +210,7 @@ func addNotesSlideContentTypes(ctData []byte, slideNotes map[int]string) ([]byte
 	for slideNum := range slideNotes {
 		ctSlideNums = append(ctSlideNums, slideNum)
 	}
-	sort.Ints(ctSlideNums)
+	slices.Sort(ctSlideNums)
 
 	// Build set of existing overrides to avoid duplicates.
 	// Templates may already have notes slide content type entries.

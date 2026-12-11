@@ -118,7 +118,7 @@ func pageNumberLeftLimit(positions map[string]*transformXML) int64 {
 // current and the total at the deck's highest slide number, since the current
 // number is a field PowerPoint fills in at display time.
 func widestPageNumberText(format string, totalSlides int) string {
-	widest := strconv.Itoa(maxInt(totalSlides, 1))
+	widest := strconv.Itoa(max(totalSlides, 1))
 	if format == "" {
 		return widest
 	}
@@ -159,12 +159,4 @@ func withSldNum(positions map[string]*transformXML, box *transformXML) map[strin
 	}
 	out["type:sldNum"] = box
 	return out
-}
-
-// maxInt returns the larger of two ints.
-func maxInt(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
 }

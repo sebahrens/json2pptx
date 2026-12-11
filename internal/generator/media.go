@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -179,7 +179,7 @@ func (ctx *singlePassContext) prepareImages() error {
 	for slideNum := range ctx.templateSlideData {
 		imgSlideNums = append(imgSlideNums, slideNum)
 	}
-	sort.Ints(imgSlideNums)
+	slices.Sort(imgSlideNums)
 
 	for _, slideNum := range imgSlideNums {
 		slide := ctx.templateSlideData[slideNum]

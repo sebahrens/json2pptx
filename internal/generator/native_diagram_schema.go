@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -240,7 +240,7 @@ func checkNativeDataShape(diagramType, path string, value any, shape *nativeData
 		for k := range v {
 			keys = append(keys, k)
 		}
-		sort.Strings(keys)
+		slices.Sort(keys)
 		for _, k := range keys {
 			child, known := shape.fields[k]
 			if known {
@@ -275,7 +275,7 @@ func (s *nativeDataShape) expectedKeys() []string {
 	for k := range s.fields {
 		keys = append(keys, k)
 	}
-	sort.Strings(keys)
+	slices.Sort(keys)
 	return keys
 }
 

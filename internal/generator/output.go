@@ -10,7 +10,7 @@ import (
 	"os"
 	"path"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -286,7 +286,7 @@ func (ctx *singlePassContext) writeSyntheticFiles() error {
 	for path := range ctx.syntheticFiles {
 		paths = append(paths, path)
 	}
-	sort.Strings(paths)
+	slices.Sort(paths)
 
 	for _, path := range paths {
 		fw, err := utils.ZipCreateDeterministic(ctx.outputWriter, path)
@@ -488,7 +488,7 @@ func (ctx *singlePassContext) syntheticLayoutNames() []string {
 			names = append(names, strings.TrimPrefix(path, "ppt/slideLayouts/"))
 		}
 	}
-	sort.Strings(names)
+	slices.Sort(names)
 	return names
 }
 
@@ -503,7 +503,7 @@ func (ctx *singlePassContext) templateMasterPaths() []string {
 			masters = append(masters, name)
 		}
 	}
-	sort.Strings(masters)
+	slices.Sort(masters)
 	return masters
 }
 
@@ -690,7 +690,7 @@ func (ctx *singlePassContext) writeSlides() error {
 	for slideNum := range ctx.templateSlideData {
 		slideNums = append(slideNums, slideNum)
 	}
-	sort.Ints(slideNums)
+	slices.Sort(slideNums)
 
 	for _, slideNum := range slideNums {
 		if err := ctx.writeSingleSlide(slideNum, ctx.templateSlideData[slideNum]); err != nil {
@@ -1233,7 +1233,7 @@ func (ctx *singlePassContext) writeRelationships() error {
 	for slideNum := range ctx.slideContentMap {
 		relSlideNums = append(relSlideNums, slideNum)
 	}
-	sort.Ints(relSlideNums)
+	slices.Sort(relSlideNums)
 
 	for _, slideNum := range relSlideNums {
 		if err := ctx.writeNewSlideRelationships(slideNum, ctx.slideContentMap[slideNum].LayoutID); err != nil {
@@ -1437,7 +1437,7 @@ func addSlideContentTypeOverrides(ctData []byte, slideContentMap map[int]SlideSp
 	for slideNum := range slideContentMap {
 		slideNums = append(slideNums, slideNum)
 	}
-	sort.Ints(slideNums)
+	slices.Sort(slideNums)
 
 	for _, slideNum := range slideNums {
 		partName := "/" + SlidePath(slideNum)
@@ -1482,7 +1482,7 @@ func addSyntheticLayoutContentTypes(ctData []byte, syntheticFiles map[string][]b
 			layoutPaths = append(layoutPaths, path)
 		}
 	}
-	sort.Strings(layoutPaths)
+	slices.Sort(layoutPaths)
 
 	for _, path := range layoutPaths {
 		partName := "/" + path
@@ -1528,7 +1528,7 @@ func (ctx *singlePassContext) writeFileBasedMedia() error {
 	for imagePath := range ctx.mediaFiles {
 		imagePaths = append(imagePaths, imagePath)
 	}
-	sort.Strings(imagePaths)
+	slices.Sort(imagePaths)
 
 	for _, imagePath := range imagePaths {
 		mediaFileName := ctx.mediaFiles[imagePath]
@@ -1555,7 +1555,7 @@ func (ctx *singlePassContext) writeByteBasedMedia() {
 	for slideNum := range ctx.slideRelUpdates {
 		byteSlideNums = append(byteSlideNums, slideNum)
 	}
-	sort.Ints(byteSlideNums)
+	slices.Sort(byteSlideNums)
 
 	for _, slideNum := range byteSlideNums {
 		for _, mr := range ctx.slideRelUpdates[slideNum] {
@@ -1580,7 +1580,7 @@ func (ctx *singlePassContext) writeNativeSVGMedia() {
 	for slideNum := range ctx.nativeSVGInserts {
 		svgSlideNums = append(svgSlideNums, slideNum)
 	}
-	sort.Ints(svgSlideNums)
+	slices.Sort(svgSlideNums)
 
 	for _, slideNum := range svgSlideNums {
 		for _, svg := range ctx.nativeSVGInserts[slideNum] {

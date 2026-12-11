@@ -2,6 +2,7 @@ package generator
 
 import (
 	"log/slog"
+	"slices"
 	"sort"
 	"strings"
 
@@ -216,7 +217,7 @@ func BMCIgnoredKeys(data map[string]any) []string {
 		}
 		out = append(out, key)
 	}
-	sort.Strings(out)
+	slices.Sort(out)
 	return out
 }
 

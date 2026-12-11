@@ -2,7 +2,7 @@ package generator
 
 import (
 	"bytes"
-	"sort"
+	"slices"
 	"strings"
 )
 
@@ -23,7 +23,7 @@ func ValidTransitionNames() []string {
 	for name := range validTransitions {
 		names = append(names, name)
 	}
-	sort.Strings(names)
+	slices.Sort(names)
 	return names
 }
 
