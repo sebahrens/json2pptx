@@ -129,10 +129,7 @@ func TestValueChain_Validate_CellOverrideOutOfRange(t *testing.T) {
 func TestValueChain_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(8)
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -178,10 +175,7 @@ func TestValueChain_Expand_HighlightDefaultColor(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(5)
 	v.Steps[2].Highlight = true
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Step 2 (highlighted) fills with accent1, the slide's one emphasis.
 	highlighted := grid.Rows[0].Cells[2]
 	if highlighted.Shape == nil {
@@ -214,10 +208,7 @@ func TestValueChain_Expand_HighlightCustomColor(t *testing.T) {
 	v.HighlightColor = "accent3"
 	v.Steps[0].Highlight = true
 	v.Steps[3].Highlight = true
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	for _, idx := range []int{0, 3} {
 		cell := grid.Rows[0].Cells[idx]
 		if !strings.Contains(string(cell.Shape.Fill), "accent3") {
@@ -229,10 +220,7 @@ func TestValueChain_Expand_HighlightCustomColor(t *testing.T) {
 func TestValueChain_Expand_DescriptionFillIsBg1(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(4)
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	for i, cell := range grid.Rows[1].Cells {
 		if cell.Shape == nil {
 			t.Fatalf("description cell %d: expected shape", i)
@@ -247,10 +235,7 @@ func TestValueChain_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(4)
 	overrides := &ValueChainOverrides{TextOverrides: TextOverrides{Accent: "accent4"}, Style: "boxes"}
-	grid, err := p.Expand(ExpandContext{}, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, overrides)
 	// The boxes style joins its steps with connectors in the accent.
 	if grid.Rows[0].Connector == nil {
 		t.Fatal("expected connector on label row")
