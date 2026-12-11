@@ -712,7 +712,46 @@ func (t ThemeInfo) ForLayoutRef(layouts []LayoutMetadata, ref string) ThemeInfo 
 // scheme-slot rename identically, so a consumer can keep using t for a layout
 // whose ForLayout theme is o.
 func (t ThemeInfo) SameRenderSlots(o ThemeInfo) bool {
-	return sameThemeSlots(t, o) && maps.Equal(t.ColorMap, o.ColorMap)
+	return sameThemeSlots(t, o) && sameColorMap(t.ColorMap, o.ColorMap)
+}
+
+// sameColorMap compares two slide colour maps by what they rename: a nil map
+// is the identity (bg1=lt1, tx1=dk1, bg2=lt2, tx2=dk2), as is a layout map that
+// spells it out.
+func sameColorMap(a, b map[string]string) bool {
+	if maps.Equal(a, b) {
+		return true
+	}
+	for key, identity := range map[string]string{"bg1": "lt1", "tx1": "dk1", "bg2": "lt2", "tx2": "dk2"} {
+		x, y := a[key], b[key]
+		if x == "" {
+			x = identity
+		}
+		if y == "" {
+			y = identity
+		}
+		if x != y {
+			return false
+		}
+	}
+	for _, m := range []map[string]string{a, b} {
+		for key := range m {
+			if _, std := map[string]bool{"bg1": true, "tx1": true, "bg2": true, "tx2": true}[key]; std {
+				continue
+			}
+			x, y := a[key], b[key]
+			if x == "" {
+				x = key
+			}
+			if y == "" {
+				y = key
+			}
+			if x != y {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func sameThemeSlots(a, b ThemeInfo) bool {

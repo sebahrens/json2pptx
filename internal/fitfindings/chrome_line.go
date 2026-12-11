@@ -19,6 +19,17 @@ import (
 // Returns one deck-level finding per distinct shortfall (usually one: the
 // content slides share a footer slot); nil without layouts or a footer.
 func CollectChromeLineFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
+	if theme == nil {
+		return CollectChromeLineFindingsFor(input, layouts, slideWidth, slideHeight, nil)
+	}
+	return CollectChromeLineFindingsFor(input, layouts, slideWidth, slideHeight, func(string) string { return theme.BodyFont })
+}
+
+// CollectChromeLineFindingsFor is CollectChromeLineFindings with the font each
+// slide's footer line is measured in taken from fontFor(layoutID): the body
+// font of the theme of that layout's master (go-slide-creator-m6wue). A nil
+// fontFor measures in no named font, as a nil theme does.
+func CollectChromeLineFindingsFor(input *deckinput.PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, fontFor func(layoutID string) string) []patterns.FitFinding {
 	if input == nil || len(layouts) == 0 || len(input.Slides) == 0 {
 		return nil
 	}
@@ -47,8 +58,13 @@ func CollectChromeLineFindings(input *deckinput.PresentationInput, layouts []typ
 		if layout == nil || specs[si].SkipFooter {
 			continue
 		}
+		font := ""
+		if fontFor != nil {
+			font = fontFor(layout.ID)
+		}
 		in.Slides = append(in.Slides, generator.FooterLineSlide{
 			SlideIndex: si,
+			FontName:   font,
 			LayoutID:   layout.ID,
 			Regions:    layout.FooterRegions,
 			Frame:      template.ResolveChromeFrame(layout, reference, slideWidth, slideHeight, false, false),
@@ -56,9 +72,6 @@ func CollectChromeLineFindings(input *deckinput.PresentationInput, layouts []typ
 		if in.TemplatePath == "" {
 			in.TemplatePath = layout.TemplatePath
 		}
-	}
-	if theme != nil {
-		in.FontName = theme.BodyFont
 	}
 	return generator.PredictFooterTruncation(in)
 }

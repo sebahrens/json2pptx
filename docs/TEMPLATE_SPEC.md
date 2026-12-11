@@ -9,8 +9,8 @@ file name `theme1.xml`. Template-level values (`analysis.Theme`, the fallback
 for a layout whose chain cannot be resolved) come from the primary slide master
 (first in `presentation.xml` `sldMasterIdLst`); a layout on a master with a
 different theme carries its own (`LayoutMetadata.Theme`, `ThemeInfo.ForLayout`),
-which generation, contrast, chart palettes and slide-level pattern expansion
-use. The layout's effective scheme-slot map (its own `<p:clrMapOvr>`
+which generation, contrast, chart palettes, slide-level pattern expansion and the fit report (status colours, stencil, contrast prediction, chart dry render, footer line) use, per slide (a slide with no layout_id through the layout generation will pick).
+The layout's effective scheme-slot map (its own `<p:clrMapOvr>`
 `overrideClrMapping`, else its master's `<p:clrMap>`) rides with it
 (`LayoutMetadata.ColorMap`) and is `ThemeInfo.ColorMap` of `ForLayout`. Masters on different themes are still reported by `template-check`
 (check 19). Layout order and file
