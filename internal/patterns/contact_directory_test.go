@@ -106,10 +106,7 @@ func TestContactDirectory_ExpandSideBySide(t *testing.T) {
 		{Name: "Americas", People: cdPeople(6)},
 		{Name: "Europe", People: cdPeople(3)},
 	}}
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 2*cdDefaultColumns {
 		t.Fatalf("want photo+text column pairs for %d people per row, got %s", cdDefaultColumns, grid.Columns)
@@ -164,10 +161,7 @@ func TestContactDirectory_ExpandSideBySide(t *testing.T) {
 func TestContactDirectory_SparseStacksHeadshots(t *testing.T) {
 	p := contactDirectoryPattern(t)
 	vals := &ContactDirectoryValues{Groups: []ContactDirectoryGroup{{Name: "Leadership", People: cdPeople(3)}}}
-	grid, err := p.Expand(fullThemeCtx(), vals, &ContactDirectoryOverrides{Columns: 3}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, &ContactDirectoryOverrides{Columns: 3})
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 3 {
 		t.Fatalf("a sparse directory stacks one column per person, got %s", grid.Columns)
@@ -192,10 +186,7 @@ func TestContactDirectory_PhotosAreCircularImages(t *testing.T) {
 		{Name: "Lila Romero"}, {Name: "Tom Becker"}, {Name: "Ana Souza"}, {Name: "Omar Haddad"},
 		{Name: "Elena Rossi"}, {Name: "Sean Murphy"}, {Name: "Mei Huang"},
 	}}}}
-	grid, err := p.Expand(fullThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), vals, nil)
 	photo := grid.Rows[1].Cells[0]
 	if photo.Image == nil || photo.Image.Geometry != "ellipse" || photo.Fit != "contain" {
 		t.Fatalf("headshot should be a contained ellipse image cell, got %+v", photo)
@@ -212,10 +203,7 @@ func TestContactDirectory_PhotosAreCircularImages(t *testing.T) {
 func TestContactDirectory_AccentOverride(t *testing.T) {
 	p := contactDirectoryPattern(t)
 	vals := &ContactDirectoryValues{Groups: []ContactDirectoryGroup{{Name: "Team", People: cdPeople(5)}}}
-	grid, err := p.Expand(ExpandContext{}, vals, &ContactDirectoryOverrides{Accent: "accent3"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, vals, &ContactDirectoryOverrides{Accent: "accent3"})
 	head := grid.Rows[0].Cells[0]
 	if head.AccentBar.Color != "accent3" || cellText(t, head.Shape.Text).Paragraphs[0].Color != "accent3" {
 		t.Errorf("accent override should color the heading and rule, got %+v", head.AccentBar)
@@ -243,10 +231,7 @@ func TestContactDirectory_WarnsWhenTooDense(t *testing.T) {
 
 func TestContactDirectory_Golden(t *testing.T) {
 	p := contactDirectoryPattern(t)
-	grid, err := p.Expand(fullThemeCtx(), p.(Exemplar).ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, fullThemeCtx(), p.(Exemplar).ExemplarValues(), nil)
 	assertPatternGolden(t, grid, filepath.Join("testdata", "contact-directory", "default.golden.json"))
 }
 
