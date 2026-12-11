@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
-
-	"github.com/mark3labs/mcp-go/mcp"
 )
 
 // threeSlideDeck returns a minimal valid deck with three title-only slides whose
@@ -61,10 +59,10 @@ func applyPatchOK(t *testing.T, mc *mcpConfig, deckJSON string, ops []any) apply
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if result.IsError {
-		t.Fatalf("expected success, got error: %s", result.Content[0].(mcp.TextContent).Text)
+		t.Fatalf("expected success, got error: %s", firstText(result))
 	}
 	var out applyDeckPatchOutput
-	if err := json.Unmarshal([]byte(result.Content[0].(mcp.TextContent).Text), &out); err != nil {
+	if err := json.Unmarshal([]byte(firstText(result)), &out); err != nil {
 		t.Fatalf("parse response: %v", err)
 	}
 	return out
@@ -231,10 +229,10 @@ func TestApplyDeckPatch_RegenerateAfterPatch(t *testing.T) {
 		t.Fatalf("generate after patch: unexpected error: %v", err)
 	}
 	if genResult.IsError {
-		t.Fatalf("generate after patch: expected success, got error: %s", genResult.Content[0].(mcp.TextContent).Text)
+		t.Fatalf("generate after patch: expected success, got error: %s", firstText(genResult))
 	}
 	var resp JSONOutput
-	if err := json.Unmarshal([]byte(genResult.Content[0].(mcp.TextContent).Text), &resp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(genResult)), &resp); err != nil {
 		t.Fatalf("parse generate response: %v", err)
 	}
 	if !resp.Success {
@@ -254,9 +252,9 @@ func expectPatchError(t *testing.T, mc *mcpConfig, deckJSON string, ops []any, w
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if !result.IsError {
-		t.Fatalf("expected IsError=true, got success: %s", result.Content[0].(mcp.TextContent).Text)
+		t.Fatalf("expected IsError=true, got success: %s", firstText(result))
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	diags := legacyDiagsFromWire(t, text)
 	found := false
 	for _, d := range diags {
@@ -333,10 +331,10 @@ func TestApplyDeckPatch_AtomicAbort(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if !result.IsError {
-		t.Fatalf("expected IsError=true for atomic abort, got success: %s", result.Content[0].(mcp.TextContent).Text)
+		t.Fatalf("expected IsError=true for atomic abort, got success: %s", firstText(result))
 	}
 	// The error envelope must not carry a patched_deck.
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var anyMap map[string]any
 	if err := json.Unmarshal([]byte(text), &anyMap); err == nil {
 		if _, ok := anyMap["patched_deck"]; ok {
