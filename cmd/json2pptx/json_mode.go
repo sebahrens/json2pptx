@@ -457,8 +457,7 @@ func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint
 		case *StrictFitRefusal:
 			// The findings are reported once, in the result: the report when
 			// one was asked for, else the summary runGenerate prints on
-			// stdout. They used to be dumped on stderr as NDJSON as well
-			// (go-slide-creator-pikfw).
+			// stdout (go-slide-creator-pikfw).
 			if jsonOutputPath == "" {
 				return e
 			}
@@ -574,10 +573,10 @@ func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint
 		"duration_ms", output.DurationMs,
 	)
 
-	// The result — above all where the deck was written — belongs on stdout.
-	// It used to exist only as the INFO log line above, on stderr
-	// (go-slide-creator-pikfw). Same field names as the full report
-	// (--json-output-report), reduced to what a caller needs to carry on.
+	// The result — above all where the deck was written — belongs on stdout,
+	// not only in the INFO log line above on stderr (go-slide-creator-pikfw).
+	// Same field names as the full report (--json-output-report), reduced to
+	// what a caller needs to carry on.
 	return printGenerateSummary(JSONOutput{
 		Success:     true,
 		OutputPath:  outputPath,

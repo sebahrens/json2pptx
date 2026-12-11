@@ -14,14 +14,11 @@ import (
 // Completion state shared by every render step (go-slide-creator-mn33v,
 // go-slide-creator-z3pbp).
 //
-// generate_presentation used to answer only "was the file written?": success
-// plus an input-heuristic score, with no publishable verdict and no next step,
-// so a raw deck could be treated as done — and submit_visual_review applied the
-// deterministic gate only to render_deck_spec artifacts, so a raw deck with P0
-// content could be self-approved. Both render paths now carry the same
-// completion block (deterministic_ready / publishable / blocking_reasons),
-// record their gate for submit_visual_review, and chain forward with
-// next_tool_call: render → render_deck_thumbnails → submit_visual_review.
+// generate_presentation does not answer only "was the file written?": both
+// render paths carry the same completion block (deterministic_ready /
+// publishable / blocking_reasons), record their gate for submit_visual_review
+// so a raw deck with P0 content cannot be self-approved, and chain forward
+// with next_tool_call: render → render_deck_thumbnails → submit_visual_review.
 
 // rawCompletionStatus derives the render_deck_spec completion block for a raw
 // generate_presentation render. fitChecked reports whether the text-fit checks

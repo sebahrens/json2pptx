@@ -42,9 +42,8 @@ func takeawayMissingError(i int) *patterns.ValidationError {
 }
 
 // collectTakeawayMissingFindings reports takeaway_missing into the fit-finding
-// set. It used to be emitted only by validate_input's template pass, so the
-// score_deck gate criterion require_takeaway_on_charts counted findings that
-// never reached it and could not fire (go-slide-creator-cti7s). It reads the
+// set, so the score_deck gate criterion require_takeaway_on_charts counts it
+// (go-slide-creator-cti7s). It reads the
 // authored slides, before pattern expansion erases which pattern was asked for.
 func collectTakeawayMissingFindings(input *PresentationInput) []patterns.FitFinding {
 	if input == nil {
