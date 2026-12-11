@@ -125,10 +125,7 @@ func TestKPINupNewVariantUnder30LOC(t *testing.T) {
 	if err := p.Validate(&vals, nil, nil); err != nil {
 		t.Errorf("Validate: %v", err)
 	}
-	grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 	if len(grid.Rows[0].Cells) != 7 {
 		t.Errorf("expected 7 cells, got %d", len(grid.Rows[0].Cells))
 	}
