@@ -135,10 +135,7 @@ func sshResolve(t *testing.T, v *StateShiftHubValues, ovr *StateShiftHubOverride
 	if ovr != nil {
 		overrides = ovr
 	}
-	grid, err := p.Expand(ExpandContext{}, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, overrides)
 	ApplyGridDefaults(grid)
 	res := resolvePatternGrid(t, grid)
 	return grid, res
