@@ -559,7 +559,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 			tone = inactiveTintTone(accentA)
 			arrow = fillTone{Color: accentA}
 		}
-		gutter := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: metricListBandLine(tone)}}
+		gutter := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: tonalBandLine(tone)}}
 		if showConnectors {
 			gutter.Layers = []jsonschema.LayerInput{{
 				Name:  "pairing",
@@ -628,7 +628,7 @@ func buildDualOrgHeadingCell(orgName string, size float64) *jsonschema.GridCellI
 	// first column's would otherwise move out to the slide title's text line.
 	text = withTextInsetSides(withInsetLeft(text, sizingInsetLRPt), dualOrgHeadingGapPt, "inset_bottom")
 	text = withTextInsetSides(text, 0, "inset_top")
-	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: noLine, Text: text}}
+	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine, Text: text}}
 }
 
 // buildDualOrgBandCell is one role in a pair's band: bold name over the role,
@@ -646,7 +646,7 @@ func buildDualOrgBandCell(memberName, title string, nameSize, titleSize float64,
 	if padPt != sizingInsetTBPt {
 		text = withTextInsetSides(text, padPt, "inset_top", "inset_bottom")
 	}
-	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: metricListBandLine(tone), Text: text}}
+	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: tonalBandLine(tone), Text: text}}
 }
 
 // ---------------------------------------------------------------------------
@@ -658,13 +658,13 @@ func buildDualOrgBandCell(memberName, title string, nameSize, titleSize float64,
 // instead.
 func dualOrgOpenPair(ctx ExpandContext, cells []*jsonschema.GridCellInput, highlight, showConnectors bool, accent string) []*jsonschema.GridCellInput {
 	link := &jsonschema.GridCellInput{}
-	fill, line := json.RawMessage(`"none"`), noLine
+	fill, line := noFill, noLine
 	switch {
 	case highlight:
 		tone := inactiveTintTone(accent)
 		fill = tone.fillJSON()
 		// Outlined in its own colour so the band shows no seams.
-		line = metricListBandLine(tone)
+		line = tonalBandLine(tone)
 		ink := readableTextOn(ctx, tone, "dk1")
 		for _, c := range cells {
 			c.Shape.Text = recolorTextInk(recolorTextInk(c.Shape.Text, "dk1", ink), "dk2", ink)

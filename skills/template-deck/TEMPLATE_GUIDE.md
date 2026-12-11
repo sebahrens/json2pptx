@@ -37,14 +37,22 @@ All placeholders use **normalized canonical IDs**. The binary automatically norm
 | `title` | `title`, `ctrTitle` | Slide title (one per layout) |
 | `subtitle` | `subTitle` | Subtitle (typically on title slides) |
 | `legal_disclosure` | Native text type retained | Explicit disclosure text, separate from ordinary subtitle/body |
-| `body` | `body` (or implicit) | Primary body/content area (leftmost) |
-| `body_2` | `body` | Second body placeholder (by X position) |
-| `body_3` | `body` | Third body placeholder |
+| `body` | `body`, `obj` (or implicit) | Primary body/content area (leftmost) |
+| `body_2` | `body`, `obj` | Second body placeholder (by X position) |
+| `body_3` | `body`, `obj` | Third body placeholder |
 | `image` | `pic` | Primary image placeholder (leftmost) |
 | `image_2` | `pic` | Second image placeholder |
+| `table`, `table_2` | `tbl` | Table placeholders (leftmost first) |
+| `chart`, `chart_2` | `chart` | Chart placeholders (leftmost first) |
 | `Section Number` | `body` | Auto-filled `01`, `02`, … for section dividers; omit from authored content (`auto_filled: true` in template discovery) |
 
 **Numbering rule:** The first placeholder in each role has no suffix. Subsequent placeholders are suffixed `_2`, `_3`, etc., ordered left-to-right by X offset (top-to-bottom as tiebreaker).
+
+**Each role is numbered on its own.** `body_N` counts only text slots (`body` / `obj` / untyped), so picture, table and chart placeholders with a lower `idx` never shift it: on a layout with four pictures and four text boxes, `body` ... `body_4` are the four text boxes and `image` ... `image_4` the pictures. `examine_template` and `list_templates` report exactly these ids. Duplicate or empty shape names in the template are renamed by shape identity, never by name.
+
+**`idx:N`:** any placeholder can also be addressed by its OOXML placeholder index, `{"placeholder_id": "idx:13"}`, whatever its name. Use it for a slot the canonical ids do not separate. An unknown index fails validation and lists the valid `idx:N` values. Layouts that omit `idx` on a text placeholder are renumbered in discovery only; address those by canonical id.
+
+**Layout aliases `three-column` / `four-column` / `five-column`** (also `3-col`, `4col`, ...) resolve to a native layout with that many side-by-side text placeholders (a layout tagged `columns-N` wins; picture, chart and table slots disqualify a layout). Templates without one report the alias as unavailable: use `regions` or a pattern instead.
 
 **Utility placeholders** (`dt`, `ftr`, `sldNum`, `hdr`) retain their original OOXML names and are not content-addressable.
 
@@ -133,6 +141,10 @@ json2pptx skill-info --mode=full --template=midnight-blue
 ```
 
 The `full` mode output shows normalized placeholder IDs, character limits, and EMU dimensions for each layout. Use `max_chars` to stay within placeholder capacity.
+
+### Layout hints in large templates
+
+A template's metadata can add stable `layout_id` aliases, named slots (usable as `placeholder_id`), an `intended_use` line, a `family` / `variant_of` catalog and a `selection` policy per layout. `examine-template` shows them under each layout's `catalog`. Layouts marked `deprecated`, `explicit-only` or `never` (and declared variants by default) are never auto-selected or chosen by a canonical id; address them by alias, display name or `slideLayoutN`. Authoring rules: [TEMPLATE_SPEC.md](../../docs/TEMPLATE_SPEC.md#layouthints).
 
 ## Example: Selecting a Layout by Canonical ID
 

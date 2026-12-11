@@ -169,16 +169,6 @@ func (l swimlaneBandLayout) holdsAt(ctx ExpandContext, vals *SwimlaneValues, siz
 	return true
 }
 
-// pointAdj is a pentagon's "adj" for a point pointPt deep on a shape w x h:
-// the preset states it as a share (x100000) of the shorter side.
-func swimlanePointAdj(pointPt, w, h float64) int64 {
-	short := math.Min(w, h)
-	if short <= 0 {
-		return 0
-	}
-	return int64(math.Round(math.Min(pointPt/short, 0.5) * 100000))
-}
-
 // swimlaneConnectorColor is the neutral dark of the hand-off arrows: the
 // template's dk2 where it carries the brand (navy, forest), its ink otherwise.
 func swimlaneConnectorColor(ctx ExpandContext) string {
@@ -249,7 +239,7 @@ func (s *swimlane) expandBands(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 			if step == "" {
 				// An empty position is an unpainted spacer: the band shows
 				// through and arrows skip it.
-				cell = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: noLine}}
+				cell = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine}}
 			} else {
 				tone, ink, bold := stepTone, stepInk, false
 				if vals.highlighted(i, j) {
@@ -291,11 +281,11 @@ func (s *swimlane) expandBands(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 				continue
 			}
 			if j == 0 {
-				c.Shape.Adjustments = map[string]int64{"adj": swimlanePointAdj(swimlaneTabPointPt, lay.actorW, laneH)}
+				c.Shape.Adjustments = map[string]int64{"adj": pointAdj(swimlaneTabPointPt, lay.actorW, laneH)}
 				continue
 			}
 			c.MaxHeight = tileH
-			c.Shape.Adjustments = map[string]int64{"adj": swimlanePointAdj(lay.pointPt, lay.colW, math.Min(tileH, laneH))}
+			c.Shape.Adjustments = map[string]int64{"adj": pointAdj(lay.pointPt, lay.colW, math.Min(tileH, laneH))}
 		}
 	}
 

@@ -17,6 +17,10 @@ type NormalizationResult struct {
 	Renames   []PlaceholderRename // Shape name renames
 	TypeFixes []TypeInjection     // Placeholders that had type="body" injected
 	Warnings  []string            // Structural warnings (e.g., duplicate canonical names)
+
+	// PlaceholderCount is the number of placeholder shapes seen. Metadata is
+	// only updated by position when its placeholder list has the same length.
+	PlaceholderCount int
 }
 
 // HasChanges returns true if any renames or type fixes were applied.
@@ -25,15 +29,23 @@ func (r NormalizationResult) HasChanges() bool {
 }
 
 // PlaceholderRename records a shape name change.
+//
+// ShapePos / PlaceholderPos identify the shape (1-based; 0 = unknown) so a
+// rename never depends on names being unique: ShapePos is the position among
+// the spTree's direct <p:sp> children, PlaceholderPos the position among the
+// placeholder shapes (the order of LayoutMetadata.Placeholders).
 type PlaceholderRename struct {
-	OldName string
-	NewName string
+	OldName        string
+	NewName        string
+	ShapePos       int
+	PlaceholderPos int
 }
 
 // TypeInjection records a type attribute injection for an implicit body placeholder.
 type TypeInjection struct {
 	ShapeName string // Shape name (after rename)
 	PhIndex   int    // Placeholder index attribute value
+	ShapePos  int    // 1-based position among the spTree's <p:sp> children (0 = unknown)
 }
 
 // shapeRef tracks a shape's index and visual position for sorting.
@@ -51,15 +63,26 @@ type shapeRef struct {
 //
 //	title       - type="title" or type="ctrTitle"
 //	subtitle    - type="subTitle"
-//	body        - first body/implicit body placeholder (by visual order)
-//	body_2      - second body/implicit body placeholder
+//	body        - first body/implicit body/obj placeholder (by visual order)
+//	body_2      - second body/implicit body/obj placeholder
 //	image       - first pic placeholder
 //	image_2     - second pic placeholder
+//	table       - first tbl placeholder (table_2, ...)
+//	chart       - first chart placeholder (chart_2, ...)
 //	dt/ftr/sldNum/hdr - utility placeholders (preserved as-is)
 //
 // Visual order: sort by X offset (left-to-right), then Y offset (top-to-bottom).
 func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint:gocognit,gocyclo
 	var result NormalizationResult
+
+	// phPos[i] is the 1-based position of shape i among placeholder shapes.
+	phPos := make([]int, len(shapes))
+	for i := range shapes {
+		if shapes[i].NonVisualProperties.Placeholder != nil {
+			result.PlaceholderCount++
+			phPos[i] = result.PlaceholderCount
+		}
+	}
 
 	// Phase 1: Inject type="body" for implicit body placeholders.
 	// In OOXML, a placeholder with no explicit type attribute (but with an idx)
@@ -78,6 +101,7 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 			result.TypeFixes = append(result.TypeFixes, TypeInjection{
 				ShapeName: shapes[i].NonVisualProperties.ConnectionNonVisual.Name,
 				PhIndex:   idx,
+				ShapePos:  i + 1,
 			})
 		}
 	}
@@ -87,6 +111,8 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 	var subtitles []shapeRef
 	var bodies []shapeRef
 	var images []shapeRef
+	var tables []shapeRef
+	var charts []shapeRef
 
 	for i := range shapes {
 		ph := shapes[i].NonVisualProperties.Placeholder
@@ -107,7 +133,7 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 		if placeholderrole.IsDisclosureAlias(name) && placeholderrole.IsDisclosureTextType(ph.Type) {
 			if name != "legal_disclosure" {
 				shapes[i].NonVisualProperties.ConnectionNonVisual.Name = "legal_disclosure"
-				result.Renames = append(result.Renames, PlaceholderRename{OldName: name, NewName: "legal_disclosure"})
+				result.Renames = append(result.Renames, PlaceholderRename{OldName: name, NewName: "legal_disclosure", ShapePos: i + 1, PlaceholderPos: phPos[i]})
 			}
 			continue
 		}
@@ -124,6 +150,14 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 				continue
 			}
 			bodies = append(bodies, ref)
+		case "obj":
+			// An explicit generic content placeholder is the same slot as an
+			// untyped one (type defaults to obj): it takes a body name.
+			bodies = append(bodies, ref)
+		case "tbl":
+			tables = append(tables, ref)
+		case "chart":
+			charts = append(charts, ref)
 		case "pic":
 			images = append(images, ref)
 		case "dt", "ftr", "sldNum", "hdr":
@@ -143,6 +177,8 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 
 	sortByPosition(bodies)
 	sortByPosition(images)
+	sortByPosition(tables)
+	sortByPosition(charts)
 
 	// Phase 4: Assign canonical names.
 	rename := func(ref shapeRef, newName string) {
@@ -150,8 +186,10 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 		if old != newName {
 			shapes[ref.shapeIdx].NonVisualProperties.ConnectionNonVisual.Name = newName
 			result.Renames = append(result.Renames, PlaceholderRename{
-				OldName: old,
-				NewName: newName,
+				OldName:        old,
+				NewName:        newName,
+				ShapePos:       ref.shapeIdx + 1,
+				PlaceholderPos: phPos[ref.shapeIdx],
 			})
 		}
 	}
@@ -174,6 +212,20 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 			rename(ref, "image")
 		} else {
 			rename(ref, fmt.Sprintf("image_%d", i+1))
+		}
+	}
+	for i, ref := range tables {
+		if i == 0 {
+			rename(ref, "table")
+		} else {
+			rename(ref, fmt.Sprintf("table_%d", i+1))
+		}
+	}
+	for i, ref := range charts {
+		if i == 0 {
+			rename(ref, "chart")
+		} else {
+			rename(ref, fmt.Sprintf("chart_%d", i+1))
 		}
 	}
 
@@ -199,6 +251,12 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 
 // ApplyNormalizationToBytes applies name renames and type injections to raw
 // layout XML bytes. Returns modified bytes (or the original if no changes).
+//
+// Renames and injections that carry a ShapePos are applied by shape identity:
+// the Nth <p:sp> child of the shape tree is rewritten in place, so duplicate,
+// empty or entity-escaped shape names cannot redirect an edit onto another
+// shape, the layout's <p:cSld name>, or the root group. Entries without a
+// ShapePos (hand-built results) fall back to first-occurrence name matching.
 func ApplyNormalizationToBytes(rawXML []byte, result NormalizationResult) []byte {
 	if !result.HasChanges() {
 		return rawXML
@@ -206,9 +264,15 @@ func ApplyNormalizationToBytes(rawXML []byte, result NormalizationResult) []byte
 
 	modified := rawXML
 
-	// Apply name renames: replace name="OldName" with name="NewName".
-	// Shape names are unique within a layout, so this is safe.
+	edits := make(map[int]shapeEdit)
 	for _, rename := range result.Renames {
+		if rename.ShapePos > 0 {
+			e := edits[rename.ShapePos]
+			e.rename, e.newName = true, rename.NewName
+			edits[rename.ShapePos] = e
+			continue
+		}
+		// Legacy name-keyed fallback.
 		old := []byte(fmt.Sprintf(`name="%s"`, rename.OldName))
 		new := []byte(fmt.Sprintf(`name="%s"`, rename.NewName))
 		modified = bytes.Replace(modified, old, new, 1)
@@ -216,10 +280,181 @@ func ApplyNormalizationToBytes(rawXML []byte, result NormalizationResult) []byte
 
 	// Apply type injections: add type="body" to <p:ph> elements without a type attribute.
 	for _, injection := range result.TypeFixes {
+		if injection.ShapePos > 0 {
+			e := edits[injection.ShapePos]
+			e.injectBody = true
+			edits[injection.ShapePos] = e
+			continue
+		}
 		modified = injectPhTypeAttr(modified, injection.PhIndex, "body")
 	}
 
+	if len(edits) > 0 {
+		modified = applyShapeEdits(modified, edits)
+	}
+
 	return modified
+}
+
+// shapeEdit is a pending rewrite of one <p:sp> shape.
+type shapeEdit struct {
+	rename     bool
+	newName    string
+	injectBody bool // add type="body" to a <p:ph> that has an idx and no type
+}
+
+// applyShapeEdits rewrites the cNvPr name / ph type of the spTree's direct
+// <p:sp> children selected by 1-based position. It walks the XML tokens, so only
+// the first cNvPr and the p:ph of the targeted shape are touched.
+func applyShapeEdits(raw []byte, edits map[int]shapeEdit) []byte {
+	type patch struct {
+		start, end int
+		repl       []byte
+	}
+	var patches []patch
+
+	dec := xml.NewDecoder(bytes.NewReader(raw))
+	var stack []string
+	shapePos := 0        // position of the current spTree <sp> child
+	shapeDepth := 0      // len(stack) inside the targeted shape (0 = none)
+	var cur shapeEdit    // edit for the current shape
+	namePatched := false // first cNvPr of the current shape handled
+
+	for {
+		before := int(dec.InputOffset())
+		tok, err := dec.RawToken()
+		if err != nil {
+			break
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			end := int(dec.InputOffset())
+			local := t.Name.Local
+			if shapeDepth == 0 && local == "sp" && len(stack) >= 2 &&
+				stack[len(stack)-1] == "spTree" && stack[len(stack)-2] == "cSld" {
+				shapePos++
+				if e, ok := edits[shapePos]; ok {
+					cur, shapeDepth, namePatched = e, len(stack)+1, false
+				}
+			} else if shapeDepth > 0 {
+				parent := ""
+				if len(stack) > 0 {
+					parent = stack[len(stack)-1]
+				}
+				switch {
+				case local == "cNvPr" && parent == "nvSpPr" && !namePatched:
+					namePatched = true
+					if cur.rename {
+						patches = append(patches, patch{before, end, setTagAttr(raw[before:end], "name", cur.newName)})
+					}
+				case local == "ph" && parent == "nvPr" && cur.injectBody:
+					if tag, ok := injectTypeInTag(raw[before:end]); ok {
+						patches = append(patches, patch{before, end, tag})
+					}
+				}
+			}
+			stack = append(stack, local)
+		case xml.EndElement:
+			if len(stack) > 0 {
+				if shapeDepth > 0 && len(stack) == shapeDepth {
+					shapeDepth = 0
+				}
+				stack = stack[:len(stack)-1]
+			}
+		}
+	}
+
+	if len(patches) == 0 {
+		return raw
+	}
+	out := make([]byte, 0, len(raw)+64)
+	pos := 0
+	for _, p := range patches {
+		out = append(out, raw[pos:p.start]...)
+		out = append(out, p.repl...)
+		pos = p.end
+	}
+	return append(out, raw[pos:]...)
+}
+
+// tagAttr locates one attribute of a start tag, skipping quoted values so an
+// attribute name inside another value (descr="... name=x") is never matched.
+// It returns the value span (without quotes), whether the attribute exists, and
+// the offset just after the element name.
+func tagAttr(tag []byte, attr string) (valStart, valEnd, afterName int, found bool) {
+	i := 1 // past '<'
+	for i < len(tag) && !isXMLSpace(tag[i]) && tag[i] != '>' && tag[i] != '/' {
+		i++
+	}
+	afterName = i
+	for i < len(tag) {
+		for i < len(tag) && isXMLSpace(tag[i]) {
+			i++
+		}
+		ns := i
+		for i < len(tag) && !isXMLSpace(tag[i]) && tag[i] != '=' && tag[i] != '>' && tag[i] != '/' {
+			i++
+		}
+		name := string(tag[ns:i])
+		for i < len(tag) && isXMLSpace(tag[i]) {
+			i++
+		}
+		if i >= len(tag) || tag[i] != '=' {
+			return 0, 0, afterName, false
+		}
+		i++
+		for i < len(tag) && isXMLSpace(tag[i]) {
+			i++
+		}
+		if i >= len(tag) || (tag[i] != '"' && tag[i] != '\'') {
+			return 0, 0, afterName, false
+		}
+		q := tag[i]
+		vs := i + 1
+		ve := bytes.IndexByte(tag[vs:], q)
+		if ve < 0 {
+			return 0, 0, afterName, false
+		}
+		ve += vs
+		if name == attr {
+			return vs, ve, afterName, true
+		}
+		i = ve + 1
+	}
+	return 0, 0, afterName, false
+}
+
+func isXMLSpace(c byte) bool { return c == ' ' || c == '\t' || c == '\n' || c == '\r' }
+
+// setTagAttr returns tag with attr set to value (a plain, unescaped value).
+func setTagAttr(tag []byte, attr, value string) []byte {
+	var esc bytes.Buffer
+	_ = xml.EscapeText(&esc, []byte(value))
+	vs, ve, after, found := tagAttr(tag, attr)
+	out := make([]byte, 0, len(tag)+esc.Len()+len(attr)+4)
+	if found {
+		out = append(out, tag[:vs]...)
+		out = append(out, esc.Bytes()...)
+		return append(out, tag[ve:]...)
+	}
+	out = append(out, tag[:after]...)
+	out = append(out, fmt.Sprintf(` %s="%s"`, attr, esc.String())...)
+	return append(out, tag[after:]...)
+}
+
+// injectTypeInTag adds type="body" to a <p:ph> tag that has an idx but no type.
+func injectTypeInTag(tag []byte) ([]byte, bool) {
+	if _, _, _, has := tagAttr(tag, "type"); has {
+		return tag, false
+	}
+	_, _, after, hasIdx := tagAttr(tag, "idx")
+	if !hasIdx {
+		return tag, false
+	}
+	out := make([]byte, 0, len(tag)+12)
+	out = append(out, tag[:after]...)
+	out = append(out, ` type="body"`...)
+	return append(out, tag[after:]...), true
 }
 
 // injectPhTypeAttr adds a type attribute to a <p:ph> element identified by its idx value.
@@ -323,12 +558,18 @@ func NormalizeLayoutFiles(reader *Reader, layouts []types.LayoutMetadata) (map[s
 		normalizedData := ApplyNormalizationToBytes(data, normResult)
 		normalizedFiles[filename] = normalizedData
 
+		if len(normResult.Warnings) > 0 {
+			slog.Warn("layout has duplicate placeholder names after normalization",
+				slog.String("layout", layout.Name),
+				slog.String("id", layout.ID),
+				slog.Any("warnings", normResult.Warnings),
+			)
+		}
 		slog.Debug("normalized layout placeholders",
 			slog.String("layout", layout.Name),
 			slog.String("id", layout.ID),
 			slog.Int("renames", len(normResult.Renames)),
 			slog.Int("type_fixes", len(normResult.TypeFixes)),
-			slog.Any("warnings", normResult.Warnings),
 		)
 		for _, r := range normResult.Renames {
 			slog.Debug("  rename",
@@ -347,14 +588,46 @@ func NormalizeLayoutFiles(reader *Reader, layouts []types.LayoutMetadata) (map[s
 	return normalizedFiles, nil
 }
 
+// NormalizeSyntheticLayouts gives synthesised layouts the same canonical
+// placeholder names as native ones: for every layout whose XML is in files
+// (the synthesis manifest's SyntheticFiles) the XML is rewritten in place and
+// the layout's metadata IDs follow. Without it a synthesised two-column layout
+// is addressable only as slot1 / slot2, never as body / body_2.
+func NormalizeSyntheticLayouts(layouts []types.LayoutMetadata, files map[string][]byte) {
+	for i := range layouts {
+		layout := &layouts[i]
+		filename := fmt.Sprintf("ppt/slideLayouts/%s.xml", layout.ID)
+		data, ok := files[filename]
+		if !ok {
+			continue
+		}
+		var xmlLayout slideLayoutXML
+		if err := xml.Unmarshal(data, &xmlLayout); err != nil {
+			continue
+		}
+		normResult := NormalizePlaceholderNames(xmlLayout.CommonSlideData.ShapeTree.Shapes)
+		if !normResult.HasChanges() {
+			continue
+		}
+		updateLayoutPlaceholderIDs(layout, normResult)
+		files[filename] = ApplyNormalizationToBytes(data, normResult)
+	}
+}
+
 // updateLayoutPlaceholderIDs updates PlaceholderInfo.ID fields to reflect
 // canonical names from the normalization result.
 func updateLayoutPlaceholderIDs(layout *types.LayoutMetadata, result NormalizationResult) {
-	// Apply renames sequentially: for each rename, find the first placeholder
-	// that still has the old name and rename it. This handles duplicate names
-	// correctly (e.g., three "Content Placeholder 2" → "body", "body_2", "body_3")
-	// because each rename consumes exactly one matching placeholder.
+	// Renames that carry a placeholder position are applied by identity when
+	// the metadata lists the same placeholders as the XML (names may repeat or
+	// be empty, so name matching cannot be trusted).
+	byPos := result.PlaceholderCount > 0 && len(layout.Placeholders) == result.PlaceholderCount
+	// Remaining renames apply sequentially: each consumes the first placeholder
+	// that still has the old name (handles duplicate names in document order).
 	for _, r := range result.Renames {
+		if byPos && r.PlaceholderPos > 0 {
+			layout.Placeholders[r.PlaceholderPos-1].ID = r.NewName
+			continue
+		}
 		for i := range layout.Placeholders {
 			if layout.Placeholders[i].ID == r.OldName {
 				layout.Placeholders[i].ID = r.NewName

@@ -151,7 +151,7 @@ func TestLabeledRows_ExpandTabDefault(t *testing.T) {
 		if wantInk != "dk2" {
 			t.Fatalf("tonalInk on the accent1 swatch = %q, want dk2 on this theme", wantInk)
 		}
-		wantInset := math.Max(swimlanePointInsetMinPt, defaultShapeInsetLRPt-labeledRowsTabPointPt/2)
+		wantInset := math.Max(swimlanePointInsetMinPt, defaultShapeInsetLRPt-pentagonTabPointPt/2)
 		for i, r := range rows {
 			cell := r.Cells[0]
 			if cell.Shape.Geometry != "homePlate" {
@@ -166,7 +166,7 @@ func TestLabeledRows_ExpandTabDefault(t *testing.T) {
 			if cell.AccentBar != nil {
 				t.Errorf("row %d accent bar = %+v, want none on a tab", i, cell.AccentBar)
 			}
-			wantAdj := swimlanePointAdj(12, labelColW, r.MaxHeight)
+			wantAdj := pointAdj(12, labelColW, r.MaxHeight)
 			if got, ok := cell.Shape.Adjustments["adj"]; !ok || got != wantAdj || wantAdj <= 0 || len(cell.Shape.Adjustments) != 1 {
 				t.Errorf("row %d adjustments = %v, want adj=%d (a 12pt point on a %.1f x %.1fpt tab)", i, cell.Shape.Adjustments, wantAdj, labelColW, r.MaxHeight)
 			}

@@ -195,7 +195,7 @@ func setTextParagraph(shape *shapeXML, placeholderID string, value interface{}, 
 		}
 		runs := createFormattedRuns(seg, templateRProps)
 		if headline {
-			runs = preserveUnitCase(runs)
+			runs = authoredCaseRuns(runs)
 		}
 		paras = append(paras, paragraphXML{
 			Properties: textPProps,
@@ -360,7 +360,7 @@ func setTitleSlideTitle(shape *shapeXML, placeholderID string, value interface{}
 		}
 		// "€2.2m" must not become "€2.2M" on an all-caps title
 		// (go-slide-creator-3rg5f).
-		runs := preserveUnitCase(createFormattedRuns(seg, templateRProps))
+		runs := authoredCaseRuns(createFormattedRuns(seg, templateRProps))
 		paras = append(paras, paragraphXML{
 			Properties: templatePProps,
 			Runs:       runs,
@@ -956,7 +956,7 @@ func buildGroupParagraphs(group BulletGroup, denseGroups bool, spacing bulletGro
 		}
 	}
 
-	// Group label (small-caps accent text above the header)
+	// Group label (accent text above the header)
 	if group.GroupLabel != "" {
 		_, rProps := getBulletStyleForLevel(templateStyles, 0)
 		runs := createFormattedRuns(group.GroupLabel, rProps)
@@ -965,9 +965,9 @@ func buildGroupParagraphs(group BulletGroup, denseGroups bool, spacing bulletGro
 				runs[i].RunProperties = &runPropertiesXML{Lang: "en-US"}
 			}
 			runs[i].RunProperties.FontSize = "1000" // 10pt
-			// Add cap="small" for small-caps rendering
+			// Authored case: cap="none" overrides any inherited small-caps.
 			// Font family is inherited from the template (theme minor font).
-			runs[i].RunProperties.Caps = "small"
+			runs[i].RunProperties.Caps = "none"
 		}
 		paragraphs = append(paragraphs, paragraphXML{
 			Properties: noBulletParagraphProps(spacingXML(groupBef, 0)),
@@ -1084,7 +1084,7 @@ func prependEyebrowParagraph(shape *shapeXML, eyebrow string, fontSizeHPt int) {
 		RunProperties: &runPropertiesXML{
 			Lang:     "en-US",
 			FontSize: fmt.Sprintf("%d", fontSizeHPt),
-			Caps:     "small",
+			Caps:     "none",
 			// Theme minor (body) font: the eyebrow sits inside a title
 			// placeholder whose default is the major font.
 			Inner: `<a:latin typeface="+mn-lt"/>`,

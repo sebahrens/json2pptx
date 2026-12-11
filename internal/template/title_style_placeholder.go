@@ -18,7 +18,7 @@ func applyInheritedTitleText(info *types.PlaceholderInfo, shape *shapeXML, maste
 		}
 		if lvl.DefRPr != nil {
 			if lvl.DefRPr.Cap != "" {
-				st.CapsAll = lvl.DefRPr.Cap == "all"
+				_ = lvl.DefRPr.Cap // neutralised at fill time; CapsAll stays false
 			}
 			if lvl.DefRPr.Size > 0 {
 				st.SizeHPt = lvl.DefRPr.Size

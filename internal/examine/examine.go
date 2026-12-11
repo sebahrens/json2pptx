@@ -171,6 +171,42 @@ type LayoutReport struct {
 	// profile: resolved footer regions and the chrome frame (content area,
 	// takeaway band, source band) the generator renders into.
 	ProfileGeometry *template.LayoutGeometry `json:"profile_geometry,omitempty"`
+	// Catalog is the layout's template-metadata catalog entry (aliases, kind,
+	// intended use, named slots, family and selection policy); omitted when
+	// the template declares none for this layout.
+	Catalog *LayoutCatalogReport `json:"catalog,omitempty"`
+}
+
+// LayoutCatalogReport surfaces layout_hints fields an agent can address or
+// choose by: stable aliases, the one-line intended use and the named slots.
+type LayoutCatalogReport struct {
+	Aliases     []string                        `json:"aliases,omitempty"`
+	Kind        string                          `json:"kind,omitempty"`
+	IntendedUse string                          `json:"intended_use,omitempty"`
+	Slots       map[string]types.LayoutSlotHint `json:"slots,omitempty"`
+	Family      string                          `json:"family,omitempty"`
+	VariantOf   string                          `json:"variant_of,omitempty"`
+	Variant     *types.LayoutVariant            `json:"variant,omitempty"`
+	Selection   string                          `json:"selection,omitempty"`
+	Deprecated  bool                            `json:"deprecated,omitempty"`
+}
+
+// layoutCatalog projects a layout's hint, or nil when it has no catalog fields.
+func layoutCatalog(l *types.LayoutMetadata) *LayoutCatalogReport {
+	h := l.Hint
+	if h == nil {
+		return nil
+	}
+	c := &LayoutCatalogReport{
+		Aliases: h.Aliases, Kind: h.Kind, IntendedUse: h.IntendedUse, Slots: h.Slots,
+		Family: h.Family, VariantOf: h.VariantOf, Variant: h.Variant,
+		Selection: h.Selection, Deprecated: h.Deprecated,
+	}
+	if len(c.Aliases) == 0 && c.Kind == "" && c.IntendedUse == "" && len(c.Slots) == 0 &&
+		c.Family == "" && c.VariantOf == "" && c.Variant == nil && c.Selection == "" && !c.Deprecated {
+		return nil
+	}
+	return c
 }
 
 // ZoneReport is the derived safe content area (title-bottom, footer-top,
@@ -438,6 +474,7 @@ func buildLayoutReport(l *types.LayoutMetadata, slideW, slideH int64) LayoutRepo
 		XMLPath:             "ppt/slideLayouts/" + l.ID + ".xml",
 		ContentZone:         zone,
 		Placeholders:        phs,
+		Catalog:             layoutCatalog(l),
 	}
 }
 

@@ -8,7 +8,6 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
-	"github.com/sebahrens/json2pptx/internal/shapegrid"
 )
 
 // ---------------------------------------------------------------------------
@@ -216,8 +215,8 @@ func (hd *heroDetail) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
-			"accent":          StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-			"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"accent":          accentSchema(),
+			"semantic_accent": semanticAccentSchema(),
 			"hero_size":       NumberSchema(40, 200).WithDescription("Font size for the big number in points (default 80)"),
 			"label_size":      NumberSchema(6, 60).WithDescription("Font size for the label in points (default 16)"),
 			"header_size":     NumberSchema(6, 60).WithDescription("Font size for detail titles in points (default 14)"),
@@ -541,13 +540,8 @@ func heroDetailIconCardPt(textNeedPt, cardW float64) float64 {
 func heroDetailShrinks(ctx ExpandContext, plan heroDetailPlan) bool {
 	contentW, _ := contentAreaPt(ctx)
 	cardW := equalColumnWidthPt(contentW, len(plan.details), ctx.Gap(heroDetailGapPt))
-	fits := func(text json.RawMessage, w, h float64) bool {
-		tb, err := shapegrid.ResolveTextInput(text)
-		if err == nil && tb != nil {
-			tb.ThemeFonts = ctx.themeFonts()
-		}
-		return err != nil || tb == nil || pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(w * sizingEMUPerPt), CY: int64(h * sizingEMUPerPt)})
-	}
+	fonts := ctx.themeFonts()
+	fits := func(text json.RawMessage, w, h float64) bool { return writtenFitsAt(fonts, text, w, h) }
 	if !fits(plan.hero.Shape.Text, contentW, plan.heroNeed) {
 		return true
 	}
@@ -652,7 +646,7 @@ func (hd *heroDetail) buildMinimalDetailCell(ctx ExpandContext, d HeroDetailItem
 			Geometry: "rect",
 			// No fill: an lt1 card is invisible on white paper and a white
 			// box on a tinted slide background (go-slide-creator-19pp9).
-			Fill: json.RawMessage(`"none"`),
+			Fill: noFill,
 			Text: textJSON,
 		},
 		AccentBar: &jsonschema.AccentBarInput{

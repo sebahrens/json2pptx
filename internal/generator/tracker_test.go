@@ -21,8 +21,8 @@ func TestPlaceTitleTrackerTypography(t *testing.T) {
 	}
 	run := tracker.TextBody.Paragraphs[0].Runs[0]
 	rp := run.RunProperties
-	if run.Text != "Market context" || rp.FontSize != "900" || rp.Caps != "all" || rp.Spacing != "72" || rp.Bold != "" {
-		t.Errorf("tracker run = %q %+v, want 9pt caps spc=72 regular", run.Text, rp)
+	if run.Text != "Market context" || rp.FontSize != "900" || rp.Caps != "none" || rp.Spacing != "72" || rp.Bold != "" {
+		t.Errorf("tracker run = %q %+v, want 9pt authored case spc=72 regular", run.Text, rp)
 	}
 	if want := `<a:solidFill><a:schemeClr val="accent1"/></a:solidFill><a:latin typeface="+mn-lt"/>`; rp.Inner != want {
 		t.Errorf("tracker ink = %s, want accent1 body font", rp.Inner)

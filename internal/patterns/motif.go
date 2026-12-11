@@ -2,7 +2,6 @@ package patterns
 
 import (
 	"encoding/json"
-	"sort"
 	"strings"
 )
 
@@ -209,17 +208,4 @@ func styleField(raw json.RawMessage) string {
 		return ""
 	}
 	return strings.TrimSpace(obj.Style)
-}
-
-// PatternsWithMotif lists the registered patterns whose default look is m,
-// sorted by name.
-func PatternsWithMotif(m Motif) []string {
-	var out []string
-	for name, decl := range patternMotifs {
-		if decl.base == m {
-			out = append(out, name)
-		}
-	}
-	sort.Strings(out)
-	return out
 }

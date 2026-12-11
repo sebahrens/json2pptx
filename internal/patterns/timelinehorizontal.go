@@ -279,8 +279,8 @@ func (th *timelineHorizontal) Schema() *Schema {
 			"values": ArraySchema(stopSchema, 3, 7).WithDescription("3–7 timeline stops"),
 			"overrides": ObjectSchema(
 				map[string]*Schema{
-					"accent":          StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-					"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+					"accent":          accentSchema(),
+					"semantic_accent": semanticAccentSchema(),
 					"label_size":      NumberSchema(6, 120).WithDescription("Font size for stop labels in points"),
 					"date_size":       NumberSchema(6, 120).WithDescription("Font size for dates in points; chevron style uses the shape-grid 12pt rendering floor for row height and wrap warnings"),
 					"body_size":       NumberSchema(6, 120).WithDescription("Font size for body text in points; chevron style honors this override and applies the shape-grid 12pt readable floor"),
@@ -406,7 +406,7 @@ func (th *timelineHorizontal) expandDots(ctx ExpandContext, stops *TimelineHoriz
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "ellipse",
 				Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, accent)),
-				Line:     json.RawMessage(`"none"`),
+				Line:     noFill,
 			},
 		}
 	}
@@ -626,7 +626,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 		text := buildTimelineDotsText([]timelineDotsPara{{stop.Date, dateSize, true, accent}}, "b", trim >= timelineTrimOuter, trim == timelineTrimAll)
 		fit.dateCells[i] = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     text,
 		}}
 		dateH = math.Max(dateH, textBlockHeightPt(font, textW, textParagraph{text: stop.Date, size: dateSize, bold: true}))
@@ -653,7 +653,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 		}
 		cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     buildTimelineDotsText(paras, "t", trim == timelineTrimAll, trim >= timelineTrimOuter),
 		}}
 		if co, ok := cellOverrides[i]; ok {
@@ -811,7 +811,7 @@ func (th *timelineHorizontal) expandChevron(ctx ExpandContext, stops *TimelineHo
 
 		shape := &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Text:     textContent,
 		}
 		dateCells[i] = &jsonschema.GridCellInput{Shape: shape}

@@ -177,7 +177,7 @@ func (n *nextSteps) Schema() *Schema {
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
 			"accent":            StringSchema(0).WithDescription("Accent scheme color for the numerals and the band rule (default accent1)").WithDefault("accent1"),
-			"semantic_accent":   EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+			"semantic_accent":   semanticAccentSchema(),
 			"action_size":       NumberSchema(12, 24).WithDescription("Action and decision text size in points, held instead of the default ladder (default 14, stepping to 12 only when the list does not fit even with tightened rows); with action_size set, owner and date are 2pt smaller, never under 12"),
 			"takeaway_emphasis": EnumSchema(TakeawayEmphasisBar, TakeawayEmphasisBand).WithDescription("Decisions band style: omit for the default, which bar names (flush 3pt accent rule beside dk1 text, no fill); band is a dark neutral band"),
 		},
@@ -572,8 +572,8 @@ func nextStepsTextCell(vAlign string, padPt float64, paras ...nextStepsParagraph
 	}{paras, "l", vAlign, top, bottom})
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
-		Line:     json.RawMessage(`"none"`),
+		Fill:     noFill,
+		Line:     noFill,
 		Text:     text,
 	}}
 }
@@ -599,7 +599,7 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 			MinHeight: nextStepsRulePt, MaxHeight: nextStepsRulePt,
 			Cells: []*jsonschema.GridCellInput{{
 				ColSpan: nCols,
-				Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: json.RawMessage(`"none"`)},
+				Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: noFill},
 			}},
 		}
 	}

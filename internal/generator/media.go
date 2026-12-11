@@ -1368,6 +1368,7 @@ func (ctx *singlePassContext) processRegularImage(slideNum int, imagePath string
 		extentCY:       placeholderBounds.Height,
 		placeholderIdx: shapeIdx,
 		crop:           crop,
+		origin:         pictureOriginFor(shape),
 	})
 }
 

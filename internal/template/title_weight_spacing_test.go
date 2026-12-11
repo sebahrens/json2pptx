@@ -27,8 +27,8 @@ func TestTitlePlaceholderInheritsBoldAndLetterSpacing(t *testing.T) {
 			if ph.Type != types.PlaceholderTitle {
 				continue
 			}
-			if !ph.TextBold || ph.CharSpacingHPt != 300 || !ph.TextCaps {
-				t.Fatalf("title style = bold %v spc %d caps %v, want bold, spc 300, caps", ph.TextBold, ph.CharSpacingHPt, ph.TextCaps)
+			if !ph.TextBold || ph.CharSpacingHPt != 300 || ph.TextCaps {
+				t.Fatalf("title style = bold %v spc %d caps %v, want bold, spc 300, caps not measured", ph.TextBold, ph.CharSpacingHPt, ph.TextCaps)
 			}
 			return
 		}

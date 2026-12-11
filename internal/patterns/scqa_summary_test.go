@@ -288,7 +288,7 @@ func TestSCQASummary_Expand_LabelCellsAreAccentTabs(t *testing.T) {
 			areaW, areaH := sizingAreaPt(ctx)
 			labelW, _ := scqaColumnWidthsPt(ctx, areaW, cols[0])
 			rowH := (areaH - 3*ctx.Gap(scqaRowGapPt)) / 4
-			wantAdj := swimlanePointAdj(12, labelW, rowH)
+			wantAdj := pointAdj(12, labelW, rowH)
 			if wantAdj <= 0 || wantAdj > 50000 {
 				t.Fatalf("expected adj = %d out of range", wantAdj)
 			}

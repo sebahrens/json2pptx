@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -820,7 +821,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo
 		// section_number frame (or body fallback) before virtual IDs are mapped.
 		slide.Content = injectSectionNumber(slide.Content, selectedLayout, sectionNumber)
 		// Resolve virtual placeholder IDs even for explicit layout IDs
-		if selectedLayout != nil && hasVirtualPlaceholders(slide.Content) {
+		if selectedLayout != nil && (hasVirtualPlaceholders(slide.Content) || usesLayoutSlotNames(slide.Content, selectedLayout)) {
 			slide.Content = autoMapPlaceholders(slide.Content, *selectedLayout)
 		}
 	}
@@ -996,6 +997,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo
 			slideDiagCtx = &GridDiagramContext{
 				TableStyleResolver: diagCtx.TableStyleResolver,
 				ThemeColors:        diagCtx.ThemeColors,
+				ColorMap:           diagCtx.ColorMap,
 				DataPalette:        diagCtx.DataPalette,
 				FontFamily:         diagCtx.FontFamily,
 				TitleFont:          diagCtx.TitleFont,
@@ -2593,14 +2595,24 @@ func autoMapPlaceholders(items []ContentInput, selectedLayout types.LayoutMetada
 		slotMap[fmt.Sprintf("slot%d", i+1)] = placeholderIDStr(ph)
 	}
 
+	// The canonical body list ("body", "body_2", ... by position) is the one the
+	// template normaliser names and examine_template reports. body_N and text
+	// slots resolve against it so pic/chart/table placeholders with a lower idx
+	// cannot shift the numbering onto themselves.
+	canonicalBodies := canonicalBodyPlaceholders(selectedLayout)
+
 	titlePH := findFirstPlaceholder(selectedLayout, types.PlaceholderTitle)
 	bodyPH := findFirstPlaceholder(selectedLayout, types.PlaceholderBody)
 	if bodyPH == nil {
 		bodyPH = findFirstPlaceholder(selectedLayout, types.PlaceholderContent)
 	}
+	if len(canonicalBodies) > 0 {
+		bodyPH = &canonicalBodies[0]
+	}
 	subtitlePH := findVirtualPlaceholder(selectedLayout, "subtitle", types.PlaceholderSubtitle)
 	imagePH := findFirstPlaceholder(selectedLayout, types.PlaceholderImage)
 	chartPH := findFirstPlaceholder(selectedLayout, types.PlaceholderChart)
+	tablePH := findFirstPlaceholder(selectedLayout, types.PlaceholderTable)
 
 	// Build a map of well-known virtual IDs to actual placeholder IDs.
 	// JSON producers use "title", "subtitle", "body" as logical names,
@@ -2624,14 +2636,44 @@ func autoMapPlaceholders(items []ContentInput, selectedLayout types.LayoutMetada
 	// This ensures two-column (and multi-column) layouts populated via "body"/"body_2"
 	// target the correct physical placeholder instead of relying on semantic fallback
 	// which sorts by area and may map both to the same shape.
-	for i := 1; i < len(contentPlaceholders); i++ {
-		key := fmt.Sprintf("body_%d", i+1) // body_2, body_3, ...
-		virtualMap[key] = placeholderIDStr(contentPlaceholders[i])
+	if len(canonicalBodies) > 0 {
+		for i := 1; i < len(canonicalBodies); i++ {
+			virtualMap[fmt.Sprintf("body_%d", i+1)] = placeholderIDStr(canonicalBodies[i])
+		}
+	} else {
+		for i := 1; i < len(contentPlaceholders); i++ {
+			key := fmt.Sprintf("body_%d", i+1) // body_2, body_3, ...
+			virtualMap[key] = placeholderIDStr(contentPlaceholders[i])
+		}
+	}
+	// On layouts that mix picture/chart/table and text slots, "slotN" on a text
+	// item means the Nth body, not the Nth placeholder of any kind.
+	textSlotMap := map[string]string{}
+	if len(canonicalBodies) > 0 && len(canonicalBodies) != len(contentPlaceholders) {
+		for i, ph := range canonicalBodies {
+			textSlotMap[fmt.Sprintf("slot%d", i+1)] = placeholderIDStr(ph)
+		}
+	}
+
+	// Template-metadata slot names (layout_hints.<layout>.slots) address a
+	// placeholder by its OOXML idx; they never shadow the well-known names.
+	if selectedLayout.Hint != nil {
+		for name := range selectedLayout.Hint.Slots {
+			if id, ok := selectedLayout.SlotPlaceholderID(name); ok {
+				if _, taken := virtualMap[name]; !taken {
+					virtualMap[name] = id
+				}
+			}
+		}
 	}
 
 	titleAssigned := false
 	for i := range result {
 		// Resolve virtual placeholder IDs (slots and well-known names).
+		if phID, ok := textSlotMap[result[i].PlaceholderID]; ok && isTextContentType(result[i].Type) {
+			result[i].PlaceholderID = phID
+			continue
+		}
 		if phID, ok := slotMap[result[i].PlaceholderID]; ok {
 			result[i].PlaceholderID = phID
 			continue
@@ -2658,7 +2700,13 @@ func autoMapPlaceholders(items []ContentInput, selectedLayout types.LayoutMetada
 			} else if subtitlePH != nil {
 				result[i].PlaceholderID = placeholderIDStr(*subtitlePH)
 			}
-		case "bullets", "body_and_bullets", "bullet_groups", "table":
+		case "table":
+			if tablePH != nil {
+				result[i].PlaceholderID = placeholderIDStr(*tablePH)
+			} else if bodyPH != nil {
+				result[i].PlaceholderID = placeholderIDStr(*bodyPH)
+			}
+		case "bullets", "body_and_bullets", "bullet_groups":
 			if bodyPH != nil {
 				result[i].PlaceholderID = placeholderIDStr(*bodyPH)
 			}
@@ -2676,6 +2724,53 @@ func autoMapPlaceholders(items []ContentInput, selectedLayout types.LayoutMetada
 	}
 
 	return result
+}
+
+// isTextContentType reports whether a content item carries text for a body slot.
+func isTextContentType(t string) bool {
+	switch t {
+	case "text", "bullets", "body_and_bullets", "bullet_groups":
+		return true
+	}
+	return false
+}
+
+// canonicalBodyPlaceholders returns the layout's text placeholders named by the
+// template normaliser ("body", "body_2", ...), ordered by their number. It is
+// empty for layouts whose placeholders are not normalised.
+func canonicalBodyPlaceholders(layout types.LayoutMetadata) []types.PlaceholderInfo {
+	var bodies []types.PlaceholderInfo
+	for _, ph := range layout.Placeholders {
+		if ph.Type != types.PlaceholderBody && ph.Type != types.PlaceholderContent {
+			continue
+		}
+		if canonicalBodyNumber(ph.ID) > 0 {
+			bodies = append(bodies, ph)
+		}
+	}
+	slices.SortFunc(bodies, func(a, b types.PlaceholderInfo) int {
+		return canonicalBodyNumber(a.ID) - canonicalBodyNumber(b.ID)
+	})
+	// A gap (body, body_3) means the names are not a normaliser list.
+	for i, ph := range bodies {
+		if canonicalBodyNumber(ph.ID) != i+1 {
+			return nil
+		}
+	}
+	return bodies
+}
+
+// canonicalBodyNumber returns 1 for "body", N for "body_N" and 0 otherwise.
+func canonicalBodyNumber(id string) int {
+	if id == "body" {
+		return 1
+	}
+	if rest, ok := strings.CutPrefix(id, "body_"); ok {
+		if n, err := strconv.Atoi(rest); err == nil && n >= 2 && strconv.Itoa(n) == rest {
+			return n
+		}
+	}
+	return 0
 }
 
 // injectSectionNumber appends an auto-assigned section number to a
@@ -2783,6 +2878,17 @@ func hasVirtualPlaceholders(items []ContentInput) bool {
 			return true
 		}
 		if isBodyNMarker(item.PlaceholderID) {
+			return true
+		}
+	}
+	return false
+}
+
+// usesLayoutSlotNames reports whether any item addresses the layout by a
+// metadata slot name.
+func usesLayoutSlotNames(items []ContentInput, layout *types.LayoutMetadata) bool {
+	for _, item := range items {
+		if _, ok := layout.SlotPlaceholderID(item.PlaceholderID); ok {
 			return true
 		}
 	}
@@ -3212,7 +3318,7 @@ func patternThemeFromDiag(diagCtx *GridDiagramContext) types.ThemeInfo {
 	}
 	// Both theme fonts: a pattern sizes its heading-font text (the agenda and
 	// next-steps numerals) in the title font the slide writes it in.
-	return types.ThemeInfo{Colors: diagCtx.ThemeColors, BodyFont: diagCtx.FontFamily, TitleFont: diagCtx.TitleFont}
+	return types.ThemeInfo{Colors: diagCtx.ThemeColors, ColorMap: diagCtx.ColorMap, BodyFont: diagCtx.FontFamily, TitleFont: diagCtx.TitleFont}
 }
 
 // droppedPlaceholdersBySlide indexes hard content drops — content targeting a

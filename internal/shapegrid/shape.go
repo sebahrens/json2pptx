@@ -221,18 +221,8 @@ func ResolveFillInput(raw json.RawMessage) (pptx.Fill, error) {
 	}
 
 	// Validate color modifier ranges [0, 100000]
-	for _, pair := range []struct {
-		name string
-		val  int
-	}{
-		{"lumMod", obj.LumMod},
-		{"lumOff", obj.LumOff},
-		{"tint", obj.Tint},
-		{"shade", obj.Shade},
-	} {
-		if pair.val < 0 || pair.val > 100000 {
-			return pptx.Fill{}, fmt.Errorf("fill %s must be between 0 and 100000, got %d", pair.name, pair.val)
-		}
+	if err := checkColorModRanges("fill", obj.LumMod, obj.LumOff, obj.Tint, obj.Shade); err != nil {
+		return pptx.Fill{}, err
 	}
 
 	// Build color modifiers
@@ -314,18 +304,8 @@ func ResolveLineInput(raw json.RawMessage) (pptx.Line, error) {
 	}
 
 	// Validate color modifier ranges [0, 100000]
-	for _, pair := range []struct {
-		name string
-		val  int
-	}{
-		{"lumMod", obj.LumMod},
-		{"lumOff", obj.LumOff},
-		{"tint", obj.Tint},
-		{"shade", obj.Shade},
-	} {
-		if pair.val < 0 || pair.val > 100000 {
-			return pptx.Line{}, fmt.Errorf("line %s must be between 0 and 100000, got %d", pair.name, pair.val)
-		}
+	if err := checkColorModRanges("line", obj.LumMod, obj.LumOff, obj.Tint, obj.Shade); err != nil {
+		return pptx.Line{}, err
 	}
 
 	width := int64(12700) // 1pt default
@@ -766,4 +746,23 @@ func hasAdjustment(adjs []pptx.AdjustValue, name string) bool {
 		}
 	}
 	return false
+}
+
+// checkColorModRanges reports the first of lumMod, lumOff, tint and shade
+// outside [0, 100000]; what names the owner in the message ("fill", "line").
+func checkColorModRanges(what string, lumMod, lumOff, tint, shade int) error {
+	for _, pair := range []struct {
+		name string
+		val  int
+	}{
+		{"lumMod", lumMod},
+		{"lumOff", lumOff},
+		{"tint", tint},
+		{"shade", shade},
+	} {
+		if pair.val < 0 || pair.val > 100000 {
+			return fmt.Errorf("%s %s must be between 0 and 100000, got %d", what, pair.name, pair.val)
+		}
+	}
+	return nil
 }

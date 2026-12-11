@@ -1,10 +1,12 @@
 # Template Specification
 
 Template analysis resolves each selected layout through its own
-`slideLayout -> slideMaster -> theme` relationship chain. (The `template-check`
-theme checks are narrower: they read the first theme part, the first of
-`ppt/theme/theme*.xml` in file order, normally `theme1.xml`, and require every
-slide master's theme relationship to resolve.) Layout order and file
+`slideLayout -> slideMaster -> theme` relationship chain for the template
+profile (master and theme paths). Colours and fonts used for layout parsing,
+validation, pattern expansion and rendering come from one theme: the one the
+primary slide master (first in `presentation.xml` `sldMasterIdLst`) names in its
+relationships, never zip order or the file name `theme1.xml`; masters on a
+different theme are reported by `template-check` (check 19). Layout order and file
 names are not role bindings. The reusable profile is keyed by the template's
 content SHA-256 plus the profile parser version and records effective slide
 dimensions, canonical role bindings, inherited placeholder geometry and text
@@ -159,6 +161,7 @@ never tagged `content`, even if its tagline body is large enough to hold text.
 ### Title Text
 - Default font size for title placeholders: **28–44pt** (2,800–4,400 hundredths of a point)
 - No strict enforcement — varies by layout role.
+- Capitalisation: the engine renders authored text in the case it was written. A `cap="all"` or `cap="small"` in a master or layout title style is neutralised at fill time (runs carry `cap="none"`) and the title is measured in that case, so templates need not avoid it, but it has no effect on generated slides.
 
 ### Fonts
 - Templates should embed or reference fonts available on the target rendering system
@@ -276,6 +279,35 @@ Out-of-range values are reported by `validate-template` as `TEMPLATE_GRID_INVALI
 
 Without grid metadata — every bundled template today — the scale is exactly 1 and the frames are unchanged, so output is byte-identical to an engine without the keys.
 
+### LayoutHints
+
+`layout_hints` is an object keyed by layout: a `slideLayoutN` id or the layout's display name (case and whitespace ignored). Every key must match a layout of the template; a stale key, two keys for one layout, or any other contradiction below fails `validate-template` / template analysis with `TEMPLATE_LAYOUT_HINT_INVALID`. Without `layout_hints`, nothing changes.
+
+```json
+"layout_hints": {
+  "slideLayout11": {"family": "content", "aliases": ["plain-content"], "intended_use": "One text column under a title"},
+  "slideLayout14": {"family": "content", "variant_of": "plain-content", "variant": {"image": "right"}, "selection": "auto"},
+  "slideLayout20": {"kind": "stat", "intended_use": "Three headline numbers", "max_chars": 180,
+                    "slots": {"stat_1.value": {"idx": 11, "role": "value", "max_chars": 8}, "stat_1.caption": {"idx": 12}}},
+  "slideLayout30": {"deprecated": true}
+}
+```
+
+| Field | Effect |
+|-------|--------|
+| `preferred_for` | Content tags added to the layout. For a canonical `layout_id` (`content`, `two-column`, ...) a layout whose `preferred_for` or `kind` names that id outranks every other candidate. |
+| `max_bullets` | Replaces the computed bullet capacity. |
+| `max_chars` | The layout's body-text budget: replaces the computed character capacity of its body / content placeholders, shared in proportion to their computed capacity. A slot's own `max_chars` overrides its placeholder. Feeds truncation warnings, `max_chars` in validate / examine output and layout scoring. |
+| `deprecated` | Never auto-selected and never chosen by a canonical `layout_id`; `slideLayoutN`, a display name or an alias still addresses it. |
+| `aliases` | Stable `layout_id` values for this layout (case-insensitive). Must not equal a canonical layout id, a portable alias (`2-col`, `sidebar-right`, ...), a generated id or any `slideLayoutN`, and must be unique across the template. Declare aliases on a `slideLayoutN` key (a display name shared by several layouts is rejected). |
+| `kind` | The semantic kind the layout natively serves; shown by `examine-template` and matched like `preferred_for` for canonical resolution. Binding kinds to layouts for rendering is separate work. |
+| `intended_use` | One line saying when to use the layout; shown by `examine-template` (`layouts[].catalog`). |
+| `slots` | `{name: {idx, role?, max_chars?}}`: names the placeholder with that OOXML `idx`. The name works as `placeholder_id` on the layout (validate and generate); `idx` must exist on the layout and names and idx values are unique. |
+| `family`, `variant_of`, `variant` | Groups layouts that are colour / photo / count variants of one base. `variant_of` takes an alias, a `slideLayoutN` id or a display name of the base (no cycles, no family without a base). `variant` is descriptive: `tone` light / dark, `image` none / left / right / full, `count`. |
+| `selection` | `auto`, `explicit-only` or `never`. Default `auto` for a base layout and `explicit-only` for a layout with `variant_of`. Anything but `auto` keeps the layout out of auto selection and canonical resolution; it is used only when addressed by `layout_id`. A variant that sets `selection: "auto"` competes in auto selection but a canonical id and equal scores still prefer the base, then the lowest layout number. |
+
+Equal selection scores and equal canonical candidates resolve to the lowest `slideLayoutN`, never to archive order.
+
 ### Template Conformance Check
 
 Run `json2pptx template-check` to verify metadata completeness:
@@ -295,7 +327,11 @@ Run the conformance checker against any template:
 ```bash
 json2pptx template-check <template.pptx>
 json2pptx template-check --json <template.pptx>   # machine-readable output
+json2pptx template-check --strict <template.pptx> # WARNs also exit non-zero
+json2pptx template-check --allow "Mandatory layout" <template.pptx>  # suppress WARNs by check-name prefix
 ```
+
+`--allow <check>` (repeatable, also on `validate-template`) drops WARN checks whose `check` name equals or starts with the given text (case-insensitive); a FAIL is never suppressed, so waiving a warning cannot hide an unrelated failure. The corpus allow-list (`internal/template/testdata/conformance_allowlist.json`) is per check the same way: each entry names the exact `checks` it waives and every other FAIL or WARN on that template still fails the corpus test.
 
 The checker reports the checks below, one table row per check name in the report. Checks that can fire for many layouts (naming, duplicates, geometry, typography, static text, overlap, layering, tags) report **one WARN per check** that lists the affected layouts (the first five plus a count), so a catalog template yields a handful of warnings.
 
@@ -328,9 +364,11 @@ The checker reports the checks below, one table row per check name in the report
 | `Theme: accent1 visible on lt1 (contrast >= 2:1)` | WARN | `accent1` has at least 2:1 contrast against `lt1`; it can still be intentional on a dark surface, but should not lead charts on the light canvas |
 | `Metadata: surface_tints and data_palette colors valid` | FAIL | `surface_tints` values are scheme names or hex; `data_palette` entries are theme slot names (see Template Conformance Check above) |
 | `Metadata: surface_tints defines all four roles` | WARN | `surface_tints`, when present, defines `subtle`, `paper`, `elevated`, `inverse` |
+| `Theme: all slide masters share one theme` | WARN | Two slide masters reference themes with different colours or fonts (identical copies are fine); layouts on a non-primary master are resolved against the primary master's theme |
+| `Master color map is the identity (tx1=dk1, bg1=lt1)` | WARN | A slide master's `<p:clrMap>` remaps `tx1` / `bg1` / `tx2` / `bg2` (a dark master with `bg1="dk1" tx1="lt1"`); the remapped attributes are named so the author can confirm the dark master is intended |
 
 Exit codes:
-- **0**: All checks pass (WARN findings do not fail the check)
+- **0**: All checks pass (WARN findings do not fail the check unless `--strict` is given)
 - **1**: One or more mandatory checks failed
 
 ### Known Exceptions
@@ -389,7 +427,13 @@ two fold in every `template-check` FAIL and every error-severity profile diagnos
 `validate-template` likewise folds every `template-check` FAIL into its findings
 as an error-severity `TPL.TEMPLATE_ERROR` (message prefixed `template-check FAIL:`),
 so `valid` is `false` and the command exits non-zero for a template that cannot
-generate; `valid` no longer reflects only the optional metadata JSON.
+generate; `valid` no longer reflects only the optional metadata JSON. Every WARN
+is folded in too, as a warning-severity `TPL.TEMPLATE_ERROR` (prefix
+`template-check WARN:`), so its warning count matches `template-check`;
+`validate-template --strict` sets `valid` to `false` and exits non-zero while any
+unsuppressed conformance WARN remains (`--allow` suppresses as above).
+
+Each `validate-template` layout carries `placeholder_count` (every placeholder in the layout part, title included) and its layout part id in the text output. `validate-template --layouts-detail` (or `--verbose` for the shorter form) lists every placeholder: canonical id, `idx`, type, `max_chars` and, with `--layouts-detail`, the authored shape name (`shape_name`; duplicated names such as six `Content Placeholder 9` shapes are canonicalised to `body`, `body_2`, ...) and the box in points (`x_pt`, `y_pt`, `width_pt`, `height_pt`).
 
 Run the gate locally before opening a template PR:
 

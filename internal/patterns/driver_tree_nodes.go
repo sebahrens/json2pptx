@@ -228,7 +228,7 @@ func (dt *driverTree) expandNodesAt(ctx ExpandContext, vals *DriverTreeValues, o
 			g.annot = &jsonschema.GridCellInput{
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
-					Fill:     json.RawMessage(`"none"`), // unboxed note: not a connector anchor
+					Fill:     noFill, // unboxed note: not a connector anchor
 					Line:     noLine,
 					Text: withTextInsetSides(buildDriverTreeAnnotationText(pptx.ConvertMarkdownEmphasis(note), leafSize),
 						driverTreeBracketWidthPt+driverTreeBracketTextGapPt, "inset_left"),
@@ -298,7 +298,7 @@ func (dt *driverTree) expandNodesAt(ctx ExpandContext, vals *DriverTreeValues, o
 				Frame: jsonschema.LayerFrameInput{W: driverTreeBracketWidthPt / (widths[3] + bleed), H: 1},
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rightBracket",
-					Fill:     json.RawMessage(`"none"`),
+					Fill:     noFill,
 					Line:     json.RawMessage(fmt.Sprintf(`{"color":%q,"width":%g}`, lineColor, driverTreeLinePt)),
 				},
 			}}

@@ -686,8 +686,17 @@ func normalizeFooterVerticalPositions(positions map[string]*transformXML, slideH
 	if slideHeight <= 0 {
 		slideHeight = defaultSlideHeightEMU
 	}
+	// A slot a layout deliberately moves into the upper half (a slide number
+	// at the top right) is not part of the bottom baseline: it keeps its own
+	// box (go-slide-creator-43ylo).
+	movedUp := func(pos *transformXML) bool {
+		return pos.Offset.Y+pos.Extent.CY <= slideHeight/2
+	}
 	var visibleY, maxCY int64
 	for _, pos := range positions {
+		if movedUp(pos) {
+			continue
+		}
 		if pos.Offset.Y+pos.Extent.CY <= slideHeight {
 			if pos.Offset.Y > visibleY {
 				visibleY = pos.Offset.Y
@@ -698,6 +707,9 @@ func normalizeFooterVerticalPositions(positions map[string]*transformXML, slideH
 		}
 	}
 	for _, pos := range positions {
+		if movedUp(pos) {
+			continue
+		}
 		pos.Offset.Y = visibleY
 		pos.Extent.CY = maxCY
 	}

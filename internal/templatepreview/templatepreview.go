@@ -159,11 +159,32 @@ func generateTemplate(tplPath, outDir, cacheDir string, opts Options) (int, erro
 	layouts, err := template.ParseLayouts(reader)
 	theme := template.ParseTheme(reader)
 	hash := reader.Hash()
-	_ = reader.Close()
 	if err != nil {
+		_ = reader.Close()
 		return 0, err
 	}
 	analysis := &types.TemplateAnalysis{TemplatePath: tplPath, Hash: hash, Layouts: layouts, Theme: theme}
+	// The same synthesis and layout normalisation template.Analyze runs: a
+	// synthesized layout is absent from the raw package, and duplicated shape
+	// names collide until normalised (go-slide-creator-pr6ab, uufrs).
+	template.SynthesizeIfNeeded(reader, analysis)
+	normalized, nerr := template.NormalizeLayoutFiles(reader, analysis.Layouts)
+	_ = reader.Close()
+	if nerr != nil {
+		return 0, fmt.Errorf("normalize template layouts: %w", nerr)
+	}
+	if len(normalized) > 0 {
+		if analysis.Synthesis == nil {
+			analysis.Synthesis = &types.SynthesisManifest{}
+		}
+		if analysis.Synthesis.SyntheticFiles == nil {
+			analysis.Synthesis.SyntheticFiles = make(map[string][]byte)
+		}
+		for name, data := range normalized {
+			analysis.Synthesis.SyntheticFiles[name] = data
+		}
+	}
+	layouts = analysis.Layouts
 	res, err := layoutpreview.Generate(tplPath, analysis, &layoutpreview.Options{
 		CacheDir: cacheDir, DPI: opts.DPI, LibreOfficeProfileDir: opts.LibreOfficeProfileDir,
 	})

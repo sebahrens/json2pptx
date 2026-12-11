@@ -101,7 +101,7 @@ func TestTitlePathsPreserveUnitCase(t *testing.T) {
 	if err := setTextParagraph(content, "title", title, 2400, "Arial"); err != nil {
 		t.Fatal(err)
 	}
-	if got := keptUnits(content); got != "€2.2m|6 mo" {
+	if got := keptUnits(content); got != title {
 		t.Errorf("content title: cap=none runs = %q", got)
 	}
 
@@ -109,7 +109,7 @@ func TestTitlePathsPreserveUnitCase(t *testing.T) {
 	if err := setTitleSlideTitle(cover, "title", title, "Arial"); err != nil {
 		t.Fatal(err)
 	}
-	if got := keptUnits(cover); got != "€2.2m|6 mo" {
+	if got := keptUnits(cover); got != title {
 		t.Errorf("title-slide title: cap=none runs = %q", got)
 	}
 

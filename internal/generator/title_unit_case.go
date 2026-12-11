@@ -151,6 +151,22 @@ func preserveUnitCase(runs []runXML) []runXML {
 	return out
 }
 
+// authoredCaseRuns pins cap="none" on every run that declares no capitalisation
+// of its own, so a title or subtitle renders in the case it was authored in
+// even when the template's master or layout sets cap="all" or cap="small"
+// (go-slide-creator-rq3c7). It supersedes preserveUnitCase for rendering.
+func authoredCaseRuns(runs []runXML) []runXML {
+	for i := range runs {
+		if runs[i].RunProperties == nil {
+			runs[i].RunProperties = &runPropertiesXML{Lang: "en-US"}
+		}
+		if runs[i].RunProperties.Caps == "" {
+			runs[i].RunProperties.Caps = "none"
+		}
+	}
+	return runs
+}
+
 // isHeadlineShape reports whether a shape is a title or subtitle — the
 // placeholders templates set in capitals.
 func isHeadlineShape(shape *shapeXML, placeholderID string) bool {
