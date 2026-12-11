@@ -153,11 +153,19 @@ func (b *beforeAfter) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	return beforeAfterAreaWarning(ctx, v, overrides, beforeAfterFullVariant)
 }
 
-func (b *beforeAfter) Schema() *Schema {
+func (b *beforeAfter) Schema() *Schema { return beforeAfterSchema(beforeAfterFullVariant) }
+
+func (b *beforeAfter) Validate(values, overrides any, cellOverrides map[int]any) error {
+	return beforeAfterValidate(beforeAfterFullVariant, values, overrides, cellOverrides)
+}
+
+// beforeAfterSchema is the discovery schema of either variant; the variant
+// supplies the limits and descriptions.
+func beforeAfterSchema(v beforeAfterVariant) *Schema {
 	columnSchema := ObjectSchema(
 		map[string]*Schema{
-			"header": StringSchema(60).WithDescription("Column header"),
-			"items":  ArraySchema(StringSchema(200), 1, 8).WithDescription("Bullet items (1-8)"),
+			"header": StringSchema(v.headerMax).WithDescription(v.headerDesc),
+			"items":  ArraySchema(StringSchema(v.itemMax), 1, v.itemsMax).WithDescription(v.itemsDesc),
 		},
 		[]string{"header", "items"},
 	).WithAdditionalProperties(false)
@@ -179,59 +187,44 @@ func (b *beforeAfter) Schema() *Schema {
 		[]string{"values"},
 	).AsRoot().WithDefs(map[string]*Schema{
 		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Two-column before/after with transition chevron")
+	}).WithDescription(v.desc)
 }
 
-func (b *beforeAfter) Validate(values, overrides any, cellOverrides map[int]any) error {
+// beforeAfterValidate checks either variant's values against its limits.
+func beforeAfterValidate(v beforeAfterVariant, values, overrides any, cellOverrides map[int]any) error {
 	vals, ok := values.(*BeforeAfterValues)
 	if !ok || vals == nil {
-		return fmt.Errorf("before-after: values must be *BeforeAfterValues, got %T", values)
+		return fmt.Errorf("%s: values must be *BeforeAfterValues, got %T", v.name, values)
 	}
 
-	const name = "before-after"
+	name := v.name
 	var errs []error
 
 	errs = append(errs, validateBeforeAfterOverrides(name, overrides)...)
 
-	// Validate before column
-	if vals.Before.Header == "" {
-		errs = append(errs, errRequired(name, "before.header"))
-	} else if runeLen(vals.Before.Header) > 60 {
-		errs = append(errs, errMaxLength(name, "before.header", 60, runeLen(vals.Before.Header)))
-	}
-	if len(vals.Before.Items) == 0 {
-		errs = append(errs, errMinItems(name, "before.items", 1, 0, ""))
-	}
-	if len(vals.Before.Items) > 8 {
-		errs = append(errs, errMaxItems(name, "before.items", 8, len(vals.Before.Items), ""))
-	}
-	for i, item := range vals.Before.Items {
-		path := fmt.Sprintf("before.items[%d]", i)
-		if item == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(item) > 200 {
-			errs = append(errs, errMaxLength(name, path, 200, runeLen(item)))
+	for _, side := range []struct {
+		key string
+		col BeforeAfterColumn
+	}{{"before", vals.Before}, {"after", vals.After}} {
+		headerPath, itemsPath := side.key+".header", side.key+".items"
+		if side.col.Header == "" {
+			errs = append(errs, errRequired(name, headerPath))
+		} else if runeLen(side.col.Header) > v.headerMax {
+			errs = append(errs, errMaxLength(name, headerPath, v.headerMax, runeLen(side.col.Header)))
 		}
-	}
-
-	// Validate after column
-	if vals.After.Header == "" {
-		errs = append(errs, errRequired(name, "after.header"))
-	} else if runeLen(vals.After.Header) > 60 {
-		errs = append(errs, errMaxLength(name, "after.header", 60, runeLen(vals.After.Header)))
-	}
-	if len(vals.After.Items) == 0 {
-		errs = append(errs, errMinItems(name, "after.items", 1, 0, ""))
-	}
-	if len(vals.After.Items) > 8 {
-		errs = append(errs, errMaxItems(name, "after.items", 8, len(vals.After.Items), ""))
-	}
-	for i, item := range vals.After.Items {
-		path := fmt.Sprintf("after.items[%d]", i)
-		if item == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(item) > 200 {
-			errs = append(errs, errMaxLength(name, path, 200, runeLen(item)))
+		if len(side.col.Items) == 0 {
+			errs = append(errs, errMinItems(name, itemsPath, 1, 0, ""))
+		}
+		if len(side.col.Items) > v.itemsMax {
+			errs = append(errs, errMaxItems(name, itemsPath, v.itemsMax, len(side.col.Items), ""))
+		}
+		for i, item := range side.col.Items {
+			path := fmt.Sprintf("%s[%d]", itemsPath, i)
+			if item == "" {
+				errs = append(errs, errRequired(name, path))
+			} else if runeLen(item) > v.itemMax {
+				errs = append(errs, errMaxLength(name, path, v.itemMax, runeLen(item)))
+			}
 		}
 	}
 
@@ -301,11 +294,16 @@ type beforeAfterVariant struct {
 	gapPt                float64
 	heightPct            float64 // the block's share of the content area
 	growHeight           bool    // the height cap gives way before type
+	// Value limits and discovery text.
+	headerMax, itemsMax, itemMax int
+	headerDesc, itemsDesc, desc  string
 }
 
 var (
-	beforeAfterFullVariant    = beforeAfterVariant{name: "before-after", headerSize: sizeHeaderPt, bodySize: scaleBodyPt, minHeaderSize: scaleSubheadPt, gapPt: 8, heightPct: 100}
-	beforeAfterCompactVariant = beforeAfterVariant{name: "before-after-compact", headerSize: scaleSubheadPt, bodySize: scaleDenseBodyPt, minHeaderSize: scaleBodyPt, gapPt: 6, heightPct: 60, growHeight: true}
+	beforeAfterFullVariant = beforeAfterVariant{name: "before-after", headerSize: sizeHeaderPt, bodySize: scaleBodyPt, minHeaderSize: scaleSubheadPt, gapPt: 8, heightPct: 100,
+		headerMax: 60, itemsMax: 8, itemMax: 200, headerDesc: "Column header", itemsDesc: "Bullet items (1-8)", desc: "Two-column before/after with transition chevron"}
+	beforeAfterCompactVariant = beforeAfterVariant{name: "before-after-compact", headerSize: scaleSubheadPt, bodySize: scaleDenseBodyPt, minHeaderSize: scaleBodyPt, gapPt: 6, heightPct: 60, growHeight: true,
+		headerMax: 46, itemsMax: 4, itemMax: 133, headerDesc: "Short column header; use the full before-after variant for longer headers", itemsDesc: "Brief bullet items (1-4); about 133 characters for one long bullet among short ones, 103 each with three, 52 each with four; use full before-after for longer copy or more items", desc: "Compact two-column before/after with transition chevron: content-sized rows for brief lists. Alone on a slide it is composed like any sparse block (vertical_align \"top\" keeps it under the title) and reports SLIDE_UNDERUSED when the lower third stays empty; pair it with a second zone or use before-after"}
 )
 
 // beforeAfterMinRowGapPt is the row gap the header / body gap gives way to.
