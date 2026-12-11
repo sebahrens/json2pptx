@@ -84,12 +84,12 @@ func checkDefaultProfileResult(t *testing.T, label string, res *mcp.CallToolResu
 func TestDefaultProfileResponsesNameOnlyReachableTools(t *testing.T) {
 	withToolProfile(t, toolProfileDeckSpec)
 	withRenderStatus(t, true, nil)
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 
 	checkDefaultProfileText(t, "initialize instructions", mcpInstructionsFor(true, nil), nil)
 	checkDefaultProfileText(t, "initialize instructions (no render tooling)", mcpInstructionsFor(false, []string{"magick"}), nil)
 
-	raw, tools := listToolsOverWire(t, newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileDeckSpec))
+	raw, tools := listToolsOverWire(t, newJSON2PPTXMCPServer(newTestMC(t), toolProfileDeckSpec))
 	if len(tools) == 0 {
 		t.Fatal("no tools listed")
 	}
@@ -362,7 +362,7 @@ func TestOnboardingPayloadBudgets(t *testing.T) {
 func TestAllProfileOmitsOutputSchemasByDefault(t *testing.T) {
 	withToolProfile(t, activeToolProfile())
 	t.Setenv(outputSchemasEnv, "")
-	raw, tools := listToolsOverWire(t, newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll))
+	raw, tools := listToolsOverWire(t, newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll))
 	for _, tool := range tools {
 		if tool.RawOutputSchema != nil || tool.OutputSchema.Type != "" {
 			t.Fatalf("all profile lists an outputSchema for %s by default", tool.Name)
@@ -374,7 +374,7 @@ func TestAllProfileOmitsOutputSchemasByDefault(t *testing.T) {
 	t.Logf("all profile: %d tools, %d bytes", len(tools), len(raw))
 
 	t.Setenv(outputSchemasEnv, "1")
-	_, inline := listToolsOverWire(t, newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll))
+	_, inline := listToolsOverWire(t, newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll))
 	withSchema := 0
 	for _, tool := range inline {
 		if tool.RawOutputSchema != nil || tool.OutputSchema.Type != "" {
@@ -385,7 +385,7 @@ func TestAllProfileOmitsOutputSchemasByDefault(t *testing.T) {
 		t.Errorf("%s=1 did not restore the inline output schemas", outputSchemasEnv)
 	}
 
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	var one struct {
 		Tool         string         `json:"tool"`
 		OutputSchema map[string]any `json:"output_schema"`
@@ -404,7 +404,7 @@ func TestAllProfileOmitsOutputSchemasByDefault(t *testing.T) {
 // fields:["brief"] answers "what does this kind take" in under 3 KB for every
 // kind, and the expanded schema is still there for a validator.
 func TestSlideKindLookupIsCompact(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	type row struct {
 		Kind           string            `json:"kind"`
 		ItemSchema     map[string]any    `json:"item_schema"`
