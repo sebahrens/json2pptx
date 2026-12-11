@@ -11,11 +11,12 @@ description: >-
 **Visual standard:** Apply [native slide composition](RULES.md#native-slide-composition).
 
 Call `get_started(skill_version:"5.2.0")` first. On `skill_warning`,
-run `json2pptx skill install`; `skill status` checks installed files.
+run `json2pptx skill install`.
 Without runtime render tooling, deliver as **UNREVIEWED**. Use live schemas:
 `get_started(tool:"<name>")` returns a full schema; `tools/list` is abridged.
+Own template: `get_started(task:"onboard-template")`; 20+ layouts: `json2pptx onboard-template`.
 
-**Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. A passing gate, score or validation is only a precondition. After repairs, re-render and inspect changed slides with `slide_indices`, then make one full-deck pass over the revision you ship.
+**Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices`, then make one full-deck pass over the revision you ship.
 
 **Read before authoring:** [QUALITY.md](QUALITY.md) — ghost deck of
 titles first, full-sentence action titles (≤15 words, carrying the number),

@@ -106,6 +106,12 @@ func cliCommandClassifications() map[string]cliCommandClass {
 				"validate-template metadata diagnostics. The boolean valid verdict and the capabilities roll-up are " +
 				"not separately surfaced, so this stays CLI-only.",
 		},
+		"onboard-template": {
+			AgentFacing: true,
+			CLIOnlyReason: "Drafts a template's layout_hints catalog and writes a contact sheet and a sidecar under --out; --apply " +
+				"rewrites the .pptx. It needs the host's filesystem and the render toolchain, so over MCP an agent follows " +
+				"get_started(task=onboard-template) and shell users run this command.",
+		},
 		"validate-stencils": {
 			AgentFacing: true,
 			CLIOnlyReason: "Authoring/CI check of a stencil pack (<template>.stencils.pptx): slot paths, item groups, " +
