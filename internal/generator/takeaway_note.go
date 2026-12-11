@@ -121,7 +121,8 @@ func (ctx *singlePassContext) takeawayInkForLayout(layoutID string) string {
 	if err != nil {
 		return ""
 	}
-	bgHex := inheritedTemplateBackgroundHex(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeColors, ctx.slideWidth, ctx.slideHeight)
-	inkHex := resolveSchemeColorToHex(patterns.TakeawayInk, ctx.themeColors)
-	return chromeColorVerdict(bgHex, inkHex, ctx.themeColors, 0).hex
+	themeColors := ctx.themeForLayout(layoutID).colors
+	bgHex := inheritedTemplateBackgroundHex(layoutData, ctx.masterXMLForLayout(layoutID), themeColors, ctx.slideWidth, ctx.slideHeight)
+	inkHex := resolveSchemeColorToHex(patterns.TakeawayInk, themeColors)
+	return chromeColorVerdict(bgHex, inkHex, themeColors, 0).hex
 }

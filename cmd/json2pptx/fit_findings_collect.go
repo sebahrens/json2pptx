@@ -2404,7 +2404,7 @@ func expandComposeForPreflightWithTheme(input *PresentationInput, slideWidth, sl
 			bounds = patterns.LayoutBounds{X: b.X, Y: b.Y, Width: b.CX, Height: b.CY}
 			zone = geom.Zone
 		}
-		ctx := slideExpandContext(theme, nil, zone, bounds, slideWidth, slideHeight, patterns.AccentStrategy(input.AccentStrategy), i, sectionIndices[i])
+		ctx := slideExpandContext(themeForSlideLayout(theme, input, layoutSets, s.LayoutID), nil, zone, bounds, slideWidth, slideHeight, patterns.AccentStrategy(input.AccentStrategy), i, sectionIndices[i])
 		eg, warnings, err := expandCompose(s.Compose, ctx, patterns.Default())
 		if err != nil {
 			continue

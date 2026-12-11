@@ -572,6 +572,11 @@ func Build(opts Options) (*Fixture, error) {
 			master = strings.Replace(master, `name="Accent Stripe"`, `name="Accent Stripe M2"`, 1)
 			theme = strings.ReplaceAll(theme, "Midnight Blue", "Second Master")
 			theme = strings.Replace(theme, `<a:accent1><a:srgbClr val="2E5090"/>`, `<a:accent1><a:srgbClr val="8E2E50"/>`, 1)
+			// A second theme that differs in every slot a test reads: accent,
+			// a dark scheme colour, and both fonts (go-slide-creator-m6wue).
+			theme = strings.Replace(theme, `<a:dk2><a:srgbClr val="1B2A4A"/>`, `<a:dk2><a:srgbClr val="4A1B2A"/>`, 1)
+			theme = strings.Replace(theme, `<a:majorFont><a:latin typeface="Calibri"`, `<a:majorFont><a:latin typeface="Georgia"`, 1)
+			theme = strings.Replace(theme, `<a:minorFont><a:latin typeface="Calibri"`, `<a:minorFont><a:latin typeface="Verdana"`, 1)
 		}
 		put(fmt.Sprintf("ppt/slideMasters/slideMaster%d.xml", m), master)
 		put(fmt.Sprintf("ppt/slideMasters/_rels/slideMaster%d.xml.rels", m), relsXML(rels...))

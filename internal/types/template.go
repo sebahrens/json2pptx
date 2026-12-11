@@ -2,6 +2,7 @@ package types
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -648,6 +649,36 @@ type ThemeColor struct {
 // verbatim into the theme part's srgbClr val attribute.
 func IsThemeOverrideHex(s string) bool {
 	return IsHexRGB(strings.TrimSpace(s))
+}
+
+// ForLayout is the theme a slide on layout l renders with. t is the
+// template-level (primary master) theme; when the layout's master names a
+// different theme part, the layout's own colours, fonts and master colour map
+// replace the primary's while the template metadata (semantic accents, surface
+// tints) stays the template's. A nil layout, or one that shares the primary
+// theme, yields t unchanged (go-slide-creator-m6wue).
+func (t ThemeInfo) ForLayout(l *LayoutMetadata) ThemeInfo {
+	if l == nil || len(l.Theme.Colors) == 0 || sameThemeSlots(t, l.Theme) {
+		return t
+	}
+	own := l.Theme
+	own.SemanticAccents, own.SurfaceTints, own.Metadata = t.SemanticAccents, t.SurfaceTints, t.Metadata
+	return own
+}
+
+// ForLayoutID is ForLayout for the layout with the given ID in layouts (t when
+// no layout has it).
+func (t ThemeInfo) ForLayoutID(layouts []LayoutMetadata, layoutID string) ThemeInfo {
+	for i := range layouts {
+		if layouts[i].ID == layoutID {
+			return t.ForLayout(&layouts[i])
+		}
+	}
+	return t
+}
+
+func sameThemeSlots(a, b ThemeInfo) bool {
+	return a.TitleFont == b.TitleFont && a.BodyFont == b.BodyFont && slices.Equal(a.Colors, b.Colors)
 }
 
 // ApplyOverride merges a ThemeOverride into this ThemeInfo, returning a new copy

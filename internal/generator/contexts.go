@@ -167,6 +167,11 @@ type ChartContext struct {
 	// Theme colors from template for chart styling
 	themeColors []types.ThemeColor
 
+	// layoutThemes holds, by layout ID, the own theme of each layout whose
+	// master names a different theme part than the primary master
+	// (go-slide-creator-m6wue); nil for a single-theme template.
+	layoutThemes map[string]slideTheme
+
 	// whiteTextSafeHex is the set of uppercase hex colors (e.g., "#4472C4")
 	// for accent colors that the template certifies as safe for white text.
 	// Used by enforceShapeGridContrast to skip auto-fixing white/lt1 text

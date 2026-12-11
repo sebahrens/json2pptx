@@ -313,16 +313,17 @@ func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item
 		},
 	}
 
-	if tableSpec.Style.HighlightColumn > 0 && len(ctx.themeColors) > 0 {
+	layoutTheme := ctx.themeForSlide(slideNum)
+	if tableSpec.Style.HighlightColumn > 0 && len(layoutTheme.colors) > 0 {
 		// The highlight column is a tint of the template's primary fill, not
 		// of a fixed accent slot (go-slide-creator-290o9). Set on a copy: the
 		// spec belongs to the caller.
 		themed := *tableSpec
-		themed.Style.HighlightAccent = patterns.PrimaryFill(ctx.themeColors)
+		themed.Style.HighlightAccent = patterns.PrimaryFill(layoutTheme.colors)
 		tableSpec = &themed
 	}
 
-	result, err := PopulateTableInShape(tableSpec, placeholder, &types.ThemeInfo{Colors: ctx.themeColors, SemanticAccents: ctx.semanticAccents, BodyFont: ctx.themeFontName}, styleResolver,
+	result, err := PopulateTableInShape(tableSpec, placeholder, &types.ThemeInfo{Colors: layoutTheme.colors, SemanticAccents: ctx.semanticAccents, BodyFont: layoutTheme.bodyFont}, styleResolver,
 		ctx.hasPopulatedSiblingBody(slideNum, shapeIdx))
 	if err != nil {
 		reason := fmt.Sprintf("failed to generate table XML: %v", err)
@@ -559,7 +560,7 @@ func (ctx *singlePassContext) processDiagramContent(slideNum, contentIdx int, it
 		diagramAlt := diagramAltText(item)
 
 		ctx.nativeSVGInserts[slideNum] = append(ctx.nativeSVGInserts[slideNum], nativeSVGInsert{
-			svgData:        StripTemplateSystemFontFaces(renderResult.SVG, ctx.themeFontName),
+			svgData:        StripTemplateSystemFontFaces(renderResult.SVG, ctx.themeForSlide(slideNum).bodyFont),
 			pngData:        pngFallback,
 			svgMediaFile:   svgMediaFile,
 			pngMediaFile:   pngMediaFile,
@@ -1139,12 +1140,13 @@ func (ctx *singlePassContext) resolveDiagramWithMetadata(slideNum int, item Cont
 	if diagramSpec.Style == nil {
 		diagramSpec.Style = &types.DiagramStyle{}
 	}
-	if len(diagramSpec.Style.Colors) == 0 && len(ctx.themeColors) > 0 {
-		diagramSpec.Style.ThemeColors = ctx.themeColors
+	layoutTheme := ctx.themeForSlide(slideNum)
+	if len(diagramSpec.Style.Colors) == 0 && len(layoutTheme.colors) > 0 {
+		diagramSpec.Style.ThemeColors = layoutTheme.colors
 	}
 	// Inject data palette for chart series ordering (from TemplateMetadata)
-	if len(diagramSpec.Style.Colors) == 0 && len(ctx.dataPalette) > 0 {
-		diagramSpec.Style.DataPalette = ctx.dataPalette
+	if len(diagramSpec.Style.Colors) == 0 && len(layoutTheme.dataPalette) > 0 {
+		diagramSpec.Style.DataPalette = layoutTheme.dataPalette
 	}
 	if len(diagramSpec.Style.SemanticAccents) == 0 && len(ctx.semanticAccents) > 0 {
 		diagramSpec.Style.SemanticAccents = ctx.semanticAccents
@@ -1155,8 +1157,8 @@ func (ctx *singlePassContext) resolveDiagramWithMetadata(slideNum int, item Cont
 	// explicit style.font_family always wins. This mirrors the shape-grid
 	// diagram path (generateDiagramCellInserts) so both surfaces resolve font
 	// the same way.
-	if diagramSpec.Style.FontFamily == "" && ctx.themeFontName != "" {
-		diagramSpec.Style.FontFamily = ctx.themeFontName
+	if diagramSpec.Style.FontFamily == "" && layoutTheme.bodyFont != "" {
+		diagramSpec.Style.FontFamily = layoutTheme.bodyFont
 	}
 
 	// Use placeholder-aware dimensions if diagram doesn't have explicit dimensions set.
@@ -1171,7 +1173,7 @@ func (ctx *singlePassContext) resolveDiagramWithMetadata(slideNum int, item Cont
 	// When using native SVG strategy, skip PNG rasterization entirely.
 	// The OOXML blip fallback uses a 1x1 transparent PNG constant instead.
 	svgOnly := ctx.svgConverter != nil && ctx.svgConverter.GetStrategy() == SVGStrategyNative
-	rendered, err := renderDiagramSpecFull(diagramSpec, ctx.themeColors, maxPNGWidth, svgOnly, ctx.strictFit, ctx.viewingMode, nil)
+	rendered, err := renderDiagramSpecFull(diagramSpec, layoutTheme.colors, maxPNGWidth, svgOnly, ctx.strictFit, ctx.viewingMode, nil)
 	if err != nil {
 		ctx.warnings = append(ctx.warnings, fmt.Sprintf("failed to render diagram for placeholder %s: %v", item.PlaceholderID, err))
 		return nil, false

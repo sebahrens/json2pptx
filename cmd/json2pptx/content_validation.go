@@ -545,8 +545,9 @@ func validateSlideVisuals(output *dryRunOutput, slideInput SlideInput, i int, an
 	// pattern's own value schema and refuses the deck on failure, so
 	// validate must run the same check rather than silently accepting a
 	// deck generate will reject (go-slide-creator-xvek).
+	slideTheme := themeForSlideLayout(&analysis.Theme, nil, analysis.Layouts, slideInput.LayoutID)
 	patternCtx := patterns.ExpandContext{
-		Theme:       analysis.Theme,
+		Theme:       *slideTheme,
 		Metadata:    analysis.Metadata,
 		SlideWidth:  analysis.SlideWidth,
 		SlideHeight: analysis.SlideHeight,
@@ -561,7 +562,7 @@ func validateSlideVisuals(output *dryRunOutput, slideInput SlideInput, i int, an
 	// shape_grid diagrams, including those produced by pattern expansion
 	// (e.g. chart-insights-split), so report them as errors here.
 	gridDiags := gridDiagramValidationDiagnostics(slideInput.ShapeGrid, i, "shape_grid", slidepath.ShapeGrid(i))
-	if pg := expandSlidePatternGrid(&slideInput, i, analysis.SlideWidth, analysis.SlideHeight, &analysis.Theme); pg != nil {
+	if pg := expandSlidePatternGrid(&slideInput, i, analysis.SlideWidth, analysis.SlideHeight, slideTheme); pg != nil {
 		gridDiags = append(gridDiags, gridDiagramValidationDiagnostics(pg, i, "pattern "+slideInput.Pattern.Name, slidepath.SlideField(i, "pattern"))...)
 	}
 	gridDiags = append(gridDiags, composeDiagramValidationDiagnostics(slideInput.Compose, i, slidepath.SlideField(i, "compose"))...)

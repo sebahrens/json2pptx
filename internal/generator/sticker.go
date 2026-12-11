@@ -31,7 +31,7 @@ func (ctx *singlePassContext) placeSticker(slide *slideXML, label, layoutID stri
 	title := (*shapes)[titleIndex].ShapeProperties.Transform
 	const h int64 = 14 * 12700
 	const gap int64 = 4 * 12700
-	width, err := textfit.MeasureStyledLineWidth(label, ctx.themeFontName, 9, true)
+	width, err := textfit.MeasureStyledLineWidth(label, ctx.themeForLayout(layoutID).bodyFont, 9, true)
 	if err != nil {
 		return fmt.Errorf("measure sticker: %w", err)
 	}

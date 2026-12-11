@@ -73,9 +73,9 @@ func (ctx *singlePassContext) titleAutofitOptions(layoutID string) []autofitOpti
 		if align := ctx.layoutTitleAlign(layoutID); align != "" {
 			st.Align = align // the layout placeholder's lstStyle overrides the master
 		}
-		fontName := resolveStyleFontName(st.Typeface, ctx.titleFontName, ctx.themeFontName)
+		fontName := resolveStyleFontName(st.Typeface, ctx.themeForLayout(layoutID).titleFont, ctx.themeForLayout(layoutID).bodyFont)
 		if fontName == "" {
-			fontName = ctx.titleFontName
+			fontName = ctx.themeForLayout(layoutID).titleFont
 		}
 		opts = append(opts, withInheritedTextStyle(st, fontName))
 	}
@@ -118,7 +118,7 @@ func (ctx *singlePassContext) bodyAutofitOptions(layoutID string) []autofitOptio
 	if !ok {
 		return nil
 	}
-	fontName := resolveStyleFontName(st.Typeface, ctx.themeFontName, ctx.themeFontName)
+	fontName := resolveStyleFontName(st.Typeface, ctx.themeForLayout(layoutID).bodyFont, ctx.themeForLayout(layoutID).bodyFont)
 	return []autofitOption{withInheritedTextStyle(st, fontName)}
 }
 

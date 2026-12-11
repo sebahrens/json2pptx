@@ -47,7 +47,7 @@ func ParseTheme(reader *Reader) types.ThemeInfo {
 // with (go-slide-creator-sw78d). Unreadable metadata is left out, as
 // generation leaves it out.
 func withTemplateMetadata(theme types.ThemeInfo, reader *Reader) types.ThemeInfo {
-	theme.ColorMap = firstMasterColorMap(reader)
+	theme.ColorMap = primaryMasterColorMap(reader)
 	metadata, err := ParseMetadata(reader)
 	if err != nil || metadata == nil {
 		return theme
@@ -58,15 +58,16 @@ func withTemplateMetadata(theme types.ThemeInfo, reader *Reader) types.ThemeInfo
 	return theme
 }
 
-// firstMasterColorMap is the first slide master's <p:clrMap> (nil for the
+// primaryMasterColorMap is the primary slide master's <p:clrMap> (nil for the
 // identity map or no master), the base mapping pattern ink resolves its scheme
-// names through (go-slide-creator-xuqbu).
-func firstMasterColorMap(reader *Reader) map[string]string {
-	masters, err := reader.ListFiles("ppt/slideMasters/slideMaster*.xml")
-	if err != nil || len(masters) == 0 {
+// names through (go-slide-creator-xuqbu). It is the same master whose theme
+// ParseTheme reads.
+func primaryMasterColorMap(reader *Reader) map[string]string {
+	master := primaryMasterPath(readerParts{reader})
+	if master == "" {
 		return nil
 	}
-	data, err := reader.ReadFile(masters[0])
+	data, err := reader.ReadFile(master)
 	if err != nil {
 		return nil
 	}

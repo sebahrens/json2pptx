@@ -32,7 +32,7 @@ func (ctx *singlePassContext) placeExplicitColumnHeadings(slide *slideXML, conte
 			return fmt.Errorf("heading requires a body/body_2 content placeholder")
 		}
 		bounds := *original.ShapeProperties.Transform
-		reserve := NativeColumnHeadingReserve(heading, bounds.Extent.CX, ctx.themeFontName)
+		reserve := NativeColumnHeadingReserve(heading, bounds.Extent.CX, ctx.themeForLayout(layoutID).bodyFont)
 		if bounds.Extent.CY <= reserve {
 			return fmt.Errorf("column heading leaves no content height")
 		}

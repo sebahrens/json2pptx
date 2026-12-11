@@ -90,7 +90,7 @@ func (ctx *singlePassContext) fitTitleSlideSubtitle(shapes []shapeXML, content [
 			continue
 		}
 		sub := &shapes[idx]
-		lines := subtitleLines(sub, text, ctx.themeFontName)
+		lines := subtitleLines(sub, text, ctx.themeForLayout(layoutID).bodyFont)
 		if lines <= 1 {
 			continue
 		}
@@ -101,7 +101,7 @@ func (ctx *singlePassContext) fitTitleSlideSubtitle(shapes []shapeXML, content [
 				widened := *sub.ShapeProperties.Transform
 				widened.Offset.X, widened.Extent.CX = tx.Offset.X, tx.Extent.CX
 				sub.ShapeProperties.Transform = &widened
-				lines = subtitleLines(sub, text, ctx.themeFontName)
+				lines = subtitleLines(sub, text, ctx.themeForLayout(layoutID).bodyFont)
 			}
 		}
 		if lines > 1 {

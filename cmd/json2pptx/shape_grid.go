@@ -7,6 +7,7 @@ import (
 	"html"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -62,12 +63,37 @@ type GridDiagramContext struct {
 	FontFamily         string                       // Template body font, injected when a diagram omits style.font_family
 	TitleFont          string                       // Template title font for generated canvas headlines
 	ViewingMode        tokens.ViewingMode           // Deck-level readability policy for embedded SVG text
+	ThemeOverride      *types.ThemeOverride         // Deck theme_override, applied to a layout's own theme by forLayout
 	SlideNum           int                          // 1-based slide number for warning messages
 	// ShapesOnly asks for the grid's shape list without its media: diagram
 	// cells are not rendered to images and icons are not resolved. Neither
 	// contributes a shape, so Shapes and ShapeSources are exactly what
 	// generation writes. The validate-time contrast prediction sets it.
 	ShapesOnly bool
+}
+
+// forLayout is the context for a slide on layoutID: when that layout's master
+// names a different theme than the template-level one (a second master), its
+// colours, fonts, master colour map and data palette replace the template's
+// (go-slide-creator-m6wue); otherwise the receiver, unchanged.
+func (c *GridDiagramContext) forLayout(layouts []types.LayoutMetadata, layoutID string, metadata *types.TemplateMetadata) *GridDiagramContext {
+	if c == nil {
+		return c
+	}
+	base := patternThemeFromDiag(c)
+	own := base.ForLayoutID(layouts, layoutID)
+	if slices.Equal(own.Colors, base.Colors) && own.BodyFont == base.BodyFont && own.TitleFont == base.TitleFont {
+		return c
+	}
+	if c.ThemeOverride != nil {
+		own, _ = own.ApplyOverride(c.ThemeOverride)
+	}
+	cp := *c
+	cp.ThemeColors, cp.ColorMap, cp.FontFamily, cp.TitleFont = own.Colors, own.ColorMap, own.BodyFont, own.TitleFont
+	if len(c.DataPalette) > 0 {
+		cp.DataPalette = resolveDataPalette(metadata, own.Colors)
+	}
+	return &cp
 }
 
 // shapesOnly reports whether the caller wants the shape list without media.

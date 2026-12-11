@@ -470,19 +470,22 @@ func (ctx *singlePassContext) loadTemplateTheme() {
 	ctx.whiteTextSafeHex = computeWhiteTextSafeHex(themeInfo.Colors)
 	ctx.themeFontName = themeInfo.BodyFont
 	ctx.titleFontName = themeInfo.TitleFont
+	var metadata *types.TemplateMetadata
 	if _, ok := ctx.templateIndex[template.MetadataFilePath]; ok {
 		data, err := utils.ReadFileFromZipIndex(ctx.templateIndex, template.MetadataFilePath)
 		if err != nil {
 			slog.Warn("template semantic accents unavailable", "error", err)
 		} else {
-			var metadata types.TemplateMetadata
-			if err := json.Unmarshal(data, &metadata); err != nil {
+			var parsed types.TemplateMetadata
+			if err := json.Unmarshal(data, &parsed); err != nil {
 				slog.Warn("template semantic accents unavailable", "error", err)
 			} else {
-				ctx.semanticAccents = metadata.SemanticAccents
+				metadata = &parsed
+				ctx.semanticAccents = parsed.SemanticAccents
 			}
 		}
 	}
+	ctx.loadLayoutThemes(metadata)
 }
 
 // registerSlideSpec records one slide's content, notes, stencil and the media

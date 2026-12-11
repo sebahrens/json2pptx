@@ -421,3 +421,100 @@ func layoutNumber(id string) int {
 	_, _ = fmt.Sscanf(id, "slideLayout%d", &n)
 	return n
 }
+
+// A layout resolves colours and fonts through ITS master's theme
+// (go-slide-creator-m6wue): the second master's theme has its own accent1, dk2
+// and fonts, and analysis carries them on the second master's layouts while
+// the first master's layouts keep the template-level theme.
+func TestBigTemplateLayoutsResolveTheirMasterTheme(t *testing.T) {
+	b := sharedBig(t)
+	primary := b.analysis.Theme
+	hex := func(th types.ThemeInfo, name string) string {
+		for _, c := range th.Colors {
+			if c.Name == name {
+				return strings.ToUpper(strings.TrimPrefix(c.RGB, "#"))
+			}
+		}
+		return ""
+	}
+	if hex(primary, "accent1") != "2E5090" || primary.BodyFont != "Calibri" {
+		t.Fatalf("template theme = accent1 %s font %s, want the first master's 2E5090 / Calibri", hex(primary, "accent1"), primary.BodyFont)
+	}
+	var onSecond, onFirst int
+	for _, spec := range b.fx.Layouts {
+		l := b.byID[spec.ID]
+		got := primary.ForLayout(&l)
+		if spec.Master == 2 {
+			onSecond++
+			if hex(got, "accent1") != "8E2E50" || hex(got, "dk2") != "4A1B2A" || got.TitleFont != "Georgia" || got.BodyFont != "Verdana" || got.Name != "Second Master" {
+				t.Errorf("%s (master 2): theme = accent1 %s dk2 %s fonts %s/%s name %q, want the second theme", spec.Key, hex(got, "accent1"), hex(got, "dk2"), got.TitleFont, got.BodyFont, got.Name)
+			}
+			if l.BodyFont != "Verdana" || !strings.HasSuffix(l.ThemePath, "theme2.xml") {
+				t.Errorf("%s (master 2): layout BodyFont %q ThemePath %q", spec.Key, l.BodyFont, l.ThemePath)
+			}
+			continue
+		}
+		onFirst++
+		if hex(got, "accent1") != "2E5090" || got.BodyFont != "Calibri" {
+			t.Errorf("%s (master 1): theme = accent1 %s font %s, want the template theme", spec.Key, hex(got, "accent1"), got.BodyFont)
+		}
+		if l.ThemePath != "" {
+			t.Errorf("%s (master 1) carries its own theme path %q though it shares the primary theme", spec.Key, l.ThemePath)
+		}
+	}
+	if onSecond == 0 || onFirst == 0 {
+		t.Fatalf("fixture has %d first-master and %d second-master layouts", onFirst, onSecond)
+	}
+	// The metadata the template theme carries is not replaced by a layout theme.
+	for _, spec := range b.fx.Layouts {
+		if spec.Master != 2 {
+			continue
+		}
+		l := b.byID[spec.ID]
+		withMeta := primary
+		withMeta.SemanticAccents = map[string]string{"positive": "accent2"}
+		if got := withMeta.ForLayout(&l); got.SemanticAccents["positive"] != "accent2" {
+			t.Errorf("ForLayout dropped the template's semantic accents: %v", got.SemanticAccents)
+		}
+		break
+	}
+}
+
+// The package-level view the generator uses names exactly the second master's
+// layouts, and the profile agrees with analysis.
+func TestBigTemplateLayoutThemesFromPackage(t *testing.T) {
+	b := sharedBig(t)
+	reader, err := OpenTemplate(b.fx.WriteFile(t, "themes.pptx"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = reader.Close() }()
+	themes := LayoutThemes(&reader.zip.Reader)
+	want := map[string]bool{}
+	for _, spec := range b.fx.Layouts {
+		if spec.Master == 2 {
+			want[spec.ID] = true
+		}
+	}
+	if len(themes) != len(want) {
+		t.Errorf("LayoutThemes names %d layouts, want the %d on the second master", len(themes), len(want))
+	}
+	for id := range want {
+		if themes[id].Name != "Second Master" {
+			t.Errorf("LayoutThemes[%s] = %q, want the second master's theme", id, themes[id].Name)
+		}
+	}
+	profile, err := BuildProfile(reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range profile.Layouts {
+		_, second := want[l.ID]
+		if got := l.Theme.Name == "Second Master"; got != second {
+			t.Errorf("profile layout %s theme %q, second master = %v", l.ID, l.Theme.Name, second)
+		}
+		if second && l.Theme.BodyFont != "Verdana" {
+			t.Errorf("profile layout %s lost its own theme: %+v", l.ID, l.Theme)
+		}
+	}
+}

@@ -857,8 +857,8 @@ func (ctx *singlePassContext) finalizePanelGroupXML() {
 	}
 	slices.Sort(slideNums)
 
-	env := ctx.nativeDiagramEnv()
 	for _, slideNum := range slideNums {
+		env := ctx.nativeDiagramEnv(slideNum)
 		inserts := ctx.panelShapeInserts[slideNum]
 
 		for i := range inserts {
@@ -901,7 +901,7 @@ func (ctx *singlePassContext) registerPanelIconInserts(slideNum int, layoutMode 
 	if n == 0 {
 		return
 	}
-	rects := panelIconRects(layoutMode, bounds, panels, ctx.themeFontName)
+	rects := panelIconRects(layoutMode, bounds, panels, ctx.themeForSlide(slideNum).bodyFont)
 	for i := range panels {
 		if len(panels[i].iconSVG) == 0 {
 			continue
