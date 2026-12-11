@@ -26,7 +26,7 @@ func promptRPC(t *testing.T, s interface {
 
 func TestMCPWorkflowPrompts(t *testing.T) {
 	withRenderStatus(t, true, nil)
-	s := newMCPServer(&mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()})
+	s := newMCPServer(newTestMC(t, withoutCache()))
 	initialized := promptRPC(t, s, "initialize", map[string]any{
 		"protocolVersion": mcp.LATEST_PROTOCOL_VERSION,
 		"capabilities":    map[string]any{},

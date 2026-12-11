@@ -62,7 +62,7 @@ func TestProcessContentOverrideRendersWhatItReports(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 
 	refused := renderDisputeProcess(t, mc, nil)
 	if refused.OK {

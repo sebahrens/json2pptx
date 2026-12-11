@@ -14,7 +14,7 @@ import (
 // it renders on plus that layout's thumbnail, and placeholder candidates use
 // the thumbnail as their preview (metadata_only=false).
 func TestMCPRecommendVisual_TemplatePreviewRefs(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	rec := callRecommendVisual(t, mc, map[string]any{
 		"intent":     "section divider between chapters",
 		"template":   "midnight-blue",

@@ -5,12 +5,10 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/template"
 
 	// Ensure all patterns are registered via init().
 	_ "github.com/sebahrens/json2pptx/internal/patterns"
@@ -35,7 +33,7 @@ func parseMCPFindingEnvelope(t *testing.T, result *mcp.CallToolResult) diagnosti
 	if !result.IsError {
 		t.Fatal("expected IsError=true")
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var fe diagnostics.FindingEnvelope
 	if err := json.Unmarshal([]byte(text), &fe); err != nil {
 		t.Fatalf("failed to parse finding envelope: %v\nraw: %s", err, text)
@@ -60,10 +58,7 @@ func structuredErrorEnvelope(t *testing.T, result *mcp.CallToolResult) mcpErrorE
 	if result.StructuredContent == nil {
 		t.Fatal("StructuredContent is nil, want non-nil")
 	}
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("failed to marshal StructuredContent: %v", err)
-	}
+	b := structuredBytes(t, result)
 	var fe diagnostics.FindingEnvelope
 	if err := json.Unmarshal(b, &fe); err != nil {
 		t.Fatalf("StructuredContent is not a FindingEnvelope: %v", err)
@@ -154,11 +149,7 @@ func requireDiagCode(t *testing.T, diags []diagnostics.Diagnostic, code string) 
 // --- Generate tool typed diagnostics ---
 
 func TestHandleGenerate_NonObjectPresentation(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Passing a string where an object is expected — handler should reject.
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
@@ -172,11 +163,7 @@ func TestHandleGenerate_NonObjectPresentation(t *testing.T) {
 }
 
 func TestHandleGenerate_MissingRequired(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": map[string]any{},
@@ -199,11 +186,7 @@ func TestHandleGenerate_MissingRequired(t *testing.T) {
 }
 
 func TestHandleGenerate_UnknownKey_DefaultWarning(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// "tmplate" is a typo for "template". By default, unknown keys are warnings
 	// and generation proceeds.
@@ -217,18 +200,14 @@ func TestHandleGenerate_UnknownKey_DefaultWarning(t *testing.T) {
 		t.Fatal("expected IsError=false (unknown keys are warnings by default)")
 	}
 	// The warning should appear in the output warnings.
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	if !strings.Contains(text, "tmplate") {
 		t.Errorf("expected unknown key 'tmplate' in warnings, got: %s", text)
 	}
 }
 
 func TestHandleGenerate_UnknownKey_StrictError(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// With strict_unknown_keys=true, unknown keys are errors.
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
@@ -243,11 +222,7 @@ func TestHandleGenerate_UnknownKey_StrictError(t *testing.T) {
 }
 
 func TestHandleGenerate_UnknownEnum(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(`{"template":"midnight-blue","slides":[{"layout_id":"slideLayout2","transition":"BOGUS","content":[{"placeholder_id":"title","type":"text","text_value":"Hi"}]}]}`),
@@ -260,11 +235,7 @@ func TestHandleGenerate_UnknownEnum(t *testing.T) {
 }
 
 func TestHandleGenerate_MissingParam(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{}))
 	if err != nil {
@@ -277,11 +248,7 @@ func TestHandleGenerate_MissingParam(t *testing.T) {
 // --- Validate tool typed diagnostics ---
 
 func TestHandleValidate_NonObjectPresentation(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 		"presentation": "not-an-object",
@@ -294,11 +261,7 @@ func TestHandleValidate_NonObjectPresentation(t *testing.T) {
 }
 
 func TestHandleValidate_StructuredDiagnostics(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Unknown key + missing template → IsError=true with diagnostics envelope
 	// (same shape as generate_presentation errors).
@@ -371,11 +334,7 @@ func TestHandleValidatePattern_InvalidCellOverrideKey(t *testing.T) {
 // --- ExpandPattern typed diagnostics ---
 
 func TestHandleExpandPattern_MissingParam(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleExpandPattern(context.Background(), makeRequest(map[string]any{}))
 	if err != nil {
@@ -386,11 +345,7 @@ func TestHandleExpandPattern_MissingParam(t *testing.T) {
 }
 
 func TestHandleExpandPattern_UnknownPattern(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	result, err := mc.handleExpandPattern(context.Background(), makeRequest(map[string]any{
 		"name":   "does-not-exist",

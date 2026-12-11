@@ -4,11 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
-	"time"
 
 	mcpgo "github.com/mark3labs/mcp-go/mcp"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // go-slide-creator-dykl. list_templates{} measured 153,266 B on the wire and
@@ -23,7 +20,7 @@ func structuredJSON(t *testing.T, res *mcpgo.CallToolResult, v any) {
 	if res == nil || res.IsError {
 		t.Fatalf("unexpected tool error: %+v", res)
 	}
-	text := res.Content[0].(mcpgo.TextContent).Text
+	text := firstText(res)
 	if err := json.Unmarshal([]byte(text), v); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
 	}
@@ -32,11 +29,7 @@ func structuredJSON(t *testing.T, res *mcpgo.CallToolResult, v any) {
 func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	// Read-only templates, a private cache and a test-owned output directory.
 	t.Parallel()
-	mc := &mcpConfig{
-		templatesDir: shippedTemplatesDir(t),
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t, withTemplatesDir(shippedTemplatesDir(t)))
 
 	var def skillInfo
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{}))
@@ -66,7 +59,7 @@ func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.Content[0].(mcpgo.TextContent).Text != explicit.Content[0].(mcpgo.TextContent).Text {
+	if firstText(res) != firstText(explicit) {
 		t.Error("the default and fields=\"compact\" produced different payloads")
 	}
 
@@ -85,8 +78,8 @@ func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	}
 
 	// The whole point: the default is dramatically smaller.
-	defSize := len(res.Content[0].(mcpgo.TextContent).Text)
-	fullSize := len(fullRes.Content[0].(mcpgo.TextContent).Text)
+	defSize := len(firstText(res))
+	fullSize := len(firstText(fullRes))
 	if defSize >= fullSize/4 {
 		t.Errorf("default %d B is not meaningfully smaller than full %d B", defSize, fullSize)
 	}
@@ -147,8 +140,8 @@ func TestListPatternsDefaultIsCompact(t *testing.T) {
 		t.Error("fields=\"full\" lost the taxonomy payload")
 	}
 
-	defSize := len(res.Content[0].(mcpgo.TextContent).Text)
-	fullSize := len(fullRes.Content[0].(mcpgo.TextContent).Text)
+	defSize := len(firstText(res))
+	fullSize := len(firstText(fullRes))
 	if defSize >= fullSize {
 		t.Errorf("default %d B is not smaller than full %d B", defSize, fullSize)
 	}

@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // go-slide-creator-7oz3c: a bidi override followed by an emoji and a
@@ -73,7 +72,7 @@ func TestControlCharsStrippedAtDecodeWithFinding(t *testing.T) {
 		t.Errorf("RLO survived decode: %+q", tv)
 	}
 
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withCacheTTL(0))
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(controlCharDeck(t, rloMarkPrefix)), "fit_report": true,
 	}))
@@ -97,7 +96,7 @@ func TestControlCharsStrippedAtDecodeWithFinding(t *testing.T) {
 // The RLM variant is kept at the boundary, so it exercises the measurement
 // guard through the whole validate + generate pipeline.
 func TestShaperPanicTextSurvivesValidateAndGenerate(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withCacheTTL(0))
 	deck := mustParseJSON(controlCharDeck(t, rlmCheckPrefix))
 
 	validated, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": deck, "fit_report": true}))

@@ -57,7 +57,7 @@ func TestTemplateTableInheritanceAcrossGenerationSurfaces(t *testing.T) {
 			if err := json.Unmarshal([]byte(raw), &deck); err != nil {
 				t.Fatal(err)
 			}
-			mc := testMCPConfig(t)
+			mc := newTestMC(t)
 			mc.templatesDir = filepath.Dir(path)
 			answer, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{"presentation": deck, "strict_fit": "strict", "fit_report": true}))
 			if err != nil {

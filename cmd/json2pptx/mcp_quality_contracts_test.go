@@ -97,7 +97,7 @@ func TestTableTotalsContractAndRenderedCells(t *testing.T) {
 				}
 				return
 			}
-			out := renderDeckSpecCall(t, semanticTestConfig(t), map[string]any{"spec": spec})
+			out := renderDeckSpecCall(t, newTestMC(t), map[string]any{"spec": spec})
 			if !out.Success {
 				t.Fatalf("render failed: %s %+v", out.Error, out.Diagnostics)
 			}
@@ -147,7 +147,7 @@ func TestImageCaseDraftReadiness(t *testing.T) {
 				item = map[string]any{"kind": "executive_summary", "title": "The rehearsal delivered", "takeaway": "Approve the next migration wave with the rehearsed controls.", "points": []any{"Two clearers migrated successfully after the operating team rehearsed the full cutover and checked every dependency.", "No settlement breaks were recorded; Finance reconciled the opening balances and confirmed that controls worked throughout.", "Every wave has a named owner, a tested rollback plan and an agreed decision gate before the next migration begins."}}
 			}
 			spec := map[string]any{"meta": map[string]any{"title": "Cutover", "template": "midnight-blue"}, "slides": []any{item}}
-			out := renderDeckSpecCall(t, semanticTestConfig(t), map[string]any{"spec": spec, "strict": tc.strict})
+			out := renderDeckSpecCall(t, newTestMC(t), map[string]any{"spec": spec, "strict": tc.strict})
 			if !out.Success {
 				t.Fatalf("draft cannot render: %s %+v", out.Error, out.Diagnostics)
 			}
@@ -172,7 +172,7 @@ func TestImageCaseDraftThumbnailReview(t *testing.T) {
 		t.Skip("requires LibreOffice thumbnails")
 	}
 	testutil.RequireRenderTools(t)
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	listed, err := handleListSlideKinds(context.Background(), makeRequest(map[string]any{"kinds": []any{"image_case"}}))
 	if err != nil {
 		t.Fatal(err)

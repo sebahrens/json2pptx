@@ -154,7 +154,7 @@ var remedyParamNames = func() map[string]bool {
 }()
 
 func TestDeckSpecAdviceNamesOnlyFieldsOfTheKind(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	corpus := patchHarnessCorpus(t)
 	for name, spec := range addressCorpus(t) {
 		if !strings.HasPrefix(name, "raw/") {

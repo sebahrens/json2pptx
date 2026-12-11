@@ -647,7 +647,7 @@ func twelveFlawRoundTrips(t *testing.T, tpl string, strict bool) int {
 		return n
 	}
 	failedBefore := t.Failed()
-	n := twelveFlawJourney(t, refusalTestConfig(t), tpl, strict, 3)
+	n := twelveFlawJourney(t, newTestMC(t, withDeckHandles()), tpl, strict, 3)
 	if !failedBefore && !t.Failed() {
 		if twelveFlawPassed.validates == nil {
 			twelveFlawPassed.validates = map[string]int{}

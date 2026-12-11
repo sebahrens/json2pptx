@@ -11,7 +11,6 @@ import (
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
 
@@ -83,20 +82,13 @@ func TestScoreDeckResponseShape(t *testing.T) {
 }
 
 func TestScoreDeckFlagsTitleOnlyContentLayout(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	deck := mustParseJSON(`{"template":"midnight-blue","slides":[{"layout_id":"content","content":[{"placeholder_id":"title","type":"text","text_value":"Market context"}]}]}`)
 	result, err := mc.handleScoreDeck(context.Background(), makeRequest(map[string]any{"presentation": deck}))
 	if err != nil || result.IsError {
 		t.Fatalf("score_deck failed: err=%v result=%s", err, textContent(result))
 	}
-	data, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := structuredBytes(t, result)
 	var score deterministic.DeckScore
 	if err := json.Unmarshal(data, &score); err != nil {
 		t.Fatal(err)
@@ -113,11 +105,7 @@ func TestScoreDeckFlagsTitleOnlyContentLayout(t *testing.T) {
 }
 
 func TestScoreDeckRejectsBulletWallsAndTitleOnlyContent(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	longBullets := bodyTooLongBullets()
 	slides := make([]any, 6)
 	for i := range slides {
@@ -136,10 +124,7 @@ func TestScoreDeckRejectsBulletWallsAndTitleOnlyContent(t *testing.T) {
 	if err != nil || result.IsError {
 		t.Fatalf("score_deck failed: err=%v result=%s", err, textContent(result))
 	}
-	data, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := structuredBytes(t, result)
 	var score deterministic.DeckScore
 	if err := json.Unmarshal(data, &score); err != nil {
 		t.Fatal(err)
@@ -169,27 +154,9 @@ func TestScoreDeckRejectsBulletWallsAndTitleOnlyContent(t *testing.T) {
 // points the agent at inspect_slide_images, so callers can't think a stronger
 // gate ran when it didn't.
 func TestScoreDeck_WithHeuristicsModeRejected(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
-	presentation := map[string]any{
-		"template": "midnight-blue",
-		"slides": []any{
-			map[string]any{
-				"layout_id": "slideLayout2",
-				"content": []any{
-					map[string]any{
-						"placeholder_id": "title",
-						"type":           "text",
-						"text_value":     "Hello",
-					},
-				},
-			},
-		},
-	}
+	presentation := helloTitleDeck("slideLayout2")
 
 	result, err := mc.handleScoreDeck(context.Background(), makeRequest(map[string]any{
 		"presentation": presentation,
@@ -225,11 +192,7 @@ func TestScoreDeck_WithHeuristicsModeRejected(t *testing.T) {
 // value that isn't in the enum surface must produce a structured
 // UNSUPPORTED_MODE error rather than being treated as deterministic.
 func TestScoreDeck_UnknownModeRejected(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	presentation := map[string]any{
 		"template": "midnight-blue",
@@ -253,7 +216,7 @@ func TestScoreDeck_UnknownModeRejected(t *testing.T) {
 	if !result.IsError {
 		t.Fatalf("expected IsError=true for unknown mode; got success")
 	}
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	if !bytes.Contains(b, []byte("UNSUPPORTED_MODE")) {
 		t.Errorf("expected UNSUPPORTED_MODE in diagnostics; got %s", string(b))
 	}
@@ -273,11 +236,7 @@ func TestScoreDeck_UnknownModeRejected(t *testing.T) {
 // We use 1.5× rather than a stronger ratio to keep the test resilient across
 // hardware while still catching a regression that would render the full deck.
 func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// Build a 10-slide deck. Each slide carries a 3×3 shape_grid so the per-
 	// slide render cost is large enough relative to constant deck-setup cost
@@ -332,7 +291,7 @@ func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
 			t.Fatalf("full deck score returned error: %v", err)
 		}
 		if rf.IsError {
-			b, _ := json.Marshal(rf.StructuredContent)
+			b := structuredBytes(t, rf)
 			t.Fatalf("full deck score reported tool error: %s", string(b))
 		}
 		if d < fullDur {
@@ -350,7 +309,7 @@ func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
 			t.Fatalf("subset score returned error: %v", err)
 		}
 		if rs.IsError {
-			b, _ := json.Marshal(rs.StructuredContent)
+			b := structuredBytes(t, rs)
 			t.Fatalf("subset score reported tool error: %s", string(b))
 		}
 		if d < subDur {
@@ -361,10 +320,7 @@ func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
 	_ = resultFull
 
 	// Parse the subset structured content as a DeckScore.
-	subBytes, err := json.Marshal(resultSub.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal subset result: %v", err)
-	}
+	subBytes := structuredBytes(t, resultSub)
 	var sub deterministic.DeckScore
 	if err := json.Unmarshal(subBytes, &sub); err != nil {
 		t.Fatalf("unmarshal subset result as DeckScore: %v", err)
@@ -407,11 +363,7 @@ func TestScoreDeck_SlideIndicesScopesRendering(t *testing.T) {
 // 9eg0 / "numeric definition of done" contract — agents stop when this is
 // true, so it must always serialize.
 func TestScoreDeck_QualityGateWiredIntoResponse(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	presentation := map[string]any{
 		"template": "midnight-blue",
@@ -433,14 +385,11 @@ func TestScoreDeck_QualityGateWiredIntoResponse(t *testing.T) {
 		t.Fatalf("handleScoreDeck returned transport error: %v", err)
 	}
 	if result.IsError {
-		b, _ := json.Marshal(result.StructuredContent)
+		b := structuredBytes(t, result)
 		t.Fatalf("expected success; got error envelope: %s", string(b))
 	}
 
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal structured content: %v", err)
-	}
+	b := structuredBytes(t, result)
 	var ds deterministic.DeckScore
 	if err := json.Unmarshal(b, &ds); err != nil {
 		t.Fatalf("unmarshal DeckScore: %v", err)

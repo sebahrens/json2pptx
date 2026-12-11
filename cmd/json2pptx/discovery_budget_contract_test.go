@@ -15,7 +15,7 @@ func TestAllProfileAbridgesOnlyProseAndKeepsLiveDetails(t *testing.T) {
 func assertProfileAbridgesOnlyProse(t *testing.T, profile string) {
 	t.Helper()
 	withToolProfile(t, profile)
-	wire, tools := listToolsOverWire(t, newJSON2PPTXMCPServer(profileTestConfig(t), profile))
+	wire, tools := listToolsOverWire(t, newJSON2PPTXMCPServer(newTestMC(t), profile))
 	var envelope struct {
 		Result struct {
 			Tools []struct {
@@ -31,7 +31,7 @@ func assertProfileAbridgesOnlyProse(t *testing.T, profile string) {
 	for _, entry := range envelope.Result.Tools {
 		schemas[entry.Name] = entry.InputSchema
 	}
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	abridged := 0
 	for _, tool := range tools {
 		ctor, ok := toolConstructors()[tool.Name]

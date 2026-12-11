@@ -54,7 +54,7 @@ func TestSectioningAdviceRespectsDeckLengthAndTrackerChoice(t *testing.T) {
 		{"13 body slides, tracker declined", 13, declined, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			mc := handleTestConfig(t)
+			mc := newTestMC(t, withDeckHandles())
 			env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": rhythmAdviceSpec(tc.body, tc.chrome)}))
 			if got := envelopeFindingCount(env, "SEMANTIC_RHYTHM_SECTIONING") > 0; got != tc.want {
 				t.Errorf("validate_deck_spec: sectioning advice = %v, want %v", got, tc.want)
@@ -131,7 +131,7 @@ func TestDensityAdviceCarriesAnInsertPosition(t *testing.T) {
 	  ` + table("Operations findings stayed at one") + `,
 	  {"kind": "closing", "title": "Questions"}
 	]}`
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec}))
 	found := false
 	for _, f := range env.Findings {

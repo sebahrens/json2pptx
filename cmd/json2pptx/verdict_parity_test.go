@@ -692,8 +692,8 @@ var generationFitCodes = map[string]bool{
 // (render-slide-from-json, the DeckSpec validate / render pair) report that
 // verdict for it.
 func TestVerdictParityMutationCorpus(t *testing.T) {
-	mc := testMCPConfig(t)
-	specMC := refusalTestConfig(t)
+	mc := newTestMC(t)
+	specMC := newTestMC(t, withDeckHandles())
 	dir := t.TempDir()
 	// An image the decks can name, so an image fault is the only fault.
 	var pixel bytes.Buffer
@@ -761,7 +761,7 @@ func TestStructuralVerdictLeavesDeckUnchanged(t *testing.T) {
 	if err := json.Unmarshal(data, &input); err != nil {
 		t.Fatal(err)
 	}
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	templatePath, cleanup, err := resolveTemplatePath(input.Template, mc.templatesDir)
 	if err != nil {
 		t.Fatal(err)

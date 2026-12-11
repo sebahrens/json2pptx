@@ -54,7 +54,7 @@ func eightStepProcessSlides(t *testing.T) []any {
 // draw no finding on any template in templates/ (the local p-style among them
 // when it is there).
 func TestEightStepProcessValidatesCleanOnOneSlide(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	templates := []string{"modern", "midnight-blue"}
 	if !testing.Short() {
 		templates = shippedTemplateNames(t)
@@ -119,7 +119,7 @@ func TestNarrowWrapNamesItsBoxes(t *testing.T) {
 
 // On a DeckSpec the boxes are the slide's steps: the finding sits on them.
 func TestNarrowWrapOnDeckSpecListsTheSteps(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	described := eightStepProcessSlides(t)[0].(map[string]any)["steps"].([]any)[:6]
 	spec := map[string]any{
 		"meta": map[string]any{"title": "Cloud cost programme", "source": "Illustrative"},

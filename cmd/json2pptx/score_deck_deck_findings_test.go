@@ -4,10 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 type scoredDeck struct {
@@ -57,7 +55,7 @@ func scoreDeckFor(t *testing.T, mc *mcpConfig, args map[string]any) scoredDeck {
 // finding is now in deck_findings once (preflight and render report the same
 // line), in top_codes, and costs its five points on overall_score.
 func TestScoreDeckListsDeckLevelFindings(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(24 * time.Hour)}
+	mc := newTestMC(t)
 	deck := chromeTruncatedDeck("midnight-blue")
 
 	// The same deck with a footer line that fits is the baseline.

@@ -49,7 +49,7 @@ var composeRecipeCases = []struct {
 // segment paths and contracts, and that recipe validates and renders on the
 // default profile on two template families (and p-style when present).
 func TestRecommendVisualComposeRecipes(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	for _, tpl := range composeRecipeTemplates() {
 		for _, tc := range composeRecipeCases {
 			t.Run(tpl+"/"+tc.id, func(t *testing.T) {

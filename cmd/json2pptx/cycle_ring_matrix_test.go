@@ -261,7 +261,7 @@ func TestCycleRingMCPShowAndExpand(t *testing.T) {
 		}
 	}
 
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	for n := 4; n <= 8; n++ {
 		res, err := mc.handleExpandPattern(t.Context(), makeRequest(map[string]any{
 			"name":      "cycle-ring",

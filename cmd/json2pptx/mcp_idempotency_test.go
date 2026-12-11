@@ -12,21 +12,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/config"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
-
-// idempotencyMC builds an mcpConfig wired with an idempotency cache so the
-// handler under test can exercise both the miss-and-store and hit-and-replay
-// paths.
-func idempotencyMC(t *testing.T) *mcpConfig {
-	t.Helper()
-	return &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-		idempotency:  newIdempotencyCache(idempotencyCacheTTL),
-	}
-}
 
 // TestIdempotencyCache_LookupMissReturnsMiss asserts the empty-cache base case
 // and the "no key" base case. Both must report a miss without crashing —
@@ -125,7 +111,7 @@ func TestIdempotencyCache_ExpiredEntriesEvict(t *testing.T) {
 // The first PPTX must exist on disk; the second call must not write a duplicate
 // (e.g. output_1.pptx) — that's the whole point of the feature.
 func TestHandleGenerate_IdempotencyKeyReplaysResponse(t *testing.T) {
-	mc := idempotencyMC(t)
+	mc := newTestMC(t, withIdempotency())
 
 	deck := map[string]any{
 		"template": "midnight-blue",
@@ -197,7 +183,7 @@ func TestHandleGenerate_IdempotencyKeyReplaysResponse(t *testing.T) {
 }
 
 func TestHandleGenerate_StaleArtifactIsRegenerated(t *testing.T) {
-	mc := idempotencyMC(t)
+	mc := newTestMC(t, withIdempotency())
 	deck := map[string]any{"template": "midnight-blue", "slides": []any{map[string]any{
 		"layout_id": "title", "content": []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Original"}},
 	}}}
@@ -233,7 +219,7 @@ func TestHandleGenerate_StaleArtifactIsRegenerated(t *testing.T) {
 // discriminates: two calls with different idempotency_key values must both
 // produce fresh responses (no false-positive replays).
 func TestHandleGenerate_DifferentKeysDoNotReplay(t *testing.T) {
-	mc := idempotencyMC(t)
+	mc := newTestMC(t, withIdempotency())
 
 	deck := map[string]any{
 		"template": "midnight-blue",
@@ -279,7 +265,7 @@ func TestHandleGenerate_DifferentKeysDoNotReplay(t *testing.T) {
 // fresh responses so callers who opted out of the feature retain prior
 // behaviour (regeneration on every call).
 func TestHandleGenerate_NoIdempotencyKeyAlwaysFreshens(t *testing.T) {
-	mc := idempotencyMC(t)
+	mc := newTestMC(t, withIdempotency())
 
 	req := map[string]any{
 		"presentation": map[string]any{
@@ -372,7 +358,7 @@ func assertIdempotencyConflict(t *testing.T, result *mcp.CallToolResult) {
 // Without this, an accidental key reuse after editing input would silently
 // return a PPTX for the wrong content.
 func TestHandleGenerate_SameKeyDifferentRequestConflicts(t *testing.T) {
-	mc := idempotencyMC(t)
+	mc := newTestMC(t, withIdempotency())
 
 	deckA := map[string]any{
 		"template": "midnight-blue",
@@ -425,7 +411,7 @@ func TestHandleGenerate_SameKeyDifferentRequestConflicts(t *testing.T) {
 // auto_repair: a same-key/same-request retry replays the prior response, and a
 // same-key/different-request call conflicts instead of replaying stale output.
 func TestHandleAutoRepair_IdempotencyReplayAndConflict(t *testing.T) {
-	mc := idempotencyMC(t)
+	mc := newTestMC(t, withIdempotency())
 
 	reqA := map[string]any{
 		"presentation":    mustParseJSON(autoRepairDeck(2)),
@@ -487,7 +473,7 @@ func TestHandleAutoRepair_IdempotencyReplayAndConflict(t *testing.T) {
 // make_deck: a same-key/same-request retry replays the prior response, and a
 // same-key/different-outline call conflicts instead of replaying stale output.
 func TestHandleMakeDeck_IdempotencyReplayAndConflict(t *testing.T) {
-	mc := idempotencyMC(t)
+	mc := newTestMC(t, withIdempotency())
 
 	reqA := map[string]any{
 		"outline":         "Pitch our Series B for an AI infrastructure company",

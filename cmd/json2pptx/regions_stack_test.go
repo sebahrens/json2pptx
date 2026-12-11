@@ -116,7 +116,7 @@ const regionsStackSpec = `{"meta":{"template":"%s","title":"Stack"},"slides":[{"
 // The same slide validated on p-style and was refused on midnight-blue, where
 // the bullets were written at 11.5pt in their 60% of a shorter content area.
 func TestRegionsStackTextIsNotRefusedForAShareItCanTake(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": decodeSpecObject(t, fmt.Sprintf(regionsStackSpec, "midnight-blue"))}))
 	if err != nil {
 		t.Fatal(err)

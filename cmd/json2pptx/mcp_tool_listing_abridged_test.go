@@ -41,7 +41,7 @@ func schemaSkeleton(v any) any {
 func TestAbridgedListingKeepsEveryArgument(t *testing.T) {
 	withToolProfile(t, toolProfileDeckSpec)
 	withRenderStatus(t, true, nil)
-	raw, _ := listToolsOverWire(t, newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileDeckSpec))
+	raw, _ := listToolsOverWire(t, newJSON2PPTXMCPServer(newTestMC(t), toolProfileDeckSpec))
 	var wire struct {
 		Result struct {
 			Tools []struct {
@@ -55,7 +55,7 @@ func TestAbridgedListingKeepsEveryArgument(t *testing.T) {
 		t.Fatal(err)
 	}
 	listed := map[string]bool{}
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	for _, tool := range wire.Result.Tools {
 		listed[tool.Name] = true
 		res := mustCall(t, mc.handleGetStarted, map[string]any{"tool": tool.Name})

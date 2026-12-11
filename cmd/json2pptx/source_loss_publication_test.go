@@ -7,11 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
@@ -33,7 +31,7 @@ func TestHandleGenerateRuntimeSourceLossRetainsStructuredRepair(t *testing.T) {
 				if err := os.WriteFile(output, []byte("existing-deck"), 0600); err != nil {
 					t.Fatal(err)
 				}
-				mc := &mcpConfig{templatesDir: testutil.TemplatesDir(), outputDir: dir, cache: template.NewMemoryCache(24 * time.Hour)}
+				mc := newTestMC(t, withTemplatesDir(testutil.TemplatesDir()), withOutputDir(dir))
 				rows := make([]any, 80)
 				for i := range rows {
 					rows[i] = []any{fmt.Sprintf("REQUIRED-R%02d", i), "Owner", "Status"}

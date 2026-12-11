@@ -21,7 +21,7 @@ import (
 // sent re-sends it unchanged or drops it; neither is the fix.
 func TestWrongTypedArgIsNeverReportedAsMissing(t *testing.T) {
 	withToolProfile(t, toolProfileAll)
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll)
 	_, tools := listToolsOverWire(t, s)
 	if len(tools) == 0 {
 		t.Fatal("no tools advertised")
@@ -97,7 +97,7 @@ func findingForPath(t *testing.T, res *mcp.CallToolResult, path string) *diagnos
 // a documented default rather than a mistake.
 func TestGetStartedRejectsAWrongTypedTask(t *testing.T) {
 	withToolProfile(t, toolProfileCore)
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileCore)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileCore)
 
 	res := callToolViaServer(t, s, "get_started", map[string]any{"task": 12345})
 	if !res.IsError {
@@ -123,7 +123,7 @@ func TestGetStartedRejectsAWrongTypedTask(t *testing.T) {
 // next_tool_call its sibling carries.
 func TestListPatternsFieldsErrorMatchesListTemplates(t *testing.T) {
 	withToolProfile(t, toolProfileCore)
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileCore)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileCore)
 
 	for _, tool := range []string{"list_patterns", "list_templates"} {
 		t.Run(tool, func(t *testing.T) {

@@ -17,7 +17,7 @@ import (
 // that recipe validates and renders as it stands — callouts drawn, none
 // cropped.
 func TestRecommendVisualScreenshotCallouts(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	for _, tmpl := range recommendVisualEvalTemplates() {
 		for _, intent := range []string{
 			"screenshot with callouts",
@@ -92,7 +92,7 @@ func TestRecommendVisualScreenshotCallouts(t *testing.T) {
 // refused as it stood. The server's own sample is admitted — the file, while
 // it holds the bytes this binary draws — and nothing beside it.
 func TestScreenshotCalloutRecipeRendersUnderAllowList(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	mc.cfg = config.DefaultConfig()
 	mc.cfg.Images.AllowedBasePaths = []string{t.TempDir()}
 

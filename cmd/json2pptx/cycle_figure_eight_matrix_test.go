@@ -137,7 +137,7 @@ func TestCycleFigureEightComposeSegmentsAcrossTemplates(t *testing.T) {
 	if testing.Short() {
 		templates = []string{"abstract", "midnight-blue"}
 	}
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	const wantSentence = "two lobes with a label column either side need a content area at least 580pt wide and 140pt tall"
 	for _, tpl := range templates {
 		t.Run(tpl+"/horizontal 50 is refused", func(t *testing.T) {
@@ -281,7 +281,7 @@ func TestCycleFigureEightMCPShowAndExpand(t *testing.T) {
 		}
 	}
 
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	for n := 4; n <= 8; n++ {
 		for _, left := range cycleFigureEightSplits[n] {
 			res, err := mc.handleExpandPattern(t.Context(), makeRequest(map[string]any{

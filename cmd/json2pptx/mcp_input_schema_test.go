@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
-
-	"github.com/mark3labs/mcp-go/mcp"
 )
 
 func TestGetInputSchema(t *testing.T) {
@@ -18,7 +16,7 @@ func TestGetInputSchema(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp inputSchemaResponse
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -58,7 +56,7 @@ func TestGetInputSchema(t *testing.T) {
 
 	t.Run("field_scope annotations present", func(t *testing.T) {
 		result, _ := handleGetInputSchema(context.Background(), makeRequest(map[string]any{}))
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp inputSchemaResponse
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -85,7 +83,7 @@ func TestGetInputSchema(t *testing.T) {
 
 	t.Run("enum values present", func(t *testing.T) {
 		result, _ := handleGetInputSchema(context.Background(), makeRequest(map[string]any{}))
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp inputSchemaResponse
 		if err := json.Unmarshal([]byte(text), &resp); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -113,7 +111,7 @@ func TestGetInputSchema(t *testing.T) {
 	t.Run("digest caching works", func(t *testing.T) {
 		// Get the schema to learn the digest.
 		result1, _ := handleGetInputSchema(context.Background(), makeRequest(map[string]any{}))
-		text1 := result1.Content[0].(mcp.TextContent).Text
+		text1 := firstText(result1)
 		var resp1 inputSchemaResponse
 		_ = json.Unmarshal([]byte(text1), &resp1)
 
@@ -121,7 +119,7 @@ func TestGetInputSchema(t *testing.T) {
 		result2, _ := handleGetInputSchema(context.Background(), makeRequest(map[string]any{
 			"digest": resp1.Digest,
 		}))
-		text2 := result2.Content[0].(mcp.TextContent).Text
+		text2 := firstText(result2)
 		var resp2 inputSchemaResponse
 		_ = json.Unmarshal([]byte(text2), &resp2)
 

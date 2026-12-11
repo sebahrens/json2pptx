@@ -16,7 +16,7 @@ func TestMCPInitializeCarriesInstructions(t *testing.T) {
 	// The instructions degrade on a server that cannot render, so pin the
 	// toolchain: this test is about the workflow text, not the runner's PATH.
 	withRenderStatus(t, true, nil)
-	s := newMCPServer(&mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()})
+	s := newMCPServer(newTestMC(t, withoutCache()))
 	msg, err := json.Marshal(map[string]any{
 		"jsonrpc": "2.0",
 		"id":      1,

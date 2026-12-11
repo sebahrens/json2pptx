@@ -64,7 +64,7 @@ func discoveryLiveOutputFixtures() []liveOutputFixture {
 }
 
 func TestMCPDiscoveryLiveOutputSchemas(t *testing.T) {
-	s := newMCPServer(testMCPConfig(t))
+	s := newMCPServer(newTestMC(t))
 	for _, fixture := range discoveryLiveOutputFixtures() {
 		t.Run(fixture.name, func(t *testing.T) {
 			result := assertLiveOutputSchema(t, s, fixture.tool, fixture.args)

@@ -63,7 +63,7 @@ func TestCLIGenerateAssetRootAndFindingParity(t *testing.T) {
 	if media := []byte(readZipText(t, out, "ppt/media/")); !bytes.Contains(media, picture) {
 		t.Fatal("generated file does not retain the image resolved from base-dir")
 	}
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(deck), "base_dir": root, "fit_report": true, "verbose_fit": true,
 	}))

@@ -187,7 +187,7 @@ func runPatchHarness(t *testing.T, keep func(name string) bool) (run patchHarnes
 	fail := func(format string, args ...any) {
 		run.Problems = append(run.Problems, fmt.Sprintf(format, args...))
 	}
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	corpus := patchHarnessCorpus(t)
 	run.FirstValidate = map[string]any{}
 	names := make([]string, 0, len(corpus))

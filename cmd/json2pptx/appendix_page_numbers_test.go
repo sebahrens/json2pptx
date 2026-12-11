@@ -176,7 +176,7 @@ func TestAppendixPageLabelsDeckSpec(t *testing.T) {
 	}
 	for _, tpl := range appendixTemplates {
 		t.Run(tpl, func(t *testing.T) {
-			mc := semanticTestConfig(t)
+			mc := newTestMC(t)
 			spec := "meta:\n  title: Board update\n  template: " + tpl + "\n" +
 				"structure:\n  cover:\n    kind: title\n    title: Board update\n  sections:\n" +
 				"    - title: Where we stand\n      slides:\n" +

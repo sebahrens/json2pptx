@@ -7,8 +7,6 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/examine"
 	"github.com/sebahrens/json2pptx/internal/layoutpreview"
 )
@@ -53,7 +51,7 @@ func TestExamineLayoutIndexIsSmall(t *testing.T) {
 
 // TestMCPExamineTemplateLayoutProjection drives the tool on a bundled template.
 func TestMCPExamineTemplateLayoutProjection(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	call := func(args map[string]any) map[string]any {
 		t.Helper()
 		res, err := mc.handleExamineTemplate(context.Background(), makeRequest(args))
@@ -61,7 +59,7 @@ func TestMCPExamineTemplateLayoutProjection(t *testing.T) {
 			t.Fatalf("call %v: %v %v", args, err, res.Content)
 		}
 		var out map[string]any
-		if err := json.Unmarshal([]byte(res.Content[0].(mcp.TextContent).Text), &out); err != nil {
+		if err := json.Unmarshal([]byte(firstText(res)), &out); err != nil {
 			t.Fatal(err)
 		}
 		return out
@@ -104,7 +102,7 @@ func TestPreviewStatusReportsFailures(t *testing.T) {
 // TestMCPListTemplatesLayoutProjection covers list_templates fields:"index"
 // and the layouts selector.
 func TestMCPListTemplatesLayoutProjection(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	call := func(args map[string]any) map[string]any {
 		t.Helper()
 		res, err := mc.handleListTemplates(context.Background(), makeRequest(args))
@@ -112,7 +110,7 @@ func TestMCPListTemplatesLayoutProjection(t *testing.T) {
 			t.Fatalf("call %v: %v %v", args, err, res.Content)
 		}
 		var out map[string]any
-		if err := json.Unmarshal([]byte(res.Content[0].(mcp.TextContent).Text), &out); err != nil {
+		if err := json.Unmarshal([]byte(firstText(res)), &out); err != nil {
 			t.Fatal(err)
 		}
 		return out

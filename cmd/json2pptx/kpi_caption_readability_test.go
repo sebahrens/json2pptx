@@ -34,7 +34,7 @@ func TestKPICaptionNotReportedAsBodyText(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	out := renderDeckSpec(t, mc, map[string]any{"spec": kpiCaptionSpec})
 	for _, d := range out.Diagnostics {
 		if d.Code == patterns.ErrCodeTextBelowReadableMin && strings.Contains(d.Message, "body text") &&

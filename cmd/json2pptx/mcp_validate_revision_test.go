@@ -36,7 +36,7 @@ var validateRevisionSpec = strings.Replace(revisionTestSpec, `"template": "midni
 // the output directory, marks no revision as rendered and advances no
 // revision, so the first real render still reports every slide as new.
 func TestValidateScratchRenderLeavesTheDeckStoreAlone(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": validateRevisionSpec, "template": "midnight-blue"}))
 	if first.Template != "midnight-blue" || first.TemplateSource != "template argument" {
 		t.Errorf("validate echoed template=%q source=%q, want midnight-blue / template argument", first.Template, first.TemplateSource)
@@ -92,7 +92,7 @@ func TestValidateScratchRenderLeavesTheDeckStoreAlone(t *testing.T) {
 // (go-slide-creator-v5e9h): that render restyles every slide, and so does the
 // next render back on the bound template.
 func TestOneOffTemplateRenderIsARestyleBothWays(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpec(t, mc, map[string]any{"spec": validateRevisionSpec, "template": "midnight-blue"})
 	oneOff := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "template": "forest-green"})
 	if oneOff.Template != "forest-green" || len(oneOff.ChangedSlides) != 4 || countChange(oneOff.SlideChanges, slideChangeRestyled) != 4 {
@@ -118,7 +118,7 @@ func TestOneOffTemplateRenderIsARestyleBothWays(t *testing.T) {
 // template (go-slide-creator-rq1z9): the fork is bound to the new template,
 // the source keeps its own, and restore brings the fork back.
 func TestForkOntoASecondTemplateBindsTheForkOnly(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpec(t, mc, map[string]any{"spec": validateRevisionSpec, "template": "midnight-blue"})
 	fork := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "fork": true,
 		"patch": []any{map[string]any{"op": "add", "path": "/meta/template", "value": "forest-green"}}})

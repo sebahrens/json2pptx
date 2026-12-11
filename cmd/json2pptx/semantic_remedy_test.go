@@ -26,7 +26,7 @@ func findingAt(t *testing.T, env deckSpecEnvelopeResponse, code, path string) di
 // recommended row. The finding now names the removal that clears it, tried on
 // the spec, and quotes no symptom's text as the cause.
 func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": decodeSpecObject(t, optionMatrixTightSpec)}))
 	f := findingAt(t, env, "BODY_TOO_LONG", "/slides/1")
 	// On modern-template the cheapest line whose removal clears it is the
@@ -98,7 +98,7 @@ func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
 // modern-template with the instruction to shorten "RECOMMENDED", a badge the
 // layout writes. The finding says whose text it is and what controls it.
 func TestRefusalNamesTextTheLayoutWrote(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	options := []any{}
 	for i := 1; i <= 5; i++ {
 		options = append(options, map[string]any{"label": fmt.Sprintf("Option %d", i), "detail": "Short detail.", "recommended": i == 2})
@@ -134,7 +134,7 @@ func TestRefusalNamesTextTheLayoutWrote(t *testing.T) {
 // A collapsed finding's remediation carries every item's budget, in the order
 // of paths; it used to carry the first item's alone (go-slide-creator-micna).
 func TestCollapsedFindingCarriesEveryItemsBudget(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	draft := twelveFlawDraft(t)
 	slides := draft["slides"].([]any)
 	spec := map[string]any{

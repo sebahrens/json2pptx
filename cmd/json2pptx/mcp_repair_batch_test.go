@@ -71,7 +71,7 @@ func countBodyTooLong(findings []map[string]any) int {
 }
 
 func TestRepairSlidesBatch_FixesThreeSlidesAndClearsFindings(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	// Sanity: confirm the unpatched deck has three BODY_TOO_LONG findings so
 	// the test asserts a real reduction rather than coincidentally hitting
@@ -158,7 +158,7 @@ func TestRepairSlidesBatch_FixesThreeSlidesAndClearsFindings(t *testing.T) {
 }
 
 func TestRepairSlidesBatch_OneFixFailsOthersStillApply(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deckJSON := threeSlideHeavyDeck()
 
@@ -237,7 +237,7 @@ func TestRepairSlidesBatch_OneFixFailsOthersStillApply(t *testing.T) {
 }
 
 func TestRepairSlidesBatch_RejectsMissingSlideIndex(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deckJSON := threeSlideHeavyDeck()
 
 	result, err := mc.handleRepairSlidesBatch(context.Background(), makeRequest(map[string]any{
@@ -262,7 +262,7 @@ func TestRepairSlidesBatch_RejectsMissingSlideIndex(t *testing.T) {
 }
 
 func TestRepairSlidesBatch_RejectsOutOfRangeSlideIndex(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deckJSON := threeSlideHeavyDeck()
 
 	result, err := mc.handleRepairSlidesBatch(context.Background(), makeRequest(map[string]any{
@@ -286,7 +286,7 @@ func TestRepairSlidesBatch_RejectsOutOfRangeSlideIndex(t *testing.T) {
 }
 
 func TestRepairSlidesBatch_MissingPresentation(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	result, err := mc.handleRepairSlidesBatch(context.Background(), makeRequest(map[string]any{
 		"fixes": []any{
 			map[string]any{"slide_index": float64(0), "kind": "reduce_text"},
@@ -301,7 +301,7 @@ func TestRepairSlidesBatch_MissingPresentation(t *testing.T) {
 }
 
 func TestRepairSlidesBatch_EmptyFixes(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deckJSON := threeSlideHeavyDeck()
 
 	result, err := mc.handleRepairSlidesBatch(context.Background(), makeRequest(map[string]any{

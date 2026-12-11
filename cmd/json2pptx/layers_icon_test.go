@@ -246,7 +246,7 @@ func TestLayerIconDeckGeneratesWithTheIconEmbedded(t *testing.T) {
 	    {"name": "disc", "frame": {"x": 0.3, "y": 0.3, "w": 0.4, "h": 0.4},
 	     "shape": {"geometry": "ellipse", "fill": "lt2", "line": "none", "icon": {"name": "shield", "fill": "dk1"}}}
 	  ]}]}]}}`
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	path, _ := writeLayerDeck(t, slide)
 	if verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true)); !verdict.Valid {
 		t.Fatalf("verdict = %s, want a layer with an icon valid", verdict)

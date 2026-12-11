@@ -59,7 +59,7 @@ func TestBulletGroupsEmptyContentRefusalParity(t *testing.T) {
 					if err := json.Unmarshal(raw, &presentation); err != nil {
 						t.Fatal(err)
 					}
-					result := mustCall(t, testMCPConfig(t).handleValidate, map[string]any{"presentation": presentation, "fit_report": false})
+					result := mustCall(t, newTestMC(t).handleValidate, map[string]any{"presentation": presentation, "fit_report": false})
 					var findings diagnostics.FindingEnvelope
 					valid := false
 					if result.IsError {

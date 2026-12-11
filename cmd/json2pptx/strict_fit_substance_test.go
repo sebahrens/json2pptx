@@ -9,10 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -90,11 +88,7 @@ func firstFindingCode(findings []patterns.FitFinding, code string) *patterns.Fit
 }
 
 func TestSectionSequenceRefusalMatchesValidateAndGenerate(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	deck := mustParseJSON(`{"template":"midnight-blue","slides":[{"layout_id":"section","slide_type":"section","content":[{"placeholder_id":"title","type":"text","text_value":"Market context"},{"placeholder_id":"Section Number","type":"text","text_value":"02"}]}]}`)
 	validate, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": deck}))
 	if err != nil {
@@ -112,11 +106,7 @@ func TestSectionSequenceRefusalMatchesValidateAndGenerate(t *testing.T) {
 }
 
 func TestWarnModeRenumbersSectionInGeneratedDeck(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	deck := mustParseJSON(`{"template":"midnight-blue","slides":[{"layout_id":"section","slide_type":"section","content":[{"placeholder_id":"title","type":"text","text_value":"Market context"},{"placeholder_id":"Section Number","type":"text","text_value":"02"}]}]}`)
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": deck,

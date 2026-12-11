@@ -15,13 +15,11 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/render"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // syntheticSlidePNG returns a noisy slide-sized PNG so the encoded payloads
@@ -202,11 +200,7 @@ func TestRenderDeckThumbnails_ImageContentIntegration(t *testing.T) {
 		t.Skip("render integration skipped in -short mode")
 	}
 	testutil.RequireRenderTools(t)
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	var progress []map[string]any
 	mc.progressSender = func(_ context.Context, params map[string]any) error {
 		progress = append(progress, params)
@@ -303,7 +297,7 @@ func TestSlideIndicesArg(t *testing.T) {
 // one argument names slides and the other caps a prefix, and together they do
 // not say what the caller wants.
 func TestRenderDeckThumbnails_SlideIndicesRejectsMaxSlides(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()}
+	mc := newTestMC(t, withoutCache())
 	pptx := filepath.Join(t.TempDir(), "deck.pptx")
 	if err := os.WriteFile(pptx, []byte("not really a deck"), 0o600); err != nil {
 		t.Fatal(err)
@@ -334,11 +328,7 @@ func TestRenderDeckThumbnails_SlideIndicesIntegration(t *testing.T) {
 		t.Skip("render integration skipped in -short mode")
 	}
 	testutil.RequireRenderTools(t)
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	slides := make([]any, 0, 5)
 	for i := 0; i < 5; i++ {
 		slides = append(slides, map[string]any{

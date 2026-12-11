@@ -7,9 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/templatesettings"
 )
 
@@ -25,11 +23,7 @@ func settingsTestConfig(t *testing.T) *mcpConfig {
 	if err := os.WriteFile(filepath.Join(tmpDir, "midnight-blue.pptx"), data, 0644); err != nil {
 		t.Fatalf("write template: %v", err)
 	}
-	return &mcpConfig{
-		templatesDir: tmpDir,
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	return newTestMC(t, withTemplatesDir(tmpDir))
 }
 
 func TestMCPListTemplateSettings_Empty(t *testing.T) {
@@ -45,7 +39,7 @@ func TestMCPListTemplateSettings_Empty(t *testing.T) {
 	}
 
 	var resp listTemplateSettingsResponse
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	if err := json.Unmarshal(b, &resp); err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +68,7 @@ func TestMCPRegisterTemplateSetting_GatedOff(t *testing.T) {
 	if !result.IsError {
 		t.Fatal("expected error when write gate is off")
 	}
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	if got := string(b); !strings.Contains(got, "SETTINGS_WRITE_DISABLED") {
 		t.Errorf("expected SETTINGS_WRITE_DISABLED code, got: %s", got)
 	}
@@ -116,12 +110,12 @@ func TestMCPRegisterAndListTemplateSetting(t *testing.T) {
 		t.Fatal(err)
 	}
 	if result.IsError {
-		b, _ := json.Marshal(result.StructuredContent)
+		b := structuredBytes(t, result)
 		t.Fatalf("register failed: %s", b)
 	}
 
 	var regResp registerTemplateSettingResponse
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	if err := json.Unmarshal(b, &regResp); err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +131,7 @@ func TestMCPRegisterAndListTemplateSetting(t *testing.T) {
 		t.Fatal(err)
 	}
 	var listResp listTemplateSettingsResponse
-	b, _ = json.Marshal(listResult.StructuredContent)
+	b = structuredBytes(t, listResult)
 	if err := json.Unmarshal(b, &listResp); err != nil {
 		t.Fatal(err)
 	}
@@ -171,7 +165,7 @@ func TestMCPRegisterTemplateSetting_BadStyleID(t *testing.T) {
 	// midnight-blue has no table styles in tableStyles.xml, so validation
 	// is skipped and registration succeeds.
 	if result.IsError {
-		b, _ := json.Marshal(result.StructuredContent)
+		b := structuredBytes(t, result)
 		t.Fatalf("unexpected error: %s", b)
 	}
 }
@@ -194,7 +188,7 @@ func TestMCPRegisterCellStyle_BadColor(t *testing.T) {
 	if !result.IsError {
 		t.Fatal("expected error for unknown theme color")
 	}
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	if got := string(b); !strings.Contains(got, "UNKNOWN_THEME_COLOR") {
 		t.Errorf("expected UNKNOWN_THEME_COLOR code, got: %s", got)
 	}
@@ -224,12 +218,12 @@ func TestMCPDeleteTemplateSetting(t *testing.T) {
 		t.Fatal(err)
 	}
 	if result.IsError {
-		b, _ := json.Marshal(result.StructuredContent)
+		b := structuredBytes(t, result)
 		t.Fatalf("delete failed: %s", b)
 	}
 
 	var delResp deleteTemplateSettingResponse
-	b, _ := json.Marshal(result.StructuredContent)
+	b := structuredBytes(t, result)
 	if err := json.Unmarshal(b, &delResp); err != nil {
 		t.Fatal(err)
 	}

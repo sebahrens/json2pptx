@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-
-	mcpgo "github.com/mark3labs/mcp-go/mcp"
 )
 
 // go-slide-creator-5pta. get_started's first step is get_capabilities, and
@@ -19,7 +17,7 @@ import (
 
 func capabilitiesFor(t *testing.T, args map[string]any) (capabilitiesResponse, int) {
 	t.Helper()
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()}
+	mc := newTestMC(t, withoutCache())
 	res, err := mc.handleGetCapabilities(context.Background(), makeRequest(args))
 	if err != nil {
 		t.Fatalf("handler error: %v", err)
@@ -27,7 +25,7 @@ func capabilitiesFor(t *testing.T, args map[string]any) (capabilitiesResponse, i
 	if res.IsError {
 		t.Fatalf("unexpected tool error: %+v", res.Content)
 	}
-	text := res.Content[0].(mcpgo.TextContent).Text
+	text := firstText(res)
 	var resp capabilitiesResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -134,7 +132,7 @@ func TestGetCapabilitiesSectionsProjection(t *testing.T) {
 }
 
 func TestGetCapabilitiesRejectsUnknownSection(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()}
+	mc := newTestMC(t, withoutCache())
 	res, err := mc.handleGetCapabilities(context.Background(), makeRequest(map[string]any{
 		"sections": []any{"runtime", "nope"},
 	}))
@@ -144,7 +142,7 @@ func TestGetCapabilitiesRejectsUnknownSection(t *testing.T) {
 	if !res.IsError {
 		t.Fatal("an unknown section was accepted")
 	}
-	b, _ := json.Marshal(res.StructuredContent)
+	b := structuredBytes(t, res)
 	if !strings.Contains(string(b), "nope") {
 		t.Errorf("the error does not name the offending value: %s", b)
 	}

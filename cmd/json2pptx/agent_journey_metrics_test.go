@@ -82,10 +82,10 @@ func measureOnboardingPayload(t *testing.T) (*mcpConfig, onboardingPayload) {
 	t.Helper()
 	withToolProfile(t, toolProfileDeckSpec)
 	withRenderStatus(t, true, nil)
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	mc.templatesDir = shippedTemplatesDir(t)
 
-	rawTools, _ := listToolsOverWire(t, newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileDeckSpec))
+	rawTools, _ := listToolsOverWire(t, newJSON2PPTXMCPServer(newTestMC(t), toolProfileDeckSpec))
 	p := onboardingPayload{
 		Instructions:     len(mcpInstructionsFor(true, nil)),
 		ToolsList:        len(rawTools),
@@ -213,10 +213,10 @@ func measureJourney(t *testing.T) journeyMetrics {
 
 	const template = "midnight-blue"
 	m.TwelveFlawValidates = twelveFlawRoundTrips(t, template, true)
-	first, size := twelveFlawFirstResponse(t, refusalTestConfig(t))
+	first, size := twelveFlawFirstResponse(t, newTestMC(t, withDeckHandles()))
 	m.TwelveFlawFirstBytes, m.TwelveFlawFirstFindings = size, len(first.Findings)
 
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := coldStartSpec(t)
 	m.CleanSpecValidates = 1
 	if env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": template})); !env.OK {

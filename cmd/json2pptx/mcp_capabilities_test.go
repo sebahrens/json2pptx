@@ -24,7 +24,7 @@ func getCapabilitiesResult(t *testing.T) capabilitiesResponse {
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp capabilitiesResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)

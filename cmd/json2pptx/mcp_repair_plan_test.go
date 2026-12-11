@@ -12,13 +12,8 @@ import (
 	_ "github.com/sebahrens/json2pptx/internal/patterns"
 )
 
-func proposeMC(t *testing.T) *mcpConfig {
-	t.Helper()
-	return repairMC(t)
-}
-
 func TestProposeRepairsConsumesRealValidateFindings(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := mustParseJSON(minimalDeck(
 		map[string]any{
 			"placeholder_id": "title",
@@ -36,10 +31,7 @@ func TestProposeRepairsConsumesRealValidateFindings(t *testing.T) {
 		t.Fatal(err)
 	}
 	var wire map[string]json.RawMessage
-	data, err := json.Marshal(validated.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := structuredBytes(t, validated)
 	if err := json.Unmarshal(data, &wire); err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +125,7 @@ func TestProposeRepairsConsumesRealValidateFindings(t *testing.T) {
 }
 
 func TestProposeRepairsConsumesValidateRefusalEnvelope(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := mustParseJSON(`{"template":"midnight-blue","slides":[{"layout_id":"section","slide_type":"section","content":[{"placeholder_id":"title","type":"text","text_value":"Market context"},{"placeholder_id":"Section Number","type":"text","text_value":"02"}]}]}`)
 	validated, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": deck}))
 	if err != nil || !validated.IsError {
@@ -142,10 +134,7 @@ func TestProposeRepairsConsumesValidateRefusalEnvelope(t *testing.T) {
 	var envelope struct {
 		Findings []any `json:"findings"`
 	}
-	data, err := json.Marshal(validated.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := structuredBytes(t, validated)
 	if err := json.Unmarshal(data, &envelope); err != nil {
 		t.Fatal(err)
 	}
@@ -182,7 +171,7 @@ func TestProposeRepairsConsumesValidateRefusalEnvelope(t *testing.T) {
 }
 
 func TestProposeRepairsEnvelopeWhereSlideFallback(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := mustParseJSON(minimalDeck(map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Quarterly results"}))
 	result, err := mc.handleProposeRepairs(context.Background(), makeRequest(map[string]any{
 		"presentation": deck,
@@ -211,7 +200,7 @@ func TestProposeRepairsEnvelopeWhereSlideFallback(t *testing.T) {
 }
 
 func TestProposeRepairsDiagnosticWithoutRepairIsNotVisualQA(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := mustParseJSON(minimalDeck(map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Quarterly results"}))
 	result, err := mc.handleProposeRepairs(context.Background(), makeRequest(map[string]any{
 		"presentation": deck,
@@ -236,7 +225,7 @@ func TestProposeRepairsDiagnosticWithoutRepairIsNotVisualQA(t *testing.T) {
 // fit finding with an attached fix is translated into a directive routed to
 // the correct slide, with the fix kind preserved and a tool_call generated.
 func TestProposeRepairs_FitFindingProducesRankedDirective(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -339,7 +328,7 @@ func TestProposeRepairs_FitFindingProducesRankedDirective(t *testing.T) {
 // QA finding without explicit suggested_fixes falls back to the canonical
 // category→fix mapping.
 func TestProposeRepairs_VisualFindingUsesCategoryMapping(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{
@@ -408,7 +397,7 @@ func TestProposeRepairs_VisualFindingUsesCategoryMapping(t *testing.T) {
 // TestProposeRepairs_ReviewOnlyCategoryUnmapped checks that visual QA
 // categories with no fix mapping land in unmapped[].
 func TestProposeRepairs_ReviewOnlyCategoryUnmapped(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := minimalDeck(
 		map[string]any{"placeholder_id": "title", "type": "text", "text_value": "T"},
 	)
@@ -457,7 +446,7 @@ func TestProposeRepairs_ReviewOnlyCategoryUnmapped(t *testing.T) {
 // TestProposeRepairs_RankingPrioritizesRefuseAction verifies that findings
 // with higher action rank (refuse > shrink_or_split > review) end up first.
 func TestProposeRepairs_RankingPrioritizesRefuseAction(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := minimalDeck(
 		map[string]any{"placeholder_id": "title", "type": "text", "text_value": "T"},
 	)
@@ -537,7 +526,7 @@ func TestProposeRepairs_RankingPrioritizesRefuseAction(t *testing.T) {
 // ("adopt_pattern") lands in advisory[] with guidance; only an unregistered kind
 // is unmapped (go-slide-creator-ui4c).
 func TestProposeRepairs_NonRepairKindUnmapped(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := minimalDeck(
 		map[string]any{"placeholder_id": "title", "type": "text", "text_value": "T"},
 	)
@@ -592,7 +581,7 @@ func TestProposeRepairs_NonRepairKindUnmapped(t *testing.T) {
 // TestProposeRepairs_GroupsBySlide verifies that findings spanning multiple
 // slides each land in their own slide bucket.
 func TestProposeRepairs_GroupsBySlide(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	// Build a 2-slide deck.
 	deck := map[string]any{
 		"template": "midnight-blue",
@@ -657,7 +646,7 @@ func TestProposeRepairs_GroupsBySlide(t *testing.T) {
 // TestProposeRepairs_DoesNotMutateDeck verifies that the deck JSON passed in
 // is not mutated by the propose call — it's a read-only planner.
 func TestProposeRepairs_DoesNotMutateDeck(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := minimalDeck(
 		map[string]any{
 			"placeholder_id": "title",
@@ -698,7 +687,7 @@ func TestProposeRepairs_DoesNotMutateDeck(t *testing.T) {
 
 // TestProposeRepairs_MissingFindings rejects calls without a findings array.
 func TestProposeRepairs_MissingFindings(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	deck := minimalDeck(
 		map[string]any{"placeholder_id": "title", "type": "text", "text_value": "T"},
 	)
@@ -732,7 +721,7 @@ func TestProposeRepairs_RegisteredInCatalog(t *testing.T) {
 // the `unmapped` bucket with their slide_index, code, path, and message
 // preserved so the agent can act on each one individually.
 func TestProposeRepairs_IconFindingsHandledAsUnmapped(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{"placeholder_id": "title", "type": "text", "text_value": "T"},
@@ -810,7 +799,7 @@ func TestProposeRepairs_IconFindingsHandledAsUnmapped(t *testing.T) {
 // Without this, repair_slide rejects every emitted call with
 // MISSING_PARAMETER "presentation is required".
 func TestProposeRepairs_ToolCallRoundTripsToRepairSlide(t *testing.T) {
-	mc := proposeMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	deck := minimalDeck(
 		map[string]any{

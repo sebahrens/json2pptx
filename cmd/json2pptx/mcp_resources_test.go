@@ -124,7 +124,7 @@ func TestDeckResourceLink(t *testing.T) {
 // The static resources answer what agents currently spend tool calls on, so
 // each has to serve real content rather than an empty envelope.
 func TestStaticResourcesServeContent(t *testing.T) {
-	mc := profileTestConfig(t)
+	mc := newTestMC(t)
 	ctx := context.Background()
 
 	tests := []struct {

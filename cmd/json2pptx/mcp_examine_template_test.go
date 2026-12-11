@@ -7,8 +7,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/examine"
 	"github.com/sebahrens/json2pptx/internal/template"
@@ -39,7 +37,7 @@ func copyBundledTemplate(t *testing.T, mc *mcpConfig, name, dst string) string {
 // canonical coverage, layouts, and findings envelope an agent depends on — and
 // without writing any artifact directory (MCP mode is side-effect-free).
 func TestMCPExamineTemplate(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
 		"template_name": "midnight-blue",
@@ -51,7 +49,7 @@ func TestMCPExamineTemplate(t *testing.T) {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
 
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var report examine.Report
 	if err := json.Unmarshal([]byte(text), &report); err != nil {
 		t.Fatalf("failed to parse report: %v", err)
@@ -118,7 +116,7 @@ func TestMCPExamineTemplate(t *testing.T) {
 // the CLI and MCP surfaces share that core, so the inline MCP report must match
 // what the CLI would write to report.json.
 func TestMCPExamineTemplateParity(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
 		"template_name": "midnight-blue",
@@ -129,7 +127,7 @@ func TestMCPExamineTemplateParity(t *testing.T) {
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	mcpJSON := result.Content[0].(mcp.TextContent).Text
+	mcpJSON := firstText(result)
 
 	// Build the same report directly through the reusable service.
 	templatePath, cleanup, err := resolveTemplatePath("midnight-blue", mc.templatesDir)
@@ -169,7 +167,7 @@ func TestMCPExamineTemplateParity(t *testing.T) {
 // TestMCPExamineTemplateUnknown verifies an unknown template name produces a
 // structured TEMPLATE_NOT_FOUND error rather than a panic or success.
 func TestMCPExamineTemplateUnknown(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
 		"template_name": "no-such-template-xyz",
@@ -186,7 +184,7 @@ func TestMCPExamineTemplateUnknown(t *testing.T) {
 // inspects a local .pptx that sits inside base_dir — the parity that lets an
 // MCP-only agent examine a not-yet-registered template file.
 func TestMCPExamineTemplatePathAllowed(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	dir := t.TempDir()
 	copyBundledTemplate(t, mc, "midnight-blue", filepath.Join(dir, "candidate.pptx"))
 
@@ -203,7 +201,7 @@ func TestMCPExamineTemplatePathAllowed(t *testing.T) {
 	}
 
 	var report examine.Report
-	if uerr := json.Unmarshal([]byte(result.Content[0].(mcp.TextContent).Text), &report); uerr != nil {
+	if uerr := json.Unmarshal([]byte(firstText(result)), &report); uerr != nil {
 		t.Fatalf("failed to parse report: %v", uerr)
 	}
 	if report.Template != "candidate.pptx" {
@@ -218,7 +216,7 @@ func TestMCPExamineTemplatePathAllowed(t *testing.T) {
 // resolves outside base_dir is rejected with a clear INVALID_PATH forbidden-path
 // diagnostic, even though the file exists.
 func TestMCPExamineTemplatePathForbiddenOutsideBase(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	allowed := t.TempDir()
 	outside := t.TempDir()
 	victim := copyBundledTemplate(t, mc, "midnight-blue", filepath.Join(outside, "victim.pptx"))
@@ -245,7 +243,7 @@ func TestMCPExamineTemplatePathForbiddenOutsideBase(t *testing.T) {
 // TestMCPExamineTemplatePathTraversal verifies a raw ".." traversal is rejected
 // before it can escape base_dir.
 func TestMCPExamineTemplatePathTraversal(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	parent := t.TempDir()
 	child := filepath.Join(parent, "child")
 	if err := os.Mkdir(child, 0o755); err != nil {
@@ -274,7 +272,7 @@ func TestMCPExamineTemplatePathTraversal(t *testing.T) {
 // TestMCPExamineTemplatePathNotFound verifies a missing file inside base_dir
 // surfaces FILE_NOT_FOUND (distinct from the forbidden-path case).
 func TestMCPExamineTemplatePathNotFound(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	dir := t.TempDir()
 
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
@@ -296,7 +294,7 @@ func TestMCPExamineTemplatePathNotFound(t *testing.T) {
 // TestMCPExamineTemplatePathWrongExt verifies a non-.pptx extension is rejected
 // with INVALID_PARAMETER.
 func TestMCPExamineTemplatePathWrongExt(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	dir := t.TempDir()
 	note := filepath.Join(dir, "notes.txt")
 	if err := os.WriteFile(note, []byte("not a template"), 0o644); err != nil {
@@ -322,7 +320,7 @@ func TestMCPExamineTemplatePathWrongExt(t *testing.T) {
 // TestMCPExamineTemplateAmbiguous verifies supplying both template_name and
 // template_path is rejected with AMBIGUOUS_INPUT rather than silently picking one.
 func TestMCPExamineTemplateAmbiguous(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	dir := t.TempDir()
 	candidate := copyBundledTemplate(t, mc, "midnight-blue", filepath.Join(dir, "candidate.pptx"))
 
@@ -347,7 +345,7 @@ func TestMCPExamineTemplateAmbiguous(t *testing.T) {
 // the registered-name form produce the same report for the same underlying
 // template bytes (modulo the display name, which derives from the file path).
 func TestMCPExamineTemplatePathParityWithName(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	dir := t.TempDir()
 	copyBundledTemplate(t, mc, "midnight-blue", filepath.Join(dir, "candidate.pptx"))
 
@@ -366,10 +364,10 @@ func TestMCPExamineTemplatePathParityWithName(t *testing.T) {
 	}
 
 	var pathReport, nameReport examine.Report
-	if uerr := json.Unmarshal([]byte(pathResult.Content[0].(mcp.TextContent).Text), &pathReport); uerr != nil {
+	if uerr := json.Unmarshal([]byte(firstText(pathResult)), &pathReport); uerr != nil {
 		t.Fatalf("parse path report: %v", uerr)
 	}
-	if uerr := json.Unmarshal([]byte(nameResult.Content[0].(mcp.TextContent).Text), &nameReport); uerr != nil {
+	if uerr := json.Unmarshal([]byte(firstText(nameResult)), &nameReport); uerr != nil {
 		t.Fatalf("parse name report: %v", uerr)
 	}
 

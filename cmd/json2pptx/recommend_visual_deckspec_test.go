@@ -87,7 +87,7 @@ func assertRecipeRenders(t *testing.T, mc *mcpConfig, c patterns.VisualCandidate
 // patterns says so and carries its contract — keys, item counts, character
 // budgets — inline.
 func TestRecommendVisualEveryPatternIsAuthorable(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	reg := patterns.Default()
 	rawOnly := 0
 	for _, pat := range reg.List() {
@@ -172,7 +172,7 @@ func TestRecommendVisualEveryPatternIsAuthorable(t *testing.T) {
 // type it was asked for, and a diagram a kind draws (org, framework) as that
 // kind.
 func TestRecommendVisualChartsAndKindDiagramsUseDeckSpecForm(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	for _, cc := range svggen.ChartCapabilities() {
 		if cc.Status != "ready" {
 			continue
@@ -220,7 +220,7 @@ func TestRecommendVisualChartsAndKindDiagramsUseDeckSpecForm(t *testing.T) {
 // raw_shape_grid candidates carry a contract and a recipe that validates and
 // renders (go-slide-creator-x97m6).
 func TestRecommendVisualLayoutCandidatesAreAuthorable(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	wantKind := map[string]string{"title": "title", "section": "section", "table": "table", "image": "image_case"}
 	cands := []patterns.VisualCandidate{{Category: patterns.VisualCategoryShapeGrid, Name: "raw_shape_grid"}}
 	for _, name := range []string{"title", "section", "content", "two-column", "image", "blank", "table"} {
@@ -247,7 +247,7 @@ func TestRecommendVisualLayoutCandidatesAreAuthorable(t *testing.T) {
 // go-slide-creator-3ujfq: the chart + KPI + timeline brief returns a regions
 // candidate first, with the line chart it asked for, and it renders.
 func TestRecommendVisualSameSlideIntentReturnsRegions(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	rec := recommendVisualFor(t, mc, map[string]any{
 		"intent":   "a revenue line chart with a headline KPI and a 3-milestone timeline on the same slide",
 		"template": "midnight-blue",
@@ -295,7 +295,7 @@ func TestRecommendVisualSameSlideIntentReturnsRegions(t *testing.T) {
 // returns the regions kind first, whose recipe is a chart region of type
 // waterfall (points) beside a text region, and whose data_contract says so.
 func TestRecommendVisualBridgeBesideTextRecipe(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	rec := recommendVisualFor(t, mc, map[string]any{
 		"intent":        "EBITDA margin bridge 2023 to 2025 as a waterfall taking two thirds of the slide, with a short what-this-means-for-the-bid narrative text column on the remaining third",
 		"template":      "midnight-blue",
@@ -343,7 +343,7 @@ func TestRecommendVisualBridgeBesideTextRecipe(t *testing.T) {
 // the comparison kind with pattern: card-grid, so its contract describes
 // 2–12 cards, not the kind's two balanced columns (go-slide-creator-ux1fl).
 func TestRecommendVisualCardGridContractIsCardGrid(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	rec := recommendVisualFor(t, mc, map[string]any{
 		"intent":     "one audit finding on its own slide: what we found, why it matters, action, owner, due date",
 		"candidates": []any{"labeled-rows", "card-grid"},
@@ -378,7 +378,7 @@ func TestRecommendVisualCardGridContractIsCardGrid(t *testing.T) {
 // table-highlight first and its option_matrix contract says how the status,
 // metric and limit columns map onto it (go-slide-creator-ux1fl).
 func TestRecommendVisualStatusBoardContractNamesRAGScale(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	rec := recommendVisualFor(t, mc, map[string]any{
 		"intent":        "risk appetite status board: five risk types each with a status (within / amber / breached), the current metric and the limit; breached rows visibly distinguished",
 		"content_hints": map[string]any{"item_count": 5, "columns": 4, "has_metrics": true},
@@ -423,7 +423,7 @@ func candidateNamed(t *testing.T, rec patterns.RecommendVisualResult, name strin
 // TestRecommendVisualHonoursRequestedChartType: the chart type named in the
 // intent is the one returned (line stays line).
 func TestRecommendVisualHonoursRequestedChartType(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	for intent, want := range map[string]string{
 		"a line chart of weekly active users":      "line",
 		"a bar chart of headcount by department":   "bar",
@@ -441,7 +441,7 @@ func TestRecommendVisualHonoursRequestedChartType(t *testing.T) {
 // kind, pattern and diagram forms of one visual point at each other and say
 // what differs; aliased kind fields name their canonical field.
 func TestRecommendVisualCrossReferencesForms(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	rec := recommendVisualFor(t, mc, map[string]any{"intent": "a 2x2 prioritisation matrix"})
 	var pat, dia *patterns.VisualCandidate
 	for i := range rec.Candidates {
@@ -497,7 +497,7 @@ func TestRecommendVisualCrossReferencesForms(t *testing.T) {
 // type is accepted as "bar" and as "bar_chart" by recommend_visual and by the
 // renderer, and responses emit the canonical short name.
 func TestRecommendVisualChartTypeSpellings(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	rec := recommendVisualFor(t, mc, map[string]any{
 		"intent":     "compare revenue across 5 regions",
 		"candidates": []any{"bar_chart", "line_chart", "stacked_bar_chart", "compose:chart:line_chart+stat-hero"},
@@ -584,7 +584,7 @@ func recommendVisualEvalTemplates() []string {
 // alone (go-slide-creator-x97m6). Short mode renders the "must" intents; the
 // full run renders every intent.
 func TestRecommendVisualEvalTopCandidateRenders(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	for _, tmpl := range recommendVisualEvalTemplates() {
 		for _, tc := range recommendVisualEvalCases(t) {
 			if testing.Short() && !tc.Must {
@@ -639,7 +639,7 @@ const recommendVisualMaxResponseBytes = 16 * 1024
 // candidate), so the verdict is the same in a short path, a long worktree
 // path, a symlinked /tmp checkout and on CI (go-slide-creator-jequz).
 func TestRecommendVisualResponseSizeStaysInCheck(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	roots := checkoutRootPrefixes(t)
 	total, n, largest := 0, 0, 0
 	largestIntent := ""
@@ -652,7 +652,7 @@ func TestRecommendVisualResponseSizeStaysInCheck(t *testing.T) {
 		if err != nil || res.IsError {
 			t.Fatalf("%q: %v %s", tc.Intent, err, resultText(res))
 		}
-		raw, _ := json.Marshal(res.StructuredContent)
+		raw := structuredBytes(t, res)
 		for _, root := range roots {
 			raw = bytes.ReplaceAll(raw, []byte(root), nil)
 		}
@@ -722,7 +722,7 @@ func TestRegionsRecommendationGuidanceMatchesLiveContract(t *testing.T) {
 func TestConsultingChartRecommendationsPublishExactDataContract(t *testing.T) {
 	for _, name := range []string{"butterfly_chart", "mekko_chart", "combo_chart"} {
 		t.Run(name, func(t *testing.T) {
-			rec := recommendVisualFor(t, semanticTestConfig(t), map[string]any{"intent": strings.ReplaceAll(name, "_", " "), "candidates": []any{name}})
+			rec := recommendVisualFor(t, newTestMC(t), map[string]any{"intent": strings.ReplaceAll(name, "_", " "), "candidates": []any{name}})
 			if len(rec.Candidates) != 1 {
 				t.Fatalf("expected one requested chart, got%+v", rec.Candidates)
 			}
@@ -774,7 +774,7 @@ func TestConsultingChartRecommendationsPublishExactDataContract(t *testing.T) {
 			if len(keys) != len(schema.Properties) {
 				t.Errorf("contract keys%v differ from exact typed schema properties", keys)
 			}
-			result := assertRecipeValidates(t, semanticTestConfig(t), candidate)
+			result := assertRecipeValidates(t, newTestMC(t), candidate)
 			if strings.Contains(resultText(result), "DEGRADED") {
 				t.Fatalf("typed chart recipe degraded: %s", resultText(result))
 			}
@@ -835,8 +835,8 @@ func TestSpectrumRecommendationHasRunnableSupportingArgument(t *testing.T) {
 			if body := lookupSpecPath(recipeArgs(t, c)["spec"], "slides[0].slide.compose.segments[1].text.body"); body == nil || body == "" {
 				t.Fatal("supporting argument is empty")
 			}
-			assertRecipeValidates(t, semanticTestConfig(t), c)
-			assertRecipeRenders(t, semanticTestConfig(t), c)
+			assertRecipeValidates(t, newTestMC(t), c)
+			assertRecipeRenders(t, newTestMC(t), c)
 		})
 	}
 }

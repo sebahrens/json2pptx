@@ -53,7 +53,7 @@ func withTemplate(args map[string]any, tpl string) map[string]any {
 }
 
 func TestAnalyzeDeckRhythm_DiverseComposeFixtureHasNoPhantomRun(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	args := diverseComposeArgs(t)
 	for _, tpl := range rhythmTemplates() {
 		t.Run(tpl, func(t *testing.T) {

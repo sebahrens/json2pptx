@@ -5,10 +5,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
 
@@ -89,11 +87,7 @@ func TestRepairGateAgreesWithScoreDeck(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	ctx := context.Background()
 	deck := mustParseJSON(autoRepairDeck(3))
 
@@ -124,10 +118,7 @@ func TestRepairGateAgreesWithScoreDeck(t *testing.T) {
 	if err != nil || repairRes.IsError {
 		t.Fatalf("auto_repair: %v %s", err, resultText(repairRes))
 	}
-	raw, err := json.Marshal(repairRes.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := structuredBytes(t, repairRes)
 	var repair struct {
 		FinalScore int  `json:"final_score"`
 		GatePassed bool `json:"gate_passed"`
@@ -156,11 +147,7 @@ func TestAutoRepairDoesNotConvergeOnLowComposition(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	slides := make([]any, 8)
 	for i := range slides {
 		slides[i] = map[string]any{

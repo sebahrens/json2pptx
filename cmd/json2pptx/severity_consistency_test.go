@@ -6,9 +6,6 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"time"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // severityTestDeck is the shape that produced the report: an over-dense table
@@ -110,11 +107,7 @@ func sortedSeverities(set map[string]bool) []string {
 // validate_input response — the same four table facts, counted twice — while
 // HEADLINE_TOO_LONG was info in validate_input and warning in score_deck.
 func TestFindingSeverityIsConsistent(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	ctx := context.Background()
 	deck := severityTestDeck()
 
@@ -163,21 +156,14 @@ func TestFindingSeverityIsConsistent(t *testing.T) {
 // and the fit report both notice an over-dense table, and the deck must carry
 // each fact once.
 func TestOneFactIsReportedOnce(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	res, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 		"presentation": severityTestDeck(), "fit_report": true,
 	}))
 	if err != nil {
 		t.Fatalf("validate_input: %v", err)
 	}
-	raw, err := json.Marshal(res.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := structuredBytes(t, res)
 	// The deck is one generation refuses (its table would lose rows), so the
 	// answer is the refusal envelope, whose findings are the list itself; a
 	// deck validation accepts nests them one level down. Read either.

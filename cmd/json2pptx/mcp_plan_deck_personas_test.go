@@ -107,7 +107,7 @@ func personaPlanCases() []personaPlanCase {
 // journeys did, and decodes the plan.
 func planFor(t *testing.T, tc personaPlanCase) deckplan.DeckSpecPlan {
 	t.Helper()
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	args := map[string]any{"brief": tc.brief, "format": "deckspec"}
 	for k, v := range tc.args {
 		args[k] = v

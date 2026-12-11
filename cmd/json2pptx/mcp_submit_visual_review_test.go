@@ -176,7 +176,7 @@ func TestHandleSubmitVisualReview_MCP(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("handler error: %v %+v", err, res)
 	}
-	raw, _ := json.Marshal(res.StructuredContent)
+	raw := structuredBytes(t, res)
 	var out submitVisualReviewOutput
 	if err := json.Unmarshal(raw, &out); err != nil {
 		t.Fatal(err)

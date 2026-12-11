@@ -218,7 +218,7 @@ const faultyTextDeck = `{"template": "midnight-blue", "slides": [
 // deck-level field is /field (go-slide-creator-yhi2e); a text-policy or icon
 // fault is the string's own pointer (go-slide-creator-pcjob, -3sm9n).
 func TestFaultyDeckFindingPaths(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	for _, tc := range []struct {
 		name      string
 		deck      string
@@ -302,7 +302,7 @@ func TestFaultyDeckFindingPaths(t *testing.T) {
 // names is the deck's field; the tool's own template argument replaces it and
 // is then the thing to correct.
 func TestValidateInputTemplatePathNamesWhatTheCallerWrote(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	deck := verdictJSON(`{"template": "no-such-template", "slides": [` + verdictCover + `]}`)
 	for _, tc := range []struct {
 		name string
@@ -352,7 +352,7 @@ var shortExampleDecks = map[string]string{
 // example decks and holds each finding path to the rule. The corpus job
 // measures every deck on two templates; -short measures shortExampleDecks.
 func TestExampleCorpusFindingPathsAreAuthoredPointers(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	absDir, err := filepath.Abs(filepath.Join("..", "..", "examples"))
 	if err != nil {
 		t.Fatal(err)

@@ -3,12 +3,10 @@ package main
 import (
 	"context"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // TestMCPArgErrors_EnvelopeShape exercises every MCP handler that takes a
@@ -23,11 +21,7 @@ import (
 // arg-validate. The list of tools below tracks registerMCPTools in mcp.go; if
 // a new tool is added with required args, add it here.
 func TestMCPArgErrors_EnvelopeShape(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	ctx := context.Background()
 
 	type missingCase struct {

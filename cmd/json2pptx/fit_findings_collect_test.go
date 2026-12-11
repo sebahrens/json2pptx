@@ -8,8 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	mcpgo "github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -1416,7 +1414,7 @@ func TestMarshalValidateResultDeduplicatesErrorFindings(t *testing.T) {
 	var envelope struct {
 		Findings []json.RawMessage `json:"findings"`
 	}
-	if err := json.Unmarshal([]byte(result.Content[0].(mcpgo.TextContent).Text), &envelope); err != nil {
+	if err := json.Unmarshal([]byte(firstText(result)), &envelope); err != nil {
 		t.Fatal(err)
 	}
 	if len(envelope.Findings) != 1 {

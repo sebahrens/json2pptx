@@ -61,7 +61,7 @@ func TestComposeExamplesRoundTrip(t *testing.T) {
 	if len(emitted.Examples) < 4 {
 		t.Fatalf("skill-info should advertise ≥4 compose examples, got %d", len(emitted.Examples))
 	}
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	for _, tpl := range composeExampleTemplates() {
 		for i, ex := range emitted.Examples {
 			t.Run(tpl+"/"+ex.Title, func(t *testing.T) {
@@ -155,7 +155,7 @@ func TestComposedExampleDeckSpecRoundTrip(t *testing.T) {
 		t.Fatal("get_started(brief) no longer points authors at list_slide_kinds composed_example")
 	}
 
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res := mustCall(t, handleListSlideKinds, map[string]any{"kinds": []any{"raw_json2pptx"}})
 	var listed struct {
 		SlideKinds []slideKindListEntry `json:"slide_kinds"`

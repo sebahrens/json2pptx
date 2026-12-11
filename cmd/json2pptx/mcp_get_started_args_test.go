@@ -99,10 +99,7 @@ func getStartedResponseFor(t *testing.T, task string) getStartedResponse {
 	if res.IsError {
 		t.Fatalf("get_started{task:%q}: %s", task, resultText(res))
 	}
-	raw, err := json.Marshal(res.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal get_started structured content: %v", err)
-	}
+	raw := structuredBytes(t, res)
 	var resp getStartedResponse
 	if err := json.Unmarshal(raw, &resp); err != nil {
 		t.Fatalf("decode get_started response: %v\n%s", err, raw)

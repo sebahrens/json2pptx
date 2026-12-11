@@ -192,7 +192,7 @@ func TestMCPLiveOutputSchemaFixturesCoverRegistry(t *testing.T) {
 		}
 		covered[f.tool] = true
 	}
-	registered := newMCPServer(testMCPConfig(t)).ListTools()
+	registered := newMCPServer(newTestMC(t)).ListTools()
 	var missing []string
 	for name := range registered {
 		if !covered[name] {

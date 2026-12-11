@@ -8,12 +8,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/render"
-	"github.com/sebahrens/json2pptx/internal/template"
 
 	"github.com/sebahrens/json2pptx/internal/semantic"
 )
@@ -27,7 +25,7 @@ func callGetStartedVerbose(t *testing.T, task string) getStartedResponse {
 	if task != "" {
 		args["task"] = task
 	}
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()}
+	mc := newTestMC(t, withoutCache())
 	result, err := mc.handleGetStarted(context.Background(), mcpRequestWithArgs(args))
 	if err != nil {
 		t.Fatalf("handleGetStarted error: %v", err)
@@ -35,7 +33,7 @@ func callGetStartedVerbose(t *testing.T, task string) getStartedResponse {
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp getStartedResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -52,7 +50,7 @@ func callGetStarted(t *testing.T, task string) getStartedResponse {
 	if task != "" {
 		args["task"] = task
 	}
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()}
+	mc := newTestMC(t, withoutCache())
 	result, err := mc.handleGetStarted(context.Background(), mcpRequestWithArgs(args))
 	if err != nil {
 		t.Fatalf("handleGetStarted error: %v", err)
@@ -60,7 +58,7 @@ func callGetStarted(t *testing.T, task string) getStartedResponse {
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp getStartedResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -399,11 +397,7 @@ func TestGetStartedToolIsInCapabilities(t *testing.T) {
 // repair_slide, generate_presentation, and score_deck; the pptx produced by
 // generate_presentation is what read_presentation reads back.
 func TestGetStartedSequences_Executable(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	ctx := context.Background()
 
 	// Fixture deck — minimal but valid PresentationInput, used as the

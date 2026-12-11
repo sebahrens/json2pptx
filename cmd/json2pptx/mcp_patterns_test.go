@@ -53,7 +53,7 @@ func TestMCPListPatterns(t *testing.T) {
 	}
 
 	// Should return the paginated envelope with grouped patterns.
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp listPatternsResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -131,7 +131,7 @@ func TestMCPListPatterns_Pagination(t *testing.T) {
 		t.Fatalf("baseline call failed: err=%v result=%+v", err, full)
 	}
 	var allResp listPatternsResponse
-	if err := json.Unmarshal([]byte(full.Content[0].(mcp.TextContent).Text), &allResp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(full)), &allResp); err != nil {
 		t.Fatalf("failed to parse baseline: %v", err)
 	}
 	total := allResp.TotalCount
@@ -154,7 +154,7 @@ func TestMCPListPatterns_Pagination(t *testing.T) {
 			t.Fatalf("page call failed at cursor %q: err=%v result=%+v", cursor, err, res)
 		}
 		var resp listPatternsResponse
-		if err := json.Unmarshal([]byte(res.Content[0].(mcp.TextContent).Text), &resp); err != nil {
+		if err := json.Unmarshal([]byte(firstText(res)), &resp); err != nil {
 			t.Fatalf("failed to parse page: %v", err)
 		}
 		if resp.TotalCount != total {
@@ -240,7 +240,7 @@ func TestMCPShowPattern(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var entry skillPatternFull
 		if err := json.Unmarshal([]byte(text), &entry); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -299,7 +299,7 @@ func TestMCPShowPattern(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var entry skillPatternFull
 		if err := json.Unmarshal([]byte(text), &entry); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -359,7 +359,7 @@ func TestMCPShowPattern(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var entry skillPatternFull
 		if err := json.Unmarshal([]byte(text), &entry); err != nil {
 			t.Fatalf("failed to parse response: %v", err)
@@ -386,7 +386,7 @@ func TestMCPValidatePattern(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp struct {
 			OK bool `json:"ok"`
 		}
@@ -510,7 +510,7 @@ func TestMCPValidatePattern(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp struct {
 			OK bool `json:"ok"`
 		}
@@ -524,10 +524,7 @@ func TestMCPValidatePattern(t *testing.T) {
 }
 
 func TestMCPExpandPattern(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-	}
+	mc := newTestMC(t, withoutCache())
 
 	t.Run("expand without template", func(t *testing.T) {
 		result, err := mc.handleExpandPattern(context.Background(), makeRequest(map[string]any{
@@ -541,7 +538,7 @@ func TestMCPExpandPattern(t *testing.T) {
 			t.Fatalf("unexpected tool error: %v", result.Content)
 		}
 
-		text := result.Content[0].(mcp.TextContent).Text
+		text := firstText(result)
 		var resp struct {
 			Pattern   string         `json:"pattern"`
 			Version   int            `json:"version"`
@@ -572,7 +569,7 @@ func TestMCPExpandPattern(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if result.IsError {
-			text := result.Content[0].(mcp.TextContent).Text
+			text := firstText(result)
 			t.Fatalf("unexpected tool error: %s", text)
 		}
 	})

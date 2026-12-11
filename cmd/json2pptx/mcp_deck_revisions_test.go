@@ -46,7 +46,7 @@ func patchValidate(t *testing.T, mc *mcpConfig, deckID string, ops ...any) deckS
 // go-slide-creator-1w3uo: every stored slide has an id — the authored one, or
 // one assigned on first store — and the id survives insert, remove and move.
 func TestSlideIDsAreStableAcrossPatches(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": revisionTestSpec}))
 	if got := strings.Join(storedSlideIDs(t, mc, first.DeckID), ","); got != "s1,s2,costs,s3" {
 		t.Fatalf("ids after first store = %s, want s1,s2,costs,s3 (authored id kept, the rest assigned)", got)
@@ -91,7 +91,7 @@ func TestSlideIDsAreStableAcrossPatches(t *testing.T) {
 
 // go-slide-creator-83kru: move and copy, on slides and on fields.
 func TestSpecPatchMoveAndCopy(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": revisionTestSpec}))
 	id := first.DeckID
 
@@ -165,7 +165,7 @@ func TestSpecPatchMoveCopyAndIDErrors(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			mc := handleTestConfig(t)
+			mc := newTestMC(t, withDeckHandles())
 			first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": revisionTestSpec}))
 			res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"deck_id": first.DeckID, "patch": tc.ops}))
 			if err != nil {
@@ -187,7 +187,7 @@ func TestSpecPatchMoveCopyAndIDErrors(t *testing.T) {
 
 // An authored id must be usable as an address: well-formed and unique.
 func TestSlideIDValidation(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := strings.Replace(revisionTestSpec, `{"kind": "closing"`, `{"id": "costs", "kind": "closing"`, 1)
 	dup := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec}))
 	if dup.OK || !strings.Contains(resultText(mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec})), "already used by /slides/2") {
@@ -202,7 +202,7 @@ func TestSlideIDValidation(t *testing.T) {
 
 // go-slide-creator-j77xe: a patch is transactional with its render.
 func TestPatchedRenderIsTransactional(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpec(t, mc, map[string]any{"spec": revisionTestSpec})
 	if !first.Stored || first.Revision != 1 || first.DeckID == "" {
 		t.Fatalf("first render: stored=%v revision=%d deck_id=%q", first.Stored, first.Revision, first.DeckID)
@@ -275,7 +275,7 @@ func TestRefusedRenderSuggestionCarriesTheUnstoredPatch(t *testing.T) {
 // go-slide-creator-v5e9h: changed_slides is always present, and a first
 // validate has nothing to differ from.
 func TestChangedSlidesAlwaysPresent(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	// The storyline rules the four-slide fixture cannot meet are waived, so the
 	// deck is deterministic_ready and the next step is about what changed.
 	spec := strings.Replace(revisionTestSpec, `"template": "midnight-blue"`,
@@ -319,7 +319,7 @@ func TestChangedSlidesAlwaysPresent(t *testing.T) {
 
 // go-slide-creator-rq1z9: revisions are listed, restorable and forkable.
 func TestDeckRevisionsRestoreAndFork(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": revisionTestSpec}))
 	id := first.DeckID
 	patchValidate(t, mc, id, map[string]any{"op": "replace", "path": "/slides/costs/title", "value": "Costs fell 9%"})
@@ -388,7 +388,7 @@ func TestDeckFindAndReplace(t *testing.T) {
     {"kind": "closing", "title": "Questions?"}
   ]
 }`
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec}))
 	found := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": first.DeckID, "find": "9.4"}))
 	if found.Hits == nil {
@@ -456,7 +456,7 @@ func TestStructuredDeckSlideIDs(t *testing.T) {
     "closing": {"kind": "closing", "title": "Questions?"}
   }
 }`
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec}))
 	// Rendered order: cover, divider, slide, divider, plan, closing.
 	edited := patchValidate(t, mc, first.DeckID, map[string]any{"op": "replace", "path": "/structure/sections/1/slides/plan/title", "value": "The plan"})

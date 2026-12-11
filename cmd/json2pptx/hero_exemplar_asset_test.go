@@ -33,7 +33,7 @@ func TestImageHeroBuiltInPreviewsBindIllustrativeAsset(t *testing.T) {
 			if bytes.Contains(data, []byte(`"path":"hero.jpg"`)) || !bytes.Contains(data, []byte("Illustrative")) {
 				t.Fatal("built-in preview did not identify and bind illustrative image")
 			}
-			deck, err := semanticTestConfig(t).buildSpecPreviewDeck(context.Background(), data, t.TempDir())
+			deck, err := newTestMC(t).buildSpecPreviewDeck(context.Background(), data, t.TempDir())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -70,7 +70,7 @@ func TestImageHeroBuiltInPreviewsBindIllustrativeAsset(t *testing.T) {
 	}
 }
 func TestImageHeroPreviewDoesNotRepairAuthoredMissingAssets(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	var err error
 	mc.templatesDir, err = filepath.Abs(mc.templatesDir)
 	if err != nil {
@@ -187,8 +187,8 @@ func TestImageHeroRecommendationIllustrationIsRunnable(t *testing.T) {
 	if candidate.NextToolCall == nil || candidate.DeckSpec == nil || candidate.DeckSpec.Kind != "image_hero" {
 		t.Fatalf("hero has no native authoring recipe: %+v", candidate)
 	}
-	assertRecipeValidates(t, semanticTestConfig(t), candidate)
-	assertRecipeRenders(t, semanticTestConfig(t), candidate)
+	assertRecipeValidates(t, newTestMC(t), candidate)
+	assertRecipeRenders(t, newTestMC(t), candidate)
 }
 
 func TestImageHeroIllustrativePlanAndComposeGenerate(t *testing.T) {
@@ -227,7 +227,7 @@ func TestImageHeroIllustrativePlanAndComposeGenerate(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		deck, err := semanticTestConfig(t).buildSpecPreviewDeck(t.Context(), raw, t.TempDir())
+		deck, err := newTestMC(t).buildSpecPreviewDeck(t.Context(), raw, t.TempDir())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -241,7 +241,7 @@ func TestImageHeroIllustrativePlanAndComposeGenerate(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := semanticTestConfig(t).buildSpecPreviewDeck(t.Context(), raw, t.TempDir()); err == nil {
+		if _, err := newTestMC(t).buildSpecPreviewDeck(t.Context(), raw, t.TempDir()); err == nil {
 			t.Fatal("authored missing composition asset was silently replaced")
 		}
 	})

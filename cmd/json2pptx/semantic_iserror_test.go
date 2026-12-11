@@ -37,10 +37,7 @@ func callTool(t *testing.T, h func(context.Context, mcp.CallToolRequest) (*mcp.C
 
 func payloadFlag(t *testing.T, res *mcp.CallToolResult, key string) (bool, bool) {
 	t.Helper()
-	b, err := json.Marshal(res.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal structured content: %v", err)
-	}
+	b := structuredBytes(t, res)
 	var top map[string]json.RawMessage
 	if err := json.Unmarshal(b, &top); err != nil {
 		t.Fatalf("structured content is not an object: %v", err)
@@ -62,7 +59,7 @@ func TestRenderDeckSpecFailureIsError(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	tests := []struct {
 		name string
@@ -106,7 +103,7 @@ func TestRenderDeckSpecSuccessIsNotError(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	res := callTool(t, mc.handleRenderDeckSpec, map[string]any{"spec": validSemanticSpec})
 	if res.IsError {
 		t.Error("a successful render was marked isError")
@@ -134,7 +131,7 @@ func TestSemanticToolsIsErrorParity(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders decks")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	badTemplate := specJSON(t, map[string]any{
 		"meta":   map[string]any{"title": "T", "template": "midnight-blu"},

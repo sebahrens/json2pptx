@@ -17,7 +17,7 @@ import (
 // a plan summary the agent can inspect, and a trace identical to auto_repair's
 // for callers that share parsing logic.
 func TestMakeDeck_ColdStartOutlineProducesPPTX(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleMakeDeck(context.Background(), makeRequest(map[string]any{
 		"outline":         "Pitch our Series B for an AI infrastructure company: revenue grew 18% YoY to $42M, gross margin expanded to 61% (+3 pts vs plan), net revenue retention 112%; churn rose to 4.1% in SMB",
@@ -110,7 +110,7 @@ func TestMakeDeck_ColdStartOutlineProducesPPTX(t *testing.T) {
 // round-trips back through validate_input — so a cold-start agent can keep
 // editing the auto-authored deck without rebuilding it from the plan summary.
 func TestMakeDeck_ReturnsFinalPresentation(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleMakeDeck(context.Background(), makeRequest(map[string]any{
 		"outline":         "Pitch our Series B for an AI infrastructure company",
@@ -175,7 +175,7 @@ func TestMakeDeck_ReturnsFinalPresentation(t *testing.T) {
 // machine-readable fields, so a clean transport response must not look like a
 // finished deck.
 func TestMakeDeck_ExemplarContentNeverPublishable(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleMakeDeck(context.Background(), makeRequest(map[string]any{
 		"outline":         "Pitch our Series B for an AI infrastructure company",
@@ -240,7 +240,7 @@ func TestMakeDeck_ExemplarContentNeverPublishable(t *testing.T) {
 // TestMakeDeck_MissingOutlineReturnsArgError asserts the tool refuses to run
 // without an outline rather than silently producing an empty plan.
 func TestMakeDeck_MissingOutlineReturnsArgError(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleMakeDeck(context.Background(), makeRequest(map[string]any{}))
 	if err != nil {
@@ -255,7 +255,7 @@ func TestMakeDeck_MissingOutlineReturnsArgError(t *testing.T) {
 // cleanly with a structured argInvalidValue error rather than silently dropping
 // the requested pattern.
 func TestMakeDeck_UnknownMustIncludePattern(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleMakeDeck(context.Background(), makeRequest(map[string]any{
 		"outline": "test outline",
@@ -276,7 +276,7 @@ func TestMakeDeck_UnknownMustIncludePattern(t *testing.T) {
 // drive the clamp via a degenerate request — anything ≥ 1 pass is acceptable;
 // the assertion is that we never run more than 10 even when 50 is requested.
 func TestMakeDeck_MaxRepairPassesClamps(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleMakeDeck(context.Background(), makeRequest(map[string]any{
 		"outline":           "Quick test deck",

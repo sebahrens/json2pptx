@@ -78,7 +78,7 @@ func TestHandleAuditPalette_BadMode(t *testing.T) {
 	if err != nil || res == nil || !res.IsError {
 		t.Fatalf("invalid mode must return a structured error: result=%+v err=%v", res, err)
 	}
-	if body := res.Content[0].(mcpgo.TextContent).Text; !strings.Contains(body, "mode must be theme, pair, or both") {
+	if body := firstText(res); !strings.Contains(body, "mode must be theme, pair, or both") {
 		t.Fatalf("wrong error for invalid mode: %s", body)
 	}
 }
@@ -95,7 +95,7 @@ func TestHandleAuditPalette_BadThemeThreshold(t *testing.T) {
 	if err != nil || res == nil || !res.IsError {
 		t.Fatalf("negative theme threshold must return a structured error: result=%+v err=%v", res, err)
 	}
-	if body := res.Content[0].(mcpgo.TextContent).Text; !strings.Contains(body, "max_theme_delta_e must be between 0 and 1000") {
+	if body := firstText(res); !strings.Contains(body, "max_theme_delta_e must be between 0 and 1000") {
 		t.Fatalf("wrong error for invalid threshold: %s", body)
 	}
 }

@@ -9,7 +9,7 @@ import (
 )
 
 func TestAutoRepairFinalRefusesDroppedContent(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	var input PresentationInput
 	if err := strictUnmarshalJSON([]byte(`{"template":"midnight-blue","slides":[{"slide_type":"content","content":[{"placeholder_id":"title","type":"text","text_value":"One accountable owner per case"},{"placeholder_id":"body","type":"bullets","bullets_value":["Assign the owner"]},{"placeholder_id":"body","type":"bullets","bullets_value":["Retain the reviewer"]}]}]}`), &input); err != nil {
 		t.Fatal(err)

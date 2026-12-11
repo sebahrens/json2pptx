@@ -50,7 +50,7 @@ func writeLayerDeck(t *testing.T, slide string) (string, any) {
 // A layer whose text cannot be read is refused by every surface, at the
 // layer's own path — validate and generate give one verdict.
 func TestLayerTextOverflowHasOneVerdictAtTheLayerPath(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	path, _ := writeLayerDeck(t, layeredSlide("A badge label that is far too long to sit in a small circle on the ring"))
 	verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true))
 	if verdict.Valid {
@@ -72,7 +72,7 @@ func TestLayerTextOverflowHasOneVerdictAtTheLayerPath(t *testing.T) {
 
 // A short badge on the same layer is valid everywhere.
 func TestLayeredCellIsValidOnEverySurface(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	path, _ := writeLayerDeck(t, layeredSlide("1"))
 	if verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true)); !verdict.Valid {
 		t.Fatalf("verdict = %s, want a layered cell with a one-character badge valid", verdict)
@@ -82,7 +82,7 @@ func TestLayeredCellIsValidOnEverySurface(t *testing.T) {
 // validate -fit-report reports layer findings at .../cells/<c>/layers/<i>, and
 // the repair it suggests names the layer, not its cell.
 func TestFitReportNamesTheLayer(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	_, deck := writeLayerDeck(t, layeredSlide("A badge label that is far too long to sit in a small circle on the ring"))
 	res, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": deck, "fit_report": true}))
 	if err != nil {
@@ -256,7 +256,7 @@ func TestLayerContrastSwapMatchesPreflight(t *testing.T) {
 // A frame that leaves its cell is refused by every surface with the layer
 // named in the message.
 func TestLayerFrameOutOfCellHasOneVerdict(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	slide := strings.Replace(layeredSlide("1"), `"frame": {"x": 0.72, "y": 0.06, "w": 0.12, "h": 0.12}`, `"frame": {"x": 0.95, "y": 0.06, "w": 0.12, "h": 0.12}`, 1)
 	path, deck := writeLayerDeck(t, slide)
 	if verdict := assertOneVerdict(t, verdictSurfaces(t, mc, path, true)); verdict.Valid {

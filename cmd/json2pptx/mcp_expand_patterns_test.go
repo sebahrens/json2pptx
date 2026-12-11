@@ -15,7 +15,7 @@ func decodeBatchResponse(t *testing.T, result *mcp.CallToolResult) batchExpansio
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp batchExpansionResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v\nraw: %s", err, text)
@@ -24,10 +24,7 @@ func decodeBatchResponse(t *testing.T, result *mcp.CallToolResult) batchExpansio
 }
 
 func TestMCPExpandPatternsBatch(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-	}
+	mc := newTestMC(t, withoutCache())
 
 	t.Run("expands multiple patterns with per-pattern content", func(t *testing.T) {
 		result, err := mc.handleExpandPatterns(context.Background(), makeRequest(map[string]any{

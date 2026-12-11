@@ -172,7 +172,7 @@ func TestCircularSplitMatrixAcrossTemplates(t *testing.T) {
 	if testing.Short() {
 		templates = []string{"abstract", "midnight-blue"}
 	}
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	var (
 		mu      sync.Mutex
 		results = map[[2]string]*circularMatrixResult{}

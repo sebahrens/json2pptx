@@ -11,7 +11,7 @@ import (
 // report gate_passed=true or a high final_score, whatever the outline. The
 // structural loop score survives as structural_score.
 func TestMakeDeck_ExemplarContentFailsGate(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleMakeDeck(context.Background(), makeRequest(map[string]any{
 		"outline":         "Quarterly business review for a SaaS company: revenue growth, churn, H2 plan",

@@ -121,7 +121,7 @@ func TestModernSubtitleGradientPreflightBlocksFalseContrastFix(t *testing.T) {
 }
 
 func TestGenerateWithoutFitReportStillReportsModernGradient(t *testing.T) {
-	mc := &mcpConfig{templatesDir: unsafeModernGradientDir(t), outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withTemplatesDir(unsafeModernGradientDir(t)), withCacheTTL(0))
 	deck := mustParseJSON(`{"template":"modern","slides":[{"slide_type":"title","layout_id":"slideLayout2","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": deck, "strict_fit": "off", "fit_report": false,
@@ -142,7 +142,7 @@ func TestGenerateWithoutFitReportStillReportsModernGradient(t *testing.T) {
 }
 
 func TestStrictGenerateRefusesModernGradientContrast(t *testing.T) {
-	mc := &mcpConfig{templatesDir: unsafeModernGradientDir(t), outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withTemplatesDir(unsafeModernGradientDir(t)), withCacheTTL(0))
 	deck := mustParseJSON(`{"template":"modern","slides":[{"slide_type":"title","layout_id":"slideLayout2","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": deck, "strict_fit": "strict", "fit_report": false,
@@ -153,7 +153,7 @@ func TestStrictGenerateRefusesModernGradientContrast(t *testing.T) {
 }
 
 func TestValidateModernGradientIsNotFalseGreen(t *testing.T) {
-	mc := &mcpConfig{templatesDir: unsafeModernGradientDir(t), outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withTemplatesDir(unsafeModernGradientDir(t)), withCacheTTL(0))
 	deck := mustParseJSON(`{"template":"modern","slides":[{"slide_type":"title","layout_id":"slideLayout2","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 		"presentation": deck, "fit_report": true,
@@ -173,7 +173,7 @@ func TestValidateModernGradientIsNotFalseGreen(t *testing.T) {
 }
 
 func TestRepairedModernGradientPassesValidateAndStrictGenerate(t *testing.T) {
-	mc := &mcpConfig{templatesDir: testutil.TemplatesDir(), outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	mc := newTestMC(t, withTemplatesDir(testutil.TemplatesDir()), withCacheTTL(0))
 	deck := mustParseJSON(`{"template":"modern","slides":[{"slide_type":"title","layout_id":"slideLayout2","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
 	validated, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": deck, "fit_report": true}))
 	if err != nil || validated == nil {

@@ -8,11 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
@@ -28,7 +24,7 @@ func TestListPatterns_FieldsCompact(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 
 	var resp listPatternsResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
@@ -68,7 +64,7 @@ func TestListPatterns_FieldsFull(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 
 	var resp listPatternsResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
@@ -107,7 +103,7 @@ func TestListPatterns_FieldsUnsetDeprecation(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp listPatternsResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -158,7 +154,7 @@ func TestListPatterns_Filter(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp listPatternsResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -189,7 +185,7 @@ func TestListPatterns_FilterEmpty(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp listPatternsResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -205,11 +201,7 @@ func TestListPatterns_FilterEmpty(t *testing.T) {
 // TestListTemplates_FieldsCompact verifies that compact discovery carries
 // actionable palette intent while omitting heavy layout/theme detail.
 func TestListTemplates_FieldsCompact(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
 		"fields":    "compact",
 		"page_size": float64(200),
@@ -217,7 +209,7 @@ func TestListTemplates_FieldsCompact(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp skillInfo
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -279,16 +271,12 @@ func TestListTemplates_FieldsCompact(t *testing.T) {
 // produces a non-empty payload AND a deprecation warning nudging callers to
 // pick a projection.
 func TestListTemplates_FieldsUnsetDeprecation(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{}))
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp skillInfo
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -313,18 +301,14 @@ func TestListTemplates_FieldsUnsetDeprecation(t *testing.T) {
 // deprecation hint is NOT emitted when the caller has pinned `mode` — they
 // already made an explicit choice and don't need the nudge.
 func TestListTemplates_ModeExplicitSuppressesWarning(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
 		"mode": "list",
 	}))
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp skillInfo
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -337,11 +321,7 @@ func TestListTemplates_ModeExplicitSuppressesWarning(t *testing.T) {
 // TestListTemplates_FieldsInvalid verifies an unknown fields value surfaces a
 // structured INVALID_PARAMETER error.
 func TestListTemplates_FieldsInvalid(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
 		"fields": "verbose",
 	}))
@@ -356,11 +336,7 @@ func TestListTemplates_FieldsInvalid(t *testing.T) {
 // TestListTemplates_Filter verifies the case-insensitive filter narrows the
 // templates list before pagination.
 func TestListTemplates_Filter(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
 		"filter":    "MIDNIGHT",
 		"mode":      "list",
@@ -369,7 +345,7 @@ func TestListTemplates_Filter(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp skillInfo
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -388,11 +364,7 @@ func TestListTemplates_Filter(t *testing.T) {
 // carries the canonical taxonomy and semantic palette metadata end-to-end
 // through the MCP handler (not just analyzeTemplateForSkillInfo).
 func TestListTemplates_FieldsFullCanonicalMetadata(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
 		"fields":    "full",
 		"filter":    "modern-yellow",
@@ -401,7 +373,7 @@ func TestListTemplates_FieldsFullCanonicalMetadata(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp skillInfo
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -449,10 +421,7 @@ func TestListTemplates_FieldsFullCanonicalMetadata(t *testing.T) {
 }
 
 func TestListTemplates_DefaultProjectionReportsEffectiveBodySize(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates", outputDir: t.TempDir(),
-		cache: template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
 		"filter": "modern-template", "read_only": true,
 	}))
@@ -466,7 +435,7 @@ func TestListTemplates_DefaultProjectionReportsEffectiveBodySize(t *testing.T) {
 			TemplateBodyFontSizePt float64 `json:"template_body_font_size_pt"`
 		} `json:"templates"`
 	}
-	if err := json.Unmarshal([]byte(res.Content[0].(mcp.TextContent).Text), &wire); err != nil {
+	if err := json.Unmarshal([]byte(firstText(res)), &wire); err != nil {
 		t.Fatal(err)
 	}
 	if len(wire.Templates) != 1 || wire.Templates[0].Name != "modern-template" ||
@@ -484,11 +453,7 @@ func TestListTemplates_ReadOnlySideEffects(t *testing.T) {
 	tmpHome := t.TempDir()
 	t.Setenv("HOME", tmpHome)
 
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	// read_only=true: no cache writes, side_effects reports read-only.
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
@@ -499,7 +464,7 @@ func TestListTemplates_ReadOnlySideEffects(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp skillInfo
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -535,7 +500,7 @@ func TestListTemplates_ReadOnlySideEffects(t *testing.T) {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res2)
 	}
 	var resp2 skillInfo
-	if err := json.Unmarshal([]byte(res2.Content[0].(mcp.TextContent).Text), &resp2); err != nil {
+	if err := json.Unmarshal([]byte(firstText(res2)), &resp2); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
 	}
 	if resp2.SideEffects == nil {
@@ -559,7 +524,7 @@ func TestListIcons_FieldsCompact(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp listIconsResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -597,7 +562,7 @@ func TestListIcons_FilterOverridesSearch(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp listIconsResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)
@@ -624,7 +589,7 @@ func TestListIcons_FieldsUnsetDeprecation(t *testing.T) {
 	if err != nil || res.IsError {
 		t.Fatalf("unexpected failure: err=%v result=%+v", err, res)
 	}
-	text := res.Content[0].(mcp.TextContent).Text
+	text := firstText(res)
 	var resp listIconsResponse
 	if err := json.Unmarshal([]byte(text), &resp); err != nil {
 		t.Fatalf("failed to parse response: %v", err)

@@ -31,7 +31,7 @@ func parseCapabilities(t *testing.T, result *mcp.CallToolResult, err error) capa
 	if result.IsError {
 		t.Fatalf("buildCapabilitiesResult tool error: %v", result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var resp capabilitiesResponse
 	if uerr := json.Unmarshal([]byte(text), &resp); uerr != nil {
 		t.Fatalf("parse capabilities response: %v", uerr)

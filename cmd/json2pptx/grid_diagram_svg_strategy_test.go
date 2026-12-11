@@ -79,7 +79,7 @@ func TestGridDiagram_HonorsSVGStrategy_SemanticAndRaw(t *testing.T) {
 	for _, strategy := range []types.SVGConversionStrategy{types.SVGStrategyPNG, types.SVGStrategyEMF, types.SVGStrategyNative} {
 		t.Run(string(strategy), func(t *testing.T) {
 			wantSVG := strategy == types.SVGStrategyNative
-			mc := semanticTestConfig(t)
+			mc := newTestMC(t)
 			mc.cfg.SVG.Strategy = strategy
 
 			out := renderDeckSpecCall(t, mc, map[string]any{"spec": chartInsightSpec})
@@ -109,7 +109,7 @@ func TestGridDiagram_HonorsSVGStrategy_SemanticAndRaw(t *testing.T) {
 // The raster a non-native strategy embeds for a grid diagram honors the
 // configured MaxPNGWidth cap.
 func TestGridDiagram_PNGStrategyHonorsMaxPNGWidth(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	mc.cfg.SVG.Strategy = types.SVGStrategyPNG
 	mc.cfg.SVG.Scale = 4
 	mc.cfg.SVG.MaxPNGWidth = 300

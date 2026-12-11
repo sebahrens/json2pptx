@@ -7,8 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 )
@@ -29,7 +27,7 @@ func callDescribeFinding(t *testing.T, code string) patterns.FindingMeta {
 	if result.IsError {
 		t.Fatalf("handleDescribeFinding returned IsError for code %q: %v", code, result.Content)
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var meta patterns.FindingMeta
 	if err := json.Unmarshal([]byte(text), &meta); err != nil {
 		t.Fatalf("failed to parse describe_finding response: %v", err)
@@ -107,10 +105,7 @@ func TestDescribeFinding_UnknownCodeReturnsAllowedList(t *testing.T) {
 	if result.StructuredContent == nil {
 		t.Fatal("StructuredContent is nil — agents depend on it to discover allowed codes")
 	}
-	b, err := json.Marshal(result.StructuredContent)
-	if err != nil {
-		t.Fatalf("marshal StructuredContent: %v", err)
-	}
+	b := structuredBytes(t, result)
 	var fe diagnostics.FindingEnvelope
 	if err := json.Unmarshal(b, &fe); err != nil {
 		t.Fatalf("parse finding envelope: %v", err)

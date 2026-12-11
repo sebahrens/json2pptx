@@ -3,10 +3,8 @@ package main
 import (
 	"context"
 	"testing"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // requireNextToolCall asserts that the diagnostic carries a next_tool_call
@@ -28,11 +26,7 @@ func requireNextToolCall(t *testing.T, d diagnostics.Diagnostic, wantTool string
 // preview_presentation_plan, and score_deck all set next_tool_call so agents
 // can chain to the recovery tool without inferring it from prose.
 func TestHandlerErrors_CarryNextToolCall(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	ctx := context.Background()
 
 	t.Run("plan_deck_missing_brief", func(t *testing.T) {

@@ -95,7 +95,7 @@ func assertPatternPreviewIsTheGeneratedSlide(t *testing.T, oneTemplateEach bool)
 	reg := patterns.Default()
 	templates := previewTestTemplates()
 	for ti, tpl := range templates {
-		mc := semanticTestConfig(t)
+		mc := newTestMC(t)
 		for pi, pat := range reg.List() {
 			if oneTemplateEach && pi%len(templates) != ti {
 				continue
@@ -209,7 +209,7 @@ func TestPatternPreviewPixelsMatchGeneratedSlide(t *testing.T) {
 	}
 	const density = 60
 	for _, tpl := range previewTestTemplates() {
-		mc := semanticTestConfig(t)
+		mc := newTestMC(t)
 		for _, name := range names {
 			t.Run(tpl+"/"+name, func(t *testing.T) {
 				png := filepath.Join(t.TempDir(), name+".png")
@@ -277,7 +277,7 @@ func TestListSlideKindsPreviewMatchesRenderDeckSpec(t *testing.T) {
 	testutil.RequireRenderTools(t)
 	for _, tpl := range previewTestTemplates() {
 		t.Run(tpl, func(t *testing.T) {
-			mc := semanticTestConfig(t)
+			mc := newTestMC(t)
 			kinds := []any{"kpi_snapshot", "chart_insight"}
 			res, err := mc.handleListSlideKinds(context.Background(), makeRequest(map[string]any{"kinds": kinds, "template": tpl, "preview": true}))
 			if err != nil || res.IsError {
@@ -328,7 +328,7 @@ func TestRecommendVisualPreviewReturnsImages(t *testing.T) {
 		t.Skip("render integration skipped in -short mode")
 	}
 	testutil.RequireRenderTools(t)
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	names := []any{"kpi-3up", "labeled-rows", "gantt", "waterfall"}
 	res, err := mc.handleRecommendVisual(context.Background(), makeRequest(map[string]any{
 		"intent": "show the plan", "template": "midnight-blue", "candidates": names, "preview": true,
@@ -362,7 +362,7 @@ func TestRecommendVisualPreviewReturnsImages(t *testing.T) {
 // a pattern gallery image (go-slide-creator-ueopl), and no path to an image
 // that does not exist (go-slide-creator-r1uy7).
 func TestRecommendVisualPreviewReferences(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	rec := callRecommendVisual(t, mc, map[string]any{
 		"intent": "three headline metrics", "template": "midnight-blue", "candidates": []any{"kpi-3up", "card-grid", "bar"},
 	})
@@ -395,7 +395,7 @@ func TestRecommendVisualPreviewReferences(t *testing.T) {
 
 // TestPreviewArgumentContract covers the preview argument before any render.
 func TestPreviewArgumentContract(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	ctx := context.Background()
 	for name, args := range map[string]map[string]any{
 		"needs kinds":    {"preview": true},
@@ -422,7 +422,7 @@ func TestPreviewArgumentContract(t *testing.T) {
 // honest without a render toolchain: every kind's example compiles into a
 // deck whose first slide is that example.
 func TestPreviewRecipesCoverEveryKind(t *testing.T) {
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	for _, k := range semantic.AllSlideKinds() {
 		previewSpec, err := kindPreviewSpec(k, "midnight-blue")
 		if err != nil {

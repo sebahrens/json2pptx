@@ -68,7 +68,7 @@ func renderEvidenceInput(t *testing.T) *PresentationInput {
 // failure is reported as machine-readable evidence rather than swallowed as an
 // empty finding set — the bug this change fixes.
 func TestCollectRenderFindings_GenerationFailureProducesEvidence(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	layouts, w, h, synthetic, metadata, palette := renderEvidenceFixture(t)
 	input := renderEvidenceInput(t)
 
@@ -95,7 +95,7 @@ func TestCollectRenderFindings_GenerationFailureProducesEvidence(t *testing.T) {
 // TestCollectRenderFindings_SuccessIsComplete is the positive control: a valid
 // template renders and the evidence is reported complete.
 func TestCollectRenderFindings_SuccessIsComplete(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	layouts, w, h, synthetic, metadata, palette := renderEvidenceFixture(t)
 	input := renderEvidenceInput(t)
 
@@ -184,7 +184,7 @@ func TestValidateAutoRepairFinalOutput_MissingFile(t *testing.T) {
 // reports complete evidence: the render pass succeeded, final output validation
 // passed, and no render_evidence warning block is attached.
 func TestAutoRepair_HappyPathEvidenceComplete(t *testing.T) {
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(autoRepairDeck(2)),

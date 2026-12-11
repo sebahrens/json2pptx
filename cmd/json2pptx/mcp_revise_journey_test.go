@@ -66,7 +66,7 @@ type journeyServer struct {
 func newJourneyServer(t *testing.T) journeyServer {
 	t.Helper()
 	withToolProfile(t, activeToolProfile())
-	return journeyServer{t: t, s: newJSON2PPTXMCPServer(handleTestConfig(t), toolProfileDeckSpec)}
+	return journeyServer{t: t, s: newJSON2PPTXMCPServer(newTestMC(t, withDeckHandles()), toolProfileDeckSpec)}
 }
 
 // render calls render_deck_spec and returns the decoded response, the raw
@@ -442,7 +442,7 @@ func TestNotesOnlyRevisionKeepsThumbnailHashes(t *testing.T) {
 	testutil.RequireRenderTools(t)
 	// A private render cache: the stored slide images are the subject.
 	t.Setenv("TMPDIR", t.TempDir())
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 
 	first := renderDeckSpec(t, mc, map[string]any{"spec": revisionTestSpec})
 	before := thumbnailHashes(t, mc, first.PptxPath)

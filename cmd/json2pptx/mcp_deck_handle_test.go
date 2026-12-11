@@ -9,8 +9,6 @@ import (
 	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // handleTestSpec is a five-slide DeckSpec: enough slides that "which one did my
@@ -25,17 +23,6 @@ const handleTestSpec = `{
     {"kind": "closing", "title": "Approve the plan"}
   ]
 }`
-
-// handleTestConfig is a config with a live handle store.
-func handleTestConfig(t *testing.T) *mcpConfig {
-	t.Helper()
-	return &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(time.Hour),
-		deckHandles:  newDeckHandleStore(deckHandleTTL),
-	}
-}
 
 // deckSpecEnvelope re-decodes a validate_deck_spec result.
 func deckSpecEnvelope(t *testing.T, res *mcp.CallToolResult) deckSpecEnvelopeResponse {
@@ -53,7 +40,7 @@ func deckSpecEnvelope(t *testing.T, res *mcp.CallToolResult) deckSpecEnvelopeRes
 // deck_id plus a one-op patch — no spec — which the server applies to its own
 // copy and reports back as a single changed slide.
 func TestDeckHandleRoundTrip(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": handleTestSpec}))
 	if !first.OK {
@@ -109,7 +96,7 @@ func unpinnedHandleSpec() string {
 }
 
 func TestDeckHandleValidateThenRenderKeepsChosenTemplate(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpec(t, mc, map[string]any{"spec": unpinnedHandleSpec(), "template": "midnight-blue"})
 	if first.DeckID == "" || first.Template != "midnight-blue" {
 		t.Fatalf("initial render handle/template = %q/%q", first.DeckID, first.Template)
@@ -143,7 +130,7 @@ func TestDeckHandleValidateThenRenderKeepsChosenTemplate(t *testing.T) {
 }
 
 func TestDeckHandleUpdatePreservesOmittedMetadata(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	id, _ := mc.rememberDeckSource("", nil, []byte(unpinnedHandleSpec()), "authored.yaml", deckTemplateSource{Template: "midnight-blue"})
 	if id == "" {
 		t.Fatal("no deck handle")
@@ -165,7 +152,7 @@ func TestDeckHandleUpdatePreservesOmittedMetadata(t *testing.T) {
 }
 
 func TestValidateDeckHandleUsesRememberedTemplateForDiagnostics(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	id, _ := mc.rememberDeckSource("", nil, []byte(unpinnedHandleSpec()), "authored.yaml", deckTemplateSource{Template: "definitely-not-a-template"})
 	res := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": id}))
 	if res.OK {
@@ -186,7 +173,7 @@ func TestValidateDeckHandleUsesRememberedTemplateForDiagnostics(t *testing.T) {
 // a call's template argument replaces it for that call only
 // (go-slide-creator-ifkxs).
 func TestPinnedTemplateOverridesRememberedOrRequestedTemplate(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	pinned := renderDeckSpec(t, mc, map[string]any{
 		"spec":     renderSpecWithTitle("Pinned template"),
 		"template": "forest-green",
@@ -228,7 +215,7 @@ func TestPinnedTemplateOverridesRememberedOrRequestedTemplate(t *testing.T) {
 // and says so, where validate_deck_spec and render_deck_spec bind it
 // (go-slide-creator-jrrp4).
 func TestExplainDeckSpecDoesNotBindTheHandle(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	explain := func(args map[string]any) explainDeckSpecResponse {
 		t.Helper()
 		res := mustCall(t, mc.handleExplainDeckSpec, args)
@@ -277,7 +264,7 @@ func TestExplainDeckSpecDoesNotBindTheHandle(t *testing.T) {
 // silent render of a stale deck.
 func TestDeckHandleExpiry(t *testing.T) {
 	ctx := context.Background()
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 
 	clock := time.Now()
 	mc.deckHandles.now = func() time.Time { return clock }
@@ -318,7 +305,7 @@ func TestDeckHandleExpiry(t *testing.T) {
 // TestDeckHandleRefreshesTTLOnUse pins that an actively edited deck does not
 // expire out from under a long revision loop.
 func TestDeckHandleRefreshesTTLOnUse(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	clock := time.Now()
 	mc.deckHandles.now = func() time.Time { return clock }
 
@@ -342,7 +329,7 @@ func TestDeckHandleRefreshesTTLOnUse(t *testing.T) {
 // deck_id, or deck_id+patch. Sending both, or a patch with no handle, is a
 // diagnosed error rather than a guess at which the caller meant.
 func TestDeckHandleExactlyOneSpecSource(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 
 	cases := []struct {
 		name string
@@ -433,7 +420,7 @@ func TestSpecPatchOps(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			mc := handleTestConfig(t)
+			mc := newTestMC(t, withDeckHandles())
 			first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": handleTestSpec}))
 			got := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": first.DeckID, "patch": tc.ops}))
 			if !equalInts(got.ChangedSlides, tc.want) {
@@ -471,7 +458,7 @@ func TestSpecPatchRejectsBadOps(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			mc := handleTestConfig(t)
+			mc := newTestMC(t, withDeckHandles())
 			first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": handleTestSpec}))
 			res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"deck_id": first.DeckID, "patch": tc.ops}))
 			if err != nil {
@@ -504,7 +491,7 @@ func TestDeckHandleStoreIsNilTolerant(t *testing.T) {
 		t.Error("nil store loaded something")
 	}
 
-	mc := &mcpConfig{templatesDir: "../../templates"}
+	mc := newTestMC(t, withBareConfig())
 	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": handleTestSpec}))
 	if err != nil {
 		t.Fatalf("go error: %v", err)
@@ -532,7 +519,7 @@ func equalInts(got, want []int) bool {
 // TestDeckHandlePatchesAYAMLSpec pins that the handle normalizes what it stores:
 // a YAML spec is patchable, and the stored copy re-parses as the deck it was.
 func TestDeckHandlePatchesAYAMLSpec(t *testing.T) {
-	mc := handleTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": validSemanticSpec}))
 	if !first.OK {
 		t.Fatalf("baseline YAML spec should validate clean, got %+v", first.Findings)

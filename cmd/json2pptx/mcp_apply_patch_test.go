@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
-
-	"github.com/mark3labs/mcp-go/mcp"
 )
 
 // threeSlideDeck returns a minimal valid deck with three title-only slides whose
@@ -61,10 +59,10 @@ func applyPatchOK(t *testing.T, mc *mcpConfig, deckJSON string, ops []any) apply
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if result.IsError {
-		t.Fatalf("expected success, got error: %s", result.Content[0].(mcp.TextContent).Text)
+		t.Fatalf("expected success, got error: %s", firstText(result))
 	}
 	var out applyDeckPatchOutput
-	if err := json.Unmarshal([]byte(result.Content[0].(mcp.TextContent).Text), &out); err != nil {
+	if err := json.Unmarshal([]byte(firstText(result)), &out); err != nil {
 		t.Fatalf("parse response: %v", err)
 	}
 	return out
@@ -83,7 +81,7 @@ func sameStrings(a, b []string) bool {
 }
 
 func TestApplyDeckPatch_RemoveSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{"op": "remove_slide", "index": 1},
 	})
@@ -102,7 +100,7 @@ func TestApplyDeckPatch_RemoveSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_MoveSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{"op": "move_slide", "from": 2, "to": 0},
 	})
@@ -112,7 +110,7 @@ func TestApplyDeckPatch_MoveSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_DuplicateSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{"op": "duplicate_slide", "index": 0},
 	})
@@ -122,7 +120,7 @@ func TestApplyDeckPatch_DuplicateSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_ReplaceSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{
 			"op":    "replace_slide",
@@ -136,7 +134,7 @@ func TestApplyDeckPatch_ReplaceSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_InsertSlide(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{
 			"op":    "insert_slide",
@@ -161,7 +159,7 @@ func TestApplyDeckPatch_InsertSlide(t *testing.T) {
 }
 
 func TestApplyDeckPatch_ReplaceField(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{
 			"op":    "replace_field",
@@ -191,7 +189,7 @@ func TestApplyDeckPatch_ReplaceField(t *testing.T) {
 // TestApplyDeckPatch_PreservesUnknownFields confirms the round-trip through the
 // generic tree keeps fields the tool does not model (e.g. speaker_notes).
 func TestApplyDeckPatch_PreservesUnknownFields(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	deck := `{
 		"template": "midnight-blue",
 		"slides": [
@@ -218,7 +216,7 @@ func TestApplyDeckPatch_PreservesUnknownFields(t *testing.T) {
 // TestApplyDeckPatch_RegenerateAfterPatch is the acceptance-criteria end-to-end:
 // a reorder patch produces a deck that generate_presentation accepts.
 func TestApplyDeckPatch_RegenerateAfterPatch(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	out := applyPatchOK(t, mc, threeSlideDeck(), []any{
 		map[string]any{"op": "move_slide", "from": 0, "to": 2},
 		map[string]any{"op": "duplicate_slide", "index": 0},
@@ -231,10 +229,10 @@ func TestApplyDeckPatch_RegenerateAfterPatch(t *testing.T) {
 		t.Fatalf("generate after patch: unexpected error: %v", err)
 	}
 	if genResult.IsError {
-		t.Fatalf("generate after patch: expected success, got error: %s", genResult.Content[0].(mcp.TextContent).Text)
+		t.Fatalf("generate after patch: expected success, got error: %s", firstText(genResult))
 	}
 	var resp JSONOutput
-	if err := json.Unmarshal([]byte(genResult.Content[0].(mcp.TextContent).Text), &resp); err != nil {
+	if err := json.Unmarshal([]byte(firstText(genResult)), &resp); err != nil {
 		t.Fatalf("parse generate response: %v", err)
 	}
 	if !resp.Success {
@@ -254,9 +252,9 @@ func expectPatchError(t *testing.T, mc *mcpConfig, deckJSON string, ops []any, w
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if !result.IsError {
-		t.Fatalf("expected IsError=true, got success: %s", result.Content[0].(mcp.TextContent).Text)
+		t.Fatalf("expected IsError=true, got success: %s", firstText(result))
 	}
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	diags := legacyDiagsFromWire(t, text)
 	found := false
 	for _, d := range diags {
@@ -271,7 +269,7 @@ func expectPatchError(t *testing.T, mc *mcpConfig, deckJSON string, ops []any, w
 }
 
 func TestApplyDeckPatch_RejectsUnsafeAndSchemaBreaking(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	t.Run("index out of range", func(t *testing.T) {
 		expectPatchError(t, mc, threeSlideDeck(), []any{
@@ -321,7 +319,7 @@ func TestApplyDeckPatch_RejectsUnsafeAndSchemaBreaking(t *testing.T) {
 // TestApplyDeckPatch_AtomicAbort verifies that when a later op fails, the earlier
 // (valid) op does not leak a patched_deck — the whole patch is rejected.
 func TestApplyDeckPatch_AtomicAbort(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	result, err := mc.handleApplyDeckPatch(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(threeSlideDeck()),
 		"ops": []any{
@@ -333,10 +331,10 @@ func TestApplyDeckPatch_AtomicAbort(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if !result.IsError {
-		t.Fatalf("expected IsError=true for atomic abort, got success: %s", result.Content[0].(mcp.TextContent).Text)
+		t.Fatalf("expected IsError=true for atomic abort, got success: %s", firstText(result))
 	}
 	// The error envelope must not carry a patched_deck.
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var anyMap map[string]any
 	if err := json.Unmarshal([]byte(text), &anyMap); err == nil {
 		if _, ok := anyMap["patched_deck"]; ok {
@@ -346,7 +344,7 @@ func TestApplyDeckPatch_AtomicAbort(t *testing.T) {
 }
 
 func TestApplyDeckPatch_BoundaryErrors(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 
 	t.Run("missing presentation", func(t *testing.T) {
 		result, err := mc.handleApplyDeckPatch(context.Background(), makeRequest(map[string]any{
@@ -390,7 +388,7 @@ func TestApplyDeckPatch_BoundaryErrors(t *testing.T) {
 // is structurally valid but leaves the deck unusable (e.g. all slides removed)
 // still returns the patched deck, with findings.ok=false flagging the problem.
 func TestApplyDeckPatch_FindingsSurfaceValidationErrors(t *testing.T) {
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	twoSlide := `{
 		"template": "midnight-blue",
 		"slides": [

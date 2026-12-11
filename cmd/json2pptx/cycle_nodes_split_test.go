@@ -280,7 +280,7 @@ func TestCycleNodesArrowsRenderAcrossTemplates(t *testing.T) {
 	}
 	for _, tpl := range templates {
 		t.Run(tpl, func(t *testing.T) {
-			mc := semanticTestConfig(t)
+			mc := newTestMC(t)
 			with := cycleNodesRenderImage(t, mc, cycleNodesRenderSpec(tpl, n, "curved"), density)
 			without := cycleNodesRenderImage(t, mc, cycleNodesRenderSpec(tpl, n, "none"), density)
 			if with.Bounds() != without.Bounds() {

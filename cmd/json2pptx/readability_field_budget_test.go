@@ -136,7 +136,7 @@ func TestCutAuthoredFieldMatchesUppercasedEyebrow(t *testing.T) {
 // field's length, or says the repair is composition-level.
 func TestValidateDeckSpecSharedCellRepairNeverInflatesTheEyebrow(t *testing.T) {
 	const spec = `{"meta":{"template":"midnight-blue","title":"Helios","type_scale":"comfortable","source":"Illustrative Helios case; management assumptions, Oct 2026"},"slides":[{"kind":"image_case","title":"A visible unassigned queue makes stalled disputes actionable within one working day","eyebrow":"Pilot design","heading":"Turn missing ownership into a daily decision","body":"The workbench puts unowned cases beside assigned work. The market lead assigns a resolver each morning; finance checks closure evidence at day-end.","bullets":["Show owner, age and next action in one view","Escalate unowned cases after 24 hours"],"image_label":"Dispute workbench","caption":"Illustrative dashboard design; the first two cases have no assigned owner.","metrics":[{"value":"12","label":"unowned cases to assign"}],"takeaway":"Review ownership daily rather than waiting for the monthly receivables report.","source":"Illustrative Helios case; management assumptions, Oct 2026"}]}`
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": decodeSpecObject(t, spec)}))
 	if err != nil {
 		t.Fatal(err)

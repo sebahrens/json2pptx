@@ -30,13 +30,6 @@ var wantArchPatch = []any{map[string]any{"op": "remove", "path": "/slides/0/tier
 
 const wantArchAlternative = `set /slides/0/layout to "content"`
 
-func refusalTestConfig(t *testing.T) *mcpConfig {
-	t.Helper()
-	mc := semanticTestConfig(t)
-	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
-	return mc
-}
-
 func decodeSpecObject(t *testing.T, raw string) map[string]any {
 	t.Helper()
 	var spec map[string]any
@@ -66,7 +59,7 @@ func patchOf(t *testing.T, call any) []any {
 // authored field.
 func TestValidateDeckSpecRefusesUnreadableGridTextLikeRender(t *testing.T) {
 	ctx := context.Background()
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res, err := mc.handleValidateDeckSpec(ctx, makeRequest(map[string]any{"spec": decodeSpecObject(t, archOnModernSpec)}))
 	if err != nil {
 		t.Fatal(err)
@@ -110,7 +103,7 @@ func TestValidateDeckSpecRefusesUnreadableGridTextLikeRender(t *testing.T) {
 // renders.
 func TestRenderDeckSpecRefusalIsSourceAddressedAndRepairable(t *testing.T) {
 	ctx := context.Background()
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	res, err := mc.handleRenderDeckSpec(ctx, makeRequest(map[string]any{"spec": decodeSpecObject(t, archOnModernSpec)}))
 	if err != nil {
 		t.Fatal(err)
@@ -186,7 +179,7 @@ func TestDeckSpecReadabilityVerdictParityAllKindsAllTemplates(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders every kind on every template")
 	}
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	for _, tpl := range shippedTemplateNames(t) {
 		for _, k := range semantic.AllSlideKinds() {
 			spec := map[string]any{
@@ -226,7 +219,7 @@ const regionsTimelineOnModernSpec = `{"meta":{"template":"modern","title":"Parit
 // skipped nested patterns, so validate approved a slide render refused.
 func TestDeckSpecNestedPatternReadabilityParity(t *testing.T) {
 	ctx := context.Background()
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	spec := decodeSpecObject(t, regionsTimelineOnModernSpec)
 
 	vres, err := mc.handleValidateDeckSpec(ctx, makeRequest(map[string]any{"spec": spec}))

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // These tests pin the *actionable* envelope contract for the high-frequency
@@ -21,7 +20,7 @@ import (
 // concise.
 
 func TestMCPPrimaryErrors_TemplateNotFound_Envelope(t *testing.T) {
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir(), cache: template.NewMemoryCache(time.Hour)}
+	mc := newTestMC(t, withCacheTTL(time.Hour))
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(`{"template":"nonexistent-template-xyz","slides":[{"layout_id":"slideLayout2","content":[{"placeholder_id":"title","type":"text","text_value":"Hi"}]}]}`),
 	}))
@@ -60,11 +59,7 @@ func TestMCPPrimaryErrors_TemplateNotFound_Envelope(t *testing.T) {
 // End-to-end: the missing-template path through generate_presentation must
 // surface the same actionable envelope, not a bare code/message.
 func TestMCPPrimaryErrors_TemplateNotFound_ViaGenerate(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": mustParseJSON(`{"template":"nonexistent-template-xyz","slides":[{"layout_id":"slideLayout2","content":[{"placeholder_id":"title","type":"text","text_value":"Hi"}]}]}`),
 	}))

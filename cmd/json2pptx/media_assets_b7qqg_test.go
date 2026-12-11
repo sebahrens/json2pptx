@@ -81,7 +81,7 @@ func findingCodesAt(findings []patterns.FitFinding, code string) []string {
 // repair all keep the pictures.
 func TestURLImageHandleRoundTrip(t *testing.T) {
 	srv := pngServer(t)
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	mc.deckHandles = newDeckHandleStore(deckHandleTTL)
 	mc.resolverOpts = resource.ResolverOptions{HTTPClient: srv.Client()}
 
@@ -173,7 +173,7 @@ func TestScoreDeckMaterializesURLImages(t *testing.T) {
 	}
 
 	t.Run("valid URL", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		mc.resolverOpts = resource.ResolverOptions{HTTPClient: srv.Client()}
 		res := mustCall(t, mc.handleScoreDeck, map[string]any{"presentation": deck(srv.URL + "/picture.png")})
 		if res.IsError {
@@ -187,7 +187,7 @@ func TestScoreDeckMaterializesURLImages(t *testing.T) {
 	})
 
 	t.Run("unreachable URL", func(t *testing.T) {
-		mc := testMCPConfig(t)
+		mc := newTestMC(t)
 		mc.resolverOpts = resource.ResolverOptions{HTTPClient: srv.Client()}
 		res := mustCall(t, mc.handleScoreDeck, map[string]any{"presentation": deck(srv.URL + "/missing.png")})
 		if !res.IsError {
@@ -228,7 +228,7 @@ func TestMissingShapeGridImageBlocksReadiness(t *testing.T) {
 			}},
 		},
 	}}
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	res := mustCall(t, mc.handleGenerate, map[string]any{"presentation": deck})
 	if res.IsError {
 		t.Fatalf("generate: %s", textContent(res))
@@ -274,7 +274,7 @@ func TestNestedGridMissingImagePreflight(t *testing.T) {
 			}},
 		},
 	}}
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	res := mustCall(t, mc.handleGenerate, map[string]any{"presentation": deck})
 	if !res.IsError {
 		t.Fatalf("missing nested picture must refuse generation: %s", textContent(res))
