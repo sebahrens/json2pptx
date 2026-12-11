@@ -9,7 +9,7 @@ import (
 )
 
 func lightAccentCtx() ExpandContext {
-	ctx := fullThemeCtx()
+	ctx := themeCtx()
 	ctx.Theme = types.ThemeInfo{Colors: append([]types.ThemeColor(nil), ctx.Theme.Colors...)}
 	for i := range ctx.Theme.Colors {
 		if ctx.Theme.Colors[i].Name == "accent1" {
@@ -36,7 +36,7 @@ func peerGrid(cells ...*jsonschema.GridCellInput) *jsonschema.ShapeGridInput {
 // accent1 at 100% is left for the slide's one emphasised element
 // (go-slide-creator-8xsj3).
 func TestSoftenPeerFills_PeersBecomeNeutralWithRule(t *testing.T) {
-	for name, ctx := range map[string]ExpandContext{"light accent": lightAccentCtx(), "dark accent": fullThemeCtx()} {
+	for name, ctx := range map[string]ExpandContext{"light accent": lightAccentCtx(), "dark accent": themeCtx()} {
 		grid := peerGrid(peerCell(`"accent1"`), peerCell(`"accent1"`), peerCell(`"accent1"`))
 		SoftenPeerFills(ctx, "kpi-3up", grid)
 		for i, c := range grid.Rows[0].Cells {
