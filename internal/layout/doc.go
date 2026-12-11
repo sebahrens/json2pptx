@@ -17,5 +17,5 @@
 //	"sidebar-right" → "content-2-70-30"
 //	"title"         → "slideLayout1"
 //
-// Use ResolveLayoutAlias to translate user-provided names.
+// ResolveCanonicalLayoutID translates user-provided names.
 package layout

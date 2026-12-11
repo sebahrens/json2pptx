@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"log/slog"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -84,10 +84,10 @@ func SynthesizeIfNeeded(reader *Reader, analysis *types.TemplateAnalysis) []patt
 
 	baseLayoutID := analysis.Layouts[bestSliceIdx].ID
 
-	if containsCapability(missing, "blank-title") {
+	if slices.Contains(missing, "blank-title") {
 		nextLayoutNum = synthesizeBlankTitle(analysis, manifest, nextLayoutNum, baseTitlePH, baseFooterPHs, bestSliceIdx, masterTarget)
 	}
-	if containsCapability(missing, "two-column") {
+	if slices.Contains(missing, "two-column") {
 		synthesizeTwoColumn(reader, analysis, manifest, nextLayoutNum, baseTitlePH, bestSliceIdx, masterTarget)
 	}
 	if len(manifest.SyntheticFiles) > 0 {
@@ -97,20 +97,10 @@ func SynthesizeIfNeeded(reader *Reader, analysis *types.TemplateAnalysis) []patt
 				manifest.LayoutIDs = append(manifest.LayoutIDs, strings.TrimSuffix(strings.TrimPrefix(path, "ppt/slideLayouts/"), ".xml"))
 			}
 		}
-		sort.Strings(manifest.LayoutIDs)
+		slices.Sort(manifest.LayoutIDs)
 		analysis.Synthesis = manifest
 	}
 	return synthesisFindings(analysis)
-}
-
-// containsCapability checks if a capability is in the list.
-func containsCapability(caps []string, cap string) bool {
-	for _, c := range caps {
-		if c == cap {
-			return true
-		}
-	}
-	return false
 }
 
 // synthesizeBlankTitle generates a blank+title layout with only the title placeholder

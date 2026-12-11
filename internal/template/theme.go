@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"io"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 
@@ -328,7 +329,7 @@ func fallbackThemePath(themeFiles []string) string {
 		return ""
 	}
 	sorted := append([]string(nil), themeFiles...)
-	sort.Strings(sorted)
+	slices.Sort(sorted)
 	for _, f := range sorted {
 		if f == "ppt/theme/theme1.xml" {
 			return f

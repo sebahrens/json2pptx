@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
-	"sort"
 	"strings"
 
 	layoutpkg "github.com/sebahrens/json2pptx/internal/layout"
@@ -896,7 +895,7 @@ func checkPlaceholdersOnCanvas(layouts []types.LayoutMetadata, slideW, slideH in
 func checkThemeSource(reader *Reader) ([]ConformanceCheck, bool) {
 	var checks []ConformanceCheck
 	masters, _ := reader.ListFiles("ppt/slideMasters/slideMaster*.xml")
-	sort.Strings(masters)
+	slices.Sort(masters)
 	var dangling []string
 	themeByMaster := make(map[string]string)
 	for _, master := range masters {

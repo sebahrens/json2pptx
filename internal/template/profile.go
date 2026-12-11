@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"slices"
 	"sort"
 	"sync"
 
@@ -158,7 +159,7 @@ func BuildProfile(reader *Reader) (*TemplateProfile, error) {
 		roles = append(roles, name)
 		byName[name] = role
 	}
-	sort.Strings(roles)
+	slices.Sort(roles)
 	for _, name := range roles {
 		role := byName[name]
 		indices := roleCandidates[role]

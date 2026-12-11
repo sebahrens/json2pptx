@@ -3,7 +3,7 @@ package template
 import (
 	"encoding/json"
 	"fmt"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -185,7 +185,7 @@ func ApplyMetadataHints(layouts []types.LayoutMetadata, metadata *types.Template
 		if len(hint.PreferredFor) > 0 {
 			// Add preferred tags to layout tags
 			for _, pref := range hint.PreferredFor {
-				if !sliceContains(layouts[i].Tags, pref) {
+				if !slices.Contains(layouts[i].Tags, pref) {
 					layouts[i].Tags = append(layouts[i].Tags, pref)
 				}
 			}
@@ -193,7 +193,7 @@ func ApplyMetadataHints(layouts []types.LayoutMetadata, metadata *types.Template
 
 		// Mark deprecated layouts
 		if hint.Deprecated {
-			if !sliceContains(layouts[i].Tags, "deprecated") {
+			if !slices.Contains(layouts[i].Tags, "deprecated") {
 				layouts[i].Tags = append(layouts[i].Tags, "deprecated")
 			}
 		}
@@ -224,7 +224,7 @@ func lookupLayoutHint(hints map[string]types.LayoutHint, l types.LayoutMetadata)
 	for k := range hints {
 		keys = append(keys, k)
 	}
-	sort.Strings(keys)
+	slices.Sort(keys)
 	for _, k := range keys {
 		if normalizeHintName(k) == want {
 			return k, hints[k], true
@@ -266,16 +266,6 @@ func applyMaxChars(l *types.LayoutMetadata, hint types.LayoutHint) {
 			}
 		}
 	}
-}
-
-// sliceContains checks if a string slice contains a value.
-func sliceContains(slice []string, value string) bool {
-	for _, s := range slice {
-		if s == value {
-			return true
-		}
-	}
-	return false
 }
 
 // ValidationResult contains the outcome of template validation.

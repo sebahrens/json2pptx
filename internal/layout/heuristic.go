@@ -479,7 +479,7 @@ func scoreSemanticMatch(layout types.LayoutMetadata, slide types.SlideDefinition
 	body := strings.ToLower(slide.Content.Body)
 
 	for _, matcher := range semanticMatchers {
-		if hasTag(layout.Tags, matcher.Tag()) {
+		if slices.Contains(layout.Tags, matcher.Tag()) {
 			if score, matched := matcher.Match(title, body, slide); matched {
 				return score
 			}
@@ -584,8 +584,8 @@ func scoreTypeMatch(layout types.LayoutMetadata, slide types.SlideDefinition, ct
 	isLastSlide := ctx.TotalSlides > 0 && ctx.Position == ctx.TotalSlides-1
 	if isLastSlide {
 		if !needsFullContentArea(slide) {
-			isClosing := hasTag(layout.Tags, "closing") || hasTag(layout.Tags, "thank-you")
-			isTitleSlide := hasTag(layout.Tags, "title-slide")
+			isClosing := slices.Contains(layout.Tags, "closing") || slices.Contains(layout.Tags, "thank-you")
+			isTitleSlide := slices.Contains(layout.Tags, "title-slide")
 			if slide.Type == types.SlideTypeTitle {
 				// Title-type slides need ctrTitle + subTitle placeholders. Only
 				// give the closing bonus to layouts that ALSO have "title-slide"
@@ -650,7 +650,7 @@ func scoreSlideTypeMatch(layout types.LayoutMetadata, slide types.SlideDefinitio
 // the canonicalNames["title"] rule in canonical.go, which requires the
 // "title-slide" tag while excluding both "blank-title" and "closing".
 func isTitleSlideLayout(layout types.LayoutMetadata) bool {
-	if hasTag(layout.Tags, "blank-title") {
+	if slices.Contains(layout.Tags, "blank-title") {
 		return false
 	}
 	// A Closing / "Thank you" layout is never the cover, even when it also
@@ -660,10 +660,10 @@ func isTitleSlideLayout(layout types.LayoutMetadata) bool {
 	// and the deck opens on its closing slide (go-slide-creator-g5sb). This
 	// mirrors canonicalNames["title"] in canonical.go, which excludes
 	// "closing" for the same reason.
-	if hasTag(layout.Tags, "closing") {
+	if slices.Contains(layout.Tags, "closing") {
 		return false
 	}
-	if hasTag(layout.Tags, "title-slide") {
+	if slices.Contains(layout.Tags, "title-slide") {
 		return true
 	}
 	return layout.CanonicalType.Family() == types.LayoutFamilyTitleSlide
@@ -683,7 +683,7 @@ func scoreChartSlide(layout types.LayoutMetadata, slide types.SlideDefinition) f
 	// Closing and section-header layouts have body placeholders designed for
 	// short text (thin strips), not full-area chart/diagram content. Demote them
 	// so content layouts with full-area body placeholders are preferred.
-	if hasTag(layout.Tags, "closing") || hasTag(layout.Tags, "section-header") {
+	if slices.Contains(layout.Tags, "closing") || slices.Contains(layout.Tags, "section-header") {
 		return scorePoorMatch
 	}
 	// Charts fall back to body placeholders (rendered as embedded images).
@@ -709,13 +709,13 @@ func scoreImageSlide(layout types.LayoutMetadata) float64 {
 	if layout.Capacity.HasImageSlot {
 		return scorePerfectMatch
 	}
-	if hasTag(layout.Tags, "full-image") {
+	if slices.Contains(layout.Tags, "full-image") {
 		return scoreGoodMatch
 	}
-	if hasTag(layout.Tags, "two-column") || hasTag(layout.Tags, "statement") || hasTag(layout.Tags, "quote") {
+	if slices.Contains(layout.Tags, "two-column") || slices.Contains(layout.Tags, "statement") || slices.Contains(layout.Tags, "quote") {
 		return scoreMinimalMatch
 	}
-	if hasTag(layout.Tags, "content") && len(findBodyPlaceholders(layout)) == 1 {
+	if slices.Contains(layout.Tags, "content") && len(findBodyPlaceholders(layout)) == 1 {
 		return scoreAcceptable
 	}
 	return scoreMinimalMatch
@@ -728,14 +728,14 @@ func scoreImageSlide(layout types.LayoutMetadata) float64 {
 // with neither picture nor body slot stays suitable but scores minimal, so a
 // template with no better choice still renders (with a mapping warning).
 func imageSlideLayoutUnsuitable(layout types.LayoutMetadata, slide types.SlideDefinition) bool {
-	if layout.Capacity.HasImageSlot || hasTag(layout.Tags, "full-image") {
+	if layout.Capacity.HasImageSlot || slices.Contains(layout.Tags, "full-image") {
 		return false
 	}
-	if hasTag(layout.Tags, "two-column") && !slide.HasSlots() {
+	if slices.Contains(layout.Tags, "two-column") && !slide.HasSlots() {
 		return true
 	}
 	for _, tag := range []string{"section-header", "closing", "thank-you", "title-slide", "statement", "quote"} {
-		if hasTag(layout.Tags, tag) {
+		if slices.Contains(layout.Tags, tag) {
 			return true
 		}
 	}
@@ -743,14 +743,14 @@ func imageSlideLayoutUnsuitable(layout types.LayoutMetadata, slide types.SlideDe
 }
 
 func scoreComparisonSlide(layout types.LayoutMetadata) float64 {
-	if hasTag(layout.Tags, "comparison") || hasTag(layout.Tags, "two-column") {
+	if slices.Contains(layout.Tags, "comparison") || slices.Contains(layout.Tags, "two-column") {
 		return scorePerfectMatch
 	}
 	return scorePoorMatch
 }
 
 func scoreTwoColumnSlide(layout types.LayoutMetadata) float64 {
-	if hasTag(layout.Tags, "two-column") {
+	if slices.Contains(layout.Tags, "two-column") {
 		// Penalize unbalanced two-column layouts where one column is much wider
 		// than the other (e.g., 1/3 + 2/3 split). Content intended for equal
 		// columns renders poorly when proportions are severely skewed.
@@ -763,7 +763,7 @@ func scoreTwoColumnSlide(layout types.LayoutMetadata) float64 {
 	}
 	// Content layout with a body placeholder can serve as single-column fallback
 	// (left/right content will be merged). This is better than section/title layouts.
-	if hasTag(layout.Tags, "content") {
+	if slices.Contains(layout.Tags, "content") {
 		return scoreAcceptable
 	}
 	return scorePartialMatch
@@ -811,12 +811,12 @@ func scoreContentSlide(layout types.LayoutMetadata, slide types.SlideDefinition)
 		len(slide.Content.Bullets) > 4 ||
 		(slide.Content.Body != "" && len(slide.Content.Bullets) > 0)
 
-	if hasTag(layout.Tags, "content") {
+	if slices.Contains(layout.Tags, "content") {
 		// Section dividers tagged "content" can host content but have limited
 		// text area designed for short section titles. Demote them so true
 		// content layouts (One Content, Two Content) are preferred for dense
 		// content like bullet_groups and long bullet lists.
-		if hasTag(layout.Tags, "section-header") {
+		if slices.Contains(layout.Tags, "section-header") {
 			if isDense {
 				return scorePoorMatch
 			}
@@ -826,7 +826,7 @@ func scoreContentSlide(layout types.LayoutMetadata, slide types.SlideDefinition)
 		// "Questions?" or "Thank you" text, not dense content. Without
 		// this penalty, variety scoring can push content-heavy slides into
 		// closing layouts that lack adequate space, causing text truncation.
-		if isDense && (hasTag(layout.Tags, "closing") || hasTag(layout.Tags, "thank-you")) {
+		if isDense && (slices.Contains(layout.Tags, "closing") || slices.Contains(layout.Tags, "thank-you")) {
 			return scorePoorMatch
 		}
 		// Two-column layouts tagged "content" should only be preferred when
@@ -835,7 +835,7 @@ func scoreContentSlide(layout types.LayoutMetadata, slide types.SlideDefinition)
 		// they give content (tables, text, diagrams) the full slide width.
 		// Without this penalty, variety scoring can push non-slot content
 		// into two-column layouts, squeezing tables to half-width.
-		if hasTag(layout.Tags, "two-column") && !slide.HasSlots() {
+		if slices.Contains(layout.Tags, "two-column") && !slide.HasSlots() {
 			return scorePartialMatch
 		}
 		return scorePerfectMatch
@@ -845,7 +845,7 @@ func scoreContentSlide(layout types.LayoutMetadata, slide types.SlideDefinition)
 	// have narrow or oddly-positioned placeholders unsuitable for dense content.
 	semanticTags := []string{"quote", "statement", "big-number", "section-header", "agenda", "timeline-capable", "icon-grid"}
 	for _, tag := range semanticTags {
-		if hasTag(layout.Tags, tag) {
+		if slices.Contains(layout.Tags, tag) {
 			if isDense {
 				return scoreMinimalMatch
 			}
@@ -854,11 +854,11 @@ func scoreContentSlide(layout types.LayoutMetadata, slide types.SlideDefinition)
 	}
 	// Closing/thank-you layouts without the "content" tag have minimal body
 	// areas unsuitable for dense content.
-	if isDense && (hasTag(layout.Tags, "closing") || hasTag(layout.Tags, "thank-you")) {
+	if isDense && (slices.Contains(layout.Tags, "closing") || slices.Contains(layout.Tags, "thank-you")) {
 		return scoreMinimalMatch
 	}
 	// Any non-special layout can work for content
-	if !hasTag(layout.Tags, "title-slide") && !hasTag(layout.Tags, "blank") {
+	if !slices.Contains(layout.Tags, "title-slide") && !slices.Contains(layout.Tags, "blank") {
 		return scoreAcceptable
 	}
 	return scoreNoMatch
@@ -866,19 +866,19 @@ func scoreContentSlide(layout types.LayoutMetadata, slide types.SlideDefinition)
 
 func scoreBlankSlide(layout types.LayoutMetadata, slide types.SlideDefinition) float64 {
 	if slide.Title != "" {
-		if hasTag(layout.Tags, "blank-title") {
+		if slices.Contains(layout.Tags, "blank-title") {
 			return scorePerfectMatch
 		}
 		return scorePartialMatch
 	}
-	if hasTag(layout.Tags, "blank") {
+	if slices.Contains(layout.Tags, "blank") {
 		return scorePerfectMatch
 	}
 	return scorePartialMatch
 }
 
 func scoreSectionSlide(layout types.LayoutMetadata) float64 {
-	if hasTag(layout.Tags, "section-header") {
+	if slices.Contains(layout.Tags, "section-header") {
 		return scorePerfectMatch
 	}
 	// Title-slide layouts work as fallback for section dividers, but with a
@@ -886,7 +886,7 @@ func scoreSectionSlide(layout types.LayoutMetadata) float64 {
 	// The old scoreGoodMatch (0.9) created only a 0.035 weighted gap that was
 	// easily overcome by capacity/balance/variety scoring, causing section
 	// slides to incorrectly select title-slide layouts.
-	if hasTag(layout.Tags, "title-slide") {
+	if slices.Contains(layout.Tags, "title-slide") {
 		return scorePartialMatch
 	}
 	return scoreNoMatch
@@ -1118,7 +1118,7 @@ func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) 
 	visual := slide.Type == types.SlideTypeChart || slide.Type == types.SlideTypeDiagram ||
 		slide.Content.DiagramSpec != nil || slide.Content.TableRaw != "" || slide.Content.Table != nil
 	if visual && (findPlaceholder(layout, types.PlaceholderTitle) == nil ||
-		hasTag(layout.Tags, "statement") || hasTag(layout.Tags, "quote")) {
+		slices.Contains(layout.Tags, "statement") || slices.Contains(layout.Tags, "quote")) {
 		return false
 	}
 	// A titled image slide on a title-less layout loses its headline: the
@@ -1131,7 +1131,7 @@ func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) 
 	// A section divider's body-shaped slots are decorative (often a large
 	// section number), even when the template accidentally labels them content.
 	// Never route an ordinary slide into one merely because it has body capacity.
-	if hasTag(layout.Tags, "section-header") && slide.Type != types.SlideTypeSection {
+	if slices.Contains(layout.Tags, "section-header") && slide.Type != types.SlideTypeSection {
 		return false
 	}
 	if slide.Type == types.SlideTypeBlank && slide.Title != "" && findPlaceholder(layout, types.PlaceholderTitle) == nil {
@@ -1149,7 +1149,7 @@ func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) 
 	// title-hidden positioning by design (e.g., some templates' Section Header layout has
 	// the title in the lower half of the slide as an intentional design choice).
 	if slide.Title != "" && slide.Type != types.SlideTypeSection {
-		if hasTag(layout.Tags, "title-hidden") || hasTag(layout.Tags, "title-at-bottom") {
+		if slices.Contains(layout.Tags, "title-hidden") || slices.Contains(layout.Tags, "title-at-bottom") {
 			return false
 		}
 	}
@@ -1163,7 +1163,7 @@ func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) 
 		// layouts. Two-column layouts are designed for side-by-side content and
 		// their body placeholders are 40-60% of slide width, producing
 		// thumbnail-sized charts when a full-width chart is placed in one column.
-		if hasTag(layout.Tags, "section-header") || hasTag(layout.Tags, "closing") || hasTag(layout.Tags, "two-column") {
+		if slices.Contains(layout.Tags, "section-header") || slices.Contains(layout.Tags, "closing") || slices.Contains(layout.Tags, "two-column") {
 			return false
 		}
 		// Charts/diagrams can use chart slots or body/content placeholders (rendered as embedded images)
@@ -1239,7 +1239,7 @@ func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) 
 		// "content" have proper body areas; section-header and closing
 		// layouts have narrow or off-center placeholders that misalign tables.
 		if slide.Content.TableRaw != "" {
-			return hasTag(layout.Tags, "content")
+			return slices.Contains(layout.Tags, "content")
 		}
 		// Content slides with body text or bullets need a layout with usable
 		// body/content placeholder. Layouts tagged only as title-slide/closing
@@ -1257,7 +1257,7 @@ func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) 
 				return bodyPH != nil
 			}
 			// Need a layout with content capability
-			if hasTag(layout.Tags, "content") {
+			if slices.Contains(layout.Tags, "content") {
 				return true
 			}
 			// Also accept layouts with adequate bullet capacity
@@ -1268,7 +1268,7 @@ func isLayoutSuitable(layout types.LayoutMetadata, slide types.SlideDefinition) 
 		// section-header, and closing layouts have tiny subtitle placeholders
 		// that squeeze media to unusable thumbnail size.
 		if slide.Content.DiagramSpec != nil {
-			if hasTag(layout.Tags, "title-slide") || hasTag(layout.Tags, "section-header") || hasTag(layout.Tags, "closing") {
+			if slices.Contains(layout.Tags, "title-slide") || slices.Contains(layout.Tags, "section-header") || slices.Contains(layout.Tags, "closing") {
 				return false
 			}
 			// Need a body placeholder to embed the media
@@ -1757,19 +1757,19 @@ func layoutRoleMatches(layout types.LayoutMetadata, slide types.SlideDefinition)
 	case types.SlideTypeTitle:
 		return isTitleSlideLayout(layout)
 	case types.SlideTypeSection:
-		return hasTag(layout.Tags, "section-header") || layout.CanonicalType.Family() == types.LayoutFamilySectionDivider
+		return slices.Contains(layout.Tags, "section-header") || layout.CanonicalType.Family() == types.LayoutFamilySectionDivider
 	case types.SlideTypeImage:
 		// A full-image layout is the cover-style fallback (scoreImageSlide ranks it
 		// below a picture frame); a side picture frame is the image-slide role.
-		return layout.Capacity.HasImageSlot && !hasTag(layout.Tags, "full-image")
+		return layout.Capacity.HasImageSlot && !slices.Contains(layout.Tags, "full-image")
 	case types.SlideTypeChart, types.SlideTypeDiagram:
-		return layout.Capacity.HasChartSlot || hasTag(layout.Tags, "content")
+		return layout.Capacity.HasChartSlot || slices.Contains(layout.Tags, "content")
 	case types.SlideTypeTwoColumn:
-		return hasTag(layout.Tags, "two-column")
+		return slices.Contains(layout.Tags, "two-column")
 	case types.SlideTypeComparison:
-		return hasTag(layout.Tags, "comparison") || hasTag(layout.Tags, "two-column")
+		return slices.Contains(layout.Tags, "comparison") || slices.Contains(layout.Tags, "two-column")
 	case types.SlideTypeContent:
-		return hasTag(layout.Tags, "content") || layout.CanonicalType.Family() == types.LayoutFamilyOneContent
+		return slices.Contains(layout.Tags, "content") || layout.CanonicalType.Family() == types.LayoutFamilyOneContent
 	}
 	return false
 }
@@ -1792,11 +1792,6 @@ func checkTruncation(content string, maxChars int) (bool, int) {
 	}
 
 	return false, 0
-}
-
-// hasTag checks if a layout has a specific tag.
-func hasTag(tags []string, tag string) bool {
-	return slices.Contains(tags, tag)
 }
 
 // narrowDiagramThreshold is the minimum placeholder width (in EMUs) for complex
@@ -1874,7 +1869,7 @@ func penalizeChromeLayoutForContent(layout types.LayoutMetadata, slide types.Sli
 	if countContentPlaceholders(layout) == 0 {
 		return chromeLayoutPenalty
 	}
-	if hasTag(layout.Tags, "section-header") || hasTag(layout.Tags, "title-slide") || hasTag(layout.Tags, "blank") {
+	if slices.Contains(layout.Tags, "section-header") || slices.Contains(layout.Tags, "title-slide") || slices.Contains(layout.Tags, "blank") {
 		return chromeLayoutPenalty
 	}
 	switch layout.CanonicalType {
