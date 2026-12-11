@@ -184,67 +184,6 @@ func TestInsertIntoSpTree_MissingSpTree(t *testing.T) {
 	}
 }
 
-func TestCountShapesInSpTree(t *testing.T) {
-	tests := []struct {
-		name     string
-		xml      string
-		expected int
-	}{
-		{
-			name: "no shapes",
-			xml: `<p:sld><p:spTree>
-				<p:nvGrpSpPr/>
-				<p:grpSpPr/>
-			</p:spTree></p:sld>`,
-			expected: 0,
-		},
-		{
-			name: "one shape",
-			xml: `<p:sld><p:spTree>
-				<p:nvGrpSpPr/>
-				<p:grpSpPr/>
-				<p:sp><p:cNvPr/></p:sp>
-			</p:spTree></p:sld>`,
-			expected: 1,
-		},
-		{
-			name: "multiple shapes",
-			xml: `<p:sld><p:spTree>
-				<p:nvGrpSpPr/>
-				<p:grpSpPr/>
-				<p:sp><p:cNvPr id="2"/></p:sp>
-				<p:pic><p:cNvPr id="3"/></p:pic>
-				<p:graphicFrame><p:cNvPr id="4"/></p:graphicFrame>
-				<p:cxnSp><p:cNvPr id="5"/></p:cxnSp>
-			</p:spTree></p:sld>`,
-			expected: 4,
-		},
-		{
-			name: "nested group shapes",
-			xml: `<p:sld><p:spTree>
-				<p:nvGrpSpPr/>
-				<p:grpSpPr/>
-				<p:grpSp>
-					<p:sp><p:cNvPr id="2"/></p:sp>
-				</p:grpSp>
-			</p:spTree></p:sld>`,
-			expected: 2, // grpSp and the nested sp
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			count, err := CountShapesInSpTree([]byte(tt.xml))
-			if err != nil {
-				t.Fatalf("CountShapesInSpTree failed: %v", err)
-			}
-			if count != tt.expected {
-				t.Errorf("count = %d, want %d", count, tt.expected)
-			}
-		})
-	}
-}
-
 func TestExtractSpTree(t *testing.T) {
 	slideXML := []byte(`<?xml version="1.0"?>
 <p:sld>
@@ -271,51 +210,6 @@ func TestExtractSpTree(t *testing.T) {
 	}
 	if !strings.Contains(spTreeStr, "<p:sp>") {
 		t.Error("extracted spTree should contain the shape element")
-	}
-}
-
-func TestValidateSpTree(t *testing.T) {
-	tests := []struct {
-		name    string
-		xml     string
-		wantErr bool
-	}{
-		{
-			name: "valid spTree",
-			xml: `<p:sld><p:spTree>
-				<p:nvGrpSpPr/>
-				<p:grpSpPr/>
-			</p:spTree></p:sld>`,
-			wantErr: false,
-		},
-		{
-			name:    "missing spTree",
-			xml:     `<p:sld><p:cSld/></p:sld>`,
-			wantErr: true,
-		},
-		{
-			name: "missing nvGrpSpPr",
-			xml: `<p:sld><p:spTree>
-				<p:grpSpPr/>
-			</p:spTree></p:sld>`,
-			wantErr: true,
-		},
-		{
-			name: "missing grpSpPr",
-			xml: `<p:sld><p:spTree>
-				<p:nvGrpSpPr/>
-			</p:spTree></p:sld>`,
-			wantErr: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := ValidateSpTree([]byte(tt.xml))
-			if (err != nil) != tt.wantErr {
-				t.Errorf("ValidateSpTree() error = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
 	}
 }
 
@@ -370,21 +264,10 @@ func TestInsertIntoSpTree_RealTemplates(t *testing.T) {
 					t.Skip("no slides in template")
 				}
 
-				slidePath := enum.PartPath(0)
+				slidePath := enum.Slides()[0].PartPath
 				slideXML, err := pkg.ReadEntry(slidePath)
 				if err != nil {
 					t.Fatalf("ReadEntry failed: %v", err)
-				}
-
-				// Validate original spTree
-				if err := ValidateSpTree(slideXML); err != nil {
-					t.Fatalf("original ValidateSpTree failed: %v", err)
-				}
-
-				// Count original shapes
-				origCount, err := CountShapesInSpTree(slideXML)
-				if err != nil {
-					t.Fatalf("CountShapesInSpTree failed: %v", err)
 				}
 
 				// Insert at end
@@ -393,27 +276,12 @@ func TestInsertIntoSpTree_RealTemplates(t *testing.T) {
 					t.Fatalf("InsertIntoSpTree failed: %v", err)
 				}
 
-				// Validate result
-				if err := ValidateSpTree(result); err != nil {
-					t.Fatalf("result ValidateSpTree failed: %v", err)
-				}
-
-				// Count should be increased by 1
-				newCount, err := CountShapesInSpTree(result)
-				if err != nil {
-					t.Fatalf("result CountShapesInSpTree failed: %v", err)
-				}
-
-				if newCount != origCount+1 {
-					t.Errorf("shape count = %d, want %d", newCount, origCount+1)
-				}
-
 				// Check that the inserted element is present
 				if !strings.Contains(string(result), `id="999"`) {
 					t.Error("inserted element not found in result")
 				}
 
-				t.Logf("Successfully inserted p:pic (shapes: %d -> %d)", origCount, newCount)
+				t.Log("Successfully inserted p:pic")
 			})
 		}
 	}

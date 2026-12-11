@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"fmt"
 	"regexp"
-	"strings"
 )
 
 // spTreePattern matches the opening and closing spTree tags.
@@ -196,31 +195,9 @@ func indentElement(element []byte, baseIndent string) []byte {
 	return result.Bytes()
 }
 
-// CountShapesInSpTree counts the number of shape elements in the spTree.
-// This includes p:sp, p:pic, p:grpSp, p:graphicFrame, p:cxnSp, and p:contentPart.
-func CountShapesInSpTree(slideXML []byte) (int, error) {
-	// Find spTree
-	openMatch := spTreeOpenPattern.FindIndex(slideXML)
-	if openMatch == nil {
-		return 0, fmt.Errorf("no p:spTree element found in slide XML")
-	}
-
-	closeMatch := spTreeClosePattern.FindIndex(slideXML)
-	if closeMatch == nil {
-		return 0, fmt.Errorf("no closing </p:spTree> found in slide XML")
-	}
-
-	if closeMatch[0] < openMatch[1] {
-		return 0, fmt.Errorf("malformed spTree")
-	}
-
-	content := slideXML[openMatch[1]:closeMatch[0]]
-	matches := shapeElementPattern.FindAllIndex(content, -1)
-	return len(matches), nil
-}
-
 // ExtractSpTree extracts just the spTree content from slide XML.
-// Returns the content between <p:spTree...> and </p:spTree>.
+// Returns the content between <p:spTree...> and </p:spTree>, tags included.
+// It is a test seam for generator end-to-end tests.
 func ExtractSpTree(slideXML []byte) ([]byte, error) {
 	openMatch := spTreeOpenPattern.FindIndex(slideXML)
 	if openMatch == nil {
@@ -232,34 +209,5 @@ func ExtractSpTree(slideXML []byte) ([]byte, error) {
 		return nil, fmt.Errorf("no closing </p:spTree> found")
 	}
 
-	// Return including the tags
 	return slideXML[openMatch[0]:closeMatch[1]], nil
-}
-
-// ValidateSpTree performs basic validation on spTree structure.
-func ValidateSpTree(slideXML []byte) error {
-	openMatch := spTreeOpenPattern.FindIndex(slideXML)
-	if openMatch == nil {
-		return fmt.Errorf("no p:spTree element found")
-	}
-
-	closeMatch := spTreeClosePattern.FindIndex(slideXML)
-	if closeMatch == nil {
-		return fmt.Errorf("no closing </p:spTree> found")
-	}
-
-	if closeMatch[0] < openMatch[1] {
-		return fmt.Errorf("malformed spTree: closing tag before content")
-	}
-
-	// Check for required group properties
-	content := slideXML[openMatch[1]:closeMatch[0]]
-	if !strings.Contains(string(content), "nvGrpSpPr") {
-		return fmt.Errorf("spTree missing required nvGrpSpPr element")
-	}
-	if !strings.Contains(string(content), "grpSpPr") {
-		return fmt.Errorf("spTree missing required grpSpPr element")
-	}
-
-	return nil
 }

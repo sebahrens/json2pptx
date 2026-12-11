@@ -9,7 +9,6 @@
 // The main types are:
 //
 //   - Package: Represents an open PPTX archive with access to all parts
-//   - Document: High-level API wrapping Package for common operations
 //   - Slide: Represents a single slide with its XML structure
 //   - RectEmu: Rectangle dimensions in EMUs (English Metric Units)
 //

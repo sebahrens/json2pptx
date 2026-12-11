@@ -208,7 +208,7 @@ func assertNativeFallback(t *testing.T, ctx *singlePassContext, bounds types.Bou
 			t.Errorf("fallback missing native themed content %q", want)
 		}
 	}
-	if len(ctx.media.AllocatedPaths()) != 0 || len(ctx.usedExtensions) != 0 || len(ctx.mediaFiles) != 0 || strings.Contains(nativeXML, "blip") || strings.Contains(nativeXML, "r:embed") {
+	if ctx.media.NextImageNum() != 1 || len(ctx.usedExtensions) != 0 || len(ctx.mediaFiles) != 0 || strings.Contains(nativeXML, "blip") || strings.Contains(nativeXML, "r:embed") {
 		t.Fatal("fallback left allocated or dangling media")
 	}
 	if !strings.Contains(ctx.panelShapeInserts[1][0].groupXML, text) {

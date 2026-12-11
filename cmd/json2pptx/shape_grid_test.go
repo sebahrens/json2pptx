@@ -98,8 +98,8 @@ func TestResolveShapeGrid_Simple3Columns(t *testing.T) {
 		t.Fatalf("expected 3 cells, got %d", len(result.Cells))
 	}
 	// After allocating 3 IDs starting from 200, next would be 203
-	if alloc.NextID() != 203 {
-		t.Errorf("expected nextID=203, got %d", alloc.NextID())
+	if got := alloc.Alloc(); got != 203 {
+		t.Errorf("expected nextID=203, got %d", got)
 	}
 
 	// Verify each shape contains expected geometry

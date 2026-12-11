@@ -202,48 +202,6 @@ func TestGeneratePic_ValidationErrors(t *testing.T) {
 	}
 }
 
-func TestGeneratePicSimple(t *testing.T) {
-	pic, err := GeneratePicSimple(1, "rId1", 100, 200, 300, 400)
-	if err != nil {
-		t.Fatalf("GeneratePicSimple failed: %v", err)
-	}
-
-	picStr := string(pic)
-	if !strings.Contains(picStr, `id="1"`) {
-		t.Error("missing id")
-	}
-	if !strings.Contains(picStr, `r:embed="rId1"`) {
-		t.Error("missing embed")
-	}
-	if !strings.Contains(picStr, `x="100"`) {
-		t.Error("missing x")
-	}
-	if !strings.Contains(picStr, `y="200"`) {
-		t.Error("missing y")
-	}
-}
-
-func TestGeneratePicWithSVG(t *testing.T) {
-	pic, err := GeneratePicWithSVG(5, "rId10", "rId11", 0, 0, 500000, 500000)
-	if err != nil {
-		t.Fatalf("GeneratePicWithSVG failed: %v", err)
-	}
-
-	picStr := string(pic)
-	if !strings.Contains(picStr, `id="5"`) {
-		t.Error("missing id")
-	}
-	if !strings.Contains(picStr, `r:embed="rId10"`) {
-		t.Error("missing PNG embed")
-	}
-	if !strings.Contains(picStr, `r:embed="rId11"`) {
-		t.Error("missing SVG embed")
-	}
-	if !strings.Contains(picStr, SVGBlipExtensionURI) {
-		t.Error("missing SVG extension URI")
-	}
-}
-
 // TestGeneratePic_XMLValidity verifies the generated XML is well-formed.
 func TestGeneratePic_XMLValidity(t *testing.T) {
 	tests := []struct {

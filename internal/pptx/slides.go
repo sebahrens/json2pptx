@@ -149,45 +149,6 @@ func (e *SlideEnumerator) Slides() []SlideInfo {
 	return result
 }
 
-// ByIndex returns slide info by 0-based index.
-// Returns nil if the index is out of range.
-func (e *SlideEnumerator) ByIndex(index int) *SlideInfo {
-	if index < 0 || index >= len(e.slides) {
-		return nil
-	}
-	info := e.slides[index]
-	return &info
-}
-
-// ByRID returns slide info by relationship ID.
-// Returns nil if the relationship ID is not found.
-func (e *SlideEnumerator) ByRID(rid string) *SlideInfo {
-	if idx, ok := e.byRID[rid]; ok {
-		info := e.slides[idx]
-		return &info
-	}
-	return nil
-}
-
-// PartPath returns the part path for a slide by 0-based index.
-// Returns empty string if the index is out of range.
-func (e *SlideEnumerator) PartPath(index int) string {
-	if index < 0 || index >= len(e.slides) {
-		return ""
-	}
-	return e.slides[index].PartPath
-}
-
-// RelsPath returns the relationships file path for a slide by 0-based index.
-// For example: index 0 -> "ppt/slides/_rels/slide1.xml.rels"
-func (e *SlideEnumerator) RelsPath(index int) string {
-	partPath := e.PartPath(index)
-	if partPath == "" {
-		return ""
-	}
-	return GetRelsPath(partPath)
-}
-
 // resolveRelativePath resolves a relative path against a base path.
 // For example: base="ppt/presentation.xml", rel="slides/slide1.xml" -> "ppt/slides/slide1.xml"
 func resolveRelativePath(basePath, relativePath string) string {

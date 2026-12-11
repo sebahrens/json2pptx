@@ -31,11 +31,14 @@ func TestCollectShapeTree_PicturesFieldsLinksAltContent(t *testing.T) {
 	if err := xml.Unmarshal([]byte(src), &sld); err != nil {
 		t.Fatal(err)
 	}
-	rels := pptx.NewRelationships()
-	if err := rels.AddWithID("rId2", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image", "../media/image1.png"); err != nil {
+	rels, err := pptx.ParseRelationships([]byte(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com" TargetMode="External"/>
+</Relationships>`))
+	if err != nil {
 		t.Fatal(err)
 	}
-	rels.AddExternal("http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", "https://example.com")
 	rc := &readContext{partDir: "ppt/slides", rels: rels}
 
 	slide := &Slide{}

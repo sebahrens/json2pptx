@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"io"
 	"slices"
-	"time"
 
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
@@ -203,153 +202,9 @@ func (p *Package) ReadEntry(path string) ([]byte, error) {
 	return utils.ReadZipEntryLimited(rc, path)
 }
 
-// SetEntry sets or replaces content for a part.
-// For existing parts, this marks them as modified.
-// For new parts, this adds them to the package.
-func (p *Package) SetEntry(path string, content []byte) {
-	if _, exists := p.entries[path]; exists {
-		p.modified[path] = content
-		delete(p.deleted, path)
-	} else {
-		p.added[path] = content
-		delete(p.deleted, path)
-	}
-}
-
-// DeleteEntry marks a part for deletion.
-// The part will not be included in the output when Save is called.
-func (p *Package) DeleteEntry(path string) {
-	p.deleted[path] = true
-	delete(p.modified, path)
-	delete(p.added, path)
-}
-
-// Save writes the package to the given writer.
-// Output is deterministic: entries are sorted alphabetically and
-// all timestamps are set to a fixed epoch for reproducibility.
-func (p *Package) Save(w io.Writer) error {
-	return p.SaveWithTimestamp(w, utils.DeterministicTimestamp)
-}
-
-// SaveWithTimestamp writes the package with a custom timestamp.
-// Use Save() for deterministic output with fixed timestamp.
-func (p *Package) SaveWithTimestamp(w io.Writer, modTime time.Time) error {
-	zw := zip.NewWriter(w)
-
-	// Collect all output paths
-	outputPaths := make(map[string]bool)
-
-	// Original entries (excluding deleted)
-	for path := range p.entries {
-		if !p.deleted[path] {
-			outputPaths[path] = true
-		}
-	}
-
-	// Added entries
-	for path := range p.added {
-		if !p.deleted[path] {
-			outputPaths[path] = true
-		}
-	}
-
-	// Sort paths for deterministic output
-	sortedPaths := make([]string, 0, len(outputPaths))
-	for path := range outputPaths {
-		sortedPaths = append(sortedPaths, path)
-	}
-	slices.Sort(sortedPaths)
-
-	// Write entries in sorted order
-	for _, path := range sortedPaths {
-		var content []byte
-		var err error
-
-		// Get content (priority: modified > added > original)
-		if modified, ok := p.modified[path]; ok {
-			content = modified
-		} else if added, ok := p.added[path]; ok {
-			content = added
-		} else {
-			content, err = p.readOriginalEntry(path)
-			if err != nil {
-				return fmt.Errorf("failed to read %s: %w", path, err)
-			}
-		}
-
-		// Create entry with fixed timestamp for determinism
-		header := &zip.FileHeader{
-			Name:     path,
-			Method:   zip.Deflate,
-			Modified: modTime,
-		}
-
-		fw, err := zw.CreateHeader(header)
-		if err != nil {
-			return fmt.Errorf("failed to create entry %s: %w", path, err)
-		}
-
-		if _, err := fw.Write(content); err != nil {
-			return fmt.Errorf("failed to write entry %s: %w", path, err)
-		}
-	}
-
-	return zw.Close()
-}
-
-// readOriginalEntry reads content from the original ZIP archive.
-func (p *Package) readOriginalEntry(path string) ([]byte, error) {
-	entry, ok := p.entries[path]
-	if !ok {
-		return nil, fmt.Errorf("entry not found: %s", path)
-	}
-
-	rc, err := entry.Open()
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = rc.Close() }()
-
-	return utils.ReadZipEntryLimited(rc, path)
-}
-
-// Clone creates an independent copy of the package state.
-// The clone shares the underlying reader but has separate modification state.
-func (p *Package) Clone() *Package {
-	clone := &Package{
-		reader:   p.reader,
-		entries:  p.entries, // shared, read-only
-		modified: make(map[string][]byte),
-		added:    make(map[string][]byte),
-		deleted:  make(map[string]bool),
-	}
-
-	for k, v := range p.modified {
-		clone.modified[k] = v
-	}
-	for k, v := range p.added {
-		clone.added[k] = v
-	}
-	for k := range p.deleted {
-		clone.deleted[k] = true
-	}
-
-	return clone
-}
-
 // OpenFromBytes opens a PPTX package from a byte slice.
 // Convenience wrapper for in-memory operations.
 func OpenFromBytes(data []byte) (*Package, error) {
 	r := bytes.NewReader(data)
 	return Open(r, int64(len(data)))
-}
-
-// SaveToBytes saves the package to a byte slice.
-// Convenience wrapper for in-memory operations.
-func (p *Package) SaveToBytes() ([]byte, error) {
-	var buf bytes.Buffer
-	if err := p.Save(&buf); err != nil {
-		return nil, err
-	}
-	return buf.Bytes(), nil
 }
