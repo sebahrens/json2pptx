@@ -127,7 +127,7 @@ func writeDisclosureAlignmentTemplate(t *testing.T, path, fixture string, layout
 	changed := false
 	for _, entry := range r.File {
 		if entry.Name == "ppt/slideLayouts/_rels/slideLayout7.xml.rels" && len(layoutRelationships) > 0 {
-			data, err := utils.ReadFileFromZip(&r.Reader, entry.Name)
+			data, err := readDisclosureZipEntry(entry)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -146,7 +146,7 @@ func writeDisclosureAlignmentTemplate(t *testing.T, path, fixture string, layout
 			}
 			continue
 		}
-		data, err := utils.ReadFileFromZip(&r.Reader, entry.Name)
+		data, err := readDisclosureZipEntry(entry)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -168,4 +168,13 @@ func writeDisclosureAlignmentTemplate(t *testing.T, path, fixture string, layout
 	if err := w.Close(); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func readDisclosureZipEntry(entry *zip.File) ([]byte, error) {
+	rc, err := entry.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rc.Close() }()
+	return utils.ReadZipEntryLimited(rc, entry.Name)
 }

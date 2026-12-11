@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -264,7 +265,7 @@ func detectAccentOverload(grid *jsonschema.ShapeGridInput, slideIdx int) []*patt
 		names = append(names, n)
 	}
 	// Stable order so the message is deterministic for snapshot tests.
-	sortStrings(names)
+	slices.Sort(names)
 
 	path := slidepath.ShapeGrid(slideIdx)
 	return []*patterns.ValidationError{{
@@ -305,16 +306,6 @@ func walkAccentFills(grid *jsonschema.ShapeGridInput, visit func(name string)) {
 			if color != "" {
 				visit(color)
 			}
-		}
-	}
-}
-
-// sortStrings sorts a slice in place. Small helper to avoid importing sort
-// in a hot file already crowded with imports.
-func sortStrings(s []string) {
-	for i := 1; i < len(s); i++ {
-		for j := i; j > 0 && s[j-1] > s[j]; j-- {
-			s[j-1], s[j] = s[j], s[j-1]
 		}
 	}
 }

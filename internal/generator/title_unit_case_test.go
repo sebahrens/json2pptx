@@ -5,37 +5,6 @@ import (
 	"testing"
 )
 
-// modern-template renders titles in capitals, turning "€2.2m" into "€2.2M" and
-// "6 mo" into "6 MO" (go-slide-creator-3rg5f).
-func TestUnitCaseTokens(t *testing.T) {
-	cases := []struct {
-		title string
-		want  []string
-	}{
-		{"Savings reach €2.2m in 6 mo", []string{"€2.2m", "6 mo"}},
-		{"Revenue of $12bn, up 3pp on 40k units", []string{"$12bn", "3pp", "40k"}},
-		{"Margin rises 2.5 pp to 12 bn", []string{"2.5 pp", "12 bn"}},
-		{"Latency falls to 200ms at 10x the load", []string{"200ms", "10x"}},
-		{"Each site draws 40 kWh", []string{"40 kWh"}},
-		{"(€2.2m) saved", []string{"(€2.2m"}},
-		// Not units: words, ordinals, already-capital tokens, plain numbers.
-		{"6 in 10 customers renew", nil},
-		{"3 key findings from the 1st review", nil},
-		{"5G rollout reaches Q3 targets in B2B", nil},
-		{"2024. A big year", nil},
-		{"Growth of 12 months", nil},
-		{"12months of growth", nil},
-		{"Savings reach €2.2M in 6 MO", nil},
-		{"", nil},
-	}
-	for _, tc := range cases {
-		got := UnitCaseTokens(tc.title)
-		if strings.Join(got, "|") != strings.Join(tc.want, "|") {
-			t.Errorf("UnitCaseTokens(%q) = %q, want %q", tc.title, got, tc.want)
-		}
-	}
-}
-
 // Through the title paths: a content-slide title and a title-slide title keep
 // the unit's case; body text is left alone (its caps are stripped anyway).
 func TestTitlePathsPreserveUnitCase(t *testing.T) {

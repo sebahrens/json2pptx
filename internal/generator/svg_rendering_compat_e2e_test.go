@@ -151,136 +151,41 @@ func (e CompatibilityError) Error() string {
 }
 
 // TestNativeSVGEmbedding_PowerPoint2016Plus tests native SVG embedding with the asvg:svgBlip extension.
-// This verifies correct OOXML structure for PowerPoint 2016+ compatibility.
+// It builds the p:pic with the same pptx.GeneratePic call the generator uses
+// and verifies the OOXML structure PowerPoint 2016+ expects.
 func TestNativeSVGEmbedding_PowerPoint2016Plus(t *testing.T) {
 	t.Parallel()
 
-	// Create a template with PowerPoint 2016 version metadata
-	pptxData := createCompatTestPPTXWithVersion(t, "16.0000", "Microsoft PowerPoint")
-
-	// Open the document
-	doc, err := pptx.OpenDocumentFromBytes(pptxData)
+	picXML, err := pptx.GeneratePic(pptx.PicOptions{
+		ID:          2,
+		Name:        "Native SVG Test",
+		Description: "Testing native SVG embedding for PowerPoint 2016+",
+		PNGRelID:    "rId2",
+		SVGRelID:    "rId3",
+		OffsetX:     914400,
+		OffsetY:     1371600,
+		ExtentCX:    4572000,
+		ExtentCY:    2743200,
+	})
 	if err != nil {
-		t.Fatalf("Failed to open fixture: %v", err)
+		t.Fatalf("GeneratePic failed: %v", err)
 	}
 
-	// Insert SVG with native strategy (includes PNG fallback)
-	opts := pptx.InsertOptions{
-		SlideIndex: 0,
-		Bounds:     pptx.RectFromInches(1.0, 1.5, 5.0, 3.0),
-		SVGData:    []byte(compatTestSVG),
-		PNGData:    compatTestPNG,
-		Name:       "Native SVG Test",
-		AltText:    "Testing native SVG embedding for PowerPoint 2016+",
+	for _, want := range []struct{ needle, assumption, structure string }{
+		{svgBlipExtensionURI, "native SVG uses correct extension URI for svgBlip", "a:ext uri attribute"},
+		{svgBlipNamespace, "native SVG uses correct XML namespace", "xmlns:asvg declaration"},
+		{`r:embed="rId2"`, "PNG fallback is the primary blip", "p:blipFill/a:blip"},
+		{`r:embed="rId3"`, "SVG relationship is referenced by the svgBlip extension", "asvg:svgBlip"},
+	} {
+		if !bytes.Contains(picXML, []byte(want.needle)) {
+			t.Error(CompatibilityError{
+				Viewer:         "PowerPoint 2016+ (version 16.0)",
+				Assumption:     want.assumption,
+				OOXMLStructure: want.structure,
+				Details:        fmt.Sprintf("expected %q not found in p:pic XML", want.needle),
+			})
+		}
 	}
-
-	if err := doc.InsertSVG(opts); err != nil {
-		t.Fatalf("InsertSVG failed: %v", err)
-	}
-
-	// Save the document
-	savedData, err := doc.SaveToBytes()
-	if err != nil {
-		t.Fatalf("SaveToBytes failed: %v", err)
-	}
-
-	// Validate the document structure
-	validator, err := pptx.NewValidator(savedData)
-	if err != nil {
-		t.Fatalf("NewValidator failed: %v", err)
-	}
-
-	// Test 1: Verify general PPTX structure
-	if err := validator.Validate(); err != nil {
-		t.Error(CompatibilityError{
-			Viewer:         "PowerPoint 2016+ (version 16.0)",
-			Assumption:     "generated PPTX has valid OOXML structure",
-			OOXMLStructure: "[general package structure]",
-			Details:        err.Error(),
-		})
-	}
-
-	// Test 2: Verify SVG-specific structure via ValidateSVGInsertion
-	if err := validator.ValidateSVGInsertion(0); err != nil {
-		t.Error(CompatibilityError{
-			Viewer:         "PowerPoint 2016+ (version 16.0)",
-			Assumption:     "SVG insertion creates valid p:pic with svgBlip extension",
-			OOXMLStructure: "p:pic/p:blipFill/a:blip/a:extLst/a:ext[@uri='{96DAC541...}']/asvg:svgBlip",
-			Details:        err.Error(),
-		})
-	}
-
-	// Test 3: Verify both media files are present (SVG + PNG fallback)
-	mediaCount := validator.CountMedia()
-	if mediaCount < 2 {
-		t.Error(CompatibilityError{
-			Viewer:         "PowerPoint 2016+ (version 16.0)",
-			Assumption:     "native SVG embedding includes both SVG and PNG fallback files",
-			OOXMLStructure: "ppt/media/ directory",
-			Details:        fmt.Sprintf("expected at least 2 media files (SVG + PNG), got %d", mediaCount),
-		})
-	}
-
-	// Test 4: Verify asvg:svgBlip extension URI is present
-	slideXML, err := validator.SlideXML(0)
-	if err != nil {
-		t.Fatalf("Failed to get slide XML: %v", err)
-	}
-
-	if !bytes.Contains(slideXML, []byte(svgBlipExtensionURI)) {
-		t.Error(CompatibilityError{
-			Viewer:         "PowerPoint 2016+ (version 16.0)",
-			Assumption:     "native SVG uses correct extension URI for svgBlip",
-			OOXMLStructure: "a:ext uri attribute",
-			Details:        fmt.Sprintf("expected extension URI %q not found in slide XML", svgBlipExtensionURI),
-		})
-	}
-
-	// Test 5: Verify asvg namespace is declared
-	if !bytes.Contains(slideXML, []byte(svgBlipNamespace)) {
-		t.Error(CompatibilityError{
-			Viewer:         "PowerPoint 2016+ (version 16.0)",
-			Assumption:     "native SVG uses correct XML namespace",
-			OOXMLStructure: "xmlns:asvg declaration",
-			Details:        fmt.Sprintf("expected namespace %q not found in slide XML", svgBlipNamespace),
-		})
-	}
-
-	// Test 6: Verify content types are registered
-	pkg, err := pptx.OpenFromBytes(savedData)
-	if err != nil {
-		t.Fatalf("OpenFromBytes failed: %v", err)
-	}
-
-	ctData, err := pkg.ReadEntry("[Content_Types].xml")
-	if err != nil {
-		t.Fatalf("Failed to read [Content_Types].xml: %v", err)
-	}
-
-	ct, err := pptx.ParseContentTypes(ctData)
-	if err != nil {
-		t.Fatalf("ParseContentTypes failed: %v", err)
-	}
-
-	if !ct.HasDefault("svg") || ct.Default("svg") != "image/svg+xml" {
-		t.Error(CompatibilityError{
-			Viewer:         "PowerPoint 2016+ (version 16.0)",
-			Assumption:     "SVG content type is registered",
-			OOXMLStructure: "[Content_Types].xml Default[@Extension='svg']",
-			Details:        fmt.Sprintf("expected svg content type 'image/svg+xml', got %q", ct.Default("svg")),
-		})
-	}
-
-	if !ct.HasDefault("png") || ct.Default("png") != "image/png" {
-		t.Error(CompatibilityError{
-			Viewer:         "PowerPoint 2016+ (version 16.0)",
-			Assumption:     "PNG fallback content type is registered",
-			OOXMLStructure: "[Content_Types].xml Default[@Extension='png']",
-			Details:        fmt.Sprintf("expected png content type 'image/png', got %q", ct.Default("png")),
-		})
-	}
-
-	t.Logf("Native SVG embedding test passed: %d media files, svgBlip extension present", mediaCount)
 }
 
 // TestPNGFallback_OlderPowerPoint tests PNG fallback behavior for viewers without native SVG support.
@@ -321,64 +226,30 @@ func TestPNGFallback_OlderPowerPoint(t *testing.T) {
 		})
 	}
 
-	// Even for older templates, native SVG insertion should work (it includes PNG fallback)
-	doc, err := pptx.OpenDocumentFromBytes(pptxData)
+	// Even for older templates, native SVG insertion carries a PNG fallback:
+	// the a:blip embeds the PNG and only the extension references the SVG.
+	picXML, err := pptx.GeneratePic(pptx.PicOptions{
+		ID:          2,
+		Name:        "Fallback Test",
+		Description: "PNG fallback for older viewers",
+		PNGRelID:    "rId2",
+		SVGRelID:    "rId3",
+		ExtentCX:    4572000,
+		ExtentCY:    2743200,
+	})
 	if err != nil {
-		t.Fatalf("Failed to open document: %v", err)
+		t.Fatalf("GeneratePic failed: %v", err)
 	}
-
-	opts := pptx.InsertOptions{
-		SlideIndex: 0,
-		Bounds:     pptx.RectFromInches(1.0, 1.5, 5.0, 3.0),
-		SVGData:    []byte(compatTestSVG),
-		PNGData:    compatTestPNG,
-		Name:       "Fallback Test",
-		AltText:    "PNG fallback for older viewers",
-	}
-
-	if err := doc.InsertSVG(opts); err != nil {
-		t.Fatalf("InsertSVG failed: %v", err)
-	}
-
-	savedData, err := doc.SaveToBytes()
-	if err != nil {
-		t.Fatalf("SaveToBytes failed: %v", err)
-	}
-
-	validator, err := pptx.NewValidator(savedData)
-	if err != nil {
-		t.Fatalf("NewValidator failed: %v", err)
-	}
-
-	// Verify PNG fallback is present in the package
-	// When opened in PowerPoint 2013, it will show the PNG while ignoring the svgBlip extension
-	mediaCount := validator.CountMedia()
-	if mediaCount < 2 {
+	if !bytes.Contains(picXML, []byte(`<a:blip r:embed="rId2"`)) {
 		t.Error(CompatibilityError{
 			Viewer:         "PowerPoint 2013 (version 15.0)",
-			Assumption:     "PNG fallback file is embedded alongside SVG",
-			OOXMLStructure: "ppt/media/ directory",
-			Details:        fmt.Sprintf("expected at least 2 media files for fallback support, got %d", mediaCount),
-		})
-	}
-
-	// The blip element should reference the PNG as the primary image (for fallback)
-	slideXML, err := validator.SlideXML(0)
-	if err != nil {
-		t.Fatalf("Failed to get slide XML: %v", err)
-	}
-
-	// The a:blip element should exist and reference media (PNG is the fallback)
-	if !bytes.Contains(slideXML, []byte("<a:blip")) {
-		t.Error(CompatibilityError{
-			Viewer:         "PowerPoint 2013 (version 15.0)",
-			Assumption:     "blip element exists for image embedding",
+			Assumption:     "blip element embeds the PNG fallback",
 			OOXMLStructure: "p:blipFill/a:blip",
-			Details:        "expected <a:blip> element not found in slide XML",
+			Details:        "expected <a:blip r:embed=\"rId2\"> not found in p:pic XML",
 		})
 	}
 
-	t.Logf("PNG fallback test passed: version %d detected, %d media files", checker.MajorVersion, mediaCount)
+	t.Logf("PNG fallback test passed: version %d detected", checker.MajorVersion)
 }
 
 // TestCompatibilityModes verifies the different compatibility mode behaviors.

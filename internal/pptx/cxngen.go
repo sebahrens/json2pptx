@@ -379,7 +379,7 @@ func Route(source, target ShapeOptions, horizontal bool) ConnectorRoute {
 	if h == 0 {
 		h = 1
 	}
-	r.Bounds = RectEmu{X: min64(r.StartX, r.EndX), Y: min64(r.StartY, r.EndY), CX: w, CY: h}
+	r.Bounds = RectEmu{X: min(r.StartX, r.EndX), Y: min(r.StartY, r.EndY), CX: w, CY: h}
 	r.FlipH = r.EndX < r.StartX
 	r.FlipV = r.EndY < r.StartY
 	return r
@@ -426,7 +426,7 @@ func RouteOutline(source, target ShapeOptions, horizontal bool) ConnectorRoute {
 	if h == 0 {
 		h = 1
 	}
-	r.Bounds = RectEmu{X: min64(r.StartX, r.EndX), Y: min64(r.StartY, r.EndY), CX: w, CY: h}
+	r.Bounds = RectEmu{X: min(r.StartX, r.EndX), Y: min(r.StartY, r.EndY), CX: w, CY: h}
 	r.FlipH = r.EndX < r.StartX
 	r.FlipV = r.EndY < r.StartY
 	return r
@@ -526,11 +526,4 @@ func abs64(v int64) int64 {
 		return -v
 	}
 	return v
-}
-
-func min64(a, b int64) int64 {
-	if a < b {
-		return a
-	}
-	return b
 }

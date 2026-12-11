@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
@@ -10,14 +9,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
-
-// findFirstBulletLevelFromMaster returns the first bodyStyle level of a slide
-// master that has bullets enabled (doesn't have <a:buNone/>), -1 if there is
-// none. The template analysis records the same level per placeholder
-// (PlaceholderInfo.BulletBaseLevel), so both read it through one function.
-func findFirstBulletLevelFromMaster(masterData []byte) int {
-	return template.FirstBulletLevel(masterData)
-}
 
 // findMasterPathForLayoutFromZip finds the slide master path for a given layout.
 // layoutID should be the layout filename (e.g., "slideLayout3").
@@ -117,7 +108,7 @@ func (ctx *singlePassContext) getFirstBulletLevelForLayout(layoutID string) int 
 		return 0
 	}
 
-	bulletLevel := findFirstBulletLevelFromMaster(masterData)
+	bulletLevel := template.FirstBulletLevel(masterData)
 	slog.Debug("getFirstBulletLevelForLayout: found bullet level from master",
 		slog.String("layout_id", layoutID),
 		slog.String("master_path", masterPath),

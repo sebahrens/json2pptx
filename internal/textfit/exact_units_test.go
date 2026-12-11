@@ -77,9 +77,4 @@ func TestPhysicalWrapBoundary(t *testing.T) {
 			}
 		})
 	}
-	wordMM := canvas.NewTextLine(face, "Illustrative", canvas.Left).Bounds().W()
-	tooNarrowFor18pt := int64(math.Ceil(wordMM*36000)) - 1 + 2*91440
-	if got := MaxFontForWidth("Illustrative", tooNarrowFor18pt, family); got != 1799 {
-		t.Errorf("largest fitting font=%d hundredths pt, want 1799 (18pt exceeds width by one EMU)", got)
-	}
 }

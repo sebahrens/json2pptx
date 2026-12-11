@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
@@ -407,8 +406,41 @@ func generateSinglePass(goCtx context.Context, req GenerationRequest) (*Generati
 }
 
 // scanTemplate reads the template to understand its structure
-func (ctx *singlePassContext) scanTemplate() error { //nolint:gocognit,gocyclo
-	// Count existing slides and scan media files for collision-free numbering
+func (ctx *singlePassContext) scanTemplate() error {
+	ctx.scanTemplateMedia()
+
+	// Extract actual slide dimensions from presentation.xml <p:sldSz>
+	ctx.extractSlideDimensions()
+
+	ctx.loadTemplateTheme()
+
+	// Detect logo images in slide layouts so title/diagram positions can be adjusted
+	ctx.logoZones = detectLogoZones(&ctx.templateReader.Reader, ctx.templateIndex)
+
+	// Initialize per-layout footer position cache (populated lazily during slide writing)
+	if ctx.footerConfig != nil && ctx.footerConfig.Enabled {
+		ctx.footerPositionsByLayout = make(map[string]map[string]*transformXML)
+	}
+
+	// Build slide content map
+	// When excluding template slides, new slides start at 1
+	// Otherwise, they start at existingSlides+1
+	startSlideNum := ctx.existingSlides + 1
+	if ctx.excludeTemplateSlides {
+		startSlideNum = 1
+	}
+	for i, slide := range ctx.slideSpecs {
+		if err := ctx.registerSlideSpec(startSlideNum+i, startSlideNum, slide); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// scanTemplateMedia counts the existing slides and scans media files for
+// collision-free numbering.
+func (ctx *singlePassContext) scanTemplateMedia() {
 	var mediaPaths []string
 	for _, f := range ctx.templateReader.File {
 		if slideFileRegexSP.MatchString(f.Name) {
@@ -423,10 +455,11 @@ func (ctx *singlePassContext) scanTemplate() error { //nolint:gocognit,gocyclo
 		}
 	}
 	ctx.media.ScanPaths(mediaPaths)
+}
 
-	// Extract actual slide dimensions from presentation.xml <p:sldSz>
-	ctx.extractSlideDimensions()
-
+// loadTemplateTheme parses the theme colors and fonts for chart styling and
+// the template's semantic accents.
+func (ctx *singlePassContext) loadTemplateTheme() {
 	// Parse theme colors for chart styling
 	themeInfo := template.ParseThemeFromZip(&ctx.templateReader.Reader)
 	// Apply per-deck theme overrides from frontmatter (if any)
@@ -450,150 +483,156 @@ func (ctx *singlePassContext) scanTemplate() error { //nolint:gocognit,gocyclo
 			}
 		}
 	}
+}
 
-	// Detect logo images in slide layouts so title/diagram positions can be adjusted
-	ctx.logoZones = detectLogoZones(&ctx.templateReader.Reader, ctx.templateIndex)
-
-	// Initialize per-layout footer position cache (populated lazily during slide writing)
-	if ctx.footerConfig != nil && ctx.footerConfig.Enabled {
-		ctx.footerPositionsByLayout = make(map[string]map[string]*transformXML)
+// registerSlideSpec records one slide's content, notes, stencil and the media
+// its shape_grid icons, images and background need.
+func (ctx *singlePassContext) registerSlideSpec(slideNum, startSlideNum int, slide SlideSpec) error {
+	ctx.slideContentMap[slideNum] = slide
+	if slide.SpeakerNotes != "" {
+		ctx.slideNotes[slideNum] = slide.SpeakerNotes
 	}
-
-	// Build slide content map
-	// When excluding template slides, new slides start at 1
-	// Otherwise, they start at existingSlides+1
-	startSlideNum := ctx.existingSlides + 1
-	if ctx.excludeTemplateSlides {
-		startSlideNum = 1
+	if slide.SourceNote != "" {
+		ctx.slideSources[slideNum] = slide.SourceNote
 	}
-	for i, slide := range ctx.slideSpecs {
-		slideNum := startSlideNum + i
-		ctx.slideContentMap[slideNum] = slide
-		if slide.SpeakerNotes != "" {
-			ctx.slideNotes[slideNum] = slide.SpeakerNotes
-		}
-		if slide.SourceNote != "" {
-			ctx.slideSources[slideNum] = slide.SourceNote
-		}
-		if slide.Takeaway != "" {
-			ctx.slideTakeaways[slideNum] = slide.Takeaway
-		}
-		if slide.Stencil != nil {
-			if err := ctx.prepareStencil(slideNum, slide.Stencil); err != nil {
-				return fmt.Errorf("slide %d: %w", slideNum-startSlideNum+1, err)
-			}
-		}
-		// Register icon inserts from shape_grid as native SVG inserts
-		for iconIdx, icon := range slide.IconInserts {
-			sourceID := fmt.Sprintf("icon-s%d-i%d", slideNum, iconIdx)
-			if icon.Diagram && ctx.svgConverter.GetStrategy() != SVGStrategyNative {
-				// png / emf strategy: a grid diagram embeds as a raster
-				// picture only, exactly like a placeholder chart under the
-				// same strategy (go-slide-creator-4c9m7).
-				pngData, err := ctx.gridDiagramRaster(icon)
-				if err != nil {
-					return fmt.Errorf("slide %d diagram PNG: %w", slideNum, err)
-				}
-				ctx.slideRelUpdates[slideNum] = append(ctx.slideRelUpdates[slideNum], mediaRel{
-					mediaFileName:  ctx.allocPNG(sourceID),
-					data:           pngData,
-					description:    icon.Alt,
-					offsetX:        icon.OffsetX,
-					offsetY:        icon.OffsetY,
-					extentCX:       icon.ExtentCX,
-					extentCY:       icon.ExtentCY,
-					placeholderIdx: -1, // No placeholder to remove — injected as new p:pic
-				})
-				continue
-			}
-			svgMediaFile, pngMediaFile := ctx.allocSVGPNGPair(sourceID)
-			var pngData []byte
-			if icon.FallbackSizePx > 0 {
-				var err error
-				pngData, err = ctx.svgConverter.rasterizeWithinMaxWidth(ctx.ctx, icon.SVGData,
-					ctx.svgConverter.capLongerSideToMaxWidth(icon.FallbackSizePx, icon.ExtentCX, icon.ExtentCY))
-				if err != nil {
-					return fmt.Errorf("slide %d diagram fallback PNG: %w", slideNum, err)
-				}
-			} else {
-				pngData = iconFallbackPNG(icon.SVGData)
-			}
-			ctx.nativeSVGInserts[slideNum] = append(ctx.nativeSVGInserts[slideNum], nativeSVGInsert{
-				svgData:        icon.SVGData,
-				pngData:        pngData,
-				svgMediaFile:   svgMediaFile,
-				pngMediaFile:   pngMediaFile,
-				description:    icon.Alt,
-				offsetX:        icon.OffsetX,
-				offsetY:        icon.OffsetY,
-				extentCX:       icon.ExtentCX,
-				extentCY:       icon.ExtentCY,
-				placeholderIdx: -1, // No placeholder to remove — injected as new p:pic
-				group:          icon.Group,
-			})
-		}
-		// Register image inserts from shape_grid as media relationships
-		for imgIdx, img := range slide.ImageInserts {
-			// Validate the path (traversal / allowed roots), existence and
-			// image signature. A picture that cannot be embedded is a
-			// refuse-class finding addressed to its authored field, never
-			// just a warning beside an empty frame (go-slide-creator-b7qqg.2).
-			if problem := imageAssetProblem(img.Path, ctx.allowedImagePaths); problem != "" {
-				src := img.SourcePath
-				if src == "" {
-					src = slidepath.ShapeGrid(slideNum - startSlideNum)
-				}
-				ctx.reportUnavailableImage("shape_grid image", img.Path, src, problem)
-				continue
-			}
-			if IsSVGFile(img.Path) {
-				if err := ctx.registerGridSVGImage(slideNum, imgIdx, img); err != nil {
-					return err
-				}
-				continue
-			}
-			mediaFileName := ctx.allocateMediaSlot(img.Path)
-			if mediaFileName == "" {
-				ctx.reportUnavailableImage("shape_grid image", img.Path, img.SourcePath, "unsupported or unreadable image format")
-				continue
-			}
-			placed, crop := gridImagePlacement(img)
-			ctx.recordPictureFrame(slideNum, placed)
-			ctx.slideRelUpdates[slideNum] = append(ctx.slideRelUpdates[slideNum], mediaRel{
-				imagePath:       img.Path,
-				mediaFileName:   mediaFileName,
-				description:     img.Alt,
-				offsetX:         placed.X,
-				offsetY:         placed.Y,
-				extentCX:        placed.Width,
-				extentCY:        placed.Height,
-				placeholderIdx:  -1, // No placeholder to remove — injected as new p:pic
-				crop:            crop,
-				geometry:        img.Geometry,
-				behindRawShapes: img.BehindShapes,
-			})
-		}
-		// Register background image as media relationship
-		if slide.Background != nil && slide.Background.Path != "" {
-			bgPath := slide.Background.Path
-			if problem := imageAssetProblem(bgPath, ctx.allowedImagePaths); problem != "" {
-				ctx.reportUnavailableImage("background image", bgPath,
-					slidepath.SlideField(slideNum-startSlideNum, "background/image"), problem)
-			} else {
-				mediaFileName := ctx.allocateMediaSlot(bgPath)
-				if mediaFileName == "" {
-					ctx.reportUnavailableImage("background image", bgPath, slidepath.SlideField(slideNum-startSlideNum, "background/image"), "unsupported or unreadable image format")
-					continue
-				}
-				ctx.slideBgMedia[slideNum] = mediaRel{
-					imagePath:     bgPath,
-					mediaFileName: mediaFileName,
-				}
-			}
+	if slide.Takeaway != "" {
+		ctx.slideTakeaways[slideNum] = slide.Takeaway
+	}
+	if slide.Stencil != nil {
+		if err := ctx.prepareStencil(slideNum, slide.Stencil); err != nil {
+			return fmt.Errorf("slide %d: %w", slideNum-startSlideNum+1, err)
 		}
 	}
+	// Register icon inserts from shape_grid as native SVG inserts
+	for iconIdx, icon := range slide.IconInserts {
+		if err := ctx.registerGridIcon(slideNum, iconIdx, icon); err != nil {
+			return err
+		}
+	}
+	// Register image inserts from shape_grid as media relationships
+	for imgIdx, img := range slide.ImageInserts {
+		if err := ctx.registerGridImage(slideNum, startSlideNum, imgIdx, img); err != nil {
+			return err
+		}
+	}
+	// Register background image as media relationship
+	if slide.Background != nil && slide.Background.Path != "" {
+		ctx.registerBackgroundImage(slideNum, startSlideNum, slide.Background.Path)
+	}
+	return nil
+}
+
+// registerGridIcon registers an icon insert from shape_grid as a native SVG
+// insert (or, under the png / emf strategy, a raster picture).
+func (ctx *singlePassContext) registerGridIcon(slideNum, iconIdx int, icon IconInsert) error {
+	sourceID := fmt.Sprintf("icon-s%d-i%d", slideNum, iconIdx)
+	if icon.Diagram && ctx.svgConverter.GetStrategy() != SVGStrategyNative {
+		// png / emf strategy: a grid diagram embeds as a raster
+		// picture only, exactly like a placeholder chart under the
+		// same strategy (go-slide-creator-4c9m7).
+		pngData, err := ctx.gridDiagramRaster(icon)
+		if err != nil {
+			return fmt.Errorf("slide %d diagram PNG: %w", slideNum, err)
+		}
+		ctx.slideRelUpdates[slideNum] = append(ctx.slideRelUpdates[slideNum], mediaRel{
+			mediaFileName:  ctx.allocPNG(sourceID),
+			data:           pngData,
+			description:    icon.Alt,
+			offsetX:        icon.OffsetX,
+			offsetY:        icon.OffsetY,
+			extentCX:       icon.ExtentCX,
+			extentCY:       icon.ExtentCY,
+			placeholderIdx: -1, // No placeholder to remove — injected as new p:pic
+		})
+		return nil
+	}
+	svgMediaFile, pngMediaFile := ctx.allocSVGPNGPair(sourceID)
+	var pngData []byte
+	if icon.FallbackSizePx > 0 {
+		var err error
+		pngData, err = ctx.svgConverter.rasterizeWithinMaxWidth(ctx.ctx, icon.SVGData,
+			ctx.svgConverter.capLongerSideToMaxWidth(icon.FallbackSizePx, icon.ExtentCX, icon.ExtentCY))
+		if err != nil {
+			return fmt.Errorf("slide %d diagram fallback PNG: %w", slideNum, err)
+		}
+	} else {
+		pngData = iconFallbackPNG(icon.SVGData)
+	}
+	ctx.nativeSVGInserts[slideNum] = append(ctx.nativeSVGInserts[slideNum], nativeSVGInsert{
+		svgData:        icon.SVGData,
+		pngData:        pngData,
+		svgMediaFile:   svgMediaFile,
+		pngMediaFile:   pngMediaFile,
+		description:    icon.Alt,
+		offsetX:        icon.OffsetX,
+		offsetY:        icon.OffsetY,
+		extentCX:       icon.ExtentCX,
+		extentCY:       icon.ExtentCY,
+		placeholderIdx: -1, // No placeholder to remove — injected as new p:pic
+		group:          icon.Group,
+	})
 
 	return nil
+}
+
+// registerGridImage registers an image insert from shape_grid as a media
+// relationship. An image that cannot be embedded is reported, not an error.
+func (ctx *singlePassContext) registerGridImage(slideNum, startSlideNum, imgIdx int, img ImageInsert) error {
+	// Validate the path (traversal / allowed roots), existence and
+	// image signature. A picture that cannot be embedded is a
+	// refuse-class finding addressed to its authored field, never
+	// just a warning beside an empty frame (go-slide-creator-b7qqg.2).
+	if problem := imageAssetProblem(img.Path, ctx.allowedImagePaths); problem != "" {
+		src := img.SourcePath
+		if src == "" {
+			src = slidepath.ShapeGrid(slideNum - startSlideNum)
+		}
+		ctx.reportUnavailableImage("shape_grid image", img.Path, src, problem)
+		return nil
+	}
+	if IsSVGFile(img.Path) {
+		return ctx.registerGridSVGImage(slideNum, imgIdx, img)
+	}
+	mediaFileName := ctx.allocateMediaSlot(img.Path)
+	if mediaFileName == "" {
+		ctx.reportUnavailableImage("shape_grid image", img.Path, img.SourcePath, "unsupported or unreadable image format")
+		return nil
+	}
+	placed, crop := gridImagePlacement(img)
+	ctx.recordPictureFrame(slideNum, placed)
+	ctx.slideRelUpdates[slideNum] = append(ctx.slideRelUpdates[slideNum], mediaRel{
+		imagePath:       img.Path,
+		mediaFileName:   mediaFileName,
+		description:     img.Alt,
+		offsetX:         placed.X,
+		offsetY:         placed.Y,
+		extentCX:        placed.Width,
+		extentCY:        placed.Height,
+		placeholderIdx:  -1, // No placeholder to remove — injected as new p:pic
+		crop:            crop,
+		geometry:        img.Geometry,
+		behindRawShapes: img.BehindShapes,
+	})
+
+	return nil
+}
+
+// registerBackgroundImage registers a slide background image as a media relationship.
+func (ctx *singlePassContext) registerBackgroundImage(slideNum, startSlideNum int, bgPath string) {
+	if problem := imageAssetProblem(bgPath, ctx.allowedImagePaths); problem != "" {
+		ctx.reportUnavailableImage("background image", bgPath,
+			slidepath.SlideField(slideNum-startSlideNum, "background/image"), problem)
+	} else {
+		mediaFileName := ctx.allocateMediaSlot(bgPath)
+		if mediaFileName == "" {
+			ctx.reportUnavailableImage("background image", bgPath, slidepath.SlideField(slideNum-startSlideNum, "background/image"), "unsupported or unreadable image format")
+			return
+		}
+		ctx.slideBgMedia[slideNum] = mediaRel{
+			imagePath:     bgPath,
+			mediaFileName: mediaFileName,
+		}
+	}
 }
 
 // extractSlideDimensions reads slide width and height from presentation.xml <p:sldSz>.

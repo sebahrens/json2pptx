@@ -99,17 +99,6 @@ func leftFooterBox(positions map[string]*transformXML) *transformXML {
 	return &box
 }
 
-// fitFooterText fits footer text onto a single line of a box widthEMU wide:
-// it keeps the default footer size when the text fits, otherwise shrinks it
-// in half-point steps down to footerMinFontSize, and if the text still wraps,
-// ellipsizes it word by word. fontName is the theme body font used for
-// measurement (falling back to Arial metrics, which are wider than most body
-// fonts, so the fit is conservative). When no font can be resolved the text is
-// returned unchanged.
-func fitFooterText(text string, widthEMU int64, fontName string) (string, int) {
-	return fitFooterTextFrom(text, widthEMU, fontName, footerFontSize)
-}
-
 // fitFooterTextFrom is fitFooterText starting the shrink ladder at startSize
 // (hundredths of a point) instead of the default footer size, so a template
 // that sets its footers in another size keeps it when the text fits.
@@ -434,28 +423,6 @@ func insertFootersAvoiding(slideData []byte, footerConfig *FooterConfig, positio
 	}
 
 	return pptx.InsertIntoSpTree(slideData, []byte(footerXML), pptx.InsertAtEnd)
-}
-
-// extractSlideTitle finds the title text from a slide's content items.
-// It looks for content items whose PlaceholderID contains "title" (case-insensitive).
-func extractSlideTitle(content []ContentItem) string {
-	for _, item := range content {
-		if item.Type != ContentText {
-			continue
-		}
-		if isLikelyTitlePlaceholder(item.PlaceholderID) {
-			if text, ok := item.Value.(string); ok {
-				return text
-			}
-		}
-	}
-	return ""
-}
-
-// isLikelyTitlePlaceholder returns true if a placeholder ID looks like a title.
-func isLikelyTitlePlaceholder(placeholderID string) bool {
-	lower := strings.ToLower(placeholderID)
-	return strings.Contains(lower, "title") || strings.Contains(lower, "heading")
 }
 
 // footerPlaceholderTypes are the OOXML placeholder types used for footer zones.

@@ -1,9 +1,8 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
 	"bytes"
-	"sort"
+	"slices"
 	"strings"
 )
 
@@ -18,18 +17,13 @@ var validTransitions = map[string]bool{
 	"dissolve": true,
 }
 
-// IsValidTransition reports whether the given transition name is supported.
-func IsValidTransition(name string) bool {
-	return validTransitions[strings.ToLower(name)]
-}
-
 // ValidTransitionNames returns the sorted list of supported transition names.
 func ValidTransitionNames() []string {
 	names := make([]string, 0, len(validTransitions))
 	for name := range validTransitions {
 		names = append(names, name)
 	}
-	sort.Strings(names)
+	slices.Sort(names)
 	return names
 }
 

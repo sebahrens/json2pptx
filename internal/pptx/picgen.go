@@ -1,4 +1,3 @@
-// Package pptx provides PPTX file manipulation primitives.
 package pptx
 
 import (
@@ -242,49 +241,6 @@ func GeneratePic(opts PicOptions) ([]byte, error) {
 	buf.WriteString(`</p:pic>`)
 
 	return buf.Bytes(), nil
-}
-
-// GeneratePicSimple generates a simple p:pic element with minimal options.
-// This is a convenience wrapper for common use cases.
-// Includes namespace declarations for standalone use.
-func GeneratePicSimple(id uint32, pngRelID string, x, y, cx, cy int64) ([]byte, error) {
-	return GeneratePic(PicOptions{
-		ID:       id,
-		PNGRelID: pngRelID,
-		OffsetX:  x,
-		OffsetY:  y,
-		ExtentCX: cx,
-		ExtentCY: cy,
-	})
-}
-
-// GeneratePicSimpleNoNS generates a simple p:pic element without namespace declarations.
-// Use this when inserting into a slide that already has namespaces declared at the root.
-func GeneratePicSimpleNoNS(id uint32, pngRelID string, x, y, cx, cy int64) ([]byte, error) {
-	return GeneratePic(PicOptions{
-		ID:             id,
-		PNGRelID:       pngRelID,
-		OffsetX:        x,
-		OffsetY:        y,
-		ExtentCX:       cx,
-		ExtentCY:       cy,
-		OmitNamespaces: true,
-	})
-}
-
-// GeneratePicWithSVG generates a p:pic element with SVG fallback.
-// This creates the structure needed for Office 2016+ SVG support with PNG fallback
-// for older versions.
-func GeneratePicWithSVG(id uint32, pngRelID, svgRelID string, x, y, cx, cy int64) ([]byte, error) {
-	return GeneratePic(PicOptions{
-		ID:       id,
-		PNGRelID: pngRelID,
-		SVGRelID: svgRelID,
-		OffsetX:  x,
-		OffsetY:  y,
-		ExtentCX: cx,
-		ExtentCY: cy,
-	})
 }
 
 // escapeXMLAttr escapes special characters for XML attribute values and strips

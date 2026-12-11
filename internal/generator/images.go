@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
@@ -6,7 +5,7 @@ import (
 	"fmt"
 	"image"
 	"os"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -75,7 +74,7 @@ func updateContentTypes(idx utils.ZipIndex, usedExtensions map[string]bool) ([]b
 	for ext := range usedExtensions {
 		sortedExts = append(sortedExts, ext)
 	}
-	sort.Strings(sortedExts)
+	slices.Sort(sortedExts)
 
 	for _, ext := range sortedExts {
 		extLower := strings.ToLower(ext)

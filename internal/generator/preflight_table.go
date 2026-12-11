@@ -1,9 +1,10 @@
-// Package generator: preflight predictors for table render-time fit findings.
+// This file holds the preflight predictors for table render-time fit findings.
 //
 // These detectors mirror the scaling and truncation logic in GenerateTableXML
 // without rendering. Given the table content (headers + rows) and the
 // allocated bounds, they predict whether GenerateTableXML would emit
 // table_font_scaled, table_rows_truncated, or column_width_deficit findings.
+
 package generator
 
 import (

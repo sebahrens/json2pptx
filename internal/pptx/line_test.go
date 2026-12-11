@@ -16,17 +16,6 @@ func TestLine_NoLine(t *testing.T) {
 	}
 }
 
-func TestLine_SolidLine(t *testing.T) {
-	t.Parallel()
-	var buf bytes.Buffer
-	SolidLine(12700, "000000").WriteTo(&buf)
-	got := buf.String()
-	expected := `<a:ln w="12700"><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln>`
-	if got != expected {
-		t.Errorf("SolidLine:\ngot:  %s\nwant: %s", got, expected)
-	}
-}
-
 func TestLine_SolidLinePoints(t *testing.T) {
 	t.Parallel()
 	var buf bytes.Buffer

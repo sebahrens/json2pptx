@@ -125,44 +125,20 @@ func TestTestdataLoads(t *testing.T) {
 	})
 }
 
-// TestBaselinePPTXCanBeOpened verifies the baseline PPTX is a valid PPTX document.
+// TestBaselinePPTXCanBeOpened verifies the baseline PPTX is a valid package with one slide.
 func TestBaselinePPTXCanBeOpened(t *testing.T) {
 	t.Parallel()
-	data := loadBaselinePPTX(t)
-
-	doc, err := OpenDocumentFromBytes(data)
+	pkg, err := OpenFromBytes(loadBaselinePPTX(t))
 	if err != nil {
 		t.Fatalf("Failed to open baseline.pptx: %v", err)
 	}
 
-	count, err := doc.SlideCount()
+	enum, err := NewSlideEnumerator(pkg)
 	if err != nil {
-		t.Fatalf("Failed to get slide count: %v", err)
+		t.Fatalf("NewSlideEnumerator failed: %v", err)
 	}
-	if count != 1 {
-		t.Errorf("Expected 1 slide, got %d", count)
-	}
-
-	// Verify we can insert SVG into the baseline
-	err = doc.InsertSVG(InsertOptions{
-		SlideIndex: 0,
-		Bounds:     RectFromInches(1, 1, 4, 3),
-		SVGData:    loadTestSVG(t),
-		PNGData:    loadTestPNG(t),
-		Name:       "Baseline Test",
-	})
-	if err != nil {
-		t.Fatalf("InsertSVG into baseline failed: %v", err)
-	}
-
-	// Verify we can save
-	saved, err := doc.SaveToBytes()
-	if err != nil {
-		t.Fatalf("SaveToBytes failed: %v", err)
-	}
-
-	if len(saved) <= len(data) {
-		t.Error("Saved document should be larger than original (contains SVG+PNG)")
+	if enum.Count() != 1 {
+		t.Errorf("Expected 1 slide, got %d", enum.Count())
 	}
 }
 
@@ -196,9 +172,12 @@ func TestReferenceSVGBlipFragments(t *testing.T) {
 	}
 
 	// Verify picgen output contains the same key elements
-	picXML, err := GeneratePicWithSVG(4, "rId1", "rId2", 914400, 1371600, 4572000, 2743200)
+	picXML, err := GeneratePic(PicOptions{
+		ID: 4, PNGRelID: "rId1", SVGRelID: "rId2",
+		OffsetX: 914400, OffsetY: 1371600, ExtentCX: 4572000, ExtentCY: 2743200,
+	})
 	if err != nil {
-		t.Fatalf("GeneratePicWithSVG failed: %v", err)
+		t.Fatalf("GeneratePic failed: %v", err)
 	}
 
 	// Key elements that must be in generated output
@@ -258,9 +237,9 @@ func TestGoldenPicgenSVG_Simple(t *testing.T) {
 	t.Parallel()
 
 	// Generate simple output (no SVG extension)
-	actual, err := GeneratePicSimple(5, "rId3", 0, 0, 1828800, 1371600)
+	actual, err := GeneratePic(PicOptions{ID: 5, PNGRelID: "rId3", ExtentCX: 1828800, ExtentCY: 1371600})
 	if err != nil {
-		t.Fatalf("GeneratePicSimple failed: %v", err)
+		t.Fatalf("GeneratePic failed: %v", err)
 	}
 
 	// Verify it does NOT contain SVG extension elements

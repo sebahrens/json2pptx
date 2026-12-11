@@ -441,22 +441,6 @@ func pyramidLevelHeightsAt(panels []nativePanelData, bounds types.BoundingBox, l
 	return heights, gap, totalWeight <= available
 }
 
-// pyramidTrapezoidAdj computes the OOXML trapezoid adj value for a given level.
-// The trapezoid preset has the bottom edge at full width and the top edge
-// indented by adj/100000 of the shape width from each side.
-//
-// For level i in a pyramid of n levels:
-//   - The top edge should visually align with the width of the level above (i-1).
-//   - The bottom edge is the current level's full width.
-//
-// adj = ((bottomWidth - topWidth) / (2 * bottomWidth)) * 100000
-//
-// For the topmost level (i=0), adj creates a narrow top (approaching a triangle).
-// For the bottommost level (i=n-1), adj=0 (rectangle).
-func pyramidTrapezoidAdj(levelIndex, numLevels int, currentWidthRatio float64) int64 {
-	return pyramidTrapezoidAdjApex(levelIndex, numLevels, currentWidthRatio, pyramidTopWidthRatio)
-}
-
 // pyramidTrapezoidAdjApex is pyramidTrapezoidAdj for an apex of the given
 // width ratio.
 func pyramidTrapezoidAdjApex(levelIndex, numLevels int, currentWidthRatio, apex float64) int64 {

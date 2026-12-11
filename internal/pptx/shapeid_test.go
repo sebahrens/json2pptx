@@ -61,7 +61,7 @@ func TestNewShapeIDAllocator(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			alloc := NewShapeIDAllocator([]byte(tt.slideXML))
-			if got := alloc.MaxID(); got != tt.wantMaxID {
+			if got := alloc.maxID; got != tt.wantMaxID {
 				t.Errorf("MaxID() = %d, want %d", got, tt.wantMaxID)
 			}
 		})
@@ -78,7 +78,7 @@ func TestShapeIDAllocator_Alloc(t *testing.T) {
 	alloc := NewShapeIDAllocator([]byte(slideXML))
 
 	// MaxID should be 5
-	if got := alloc.MaxID(); got != 5 {
+	if got := alloc.maxID; got != 5 {
 		t.Errorf("MaxID() = %d, want 5", got)
 	}
 
@@ -93,7 +93,7 @@ func TestShapeIDAllocator_Alloc(t *testing.T) {
 	}
 
 	// MaxID should now be 7
-	if got := alloc.MaxID(); got != 7 {
+	if got := alloc.maxID; got != 7 {
 		t.Errorf("MaxID() = %d, want 7", got)
 	}
 }
@@ -108,7 +108,7 @@ func TestShapeIDAllocator_AllocN(t *testing.T) {
 	}
 
 	// MaxID should now be 13
-	if got := alloc.MaxID(); got != 13 {
+	if got := alloc.maxID; got != 13 {
 		t.Errorf("MaxID() = %d, want 13", got)
 	}
 
@@ -127,7 +127,7 @@ func TestShapeIDAllocator_AllocN_EdgeCases(t *testing.T) {
 		t.Errorf("AllocN(0) = %d, want 6", start)
 	}
 	// MaxID shouldn't have changed
-	if got := alloc.MaxID(); got != 5 {
+	if got := alloc.maxID; got != 5 {
 		t.Errorf("after AllocN(0), MaxID() = %d, want 5", got)
 	}
 
@@ -138,64 +138,23 @@ func TestShapeIDAllocator_AllocN_EdgeCases(t *testing.T) {
 	}
 }
 
-func TestShapeIDAllocator_NextID(t *testing.T) {
-	alloc := NewShapeIDAllocator([]byte(`<p:cNvPr id="10" name=""/>`))
-
-	// NextID should preview without allocating
-	if got := alloc.NextID(); got != 11 {
-		t.Errorf("NextID() = %d, want 11", got)
-	}
-
-	// Calling NextID again should return the same value
-	if got := alloc.NextID(); got != 11 {
-		t.Errorf("NextID() second call = %d, want 11", got)
-	}
-
-	// After Alloc, NextID should advance
-	alloc.Alloc()
-	if got := alloc.NextID(); got != 12 {
-		t.Errorf("NextID() after Alloc = %d, want 12", got)
-	}
-}
-
 func TestShapeIDAllocator_SetMinID(t *testing.T) {
 	alloc := NewShapeIDAllocator([]byte(`<p:cNvPr id="5" name=""/>`))
 
 	// Setting a lower minimum shouldn't change anything
 	alloc.SetMinID(3)
-	if got := alloc.NextID(); got != 6 {
+	if got := (alloc.maxID + 1); got != 6 {
 		t.Errorf("after SetMinID(3), NextID() = %d, want 6", got)
 	}
 
 	// Setting a higher minimum should advance
 	alloc.SetMinID(100)
-	if got := alloc.NextID(); got != 100 {
+	if got := (alloc.maxID + 1); got != 100 {
 		t.Errorf("after SetMinID(100), NextID() = %d, want 100", got)
 	}
 
 	if got := alloc.Alloc(); got != 100 {
 		t.Errorf("after SetMinID(100), Alloc() = %d, want 100", got)
-	}
-}
-
-func TestShapeIDAllocator_Clone(t *testing.T) {
-	alloc := NewShapeIDAllocator([]byte(`<p:cNvPr id="10" name=""/>`))
-	alloc.Alloc() // 11
-
-	clone := alloc.Clone()
-
-	// Clone should have same state
-	if got := clone.MaxID(); got != 11 {
-		t.Errorf("clone.MaxID() = %d, want 11", got)
-	}
-
-	// Allocating from clone shouldn't affect original
-	clone.Alloc() // 12
-	if got := alloc.MaxID(); got != 11 {
-		t.Errorf("original MaxID() after clone.Alloc() = %d, want 11", got)
-	}
-	if got := clone.MaxID(); got != 12 {
-		t.Errorf("clone MaxID() after Alloc() = %d, want 12", got)
 	}
 }
 
@@ -206,13 +165,13 @@ func TestShapeIDAllocator_ScanXML(t *testing.T) {
 	alloc.ScanXML([]byte(`<p:cNvPr id="10" name=""/>`))
 
 	// MaxID should be updated
-	if got := alloc.MaxID(); got != 10 {
+	if got := alloc.maxID; got != 10 {
 		t.Errorf("after ScanXML, MaxID() = %d, want 10", got)
 	}
 
 	// Scanning lower IDs shouldn't decrease max
 	alloc.ScanXML([]byte(`<p:cNvPr id="2" name=""/>`))
-	if got := alloc.MaxID(); got != 10 {
+	if got := alloc.maxID; got != 10 {
 		t.Errorf("after scanning lower ID, MaxID() = %d, want 10", got)
 	}
 }
@@ -221,7 +180,7 @@ func TestShapeIDAllocator_EmptySlide(t *testing.T) {
 	alloc := NewShapeIDAllocator([]byte{})
 
 	// Empty input should start at 0, first alloc returns 1
-	if got := alloc.MaxID(); got != 0 {
+	if got := alloc.maxID; got != 0 {
 		t.Errorf("empty MaxID() = %d, want 0", got)
 	}
 
@@ -258,25 +217,26 @@ func TestShapeIDAllocator_RealTemplates(t *testing.T) {
 				}
 
 				for i := 0; i < enum.Count(); i++ {
-					slidePath := enum.PartPath(i)
-					alloc, err := NewShapeIDAllocatorForSlide(pkg, slidePath)
+					slidePath := enum.Slides()[i].PartPath
+					slideXML, err := pkg.ReadEntry(slidePath)
 					if err != nil {
-						t.Errorf("NewShapeIDAllocatorForSlide failed for %s: %v", slidePath, err)
+						t.Errorf("ReadEntry failed for %s: %v", slidePath, err)
 						continue
 					}
+					alloc := NewShapeIDAllocator(slideXML)
 
 					// Verify we found at least the group shape (ID 1)
-					if alloc.MaxID() < 1 {
-						t.Errorf("slide %d: MaxID() = %d, expected at least 1", i, alloc.MaxID())
+					if alloc.maxID < 1 {
+						t.Errorf("slide %d: MaxID() = %d, expected at least 1", i, alloc.maxID)
 					}
 
 					// Verify allocation returns a valid ID
 					nextID := alloc.Alloc()
-					if nextID <= alloc.MaxID()-1 {
-						t.Errorf("slide %d: Alloc() = %d, but MaxID() was %d before", i, nextID, alloc.MaxID()-1)
+					if nextID <= alloc.maxID-1 {
+						t.Errorf("slide %d: Alloc() = %d, but MaxID() was %d before", i, nextID, alloc.maxID-1)
 					}
 
-					t.Logf("slide %d (%s): max existing ID = %d", i, slidePath, alloc.MaxID()-1)
+					t.Logf("slide %d (%s): max existing ID = %d", i, slidePath, alloc.maxID-1)
 				}
 			})
 		}

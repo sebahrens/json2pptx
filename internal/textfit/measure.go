@@ -195,12 +195,6 @@ func (c *boundedMemo[K, V]) put(k K, v V) {
 	c.entries[k] = v
 }
 
-func (c *boundedMemo[K, V]) size() int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return len(c.entries)
-}
-
 // measureRunUncached is MeasureRun after font resolution, without the memo.
 func measureRunUncached(ff *canvas.FontFamily, resolvedFont string, substituted bool, text string, fontPt float64, widthEMU int64, maxLines int) RunMeasurement {
 	// Convert EMU to points, subtract default OOXML margins (7.2pt each side).

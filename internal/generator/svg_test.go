@@ -354,12 +354,6 @@ func TestSVGConverter_ComplexSVG(t *testing.T) {
 	t.Logf("Complex SVG converted to PNG: %d bytes", info.Size())
 }
 
-// TestSVGConversionAvailable tests the package-level function
-func TestSVGConversionAvailable(t *testing.T) {
-	available := DefaultSVGConverter().IsAvailable()
-	t.Logf("SVG conversion available: %v", available)
-}
-
 // TestConvertSVGToPNG tests the package-level conversion function
 func TestConvertSVGToPNG(t *testing.T) {
 	if !DefaultSVGConverter().IsAvailable() {

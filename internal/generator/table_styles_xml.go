@@ -1,11 +1,10 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
 	"bytes"
 	"fmt"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -48,7 +47,7 @@ func buildTableStylesXML(referencedIDs map[string]bool) string {
 		ids = append(ids, id)
 		seen[id] = true
 	}
-	sort.Strings(ids)
+	slices.Sort(ids)
 
 	var sb strings.Builder
 	sb.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`)
@@ -103,7 +102,7 @@ func parseTemplateStyleIDs(data []byte) map[string]bool {
 func buildStubElements(missingIDs []string) string {
 	sorted := make([]string, len(missingIDs))
 	copy(sorted, missingIDs)
-	sort.Strings(sorted)
+	slices.Sort(sorted)
 
 	var sb strings.Builder
 	for _, id := range sorted {

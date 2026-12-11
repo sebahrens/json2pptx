@@ -766,42 +766,6 @@ func TestCalculateColumnWidths(t *testing.T) {
 	}
 }
 
-func TestMapToSchemeColor(t *testing.T) {
-	tests := []struct {
-		input    string
-		expected string
-	}{
-		{"accent1", "accent1"},
-		{"accent2", "accent2"},
-		{"accent3", "accent3"},
-		{"accent4", "accent4"},
-		{"accent5", "accent5"},
-		{"accent6", "accent6"},
-		{"dk1", "dk1"},
-		{"dk2", "dk2"},
-		{"lt1", "lt1"},
-		{"lt2", "lt2"},
-		{"tx1", "tx1"},
-		{"tx2", "tx2"},
-		{"bg1", "bg1"},
-		{"bg2", "bg2"},
-		{"hlink", "hlink"},
-		{"folHlink", "folHlink"},
-		{"none", "none"},
-		{"", "none"},
-		{"unknown", "accent1"},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.input, func(t *testing.T) {
-			result := mapToSchemeColor(tc.input)
-			if result != tc.expected {
-				t.Errorf("mapToSchemeColor(%q) = %q, want %q", tc.input, result, tc.expected)
-			}
-		})
-	}
-}
-
 func TestEscapeXMLText(t *testing.T) {
 	tests := []struct {
 		input    string

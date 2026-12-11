@@ -1,4 +1,4 @@
-// Package generator: preflight predictors for text-autofit render-time
+// This file holds the preflight predictors for text-autofit render-time
 // findings (text_trimmed, readability_trimmed).
 //
 // These detectors mirror the trimming logic in applySmartAutofitWithOptions
@@ -7,6 +7,7 @@
 // paragraphs to meet the readability floor (62.5%) or to fit the placeholder —
 // and, when the text fits but only by shrinking under the readable minimum for
 // its role, that too (TEXT_BELOW_READABLE_MIN).
+
 package generator
 
 import (

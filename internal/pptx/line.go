@@ -21,11 +21,6 @@ func NoLine() Line {
 	return Line{Fill: NoFill()}
 }
 
-// SolidLine creates a solid line with the given width (EMU) and hex color.
-func SolidLine(widthEMU int64, hex string) Line {
-	return Line{Width: widthEMU, Fill: SolidFill(hex)}
-}
-
 // SolidLinePoints creates a solid line with width specified in points.
 // 1 point = 12700 EMU.
 func SolidLinePoints(widthPt float64, hex string) Line {

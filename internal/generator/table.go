@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
@@ -79,7 +78,7 @@ const (
 
 // GenerateTableXML generates PPTX XML for a table.
 // Returns nil if the table is nil or has no headers.
-func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableRenderResult, error) { //nolint:gocognit,gocyclo
+func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableRenderResult, error) {
 	if table == nil || len(table.Headers) == 0 {
 		return nil, fmt.Errorf("table must have at least one header")
 	}
@@ -91,9 +90,78 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 	numCols := len(table.Headers)
 	numRows := len(table.Rows) + 1 // +1 for header row
 
-	// Apply defaults
-	resolveTableAppearance(&config)
-	applyDefaultTableStyling(table, &config)
+	applyTableRenderDefaults(table, &config, numCols)
+
+	// Strict-fit path: measure every cell at the user-specified font size
+	// BEFORE the shrink chain. If any cell overflows, return a ValidationError
+	// instead of silently shrinking or truncating.
+	if config.StrictFit {
+		if err := measureTableCellsFit(table, config); err != nil {
+			return nil, err
+		}
+	}
+
+	var findings []patterns.FitFinding
+	findings = scaleTableFontForColumns(&config, table.MinimumFontSize, numCols, findings)
+	findings = scaleTableFontForRows(&config, table.MinimumFontSize, numRows, findings)
+
+	// Calculate widths before row capacity. Wrapped line counts depend on the
+	// actual column widths, so fixed-height capacity math can claim a table fits
+	// while PowerPoint or LibreOffice grows its rows beyond the frame.
+	colWidths, colWidthDeficit := tableSpecColumnWidths(table, config.Bounds.Width, config.DefaultSize, config.DefaultFont)
+
+	// Determine how many measured rows fit. If the table still overflows at the
+	// minimum font size, truncate data rows and replace the last visible row
+	// with an italic summary. The same measured heights are emitted below.
+	rowPlan := planTableRows(table, colWidths, config)
+	renderRows, summaryRowIdx, truncated := truncateTableRows(table, rowPlan, numCols)
+	if truncated != nil {
+		findings = append(findings, *truncated)
+	}
+
+	// Site 10: emit warning when column widths fell back to global floor.
+	if colWidthDeficit {
+		findings = append(findings, patterns.FitFinding{
+			ValidationError: patterns.ValidationError{
+				Code:    patterns.ErrCodeColumnWidthDeficit,
+				Message: fmt.Sprintf("table column widths fell back to global floor: content-aware minimums exceed available width for %d columns", numCols),
+				Fix:     &patterns.FixSuggestion{Kind: "review", Params: map[string]any{"columns": numCols}},
+			},
+			Action: "review",
+		})
+	}
+
+	// Row heights come from the same content measurements used for capacity.
+	totalHeight := rowPlan.TotalHeight
+
+	var xml strings.Builder
+	writeTableFrameOpen(&xml, table, config, totalHeight)
+	writeTableProperties(&xml, config)
+
+	// Column grid
+	xml.WriteString(generateTableGrid(colWidths))
+
+	config.renderRows = len(renderRows)
+	writeTableRows(&xml, table, renderRows, summaryRowIdx, rowPlan, numCols, config)
+
+	// Close elements
+	xml.WriteString(`</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`)
+
+	return &TableRenderResult{
+		XML:             xml.String(),
+		Width:           config.Bounds.Width,
+		Height:          totalHeight,
+		Findings:        findings,
+		ResolvedStyleID: emittedTableStyleID(config.Style.StyleID),
+	}, nil
+}
+
+// applyTableRenderDefaults resolves the table's appearance and fills the
+// config fields GenerateTableXML measures with: base font size, typography
+// mode, font family and the right alignment of financial columns.
+func applyTableRenderDefaults(table *types.TableSpec, config *TableRenderConfig, numCols int) {
+	resolveTableAppearance(config)
+	applyDefaultTableStyling(table, config)
 	if config.DefaultSize == 0 {
 		config.DefaultSize = TableBaseFontSize(config.Style)
 	}
@@ -115,169 +183,145 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 		}
 		config.ColumnAlignments = alignments
 	}
+}
 
-	// Strict-fit path: measure every cell at the user-specified font size
-	// BEFORE the shrink chain. If any cell overflows, return a ValidationError
-	// instead of silently shrinking or truncating.
-	if config.StrictFit {
-		if err := measureTableCellsFit(table, config); err != nil {
-			return nil, err
-		}
-	}
-
-	var findings []patterns.FitFinding
+// scaleTableFontForColumns scales the font size down for wide tables to
+// prevent text overflow and vertical stacking, appending a finding when it does.
+// Standard slide width (~9 in / 8229600 EMU) can
+// comfortably fit 4 columns at 18pt.  Beyond that we reduce linearly,
+// clamping to a readable minimum of 1000 (10pt). The 12pt engine default
+// is only capped at that budget (see columnScaledFontSize).
+func scaleTableFontForColumns(config *TableRenderConfig, minimumFontSize, numCols int, findings []patterns.FitFinding) []patterns.FitFinding {
 	originalFontSize := config.DefaultSize
-
-	// Scale font size down for wide tables to prevent text overflow and
-	// vertical stacking.  Standard slide width (~9 in / 8229600 EMU) can
-	// comfortably fit 4 columns at 18pt.  Beyond that we reduce linearly,
-	// clamping to a readable minimum of 1000 (10pt). The 12pt engine default
-	// is only capped at that budget (see columnScaledFontSize).
 	scaled, _ := columnScaledFontSize(config.DefaultSize, numCols, config.compactTypography)
-	scaled = max(scaled, table.MinimumFontSize)
-	if scaled != config.DefaultSize {
-		config.DefaultSize = scaled
-		// Site 6: emit hint when font is scaled down due to column count.
-		findings = append(findings, patterns.FitFinding{
-			ValidationError: patterns.ValidationError{
-				Code:    patterns.ErrCodeTableFontScaled,
-				Message: fmt.Sprintf("table font scaled from %.0fpt to %.0fpt for %d columns", float64(originalFontSize)/100, float64(config.DefaultSize)/100, numCols),
-				Fix:     &patterns.FixSuggestion{Kind: "review", Params: map[string]any{"reason": "columns", "columns": numCols}},
-			},
-			Action: "review",
-		})
+	scaled = max(scaled, minimumFontSize)
+	if scaled == config.DefaultSize {
+		return findings
 	}
+	config.DefaultSize = scaled
+	// Site 6: emit hint when font is scaled down due to column count.
+	return append(findings, patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Code:    patterns.ErrCodeTableFontScaled,
+			Message: fmt.Sprintf("table font scaled from %.0fpt to %.0fpt for %d columns", float64(originalFontSize)/100, float64(config.DefaultSize)/100, numCols),
+			Fix:     &patterns.FixSuggestion{Kind: "review", Params: map[string]any{"reason": "columns", "columns": numCols}},
+		},
+		Action: "review",
+	})
+}
 
-	// Row-count-based font scaling: when the table has more rows than can
-	// fit at the current font size, scale the font down proportionally.
-	// Capacity is counted at the compact pitch — the tightest rows
-	// planTableRows will set before truncating — so this estimate and the
-	// row plan agree (they used to differ, so a 12pt table was never scaled
-	// and then lost rows at the 0.4in floor).
-	if config.Bounds.Height > 0 {
-		scaledRowHeight := compactRowHeight(config.DefaultSize)
-		if scaledRowHeight < 1 {
-			scaledRowHeight = 1
-		}
-		maxVisibleRows := int(config.Bounds.Height / scaledRowHeight)
-		if numRows > maxVisibleRows && maxVisibleRows > 0 {
-			preFontSize := config.DefaultSize
-			rowScale := float64(maxVisibleRows) / float64(numRows)
-			scaled := int(float64(config.DefaultSize) * rowScale)
-			// The engine default never shrinks below its 12pt: a table that
-			// needs less is split, not made unreadable (the legacy 18pt
-			// style keeps its 10pt floor).
-			floor := minFontSizeForTable
-			if config.compactTypography {
-				floor = engineDefaultRowFontSize
-			}
-			floor = max(floor, table.MinimumFontSize)
-			if scaled < floor {
-				scaled = floor
-			}
-			scaled = min(scaled, preFontSize)
-			config.DefaultSize = scaled
-			// Site 6: emit hint when font is scaled down due to row count.
-			findings = append(findings, patterns.FitFinding{
-				ValidationError: patterns.ValidationError{
-					Code:    patterns.ErrCodeTableFontScaled,
-					Message: fmt.Sprintf("table font scaled from %.0fpt to %.0fpt for %d rows (capacity %d)", float64(preFontSize)/100, float64(config.DefaultSize)/100, numRows, maxVisibleRows),
-					Fix:     &patterns.FixSuggestion{Kind: "review", Params: map[string]any{"reason": "rows", "rows": numRows}},
+// scaleTableFontForRows scales the font down proportionally when the table has
+// more rows than can fit at the current font size, appending a finding when it does.
+// Capacity is counted at the compact pitch — the tightest rows
+// planTableRows will set before truncating — so this estimate and the
+// row plan agree (they used to differ, so a 12pt table was never scaled
+// and then lost rows at the 0.4in floor).
+func scaleTableFontForRows(config *TableRenderConfig, minimumFontSize, numRows int, findings []patterns.FitFinding) []patterns.FitFinding {
+	if config.Bounds.Height <= 0 {
+		return findings
+	}
+	scaledRowHeight := compactRowHeight(config.DefaultSize)
+	if scaledRowHeight < 1 {
+		scaledRowHeight = 1
+	}
+	maxVisibleRows := int(config.Bounds.Height / scaledRowHeight)
+	if numRows <= maxVisibleRows || maxVisibleRows <= 0 {
+		return findings
+	}
+	preFontSize := config.DefaultSize
+	rowScale := float64(maxVisibleRows) / float64(numRows)
+	scaled := int(float64(config.DefaultSize) * rowScale)
+	// The engine default never shrinks below its 12pt: a table that
+	// needs less is split, not made unreadable (the legacy 18pt
+	// style keeps its 10pt floor).
+	floor := minFontSizeForTable
+	if config.compactTypography {
+		floor = engineDefaultRowFontSize
+	}
+	floor = max(floor, minimumFontSize)
+	if scaled < floor {
+		scaled = floor
+	}
+	scaled = min(scaled, preFontSize)
+	config.DefaultSize = scaled
+	// Site 6: emit hint when font is scaled down due to row count.
+	return append(findings, patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Code:    patterns.ErrCodeTableFontScaled,
+			Message: fmt.Sprintf("table font scaled from %.0fpt to %.0fpt for %d rows (capacity %d)", float64(preFontSize)/100, float64(config.DefaultSize)/100, numRows, maxVisibleRows),
+			Fix:     &patterns.FixSuggestion{Kind: "review", Params: map[string]any{"reason": "rows", "rows": numRows}},
+		},
+		Action: "review",
+	})
+}
+
+// truncateTableRows returns the row set actually emitted, the index of the
+// summary row in it (-1 when nothing is truncated) and the truncation finding.
+// Rendering must be pure over the input spec, so truncation builds a fresh
+// slice here instead of mutating the caller-owned table.Rows (and its shared
+// backing array).
+func truncateTableRows(table *types.TableSpec, rowPlan tableRowPlan, numCols int) ([][]types.TableCell, int, *patterns.FitFinding) {
+	if rowPlan.HiddenRows == 0 {
+		return table.Rows, -1, nil
+	}
+	overflow := rowPlan.HiddenRows
+	keep := rowPlan.KeptRows
+	// Copy the retained rows into a fresh slice so the append below
+	// cannot write the summary row into the caller's backing array.
+	truncatedRows := make([][]types.TableCell, keep, keep+1)
+	copy(truncatedRows, table.Rows[:keep])
+	// Build summary row with the correct number of columns.
+	summaryRow := summaryTableRow(numCols, overflow)
+	renderRows := append(truncatedRows, summaryRow)
+	summaryRowIdx := len(renderRows) - 1
+
+	// Warn about truncation so users don't ship decks with missing data.
+	tableID := strings.Join(table.Headers, ", ")
+	slog.Warn("table rows truncated: data exceeds allocated height",
+		slog.String("headers", tableID),
+		slog.Int("total_rows", len(truncatedRows)+overflow),
+		slog.Int("visible_rows", len(truncatedRows)),
+		slog.Int("hidden_rows", overflow),
+	)
+
+	// Site 5: dropping authored rows is DATA LOSS, not a layout nit —
+	// three regions' financials simply vanish from the deck. The action
+	// is "refuse" so the strict-fit gate and the deck score both treat
+	// it as blocking; the fix (the row to split at) is already computed
+	// here, so the deck is trivially repairable (go-slide-creator-oaif).
+	finding := patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Code:    patterns.ErrCodeTableRowsTruncated,
+			Message: fmt.Sprintf("table rows truncated: %d of %d rows hidden (headers: %s) — the hidden rows are absent from the deck; split the table at row %d", overflow, len(truncatedRows)+overflow, tableID, len(truncatedRows)),
+			Fix: &patterns.FixSuggestion{
+				Kind: "split_at_row",
+				Params: map[string]any{
+					"visible_rows": len(truncatedRows),
+					"hidden_rows":  overflow,
+					"split_at_row": len(truncatedRows),
 				},
-				Action: "review",
-			})
-		}
-	}
-
-	// Calculate widths before row capacity. Wrapped line counts depend on the
-	// actual column widths, so fixed-height capacity math can claim a table fits
-	// while PowerPoint or LibreOffice grows its rows beyond the frame.
-	colWidths, colWidthDeficit := tableSpecColumnWidths(table, config.Bounds.Width, config.DefaultSize, config.DefaultFont)
-
-	// Determine how many measured rows fit. If the table still overflows at the
-	// minimum font size, truncate data rows and replace the last visible row
-	// with an italic summary. The same measured heights are emitted below.
-	// renderRows is the row set actually emitted. Rendering must be pure over
-	// the input spec, so truncation builds a fresh slice here instead of
-	// mutating the caller-owned table.Rows (and its shared backing array).
-	renderRows := table.Rows
-	summaryRowIdx := -1 // index into renderRows; -1 means no truncation
-	rowPlan := planTableRows(table, colWidths, config)
-	if rowPlan.HiddenRows > 0 {
-		overflow := rowPlan.HiddenRows
-		keep := rowPlan.KeptRows
-		// Copy the retained rows into a fresh slice so the append below
-		// cannot write the summary row into the caller's backing array.
-		truncatedRows := make([][]types.TableCell, keep, keep+1)
-		copy(truncatedRows, table.Rows[:keep])
-		// Build summary row with the correct number of columns.
-		summaryRow := summaryTableRow(numCols, overflow)
-		renderRows = append(truncatedRows, summaryRow)
-		summaryRowIdx = len(renderRows) - 1
-
-		// Warn about truncation so users don't ship decks with missing data.
-		tableID := strings.Join(table.Headers, ", ")
-		slog.Warn("table rows truncated: data exceeds allocated height",
-			slog.String("headers", tableID),
-			slog.Int("total_rows", len(truncatedRows)+overflow),
-			slog.Int("visible_rows", len(truncatedRows)),
-			slog.Int("hidden_rows", overflow),
-		)
-
-		// Site 5: dropping authored rows is DATA LOSS, not a layout nit —
-		// three regions' financials simply vanish from the deck. The action
-		// is "refuse" so the strict-fit gate and the deck score both treat
-		// it as blocking; the fix (the row to split at) is already computed
-		// here, so the deck is trivially repairable (go-slide-creator-oaif).
-		findings = append(findings, patterns.FitFinding{
-			ValidationError: patterns.ValidationError{
-				Code:    patterns.ErrCodeTableRowsTruncated,
-				Message: fmt.Sprintf("table rows truncated: %d of %d rows hidden (headers: %s) — the hidden rows are absent from the deck; split the table at row %d", overflow, len(truncatedRows)+overflow, tableID, len(truncatedRows)),
-				Fix: &patterns.FixSuggestion{
-					Kind: "split_at_row",
-					Params: map[string]any{
-						"visible_rows": len(truncatedRows),
-						"hidden_rows":  overflow,
-						"split_at_row": len(truncatedRows),
-					},
-				},
 			},
-			Action: "refuse",
-		})
+		},
+		Action: "refuse",
 	}
+	return renderRows, summaryRowIdx, &finding
+}
 
-	// Site 10: emit warning when column widths fell back to global floor.
-	if colWidthDeficit {
-		findings = append(findings, patterns.FitFinding{
-			ValidationError: patterns.ValidationError{
-				Code:    patterns.ErrCodeColumnWidthDeficit,
-				Message: fmt.Sprintf("table column widths fell back to global floor: content-aware minimums exceed available width for %d columns", numCols),
-				Fix:     &patterns.FixSuggestion{Kind: "review", Params: map[string]any{"columns": numCols}},
-			},
-			Action: "review",
-		})
-	}
-
-	// Row heights come from the same content measurements used for capacity.
-	rowHeights := rowPlan.RowHeights
-	totalHeight := rowPlan.TotalHeight
-
-	// Tables anchor at the top of their content area, directly under the
-	// title, as consulting slides do; centring a short table left a gap
-	// between title and table (reversing go-slide-creator-6jv7).
+// writeTableFrameOpen writes the graphic frame wrapper up to <a:tbl>.
+// Tables anchor at the top of their content area, directly under the
+// title, as consulting slides do; centring a short table left a gap
+// between title and table (reversing go-slide-creator-6jv7).
+// The cNvPr carries the table's alt text: a table
+// frame with no descr announces nothing at all to a screen reader, and the
+// derived description at least says the table's shape and column names
+// (go-slide-creator-6e8h). insertTableFrames renumbers this cNvPr id and
+// preserves the descr it finds.
+// The alt text is an argument, never part of the format string: a "%" in an
+// authored description ("64% of FY26 revenue") would otherwise be read as a
+// verb and shift every geometry value after it.
+func writeTableFrameOpen(xml *strings.Builder, table *types.TableSpec, config TableRenderConfig, totalHeight int64) {
 	offsetY := config.Bounds.Y
-
-	var xml strings.Builder
-
-	// Graphic frame wrapper. The cNvPr carries the table's alt text: a table
-	// frame with no descr announces nothing at all to a screen reader, and the
-	// derived description at least says the table's shape and column names
-	// (go-slide-creator-6e8h). insertTableFrames renumbers this cNvPr id and
-	// preserves the descr it finds.
-	// The alt text is an argument, never part of the format string: a "%" in an
-	// authored description ("64% of FY26 revenue") would otherwise be read as a
-	// verb and shift every geometry value after it.
-	fmt.Fprintf(&xml, `<p:graphicFrame>`+
+	fmt.Fprintf(xml, `<p:graphicFrame>`+
 		`<p:nvGraphicFramePr>`+
 		`<p:cNvPr id="4" name="Table 1" descr="%s"/>`+
 		`<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr>`+
@@ -294,10 +338,12 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 		config.Bounds.X, offsetY,
 		config.Bounds.Width, totalHeight,
 	)
+}
 
-	// Table properties with explicit table-level borders.
-	// Without <a:tblBorders>, PowerPoint renders default grid lines
-	// even when cell-level borders specify noFill.
+// writeTableProperties writes <a:tblPr> with explicit table-level borders.
+// Without <a:tblBorders>, PowerPoint renders default grid lines
+// even when cell-level borders specify noFill.
+func writeTableProperties(xml *strings.Builder, config TableRenderConfig) {
 	bandRow := "1"
 	if !tableStriped(config) {
 		bandRow = "0"
@@ -306,7 +352,7 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 	if config.templateStyle && config.Style.TotalsRow {
 		lastRow = ` lastRow="1"`
 	}
-	fmt.Fprintf(&xml, `<a:tblPr firstRow="1" bandRow="%s"%s>`, bandRow, lastRow)
+	fmt.Fprintf(xml, `<a:tblPr firstRow="1" bandRow="%s"%s>`, bandRow, lastRow)
 	// When use_table_style is set, skip tblBorders entirely so the style controls borders.
 	// When borders are omitted and a table style is in use, also skip tblBorders
 	// so the style's own border definitions (wholeTbl > tcBdr) take effect —
@@ -323,15 +369,13 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 	// so raw user-controlled text can never reach the <a:tableStyleId> sink and
 	// produce malformed/attacker-influenced DrawingML.
 	if types.IsValidTableStyleID(config.Style.StyleID) {
-		fmt.Fprintf(&xml, `<a:tableStyleId>%s</a:tableStyleId>`, config.Style.StyleID)
+		fmt.Fprintf(xml, `<a:tableStyleId>%s</a:tableStyleId>`, config.Style.StyleID)
 	}
 	xml.WriteString(`</a:tblPr>`)
+}
 
-	// Column grid
-	xml.WriteString(generateTableGrid(colWidths))
-
-	config.renderRows = len(renderRows)
-
+// writeTableRows writes the header row, the data rows and the summary row.
+func writeTableRows(xml *strings.Builder, table *types.TableSpec, renderRows [][]types.TableCell, summaryRowIdx int, rowPlan tableRowPlan, numCols int, config TableRenderConfig) {
 	// Header row
 	if len(table.HeaderCells) > 0 {
 		xml.WriteString(generateHeaderRowWithMerges(table.HeaderCells, rowPlan.HeaderHeight, config))
@@ -340,6 +384,7 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 	}
 
 	// Data rows
+	rowHeights := rowPlan.RowHeights
 	lastDataRowIdx := len(renderRows) - 1
 	if summaryRowIdx >= 0 {
 		lastDataRowIdx = summaryRowIdx - 1
@@ -353,17 +398,6 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 			xml.WriteString(generateDataRow(row, numCols, rowIdx, rowHeight, config, isTotals))
 		}
 	}
-
-	// Close elements
-	xml.WriteString(`</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`)
-
-	return &TableRenderResult{
-		XML:             xml.String(),
-		Width:           config.Bounds.Width,
-		Height:          totalHeight,
-		Findings:        findings,
-		ResolvedStyleID: emittedTableStyleID(config.Style.StyleID),
-	}, nil
 }
 
 // tableRowPlan is the measured row geometry used for both capacity decisions
@@ -531,7 +565,7 @@ func calculateColumnWidths(numCols int, availableWidth int64, headers []string, 
 	return widths
 }
 
-func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []string, rows [][]types.TableCell, fontSize int, fonts ...string) ([]int64, bool) { //nolint:gocognit,gocyclo
+func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []string, rows [][]types.TableCell, fontSize int, fonts ...string) ([]int64, bool) {
 	if numCols == 0 {
 		return nil, false
 	}
@@ -544,57 +578,12 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 		}
 	}
 
-	// Measure max content length per column (header + all data cells).
-	// Headers are rendered at 1.1× bold, so weight them ~20% heavier
-	// to prevent awkward wrapping (e.g., "Category" → "Categ"/"ory").
-	maxLen := make([]int, numCols)
-	for i, h := range headers {
-		weighted := len(h) * 6 / 5 // ~1.2× to account for bold+size
-		if i < numCols && weighted > maxLen[i] {
-			maxLen[i] = weighted
-		}
-	}
-	for _, row := range rows {
-		for i, cell := range row {
-			if i < numCols && len(cell.Content) > maxLen[i] {
-				maxLen[i] = len(cell.Content)
-			}
-		}
-	}
-
-	// Ensure no column has zero length (avoids div-by-zero)
-	var totalLen int
-	for i := range maxLen {
-		if maxLen[i] == 0 {
-			maxLen[i] = 1
-		}
-		totalLen += maxLen[i]
-	}
-
+	maxLen, totalLen := columnContentLengths(numCols, headers, rows)
 	if totalLen == 0 {
 		return equalColumnWidths(numCols, availableWidth), false
 	}
 
-	// ---- Pass 1: pure proportional allocation ----
-	widths := make([]int64, numCols)
-	var allocated int64
-	for i, l := range maxLen {
-		w := availableWidth * int64(l) / int64(totalLen)
-		widths[i] = w
-		allocated += w
-	}
-
-	// Distribute rounding residual to the widest column so sum == availableWidth.
-	residual := availableWidth - allocated
-	if residual != 0 {
-		widest := 0
-		for i := 1; i < numCols; i++ {
-			if widths[i] > widths[widest] {
-				widest = i
-			}
-		}
-		widths[widest] += residual
-	}
+	widths := proportionalColumnWidths(maxLen, totalLen, availableWidth)
 
 	// ---- Pass 2: enforce minimum floor ----
 	// Two floors are combined per column:
@@ -619,10 +608,92 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 		globalFloor = 1
 	}
 
-	// Content-aware floor per column: estimate EMU width for the longest
-	// non-breakable token at the current font size.
-	// Character width ≈ 60% of font em height (conservative for Calibri).
-	// Em height in EMU = fontSize × 914400 / 7200 = fontSize × 127.
+	contentFloor := columnContentFloors(numCols, headers, rows, fontSize)
+
+	// Compute effective per-column minimum: max(globalFloor, contentFloor).
+	// If the total exceeds availableWidth, fall back to globalFloor only.
+	effectiveMin := make([]int64, numCols)
+	var totalEffective int64
+	for i := range effectiveMin {
+		m := globalFloor
+		if contentFloor[i] > m {
+			m = contentFloor[i]
+		}
+		effectiveMin[i] = m
+		totalEffective += m
+	}
+	floorFallback := totalEffective > availableWidth
+	if floorFallback {
+		for i := range effectiveMin {
+			effectiveMin[i] = globalFloor
+		}
+	}
+
+	clampColumnsToMinimum(widths, effectiveMin)
+
+	return widths, floorFallback
+}
+
+// columnContentLengths measures the max content length per column (header +
+// all data cells) and their total. Headers are rendered at 1.1× bold, so they
+// are weighted ~20% heavier to prevent awkward wrapping (e.g., "Category" →
+// "Categ"/"ory"). No column has zero length (avoids div-by-zero).
+func columnContentLengths(numCols int, headers []string, rows [][]types.TableCell) ([]int, int) {
+	maxLen := make([]int, numCols)
+	for i, h := range headers {
+		weighted := len(h) * 6 / 5 // ~1.2× to account for bold+size
+		if i < numCols && weighted > maxLen[i] {
+			maxLen[i] = weighted
+		}
+	}
+	for _, row := range rows {
+		for i, cell := range row {
+			if i < numCols && len(cell.Content) > maxLen[i] {
+				maxLen[i] = len(cell.Content)
+			}
+		}
+	}
+
+	var totalLen int
+	for i := range maxLen {
+		if maxLen[i] == 0 {
+			maxLen[i] = 1
+		}
+		totalLen += maxLen[i]
+	}
+	return maxLen, totalLen
+}
+
+// proportionalColumnWidths is pass 1: pure proportional allocation, with the
+// rounding residual given to the widest column so the sum is availableWidth.
+func proportionalColumnWidths(maxLen []int, totalLen int, availableWidth int64) []int64 {
+	numCols := len(maxLen)
+	widths := make([]int64, numCols)
+	var allocated int64
+	for i, l := range maxLen {
+		w := availableWidth * int64(l) / int64(totalLen)
+		widths[i] = w
+		allocated += w
+	}
+
+	residual := availableWidth - allocated
+	if residual != 0 {
+		widest := 0
+		for i := 1; i < numCols; i++ {
+			if widths[i] > widths[widest] {
+				widest = i
+			}
+		}
+		widths[widest] += residual
+	}
+	return widths
+}
+
+// columnContentFloors estimates, per column, the EMU width its longest
+// non-breakable token needs at the current font size.
+// Character width ≈ 60% of font em height (conservative for Calibri).
+// Em height in EMU = fontSize × 914400 / 7200 = fontSize × 127.
+func columnContentFloors(numCols int, headers []string, rows [][]types.TableCell, fontSize int) []int64 {
 	emHeight := int64(fontSize) * 127
 	charWidthEst := emHeight * 6 / 10
 
@@ -645,27 +716,13 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 			contentFloor[i] = int64(maxToken)*charWidthEst + 2*cellMargin
 		}
 	}
+	return contentFloor
+}
 
-	// Compute effective per-column minimum: max(globalFloor, contentFloor).
-	// If the total exceeds availableWidth, fall back to globalFloor only.
-	effectiveMin := make([]int64, numCols)
-	var totalEffective int64
-	for i := range effectiveMin {
-		m := globalFloor
-		if contentFloor[i] > m {
-			m = contentFloor[i]
-		}
-		effectiveMin[i] = m
-		totalEffective += m
-	}
-	floorFallback := totalEffective > availableWidth
-	if floorFallback {
-		for i := range effectiveMin {
-			effectiveMin[i] = globalFloor
-		}
-	}
-
-	// Identify columns below their effective minimum and clamp them up.
+// clampColumnsToMinimum raises columns below their effective minimum and
+// reclaims the deficit from columns with surplus (above their effective
+// minimum), proportional to how much they exceed it.
+func clampColumnsToMinimum(widths, effectiveMin []int64) {
 	var deficit int64
 	for i := range widths {
 		if widths[i] < effectiveMin[i] {
@@ -674,35 +731,33 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 		}
 	}
 
-	// Reclaim the deficit from columns with surplus (above their effective
-	// minimum), proportional to how much they exceed it.
-	if deficit > 0 {
-		var surplusTotal int64
-		for i := range widths {
-			if widths[i] > effectiveMin[i] {
-				surplusTotal += widths[i] - effectiveMin[i]
-			}
-		}
-		if surplusTotal > 0 {
-			var reclaimed int64
-			lastSurplus := -1
-			for i := range widths {
-				excess := widths[i] - effectiveMin[i]
-				if excess > 0 {
-					share := deficit * excess / surplusTotal
-					widths[i] -= share
-					reclaimed += share
-					lastSurplus = i
-				}
-			}
-			// Fix rounding residual in deficit redistribution
-			if remainder := deficit - reclaimed; remainder != 0 && lastSurplus >= 0 {
-				widths[lastSurplus] -= remainder
-			}
+	if deficit == 0 {
+		return
+	}
+	var surplusTotal int64
+	for i := range widths {
+		if widths[i] > effectiveMin[i] {
+			surplusTotal += widths[i] - effectiveMin[i]
 		}
 	}
-
-	return widths, floorFallback
+	if surplusTotal == 0 {
+		return
+	}
+	var reclaimed int64
+	lastSurplus := -1
+	for i := range widths {
+		excess := widths[i] - effectiveMin[i]
+		if excess > 0 {
+			share := deficit * excess / surplusTotal
+			widths[i] -= share
+			reclaimed += share
+			lastSurplus = i
+		}
+	}
+	// Fix rounding residual in deficit redistribution
+	if remainder := deficit - reclaimed; remainder != 0 && lastSurplus >= 0 {
+		widths[lastSurplus] -= remainder
+	}
 }
 
 // financialTableColumns identifies a label column followed by numeric values.
@@ -1522,18 +1577,6 @@ func generateTableLevelBorders(borderStyle string) string {
 
 	xml.WriteString(`</a:tblBorders>`)
 	return xml.String()
-}
-
-// mapToSchemeColor maps style color names to PowerPoint scheme colors.
-// Accepts all valid OOXML scheme color names (accent1-6, dk1/dk2, lt1/lt2, etc.).
-func mapToSchemeColor(colorName string) string {
-	if colorName == "none" || colorName == "" {
-		return "none"
-	}
-	if pptx.IsSchemeColor(colorName) {
-		return colorName
-	}
-	return "accent1" // Default to accent1 for unrecognized names
 }
 
 // escapeXMLText escapes special characters for XML text content and strips XML

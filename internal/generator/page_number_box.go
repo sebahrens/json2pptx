@@ -118,7 +118,7 @@ func pageNumberLeftLimit(positions map[string]*transformXML) int64 {
 // current and the total at the deck's highest slide number, since the current
 // number is a field PowerPoint fills in at display time.
 func widestPageNumberText(format string, totalSlides int) string {
-	widest := strconv.Itoa(maxInt(totalSlides, 1))
+	widest := strconv.Itoa(max(totalSlides, 1))
 	if format == "" {
 		return widest
 	}
@@ -136,14 +136,6 @@ func footerTextWidthEMU(text string, fontSize int, fontName string) int64 {
 	face := ff.Face(float64(fontSize)/100, color.Black, canvas.FontRegular, canvas.FontNormal)
 	mm := textfit.LineWidthMM(face, text)
 	return int64(mm * float64(emuPerMM))
-}
-
-// fitPageNumberFontSize returns the largest footer size at which text fits
-// widthEMU on one line, floored at footerMinFontSize. A page number is never
-// ellipsized: "2 …" says nothing, so the floor wins and wrap="none" keeps it on
-// one line.
-func fitPageNumberFontSize(text string, widthEMU int64, fontName string) int {
-	return fitPageNumberFontSizeFrom(text, widthEMU, fontName, footerFontSize)
 }
 
 // fitPageNumberFontSizeFrom is fitPageNumberFontSize starting at startSize.
@@ -167,12 +159,4 @@ func withSldNum(positions map[string]*transformXML, box *transformXML) map[strin
 	}
 	out["type:sldNum"] = box
 	return out
-}
-
-// maxInt returns the larger of two ints.
-func maxInt(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
 }

@@ -3,7 +3,6 @@ package generator
 import (
 	"regexp"
 	"strings"
-	"unicode"
 )
 
 // Unit case in all-caps titles (go-slide-creator-3rg5f).
@@ -45,72 +44,6 @@ var spacedUnits = map[string]bool{
 
 // ordinalSuffixes are not units: "1ST" in a capitalised title is the same word.
 var ordinalSuffixes = map[string]bool{"st": true, "nd": true, "rd": true, "th": true}
-
-// unitCaseSpans returns the byte ranges of text that hold a number-unit token
-// whose unit is written with a lower-case letter, in order and not overlapping.
-func unitCaseSpans(text string) [][2]int {
-	var spans [][2]int
-	hasLower := func(s string) bool { return strings.IndexFunc(s, unicode.IsLower) >= 0 }
-	wordEnds := func(end int) bool {
-		if end >= len(text) {
-			return true
-		}
-		r := []rune(text[end:])[0]
-		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
-	}
-	add := func(m []int, spaced bool) {
-		unit := text[m[2]:m[3]]
-		if !hasLower(unit) || !wordEnds(m[3]) {
-			return
-		}
-		lower := strings.ToLower(unit)
-		if spaced && !spacedUnits[lower] {
-			return
-		}
-		if !spaced && ordinalSuffixes[lower] {
-			return
-		}
-		spans = append(spans, [2]int{m[0], m[1]})
-	}
-	for _, m := range attachedUnitRe.FindAllStringSubmatchIndex(text, -1) {
-		add(m, false)
-	}
-	for _, m := range spacedUnitRe.FindAllStringSubmatchIndex(text, -1) {
-		add(m, true)
-	}
-	if len(spans) < 2 {
-		return spans
-	}
-	// Merge the two passes: sort by start and fuse ranges that touch or overlap
-	// ("€2.2m" attached, then "2 mo" spaced, never share text, but "5k km" could).
-	for i := 1; i < len(spans); i++ {
-		for j := i; j > 0 && spans[j][0] < spans[j-1][0]; j-- {
-			spans[j], spans[j-1] = spans[j-1], spans[j]
-		}
-	}
-	merged := spans[:1]
-	for _, s := range spans[1:] {
-		last := &merged[len(merged)-1]
-		if s[0] <= last[1] {
-			if s[1] > last[1] {
-				last[1] = s[1]
-			}
-			continue
-		}
-		merged = append(merged, s)
-	}
-	return merged
-}
-
-// UnitCaseTokens lists the number-unit tokens in a title whose case an
-// all-caps template would otherwise change. It is what the renderer protects.
-func UnitCaseTokens(text string) []string {
-	var tokens []string
-	for _, s := range unitCaseSpans(text) {
-		tokens = append(tokens, text[s[0]:s[1]])
-	}
-	return tokens
-}
 
 // authoredCaseRuns pins cap="none" on every run that declares no capitalisation
 // of its own, so a title or subtitle renders in the case it was authored in

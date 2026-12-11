@@ -2,7 +2,7 @@ package generator
 
 import (
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -855,7 +855,7 @@ func (ctx *singlePassContext) finalizePanelGroupXML() {
 	for slideNum := range ctx.panelShapeInserts {
 		slideNums = append(slideNums, slideNum)
 	}
-	sort.Ints(slideNums)
+	slices.Sort(slideNums)
 
 	env := ctx.nativeDiagramEnv()
 	for _, slideNum := range slideNums {

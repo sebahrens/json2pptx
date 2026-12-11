@@ -114,51 +114,6 @@ func TestParsePyramidDiagramData(t *testing.T) {
 	}
 }
 
-func TestPyramidTrapezoidAdj(t *testing.T) {
-	tests := []struct {
-		name       string
-		levelIndex int
-		numLevels  int
-		widthRatio float64
-		wantMin    int64
-		wantMax    int64
-	}{
-		{
-			name:       "single level is rectangle",
-			levelIndex: 0,
-			numLevels:  1,
-			widthRatio: 1.0,
-			wantMin:    0,
-			wantMax:    0,
-		},
-		{
-			name:       "bottom level of multi-level",
-			levelIndex: 4,
-			numLevels:  5,
-			widthRatio: 1.0,
-			wantMin:    0,     // Has some taper (top aligns with level above)
-			wantMax:    15000, // But not extreme
-		},
-		{
-			name:       "top level has large adj",
-			levelIndex: 0,
-			numLevels:  5,
-			widthRatio: 0.15,
-			wantMin:    10000, // Should be significantly tapered
-			wantMax:    50000,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := pyramidTrapezoidAdj(tt.levelIndex, tt.numLevels, tt.widthRatio)
-			if got < tt.wantMin || got > tt.wantMax {
-				t.Errorf("pyramidTrapezoidAdj(%d, %d, %f) = %d, want in range [%d, %d]",
-					tt.levelIndex, tt.numLevels, tt.widthRatio, got, tt.wantMin, tt.wantMax)
-			}
-		})
-	}
-}
-
 func TestPyramidLevelFill(t *testing.T) {
 	// Just verify the functions don't panic and return valid fills.
 	_ = pyramidLevelFill(0, 5) // apex

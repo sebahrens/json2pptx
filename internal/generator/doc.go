@@ -30,8 +30,9 @@
 // # Chart Integration
 //
 // Charts and diagrams are rendered via the svggen package and embedded as
-// PNG images for maximum PowerPoint compatibility. The chart_render and
-// chart_embed submodules handle batch rendering and PPTX insertion.
+// native SVG with a PNG fallback by default; the --chart-png option forces
+// PNG only. chart_render.go renders the diagram request and native_svg.go /
+// media.go insert the result into the slide.
 //
 // # Dependencies
 //

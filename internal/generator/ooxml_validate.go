@@ -31,9 +31,3 @@ func validateOutputOOXML(outputPath string) []string {
 	}
 	return warnings
 }
-
-// ValidateOutputFile validates a PPTX file using the unified output-validation
-// suite and returns the report. This is the public API used by CLI commands and tests.
-func ValidateOutputFile(path string) (*pptx.Report, error) {
-	return pptx.ValidateOutputFile(path)
-}

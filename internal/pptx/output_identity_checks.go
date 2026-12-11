@@ -3,7 +3,7 @@ package pptx
 import (
 	"fmt"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
 )
 
@@ -73,7 +73,7 @@ func (ov *OutputValidator) masterAndLayoutIDFindings() []Finding {
 			dup = append(dup, id)
 		}
 	}
-	sort.Strings(dup)
+	slices.Sort(dup)
 	var findings []Finding
 	for _, id := range dup {
 		findings = append(findings, ov.packageFinding("OPC_DUPLICATE_LAYOUT_ID", "ppt/presentation.xml",

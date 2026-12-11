@@ -282,7 +282,7 @@ func buildDryRunSlides(
 	return slides
 }
 
-// convertSlides delegates to the shared ConvertSlidesPartial function.
+// convertSlides delegates to convertSlidesPartialCtx.
 func (p *DefaultPipeline) convertSlides(
 	ctx context.Context,
 	presentation *types.PresentationDefinition,
@@ -303,36 +303,9 @@ func (e *SlideError) Error() string {
 	return fmt.Sprintf("slide %d (%s): %v", e.SlideNumber, e.Stage, e.Err)
 }
 
-// ConvertSlides converts parsed slides to generator format with heuristic layout selection.
-// It iterates over each slide, selects the best layout, and builds content items.
-// When a slide has ::slotN:: markers, content is routed through the slot router
-// instead of the standard content builder.
-// Any per-slide error is fatal — the entire batch fails.
-func ConvertSlides(
-	presentation *types.PresentationDefinition,
-	templateAnalysis *types.TemplateAnalysis,
-) ([]generator.SlideSpec, []string, error) {
-	specs, warnings, _, err := ConvertSlidesPartial(presentation, templateAnalysis, false)
-	if err != nil {
-		return nil, nil, err
-	}
-	return specs, warnings, nil
-}
-
-// ConvertSlidesPartial converts parsed slides to generator format with heuristic layout selection.
-// When partial is true, per-slide errors are collected instead of aborting. Failed slides
-// are replaced with error placeholder slides showing the error message.
-// Returns: slide specs, warnings, per-slide errors, and a fatal error (if any).
-func ConvertSlidesPartial(
-	presentation *types.PresentationDefinition,
-	templateAnalysis *types.TemplateAnalysis,
-	partial bool,
-) ([]generator.SlideSpec, []string, []SlideError, error) {
-	return convertSlidesPartialCtx(context.Background(), presentation, templateAnalysis, partial)
-}
-
-// convertSlidesPartialCtx is ConvertSlidesPartial that stops between slides
-// once ctx is cancelled, so a timed-out request does not keep converting.
+// convertSlidesPartialCtx converts the slides of a presentation and stops
+// between slides once ctx is cancelled, so a timed-out request does not keep
+// converting.
 func convertSlidesPartialCtx(
 	ctx context.Context,
 	presentation *types.PresentationDefinition,

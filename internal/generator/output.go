@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
@@ -11,7 +10,7 @@ import (
 	"os"
 	"path"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -287,7 +286,7 @@ func (ctx *singlePassContext) writeSyntheticFiles() error {
 	for path := range ctx.syntheticFiles {
 		paths = append(paths, path)
 	}
-	sort.Strings(paths)
+	slices.Sort(paths)
 
 	for _, path := range paths {
 		fw, err := utils.ZipCreateDeterministic(ctx.outputWriter, path)
@@ -489,7 +488,7 @@ func (ctx *singlePassContext) syntheticLayoutNames() []string {
 			names = append(names, strings.TrimPrefix(path, "ppt/slideLayouts/"))
 		}
 	}
-	sort.Strings(names)
+	slices.Sort(names)
 	return names
 }
 
@@ -504,7 +503,7 @@ func (ctx *singlePassContext) templateMasterPaths() []string {
 			masters = append(masters, name)
 		}
 	}
-	sort.Strings(masters)
+	slices.Sort(masters)
 	return masters
 }
 
@@ -691,7 +690,7 @@ func (ctx *singlePassContext) writeSlides() error {
 	for slideNum := range ctx.templateSlideData {
 		slideNums = append(slideNums, slideNum)
 	}
-	sort.Ints(slideNums)
+	slices.Sort(slideNums)
 
 	for _, slideNum := range slideNums {
 		if err := ctx.writeSingleSlide(slideNum, ctx.templateSlideData[slideNum]); err != nil {
@@ -793,44 +792,105 @@ func (ctx *singlePassContext) writePresentationRelationships() error {
 }
 
 // writeSingleSlide writes a single slide to the output ZIP, handling media and native SVG inserts.
-func (ctx *singlePassContext) writeSingleSlide(slideNum int, slide *slideXML) error { //nolint:gocognit,gocyclo
+func (ctx *singlePassContext) writeSingleSlide(slideNum int, slide *slideXML) error {
 	slidePath := SlidePath(slideNum)
 	_, linkIDs, err := ctx.hyperlinkRelationships(slideNum)
 	if err != nil {
 		return err
 	}
 
+	slide, lay := ctx.pruneSlide(slideNum, slide)
+
+	// Marshal slide XML (no indentation — saves ~15-25% marshal time in ZIP archives)
+	slideData, err := xml.Marshal(slide)
+	if err != nil {
+		return fmt.Errorf("failed to marshal slide %d: %w", slideNum, err)
+	}
+
+	slideData, err = ctx.insertSlideLayers(slideNum, slideData, lay, linkIDs)
+	if err != nil {
+		return err
+	}
+	slideData = ctx.finishSlideXML(slideNum, slideData, linkIDs)
+
+	fw, err := utils.ZipCreateDeterministic(ctx.outputWriter, slidePath)
+	if err != nil {
+		return fmt.Errorf("failed to create %s: %w", slidePath, err)
+	}
+	if _, err := fw.Write([]byte(xml.Header)); err != nil {
+		return fmt.Errorf("failed to write XML header: %w", err)
+	}
+	if _, err := fw.Write(slideData); err != nil {
+		return fmt.Errorf("failed to write slide data: %w", err)
+	}
+	return nil
+}
+
+// slideLayers records which insert layers a slide carries. pruneSlide finds
+// them while removing the placeholder shapes they replace; insertSlideLayers
+// writes them back into the marshalled XML.
+type slideLayers struct {
+	tableInserts []tableInsert
+	hasTable     bool
+	mediaRels    []mediaRel
+	hasMedia     bool
+	panelInserts []panelShapeInsert
+	hasPanel     bool
+	nativeSVGs   []nativeSVGInsert
+	hasNativeSVG bool
+	// skipFooter is true when the deck footer is suppressed on this slide.
+	skipFooter bool
+}
+
+// pruneSlide removes the placeholder shapes that an insert layer replaces, the
+// template footer placeholders and any placeholder left empty, and reports the
+// layers the slide carries.
+func (ctx *singlePassContext) pruneSlide(slideNum int, slide *slideXML) (*slideXML, slideLayers) {
+	var lay slideLayers
+
 	// Check for table inserts (standalone tables replacing placeholder shapes)
-	tableInserts, hasTable := ctx.tableInserts[slideNum]
-	if hasTable {
-		slide = ctx.removeTablePlaceholders(slide, tableInserts)
+	lay.tableInserts, lay.hasTable = ctx.tableInserts[slideNum]
+	if lay.hasTable {
+		slide = ctx.removeTablePlaceholders(slide, lay.tableInserts)
 	}
 
 	// Check for media inserts (images, charts, infographics)
-	mediaRels, hasMedia := ctx.slideRelUpdates[slideNum]
-	if hasMedia {
+	lay.mediaRels, lay.hasMedia = ctx.slideRelUpdates[slideNum]
+	if lay.hasMedia {
 		// Remove placeholder shapes that are being replaced by p:pic elements
-		slide = ctx.removeMediaPlaceholders(slide, mediaRels)
+		slide = ctx.removeMediaPlaceholders(slide, lay.mediaRels)
 	}
 
 	// Check for native panel shape inserts (panel columns rendered as OOXML groups)
-	panelInserts, hasPanel := ctx.panelShapeInserts[slideNum]
-	if hasPanel {
-		slide = ctx.removePanelPlaceholders(slide, panelInserts)
+	lay.panelInserts, lay.hasPanel = ctx.panelShapeInserts[slideNum]
+	if lay.hasPanel {
+		slide = ctx.removePanelPlaceholders(slide, lay.panelInserts)
 	}
 
 	// Check if this slide has native SVG inserts
-	nativeSVGs, hasNativeSVG := ctx.nativeSVGInserts[slideNum]
-	if hasNativeSVG {
+	lay.nativeSVGs, lay.hasNativeSVG = ctx.nativeSVGInserts[slideNum]
+	if lay.hasNativeSVG {
 		// Remove placeholder shapes that are being replaced by native SVG
-		slide = ctx.removeNativeSVGPlaceholders(slide, nativeSVGs)
+		slide = ctx.removeNativeSVGPlaceholders(slide, lay.nativeSVGs)
 	}
 
-	// Remove template footer placeholder shapes (dt, ftr, sldNum).
-	// When our footer feature is enabled, remove ALL footer placeholders
-	// (we inject our own populated footer shapes later as raw XML).
-	// When footers are disabled (or skipped for this slide), remove only EMPTY
-	// footer placeholders to prevent blank shapes from reserving space.
+	slide, lay.skipFooter = ctx.pruneFooterPlaceholders(slideNum, slide)
+
+	// Remove any remaining empty placeholder shapes that were not populated
+	// with content. Layout-inherited placeholders (e.g., subtitle on closing
+	// slides) can appear as blank shapes that overlap populated content in
+	// PowerPoint, even though LibreOffice ignores them.
+	return removeEmptyPlaceholders(slide), lay
+}
+
+// pruneFooterPlaceholders removes the template footer placeholder shapes
+// (dt, ftr, sldNum) and reports whether the deck footer is skipped on this
+// slide.
+// When our footer feature is enabled, remove ALL footer placeholders
+// (we inject our own populated footer shapes later as raw XML).
+// When footers are disabled (or skipped for this slide), remove only EMPTY
+// footer placeholders to prevent blank shapes from reserving space.
+func (ctx *singlePassContext) pruneFooterPlaceholders(slideNum int, slide *slideXML) (*slideXML, bool) {
 	skipFooterThisSlide := false
 	// Fit the left footer line once for the whole deck, so every slide drops
 	// the same segments (go-slide-creator-m2tlt).
@@ -859,105 +919,73 @@ func (ctx *singlePassContext) writeSingleSlide(slideNum int, slide *slideXML) er
 	} else {
 		slide = removeEmptyFooterPlaceholders(slide)
 	}
+	return slide, skipFooterThisSlide
+}
 
-	// Remove any remaining empty placeholder shapes that were not populated
-	// with content. Layout-inherited placeholders (e.g., subtitle on closing
-	// slides) can appear as blank shapes that overlap populated content in
-	// PowerPoint, even though LibreOffice ignores them.
-	slide = removeEmptyPlaceholders(slide)
-
-	// Marshal slide XML (no indentation — saves ~15-25% marshal time in ZIP archives)
-	slideData, err := xml.Marshal(slide)
-	if err != nil {
-		return fmt.Errorf("failed to marshal slide %d: %w", slideNum, err)
-	}
+// insertSlideLayers writes every shape layer into the marshalled slide XML.
+// The layers are inserted in z-order: insertion order decides what paints on
+// top, so it must not change.
+func (ctx *singlePassContext) insertSlideLayers(slideNum int, slideData []byte, lay slideLayers, linkIDs map[string]string) ([]byte, error) {
+	var err error
 
 	// Insert table graphicFrame elements (replacing removed placeholder shapes)
-	if hasTable {
-		slideData, err = insertTableFrames(slideData, tableInserts)
+	if lay.hasTable {
+		slideData, err = insertTableFrames(slideData, lay.tableInserts)
 		if err != nil {
-			return fmt.Errorf("failed to insert table frames for slide %d: %w", slideNum, err)
+			return nil, fmt.Errorf("failed to insert table frames for slide %d: %w", slideNum, err)
 		}
 	}
 
 	// Insert p:pic elements for regular media (images, charts, infographics)
 	// We do this by string manipulation after marshaling (since our XML structs
 	// don't include p:pic support, and the pptx.GeneratePic generates proper XML)
-	if hasMedia {
-		slideData, err = ctx.insertMediaPics(slideNum, slideData, mediaRels)
+	if lay.hasMedia {
+		slideData, err = ctx.insertMediaPics(slideNum, slideData, lay.mediaRels)
 		if err != nil {
-			return fmt.Errorf("failed to insert media pics for slide %d: %w", slideNum, err)
+			return nil, fmt.Errorf("failed to insert media pics for slide %d: %w", slideNum, err)
 		}
 	}
 
 	// Insert native panel group shapes (p:grpSp elements)
-	if hasPanel {
-		slideData, err = insertPanelGroups(slideData, panelInserts)
+	if lay.hasPanel {
+		slideData, err = insertPanelGroups(slideData, lay.panelInserts)
 		if err != nil {
-			return fmt.Errorf("failed to insert panel groups for slide %d: %w", slideNum, err)
+			return nil, fmt.Errorf("failed to insert panel groups for slide %d: %w", slideNum, err)
 		}
 	}
 
 	// Insert raw shape XML fragments (e.g., from shape_grid)
-	if spec, ok := ctx.slideContentMap[slideNum]; ok && len(spec.RawShapeXML) > 0 {
-		shapes := spec.RawShapeXML
-		// Enforce WCAG AA text contrast within each shape_grid cell,
-		// unless the slide opts out via contrast_check: false.
-		if spec.ContrastCheck == nil || *spec.ContrastCheck {
-			// Map the 1-based slideNum back to the 0-based input slides index so
-			// contrast swap finding paths align with the rest of the fit report.
-			slideIndex := slideNum - ctx.calculateStartingSlideNum()
-			var gridSwaps []ContrastSwap
-			shapes, gridSwaps = enforceShapeGridContrast(shapes, ctx.themeColors, ctx.whiteTextSafeHex, slideIndex, canvasOf(ctx.shapeGridBackgrounds[slideNum]))
-			AttributeGridSwaps(gridSwaps, spec.RawShapeSources, slideIndex)
-			ctx.contrastSwaps = append(ctx.contrastSwaps, gridSwaps...)
-		}
-		ctx.reportGridReadability(shapes, spec.RawShapeSources, spec.GridTextRoles, slideNum-ctx.calculateStartingSlideNum())
-		slideData, err = insertRawShapes(slideData, shapes)
-		if err != nil {
-			return fmt.Errorf("failed to insert raw shapes for slide %d: %w", slideNum, err)
-		}
+	slideData, err = ctx.insertGridRawShapes(slideNum, slideData)
+	if err != nil {
+		return nil, err
 	}
 
 	// Cloned stencil shapes (stencil_render.go), with their own ids and rIds.
 	slideData, err = ctx.insertStencilShapes(slideNum, slideData)
 	if err != nil {
-		return fmt.Errorf("failed to insert stencil shapes for slide %d: %w", slideNum, err)
+		return nil, fmt.Errorf("failed to insert stencil shapes for slide %d: %w", slideNum, err)
 	}
 
 	// Deferred base pictures are inserted after grid XML so InsertAtStart
 	// places them below their native overlays and layers.
-	if hasMedia {
+	if lay.hasMedia {
 		slideData, err = ctx.insertMediaPicsPhase(slideNum, slideData, ctx.slideRelUpdates[slideNum], true)
 		if err != nil {
-			return fmt.Errorf("insert layered base pictures for slide %d: %w", slideNum, err)
+			return nil, fmt.Errorf("insert layered base pictures for slide %d: %w", slideNum, err)
 		}
 	}
 
-	// The background scrim goes in AFTER the grid shapes so it lands first in
-	// the tree: above the background image (which lives in <p:bg>, outside the
-	// tree) and below every placeholder, grid cell and picture
-	// (go-slide-creator-uy5s).
-	if spec, ok := ctx.slideContentMap[slideNum]; ok && spec.Background != nil && spec.Background.Overlay != nil {
-		scrimID := pptx.NewShapeIDAllocator(slideData).Alloc()
-		scrim, scrimErr := backgroundScrimXML(spec.Background.Overlay, ctx.slideWidth, ctx.slideHeight, scrimID)
-		if scrimErr != nil {
-			return fmt.Errorf("slide %d: %w", slideNum, scrimErr)
-		}
-		if len(scrim) > 0 {
-			slideData, err = insertRawShapes(slideData, [][]byte{scrim})
-			if err != nil {
-				return fmt.Errorf("failed to insert background scrim for slide %d: %w", slideNum, err)
-			}
-		}
+	slideData, err = ctx.insertBackgroundScrim(slideNum, slideData)
+	if err != nil {
+		return nil, err
 	}
 
 	// Insert native SVG icon pics AFTER raw shapes so icons render on top
 	// of the accent-colored shape_grid cells (later in spTree = higher z-order)
-	if hasNativeSVG {
-		slideData, err = ctx.insertNativeSVGPics(slideNum, slideData, nativeSVGs)
+	if lay.hasNativeSVG {
+		slideData, err = ctx.insertNativeSVGPics(slideNum, slideData, lay.nativeSVGs)
 		if err != nil {
-			return fmt.Errorf("failed to insert native SVG pics for slide %d: %w", slideNum, err)
+			return nil, fmt.Errorf("failed to insert native SVG pics for slide %d: %w", slideNum, err)
 		}
 	}
 
@@ -969,64 +997,139 @@ func (ctx *singlePassContext) writeSingleSlide(slideNum int, slide *slideXML) er
 	if spec, ok := ctx.slideContentMap[slideNum]; ok && len(spec.OverlayShapeXML) > 0 {
 		slideData, err = insertOverlayShapes(slideData, spec.OverlayShapeXML)
 		if err != nil {
-			return fmt.Errorf("failed to insert overlay shapes for slide %d: %w", slideNum, err)
+			return nil, fmt.Errorf("failed to insert overlay shapes for slide %d: %w", slideNum, err)
 		}
 	}
 
-	// Insert the takeaway headline and source note into the band stack the
-	// template profile derives from this layout (body column x-range, above
-	// the footer chrome). Takeaway goes BEFORE the source note so attribution
-	// renders below it. When the bands do not fit the layout, they are skipped
-	// rather than overlapping title/footer chrome; preflight reports the same
-	// condition as a chrome_band_no_fit finding.
-	takeawayText, hasTakeaway := ctx.slideTakeaways[slideNum]
-	sourceText, hasSource := ctx.slideSources[slideNum]
-	if hasTakeaway || hasSource {
-		frame := ctx.chromeFrameForSlide(slideNum)
-		if !frame.Fits {
-			ctx.warnings = append(ctx.warnings, fmt.Sprintf("slide %d: takeaway/source band does not fit layout %q; band skipped (chrome_band_no_fit)", slideNum, ctx.slideContentMap[slideNum].LayoutID))
-		} else {
-			if hasTakeaway {
-				style := takeawayStyle{FontName: ctx.themeFontName, InkHex: ctx.takeawayInkForLayout(ctx.slideContentMap[slideNum].LayoutID)}
-				slideData, err = insertStyledTakeaway(slideData, takeawayText, frame.Takeaway.Rect(), style)
-				if err != nil {
-					return fmt.Errorf("failed to insert takeaway for slide %d: %w", slideNum, err)
-				}
-			}
-			if hasSource {
-				var slideJump bool
-				if spec, ok := ctx.slideContentMap[slideNum]; ok && spec.SourceLink != nil {
-					slideJump = spec.SourceLink.Slide > 0
-				}
-				slideData, err = insertLinkedSourceNote(slideData, sourceText, frame.Source.Rect(), linkIDs["source"], slideJump)
-				if err != nil {
-					return fmt.Errorf("failed to insert source note for slide %d: %w", slideNum, err)
-				}
-			}
-		}
+	slideData, err = ctx.insertTakeawayAndSource(slideNum, slideData, linkIDs)
+	if err != nil {
+		return nil, err
 	}
 
 	// Insert footer shapes if enabled and not skipped for this slide
-	if ctx.footerConfig != nil && ctx.footerConfig.Enabled && !skipFooterThisSlide {
-		var footerPositions map[string]*transformXML
-		layoutID := ""
-		if spec, ok := ctx.slideContentMap[slideNum]; ok {
-			footerPositions = alignFooterWithInsetContent(ctx.getFooterPositionsForLayout(spec.LayoutID), ctx.chromeFrameForLayout(spec.LayoutID, "", false))
-			layoutID = spec.LayoutID
-		}
-		// Chrome is injected as schemeClr tx1, which a layout that inverts its
-		// color map renders in its own background color — an invisible footer and
-		// no finding anywhere (go-slide-creator-hln7). Pick the color against the
-		// background the slide will actually show.
+	if ctx.footerConfig != nil && ctx.footerConfig.Enabled && !lay.skipFooter {
+		slideData = ctx.insertSlideFooters(slideNum, slideData)
+	}
+	return slideData, nil
+}
+
+// insertGridRawShapes inserts the raw shape XML fragments the slide carries
+// (e.g. from shape_grid), first enforcing text contrast inside each grid cell.
+func (ctx *singlePassContext) insertGridRawShapes(slideNum int, slideData []byte) ([]byte, error) {
+	spec, ok := ctx.slideContentMap[slideNum]
+	if !ok || len(spec.RawShapeXML) == 0 {
+		return slideData, nil
+	}
+	shapes := spec.RawShapeXML
+	// Enforce WCAG AA text contrast within each shape_grid cell,
+	// unless the slide opts out via contrast_check: false.
+	if spec.ContrastCheck == nil || *spec.ContrastCheck {
+		// Map the 1-based slideNum back to the 0-based input slides index so
+		// contrast swap finding paths align with the rest of the fit report.
 		slideIndex := slideNum - ctx.calculateStartingSlideNum()
-		colorHex := ctx.chromeTextColorForLayout(layoutID, slideIndex)
-		obstacles := ctx.footerObstaclesForLayout(layoutID)
-		slideData, err = insertFootersAvoiding(slideData, ctx.footerConfig, footerPositions, ctx.themeFontName, colorHex, slideIndex, obstacles, ctx.slideWidth)
+		var gridSwaps []ContrastSwap
+		shapes, gridSwaps = enforceShapeGridContrast(shapes, ctx.themeColors, ctx.whiteTextSafeHex, slideIndex, canvasOf(ctx.shapeGridBackgrounds[slideNum]))
+		AttributeGridSwaps(gridSwaps, spec.RawShapeSources, slideIndex)
+		ctx.contrastSwaps = append(ctx.contrastSwaps, gridSwaps...)
+	}
+	ctx.reportGridReadability(shapes, spec.RawShapeSources, spec.GridTextRoles, slideNum-ctx.calculateStartingSlideNum())
+	slideData, err := insertRawShapes(slideData, shapes)
+	if err != nil {
+		return nil, fmt.Errorf("failed to insert raw shapes for slide %d: %w", slideNum, err)
+	}
+	return slideData, nil
+}
+
+// insertBackgroundScrim inserts the background scrim.
+// The background scrim goes in AFTER the grid shapes so it lands first in
+// the tree: above the background image (which lives in <p:bg>, outside the
+// tree) and below every placeholder, grid cell and picture
+// (go-slide-creator-uy5s).
+func (ctx *singlePassContext) insertBackgroundScrim(slideNum int, slideData []byte) ([]byte, error) {
+	spec, ok := ctx.slideContentMap[slideNum]
+	if !ok || spec.Background == nil || spec.Background.Overlay == nil {
+		return slideData, nil
+	}
+	scrimID := pptx.NewShapeIDAllocator(slideData).Alloc()
+	scrim, scrimErr := backgroundScrimXML(spec.Background.Overlay, ctx.slideWidth, ctx.slideHeight, scrimID)
+	if scrimErr != nil {
+		return nil, fmt.Errorf("slide %d: %w", slideNum, scrimErr)
+	}
+	if len(scrim) == 0 {
+		return slideData, nil
+	}
+	slideData, err := insertRawShapes(slideData, [][]byte{scrim})
+	if err != nil {
+		return nil, fmt.Errorf("failed to insert background scrim for slide %d: %w", slideNum, err)
+	}
+	return slideData, nil
+}
+
+// insertTakeawayAndSource inserts the takeaway headline and source note into
+// the band stack the template profile derives from this layout (body column
+// x-range, above the footer chrome). Takeaway goes BEFORE the source note so
+// attribution renders below it. When the bands do not fit the layout, they are
+// skipped rather than overlapping title/footer chrome; preflight reports the
+// same condition as a chrome_band_no_fit finding.
+func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []byte, linkIDs map[string]string) ([]byte, error) {
+	takeawayText, hasTakeaway := ctx.slideTakeaways[slideNum]
+	sourceText, hasSource := ctx.slideSources[slideNum]
+	if !hasTakeaway && !hasSource {
+		return slideData, nil
+	}
+	frame := ctx.chromeFrameForSlide(slideNum)
+	if !frame.Fits {
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("slide %d: takeaway/source band does not fit layout %q; band skipped (chrome_band_no_fit)", slideNum, ctx.slideContentMap[slideNum].LayoutID))
+		return slideData, nil
+	}
+	var err error
+	if hasTakeaway {
+		style := takeawayStyle{FontName: ctx.themeFontName, InkHex: ctx.takeawayInkForLayout(ctx.slideContentMap[slideNum].LayoutID)}
+		slideData, err = insertStyledTakeaway(slideData, takeawayText, frame.Takeaway.Rect(), style)
 		if err != nil {
-			ctx.warnings = append(ctx.warnings, fmt.Sprintf("failed to insert footer for slide %d: %v", slideNum, err))
+			return nil, fmt.Errorf("failed to insert takeaway for slide %d: %w", slideNum, err)
 		}
 	}
+	if hasSource {
+		var slideJump bool
+		if spec, ok := ctx.slideContentMap[slideNum]; ok && spec.SourceLink != nil {
+			slideJump = spec.SourceLink.Slide > 0
+		}
+		slideData, err = insertLinkedSourceNote(slideData, sourceText, frame.Source.Rect(), linkIDs["source"], slideJump)
+		if err != nil {
+			return nil, fmt.Errorf("failed to insert source note for slide %d: %w", slideNum, err)
+		}
+	}
+	return slideData, nil
+}
 
+// insertSlideFooters inserts the deck footer shapes. A failure is a warning,
+// not an error: the slide is still written without its footer.
+func (ctx *singlePassContext) insertSlideFooters(slideNum int, slideData []byte) []byte {
+	var footerPositions map[string]*transformXML
+	layoutID := ""
+	if spec, ok := ctx.slideContentMap[slideNum]; ok {
+		footerPositions = alignFooterWithInsetContent(ctx.getFooterPositionsForLayout(spec.LayoutID), ctx.chromeFrameForLayout(spec.LayoutID, "", false))
+		layoutID = spec.LayoutID
+	}
+	// Chrome is injected as schemeClr tx1, which a layout that inverts its
+	// color map renders in its own background color — an invisible footer and
+	// no finding anywhere (go-slide-creator-hln7). Pick the color against the
+	// background the slide will actually show.
+	slideIndex := slideNum - ctx.calculateStartingSlideNum()
+	colorHex := ctx.chromeTextColorForLayout(layoutID, slideIndex)
+	obstacles := ctx.footerObstaclesForLayout(layoutID)
+	slideData, err := insertFootersAvoiding(slideData, ctx.footerConfig, footerPositions, ctx.themeFontName, colorHex, slideIndex, obstacles, ctx.slideWidth)
+	if err != nil {
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("failed to insert footer for slide %d: %v", slideNum, err))
+	}
+	return slideData
+}
+
+// finishSlideXML applies the passes that run on the fully assembled slide XML:
+// the readability report, namespace fix, transition, background and hyperlink
+// relationship ids.
+func (ctx *singlePassContext) finishSlideXML(slideNum int, slideData []byte, linkIDs map[string]string) []byte {
 	// Every shape now stores the shrink it needs; say so when that shrink leaves
 	// the text unreadable (go-slide-creator-wvr0).
 	ctx.reportUnreadableAutofit(slideData, slideNum)
@@ -1060,18 +1163,7 @@ func (ctx *singlePassContext) writeSingleSlide(slideNum int, slide *slideXML) er
 		}
 		slideData = bytes.ReplaceAll(slideData, []byte(`r:id="`+marker+`"`), []byte(`r:id="`+id+`"`))
 	}
-
-	fw, err := utils.ZipCreateDeterministic(ctx.outputWriter, slidePath)
-	if err != nil {
-		return fmt.Errorf("failed to create %s: %w", slidePath, err)
-	}
-	if _, err := fw.Write([]byte(xml.Header)); err != nil {
-		return fmt.Errorf("failed to write XML header: %w", err)
-	}
-	if _, err := fw.Write(slideData); err != nil {
-		return fmt.Errorf("failed to write slide data: %w", err)
-	}
-	return nil
+	return slideData
 }
 
 // removeTablePlaceholders removes placeholder shapes that are being replaced by table graphicFrame elements.
@@ -1234,7 +1326,7 @@ func (ctx *singlePassContext) writeRelationships() error {
 	for slideNum := range ctx.slideContentMap {
 		relSlideNums = append(relSlideNums, slideNum)
 	}
-	sort.Ints(relSlideNums)
+	slices.Sort(relSlideNums)
 
 	for _, slideNum := range relSlideNums {
 		if err := ctx.writeNewSlideRelationships(slideNum, ctx.slideContentMap[slideNum].LayoutID); err != nil {
@@ -1438,7 +1530,7 @@ func addSlideContentTypeOverrides(ctData []byte, slideContentMap map[int]SlideSp
 	for slideNum := range slideContentMap {
 		slideNums = append(slideNums, slideNum)
 	}
-	sort.Ints(slideNums)
+	slices.Sort(slideNums)
 
 	for _, slideNum := range slideNums {
 		partName := "/" + SlidePath(slideNum)
@@ -1483,7 +1575,7 @@ func addSyntheticLayoutContentTypes(ctData []byte, syntheticFiles map[string][]b
 			layoutPaths = append(layoutPaths, path)
 		}
 	}
-	sort.Strings(layoutPaths)
+	slices.Sort(layoutPaths)
 
 	for _, path := range layoutPaths {
 		partName := "/" + path
@@ -1529,7 +1621,7 @@ func (ctx *singlePassContext) writeFileBasedMedia() error {
 	for imagePath := range ctx.mediaFiles {
 		imagePaths = append(imagePaths, imagePath)
 	}
-	sort.Strings(imagePaths)
+	slices.Sort(imagePaths)
 
 	for _, imagePath := range imagePaths {
 		mediaFileName := ctx.mediaFiles[imagePath]
@@ -1556,7 +1648,7 @@ func (ctx *singlePassContext) writeByteBasedMedia() {
 	for slideNum := range ctx.slideRelUpdates {
 		byteSlideNums = append(byteSlideNums, slideNum)
 	}
-	sort.Ints(byteSlideNums)
+	slices.Sort(byteSlideNums)
 
 	for _, slideNum := range byteSlideNums {
 		for _, mr := range ctx.slideRelUpdates[slideNum] {
@@ -1581,7 +1673,7 @@ func (ctx *singlePassContext) writeNativeSVGMedia() {
 	for slideNum := range ctx.nativeSVGInserts {
 		svgSlideNums = append(svgSlideNums, slideNum)
 	}
-	sort.Ints(svgSlideNums)
+	slices.Sort(svgSlideNums)
 
 	for _, slideNum := range svgSlideNums {
 		for _, svg := range ctx.nativeSVGInserts[slideNum] {

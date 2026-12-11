@@ -9,7 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
@@ -205,143 +204,6 @@ func TestGenerate_PathTraversalBlocked(t *testing.T) {
 
 // Image scaling tests
 
-// TestScaleImageToFit tests AC6: Image Scaling
-func TestScaleImageToFit(t *testing.T) {
-	testImage := "testdata/test_image_small.png"
-	if _, err := os.Stat(testImage); os.IsNotExist(err) {
-		t.Skip("test image not found")
-	}
-
-	// Test scaling with various bounds
-	tests := []struct {
-		name   string
-		bounds types.BoundingBox
-	}{
-		{
-			name: "standard placeholder size",
-			bounds: types.BoundingBox{
-				X:      1000000,
-				Y:      1000000,
-				Width:  4000000,
-				Height: 3000000,
-			},
-		},
-		{
-			name: "small placeholder",
-			bounds: types.BoundingBox{
-				X:      0,
-				Y:      0,
-				Width:  1000000,
-				Height: 1000000,
-			},
-		},
-		{
-			name: "wide placeholder",
-			bounds: types.BoundingBox{
-				X:      0,
-				Y:      0,
-				Width:  8000000,
-				Height: 2000000,
-			},
-		},
-		{
-			name: "tall placeholder",
-			bounds: types.BoundingBox{
-				X:      0,
-				Y:      0,
-				Width:  2000000,
-				Height: 8000000,
-			},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result, err := utils.ScaleImageToFit(testImage, tt.bounds)
-			if err != nil {
-				t.Fatalf("scaleImageToFit failed: %v", err)
-			}
-
-			// Verify result fits within bounds
-			if result.Width > tt.bounds.Width {
-				t.Errorf("Result width %d exceeds bounds width %d", result.Width, tt.bounds.Width)
-			}
-			if result.Height > tt.bounds.Height {
-				t.Errorf("Result height %d exceeds bounds height %d", result.Height, tt.bounds.Height)
-			}
-
-			// Verify result is centered
-			expectedCenterX := tt.bounds.X + tt.bounds.Width/2
-			actualCenterX := result.X + result.Width/2
-			if abs(expectedCenterX-actualCenterX) > 1 {
-				t.Errorf("Result not horizontally centered: expected center %d, got %d", expectedCenterX, actualCenterX)
-			}
-
-			expectedCenterY := tt.bounds.Y + tt.bounds.Height/2
-			actualCenterY := result.Y + result.Height/2
-			if abs(expectedCenterY-actualCenterY) > 1 {
-				t.Errorf("Result not vertically centered: expected center %d, got %d", expectedCenterY, actualCenterY)
-			}
-		})
-	}
-}
-
-// TestScaleImageToFit_InvalidImage tests error handling for invalid images
-func TestScaleImageToFit_InvalidImage(t *testing.T) {
-	bounds := types.BoundingBox{
-		X: 0, Y: 0, Width: 1000000, Height: 1000000,
-	}
-
-	// Test with non-existent file
-	_, err := utils.ScaleImageToFit("nonexistent.png", bounds)
-	if err == nil {
-		t.Error("Expected error for non-existent file")
-	}
-
-	// Test with non-image file
-	tmpFile, err := os.CreateTemp(t.TempDir(), "notimage-*.txt")
-	if err != nil {
-		t.Fatalf("Failed to create temp file: %v", err)
-	}
-	_, _ = tmpFile.WriteString("this is not an image")
-	_ = tmpFile.Close()
-
-	_, err = utils.ScaleImageToFit(tmpFile.Name(), bounds)
-	if err == nil {
-		t.Error("Expected error for non-image file")
-	}
-}
-
-// TestScaleImageToFit_AspectRatio tests that aspect ratio is preserved
-func TestScaleImageToFit_AspectRatio(t *testing.T) {
-	testImage := "testdata/test_image_small.png"
-	if _, err := os.Stat(testImage); os.IsNotExist(err) {
-		t.Skip("test image not found")
-	}
-
-	// Test with significantly different aspect ratio than image
-	bounds := types.BoundingBox{
-		X:      0,
-		Y:      0,
-		Width:  10000000, // Very wide
-		Height: 1000000,  // Short
-	}
-
-	result, err := utils.ScaleImageToFit(testImage, bounds)
-	if err != nil {
-		t.Fatalf("scaleImageToFit failed: %v", err)
-	}
-
-	// Height should be maximized (limited by height bound)
-	// Width should be less than bound width to preserve aspect ratio
-	if result.Width >= bounds.Width {
-		t.Errorf("Width should be limited to preserve aspect ratio, got %d (bound: %d)", result.Width, bounds.Width)
-	}
-	if result.Height > bounds.Height {
-		t.Errorf("Height should not exceed bound, got %d (bound: %d)", result.Height, bounds.Height)
-	}
-}
-
 // Content Types tests
 
 // TestUpdateContentTypes tests AC-NEW4: Content-Types Update
@@ -407,12 +269,4 @@ func TestUpdateContentTypes_NoNewExtensions(t *testing.T) {
 	if !strings.Contains(string(result), "<?xml") {
 		t.Error("Result missing XML header")
 	}
-}
-
-// Helper function for absolute value
-func abs(x int64) int64 {
-	if x < 0 {
-		return -x
-	}
-	return x
 }

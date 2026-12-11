@@ -1,4 +1,3 @@
-// Package pptx provides PPTX file manipulation primitives.
 package pptx
 
 import (
@@ -58,36 +57,10 @@ func (a *ShapeIDAllocator) AllocN(n int) uint32 {
 	return start
 }
 
-// NextID returns what the next allocated ID would be without allocating it.
-// Useful for preview/planning purposes.
-func (a *ShapeIDAllocator) NextID() uint32 {
-	return a.maxID + 1
-}
-
-// MaxID returns the highest ID seen so far.
-func (a *ShapeIDAllocator) MaxID() uint32 {
-	return a.maxID
-}
-
 // SetMinID ensures the allocator will return at least minID on the next allocation.
 // This is useful when you need to reserve a range of IDs.
 func (a *ShapeIDAllocator) SetMinID(minID uint32) {
 	if minID > a.maxID+1 {
 		a.maxID = minID - 1
 	}
-}
-
-// Clone creates an independent copy of the allocator.
-func (a *ShapeIDAllocator) Clone() *ShapeIDAllocator {
-	return &ShapeIDAllocator{maxID: a.maxID}
-}
-
-// NewShapeIDAllocatorForSlide creates an allocator for a specific slide in a package.
-// It reads the slide XML and scans it for existing shape IDs.
-func NewShapeIDAllocatorForSlide(pkg *Package, slidePath string) (*ShapeIDAllocator, error) {
-	slideXML, err := pkg.ReadEntry(slidePath)
-	if err != nil {
-		return nil, err
-	}
-	return NewShapeIDAllocator(slideXML), nil
 }

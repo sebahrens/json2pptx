@@ -11,8 +11,7 @@ import (
 // TestNewTempFileCleaner tests the cleaner constructor with various configurations.
 func TestNewTempFileCleaner(t *testing.T) {
 	t.Run("default config", func(t *testing.T) {
-		cfg := DefaultTempFileCleanerConfig()
-		cleaner := NewTempFileCleaner(cfg)
+		cleaner := NewTempFileCleaner(TempFileCleanerConfig{})
 
 		if cleaner.interval != 5*time.Minute {
 			t.Errorf("interval = %v, want 5m", cleaner.interval)
@@ -305,20 +304,5 @@ func TestTempFileCleanerGracefulShutdown(t *testing.T) {
 
 	if cleaner.IsRunning() {
 		t.Error("should not be running after Stop()")
-	}
-}
-
-// TestDefaultTempFileCleanerConfig tests the default config values.
-func TestDefaultTempFileCleanerConfig(t *testing.T) {
-	cfg := DefaultTempFileCleanerConfig()
-
-	if cfg.Interval != 5*time.Minute {
-		t.Errorf("Interval = %v, want 5m", cfg.Interval)
-	}
-	if cfg.MaxAge != DefaultTempFileMaxAge {
-		t.Errorf("MaxAge = %v, want %v", cfg.MaxAge, DefaultTempFileMaxAge)
-	}
-	if cfg.Logger != nil {
-		t.Error("Logger should be nil by default")
 	}
 }

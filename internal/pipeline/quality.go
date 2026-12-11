@@ -1,6 +1,6 @@
 package pipeline
 
-import "sort"
+import "slices"
 
 // QualityEvidence reports independent stages. A score is never promoted into
 // pixel evidence; visual approval requires current, complete all-slide review.
@@ -26,7 +26,7 @@ func (e *QualityEvidence) Finalize() {
 	if e.ReviewedSlideIDs == nil {
 		e.ReviewedSlideIDs = []string{}
 	}
-	sort.Strings(e.ReviewedSlideIDs)
+	slices.Sort(e.ReviewedSlideIDs)
 	allSlides := e.TotalSlides > 0 && len(e.ReviewedSlideIDs) == e.TotalSlides
 	e.VisuallyInspected = e.PixelsRendered && allSlides
 	e.Approved = e.SchemaValid && e.Generated && e.FitChecked && e.StructuralValid && e.VisuallyInspected && approvingBackend(e.InspectionBackend) && e.VisualVerdict == "approved"
@@ -57,10 +57,8 @@ func approvingBackend(backend string) bool {
 }
 
 func appendUnique(values []string, value string) []string {
-	for _, existing := range values {
-		if existing == value {
-			return values
-		}
+	if slices.Contains(values, value) {
+		return values
 	}
 	return append(values, value)
 }

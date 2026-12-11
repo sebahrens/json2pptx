@@ -205,22 +205,6 @@ func splitShapeElements(slideXML string) []string {
 var shapeElementRE = regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`)
 var paragraphElementRE = regexp.MustCompile(`<a:p>`)
 
-// smallestRunSizeHPt returns the smallest declared run size in a shape, in
-// hundredths of a point, or 0 when no run declares one.
-func smallestRunSizeHPt(shape string) int {
-	smallest := 0
-	for _, m := range shapeRunSizeRE.FindAllStringSubmatch(shape, -1) {
-		v, err := strconv.Atoi(m[1])
-		if err != nil || v <= 0 {
-			continue
-		}
-		if smallest == 0 || v < smallest {
-			smallest = v
-		}
-	}
-	return smallest
-}
-
 // countParagraphs counts the paragraphs in a shape, which decides whether the
 // finding suggests shortening or splitting.
 func countParagraphs(shape string) int {

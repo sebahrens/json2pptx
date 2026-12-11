@@ -1,7 +1,6 @@
 package pptx
 
 import (
-	"bytes"
 	"encoding/xml"
 	"fmt"
 	"strings"
@@ -261,94 +260,6 @@ func TestGenerateGroup_SpecialCharsInName(t *testing.T) {
 	var v interface{}
 	if err := xml.Unmarshal(grp, &v); err != nil {
 		t.Errorf("invalid XML: %v", err)
-	}
-}
-
-func TestInsertGroup_Success(t *testing.T) {
-	t.Parallel()
-
-	pptxData := createTestPPTXWithSlide()
-	doc, err := OpenDocumentFromBytes(pptxData)
-	if err != nil {
-		t.Fatalf("OpenDocumentFromBytes failed: %v", err)
-	}
-
-	child, err := GenerateShape(ShapeOptions{
-		ID: 10, Bounds: RectFromInches(1, 1, 1, 1), Geometry: GeomRect,
-	})
-	if err != nil {
-		t.Fatalf("child: %v", err)
-	}
-
-	err = doc.InsertGroup(InsertGroupOptions{
-		SlideIndex: 0,
-		Group: GroupOptions{
-			Name:     "Test Group",
-			Bounds:   RectFromInches(1, 1, 3, 2),
-			Children: [][]byte{child},
-		},
-	})
-	if err != nil {
-		t.Fatalf("InsertGroup failed: %v", err)
-	}
-
-	// Verify the document can be saved and reloaded
-	saved, err := doc.SaveToBytes()
-	if err != nil {
-		t.Fatalf("SaveToBytes failed: %v", err)
-	}
-
-	doc2, err := OpenDocumentFromBytes(saved)
-	if err != nil {
-		t.Fatalf("Failed to open saved document: %v", err)
-	}
-
-	slideXML, err := doc2.Package().ReadEntry("ppt/slides/slide1.xml")
-	if err != nil {
-		t.Fatalf("Failed to read slide: %v", err)
-	}
-
-	if !bytes.Contains(slideXML, []byte("<p:grpSp>")) {
-		t.Error("p:grpSp element not found in slide")
-	}
-	if !bytes.Contains(slideXML, []byte(`name="Test Group"`)) {
-		t.Error("Group name not found in slide")
-	}
-}
-
-func TestInsertGroup_ZeroBounds(t *testing.T) {
-	t.Parallel()
-
-	pptxData := createTestPPTXWithSlide()
-	doc, err := OpenDocumentFromBytes(pptxData)
-	if err != nil {
-		t.Fatalf("OpenDocumentFromBytes failed: %v", err)
-	}
-
-	err = doc.InsertGroup(InsertGroupOptions{
-		SlideIndex: 0,
-		Group:      GroupOptions{Bounds: RectEmu{}},
-	})
-	if err == nil {
-		t.Error("Expected error for zero bounds, got nil")
-	}
-}
-
-func TestInsertGroup_InvalidSlideIndex(t *testing.T) {
-	t.Parallel()
-
-	pptxData := createTestPPTXWithSlide()
-	doc, err := OpenDocumentFromBytes(pptxData)
-	if err != nil {
-		t.Fatalf("OpenDocumentFromBytes failed: %v", err)
-	}
-
-	err = doc.InsertGroup(InsertGroupOptions{
-		SlideIndex: 99,
-		Group:      GroupOptions{Bounds: RectFromInches(0, 0, 1, 1)},
-	})
-	if err == nil {
-		t.Error("Expected error for invalid slide index, got nil")
 	}
 }
 

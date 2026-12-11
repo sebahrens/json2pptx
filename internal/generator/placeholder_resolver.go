@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
@@ -107,20 +106,6 @@ func (r *placeholderResolver) Keys() []string {
 		keys = append(keys, k)
 	}
 	return keys
-}
-
-// ResolveIDToName translates a placeholder ID (possibly "idx:N") to the
-// canonical shape name. Returns the ID unchanged if it's already a name.
-// This is used by clearUnmappedPlaceholders to track which shapes are populated.
-func (r *placeholderResolver) ResolveIDToName(placeholderID string) string {
-	if strings.HasPrefix(placeholderID, "idx:") {
-		if idx, err := strconv.Atoi(placeholderID[4:]); err == nil {
-			if shapeIdx, ok := r.byIdx[idx]; ok {
-				return r.shapes[shapeIdx].NonVisualProperties.ConnectionNonVisual.Name
-			}
-		}
-	}
-	return placeholderID
 }
 
 // buildPlaceholderMap creates a lookup map from canonical shape names to indices.

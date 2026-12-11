@@ -319,58 +319,6 @@ func TestCalculate_LeftMarginsNil(t *testing.T) {
 	}
 }
 
-func TestMaxFontForWidth(t *testing.T) {
-	// Section divider with large decorative font: CX=3462095 EMU (~272pt), lstStyle=350pt
-	sectionDividerWidth := int64(3462095)
-
-	t.Run("caps font for long word", func(t *testing.T) {
-		maxFont := MaxFontForWidth("Performance Overview", sectionDividerWidth, "Arial")
-		// "Performance" (11 chars) at 350pt is way too wide for 272pt placeholder.
-		// Max font should be capped significantly below 350pt = 35000 hPt.
-		if maxFont >= 35000 {
-			t.Errorf("MaxFontForWidth should cap below 35000 for 'Performance Overview', got %d", maxFont)
-		}
-		// But should still be a reasonable size (>12pt = 1200 hPt)
-		if maxFont < 1200 {
-			t.Errorf("MaxFontForWidth should return >=1200 for readable text, got %d", maxFont)
-		}
-	})
-
-	t.Run("allows larger font for short word", func(t *testing.T) {
-		maxFontShort := MaxFontForWidth("Risks", sectionDividerWidth, "Arial")
-		maxFontLong := MaxFontForWidth("Performance Overview", sectionDividerWidth, "Arial")
-		// "Risks" (5 chars) should allow a much larger font than "Performance" (11 chars)
-		if maxFontShort <= maxFontLong {
-			t.Errorf("short word 'Risks' should allow larger font (%d) than 'Performance Overview' (%d)",
-				maxFontShort, maxFontLong)
-		}
-	})
-
-	t.Run("wider placeholder allows larger font", func(t *testing.T) {
-		narrowWidth := int64(2000000) // ~157pt
-		wideWidth := int64(6000000)   // ~472pt
-
-		maxNarrow := MaxFontForWidth("Performance Overview", narrowWidth, "Arial")
-		maxWide := MaxFontForWidth("Performance Overview", wideWidth, "Arial")
-		if maxWide <= maxNarrow {
-			t.Errorf("wider placeholder should allow larger font: narrow=%d wide=%d",
-				maxNarrow, maxWide)
-		}
-	})
-
-	t.Run("empty text returns 0", func(t *testing.T) {
-		if got := MaxFontForWidth("", sectionDividerWidth, "Arial"); got != 0 {
-			t.Errorf("empty text should return 0, got %d", got)
-		}
-	})
-
-	t.Run("zero width returns 0", func(t *testing.T) {
-		if got := MaxFontForWidth("Test", 0, "Arial"); got != 0 {
-			t.Errorf("zero width should return 0, got %d", got)
-		}
-	})
-}
-
 func TestCalculate_MinFontScalePctUsedInLnSpcReductionPath(t *testing.T) {
 	// When MinFontScalePct is overridden (e.g., 45 for dense bullets) and the text
 	// requires line spacing reduction at that floor, the returned FontScale must use

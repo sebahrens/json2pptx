@@ -1,4 +1,3 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
@@ -32,14 +31,6 @@ type TempFileCleanerConfig struct {
 
 	// Logger is the logger to use. If nil, uses slog.Default().
 	Logger *slog.Logger
-}
-
-// DefaultTempFileCleanerConfig returns the default configuration.
-func DefaultTempFileCleanerConfig() TempFileCleanerConfig {
-	return TempFileCleanerConfig{
-		Interval: 5 * time.Minute,
-		MaxAge:   DefaultTempFileMaxAge,
-	}
 }
 
 // NewTempFileCleaner creates a new temp file cleaner with the given configuration.
@@ -147,11 +138,4 @@ func (c *TempFileCleaner) cleanup() {
 // This is useful for testing or manual intervention.
 func (c *TempFileCleaner) CleanupNow() (int, error) {
 	return CleanupOrphanedTempFiles(c.maxAge)
-}
-
-// IsRunning returns whether the cleanup daemon is currently running.
-func (c *TempFileCleaner) IsRunning() bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.running
 }

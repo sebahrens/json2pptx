@@ -1,11 +1,10 @@
-// Package generator provides PPTX file generation from slide specifications.
 package generator
 
 import (
 	"fmt"
 	"log/slog"
 	"math"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -180,7 +179,7 @@ func (ctx *singlePassContext) prepareImages() error {
 	for slideNum := range ctx.templateSlideData {
 		imgSlideNums = append(imgSlideNums, slideNum)
 	}
-	sort.Ints(imgSlideNums)
+	slices.Sort(imgSlideNums)
 
 	for _, slideNum := range imgSlideNums {
 		slide := ctx.templateSlideData[slideNum]
@@ -390,7 +389,7 @@ func containedDiagramFrame(bounds types.BoundingBox, contentW, contentH float64)
 
 // processDiagramContent handles unified diagram content (charts and infographics).
 // This is the preferred code path for all visual diagrams.
-func (ctx *singlePassContext) processDiagramContent(slideNum, contentIdx int, item ContentItem, shape *shapeXML, shapeIdx int, resolver *placeholderResolver) { //nolint:gocognit,gocyclo
+func (ctx *singlePassContext) processDiagramContent(slideNum, contentIdx int, item ContentItem, shape *shapeXML, shapeIdx int, resolver *placeholderResolver) {
 	contentPath := slidepath.ContentIndex(slideNum-1, contentIdx)
 	// Any native group registered below carries the authored diagram path, so a
 	// refusal on one of its shapes names the diagram, not a shape id.
