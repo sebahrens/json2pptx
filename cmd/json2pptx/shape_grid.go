@@ -12,6 +12,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/imagepack"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -2384,7 +2385,7 @@ func resolveSlideAssets(slide *SlideInput, baseDir string, slideIdx int, allowLi
 			continue
 		}
 		path := slidepath.ContentField(slideIdx, j, "image_value/path")
-		findings = append(findings, applyLocalAssetPath(&c.ImageValue.Path, baseDir,
+		findings = append(findings, applyImageAsset(&c.ImageValue.Path, &c.ImageValue.FocalPoint, baseDir,
 			diagnostics.CodeImagePath, "image", slideIdx, path)...)
 	}
 	findings = append(findings, resolveComposeAssetPaths(slide.Compose, slidepath.SlideField(slideIdx, "compose"), baseDir, slideIdx, allowList...)...)
@@ -2411,7 +2412,7 @@ func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideI
 			}
 			cellPath := fmt.Sprintf("%s/rows/%d/cells/%d", prefix, j, k)
 			if cell.Image != nil && cell.Image.Path != "" {
-				findings = append(findings, applyLocalAssetPath(&cell.Image.Path, baseDir,
+				findings = append(findings, applyImageAsset(&cell.Image.Path, &cell.Image.FocalPoint, baseDir,
 					diagnostics.CodeImagePath, "image", slideIdx, cellPath+"/image/path")...)
 			}
 			if cell.Grid != nil {
@@ -2428,6 +2429,9 @@ func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideI
 // the resolver produced. Centralizes the writeback so resolveSlideAssets
 // stays linear.
 func applyLocalAssetPath(dst *string, baseDir string, code diagnostics.Code, assetKind string, slideIdx int, jsonPath string) []diagnostics.Diagnostic {
+	if imagepack.IsRef(*dst) { // "<pack>:<name>" (see image_pack_assets.go)
+		return applyImagePackRef(dst, nil, code, assetKind, slideIdx, jsonPath)
+	}
 	resolved, diag := resolveLocalAssetPath(*dst, baseDir, imageAssetExtensions, code, assetKind, slideIdx, jsonPath)
 	if resolved != "" {
 		*dst = resolved
