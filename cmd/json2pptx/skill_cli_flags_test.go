@@ -189,7 +189,7 @@ func TestExtractDocInvocations_CatchesStaleFlag(t *testing.T) {
 func TestNoHardcodedToolCounts(t *testing.T) {
 	re := regexp.MustCompile(`(?i)\b\d+\+?[- ]tools?\b(?:[- ](?:catalog|catalogue|surface|list))|\(\d+ tools\)|\b\d+\+? (?:tool|row)s?\)`)
 	s := server.NewMCPServer("count-check", "test")
-	registerMCPTools(s, profileTestConfig(t))
+	registerMCPTools(s, newTestMC(t))
 	for name, st := range s.ListTools() {
 		if m := re.FindString(st.Tool.Description); m != "" {
 			t.Errorf("tool %s description hard-codes a tool count %q", name, m)
