@@ -1,14 +1,16 @@
-package main
+package fitfindings
 
 import (
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Predicting the layout a slide will land on (go-slide-creator-t64e).
 //
 // The measured title-fit check only ran when a slide carried an explicit
-// layout_id, because layoutForSlideResolved bailed out on an empty one. So the
+// layout_id, because LayoutForSlideResolved bailed out on an empty one. So the
 // same 105-character title produced the measured message
 // ("only fits its title placeholder at 60% of the template 45pt size; shorten
 // to <= 74 chars") with layout_id: "content", and the legacy character
@@ -24,7 +26,7 @@ import (
 // here, with the same running context, makes the checks see the layout the
 // deck will actually use.
 
-// predictSlideLayouts returns, per slide, the layout the generator will place
+// PredictSlideLayouts returns, per slide, the layout the generator will place
 // it on: the explicit layout_id when set, otherwise the heuristic selector's
 // choice. Entries are nil when no layout can be resolved (no template layouts,
 // or a slide the selector rejects — generation reports that separately).
@@ -32,7 +34,7 @@ import (
 // The running context mirrors generation: slides are resolved in order and each
 // choice feeds the variety bonus for the next, so the prediction matches what
 // the deck will get rather than what each slide would get in isolation.
-func predictSlideLayouts(input *PresentationInput, layouts []types.LayoutMetadata) []*types.LayoutMetadata {
+func PredictSlideLayouts(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) []*types.LayoutMetadata {
 	if input == nil {
 		return nil
 	}
@@ -46,7 +48,7 @@ func predictSlideLayouts(input *PresentationInput, layouts []types.LayoutMetadat
 	for i := range input.Slides {
 		slide := &input.Slides[i]
 
-		if l := layoutForSlideResolved(slide, layouts); l != nil {
+		if l := LayoutForSlideResolved(slide, layouts); l != nil {
 			out[i] = l
 			usedLayouts[l.ID]++
 			previousType = l.ID
@@ -54,7 +56,7 @@ func predictSlideLayouts(input *PresentationInput, layouts []types.LayoutMetadat
 		}
 
 		req := layout.SelectionRequest{
-			Slide:   jsonSlideToDefinition(*slide),
+			Slide:   slideinfer.JSONSlideToDefinition(*slide),
 			Layouts: layouts,
 			Context: layout.SelectionContext{
 				Position:     i,
@@ -69,7 +71,7 @@ func predictSlideLayouts(input *PresentationInput, layouts []types.LayoutMetadat
 			// own error. Leave the prediction empty rather than guessing.
 			continue
 		}
-		if l := findLayoutByID(layouts, result.LayoutID); l != nil {
+		if l := slideinfer.FindLayoutByID(layouts, result.LayoutID); l != nil {
 			out[i] = l
 			usedLayouts[result.LayoutID]++
 			previousType = result.LayoutID

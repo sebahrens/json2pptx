@@ -14,7 +14,7 @@
 // conservative — each fires on evidence a human would name out loud ("this says
 // Lorem ipsum", "this slide has no title", "these eight slides are the same") —
 // because a false positive here blocks a deck.
-package main
+package fitfindings
 
 import (
 	"fmt"
@@ -23,25 +23,27 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/placeholderrole"
 	"github.com/sebahrens/json2pptx/internal/policy/textwalk"
 	"github.com/sebahrens/json2pptx/internal/rhythm"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 var numericSectionLabelRE = regexp.MustCompile(`^\d+$`)
 
-// collectSectionNumberSequenceFindings compares authored numeric divider labels
+// CollectSectionNumberSequenceFindings compares authored numeric divider labels
 // with the same 1-based sequence convertPresentationSlides auto-injects. Custom
 // non-numeric labels remain an explicit authoring choice and are left alone.
-func collectSectionNumberSequenceFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
+func CollectSectionNumberSequenceFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
-	predicted := predictSlideLayouts(input, layouts)
-	_, ordinals := deckSectionNumbers(input.Slides, layouts)
+	predicted := PredictSlideLayouts(input, layouts)
+	_, ordinals := slideinfer.DeckSectionNumbers(input.Slides, layouts)
 	var out []patterns.FitFinding
 	for slideIndex, slide := range input.Slides {
 		// Unnumbered dividers (section_number: false, Appendix / Q&A …) and
@@ -94,9 +96,9 @@ func normalizeDecimalLabel(value string) string {
 
 // authoredSectionLabel returns the first value occupying the resolved section
 // number slot. Dedicated section-number aliases win; templates without that
-// slot use the body placeholder, matching injectSectionNumber.
-func authoredSectionLabel(content []ContentInput, layout *types.LayoutMetadata) (int, string, bool) {
-	dedicated := layout != nil && layoutHasSectionNumberPlaceholder(*layout)
+// slot use the body placeholder, matching slideinfer.InjectSectionNumber.
+func authoredSectionLabel(content []deckinput.ContentInput, layout *types.LayoutMetadata) (int, string, bool) {
+	dedicated := layout != nil && slideinfer.LayoutHasSectionNumberPlaceholder(*layout)
 	for i := range content {
 		item := &content[i]
 		isTarget := placeholderrole.IsSectionNumberAlias(item.PlaceholderID)
@@ -118,17 +120,17 @@ func authoredSectionLabel(content []ContentInput, layout *types.LayoutMetadata) 
 	return 0, "", false
 }
 
-// collectSubstanceFindings returns the content-substance findings for a deck:
+// CollectSubstanceFindings returns the content-substance findings for a deck:
 // placeholder copy, missing titles, near-empty slides and deck monotony.
-func collectSubstanceFindings(input *PresentationInput, layouts ...types.LayoutMetadata) []patterns.FitFinding {
+func CollectSubstanceFindings(input *deckinput.PresentationInput, layouts ...types.LayoutMetadata) []patterns.FitFinding {
 	if input == nil || len(input.Slides) == 0 {
 		return nil
 	}
 	var findings []patterns.FitFinding
 	findings = append(findings, collectPlaceholderContentFindings(input)...)
-	findings = append(findings, collectSlideSubstanceFindings(input, layouts...)...)
-	findings = append(findings, collectMonotonyFindings(input, layouts...)...)
-	findings = append(findings, collectChartLegibilityFindings(input)...)
+	findings = append(findings, CollectSlideSubstanceFindings(input, layouts...)...)
+	findings = append(findings, CollectMonotonyFindings(input, layouts...)...)
+	findings = append(findings, CollectChartLegibilityFindings(input)...)
 	return findings
 }
 
@@ -219,7 +221,7 @@ func isStructuralPath(path string) bool {
 // collectPlaceholderContentFindings reports exemplar copy anywhere in the deck —
 // titles, bullets, pattern values, grid cells — one finding per slide naming
 // the offending strings.
-func collectPlaceholderContentFindings(input *PresentationInput) []patterns.FitFinding {
+func collectPlaceholderContentFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	hits := map[int][]string{}
 	order := []int{}
 	textwalk.Strings(input, func(value, path string) {
@@ -243,7 +245,7 @@ func collectPlaceholderContentFindings(input *PresentationInput) []patterns.FitF
 		samples := hits[idx]
 		quoted := make([]string, len(samples))
 		for i, s := range samples {
-			quoted[i] = fmt.Sprintf("%q", truncateForMessage(s, 48))
+			quoted[i] = fmt.Sprintf("%q", TruncateForMessage(s, 48))
 		}
 		out = append(out, patterns.FitFinding{
 			ValidationError: patterns.ValidationError{
@@ -253,7 +255,7 @@ func collectPlaceholderContentFindings(input *PresentationInput) []patterns.FitF
 					idx+1, strings.Join(quoted, ", ")),
 				Fix: &patterns.FixSuggestion{
 					Kind:   "replace_placeholder",
-					Params: map[string]any{"samples": toAnySlice(samples)},
+					Params: map[string]any{"samples": ToAnySlice(samples)},
 				},
 			},
 			Action: "refuse",
@@ -288,16 +290,16 @@ func isPlaceholderCopy(value string) bool {
 
 // --- per-slide substance ---
 
-// minSlideWords is the fewest words a content slide can carry and still say
+// MinSlideWords is the fewest words a content slide can carry and still say
 // something. Below it the slide is a heading with nothing under it.
-const minSlideWords = 8
+const MinSlideWords = 8
 
-// collectSlideSubstanceFindings reports content slides with no title and
+// CollectSlideSubstanceFindings reports content slides with no title and
 // content slides that carry almost no text.
-func collectSlideSubstanceFindings(input *PresentationInput, layouts ...types.LayoutMetadata) []patterns.FitFinding {
+func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts ...types.LayoutMetadata) []patterns.FitFinding {
 	var out []patterns.FitFinding
 	// A deck whose every slide is content-free is not a deck to grade: it is
-	// almost always a DeckSpec handed to a PresentationInput tool. Say that
+	// almost always a DeckSpec handed to a deckinput.PresentationInput tool. Say that
 	// once, rather than reporting each slide as empty (go-slide-creator-q7ar).
 	if allSlidesContentFree(input) {
 		return append(out, patterns.FitFinding{
@@ -320,7 +322,7 @@ func collectSlideSubstanceFindings(input *PresentationInput, layouts ...types.La
 			// Not "empty by design": an authored blank slide sets slide_type.
 			// A slide with nothing the engine recognises renders blank — which
 			// is also what a DeckSpec looks like when it is handed to a
-			// PresentationInput tool by mistake (go-slide-creator-q7ar).
+			// deckinput.PresentationInput tool by mistake (go-slide-creator-q7ar).
 			out = append(out, patterns.FitFinding{
 				ValidationError: patterns.ValidationError{
 					Path: slidepath.Slide(si),
@@ -336,13 +338,13 @@ func collectSlideSubstanceFindings(input *PresentationInput, layouts ...types.La
 			})
 			continue
 		}
-		if !slideCarriesArgument(slide, layouts...) {
+		if !SlideCarriesArgument(slide, layouts...) {
 			continue
 		}
-		headlineRenders := strings.TrimSpace(slide.Headline) != "" && isBlankCanvasLayout(slide.LayoutID, layouts)
-		if _, title := extractTitleText(slide); title == "" && patternTitleValue(slide) == "" && !headlineRenders {
+		headlineRenders := strings.TrimSpace(slide.Headline) != "" && slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts)
+		if _, title := slideinfer.ExtractTitleText(slide); title == "" && patternTitleValue(slide) == "" && !headlineRenders {
 			fixPath := "title"
-			if isBlankCanvasLayout(slide.LayoutID, layouts) {
+			if slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) {
 				fixPath = "headline"
 			}
 			out = append(out, patterns.FitFinding{
@@ -359,19 +361,19 @@ func collectSlideSubstanceFindings(input *PresentationInput, layouts ...types.La
 				Action: "review",
 			})
 		}
-		if hasNonTextContent(slide) {
+		if HasNonTextContent(slide) {
 			continue
 		}
-		if words := slideBodyWordCount(slide); words < minSlideWords {
+		if words := SlideBodyWordCount(slide); words < MinSlideWords {
 			out = append(out, patterns.FitFinding{
 				ValidationError: patterns.ValidationError{
 					Path: slidepath.Slide(si),
 					Code: patterns.ErrCodeSlideNearlyEmpty,
 					Message: fmt.Sprintf("slide %d carries %d word(s) of body content (minimum %d) — it reads as a heading with nothing under it; add the substance or merge it into a neighbouring slide",
-						si+1, words, minSlideWords),
+						si+1, words, MinSlideWords),
 					Fix: &patterns.FixSuggestion{
 						Kind:   "add_items",
-						Params: map[string]any{"current_words": words, "min_words": minSlideWords},
+						Params: map[string]any{"current_words": words, "min_words": MinSlideWords},
 					},
 				},
 				Action: "review",
@@ -383,7 +385,7 @@ func collectSlideSubstanceFindings(input *PresentationInput, layouts ...types.La
 
 // allSlidesContentFree reports a deck in which no slide carries anything the
 // engine can render.
-func allSlidesContentFree(input *PresentationInput) bool {
+func allSlidesContentFree(input *deckinput.PresentationInput) bool {
 	for _, slide := range input.Slides {
 		if !isContentFreeSlide(slide) {
 			return false
@@ -395,16 +397,16 @@ func allSlidesContentFree(input *PresentationInput) bool {
 // isContentFreeSlide reports a slide that carries nothing the engine can
 // render: no content items, no pattern, no grid, no compose, and no explicit
 // slide_type saying it is deliberately blank.
-func isContentFreeSlide(slide SlideInput) bool {
+func isContentFreeSlide(slide deckinput.SlideInput) bool {
 	if slide.SlideType != "" || slide.Background != nil {
 		return false
 	}
 	return len(slide.Content) == 0 && slide.Pattern == nil && slide.ShapeGrid == nil && slide.Compose == nil
 }
 
-// slideCarriesArgument reports whether a slide is expected to make a point.
+// SlideCarriesArgument reports whether a slide is expected to make a point.
 // Title, section and blank slides are chrome, not argument.
-func slideCarriesArgument(slide SlideInput, layouts ...types.LayoutMetadata) bool {
+func SlideCarriesArgument(slide deckinput.SlideInput, layouts ...types.LayoutMetadata) bool {
 	switch types.SlideType(slide.SlideType) {
 	case types.SlideTypeTitle, types.SlideTypeSection:
 		return false
@@ -412,7 +414,7 @@ func slideCarriesArgument(slide SlideInput, layouts ...types.LayoutMetadata) boo
 		return hasArgumentContent(slide)
 	}
 	if slide.SlideType == "" {
-		switch inferSlideType(slide, layouts...) {
+		switch slideinfer.InferSlideType(slide, layouts...) {
 		case types.SlideTypeTitle, types.SlideTypeSection:
 			return false
 		case types.SlideTypeBlank:
@@ -422,14 +424,14 @@ func slideCarriesArgument(slide SlideInput, layouts ...types.LayoutMetadata) boo
 	return true
 }
 
-func hasArgumentContent(slide SlideInput) bool {
+func hasArgumentContent(slide deckinput.SlideInput) bool {
 	return len(slide.Content) > 0 || slide.ShapeGrid != nil || slide.Pattern != nil ||
 		slide.Compose != nil || slide.Stencil != nil || len(slide.Overlays) > 0 || slide.Background != nil
 }
 
-// hasNonTextContent reports whether the slide carries a chart, diagram, table,
+// HasNonTextContent reports whether the slide carries a chart, diagram, table,
 // image or grid — content a word count says nothing about.
-func hasNonTextContent(slide SlideInput) bool {
+func HasNonTextContent(slide deckinput.SlideInput) bool {
 	if slide.ShapeGrid != nil || slide.Pattern != nil || slide.Compose != nil || slide.Stencil != nil {
 		return true
 	}
@@ -442,12 +444,12 @@ func hasNonTextContent(slide SlideInput) bool {
 	return false
 }
 
-// slideBodyWordCount counts the words in a slide's non-title text content.
-func slideBodyWordCount(slide SlideInput) int {
+// SlideBodyWordCount counts the words in a slide's non-title text content.
+func SlideBodyWordCount(slide deckinput.SlideInput) int {
 	words := 0
 	for i := range slide.Content {
 		item := &slide.Content[i]
-		if isHeadlinePlaceholderID(item.PlaceholderID) {
+		if slideinfer.IsHeadlinePlaceholderID(item.PlaceholderID) {
 			continue
 		}
 		words += len(strings.Fields(contentItemText(item)))
@@ -456,7 +458,7 @@ func slideBodyWordCount(slide SlideInput) int {
 }
 
 // contentItemText flattens a content item's authored text.
-func contentItemText(item *ContentInput) string {
+func contentItemText(item *deckinput.ContentInput) string {
 	var b strings.Builder
 	if item.TextValue != nil {
 		b.WriteString(*item.TextValue)
@@ -487,7 +489,7 @@ func contentItemText(item *ContentInput) string {
 
 // patternTitleValue returns a title carried inside a pattern's values, which is
 // how several patterns author their headline.
-func patternTitleValue(slide SlideInput) string {
+func patternTitleValue(slide deckinput.SlideInput) string {
 	if slide.Pattern == nil {
 		return ""
 	}
@@ -513,10 +515,10 @@ const (
 	monotonyRunRefuse = 6
 )
 
-// collectMonotonyFindings reports runs of consecutive slides built the same way.
+// CollectMonotonyFindings reports runs of consecutive slides built the same way.
 // The composition analysis already computed this signal; the score threw it
 // away, so eight identical KPI slides scored 100 (go-slide-creator-q7ar).
-func collectMonotonyFindings(input *PresentationInput, layouts ...types.LayoutMetadata) []patterns.FitFinding {
+func CollectMonotonyFindings(input *deckinput.PresentationInput, layouts ...types.LayoutMetadata) []patterns.FitFinding {
 	var out []patterns.FitFinding
 	runStart, runShape := -1, ""
 	// runUnits counts the run's exhibits: the parts of a continued slide
@@ -562,13 +564,13 @@ func collectMonotonyFindings(input *PresentationInput, layouts ...types.LayoutMe
 	}
 	// Appendix back matter is reference material, not the argument: a run of
 	// backup tables is not monotony (go-slide-creator-khzni).
-	backMatter := deckBackMatter(input.Slides, layouts)
+	backMatter := slideinfer.DeckBackMatter(input.Slides, layouts)
 	for i, slide := range input.Slides {
-		shape := slideShapeKey(slide, layouts...)
+		shape := SlideShapeKey(slide, layouts...)
 		if backMatter[i] {
 			shape = ""
 		}
-		_, title := extractTitleText(slide)
+		_, title := slideinfer.ExtractTitleText(slide)
 		if shape != runShape {
 			flush(i)
 			runStart, runShape = i, shape
@@ -589,7 +591,7 @@ func collectMonotonyFindings(input *PresentationInput, layouts ...types.LayoutMe
 
 // slideVisualTypes lists the chart and diagram types a slide's content
 // carries ("chart:bar", "diagram:timeline").
-func slideVisualTypes(slide SlideInput) []string {
+func slideVisualTypes(slide deckinput.SlideInput) []string {
 	var out []string
 	for i := range slide.Content {
 		item := &slide.Content[i]
@@ -603,10 +605,10 @@ func slideVisualTypes(slide SlideInput) []string {
 	return out
 }
 
-// slideShapeKey describes how a slide is built — the pattern name, else the
+// SlideShapeKey describes how a slide is built — the pattern name, else the
 // content types it carries. Chrome slides return "" so they never form a run.
-func slideShapeKey(slide SlideInput, layouts ...types.LayoutMetadata) string {
-	if !slideCarriesArgument(slide, layouts...) {
+func SlideShapeKey(slide deckinput.SlideInput, layouts ...types.LayoutMetadata) string {
+	if !SlideCarriesArgument(slide, layouts...) {
 		return ""
 	}
 	if slide.Pattern != nil && slide.Pattern.Name != "" {
@@ -618,7 +620,7 @@ func slideShapeKey(slide SlideInput, layouts ...types.LayoutMetadata) string {
 	types := make([]string, 0, len(slide.Content))
 	for i := range slide.Content {
 		item := &slide.Content[i]
-		if isHeadlinePlaceholderID(item.PlaceholderID) || item.Type == "" {
+		if slideinfer.IsHeadlinePlaceholderID(item.PlaceholderID) || item.Type == "" {
 			continue
 		}
 		if !slices.Contains(types, item.Type) {
@@ -645,7 +647,7 @@ func slideIndexFromWalkPath(path string) int {
 	return idx
 }
 
-func toAnySlice(in []string) []any {
+func ToAnySlice(in []string) []any {
 	out := make([]any, len(in))
 	for i, s := range in {
 		out[i] = s
@@ -653,7 +655,7 @@ func toAnySlice(in []string) []any {
 	return out
 }
 
-func truncateForMessage(s string, max int) string {
+func TruncateForMessage(s string, max int) string {
 	runes := []rune(strings.TrimSpace(s))
 	if len(runes) <= max {
 		return string(runes)
@@ -671,15 +673,15 @@ func truncateForMessage(s string, max int) string {
 // truncates into a hedge.
 const (
 	chartMaxCategories       = 12
-	chartMaxSliceCategories  = 7
+	ChartMaxSliceCategories  = 7
 	chartLongLabelCategories = 8
 	chartLongLabelMeanChars  = 24
 )
 
-// collectChartLegibilityFindings reports charts with more categories than a
+// CollectChartLegibilityFindings reports charts with more categories than a
 // reader can follow. A 14-site bar chart with 40-character site names renders as
 // an unreadable hedge, and nothing in the score saw it (go-slide-creator-q7ar).
-func collectChartLegibilityFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectChartLegibilityFindings(input *deckinput.PresentationInput) []patterns.FitFinding {
 	var out []patterns.FitFinding
 	for si := range input.Slides {
 		slide := &input.Slides[si]
@@ -688,11 +690,11 @@ func collectChartLegibilityFindings(input *PresentationInput) []patterns.FitFind
 			if item.Type != "chart" || item.ChartValue == nil {
 				continue
 			}
-			labels := chartCategoryLabels(item.ChartValue)
+			labels := ChartCategoryLabels(item.ChartValue)
 			if len(labels) == 0 {
 				continue
 			}
-			ceiling, why := chartCategoryCeiling(string(item.ChartValue.Type), labels)
+			ceiling, why := ChartCategoryCeiling(string(item.ChartValue.Type), labels)
 			if len(labels) <= ceiling {
 				continue
 			}
@@ -724,14 +726,14 @@ func collectChartLegibilityFindings(input *PresentationInput) []patterns.FitFind
 	return out
 }
 
-// chartCategoryCeiling returns the readable category ceiling for a chart type
+// ChartCategoryCeiling returns the readable category ceiling for a chart type
 // and its labels, plus the reason that ceiling applies.
-func chartCategoryCeiling(chartType string, labels []string) (int, string) {
+func ChartCategoryCeiling(chartType string, labels []string) (int, string) {
 	// The authored type is the _chart form (pie_chart, donut_chart) that
 	// RULES.md mandates; matching only the bare form let an 8-slice pie fall
 	// through to the 12-category ceiling (go-slide-creator-ihlsr).
 	if isPieChartType(chartType) {
-		return chartMaxSliceCategories, "slices below a few percent cannot be labelled"
+		return ChartMaxSliceCategories, "slices below a few percent cannot be labelled"
 	}
 	total := 0
 	for _, l := range labels {
@@ -761,9 +763,9 @@ var chartDirectiveKeys = map[string]bool{
 	"y_min": true, "y_max": true,
 }
 
-// chartCategoryLabels returns the category labels of a chart in whichever shape
+// ChartCategoryLabels returns the category labels of a chart in whichever shape
 // it was authored.
-func chartCategoryLabels(chart *types.ChartSpec) []string { //nolint:staticcheck // ChartSpec is deprecated but still the authored chart shape
+func ChartCategoryLabels(chart *types.ChartSpec) []string { //nolint:staticcheck // ChartSpec is deprecated but still the authored chart shape
 	if chart == nil {
 		return nil
 	}

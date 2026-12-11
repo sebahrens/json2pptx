@@ -33,11 +33,11 @@ func CollectDuplicateTitleFindings(input *deckinput.PresentationInput) []pattern
 		if !SlideQualifiesForDuplicateTitleCheck(slide) {
 			continue
 		}
-		phID, text, contentIdx := ExtractTitleTextAt(slide)
+		phID, text, contentIdx := slideinfer.ExtractTitleTextAt(slide)
 		if text == "" {
 			continue
 		}
-		norm := NormalizeTitleText(text)
+		norm := slideinfer.NormalizeTitleText(text)
 		if norm == "" {
 			continue
 		}
@@ -88,50 +88,6 @@ func SlideQualifiesForDuplicateTitleCheck(slide deckinput.SlideInput) bool {
 		return false
 	}
 	return true
-}
-
-// ExtractTitleText returns the first non-empty title-placeholder text on the
-// slide, along with the placeholder ID that carried it. Returns empty strings
-// when no title text is present.
-func ExtractTitleText(slide deckinput.SlideInput) (string, string) {
-	id, text, _ := ExtractTitleTextAt(slide)
-	return id, text
-}
-
-// ExtractTitleTextAt also returns the exact authored content index. This
-// matters when a slide has multiple title-like placeholders or an empty title
-// preceding the populated one.
-func ExtractTitleTextAt(slide deckinput.SlideInput) (string, string, int) {
-	for i := range slide.Content {
-		item := &slide.Content[i]
-		if item.Type != "text" {
-			continue
-		}
-		if !slideinfer.IsHeadlinePlaceholderID(item.PlaceholderID) {
-			continue
-		}
-		if item.TextValue != nil {
-			if trimmed := strings.TrimSpace(*item.TextValue); trimmed != "" {
-				return item.PlaceholderID, trimmed, i
-			}
-			continue
-		}
-		if resolved, err := item.ResolveValue(); err == nil {
-			if s, ok := resolved.(string); ok {
-				if trimmed := strings.TrimSpace(s); trimmed != "" {
-					return item.PlaceholderID, trimmed, i
-				}
-			}
-		}
-	}
-	return "", "", -1
-}
-
-// NormalizeTitleText lower-cases the input, collapses runs of whitespace to a
-// single space, and trims leading/trailing whitespace so that "  Next   Steps"
-// compares equal to "next steps".
-func NormalizeTitleText(s string) string {
-	return strings.ToLower(strings.Join(strings.Fields(s), " "))
 }
 
 // makeDuplicateTitleFinding builds the FitFinding for a duplicate title at
@@ -196,11 +152,11 @@ func DuplicateTitleSummary(slides []deckinput.SlideInput) (occurrencesBeyondFirs
 		if !SlideQualifiesForDuplicateTitleCheck(slide) {
 			continue
 		}
-		_, text := ExtractTitleText(slide)
+		_, text := slideinfer.ExtractTitleText(slide)
 		if text == "" {
 			continue
 		}
-		norm := NormalizeTitleText(text)
+		norm := slideinfer.NormalizeTitleText(text)
 		if norm == "" {
 			continue
 		}

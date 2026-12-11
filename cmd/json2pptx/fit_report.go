@@ -20,24 +20,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// fitFinding is a single fit-report entry written as NDJSON. It extends
-// ValidationError with measurement-specific fields for agent consumption.
-type fitFinding struct {
-	Code             string                  `json:"code"`
-	Path             string                  `json:"path"`
-	Severity         string                  `json:"severity,omitempty"`
-	Message          string                  `json:"message"`
-	Fix              *patterns.FixSuggestion `json:"fix,omitempty"`
-	BindingDimension string                  `json:"binding_dimension,omitempty"`
-	RequiredPt       float64                 `json:"required_pt,omitempty"`
-	AllocatedPt      float64                 `json:"allocated_pt,omitempty"`
-	WrapLines        int                     `json:"wrap_lines,omitempty"`
-	Action           string                  `json:"action,omitempty"`
-	// SlideNumber is the 1-based number of the rendered slide; Path is the
-	// authored pointer, whose index it need not match (authoredPaths).
-	SlideNumber int `json:"slide_number,omitempty"`
-}
-
 // evaluateStrictFit runs the shared fit collector and applies the given mode's policy
 // without any stderr side effects. It returns the raw findings and, in strict
 // mode, a refuse error when any finding's action is "refuse". In warn mode it

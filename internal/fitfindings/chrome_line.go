@@ -1,13 +1,15 @@
-package main
+package fitfindings
 
 import (
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// collectChromeLineFindings predicts CHROME_TRUNCATED: the left footer line
+// CollectChromeLineFindings predicts CHROME_TRUNCATED: the left footer line
 // (chrome fields, footer.left_text, section crumb) measured against the footer
 // slot of every slide that carries it, with the same fitter generation runs
 // (go-slide-creator-m2tlt). The footer line used to lose its tail to an
@@ -16,15 +18,15 @@ import (
 //
 // Returns one deck-level finding per distinct shortfall (usually one: the
 // content slides share a footer slot); nil without layouts or a footer.
-func collectChromeLineFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
+func CollectChromeLineFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) []patterns.FitFinding {
 	if input == nil || len(layouts) == 0 || len(input.Slides) == 0 {
 		return nil
 	}
-	footer := footerConfigForInput(input, len(input.Slides))
+	footer := slideinfer.FooterConfigForInput(input, len(input.Slides))
 	if footer == nil || !footer.Enabled {
 		return nil
 	}
-	predicted := predictSlideLayouts(input, layouts)
+	predicted := PredictSlideLayouts(input, layouts)
 	specs := make([]generator.SlideSpec, len(input.Slides))
 	for si, layout := range predicted {
 		if layout != nil {
@@ -34,10 +36,10 @@ func collectChromeLineFindings(input *PresentationInput, layouts []types.LayoutM
 	// The same chrome setup a render applies (deckGenerationRequest), so the
 	// line, the skipped slides and the page-number width are generation's.
 	if input.Chrome != nil {
-		applyChromeSkip(specs, input.Chrome, layouts)
-		applyChromeSectionCrumb(footer, specs, input.Chrome, input.Slides, layouts)
+		slideinfer.ApplyChromeSkip(specs, input.Chrome, layouts)
+		slideinfer.ApplyChromeSectionCrumb(footer, specs, input.Chrome, input.Slides, layouts)
 	}
-	applyAppendixPageLabels(footer, input.Slides, layouts)
+	slideinfer.ApplyAppendixPageLabels(footer, input.Slides, layouts)
 
 	reference := template.ChromeReferenceLayout(layouts)
 	in := generator.FooterLineInput{Config: footer, SlideWidth: slideWidth, SlideHeight: slideHeight}

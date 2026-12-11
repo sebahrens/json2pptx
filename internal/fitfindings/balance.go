@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"cmp"
@@ -8,9 +8,11 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -21,14 +23,14 @@ import (
 // problem-slide share: they describe how a slide reads, not a broken render.
 
 const (
-	// verticalImbalanceMinGapEMU is the smallest empty band worth reporting.
-	verticalImbalanceMinGapEMU = 1143000 // 1.25in
+	// VerticalImbalanceMinGapEMU is the smallest empty band worth reporting.
+	VerticalImbalanceMinGapEMU = 1143000 // 1.25in
 	// verticalImbalanceSkewFrac is how much larger (as a share of the content
 	// zone's height) the empty band on one side must be than on the other.
 	verticalImbalanceSkewFrac = 0.30
-	// bodyLineToleranceEMU is how far (6pt) below the template's body line a
+	// BodyLineToleranceEMU is how far (6pt) below the template's body line a
 	// block may start and still count as hung from it.
-	bodyLineToleranceEMU = 6 * types.EMUPerPoint
+	BodyLineToleranceEMU = 6 * types.EMUPerPoint
 	// hungBlockMaxEmptyFrac is the share of the content zone a block hung
 	// from the body line may leave empty beneath it. Native body text that
 	// stops two thirds of the way down is an ordinary slide; a row of cards
@@ -45,7 +47,7 @@ const (
 	sparsePlaceholderMinBoxFrac = 0.35
 )
 
-// checkVerticalImbalance reports a grid / pattern slide whose content sits
+// CheckVerticalImbalance reports a grid / pattern slide whose content sits
 // against one edge of the content zone and leaves a large empty band on the
 // other — an empty band above a roadmap, or a row of cards pinned to the top.
 // Centred content with equal margins is balanced and is not reported;
@@ -61,13 +63,13 @@ const (
 // takeawayReserved says the zone already ends above the slide's takeaway
 // band (resolveGridGeometry reserves it); the band below the ink is then
 // empty space between the content and the takeaway, and counts.
-func checkVerticalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName string, bodyLine int64, takeawayReserved ...bool) *patterns.FitFinding {
-	if safe.CY <= 0 || len(ink) == 0 || hasBodyPlaceholderContent(slide) {
+func CheckVerticalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *deckinput.SlideInput, si int, PatternName string, bodyLine int64, takeawayReserved ...bool) *patterns.FitFinding {
+	if safe.CY <= 0 || len(ink) == 0 || HasBodyPlaceholderContent(slide) {
 		return nil
 	}
 	first, last := safe.Y+safe.CY, safe.Y
 	for _, r := range ink {
-		r = intersectRect(r, safe)
+		r = IntersectRect(r, safe)
 		if r.CY <= 0 {
 			continue
 		}
@@ -88,21 +90,21 @@ func checkVerticalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideI
 		band, side = bottom, "below"
 	}
 	skew := math.Abs(float64(top-bottom)) / float64(safe.CY)
-	if band < verticalImbalanceMinGapEMU || skew < verticalImbalanceSkewFrac {
+	if band < VerticalImbalanceMinGapEMU || skew < verticalImbalanceSkewFrac {
 		// The content reaches both ends of the zone, or sits centred in it.
 		// A block at the top and a conclusion band at the bottom with an
 		// empty band between them is the same top-heavy slide with its
 		// callout moved down (go-slide-creator-wwmod).
-		if gap := largestInkGap(ink, safe); float64(gap) >= hungBlockMaxEmptyFrac*float64(safe.CY) && gap >= verticalImbalanceMinGapEMU {
-			return verticalImbalanceFinding(si, patternName, gap, "between the content and the band beneath", min(top, bottom), safe)
+		if gap := largestInkGap(ink, safe); float64(gap) >= hungBlockMaxEmptyFrac*float64(safe.CY) && gap >= VerticalImbalanceMinGapEMU {
+			return VerticalImbalanceFinding(si, PatternName, gap, "between the content and the band beneath", min(top, bottom), safe)
 		}
 		return nil
 	}
 	bandFrac := float64(band) / float64(safe.CY)
-	if side == "below" && bodyLine > 0 && first <= max(safe.Y, bodyLine)+bodyLineToleranceEMU && bandFrac < hungBlockMaxEmptyFrac {
+	if side == "below" && bodyLine > 0 && first <= max(safe.Y, bodyLine)+BodyLineToleranceEMU && bandFrac < hungBlockMaxEmptyFrac {
 		return nil
 	}
-	return verticalImbalanceFinding(si, patternName, band, side+" it", min(top, bottom), safe)
+	return VerticalImbalanceFinding(si, PatternName, band, side+" it", min(top, bottom), safe)
 }
 
 // largestInkGap is the tallest horizontal band inside the content zone that
@@ -110,7 +112,7 @@ func checkVerticalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideI
 func largestInkGap(ink []pptx.RectEmu, safe pptx.RectEmu) int64 {
 	spans := make([][2]int64, 0, len(ink))
 	for _, r := range ink {
-		r = intersectRect(r, safe)
+		r = IntersectRect(r, safe)
 		if r.CY > 0 {
 			spans = append(spans, [2]int64{r.Y, r.Y + r.CY})
 		}
@@ -126,19 +128,19 @@ func largestInkGap(ink []pptx.RectEmu, safe pptx.RectEmu) int64 {
 	return gap
 }
 
-func verticalImbalanceFinding(si int, patternName string, band int64, where string, other int64, safe pptx.RectEmu) *patterns.FitFinding {
+func VerticalImbalanceFinding(si int, PatternName string, band int64, where string, other int64, safe pptx.RectEmu) *patterns.FitFinding {
 	bandFrac := float64(band) / float64(safe.CY)
 	side := strings.Fields(where)[0]
 	return &patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
-			Pattern: patternName,
+			Pattern: PatternName,
 			Path:    slidepath.Slide(si),
 			Code:    patterns.ErrCodeVerticalImbalance,
 			Message: fmt.Sprintf("content leaves a %.1fin empty band %s (%.0f%% of the content area; %.1fin on the other side) — the slide reads top-heavy or bottom-heavy", float64(band)/types.EMUPerInch, where, 100*bandFrac, float64(other)/types.EMUPerInch),
 			Fix: &patterns.FixSuggestion{
 				Kind: "add_detail_or_resize",
 				Params: map[string]any{
-					"empty_band_in":   round1(float64(band) / types.EMUPerInch),
+					"empty_band_in":   Round1(float64(band) / types.EMUPerInch),
 					"empty_band_pct":  math.Round(100 * bandFrac),
 					"empty_band_side": side,
 					"hint":            "centre or stretch the block (pattern vertical_align / shape_grid vertical_align), add a supporting zone in the empty band, or choose a pattern that fills the area with this amount of content",
@@ -159,18 +161,18 @@ const (
 	horizontalImbalanceSkewFrac    = 0.30
 )
 
-// checkHorizontalImbalance reports a grid / pattern slide whose visible
+// CheckHorizontalImbalance reports a grid / pattern slide whose visible
 // content sits against one side of the content zone. It is measured on the
 // ink — a text block counts at its measured width, a filled shape at its
 // bounds — so a row layout whose text reaches across the slide is balanced
 // and the same layout with one short phrase per row is not.
-func checkHorizontalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName string) *patterns.FitFinding {
-	if safe.CX <= 0 || len(ink) == 0 || hasBodyPlaceholderContent(slide) {
+func CheckHorizontalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *deckinput.SlideInput, si int, PatternName string) *patterns.FitFinding {
+	if safe.CX <= 0 || len(ink) == 0 || HasBodyPlaceholderContent(slide) {
 		return nil
 	}
 	first, last := safe.X+safe.CX, safe.X
 	for _, r := range ink {
-		r = intersectRect(r, safe)
+		r = IntersectRect(r, safe)
 		if r.CX <= 0 {
 			continue
 		}
@@ -192,14 +194,14 @@ func checkHorizontalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *Slid
 	}
 	return &patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
-			Pattern: patternName,
+			Pattern: PatternName,
 			Path:    slidepath.Slide(si),
 			Code:    patterns.ErrCodeHorizontalImbalance,
 			Message: fmt.Sprintf("content leaves a %.1fin empty band %s it (%.0f%% of the content width) — the slide fills one side only", float64(band)/types.EMUPerInch, side, 100*bandFrac),
 			Fix: &patterns.FixSuggestion{
 				Kind: "add_detail_or_resize",
 				Params: map[string]any{
-					"empty_band_in":   round1(float64(band) / types.EMUPerInch),
+					"empty_band_in":   Round1(float64(band) / types.EMUPerInch),
 					"empty_band_pct":  math.Round(100 * bandFrac),
 					"empty_band_side": strings.TrimSuffix(side, " of"),
 					"hint":            "use the empty side (evidence, a chart, an image or a so-what column via compose), choose a pattern that spreads this content across the width, or write each row as a full sentence",
@@ -210,36 +212,36 @@ func checkHorizontalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *Slid
 	}
 }
 
-// collectSparsePlaceholderFindings flags a bullet / text body whose measured
+// CollectSparsePlaceholderFindings flags a bullet / text body whose measured
 // height fills only a small share of a large body placeholder: four short
 // bullets in the top quarter of an otherwise empty slide produced no finding
 // at all (go-slide-creator-u9xfy).
-func collectSparsePlaceholderFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideHeight int64) []patterns.FitFinding {
+func CollectSparsePlaceholderFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata, slideHeight int64) []patterns.FitFinding {
 	if input == nil || len(layouts) == 0 {
 		return nil
 	}
 	if slideHeight <= 0 {
 		slideHeight = shapegrid.DefaultSlideHeightEMU
 	}
-	predicted := predictSlideLayouts(input, layouts)
+	predicted := PredictSlideLayouts(input, layouts)
 	var out []patterns.FitFinding
 	for si := range input.Slides {
 		slide := &input.Slides[si]
-		if slide.ShapeGrid != nil || slide.Pattern != nil || slide.Compose != nil || !slideCarriesArgument(*slide, layouts...) {
+		if slide.ShapeGrid != nil || slide.Pattern != nil || slide.Compose != nil || !SlideCarriesArgument(*slide, layouts...) {
 			continue
 		}
 		ci, item := soleBodyItem(slide)
 		if item == nil || si >= len(predicted) || predicted[si] == nil {
 			continue
 		}
-		ph := findPlaceholderByID(item.PlaceholderID, predicted[si].Placeholders)
+		ph := FindPlaceholderByID(item.PlaceholderID, predicted[si].Placeholders)
 		if ph == nil || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 {
 			continue
 		}
 		if float64(ph.Bounds.Height) < sparsePlaceholderMinBoxFrac*float64(slideHeight) {
 			continue
 		}
-		paras := extractContentParagraphs(item)
+		paras := ExtractContentParagraphs(item)
 		if len(paras) == 0 {
 			continue
 		}
@@ -288,11 +290,11 @@ func collectSparsePlaceholderFindings(input *PresentationInput, layouts []types.
 // soleBodyItem returns the slide's single text-bearing body item when every
 // other content item is a title / subtitle. Slides that also carry a chart,
 // table, image or a second body are laid out by that content, not this text.
-func soleBodyItem(slide *SlideInput) (int, *ContentInput) {
+func soleBodyItem(slide *deckinput.SlideInput) (int, *deckinput.ContentInput) {
 	idx := -1
 	for i := range slide.Content {
 		c := &slide.Content[i]
-		if isHeadlinePlaceholderID(c.PlaceholderID) || c.PlaceholderID == "subtitle" {
+		if slideinfer.IsHeadlinePlaceholderID(c.PlaceholderID) || c.PlaceholderID == "subtitle" {
 			continue
 		}
 		switch c.Type {
@@ -349,28 +351,28 @@ func isTitleVerb(word string) bool {
 	return len(w) > 4 && strings.HasSuffix(w, "ed")
 }
 
-// collectTitleNotActionFindings flags content-slide titles that are not action
+// CollectTitleNotActionFindings flags content-slide titles that are not action
 // titles: longer than 15 words, a stock label, or a topic with no verb and no
 // number (go-slide-creator-d830i, go-slide-creator-kuurd). Review-weighted:
 // at info it cost nothing and a deck of topic titles scored 99 and passed.
-func collectTitleNotActionFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
+func CollectTitleNotActionFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
 	var out []patterns.FitFinding
 	for si := range input.Slides {
 		slide := input.Slides[si]
-		if !slideQualifiesForDuplicateTitleCheck(slide) || !slideCarriesArgument(slide, layouts...) {
+		if !SlideQualifiesForDuplicateTitleCheck(slide) || !SlideCarriesArgument(slide, layouts...) {
 			continue
 		}
-		phID, text, ci := extractTitleTextAt(slide)
+		phID, text, ci := slideinfer.ExtractTitleTextAt(slide)
 		if text == "" || titleExemptFromAction(input, si, text) {
 			continue
 		}
 		// A slide that states its point in a takeaway may title the topic —
 		// the DeckSpec convention (title + takeaway) — but not with a stock
 		// label or a 20-word headline.
-		reason := titleNotActionReason(text, strings.TrimSpace(slide.Takeaway) != "")
+		reason := TitleNotActionReason(text, strings.TrimSpace(slide.Takeaway) != "")
 		if reason == "" {
 			continue
 		}
@@ -401,10 +403,10 @@ func collectTitleNotActionFindings(input *PresentationInput, layouts []types.Lay
 	return out
 }
 
-// titleTooLongFinding reports a content-slide title that renders on more than
+// TitleTooLongFinding reports a content-slide title that renders on more than
 // two lines at the size generation writes (go-slide-creator-d830i). It returns
 // nil when the title fits in two lines or cannot be measured.
-func titleTooLongFinding(path, title, fontName string, caps bool, sizeHPt int, widthEMU int64) *patterns.FitFinding {
+func TitleTooLongFinding(path, title, fontName string, caps bool, sizeHPt int, widthEMU int64) *patterns.FitFinding {
 	if title == "" || sizeHPt <= 0 || widthEMU <= 0 {
 		return nil
 	}

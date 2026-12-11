@@ -665,37 +665,6 @@ func checkPlaceholderFindings(slide *SlideInput, si int, layout *types.LayoutMet
 	return findings
 }
 
-func authoredOrTemplateFontSizeHPt(content *ContentInput, templateHPt int) int {
-	if content.FontSize != nil && *content.FontSize > 0 {
-		return int(*content.FontSize * 100)
-	}
-	return templateHPt
-}
-
-func contentUsesBodyTypography(content *ContentInput, ph *types.PlaceholderInfo) bool {
-	if content.FontSize != nil && *content.FontSize > 0 || ph.FontSize > 4000 {
-		return false
-	}
-	id := strings.ToLower(content.PlaceholderID)
-	if id == "title" || strings.HasPrefix(id, "title_") || strings.Contains(id, "subtitle") {
-		return false
-	}
-	switch content.Type {
-	case "text", "bullets", "body_and_bullets", "body_and_lead", "bullet_groups":
-		return true
-	default:
-		return false
-	}
-}
-
-func effectivePlaceholderFontSizeHPt(content *ContentInput, ph *types.PlaceholderInfo, paragraphs int) int {
-	if contentUsesBodyTypography(content, ph) {
-		size, _ := generator.BodySizeForDensity(ph.FontSize, paragraphs)
-		return size
-	}
-	return authoredOrTemplateFontSizeHPt(content, ph.FontSize)
-}
-
 // gridContext holds pre-computed layout data for shape grid structural checks.
 type gridContext struct {
 	gridX, gridY         int64
@@ -1297,29 +1266,6 @@ func checkCellStructural(path string, slideIdx int, x, y, cx, cy int64, ctx grid
 	return findings
 }
 
-// findLayoutForSlide resolves the layout metadata for a slide input.
-func findLayoutForSlide(slide *SlideInput, layouts []types.LayoutMetadata) *types.LayoutMetadata {
-	if slide.LayoutID == "" {
-		return nil
-	}
-	for i := range layouts {
-		if layouts[i].ID == slide.LayoutID {
-			return &layouts[i]
-		}
-	}
-	return nil
-}
-
-// findPlaceholderByID finds a placeholder by its ID within a layout.
-func findPlaceholderByID(id string, phs []types.PlaceholderInfo) *types.PlaceholderInfo {
-	for i := range phs {
-		if _, ok := placeholderByID(phs[i:i+1], id); ok {
-			return &phs[i]
-		}
-	}
-	return nil
-}
-
 func findContrastPlaceholderByID(id string, layout *types.LayoutMetadata) *types.PlaceholderInfo {
 	if layout == nil {
 		return nil
@@ -1358,58 +1304,6 @@ func findContrastPlaceholderByID(id string, layout *types.LayoutMetadata) *types
 			if layout.Placeholders[i].Role == types.PlaceholderRoleSectionNumber {
 				return &layout.Placeholders[i]
 			}
-		}
-	}
-	return nil
-}
-
-// extractContentParagraphs extracts text paragraphs from a content input.
-func extractContentParagraphs(c *ContentInput) []string {
-	switch c.Type {
-	case "text":
-		if c.TextValue != nil && *c.TextValue != "" {
-			return []string{*c.TextValue}
-		}
-	case "bullets":
-		if c.BulletsValue != nil {
-			return *c.BulletsValue
-		}
-	case "body_and_bullets":
-		if c.BodyAndBulletsValue != nil {
-			var paras []string
-			if c.BodyAndBulletsValue.Body != "" {
-				paras = append(paras, c.BodyAndBulletsValue.Body)
-			}
-			paras = append(paras, c.BodyAndBulletsValue.Bullets...)
-			if c.BodyAndBulletsValue.TrailingBody != "" {
-				paras = append(paras, c.BodyAndBulletsValue.TrailingBody)
-			}
-			return paras
-		}
-	case "body_and_lead":
-		if c.BodyAndLeadValue != nil {
-			var paras []string
-			if c.BodyAndLeadValue.Lead != "" {
-				paras = append(paras, c.BodyAndLeadValue.Lead)
-			}
-			return append(paras, c.BodyAndLeadValue.Bullets...)
-		}
-	case "bullet_groups":
-		if c.BulletGroupsValue != nil {
-			var paras []string
-			if c.BulletGroupsValue.Body != "" {
-				paras = append(paras, c.BulletGroupsValue.Body)
-			}
-			for _, g := range c.BulletGroupsValue.Groups {
-				if g.Header != "" {
-					paras = append(paras, g.Header)
-				}
-				paras = append(paras, g.Bullets...)
-			}
-			if c.BulletGroupsValue.TrailingBody != "" {
-				paras = append(paras, c.BulletGroupsValue.TrailingBody)
-			}
-			return paras
 		}
 	}
 	return nil

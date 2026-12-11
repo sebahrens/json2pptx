@@ -1,24 +1,26 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// titleMeasurement is the single measured verdict for a title against its
+// TitleMeasurement is the single measured verdict for a title against its
 // resolved title placeholder, shared by validate, the quality score and the
 // fit report (go-slide-creator-vjwn). It replaces the three divergent
 // character thresholds (placeholder max_chars, 60 chars, none) with the same
 // measured fit the generator applies at render time (go-slide-creator-6cjs).
-type titleMeasurement struct {
+type TitleMeasurement struct {
 	// OK is false when the title could not be measured (no geometry or
 	// unknown font size); callers fall back to their legacy heuristic.
 	OK bool
@@ -52,7 +54,7 @@ type titleMeasurement struct {
 // title that fits at 90% renders at 39.5pt. The informational wrap notice must
 // measure at that size — measuring at the unscaled template size reported
 // one-line titles as wrapping (go-slide-creator-fabz4).
-func (m titleMeasurement) renderedSizeHPt(startHPt int) int {
+func (m TitleMeasurement) RenderedSizeHPt(startHPt int) int {
 	if !m.OK || m.result.Overflow || m.result.FontScale <= 0 || m.result.FontScale >= 100000 {
 		return startHPt
 	}
@@ -60,12 +62,12 @@ func (m titleMeasurement) renderedSizeHPt(startHPt int) int {
 }
 
 // Flagged reports whether the title should be shortened.
-func (m titleMeasurement) Flagged() bool { return m.OK && (m.Refuse || m.Overflow || m.Shrinks) }
+func (m TitleMeasurement) Flagged() bool { return m.OK && (m.Refuse || m.Overflow || m.Shrinks) }
 
-// authoredTitlePlaceholder returns the title style generation will measure:
+// AuthoredTitlePlaceholder returns the title style generation will measure:
 // an explicit content font_size replaces the inherited template size, while
 // every other inherited property and the original template metadata survive.
-func authoredTitlePlaceholder(ph *types.PlaceholderInfo, content *ContentInput) *types.PlaceholderInfo {
+func AuthoredTitlePlaceholder(ph *types.PlaceholderInfo, content *deckinput.ContentInput) *types.PlaceholderInfo {
 	if ph == nil || content == nil || content.FontSize == nil || *content.FontSize <= 0 {
 		return ph
 	}
@@ -74,11 +76,11 @@ func authoredTitlePlaceholder(ph *types.PlaceholderInfo, content *ContentInput) 
 	return &withSize
 }
 
-// measureTitleInPlaceholder measures title text against a title placeholder's
+// MeasureTitleInPlaceholder measures title text against a title placeholder's
 // resolved bounds and inherited style (size, caps, line spacing).
-func measureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTitle ...bool) titleMeasurement {
+func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTitle ...bool) TitleMeasurement {
 	if ph == nil || text == "" || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 || ph.FontSize <= 0 {
-		return titleMeasurement{}
+		return TitleMeasurement{}
 	}
 	in := generator.TitleFitInputForPlaceholder(text, ph)
 	isSection := len(sectionTitle) > 0 && sectionTitle[0]
@@ -90,13 +92,13 @@ func measureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTi
 	}
 	res, err := generator.MeasureTitleFit(in)
 	if err != nil {
-		return titleMeasurement{}
+		return TitleMeasurement{}
 	}
 	brokenWord := ""
 	if isSection {
 		brokenWord = generator.SectionTitleWordBrokenAtFloor(in)
 	}
-	m := titleMeasurement{
+	m := TitleMeasurement{
 		OK:         true,
 		Overflow:   res.Overflow,
 		Refuse:     isSection && (res.Overflow || res.LnSpcReduction > 0 || brokenWord != ""),
@@ -132,7 +134,7 @@ func measureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTi
 }
 
 // describe renders a one-line human explanation of a flagged measurement.
-func (m titleMeasurement) describe() string {
+func (m TitleMeasurement) Describe() string {
 	if m.Refuse && m.BrokenWord != "" {
 		return fmt.Sprintf("section title word %q is too wide for one line of its divider at the 28pt floor and would break mid-word; use a shorter word", m.BrokenWord)
 	}
@@ -147,10 +149,10 @@ func (m titleMeasurement) describe() string {
 		m.Chars, m.ScalePct, m.FontPt, m.MaxChars)
 }
 
-// fitFinding converts a flagged measurement into a fit-report finding:
+// FitFinding converts a flagged measurement into a fit-report finding:
 // TITLE_TRUNCATED for section-floor failure, TITLE_OVERFLOW for ordinary
 // overflow, or an escalated title_wraps for uncomfortable ordinary fit.
-func (m titleMeasurement) fitFinding(path string) *patterns.FitFinding {
+func (m TitleMeasurement) FitFinding(path string) *patterns.FitFinding {
 	if !m.Flagged() {
 		return nil
 	}
@@ -165,7 +167,7 @@ func (m titleMeasurement) fitFinding(path string) *patterns.FitFinding {
 			Pattern: "placeholder",
 			Path:    path,
 			Code:    patterns.ErrCodeTitleWraps,
-			Message: m.describe(),
+			Message: m.Describe(),
 			Fix: &patterns.FixSuggestion{
 				Kind: "shorten_title",
 				Params: map[string]any{
@@ -180,13 +182,13 @@ func (m titleMeasurement) fitFinding(path string) *patterns.FitFinding {
 }
 
 // diagnostic is the validate-time form of the measured verdict: the very same
-// finding collectTitleFitFindings emits, converted to a Diagnostic. It carries
+// finding CollectTitleFitFindings emits, converted to a Diagnostic. It carries
 // the identical code, path and message, so the two surfaces collapse to one
 // entry in the findings envelope instead of reporting one wrapped title twice
 // under two codes (max_length and title_wraps) — go-slide-creator-jcph.
 // Returns nil when the title was not measurable or fits comfortably.
-func (m titleMeasurement) diagnostic(slideIdx, contentIdx int) *diagnostics.Diagnostic {
-	f := m.fitFinding(slidepath.ContentIndex(slideIdx, contentIdx))
+func (m TitleMeasurement) Diagnostic(slideIdx, contentIdx int) *diagnostics.Diagnostic {
+	f := m.FitFinding(slidepath.ContentIndex(slideIdx, contentIdx))
 	if f == nil {
 		return nil
 	}
@@ -201,72 +203,72 @@ type measuredTitleKey struct {
 	placeholder string
 }
 
-// measuredTitleSet is the set of titles the measured check owns. Every
+// MeasuredTitleSet is the set of titles the measured check owns. Every
 // character- and word-count title heuristic stands down for a title in this
 // set, so one over-long headline is reported once, by one code, from every
 // surface — the three contradictory numbers an agent used to see on one deck
 // (60-char score fallback, 12-word HEADLINE_TOO_LONG, a geometric max_chars)
 // were all guesses at what this measurement answers exactly
 // (go-slide-creator-jcph).
-type measuredTitleSet map[measuredTitleKey]bool
+type MeasuredTitleSet map[measuredTitleKey]bool
 
 // has reports whether the title on this slide's placeholder was measured.
-func (s measuredTitleSet) has(slide int, placeholder string) bool {
+func (s MeasuredTitleSet) has(slide int, placeholder string) bool {
 	return s[measuredTitleKey{slide: slide, placeholder: placeholder}]
 }
 
-// layoutForSlideResolved finds a slide's layout by concrete id, falling back
+// LayoutForSlideResolved finds a slide's layout by concrete id, falling back
 // to canonical layout names ("content", "title", …) the way generation does.
-func layoutForSlideResolved(slide *SlideInput, layouts []types.LayoutMetadata) *types.LayoutMetadata {
-	if l := findLayoutForSlide(slide, layouts); l != nil {
+func LayoutForSlideResolved(slide *deckinput.SlideInput, layouts []types.LayoutMetadata) *types.LayoutMetadata {
+	if l := FindLayoutForSlide(slide, layouts); l != nil {
 		return l
 	}
 	if slide.LayoutID == "" {
 		return nil
 	}
 	if id, ok := layout.ResolveCanonicalLayoutID(slide.LayoutID, layouts); ok {
-		return findLayoutByID(layouts, id)
+		return slideinfer.FindLayoutByID(layouts, id)
 	}
 	return nil
 }
 
-// titlePlaceholderIn returns the title placeholder with the given id on a
+// TitlePlaceholderIn returns the title placeholder with the given id on a
 // resolved layout, or nil when the layout is unknown or the id is not a title.
-func titlePlaceholderIn(l *types.LayoutMetadata, placeholderID string) *types.PlaceholderInfo {
+func TitlePlaceholderIn(l *types.LayoutMetadata, placeholderID string) *types.PlaceholderInfo {
 	if l == nil {
 		return nil
 	}
-	ph := findPlaceholderByID(placeholderID, l.Placeholders)
+	ph := FindPlaceholderByID(placeholderID, l.Placeholders)
 	if ph == nil || ph.Type != types.PlaceholderTitle {
 		return nil
 	}
 	return ph
 }
 
-// collectTitleFitFindings measures every title against its resolved title
+// CollectTitleFitFindings measures every title against its resolved title
 // placeholder: section titles use the 28pt floor and TITLE_TRUNCATED refusal;
 // ordinary titles use TITLE_OVERFLOW or the comfort-scale title_wraps finding.
 //
 // The second return value names every title this measurement covered, so the
 // word-count content lint stands down for them (go-slide-creator-jcph).
-func collectTitleFitFindings(input *PresentationInput, layouts []types.LayoutMetadata) ([]patterns.FitFinding, measuredTitleSet) {
+func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) ([]patterns.FitFinding, MeasuredTitleSet) {
 	var findings []patterns.FitFinding
-	measured := make(measuredTitleSet)
+	measured := make(MeasuredTitleSet)
 	// A slide without an explicit layout_id still lands on a layout — the one
 	// the heuristic selector picks. Measuring against it is the whole point of
 	// a measured check: without this the semantic path, which never sets a
 	// layout_id, fell back to a 60-character rule of thumb
 	// (go-slide-creator-t64e).
-	predicted := predictSlideLayouts(input, layouts)
+	predicted := PredictSlideLayouts(input, layouts)
 	for si := range input.Slides {
 		slide := &input.Slides[si]
 		for ci := range slide.Content {
 			content := &slide.Content[ci]
-			ph := titlePlaceholderIn(predicted[si], content.PlaceholderID)
+			ph := TitlePlaceholderIn(predicted[si], content.PlaceholderID)
 			if ph == nil || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 {
 				continue
 			}
-			title := strings.Join(extractContentParagraphs(content), " ")
+			title := strings.Join(ExtractContentParagraphs(content), " ")
 			if title == "" {
 				// Legacy untyped "value" payloads.
 				if resolved, _ := content.ResolveValue(); resolved != nil {
@@ -277,12 +279,12 @@ func collectTitleFitFindings(input *PresentationInput, layouts []types.LayoutMet
 				continue
 			}
 			path := slidepath.ContentIndex(si, ci)
-			effectivePh := authoredTitlePlaceholder(ph, content)
-			m := measureTitleInPlaceholder(title, effectivePh, isSectionSlideInput(*slide, layouts))
+			effectivePh := AuthoredTitlePlaceholder(ph, content)
+			m := MeasureTitleInPlaceholder(title, effectivePh, slideinfer.IsSectionSlideInput(*slide, layouts))
 			if m.OK {
 				measured[measuredTitleKey{slide: si, placeholder: content.PlaceholderID}] = true
 			}
-			if f := m.fitFinding(path); f != nil {
+			if f := m.FitFinding(path); f != nil {
 				findings = append(findings, *f)
 				continue
 			}
@@ -298,10 +300,10 @@ func collectTitleFitFindings(input *PresentationInput, layouts []types.LayoutMet
 // found comfortable: TITLE_TOO_LONG for a content-slide headline that runs past
 // two lines at the size generation writes (go-slide-creator-d830i), otherwise
 // the informational title_wraps notice measured at that same size.
-func titleNoticeFinding(slide *SlideInput, si int, path, title string, ph, effectivePh *types.PlaceholderInfo, m titleMeasurement, layouts []types.LayoutMetadata) *patterns.FitFinding {
-	renderedHPt := m.renderedSizeHPt(effectivePh.FontSize)
-	if m.OK && slideQualifiesForDuplicateTitleCheck(*slide) && slideCarriesArgument(*slide, layouts...) {
-		if f := titleTooLongFinding(path, title, ph.FontFamily, effectivePh.TextCaps, renderedHPt, ph.Bounds.Width); f != nil {
+func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string, ph, effectivePh *types.PlaceholderInfo, m TitleMeasurement, layouts []types.LayoutMetadata) *patterns.FitFinding {
+	renderedHPt := m.RenderedSizeHPt(effectivePh.FontSize)
+	if m.OK && SlideQualifiesForDuplicateTitleCheck(*slide) && SlideCarriesArgument(*slide, layouts...) {
+		if f := TitleTooLongFinding(path, title, ph.FontFamily, effectivePh.TextCaps, renderedHPt, ph.Bounds.Width); f != nil {
 			return f
 		}
 	}
@@ -309,7 +311,7 @@ func titleNoticeFinding(slide *SlideInput, si int, path, title string, ph, effec
 	// concretely, whether the author named it or the selector predicted it.
 	// Canonical-id slides (layout_id: "content") still get only the measured
 	// verdict, which is more specific.
-	if findLayoutForSlide(slide, layouts) == nil && slide.LayoutID != "" {
+	if FindLayoutForSlide(slide, layouts) == nil && slide.LayoutID != "" {
 		return nil
 	}
 	return generator.DetectTitleWraps(generator.TitleWrapsInput{

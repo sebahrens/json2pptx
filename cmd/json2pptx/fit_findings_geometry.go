@@ -1173,21 +1173,6 @@ func boundsConstrainArea(b *GridBoundsInput) bool {
 	return b.X > 0 || b.Y > 0 || b.X+b.Width < 100 || b.Y+b.Height < 100
 }
 
-// hasBodyPlaceholderContent reports whether the slide puts content into a
-// non-title placeholder; the grid then shares the content area and its
-// bounding box alone does not describe slide usage.
-func hasBodyPlaceholderContent(slide *SlideInput) bool {
-	for _, c := range slide.Content {
-		switch c.PlaceholderID {
-		case "title", "subtitle", "":
-			continue
-		default:
-			return true
-		}
-	}
-	return false
-}
-
 // geometryTextWidthEMU returns the width of the preset geometry's text
 // rectangle (per ECMA-376 presetShapeDefinitions) for the given bounds.
 func geometryTextWidthEMU(spec *shapegrid.ShapeSpec, b pptx.RectEmu) int64 {
@@ -1445,23 +1430,12 @@ func placeTextBlock(b pptx.RectEmu, t geomText, wPt, hPt float64) pptx.RectEmu {
 	return pptx.RectEmu{X: x, Y: y, CX: w, CY: h}
 }
 
-func intersectRect(a, b pptx.RectEmu) pptx.RectEmu {
-	x0, y0 := max(a.X, b.X), max(a.Y, b.Y)
-	x1, y1 := min(a.X+a.CX, b.X+b.CX), min(a.Y+a.CY, b.Y+b.CY)
-	if x1 <= x0 || y1 <= y0 {
-		return pptx.RectEmu{}
-	}
-	return pptx.RectEmu{X: x0, Y: y0, CX: x1 - x0, CY: y1 - y0}
-}
-
 func overflowRatio(measured, allowed float64) float64 {
 	if allowed <= 0 {
 		return 0
 	}
 	return math.Round(measured/allowed*100) / 100
 }
-
-func round1(v float64) float64 { return math.Round(v*10) / 10 }
 
 // zoneBodyTop is the zone's body line, 0 without a zone.
 func zoneBodyTop(zone *shapegrid.ContentZone) int64 {

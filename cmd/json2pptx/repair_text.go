@@ -452,12 +452,6 @@ func fullestGridCellPath(slide *SlideInput, slideIdx int) string {
 // this a headline is a fragment, not a shorter headline.
 const minShortenedTitleWords = 3
 
-// maxShortenedTitleWordLossFrac is the share of a title's words that truncation
-// may drop. At or beyond it the remedy is rewriting, not cutting — losing half a
-// headline leaves a fragment — so the fix refuses and reports
-// semantic_review_required.
-const maxShortenedTitleWordLossFrac = 0.5
-
 func applyShortenTitle(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
 	slide := &input.Slides[slideIdx]
 	targetPath := stringParam(params, "path", "")

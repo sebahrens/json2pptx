@@ -123,7 +123,7 @@ func computeQualityScoreWithLayouts(slides []SlideInput, warnings []string, layo
 								penalty = 0.3
 							}
 							slideScore -= penalty
-							issues = append(issues, m.describe())
+							issues = append(issues, m.Describe())
 						}
 					}
 				}

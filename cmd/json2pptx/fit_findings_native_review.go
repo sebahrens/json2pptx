@@ -97,7 +97,7 @@ func nativeTitleLayoutReview(item *ContentInput, ph *types.PlaceholderInfo, path
 	}
 	effective := authoredTitlePlaceholder(ph, item)
 	measurement := measureTitleInPlaceholder(text, effective)
-	size := float64(measurement.renderedSizeHPt(effective.FontSize)) / 100
+	size := float64(measurement.RenderedSizeHPt(effective.FontSize)) / 100
 	m := newGeomMeasurer(&types.ThemeInfo{BodyFont: ph.FontFamily})
 	if effective.TextCaps {
 		text = strings.ToUpper(text)
