@@ -276,6 +276,35 @@ Out-of-range values are reported by `validate-template` as `TEMPLATE_GRID_INVALI
 
 Without grid metadata — every bundled template today — the scale is exactly 1 and the frames are unchanged, so output is byte-identical to an engine without the keys.
 
+### LayoutHints
+
+`layout_hints` is an object keyed by layout: a `slideLayoutN` id or the layout's display name (case and whitespace ignored). Every key must match a layout of the template; a stale key, two keys for one layout, or any other contradiction below fails `validate-template` / template analysis with `TEMPLATE_LAYOUT_HINT_INVALID`. Without `layout_hints`, nothing changes.
+
+```json
+"layout_hints": {
+  "slideLayout11": {"family": "content", "aliases": ["plain-content"], "intended_use": "One text column under a title"},
+  "slideLayout14": {"family": "content", "variant_of": "plain-content", "variant": {"image": "right"}, "selection": "auto"},
+  "slideLayout20": {"kind": "stat", "intended_use": "Three headline numbers", "max_chars": 180,
+                    "slots": {"stat_1.value": {"idx": 11, "role": "value", "max_chars": 8}, "stat_1.caption": {"idx": 12}}},
+  "slideLayout30": {"deprecated": true}
+}
+```
+
+| Field | Effect |
+|-------|--------|
+| `preferred_for` | Content tags added to the layout. For a canonical `layout_id` (`content`, `two-column`, ...) a layout whose `preferred_for` or `kind` names that id outranks every other candidate. |
+| `max_bullets` | Replaces the computed bullet capacity. |
+| `max_chars` | The layout's body-text budget: replaces the computed character capacity of its body / content placeholders, shared in proportion to their computed capacity. A slot's own `max_chars` overrides its placeholder. Feeds truncation warnings, `max_chars` in validate / examine output and layout scoring. |
+| `deprecated` | Never auto-selected and never chosen by a canonical `layout_id`; `slideLayoutN`, a display name or an alias still addresses it. |
+| `aliases` | Stable `layout_id` values for this layout (case-insensitive). Must not equal a canonical layout id, a portable alias (`2-col`, `sidebar-right`, ...), a generated id or any `slideLayoutN`, and must be unique across the template. Declare aliases on a `slideLayoutN` key (a display name shared by several layouts is rejected). |
+| `kind` | The semantic kind the layout natively serves; shown by `examine-template` and matched like `preferred_for` for canonical resolution. Binding kinds to layouts for rendering is separate work. |
+| `intended_use` | One line saying when to use the layout; shown by `examine-template` (`layouts[].catalog`). |
+| `slots` | `{name: {idx, role?, max_chars?}}`: names the placeholder with that OOXML `idx`. The name works as `placeholder_id` on the layout (validate and generate); `idx` must exist on the layout and names and idx values are unique. |
+| `family`, `variant_of`, `variant` | Groups layouts that are colour / photo / count variants of one base. `variant_of` takes an alias, a `slideLayoutN` id or a display name of the base (no cycles, no family without a base). `variant` is descriptive: `tone` light / dark, `image` none / left / right / full, `count`. |
+| `selection` | `auto`, `explicit-only` or `never`. Default `auto` for a base layout and `explicit-only` for a layout with `variant_of`. Anything but `auto` keeps the layout out of auto selection and canonical resolution; it is used only when addressed by `layout_id`. A variant that sets `selection: "auto"` competes in auto selection but a canonical id and equal scores still prefer the base, then the lowest layout number. |
+
+Equal selection scores and equal canonical candidates resolve to the lowest `slideLayoutN`, never to archive order.
+
 ### Template Conformance Check
 
 Run `json2pptx template-check` to verify metadata completeness:

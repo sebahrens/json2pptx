@@ -821,7 +821,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo
 		// section_number frame (or body fallback) before virtual IDs are mapped.
 		slide.Content = injectSectionNumber(slide.Content, selectedLayout, sectionNumber)
 		// Resolve virtual placeholder IDs even for explicit layout IDs
-		if selectedLayout != nil && hasVirtualPlaceholders(slide.Content) {
+		if selectedLayout != nil && (hasVirtualPlaceholders(slide.Content) || usesLayoutSlotNames(slide.Content, selectedLayout)) {
 			slide.Content = autoMapPlaceholders(slide.Content, *selectedLayout)
 		}
 	}
@@ -2654,6 +2654,18 @@ func autoMapPlaceholders(items []ContentInput, selectedLayout types.LayoutMetada
 		}
 	}
 
+	// Template-metadata slot names (layout_hints.<layout>.slots) address a
+	// placeholder by its OOXML idx; they never shadow the well-known names.
+	if selectedLayout.Hint != nil {
+		for name := range selectedLayout.Hint.Slots {
+			if id, ok := selectedLayout.SlotPlaceholderID(name); ok {
+				if _, taken := virtualMap[name]; !taken {
+					virtualMap[name] = id
+				}
+			}
+		}
+	}
+
 	titleAssigned := false
 	for i := range result {
 		// Resolve virtual placeholder IDs (slots and well-known names).
@@ -2865,6 +2877,17 @@ func hasVirtualPlaceholders(items []ContentInput) bool {
 			return true
 		}
 		if isBodyNMarker(item.PlaceholderID) {
+			return true
+		}
+	}
+	return false
+}
+
+// usesLayoutSlotNames reports whether any item addresses the layout by a
+// metadata slot name.
+func usesLayoutSlotNames(items []ContentInput, layout *types.LayoutMetadata) bool {
+	for _, item := range items {
+		if _, ok := layout.SlotPlaceholderID(item.PlaceholderID); ok {
 			return true
 		}
 	}
