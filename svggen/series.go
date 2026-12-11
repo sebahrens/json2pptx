@@ -28,6 +28,49 @@ const (
 	MarkerNone
 )
 
+// diamondPoints returns the four corners of a diamond of radius r at (x, y),
+// top first, clockwise.
+func diamondPoints(x, y, r float64) []Point {
+	return []Point{
+		{X: x, Y: y - r},
+		{X: x + r, Y: y},
+		{X: x, Y: y + r},
+		{X: x - r, Y: y},
+	}
+}
+
+// DrawMarker draws the filled marker shapes (circle, square, diamond, up and
+// down triangle) of radius r centred on (x, y) with the builder's current fill
+// and stroke. It reports false, drawing nothing, for the other shapes (cross,
+// plus, none), which callers handle themselves.
+func (b *SVGBuilder) DrawMarker(shape MarkerShape, x, y, r float64) bool {
+	switch shape {
+	case MarkerCircle:
+		b.DrawCircle(x, y, r)
+	case MarkerSquare:
+		b.DrawRect(Rect{X: x - r, Y: y - r, W: r * 2, H: r * 2})
+	case MarkerDiamond:
+		b.DrawPolygon(diamondPoints(x, y, r))
+	case MarkerTriangle:
+		h := r * math.Sqrt(3)
+		b.DrawPolygon([]Point{
+			{X: x, Y: y - r},
+			{X: x + h/2, Y: y + r/2},
+			{X: x - h/2, Y: y + r/2},
+		})
+	case MarkerTriangleDown:
+		h := r * math.Sqrt(3)
+		b.DrawPolygon([]Point{
+			{X: x, Y: y + r},
+			{X: x + h/2, Y: y - r/2},
+			{X: x - h/2, Y: y - r/2},
+		})
+	default:
+		return false
+	}
+	return true
+}
+
 // =============================================================================
 // Data Point
 // =============================================================================
@@ -730,39 +773,9 @@ func (ls *LineSeries) drawMarker(x, y float64) {
 	b.SetStrokeColor(resolveMarkerStroke(b, ls.config.MarkerStrokeColor))
 	b.SetStrokeWidth(ls.config.MarkerStrokeWidth)
 
-	switch ls.config.MarkerShape {
-	case MarkerCircle:
-		b.DrawCircle(x, y, size)
-
-	case MarkerSquare:
-		b.DrawRect(Rect{X: x - size, Y: y - size, W: size * 2, H: size * 2})
-
-	case MarkerDiamond:
-		points := []Point{
-			{X: x, Y: y - size},
-			{X: x + size, Y: y},
-			{X: x, Y: y + size},
-			{X: x - size, Y: y},
-		}
-		b.DrawPolygon(points)
-
-	case MarkerTriangle:
-		h := size * math.Sqrt(3)
-		points := []Point{
-			{X: x, Y: y - size},
-			{X: x + h/2, Y: y + size/2},
-			{X: x - h/2, Y: y + size/2},
-		}
-		b.DrawPolygon(points)
-
-	case MarkerTriangleDown:
-		h := size * math.Sqrt(3)
-		points := []Point{
-			{X: x, Y: y + size},
-			{X: x + h/2, Y: y - size/2},
-			{X: x - h/2, Y: y - size/2},
-		}
-		b.DrawPolygon(points)
+	switch shape := ls.config.MarkerShape; shape {
+	case MarkerCircle, MarkerSquare, MarkerDiamond, MarkerTriangle, MarkerTriangleDown:
+		b.DrawMarker(shape, x, y, size)
 
 	case MarkerCross:
 		b.DrawLine(x-size, y-size, x+size, y+size)
@@ -920,41 +933,7 @@ func (ps *PointSeries) drawPoint(x, y, size float64, color Color) {
 	b.SetStrokeColor(resolveMarkerStroke(b, ps.config.StrokeColor))
 	b.SetStrokeWidth(ps.config.StrokeWidth)
 
-	switch ps.config.Shape {
-	case MarkerCircle:
-		b.DrawCircle(x, y, radius)
-
-	case MarkerSquare:
-		b.DrawRect(Rect{X: x - radius, Y: y - radius, W: size, H: size})
-
-	case MarkerDiamond:
-		points := []Point{
-			{X: x, Y: y - radius},
-			{X: x + radius, Y: y},
-			{X: x, Y: y + radius},
-			{X: x - radius, Y: y},
-		}
-		b.DrawPolygon(points)
-
-	case MarkerTriangle:
-		h := radius * math.Sqrt(3)
-		points := []Point{
-			{X: x, Y: y - radius},
-			{X: x + h/2, Y: y + radius/2},
-			{X: x - h/2, Y: y + radius/2},
-		}
-		b.DrawPolygon(points)
-
-	case MarkerTriangleDown:
-		h := radius * math.Sqrt(3)
-		points := []Point{
-			{X: x, Y: y + radius},
-			{X: x + h/2, Y: y - radius/2},
-			{X: x - h/2, Y: y - radius/2},
-		}
-		b.DrawPolygon(points)
-
-	default:
+	if !b.DrawMarker(ps.config.Shape, x, y, radius) {
 		b.DrawCircle(x, y, radius)
 	}
 

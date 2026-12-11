@@ -693,59 +693,29 @@ func (gc *GanttChart) drawTaskBar(task GanttTask, rowY float64, dateRange timeli
 // drawMilestoneMarker draws a milestone diamond for a task.
 // A milestone is the dark anchor ink with a page-coloured hairline.
 func (gc *GanttChart) drawMilestoneMarker(task GanttTask, rowY float64, dateRange timelineRange, chartArea Rect) {
-	b := gc.builder
-	style := b.StyleGuide()
-
-	x := dateRange.dateToX(task.Date, chartArea)
-	y := rowY + gc.config.RowHeight/2
-	halfSize := gc.config.MilestoneSize / 2
-
-	// A milestone is an anchor on the time axis: the dark neutral ink, the
-	// same in every lane, where the bars carry the accent. Explicit per-task
-	// color overrides still win.
-	fillColor := style.Palette.TextPrimary
-	if task.Color != nil {
-		fillColor = *task.Color
-	}
-
-	points := []Point{
-		{X: x, Y: y - halfSize},
-		{X: x + halfSize, Y: y},
-		{X: x, Y: y + halfSize},
-		{X: x - halfSize, Y: y},
-	}
-
-	b.Push()
-	b.SetFillColor(fillColor)
-	// A page-coloured hairline separates the diamond from a bar it sits on.
-	b.SetStrokeColor(style.Palette.Background)
-	b.SetStrokeWidth(style.Strokes.WidthHairline)
-	b.DrawPolygon(points)
-	b.Pop()
-
-	gc.drawMilestoneDateLabel(task.Date, x, y, halfSize, chartArea, style)
+	gc.drawMilestoneDiamond(task.Date, task.Color, rowY, dateRange, chartArea)
 }
 
 // drawStandaloneMilestone draws a standalone milestone from the Milestones list.
 // Drawn in the same dark anchor ink as task milestones.
 func (gc *GanttChart) drawStandaloneMilestone(ms GanttMilestone, rowY float64, dateRange timelineRange, chartArea Rect) {
+	gc.drawMilestoneDiamond(ms.Date, ms.Color, rowY, dateRange, chartArea)
+}
+
+// drawMilestoneDiamond draws a milestone diamond and its date label. A
+// milestone is an anchor on the time axis: the dark neutral ink, the same in
+// every lane, where the bars carry the accent; an explicit color wins.
+func (gc *GanttChart) drawMilestoneDiamond(date time.Time, color *Color, rowY float64, dateRange timelineRange, chartArea Rect) {
 	b := gc.builder
 	style := b.StyleGuide()
 
-	x := dateRange.dateToX(ms.Date, chartArea)
+	x := dateRange.dateToX(date, chartArea)
 	y := rowY + gc.config.RowHeight/2
 	halfSize := gc.config.MilestoneSize / 2
 
-	fillColor := style.Palette.TextPrimary // the dark anchor ink, as on task milestones
-	if ms.Color != nil {
-		fillColor = *ms.Color
-	}
-
-	points := []Point{
-		{X: x, Y: y - halfSize},
-		{X: x + halfSize, Y: y},
-		{X: x, Y: y + halfSize},
-		{X: x - halfSize, Y: y},
+	fillColor := style.Palette.TextPrimary
+	if color != nil {
+		fillColor = *color
 	}
 
 	b.Push()
@@ -753,10 +723,10 @@ func (gc *GanttChart) drawStandaloneMilestone(ms GanttMilestone, rowY float64, d
 	// A page-coloured hairline separates the diamond from a bar it sits on.
 	b.SetStrokeColor(style.Palette.Background)
 	b.SetStrokeWidth(style.Strokes.WidthHairline)
-	b.DrawPolygon(points)
+	b.DrawMarker(MarkerDiamond, x, y, halfSize)
 	b.Pop()
 
-	gc.drawMilestoneDateLabel(ms.Date, x, y, halfSize, chartArea, style)
+	gc.drawMilestoneDateLabel(date, x, y, halfSize, chartArea, style)
 }
 
 // drawMilestoneDateLabel keeps the date in its row when a below-diamond label

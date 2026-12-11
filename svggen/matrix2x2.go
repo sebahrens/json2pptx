@@ -939,32 +939,8 @@ func (mc *Matrix2x2Chart) drawPoint(x, y, size float64, color Color, shape Marke
 	b.SetStrokeColor(style.Palette.Background)
 	b.SetStrokeWidth(style.Strokes.WidthNormal)
 
-	switch shape {
-	case MarkerCircle:
-		b.DrawCircle(x, y, radius)
-
-	case MarkerSquare:
-		b.DrawRect(Rect{X: x - radius, Y: y - radius, W: size, H: size})
-
-	case MarkerDiamond:
-		pts := []Point{
-			{X: x, Y: y - radius},
-			{X: x + radius, Y: y},
-			{X: x, Y: y + radius},
-			{X: x - radius, Y: y},
-		}
-		b.DrawPolygon(pts)
-
-	case MarkerTriangle:
-		h := radius * math.Sqrt(3)
-		pts := []Point{
-			{X: x, Y: y - radius},
-			{X: x + h/2, Y: y + radius/2},
-			{X: x - h/2, Y: y + radius/2},
-		}
-		b.DrawPolygon(pts)
-
-	default:
+	// The matrix has no down-triangle marker: it, like any other shape, is a circle.
+	if shape == MarkerTriangleDown || !b.DrawMarker(shape, x, y, radius) {
 		b.DrawCircle(x, y, radius)
 	}
 
