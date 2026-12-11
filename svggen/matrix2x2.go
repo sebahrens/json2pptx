@@ -992,10 +992,10 @@ func matrixLabelDirections(x, y float64, plotArea Rect, labelH, offset float64) 
 	// others swap.
 	midX := plotArea.X + plotArea.W/2
 	midY := plotArea.Y + plotArea.H/2
-	if x <= midX {
+	if !(x > midX) { // not greater: also the left half when x is NaN
 		directions[0], directions[1] = directions[1], directions[0]
 	}
-	if y <= midY {
+	if !(y > midY) {
 		directions[2], directions[3] = directions[3], directions[2]
 	}
 

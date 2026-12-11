@@ -1066,19 +1066,13 @@ func parseWaterfallData(req *RequestEnvelope) (WaterfallData, error) {
 
 func waterfallNumericValue(raw any) (float64, bool) {
 	switch n := raw.(type) {
-	case float64:
-		return n, true
 	case float32:
-		return float64(n), true
-	case int:
-		return float64(n), true
-	case int64:
 		return float64(n), true
 	case json.Number:
 		v, err := n.Float64()
 		return v, err == nil
 	default:
-		return 0, false
+		return toFloat64(raw)
 	}
 }
 
