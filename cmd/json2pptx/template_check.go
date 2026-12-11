@@ -17,6 +17,12 @@ import (
 func runTemplateCheck() error {
 	fs := flag.NewFlagSet("template-check", flag.ContinueOnError)
 	jsonOutput := fs.Bool("json", false, "output as JSON")
+	strict := fs.Bool("strict", false, "exit non-zero on unsuppressed WARN checks, not just FAILs")
+	var allow []string
+	fs.Func("allow", "suppress WARN checks whose name starts with this text (repeatable; FAILs are never suppressed)", func(v string) error {
+		allow = append(allow, v)
+		return nil
+	})
 	fs.Usage = cliDefaultUsage(fs, "template-check [options] <template.pptx>",
 		"Check a template against the conformance spec (docs/TEMPLATE_SPEC.md).")
 
@@ -26,7 +32,7 @@ func runTemplateCheck() error {
 
 	args := fs.Args()
 	if len(args) != 1 {
-		return fmt.Errorf("usage: json2pptx template-check [--json] <template.pptx>")
+		return fmt.Errorf("usage: json2pptx template-check [--strict] [--allow <check>] [--json] <template.pptx>")
 	}
 	templatePath := args[0]
 
@@ -35,16 +41,28 @@ func runTemplateCheck() error {
 		return err
 	}
 
+	report.ApplyAllow(allow)
+	strictFail := *strict && report.WarnCount() > 0
+
 	if *jsonOutput {
 		enc := json.NewEncoder(os.Stdout)
 		enc.SetIndent("", "  ")
-		return enc.Encode(report)
+		if err := enc.Encode(report); err != nil {
+			return err
+		}
+		if strictFail {
+			return fmt.Errorf("template conformance check failed: %d WARN (--strict)", report.WarnCount())
+		}
+		return nil
 	}
 
 	printTemplateCheckText(report)
 
 	if !report.Pass {
 		return fmt.Errorf("template conformance check failed")
+	}
+	if strictFail {
+		return fmt.Errorf("template conformance check failed: %d WARN (--strict)", report.WarnCount())
 	}
 	return nil
 }
