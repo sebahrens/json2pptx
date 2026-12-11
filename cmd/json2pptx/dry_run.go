@@ -438,6 +438,14 @@ func resolveCanonicalLayoutIDs(slides []SlideInput, layouts []types.LayoutMetada
 				if percent != 0 {
 					slides[i].ColumnBaseLayoutID = resolved
 				}
+			} else if requested == "section" || requested == "closing" {
+				// A template without a section or closing family still renders
+				// the slide: dropping the canonical id leaves slide_type to
+				// pick a layout (go-slide-creator-1axuq).
+				slides[i].LayoutID = ""
+				if slides[i].SlideType == "" {
+					slides[i].SlideType = map[string]string{"section": "section", "closing": "title"}[requested]
+				}
 			}
 		}
 	}

@@ -167,7 +167,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 			"template_path is how a template the server has NOT registered reaches the engine: examine_template, list_templates and render_deck_spec accept it. The `template` argument takes a registered NAME only.",
 			"CONTAINMENT: template_path is resolved against base_dir (the server's CWD when omitted) and must stay inside it after ~/$ENV expansion and symlink evaluation; a path outside it is refused with INVALID_PATH.",
 			"PERMANENT INSTALL: copying the .pptx into runtime.templates_dir (in this response) registers it live, addressable by file name without .pptx.",
-			"A template missing a canonical family still renders — those slides fall back to its blank canvas — but the deck loses that family's design.",
+			"A template missing a canonical family still renders — those slides take the layout their slide type selects — but the deck loses that family's design.",
 		}
 		return nil, seq, notes, nil, true
 	}
