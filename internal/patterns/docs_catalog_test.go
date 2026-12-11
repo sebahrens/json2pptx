@@ -57,39 +57,32 @@ func patternCatalogNames(t *testing.T, doc, heading string) []string {
 	if start < 0 {
 		t.Fatalf("missing pattern catalog heading %q", heading)
 	}
+	// The catalog is a comma-separated list of backticked names; the first
+	// backticked token after the heading that starts a list line is a name.
 	var names []string
 	seen := map[string]bool{}
-	inTable := false
 	for _, line := range lines[start+1:] {
-		if !inTable {
-			if strings.HasPrefix(line, "| Pattern |") {
-				inTable = true
-			}
-			continue
-		}
-		if !strings.HasPrefix(line, "|") {
+		if strings.HasPrefix(line, "#") {
 			break
 		}
-		cells := strings.Split(line, "|")
-		if len(cells) < 3 {
-			t.Fatalf("malformed pattern catalog row %q", line)
-		}
-		name := strings.TrimSpace(cells[1])
-		if strings.HasPrefix(name, "---") {
+		if !strings.HasPrefix(line, "`") {
 			continue
 		}
-		if !strings.HasPrefix(name, "`") || !strings.HasSuffix(name, "`") {
-			t.Fatalf("pattern catalog row has no backticked name: %q", line)
+		for _, cell := range strings.Split(line, ",") {
+			cell = strings.TrimSpace(cell)
+			if !strings.HasPrefix(cell, "`") || !strings.HasSuffix(cell, "`") {
+				t.Fatalf("pattern catalog entry is not a backticked name: %q", cell)
+			}
+			name := strings.Trim(cell, "`")
+			if seen[name] {
+				t.Errorf("duplicate pattern %q in catalog", name)
+			}
+			seen[name] = true
+			names = append(names, name)
 		}
-		name = strings.Trim(name, "`")
-		if seen[name] {
-			t.Errorf("duplicate pattern %q in catalog", name)
-		}
-		seen[name] = true
-		names = append(names, name)
 	}
-	if !inTable || len(names) == 0 {
-		t.Fatal("pattern catalog table is empty or missing")
+	if len(names) == 0 {
+		t.Fatal("pattern catalog list is empty or missing")
 	}
 	slices.Sort(names)
 	return names
