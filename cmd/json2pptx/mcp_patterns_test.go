@@ -524,10 +524,7 @@ func TestMCPValidatePattern(t *testing.T) {
 }
 
 func TestMCPExpandPattern(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-	}
+	mc := newTestMC(t, withoutCache())
 
 	t.Run("expand without template", func(t *testing.T) {
 		result, err := mc.handleExpandPattern(context.Background(), makeRequest(map[string]any{
