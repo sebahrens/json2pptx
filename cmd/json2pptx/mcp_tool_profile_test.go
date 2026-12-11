@@ -6,13 +6,11 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // listToolsOverWire drives initialize + tools/list through the real JSON-RPC
@@ -37,20 +35,12 @@ func listToolsOverWire(t *testing.T, s *server.MCPServer) ([]byte, []mcp.Tool) {
 	return raw, env.Result.Tools
 }
 
-func profileTestConfig(t *testing.T) *mcpConfig {
-	return &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
-}
-
 // TestCoreToolProfileBudget is the go-slide-creator-vdxa acceptance test: the
 // default core profile advertises <= coreToolLimit tools and a marshalled
 // tools/list under coreToolListByteBudget.
 func TestCoreToolProfileBudget(t *testing.T) {
 	withToolProfile(t, activeToolProfile())
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileCore)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileCore)
 	raw, tools := listToolsOverWire(t, s)
 	if len(tools) > coreToolLimit {
 		t.Errorf("core profile advertises %d tools, want <= %d", len(tools), coreToolLimit)
@@ -59,7 +49,7 @@ func TestCoreToolProfileBudget(t *testing.T) {
 		t.Errorf("core tools/list is %d bytes, want < %d", len(raw), coreToolListByteBudget)
 	}
 	t.Logf("core profile: %d tools, %d bytes", len(tools), len(raw))
-	allServer := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll)
+	allServer := newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll)
 	allRaw, allTools := listToolsOverWire(t, allServer)
 	t.Logf("all profile: %d tools, %d bytes", len(allTools), len(allRaw))
 	if len(tools) != len(coreToolNames) {
@@ -93,7 +83,7 @@ func TestCoreToolProfile_RequiredTools(t *testing.T) {
 // registered tool with its outputSchema intact.
 func TestAllToolProfile_FullSurface(t *testing.T) {
 	withToolProfile(t, activeToolProfile())
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll)
 	_, tools := listToolsOverWire(t, s)
 	got := make([]string, 0, len(tools))
 	for _, tool := range tools {
@@ -123,7 +113,7 @@ func TestAllToolProfile_FullSurface(t *testing.T) {
 // tools/list; a non-core tool invoked by name still dispatches.
 func TestCoreToolProfile_HiddenToolsStillCallable(t *testing.T) {
 	withToolProfile(t, activeToolProfile())
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileCore)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileCore)
 	if coreToolSet()["get_data_format_hints"] {
 		t.Fatal("get_data_format_hints promoted to core; pick another hidden tool")
 	}
@@ -184,7 +174,7 @@ func TestCapabilitiesInCoreProfileFlag(t *testing.T) {
 // validate_deck_spec carries the outline, not the closed per-kind schema.
 func TestDeckSpecToolProfileBudget(t *testing.T) {
 	withToolProfile(t, activeToolProfile())
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileDeckSpec)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileDeckSpec)
 	raw, tools := listToolsOverWire(t, s)
 	if len(tools) > deckSpecToolLimit {
 		t.Errorf("deckspec profile advertises %d tools, want <= %d", len(tools), deckSpecToolLimit)
@@ -263,7 +253,7 @@ var deckSpecContextMentions = map[string][]string{
 // absent from tools/list, so an advertised definition must not send it there.
 func TestDeckSpecToolDescriptionsNameOnlyAdvertisedTools(t *testing.T) {
 	withToolProfile(t, toolProfileDeckSpec)
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileDeckSpec)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileDeckSpec)
 	_, advertised := listToolsOverWire(t, s)
 	set := deckSpecToolSet()
 	names := mcpToolNames()
@@ -302,7 +292,7 @@ func TestFoldedToolsAreHiddenAliases(t *testing.T) {
 	registered := toolSet(mcpToolNames())
 	for _, profile := range []string{toolProfileDeckSpec, toolProfileCore, toolProfileAll} {
 		withToolProfile(t, profile)
-		s := newJSON2PPTXMCPServer(profileTestConfig(t), profile)
+		s := newJSON2PPTXMCPServer(newTestMC(t), profile)
 		_, tools := listToolsOverWire(t, s)
 		advertised := map[string]bool{}
 		for _, tool := range tools {
@@ -336,7 +326,7 @@ func TestToolDescriptionsWithinCap(t *testing.T) {
 	const maxDescriptionBytes = 1536
 	for _, profile := range []string{toolProfileDeckSpec, toolProfileCore, toolProfileAll} {
 		withToolProfile(t, profile)
-		s := newJSON2PPTXMCPServer(profileTestConfig(t), profile)
+		s := newJSON2PPTXMCPServer(newTestMC(t), profile)
 		_, tools := listToolsOverWire(t, s)
 		for _, tool := range tools {
 			if n := len(tool.Description); n > maxDescriptionBytes {
