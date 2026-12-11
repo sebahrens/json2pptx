@@ -102,15 +102,19 @@ func TestInheritedTextStylesMasterStylesByPlaceholderType(t *testing.T) {
 	}
 }
 
-// Two layout shapes can share an idx (a subtitle and a body). The render pass
-// reaches the first; the preflight describes each shape on its own.
+// Two layout shapes can share an idx (a subtitle and a body). The render lookup
+// picks the one whose type fits the slide placeholder (go-slide-creator-cgye5),
+// the same shape the preflight describes with OwnLevels.
 func TestInheritedTextStylesRepeatedIdx(t *testing.T) {
 	layout := []byte(`<p:sp><p:nvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr><p:txBody><a:lstStyle><a:lvl1pPr><a:defRPr sz="1600"><a:solidFill><a:schemeClr val="dk2"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle></p:txBody></p:sp>` +
 		`<p:sp><p:nvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:txBody><a:lstStyle><a:lvl1pPr><a:defRPr sz="2200"/></a:lvl1pPr></a:lstStyle></p:txBody></p:sp>`)
 	s := ParseInheritedTextStyles(layout, []byte(inheritedStylesMaster))
 	one := 1
-	if got := s.Level("body", &one, 1); got.ColorRef != "dk2" {
-		t.Errorf("render lookup colour = %q, want the first shape's dk2", got.ColorRef)
+	if got := s.Level("body", &one, 1); got.ColorRef != "tx1" || got.SizeHundredthsPt != 2200 {
+		t.Errorf("render lookup of the body = %+v, want the body shape (master tx1, 2200), not the subtitle", got)
+	}
+	if got := s.Level("subTitle", &one, 1); got.ColorRef != "dk2" {
+		t.Errorf("render lookup of the subtitle = %+v, want dk2", got)
 	}
 	if got := s.OwnLevels("body", &one, 0)[0]; got.ColorRef != "tx1" || got.SizeHundredthsPt != 2200 {
 		t.Errorf("own lookup = %+v, want the body shape's master colour at 2200", got)
