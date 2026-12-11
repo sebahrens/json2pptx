@@ -78,7 +78,7 @@ func TestTimelineShortenedLabelValidateRenderParity(t *testing.T) {
 		t.Fatal("validate reports no shortened timeline label")
 	}
 
-	mc := repairMC(t)
+	mc := newTestMC(t, withLoopSessions())
 	renderFindings, evidence := mc.collectRenderFindings(context.Background(), &input, templatePath, layouts, w, h, synthetic, metadata, palette)
 	if !evidence.Complete {
 		t.Fatalf("render incomplete: stage=%q detail=%q", evidence.Stage, evidence.Detail)
