@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -57,10 +56,10 @@ func TestScoreDeckRefusesADeckSpec(t *testing.T) {
 		t.Fatalf("handler returned go error: %v", err)
 	}
 	if !res.IsError {
-		b, _ := json.Marshal(res.StructuredContent)
+		b := structuredBytes(t, res)
 		t.Fatalf("score_deck graded a DeckSpec instead of refusing it: %s", string(b)[:400])
 	}
-	b, _ := json.Marshal(res.StructuredContent)
+	b := structuredBytes(t, res)
 	for _, want := range []string{"DeckSpec", "validate_deck_spec", "compile_deck_spec"} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("refusal does not mention %q: %s", want, string(b))
@@ -87,7 +86,7 @@ func TestScoreDeckStillGradesARawDeck(t *testing.T) {
 		t.Fatalf("handler returned go error: %v", err)
 	}
 	if res.IsError {
-		b, _ := json.Marshal(res.StructuredContent)
+		b := structuredBytes(t, res)
 		t.Fatalf("a raw deck was refused: %s", string(b))
 	}
 }
