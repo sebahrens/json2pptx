@@ -28,6 +28,7 @@ A template may be a `.pptx`, `.potx` or `.potm` package; the generated deck is a
 > from JSON (placeholder IDs, layout tags, layout→slide-type mapping), see the
 > companion canonical doc
 > [skills/template-deck/TEMPLATE_GUIDE.md](../skills/template-deck/TEMPLATE_GUIDE.md).
+> Templates with many layouts: [LARGE_TEMPLATES.md](LARGE_TEMPLATES.md).
 
 ## Mandatory Layouts
 
@@ -341,6 +342,8 @@ A layout fits a slide only when it has a slot for every field the slide carries 
 
 #### Onboarding a template
 
+The end-to-end walkthrough (conformance, draft, review, embed, gate, plus `layout_id` / `placeholder_id` resolution and what generation does to a large package) is [LARGE_TEMPLATES.md](LARGE_TEMPLATES.md); this section is the reference for the command's outputs.
+
 Nobody hand-writes `layout_hints` for 50-90 layouts; `json2pptx onboard-template <template.pptx> --out onboarding` drafts them and renders a contact sheet to review. It never modifies the template unless `--apply` is given.
 
 | Output | Content |
@@ -493,4 +496,5 @@ json2pptx examine-template <your-template.pptx> --out ./examination --gate
 4. Run `json2pptx template-check <your-template.pptx>` to verify
 5. Optionally add metadata at `ppt/go-slide-creator-metadata.json`
 6. Test with `json2pptx generate -json examples/basic-deck.json -template <name>`
-7. Run `json2pptx examine-template <your-template.pptx> --gate` — the same gate CI enforces (see [CI Template Gate](#ci-template-gate))
+7. For a template with about 20 or more layouts, follow [LARGE_TEMPLATES.md](LARGE_TEMPLATES.md) to onboard a `layout_hints` catalog.
+8. Run `json2pptx examine-template <your-template.pptx> --gate` — the same gate CI enforces (see [CI Template Gate](#ci-template-gate))

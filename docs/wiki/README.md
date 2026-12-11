@@ -41,6 +41,7 @@ the engine is right and the page has a bug: fix it in the same change.
 | [The slide estate and segments](slide-estate-and-segments.md) | When one slide must carry two or three things: the ten `regions` arrangements, the nine region kinds, raw `compose`, content-sized versus filling blocks, the width at which each visual still draws, and the [full-slide SVG/PNG recipe](slide-estate-and-segments.md#7-a-complete-slide-supplied-as-svg-or-png). |
 | [Split and complex layouts](split-and-complex-layouts.md) | The recipe book for those slides: chart beside narrative, bridge beside implication, status boards, before/after, photo with callouts, architecture rails, long tables, raw composites, a loop beside the words. |
 | [Quality and review](quality-and-review.md) | Before claiming a deck is done: the gates, the ten-point rubric, the second-template pass, what the tools cannot see. |
+| [Large designer templates](https://github.com/sebahrens/json2pptx/blob/main/docs/LARGE_TEMPLATES.md) | When the template has 20 or more layouts: onboarding a `layout_hints` catalog, addressing layouts and slots, what generation does to a big package. |
 | [Troubleshooting](troubleshooting.md) | When a finding, a refusal or a render surprises you. |
 
 Content-aware layout selection, paired quotes, focal crops and chart number formats are covered in the [layout catalog](layout-catalog.md), [slide design rules](slide-design-rules.md) and [quality guide](quality-and-review.md).

@@ -457,6 +457,7 @@ collapse a whole chain into one call:
 | `preview_icon` | Render a single icon spec to SVG + PNG | `preview-icon` |
 | `list_patterns` | Catalog of named patterns grouped by category | `patterns list` |
 | `show_pattern` | Pattern contract: `use_when`, `not_when`, schema, version | `patterns show` |
+| `show_stencil` | A template's stencil pack: ids, slot paths, item counts, example values | `validate-stencils` (pack check) |
 | `table_density_guide` | Table density tiers, hard limits, multiline guidance | `tables` |
 | `list_template_settings` | List template-side named table/cell styles | `template-settings list` |
 | `examine_template` | Deep read-only template capability report (canonical roles, bounds, findings) | `examine-template` |

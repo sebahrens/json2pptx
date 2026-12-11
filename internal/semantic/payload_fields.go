@@ -677,8 +677,8 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindStencil: withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("One-line takeaway footer."),
-		"stencil":  strField("Stencil id from the template's pack (list_stencils / show_stencil)."),
-		"values":   {typ: "object", desc: "Slot values by path: {steps:[{heading, body}]}; item counts per show_stencil."},
+		"stencil":  strField("Stencil id from the template's stencil pack; an unknown id is refused with the available ids."),
+		"values":   {typ: "object", desc: "Slot values by path: {steps:[{heading, body}]}; item counts follow the stencil's slot schema."},
 	}, universalFields()),
 	KindRawJSON2pptx: withFields(map[string]payloadField{
 		"slide": {typ: "object", desc: "A raw json2pptx slide object (validated strictly as PresentationInput.slides[])."},
