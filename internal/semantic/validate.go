@@ -332,7 +332,7 @@ func (s *semDiags) advisoryFix(path, code, msg string, fix *diagnostics.Fix) {
 // it is a missing-content condition, matching the required-field gate. It
 // returns true only when usable > 0, so callers can gate density/range
 // advisories on real content.
-func (s *semDiags) requireUsableContent(path, field string, body map[string]any, usable int, aliases ...string) bool {
+func (s *semDiags) requireUsableContent(path string, kind SlideKind, field string, body map[string]any, usable int) bool {
 	if usable > 0 {
 		return true
 	}
@@ -340,7 +340,7 @@ func (s *semDiags) requireUsableContent(path, field string, body map[string]any,
 	// field or an accepted alias), so the path points at real payload content.
 	present := field
 	if !hasNonEmpty(body, field) {
-		for _, a := range aliases {
+		for _, a := range slideKindRegistry[kind].RequiredAliases[field] {
 			if hasNonEmpty(body, a) {
 				present = a
 				break
@@ -776,7 +776,7 @@ func validateOtherKind(path string, slide SlideSpec, s *semDiags) {
 // is lost rather than blocking (go-slide-creator-3rvk).
 func validateAgenda(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsableAgendaSectionCount(slide.Body)
-	if !s.requireUsableContent(path, "sections", slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, "sections", slide.Body, n) {
 		return
 	}
 	if over := slides.AgendaOverBudget(slide.Body); over != "" {
@@ -800,7 +800,7 @@ func validateAgenda(path string, slide SlideSpec, s *semDiags) {
 func validateNextSteps(path string, slide SlideSpec, s *semDiags) {
 	field := slides.NextStepsActionsField(slide.Body)
 	n := slides.UsableNextStepsActionCount(slide.Body)
-	if !s.requireUsableContent(path, field, slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, field, slide.Body, n) {
 		return
 	}
 	reason := slides.NextStepsDegradeReason(slide.Body)
@@ -880,7 +880,7 @@ func validateQuote(path string, slide SlideSpec, s *semDiags) {
 	}
 	validateQuoteItems(path, field, slide.Body[field], s)
 	n := slides.UsableQuoteCount(slide.Body)
-	if !s.requireUsableContent(path, "quotes", slide.Body, n, "testimonials", "voices", "quote", "text") {
+	if !s.requireUsableContent(path, slide.Kind, "quotes", slide.Body, n) {
 		return
 	}
 	if over := slides.QuoteOverBudget(slide.Body); over != "" {
@@ -937,7 +937,7 @@ func validateQuoteItem(path string, item any, s *semDiags) {
 // the advisory names what broke rather than blocking (go-slide-creator-13lj).
 func validateTeam(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsableTeamMemberCount(slide.Body)
-	if !s.requireUsableContent(path, "members", slide.Body, n, "people") {
+	if !s.requireUsableContent(path, slide.Kind, "members", slide.Body, n) {
 		return
 	}
 	if over := slides.TeamOverBudget(slide.Body); over != "" {
@@ -966,7 +966,7 @@ func validateStat(path string, slide SlideSpec, s *semDiags) {
 // (go-slide-creator-162os).
 func validateArchitecture(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsableTierCount(slide.Body)
-	if !s.requireUsableContent(path, "tiers", slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, "tiers", slide.Body, n) {
 		return
 	}
 	if over := slides.ArchitectureOverBudget(slide.Body); over != "" {
@@ -989,7 +989,7 @@ func validateCycle(path string, slide SlideSpec, s *semDiags) {
 		return
 	}
 	n := slides.UsableCyclePhaseCount(slide.Body)
-	if !s.requireUsableContent(path, "phases", slide.Body, n, "steps", "items") {
+	if !s.requireUsableContent(path, slide.Kind, "phases", slide.Body, n) {
 		return
 	}
 	for _, d := range slides.CycleDroppedFields(slide.Body) {
@@ -1024,7 +1024,7 @@ func validateCycle(path string, slide SlideSpec, s *semDiags) {
 // (go-slide-creator-wrsb).
 func validateTimeline(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsableTimelineStopCount(slide.Body)
-	if !s.requireUsableContent(path, "milestones", slide.Body, n, "stops", "events", "timeline") {
+	if !s.requireUsableContent(path, slide.Kind, "milestones", slide.Body, n) {
 		return
 	}
 	if over := slides.TimelineOverBudget(slide.Body); over != "" {
@@ -1040,7 +1040,7 @@ func validateTimeline(path string, slide SlideSpec, s *semDiags) {
 // blocking (go-slide-creator-ykjh).
 func validateMatrix(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsableMatrixQuadrantCount(slide.Body)
-	if !s.requireUsableContent(path, "quadrants", slide.Body, n, "cells", "boxes") {
+	if !s.requireUsableContent(path, slide.Kind, "quadrants", slide.Body, n) {
 		return
 	}
 	if over := slides.MatrixOverBudget(slide.Body); over != "" {
@@ -1056,7 +1056,7 @@ func validateMatrix(path string, slide SlideSpec, s *semDiags) {
 func validateRiskHeatmap(path string, slide SlideSpec, s *semDiags) {
 	const field = "items"
 	n := slides.UsableRiskHeatmapItemCount(slide.Body)
-	if !s.requireUsableContent(path, field, slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, field, slide.Body, n) {
 		return
 	}
 	reason := slides.RiskHeatmapDegradeReason(slide.Body)
@@ -1077,7 +1077,7 @@ func validateRiskHeatmap(path string, slide SlideSpec, s *semDiags) {
 // silently rendered as an empty quadrant (go-slide-creator-anzx).
 func validateFramework(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsableFrameworkSectionCount(slide.Body)
-	if !s.requireUsableContent(path, "sections", slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, "sections", slide.Body, n) {
 		return
 	}
 	if over := slides.FrameworkOverBudget(slide.Body); over != "" {
@@ -1283,7 +1283,7 @@ func validateDuplicateConclusion(path, conclusion, takeaway, label string, oneBa
 // a title-only slide, and the 3–8 process-flow range reflects real content.
 func validateProcess(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsableStepCount(slide.Body)
-	if !s.requireUsableContent(path, "steps", slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, "steps", slide.Body, n) {
 		return
 	}
 	if items := slides.ProcessBudgetItems(slide.Body); len(items) > 0 {
@@ -1301,7 +1301,7 @@ func validateProcess(path string, slide SlideSpec, s *semDiags) {
 // at its own path (go-slide-creator-ptazs).
 func validateRoadmap(path string, slide SlideSpec, s *semDiags) {
 	n := slides.UsablePhaseCount(slide.Body)
-	if !s.requireUsableContent(path, "phases", slide.Body, n) {
+	if !s.requireUsableContent(path, slide.Kind, "phases", slide.Body, n) {
 		return
 	}
 	if n < 3 || n > 6 {
@@ -1959,10 +1959,10 @@ func validateOptionMatrix(path string, slide SlideSpec, s *semDiags) {
 	criteria, options := slides.UsableOptionMatrixCounts(slide.Body)
 	criteriaField, optionsField := optionMatrixFieldNames(slide.Body)
 
-	if !s.requireUsableContent(path, "criteria", slide.Body, criteria, "columns") {
+	if !s.requireUsableContent(path, slide.Kind, "criteria", slide.Body, criteria) {
 		return
 	}
-	if !s.requireUsableContent(path, "options", slide.Body, options, "rows") {
+	if !s.requireUsableContent(path, slide.Kind, "options", slide.Body, options) {
 		return
 	}
 	if criteria < 2 || criteria > 6 {
@@ -2075,10 +2075,10 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 		headersField = "columns"
 	}
 
-	if !s.requireUsableContent(path, "headers", slide.Body, columns, "columns") {
+	if !s.requireUsableContent(path, slide.Kind, "headers", slide.Body, columns) {
 		return
 	}
-	if !s.requireUsableContent(path, "rows", slide.Body, rows, "") {
+	if !s.requireUsableContent(path, slide.Kind, "rows", slide.Body, rows) {
 		return
 	}
 	if columns > slides.TableMaxColumns {
@@ -2160,7 +2160,7 @@ func validateKPISnapshot(path string, slide SlideSpec, s *semDiags) {
 	// title-only slide. Below 1 usable cell is a blocking error; otherwise the
 	// 2–6 density range is advisory.
 	n := slides.UsableKPICount(slide.Body)
-	if !s.requireUsableContent(path, "kpis", slide.Body, n, "metrics") {
+	if !s.requireUsableContent(path, slide.Kind, "kpis", slide.Body, n) {
 		return
 	}
 	if n < 2 || n > 6 {
