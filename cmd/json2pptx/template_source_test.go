@@ -68,7 +68,7 @@ func byoDeck(t *testing.T, templateField, value string) map[string]any {
 
 func TestGenerateAcceptsTemplatePath(t *testing.T) {
 	dir, path := byoTemplate(t)
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()}
+	mc := newTestMC(t, withoutCache())
 
 	result, err := mc.handleGenerate(t.Context(), byoRequest(map[string]any{
 		"presentation":    byoDeck(t, "template_path", path),
@@ -171,7 +171,7 @@ func TestGenerateRejectsTemplateNameTraversal(t *testing.T) {
 	if !strings.Contains(rel, "..") {
 		t.Fatalf("expected a traversal path, got %q", rel)
 	}
-	mc := &mcpConfig{templatesDir: templatesDir, outputDir: t.TempDir()}
+	mc := newTestMC(t, withTemplatesDir(templatesDir), withoutCache())
 
 	result, err := mc.handleGenerate(t.Context(), byoRequest(map[string]any{
 		"presentation":    byoDeck(t, "template", rel),
@@ -205,7 +205,7 @@ func TestGenerateRejectsTemplateNameTraversal(t *testing.T) {
 // preferring one would make the other's value a lie.
 func TestTemplateAndTemplatePathAreExclusive(t *testing.T) {
 	dir, path := byoTemplate(t)
-	mc := &mcpConfig{templatesDir: "../../templates", outputDir: t.TempDir()}
+	mc := newTestMC(t, withoutCache())
 
 	deck := byoDeck(t, "template", "midnight-blue")
 	deck["template_path"] = path
