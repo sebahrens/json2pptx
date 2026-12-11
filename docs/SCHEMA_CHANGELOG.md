@@ -5,7 +5,7 @@
   - DeckSpec adds kinds `big_statement` (`statement`, `context?`, `image?`) and `photo_grid` (`items[{image, heading, body?}]`, 2-4). Without a bound layout they render as a pull-quote / shape grid.
 
 - **2026-12-11 — Schema 5.3.0 · Stencils in DeckSpec and MCP.** Input fingerprint: `29dd28f9116dea46`.
-  - DeckSpec adds kind `stencil` (`stencil` id, `values` by slot path, optional `title` / `takeaway`), compiled onto a raw slide's `stencil` block. MCP adds `show_stencil(template, id?)`: without `id` it lists the template's pack, with `id` it returns slots, item counts, example values and copy-ready DeckSpec / raw slides. `plan_deck` with a `template` adds `stencils[]` hints for stencils whose `kind` matches the brief or planned patterns.
+  - DeckSpec adds kind `stencil` (`stencil` id, `values` by slot path, optional `title` / `takeaway`), compiled onto a raw slide's `stencil` block. MCP adds `show_stencil` (`show_stencil(template, id?)`): without `id` it lists the template's pack, with `id` it returns slots, item counts, example values and copy-ready DeckSpec / raw slides. `plan_deck` with a `template` adds `stencils[]` hints for stencils whose `kind` matches the brief or planned patterns.
   - Fit report: slot text is measured against its stencil frame (`fit_overflow`, `TEXT_BELOW_READABLE_MIN` at `/slides/N/stencil/values/<slot path>`), slot colours against their fill (`STENCIL_LOW_CONTRAST`), and values the pack cannot take are `INVALID_SLIDE` at their value path. See `docs/FIT_FINDINGS.md` and `docs/STENCILS.md`.
 
 - **2026-12-11 — Schema 5.2.0 · Stencils.** Input fingerprint: `2dfaba4539f4a47b`.

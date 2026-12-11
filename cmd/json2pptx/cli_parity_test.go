@@ -63,7 +63,8 @@ var mcpToCLI = map[string]string{
 	"describe_finding":             "describe-finding",
 	"audit_palette":                "audit-palette",
 	"examine_template":             "examine-template",
-	"apply_deck_patch":             "repair", // [MCP-only] pure deck JSON transform; CLI users edit the JSON directly or invoke 'json2pptx repair'
+	"apply_deck_patch":             "repair",            // [MCP-only] pure deck JSON transform; CLI users edit the JSON directly or invoke 'json2pptx repair'
+	"show_stencil":                 "validate-stencils", // [MCP-only] stencil pack discovery; CLI authors read the pack with validate-stencils --json
 	// Semantic compiler tools (compact DeckSpec authoring)
 	"validate_deck_spec":   "semantic validate",
 	"compile_deck_spec":    "semantic compile",
