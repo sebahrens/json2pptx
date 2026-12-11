@@ -357,6 +357,8 @@ func (ctx *singlePassContext) updatePresentationSlideList(presentationData []byt
 	var updatedPresentation string
 	if ctx.excludeTemplateSlides {
 		updatedPresentation = replaceSlideListInPresentationXML(string(presentationData), newSlideEntries)
+		// Sections and custom shows name the removed template slides.
+		updatedPresentation = stripTemplateSlideReferences(updatedPresentation)
 	} else {
 		updatedPresentation = insertSlideEntriesIntoPresentationXML(string(presentationData), newSlideEntries)
 	}

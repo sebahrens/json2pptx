@@ -6,12 +6,16 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path"
 	"regexp"
 	"strings"
 )
 
 // relationshipsNS is the namespace of r:id / r:embed / r:link attributes.
 const relationshipsNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+// presentationMLNS is the PresentationML main namespace (the p: prefix).
+const presentationMLNS = "http://schemas.openxmlformats.org/presentationml/2006/main"
 
 // overrideRequiredPartRegex matches the PresentationML parts that need an
 // explicit content-type Override: the generic "xml" Default does not give them
@@ -113,13 +117,30 @@ func (v *Validator) ValidateSlideIDs() {
 	dec.CharsetReader = func(_ string, in io.Reader) (io.Reader, error) { return in, nil }
 	seen := make(map[string]int)
 	var order []string
+	// Only <p:sldId> inside <p:sldIdLst> is a slide id. Section lists
+	// (<p14:sldId> inside p14:sldIdLst) reuse the element name for the same
+	// ids and must not count as duplicates.
+	listDepth := 0
 	for {
 		tok, err := dec.Token()
 		if err != nil {
 			break // parse failures are reported by ValidatePartXML
 		}
+		if end, isEnd := tok.(xml.EndElement); isEnd {
+			if end.Name.Local == "sldIdLst" && end.Name.Space == presentationMLNS && listDepth > 0 {
+				listDepth--
+			}
+			continue
+		}
 		start, ok := tok.(xml.StartElement)
-		if !ok || start.Name.Local != "sldId" {
+		if !ok {
+			continue
+		}
+		if start.Name.Local == "sldIdLst" && start.Name.Space == presentationMLNS {
+			listDepth++
+			continue
+		}
+		if start.Name.Local != "sldId" || listDepth == 0 || start.Name.Space != presentationMLNS {
 			continue
 		}
 		for _, attr := range start.Attr {
@@ -172,6 +193,31 @@ func (v *Validator) ValidateSlideLayoutRels() {
 		}
 		if len(rels.FindByType(RelTypeSlideLayout)) == 0 {
 			v.addError(entry, ErrCodeMissingPart, "slide has no slideLayout relationship")
+		}
+	}
+}
+
+// ValidatePackageEntries rejects duplicate ZIP entry names and .rels files
+// whose source part does not exist. Package.entries is a map, so a duplicate
+// name is otherwise invisible; PowerPoint and LibreOffice reject or repair
+// such packages.
+func (v *Validator) ValidatePackageEntries() {
+	for _, name := range v.pkg.DuplicateEntries() {
+		v.addError(name, ErrCodeMalformedXML,
+			fmt.Sprintf("duplicate ZIP entry name %q; every package part must appear once", name))
+	}
+	for _, entry := range v.pkg.Entries() {
+		if !strings.HasSuffix(entry, ".rels") || entry == "_rels/.rels" {
+			continue
+		}
+		dir, file := path.Split(entry)
+		if !strings.HasSuffix(dir, "_rels/") {
+			continue
+		}
+		source := strings.TrimSuffix(dir, "_rels/") + strings.TrimSuffix(file, ".rels")
+		if !v.pkg.HasEntry(source) {
+			v.addError(entry, ErrCodeMissingPart,
+				fmt.Sprintf("relationships file has no source part %s", source))
 		}
 	}
 }

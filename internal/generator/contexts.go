@@ -195,6 +195,11 @@ type OutputContext struct {
 	// Files that need modification
 	modifiedFiles map[string][]byte // path -> content
 
+	// dropParts lists the template ZIP entries (parts and .rels) that are not
+	// copied when the template's sample slides are excluded; see
+	// planTemplateParts.
+	dropParts map[string]bool
+
 	// Synthetic layout files from SynthesisManifest.
 	// Maps ZIP paths (e.g., "ppt/slideLayouts/slideLayout99.xml") to XML bytes.
 	// Checked before the template ZIP in readLayoutFile and getMasterPositionsForLayout.
