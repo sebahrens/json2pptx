@@ -696,14 +696,38 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 	// (ECMA-376 inheritance, and what the content frame / conformance reason
 	// about); types the layout leaves to the master keep the master's slot
 	// (go-slide-creator-43ylo).
+	// The same precedence applies to the text size the placeholder declares
+	// and to the layout's <p:hf> flags (go-slide-creator-sx8m7).
+	sizes := footerPlaceholderSizes(masterData)
+	var hidePageNumber, hideLeftFooter bool
 	layoutPath := fmt.Sprintf(PatternSlideLayoutXML, layoutID)
 	if layoutData, err := ctx.readFileWithSyntheticFallback(layoutPath); err == nil {
 		for key, pos := range parseLayoutFooterPositions(layoutData) {
 			allPositions[key] = pos
 		}
+		for key, size := range footerPlaceholderSizes(layoutData) {
+			sizes[key] = size
+		}
+		hidePageNumber, hideLeftFooter = footerHiddenByLayout(layoutData)
+	}
+	for key, size := range sizes {
+		if pos := allPositions[key]; pos != nil {
+			sized := *pos
+			sized.fontSize = size
+			allPositions[key] = &sized
+		}
 	}
 
 	positions := resolveFooterPositionsOnSlide(allPositions, ctx.slideWidth, ctx.slideHeight)
+	if hidePageNumber {
+		delete(positions, "type:sldNum")
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("layout %s declares <p:hf sldNum=\"0\">: the page number is not drawn on its slides", layoutID))
+	}
+	if hideLeftFooter {
+		delete(positions, "type:dt")
+		delete(positions, "type:ftr")
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("layout %s declares <p:hf dt=\"0\" ftr=\"0\">: the footer line is not drawn on its slides", layoutID))
+	}
 	ctx.footerPositionsByLayout[layoutID] = positions
 
 	slog.Debug("footer positions extracted for layout",

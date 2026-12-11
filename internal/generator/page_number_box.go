@@ -64,12 +64,13 @@ func resolvePageNumberSizingForText(positions map[string]*transformXML, text str
 		return nil
 	}
 	box := *pos
-	sizing := &pageNumberSizing{box: &box, fontSize: footerFontSize}
+	start := pos.footerSize()
+	sizing := &pageNumberSizing{box: &box, fontSize: start}
 
 	if text == "" {
 		return sizing
 	}
-	needed := footerTextWidthEMU(text, footerFontSize, fontName)
+	needed := footerTextWidthEMU(text, start, fontName)
 	if needed <= 0 {
 		return sizing // no font metrics: leave the template's geometry alone
 	}
@@ -99,7 +100,7 @@ func resolvePageNumberSizingForText(positions map[string]*transformXML, text str
 	}
 
 	// Still short? Shrink the type rather than wrap, on the left footer's ladder.
-	sizing.fontSize = fitPageNumberFontSize(text, box.Extent.CX, fontName)
+	sizing.fontSize = fitPageNumberFontSizeFrom(text, box.Extent.CX, fontName, start)
 	return sizing
 }
 
@@ -142,8 +143,13 @@ func footerTextWidthEMU(text string, fontSize int, fontName string) int64 {
 // ellipsized: "2 …" says nothing, so the floor wins and wrap="none" keeps it on
 // one line.
 func fitPageNumberFontSize(text string, widthEMU int64, fontName string) int {
+	return fitPageNumberFontSizeFrom(text, widthEMU, fontName, footerFontSize)
+}
+
+// fitPageNumberFontSizeFrom is fitPageNumberFontSize starting at startSize.
+func fitPageNumberFontSizeFrom(text string, widthEMU int64, fontName string, startSize int) int {
 	usable := widthEMU - 2*91440
-	for size := footerFontSize; size > footerMinFontSize; size -= footerFontStep {
+	for size := startSize; size > footerMinFontSize; size -= footerFontStep {
 		if w := footerTextWidthEMU(text, size, fontName); w == 0 || w <= usable {
 			return size
 		}

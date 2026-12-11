@@ -760,6 +760,11 @@ type transformXML struct {
 	FlipV  bool      `xml:"flipV,attr,omitempty"`
 	Offset offsetXML `xml:"off"`
 	Extent extentXML `xml:"ext"`
+
+	// fontSize is the text size, in hundredths of a point, the template's own
+	// footer placeholder declares for this slot; 0 means none. It is carried
+	// on footer slot positions only and never serialized.
+	fontSize int
 }
 
 // offsetXML represents position offset using x and y attributes.

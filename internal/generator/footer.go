@@ -107,9 +107,16 @@ func leftFooterBox(positions map[string]*transformXML) *transformXML {
 // fonts, so the fit is conservative). When no font can be resolved the text is
 // returned unchanged.
 func fitFooterText(text string, widthEMU int64, fontName string) (string, int) {
+	return fitFooterTextFrom(text, widthEMU, fontName, footerFontSize)
+}
+
+// fitFooterTextFrom is fitFooterText starting the shrink ladder at startSize
+// (hundredths of a point) instead of the default footer size, so a template
+// that sets its footers in another size keeps it when the text fits.
+func fitFooterTextFrom(text string, widthEMU int64, fontName string, startSize int) (string, int) {
 	ff, _, _ := fontcache.Resolve(fontName, "Arial")
 	if ff == nil {
-		return text, footerFontSize
+		return text, startSize
 	}
 	// Usable single-line width: box minus the 0.1in left/right insets, in mm
 	// (canvas text-line bounds are millimetres; the face size is points).
@@ -118,7 +125,7 @@ func fitFooterText(text string, widthEMU int64, fontName string) (string, int) {
 		face := ff.Face(float64(size)/100, color.Black, canvas.FontRegular, canvas.FontNormal)
 		return textfit.LineWidthMM(face, t) <= usableMM
 	}
-	for size := footerFontSize; size >= footerMinFontSize; size -= footerFontStep {
+	for size := startSize; size >= footerMinFontSize; size -= footerFontStep {
 		if fits(text, size) {
 			return text, size
 		}
@@ -197,7 +204,7 @@ func generateFooterShapesAvoiding(positions map[string]*transformXML, config *Fo
 	// (resolveFooterLineForDeck) has already dropped the segments that do not
 	// fit; the ellipsis below is the reported last resort.
 	if box != nil && config.LeftTextFor(slideIndex) != "" {
-		text, size := fitFooterText(config.LeftTextFor(slideIndex), box.Extent.CX, fontName)
+		text, size := fitFooterTextFrom(config.LeftTextFor(slideIndex), box.Extent.CX, fontName, box.footerSize())
 		shapes = append(shapes, generateFooterShapeSized(nextID, "Footer Left", box, text, "l", size, colorHex))
 		nextID++
 	}
