@@ -139,8 +139,8 @@ const (
 // Conventional RAG status colours (see statusPalette); overrides.rag_colors
 // swaps any of them for scheme names or other hex values.
 var thDefaultRAG = map[string]string{
-	"red":   statusPalette.RedFill,
-	"amber": statusPalette.AmberFill,
+	"red":   statusPalette.Red,
+	"amber": statusPalette.Amber,
 	"green": statusPalette.Green,
 }
 
