@@ -4,11 +4,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/server"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // TestMCPOutputSchemaCoverage is the doctor test for go-slide-creator-oa6i:
@@ -30,11 +27,7 @@ import (
 // `outputSchemaFoo` but forgets to wire it via WithRawOutputSchema in
 // mcpFooTool().
 func TestMCPOutputSchemaCoverage(t *testing.T) {
-	mc := &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t)
 
 	s := server.NewMCPServer("json2pptx-doctor", "test")
 	registerMCPTools(s, mc)
