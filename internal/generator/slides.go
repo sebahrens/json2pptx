@@ -513,6 +513,17 @@ func createSlideFromLayout(layoutData []byte, slideNum int, masterPositions map[
 		resolveEmptyTransforms(&layout.CommonSlideData.ShapeTree, masterPositions)
 	}
 
+	// Only placeholders belong on a slide. Layout decoration (labels, rules,
+	// accent shapes) renders from the layout itself; copying it would paint a
+	// degraded duplicate (no fill, rotation or style) over the original.
+	phOnly := layout.CommonSlideData.ShapeTree.Shapes[:0:0]
+	for _, shape := range layout.CommonSlideData.ShapeTree.Shapes {
+		if shape.NonVisualProperties.NvPr.Placeholder != nil {
+			phOnly = append(phOnly, shape)
+		}
+	}
+	layout.CommonSlideData.ShapeTree.Shapes = phOnly
+
 	// Create slide XML structure from layout
 	slide := &slideXML{
 		XMLName: xml.Name{Space: "http://schemas.openxmlformats.org/presentationml/2006/main", Local: "sld"},
