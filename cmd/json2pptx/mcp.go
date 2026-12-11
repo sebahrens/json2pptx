@@ -153,8 +153,19 @@ func mcpListTemplatesTool() mcp.Tool {
 			mcp.Enum("list", "compact", "full"),
 		),
 		mcp.WithString("fields",
-			mcp.Description("Projection: names, compact or full. "+listFieldsOmitted),
-			mcp.Enum(listFieldsNames, listFieldsCompact, listFieldsFull),
+			mcp.Description("Projection: names, compact, full or index (layout_index: id, name, tags, placeholders id:type:idx). "+listFieldsOmitted),
+			mcp.Enum(listFieldsNames, listFieldsCompact, listFieldsFull, listFieldsIndex),
+		),
+		mcp.WithArray("layouts",
+			mcp.Description("With template: only these layout ids or names, in full detail."),
+			mcp.WithStringItems(),
+		),
+		mcp.WithArray("tags",
+			mcp.Description("With template: only layouts with any of these tags."),
+			mcp.WithStringItems(),
+		),
+		mcp.WithString("name_contains",
+			mcp.Description("With template: only layouts whose name contains this."),
 		),
 		mcp.WithString("filter",
 			mcp.Description("Case-insensitive substring filter on template name. Applied before pagination."),
@@ -336,6 +347,8 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 	// fields:"names" is the listing an agent picks a template from: one small
 	// row per template (go-slide-creator-mvdt5). It analyses like compact.
 	namesOnly := templateNamesRequested(&request)
+	indexOnly := templateIndexRequested(&request)
+	layoutSel := parseLayoutSelector(request)
 	fieldsMode, fieldsExplicit, fErrField, fErrMsg := listFieldsParam(request)
 	if fErrMsg != "" {
 		return argInvalidValue("list_templates", "INVALID_PARAMETER", fErrField, strings.Replace(fErrMsg, "compact or full", "names, compact or full", 1), "string", "compact", nil), nil
@@ -352,9 +365,16 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 		switch fieldsMode {
 		case listFieldsCompact:
 			mode = "list"
+			if layoutSel.active() {
+				// A layout selector asks for layout detail (iefpx).
+				mode = "full"
+			}
 		case listFieldsFull:
 			mode = "full"
 		}
+	}
+	if indexOnly {
+		mode = "full"
 	}
 
 	templateName, _ := request.RequireString("template")
@@ -434,7 +454,7 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 		// Pass the LOGICAL name: an embedded template's resolved path is an
 		// os.CreateTemp file, so the path's base name is neither stable nor
 		// usable as a `template` argument (go-slide-creator-ccpv).
-		skillOpts := skillInfoOptions{NoPreview: readOnly, LogicalName: rt.name, Ctx: ctx}
+		skillOpts := skillInfoOptions{NoPreview: readOnly, LogicalName: rt.name, Ctx: ctx, Layouts: layoutSel, Index: indexOnly}
 		info, err := analyzeTemplateForSkillInfoOpts(rt.path, mc.cache, mode, skillOpts)
 		if err != nil {
 			slog.Error("failed to analyze template", "template", rt.name, "error", err)
@@ -462,7 +482,7 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 	// still carries it, and get_chart_capabilities /
 	// get_diagram_capabilities / get_shape_catalog serve it on demand.
 	var st *skillSupportedTypes
-	if fieldsMode == listFieldsFull {
+	if fieldsMode == listFieldsFull && !indexOnly {
 		full := buildSupportedTypes()
 		// Replace full data_format_hints with a digest to reduce payload size.
 		// Agents fetch the full hints on demand via get_data_format_hints.
@@ -505,6 +525,21 @@ func templateNamesRequested(request *mcp.CallToolRequest) bool {
 	args := request.GetArguments()
 	args["fields"] = listFieldsCompact
 	// A list of names needs no layout previews: write nothing.
+	args["read_only"] = true
+	request.Params.Arguments = args
+	return true
+}
+
+// templateIndexRequested reports whether the call asks for fields:"index",
+// and rewrites the arguments to a read-only full call: the index needs the
+// layout analysis, writes no previews and is projected afterwards.
+func templateIndexRequested(request *mcp.CallToolRequest) bool {
+	raw, ok := request.GetArguments()["fields"].(string)
+	if !ok || !strings.EqualFold(strings.TrimSpace(raw), listFieldsIndex) {
+		return false
+	}
+	args := request.GetArguments()
+	args["fields"] = listFieldsFull
 	args["read_only"] = true
 	request.Params.Arguments = args
 	return true
