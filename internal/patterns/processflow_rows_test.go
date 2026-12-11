@@ -205,7 +205,7 @@ func TestProcessFlowTwoRows(t *testing.T) {
 			steps[i].Label = strings.TrimSpace(strings.Repeat("word ", 16))
 		}
 		for _, area := range writtenFitAreas {
-			ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(area.w * 12700), Height: int64(area.h * 12700)}}
+			ctx := areaCtx(area.w, area.h)
 			ctx.Theme.BodyFont = area.font
 			if w := p.PostExpandWarnings(ctx, &ProcessFlowValues{Steps: steps}, nil); len(w) != 0 {
 				t.Errorf("%s: eight 79-character steps were reported: %v", area.name, w)
