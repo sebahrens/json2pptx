@@ -5,21 +5,15 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func newResolveThemeMC(t *testing.T) *mcpConfig {
 	t.Helper()
-	return &mcpConfig{
-		templatesDir: "../../templates",
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	return newTestMC(t)
 }
 
 func resolveThemeRequest(args map[string]any) mcp.CallToolRequest {
