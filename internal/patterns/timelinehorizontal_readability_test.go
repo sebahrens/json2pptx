@@ -36,10 +36,7 @@ func patternWrittenBelowFloor(t *testing.T, p Pattern, ctx ExpandContext, w, h f
 			}
 		}
 	}
-	grid, err := p.Expand(ctx, values, overrides, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, values, overrides)
 	ApplyGridDefaults(grid)
 	res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 	for _, c := range res.Cells {
@@ -133,10 +130,7 @@ func timelineDotsAt(t *testing.T, w, h float64, v *TimelineHorizontalValues) (re
 	p := &timelineHorizontal{}
 	below, warnings := patternWrittenBelowFloor(t, p, ExpandContext{}, w, h, v, &TimelineHorizontalOverrides{})
 	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(w * 12700), Height: int64(h * 12700)}}
-	grid, err := p.Expand(ctx, v, &TimelineHorizontalOverrides{}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, v, &TimelineHorizontalOverrides{})
 	ApplyGridDefaults(grid)
 	for _, c := range resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height}).Cells {
 		if c.Kind == shapegrid.CellKindShape && c.ShapeSpec != nil && len(c.ShapeSpec.Text) > 0 && c.Bounds.CY <= 0 {
