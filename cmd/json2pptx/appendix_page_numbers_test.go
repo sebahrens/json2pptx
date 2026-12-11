@@ -96,7 +96,7 @@ func renderRawAppendixDeck(t *testing.T, tpl string, input map[string]any) []str
 	if err := os.WriteFile(inputPath, data, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runJSONModeDeck(inputPath, filepath.Join(dir, "result.json"), "../../templates", dir, "", false, false, tpl, "off", false, "off", "", false); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: inputPath, JSONOutputPath: filepath.Join(dir, "result.json"), TemplatesDir: "../../templates", OutputDir: dir, TemplateOverride: tpl, StrictFit: "off", OutputValidation: "off"}); err != nil {
 		t.Fatalf("generate: %v", err)
 	}
 	return pageLabelSequence(t, filepath.Join(dir, "appendix.pptx"))

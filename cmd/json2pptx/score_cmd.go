@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"flag"
 	"fmt"
 	"os"
@@ -12,7 +11,7 @@ import (
 func runScore() error {
 	fs := flag.NewFlagSet("score", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	jsonPath := fs.String("json", "", "Path to JSON input file (use - for stdin)")
 	templateName := fs.String("template", "", "Template name override (uses presentation.template if omitted)")
 	mode := fs.String("mode", "deterministic", "Scoring mode. Only 'deterministic' is implemented; 'with_heuristics' is reserved and currently rejected with UNSUPPORTED_MODE — use the 'inspect' subcommand on rendered thumbnails for vision-based visual QA.")
@@ -28,30 +27,10 @@ func runScore() error {
 		printDoubleDashUsage(fs)
 	}
 
-	if err := cliParse(fs, os.Args[1:]); err != nil {
-		return err
-	}
-
-	if *jsonPath == "" {
-		fs.Usage()
-		return cliMissingArg("--json is required")
-	}
-
-	presentation, err := readJSONObject(*jsonPath)
-	if err != nil {
-		return err
-	}
-
 	mc := cliMCPConfig(*templatesDir, "")
-
-	args := scoreCLIArgs(*jsonPath, presentation, *mode, *templateName)
-
-	result, err := mc.handleScoreDeck(context.Background(), mcpRequestWithArgs(args))
-	if err != nil {
-		return fmt.Errorf("score: %w", err)
-	}
-
-	return printMCPResultJSON(result)
+	return runDeckToolCLI(fs, "score", jsonPath, mc.handleScoreDeck, func(presentation any) map[string]any {
+		return scoreCLIArgs(*jsonPath, presentation, *mode, *templateName)
+	})
 }
 
 // scoreCLIArgs builds the score_deck arguments of a "score" run. Relative

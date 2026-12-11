@@ -23,7 +23,7 @@ var builtinThemeVariations = map[string]map[string]any{}
 func runResolveTheme() error {
 	fs := flag.NewFlagSet("resolve-theme", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	templateName := fs.String("template", "", "Template name (required)")
 	colorNames := fs.String("colors", "", "Comma-separated list of color names to resolve (omit for all)")
 	override := fs.String("override", "", "Theme override as inline JSON or @path/to/file.json (same shape as frontmatter theme_override: {colors, title_font, body_font})")

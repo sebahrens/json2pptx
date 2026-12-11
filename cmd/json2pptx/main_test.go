@@ -42,7 +42,7 @@ func TestLegacyValueSlides_ValidInput(t *testing.T) {
 		},
 	}
 
-	specs, _, _, err := convertPresentationSlides(slides, nil, 0, 0, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides(slides, slideConversion{})
 	if err != nil {
 		t.Fatalf("convertPresentationSlides failed: %v", err)
 	}
@@ -68,7 +68,7 @@ func TestLegacyValueSlides_MissingLayoutID(t *testing.T) {
 		},
 	}
 
-	_, _, _, err := convertPresentationSlides(slides, nil, 0, 0, nil, nil, "", nil, false)
+	_, _, _, err := convertPresentationSlides(slides, slideConversion{})
 	if err == nil {
 		t.Error("expected error for missing layout_id")
 	}
@@ -725,7 +725,7 @@ func TestRunJSONMode_MissingTemplate(t *testing.T) {
 		t.Fatalf("failed to write JSON input: %v", err)
 	}
 
-	_, err := runJSONModeDeck(jsonPath, outputPath, tmpDir, tmpDir, "", false, false, "", "off", false, "off", "", false)
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputPath, TemplatesDir: tmpDir, OutputDir: tmpDir, StrictFit: "off", OutputValidation: "off"})
 
 	if err == nil {
 		t.Error("expected error for missing template")
@@ -761,7 +761,7 @@ func TestRunJSONMode_MissingSlides(t *testing.T) {
 		t.Fatalf("failed to write JSON input: %v", err)
 	}
 
-	_, err := runJSONModeDeck(jsonPath, outputPath, tmpDir, tmpDir, "", false, false, "", "off", false, "off", "", false)
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputPath, TemplatesDir: tmpDir, OutputDir: tmpDir, StrictFit: "off", OutputValidation: "off"})
 
 	if err == nil {
 		t.Error("expected error for missing slides")
@@ -778,7 +778,7 @@ func TestRunJSONMode_InvalidJSON(t *testing.T) {
 		t.Fatalf("failed to write JSON input: %v", err)
 	}
 
-	_, err := runJSONModeDeck(jsonPath, outputPath, tmpDir, tmpDir, "", false, false, "", "off", false, "off", "", false)
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputPath, TemplatesDir: tmpDir, OutputDir: tmpDir, StrictFit: "off", OutputValidation: "off"})
 
 	if err == nil {
 		t.Error("expected error for invalid JSON")
@@ -789,7 +789,7 @@ func TestRunJSONMode_NonexistentInput(t *testing.T) {
 	tmpDir := t.TempDir()
 	outputPath := filepath.Join(tmpDir, "output.json")
 
-	_, err := runJSONModeDeck("/nonexistent/file.json", outputPath, tmpDir, tmpDir, "", false, false, "", "off", false, "off", "", false)
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: "/nonexistent/file.json", JSONOutputPath: outputPath, TemplatesDir: tmpDir, OutputDir: tmpDir, StrictFit: "off", OutputValidation: "off"})
 
 	if err == nil {
 		t.Error("expected error for nonexistent input")
@@ -807,7 +807,7 @@ func TestRunJSONMode_TemplateNotFound(t *testing.T) {
 		t.Fatalf("failed to write JSON input: %v", err)
 	}
 
-	_, err := runJSONModeDeck(jsonPath, outputPath, tmpDir, tmpDir, "", false, false, "", "off", false, "off", "", false)
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: outputPath, TemplatesDir: tmpDir, OutputDir: tmpDir, StrictFit: "off", OutputValidation: "off"})
 
 	if err == nil {
 		t.Error("expected error for nonexistent template")
@@ -1208,7 +1208,7 @@ func TestLegacyValueSlides_MultipleSlides(t *testing.T) {
 		},
 	}
 
-	specs, _, _, err := convertPresentationSlides(slides, nil, 0, 0, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides(slides, slideConversion{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -1224,7 +1224,7 @@ func TestLegacyValueSlides_MissingLayoutIDMiddleSlide(t *testing.T) {
 		{LayoutID: "layout3", Content: []ContentInput{}},
 	}
 
-	_, _, _, err := convertPresentationSlides(slides, nil, 0, 0, nil, nil, "", nil, false)
+	_, _, _, err := convertPresentationSlides(slides, slideConversion{})
 	if err == nil {
 		t.Error("expected error for missing layout_id")
 	}
@@ -1315,7 +1315,7 @@ func TestRunJSONMode_OutputFilenameExtension(t *testing.T) {
 	}
 
 	// Template doesn't exist, but we can test that extension would be added
-	_, err := runJSONModeDeck(jsonPath, "", tmpDir, tmpDir, "", false, false, "", "off", false, "off", "", false)
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, TemplatesDir: tmpDir, OutputDir: tmpDir, StrictFit: "off", OutputValidation: "off"})
 	if err == nil {
 		t.Log("Expected error (template not found) but this tests the code path")
 	}
@@ -1344,7 +1344,7 @@ func TestRunJSONMode_OutputAsFilePath(t *testing.T) {
 	templatesDir := filepath.Join("..", "..", "templates")
 	outputFile := filepath.Join(tmpDir, "my-deck.pptx")
 
-	_, err := runJSONModeDeck(jsonPath, jsonResultPath, templatesDir, outputFile, "", false, false, "", "off", false, "off", "", false)
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: jsonResultPath, TemplatesDir: templatesDir, OutputDir: outputFile, StrictFit: "off", OutputValidation: "off"})
 	if err != nil {
 		t.Fatalf("runJSONMode failed: %v", err)
 	}
@@ -1374,7 +1374,7 @@ func TestRunJSONMode_InvalidConfig(t *testing.T) {
 	}
 
 	// Invalid config path should return error
-	_, err := runJSONModeDeck(jsonPath, "", tmpDir, tmpDir, "/nonexistent/config.yaml", false, false, "", "off", false, "off", "", false)
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, TemplatesDir: tmpDir, OutputDir: tmpDir, ConfigPath: "/nonexistent/config.yaml", StrictFit: "off", OutputValidation: "off"})
 	if err == nil {
 		t.Error("expected error for invalid config path")
 	}

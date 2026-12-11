@@ -240,7 +240,7 @@ func TestGenerateRelativeJSONPathResolvesIconPath(t *testing.T) {
 
 	outDir := t.TempDir()
 	// The relative -json path is the crux: filepath.Dir("deck.json") == "." pre-fix.
-	_, genErr := runJSONModeDeck("deck.json", filepath.Join(outDir, "out.json"), absTemplates, outDir, "", false, false, "", "off", false, "off", "", false)
+	_, genErr := runJSONModeDeck(jsonModeRun{JSONPath: "deck.json", JSONOutputPath: filepath.Join(outDir, "out.json"), TemplatesDir: absTemplates, OutputDir: outDir, StrictFit: "off", OutputValidation: "off"})
 	if genErr != nil {
 		t.Fatalf("generate with relative -json path: expected success, got: %v", genErr)
 	}
@@ -265,7 +265,7 @@ func TestValidateGenerateAssetParity(t *testing.T) {
 		}
 
 		outDir := t.TempDir()
-		_, genErr := runJSONModeDeck(deckPath, filepath.Join(outDir, "out.json"), absTemplates, outDir, "", false, false, "", "off", false, "off", "", false)
+		_, genErr := runJSONModeDeck(jsonModeRun{JSONPath: deckPath, JSONOutputPath: filepath.Join(outDir, "out.json"), TemplatesDir: absTemplates, OutputDir: outDir, StrictFit: "off", OutputValidation: "off"})
 		if genErr != nil {
 			t.Fatalf("generate: expected success, got: %v", genErr)
 		}
@@ -283,7 +283,7 @@ func TestValidateGenerateAssetParity(t *testing.T) {
 		}
 
 		outDir := t.TempDir()
-		_, genErr := runJSONModeDeck(deckPath, filepath.Join(outDir, "out.json"), absTemplates, outDir, "", false, false, "", "off", false, "off", "", false)
+		_, genErr := runJSONModeDeck(jsonModeRun{JSONPath: deckPath, JSONOutputPath: filepath.Join(outDir, "out.json"), TemplatesDir: absTemplates, OutputDir: outDir, StrictFit: "off", OutputValidation: "off"})
 		if genErr == nil {
 			t.Fatal("generate: expected failure for a missing relative asset")
 		}

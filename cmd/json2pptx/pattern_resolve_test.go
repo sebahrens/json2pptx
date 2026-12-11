@@ -68,10 +68,7 @@ func TestRotateSubstitutionSurfacesInGeneratedFitFindings(t *testing.T) {
 		{Name: "accent4", RGB: "E5E5E5"}, {Name: "accent5", RGB: "E5E5E5"},
 		{Name: "accent6", RGB: "9E8520"},
 	}
-	_, _, findings, err := convertPresentationSlides(
-		[]SlideInput{{SlideType: "content", Pattern: p}}, layouts, sw, sh,
-		nil, nil, patterns.AccentStrategyRotate, &GridDiagramContext{ThemeColors: colors}, false,
-	)
+	_, _, findings, err := convertPresentationSlides([]SlideInput{{SlideType: "content", Pattern: p}}, slideConversion{Layouts: layouts, SlideWidth: sw, SlideHeight: sh, AccentStrategy: patterns.AccentStrategyRotate, DiagCtx: &GridDiagramContext{ThemeColors: colors}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,9 +97,7 @@ func TestRotateNegativeAccentParityBetweenPreflightAndGenerate(t *testing.T) {
 	input := &PresentationInput{AccentStrategy: "rotate", Slides: []SlideInput{{SlideType: "content", Pattern: p}}}
 	layouts, _, sw, sh := fitReportGeometry("modern-template", testutil.TemplatesDir())
 	preflight := collectFitFindings(input, layouts, sw, sh, &theme)
-	_, _, generated, err := convertPresentationSlides(input.Slides, layouts, sw, sh,
-		&types.TemplateMetadata{SemanticAccents: theme.SemanticAccents}, nil,
-		patterns.AccentStrategyRotate, &GridDiagramContext{ThemeColors: colors}, false)
+	_, _, generated, err := convertPresentationSlides(input.Slides, slideConversion{Layouts: layouts, SlideWidth: sw, SlideHeight: sh, Metadata: &types.TemplateMetadata{SemanticAccents: theme.SemanticAccents}, AccentStrategy: patterns.AccentStrategyRotate, DiagCtx: &GridDiagramContext{ThemeColors: colors}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -409,7 +404,7 @@ func TestConvertPresentationSlides_PatternAndShapeGridXOR(t *testing.T) {
 		ShapeGrid: &ShapeGridInput{},
 	}
 
-	_, _, _, err := convertPresentationSlides([]SlideInput{slide}, nil, 12192000, 6858000, nil, nil, "", nil, false)
+	_, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{SlideWidth: 12192000, SlideHeight: 6858000})
 	if err == nil {
 		t.Fatal("expected XOR error when both pattern and shape_grid set")
 	}
@@ -431,7 +426,7 @@ func TestConvertPresentationSlides_PatternExpansion(t *testing.T) {
 		},
 	}
 
-	specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, nil, 12192000, 6858000, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{SlideWidth: 12192000, SlideHeight: 6858000})
 	if err != nil {
 		t.Fatalf("convertPresentationSlides failed: %v", err)
 	}
@@ -647,7 +642,7 @@ func TestCalloutCrossTemplate(t *testing.T) {
 				}
 
 				jsonResultPath := filepath.Join(outputDir, fixtureName+"_"+tmpl+".result.json")
-				_, err = runJSONModeDeck(tmpJSON, jsonResultPath, templatesDir, outputDir, "", false, false, "", "off", false, "off", "", false)
+				_, err = runJSONModeDeck(jsonModeRun{JSONPath: tmpJSON, JSONOutputPath: jsonResultPath, TemplatesDir: templatesDir, OutputDir: outputDir, StrictFit: "off", OutputValidation: "off"})
 				if err != nil {
 					t.Fatalf("runJSONMode failed: %v", err)
 				}

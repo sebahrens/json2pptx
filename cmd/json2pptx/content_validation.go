@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -81,6 +82,31 @@ func measureTitleItem(item ContentInput, info *types.PlaceholderInfo, slide Slid
 	return m.OK, generator.TitlePlaceholderCapacityChars(effective), m.diagnostic(i, j)
 }
 
+var numericLayoutIDRe = regexp.MustCompile(`^slideLayout\d+$`)
+
+// sortLayoutIDs orders layout ids deterministically: slideLayoutN numerically,
+// everything else lexically after them.
+func sortLayoutIDs(ids []string) {
+	num := func(id string) (int, bool) {
+		if !numericLayoutIDRe.MatchString(id) {
+			return 0, false
+		}
+		n, err := strconv.Atoi(strings.TrimPrefix(id, "slideLayout"))
+		return n, err == nil
+	}
+	sort.Slice(ids, func(a, b int) bool {
+		na, oka := num(ids[a])
+		nb, okb := num(ids[b])
+		switch {
+		case oka && okb && na != nb:
+			return na < nb
+		case oka != okb:
+			return oka
+		}
+		return ids[a] < ids[b]
+	})
+}
+
 func validateSlideLayout(slideInput SlideInput, i int, analysis *types.TemplateAnalysis, layoutByID map[string]types.LayoutMetadata) (types.LayoutMetadata, bool, []diagnostics.Diagnostic) {
 	var ds []diagnostics.Diagnostic
 	// Check layout_id reference. layout_id and slide_type are alternatives:
@@ -130,18 +156,28 @@ func validateSlideLayout(slideInput SlideInput, i int, analysis *types.TemplateA
 			for id := range layoutByID {
 				available = append(available, id)
 			}
-			msg = fmt.Sprintf("slide %d: %s", i+1, generator.LayoutNotFoundError(slideInput.LayoutID, available))
+			sortLayoutIDs(available)
+			if numericLayoutIDRe.MatchString(slideInput.LayoutID) {
+				// An opaque slideLayoutN miss has no meaningful nearest
+				// neighbour (numbering shifts between templates), so list the
+				// options in numeric order and offer no auto-applicable value.
+				msg = fmt.Sprintf("slide %d: layout_id %q not found in template; available layouts: %s", i+1, slideInput.LayoutID, strings.Join(available, ", "))
+				fix.Params["available"] = "[" + strings.Join(available, ", ") + "]"
+				fix = nil
+			} else {
+				msg = fmt.Sprintf("slide %d: %s", i+1, generator.LayoutNotFoundError(slideInput.LayoutID, available))
+				fix.Params["available"] = generator.FormatAvailableIDs(available)
+				if match, _ := generator.ClosestMatch(slideInput.LayoutID, available, 3); match != "" {
+					fix.Params["did_you_mean"] = match
+					fix.Params["value"] = match
+				} else {
+					fix = nil
+				}
+			}
 			if _, ambiguous := layout.ResolveLayoutDisplayName(slideInput.LayoutID, analysis.Layouts); len(ambiguous) > 0 {
 				msg += fmt.Sprintf("; layout name %q is ambiguous, use one of %s", slideInput.LayoutID, generator.FormatAvailableIDs(ambiguous))
 			} else {
 				msg += "; layout names (id): " + layout.FormatLayoutNames(analysis.Layouts)
-			}
-			fix.Params["available"] = generator.FormatAvailableIDs(available)
-			if match, _ := generator.ClosestMatch(slideInput.LayoutID, available, 3); match != "" {
-				fix.Params["did_you_mean"] = match
-				fix.Params["value"] = match
-			} else {
-				fix = nil
 			}
 		}
 		ve := &patterns.ValidationError{

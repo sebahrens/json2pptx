@@ -13,7 +13,7 @@ import (
 func runScoreCandidates() error {
 	fs := flag.NewFlagSet("score-candidates", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	jsonPath := fs.String("json", "", "Path to JSON input file containing the presentation deck (use - for stdin)")
 	candidatesPath := fs.String("candidates", "", "Path to JSON file containing the candidates array (use - for stdin)")
 	templateName := fs.String("template", "", "Template name override (uses presentation.template if omitted)")
@@ -33,9 +33,8 @@ func runScoreCandidates() error {
 		return err
 	}
 
-	if *jsonPath == "" {
-		fs.Usage()
-		return cliMissingArg("--json is required")
+	if err := requireJSONFlag(fs, *jsonPath); err != nil {
+		return err
 	}
 	if *candidatesPath == "" {
 		fs.Usage()

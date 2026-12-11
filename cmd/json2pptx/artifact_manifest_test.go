@@ -351,7 +351,7 @@ func TestGenerate_JSONOutputManifest(t *testing.T) {
 	}
 
 	resultPath := filepath.Join(caseDir, "result.json")
-	if _, err := runJSONModeDeck(inputPath, resultPath, templatesDir, caseDir, "", false, false, "midnight-blue", "off", false, "off", "free", false); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: inputPath, JSONOutputPath: resultPath, TemplatesDir: templatesDir, OutputDir: caseDir, TemplateOverride: "midnight-blue", StrictFit: "off", OutputValidation: "off", DesignModeOverride: "free"}); err != nil {
 		t.Fatalf("runJSONMode: %v", err)
 	}
 

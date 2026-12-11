@@ -362,7 +362,7 @@ func (mc *mcpConfig) collectRenderFindings(
 	}
 
 	// Convert slides to generator specs.
-	slideSpecs, _, _, err := convertPresentationSlides(input.Slides, layouts, slideWidth, slideHeight, templateMetadata, rhythmGrid, patterns.AccentStrategy(input.AccentStrategy), nil, false)
+	slideSpecs, _, _, err := convertPresentationSlides(input.Slides, slideConversion{Layouts: layouts, SlideWidth: slideWidth, SlideHeight: slideHeight, Metadata: templateMetadata, RhythmGrid: rhythmGrid, AccentStrategy: patterns.AccentStrategy(input.AccentStrategy)})
 	if err != nil {
 		return nil, deterministic.RenderEvidence{Complete: false, Stage: "convert", Detail: err.Error()}
 	}

@@ -41,7 +41,7 @@ type writtenProbeShape struct {
 // the advisory preflight predictor (which tolerates shrinks down to 85%).
 func writtenRoleViolations(t *testing.T, input *PresentationInput, geom schemaMaximaGeometry) int {
 	t.Helper()
-	specs, _, _, err := convertPresentationSlides(input.Slides, geom.layouts, geom.width, geom.height, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides(input.Slides, slideConversion{Layouts: geom.layouts, SlideWidth: geom.width, SlideHeight: geom.height})
 	if err != nil {
 		return 1 // an unexpandable payload is not a clean budget
 	}

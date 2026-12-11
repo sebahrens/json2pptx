@@ -132,7 +132,7 @@ func renderChromeDeck(t *testing.T, templatesDir, tpl string, deck map[string]an
 		t.Fatal(err)
 	}
 	resultPath := filepath.Join(dir, "result.json")
-	if _, err := runJSONModeDeck(inputPath, resultPath, templatesDir, dir, "", false, false, tpl, "off", false, "off", "", false); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: inputPath, JSONOutputPath: resultPath, TemplatesDir: templatesDir, OutputDir: dir, TemplateOverride: tpl, StrictFit: "off", OutputValidation: "off"}); err != nil {
 		t.Fatalf("generate: %v", err)
 	}
 	raw, err := os.ReadFile(resultPath)

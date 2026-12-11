@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -402,6 +403,39 @@ func TestValidateSlidesAgainstTemplate_UnavailableCanonicalLayout(t *testing.T) 
 	ve = findDiagByCode(output.Diagnostics, patterns.ErrCodeUnknownLayoutID)
 	if ve == nil || ve.Fix != nil {
 		t.Errorf("quote has no safe alternative; expected error without repair call, got %+v", ve)
+	}
+}
+
+// An unknown opaque slideLayoutN id must produce deterministic output and no
+// auto-applicable replacement value (go-slide-creator-og2f1).
+func TestValidateSlidesAgainstTemplate_UnknownNumericLayoutIsDeterministic(t *testing.T) {
+	var layouts []types.LayoutMetadata
+	for n := 1; n <= 12; n++ {
+		layouts = append(layouts, types.LayoutMetadata{ID: fmt.Sprintf("slideLayout%d", n), Name: fmt.Sprintf("L%d", n)})
+	}
+	analysis := &types.TemplateAnalysis{Layouts: layouts}
+	var first string
+	for run := 0; run < 20; run++ {
+		output := dryRunOutput{Valid: true}
+		validateSlidesAgainstTemplate(&output, []SlideInput{{LayoutID: "slideLayout13"}}, analysis)
+		ve := findDiagByCode(output.Diagnostics, patterns.ErrCodeUnknownLayoutID)
+		if ve == nil {
+			t.Fatal("expected unknown_layout_id diagnostic")
+		}
+		if ve.Fix != nil {
+			t.Fatalf("numeric layout miss must not offer an auto-applicable fix: %+v", ve.Fix)
+		}
+		if strings.Contains(ve.Message, "did you mean") {
+			t.Errorf("no nearest-neighbour suggestion expected: %s", ve.Message)
+		}
+		if !strings.Contains(ve.Message, "slideLayout2, slideLayout3") {
+			t.Errorf("available ids should be in numeric order: %s", ve.Message)
+		}
+		if run == 0 {
+			first = ve.Message
+		} else if ve.Message != first {
+			t.Fatalf("non-deterministic message:\n%s\n%s", first, ve.Message)
+		}
 	}
 }
 

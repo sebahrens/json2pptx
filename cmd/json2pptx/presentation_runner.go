@@ -276,10 +276,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		TitleFont:          templateTheme.TitleFont,
 		ViewingMode:        tokens.ParseViewingMode(input.ViewingMode),
 	}
-	slideSpecs, gridDiagWarnings, gridVisualFindings, convErr := convertPresentationSlides(
-		input.Slides, templateLayouts, slideWidth, slideHeight, templateMetadata,
-		rhythmGrid, opts.AccentStrategy, diagCtx, opts.Partial,
-	)
+	slideSpecs, gridDiagWarnings, gridVisualFindings, convErr := convertPresentationSlides(input.Slides, slideConversion{Layouts: templateLayouts, SlideWidth: slideWidth, SlideHeight: slideHeight, Metadata: templateMetadata, RhythmGrid: rhythmGrid, AccentStrategy: opts.AccentStrategy, DiagCtx: diagCtx, Partial: opts.Partial})
 	// The structural verdict validate reports: generation refuses what
 	// validation rejects, with the same findings (go-slide-creator-9k5fh).
 	// The conversion's own refusal, when it made one, stays in the chain for

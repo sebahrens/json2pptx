@@ -364,15 +364,13 @@ func slideConversionRefusals(input *PresentationInput, analysis *types.TemplateA
 		ShapesOnly:  true,
 	}
 	refused := 0
-	specs, _, _, _ = convertPresentationSlidesEach(input.Slides, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight,
-		analysis.Metadata, rhythmGrid, patterns.AccentStrategy(input.AccentStrategy), diagCtx, false,
-		func(slideIdx int, err error) bool {
-			refused++
-			if keep == nil || keep(err) {
-				out[slideIdx] = conversionRefusalDiagnostics(slideIdx, err)
-			}
-			return true
-		})
+	specs, _, _, _ = convertPresentationSlides(input.Slides, slideConversion{Layouts: analysis.Layouts, SlideWidth: analysis.SlideWidth, SlideHeight: analysis.SlideHeight, Metadata: analysis.Metadata, RhythmGrid: rhythmGrid, AccentStrategy: patterns.AccentStrategy(input.AccentStrategy), DiagCtx: diagCtx, Refused: func(slideIdx int, err error) bool {
+		refused++
+		if keep == nil || keep(err) {
+			out[slideIdx] = conversionRefusalDiagnostics(slideIdx, err)
+		}
+		return true
+	}})
 	if refused > 0 {
 		specs = nil
 	}

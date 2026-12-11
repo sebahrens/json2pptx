@@ -305,7 +305,7 @@ func TestExhibitCalloutsDeck_LeadersLandOnPictureTargets(t *testing.T) {
 	for _, tpl := range templates {
 		t.Run(tpl, func(t *testing.T) {
 			dir := t.TempDir()
-			if _, err := runJSONModeDeck("../../examples/exhibit-callouts.json", filepath.Join(dir, "result.json"), "../../templates", dir, "", false, false, tpl, "off", false, "off", "", false); err != nil {
+			if _, err := runJSONModeDeck(jsonModeRun{JSONPath: "../../examples/exhibit-callouts.json", JSONOutputPath: filepath.Join(dir, "result.json"), TemplatesDir: "../../templates", OutputDir: dir, TemplateOverride: tpl, StrictFit: "off", OutputValidation: "off"}); err != nil {
 				t.Fatalf("generate: %v", err)
 			}
 			parts := pptxParts(t, filepath.Join(dir, "exhibit-callouts.pptx"))

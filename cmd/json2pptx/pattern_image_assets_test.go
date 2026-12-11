@@ -132,7 +132,7 @@ func TestImageTextSplit_GeneratesCoverCroppedPicture(t *testing.T) {
 	}
 	templatesDir, _ := filepath.Abs(filepath.Join("..", "..", "templates"))
 	resultPath := filepath.Join(dir, "result.json")
-	if _, err := runJSONModeDeck(jsonPath, resultPath, templatesDir, dir, "", false, false, "", "off", false, "strict", "", false); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: resultPath, TemplatesDir: templatesDir, OutputDir: dir, StrictFit: "off", OutputValidation: "strict"}); err != nil {
 		t.Fatalf("generate: %v", err)
 	}
 	zr, err := zip.OpenReader(filepath.Join(dir, "its.pptx"))
@@ -319,7 +319,7 @@ func TestComposeSegmentImage_GeneratesPicture(t *testing.T) {
 		if err := os.WriteFile(jsonPath, []byte(deck(file)), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		_, err := runJSONModeDeck(jsonPath, filepath.Join(dir, "result.json"), templatesDir, dir, "", false, false, "", "off", false, "strict", "", false)
+		_, err := runJSONModeDeck(jsonModeRun{JSONPath: jsonPath, JSONOutputPath: filepath.Join(dir, "result.json"), TemplatesDir: templatesDir, OutputDir: dir, StrictFit: "off", OutputValidation: "strict"})
 		return err
 	}
 

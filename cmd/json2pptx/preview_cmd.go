@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"flag"
 	"fmt"
 	"os"
@@ -12,7 +11,7 @@ import (
 func runPreview() error {
 	fs := flag.NewFlagSet("preview", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	jsonPath := fs.String("json", "", "Path to JSON input file (use - for stdin)")
 	fitReport := fs.Bool("fit-report", true, "Include fit findings (default: true)")
 	verboseFit := fs.Bool("verbose-fit", false, "Return all fit findings without budget limit")
@@ -31,33 +30,13 @@ func runPreview() error {
 		printDoubleDashUsage(fs)
 	}
 
-	if err := cliParse(fs, os.Args[1:]); err != nil {
-		return err
-	}
-
-	if *jsonPath == "" {
-		fs.Usage()
-		return cliMissingArg("--json is required")
-	}
-
-	presentation, err := readJSONObject(*jsonPath)
-	if err != nil {
-		return err
-	}
-
 	mc := cliMCPConfig(*templatesDir, "")
-
-	args := map[string]any{
-		"presentation":        presentation,
-		"fit_report":          *fitReport,
-		"verbose_fit":         *verboseFit,
-		"strict_unknown_keys": *strictUnknownKeys,
-	}
-
-	result, err := mc.handlePreviewPlan(context.Background(), mcpRequestWithArgs(args))
-	if err != nil {
-		return fmt.Errorf("preview: %w", err)
-	}
-
-	return printMCPResultJSON(result)
+	return runDeckToolCLI(fs, "preview", jsonPath, mc.handlePreviewPlan, func(presentation any) map[string]any {
+		return map[string]any{
+			"presentation":        presentation,
+			"fit_report":          *fitReport,
+			"verbose_fit":         *verboseFit,
+			"strict_unknown_keys": *strictUnknownKeys,
+		}
+	})
 }

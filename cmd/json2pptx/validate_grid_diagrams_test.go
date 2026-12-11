@@ -49,7 +49,7 @@ func yzboAnalysis() *types.TemplateAnalysis {
 // generateErr runs the generate-path slide conversion (pattern expansion +
 // svggen render of grid diagrams) and returns its error.
 func generateErr(slide SlideInput) error {
-	_, _, _, err := convertPresentationSlides([]SlideInput{slide}, nil, 12192000, 6858000, nil, nil, "", nil, false)
+	_, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{SlideWidth: 12192000, SlideHeight: 6858000})
 	return err
 }
 

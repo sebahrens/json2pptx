@@ -52,7 +52,7 @@ func TestPatternAccentContextRejectsMalformedOverrides(t *testing.T) {
 func TestGenerationRefusesMalformedComposedPattern(t *testing.T) {
 	grid := &ShapeGridInput{Rows: []jsonschema.GridRowInput{{Cells: []*jsonschema.GridCellInput{{Pattern: json.RawMessage(`{"name":`)}}}}}
 	slide := SlideInput{LayoutID: "content", Compose: &ComposeInput{Direction: "vertical", Segments: []SegmentInput{{ShapeGrid: grid}, composeTextLeaf("Keep the review record.")}}}
-	_, _, _, err := convertPresentationSlides([]SlideInput{slide}, []types.LayoutMetadata{{ID: "content", Tags: []string{"content"}}}, 12192000, 6858000, nil, nil, "", nil, false)
+	_, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{Layouts: []types.LayoutMetadata{{ID: "content", Tags: []string{"content"}}}, SlideWidth: 12192000, SlideHeight: 6858000})
 	if err == nil || !strings.Contains(err.Error(), "invalid pattern") {
 		t.Fatalf("generation accepted malformed compose payload: %v", err)
 	}

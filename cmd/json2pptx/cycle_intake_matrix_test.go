@@ -146,7 +146,7 @@ type cycleIntakeWritten struct {
 // cycleIntakeWrittenShapes returns every preset shape the slide writes.
 func cycleIntakeWrittenShapes(t *testing.T, input *PresentationInput, geom schemaMaximaGeometry) []cycleIntakeWritten {
 	t.Helper()
-	specs, _, _, err := convertPresentationSlides(input.Slides, geom.layouts, geom.width, geom.height, nil, nil, "", nil, false)
+	specs, _, _, err := convertPresentationSlides(input.Slides, slideConversion{Layouts: geom.layouts, SlideWidth: geom.width, SlideHeight: geom.height})
 	if err != nil {
 		t.Fatalf("convert: %v", err)
 	}

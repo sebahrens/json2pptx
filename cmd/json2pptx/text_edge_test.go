@@ -53,7 +53,7 @@ func TestPatternTextSharesTitleLeftEdge(t *testing.T) {
 				if geom.Zone == nil || geom.Zone.TextLeft == 0 {
 					t.Skip("no title text edge resolved")
 				}
-				specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, tctx.layouts, tctx.slideWidth, tctx.slideHeight, tctx.metadata, nil, "", nil, false)
+				specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{Layouts: tctx.layouts, SlideWidth: tctx.slideWidth, SlideHeight: tctx.slideHeight, Metadata: tctx.metadata})
 				if err != nil {
 					t.Fatal(err)
 				}

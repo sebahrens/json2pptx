@@ -197,7 +197,7 @@ func TestSectionCrumbFlatDeckRenders(t *testing.T) {
 	if err := os.WriteFile(inPath, data, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runJSONModeDeck(inPath, filepath.Join(dir, "result.json"), filepath.Join(root, "templates"), dir, "", false, false, "midnight-blue", "off", false, "off", "", false); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: inPath, JSONOutputPath: filepath.Join(dir, "result.json"), TemplatesDir: filepath.Join(root, "templates"), OutputDir: dir, TemplateOverride: "midnight-blue", StrictFit: "off", OutputValidation: "off"}); err != nil {
 		t.Fatalf("generate: %v", err)
 	}
 	zr, err := zip.OpenReader(filepath.Join(dir, "crumb.pptx"))

@@ -72,7 +72,7 @@ func TestPreviewAutoCompositionMatchesGeneration(t *testing.T) {
 				}
 				rs := preview.ResolvedSlides[0]
 				diagCtx := &GridDiagramContext{ThemeColors: tctx.theme.Colors, FontFamily: tctx.theme.BodyFont}
-				specs, _, _, err := convertPresentationSlides([]SlideInput{tc.slide}, tctx.layouts, tctx.slideWidth, tctx.slideHeight, tctx.metadata, rhythm, "", diagCtx, false)
+				specs, _, _, err := convertPresentationSlides([]SlideInput{tc.slide}, slideConversion{Layouts: tctx.layouts, SlideWidth: tctx.slideWidth, SlideHeight: tctx.slideHeight, Metadata: tctx.metadata, RhythmGrid: rhythm, DiagCtx: diagCtx})
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -157,7 +157,7 @@ func TestPreviewDerivedColumnsMatchGeneratedPPTX(t *testing.T) {
 				if len(preview.Errors) > 0 || len(preview.ResolvedSlides) != 1 {
 					t.Fatalf("preview = %+v", preview)
 				}
-				specs, _, _, err := convertPresentationSlides(slides, tctx.layouts, tctx.slideWidth, tctx.slideHeight, tctx.metadata, nil, "", nil, false)
+				specs, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: tctx.layouts, SlideWidth: tctx.slideWidth, SlideHeight: tctx.slideHeight, Metadata: tctx.metadata})
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -218,7 +218,7 @@ func TestPreviewThemeMatchesGenerationForFontSensitivePatterns(t *testing.T) {
 			if len(preview.Errors) > 0 || input.Slides[0].ShapeGrid == nil {
 				t.Fatalf("preview errors: %v", preview.Errors)
 			}
-			specs, _, _, err := convertPresentationSlides([]SlideInput{tc.slide}, tctx.layouts, tctx.slideWidth, tctx.slideHeight, tctx.metadata, nil, "", diagCtx, false)
+			specs, _, _, err := convertPresentationSlides([]SlideInput{tc.slide}, slideConversion{Layouts: tctx.layouts, SlideWidth: tctx.slideWidth, SlideHeight: tctx.slideHeight, Metadata: tctx.metadata, DiagCtx: diagCtx})
 			if err != nil {
 				t.Fatal(err)
 			}

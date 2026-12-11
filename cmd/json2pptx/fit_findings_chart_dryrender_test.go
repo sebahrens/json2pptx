@@ -586,7 +586,7 @@ func TestDryRender_NormalizesAuthoredChartShorthand(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			spec := chartValueToDiagramSpec(tt.chart)
+			spec := tt.chart.ToDiagramSpec()
 			if spec == nil {
 				t.Fatal("no spec")
 			}

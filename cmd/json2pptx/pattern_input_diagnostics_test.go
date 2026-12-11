@@ -44,9 +44,7 @@ func patternDiagLayouts() []types.LayoutMetadata {
 func generatePatternDiagnostics(t *testing.T, name, values string) []diagnostics.Diagnostic {
 	t.Helper()
 	slides := patternSlideDeck(t, name, values)
-	_, _, _, err := convertPresentationSlides(slides, patternDiagLayouts(),
-		validationDefaultSlideWidthEMU, validationDefaultSlideHeightEMU,
-		nil, nil, "", &GridDiagramContext{}, false)
+	_, _, _, err := convertPresentationSlides(slides, slideConversion{Layouts: patternDiagLayouts(), SlideWidth: validationDefaultSlideWidthEMU, SlideHeight: validationDefaultSlideHeightEMU, DiagCtx: &GridDiagramContext{}})
 	if err == nil {
 		t.Fatalf("pattern %q with values %s was accepted; the repro is stale", name, values)
 	}

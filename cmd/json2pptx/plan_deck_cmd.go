@@ -12,7 +12,7 @@ import (
 func runPlanDeck() error {
 	fs := flag.NewFlagSet("plan-deck", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := templatesDirFlag(fs)
 	brief := fs.String("brief", "", "Deck brief / topic description (required)")
 	slideBudget := fs.Int("slides", 0, "Target number of slides (optional; 0 = the count the brief states, else 10)")
 	audience := fs.String("audience", "", "Target audience (optional), e.g. \"board of directors\"")

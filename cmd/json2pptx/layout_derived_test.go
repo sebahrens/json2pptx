@@ -27,7 +27,7 @@ func TestCanonicalAsymmetricLayoutSurvivesResolution(t *testing.T) {
 			if slides[0].LayoutID != "slideLayout3" || slides[0].ColumnLeftPercent != tt.wantPercent {
 				t.Fatalf("resolved slide = %+v, want slideLayout3 and %d%% left", slides[0], tt.wantPercent)
 			}
-			specs, _, findings, err := convertPresentationSlides(slides, layouts, 12192000, 6858000, nil, nil, "", nil, false)
+			specs, _, findings, err := convertPresentationSlides(slides, slideConversion{Layouts: layouts, SlideWidth: 12192000, SlideHeight: 6858000})
 			if err != nil {
 				t.Fatal(err)
 			}

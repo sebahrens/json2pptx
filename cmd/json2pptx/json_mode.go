@@ -264,14 +264,28 @@ func analyzeTemplateLayouts(templatePath string) (*types.TemplateAnalysis, error
 // runJSONModeDeck is runJSONMode returning the decoded deck beside the error
 // (nil when the input did not decode): the caller that reports the failure
 // itself addresses its findings to that deck (authoredPaths).
-func runJSONModeDeck(jsonPath, jsonOutputPath, templatesDir, outputDir, configPath string, verbose bool, chartPNG bool, templateOverride string, strictFit string, partial bool, outputValidation string, designModeOverride string, strictUnknownKeys bool, options ...generationOptions) (*PresentationInput, error) {
+func runJSONModeDeck(run jsonModeRun) (*PresentationInput, error) {
 	var deck *PresentationInput
-	err := runJSONModeInto(&deck, jsonPath, jsonOutputPath, templatesDir, outputDir, configPath, verbose, chartPNG, templateOverride, strictFit, partial, outputValidation, designModeOverride, strictUnknownKeys, options...)
+	err := runJSONModeInto(&deck, run)
 	return deck, err
 }
 
-func runJSONModeInto(deck **PresentationInput, jsonPath, jsonOutputPath, templatesDir, outputDir, configPath string, verbose bool, chartPNG bool, templateOverride string, strictFit string, partial bool, outputValidation string, designModeOverride string, strictUnknownKeys bool, options ...generationOptions) error { //nolint:gocognit,gocyclo
-	opts := effectiveGenerationOptions(options)
+// jsonModeRun is the full set of inputs to one JSON-mode generation run.
+type jsonModeRun struct {
+	JSONPath, JSONOutputPath, TemplatesDir, OutputDir, ConfigPath string
+	Verbose, ChartPNG                                             bool
+	TemplateOverride, StrictFit                                   string
+	Partial                                                       bool
+	OutputValidation, DesignModeOverride                          string
+	StrictUnknownKeys                                             bool
+	Options                                                       generationOptions
+}
+
+func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint:gocognit,gocyclo
+	jsonPath, jsonOutputPath, templatesDir, outputDir, configPath := run.JSONPath, run.JSONOutputPath, run.TemplatesDir, run.OutputDir, run.ConfigPath
+	chartPNG, templateOverride, strictFit, partial := run.ChartPNG, run.TemplateOverride, run.StrictFit, run.Partial
+	outputValidation, designModeOverride, strictUnknownKeys := run.OutputValidation, run.DesignModeOverride, run.StrictUnknownKeys
+	opts := effectiveGenerationOptions([]generationOptions{run.Options})
 	if jsonOutputPath == "" && (opts.FitReport || opts.VerboseFit) {
 		jsonOutputPath = "-"
 	}
@@ -622,18 +636,30 @@ func printGenerateSummary(summary any) error {
 // This is the primary conversion path that supports both typed fields (text_value,
 // bullets_value, etc.) and legacy json.RawMessage Value field.
 // When layouts is non-empty and a slide omits layout_id, auto-layout selection is used.
-func convertPresentationSlides(slides []SlideInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, metadata *types.TemplateMetadata, rhythmGrid *resolvedGrid, accentStrategy patterns.AccentStrategy, diagCtx *GridDiagramContext, partial bool) ([]generator.SlideSpec, []string, []patterns.FitFinding, error) {
-	return convertPresentationSlidesEach(slides, layouts, slideWidth, slideHeight, metadata, rhythmGrid, accentStrategy, diagCtx, partial, nil)
+// slideConversion carries the template context of one convertPresentationSlides
+// call. Refused gives the caller a say in what a refused slide does to the
+// run: it is called with each slide the conversion refuses and the error it
+// refused it with; returning true skips the slide and carries on, as partial
+// mode does. Validation passes one that records every refusal, so the slides
+// it reports as unrenderable are the ones this function — the one generation
+// runs — refuses (go-slide-creator-9k5fh). nil keeps generation's behaviour:
+// stop at the first refusal unless Partial.
+type slideConversion struct {
+	Layouts     []types.LayoutMetadata
+	SlideWidth  int64
+	SlideHeight int64
+	Metadata    *types.TemplateMetadata
+	RhythmGrid  *resolvedGrid
+	// AccentStrategy rotates diagram accents per slide.
+	AccentStrategy patterns.AccentStrategy
+	DiagCtx        *GridDiagramContext
+	Partial        bool
+	Refused        func(slideIdx int, err error) bool
 }
 
-// convertPresentationSlidesEach is convertPresentationSlides with a say in
-// what a refused slide does to the run. refused is called with each slide the
-// conversion refuses and the error it refused it with; returning true skips
-// the slide and carries on, as partial mode does. Validation passes one that
-// records every refusal, so the slides it reports as unrenderable are the ones
-// this function — the one generation runs — refuses (go-slide-creator-9k5fh).
-// nil keeps generation's behaviour: stop at the first refusal unless partial.
-func convertPresentationSlidesEach(slides []SlideInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, metadata *types.TemplateMetadata, rhythmGrid *resolvedGrid, accentStrategy patterns.AccentStrategy, diagCtx *GridDiagramContext, partial bool, refused func(slideIdx int, err error) bool) ([]generator.SlideSpec, []string, []patterns.FitFinding, error) { //nolint:gocognit,gocyclo
+func convertPresentationSlides(slides []SlideInput, conv slideConversion) ([]generator.SlideSpec, []string, []patterns.FitFinding, error) { //nolint:gocognit,gocyclo
+	layouts, slideWidth, slideHeight, metadata := conv.Layouts, conv.SlideWidth, conv.SlideHeight, conv.Metadata
+	rhythmGrid, accentStrategy, diagCtx, partial, refused := conv.RhythmGrid, conv.AccentStrategy, conv.DiagCtx, conv.Partial, conv.Refused
 	specs := make([]generator.SlideSpec, 0, len(slides))
 	var gridWarnings []string
 	var gridFitFindings []patterns.FitFinding
@@ -1493,44 +1519,7 @@ func validateSlidesChartDiagnostics(slides []SlideInput) []patterns.FitFinding {
 // collectChartDiagnostics extracts structured ChartDiagnostic values from a
 // content item's resolved DiagramSpec and converts them to FitFindings.
 func collectChartDiagnostics(ci ContentInput, slideIdx, contentIdx int) []patterns.FitFinding {
-	resolved, err := ci.ResolveValue()
-	if err != nil {
-		return nil
-	}
-
-	var spec *types.DiagramSpec
-
-	switch ci.Type {
-	case "chart":
-		if resolved != nil {
-			chart, ok := resolved.(*types.ChartSpec) //nolint:staticcheck // backward compat
-			if !ok {
-				return nil
-			}
-			spec = chart.ToDiagramSpec()
-		} else if len(ci.Value) > 0 {
-			var chart types.ChartSpec //nolint:staticcheck // backward compat
-			if err := json.Unmarshal(ci.Value, &chart); err != nil {
-				return nil
-			}
-			spec = chart.ToDiagramSpec()
-		}
-	case "diagram":
-		if resolved != nil {
-			diagram, ok := resolved.(*types.DiagramSpec)
-			if !ok {
-				return nil
-			}
-			spec = diagram
-		} else if len(ci.Value) > 0 {
-			var diagram types.DiagramSpec
-			if err := json.Unmarshal(ci.Value, &diagram); err != nil {
-				return nil
-			}
-			spec = &diagram
-		}
-	}
-
+	spec := contentDiagramSpec(ci)
 	if spec == nil {
 		return nil
 	}
@@ -1592,45 +1581,7 @@ func collectChartDiagnostics(ci ContentInput, slideIdx, contentIdx int) []patter
 // and validates its data structure via the svggen registry. Returns warning
 // strings for validation failures and flat-map auto-conversions.
 func validateContentDiagramData(ci ContentInput, slideNum, contentNum int) []string {
-	resolved, err := ci.ResolveValue()
-	if err != nil {
-		return nil // parse errors are caught elsewhere
-	}
-
-	var spec *types.DiagramSpec
-
-	switch ci.Type {
-	case "chart":
-		if resolved != nil {
-			chart, ok := resolved.(*types.ChartSpec) //nolint:staticcheck // backward compat
-			if !ok {
-				return nil
-			}
-			spec = chart.ToDiagramSpec()
-		} else if len(ci.Value) > 0 {
-			var chart types.ChartSpec //nolint:staticcheck // backward compat
-			if err := json.Unmarshal(ci.Value, &chart); err != nil {
-				return nil
-			}
-			spec = chart.ToDiagramSpec()
-		}
-	case "diagram":
-		if resolved != nil {
-			diagram, ok := resolved.(*types.DiagramSpec)
-			if !ok {
-				return nil
-			}
-			spec = diagram
-		} else if len(ci.Value) > 0 {
-			var diagram types.DiagramSpec
-			if err := json.Unmarshal(ci.Value, &diagram); err != nil {
-				return nil
-			}
-			spec = &diagram
-		}
-	}
-
-	return validateDiagramSpecAll(spec, slideNum, contentNum)
+	return validateDiagramSpecAll(contentDiagramSpec(ci), slideNum, contentNum)
 }
 
 // validateDiagramSpecAll checks a DiagramSpec for both flat-map conversion warnings
@@ -1661,14 +1612,25 @@ func validateDiagramSpec(spec *types.DiagramSpec, slideNum, contentNum int) stri
 	if spec == nil || spec.Type == "" {
 		return ""
 	}
+	kind, err := diagramSpecDataError(spec)
+	if err == nil {
+		return ""
+	}
+	return fmt.Sprintf("slide %d, content %d: %s data validation: %v", slideNum, contentNum, kind, err)
+}
+
+// diagramSpecDataError runs the heatmap checks and the svggen registry's
+// Validate() on a spec's data. kind names what failed ("heatmap" or the spec
+// type); err is nil when the data passes or the type is unknown here.
+func diagramSpecDataError(spec *types.DiagramSpec) (kind string, err error) {
 	if spec.Type == "heatmap" {
 		if scale, present := spec.Data["color_scale"]; present {
 			if err := generator.ValidateHeatmapColorScale(scale); err != nil {
-				return fmt.Sprintf("slide %d, content %d: heatmap data validation: %v", slideNum, contentNum, err)
+				return "heatmap", err
 			}
 		}
 		if err := generator.ValidateHeatmapData(spec.Data); err != nil {
-			return fmt.Sprintf("slide %d, content %d: heatmap data validation: %v", slideNum, contentNum, err)
+			return "heatmap", err
 		}
 	}
 
@@ -1679,14 +1641,12 @@ func validateDiagramSpec(spec *types.DiagramSpec, slideNum, contentNum int) stri
 
 	d := svggen.DefaultRegistry().Get(req.Type)
 	if d == nil {
-		return "" // unknown types are caught elsewhere
+		return "", nil // unknown types are caught elsewhere
 	}
-
 	if err := d.Validate(req); err != nil {
-		return fmt.Sprintf("slide %d, content %d: %s data validation: %v",
-			slideNum, contentNum, spec.Type, err)
+		return spec.Type, err
 	}
-	return ""
+	return "", nil
 }
 
 // checkDiagramData refuses a diagram or chart whose data its renderer would
@@ -1928,7 +1888,7 @@ func computeQualityScoreWithLayouts(slides []SlideInput, warnings []string, layo
 					}
 				}
 			case "chart":
-				chartIssues := scoreChartData(item)
+				chartIssues := scoreDiagramData(item)
 				for _, ci := range chartIssues {
 					slideScore -= 0.3
 					issues = append(issues, ci)
@@ -2085,91 +2045,35 @@ func isLikelySubtitle(placeholderID string) bool {
 	return strings.Contains(lower, "subtitle") || strings.Contains(lower, "subheading")
 }
 
-// scoreChartData checks a chart content item for basic data structure problems.
-// Returns a list of issue strings (empty if no problems detected).
-func scoreChartData(item ContentInput) []string {
-	spec := item.ChartValue
-	if spec == nil && len(item.Value) > 0 {
-		var parsed types.ChartSpec //nolint:staticcheck // backward compat
-		if err := json.Unmarshal(item.Value, &parsed); err == nil {
-			spec = &parsed
-		}
-	}
+// scoreDiagramData checks a chart or diagram content item for basic data
+// structure problems. Returns a list of issue strings (empty if no problems
+// detected).
+func scoreDiagramData(item ContentInput) []string {
+	spec := contentDiagramSpec(item)
 	if spec == nil {
 		return nil // no data to inspect
-	}
-	return checkDiagramDataStructure(string(spec.Type), spec.Data)
-}
-
-// scoreDiagramData checks a diagram content item for basic data structure problems.
-// Returns a list of issue strings (empty if no problems detected).
-func scoreDiagramData(item ContentInput) []string {
-	spec := item.DiagramValue
-	if spec == nil && len(item.Value) > 0 {
-		var parsed types.DiagramSpec
-		if err := json.Unmarshal(item.Value, &parsed); err == nil {
-			spec = &parsed
-		}
-	}
-	if spec == nil {
-		return nil
 	}
 	return checkDiagramDataStructure(spec.Type, spec.Data)
 }
 
-// checkDiagramDataStructure validates that a diagram's data map contains
-// the required keys for its type. Returns issue descriptions for any
-// structural problems found.
+// checkDiagramDataStructure scores a diagram's data map with the svggen
+// validators (the same ones validateDiagramSpec uses) and returns issue
+// descriptions for any structural problems found.
 func checkDiagramDataStructure(diagramType string, data map[string]any) []string {
 	if data == nil {
 		return []string{fmt.Sprintf("%s has no data", diagramType)}
 	}
-
-	// Normalize type name: handle both canonical and alias forms.
-	normalized := strings.ToLower(diagramType)
-
-	var issues []string
-	switch normalized {
-	case "waterfall":
-		_, hasPoints := data["points"]
-		_, hasLabels := data["labels"]
-		_, hasValues := data["values"]
-		if !hasPoints && !(hasLabels && hasValues) {
-			issues = append(issues, "waterfall chart missing 'points' array (or 'labels'+'values')")
-		}
-	case "funnel", "funnel_chart":
-		_, hasStages := data["stages"]
-		_, hasValues := data["values"]
-		_, hasPoints := data["points"]
-		if !hasStages && !hasValues && !hasPoints {
-			issues = append(issues, "funnel chart missing 'stages' (or 'values'/'points') array")
-		}
-	case "gauge", "gauge_chart":
-		if _, ok := data["value"]; !ok {
-			issues = append(issues, "gauge chart missing 'value' field")
-		}
-		_, hasMin := data["min"]
-		_, hasMax := data["max"]
-		if !hasMin && !hasMax {
-			issues = append(issues, "gauge chart missing 'min'/'max' range")
-		}
-	case "porters_five_forces", "porter", "porters":
-		if _, ok := data["forces"]; !ok {
-			// Check if force keys are embedded directly (e.g. data.rivalry)
-			directForceKeys := []string{"rivalry", "new_entrants", "substitutes", "suppliers", "buyers"}
-			hasAny := false
-			for _, k := range directForceKeys {
-				if _, ok := data[k]; ok {
-					hasAny = true
-					break
-				}
-			}
-			if !hasAny {
-				issues = append(issues, "porter's five forces missing 'forces' array")
-			}
-		}
+	// Validate normalises aliases in place; run it on a copy so the authored
+	// data stays untouched.
+	copied := make(map[string]any, len(data))
+	for k, v := range data {
+		copied[k] = v
 	}
-	return issues
+	spec := &types.DiagramSpec{Type: diagramType, Data: copied}
+	if kind, err := diagramSpecDataError(spec); err != nil {
+		return []string{fmt.Sprintf("%s data validation: %v", kind, err)}
+	}
+	return nil
 }
 
 // convertMediaFailures converts generator.MediaFailure records into
@@ -2334,6 +2238,19 @@ func isTitlePlaceholderID(id string) bool {
 // jsonSlideToDefinition builds a types.SlideDefinition from JSON input
 // for the layout heuristic engine. It translates ContentInput items into the
 // SlideContent fields that the heuristic scorer expects.
+// slotContentTypes maps a content item type to its slot content type; types
+// without a slot equivalent map to the zero value.
+var slotContentTypes = map[string]types.SlotContentType{
+	"bullets":          types.SlotContentBullets,
+	"body_and_bullets": types.SlotContentBodyAndBullets,
+	"bullet_groups":    types.SlotContentBulletGroups,
+	"chart":            types.SlotContentChart,
+	"diagram":          types.SlotContentInfographic,
+	"table":            types.SlotContentTable,
+	"image":            types.SlotContentImage,
+	"text":             types.SlotContentText,
+}
+
 func jsonSlideToDefinition(slide SlideInput) types.SlideDefinition { //nolint:gocognit,gocyclo
 	def := types.SlideDefinition{
 		Type: inferSlideType(slide),
@@ -2351,24 +2268,7 @@ func jsonSlideToDefinition(slide SlideInput) types.SlideDefinition { //nolint:go
 				def.Slots = make(map[int]*types.SlotContent)
 			}
 			sc := &types.SlotContent{SlotNumber: slotNum}
-			switch item.Type {
-			case "bullets":
-				sc.Type = types.SlotContentBullets
-			case "body_and_bullets":
-				sc.Type = types.SlotContentBodyAndBullets
-			case "bullet_groups":
-				sc.Type = types.SlotContentBulletGroups
-			case "chart":
-				sc.Type = types.SlotContentChart
-			case "diagram":
-				sc.Type = types.SlotContentInfographic
-			case "table":
-				sc.Type = types.SlotContentTable
-			case "image":
-				sc.Type = types.SlotContentImage
-			case "text":
-				sc.Type = types.SlotContentText
-			}
+			sc.Type = slotContentTypes[item.Type]
 			def.Slots[slotNum] = sc
 		}
 
@@ -2411,23 +2311,9 @@ func jsonSlideToDefinition(slide SlideInput) types.SlideDefinition { //nolint:go
 					def.Content.Body = bg.Body
 				}
 			}
-		case "chart":
-			if chart, ok := resolved.(*types.ChartSpec); ok { //nolint:staticcheck // backward compat
-				def.Content.DiagramSpec = chart.ToDiagramSpec()
-			} else if len(item.Value) > 0 {
-				var chart types.ChartSpec //nolint:staticcheck // backward compat
-				if json.Unmarshal(item.Value, &chart) == nil {
-					def.Content.DiagramSpec = chart.ToDiagramSpec()
-				}
-			}
-		case "diagram":
-			if diagram, ok := resolved.(*types.DiagramSpec); ok {
-				def.Content.DiagramSpec = diagram
-			} else if len(item.Value) > 0 {
-				var diagram types.DiagramSpec
-				if json.Unmarshal(item.Value, &diagram) == nil {
-					def.Content.DiagramSpec = &diagram
-				}
+		case "chart", "diagram":
+			if spec := contentDiagramSpec(item); spec != nil {
+				def.Content.DiagramSpec = spec
 			}
 		case "table":
 			def.Content.TableRaw = "table" // Signal presence for heuristic
@@ -2544,35 +2430,11 @@ func synthesizeContentSlots(content []ContentInput) map[int]*types.SlotContent {
 		order[key] = slotNum
 
 		sc := &types.SlotContent{SlotNumber: slotNum}
-		switch item.Type {
-		case "bullets":
-			sc.Type = types.SlotContentBullets
-		case "body_and_bullets":
-			sc.Type = types.SlotContentBodyAndBullets
-		case "bullet_groups":
-			sc.Type = types.SlotContentBulletGroups
-		case "chart":
-			sc.Type = types.SlotContentChart
-		case "diagram":
-			sc.Type = types.SlotContentInfographic
-		case "table":
-			sc.Type = types.SlotContentTable
-		case "image":
-			sc.Type = types.SlotContentImage
-		case "text":
-			sc.Type = types.SlotContentText
-		}
+		sc.Type = slotContentTypes[item.Type]
 		// Attach the diagram spec so width-sensitive scoring (narrow-diagram
 		// penalty) can evaluate this slot's placeholder.
 		if sc.Type == types.SlotContentChart || sc.Type == types.SlotContentInfographic {
-			if resolved, err := item.ResolveValue(); err == nil {
-				switch v := resolved.(type) {
-				case *types.DiagramSpec:
-					sc.DiagramSpec = v
-				case *types.ChartSpec: //nolint:staticcheck // backward compat
-					sc.DiagramSpec = v.ToDiagramSpec()
-				}
-			}
+			sc.DiagramSpec = contentDiagramSpec(item)
 		}
 		slots[slotNum] = sc
 	}

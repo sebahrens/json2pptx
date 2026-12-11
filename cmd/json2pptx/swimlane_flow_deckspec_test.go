@@ -128,7 +128,7 @@ func TestSwimlaneBandsAreWrittenBehindArrowsAndSteps(t *testing.T) {
 		input := &PresentationInput{Template: geom.name, Slides: []SlideInput{{
 			SlideType: "content", LayoutID: "blank-title", Pattern: &PatternInput{Name: "swimlane", Values: encoded},
 		}}}
-		specs, _, _, err := convertPresentationSlides(input.Slides, geom.layouts, geom.width, geom.height, nil, nil, "", nil, false)
+		specs, _, _, err := convertPresentationSlides(input.Slides, slideConversion{Layouts: geom.layouts, SlideWidth: geom.width, SlideHeight: geom.height})
 		if err != nil || len(specs) != 1 {
 			t.Fatalf("%s: convert: %v (%d slides)", name, err, len(specs))
 		}

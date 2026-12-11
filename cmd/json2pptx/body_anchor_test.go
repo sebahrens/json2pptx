@@ -117,7 +117,7 @@ func TestShortPatternStartsAtBodyPlaceholderTop(t *testing.T) {
 					`{"header":"Process","body":"Single intake form with skill-based routing"},` +
 					`{"header":"Technology","body":"Consolidate onto one ITSM platform"}]}`)},
 			}
-			specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, tctx.layouts, tctx.slideWidth, tctx.slideHeight, tctx.metadata, nil, "", nil, false)
+			specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{Layouts: tctx.layouts, SlideWidth: tctx.slideWidth, SlideHeight: tctx.slideHeight, Metadata: tctx.metadata})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -180,7 +180,7 @@ func TestStretchPatternStartsAtBodyLine(t *testing.T) {
 					// Placed "top": the default composes these sparse blocks.
 					Pattern: &PatternInput{Name: tc.pattern, VerticalAlign: "top", Values: json.RawMessage(tc.values)},
 				}
-				specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, tctx.layouts, tctx.slideWidth, tctx.slideHeight, tctx.metadata, nil, "", nil, false)
+				specs, _, _, err := convertPresentationSlides([]SlideInput{slide}, slideConversion{Layouts: tctx.layouts, SlideWidth: tctx.slideWidth, SlideHeight: tctx.slideHeight, Metadata: tctx.metadata})
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -261,7 +261,7 @@ func TestKindDefaultsHangFromBodyLine(t *testing.T) {
 			for i := range in.Slides {
 				in.Slides[i].Pattern.VerticalAlign = "top"
 			}
-			specs, _, _, err := convertPresentationSlides(in.Slides, tctx.layouts, tctx.slideWidth, tctx.slideHeight, tctx.metadata, nil, "", nil, false)
+			specs, _, _, err := convertPresentationSlides(in.Slides, slideConversion{Layouts: tctx.layouts, SlideWidth: tctx.slideWidth, SlideHeight: tctx.slideHeight, Metadata: tctx.metadata})
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -26,7 +26,7 @@ func TestGenerateJSONOutputReportIncludesReviewFindings(t *testing.T) {
 	if err := os.WriteFile(inputPath, []byte(input), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runJSONModeDeck(inputPath, reportPath, filepath.Join("..", "..", "templates"), dir, "", false, false, "", "off", false, "off", "", false); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: inputPath, JSONOutputPath: reportPath, TemplatesDir: filepath.Join("..", "..", "templates"), OutputDir: dir, StrictFit: "off", OutputValidation: "off"}); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(reportPath)
