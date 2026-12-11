@@ -1,10 +1,12 @@
-package main
+package fitfindings
 
 import (
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -24,10 +26,10 @@ import (
 // ICON_BUNDLED_NAME_UNKNOWN with suggestions. A panel icon did not, so the one
 // mistake had two fates depending on which surface an author happened to use.
 
-// collectDiagramIconFindings reports bundled icon names in diagram panels that
+// CollectDiagramIconFindings reports bundled icon names in diagram panels that
 // do not resolve. It walks the same diagram surfaces the dry-render collector
 // does: content-item diagrams, shape_grid cells, and pattern-expanded grids.
-func collectDiagramIconFindings(input *PresentationInput) []patterns.FitFinding {
+func CollectDiagramIconFindings(input *deckinput.PresentationInput, expand PatternGridExpander) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -43,8 +45,8 @@ func collectDiagramIconFindings(input *PresentationInput) []patterns.FitFinding 
 		}
 		grid := slide.ShapeGrid
 		base := slidepath.ShapeGrid(slideIdx)
-		if grid == nil {
-			if pg := expandSlidePatternGrid(&slide, slideIdx, 0, 0, nil); pg != nil {
+		if grid == nil && expand != nil {
+			if pg := expand(&slide, slideIdx); pg != nil {
 				grid, base = pg, slidepath.SlideField(slideIdx, "pattern")
 			}
 		}
@@ -55,7 +57,7 @@ func collectDiagramIconFindings(input *PresentationInput) []patterns.FitFinding 
 
 // gridDiagramIconFindings walks a grid's cells for diagram surfaces, including
 // nested sub-grids.
-func gridDiagramIconFindings(grid *ShapeGridInput, basePath string) []patterns.FitFinding {
+func gridDiagramIconFindings(grid *jsonschema.ShapeGridInput, basePath string) []patterns.FitFinding {
 	if grid == nil {
 		return nil
 	}

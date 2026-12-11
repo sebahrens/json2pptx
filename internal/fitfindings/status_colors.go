@@ -1,4 +1,4 @@
-package main
+package fitfindings
 
 import (
 	"encoding/json"
@@ -6,13 +6,13 @@ import (
 	"math"
 	"sort"
 
-	"github.com/sebahrens/json2pptx/internal/fitfindings"
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
-func collectStatusColorFindings(input *PresentationInput, theme *types.ThemeInfo) []patterns.FitFinding {
+func CollectStatusColorFindings(input *deckinput.PresentationInput, theme *types.ThemeInfo, resolve ColorResolver) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
@@ -34,7 +34,7 @@ func collectStatusColorFindings(input *PresentationInput, theme *types.ThemeInfo
 			}
 		case map[string]any:
 			if p, ok := value["pattern"].(map[string]any); ok {
-				out = append(out, patternStatusColorFindings(p, path+"/pattern", theme)...)
+				out = append(out, patternStatusColorFindings(p, path+"/pattern", theme, resolve)...)
 			}
 			keys := make([]string, 0, len(value))
 			for key := range value {
@@ -62,7 +62,7 @@ type statusReviewPayload struct {
 	RAGColors map[string]string `json:"rag_colors"`
 }
 
-func patternStatusColorFindings(p map[string]any, path string, theme *types.ThemeInfo) []patterns.FitFinding {
+func patternStatusColorFindings(p map[string]any, path string, theme *types.ThemeInfo, resolve ColorResolver) []patterns.FitFinding {
 	name, _ := p["name"].(string)
 	if name != "table-highlight" && name != "status-board" {
 		return nil
@@ -106,14 +106,14 @@ func patternStatusColorFindings(p map[string]any, path string, theme *types.Them
 	}
 	for i, left := range selected {
 		for _, right := range selected[i+1:] {
-			a, e1 := svggen.ParseColor(resolveColorRefToHexMapped(colors[left], themeColors, clrMap))
-			b, e2 := svggen.ParseColor(resolveColorRefToHexMapped(colors[right], themeColors, clrMap))
+			a, e1 := svggen.ParseColor(resolve(colors[left], themeColors, clrMap))
+			b, e2 := svggen.ParseColor(resolve(colors[right], themeColors, clrMap))
 			if e1 != nil || e2 != nil {
 				continue
 			}
 			delta := statusColorDistance(a, b)
 			if delta < 20 {
-				return []patterns.FitFinding{fitfindings.LayoutReviewFinding(patterns.ErrCodeStatusColorsIndistinct, palettePath, "review", "Two used status colours have CIE76 deltaE below 20; choose distinct status colours and retain the textual status keys.", map[string]any{"statuses": []string{left, right}, "colors": []string{colors[left], colors[right]}, "delta_e": delta, "minimum_delta_e": 20})}
+				return []patterns.FitFinding{LayoutReviewFinding(patterns.ErrCodeStatusColorsIndistinct, palettePath, "review", "Two used status colours have CIE76 deltaE below 20; choose distinct status colours and retain the textual status keys.", map[string]any{"statuses": []string{left, right}, "colors": []string{colors[left], colors[right]}, "delta_e": delta, "minimum_delta_e": 20})}
 			}
 		}
 	}

@@ -74,7 +74,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	findings = append(findings, collectTakeawayMissingFindings(input)...)
 	findings = append(findings, collectStorylineFindings(input)...)
 	findings = append(findings, fitfindings.CollectNumberFormatFindings(input)...)
-	findings = append(findings, collectStatusColorFindings(input, theme)...)
+	findings = append(findings, fitfindings.CollectStatusColorFindings(input, theme, resolveColorRefToHexMapped)...)
 	findings = append(findings, collectStencilFindings(input, layouts, theme)...)
 	var geometryErrors []patterns.FitFinding
 	input, layouts, geometryErrors = withDerivedFitLayouts(input, layouts, slideWidth, slideHeight, nativeHeadingFont(theme))
@@ -216,7 +216,7 @@ func collectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// 8c. Bundled icon names in diagram panels that do not resolve. The panel
 	// renders without its icon while its siblings keep theirs, and the only
 	// trace used to be a server log line (go-slide-creator-puki).
-	findings = append(findings, collectDiagramIconFindings(input)...)
+	findings = append(findings, fitfindings.CollectDiagramIconFindings(input, expandSlidePatternGridDefault)...)
 	findings = append(findings, collectBackgroundFindings(input)...)
 	findings = append(findings, collectUnknownLayoutBackgroundFindings(input, layouts)...)
 	findings = append(findings, collectNativeImageContrastFindings(input, layouts)...)
