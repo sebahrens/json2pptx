@@ -136,10 +136,7 @@ func TestChartInsightsSplit(t *testing.T) {
 		if err := p.Validate(v, nil, nil); err != nil {
 			t.Errorf("callout-only insight should be valid: %v", err)
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		if len(grid.Rows) == 0 || len(grid.Rows[0].Cells) == 0 {
 			t.Fatal("callout-only expansion is empty")
 		}
@@ -159,10 +156,7 @@ func TestChartInsightsSplit(t *testing.T) {
 		if err := p.Validate(v, nil, nil); err != nil {
 			t.Fatal(err)
 		}
-		grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
 		panel := grid.Rows[0].Cells[0]
 		if panel.Grid == nil || len(panel.Grid.Rows) != 2 {
 			t.Errorf("expected headline and callout rows without an empty insights row, got %+v", panel.Grid)
