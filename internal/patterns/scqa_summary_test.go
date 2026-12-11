@@ -233,7 +233,7 @@ func TestSCQASummary_Expand_LabelCellsAreAccentTabs(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		ctx  ExpandContext
-	}{{"no theme", ExpandContext{}}, {"themed", fullThemeCtx()}} {
+	}{{"no theme", ExpandContext{}}, {"themed", themeCtx()}} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := tc.ctx
 			grid := mustExpand(t, p, ctx, validSCQAValues(), nil)
@@ -316,7 +316,7 @@ func TestSCQASummary_Expand_LabelCellsAreAccentTabs(t *testing.T) {
 // tab.
 func TestSCQASummary_Expand_ContentCellsOpenExceptAnswerBand(t *testing.T) {
 	p, _ := Default().Get("scqa-summary")
-	for _, ctx := range []ExpandContext{{}, fullThemeCtx()} {
+	for _, ctx := range []ExpandContext{{}, themeCtx()} {
 		grid := mustExpand(t, p, ctx, validSCQAValues(), nil)
 		if len(grid.Rows) != 4 {
 			t.Fatalf("rows = %d, want 4", len(grid.Rows))
@@ -470,7 +470,7 @@ func TestSCQASummaryLabelsNeverBreakMidWord(t *testing.T) {
 	for _, font := range []string{"Tenorite", "Segoe UI", "Arial", ""} {
 		for _, a := range areas {
 			for _, header := range []float64{0, 28} {
-				ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: int64(a.w * 12700), Height: int64(a.h * 12700)}}
+				ctx := areaCtx(a.w, a.h)
 				ctx.Theme.BodyFont = font
 				var ovr any
 				if header > 0 {
