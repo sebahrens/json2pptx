@@ -55,24 +55,6 @@ func fillDefaultFitImages(result *shapegrid.ResolveResult, specs map[*shapegrid.
 	}
 }
 
-// imageOnlyGrid identifies an image composition whose explicit slide-relative
-// bounds take priority over the template's title, footer and side decoration.
-func imageOnlyGrid(input *ShapeGridInput) bool {
-	hasImage := false
-	for _, row := range input.Rows {
-		for _, cell := range row.Cells {
-			if cell == nil {
-				continue
-			}
-			if cell.Image == nil {
-				return false
-			}
-			hasImage = true
-		}
-	}
-	return hasImage
-}
-
 func fullSlideImageGrid(input *ShapeGridInput) bool {
 	if input == nil || input.Bounds == nil || input.BoundsRelativeToContentArea || !imageOnlyGrid(input) {
 		return false

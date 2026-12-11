@@ -804,41 +804,6 @@ func allocateSegmentColumns(g *jsonschema.ShapeGridInput, cols int, share float6
 	return widths
 }
 
-// inferColumnCount determines the effective column count from a ShapeGridInput.
-func inferColumnCount(g *jsonschema.ShapeGridInput) int {
-	// Try parsing the columns field
-	if len(g.Columns) > 0 {
-		var n float64
-		if err := json.Unmarshal(g.Columns, &n); err == nil {
-			// An out-of-range count (1e308, 5e7) is refused by validation;
-			// never size a slice from it (go-slide-creator-4kq5m).
-			if count, err := shapegrid.ColumnCount(n); err == nil {
-				return count
-			}
-		}
-		var arr []float64
-		if err := json.Unmarshal(g.Columns, &arr); err == nil && len(arr) > 0 {
-			return len(arr)
-		}
-	}
-	// Infer from max cells in any row
-	maxCells := 1
-	for _, row := range g.Rows {
-		totalCols := 0
-		for _, cell := range row.Cells {
-			span := 1
-			if cell != nil && cell.ColSpan > 1 {
-				span = cell.ColSpan
-			}
-			totalCols += span
-		}
-		if totalCols > maxCells {
-			maxCells = totalCols
-		}
-	}
-	return maxCells
-}
-
 // allSizesImplicit returns true when every segment has SizePct == 0
 // (i.e. the caller has not specified explicit sizing).
 func allSizesImplicit(segments []SegmentInput) bool {

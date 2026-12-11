@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/gridcells"
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 )
@@ -115,3 +116,49 @@ const (
 	slideDenseMaxBullets     = fitfindings.SlideDenseMaxBullets
 	chartMaxSliceCategories  = fitfindings.ChartMaxSliceCategories
 )
+
+type resolvedGrid = gridgeom.ResolvedGrid
+
+const gridChromeGapPt = gridgeom.GridChromeGapPt
+
+const subGridInsetEMU = gridgeom.SubGridInsetEMU
+
+var (
+	inferColumnCount          = gridgeom.InferColumnCount
+	imageOnlyGrid             = gridgeom.ImageOnlyGrid
+	extractLayoutDefaults     = gridgeom.ExtractLayoutDefaults
+	gridToContentZone         = gridgeom.GridToContentZone
+	isGridExcludedLayout      = gridgeom.IsGridExcludedLayout
+	medianInt64               = gridgeom.MedianInt64
+	resolveGrid               = gridgeom.ResolveGrid
+	resolvedValidRhythmGrid   = gridgeom.ResolvedValidRhythmGrid
+	validateGridConfig        = gridgeom.ValidateGridConfig
+	alignRelativeBounds       = gridgeom.AlignRelativeBounds
+	boundsFromRectPercentages = gridgeom.BoundsFromRectPercentages
+	boxComposes               = gridgeom.BoxComposes
+	canvasHeadlineBounds      = gridgeom.CanvasHeadlineBounds
+	contentRelativeBoundsBase = gridgeom.ContentRelativeBoundsBase
+	contentZoneFromLayout     = gridgeom.ContentZoneFromLayout
+	firstBodyOrContentBounds  = gridgeom.FirstBodyOrContentBounds
+	gridCellAtResolved        = gridgeom.GridCellAtResolved
+	gridCellIndexAtResolved   = gridgeom.GridCellIndexAtResolved
+	gridCellResolvedColumn    = gridgeom.GridCellResolvedColumn
+	gridFooterTop             = gridgeom.GridFooterTop
+	isKPINupPattern           = gridgeom.IsKPINupPattern
+	needsVirtualLayout        = gridgeom.NeedsVirtualLayout
+	patternExpansionGeometry  = gridgeom.PatternExpansionGeometry
+	pickBlankLayout           = gridgeom.PickBlankLayout
+	reserveTakeawayBand       = gridgeom.ReserveTakeawayBand
+	resolveGridBounds         = gridgeom.ResolveGridBounds
+	resolveGridGeometry       = gridgeom.ResolveGridGeometry
+	resolveVirtualLayout      = gridgeom.ResolveVirtualLayout
+	slideChromeFrame          = gridgeom.SlideChromeFrame
+	titleOnlyContentZone      = gridgeom.TitleOnlyContentZone
+	bodyAnchorTop             = gridgeom.BodyAnchorTop
+	bodyStartTop              = gridgeom.BodyStartTop
+	layoutTitlePlaceholder    = gridgeom.LayoutTitlePlaceholder
+	measuredTitleBottom       = gridgeom.MeasuredTitleBottom
+	reserveMeasuredTitle      = gridgeom.ReserveMeasuredTitle
+)
+
+type GridGeometry = gridgeom.GridGeometry
