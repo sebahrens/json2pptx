@@ -139,10 +139,7 @@ func TestJourneyMaturityStepsOneSizePerRole(t *testing.T) {
 	vals.Stages[3].Description = strings.Repeat("Quantitatively measured outcomes. ", 3)
 	vals.Stages[4].Label = "Continuously optimising everywhere"
 	vals.Stages[2].Current = true
-	grid, err := p.Expand(testThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), vals, nil)
 	var numeral, name, desc float64
 	for i := range vals.Stages {
 		step := journeyParagraphs(t, journeyStepLayer(t, grid.Rows[0].Cells[i], "step-").Shape.Text)
@@ -231,10 +228,7 @@ func TestJourneyMaturityStepsHexAccent(t *testing.T) {
 	p, _ := Default().Get("journey-maturity-model")
 	vals := validJourneyMaturityValues(4)
 	vals.Stages[2].Current = true
-	grid, err := p.Expand(testThemeCtx(), vals, &JourneyMaturityOverrides{TextOverrides: TextOverrides{Accent: "#0B7A75"}}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), vals, &JourneyMaturityOverrides{TextOverrides: TextOverrides{Accent: "#0B7A75"}})
 	seen := map[string]bool{}
 	for i, cell := range grid.Rows[0].Cells {
 		fill := string(journeyStepLayer(t, cell, "step-").Shape.Fill)
@@ -283,10 +277,7 @@ func TestJourneyMaturityStepsOverrides(t *testing.T) {
 
 	// cell_accent_mode progressive paints the other stages in their own
 	// accent slots, as it did on the header boxes.
-	grid, err = p.Expand(testThemeCtx(), vals, &JourneyMaturityOverrides{TextOverrides: TextOverrides{CellAccentMode: CellAccentProgressive}}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid = mustExpand(t, p, testThemeCtx(), vals, &JourneyMaturityOverrides{TextOverrides: TextOverrides{CellAccentMode: CellAccentProgressive}})
 	for i, cell := range grid.Rows[0].Cells {
 		tone, _ := parseFillTone(journeyStepLayer(t, cell, "step-").Shape.Fill)
 		if tone.LumMod != 0 || tone.LumOff != 0 {
@@ -298,10 +289,7 @@ func TestJourneyMaturityStepsOverrides(t *testing.T) {
 	for i := range vals.Stages {
 		vals.Stages[i].Description = ""
 	}
-	grid, err = p.Expand(testThemeCtx(), vals, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid = mustExpand(t, p, testThemeCtx(), vals, nil)
 	if len(grid.Rows) != 1 {
 		t.Errorf("%d rows, want the staircase alone when no stage has a description", len(grid.Rows))
 	}
