@@ -44,7 +44,7 @@ func TestStakeholderBoundaryMarkersClearWrittenAxisBands(t *testing.T) {
 				if flip {
 					top, bottom = bottom, top
 				}
-				out := renderDeckSpecCall(t, semanticTestConfig(t), map[string]any{"spec": map[string]any{"meta": map[string]any{"title": "Stakeholder boundary review", "template": tpl}, "slides": []any{map[string]any{"kind": "stakeholder_map", "title": "Boundary stakeholders retain their authored coordinates", "x_axis_label": "Interest", "y_axis_label": "Influence", "points": []any{map[string]any{"label": "A", "x": 0.0, "y": top, "size": 40.0, "status": "supporter"}, map[string]any{"label": "B", "x": 100.0, "y": bottom, "size": 40.0, "status": "blocker"}}}}}})
+				out := renderDeckSpecCall(t, newTestMC(t), map[string]any{"spec": map[string]any{"meta": map[string]any{"title": "Stakeholder boundary review", "template": tpl}, "slides": []any{map[string]any{"kind": "stakeholder_map", "title": "Boundary stakeholders retain their authored coordinates", "x_axis_label": "Interest", "y_axis_label": "Influence", "points": []any{map[string]any{"label": "A", "x": 0.0, "y": top, "size": 40.0, "status": "supporter"}, map[string]any{"label": "B", "x": 100.0, "y": bottom, "size": 40.0, "status": "blocker"}}}}}})
 				if !out.Success {
 					t.Fatalf("valid boundary points refused: %s %+v", out.Error, out.Diagnostics)
 				}
