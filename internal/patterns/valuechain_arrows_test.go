@@ -127,19 +127,13 @@ func TestValueChainLongLabelBorrowsWidth(t *testing.T) {
 	if fit.colW(0) != fit.colW(3) || fit.colW(7) <= fit.colW(0) || fit.colW(2) <= fit.colW(0) {
 		t.Errorf("the lenders must stay equal and the long labels wider: %v", fit.colWs)
 	}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 	var cols []float64
 	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 10 {
 		t.Fatalf("a chain with borrowed widths writes its columns as percentages, got %s", grid.Columns)
 	}
 	// Equal steps keep the plain column count.
-	equal, err := p.Expand(ctx, validValueChainValues(5), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	equal := mustExpand(t, p, ctx, validValueChainValues(5), nil)
 	if string(equal.Columns) != "5" {
 		t.Errorf("a chain whose labels fit keeps equal columns, got %s", equal.Columns)
 	}
@@ -167,10 +161,7 @@ func TestValueChainArrowLabelFit(t *testing.T) {
 	if !found {
 		t.Errorf("a word wider than a ten-step arrow was not reported: %v", warnings)
 	}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 	for i, c := range grid.Rows[0].Cells {
 		if size := valueChainLabelSizePt(t, c.Shape.Text); size < valueChainMinLabelPt {
 			t.Errorf("step %d: label shrunk to %.1fpt, below the %.0fpt floor", i, size, valueChainMinLabelPt)
@@ -183,14 +174,8 @@ func TestValueChainArrowLabelFit(t *testing.T) {
 	if w := warner.PostExpandWarnings(ctx, wrapped, nil); len(w) != 0 {
 		t.Errorf("labels that wrap at a space must not be reported: %v", w)
 	}
-	short, err := p.Expand(ctx, validValueChainValues(6), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
-	tall, err := p.Expand(ctx, wrapped, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	short := mustExpand(t, p, ctx, validValueChainValues(6), nil)
+	tall := mustExpand(t, p, ctx, wrapped, nil)
 	if tall.Rows[0].MaxHeight < short.Rows[0].MaxHeight {
 		t.Errorf("a wrapped label must not shrink the arrow row: %.0f < %.0f", tall.Rows[0].MaxHeight, short.Rows[0].MaxHeight)
 	}
@@ -200,10 +185,7 @@ func TestValueChainArrowLabelFit(t *testing.T) {
 func TestValueChainBoxesStyle(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	vals := validValueChainValues(5)
-	grid, err := p.Expand(testThemeCtx(), vals, &ValueChainOverrides{Style: "boxes"}, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), vals, &ValueChainOverrides{Style: "boxes"})
 	if grid.Rows[0].Connector == nil {
 		t.Error("the boxes style joins its steps with connector arrows")
 	}
