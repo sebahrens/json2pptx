@@ -548,7 +548,7 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 	c.beforeBody = &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     beforeAfterPanelTone(beforeAccent).fillJSON(),
+			Fill:     beforeAfterPanelTone().fillJSON(),
 			Text:     buildBeforeAfterBulletContent(vals.Before.Items, bodySize),
 		},
 	}
@@ -556,7 +556,7 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 	c.afterBody = &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     beforeAfterPanelTone(afterAccent).fillJSON(),
+			Fill:     beforeAfterPanelTone().fillJSON(),
 			Text:     buildBeforeAfterBulletContent(vals.After.Items, bodySize),
 		},
 	}
@@ -580,7 +580,7 @@ var beforeAfterNeutralRule = fillTone{Color: "dk1", Alpha: 40}
 // before, the accent for after — not by filled boxes. overrides.emphasis
 // fills one heading with the solid accent, the slide's only solid fill.
 func openBeforeAfterCells(ctx ExpandContext, c *beforeAfterCells, vals *BeforeAfterValues, ovr *BeforeAfterOverrides, headerSize float64, beforeAccent, afterAccent string) {
-	none := json.RawMessage(`"none"`)
+	none := noFill
 	rule := func(fill json.RawMessage) *jsonschema.GridCellInput {
 		return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fill, Line: noLine}}
 	}
@@ -642,7 +642,7 @@ func beforeAfterFullRowHeights(ctx ExpandContext, beforeHeader, afterHeader, bef
 // Keep only a trace of the accent in the panel fill. The shape-grid renderer
 // only emits tint modifiers for scheme colours, so pre-mix explicit hex
 // overrides with white instead.
-func beforeAfterPanelTone(string) fillTone {
+func beforeAfterPanelTone() fillTone {
 	// A neutral surface, not a pale accent wash: the two panels are peers,
 	// and accent tints are reserved for marking one highlighted band
 	// (go-slide-creator-8xsj3).

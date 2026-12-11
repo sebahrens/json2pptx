@@ -365,7 +365,7 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 		titleCell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 				Text:     buildAgendaWithImagesTitleText(item.Title, item.Subtitle, titleSize, subtitleSize),
 			},
 		}
@@ -681,7 +681,7 @@ func buildAgendaBadgeCell(label, accent string, size, widthPct float64) *jsonsch
 func buildAgendaNumeralCell(label, ink string, size float64) *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
+		Fill:     noFill,
 		Line:     noLine,
 		Text:     agendaText(agendaParagraph{Content: label, Size: size, Color: ink, Font: agendaNumberFont}),
 	}}

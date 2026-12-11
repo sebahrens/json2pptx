@@ -384,7 +384,7 @@ func expandIconRowOpen(ctx ExpandContext, items IconRowValues, ovr *IconRowOverr
 		}
 		captionCells[i] = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Line:     noLine,
 			Text:     buildIconRowOpenText(item, captionSize),
 		}}

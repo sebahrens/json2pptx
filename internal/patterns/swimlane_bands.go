@@ -239,7 +239,7 @@ func (s *swimlane) expandBands(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 			if step == "" {
 				// An empty position is an unpainted spacer: the band shows
 				// through and arrows skip it.
-				cell = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: noLine}}
+				cell = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine}}
 			} else {
 				tone, ink, bold := stepTone, stepInk, false
 				if vals.highlighted(i, j) {

@@ -572,8 +572,8 @@ func nextStepsTextCell(vAlign string, padPt float64, paras ...nextStepsParagraph
 	}{paras, "l", vAlign, top, bottom})
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"none"`),
-		Line:     json.RawMessage(`"none"`),
+		Fill:     noFill,
+		Line:     noFill,
 		Text:     text,
 	}}
 }
@@ -599,7 +599,7 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 			MinHeight: nextStepsRulePt, MaxHeight: nextStepsRulePt,
 			Cells: []*jsonschema.GridCellInput{{
 				ColSpan: nCols,
-				Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: json.RawMessage(`"none"`)},
+				Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: noFill},
 			}},
 		}
 	}

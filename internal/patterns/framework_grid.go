@@ -548,7 +548,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 	labelTone := fgLabelTone(base)
 	labelInk := readableTextOn(ctx, labelTone, "dk2")
 	page := fillTone{Color: "lt1"}
-	none := json.RawMessage(`"none"`)
+	none := noFill
 
 	rows := make([]jsonschema.GridRowInput, 0, len(vals.Rows))
 	idx := 0
@@ -573,7 +573,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 		label := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     labelTone.fillJSON(),
-			Line:     json.RawMessage(`"none"`),
+			Line:     noFill,
 			Text:     fgLabelTextJSON(row.Label, l.titlePt, labelInk),
 		}}
 		if open {
@@ -611,7 +611,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     tone.fillJSON(),
-					Line:     json.RawMessage(`"none"`),
+					Line:     noFill,
 					Text:     text,
 				},
 			}

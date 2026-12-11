@@ -344,7 +344,7 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	cellIdx := 0
 	for i, spec := range rowSpecs {
 		tone, ink := tabTone, tabInk
-		contentFill := json.RawMessage(`"none"`)
+		contentFill := noFill
 		if i == len(rowSpecs)-1 {
 			tone, ink = answerTone, answerInk
 			contentFill = bandTone.fillJSON()

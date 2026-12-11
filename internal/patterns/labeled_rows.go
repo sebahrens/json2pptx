@@ -437,7 +437,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     neutralFillJSON(NeutralTint4),
-					Line:     json.RawMessage(`"none"`),
+					Line:     noFill,
 					Text:     labeledRowsLabelText(r, lay, ink, subInkOnLight),
 				},
 				AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt},
@@ -462,7 +462,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			labelCell = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     fill,
-				Line:     json.RawMessage(`"none"`),
+				Line:     noFill,
 				Text:     labeledRowsLabelText(r, lay, ink, ink),
 			}}
 		} else {
@@ -472,8 +472,8 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			}
 			labelCell = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
-				Line:     json.RawMessage(`"none"`),
+				Fill:     noFill,
+				Line:     noFill,
 				Text:     labeledRowsLabelText(r, lay, ink, subInkOnLight),
 			}}
 		}
@@ -483,8 +483,8 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 
 		bodyCell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
-			Line:     json.RawMessage(`"none"`),
+			Fill:     noFill,
+			Line:     noFill,
 			Text:     labeledRowsBodyText(r, lay.bodySize),
 		}}
 		if co != nil && co.AccentBar {

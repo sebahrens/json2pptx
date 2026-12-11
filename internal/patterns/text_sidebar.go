@@ -420,7 +420,7 @@ func tsMainCell(ctx ExpandContext, v *TextSidebarValues, lay tsLayout) *jsonsche
 		vAlign = "ctr"
 	}
 	textJSON, _ := json.Marshal(chartInsightsText{Paragraphs: paras, Align: "l", VerticalAlign: vAlign})
-	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: textJSON}}
+	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}}
 }
 
 // tsSidebarCell builds the key-message panel. tinted: a pale accent surface
@@ -449,7 +449,7 @@ func tsSidebarCell(ctx ExpandContext, message string, lay tsLayout, accent, styl
 	cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     tone.fillJSON(),
-		Line:     json.RawMessage(`"none"`),
+		Line:     noFill,
 		Text:     textJSON,
 	}}
 	if style != "filled" {

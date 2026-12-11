@@ -396,7 +396,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 			headerCells[i].Shape.Text = buildStylishHeadingText(item.Title, headerSize, ink, "ctr")
 			continue
 		}
-		headerCells[i].Shape.Fill = json.RawMessage(`"none"`)
+		headerCells[i].Shape.Fill = noFill
 		headerCells[i].Shape.Text = buildStylishHeadingText(item.Title, headerSize, "dk1", "b")
 	}
 
@@ -405,7 +405,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 	// ribbons (go-slide-creator-95tp7).
 	bodyFill := surfaceFillJSON(ctx, "subtle", NeutralTint4)
 	if open {
-		bodyFill = json.RawMessage(`"none"`)
+		bodyFill = noFill
 	}
 	bodyCells := make([]*jsonschema.GridCellInput, n)
 	for i, item := range *items {

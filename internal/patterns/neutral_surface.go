@@ -42,8 +42,12 @@ func neutralFillJSON(pct int) json.RawMessage {
 	return neutralTone(pct).fillJSON()
 }
 
-// noLine is the explicit "no outline" line value for filled shapes.
-var noLine = json.RawMessage(`"none"`)
+// noFill is the explicit "no fill" value of a shape's fill, and noLine the
+// explicit "no outline" value of a filled shape's line.
+var (
+	noFill = json.RawMessage(`"none"`)
+	noLine = json.RawMessage(`"none"`)
+)
 
 // nearBlackLuminance is the relative luminance under which a theme colour
 // reads as black. A dk2 that dark adds nothing a neutral does not, and a
