@@ -124,10 +124,7 @@ func TestWaterfallBridge_Expand_ThinBarLabelsAndBridgeLines(t *testing.T) {
 			{Label: "FY26", Value: 244, Type: "total"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	mix := grid.Rows[0].Cells[2].Grid
 	var barText, outsideText string
 	for _, r := range mix.Rows {
@@ -264,10 +261,7 @@ func TestWaterfallBridge_Validate_CellOverrideOutOfRange(t *testing.T) {
 func TestWaterfallBridge_Expand_DefaultLayout(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	v := validWaterfallBridgeValues()
-	grid, err := p.Expand(ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	if grid == nil {
 		t.Fatal("expected non-nil grid")
 	}
@@ -291,10 +285,7 @@ func TestWaterfallBridge_Expand_DefaultLayout(t *testing.T) {
 func TestWaterfallBridge_Expand_FloatingBars(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	v := validWaterfallBridgeValues()
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 	// Column 0 = Revenue (total, value 120). Bar should anchor to baseline:
 	// the sub-grid should have a top spacer and a bar; no meaningful bottom
@@ -342,10 +333,7 @@ func TestWaterfallBridge_Expand_SubtotalAutoComputed(t *testing.T) {
 	if v.Columns[2].Value != 0 {
 		t.Fatalf("test precondition: subtotal value should be 0 in input, got %v", v.Columns[2].Value)
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	// Running total after Revenue (120) + COGS (-45) = 75.
 	// The subtotal bar's value label should read "75" (no sign for subtotals).
 	gross := grid.Rows[0].Cells[2]
@@ -382,10 +370,7 @@ func TestWaterfallBridge_Expand_NegativeDeltaFill(t *testing.T) {
 			{Label: "End", Value: 110, Type: "total"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 	// Helper: pull the bar shape (the cell with bold text) out of a column.
 	barFill := func(col int) string {
@@ -405,10 +390,7 @@ func TestWaterfallBridge_Expand_NegativeDeltaFill(t *testing.T) {
 // neutral bar grey (dk1 at 38%), like totals, unless subtotal_accent is set.
 func TestWaterfallBridge_Expand_SubtotalFill(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
-	grid, err := p.Expand(ExpandContext{}, validWaterfallBridgeValues(), nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, validWaterfallBridgeValues(), nil)
 	c := grid.Rows[0].Cells[2] // Gross Profit subtotal
 	fill := wbBarFill(c.Grid)
 	if fill != `{"color":"dk1","lumMod":38000,"lumOff":62000}` {
@@ -420,10 +402,7 @@ func TestWaterfallBridge_Expand_AccentOverride(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	v := validWaterfallBridgeValues()
 	overrides := &WaterfallBridgeOverrides{TextOverrides: TextOverrides{Accent: "accent4"}}
-	grid, err := p.Expand(ExpandContext{}, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, overrides)
 	// The accent override recolours the decreases (column 1, COGS); the
 	// Revenue total stays neutral.
 	if fill := waterfallBarFillForLabel(t, grid, "$120m"); fill == "accent4" {
@@ -446,10 +425,7 @@ func TestWaterfallBridge_Expand_NegativeAccentOverride(t *testing.T) {
 		},
 	}
 	overrides := &WaterfallBridgeOverrides{NegativeAccent: "accent5"}
-	grid, err := p.Expand(ExpandContext{}, v, overrides, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, overrides)
 	c := grid.Rows[0].Cells[1] // negative delta
 	fill := wbBarFill(c.Grid)
 	if !strings.Contains(fill, "accent5") {
@@ -481,10 +457,7 @@ func TestWaterfallBridge_Expand_DeltaValueSign(t *testing.T) {
 			{Label: "End", Value: 60, Type: "total"},
 		},
 	}
-	grid, err := p.Expand(ExpandContext{}, v, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand failed: %v", err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 
 	barText := func(col int) string {
 		c := grid.Rows[0].Cells[col]
