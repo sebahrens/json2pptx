@@ -18,7 +18,7 @@ func TestPatternValuesArgAcceptsArrays(t *testing.T) {
 	// The full profile, because validate_pattern is not a core tool;
 	// expand_pattern is, and both declare the same argument.
 	withToolProfile(t, toolProfileAll)
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll)
 	_, tools := listToolsOverWire(t, s)
 
 	var checked int
@@ -121,7 +121,7 @@ func TestPatternToolsAcceptBothShapes(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			mc := &mcpConfig{templatesDir: "../../templates"}
+			mc := newTestMC(t, withBareConfig())
 			res, err := mc.handleExpandPattern(t.Context(), makeRequest(map[string]any{
 				"name":   tc.name,
 				"values": tc.values,
