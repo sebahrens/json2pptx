@@ -4,11 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
-	"time"
 
 	mcpgo "github.com/mark3labs/mcp-go/mcp"
-
-	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // go-slide-creator-dykl. list_templates{} measured 153,266 B on the wire and
@@ -32,11 +29,7 @@ func structuredJSON(t *testing.T, res *mcpgo.CallToolResult, v any) {
 func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	// Read-only templates, a private cache and a test-owned output directory.
 	t.Parallel()
-	mc := &mcpConfig{
-		templatesDir: shippedTemplatesDir(t),
-		outputDir:    t.TempDir(),
-		cache:        template.NewMemoryCache(24 * time.Hour),
-	}
+	mc := newTestMC(t, withTemplatesDir(shippedTemplatesDir(t)))
 
 	var def skillInfo
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{}))
