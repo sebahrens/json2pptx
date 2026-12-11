@@ -140,20 +140,11 @@ func (p *pyramid) Validate(values, overrides any, cellOverrides map[int]any) err
 		errs = append(errs, rejectUnusedTextOverrides(name, ovr, "header_size")...)
 	}
 
-	if len(vals.Tiers) < 3 {
-		errs = append(errs, errMinItems(name, "tiers", 3, len(vals.Tiers), ""))
-	}
-	if len(vals.Tiers) > 5 {
-		errs = append(errs, errMaxItems(name, "tiers", 5, len(vals.Tiers), ""))
-	}
+	checkItemRange(&errs, name, "tiers", len(vals.Tiers), 3, 5, "", "")
 
 	for i, tier := range vals.Tiers {
 		path := fmt.Sprintf("tiers[%d]", i)
-		if tier == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(tier) > 120 {
-			errs = append(errs, errMaxLength(name, path, 120, runeLen(tier)))
-		}
+		checkText(&errs, name, path, tier, 120, textRequired)
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Tiers), ""); coErr != nil {

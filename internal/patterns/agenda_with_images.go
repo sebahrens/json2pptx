@@ -246,26 +246,13 @@ func (a *agendaWithImages) Validate(values, overrides any, cellOverrides map[int
 	const name = "agenda-with-images"
 	var errs []error
 
-	if len(v.Items) < 3 {
-		errs = append(errs, errMinItems(name, "items", 3, len(v.Items), "(hint: use `agenda` for 2-item lists)"))
-	}
-	if len(v.Items) > 6 {
-		errs = append(errs, errMaxItems(name, "items", 6, len(v.Items), "(hint: split the agenda across two slides or use plain `agenda` which supports up to 10)"))
-	}
+	checkItemRange(&errs, name, "items", len(v.Items), 3, 6, "(hint: use `agenda` for 2-item lists)", "(hint: split the agenda across two slides or use plain `agenda` which supports up to 10)")
 
 	for i, item := range v.Items {
 		titlePath := fmt.Sprintf("items[%d].title", i)
-		if strings.TrimSpace(item.Title) == "" {
-			errs = append(errs, errRequired(name, titlePath))
-		} else if runeLen(item.Title) > 80 {
-			errs = append(errs, errMaxLength(name, titlePath, 80, runeLen(item.Title)))
-		}
-		if runeLen(item.Subtitle) > 160 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("items[%d].subtitle", i), 160, runeLen(item.Subtitle)))
-		}
-		if runeLen(item.ImageLabel) > 60 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("items[%d].image_label", i), 60, runeLen(item.ImageLabel)))
-		}
+		checkText(&errs, name, titlePath, item.Title, 80, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("items[%d].subtitle", i), item.Subtitle, 160, textOptional)
+		checkText(&errs, name, fmt.Sprintf("items[%d].image_label", i), item.ImageLabel, 60, textOptional)
 		if item.Number < 0 {
 			errs = append(errs, &ValidationError{
 				Pattern: name,

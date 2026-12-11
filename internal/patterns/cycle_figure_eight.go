@@ -274,24 +274,15 @@ func (p *cycleFigureEight) Validate(values, overrides any, cellOverrides map[int
 	}
 	for i, ph := range v.Phases {
 		path := fmt.Sprintf("phases[%d].label", i)
-		switch {
-		case strings.TrimSpace(ph.Label) == "":
-			errs = append(errs, errRequired(name, path))
-		case runeLen(ph.Label) > cfeLabelMax:
-			errs = append(errs, errMaxLength(name, path, cfeLabelMax, runeLen(ph.Label)))
-		}
-		if runeLen(ph.Description) > cfeDescMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].description", i), cfeDescMax, runeLen(ph.Description)))
-		}
+		checkText(&errs, name, path, ph.Label, cfeLabelMax, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].description", i), ph.Description, cfeDescMax, textOptional)
 		errs = append(errs, validateCyclePhaseStatus(name, i, ph.Status))
 	}
 	errs = append(errs, singleHighlightErrors(name, "phase", "phases", len(v.Phases),
 		func(i int) bool { return v.Phases[i].Highlight },
 		func(i int) string { return fmt.Sprintf("phases[%d].highlight", i) })...)
 	for _, e := range []struct{ path, val string }{{"left_label", v.LeftLabel}, {"right_label", v.RightLabel}} {
-		if runeLen(e.val) > cfeLobeLabelMax {
-			errs = append(errs, errMaxLength(name, e.path, cfeLobeLabelMax, runeLen(e.val)))
-		}
+		checkText(&errs, name, e.path, e.val, cfeLobeLabelMax, textOptional)
 	}
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,

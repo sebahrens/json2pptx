@@ -153,29 +153,15 @@ func (sh *statHero) Validate(values, overrides any, cellOverrides map[int]any) e
 	const name = "stat-hero"
 	var errs []error
 
-	if v.Value == "" {
-		errs = append(errs, errRequired(name, "values.value"))
-	} else if runeLen(v.Value) > 20 {
-		errs = append(errs, errMaxLength(name, "values.value", 20, runeLen(v.Value)))
-	}
+	checkText(&errs, name, "values.value", v.Value, 20, textRequired)
 
-	if v.Unit != "" && runeLen(v.Unit) > 10 {
-		errs = append(errs, errMaxLength(name, "values.unit", 10, runeLen(v.Unit)))
-	}
+	checkText(&errs, name, "values.unit", v.Unit, 10, textOptional)
 
-	if v.Label == "" {
-		errs = append(errs, errRequired(name, "values.label"))
-	} else if runeLen(v.Label) > 80 {
-		errs = append(errs, errMaxLength(name, "values.label", 80, runeLen(v.Label)))
-	}
+	checkText(&errs, name, "values.label", v.Label, 80, textRequired)
 
-	if v.Context != "" && runeLen(v.Context) > 120 {
-		errs = append(errs, errMaxLength(name, "values.context", 120, runeLen(v.Context)))
-	}
+	checkText(&errs, name, "values.context", v.Context, 120, textOptional)
 
-	if v.Source != "" && runeLen(v.Source) > 80 {
-		errs = append(errs, errMaxLength(name, "values.source", 80, runeLen(v.Source)))
-	}
+	checkText(&errs, name, "values.source", v.Source, 80, textOptional)
 
 	return errors.Join(errs...)
 }

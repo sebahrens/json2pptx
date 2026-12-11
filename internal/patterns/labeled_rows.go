@@ -217,24 +217,13 @@ func (l *labeledRows) Validate(values, overrides any, cellOverrides map[int]any)
 					fmt.Sprintf("labeled-rows: overrides.label_style must be one of %s, got %q", strings.Join(labeledRowsStyles, ", "), ovr.LabelStyle),
 					UseOneOfFix("overrides.label_style", labeledRowsStyles)))
 			}
-			if ovr.LabelWidthPct != 0 && (ovr.LabelWidthPct < labeledRowsMinLabelPct || ovr.LabelWidthPct > labeledRowsMaxLabelPct) {
-				errs = append(errs, errOutOfRange(name, "overrides.label_width_pct", int(labeledRowsMinLabelPct), int(labeledRowsMaxLabelPct), int(ovr.LabelWidthPct)))
-			}
-			if ovr.LabelSize != 0 && (ovr.LabelSize < 12 || ovr.LabelSize > 40) {
-				errs = append(errs, errOutOfRange(name, "overrides.label_size", 12, 40, int(ovr.LabelSize)))
-			}
-			if ovr.BodySize != 0 && (ovr.BodySize < 12 || ovr.BodySize > 28) {
-				errs = append(errs, errOutOfRange(name, "overrides.body_size", 12, 28, int(ovr.BodySize)))
-			}
+			checkNonZeroRange(&errs, name, "overrides.label_width_pct", ovr.LabelWidthPct, labeledRowsMinLabelPct, labeledRowsMaxLabelPct)
+			checkNonZeroRange(&errs, name, "overrides.label_size", ovr.LabelSize, 12, 40)
+			checkNonZeroRange(&errs, name, "overrides.body_size", ovr.BodySize, 12, 28)
 		}
 	}
 
-	if len(vals.Rows) < labeledRowsMinRows {
-		errs = append(errs, errMinItems(name, "rows", labeledRowsMinRows, len(vals.Rows), "(hint: use pull-quote or stat-hero for a single message)"))
-	}
-	if len(vals.Rows) > labeledRowsMaxRows {
-		errs = append(errs, errMaxItems(name, "rows", labeledRowsMaxRows, len(vals.Rows), "(hint: merge rows or split across two slides)"))
-	}
+	checkItemRange(&errs, name, "rows", len(vals.Rows), labeledRowsMinRows, labeledRowsMaxRows, "(hint: use pull-quote or stat-hero for a single message)", "(hint: merge rows or split across two slides)")
 	for i, r := range vals.Rows {
 		for _, f := range []struct {
 			field, text string

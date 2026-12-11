@@ -227,34 +227,19 @@ func (c *contactDirectory) Validate(values, overrides any, cellOverrides map[int
 		}
 	}
 
-	if len(v.Groups) < cdMinGroups {
-		errs = append(errs, errMinItems(name, "groups", cdMinGroups, len(v.Groups), "(hint: put an ungrouped list in one group)"))
-	}
-	if len(v.Groups) > cdMaxGroups {
-		errs = append(errs, errMaxItems(name, "groups", cdMaxGroups, len(v.Groups), "(hint: merge groups or split the directory across slides)"))
-	}
+	checkItemRange(&errs, name, "groups", len(v.Groups), cdMinGroups, cdMaxGroups, "(hint: put an ungrouped list in one group)", "(hint: merge groups or split the directory across slides)")
 	total := 0
 	for g, grp := range v.Groups {
 		gp := fmt.Sprintf("groups[%d]", g)
-		if strings.TrimSpace(grp.Name) == "" {
-			errs = append(errs, errRequired(name, gp+".name"))
-		} else if runeLen(grp.Name) > cdGroupNameMax {
-			errs = append(errs, errMaxLength(name, gp+".name", cdGroupNameMax, runeLen(grp.Name)))
-		}
+		checkText(&errs, name, gp+".name", grp.Name, cdGroupNameMax, textRequiredTrimmed)
 		if len(grp.People) == 0 {
 			errs = append(errs, errMinItems(name, gp+".people", 1, 0, "(hint: drop an empty group)"))
 		}
 		total += len(grp.People)
 		for p, person := range grp.People {
 			pp := fmt.Sprintf("%s.people[%d]", gp, p)
-			if strings.TrimSpace(person.Name) == "" {
-				errs = append(errs, errRequired(name, pp+".name"))
-			} else if runeLen(person.Name) > cdNameMax {
-				errs = append(errs, errMaxLength(name, pp+".name", cdNameMax, runeLen(person.Name)))
-			}
-			if runeLen(person.Title) > cdTitleMax {
-				errs = append(errs, errMaxLength(name, pp+".title", cdTitleMax, runeLen(person.Title)))
-			}
+			checkText(&errs, name, pp+".name", person.Name, cdNameMax, textRequiredTrimmed)
+			checkText(&errs, name, pp+".title", person.Title, cdTitleMax, textOptional)
 			errs = append(errs, validatePatternPhoto(name, pp+".photo", person.Photo, cdPhotoAltMax)...)
 		}
 	}

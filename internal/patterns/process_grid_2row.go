@@ -199,29 +199,11 @@ func (p *processGrid2Row) Validate(values, overrides any, cellOverrides map[int]
 		}
 	}
 
-	if strings.TrimSpace(vals.Row1Label) == "" {
-		errs = append(errs, errRequired(name, "row1_label"))
-	} else if runeLen(vals.Row1Label) > 40 {
-		errs = append(errs, errMaxLength(name, "row1_label", 40, runeLen(vals.Row1Label)))
-	}
-	if strings.TrimSpace(vals.Row2Label) == "" {
-		errs = append(errs, errRequired(name, "row2_label"))
-	} else if runeLen(vals.Row2Label) > 40 {
-		errs = append(errs, errMaxLength(name, "row2_label", 40, runeLen(vals.Row2Label)))
-	}
+	checkText(&errs, name, "row1_label", vals.Row1Label, 40, textRequiredTrimmed)
+	checkText(&errs, name, "row2_label", vals.Row2Label, 40, textRequiredTrimmed)
 
-	if len(vals.Row1Phases) < 3 {
-		errs = append(errs, errMinItems(name, "row1_phases", 3, len(vals.Row1Phases), ""))
-	}
-	if len(vals.Row1Phases) > 6 {
-		errs = append(errs, errMaxItems(name, "row1_phases", 6, len(vals.Row1Phases), ""))
-	}
-	if len(vals.Row2Phases) < 3 {
-		errs = append(errs, errMinItems(name, "row2_phases", 3, len(vals.Row2Phases), ""))
-	}
-	if len(vals.Row2Phases) > 6 {
-		errs = append(errs, errMaxItems(name, "row2_phases", 6, len(vals.Row2Phases), ""))
-	}
+	checkItemRange(&errs, name, "row1_phases", len(vals.Row1Phases), 3, 6, "", "")
+	checkItemRange(&errs, name, "row2_phases", len(vals.Row2Phases), 3, 6, "", "")
 
 	if len(vals.Row1Phases) != len(vals.Row2Phases) {
 		errs = append(errs, newValidationError(name, "row2_phases", ErrCodeCountMismatch,
@@ -231,19 +213,11 @@ func (p *processGrid2Row) Validate(values, overrides any, cellOverrides map[int]
 
 	for i, phase := range vals.Row1Phases {
 		path := fmt.Sprintf("row1_phases[%d]", i)
-		if strings.TrimSpace(phase) == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(phase) > 40 {
-			errs = append(errs, errMaxLength(name, path, 40, runeLen(phase)))
-		}
+		checkText(&errs, name, path, phase, 40, textRequiredTrimmed)
 	}
 	for i, phase := range vals.Row2Phases {
 		path := fmt.Sprintf("row2_phases[%d]", i)
-		if strings.TrimSpace(phase) == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(phase) > 40 {
-			errs = append(errs, errMaxLength(name, path, 40, runeLen(phase)))
-		}
+		checkText(&errs, name, path, phase, 40, textRequiredTrimmed)
 	}
 
 	errs = append(errs, validateProcessGrid2RowColumnList(name, "column_headers", vals.ColumnHeaders, processGrid2RowHeaderMaxChars, vals)...)
@@ -275,11 +249,7 @@ func validateProcessGrid2RowColumnList(name, field string, items []string, limit
 	}
 	for i, item := range items {
 		path := fmt.Sprintf("%s[%d]", field, i)
-		if strings.TrimSpace(item) == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(item) > limit {
-			errs = append(errs, errMaxLength(name, path, limit, runeLen(item)))
-		}
+		checkText(&errs, name, path, item, limit, textRequiredTrimmed)
 	}
 	return errs
 }

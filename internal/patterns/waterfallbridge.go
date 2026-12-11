@@ -241,20 +241,11 @@ func (w *waterfallBridge) Validate(values, overrides any, cellOverrides map[int]
 		}
 	}
 
-	if len(vals.Columns) < wbMinColumns {
-		errs = append(errs, errMinItems(name, "columns", wbMinColumns, len(vals.Columns), "(hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)"))
-	}
-	if len(vals.Columns) > wbMaxColumns {
-		errs = append(errs, errMaxItems(name, "columns", wbMaxColumns, len(vals.Columns), "(hint: collapse minor deltas or split into two slides)"))
-	}
+	checkItemRange(&errs, name, "columns", len(vals.Columns), wbMinColumns, wbMaxColumns, "(hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)", "(hint: collapse minor deltas or split into two slides)")
 
 	for i, col := range vals.Columns {
 		labelPath := fmt.Sprintf("columns[%d].label", i)
-		if strings.TrimSpace(col.Label) == "" {
-			errs = append(errs, errRequired(name, labelPath))
-		} else if runeLen(col.Label) > wbLabelMax {
-			errs = append(errs, errMaxLength(name, labelPath, wbLabelMax, runeLen(col.Label)))
-		}
+		checkText(&errs, name, labelPath, col.Label, wbLabelMax, textRequiredTrimmed)
 
 		typePath := fmt.Sprintf("columns[%d].type", i)
 		switch col.Type {
@@ -273,12 +264,8 @@ func (w *waterfallBridge) Validate(values, overrides any, cellOverrides map[int]
 		}
 	}
 
-	if runeLen(vals.Caption) > wbCaptionMax {
-		errs = append(errs, errMaxLength(name, "caption", wbCaptionMax, runeLen(vals.Caption)))
-	}
-	if runeLen(vals.Unit) > wbUnitMax {
-		errs = append(errs, errMaxLength(name, "unit", wbUnitMax, runeLen(vals.Unit)))
-	}
+	checkText(&errs, name, "caption", vals.Caption, wbCaptionMax, textOptional)
+	checkText(&errs, name, "unit", vals.Unit, wbUnitMax, textOptional)
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Columns), ""); coErr != nil {
 		errs = append(errs, coErr)

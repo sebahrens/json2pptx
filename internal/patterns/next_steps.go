@@ -208,9 +208,7 @@ func (n *nextSteps) Validate(values, overrides any, cellOverrides map[int]any) e
 		if !ok {
 			errs = append(errs, fmt.Errorf("next-steps: overrides must be *NextStepsOverrides, got %T", overrides))
 		} else {
-			if ovr.ActionSize != 0 && (ovr.ActionSize < 12 || ovr.ActionSize > 24) {
-				errs = append(errs, errOutOfRange(name, "overrides.action_size", 12, 24, int(ovr.ActionSize)))
-			}
+			checkNonZeroRange(&errs, name, "overrides.action_size", ovr.ActionSize, 12, 24)
 			if e := ovr.TakeawayEmphasis; e != TakeawayEmphasisNone && e != TakeawayEmphasisBar && e != TakeawayEmphasisBand {
 				errs = append(errs, &ValidationError{
 					Pattern: name, Path: "overrides.takeaway_emphasis", Code: "invalid_enum",
@@ -219,12 +217,7 @@ func (n *nextSteps) Validate(values, overrides any, cellOverrides map[int]any) e
 			}
 		}
 	}
-	if len(vals.Actions) < nextStepsMinActions {
-		errs = append(errs, errMinItems(name, "actions", nextStepsMinActions, len(vals.Actions), "(hint: a single action belongs in the takeaway of the previous slide)"))
-	}
-	if len(vals.Actions) > nextStepsMaxActions {
-		errs = append(errs, errMaxItems(name, "actions", nextStepsMaxActions, len(vals.Actions), "(hint: keep the six that need an owner now; move the rest to an appendix roadmap)"))
-	}
+	checkItemRange(&errs, name, "actions", len(vals.Actions), nextStepsMinActions, nextStepsMaxActions, "(hint: a single action belongs in the takeaway of the previous slide)", "(hint: keep the six that need an owner now; move the rest to an appendix roadmap)")
 	for i, a := range vals.Actions {
 		for _, f := range []struct {
 			field, text string
@@ -244,21 +237,12 @@ func (n *nextSteps) Validate(values, overrides any, cellOverrides map[int]any) e
 			}
 		}
 	}
-	if len(vals.Decisions) > nextStepsMaxDecisions {
-		errs = append(errs, errMaxItems(name, "decisions", nextStepsMaxDecisions, len(vals.Decisions), "(hint: ask for the decisions that block the first action)"))
-	}
+	checkMaxItems(&errs, name, "decisions", nextStepsMaxDecisions, len(vals.Decisions), "(hint: ask for the decisions that block the first action)")
 	for i, d := range vals.Decisions {
 		path := fmt.Sprintf("decisions[%d]", i)
-		switch {
-		case strings.TrimSpace(d) == "":
-			errs = append(errs, errRequired(name, path))
-		case runeLen(d) > nextStepsDecisionMax:
-			errs = append(errs, errMaxLength(name, path, nextStepsDecisionMax, runeLen(d)))
-		}
+		checkText(&errs, name, path, d, nextStepsDecisionMax, textRequiredTrimmed)
 	}
-	if runeLen(vals.DecisionsLabel) > nextStepsLabelMax {
-		errs = append(errs, errMaxLength(name, "decisions_label", nextStepsLabelMax, runeLen(vals.DecisionsLabel)))
-	}
+	checkText(&errs, name, "decisions_label", vals.DecisionsLabel, nextStepsLabelMax, textOptional)
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Actions), "(index = action)"); coErr != nil {
 		errs = append(errs, coErr)
 	}

@@ -258,20 +258,10 @@ func (q *quoteCluster) Validate(values, overrides any, cellOverrides map[int]any
 
 	for i, qt := range v.Quotes {
 		textPath := fmt.Sprintf("quotes[%d].text", i)
-		if strings.TrimSpace(qt.Text) == "" {
-			errs = append(errs, errRequired(name, textPath))
-		} else if runeLen(qt.Text) > quoteClusterTextMax {
-			errs = append(errs, errMaxLength(name, textPath, quoteClusterTextMax, runeLen(qt.Text)))
-		}
+		checkText(&errs, name, textPath, qt.Text, quoteClusterTextMax, textRequiredTrimmed)
 		namePath := fmt.Sprintf("quotes[%d].name", i)
-		if strings.TrimSpace(qt.Name) == "" {
-			errs = append(errs, errRequired(name, namePath))
-		} else if runeLen(qt.Name) > quoteClusterNameMax {
-			errs = append(errs, errMaxLength(name, namePath, quoteClusterNameMax, runeLen(qt.Name)))
-		}
-		if runeLen(qt.Title) > quoteClusterTitleMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("quotes[%d].title", i), quoteClusterTitleMax, runeLen(qt.Title)))
-		}
+		checkText(&errs, name, namePath, qt.Name, quoteClusterNameMax, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("quotes[%d].title", i), qt.Title, quoteClusterTitleMax, textOptional)
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(v.Quotes), ""); coErr != nil {

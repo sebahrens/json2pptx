@@ -563,19 +563,10 @@ func thValidateCriteria(v *TableHighlightValues) []error {
 	if !validScale(v.Scale) {
 		errs = append(errs, thScaleError("scale", v.Scale))
 	}
-	if len(v.Criteria) < thMinCriteria {
-		errs = append(errs, errMinItems(thName, "criteria", thMinCriteria, len(v.Criteria), "(hint: one criterion is a ranking — use horizontal-bar-with-callouts)"))
-	}
-	if len(v.Criteria) > thMaxCriteria {
-		errs = append(errs, errMaxItems(thName, "criteria", thMaxCriteria, len(v.Criteria), "(hint: group criteria or split the matrix across two slides)"))
-	}
+	checkItemRange(&errs, thName, "criteria", len(v.Criteria), thMinCriteria, thMaxCriteria, "(hint: one criterion is a ranking — use horizontal-bar-with-callouts)", "(hint: group criteria or split the matrix across two slides)")
 	for i, c := range v.Criteria {
 		path := fmt.Sprintf("criteria[%d]", i)
-		if strings.TrimSpace(c.Label) == "" {
-			errs = append(errs, errRequired(thName, path+".label"))
-		} else if runeLen(c.Label) > thCriterionMax {
-			errs = append(errs, errMaxLength(thName, path+".label", thCriterionMax, runeLen(c.Label)))
-		}
+		checkText(&errs, thName, path+".label", c.Label, thCriterionMax, textRequiredTrimmed)
 		if !validScale(c.Scale) {
 			errs = append(errs, thScaleError(path+".scale", c.Scale))
 		}
@@ -585,19 +576,10 @@ func thValidateCriteria(v *TableHighlightValues) []error {
 
 func thValidateOptions(v *TableHighlightValues) []error {
 	var errs []error
-	if len(v.Options) < thMinOptions {
-		errs = append(errs, errMinItems(thName, "options", thMinOptions, len(v.Options), "(hint: describe a single option with card-grid or stat-hero)"))
-	}
-	if len(v.Options) > thMaxOptions {
-		errs = append(errs, errMaxItems(thName, "options", thMaxOptions, len(v.Options), "(hint: shortlist to 6 options or split across slides)"))
-	}
+	checkItemRange(&errs, thName, "options", len(v.Options), thMinOptions, thMaxOptions, "(hint: describe a single option with card-grid or stat-hero)", "(hint: shortlist to 6 options or split across slides)")
 	for i, o := range v.Options {
 		path := fmt.Sprintf("options[%d]", i)
-		if strings.TrimSpace(o.Name) == "" {
-			errs = append(errs, errRequired(thName, path+".name"))
-		} else if runeLen(o.Name) > thNameMax {
-			errs = append(errs, errMaxLength(thName, path+".name", thNameMax, runeLen(o.Name)))
-		}
+		checkText(&errs, thName, path+".name", o.Name, thNameMax, textRequiredTrimmed)
 		if limit := TableHighlightDetailLimit(len(v.Options), len(v.Criteria)); runeLen(o.Detail) > limit {
 			errs = append(errs, errMaxLength(thName, path+".detail", limit, runeLen(o.Detail)))
 		}
@@ -639,27 +621,19 @@ func thValidateExtras(v *TableHighlightValues) []error {
 	if v.HighlightCol != nil && (*v.HighlightCol < 0 || *v.HighlightCol >= len(v.Criteria)) {
 		errs = append(errs, errOutOfRange(thName, "highlight_col", 0, len(v.Criteria)-1, *v.HighlightCol))
 	}
-	if runeLen(v.HighlightLabel) > thLabelMax {
-		errs = append(errs, errMaxLength(thName, "highlight_label", thLabelMax, runeLen(v.HighlightLabel)))
-	}
-	if runeLen(v.CornerLabel) > thLabelMax {
-		errs = append(errs, errMaxLength(thName, "corner_label", thLabelMax, runeLen(v.CornerLabel)))
-	}
+	checkText(&errs, thName, "highlight_label", v.HighlightLabel, thLabelMax, textOptional)
+	checkText(&errs, thName, "corner_label", v.CornerLabel, thLabelMax, textOptional)
 	if len(v.LegendLabels) != 0 && len(v.LegendLabels) != 3 {
 		errs = append(errs, errCountMismatch(thName, "legend_labels", 3, len(v.LegendLabels), "([high, mid, low])"))
 	}
 	for i, l := range v.LegendLabels {
-		if runeLen(l) > thLegendMax {
-			errs = append(errs, errMaxLength(thName, fmt.Sprintf("legend_labels[%d]", i), thLegendMax, runeLen(l)))
-		}
+		checkText(&errs, thName, fmt.Sprintf("legend_labels[%d]", i), l, thLegendMax, textOptional)
 	}
 	if len(v.LegendLabelsRAG) != 0 && len(v.LegendLabelsRAG) != 3 {
 		errs = append(errs, errCountMismatch(thName, "legend_labels_rag", 3, len(v.LegendLabelsRAG), "([green, amber, red])"))
 	}
 	for i, l := range v.LegendLabelsRAG {
-		if runeLen(l) > thLegendMax {
-			errs = append(errs, errMaxLength(thName, fmt.Sprintf("legend_labels_rag[%d]", i), thLegendMax, runeLen(l)))
-		}
+		checkText(&errs, thName, fmt.Sprintf("legend_labels_rag[%d]", i), l, thLegendMax, textOptional)
 	}
 	return errs
 }

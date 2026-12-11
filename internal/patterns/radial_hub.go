@@ -257,12 +257,7 @@ func (p *radialHub) Validate(values, overrides any, cellOverrides map[int]any) e
 		errs = append(errs, errMaxLength(rhName, "center.sublabel", rhHubSublabelMax, n))
 	}
 
-	if len(v.Spokes) < rhMinSpokes {
-		errs = append(errs, errMinItems(rhName, "spokes", rhMinSpokes, len(v.Spokes), "(hint: use kpi-3up, icon-row or hero-detail for fewer than 4 items around one idea)"))
-	}
-	if len(v.Spokes) > rhMaxSpokes {
-		errs = append(errs, errMaxItems(rhName, "spokes", rhMaxSpokes, len(v.Spokes), "(hint: group related items, or use card-grid for up to 12 peers)"))
-	}
+	checkItemRange(&errs, rhName, "spokes", len(v.Spokes), rhMinSpokes, rhMaxSpokes, "(hint: use kpi-3up, icon-row or hero-detail for fewer than 4 items around one idea)", "(hint: group related items, or use card-grid for up to 12 peers)")
 
 	if !map[string]bool{"": true, rhLabelsOutside: true, rhLabelsInside: true, rhLabelsLegend: true}[ovr.Labels] {
 		errs = append(errs, newValidationError(rhName, "overrides.labels", "invalid_enum",

@@ -278,9 +278,7 @@ func (p *riskHeatmap) Validate(values, overrides any, _ map[int]any) error {
 	}
 	var errs []error
 	if ovr, ok := overrides.(*RiskHeatmapOverrides); ok && ovr != nil {
-		if ovr.ItemSize != 0 && (ovr.ItemSize < rhmMinItemPt || ovr.ItemSize > rhmMaxItemPt) {
-			errs = append(errs, errOutOfRange(rhmName, "overrides.item_size", rhmMinItemPt, rhmMaxItemPt, int(ovr.ItemSize)))
-		}
+		checkNonZeroRange(&errs, rhmName, "overrides.item_size", ovr.ItemSize, rhmMinItemPt, rhmMaxItemPt)
 	}
 
 	if v.Size != 0 && v.Size != rhmDefaultSize && v.Size != rhmLargeSize {
@@ -312,12 +310,7 @@ func (p *riskHeatmap) Validate(values, overrides any, _ map[int]any) error {
 		errs = appendRequiredMax(errs, rhmName, fmt.Sprintf("tier_labels[%d]", i), label, rhmTierLabelMax, true)
 	}
 
-	if len(v.Items) < rhmMinItems {
-		errs = append(errs, errMinItems(rhmName, "items", rhmMinItems, len(v.Items), "(hint: each item is {name, likelihood, impact})"))
-	}
-	if len(v.Items) > rhmMaxItems {
-		errs = append(errs, errMaxItems(rhmName, "items", rhmMaxItems, len(v.Items), "(hint: keep the top risks on the map and the full register in a table)"))
-	}
+	checkItemRange(&errs, rhmName, "items", len(v.Items), rhmMinItems, rhmMaxItems, "(hint: each item is {name, likelihood, impact})", "(hint: keep the top risks on the map and the full register in a table)")
 	for i, it := range v.Items {
 		errs = appendRequiredMax(errs, rhmName, fmt.Sprintf("items[%d].name", i), it.Name, rhmNameMax, true)
 		for _, axis := range []struct {

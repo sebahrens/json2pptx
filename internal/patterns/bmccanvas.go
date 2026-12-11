@@ -269,11 +269,7 @@ func (b *bmcCanvas) Validate(values, overrides any, cellOverrides map[int]any) e
 
 	for _, c := range cells {
 		headerPath := c.cellName + ".header"
-		if c.cell.Header == "" {
-			errs = append(errs, errRequired(name, headerPath))
-		} else if runeLen(c.cell.Header) > 60 {
-			errs = append(errs, errMaxLength(name, headerPath, 60, runeLen(c.cell.Header)))
-		}
+		checkText(&errs, name, headerPath, c.cell.Header, 60, textRequired)
 
 		bulletsPath := c.cellName + ".bullets"
 		if len(c.cell.Bullets) == 0 {

@@ -328,25 +328,15 @@ func (th *timelineHorizontal) Validate(values, overrides any, cellOverrides map[
 	// Per-stop validation
 	for i, stop := range *stops {
 		labelPath := fmt.Sprintf("values[%d].label", i)
-		if stop.Label == "" {
-			errs = append(errs, errRequired(name, labelPath))
-		} else if runeLen(stop.Label) > 60 {
-			errs = append(errs, errMaxLength(name, labelPath, 60, runeLen(stop.Label)))
-		}
-		if runeLen(stop.Date) > 30 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("values[%d].date", i), 30, runeLen(stop.Date)))
-		}
-		if runeLen(stop.EndDate) > 30 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("values[%d].end_date", i), 30, runeLen(stop.EndDate)))
-		}
+		checkText(&errs, name, labelPath, stop.Label, 60, textRequired)
+		checkText(&errs, name, fmt.Sprintf("values[%d].date", i), stop.Date, 30, textOptional)
+		checkText(&errs, name, fmt.Sprintf("values[%d].end_date", i), stop.EndDate, 30, textOptional)
 		if stop.EndDate != "" && style != "gantt" {
 			errs = append(errs, newValidationError(name, fmt.Sprintf("values[%d].end_date", i), ErrCodeUnknownEnum,
 				"end_date is only valid with style \"gantt\"",
 				RemoveFieldFix(fmt.Sprintf("values[%d].end_date", i))))
 		}
-		if runeLen(stop.Body) > 200 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("values[%d].body", i), 200, runeLen(stop.Body)))
-		}
+		checkText(&errs, name, fmt.Sprintf("values[%d].body", i), stop.Body, 200, textOptional)
 	}
 
 	// Validate cell_overrides keys (D15 whitelist)

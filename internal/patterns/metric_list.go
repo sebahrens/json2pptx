@@ -220,12 +220,7 @@ func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) 
 		errs = append(errs, validateMetricListOverrides(overrides)...)
 	}
 
-	if len(vals.Items) < metricListMinItems {
-		errs = append(errs, errMinItems(name, "items", metricListMinItems, len(vals.Items), "(hint: use stat-hero for one number or kpi-2up for two)"))
-	}
-	if len(vals.Items) > metricListMaxItems {
-		errs = append(errs, errMaxItems(name, "items", metricListMaxItems, len(vals.Items), "(hint: keep the strongest 7 or split across two slides)"))
-	}
+	checkItemRange(&errs, name, "items", len(vals.Items), metricListMinItems, metricListMaxItems, "(hint: use stat-hero for one number or kpi-2up for two)", "(hint: keep the strongest 7 or split across two slides)")
 	for i, it := range vals.Items {
 		for _, f := range []struct {
 			field, text string
@@ -248,9 +243,7 @@ func (m *metricList) Validate(values, overrides any, cellOverrides map[int]any) 
 	errs = append(errs, singleHighlightErrors(name, "item", "items", len(vals.Items),
 		func(i int) bool { return vals.Items[i].Highlight },
 		func(i int) string { return fmt.Sprintf("items[%d].highlight", i) })...)
-	if runeLen(vals.Callout) > metricListCalloutMax {
-		errs = append(errs, errMaxLength(name, "callout", metricListCalloutMax, runeLen(vals.Callout)))
-	}
+	checkText(&errs, name, "callout", vals.Callout, metricListCalloutMax, textOptional)
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Items), "(index = item)"); coErr != nil {
 		errs = append(errs, coErr)
 	}
@@ -271,15 +264,9 @@ func validateMetricListOverrides(overrides any) []error {
 	if err := validateTakeawayEmphasis(name, ovr.TakeawayEmphasis); err != nil {
 		errs = append(errs, err)
 	}
-	if ovr.ValueWidthPct != 0 && (ovr.ValueWidthPct < metricListMinValuePct || ovr.ValueWidthPct > metricListMaxValuePct) {
-		errs = append(errs, errOutOfRange(name, "overrides.value_width_pct", int(metricListMinValuePct), int(metricListMaxValuePct), int(ovr.ValueWidthPct)))
-	}
-	if ovr.ValueSize != 0 && (ovr.ValueSize < 16 || ovr.ValueSize > 72) {
-		errs = append(errs, errOutOfRange(name, "overrides.value_size", 16, 72, int(ovr.ValueSize)))
-	}
-	if ovr.LabelSize != 0 && (ovr.LabelSize < 12 || ovr.LabelSize > 32) {
-		errs = append(errs, errOutOfRange(name, "overrides.label_size", 12, 32, int(ovr.LabelSize)))
-	}
+	checkNonZeroRange(&errs, name, "overrides.value_width_pct", ovr.ValueWidthPct, metricListMinValuePct, metricListMaxValuePct)
+	checkNonZeroRange(&errs, name, "overrides.value_size", ovr.ValueSize, 16, 72)
+	checkNonZeroRange(&errs, name, "overrides.label_size", ovr.LabelSize, 12, 32)
 	return errs
 }
 

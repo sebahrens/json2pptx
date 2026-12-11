@@ -263,20 +263,11 @@ func (p *processFlow) Validate(values, overrides any, cellOverrides map[int]any)
 		}
 	}
 
-	if len(vals.Steps) < 3 {
-		errs = append(errs, errMinItems(name, "steps", 3, len(vals.Steps), ""))
-	}
-	if len(vals.Steps) > 8 {
-		errs = append(errs, errMaxItems(name, "steps", 8, len(vals.Steps), ""))
-	}
+	checkItemRange(&errs, name, "steps", len(vals.Steps), 3, 8, "", "")
 
 	for i, step := range vals.Steps {
 		path := fmt.Sprintf("steps[%d].label", i)
-		if step.Label == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(step.Label) > 80 {
-			errs = append(errs, errMaxLength(name, path, 80, runeLen(step.Label)))
-		}
+		checkText(&errs, name, path, step.Label, 80, textRequired)
 		if step.Type != "" && step.Type != "step" && step.Type != "decision" && step.Type != "chevron" && step.Type != "arrow" {
 			errs = append(errs, newValidationError(name, fmt.Sprintf("steps[%d].type", i), ErrCodeUnknownEnum,
 				fmt.Sprintf("process-flow: steps[%d].type must be \"step\", \"decision\", \"chevron\", or \"arrow\", got %q", i, step.Type),

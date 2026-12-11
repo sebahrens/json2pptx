@@ -246,28 +246,14 @@ func (s *swimlane) Validate(values, overrides any, cellOverrides map[int]any) er
 	const name = "swimlane"
 	var errs []error
 
-	if len(vals.Lanes) < 2 {
-		errs = append(errs, errMinItems(name, "lanes", 2, len(vals.Lanes), ""))
-	}
-	if len(vals.Lanes) > 6 {
-		errs = append(errs, errMaxItems(name, "lanes", 6, len(vals.Lanes), ""))
-	}
+	checkItemRange(&errs, name, "lanes", len(vals.Lanes), 2, 6, "", "")
 
 	// All lanes must have the same number of steps.
 	var stepCount int
 	for i, lane := range vals.Lanes {
-		if lane.Actor == "" {
-			errs = append(errs, errRequired(name, fmt.Sprintf("lanes[%d].actor", i)))
-		} else if runeLen(lane.Actor) > 40 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("lanes[%d].actor", i), 40, runeLen(lane.Actor)))
-		}
+		checkText(&errs, name, fmt.Sprintf("lanes[%d].actor", i), lane.Actor, 40, textRequired)
 
-		if len(lane.Steps) < 2 {
-			errs = append(errs, errMinItems(name, fmt.Sprintf("lanes[%d].steps", i), 2, len(lane.Steps), ""))
-		}
-		if len(lane.Steps) > 8 {
-			errs = append(errs, errMaxItems(name, fmt.Sprintf("lanes[%d].steps", i), 8, len(lane.Steps), ""))
-		}
+		checkItemRange(&errs, name, fmt.Sprintf("lanes[%d].steps", i), len(lane.Steps), 2, 8, "", "")
 
 		if i == 0 {
 			stepCount = len(lane.Steps)
@@ -278,9 +264,7 @@ func (s *swimlane) Validate(values, overrides any, cellOverrides map[int]any) er
 		}
 
 		for j, step := range lane.Steps {
-			if step != "" && runeLen(step) > 80 {
-				errs = append(errs, errMaxLength(name, fmt.Sprintf("lanes[%d].steps[%d]", i, j), 80, runeLen(step)))
-			}
+			checkText(&errs, name, fmt.Sprintf("lanes[%d].steps[%d]", i, j), step, 80, textOptional)
 		}
 	}
 
@@ -309,9 +293,7 @@ func validateSwimlaneFlow(name string, vals *SwimlaneValues) []error {
 		return nil
 	}
 	var errs []error
-	if len(vals.Flow) < 2 {
-		errs = append(errs, errMinItems(name, "flow", 2, len(vals.Flow), "(an arrow needs two steps; omit flow to connect the columns left to right)"))
-	}
+	checkMinItems(&errs, name, "flow", 2, len(vals.Flow), "(an arrow needs two steps; omit flow to connect the columns left to right)")
 	for k, ref := range vals.Flow {
 		path := fmt.Sprintf("flow[%d]", k)
 		lane, step := ref[0], ref[1]

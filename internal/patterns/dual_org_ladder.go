@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"slices"
-	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
@@ -292,23 +291,10 @@ func (d *dualOrgLadder) Validate(values, overrides any, cellOverrides map[int]an
 	const name = "dual-org-ladder"
 	var errs []error
 
-	if strings.TrimSpace(v.OrgA) == "" {
-		errs = append(errs, errRequired(name, "org_a"))
-	} else if runeLen(v.OrgA) > dualOrgLadderOrgMaxChars {
-		errs = append(errs, errMaxLength(name, "org_a", dualOrgLadderOrgMaxChars, runeLen(v.OrgA)))
-	}
-	if strings.TrimSpace(v.OrgB) == "" {
-		errs = append(errs, errRequired(name, "org_b"))
-	} else if runeLen(v.OrgB) > dualOrgLadderOrgMaxChars {
-		errs = append(errs, errMaxLength(name, "org_b", dualOrgLadderOrgMaxChars, runeLen(v.OrgB)))
-	}
+	checkText(&errs, name, "org_a", v.OrgA, dualOrgLadderOrgMaxChars, textRequiredTrimmed)
+	checkText(&errs, name, "org_b", v.OrgB, dualOrgLadderOrgMaxChars, textRequiredTrimmed)
 
-	if len(v.Rows) < dualOrgLadderMinRows {
-		errs = append(errs, errMinItems(name, "rows", dualOrgLadderMinRows, len(v.Rows), "(hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)"))
-	}
-	if len(v.Rows) > dualOrgLadderMaxRows {
-		errs = append(errs, errMaxItems(name, "rows", dualOrgLadderMaxRows, len(v.Rows), "(hint: split the team across two slides — each slide supports up to 4 paired rows)"))
-	}
+	checkItemRange(&errs, name, "rows", len(v.Rows), dualOrgLadderMinRows, dualOrgLadderMaxRows, "(hint: use team-bios for a single-org team page, comparison-2col for non-role pairs)", "(hint: split the team across two slides — each slide supports up to 4 paired rows)")
 
 	if ovr, ok := overrides.(*DualOrgLadderOverrides); ok && ovr != nil && ovr.Style != "" && !slices.Contains(dualOrgStyles, ovr.Style) {
 		errs = append(errs, errInvalidEnum(name, "overrides.style", ovr.Style, dualOrgStyles))
@@ -318,26 +304,10 @@ func (d *dualOrgLadder) Validate(values, overrides any, cellOverrides map[int]an
 		func(i int) string { return fmt.Sprintf("rows[%d].highlight", i) })...)
 
 	for i, row := range v.Rows {
-		if strings.TrimSpace(row.ANameField) == "" {
-			errs = append(errs, errRequired(name, fmt.Sprintf("rows[%d].a_name", i)))
-		} else if runeLen(row.ANameField) > dualOrgLadderNameMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("rows[%d].a_name", i), dualOrgLadderNameMaxChars, runeLen(row.ANameField)))
-		}
-		if strings.TrimSpace(row.ATitle) == "" {
-			errs = append(errs, errRequired(name, fmt.Sprintf("rows[%d].a_title", i)))
-		} else if runeLen(row.ATitle) > dualOrgLadderTitleMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("rows[%d].a_title", i), dualOrgLadderTitleMaxChars, runeLen(row.ATitle)))
-		}
-		if strings.TrimSpace(row.BNameField) == "" {
-			errs = append(errs, errRequired(name, fmt.Sprintf("rows[%d].b_name", i)))
-		} else if runeLen(row.BNameField) > dualOrgLadderNameMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("rows[%d].b_name", i), dualOrgLadderNameMaxChars, runeLen(row.BNameField)))
-		}
-		if strings.TrimSpace(row.BTitle) == "" {
-			errs = append(errs, errRequired(name, fmt.Sprintf("rows[%d].b_title", i)))
-		} else if runeLen(row.BTitle) > dualOrgLadderTitleMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("rows[%d].b_title", i), dualOrgLadderTitleMaxChars, runeLen(row.BTitle)))
-		}
+		checkText(&errs, name, fmt.Sprintf("rows[%d].a_name", i), row.ANameField, dualOrgLadderNameMaxChars, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("rows[%d].a_title", i), row.ATitle, dualOrgLadderTitleMaxChars, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("rows[%d].b_name", i), row.BNameField, dualOrgLadderNameMaxChars, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("rows[%d].b_title", i), row.BTitle, dualOrgLadderTitleMaxChars, textRequiredTrimmed)
 	}
 
 	// Cell overrides are keyed by emitted grid row (0 = header, 1..N = body rows).

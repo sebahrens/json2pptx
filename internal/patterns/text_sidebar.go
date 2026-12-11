@@ -167,39 +167,18 @@ func (t *textSidebar) Validate(values, overrides any, cellOverrides map[int]any)
 			errs = append(errs, tsValidateOverrides(ovr)...)
 		}
 	}
-	if runeLen(v.Heading) > tsHeadingMax {
-		errs = append(errs, errMaxLength(name, "heading", tsHeadingMax, runeLen(v.Heading)))
-	}
-	if len(v.Paragraphs) < tsMinParagraphs {
-		errs = append(errs, errMinItems(name, "paragraphs", tsMinParagraphs, len(v.Paragraphs), "(hint: the main column needs at least one paragraph of prose)"))
-	}
-	if len(v.Paragraphs) > tsMaxParagraphs {
-		errs = append(errs, errMaxItems(name, "paragraphs", tsMaxParagraphs, len(v.Paragraphs), "(hint: merge paragraphs or continue on a second slide)"))
-	}
+	checkText(&errs, name, "heading", v.Heading, tsHeadingMax, textOptional)
+	checkItemRange(&errs, name, "paragraphs", len(v.Paragraphs), tsMinParagraphs, tsMaxParagraphs, "(hint: the main column needs at least one paragraph of prose)", "(hint: merge paragraphs or continue on a second slide)")
 	for i, p := range v.Paragraphs {
 		path := fmt.Sprintf("paragraphs[%d]", i)
-		if strings.TrimSpace(p) == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(p) > tsParagraphMax {
-			errs = append(errs, errMaxLength(name, path, tsParagraphMax, runeLen(p)))
-		}
+		checkText(&errs, name, path, p, tsParagraphMax, textRequiredTrimmed)
 	}
-	if len(v.Bullets) > tsMaxBullets {
-		errs = append(errs, errMaxItems(name, "bullets", tsMaxBullets, len(v.Bullets), "(hint: keep the strongest six or move detail to a card-grid slide)"))
-	}
+	checkMaxItems(&errs, name, "bullets", tsMaxBullets, len(v.Bullets), "(hint: keep the strongest six or move detail to a card-grid slide)")
 	for i, b := range v.Bullets {
 		path := fmt.Sprintf("bullets[%d]", i)
-		if strings.TrimSpace(b) == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(b) > tsBulletMax {
-			errs = append(errs, errMaxLength(name, path, tsBulletMax, runeLen(b)))
-		}
+		checkText(&errs, name, path, b, tsBulletMax, textRequiredTrimmed)
 	}
-	if strings.TrimSpace(v.Sidebar) == "" {
-		errs = append(errs, errRequired(name, "sidebar"))
-	} else if runeLen(v.Sidebar) > tsSidebarMax {
-		errs = append(errs, errMaxLength(name, "sidebar", tsSidebarMax, runeLen(v.Sidebar)))
-	}
+	checkText(&errs, name, "sidebar", v.Sidebar, tsSidebarMax, textRequiredTrimmed)
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,
 			"text-sidebar: cell_overrides are not supported (use overrides)", RemoveFieldFix("cell_overrides")))
@@ -218,15 +197,9 @@ func tsValidateOverrides(ovr *TextSidebarOverrides) []error {
 		errs = append(errs, newValidationError(name, "overrides.sidebar_style", ErrCodeUnknownEnum,
 			fmt.Sprintf("text-sidebar: overrides.sidebar_style must be tinted or filled, got %q", ovr.SidebarStyle), UseOneOfFix("overrides.sidebar_style", []string{"tinted", "filled"})))
 	}
-	if ovr.SidebarWidthPct != 0 && (ovr.SidebarWidthPct < tsMinSidePct || ovr.SidebarWidthPct > tsMaxSidePct) {
-		errs = append(errs, errOutOfRange(name, "overrides.sidebar_width_pct", int(tsMinSidePct), int(tsMaxSidePct), int(ovr.SidebarWidthPct)))
-	}
-	if ovr.BodySize != 0 && (ovr.BodySize < 12 || ovr.BodySize > 20) {
-		errs = append(errs, errOutOfRange(name, "overrides.body_size", 12, 20, int(ovr.BodySize)))
-	}
-	if ovr.SidebarSize != 0 && (ovr.SidebarSize < 14 || ovr.SidebarSize > 40) {
-		errs = append(errs, errOutOfRange(name, "overrides.sidebar_size", 14, 40, int(ovr.SidebarSize)))
-	}
+	checkNonZeroRange(&errs, name, "overrides.sidebar_width_pct", ovr.SidebarWidthPct, tsMinSidePct, tsMaxSidePct)
+	checkNonZeroRange(&errs, name, "overrides.body_size", ovr.BodySize, 12, 20)
+	checkNonZeroRange(&errs, name, "overrides.sidebar_size", ovr.SidebarSize, 14, 40)
 	return errs
 }
 

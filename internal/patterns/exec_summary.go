@@ -287,26 +287,13 @@ func (e *execSummary) Validate(values, overrides any, cellOverrides map[int]any)
 		}
 	}
 
-	if len(vals.Points) < execSummaryMinPoints {
-		errs = append(errs, errMinItems(name, "points", execSummaryMinPoints, len(vals.Points), "(hint: use pull-quote or stat-hero for one or two messages)"))
-	}
-	if len(vals.Points) > execSummaryMaxPoints {
-		errs = append(errs, errMaxItems(name, "points", execSummaryMaxPoints, len(vals.Points), "(hint: merge messages or split across two slides)"))
-	}
+	checkItemRange(&errs, name, "points", len(vals.Points), execSummaryMinPoints, execSummaryMaxPoints, "(hint: use pull-quote or stat-hero for one or two messages)", "(hint: merge messages or split across two slides)")
 	for i, p := range vals.Points {
 		leadPath := fmt.Sprintf("points[%d].lead", i)
-		if strings.TrimSpace(p.Lead) == "" {
-			errs = append(errs, errRequired(name, leadPath))
-		} else if runeLen(p.Lead) > execSummaryLeadMax {
-			errs = append(errs, errMaxLength(name, leadPath, execSummaryLeadMax, runeLen(p.Lead)))
-		}
-		if runeLen(p.Support) > execSummarySupportMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("points[%d].support", i), execSummarySupportMax, runeLen(p.Support)))
-		}
+		checkText(&errs, name, leadPath, p.Lead, execSummaryLeadMax, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("points[%d].support", i), p.Support, execSummarySupportMax, textOptional)
 	}
-	if runeLen(vals.BottomLine) > execSummaryBottomLineMax {
-		errs = append(errs, errMaxLength(name, "bottom_line", execSummaryBottomLineMax, runeLen(vals.BottomLine)))
-	}
+	checkText(&errs, name, "bottom_line", vals.BottomLine, execSummaryBottomLineMax, textOptional)
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Points), "(index = point)"); coErr != nil {
 		errs = append(errs, coErr)
 	}

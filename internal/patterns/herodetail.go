@@ -252,21 +252,11 @@ func (hd *heroDetail) Validate(values, overrides any, cellOverrides map[int]any)
 	}
 
 	// Hero validation
-	if v.Hero.Value == "" {
-		errs = append(errs, errRequired(name, "hero.value"))
-	} else if runeLen(v.Hero.Value) > 20 {
-		errs = append(errs, errMaxLength(name, "hero.value", 20, runeLen(v.Hero.Value)))
-	}
+	checkText(&errs, name, "hero.value", v.Hero.Value, 20, textRequired)
 
-	if v.Hero.Label == "" {
-		errs = append(errs, errRequired(name, "hero.label"))
-	} else if runeLen(v.Hero.Label) > 80 {
-		errs = append(errs, errMaxLength(name, "hero.label", 80, runeLen(v.Hero.Label)))
-	}
+	checkText(&errs, name, "hero.label", v.Hero.Label, 80, textRequired)
 
-	if v.Hero.Context != "" && runeLen(v.Hero.Context) > 120 {
-		errs = append(errs, errMaxLength(name, "hero.context", 120, runeLen(v.Hero.Context)))
-	}
+	checkText(&errs, name, "hero.context", v.Hero.Context, 120, textOptional)
 
 	// Details validation
 	if len(v.Details) < 2 || len(v.Details) > 4 {
@@ -275,11 +265,7 @@ func (hd *heroDetail) Validate(values, overrides any, cellOverrides map[int]any)
 
 	for i, d := range v.Details {
 		titlePath := fmt.Sprintf("details[%d].title", i)
-		if d.Title == "" {
-			errs = append(errs, errRequired(name, titlePath))
-		} else if runeLen(d.Title) > 60 {
-			errs = append(errs, errMaxLength(name, titlePath, 60, runeLen(d.Title)))
-		}
+		checkText(&errs, name, titlePath, d.Title, 60, textRequired)
 		if d.Body != "" && runeLen(d.Body) > 200 {
 			bodyPath := fmt.Sprintf("details[%d].body", i)
 			errs = append(errs, errMaxLength(name, bodyPath, 200, runeLen(d.Body)))

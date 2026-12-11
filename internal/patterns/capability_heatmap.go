@@ -245,34 +245,19 @@ func (p *capabilityHeatmap) Validate(values, overrides any, cellOverrides map[in
 		errs = append(errs, chmValidateOverrides(ovr)...)
 	}
 
-	if len(vals.Tiers) < chmMinTiers {
-		errs = append(errs, errMinItems(chmName, "tiers", chmMinTiers, len(vals.Tiers), "(hint: a single tier carries no rating — use card-grid)"))
-	}
-	if len(vals.Tiers) > chmMaxTiers {
-		errs = append(errs, errMaxItems(chmName, "tiers", chmMaxTiers, len(vals.Tiers), "(hint: merge adjacent levels; more than four fills stop reading as a scale)"))
-	}
+	checkItemRange(&errs, chmName, "tiers", len(vals.Tiers), chmMinTiers, chmMaxTiers, "(hint: a single tier carries no rating — use card-grid)", "(hint: merge adjacent levels; more than four fills stop reading as a scale)")
 	for i, tier := range vals.Tiers {
 		errs = appendRequiredMax(errs, chmName, fmt.Sprintf("tiers[%d].label", i), tier.Label, chmTierLabelMax, true)
 		errs = appendRequiredMax(errs, chmName, fmt.Sprintf("tiers[%d].description", i), tier.Description, chmTierDescMax, false)
 	}
 
-	if len(vals.Columns) < chmMinColumns {
-		errs = append(errs, errMinItems(chmName, "columns", chmMinColumns, len(vals.Columns), "(hint: use table-highlight or card-grid for fewer groups)"))
-	}
-	if len(vals.Columns) > chmMaxColumns {
-		errs = append(errs, errMaxItems(chmName, "columns", chmMaxColumns, len(vals.Columns), "(hint: split the functions across two slides)"))
-	}
+	checkItemRange(&errs, chmName, "columns", len(vals.Columns), chmMinColumns, chmMaxColumns, "(hint: use table-highlight or card-grid for fewer groups)", "(hint: split the functions across two slides)")
 	totalCells := len(vals.Columns)
 	for i, col := range vals.Columns {
 		errs = appendRequiredMax(errs, chmName, fmt.Sprintf("columns[%d].header", i), col.Header, chmHeaderMax, true)
 		errs = appendRequiredMax(errs, chmName, fmt.Sprintf("columns[%d].sublabel", i), col.Sublabel, chmSublabelMax, false)
 		cellsPath := fmt.Sprintf("columns[%d].cells", i)
-		if len(col.Cells) < chmMinCells {
-			errs = append(errs, errMinItems(chmName, cellsPath, chmMinCells, len(col.Cells), ""))
-		}
-		if len(col.Cells) > chmMaxCells {
-			errs = append(errs, errMaxItems(chmName, cellsPath, chmMaxCells, len(col.Cells), "(hint: group minor activities or split the slide)"))
-		}
+		checkItemRange(&errs, chmName, cellsPath, len(col.Cells), chmMinCells, chmMaxCells, "", "(hint: group minor activities or split the slide)")
 		totalCells += len(col.Cells)
 		for j, cell := range col.Cells {
 			errs = appendRequiredMax(errs, chmName, fmt.Sprintf("%s[%d].text", cellsPath, j), cell.Text, chmCellMax, true)
@@ -303,12 +288,8 @@ func chmValidateOverrides(ovr *CapabilityHeatmapOverrides) []error {
 	}
 	// Text below 12pt was silently raised to 12 and huge sizes blew the
 	// rows apart; reject both like the sibling patterns (go-slide-creator-csclk.110).
-	if ovr.HeaderSize != 0 && (ovr.HeaderSize < 12 || ovr.HeaderSize > 40) {
-		errs = append(errs, errOutOfRange(chmName, "overrides.header_size", 12, 40, int(ovr.HeaderSize)))
-	}
-	if ovr.CellSize != 0 && (ovr.CellSize < 12 || ovr.CellSize > 40) {
-		errs = append(errs, errOutOfRange(chmName, "overrides.cell_size", 12, 40, int(ovr.CellSize)))
-	}
+	checkNonZeroRange(&errs, chmName, "overrides.header_size", ovr.HeaderSize, 12, 40)
+	checkNonZeroRange(&errs, chmName, "overrides.cell_size", ovr.CellSize, 12, 40)
 	return errs
 }
 
@@ -321,9 +302,7 @@ func appendRequiredMax(errs []error, pattern, path, value string, maxLen int, re
 		}
 		return errs
 	}
-	if runeLen(value) > maxLen {
-		errs = append(errs, errMaxLength(pattern, path, maxLen, runeLen(value)))
-	}
+	checkText(&errs, pattern, path, value, maxLen, textOptional)
 	return errs
 }
 

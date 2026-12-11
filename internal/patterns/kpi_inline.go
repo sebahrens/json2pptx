@@ -158,26 +158,13 @@ func (k *kpiInline) Validate(values, overrides any, cellOverrides map[int]any) e
 		}
 	}
 
-	if len(*cells) < 2 {
-		errs = append(errs, errMinItems(name, "values", 2, len(*cells), ""))
-	}
-	if len(*cells) > 6 {
-		errs = append(errs, errMaxItems(name, "values", 6, len(*cells), ""))
-	}
+	checkItemRange(&errs, name, "values", len(*cells), 2, 6, "", "")
 
 	for i, cell := range *cells {
 		bigPath := fmt.Sprintf("values[%d].big", i)
-		if cell.Big == "" {
-			errs = append(errs, errRequired(name, bigPath))
-		} else if runeLen(cell.Big) > kpiInlineBigMaxChars {
-			errs = append(errs, errMaxLength(name, bigPath, kpiInlineBigMaxChars, runeLen(cell.Big)))
-		}
+		checkText(&errs, name, bigPath, cell.Big, kpiInlineBigMaxChars, textRequired)
 		smallPath := fmt.Sprintf("values[%d].small", i)
-		if cell.Small == "" {
-			errs = append(errs, errRequired(name, smallPath))
-		} else if runeLen(cell.Small) > 40 {
-			errs = append(errs, errMaxLength(name, smallPath, 40, runeLen(cell.Small)))
-		}
+		checkText(&errs, name, smallPath, cell.Small, 40, textRequired)
 		if subLength := runeLen(cell.Sub); subLength > kpiSubMaxChars {
 			errs = append(errs, errMaxLength(name, fmt.Sprintf("values[%d].sub", i), kpiSubMaxChars, subLength))
 		}

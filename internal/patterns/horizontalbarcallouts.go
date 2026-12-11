@@ -257,20 +257,11 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 		}
 	}
 
-	if len(vals.Bars) < hbcMinBars {
-		errs = append(errs, errMinItems(name, "bars", hbcMinBars, len(vals.Bars), "(hint: use kpi-Nup for fewer than 3 ranked items)"))
-	}
-	if len(vals.Bars) > hbcMaxBars {
-		errs = append(errs, errMaxItems(name, "bars", hbcMaxBars, len(vals.Bars), "(hint: split into two slides or switch to a chart)"))
-	}
+	checkItemRange(&errs, name, "bars", len(vals.Bars), hbcMinBars, hbcMaxBars, "(hint: use kpi-Nup for fewer than 3 ranked items)", "(hint: split into two slides or switch to a chart)")
 
 	for i, bar := range vals.Bars {
 		labelPath := fmt.Sprintf("bars[%d].label", i)
-		if strings.TrimSpace(bar.Label) == "" {
-			errs = append(errs, errRequired(name, labelPath))
-		} else if runeLen(bar.Label) > hbcLabelMax {
-			errs = append(errs, errMaxLength(name, labelPath, hbcLabelMax, runeLen(bar.Label)))
-		}
+		checkText(&errs, name, labelPath, bar.Label, hbcLabelMax, textRequiredTrimmed)
 		if bar.Value < 0 {
 			errs = append(errs, &ValidationError{
 				Pattern: name,
@@ -280,9 +271,7 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 				Fix:     ProvideValueFix(fmt.Sprintf("bars[%d].value", i)),
 			})
 		}
-		if runeLen(bar.Callout) > hbcCalloutMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("bars[%d].callout", i), hbcCalloutMax, runeLen(bar.Callout)))
-		}
+		checkText(&errs, name, fmt.Sprintf("bars[%d].callout", i), bar.Callout, hbcCalloutMax, textOptional)
 	}
 
 	if vals.MaxValue < 0 {
@@ -295,9 +284,7 @@ func (h *horizontalBarCallouts) Validate(values, overrides any, cellOverrides ma
 		})
 	}
 
-	if runeLen(vals.Unit) > hbcUnitMax {
-		errs = append(errs, errMaxLength(name, "unit", hbcUnitMax, runeLen(vals.Unit)))
-	}
+	checkText(&errs, name, "unit", vals.Unit, hbcUnitMax, textOptional)
 
 	if _, err := resolveBarHighlight(vals.Highlight, hbcBarLabels(vals.Bars)); err != nil {
 		errs = append(errs, &ValidationError{

@@ -357,23 +357,13 @@ func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) e
 	var errs []error
 
 	// Axis labels required
-	if vals.XAxisLabel == "" {
-		errs = append(errs, errRequired(name, "x_axis_label"))
-	} else if runeLen(vals.XAxisLabel) > matrix2x2XAxisMax {
-		errs = append(errs, errMaxLength(name, "x_axis_label", matrix2x2XAxisMax, runeLen(vals.XAxisLabel)))
-	}
-	if vals.YAxisLabel == "" {
-		errs = append(errs, errRequired(name, "y_axis_label"))
-	} else if runeLen(vals.YAxisLabel) > 60 {
-		errs = append(errs, errMaxLength(name, "y_axis_label", 60, runeLen(vals.YAxisLabel)))
-	}
+	checkText(&errs, name, "x_axis_label", vals.XAxisLabel, matrix2x2XAxisMax, textRequired)
+	checkText(&errs, name, "y_axis_label", vals.YAxisLabel, 60, textRequired)
 
 	for _, end := range []struct{ path, v string }{
 		{"x_low", vals.XLow}, {"x_high", vals.XHigh}, {"y_low", vals.YLow}, {"y_high", vals.YHigh},
 	} {
-		if runeLen(end.v) > matrix2x2AxisEndMax {
-			errs = append(errs, errMaxLength(name, end.path, matrix2x2AxisEndMax, runeLen(end.v)))
-		}
+		checkText(&errs, name, end.path, end.v, matrix2x2AxisEndMax, textOptional)
 	}
 
 	// A positional quadrants array must map one-to-one onto the four slots;
@@ -399,14 +389,8 @@ func (m *matrix2x2) Validate(values, overrides any, cellOverrides map[int]any) e
 	}
 	for _, qd := range quads {
 		headerPath := qd.name + ".header"
-		if qd.q.Header == "" {
-			errs = append(errs, errRequired(name, headerPath))
-		} else if runeLen(qd.q.Header) > 80 {
-			errs = append(errs, errMaxLength(name, headerPath, 80, runeLen(qd.q.Header)))
-		}
-		if runeLen(qd.q.Body) > 200 {
-			errs = append(errs, errMaxLength(name, qd.name+".body", 200, runeLen(qd.q.Body)))
-		}
+		checkText(&errs, name, headerPath, qd.q.Header, 80, textRequired)
+		checkText(&errs, name, qd.name+".body", qd.q.Body, 200, textOptional)
 		if qd.q.Icon != nil {
 			errs = append(errs, validateIconRef(name, qd.name+".icon", *qd.q.Icon)...)
 		}

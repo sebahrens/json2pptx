@@ -185,28 +185,17 @@ func (a *agenda) Validate(values, overrides any, cellOverrides map[int]any) erro
 	const name = "agenda"
 	var errs []error
 
-	if len(v.Items) < 2 {
-		errs = append(errs, errMinItems(name, "items", 2, len(v.Items), ""))
-	}
-	if len(v.Items) > 10 {
-		errs = append(errs, errMaxItems(name, "items", 10, len(v.Items), ""))
-	}
+	checkItemRange(&errs, name, "items", len(v.Items), 2, 10, "", "")
 
 	for i, item := range v.Items {
 		path := fmt.Sprintf("items[%d]", i)
-		if item == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(item) > 100 {
-			errs = append(errs, errMaxLength(name, path, 100, runeLen(item)))
-		}
+		checkText(&errs, name, path, item, 100, textRequired)
 	}
 	if len(v.Subtitles) > len(v.Items) {
 		errs = append(errs, fmt.Errorf("agenda: subtitles has %d entries for %d items; give at most one subtitle per item", len(v.Subtitles), len(v.Items)))
 	}
 	for i, sub := range v.Subtitles {
-		if runeLen(sub) > agendaSubtitleMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("subtitles[%d]", i), agendaSubtitleMax, runeLen(sub)))
-		}
+		checkText(&errs, name, fmt.Sprintf("subtitles[%d]", i), sub, agendaSubtitleMax, textOptional)
 	}
 
 	if overrides != nil {

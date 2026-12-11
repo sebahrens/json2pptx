@@ -284,27 +284,16 @@ func (p *cycleRing) Validate(values, overrides any, cellOverrides map[int]any) e
 	}
 	for i, ph := range v.Phases {
 		path := fmt.Sprintf("phases[%d].label", i)
-		switch {
-		case strings.TrimSpace(ph.Label) == "":
-			errs = append(errs, errRequired(name, path))
-		case runeLen(ph.Label) > cycleRingLabelMax:
-			errs = append(errs, errMaxLength(name, path, cycleRingLabelMax, runeLen(ph.Label)))
-		}
-		if runeLen(ph.Description) > cycleRingDescMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].description", i), cycleRingDescMax, runeLen(ph.Description)))
-		}
+		checkText(&errs, name, path, ph.Label, cycleRingLabelMax, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].description", i), ph.Description, cycleRingDescMax, textOptional)
 		errs = append(errs, validateCyclePhaseStatus(name, i, ph.Status))
 	}
 	errs = append(errs, singleHighlightErrors(name, "phase", "phases", len(v.Phases),
 		func(i int) bool { return v.Phases[i].Highlight },
 		func(i int) string { return fmt.Sprintf("phases[%d].highlight", i) })...)
 	if c := v.Center; c != nil {
-		if runeLen(c.Label) > cycleRingCenterMax {
-			errs = append(errs, errMaxLength(name, "center.label", cycleRingCenterMax, runeLen(c.Label)))
-		}
-		if runeLen(c.Sublabel) > cycleRingSublabelMax {
-			errs = append(errs, errMaxLength(name, "center.sublabel", cycleRingSublabelMax, runeLen(c.Sublabel)))
-		}
+		checkText(&errs, name, "center.label", c.Label, cycleRingCenterMax, textOptional)
+		checkText(&errs, name, "center.sublabel", c.Sublabel, cycleRingSublabelMax, textOptional)
 	}
 	if len(cellOverrides) > 0 {
 		errs = append(errs, newValidationError(name, "cell_overrides", ErrCodeUnknownKey,

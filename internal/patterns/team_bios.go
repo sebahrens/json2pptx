@@ -198,32 +198,15 @@ func (t *teamBios) Validate(values, overrides any, cellOverrides map[int]any) er
 	const name = "team-bios"
 	var errs []error
 
-	if len(v.Members) < 1 {
-		errs = append(errs, errMinItems(name, "members", 1, len(v.Members), ""))
-	}
-	if len(v.Members) > teamBiosMaxMembers {
-		errs = append(errs, errMaxItems(name, "members", teamBiosMaxMembers, len(v.Members), "(hint: split the team across two slides — each slide supports up to 8 members)"))
-	}
+	checkItemRange(&errs, name, "members", len(v.Members), 1, teamBiosMaxMembers, "", "(hint: split the team across two slides — each slide supports up to 8 members)")
 
 	for i, m := range v.Members {
 		namePath := fmt.Sprintf("members[%d].name", i)
-		if strings.TrimSpace(m.Name) == "" {
-			errs = append(errs, errRequired(name, namePath))
-		} else if runeLen(m.Name) > teamBiosNameMaxChars {
-			errs = append(errs, errMaxLength(name, namePath, teamBiosNameMaxChars, runeLen(m.Name)))
-		}
+		checkText(&errs, name, namePath, m.Name, teamBiosNameMaxChars, textRequiredTrimmed)
 		rolePath := fmt.Sprintf("members[%d].role", i)
-		if strings.TrimSpace(m.Role) == "" {
-			errs = append(errs, errRequired(name, rolePath))
-		} else if runeLen(m.Role) > teamBiosRoleMaxChars {
-			errs = append(errs, errMaxLength(name, rolePath, teamBiosRoleMaxChars, runeLen(m.Role)))
-		}
-		if runeLen(m.Bio) > teamBiosBioMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("members[%d].bio", i), teamBiosBioMaxChars, runeLen(m.Bio)))
-		}
-		if runeLen(m.PhotoLabel) > teamBiosPhotoMaxChars {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("members[%d].photo_label", i), teamBiosPhotoMaxChars, runeLen(m.PhotoLabel)))
-		}
+		checkText(&errs, name, rolePath, m.Role, teamBiosRoleMaxChars, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("members[%d].bio", i), m.Bio, teamBiosBioMaxChars, textOptional)
+		checkText(&errs, name, fmt.Sprintf("members[%d].photo_label", i), m.PhotoLabel, teamBiosPhotoMaxChars, textOptional)
 		errs = append(errs, validatePatternPhoto(name, fmt.Sprintf("members[%d].photo", i), m.Photo, teamBiosPhotoAltMaxChars)...)
 	}
 

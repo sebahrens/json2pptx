@@ -203,15 +203,8 @@ func (p *concentricRings) Validate(values, overrides any, cellOverrides map[int]
 	}
 	for i, l := range v.Layers {
 		path := fmt.Sprintf("layers[%d].label", i)
-		switch {
-		case strings.TrimSpace(l.Label) == "":
-			errs = append(errs, errRequired(crName, path))
-		case runeLen(l.Label) > crLabelMax:
-			errs = append(errs, errMaxLength(crName, path, crLabelMax, runeLen(l.Label)))
-		}
-		if runeLen(l.Description) > crDescMax {
-			errs = append(errs, errMaxLength(crName, fmt.Sprintf("layers[%d].description", i), crDescMax, runeLen(l.Description)))
-		}
+		checkText(&errs, crName, path, l.Label, crLabelMax, textRequiredTrimmed)
+		checkText(&errs, crName, fmt.Sprintf("layers[%d].description", i), l.Description, crDescMax, textOptional)
 	}
 	if v.Highlight < 0 || (n > 0 && v.Highlight > n) {
 		errs = append(errs, newValidationError(crName, "highlight", ErrCodeOutOfRange,

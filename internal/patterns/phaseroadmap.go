@@ -297,20 +297,10 @@ func (pr *phaseRoadmap) Validate(values, overrides any, cellOverrides map[int]an
 	activeCount := 0
 	for i, p := range vals.Phases {
 		namePath := fmt.Sprintf("phases[%d].name", i)
-		if p.Name == "" {
-			errs = append(errs, errRequired(name, namePath))
-		} else if runeLen(p.Name) > PhaseRoadmapNameMax {
-			errs = append(errs, errMaxLength(name, namePath, PhaseRoadmapNameMax, runeLen(p.Name)))
-		}
-		if runeLen(p.DateLabel) > PhaseRoadmapDateLabelMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].date_label", i), PhaseRoadmapDateLabelMax, runeLen(p.DateLabel)))
-		}
-		if runeLen(p.Description) > PhaseRoadmapDescriptionMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].description", i), PhaseRoadmapDescriptionMax, runeLen(p.Description)))
-		}
-		if runeLen(p.Milestone) > PhaseRoadmapMilestoneMax {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("phases[%d].milestone", i), PhaseRoadmapMilestoneMax, runeLen(p.Milestone)))
-		}
+		checkText(&errs, name, namePath, p.Name, PhaseRoadmapNameMax, textRequired)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].date_label", i), p.DateLabel, PhaseRoadmapDateLabelMax, textOptional)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].description", i), p.Description, PhaseRoadmapDescriptionMax, textOptional)
+		checkText(&errs, name, fmt.Sprintf("phases[%d].milestone", i), p.Milestone, PhaseRoadmapMilestoneMax, textOptional)
 		if p.Active {
 			activeCount++
 		}
@@ -321,15 +311,9 @@ func (pr *phaseRoadmap) Validate(values, overrides any, cellOverrides map[int]an
 	}
 	for i, t := range vals.ParallelTracks {
 		path := fmt.Sprintf("parallel_tracks[%d]", i)
-		if strings.TrimSpace(t) == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(t) > phaseRoadmapTrackMaxChars {
-			errs = append(errs, errMaxLength(name, path, phaseRoadmapTrackMaxChars, runeLen(t)))
-		}
+		checkText(&errs, name, path, t, phaseRoadmapTrackMaxChars, textRequiredTrimmed)
 	}
-	if runeLen(vals.ParallelLabel) > phaseRoadmapLabelMaxChars {
-		errs = append(errs, errMaxLength(name, "parallel_label", phaseRoadmapLabelMaxChars, runeLen(vals.ParallelLabel)))
-	}
+	checkText(&errs, name, "parallel_label", vals.ParallelLabel, phaseRoadmapLabelMaxChars, textOptional)
 	if activeCount > 1 {
 		errs = append(errs, newValidationError(name, "phases", ErrCodeCountMismatch,
 			fmt.Sprintf("phase-roadmap: at most one phase may set active=true, got %d", activeCount),

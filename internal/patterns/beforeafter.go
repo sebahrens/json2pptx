@@ -207,24 +207,14 @@ func beforeAfterValidate(v beforeAfterVariant, values, overrides any, cellOverri
 		col BeforeAfterColumn
 	}{{"before", vals.Before}, {"after", vals.After}} {
 		headerPath, itemsPath := side.key+".header", side.key+".items"
-		if side.col.Header == "" {
-			errs = append(errs, errRequired(name, headerPath))
-		} else if runeLen(side.col.Header) > v.headerMax {
-			errs = append(errs, errMaxLength(name, headerPath, v.headerMax, runeLen(side.col.Header)))
-		}
+		checkText(&errs, name, headerPath, side.col.Header, v.headerMax, textRequired)
 		if len(side.col.Items) == 0 {
 			errs = append(errs, errMinItems(name, itemsPath, 1, 0, ""))
 		}
-		if len(side.col.Items) > v.itemsMax {
-			errs = append(errs, errMaxItems(name, itemsPath, v.itemsMax, len(side.col.Items), ""))
-		}
+		checkMaxItems(&errs, name, itemsPath, v.itemsMax, len(side.col.Items), "")
 		for i, item := range side.col.Items {
 			path := fmt.Sprintf("%s[%d]", itemsPath, i)
-			if item == "" {
-				errs = append(errs, errRequired(name, path))
-			} else if runeLen(item) > v.itemMax {
-				errs = append(errs, errMaxLength(name, path, v.itemMax, runeLen(item)))
-			}
+			checkText(&errs, name, path, item, v.itemMax, textRequired)
 		}
 	}
 

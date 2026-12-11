@@ -165,23 +165,12 @@ func (vc *valueChain) Validate(values, overrides any, cellOverrides map[int]any)
 		}
 	}
 
-	if len(vals.Steps) < 4 {
-		errs = append(errs, errMinItems(name, "steps", 4, len(vals.Steps), "(hint: use process-flow for 3-8 action steps without descriptions)"))
-	}
-	if len(vals.Steps) > 10 {
-		errs = append(errs, errMaxItems(name, "steps", 10, len(vals.Steps), "(hint: split the chain across two slides)"))
-	}
+	checkItemRange(&errs, name, "steps", len(vals.Steps), 4, 10, "(hint: use process-flow for 3-8 action steps without descriptions)", "(hint: split the chain across two slides)")
 
 	for i, step := range vals.Steps {
 		labelPath := fmt.Sprintf("steps[%d].label", i)
-		if strings.TrimSpace(step.Label) == "" {
-			errs = append(errs, errRequired(name, labelPath))
-		} else if runeLen(step.Label) > 40 {
-			errs = append(errs, errMaxLength(name, labelPath, 40, runeLen(step.Label)))
-		}
-		if runeLen(step.Description) > 180 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("steps[%d].description", i), 180, runeLen(step.Description)))
-		}
+		checkText(&errs, name, labelPath, step.Label, 40, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("steps[%d].description", i), step.Description, 180, textOptional)
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Steps), ""); coErr != nil {

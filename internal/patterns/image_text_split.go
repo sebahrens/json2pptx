@@ -251,20 +251,12 @@ func (p *imageTextSplit) Validate(values, overrides any, cellOverrides map[int]a
 		{"image_label", v.ImageLabel, itsLabelMax}, {"caption", v.Caption, itsCaptionMax},
 		{"eyebrow", v.Eyebrow, itsEyebrowMax}, {"heading", v.Heading, itsHeadingMax}, {"body", v.Body, itsBodyMax},
 	} {
-		if runeLen(f.val) > f.max {
-			errs = append(errs, errMaxLength(name, f.path, f.max, runeLen(f.val)))
-		}
+		checkText(&errs, name, f.path, f.val, f.max, textOptional)
 	}
-	if len(v.Bullets) > itsMaxBullets {
-		errs = append(errs, errMaxItems(name, "bullets", itsMaxBullets, len(v.Bullets), "(hint: move detail to a second slide or use card-grid)"))
-	}
+	checkMaxItems(&errs, name, "bullets", itsMaxBullets, len(v.Bullets), "(hint: move detail to a second slide or use card-grid)")
 	for i, b := range v.Bullets {
 		path := fmt.Sprintf("bullets[%d]", i)
-		if strings.TrimSpace(b) == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(b) > itsBulletMax {
-			errs = append(errs, errMaxLength(name, path, itsBulletMax, runeLen(b)))
-		}
+		checkText(&errs, name, path, b, itsBulletMax, textRequiredTrimmed)
 	}
 	errs = append(errs, itsValidateMetrics(v.Metrics)...)
 	if len(cellOverrides) > 0 {
@@ -281,30 +273,18 @@ func itsValidateOverrides(ovr *ImageTextSplitOverrides) []error {
 		errs = append(errs, newValidationError(name, "overrides.image_side", ErrCodeUnknownEnum,
 			fmt.Sprintf("image-text-split: overrides.image_side must be left or right, got %q", ovr.ImageSide), UseOneOfFix("overrides.image_side", []string{"left", "right"})))
 	}
-	if ovr.ImageWidthPct != 0 && (ovr.ImageWidthPct < 30 || ovr.ImageWidthPct > 60) {
-		errs = append(errs, errOutOfRange(name, "overrides.image_width_pct", 30, 60, int(ovr.ImageWidthPct)))
-	}
+	checkNonZeroRange(&errs, name, "overrides.image_width_pct", ovr.ImageWidthPct, 30, 60)
 	return errs
 }
 
 func itsValidateMetrics(metrics []ImageTextSplitMetric) []error {
 	const name = "image-text-split"
 	var errs []error
-	if len(metrics) > itsMaxMetrics {
-		errs = append(errs, errMaxItems(name, "metrics", itsMaxMetrics, len(metrics), "(hint: use kpi-Nup for more figures)"))
-	}
+	checkMaxItems(&errs, name, "metrics", itsMaxMetrics, len(metrics), "(hint: use kpi-Nup for more figures)")
 	for i, m := range metrics {
 		vp, lp := fmt.Sprintf("metrics[%d].value", i), fmt.Sprintf("metrics[%d].label", i)
-		if strings.TrimSpace(m.Value) == "" {
-			errs = append(errs, errRequired(name, vp))
-		} else if runeLen(m.Value) > itsMetricValue {
-			errs = append(errs, errMaxLength(name, vp, itsMetricValue, runeLen(m.Value)))
-		}
-		if strings.TrimSpace(m.Label) == "" {
-			errs = append(errs, errRequired(name, lp))
-		} else if runeLen(m.Label) > itsMetricLabel {
-			errs = append(errs, errMaxLength(name, lp, itsMetricLabel, runeLen(m.Label)))
-		}
+		checkText(&errs, name, vp, m.Value, itsMetricValue, textRequiredTrimmed)
+		checkText(&errs, name, lp, m.Label, itsMetricLabel, textRequiredTrimmed)
 	}
 	return errs
 }

@@ -167,23 +167,12 @@ func (jm *journeyMaturity) Validate(values, overrides any, cellOverrides map[int
 		}
 	}
 
-	if len(vals.Stages) < 3 {
-		errs = append(errs, errMinItems(name, "stages", 3, len(vals.Stages), "(hint: use value-chain when there is no progression semantic)"))
-	}
-	if len(vals.Stages) > 6 {
-		errs = append(errs, errMaxItems(name, "stages", 6, len(vals.Stages), "(hint: collapse adjacent stages or split into two slides)"))
-	}
+	checkItemRange(&errs, name, "stages", len(vals.Stages), 3, 6, "(hint: use value-chain when there is no progression semantic)", "(hint: collapse adjacent stages or split into two slides)")
 
 	for i, stage := range vals.Stages {
 		labelPath := fmt.Sprintf("stages[%d].label", i)
-		if strings.TrimSpace(stage.Label) == "" {
-			errs = append(errs, errRequired(name, labelPath))
-		} else if runeLen(stage.Label) > 40 {
-			errs = append(errs, errMaxLength(name, labelPath, 40, runeLen(stage.Label)))
-		}
-		if runeLen(stage.Description) > 180 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("stages[%d].description", i), 180, runeLen(stage.Description)))
-		}
+		checkText(&errs, name, labelPath, stage.Label, 40, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("stages[%d].description", i), stage.Description, 180, textOptional)
 	}
 
 	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Stages), ""); coErr != nil {

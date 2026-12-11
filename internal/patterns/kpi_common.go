@@ -235,11 +235,7 @@ func validateKPICells(patternName string, cells []KPICell, expectedCount int, si
 			errs = append(errs, errMaxLength(patternName, bigPath, kpiValueCharLimit(expectedCount), runeLen(cell.Big)))
 		}
 		smallPath := fmt.Sprintf("values[%d].small", i)
-		if cell.Small == "" {
-			errs = append(errs, errRequired(patternName, smallPath))
-		} else if runeLen(cell.Small) > 40 {
-			errs = append(errs, errMaxLength(patternName, smallPath, 40, runeLen(cell.Small)))
-		}
+		checkText(&errs, patternName, smallPath, cell.Small, 40, textRequired)
 		if subLength := runeLen(cell.Sub); subLength > kpiSubMaxChars {
 			errs = append(errs, errMaxLength(patternName, fmt.Sprintf("values[%d].sub", i), kpiSubMaxChars, subLength))
 		}

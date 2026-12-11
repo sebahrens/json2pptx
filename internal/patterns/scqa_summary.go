@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -265,19 +264,10 @@ func (s *scqaSummary) Validate(values, overrides any, cellOverrides map[int]any)
 	var errs []error
 
 	validateBullets := func(label string, items []string, minItems, maxItems int) {
-		if len(items) < minItems {
-			errs = append(errs, errMinItems(name, label, minItems, len(items), ""))
-		}
-		if len(items) > maxItems {
-			errs = append(errs, errMaxItems(name, label, maxItems, len(items), ""))
-		}
+		checkItemRange(&errs, name, label, len(items), minItems, maxItems, "", "")
 		for i, it := range items {
 			itemPath := fmt.Sprintf("%s[%d]", label, i)
-			if strings.TrimSpace(it) == "" {
-				errs = append(errs, errRequired(name, itemPath))
-			} else if runeLen(it) > 240 {
-				errs = append(errs, errMaxLength(name, itemPath, 240, runeLen(it)))
-			}
+			checkText(&errs, name, itemPath, it, 240, textRequiredTrimmed)
 		}
 	}
 

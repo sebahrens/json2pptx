@@ -204,49 +204,26 @@ func (a *archStack) Validate(values, overrides any, cellOverrides map[int]any) e
 		}
 	}
 
-	if len(vals.Tiers) < 3 {
-		errs = append(errs, errMinItems(name, "tiers", 3, len(vals.Tiers), ""))
-	}
-	if len(vals.Tiers) > 6 {
-		errs = append(errs, errMaxItems(name, "tiers", 6, len(vals.Tiers), ""))
-	}
+	checkItemRange(&errs, name, "tiers", len(vals.Tiers), 3, 6, "", "")
 
 	for i, tier := range vals.Tiers {
 		path := fmt.Sprintf("tiers[%d].label", i)
-		if tier.Label == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(tier.Label) > 60 {
-			errs = append(errs, errMaxLength(name, path, 60, runeLen(tier.Label)))
-		}
-		if tier.Description != "" && runeLen(tier.Description) > 120 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("tiers[%d].description", i), 120, runeLen(tier.Description)))
-		}
+		checkText(&errs, name, path, tier.Label, 60, textRequired)
+		checkText(&errs, name, fmt.Sprintf("tiers[%d].description", i), tier.Description, 120, textOptional)
 		compPath := fmt.Sprintf("tiers[%d].components", i)
-		if len(tier.Components) > archStackMaxComponents {
-			errs = append(errs, errMaxItems(name, compPath, archStackMaxComponents, len(tier.Components), "(hint: group related components, or split the tier in two)"))
-		}
+		checkMaxItems(&errs, name, compPath, archStackMaxComponents, len(tier.Components), "(hint: group related components, or split the tier in two)")
 		if len(tier.Components) > 0 && strings.TrimSpace(tier.Description) != "" {
 			errs = append(errs, newValidationError(name, fmt.Sprintf("tiers[%d].description", i), ErrCodeInvalidShape,
 				fmt.Sprintf("arch-stack: tiers[%d] sets both components and description; a tier draws its components as blocks or its description as text — keep one", i), nil))
 		}
 		for j, c := range tier.Components {
-			if strings.TrimSpace(c) == "" {
-				errs = append(errs, errRequired(name, fmt.Sprintf("%s[%d]", compPath, j)))
-			} else if runeLen(c) > archStackComponentMaxLen {
-				errs = append(errs, errMaxLength(name, fmt.Sprintf("%s[%d]", compPath, j), archStackComponentMaxLen, runeLen(c)))
-			}
+			checkText(&errs, name, fmt.Sprintf("%s[%d]", compPath, j), c, archStackComponentMaxLen, textRequiredTrimmed)
 		}
 	}
 
-	if len(vals.SideRails) > 3 {
-		errs = append(errs, errMaxItems(name, "side_rails", 3, len(vals.SideRails), ""))
-	}
+	checkMaxItems(&errs, name, "side_rails", 3, len(vals.SideRails), "")
 	for i, rail := range vals.SideRails {
-		if rail == "" {
-			errs = append(errs, errRequired(name, fmt.Sprintf("side_rails[%d]", i)))
-		} else if runeLen(rail) > 30 {
-			errs = append(errs, errMaxLength(name, fmt.Sprintf("side_rails[%d]", i), 30, runeLen(rail)))
-		}
+		checkText(&errs, name, fmt.Sprintf("side_rails[%d]", i), rail, 30, textRequired)
 	}
 
 	// Total cells: tiers + side rails

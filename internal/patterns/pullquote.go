@@ -135,21 +135,11 @@ func (pq *pullQuote) Validate(values, overrides any, cellOverrides map[int]any) 
 	const name = "pull-quote"
 	var errs []error
 
-	if v.Quote == "" {
-		errs = append(errs, errRequired(name, "values.quote"))
-	} else if runeLen(v.Quote) > 500 {
-		errs = append(errs, errMaxLength(name, "values.quote", 500, runeLen(v.Quote)))
-	}
+	checkText(&errs, name, "values.quote", v.Quote, 500, textRequired)
 
-	if v.Attribution == "" {
-		errs = append(errs, errRequired(name, "values.attribution"))
-	} else if runeLen(v.Attribution) > 60 {
-		errs = append(errs, errMaxLength(name, "values.attribution", 60, runeLen(v.Attribution)))
-	}
+	checkText(&errs, name, "values.attribution", v.Attribution, 60, textRequired)
 
-	if v.Role != "" && runeLen(v.Role) > 60 {
-		errs = append(errs, errMaxLength(name, "values.role", 60, runeLen(v.Role)))
-	}
+	checkText(&errs, name, "values.role", v.Role, 60, textOptional)
 
 	errs = append(errs, validatePatternPhoto(name, "values.image", v.Image, pullQuoteAltMaxChars)...)
 	if ovr, ovrOK := overrides.(*PullQuoteOverrides); ovrOK && ovr != nil {
@@ -224,9 +214,7 @@ func pullQuoteValidateImageOverrides(ovr *PullQuoteOverrides) []error {
 			fmt.Sprintf("pull-quote: overrides.image_side must be \"left\" or \"right\", got %q", ovr.ImageSide),
 			UseOneOfFix("overrides.image_side", []string{"left", "right"})))
 	}
-	if ovr.ImageWidthPct != 0 && (ovr.ImageWidthPct < pullQuoteImageMinPct || ovr.ImageWidthPct > pullQuoteImageMaxPct) {
-		errs = append(errs, errOutOfRange(name, "overrides.image_width_pct", pullQuoteImageMinPct, pullQuoteImageMaxPct, int(ovr.ImageWidthPct)))
-	}
+	checkNonZeroRange(&errs, name, "overrides.image_width_pct", ovr.ImageWidthPct, pullQuoteImageMinPct, pullQuoteImageMaxPct)
 	return errs
 }
 

@@ -472,12 +472,8 @@ func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) er
 	errs = append(errs, validateCardGridOverrides(name, overrides)...)
 
 	// columns and rows are optional; a stated one must be 1–5.
-	if vals.Columns != 0 && (vals.Columns < 1 || vals.Columns > cardGridMaxColumns) {
-		errs = append(errs, errOutOfRange(name, "columns", 1, cardGridMaxColumns, vals.Columns))
-	}
-	if vals.Rows != 0 && (vals.Rows < 1 || vals.Rows > cardGridMaxRows) {
-		errs = append(errs, errOutOfRange(name, "rows", 1, cardGridMaxRows, vals.Rows))
-	}
+	checkNonZeroRange(&errs, name, "columns", vals.Columns, 1, cardGridMaxColumns)
+	checkNonZeroRange(&errs, name, "rows", vals.Rows, 1, cardGridMaxRows)
 	if len(vals.Cells) == 0 {
 		errs = append(errs, errMinItems(name, "cells", 1, 0, ""))
 	}
@@ -508,17 +504,9 @@ func (c *cardGrid) Validate(values, overrides any, cellOverrides map[int]any) er
 	for i, cell := range vals.Cells {
 		errs = append(errs, validateRecommendedCardStyle(cell, style, i))
 		path := fmt.Sprintf("cells[%d].header", i)
-		if cell.Header == "" {
-			errs = append(errs, errRequired(name, path))
-		} else if runeLen(cell.Header) > 80 {
-			errs = append(errs, errMaxLength(name, path, 80, runeLen(cell.Header)))
-		}
+		checkText(&errs, name, path, cell.Header, 80, textRequired)
 		bodyPath := fmt.Sprintf("cells[%d].body", i)
-		if cell.Body == "" {
-			errs = append(errs, errRequired(name, bodyPath))
-		} else if runeLen(cell.Body) > 300 {
-			errs = append(errs, errMaxLength(name, bodyPath, 300, runeLen(cell.Body)))
-		}
+		checkText(&errs, name, bodyPath, cell.Body, 300, textRequired)
 		if cell.Secondary != nil {
 			errs = append(errs, validateSecondaryChart(name, fmt.Sprintf("cells[%d].secondary", i), cell.Secondary)...)
 		}

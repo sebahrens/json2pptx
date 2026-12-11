@@ -370,26 +370,14 @@ func (c *comparison2col) Validate(values, overrides any, cellOverrides map[int]a
 	// Per-row validation
 	for i, row := range vals.Rows {
 		leftPath := fmt.Sprintf("rows[%d].left", i)
-		if row.Left == "" {
-			errs = append(errs, errRequired(name, leftPath))
-		} else if runeLen(row.Left) > 200 {
-			errs = append(errs, errMaxLength(name, leftPath, 200, runeLen(row.Left)))
-		}
+		checkText(&errs, name, leftPath, row.Left, 200, textRequired)
 		rightPath := fmt.Sprintf("rows[%d].right", i)
-		if row.Right == "" {
-			errs = append(errs, errRequired(name, rightPath))
-		} else if runeLen(row.Right) > 200 {
-			errs = append(errs, errMaxLength(name, rightPath, 200, runeLen(row.Right)))
-		}
+		checkText(&errs, name, rightPath, row.Right, 200, textRequired)
 	}
 
 	// Header length checks
-	if runeLen(vals.HeaderLeft) > 60 {
-		errs = append(errs, errMaxLength(name, "header_left", 60, runeLen(vals.HeaderLeft)))
-	}
-	if runeLen(vals.HeaderRight) > 60 {
-		errs = append(errs, errMaxLength(name, "header_right", 60, runeLen(vals.HeaderRight)))
-	}
+	checkText(&errs, name, "header_left", vals.HeaderLeft, 60, textOptional)
+	checkText(&errs, name, "header_right", vals.HeaderRight, 60, textOptional)
 
 	// Compute total cell count for cell_overrides validation
 	totalCells := len(vals.Rows) * 2

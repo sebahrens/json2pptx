@@ -204,23 +204,12 @@ func (s *stateShiftHub) Validate(values, overrides any, cellOverrides map[int]an
 		}
 	}
 
-	if strings.TrimSpace(v.HubLabel) == "" {
-		errs = append(errs, errRequired(name, "hub_label"))
-	} else if runeLen(v.HubLabel) > sshHubMax {
-		errs = append(errs, errMaxLength(name, "hub_label", sshHubMax, runeLen(v.HubLabel)))
-	}
+	checkText(&errs, name, "hub_label", v.HubLabel, sshHubMax, textRequiredTrimmed)
 	for _, f := range []struct{ path, val string }{{"left_header", v.LeftHeader}, {"right_header", v.RightHeader}} {
-		if runeLen(f.val) > sshHeaderMax {
-			errs = append(errs, errMaxLength(name, f.path, sshHeaderMax, runeLen(f.val)))
-		}
+		checkText(&errs, name, f.path, f.val, sshHeaderMax, textOptional)
 	}
 
-	if len(v.Pairs) < sshMinPairs {
-		errs = append(errs, errMinItems(name, "pairs", sshMinPairs, len(v.Pairs), "(hint: use before-after for a single today/future contrast)"))
-	}
-	if len(v.Pairs) > sshMaxPairs {
-		errs = append(errs, errMaxItems(name, "pairs", sshMaxPairs, len(v.Pairs), "(hint: merge related stages or split the shift across two slides)"))
-	}
+	checkItemRange(&errs, name, "pairs", len(v.Pairs), sshMinPairs, sshMaxPairs, "(hint: use before-after for a single today/future contrast)", "(hint: merge related stages or split the shift across two slides)")
 	for i, p := range v.Pairs {
 		for _, f := range []struct {
 			field, val string

@@ -260,17 +260,11 @@ func (cis *chartInsightsSplit) Validate(values, overrides any, cellOverrides map
 			errs = append(errs, errRequired(name, path))
 			continue
 		}
-		if runeLen(b) > 160 {
-			errs = append(errs, errMaxLength(name, path, 160, runeLen(b)))
-		}
+		checkText(&errs, name, path, b, 160, textOptional)
 	}
 
-	if v.InsightsTitle != "" && runeLen(v.InsightsTitle) > 40 {
-		errs = append(errs, errMaxLength(name, "values.insights_title", 40, runeLen(v.InsightsTitle)))
-	}
-	if v.Source != "" && runeLen(v.Source) > 120 {
-		errs = append(errs, errMaxLength(name, "values.source", 120, runeLen(v.Source)))
-	}
+	checkText(&errs, name, "values.insights_title", v.InsightsTitle, 40, textOptional)
+	checkText(&errs, name, "values.source", v.Source, 120, textOptional)
 
 	errs = append(errs, validateChartInsightsExtras(v)...)
 	if ovr, ok := overrides.(*ChartInsightsSplitOverrides); ok && ovr != nil {
@@ -693,15 +687,8 @@ func validateChartInsightsExtras(v *ChartInsightsSplitValues) []error {
 	const name = "chart-insights-split"
 	var errs []error
 	if h := v.Headline; h != nil {
-		switch {
-		case strings.TrimSpace(h.Value) == "":
-			errs = append(errs, errRequired(name, "values.headline.value"))
-		case runeLen(h.Value) > cisHeadlineValueMax:
-			errs = append(errs, errMaxLength(name, "values.headline.value", cisHeadlineValueMax, runeLen(h.Value)))
-		}
-		if runeLen(h.Label) > cisHeadlineLabelMax {
-			errs = append(errs, errMaxLength(name, "values.headline.label", cisHeadlineLabelMax, runeLen(h.Label)))
-		}
+		checkText(&errs, name, "values.headline.value", h.Value, cisHeadlineValueMax, textRequiredTrimmed)
+		checkText(&errs, name, "values.headline.label", h.Label, cisHeadlineLabelMax, textOptional)
 	}
 	for _, f := range []struct {
 		path string
@@ -712,9 +699,7 @@ func validateChartInsightsExtras(v *ChartInsightsSplitValues) []error {
 		{"values.chart_label", v.ChartLabel, cisChartLabelMax},
 		{"values.unit", v.Unit, cisUnitMax},
 	} {
-		if runeLen(f.val) > f.max {
-			errs = append(errs, errMaxLength(name, f.path, f.max, runeLen(f.val)))
-		}
+		checkText(&errs, name, f.path, f.val, f.max, textOptional)
 	}
 	return errs
 }
