@@ -28,9 +28,15 @@ func applyAxisTitles(cfg *ChartConfig, data map[string]any) {
 // request: color overrides (data.colors), axis titles, data_labels and the
 // per-slide chart_style token overrides.
 func applyCartesianRequest(cfg *ChartConfig, req *RequestEnvelope, builder *SVGBuilder, chartData ChartData) {
+	applyCartesianBase(cfg, req, builder)
+	applyDataLabelsToConfig(cfg, chartData.DataLabels)
+}
+
+// applyCartesianBase is applyCartesianRequest without data_labels, for the
+// charts (scatter, bubble, stacked area) that leave ShowValues to the style.
+func applyCartesianBase(cfg *ChartConfig, req *RequestEnvelope, builder *SVGBuilder) {
 	cfg.Colors = extractChartColorsForRequest(req, builder)
 	applyAxisTitles(cfg, req.Data)
-	applyDataLabelsToConfig(cfg, chartData.DataLabels)
 	applyChartStyleOverrides(cfg, req.Style)
 }
 
@@ -309,17 +315,20 @@ type PieChartDiagram struct{ BaseDiagram }
 
 // Validate checks that the request data is valid for a pie chart.
 func (d *PieChartDiagram) Validate(req *RequestEnvelope) error {
-	data := req.Data
+	return validatePieValues(req.Data, "pie_chart")
+}
 
-	// Check for values
+// validatePieValues checks that data.values is a non-empty array of numbers;
+// pie and donut charts share it, name being the chart type in the messages.
+func validatePieValues(data map[string]any, name string) error {
 	values, hasValues := data["values"]
 	if !hasValues {
-		return &ValidationError{Field: "data.values", Code: ErrCodeRequired, Message: "pie_chart requires 'values' field. Expected format: {\"categories\": [\"A\", \"B\", \"C\"], \"values\": [40, 30, 30]}"}
+		return &ValidationError{Field: "data.values", Code: ErrCodeRequired, Message: name + " requires 'values' field. Expected format: {\"categories\": [\"A\", \"B\", \"C\"], \"values\": [40, 30, 30]}"}
 	}
 
 	valSlice, ok := toFloat64Slice(values)
 	if !ok || len(valSlice) == 0 {
-		return &ValidationError{Field: "data.values", Code: ErrCodeInvalidType, Message: "pie_chart 'values' must be a non-empty array of numbers, e.g. [40, 30, 30]", Value: values}
+		return &ValidationError{Field: "data.values", Code: ErrCodeInvalidType, Message: name + " 'values' must be a non-empty array of numbers, e.g. [40, 30, 30]", Value: values}
 	}
 
 	return nil
@@ -375,20 +384,7 @@ type DonutChartDiagram struct{ BaseDiagram }
 
 // Validate checks that the request data is valid for a donut chart.
 func (d *DonutChartDiagram) Validate(req *RequestEnvelope) error {
-	// Same validation as pie chart
-	data := req.Data
-
-	values, hasValues := data["values"]
-	if !hasValues {
-		return &ValidationError{Field: "data.values", Code: ErrCodeRequired, Message: "donut_chart requires 'values' field. Expected format: {\"categories\": [\"A\", \"B\", \"C\"], \"values\": [40, 30, 30]}"}
-	}
-
-	valSlice, ok := toFloat64Slice(values)
-	if !ok || len(valSlice) == 0 {
-		return &ValidationError{Field: "data.values", Code: ErrCodeInvalidType, Message: "donut_chart 'values' must be a non-empty array of numbers, e.g. [40, 30, 30]", Value: values}
-	}
-
-	return nil
+	return validatePieValues(req.Data, "donut_chart")
 }
 
 // Render generates an SVG document for the donut chart.
@@ -589,25 +585,8 @@ func (d *ScatterChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuild
 		config.ShowLabels = req.Style.ShowValues
 		// ShowGrid defaults to true in DefaultChartConfig for professional dashboards.
 
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		// Extract axis titles from request data.
-		// Supports "x_label"/"y_label" (concise) and "x_axis_title"/"y_axis_title" (explicit).
-		config.XAxisTitle = extractAxisTitle(req.Data, "x_label", "x_axis_title")
-		config.YAxisTitle = extractAxisTitle(req.Data, "y_label", "y_axis_title")
-
-		// When axis titles are present, increase bottom/left margins to
-		// accommodate the title text so it does not overlap the tick labels.
-		if config.XAxisTitle != "" {
-			config.MarginBottom += 20
-		}
-		if config.YAxisTitle != "" {
-			config.MarginLeft += 20
-		}
-
-		// Apply per-slide chart_style token overrides.
-		applyChartStyleOverrides(&config.ChartConfig, req.Style)
+		// Colors, axis titles (with their margins) and chart_style overrides.
+		applyCartesianBase(&config.ChartConfig, req, builder)
 
 		chart := NewScatterChart(builder, config)
 		if err := chart.Draw(chartData); err != nil {
@@ -1655,13 +1634,7 @@ func (d *BubbleChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilde
 		// ShowGrid defaults to true in DefaultChartConfig for professional dashboards.
 		config.VariableSize = true
 
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		applyAxisTitles(&config.ChartConfig, req.Data)
-
-		// Apply per-slide chart_style token overrides.
-		applyChartStyleOverrides(&config.ChartConfig, req.Style)
+		applyCartesianBase(&config.ChartConfig, req, builder)
 
 		chart := NewScatterChart(builder, config)
 		if err := chart.Draw(chartData); err != nil {
@@ -1896,13 +1869,7 @@ func (d *StackedAreaChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGB
 		// ShowGrid defaults to true in DefaultChartConfig for professional dashboards.
 		config.Stacked = true
 
-		// Apply color overrides from data.colors (array of hex strings).
-		config.Colors = extractChartColorsForRequest(req, builder)
-
-		applyAxisTitles(&config.ChartConfig, req.Data)
-
-		// Apply per-slide chart_style token overrides.
-		applyChartStyleOverrides(&config.ChartConfig, req.Style)
+		applyCartesianBase(&config.ChartConfig, req, builder)
 
 		chart := NewStackedAreaChart(builder, config)
 		if err := chart.Draw(chartData); err != nil {
