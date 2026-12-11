@@ -288,10 +288,7 @@ func TestStrategyHouse_PillarsAreVisible(t *testing.T) {
 		},
 		Foundation: "People · Technology · Data",
 	}
-	grid, err := p.Expand(ctx, vals, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand: %v", err)
-	}
+	grid := mustExpand(t, p, ctx, vals, nil)
 
 	// Rows: (roof?) banner, pillars, foundation — the pillar row is the one
 	// with one cell per pillar.
