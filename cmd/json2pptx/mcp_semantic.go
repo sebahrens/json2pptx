@@ -142,7 +142,7 @@ func deckSpecArg(desc string) mcp.ToolOption {
 	return mcp.WithObject("spec",
 		mcp.Required(),
 		mcp.Description(desc+deckSpecOutlineNote),
-		withDeckSpecOutline(),
+		withDeckSpecSlimOutline(),
 	)
 }
 
@@ -154,7 +154,7 @@ func deckSpecArg(desc string) mcp.ToolOption {
 func deckSpecOrHandleArg(desc string) mcp.ToolOption {
 	return mcp.WithObject("spec",
 		mcp.Description(desc+" Send this OR deck_id, not both."+deckSpecOutlineNote),
-		withDeckSpecOutline(),
+		withDeckSpecSlimOutline(),
 	)
 }
 
@@ -175,6 +175,20 @@ const deckSpecSchemaNote = " Schema: full closed DeckSpec contract. Call list_sl
 // deckSpecOutlineNote is the tail everywhere else: the shape is declared, the
 // per-kind contract is one call away, and the contract still binds.
 const deckSpecOutlineNote = " Schema: DeckSpec outline. Call list_slide_kinds for the kinds (kinds:[chosen] returns examples, fields:[brief] or [item_schema] a kind's fields), then validate_deck_spec. Unknown payload fields still report SEMANTIC_UNKNOWN_FIELD."
+
+// withDeckSpecSlimOutline is withDeckSpecOutline with meta reduced to a bare
+// object: render / explain / compile carry the slide-kind enum and the
+// slides-XOR-structure rule, and validate_deck_spec's spec documents meta
+// (1.8 KB that each of those tools repeated).
+func withDeckSpecSlimOutline() mcp.PropertyOption {
+	full := withDeckSpecOutline()
+	return func(schema map[string]any) {
+		full(schema)
+		if props, ok := schema["properties"].(map[string]any); ok {
+			props["meta"] = map[string]any{"type": "object", "description": "Deck metadata (title, template, \u2026); validate_deck_spec's spec documents every field."}
+		}
+	}
+}
 
 // withDeckSpecOutline merges the DeckSpec outline into the property schema.
 func withDeckSpecOutline() mcp.PropertyOption {
@@ -1480,7 +1494,7 @@ func mcpListSlideKindsTool() mcp.Tool {
 			mcp.Items(map[string]any{"type": "string", "enum": []string{"brief", "item_schema", "budgets", "compositions", "example", "item_schema_full"}}),
 		),
 		mcp.WithString("template",
-			mcp.Description("Template name; adds budgets measured on it."),
+			mcp.Description("Template name; adds measured budgets, and with kinds:[\"stencil\"] its stencil ids."),
 		),
 		mcp.WithString("template_path"),
 		mcp.WithString("base_dir", mcp.Description("Root for template_path.")),
@@ -1591,14 +1605,17 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	takeaway := map[string]any{"font_pt": 14, "max_lines": 1}
 	if !withBudgets {
 		// With budgets each kind's takeaway row carries the measured length.
-		takeaway["note"] = "One 14pt line; width depends on template. validate_deck_spec reports BODY_TOO_LONG if the takeaway wraps."
+		takeaway["note"] = "One 14pt line (BODY_TOO_LONG if it wraps)."
 	}
 	result := map[string]any{"slide_kinds": out, "takeaway_budget": takeaway}
+	if kindFilter["stencil"] {
+		mc.addStencilsToSlideKinds(result, request)
+	}
 	if fieldFilter["brief"] {
 		result["brief_note"] = slideKindBriefNote
 	}
 	if kindFilter == nil && len(fieldFilter) == 0 {
-		result["detail"] = "kinds:[name] returns full contracts and examples; fields:[\"brief\"] signatures/budgets, fields:[\"item_schema\"] descriptions/aliases."
+		result["detail"] = "kinds:[name] returns contracts and examples; fields:[\"brief\"] or [\"item_schema\"] give field detail."
 	}
 	if withBudgets {
 		takeaway["note"] = budgetBasis.Note
@@ -1641,7 +1658,7 @@ func slideKindEntry(k semantic.SlideKind, kindFilter, fieldFilter map[string]boo
 	if kindFilter == nil && len(fieldFilter) == 0 {
 		entry.Summary = catalogueKindSummary(k, info.Summary)
 		entry.TypicalFields = nil
-		entry.RequiredAliases = info.RequiredAliases
+		entry.RequiredAliases = catalogueAliases(info.RequiredAliases)
 		return entry
 	}
 	// A named kind is for authoring; an explicit fields list returns what it
@@ -1954,7 +1971,7 @@ func (r renderDeckSpecResponse) MarshalJSON() ([]byte, error) {
 // Catalogue purposes are authored for choosing, not the opening nouns of a
 // long authoring contract. Keep the detailed summary on named-kind requests.
 var catalogueKindPurposes = map[semantic.SlideKind]string{
-	"agenda":            "Contents with current section",
+	"agenda":            "Contents, current section",
 	"architecture":      "System tiers and side rails",
 	"big_statement":     "One large statement and context",
 	"bridge":            "Totals and additive changes",
@@ -1971,9 +1988,9 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"framework":         "SWOT, five forces or BMC",
 	"heatmap":           "Numeric rows/columns in colour",
 	"image_case":        "Photo with case evidence",
-	"image_hero":        "Full-slide photo and headline",
+	"image_hero":        "Full-slide photo, headline",
 	"ipo_flow":          "Input to process to output",
-	"issue_tree":        "Hypotheses split into branches",
+	"issue_tree":        "Hypothesis branches",
 	"kpi_snapshot":      "Several headline metrics",
 	"matrix_2x2":        "Position on two axes",
 	"next_steps":        "Actions with owners and dates",
@@ -1987,23 +2004,23 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"prose_2col":        "Running prose in two columns",
 	"pyramid":           "Hierarchy in stacked tiers",
 	"quote":             "Attributed voices",
-	"raci":              "Who is responsible/accountable",
+	"raci":              "Roles per activity (RACI)",
 	"raw_json2pptx":     "Raw slide authoring escape",
 	"regions":           "Multiple views on one slide",
 	"risk_heatmap":      "Risks by likelihood/impact",
 	"roadmap":           "Phases, dates and milestones",
 	"section":           "Numbered chapter divider",
 	"sources":           "Numbered source references",
-	"spectrum":          "Positions on a continuous axis",
+	"spectrum":          "Positions on an axis",
 	"stakeholder_map":   "Influence versus interest",
 	"stat":              "One headline number",
 	"stencil":           "Designer native-shape slide",
 	"status_board":      "Workstream RAG status matrix",
-	"table":             "Exact figures in rows/columns",
+	"table":             "Exact figures in a grid",
 	"team":              "People, roles and biographies",
 	"three_horizons":    "Strategy over three horizons",
 	"timeline":          "Dated milestones or ranges",
-	"timeline_vertical": "Dated stops on a vertical axis",
+	"timeline_vertical": "Dated vertical stops",
 	"title":             "Opening headline and subtitle",
 	"value_chain":       "Activities creating value",
 	"venn":              "Overlapping sets",
@@ -2014,4 +2031,20 @@ func catalogueKindSummary(kind semantic.SlideKind, summary string) string {
 		return purpose
 	}
 	return cutSummaryAtWord(oneLineSummary(summary), 90)
+}
+
+// catalogueAliases keeps the first two accepted spellings of each required
+// field; kinds:[name] lists them all.
+func catalogueAliases(in map[string][]string) map[string][]string {
+	if in == nil {
+		return nil
+	}
+	out := make(map[string][]string, len(in))
+	for field, aliases := range in {
+		if len(aliases) > 2 {
+			aliases = aliases[:2]
+		}
+		out[field] = aliases
+	}
+	return out
 }

@@ -221,6 +221,7 @@ var templatePathExceptions = map[string]string{
 	"score_deck":            "the deck carries presentation.template_path; template is a registered-name override",
 	"auto_repair":           "the deck carries presentation.template_path; template is a registered-name override",
 	"compile_deck_spec":     "compiles only: the name is a default for meta.template and no template file is read",
+	"show_stencil":          "lists the stencil pack registered beside a template in the templates dir; a pack beside a local .pptx surfaces through validate_deck_spec's stencil error, which names its ids",
 	"make_deck":             "skeleton demo on a registered template; a customer template goes through plan_deck / render_deck_spec",
 }
 

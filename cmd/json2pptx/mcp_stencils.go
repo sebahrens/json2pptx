@@ -52,6 +52,9 @@ type stencilListEntry struct {
 	Slots       int                  `json:"slots"`
 	Collections []stencil.Collection `json:"collections,omitempty"`
 	Valid       bool                 `json:"valid"`
+	// ExampleValues is set by list_slide_kinds kinds:["stencil"], where the
+	// DeckSpec profile (no show_stencil) reads a stencil's slots.
+	ExampleValues map[string]any `json:"example_values,omitempty"`
 }
 
 type showStencilResult struct {
@@ -79,6 +82,47 @@ func stencilPackForTemplate(name, templatesDir string) (pack *stencil.Pack, ok b
 	return pack, true, err
 }
 
+// stencilListEntries lists a pack's stencils; withExamples adds each valid
+// stencil's example slot values.
+func stencilListEntries(pack *stencil.Pack, withExamples bool) []stencilListEntry {
+	out := []stencilListEntry{}
+	for _, info := range pack.List() {
+		e := stencilListEntry{
+			ID: info.ID, Kind: info.Kind, Description: info.Description,
+			Slots: len(info.Slots), Collections: info.Collections, Valid: info.Valid,
+		}
+		if withExamples && info.Valid {
+			if st, ok := pack.Get(info.ID); ok {
+				e.ExampleValues = st.ExampleValues()
+			}
+		}
+		out = append(out, e)
+	}
+	return out
+}
+
+// addStencilsToSlideKinds answers list_slide_kinds kinds:["stencil"] with the
+// named template's stencil ids and example values: the DeckSpec profile does
+// not list show_stencil, and a stencil slide needs an id.
+func (mc *mcpConfig) addStencilsToSlideKinds(result map[string]any, request mcp.CallToolRequest) {
+	name := strings.TrimSpace(request.GetString("template", ""))
+	if name == "" {
+		result["stencils_note"] = "Pass template to list its stencil ids and example values."
+		return
+	}
+	noteStencilTemplatesDir(mc.templatesDir)
+	pack, resolved, err := stencilPackForTemplate(name, mc.templatesDir)
+	switch {
+	case !resolved || err != nil:
+		result["stencils_note"] = "Template " + name + " is not registered or its stencil pack is unreadable."
+	case pack == nil:
+		result["stencils_note"] = "Template " + name + " has no stencil pack: use another kind."
+	default:
+		result["stencils"] = stencilListEntries(pack, true)
+		result["stencils_note"] = "Set stencil to one id and values to its example_values shape; every slot of a kept item needs text."
+	}
+}
+
 func (mc *mcpConfig) handleShowStencil(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	name, err := request.RequireString("template")
 	if err != nil {
@@ -100,12 +144,7 @@ func (mc *mcpConfig) handleShowStencil(ctx context.Context, request mcp.CallTool
 		return stencilResult(ctx, out)
 	}
 	if id == "" {
-		for _, info := range pack.List() {
-			out.Stencils = append(out.Stencils, stencilListEntry{
-				ID: info.ID, Kind: info.Kind, Description: info.Description,
-				Slots: len(info.Slots), Collections: info.Collections, Valid: info.Valid,
-			})
-		}
+		out.Stencils = stencilListEntries(pack, false)
 		out.NextToolCall = &patterns.ToolCallSuggestion{Tool: "show_stencil", ArgsTemplate: map[string]any{"template": name, "id": "<stencil id>"}}
 		return stencilResult(ctx, out)
 	}

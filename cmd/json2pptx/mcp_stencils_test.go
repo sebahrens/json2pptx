@@ -122,3 +122,21 @@ func TestPlanDeckHintsStencilByKind(t *testing.T) {
 		t.Errorf("no template must give no hints, got %+v", got)
 	}
 }
+
+// TestListSlideKindsStencilListsPackIDs: the DeckSpec profile does not list
+// show_stencil, so list_slide_kinds kinds:["stencil"] with a template carries
+// the pack's ids and example values.
+func TestListSlideKindsStencilListsPackIDs(t *testing.T) {
+	dir := stencilTemplatesDirForTest(t)
+	mc := &mcpConfig{templatesDir: dir, outputDir: t.TempDir(), cache: template.NewMemoryCache(0)}
+	got := resultText(callTool(t, mc.handleListSlideKinds, map[string]any{"kinds": []any{"stencil"}, "template": "brand"}))
+	for _, want := range []string{`"stencils"`, `"id":"process-strip"`, `"example_values"`, `Step 1 heading`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("stencil kinds detail lacks %s: %s", want, got)
+		}
+	}
+	bare := resultText(callTool(t, mc.handleListSlideKinds, map[string]any{"kinds": []any{"stencil"}}))
+	if !strings.Contains(bare, "stencils_note") || strings.Contains(bare, `"stencils":`) {
+		t.Errorf("without a template the detail should only carry the note: %s", bare)
+	}
+}

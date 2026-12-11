@@ -10,7 +10,7 @@ reproduces the designer's exact geometry.
 Code: `internal/stencil/` (format, loading, validation, `Render`) and
 `internal/generator/stencil_render.go` (placing the clone). Scope today:
 format, loader, `validate-stencils`, rendering, fit and contrast checks over
-slots, the DeckSpec `stencil` kind and the MCP `show_stencil` tool.
+slots, the DeckSpec `stencil` kind and the MCP `show_stencil` tool (the DeckSpec profile does not list it: `list_slide_kinds(kinds:["stencil"], template)` returns the pack's ids and example values).
 `internal/stencil/frames.go` (`SlotFrames`, `ExampleValues`) feeds them and
 `cmd/json2pptx/stencil_findings.go` / `mcp_stencils.go` are the adapters.
 
