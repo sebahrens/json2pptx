@@ -1,0 +1,46 @@
+{
+  "description": "2x2 matrix/quadrant diagram with labeled axes and points. Points go in 'points' (NOT 'items'); x/y are on a 0-100 scale by default (origin bottom-left, quadrant split at 50). Use the 'quadrants' form for coordinate-free placement.",
+  "minimal": {
+    "points": [
+      {
+        "label": "Item",
+        "x": 50,
+        "y": 50
+      }
+    ],
+    "x_axis_label": "X",
+    "y_axis_label": "Y"
+  },
+  "realistic": {
+    "points": [
+      {
+        "label": "Quick Win",
+        "x": 20,
+        "y": 80
+      },
+      {
+        "label": "Major Project",
+        "x": 80,
+        "y": 90
+      },
+      {
+        "label": "Fill In",
+        "x": 30,
+        "y": 30
+      },
+      {
+        "label": "Avoid",
+        "x": 80,
+        "y": 20
+      }
+    ],
+    "quadrant_labels": [
+      "Quick Wins",
+      "Major Projects",
+      "Fill-Ins",
+      "Thankless Tasks"
+    ],
+    "x_axis_label": "Effort",
+    "y_axis_label": "Impact"
+  }
+}

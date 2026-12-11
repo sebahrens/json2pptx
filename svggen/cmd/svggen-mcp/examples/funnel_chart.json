@@ -1,0 +1,35 @@
+{
+  "description": "Funnel chart showing progressive narrowing stages.",
+  "minimal": {
+    "stages": [
+      {
+        "label": "Top",
+        "value": 100
+      },
+      {
+        "label": "Bottom",
+        "value": 25
+      }
+    ]
+  },
+  "realistic": {
+    "stages": [
+      {
+        "label": "Visitors",
+        "value": 10000
+      },
+      {
+        "label": "Leads",
+        "value": 5000
+      },
+      {
+        "label": "Qualified",
+        "value": 2000
+      },
+      {
+        "label": "Closed",
+        "value": 500
+      }
+    ]
+  }
+}

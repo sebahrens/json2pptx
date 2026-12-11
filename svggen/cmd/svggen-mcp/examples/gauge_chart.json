@@ -1,0 +1,19 @@
+{
+  "description": "Gauge/dial chart showing a single metric against a range.",
+  "minimal": {
+    "max": 100,
+    "min": 0,
+    "value": 50
+  },
+  "realistic": {
+    "label": "Performance",
+    "max": 100,
+    "min": 0,
+    "thresholds": [
+      30,
+      70
+    ],
+    "unit": "%",
+    "value": 75
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "description": "Bar chart with categories and series. Supports grouped, stacked, and horizontal variants.",
+  "minimal": {
+    "categories": [
+      "A",
+      "B"
+    ],
+    "series": [
+      {
+        "name": "S1",
+        "values": [
+          10,
+          20
+        ]
+      }
+    ]
+  },
+  "realistic": {
+    "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "series": [
+      {
+        "name": "Revenue",
+        "values": [
+          100,
+          150,
+          120,
+          180
+        ]
+      },
+      {
+        "name": "Cost",
+        "values": [
+          60,
+          80,
+          70,
+          95
+        ]
+      }
+    ]
+  }
+}

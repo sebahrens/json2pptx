@@ -1,0 +1,36 @@
+{
+  "description": "Timeline with dated events.",
+  "minimal": {
+    "events": [
+      {
+        "date": "2026-01",
+        "title": "Start"
+      },
+      {
+        "date": "2026-06",
+        "title": "End"
+      }
+    ]
+  },
+  "realistic": {
+    "events": [
+      {
+        "date": "2026-01",
+        "description": "Kicked off development",
+        "title": "Project Start"
+      },
+      {
+        "date": "2026-04",
+        "title": "Alpha"
+      },
+      {
+        "date": "2026-08",
+        "title": "Beta Release"
+      },
+      {
+        "date": "2026-12",
+        "title": "Launch"
+      }
+    ]
+  }
+}

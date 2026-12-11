@@ -1,0 +1,50 @@
+{
+  "description": "Waterfall chart showing incremental changes to a total. Bars go in 'points' (NOT 'items'); each point has label, value and optional type (increase, decrease, total, subtotal). A total's value must equal the running sum. Parallel 'labels' + 'values' arrays are also accepted.",
+  "minimal": {
+    "points": [
+      {
+        "label": "Start",
+        "value": 100
+      },
+      {
+        "label": "Change",
+        "value": -20
+      },
+      {
+        "label": "End",
+        "type": "total",
+        "value": 80
+      }
+    ]
+  },
+  "realistic": {
+    "points": [
+      {
+        "label": "Revenue",
+        "value": 500
+      },
+      {
+        "label": "COGS",
+        "value": -200
+      },
+      {
+        "label": "Gross Profit",
+        "type": "subtotal",
+        "value": 300
+      },
+      {
+        "label": "OpEx",
+        "value": -150
+      },
+      {
+        "label": "Tax",
+        "value": -50
+      },
+      {
+        "label": "Net Profit",
+        "type": "total",
+        "value": 100
+      }
+    ]
+  }
+}

@@ -1,5 +1,10 @@
 package svggen
 
+import (
+	"slices"
+	"sync"
+)
+
 // ChartCapability describes the rendering limits and behavior for a chart type.
 // Values are derived from the actual renderer constants and adaptive strategies
 // in svggen/core/limits.go, charts.go, waterfall.go, funnel.go, gauge.go, treemap.go.
@@ -54,6 +59,52 @@ type DiagramCapability struct {
 	Aliases []string `json:"aliases,omitempty"`
 }
 
+// clonePtr returns a pointer to a copy of *p, or nil.
+func clonePtr[T any](p *T) *T {
+	if p == nil {
+		return nil
+	}
+	v := *p
+	return &v
+}
+
+// cloneChartCapabilities deep-copies the cached table so callers may mutate
+// the result without touching it.
+func cloneChartCapabilities(src []ChartCapability) []ChartCapability {
+	out := make([]ChartCapability, len(src))
+	for i, c := range src {
+		c.MaxSeries = clonePtr(c.MaxSeries)
+		c.MaxPoints = clonePtr(c.MaxPoints)
+		c.MaxCategories = clonePtr(c.MaxCategories)
+		c.SupportsNegatives = clonePtr(c.SupportsNegatives)
+		c.SupportsLogScale = clonePtr(c.SupportsLogScale)
+		c.LabelStrategy = clonePtr(c.LabelStrategy)
+		c.DensityBehavior = clonePtr(c.DensityBehavior)
+		c.AuthoringSurface = clonePtr(c.AuthoringSurface)
+		c.Aliases = slices.Clone(c.Aliases)
+		out[i] = c
+	}
+	return out
+}
+
+// cloneDiagramCapabilities deep-copies the cached table.
+func cloneDiagramCapabilities(src []DiagramCapability) []DiagramCapability {
+	out := make([]DiagramCapability, len(src))
+	for i, c := range src {
+		c.MaxNodes = clonePtr(c.MaxNodes)
+		c.MaxDepth = clonePtr(c.MaxDepth)
+		c.OverflowBehavior = clonePtr(c.OverflowBehavior)
+		c.RequiredFields = slices.Clone(c.RequiredFields)
+		c.OptionalFields = slices.Clone(c.OptionalFields)
+		c.Placements = slices.Clone(c.Placements)
+		c.GridCellSupport = clonePtr(c.GridCellSupport)
+		c.AuthoringSurface = clonePtr(c.AuthoringSurface)
+		c.Aliases = slices.Clone(c.Aliases)
+		out[i] = c
+	}
+	return out
+}
+
 // helpers to create pointers for literal values.
 func intPtr(v int) *int       { return &v }
 func boolPtr(v bool) *bool    { return &v }
@@ -67,6 +118,19 @@ func strPtr(v string) *string { return &v }
 // the svggen registry. Use this metadata to predict whether a chart type is
 // reachable without round-tripping through render.
 func ChartCapabilities() []ChartCapability {
+	caps := cloneChartCapabilities(chartCapabilityTable())
+	for i := range caps {
+		caps[i].AuthoringSurface = strPtr("svggen")
+		if a := Aliases(caps[i].Type); len(a) > 0 {
+			caps[i].Aliases = a
+		}
+	}
+	return caps
+}
+
+// chartCapabilityTable builds the static chart capability entries once; callers
+// receive clones through ChartCapabilities.
+var chartCapabilityTable = sync.OnceValue(func() []ChartCapability {
 	caps := []ChartCapability{
 		{
 			Type:              "bar",
@@ -251,14 +315,8 @@ func ChartCapabilities() []ChartCapability {
 	}{{"butterfly_chart", 2, 12}, {"mekko_chart", 6, 8}, {"combo_chart", 5, 12}} {
 		caps = append(caps, ChartCapability{Type: v.typ, MaxSeries: intPtr(v.series), MaxCategories: intPtr(v.categories), SupportsNegatives: boolPtr(false), SupportsLogScale: boolPtr(false), LabelStrategy: strPtr("Explicit 12pt labels; measured fit or actionable refusal"), DensityBehavior: strPtr("Refuses crowded geometry; use fewer categories/series or a larger frame"), Status: "ready"})
 	}
-	for i := range caps {
-		caps[i].AuthoringSurface = strPtr("svggen")
-		if a := Aliases(caps[i].Type); len(a) > 0 {
-			caps[i].Aliases = a
-		}
-	}
 	return caps
-}
+})
 
 // DiagramCapabilitiesReady returns capability metadata for diagram types with
 // Status "ready". Stub/experimental types are excluded. Use this for
@@ -319,6 +377,25 @@ var diagramAuthoringSurface = map[string]string{
 // unmapped entry triggers a panic at init time via the table-driven test, so
 // adding a new diagram type forces a deliberate authoring-surface choice.
 func DiagramCapabilities() []DiagramCapability {
+	caps := cloneDiagramCapabilities(diagramCapabilityTable())
+	for i := range caps {
+		if surface, ok := diagramAuthoringSurface[caps[i].Type]; ok {
+			s := surface
+			caps[i].AuthoringSurface = &s
+		}
+		// Aliases only meaningful for svggen-registered types.
+		if caps[i].AuthoringSurface != nil && *caps[i].AuthoringSurface == "svggen" {
+			if a := Aliases(caps[i].Type); len(a) > 0 {
+				caps[i].Aliases = a
+			}
+		}
+	}
+	return caps
+}
+
+// diagramCapabilityTable builds the static diagram capability entries once;
+// callers receive clones through DiagramCapabilities.
+var diagramCapabilityTable = sync.OnceValue(func() []DiagramCapability {
 	caps := []DiagramCapability{
 		{
 			Type:     "timeline",
@@ -534,20 +611,8 @@ func DiagramCapabilities() []DiagramCapability {
 			Status:           "ready",
 		},
 	}
-	for i := range caps {
-		if surface, ok := diagramAuthoringSurface[caps[i].Type]; ok {
-			s := surface
-			caps[i].AuthoringSurface = &s
-		}
-		// Aliases only meaningful for svggen-registered types.
-		if caps[i].AuthoringSurface != nil && *caps[i].AuthoringSurface == "svggen" {
-			if a := Aliases(caps[i].Type); len(a) > 0 {
-				caps[i].Aliases = a
-			}
-		}
-	}
 	return caps
-}
+})
 
 // naturalDiagramAspects maps non-chart diagram types to their natural width/height
 // ratio (W/H) as defined by the renderer's intrinsic canvas. Only diagrams that
