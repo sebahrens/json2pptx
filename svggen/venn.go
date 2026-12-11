@@ -571,7 +571,7 @@ func (vc *VennChart) drawLabels2(data VennData, layouts []circleLayout) {
 		itemsStartY := pos.y + block.TotalHeight/2 + labelSize*0.4
 		itemsMaxH := maxItemsBottom - itemsStartY
 		fittedSize := vc.fitVennItemsFontSize(circle.Items, exclusiveWidth, itemSize, itemsMaxH, style)
-		vc.drawVennItemsAligned(circle.Items, pos.x, itemsStartY, exclusiveWidth, fittedSize, itemsMaxH, align.textAlign, style, circle.Label)
+		vc.drawVennItemsAligned(vennItemList{items: circle.Items, x: pos.x, startY: itemsStartY, maxWidth: exclusiveWidth, fontSize: fittedSize, maxHeight: itemsMaxH, align: align.textAlign, style: style, circleLabel: circle.Label})
 	}
 }
 
@@ -646,7 +646,7 @@ func (vc *VennChart) drawLabels3(data VennData, layouts []circleLayout) {
 		itemsStartY := labelY + block.TotalHeight/2 + labelSize*0.4
 		itemsMaxH := cl.radius * vennItemsHeightFrac
 		fittedSize := vc.fitVennItemsFontSize(circle.Items, exclusiveW, itemSize, itemsMaxH, style)
-		vc.drawVennItemsBudgeted(circle.Items, labelX, itemsStartY, exclusiveW, fittedSize, itemsMaxH, style, circle.Label)
+		vc.drawVennItemsBudgeted(vennItemList{items: circle.Items, x: labelX, startY: itemsStartY, maxWidth: exclusiveW, fontSize: fittedSize, maxHeight: itemsMaxH, style: style, circleLabel: circle.Label})
 	}
 }
 
@@ -806,7 +806,7 @@ func (vc *VennChart) drawIntersection2(data VennData, layouts []circleLayout, ar
 		}
 		vc.reportRegionOverflow("ab", region.Label, l.fit, data, suggested)
 	}
-	vc.drawVennItemsBudgeted(region.Items, l.ix, l.itemsTop, l.itemsW, l.itemsFont, l.itemsMaxH, style, region.Label)
+	vc.drawVennItemsBudgeted(vennItemList{items: region.Items, x: l.ix, startY: l.itemsTop, maxWidth: l.itemsW, fontSize: l.itemsFont, maxHeight: l.itemsMaxH, style: style, circleLabel: region.Label})
 }
 
 // vennPlacedCaption is an intersection caption fitted to its region.
@@ -868,7 +868,7 @@ func (vc *VennChart) placeCaptions3(data VennData, layouts []circleLayout) []ven
 			ux, uy = dx/dist, dy/dist
 		}
 		shape := vennRegionShape{in: []circleLayout{layouts[pr.i], layouts[pr.j]}, out: []circleLayout{layouts[k]}, pad: pad}
-		fit, mx, my := vc.bestAnchoredCaption(region.Label, shape, mx0, my0, ux, uy, r, labelSize, floor, weight)
+		fit, mx, my := vc.bestAnchoredCaption(vennAnchoredCaption{label: region.Label, shape: shape, x0: mx0, y0: my0, ux: ux, uy: uy, r: r, preferred: labelSize, floor: floor, weight: weight})
 		out = append(out, vennPlacedCaption{
 			key: pr.key, region: region, fit: fit, x: mx, y: my, shape: shape,
 			color: blendColors(layouts[pr.i].color, layouts[pr.j].color).Darken(0.3), weight: weight,
@@ -973,7 +973,7 @@ func (vc *VennChart) drawIntersections3(data VennData, layouts []circleLayout) {
 			width = w
 		}
 		fitted := vc.fitVennItemsFontSize(p.region.Items, width, itemSize, itemsMaxH, style)
-		vc.drawVennItemsBudgeted(p.region.Items, p.x, itemsStartY, width, fitted, itemsMaxH, style, p.region.Label)
+		vc.drawVennItemsBudgeted(vennItemList{items: p.region.Items, x: p.x, startY: itemsStartY, maxWidth: width, fontSize: fitted, maxHeight: itemsMaxH, style: style, circleLabel: p.region.Label})
 	}
 }
 
@@ -1000,12 +1000,26 @@ var vennPairAnchors = func() []vennAnchor {
 	return out
 }()
 
+// vennAnchoredCaption is a caption to fit: its text and region, the point
+// (x0, y0) and axis (ux, uy) its anchors are measured from, the radius that
+// scales them, and the preferred and floor font sizes.
+type vennAnchoredCaption struct {
+	label            string
+	shape            vennRegionShape
+	x0, y0, ux, uy   float64
+	r                float64
+	preferred, floor float64
+	weight           int
+}
+
 // bestAnchoredCaption fits label into shape at the anchors of vennPairAnchors
 // around (x0, y0) on the axis (ux, uy) and returns the best: a fitting layout
 // over a failing one, then the larger font, then the anchor nearest the
 // historical position. It stops at the first anchor that fits at the
 // preferred size.
-func (vc *VennChart) bestAnchoredCaption(label string, shape vennRegionShape, x0, y0, ux, uy, r, preferred, floor float64, weight int) (vennCaptionFit, float64, float64) {
+func (vc *VennChart) bestAnchoredCaption(q vennAnchoredCaption) (vennCaptionFit, float64, float64) {
+	label, shape, x0, y0, ux, uy, r := q.label, q.shape, q.x0, q.y0, q.ux, q.uy, q.r
+	preferred, floor, weight := q.preferred, q.floor, q.weight
 	at := func(a vennAnchor) (float64, float64) {
 		return x0 + (ux*a.t-uy*a.q)*r, y0 + (uy*a.t+ux*a.q)*r
 	}
@@ -1087,8 +1101,20 @@ func (vc *VennChart) fitVennItemsFontSize(items []string, maxWidth, fontSize, ma
 	return lo
 }
 
+// vennItemList is a list of items to draw inside a vertical budget: where it
+// starts, how wide and tall it may be, the type size and the text alignment.
+type vennItemList struct {
+	items                                    []string
+	x, startY, maxWidth, fontSize, maxHeight float64
+	align                                    TextAlign
+	style                                    *StyleGuide
+	circleLabel                              string // names the circle in the dropped-items finding
+}
+
 // drawVennItemsAligned draws items with a specific text alignment and vertical budget.
-func (vc *VennChart) drawVennItemsAligned(items []string, x, startY, maxWidth, fontSize, maxHeight float64, align TextAlign, style *StyleGuide, circleLabel string) {
+func (vc *VennChart) drawVennItemsAligned(l vennItemList) {
+	items, x, startY, maxWidth, fontSize, maxHeight := l.items, l.x, l.startY, l.maxWidth, l.fontSize, l.maxHeight
+	align, style, circleLabel := l.align, l.style, l.circleLabel
 	if len(items) == 0 || maxHeight <= 0 {
 		return
 	}
@@ -1132,8 +1158,9 @@ func (vc *VennChart) drawVennItemsAligned(items []string, x, startY, maxWidth, f
 
 // drawVennItemsBudgeted draws items within a vertical height budget.
 // Items that would overflow maxHeight are omitted.
-func (vc *VennChart) drawVennItemsBudgeted(items []string, x, startY, maxWidth, fontSize, maxHeight float64, style *StyleGuide, circleLabel string) {
-	vc.drawVennItemsAligned(items, x, startY, maxWidth, fontSize, maxHeight, TextAlignCenter, style, circleLabel)
+func (vc *VennChart) drawVennItemsBudgeted(l vennItemList) {
+	l.align = TextAlignCenter
+	vc.drawVennItemsAligned(l)
 }
 
 // vennMaxCircles is the largest set count a Venn can render readably.

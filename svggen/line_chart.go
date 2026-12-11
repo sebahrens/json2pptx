@@ -73,6 +73,80 @@ func NewLineChart(builder *SVGBuilder, config LineChartConfig) *LineChart {
 	}
 }
 
+// reserveDirectLabels decides whether the series are named at the line ends
+// and grows the right margin to hold the names. It returns whether direct
+// labels are on and the margin they took.
+func (lc *LineChart) reserveDirectLabels(data ChartData) (directLabels bool, margin float64) {
+	b := lc.builder
+	style := b.StyleGuide()
+	directLabels = useDirectLabels(lc.config.ChartConfig, len(data.Series))
+	// A series highlight names its series at the line ends whatever their
+	// count: the highlighted one in colour, the context ones in grey
+	// (go-slide-creator-kbzu2).
+	directLabels = lc.highlightDirectLabels(data, directLabels)
+	if !directLabels {
+		return false, 0
+	}
+	margin = measureDirectLabelMargin(b, style, data.Series)
+	// Long series names at the line ends can take more of a narrow chart
+	// than the plot keeps: in a half-width zone two 22-character names
+	// left the plot 45% of the width and its x labels ran together. Past
+	// lineDirectLabelMaxShare the names go to a legend instead
+	// (go-slide-creator-dd817).
+	if margin > lc.config.Width*lineDirectLabelMaxShare {
+		lc.config.PreferDirectLabels = false
+		lc.config.ShowLegend = true
+		return false, 0
+	}
+	lc.config.MarginRight += margin
+	return true, margin
+}
+
+// lineXAxis is the x scale of a line chart with what drawing it needs: the
+// category labels (or none for a time or numeric axis) and the time scale when
+// there is one.
+type lineXAxis struct {
+	scale      Scale
+	timeScale  *TimeScale
+	categories []string
+	layout     XLabelLayout
+	timeSeries bool
+}
+
+// buildXAxis picks the x scale of the chart, shrinking the plot for rotated or
+// wrapped category labels.
+func (lc *LineChart) buildXAxis(data ChartData, plotArea *Rect) lineXAxis {
+	x := lineXAxis{categories: data.Categories, timeSeries: lc.hasTimeSeriesData(data)}
+
+	// Adaptive x-axis label layout for categorical data
+	if len(data.Categories) > 0 && !x.timeSeries {
+		x.layout = adaptCategoryLabels(lc.builder, lc.config.ChartConfig, data.Categories, plotArea.W, plotArea.H)
+		x.categories = x.layout.Categories
+		if x.layout.ExtraBottomMargin > 0 {
+			plotArea.H -= x.layout.ExtraBottomMargin
+		}
+	}
+	lc.fitPlotUnderLabels(lc.builder.StyleGuide(), plotArea)
+
+	switch {
+	case len(x.categories) > 0 && !x.timeSeries:
+		cs := NewCategoricalScale(x.categories)
+		cs.SetRangeCategorical(0, plotArea.W)
+		x.scale = cs
+	case x.timeSeries:
+		tMin, tMax := lc.calculateTimeDomain(data)
+		x.timeScale = NewTimeScale(tMin, tMax)
+		x.timeScale.SetRangeTime(0, plotArea.W)
+		x.scale = x.timeScale
+	default:
+		xMin, xMax := lc.calculateXDomain(data)
+		ls := NewLinearScale(xMin, xMax)
+		ls.SetRangeLinear(0, plotArea.W)
+		x.scale = ls
+	}
+	return x
+}
+
 // Draw renders the line chart.
 func (lc *LineChart) Draw(data ChartData) error {
 	if len(data.Series) == 0 {
@@ -89,27 +163,7 @@ func (lc *LineChart) Draw(data ChartData) error {
 	// Reserve horizontal space on the right for inline series labels when
 	// direct labels are active so the labels (drawn at the line end) fit
 	// inside the SVG viewport instead of being clipped.
-	directLabels := useDirectLabels(lc.config.ChartConfig, len(data.Series))
-	// A series highlight names its series at the line ends whatever their
-	// count: the highlighted one in colour, the context ones in grey
-	// (go-slide-creator-kbzu2).
-	directLabels = lc.highlightDirectLabels(data, directLabels)
-	directLabelMargin := 0.0
-	if directLabels {
-		directLabelMargin = measureDirectLabelMargin(b, style, data.Series)
-		// Long series names at the line ends can take more of a narrow chart
-		// than the plot keeps: in a half-width zone two 22-character names
-		// left the plot 45% of the width and its x labels ran together. Past
-		// lineDirectLabelMaxShare the names go to a legend instead
-		// (go-slide-creator-dd817).
-		if directLabelMargin > lc.config.Width*lineDirectLabelMaxShare {
-			directLabels, directLabelMargin = false, 0
-			lc.config.PreferDirectLabels = false
-			lc.config.ShowLegend = true
-		} else {
-			lc.config.MarginRight += directLabelMargin
-		}
-	}
+	directLabels, directLabelMargin := lc.reserveDirectLabels(data)
 
 	// Calculate y-axis domain early so we can probe label widths and grow
 	// MarginLeft before layout if labels would clip into the title/legend area.
@@ -133,40 +187,8 @@ func (lc *LineChart) Draw(data ChartData) error {
 		RefineLegendHeightForced(b, style, data.Series, &plotArea, &legendHeight, lc.config.ForceLegendSingleSeries)
 	}
 
-	// Check if data is time-series
-	isTimeSeries := lc.hasTimeSeriesData(data)
-
-	// Adaptive x-axis label layout for categorical data
-	var xLayout XLabelLayout
-	categories := data.Categories
-
-	if len(data.Categories) > 0 && !isTimeSeries {
-		xLayout = adaptCategoryLabels(b, lc.config.ChartConfig, data.Categories, plotArea.W, plotArea.H)
-		categories = xLayout.Categories
-		if xLayout.ExtraBottomMargin > 0 {
-			plotArea.H -= xLayout.ExtraBottomMargin
-		}
-	}
-	lc.fitPlotUnderLabels(style, &plotArea)
-
-	// Create scales
-	var xScale Scale
-	var timeScale *TimeScale
-	if len(categories) > 0 && !isTimeSeries {
-		cs := NewCategoricalScale(categories)
-		cs.SetRangeCategorical(0, plotArea.W)
-		xScale = cs
-	} else if isTimeSeries {
-		tMin, tMax := lc.calculateTimeDomain(data)
-		timeScale = NewTimeScale(tMin, tMax)
-		timeScale.SetRangeTime(0, plotArea.W)
-		xScale = timeScale
-	} else {
-		xMin, xMax := lc.calculateXDomain(data)
-		ls := NewLinearScale(xMin, xMax)
-		ls.SetRangeLinear(0, plotArea.W)
-		xScale = ls
-	}
+	x := lc.buildXAxis(data, &plotArea)
+	xScale := x.scale
 
 	yScale := NewLinearScale(yMin, yMax)
 	yScale.SetRangeLinear(plotArea.H, 0)
@@ -180,12 +202,12 @@ func (lc *LineChart) Draw(data ChartData) error {
 
 	// Draw axes
 	if lc.config.ShowAxes {
-		lc.drawAxes(plotArea, xScale, yScale, categories, xLayout)
+		lc.drawAxes(plotArea, xScale, yScale, x.categories, x.layout)
 	}
 
 	// Emit tick-thinned finding if time scale ticks were decimated.
-	if timeScale != nil {
-		if thinned, orig, kept := timeScale.WasThinned(); thinned {
+	if x.timeScale != nil {
+		if thinned, orig, kept := x.timeScale.WasThinned(); thinned {
 			b.AddFinding(Finding{
 				Field:    "x_axis.ticks",
 				Code:     FindingTickThinned,
@@ -202,8 +224,8 @@ func (lc *LineChart) Draw(data ChartData) error {
 	// Draw lines using the original categorical-scale keys. Axis display
 	// labels may be shortened independently.
 	drawData := data
-	if len(categories) > 0 && !isTimeSeries {
-		drawData.Categories = categories
+	if len(x.categories) > 0 && !x.timeSeries {
+		drawData.Categories = x.categories
 	}
 	lc.drawLines(drawData, plotArea, xScale, yScale, colors)
 
@@ -218,20 +240,9 @@ func (lc *LineChart) Draw(data ChartData) error {
 	drawChartHeader(b, lc.config.Width, lc.config.ShowTitle, data.Title, data.Subtitle)
 
 	// Draw legend or inline direct labels.
-	lc.drawLegendOrDirectLabels(directLabels, style, drawData, plotArea, xScale, yScale, legendHeight, colors, directLabelMargin)
+	lc.drawLegendOrDirectLabels(lineKey{directLabels: directLabels, style: style, data: drawData, plotArea: plotArea, xScale: xScale, yScale: yScale, legendHeight: legendHeight, colors: colors, marginRight: directLabelMargin})
 
-	// Draw footnote
-	if data.Footnote != "" {
-		footnoteConfig := DefaultFootnoteConfig()
-		footnoteConfig.Text = data.Footnote
-		footnote := NewFootnote(b, footnoteConfig)
-		footnote.Draw(Rect{
-			X: 0,
-			Y: lc.config.Height - layout.FooterHeight,
-			W: lc.config.Width,
-			H: layout.FooterHeight,
-		})
-	}
+	drawChartFootnote(b, lc.config.Width, lc.config.Height, data.Footnote, layout.FooterHeight)
 
 	return nil
 }
@@ -267,12 +278,28 @@ func (lc *LineChart) prepareValueAxis(yMin, yMax float64, seriesCount int) {
 	}
 }
 
+// lineKey is what naming the series of a line chart needs: the drawn plot, its
+// scales, the colours and the right margin the end labels reserved.
+type lineKey struct {
+	directLabels bool
+	style        *StyleGuide
+	data         ChartData
+	plotArea     Rect
+	xScale       Scale
+	yScale       *LinearScale
+	legendHeight float64
+	colors       []Color
+	marginRight  float64
+}
+
 // drawLegendOrDirectLabels routes to either the legend renderer or the
 // inline direct-label renderer for line/area charts. Centralises the branch
 // so LineChart.Draw stays at one decision call site and the cyclomatic
 // complexity budget holds.
-func (lc *LineChart) drawLegendOrDirectLabels(directLabels bool, style *StyleGuide, data ChartData, plotArea Rect, xScale Scale, yScale *LinearScale, legendHeight float64, colors []Color, marginRight float64) {
+func (lc *LineChart) drawLegendOrDirectLabels(k lineKey) {
 	b := lc.builder
+	directLabels, style, data, plotArea, xScale, yScale := k.directLabels, k.style, k.data, k.plotArea, k.xScale, k.yScale
+	legendHeight, colors, marginRight := k.legendHeight, k.colors, k.marginRight
 
 	if directLabels {
 		labelColors := seriesLabelColors(style.Palette, colors, data)

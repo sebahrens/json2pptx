@@ -947,6 +947,249 @@ type labelDirection struct {
 	align  TextAlign // text alignment for this direction
 }
 
+// matrixLabelChoice is one candidate position for a point label: its collision
+// box, the x of its text anchor and the alignment of the text there.
+type matrixLabelChoice struct {
+	box   Rect
+	x     float64
+	align TextAlign
+}
+
+// matrixLabelPlacer holds what choosing a place for one point label needs: the
+// point, the plot it must stay in, the boxes already taken and the label's
+// measured size.
+type matrixLabelPlacer struct {
+	mc         *Matrix2x2Chart
+	x, y       float64
+	plotArea   Rect
+	placed     []Rect
+	offset     float64
+	labelH     float64
+	boxW       float64 // collision width: a little wider than the measured text
+	clipW      float64 // width used to decide clipping and wrapping
+	directions []labelDirection
+}
+
+// matrixLabelDirections lists the places a label may go beside the point at
+// (x, y): the four sides, outermost side first, then the four diagonals.
+//
+// Four candidate directions come first: right, left, below, above. Each moves
+// the label anchor by (dx*offset, dy*offset) from the point centre, with an
+// appropriate text alignment. When all four are taken the four diagonals
+// follow. Nothing further out is tried: a label two lines from its marker reads
+// as another point's.
+func matrixLabelDirections(x, y float64, plotArea Rect, labelH, offset float64) []labelDirection {
+	directions := []labelDirection{
+		{dx: 1, dy: 0, align: TextAlignLeft},    // right of point
+		{dx: -1, dy: 0, align: TextAlignRight},  // left of point
+		{dx: 0, dy: 1, align: TextAlignCenter},  // below point
+		{dx: 0, dy: -1, align: TextAlignCenter}, // above point
+	}
+
+	// Prefer to place the label away from the plot center so it doesn't
+	// obscure the data area. A point in the right half tries right first and a
+	// point in the bottom half tries below first (the default order); the
+	// others swap.
+	midX := plotArea.X + plotArea.W/2
+	midY := plotArea.Y + plotArea.H/2
+	if x <= midX {
+		directions[0], directions[1] = directions[1], directions[0]
+	}
+	if y <= midY {
+		directions[2], directions[3] = directions[3], directions[2]
+	}
+
+	// The diagonals sit a line above or below the marker, beside it. They
+	// are tried only after the four sides.
+	diag := labelH / math.Max(offset, 1)
+	return append(directions,
+		labelDirection{dx: 0.7, dy: -diag, align: TextAlignLeft},
+		labelDirection{dx: 0.7, dy: diag, align: TextAlignLeft},
+		labelDirection{dx: -0.7, dy: -diag, align: TextAlignRight},
+		labelDirection{dx: -0.7, dy: diag, align: TextAlignRight},
+	)
+}
+
+// candidate builds the collision box for one direction. The box is a little
+// wider than the measured text (boxW): a renderer whose face runs wider than
+// the measure drew two labels that just cleared one another into each other.
+func (p *matrixLabelPlacer) candidate(dir labelDirection) matrixLabelChoice {
+	lx := p.x + dir.dx*p.offset
+	ly := p.y + dir.dy*p.offset
+
+	bx := lx
+	switch dir.align {
+	case TextAlignRight:
+		bx = lx - p.boxW
+	case TextAlignCenter:
+		bx = lx - p.boxW/2
+	}
+	return matrixLabelChoice{box: Rect{X: bx, Y: ly - p.labelH/2, W: p.boxW, H: p.labelH}, x: lx, align: dir.align}
+}
+
+// inPlotY reports whether c stays inside the plot vertically: a label placed
+// above a point near the top edge was drawn over the diagram's title.
+func (p *matrixLabelPlacer) inPlotY(c Rect) bool {
+	return c.Y >= p.plotArea.Y && c.Y+c.H <= p.plotArea.Y+p.plotArea.H
+}
+
+func (p *matrixLabelPlacer) collides(c Rect) bool {
+	for _, o := range p.placed {
+		if c.Intersects(o) {
+			return true
+		}
+	}
+	return false
+}
+
+// ownMarker reports whether m is the label's own marker, the one centred on
+// its point.
+func (p *matrixLabelPlacer) ownMarker(m Rect) bool {
+	return math.Abs(m.X+m.W/2-p.x) < 0.01 && math.Abs(m.Y+m.H/2-p.y) < 0.01
+}
+
+// hitsMarker reports whether c covers another point's marker.
+func (p *matrixLabelPlacer) hitsMarker(c Rect) bool {
+	for _, m := range p.mc.markerBoxes {
+		if p.ownMarker(m) {
+			continue
+		}
+		if c.Intersects(m) {
+			return true
+		}
+	}
+	return false
+}
+
+// availableRun is the width a label anchored at lx with alignment al may take
+// inside the plot, whose axis titles and margins occupy the space around it.
+func (p *matrixLabelPlacer) availableRun(lx float64, al TextAlign) float64 {
+	plotRight := p.plotArea.X + p.plotArea.W
+	var availW float64
+	switch al {
+	case TextAlignLeft:
+		availW = plotRight - lx
+	case TextAlignRight:
+		availW = lx - p.plotArea.X
+	case TextAlignCenter:
+		availW = math.Min(lx-p.plotArea.X, plotRight-lx) * 2
+	}
+	return availW
+}
+
+func (p *matrixLabelPlacer) wouldClip(lx float64, al TextAlign) bool {
+	availW := p.availableRun(lx, al)
+	return availW <= 0 || p.clipW > availW
+}
+
+// firstClear takes the first direction that is clear of every label, heading
+// and marker and does not clip. With strict false a candidate may cover
+// another point's marker: on a canvas too small for its labels a whole name
+// across a marker loses less than a name cut short.
+func (p *matrixLabelPlacer) firstClear(strict bool) (matrixLabelChoice, bool) {
+	for _, dir := range p.directions {
+		c := p.candidate(dir)
+		if !p.collides(c.box) && !p.wouldClip(c.x, c.align) && p.inPlotY(c.box) && (!strict || !p.hitsMarker(c.box)) {
+			return c, true
+		}
+	}
+	return matrixLabelChoice{}, false
+}
+
+// widestClear chooses the widest positive run among collision-free options. A
+// candidate beyond the plot edge cannot be rescued by wrapping.
+func (p *matrixLabelPlacer) widestClear() (matrixLabelChoice, bool) {
+	var best matrixLabelChoice
+	found := false
+	bestRun := 0.0
+	for _, dir := range p.directions {
+		c := p.candidate(dir)
+		if run := p.availableRun(c.x, c.align); !p.collides(c.box) && p.inPlotY(c.box) && run > bestRun {
+			best, bestRun, found = c, run, true
+		}
+	}
+	return best, found
+}
+
+// overlapArea totals how much of c lies over placed labels and other points'
+// markers.
+func (p *matrixLabelPlacer) overlapArea(c Rect) float64 {
+	area := func(o Rect) float64 {
+		w := math.Min(c.X+c.W, o.X+o.W) - math.Max(c.X, o.X)
+		h := math.Min(c.Y+c.H, o.Y+o.H) - math.Max(c.Y, o.Y)
+		if w <= 0 || h <= 0 {
+			return 0
+		}
+		return w * h
+	}
+	total := 0.0
+	for _, o := range p.placed {
+		total += area(o)
+	}
+	for _, m := range p.mc.markerBoxes {
+		if p.ownMarker(m) {
+			continue
+		}
+		total += area(m)
+	}
+	return total
+}
+
+// leastOverlap keeps the label beside its point where it covers least; the
+// overlap is reported by the caller. It used to be shifted up or down until it
+// was clear, up to six lines away: a label that far from its marker names the
+// wrong point.
+func (p *matrixLabelPlacer) leastOverlap() (matrixLabelChoice, bool) {
+	var best matrixLabelChoice
+	found := false
+	least := math.Inf(1)
+	for _, dir := range p.directions {
+		c := p.candidate(dir)
+		if !p.inPlotY(c.box) || p.wouldClip(c.x, c.align) {
+			continue
+		}
+		if o := p.overlapArea(c.box); o < least {
+			best, least, found = c, o, true
+		}
+	}
+	return best, found
+}
+
+// widestRun is the last resort when nothing fits whole inside the plot: the
+// direction with the widest run, to be wrapped, held inside the plot vertically.
+func (p *matrixLabelPlacer) widestRun() matrixLabelChoice {
+	fallback := p.directions[0]
+	for _, dir := range p.directions[1:] {
+		c := p.candidate(dir)
+		best := p.candidate(fallback)
+		if p.availableRun(c.x, c.align) > p.availableRun(best.x, best.align) {
+			fallback = dir
+		}
+	}
+	c := p.candidate(fallback)
+	c.box.Y = math.Min(math.Max(c.box.Y, p.plotArea.Y), math.Max(p.plotArea.Y, p.plotArea.Y+p.plotArea.H-p.labelH))
+	return c
+}
+
+// choose picks the label's place. Pass 1 wants a clear spot with a full-width
+// run; pass 1b accepts one across another point's marker (overMarker); pass 2
+// takes the widest run for wrapping; the last resorts keep the label beside
+// its point and let the caller report the overlap.
+func (p *matrixLabelPlacer) choose() (matrixLabelChoice, bool) {
+	for _, strict := range []bool{true, false} {
+		if c, ok := p.firstClear(strict); ok {
+			return c, !strict
+		}
+	}
+	if c, ok := p.widestClear(); ok {
+		return c, false
+	}
+	if c, ok := p.leastOverlap(); ok {
+		return c, false
+	}
+	return p.widestRun(), false
+}
+
 // drawPointLabelAvoiding draws a label for a data point with collision avoidance.
 // It returns the bounding box of the placed label so subsequent labels can avoid it.
 //
@@ -956,20 +1199,16 @@ type labelDirection struct {
 //
 // fontSize and offset are pre-computed by drawPoints based on the total number of
 // data points so that dense charts get smaller, tighter labels.
-//
-//nolint:gocognit,gocyclo // complex chart rendering logic
 func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label string, plotArea Rect, placed []Rect, fontSize, offset float64) Rect {
 	b := mc.builder
-	style := b.StyleGuide()
 
 	// Measure label dimensions using real font metrics for accurate collision
 	// detection and bounds checking. The old heuristic (charCount * fontSize * 0.55)
 	// underestimated wide labels, causing edge clipping.
 	origSize := b.fontSize
 	b.SetFontSize(fontSize)
-	measuredW, _ := b.MeasureText(label)
+	labelW, _ := b.MeasureText(label)
 	b.SetFontSize(origSize)
-	labelW := measuredW
 	labelH := fontSize * 1.3
 
 	// LibreOffice renders SVG text ~15-20% wider than MeasureText predicts
@@ -977,214 +1216,15 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 	// and wrapping decisions so labels near the SVG edge get wrapped instead
 	// of being viewport-clipped mid-word (bug go-slide-creator-tfjmo).
 	const libreOfficeTextInflation = 1.20
-	clipW := labelW * libreOfficeTextInflation
 
-	// Four candidate directions first: right, left, below, above.
-	// Each direction moves the label anchor by (dx*offset, dy*offset) from the
-	// point center, with an appropriate text alignment. When all four are
-	// taken the four diagonals follow (appended after the reordering below).
-	// Nothing further out is tried: a label two lines from its marker reads
-	// as another point's.
-	directions := []labelDirection{
-		{dx: 1, dy: 0, align: TextAlignLeft},    // right of point
-		{dx: -1, dy: 0, align: TextAlignRight},  // left of point
-		{dx: 0, dy: 1, align: TextAlignCenter},  // below point
-		{dx: 0, dy: -1, align: TextAlignCenter}, // above point
+	p := &matrixLabelPlacer{
+		mc: mc, x: x, y: y, plotArea: plotArea, placed: placed,
+		offset: offset, labelH: labelH,
+		boxW:       labelW * matrixLabelBoxSlack,
+		clipW:      labelW * libreOfficeTextInflation,
+		directions: matrixLabelDirections(x, y, plotArea, labelH, offset),
 	}
-
-	// Prefer to place the label away from the plot center so it doesn't
-	// obscure the data area. Re-order directions accordingly.
-	midX := plotArea.X + plotArea.W/2
-	midY := plotArea.Y + plotArea.H/2
-	if x > midX {
-		// Point is in the right half — try right first (push outward)
-		// default order is already right-first
-	} else {
-		// Point is in the left half — try left first
-		directions[0], directions[1] = directions[1], directions[0]
-	}
-	if y > midY {
-		// Point is in the bottom half — try below first, then above
-		// default order is already below-first
-	} else {
-		// Point is in the top half — try above first
-		directions[2], directions[3] = directions[3], directions[2]
-	}
-
-	// The diagonals sit a line above or below the marker, beside it. They
-	// are tried only after the four sides.
-	diag := labelH / math.Max(offset, 1)
-	directions = append(directions,
-		labelDirection{dx: 0.7, dy: -diag, align: TextAlignLeft},
-		labelDirection{dx: 0.7, dy: diag, align: TextAlignLeft},
-		labelDirection{dx: -0.7, dy: -diag, align: TextAlignRight},
-		labelDirection{dx: -0.7, dy: diag, align: TextAlignRight},
-	)
-
-	// Helper: build a candidate bounding box for a given direction. The box
-	// is a little wider than the measured text (boxW): a renderer whose face
-	// runs wider than the measure drew two labels that just cleared one
-	// another into each other.
-	boxW := labelW * matrixLabelBoxSlack
-	buildCandidate := func(dir labelDirection) (Rect, float64, TextAlign) {
-		lx := x + dir.dx*offset
-		ly := y + dir.dy*offset
-
-		bx := lx
-		switch dir.align {
-		case TextAlignRight:
-			bx = lx - boxW
-		case TextAlignCenter:
-			bx = lx - boxW/2
-		}
-		return Rect{X: bx, Y: ly - labelH/2, W: boxW, H: labelH}, lx, dir.align
-	}
-	// A label stays inside the plot vertically as well: one placed above a
-	// point near the top edge was drawn over the diagram's title.
-	inPlotY := func(c Rect) bool {
-		return c.Y >= plotArea.Y && c.Y+c.H <= plotArea.Y+plotArea.H
-	}
-
-	collidesWith := func(c Rect) bool {
-		for _, p := range placed {
-			if c.Intersects(p) {
-				return true
-			}
-		}
-		return false
-	}
-	// hitsMarker reports whether c covers another point's marker (the
-	// label's own marker is the one centred on its point).
-	hitsMarker := func(c Rect) bool {
-		for _, m := range mc.markerBoxes {
-			if math.Abs(m.X+m.W/2-x) < 0.01 && math.Abs(m.Y+m.H/2-y) < 0.01 {
-				continue
-			}
-			if c.Intersects(m) {
-				return true
-			}
-		}
-		return false
-	}
-
-	// Labels must stay inside the plot, not merely inside the SVG canvas:
-	// axis titles and margins occupy the space around the plot.
-	plotRight := plotArea.X + plotArea.W
-	availableRun := func(lx float64, al TextAlign) float64 {
-		var availW float64
-		switch al {
-		case TextAlignLeft:
-			availW = plotRight - lx
-		case TextAlignRight:
-			availW = lx - plotArea.X
-		case TextAlignCenter:
-			availW = math.Min(lx-plotArea.X, plotRight-lx) * 2
-		}
-		return availW
-	}
-	wouldClip := func(lx float64, al TextAlign) bool {
-		availW := availableRun(lx, al)
-		return availW <= 0 || clipW > availW
-	}
-
-	// Try each direction without vertical shifting first.
-	// Two-pass: prefer a collision-free direction with a full-width run, then
-	// the widest available run for wrapping. This keeps labels inside the plot
-	// and preserves complete names when the opposite side has room.
-	var bestCandidate Rect
-	var bestLabelX float64
-	var bestAlign TextAlign
-	found := false
-
-	// Pass 1: clear of every label, heading and marker, and no clipping.
-	// Pass 1b: the same, but over another point's marker: on a canvas too
-	// small for its labels a whole name across a marker loses less than a
-	// name cut short, and it is reported below.
-	overMarker := false
-	for _, strict := range []bool{true, false} {
-		for _, dir := range directions {
-			c, lx, al := buildCandidate(dir)
-			if !collidesWith(c) && !wouldClip(lx, al) && inPlotY(c) && (!strict || !hitsMarker(c)) {
-				bestCandidate = c
-				bestLabelX = lx
-				bestAlign = al
-				found = true
-				overMarker = !strict
-				break
-			}
-		}
-		if found {
-			break
-		}
-	}
-
-	// Pass 2: choose the widest positive run among collision-free options.
-	// A candidate beyond the plot edge cannot be rescued by wrapping.
-	if !found {
-		bestRun := 0.0
-		for _, dir := range directions {
-			c, lx, al := buildCandidate(dir)
-			if run := availableRun(lx, al); !collidesWith(c) && inPlotY(c) && run > bestRun {
-				bestCandidate = c
-				bestLabelX = lx
-				bestAlign = al
-				bestRun = run
-				found = true
-			}
-		}
-	}
-
-	// No clean place: the label stays beside its point, where it covers
-	// least, and the overlap is reported below. It used to be shifted up or
-	// down until it was clear, up to six lines away: a label that far from
-	// its marker names the wrong point.
-	if !found {
-		overlap := func(c Rect) float64 {
-			area := func(o Rect) float64 {
-				w := math.Min(c.X+c.W, o.X+o.W) - math.Max(c.X, o.X)
-				h := math.Min(c.Y+c.H, o.Y+o.H) - math.Max(c.Y, o.Y)
-				if w <= 0 || h <= 0 {
-					return 0
-				}
-				return w * h
-			}
-			total := 0.0
-			for _, o := range placed {
-				total += area(o)
-			}
-			for _, m := range mc.markerBoxes {
-				if math.Abs(m.X+m.W/2-x) < 0.01 && math.Abs(m.Y+m.H/2-y) < 0.01 {
-					continue
-				}
-				total += area(m)
-			}
-			return total
-		}
-		least := math.Inf(1)
-		for _, dir := range directions {
-			c, lx, al := buildCandidate(dir)
-			if !inPlotY(c) || wouldClip(lx, al) {
-				continue
-			}
-			if o := overlap(c); o < least {
-				bestCandidate, bestLabelX, bestAlign, least = c, lx, al, o
-				found = true
-			}
-		}
-		if !found {
-			// Nothing fits whole inside the plot: the widest run, wrapped.
-			fallback := directions[0]
-			for _, dir := range directions[1:] {
-				_, lx, al := buildCandidate(dir)
-				_, bestX, bestAl := buildCandidate(fallback)
-				if availableRun(lx, al) > availableRun(bestX, bestAl) {
-					fallback = dir
-				}
-			}
-			bestCandidate, bestLabelX, bestAlign = buildCandidate(fallback)
-			bestCandidate.Y = math.Min(math.Max(bestCandidate.Y, plotArea.Y), math.Max(plotArea.Y, plotArea.Y+plotArea.H-labelH))
-		}
-	}
+	choice, overMarker := p.choose()
 	if overMarker {
 		b.AddFinding(Finding{
 			Code:     FindingDiagramTextOverlap,
@@ -1193,7 +1233,7 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 			Fix:      &FixSuggestion{Kind: FixKindShortenLabels},
 		})
 	}
-	if collidesWith(bestCandidate) {
+	if p.collides(choice.box) {
 		b.AddFinding(Finding{
 			Code:     FindingDiagramTextOverlap,
 			Message:  fmt.Sprintf("matrix_2x2: point label %q could not be placed clear of a quadrant heading or another label — move the point, shorten the label, or enlarge the diagram", label),
@@ -1201,16 +1241,21 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 			Fix:      &FixSuggestion{Kind: FixKindShortenLabels},
 		})
 	}
+	return mc.drawPlacedPointLabel(label, choice, p.availableRun(choice.x, choice.align), p.clipW, labelH, fontSize)
+}
 
-	// Draw at the resolved position
-	resolvedY := bestCandidate.Y + labelH/2 // center Y of the label
+// drawPlacedPointLabel draws a label at its chosen place and returns the box
+// it occupies. It wraps only when the inflated text width exceeds the run
+// available in the plot.
+func (mc *Matrix2x2Chart) drawPlacedPointLabel(label string, c matrixLabelChoice, availW, clipW, labelH, fontSize float64) Rect {
+	b := mc.builder
+	style := b.StyleGuide()
+	box := c.box
 
 	b.Push()
+	defer b.Pop()
 	b.SetFontSize(fontSize)
 	b.SetFontWeight(style.Typography.WeightNormal)
-
-	// Wrap only when measured text exceeds its available run in the plot.
-	availW := availableRun(bestLabelX, bestAlign)
 
 	if availW > 0 && clipW > availW {
 		// Wrap the label into a multi-line bounding box instead of truncating.
@@ -1221,30 +1266,27 @@ func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label 
 		wrapH := labelH * 2 // allow up to 2 lines
 		var wrapRect Rect
 		var wrapAlign BoxAlign
-		switch bestAlign {
+		switch c.align {
 		case TextAlignLeft:
-			wrapRect = Rect{X: bestLabelX, Y: bestCandidate.Y, W: availW, H: wrapH}
+			wrapRect = Rect{X: c.x, Y: box.Y, W: availW, H: wrapH}
 			wrapAlign = AlignTopLeft
 		case TextAlignRight:
-			wrapRect = Rect{X: bestLabelX - availW, Y: bestCandidate.Y, W: availW, H: wrapH}
+			wrapRect = Rect{X: c.x - availW, Y: box.Y, W: availW, H: wrapH}
 			wrapAlign = AlignTopRight
 		default: // TextAlignCenter
-			wrapRect = Rect{X: bestLabelX - availW/2, Y: bestCandidate.Y, W: availW, H: wrapH}
+			wrapRect = Rect{X: c.x - availW/2, Y: box.Y, W: availW, H: wrapH}
 			wrapAlign = AlignTopCenter
 		}
 		b.DrawWrappedText(label, wrapRect, wrapAlign)
 		// A wrapped label occupies its actual run, not its old one-line width;
 		// otherwise subsequent points are pushed away from empty space.
-		bestCandidate.X = wrapRect.X
-		bestCandidate.W = wrapRect.W
-		bestCandidate.H = wrapH
-	} else {
-		b.DrawText(label, bestLabelX, resolvedY, bestAlign, TextBaselineMiddle)
+		box.X = wrapRect.X
+		box.W = wrapRect.W
+		box.H = wrapH
+		return box
 	}
-
-	b.Pop()
-
-	return bestCandidate
+	b.DrawText(label, c.x, box.Y+labelH/2, c.align, TextBaselineMiddle)
+	return box
 }
 
 // =============================================================================

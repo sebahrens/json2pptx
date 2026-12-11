@@ -163,6 +163,82 @@ func NewBarChart(builder *SVGBuilder, config BarChartConfig) *BarChart {
 	}
 }
 
+// barPlan is what a vertical bar chart settles before it draws: colours, the
+// x-axis label layout, the value domain and the plot area.
+type barPlan struct {
+	style        *StyleGuide
+	colors       []Color
+	xLayout      XLabelLayout
+	yMin, yMax   float64
+	layout       CartesianLayout
+	plotArea     Rect
+	legendHeight float64
+}
+
+// planLayout settles the x-axis labels, the value domain and the layout of a
+// vertical bar chart. It adjusts the config margins the plan needs (the caller
+// restores them).
+func (bc *BarChart) planLayout(data ChartData) barPlan {
+	b := bc.builder
+	style := b.StyleGuide()
+	p := barPlan{style: style}
+	p.colors = seriesHighlightColors(style.Palette, resolveColors(bc.config.Colors, style, len(data.Series)), data)
+
+	b.CheckChartCapacity(len(data.Series), len(data.Categories))
+
+	// Compute adaptive x-axis labels without thinning named categories.
+	prelimPlotW := bc.config.Width - bc.config.MarginLeft - bc.config.MarginRight
+	// Cap against the actual pre-label plot height, not raw canvas height:
+	// title/footnote/legend reservations make the latter too generous and put
+	// bar labels below their line-chart counterparts on the same canvas.
+	prelimPlotH := ComputeCartesianLayout(bc.config.ChartConfig, style, data.Title, data.Subtitle, data.Footnote, len(data.Series)).PlotArea.H
+	p.xLayout = adaptCategoryLabels(b, bc.config.ChartConfig, data.Categories, prelimPlotW, prelimPlotH)
+	bc.xDisplayLabels = p.xLayout.DisplayLabels
+	if p.xLayout.ExtraBottomMargin > 0 {
+		bc.config.MarginBottom += p.xLayout.ExtraBottomMargin
+	}
+
+	// Calculate domain early so we can probe y-axis label widths and grow
+	// MarginLeft before layout if labels would clip into the title/legend area.
+	// One number format for the whole chart: the axis ticks, the bar labels and
+	// the measurement that sizes the left margin all read through it
+	// (go-slide-creator-e2ck9).
+	bc.config.ResolveValueFormatter(chartDataValues(data), true)
+
+	p.yMin, p.yMax = bc.calculateDomain(data)
+	bc.reportAxisNotZero(data)
+	if !bc.labelledMode {
+		EnsureYAxisFits(b, &bc.config.ChartConfig, p.yMin, p.yMax)
+	}
+
+	// Calculate layout (shared across Cartesian chart types)
+	p.layout = ComputeCartesianLayout(bc.config.ChartConfig, style, data.Title, data.Subtitle, data.Footnote, len(data.Series))
+	p.layout = bc.fallBackFromCollidingDirectLabels(style, data, p.colors, p.layout)
+	p.plotArea = p.layout.PlotArea
+	p.legendHeight = p.layout.LegendHeight
+
+	// Refine legend height so multi-row legends aren't clipped.
+	if bc.config.ShowLegend && !useDirectLabels(bc.config.ChartConfig, len(data.Series)) {
+		RefineLegendHeightForced(b, style, data.Series, &p.plotArea, &p.legendHeight, bc.config.ForceLegendSingleSeries)
+	}
+	bc.fitPlotUnderLabels(style, &p.plotArea)
+
+	// Detect all-zero series: flat/blank chart.
+	if p.yMin == 0 && p.yMax == 0 {
+		b.AddFinding(Finding{
+			Field:    "data.series",
+			Code:     FindingAllZeroSeries,
+			Message:  "all series values are zero — chart will render flat/blank",
+			Severity: "warning",
+			Fix: &FixSuggestion{
+				Kind:   FixKindReplaceValue,
+				Params: map[string]any{"series_count": len(data.Series)},
+			},
+		})
+	}
+	return p
+}
+
 // Draw renders the bar chart.
 func (bc *BarChart) Draw(data ChartData) error {
 	if len(data.Series) == 0 || len(data.Categories) == 0 {
@@ -192,140 +268,34 @@ func (bc *BarChart) Draw(data ChartData) error {
 	bc.applyLabelledMode(data)
 
 	b := bc.builder
-	style := b.StyleGuide()
-	colors := seriesHighlightColors(style.Palette, resolveColors(bc.config.Colors, style, len(data.Series)), data)
-
-	b.CheckChartCapacity(len(data.Series), len(data.Categories))
-
-	// Compute adaptive x-axis labels without thinning named categories.
-	prelimPlotW := bc.config.Width - bc.config.MarginLeft - bc.config.MarginRight
-	// Cap against the actual pre-label plot height, not raw canvas height:
-	// title/footnote/legend reservations make the latter too generous and put
-	// bar labels below their line-chart counterparts on the same canvas.
-	prelimPlotH := ComputeCartesianLayout(bc.config.ChartConfig, style, data.Title, data.Subtitle, data.Footnote, len(data.Series)).PlotArea.H
-	xLayout := adaptCategoryLabels(b, bc.config.ChartConfig, data.Categories, prelimPlotW, prelimPlotH)
-	axisFontSize := xLayout.FontSize
-	xLabelRotation := xLayout.Rotation
-	labelStep := xLayout.LabelStep
-	categories := xLayout.Categories
-	bc.xDisplayLabels = xLayout.DisplayLabels
-	if xLayout.ExtraBottomMargin > 0 {
-		bc.config.MarginBottom += xLayout.ExtraBottomMargin
-	}
-
-	// Calculate domain early so we can probe y-axis label widths and grow
-	// MarginLeft before layout if labels would clip into the title/legend area.
-	// One number format for the whole chart: the axis ticks, the bar labels and
-	// the measurement that sizes the left margin all read through it
-	// (go-slide-creator-e2ck9).
-	bc.config.ResolveValueFormatter(chartDataValues(data), true)
-
-	yMin, yMax := bc.calculateDomain(data)
-	bc.reportAxisNotZero(data)
-	if !bc.labelledMode {
-		EnsureYAxisFits(b, &bc.config.ChartConfig, yMin, yMax)
-	}
-
-	// Calculate layout (shared across Cartesian chart types)
-	layout := ComputeCartesianLayout(bc.config.ChartConfig, style, data.Title, data.Subtitle, data.Footnote, len(data.Series))
-	layout = bc.fallBackFromCollidingDirectLabels(style, data, colors, layout)
-	plotArea := layout.PlotArea
-	legendHeight := layout.LegendHeight
-
-	// Refine legend height so multi-row legends aren't clipped.
-	if bc.config.ShowLegend && !useDirectLabels(bc.config.ChartConfig, len(data.Series)) {
-		RefineLegendHeightForced(b, style, data.Series, &plotArea, &legendHeight, bc.config.ForceLegendSingleSeries)
-	}
-	bc.fitPlotUnderLabels(style, &plotArea)
-
-	// Detect all-zero series: flat/blank chart.
-	if yMin == 0 && yMax == 0 {
-		b.AddFinding(Finding{
-			Field:    "data.series",
-			Code:     FindingAllZeroSeries,
-			Message:  "all series values are zero — chart will render flat/blank",
-			Severity: "warning",
-			Fix: &FixSuggestion{
-				Kind:   FixKindReplaceValue,
-				Params: map[string]any{"series_count": len(data.Series)},
-			},
-		})
-	}
+	p := bc.planLayout(data)
+	plotArea := p.plotArea
+	colors := p.colors
 
 	// Create scales from the original category identities; only axis display
 	// text may be ellipsized after its label-band bounds are known.
-	xScale := NewCategoricalScale(categories)
+	xScale := NewCategoricalScale(p.xLayout.Categories)
 	xScale.SetRangeCategorical(0, plotArea.W)
 	xScale.PaddingOuter(bc.config.GroupPadding)
 	xScale.PaddingInner(bc.config.GroupPadding)
 
 	// Keep series data aligned with the scale's original categories.
 	displayData := data
-	displayData.Categories = categories
+	displayData.Categories = p.xLayout.Categories
 
 	// Bar length encodes value on a linear axis by default. A wide range can
 	// obscure small bars, so label the actual values and surface the tradeoff.
 	// A logarithmic axis must be requested explicitly.
 	bc.logScale = nil
 	bc.yScaleForLabels = nil
+	var err error
 	if bc.config.Scale == "log" {
-		minPositive, maxPositive := bc.positiveDomainBounds(data)
-		if minPositive <= 0 || maxPositive <= 0 {
-			return fmt.Errorf("log scale requires at least one positive bar value")
-		}
-		logMin, logMax := bc.logDomainBounds(data)
-		if logMin == logMax {
-			logMin /= 10
-			logMax *= 10
-		}
-		bc.logScale = NewLogScale(logMin, logMax)
-		bc.logScale.SetRangeLog(plotArea.H, 0)
-
-		// Draw grid and axes using log scale
-		if bc.config.ShowGrid {
-			bc.drawLogGrid(plotArea)
-		}
-		if bc.config.ShowAxes {
-			bc.drawLogAxes(plotArea, xScale, axisFontSize, xLabelRotation, labelStep)
-		}
-		// Emit tick-thinned finding if log scale ticks were decimated.
-		if thinned, orig, kept := bc.logScale.WasThinned(); thinned {
-			b.AddFinding(Finding{
-				Field:    "y_axis.ticks",
-				Code:     FindingTickThinned,
-				Message:  fmt.Sprintf("log-scale y-axis ticks thinned from %d to %d to prevent overlap", orig, kept),
-				Severity: "info",
-				Fix: &FixSuggestion{
-					Kind:   FixKindReduceItems,
-					Params: map[string]any{"original_count": orig, "kept_count": kept},
-				},
-			})
-		}
-		// Draw bars using log scale
-		bc.drawBars(displayData, plotArea, xScale, nil, colors)
-
-		if err := DrawAnnotations(b, data.Annotations, plotArea, xScale, bc.logScale, data, colors); err != nil {
-			return err
-		}
+		err = bc.drawLogBody(data, displayData, p, xScale)
 	} else {
-		yScale := barLinearYScale(yMin, yMax, plotArea.H, barNegativeLabelClearance(b, style, bc.config, yMin))
-		bc.yScaleForLabels = yScale
-
-		bc.drawLinearGridAndAxes(plotArea, xScale, yScale, axisFontSize, xLabelRotation, labelStep)
-
-		// Draw bars
-		if bc.config.Stacked {
-			bc.drawStackedBars(displayData, plotArea, xScale, yScale, colors)
-		} else {
-			bc.drawBars(displayData, plotArea, xScale, yScale, colors)
-		}
-
-		// Draw annotations (reference lines, trendlines, callouts)
-		if len(data.Annotations) > 0 {
-			if err := DrawAnnotations(b, data.Annotations, plotArea, xScale, yScale, data, colors); err != nil {
-				return err
-			}
-		}
+		err = bc.drawLinearBody(data, displayData, p, xScale)
+	}
+	if err != nil {
+		return err
 	}
 
 	// Draw title
@@ -335,22 +305,77 @@ func (bc *BarChart) Draw(data ChartData) error {
 	// keep the legend path because each "series" is a stacked segment or
 	// the log positions break the "above last bar" geometry.
 	directLabels := useDirectLabels(bc.config.ChartConfig, len(data.Series)) && !bc.config.Stacked && bc.logScale == nil
-	bc.drawSeriesKey(stackedDirect, directLabels, style, displayData, plotArea, legendHeight, colors)
+	bc.drawSeriesKey(stackedDirect, directLabels, p.style, displayData, plotArea, p.legendHeight, colors)
 
-	// Draw footnote
-	if data.Footnote != "" {
-		footnoteConfig := DefaultFootnoteConfig()
-		footnoteConfig.Text = data.Footnote
-		footnote := NewFootnote(b, footnoteConfig)
-		footnote.Draw(Rect{
-			X: 0,
-			Y: bc.config.Height - layout.FooterHeight,
-			W: bc.config.Width,
-			H: layout.FooterHeight,
-		})
-	}
+	drawChartFootnote(b, bc.config.Width, bc.config.Height, data.Footnote, p.layout.FooterHeight)
 
 	return bc.validateGroupedValueLabels(data)
+}
+
+// drawLogBody draws the grid, axes, bars and annotations of a log-scale bar
+// chart.
+func (bc *BarChart) drawLogBody(data, displayData ChartData, p barPlan, xScale *CategoricalScale) error {
+	b := bc.builder
+	plotArea := p.plotArea
+	minPositive, maxPositive := bc.positiveDomainBounds(data)
+	if minPositive <= 0 || maxPositive <= 0 {
+		return fmt.Errorf("log scale requires at least one positive bar value")
+	}
+	logMin, logMax := bc.logDomainBounds(data)
+	if logMin == logMax {
+		logMin /= 10
+		logMax *= 10
+	}
+	bc.logScale = NewLogScale(logMin, logMax)
+	bc.logScale.SetRangeLog(plotArea.H, 0)
+
+	// Draw grid and axes using log scale
+	if bc.config.ShowGrid {
+		bc.drawLogGrid(plotArea)
+	}
+	if bc.config.ShowAxes {
+		bc.drawLogAxes(plotArea, xScale, p.xLayout.FontSize, p.xLayout.Rotation, p.xLayout.LabelStep)
+	}
+	// Emit tick-thinned finding if log scale ticks were decimated.
+	if thinned, orig, kept := bc.logScale.WasThinned(); thinned {
+		b.AddFinding(Finding{
+			Field:    "y_axis.ticks",
+			Code:     FindingTickThinned,
+			Message:  fmt.Sprintf("log-scale y-axis ticks thinned from %d to %d to prevent overlap", orig, kept),
+			Severity: "info",
+			Fix: &FixSuggestion{
+				Kind:   FixKindReduceItems,
+				Params: map[string]any{"original_count": orig, "kept_count": kept},
+			},
+		})
+	}
+	// Draw bars using log scale
+	bc.drawBars(displayData, plotArea, xScale, nil, p.colors)
+
+	return DrawAnnotations(b, data.Annotations, plotArea, xScale, bc.logScale, data, p.colors)
+}
+
+// drawLinearBody draws the grid, axes, bars and annotations of a linear-scale
+// bar chart.
+func (bc *BarChart) drawLinearBody(data, displayData ChartData, p barPlan, xScale *CategoricalScale) error {
+	plotArea := p.plotArea
+	yScale := barLinearYScale(p.yMin, p.yMax, plotArea.H, barNegativeLabelClearance(bc.builder, p.style, bc.config, p.yMin))
+	bc.yScaleForLabels = yScale
+
+	bc.drawLinearGridAndAxes(plotArea, xScale, yScale, p.xLayout.FontSize, p.xLayout.Rotation, p.xLayout.LabelStep)
+
+	// Draw bars
+	if bc.config.Stacked {
+		bc.drawStackedBars(displayData, plotArea, xScale, yScale, p.colors)
+	} else {
+		bc.drawBars(displayData, plotArea, xScale, yScale, p.colors)
+	}
+
+	// Draw annotations (reference lines, trendlines, callouts)
+	if len(data.Annotations) > 0 {
+		return DrawAnnotations(bc.builder, data.Annotations, plotArea, xScale, yScale, data, p.colors)
+	}
+	return nil
 }
 
 func (bc *BarChart) prepareValueScale(data ChartData) error {

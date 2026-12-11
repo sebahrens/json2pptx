@@ -97,6 +97,17 @@ func exhibitHeaderRuleY(style *StyleGuide, title, subtitle string) float64 {
 	return y + style.Spacing.MD
 }
 
+// drawChartFootnote draws the footnote in the footer band at the bottom of the
+// canvas; no footnote, nothing drawn.
+func drawChartFootnote(b *SVGBuilder, width, height float64, text string, footerHeight float64) {
+	if text == "" {
+		return
+	}
+	footnoteConfig := DefaultFootnoteConfig()
+	footnoteConfig.Text = text
+	NewFootnote(b, footnoteConfig).Draw(Rect{X: 0, Y: height - footerHeight, W: width, H: footerHeight})
+}
+
 // chartHeaderHeight is the band a chart reserves above its plot for the
 // exhibit heading (measured from the top margin, like the title band before).
 func chartHeaderHeight(style *StyleGuide, showTitle bool, title, subtitle string) float64 {
