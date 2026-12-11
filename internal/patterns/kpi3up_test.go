@@ -302,10 +302,7 @@ func TestKpi3up(t *testing.T) {
 		}
 		// The accent fill is the tiles style; plain cells are an open strip by
 		// default (TestKPIOpenStripIsDefaultForPlainCells).
-		grid, err := p.Expand(ExpandContext{}, &vals, &Kpi3upOverrides{Style: "tiles"}, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, &Kpi3upOverrides{Style: "tiles"})
 		if grid == nil {
 			t.Fatal("Expand returned nil grid")
 		}
@@ -337,10 +334,7 @@ func TestKpi3up(t *testing.T) {
 			{Big: "12d", Small: "Sales cycle"},
 		}
 		ovr := &Kpi3upOverrides{Accent: "accent3", Style: "tiles"}
-		grid, err := p.Expand(ExpandContext{}, &vals, ovr, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, ovr)
 		for i, cell := range grid.Rows[0].Cells {
 			var fill string
 			if err := json.Unmarshal(cell.Shape.Fill, &fill); err != nil {
@@ -441,10 +435,7 @@ func TestKpi3up(t *testing.T) {
 			{Big: "127%", Small: "NRR"},
 			{Big: "12d", Small: "Sales cycle"},
 		}
-		grid, err := p.Expand(ExpandContext{}, &vals, nil, nil)
-		if err != nil {
-			t.Fatalf("Expand: %v", err)
-		}
+		grid := mustExpand(t, p, ExpandContext{}, &vals, nil)
 
 		got, err := json.MarshalIndent(grid, "", "  ")
 		if err != nil {
