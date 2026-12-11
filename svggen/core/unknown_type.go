@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+
+	"github.com/sebahrens/json2pptx/svggen/internal/textdist"
 )
 
 // UnknownTypeError reports a diagram type the registry does not know, carrying
@@ -125,39 +127,5 @@ func closestType(target string, candidates []string) string {
 		return ""
 	}
 
-	best := ""
-	bestDist := limit + 1
-	for _, c := range candidates {
-		d := editDistance(strings.ToLower(target), strings.ToLower(c))
-		if d < bestDist || (d == bestDist && c < best) {
-			best = c
-			bestDist = d
-		}
-	}
-	if bestDist > limit {
-		return ""
-	}
-	return best
-}
-
-// editDistance computes the Levenshtein distance between two strings.
-func editDistance(a, b string) int {
-	ar, br := []rune(a), []rune(b)
-	prev := make([]int, len(br)+1)
-	cur := make([]int, len(br)+1)
-	for j := range prev {
-		prev[j] = j
-	}
-	for i := 1; i <= len(ar); i++ {
-		cur[0] = i
-		for j := 1; j <= len(br); j++ {
-			cost := 1
-			if ar[i-1] == br[j-1] {
-				cost = 0
-			}
-			cur[j] = min(cur[j-1]+1, prev[j]+1, prev[j-1]+cost)
-		}
-		prev, cur = cur, prev
-	}
-	return prev[len(br)]
+	return textdist.Closest(target, candidates, limit)
 }
