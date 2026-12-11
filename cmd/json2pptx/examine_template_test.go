@@ -1,7 +1,6 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"encoding/json"
 	"encoding/xml"
@@ -246,42 +245,8 @@ func TestPrettyXML_PreservesContentAndIsWellFormed(t *testing.T) {
 // returning the new path under the test's temp dir.
 func copyZipExcluding(t *testing.T, src string, exclude map[string]bool) string {
 	t.Helper()
-	r, err := zip.OpenReader(src)
-	if err != nil {
-		t.Fatalf("open zip: %v", err)
-	}
-	defer func() { _ = r.Close() }()
-
 	dst := filepath.Join(t.TempDir(), "stripped.pptx")
-	f, err := os.Create(dst)
-	if err != nil {
-		t.Fatalf("create dst: %v", err)
-	}
-	defer func() { _ = f.Close() }()
-
-	w := zip.NewWriter(f)
-	for _, file := range r.File {
-		if exclude[file.Name] {
-			continue
-		}
-		hdr := file.FileHeader
-		fw, err := w.CreateHeader(&hdr)
-		if err != nil {
-			t.Fatalf("create header %s: %v", file.Name, err)
-		}
-		rc, err := file.Open()
-		if err != nil {
-			t.Fatalf("open entry %s: %v", file.Name, err)
-		}
-		if _, err := io.Copy(fw, rc); err != nil { //nolint:gosec // test fixture
-			_ = rc.Close()
-			t.Fatalf("copy entry %s: %v", file.Name, err)
-		}
-		_ = rc.Close()
-	}
-	if err := w.Close(); err != nil {
-		t.Fatalf("close zip writer: %v", err)
-	}
+	testutil.RewriteZip(t, src, dst, nil, exclude)
 	return dst
 }
 

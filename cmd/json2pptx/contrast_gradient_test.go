@@ -1,12 +1,9 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
-	"io"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -23,59 +20,19 @@ import (
 // template repair must not remove coverage of preflight/refusal behavior.
 func unsafeModernGradientDir(t *testing.T) string {
 	t.Helper()
-	r, err := zip.OpenReader(filepath.Join(testutil.TemplatesDir(), "modern.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer r.Close()
-	dir := t.TempDir()
-	f, err := os.Create(filepath.Join(dir, "modern.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	w := zip.NewWriter(f)
-	patched := 0
-	for _, entry := range r.File {
-		if entry.Name != "ppt/slideLayouts/slideLayout2.xml" && entry.Name != "ppt/slideLayouts/slideLayout4.xml" {
-			if err := w.Copy(entry); err != nil {
-				t.Fatal(err)
-			}
-			continue
-		}
-		src, err := entry.Open()
-		if err != nil {
-			t.Fatal(err)
-		}
-		body, err := io.ReadAll(src)
-		_ = src.Close()
-		if err != nil {
-			t.Fatal(err)
-		}
-		const repaired = `<a:lumMod val="50000"/><a:lumOff val="0"/>`
-		const unsafe = `<a:lumMod val="97000"/><a:lumOff val="3000"/>`
+	src := filepath.Join(testutil.TemplatesDir(), "modern.pptx")
+	const repaired = `<a:lumMod val="50000"/><a:lumOff val="0"/>`
+	const unsafe = `<a:lumMod val="97000"/><a:lumOff val="3000"/>`
+	replace := map[string][]byte{}
+	for _, part := range []string{"ppt/slideLayouts/slideLayout2.xml", "ppt/slideLayouts/slideLayout4.xml"} {
+		body := testutil.ReadZipEntry(t, src, part)
 		if bytes.Count(body, []byte(repaired)) != 1 {
-			t.Fatalf("%s no longer matches the reviewed repaired gradient", entry.Name)
+			t.Fatalf("%s no longer matches the reviewed repaired gradient", part)
 		}
-		body = bytes.Replace(body, []byte(repaired), []byte(unsafe), 1)
-		dst, err := w.CreateHeader(&entry.FileHeader)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := dst.Write(body); err != nil {
-			t.Fatal(err)
-		}
-		patched++
+		replace[part] = bytes.Replace(body, []byte(repaired), []byte(unsafe), 1)
 	}
-	if patched != 2 {
-		t.Fatalf("unsafe fixture patched %d layout parts, want2", patched)
-	}
-	if err := w.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.Close(); err != nil {
-		t.Fatal(err)
-	}
+	dir := t.TempDir()
+	testutil.RewriteZip(t, src, filepath.Join(dir, "modern.pptx"), replace, nil)
 	return dir
 }
 

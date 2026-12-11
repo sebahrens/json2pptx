@@ -1,10 +1,8 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -117,25 +115,16 @@ func TestPatternExemplarsStoreNoAutofitShrink(t *testing.T) {
 // storedFontScales returns every stored normAutofit fontScale on the deck's
 // slides, as percentages.
 func storedFontScales(pptxPath string) ([]string, error) {
-	zr, err := zip.OpenReader(pptxPath)
+	entries, err := testutil.ReadZipEntriesErr(pptxPath)
 	if err != nil {
 		return nil, err
 	}
-	defer zr.Close()
 	var out []string
-	for _, f := range zr.File {
+	for _, f := range entries {
 		if !strings.HasPrefix(f.Name, "ppt/slides/slide") || !strings.HasSuffix(f.Name, ".xml") {
 			continue
 		}
-		rc, err := f.Open()
-		if err != nil {
-			return nil, err
-		}
-		data, err := io.ReadAll(rc)
-		rc.Close()
-		if err != nil {
-			return nil, err
-		}
+		data := f.Data
 		for _, sp := range strings.Split(string(data), "<p:sp>")[1:] {
 			m := storedFontScaleRe.FindStringSubmatch(sp)
 			if m == nil {

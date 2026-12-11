@@ -1,7 +1,6 @@
 package main
 
 import (
-	"archive/zip"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -149,17 +148,17 @@ func validatePPTX(t *testing.T, path string) {
 	}
 
 	// Open as ZIP
-	reader, err := zip.OpenReader(path)
+	// Open as ZIP
+	entries, err := testutil.ReadZipEntriesErr(path)
 	if err != nil {
 		t.Fatalf("not a valid ZIP/PPTX: %s: %v", path, err)
 	}
-	defer reader.Close()
 
 	// Check required entries
 	required := []string{"[Content_Types].xml", "ppt/presentation.xml"}
 	found := make(map[string]bool)
 	hasSlide := false
-	for _, f := range reader.File {
+	for _, f := range entries {
 		found[f.Name] = true
 		if strings.HasPrefix(f.Name, "ppt/slides/slide") {
 			hasSlide = true

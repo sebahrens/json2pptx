@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -67,27 +66,18 @@ var (
 // rendererRefits lists the shapes of a deck that carry a normAutofit shrink:
 // in a deck LibreOffice wrote, the shapes it re-fitted.
 func rendererRefits(pptxPath string) ([]rendererRefit, error) {
-	zr, err := zip.OpenReader(pptxPath)
+	entries, err := testutil.ReadZipEntriesErr(pptxPath)
 	if err != nil {
 		return nil, err
 	}
-	defer zr.Close()
 	var out []rendererRefit
-	for _, f := range zr.File {
+	for _, f := range entries {
 		m := refitSlideRe.FindStringSubmatch(f.Name)
 		if m == nil {
 			continue
 		}
 		slide, _ := strconv.Atoi(m[1])
-		rc, err := f.Open()
-		if err != nil {
-			return nil, err
-		}
-		data, err := io.ReadAll(rc)
-		rc.Close()
-		if err != nil {
-			return nil, err
-		}
+		data := f.Data
 		for _, sp := range refitShapeRe.FindAllString(string(data), -1) {
 			af := refitAutofitRe.FindStringSubmatch(sp)
 			if af == nil {
