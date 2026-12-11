@@ -7,8 +7,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mark3labs/mcp-go/mcp"
-
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/examine"
 	"github.com/sebahrens/json2pptx/internal/template"
@@ -51,7 +49,7 @@ func TestMCPExamineTemplate(t *testing.T) {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
 
-	text := result.Content[0].(mcp.TextContent).Text
+	text := firstText(result)
 	var report examine.Report
 	if err := json.Unmarshal([]byte(text), &report); err != nil {
 		t.Fatalf("failed to parse report: %v", err)
@@ -129,7 +127,7 @@ func TestMCPExamineTemplateParity(t *testing.T) {
 	if result.IsError {
 		t.Fatalf("unexpected tool error: %v", result.Content)
 	}
-	mcpJSON := result.Content[0].(mcp.TextContent).Text
+	mcpJSON := firstText(result)
 
 	// Build the same report directly through the reusable service.
 	templatePath, cleanup, err := resolveTemplatePath("midnight-blue", mc.templatesDir)
@@ -203,7 +201,7 @@ func TestMCPExamineTemplatePathAllowed(t *testing.T) {
 	}
 
 	var report examine.Report
-	if uerr := json.Unmarshal([]byte(result.Content[0].(mcp.TextContent).Text), &report); uerr != nil {
+	if uerr := json.Unmarshal([]byte(firstText(result)), &report); uerr != nil {
 		t.Fatalf("failed to parse report: %v", uerr)
 	}
 	if report.Template != "candidate.pptx" {
@@ -366,10 +364,10 @@ func TestMCPExamineTemplatePathParityWithName(t *testing.T) {
 	}
 
 	var pathReport, nameReport examine.Report
-	if uerr := json.Unmarshal([]byte(pathResult.Content[0].(mcp.TextContent).Text), &pathReport); uerr != nil {
+	if uerr := json.Unmarshal([]byte(firstText(pathResult)), &pathReport); uerr != nil {
 		t.Fatalf("parse path report: %v", uerr)
 	}
-	if uerr := json.Unmarshal([]byte(nameResult.Content[0].(mcp.TextContent).Text), &nameReport); uerr != nil {
+	if uerr := json.Unmarshal([]byte(firstText(nameResult)), &nameReport); uerr != nil {
 		t.Fatalf("parse name report: %v", uerr)
 	}
 
