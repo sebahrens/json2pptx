@@ -28,8 +28,6 @@ const (
 	// below which the box, not the text, is the problem. A six-line paragraph
 	// in a wide text column runs eight to twelve words a line.
 	narrowWrapMaxWordsPerLine = 3.0
-	// narrowWrapFitLines is the line count the suggested word budget fits.
-	narrowWrapFitLines = 4
 
 	// siblingSizeMinRatio is how far below the largest sibling the smallest
 	// may render before the row reads as two sizes (a 12pt header beside
@@ -52,122 +50,23 @@ type narrowWrapHit struct {
 	maxBoxes int
 }
 
-// rowBoxes describes the boxes of the grid row a cell sits in: how many there
-// are, the width they span and the gap between two of them.
-type rowBoxes struct {
-	n             int
-	spanPt, gapPt float64
-}
-
-// rowBoxesOf measures the row of cell among the grid's resolved shape cells.
-func rowBoxesOf(cells []shapegrid.ResolvedCell, cell shapegrid.ResolvedCell) rowBoxes {
-	var left, right, widths int64
-	n := 0
-	for _, c := range cells {
-		if c.RowIdx != cell.RowIdx || c.Kind != shapegrid.CellKindShape || c.ShapeSpec == nil || len(c.ShapeSpec.Text) == 0 || c.Bounds.CX <= 0 {
-			continue
-		}
-		if n == 0 || c.Bounds.X < left {
-			left = c.Bounds.X
-		}
-		if n == 0 || c.Bounds.X+c.Bounds.CX > right {
-			right = c.Bounds.X + c.Bounds.CX
-		}
-		widths += c.Bounds.CX
-		n++
-	}
-	rb := rowBoxes{n: n, spanPt: float64(right-left) / types.EMUPerPoint}
-	if n > 1 {
-		rb.gapPt = math.Max(float64(right-left-widths)/types.EMUPerPoint/float64(n-1), 0)
-	}
-	return rb
-}
-
-// widthForLines is the narrowest text width (whole points) at which p wraps to
-// at most maxLines lines.
-func (m *geomMeasurer) widthForLines(p geomParagraph, fromPt float64, maxLines int) float64 {
-	lo, hi := math.Floor(fromPt), math.Floor(fromPt)
-	for range 12 {
-		hi *= 2
-		if lines, _ := m.paragraphLines(p, hi); lines <= maxLines {
-			break
-		}
-	}
-	for hi-lo > 1 {
-		mid := math.Floor((lo + hi) / 2)
-		if lines, _ := m.paragraphLines(p, mid); lines <= maxLines {
-			hi = mid
-		} else {
-			lo = mid
-		}
-	}
-	return hi
-}
-
-// maxBoxesFor is how many boxes the row holds once each is wide enough for p
-// to wrap to narrowWrapFitLines lines: the row's span, shared between boxes
-// that keep their text margin (boxPt - availPt) and the gap between them.
-func (m *geomMeasurer) maxBoxesFor(p geomParagraph, availPt, boxPt float64, row rowBoxes) int {
-	if row.n < 2 || row.spanPt <= 0 || boxPt <= 0 {
-		return 0
-	}
-	need := m.widthForLines(p, availPt, narrowWrapFitLines) + math.Max(boxPt-availPt, 0)
-	boxes := int(math.Floor((row.spanPt + row.gapPt) / (need + row.gapPt)))
-	return min(max(boxes, 1), row.n-1)
-}
-
-// paragraphLines greedily wraps one paragraph at availPt and returns its line
-// count and word count, with the font metrics textBlockPt uses.
-func (m *geomMeasurer) paragraphLines(p geomParagraph, availPt float64) (lines, words int) {
-	space := m.widthPt(" ", p.sizePt, p.bold)
-	lines, lineW := 1, 0.0
-	for _, w := range strings.Fields(p.text) {
-		words++
-		ww := m.widthPt(w, p.sizePt, p.bold)
-		switch {
-		case lineW == 0:
-			lineW = ww
-		case lineW+space+ww <= availPt:
-			lineW += space + ww
-		default:
-			lines++
-			lineW = ww
-		}
-	}
-	return lines, words
-}
-
-// wordsFittingLines is the longest word prefix of p that wraps to at most
-// maxLines at availPt.
-func (m *geomMeasurer) wordsFittingLines(p geomParagraph, availPt float64, maxLines int) int {
-	fields := strings.Fields(p.text)
-	for n := len(fields); n > 0; n-- {
-		q := p
-		q.text = strings.Join(fields[:n], " ")
-		if lines, _ := m.paragraphLines(q, availPt); lines <= maxLines {
-			return n
-		}
-	}
-	return 0
-}
-
 // noteNarrowWrap records the cell when one of its paragraphs wraps into
 // narrowWrapMinLines or more lines of at most narrowWrapMaxWordsPerLine
 // words. A list of short bullets is many paragraphs of one line each and is
 // not a hit; neither is a long paragraph in a wide column.
 func (a *geomAccumulator) noteNarrowWrap(path string, txt geomText, availPt float64, cell shapegrid.ResolvedCell) {
-	if a.m == nil || a.m.family == nil || availPt <= 0 {
+	if a.m == nil || a.m.Family == nil || availPt <= 0 {
 		return
 	}
-	for _, p := range txt.paragraphs {
-		lines, words := a.m.paragraphLines(p, availPt)
+	for _, p := range txt.Paragraphs {
+		lines, words := a.m.ParagraphLines(p, availPt)
 		if lines < narrowWrapMinLines || float64(words)/float64(lines) > narrowWrapMaxWordsPerLine {
 			continue
 		}
 		a.narrow = append(a.narrow, narrowWrapHit{
-			path: path, lines: lines, words: words, availPt: availPt, text: p.text,
-			maxWords: a.m.wordsFittingLines(p, availPt, narrowWrapFitLines),
-			maxBoxes: a.m.maxBoxesFor(p, availPt, float64(cell.Bounds.CX)/types.EMUPerPoint, rowBoxesOf(a.gridCells, cell)),
+			path: path, lines: lines, words: words, availPt: availPt, text: p.Text,
+			maxWords: a.m.WordsFittingLines(p, availPt, narrowWrapFitLines),
+			maxBoxes: a.m.MaxBoxesFor(p, availPt, float64(cell.Bounds.CX)/types.EMUPerPoint, rowBoxesOf(a.gridCells, cell)),
 		})
 		return
 	}
@@ -400,15 +299,15 @@ func siblingRenderedSize(m *geomMeasurer, cell shapegrid.ResolvedCell, path stri
 		return siblingCell{}, false
 	}
 	sc := siblingCell{path: path, label: truncateForMessage(paras[0].text, 32), authored: paras[0].sizePt, written: paras[0].sizePt * scale, rendered: paras[0].sizePt * scale, shrunk: scale < 1}
-	if sc.shrunk || m == nil || m.family == nil {
+	if sc.shrunk || m == nil || m.Family == nil {
 		return sc, true
 	}
 	txt := parseGeomText(cell.ShapeSpec.Text)
-	if txt.rotated() || len(txt.paragraphs) == 0 {
+	if txt.Rotated() || len(txt.Paragraphs) == 0 {
 		return sc, true
 	}
 	tw, th := pptx.PresetTextRect(cell.ShapeSpec.Geometry, cell.ShapeSpec.Adjustments, cell.Bounds)
-	in := txt.writtenInsets(pptx.RectEmu{CX: tw, CY: th}, cell.TextInsets)
+	in := txt.WrittenInsets(pptx.RectEmu{CX: tw, CY: th}, cell.TextInsets)
 	availW := float64(geometryTextWidthEMU(cell.ShapeSpec, cell.Bounds)-in[0]-in[2]) / types.EMUPerPoint
 	availH := float64(th-in[1]-in[3]) / types.EMUPerPoint
 	if availW <= 0 || availH <= 0 {
@@ -417,23 +316,23 @@ func siblingRenderedSize(m *geomMeasurer, cell shapegrid.ResolvedCell, path stri
 	// Only a one-line label in a box that holds one line is at risk: there a
 	// wrap the renderer adds cannot be absorbed, while a body paragraph in a
 	// content-sized box has the line the engine measured for it.
-	if len(txt.paragraphs) != 1 {
+	if len(txt.Paragraphs) != 1 {
 		return sc, true
 	}
-	p := txt.paragraphs[0]
-	lineH := p.sizePt * geometryLineHeight
-	if lines, _ := m.paragraphLines(p, availW); lines != 1 || availH >= 2*lineH {
+	p := txt.Paragraphs[0]
+	lineH := p.SizePt * geometryLineHeight
+	if lines, _ := m.ParagraphLines(p, availW); lines != 1 || availH >= 2*lineH {
 		return sc, true
 	}
-	if lines, _ := m.paragraphLines(p, availW/siblingRenderSlack); lines == 1 {
+	if lines, _ := m.ParagraphLines(p, availW/siblingRenderSlack); lines == 1 {
 		return sc, true
 	}
 	// Shrink in the renderer's steps until the label is back on one line at
 	// the pessimistic width.
 	for fit := 0.95; fit >= 0.5; fit -= 0.05 {
 		q := p
-		q.sizePt = p.sizePt * fit
-		if lines, _ := m.paragraphLines(q, availW/siblingRenderSlack); lines == 1 {
+		q.SizePt = p.SizePt * fit
+		if lines, _ := m.ParagraphLines(q, availW/siblingRenderSlack); lines == 1 {
 			sc.rendered, sc.shrunk, sc.refit = sc.authored*fit, true, true
 			return sc, true
 		}

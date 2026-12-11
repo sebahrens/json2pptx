@@ -2,12 +2,8 @@ package main
 
 import (
 	"cmp"
-	"encoding/json"
 	"fmt"
-	"github.com/sebahrens/json2pptx/internal/tokens"
-	"image/color"
 	"math"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -17,8 +13,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
-	"github.com/sebahrens/json2pptx/svggen/fontcache"
-	"github.com/tdewolff/canvas"
 )
 
 // Deterministic geometry findings (go-slide-creator-t5gw): TEXT_EXCEEDS_SHAPE,
@@ -60,47 +54,7 @@ const (
 	slideUnderusedHeroPatternMaxFrac = 0.15
 	// textExceedsTolerance absorbs rounding/kerning noise before flagging.
 	textExceedsTolerance = 1.02
-
-	shapeDefaultTextPt = 14.0 // shapegrid defaultTextSizeHPt
-	geometryLineHeight = tokens.LineHeight
-	mmToPt             = 72.0 / 25.4
-	fallbackMeasureFnt = "Arial"
 )
-
-// inlineTagRe strips the inline markup ConvertMarkdownEmphasis leaves in
-// pattern-generated text (e.g. <b>…</b>) before measuring.
-var inlineTagRe = regexp.MustCompile(`<[^>]+>`)
-
-// geomParagraph is one measured paragraph of shape text.
-type geomParagraph struct {
-	text   string
-	sizePt float64
-	bold   bool
-}
-
-// geomText is the parsed text of a shape cell.
-type geomText struct {
-	paragraphs []geomParagraph
-	insets     [4]int64 // written L,T,R,B in EMU before the degenerate-shape clamp
-	// body is the resolved text body the writer emits; its insets and the
-	// clamp (pptx.EffectiveTextInsets) are what the text really gets.
-	body   *pptx.TextBody
-	align  string
-	vAlign string
-	// vert is the OOXML text-direction ("vert270" for bottom-to-top). Rotated
-	// text runs along the shape's HEIGHT, so the axes swap for every
-	// measurement below. Without this a thin band with a rotated label — the
-	// conventional way to draw a cross-cutting concern — measured its label
-	// against the band's 20pt width and reported TEXT_EXCEEDS_SHAPE
-	// (go-slide-creator-pr3g).
-	vert string
-}
-
-// rotated reports whether the text runs along the shape's height rather than
-// its width.
-func (t geomText) rotated() bool {
-	return strings.HasPrefix(t.vert, "vert")
-}
 
 // collectGeometryFindings walks every slide's resolved grid geometry and
 // emits TEXT_EXCEEDS_SHAPE, SPARSE_FILL and SLIDE_UNDERUSED findings. Shape
@@ -519,7 +473,7 @@ func (a *geomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 	}
 	txt := parseGeomText(cell.ShapeSpec.Text)
 	filled := shapeIsFilled(cell.ShapeSpec.Fill)
-	if len(txt.paragraphs) == 0 {
+	if len(txt.Paragraphs) == 0 {
 		// An explicitly empty text payload in a filled card is not content.
 		// A fill-only shape with no text field can still be deliberate chrome.
 		if filled && len(cell.ShapeSpec.Text) > 0 {
@@ -540,28 +494,28 @@ func (a *geomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 	// Rotated text runs along the shape's height: the line length it has is the
 	// box's height, not its width.
 	tw, th := pptx.PresetTextRect(cell.ShapeSpec.Geometry, cell.ShapeSpec.Adjustments, cell.Bounds)
-	in := txt.writtenInsets(pptx.RectEmu{CX: tw, CY: th}, cell.TextInsets)
+	in := txt.WrittenInsets(pptx.RectEmu{CX: tw, CY: th}, cell.TextInsets)
 	availW := geometryTextWidthEMU(cell.ShapeSpec, cell.Bounds) - in[0] - in[2]
-	if txt.rotated() {
+	if txt.Rotated() {
 		availW = cell.Bounds.CY - in[1] - in[3]
 	}
 	availPt := math.Max(float64(availW)/types.EMUPerPoint, 0)
 	// A word the writer shrinks onto one line (pptx.WordShrinkRescues) is
 	// written whole, not broken (go-slide-creator-v74wv).
-	if word, wordPt, minGlyphPt := a.m.widestWord(txt); word != "" && wordPt > availPt*textExceedsTolerance &&
-		!pptx.WordShrinkRescues(txt.body, wordPt, availPt) {
+	if word, wordPt, minGlyphPt := a.m.WidestWord(txt); word != "" && wordPt > availPt*textExceedsTolerance &&
+		!pptx.WordShrinkRescues(txt.Body, wordPt, availPt) {
 		geometry := cell.ShapeSpec.Geometry
 		if geometry == "" {
 			geometry = "rect"
 		}
 		a.exceeds = append(a.exceeds, textExceedsHit{path: cellPath + "/shape/text", word: word, geometry: geometry, wordPt: wordPt, availPt: availPt, minGlyphPt: minGlyphPt})
 	}
-	if !txt.rotated() {
+	if !txt.Rotated() {
 		a.noteNarrowWrap(cellPath+"/shape/text", txt, availPt, cell)
 	}
-	blockW, blockH := a.m.textBlockPt(txt, math.Max(availPt, 1))
+	blockW, blockH := a.m.TextBlockPt(txt, math.Max(availPt, 1))
 	a.recordLayoutText(cell, cellPath, txt, in, availPt)
-	if txt.rotated() {
+	if txt.Rotated() {
 		// The block was measured along the text's own axis; on the slide it
 		// occupies the transposed rectangle.
 		blockW, blockH = blockH, blockW
@@ -1145,263 +1099,6 @@ func boundsConstrainArea(b *GridBoundsInput) bool {
 		return false
 	}
 	return b.X > 0 || b.Y > 0 || b.X+b.Width < 100 || b.Y+b.Height < 100
-}
-
-// geometryTextWidthEMU returns the width of the preset geometry's text
-// rectangle (per ECMA-376 presetShapeDefinitions) for the given bounds.
-func geometryTextWidthEMU(spec *shapegrid.ShapeSpec, b pptx.RectEmu) int64 {
-	switch pptx.PresetGeometry(spec.Geometry) {
-	case pptx.GeomRightArrow, pptx.GeomLeftArrow:
-		// Two handles: the shaft height decides how far the text rectangle
-		// reaches into the head.
-		w, _ := pptx.PresetTextRect(spec.Geometry, spec.Adjustments, b)
-		return w
-	}
-	w, _ := pptx.PresetTextRectSize(spec.Geometry, geometryAdj(spec), b)
-	return w
-}
-
-// geometryAdj is the spec's "adj" adjustment, or -1 for the preset default.
-func geometryAdj(spec *shapegrid.ShapeSpec) int64 {
-	if v, ok := spec.Adjustments["adj"]; ok {
-		return v
-	}
-	return -1
-}
-
-// shapeIsFilled reports whether a shape's fill renders a visible colour
-// block: not none/transparent, not (near-)fully transparent via alpha, and
-// not the slide background colour (lt1/bg1/white), which reads as empty.
-func shapeIsFilled(raw json.RawMessage) bool {
-	if len(raw) == 0 {
-		return false
-	}
-	var s string
-	if json.Unmarshal(raw, &s) == nil {
-		return !isNoFill(s)
-	}
-	var obj struct {
-		Color string  `json:"color"`
-		Alpha float64 `json:"alpha"`
-	}
-	if json.Unmarshal(raw, &obj) != nil {
-		return false
-	}
-	alphaPct := obj.Alpha
-	if alphaPct > 0 && alphaPct <= 1 {
-		alphaPct *= 100 // fractional convention (see shapegrid.ResolveFillInput)
-	}
-	return !isNoFill(obj.Color) && (obj.Alpha == 0 || alphaPct >= 20)
-}
-
-func isNoFill(s string) bool {
-	switch strings.ToLower(strings.TrimSpace(s)) {
-	case "", "none", "transparent", "nofill", "lt1", "bg1", "#fff", "#ffffff", "white":
-		return true
-	}
-	return false
-}
-
-// parseGeomText parses a shape_grid text payload (string, object with
-// content, or object with paragraphs[]) into measurable paragraphs.
-func parseGeomText(raw json.RawMessage) geomText {
-	t := geomText{insets: pptx.ShapeTextInsets()}
-	if len(raw) == 0 {
-		return t
-	}
-	if tb, err := shapegrid.ResolveTextInput(raw); err == nil && tb != nil {
-		// The writer's own resolution: uniform margin unless authored.
-		t.body, t.insets = tb, tb.Insets
-	}
-	add := func(content string, size float64, bold bool) {
-		size = shapegrid.EffectiveTextSizePt(size)
-		if size <= 0 {
-			size = shapeDefaultTextPt
-		}
-		for _, line := range strings.Split(content, "\n") {
-			line = strings.TrimSpace(inlineTagRe.ReplaceAllString(strings.NewReplacer("**", "", "__", "").Replace(line), ""))
-			if line != "" {
-				t.paragraphs = append(t.paragraphs, geomParagraph{text: line, sizePt: size, bold: bold})
-			}
-		}
-	}
-	var s string
-	if json.Unmarshal(raw, &s) == nil {
-		add(s, 0, false)
-		return t
-	}
-	var obj struct {
-		Content       string  `json:"content"`
-		Size          float64 `json:"size"`
-		Bold          bool    `json:"bold"`
-		Align         string  `json:"align"`
-		VerticalAlign string  `json:"vertical_align"`
-		Vert          string  `json:"vert"`
-		Paragraphs    []struct {
-			Content string  `json:"content"`
-			Size    float64 `json:"size"`
-			Bold    bool    `json:"bold"`
-		} `json:"paragraphs"`
-	}
-	if json.Unmarshal(raw, &obj) != nil {
-		return t
-	}
-	t.align, t.vAlign, t.vert = obj.Align, obj.VerticalAlign, obj.Vert
-	if len(obj.Paragraphs) > 0 {
-		for _, p := range obj.Paragraphs {
-			add(p.Content, p.Size, p.Bold)
-		}
-		return t
-	}
-	add(obj.Content, obj.Size, obj.Bold)
-	return t
-}
-
-// writtenInsets returns the insets the writer emits for this text inside the
-// preset's text rectangle textRect, with any icon-overlay reservation added:
-// the body's insets clamped on a degenerate axis exactly as
-// pptx.GenerateShape clamps them.
-func (t geomText) writtenInsets(textRect pptx.RectEmu, overlay [4]int64) [4]int64 {
-	var body pptx.TextBody
-	if t.body != nil {
-		body = *t.body
-	}
-	body.Insets = t.insets
-	for i := range body.Insets {
-		body.Insets[i] += overlay[i]
-	}
-	return pptx.EffectiveTextInsets(&body, textRect)
-}
-
-// insetLR returns the horizontal text insets in EMU.
-func (t geomText) insetLR() int64 {
-	return t.insets[0] + t.insets[2]
-}
-
-// insetTB returns the vertical text insets in EMU.
-func (t geomText) insetTB() int64 {
-	return t.insets[1] + t.insets[3]
-}
-
-// geomMeasurer measures text with the template body font (falling back to
-// the metric-stable embedded Liberation Sans via fontcache).
-type geomMeasurer struct {
-	family *canvas.FontFamily
-}
-
-func newGeomMeasurer(theme *types.ThemeInfo) *geomMeasurer {
-	name := fallbackMeasureFnt
-	if theme != nil && theme.BodyFont != "" {
-		name = theme.BodyFont
-	}
-	return &geomMeasurer{family: fontcache.Get(name, fallbackMeasureFnt)}
-}
-
-// widthPt returns the rendered width of s in points (0 when no font).
-func (m *geomMeasurer) widthPt(s string, sizePt float64, bold bool) float64 {
-	if m.family == nil || s == "" {
-		return 0
-	}
-	style := canvas.FontRegular
-	if bold {
-		style = canvas.FontBold
-	}
-	face := m.family.Face(sizePt, color.Black, style, canvas.FontNormal) // Face takes points; TextWidth returns mm
-	return safeTextWidthMM(face, s, sizePt) * mmToPt
-}
-
-// safeTextWidthMM measures s with face.TextWidth, which shapes without
-// itemising by script: harfbuzz guesses RTL for Arabic/Hebrew while canvas
-// slices clusters as LTR and panics (go-slide-creator-csclk.42). On a panic it
-// falls back to canvas.NewTextLine, which itemises and shapes RTL runs with an
-// explicit direction, and finally to a coarse per-rune estimate.
-func safeTextWidthMM(face *canvas.FontFace, s string, sizePt float64) (w float64) {
-	defer func() {
-		if recover() != nil {
-			w = textLineWidthMM(face, s, sizePt)
-		}
-	}()
-	return face.TextWidth(s)
-}
-
-func textLineWidthMM(face *canvas.FontFace, s string, sizePt float64) (w float64) {
-	defer func() {
-		if recover() != nil {
-			w = 0.55 * sizePt * float64(len([]rune(s))) / mmToPt
-		}
-	}()
-	return canvas.NewTextLine(face, s, canvas.Left).Bounds().W()
-}
-
-// widestWord returns the widest whitespace-delimited word across paragraphs.
-func (m *geomMeasurer) widestWord(t geomText) (string, float64, float64) {
-	var best string
-	var bestW, minGlyph float64
-	for _, p := range t.paragraphs {
-		for _, w := range strings.Fields(p.text) {
-			if len([]rune(w)) < 2 {
-				continue // a lone glyph (arrow, bullet) cannot break mid-word
-			}
-			if ww := m.widthPt(w, p.sizePt, p.bold); ww > bestW {
-				best, bestW = w, ww
-				minGlyph = math.Inf(1)
-				for _, r := range w {
-					minGlyph = math.Min(minGlyph, m.widthPt(string(r), p.sizePt, p.bold))
-				}
-			}
-		}
-	}
-	return best, bestW, minGlyph
-}
-
-// textBlockPt greedily word-wraps every paragraph at availPt and returns the
-// text block's width (widest line) and height in points.
-func (m *geomMeasurer) textBlockPt(t geomText, availPt float64) (float64, float64) {
-	var blockW, blockH float64
-	for _, p := range t.paragraphs {
-		space := m.widthPt(" ", p.sizePt, p.bold)
-		lines, lineW := 1, 0.0
-		for _, w := range strings.Fields(p.text) {
-			ww := m.widthPt(w, p.sizePt, p.bold)
-			switch {
-			case lineW == 0:
-				lineW = ww
-			case lineW+space+ww <= availPt:
-				lineW += space + ww
-			default:
-				blockW = math.Max(blockW, math.Min(lineW, availPt))
-				lines++
-				lineW = ww
-			}
-		}
-		blockW = math.Max(blockW, math.Min(lineW, availPt))
-		blockH += float64(lines) * p.sizePt * geometryLineHeight
-	}
-	return blockW, blockH
-}
-
-// placeTextBlock positions an estimated text block inside a cell according
-// to the text's alignment (shape_grid defaults: centered both ways).
-func placeTextBlock(b pptx.RectEmu, t geomText, wPt, hPt float64) pptx.RectEmu {
-	w := int64(wPt * types.EMUPerPoint)
-	h := int64(hPt*types.EMUPerPoint) + t.insetTB()
-	w = min(w+t.insetLR(), b.CX)
-	h = min(h, b.CY)
-	x := b.X + (b.CX-w)/2
-	switch strings.ToLower(t.align) {
-	case "l", "left":
-		x = b.X
-	case "r", "right":
-		x = b.X + b.CX - w
-	}
-	y := b.Y + (b.CY-h)/2
-	switch strings.ToLower(t.vAlign) {
-	case "t", "top":
-		y = b.Y
-	case "b", "bottom":
-		y = b.Y + b.CY - h
-	}
-	return pptx.RectEmu{X: x, Y: y, CX: w, CY: h}
 }
 
 func overflowRatio(measured, allowed float64) float64 {

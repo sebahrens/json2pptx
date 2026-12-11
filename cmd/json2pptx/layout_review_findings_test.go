@@ -45,11 +45,11 @@ func TestLayoutReviewExhibitShareUsesResolvedFrame(t *testing.T) {
 func TestLayoutReviewProsePaneFillAndDifferentRoles(t *testing.T) {
 	frame := func(x int64) pptx.RectEmu { return pptx.RectEmu{X: x, CX: 2000000, CY: 1000000} }
 	left, right := frame(0), frame(2100000)
-	a := geomAccumulator{reviewPanes: []layoutReviewPane{{path: "/rows/0/cells/0", frame: left}, {path: "/rows/0/cells/1", frame: right}}, reviewText: []layoutReviewText{{path: "/rows/0/cells/0/grid/rows/0/cells/0", ink: pptx.RectEmu{CX: 1900000, CY: 900000}, paragraphs: []geomParagraph{{text: "Dense supporting prose", sizePt: 12}}}, {path: "/rows/0/cells/1/grid/rows/0/cells/0", ink: pptx.RectEmu{X: 2100000, CX: 900000, CY: 120000}, paragraphs: []geomParagraph{{text: "Short prose", sizePt: 12}}}}}
+	a := geomAccumulator{reviewPanes: []layoutReviewPane{{path: "/rows/0/cells/0", frame: left}, {path: "/rows/0/cells/1", frame: right}}, reviewText: []layoutReviewText{{path: "/rows/0/cells/0/grid/rows/0/cells/0", ink: pptx.RectEmu{CX: 1900000, CY: 900000}, paragraphs: []geomParagraph{{Text: "Dense supporting prose", SizePt: 12}}}, {path: "/rows/0/cells/1/grid/rows/0/cells/0", ink: pptx.RectEmu{X: 2100000, CX: 900000, CY: 120000}, paragraphs: []geomParagraph{{Text: "Short prose", SizePt: 12}}}}}
 	if fs := a.paneFillReviewFindings(); len(fs) != 1 {
 		t.Fatalf("uneven prose panes not flagged: %+v", fs)
 	}
-	a.reviewText[1].paragraphs = []geomParagraph{{text: "42%", sizePt: 40}}
+	a.reviewText[1].paragraphs = []geomParagraph{{Text: "42%", SizePt: 40}}
 	if fs := a.paneFillReviewFindings(); len(fs) != 0 {
 		t.Fatalf("KPI figure treated as empty prose: %+v", fs)
 	}
@@ -57,17 +57,17 @@ func TestLayoutReviewProsePaneFillAndDifferentRoles(t *testing.T) {
 
 func TestLayoutReviewTitleOrphanAndNumberUnitRepair(t *testing.T) {
 	m := newGeomMeasurer(nil)
-	p := geomParagraph{text: "Revenue increased 25 percent", sizePt: 18}
-	width := m.widthPt("Revenue increased 25", 18, false) + 0.1
+	p := geomParagraph{Text: "Revenue increased 25 percent", SizePt: 18}
+	width := m.WidthPt("Revenue increased 25", 18, false) + 0.1
 	if reason := headingOrphanReason(m, p, width); !strings.Contains(reason, "number") {
 		t.Fatalf("number/unit split missed: %q", reason)
 	}
-	p.text = "Revenue increased 25\u00a0percent"
+	p.Text = "Revenue increased 25\u00a0percent"
 	if reason := headingOrphanReason(m, p, width); reason != "" {
 		t.Fatalf("non-breaking unit repair did not clear: %q", reason)
 	}
-	p.text = "Revenue increased substantially"
-	if reason := headingOrphanReason(m, p, m.widthPt("Revenue increased", 18, false)+0.1); reason == "" {
+	p.Text = "Revenue increased substantially"
+	if reason := headingOrphanReason(m, p, m.WidthPt("Revenue increased", 18, false)+0.1); reason == "" {
 		t.Fatal("orphan final word not reported")
 	}
 }

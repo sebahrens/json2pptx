@@ -195,3 +195,35 @@ var (
 )
 
 const sparseFlowMaxAvgChars = gridgeom.SparseFlowMaxAvgChars
+
+var (
+	collectLayoutCatalogFindings           = fitfindings.CollectLayoutCatalogFindings
+	collectGutterFindings                  = fitfindings.CollectGutterFindings
+	automaticSlideGutters                  = fitfindings.AutomaticSlideGutters
+	collectContinuationUnderfilledFindings = fitfindings.CollectContinuationUnderfilledFindings
+	continuationTableUnderfilled           = fitfindings.ContinuationTableUnderfilled
+)
+
+type geomParagraph = fitfindings.GeomParagraph
+
+type geomText = fitfindings.GeomText
+
+type geomMeasurer = fitfindings.GeomMeasurer
+
+const geometryLineHeight = fitfindings.GeometryLineHeight
+
+var (
+	newGeomMeasurer                   = fitfindings.NewGeomMeasurer
+	parseGeomText                     = fitfindings.ParseGeomText
+	placeTextBlock                    = fitfindings.PlaceTextBlock
+	geometryTextWidthEMU              = fitfindings.GeometryTextWidthEMU
+	shapeIsFilled                     = fitfindings.ShapeIsFilled
+	headingOrphanReason               = fitfindings.HeadingOrphanReason
+	collectNativeLayoutReviewFindings = fitfindings.CollectNativeLayoutReviewFindings
+)
+
+const narrowWrapFitLines = fitfindings.NarrowWrapFitLines
+
+var (
+	rowBoxesOf = fitfindings.RowBoxesOf
+)
