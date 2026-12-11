@@ -1,8 +1,10 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
@@ -43,6 +45,9 @@ type semanticAssetPrep struct {
 	cacheDir string
 	baseDir  string
 	allowed  []string
+	// skipLocal leaves relative local paths alone (a stdin spec has no
+	// directory to resolve them against).
+	skipLocal bool
 
 	// errors are the error-severity asset findings the pre-convert hook
 	// refused on; warnings are the non-blocking ones, surfaced like generate.
@@ -50,18 +55,58 @@ type semanticAssetPrep struct {
 	warnings []string
 }
 
-func (mc *mcpConfig) newSemanticAssetPrep(input *PresentationInput, baseDir string) (*semanticAssetPrep, func(), error) {
-	p := &semanticAssetPrep{baseDir: baseDir}
+// semanticAssetPrepOptions is what the three render surfaces (CLI, HTTP, MCP)
+// differ on; the prep itself is config-free.
+type semanticAssetPrepOptions struct {
+	ResolverOpts resource.ResolverOptions
+	BaseDir      string
+	SkipLocal    bool
+	// Allow builds the image allow-list from the resolver's download cache
+	// directory ("" when the deck has no URL references).
+	Allow func(cacheDir string) []string
+}
+
+func newSemanticAssetPrep(input *PresentationInput, o semanticAssetPrepOptions) (*semanticAssetPrep, func(), error) {
+	p := &semanticAssetPrep{baseDir: o.BaseDir, skipLocal: o.SkipLocal}
 	closeFn := func() {}
 	if hasURLReferences(input.Slides) {
-		r, err := resource.NewResolver(mc.resolverOpts)
+		r, err := resource.NewResolver(o.ResolverOpts)
 		if err != nil {
 			return nil, closeFn, fmt.Errorf("resource resolver: %w", err)
 		}
 		p.resolver, p.cacheDir, closeFn = r, r.Dir(), r.Close
 	}
-	p.allowed = imageAllowList(mc.cfg.Images.AllowedBasePaths, p.cacheDir)
+	p.allowed = o.Allow(p.cacheDir)
 	return p, closeFn, nil
+}
+
+func (mc *mcpConfig) newSemanticAssetPrep(input *PresentationInput, baseDir string) (*semanticAssetPrep, func(), error) {
+	return newSemanticAssetPrep(input, semanticAssetPrepOptions{
+		ResolverOpts: mc.resolverOpts,
+		BaseDir:      baseDir,
+		Allow: func(cacheDir string) []string {
+			return imageAllowList(mc.cfg.Images.AllowedBasePaths, cacheDir)
+		},
+	})
+}
+
+// renderCompiledSpec is the one "compiled DeckSpec -> RunPresentation" core
+// the CLI, the HTTP endpoint and MCP share: the prep's allow-list and
+// pre-convert hook go into opts, the runner runs, and the failure or success
+// builder applies the one severity model. A refused deck comes back as a
+// result with OK=false plus the runner's error (a caller that must tell a
+// cancelled context apart checks it); runRes is valid in both cases.
+func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *semantic.CompileResult, opts RenderOptions, prep *semanticAssetPrep, start time.Time) (semanticRenderResult, RenderResult, error) {
+	opts.AllowedImagePaths = prep.allowed
+	opts.PreConvert = prep.preConvert(input)
+	runRes, cleanup, renderErr := RunPresentation(ctx, input, opts)
+	defer cleanup()
+	if renderErr != nil {
+		return buildSemanticRunFailure(input, cr, runRes, renderErr, prep.semanticDiagnostics(cr)...), runRes, renderErr
+	}
+	res := buildSemanticRenderSuccess(input, cr, runRes, start)
+	res.Warnings = append(res.Warnings, prep.warnings...)
+	return res, runRes, nil
 }
 
 // preConvert is the RunPresentation PreConvert hook: it runs at the point the
@@ -73,6 +118,9 @@ func (p *semanticAssetPrep) preConvert(input *PresentationInput) func() error {
 				p.errors = append(p.errors, diagnostics.FilterBySeverity(urlFindings, diagnostics.SeverityError)...)
 				return iconFindingsToError(urlFindings)
 			}
+		}
+		if p.skipLocal {
+			return nil
 		}
 		findings := resolveLocalAssetPaths(input.Slides, p.baseDir, p.allowed...)
 		if err := iconFindingsToError(findings); err != nil {

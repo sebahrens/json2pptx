@@ -17,7 +17,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
-	"github.com/sebahrens/json2pptx/internal/resource"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
@@ -754,72 +753,33 @@ func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult
 	// A raw_json2pptx slide can still contain image/icon URLs or relative asset
 	// paths that need the same guarded resolution `generate` performs, so a deck
 	// using the escape hatch behaves identically under render and generate. The
-	// resolver cache must outlive generation because resolved local paths are
-	// embedded in the slides, so its Close is deferred here. Asset-resolution
-	// warnings (non-error findings) are collected and merged into the success
-	// result's warnings, mirroring `generate`.
-	//
-	// The URL resolver is created up front (it is only used inside preConvert)
-	// so its download dir can join the image allow-list: with
+	// URL resolver's download dir joins the image allow-list: with
 	// ALLOWED_IMAGE_PATHS configured, validated URL downloads must not be
-	// rejected as files outside the allowed roots (mirrors generate).
-	urlResolver, urlCacheDir, closeResolver, err := newSlideURLResolver(input.Slides)
+	// rejected as files outside the allowed roots (mirrors generate). Relative
+	// paths resolve against the spec's own directory; a stdin spec has none
+	// (mirrors generate's jsonPath != "-" guard).
+	assets, closeAssets, err := newSemanticAssetPrep(input, semanticAssetPrepOptions{
+		BaseDir:   validateBaseDir(specPath, ""),
+		SkipLocal: specPath == "-",
+		Allow: func(cacheDir string) []string {
+			return imageAllowList(cfg.Images.AllowedBasePaths, cacheDir)
+		},
+	})
 	if err != nil {
 		return semanticRenderResult{}, RenderResult{}, fmt.Errorf("semantic render: %w", err)
 	}
-	defer closeResolver()
-	var preConvertWarnings []string
-	// assetErrors are the asset findings the hook refused on; they are
-	// reported at the DeckSpec fields that name the assets.
-	var assetErrors []diagnostics.Diagnostic
-	preConvert := func() error {
-		// Resolve URL references (icon.url, image.url, background.url) by
-		// downloading them to a session-scoped cache with SSRF protection.
-		if urlResolver != nil {
-			if urlFindings := resolveURLs(input.Slides, urlResolver); len(urlFindings) > 0 {
-				assetErrors = append(assetErrors, urlFindings...)
-				return iconFindingsToError(urlFindings)
-			}
-		}
-		// Resolve relative asset paths against the spec's own directory so a raw
-		// slide's relative image path resolves the same way `generate` resolves
-		// it against the deck JSON's directory. Skipped for stdin specs, which
-		// have no base directory (mirrors generate's jsonPath != "-" guard).
-		if specPath != "-" {
-			baseDir := validateBaseDir(specPath, "")
-			assetFindings := resolveLocalAssetPaths(input.Slides, baseDir, imageAllowList(cfg.Images.AllowedBasePaths, urlCacheDir)...)
-			if assetErr := iconFindingsToError(assetFindings); assetErr != nil {
-				assetErrors = append(assetErrors, assetFindings...)
-				return assetErr
-			}
-			for _, d := range assetFindings {
-				if d.Severity != diagnostics.SeverityError {
-					preConvertWarnings = append(preConvertWarnings, fmt.Sprintf("%s at %s: %s", d.Code, d.Path, d.Message))
-				}
-			}
-		}
-		return nil
-	}
+	defer closeAssets()
 
-	runRes, cleanup, renderErr := RunPresentation(context.Background(), input, RenderOptions{
-		OutputDir:         outputDir,
-		AllowedImagePaths: imageAllowList(cfg.Images.AllowedBasePaths, urlCacheDir),
-		TemplatesDir:      cfg.Templates.Dir,
-		OutputValidation:  outputValidation,
-		AccentStrategy:    patterns.AccentStrategy(input.AccentStrategy),
-		SVGStrategy:       string(cfg.SVG.Strategy),
-		SVGScale:          cfg.SVG.Scale,
-		SVGNativeCompat:   string(cfg.SVG.NativeCompatibility),
-		MaxPNGWidth:       cfg.SVG.MaxPNGWidth,
-		PreConvert:        preConvert,
-	})
-	defer cleanup()
-	if renderErr != nil {
-		return buildSemanticRunFailure(input, compileResult, runRes, renderErr, semanticAssetDiagnostics(compileResult, assetErrors)...), runRes, nil
-	}
-
-	res := buildSemanticRenderSuccess(input, compileResult, runRes, startTime)
-	res.Warnings = append(res.Warnings, preConvertWarnings...)
+	res, runRes, _ := renderCompiledSpec(context.Background(), input, compileResult, RenderOptions{
+		OutputDir:        outputDir,
+		TemplatesDir:     cfg.Templates.Dir,
+		OutputValidation: outputValidation,
+		AccentStrategy:   patterns.AccentStrategy(input.AccentStrategy),
+		SVGStrategy:      string(cfg.SVG.Strategy),
+		SVGScale:         cfg.SVG.Scale,
+		SVGNativeCompat:  string(cfg.SVG.NativeCompatibility),
+		MaxPNGWidth:      cfg.SVG.MaxPNGWidth,
+	}, assets, startTime)
 	return res, runRes, nil
 }
 
@@ -882,21 +842,6 @@ func removeOrphanAuthoringManifest(output string) {
 		return
 	}
 	_ = os.Remove(output + authoringManifestSuffix)
-}
-
-// newSlideURLResolver creates the guarded URL resolver a deck needs, or returns
-// a nil resolver and empty dir when its slides reference no URLs. dir is the
-// resolver's download cache, which must join the image allow-list; closeFn is
-// always non-nil.
-func newSlideURLResolver(slides []SlideInput) (resolver *resource.Resolver, dir string, closeFn func(), err error) {
-	if !hasURLReferences(slides) {
-		return nil, "", func() {}, nil
-	}
-	resolver, err = resource.NewResolver(resource.ResolverOptions{})
-	if err != nil {
-		return nil, "", func() {}, fmt.Errorf("resource resolver: %w", err)
-	}
-	return resolver, resolver.Dir(), resolver.Close, nil
 }
 
 // emitSemanticRenderResult prints a completed render result and decides the

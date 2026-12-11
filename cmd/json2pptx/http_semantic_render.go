@@ -118,36 +118,18 @@ func renderSemanticForHTTP(ctx context.Context, cfg config.Config, req api.Seman
 		resolvedTemplatePath = path
 	}
 
-	urlResolver, urlCacheDir, closeResolver, err := newSlideURLResolver(input.Slides)
+	assets, closeAssets, err := newSemanticAssetPrep(input, semanticAssetPrepOptions{
+		BaseDir: req.AssetDir,
+		Allow: func(cacheDir string) []string {
+			return httpImageAllowList(cfg.Images.AllowedBasePaths, req.AssetDir, cacheDir)
+		},
+	})
 	if err != nil {
 		return semanticRenderResult{}, "", fmt.Errorf("semantic render: %w", err)
 	}
-	defer closeResolver()
-	allowList := httpImageAllowList(cfg.Images.AllowedBasePaths, req.AssetDir, urlCacheDir)
+	defer closeAssets()
 
-	var assetDiags []diagnostics.Diagnostic
-	var preConvertWarnings []string
-	preConvert := func() error {
-		if urlResolver != nil {
-			if urlFindings := resolveURLs(input.Slides, urlResolver); len(urlFindings) > 0 {
-				assetDiags = append(assetDiags, urlFindings...)
-				return iconFindingsToError(urlFindings)
-			}
-		}
-		assetFindings := resolveLocalAssetPaths(input.Slides, req.AssetDir, allowList...)
-		if assetErr := iconFindingsToError(assetFindings); assetErr != nil {
-			assetDiags = append(assetDiags, assetFindings...)
-			return assetErr
-		}
-		for _, d := range assetFindings {
-			if d.Severity != diagnostics.SeverityError {
-				preConvertWarnings = append(preConvertWarnings, fmt.Sprintf("%s at %s: %s", d.Code, d.Path, d.Message))
-			}
-		}
-		return nil
-	}
-
-	runRes, cleanup, renderErr := RunPresentation(ctx, input, RenderOptions{
+	res, runRes, renderErr := renderCompiledSpec(ctx, input, compileResult, RenderOptions{
 		OutputDir:            req.OutputDir,
 		OutputFilename:       req.OutputFilename,
 		TemplatesDir:         cfg.Templates.Dir,
@@ -158,21 +140,14 @@ func renderSemanticForHTTP(ctx context.Context, cfg config.Config, req api.Seman
 		SVGScale:             cfg.SVG.Scale,
 		SVGNativeCompat:      string(cfg.SVG.NativeCompatibility),
 		MaxPNGWidth:          cfg.SVG.MaxPNGWidth,
-		AllowedImagePaths:    allowList,
-		PreConvert:           preConvert,
-	})
-	defer cleanup()
+	}, assets, startTime)
 	if renderErr != nil {
 		if ctx.Err() != nil {
 			return semanticRenderResult{}, "", ctx.Err()
 		}
-		res := buildSemanticRunFailure(input, compileResult, runRes, renderErr, semanticAssetDiagnostics(compileResult, assetDiags)...)
 		prependWarning(&res, precedenceWarning)
 		return res, "", nil
 	}
-
-	res := buildSemanticRenderSuccess(input, compileResult, runRes, startTime)
-	res.Warnings = append(res.Warnings, preConvertWarnings...)
 	prependWarning(&res, precedenceWarning)
 	if templateLabel != "" {
 		res.Template = templateLabel

@@ -116,25 +116,15 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 
 	// SVG knobs come from the server's effective config, as for
 	// generate_presentation (go-slide-creator-b7qqg.11).
-	runRes, cleanup, renderErr := RunPresentation(ctx, input, mc.withServerSVGConfig(RenderOptions{
+	res, _, _ := renderCompiledSpec(ctx, input, compileResult, mc.withServerSVGConfig(RenderOptions{
 		OutputDir:            opts.OutputDir,
 		OutputFilename:       opts.OutputFilename,
 		TemplatesDir:         mc.templatesDir,
 		ResolvedTemplatePath: resolvedTemplatePath,
 		OutputValidation:     opts.OutputValidation,
 		AccentStrategy:       patterns.AccentStrategy(input.AccentStrategy),
-		AllowedImagePaths:    assets.allowed,
-		PreConvert:           assets.preConvert(input),
-	}))
-	defer cleanup()
-	if renderErr != nil {
-		out.Result = buildSemanticRunFailure(input, compileResult, runRes, renderErr, assets.semanticDiagnostics(compileResult)...)
-		return out
-	}
-
-	built := buildSemanticRenderSuccess(input, compileResult, runRes, opts.Start)
-	built.Warnings = append(built.Warnings, assets.warnings...)
-	out.Result = built
+	}), assets, opts.Start)
+	out.Result = res
 	return out
 }
 
