@@ -62,7 +62,7 @@ func TestRenderDeckSpecFailureIsError(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	tests := []struct {
 		name string
@@ -106,7 +106,7 @@ func TestRenderDeckSpecSuccessIsNotError(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders a deck")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 	res := callTool(t, mc.handleRenderDeckSpec, map[string]any{"spec": validSemanticSpec})
 	if res.IsError {
 		t.Error("a successful render was marked isError")
@@ -134,7 +134,7 @@ func TestSemanticToolsIsErrorParity(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders decks")
 	}
-	mc := semanticTestConfig(t)
+	mc := newTestMC(t)
 
 	badTemplate := specJSON(t, map[string]any{
 		"meta":   map[string]any{"title": "T", "template": "midnight-blu"},
