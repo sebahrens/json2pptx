@@ -59,7 +59,7 @@ func assertPlanDeckRegionsDraftsValidate(t *testing.T, tpls []string) {
 		"stat-timeline": "top a 32% gross margin KPI; bottom a three-step launch timeline (Design October, Pilot November, Rollout December)",
 		"stat-table":    "left two-thirds a line chart of quarterly revenue; upper right a 32% gross margin KPI; lower right a table of revenue by region",
 	}
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	validate := func(t *testing.T, tpl string, slide map[string]any) []string {
 		t.Helper()
 		spec, _ := json.Marshal(map[string]any{
@@ -236,7 +236,7 @@ func filledRegionsDraft(t *testing.T, format, body string) map[string]any {
 func TestPlanDeckRegions(t *testing.T) {
 	const brief = "Create a three-slide executive review. Slide 1 is the title. Slide 2 must divide the canvas into three regions: left two-thirds a line chart of quarterly revenue Q1=12, Q2=14, Q3=17, Q4=21 million; upper right a 32% gross margin KPI; lower right a three-step launch timeline (Design October, Pilot November, Rollout December). Slide 3 asks the COO to approve the rollout on 9 October."
 	schema := compileToolInputSchema(t, "plan_deck output", outputSchemaPlanDeck)
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	for _, format := range []string{"deckspec", "raw"} {
 		t.Run(format, func(t *testing.T) {
 			res, err := mc.handlePlanDeck(context.Background(), makeRequest(map[string]any{
