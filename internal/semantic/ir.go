@@ -66,9 +66,9 @@ const (
 	FamilyTimeline VisualFamily = "timeline"
 	// FamilyTable is a native table. FamilyCards is a grid of cards (the team
 	// grid) and FamilyList a stack of numbered rows (the next-steps closer).
-	// All three used to count as text, so two tables, a team grid and the
-	// closer read as "4 consecutive text slides" although no two of them look
-	// alike (go-slide-creator-th6o9).
+	// None of the three counts as text: two tables, a team grid and the
+	// closer must not read as "4 consecutive text slides" when no two of them
+	// look alike (go-slide-creator-th6o9).
 	FamilyTable VisualFamily = "table"
 	FamilyCards VisualFamily = "cards"
 	FamilyList  VisualFamily = "list"
@@ -488,9 +488,8 @@ func quotePattern(body map[string]any) string {
 }
 
 // kpiPattern advertises the kpi-Nup pattern the payload will actually compile
-// to. It used to report kpi-Nup from the declared count alone, so a metric that
-// overflowed the compact cards left the plan promising a KPI visual while the
-// compiler emitted bullets — and nothing but the pixels said which was true
+// to. It never reports kpi-Nup from the declared count alone: a metric that
+// overflows the compact cards compiles to bullets, and the plan must say so
 // (go-slide-creator-5ok4).
 func kpiPattern(body map[string]any) string {
 	return slides.KPIPattern(body)
@@ -590,10 +589,10 @@ func normalizeSlide(index int, slide SlideSpec) SlideIR {
 		Body:        slide.Body,
 	}
 	// An override is honoured only when the payload actually compiles to it.
-	// The plan used to take any listed composition on trust while the
-	// compiler re-derived its own choice from the body, so explain promised
-	// layout content or process-flow and the deck rendered the numbered strip
-	// (go-slide-creator-vj549).
+	// The compiler re-derives its own choice from the body, so the plan
+	// must not take a listed composition on trust (explain would promise
+	// layout content or process-flow while the deck rendered the numbered
+	// strip; go-slide-creator-vj549).
 	if want, ok := requestedComposition(slide, alternatives, pattern); ok {
 		if compilesTo(ir, want) {
 			pattern, plan.layout = want.Pattern, want.Layout

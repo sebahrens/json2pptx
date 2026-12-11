@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Component layout of arch-stack (go-slide-creator-6h1fy, redrawn for
@@ -257,7 +258,7 @@ func archStackComponentWarnings(ctx ExpandContext, vals *ArchStackValues, ovr *A
 				continue
 			}
 			tb.ThemeFonts = fonts
-			box := pptx.RectEmu{CX: int64(lay.blockW[i] * sizingEMUPerPt), CY: int64(lay.blockH[i] * sizingEMUPerPt)}
+			box := pptx.RectEmu{CX: int64(lay.blockW[i] * types.EMUPerPoint), CY: int64(lay.blockH[i] * types.EMUPerPoint)}
 			if !pptx.AutofitFitsFor(tb, box) {
 				warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].components[%d] is %d characters; its block, one of %d in a stack of %d tiers, does not hold it at a readable size — shorten the name, or use fewer components in this tier or fewer tiers", ErrCodeBodyTooLong, i, j, runeLen(tier.Components[j]), len(tier.Components), len(vals.Tiers)))
 			}

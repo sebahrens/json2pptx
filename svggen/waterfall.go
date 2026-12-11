@@ -440,8 +440,8 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 		}
 	}
 
-	// Connectors honor the user's ConnectorDash setting. We no longer force
-	// dashed connectors at high density: with all labels visible, broken
+	// Connectors honor the user's ConnectorDash setting. Dashed connectors are not forced
+	// at high density: with all labels visible, broken
 	// connector lines look like "skipped" transitions and obscure the
 	// running-total flow. See go-slide-creator-h6ok.
 	useDashedConnectors := wc.config.ConnectorDash
@@ -483,7 +483,7 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 		// value-y), so transitions between deltas and totals are drawn at
 		// the same y level and the line span is continuous.
 		if wc.config.ShowConnectors && i > 0 {
-			wc.drawConnectorAdaptive(prevBarEnd, x-barWidth/2, barTop, barBottom, prevRunningY, points[i-1], p, useDashedConnectors)
+			wc.drawConnectorAdaptive(prevBarEnd, x-barWidth/2, barTop, barBottom, prevRunningY, p, useDashedConnectors)
 		}
 
 		// Draw the bar
@@ -643,7 +643,7 @@ func (wc *WaterfallChart) drawValueLabel(p WaterfallDataPoint, i int, x, barTop,
 // bar. For delta-to-delta transitions this equals the current bar's start
 // edge; we use it directly for total/subtotal transitions so the connector
 // is drawn at the running-total level rather than skipped.
-func (wc *WaterfallChart) drawConnectorAdaptive(prevX, currX, currTop, currBottom, prevRunningY float64, prevPoint, currPoint WaterfallDataPoint, forceDash bool) {
+func (wc *WaterfallChart) drawConnectorAdaptive(prevX, currX, currTop, currBottom, prevRunningY float64, currPoint WaterfallDataPoint, forceDash bool) {
 	b := wc.builder
 
 	// Determine connector Y position based on bar types.
@@ -1006,7 +1006,7 @@ func parseWaterfallData(req *RequestEnvelope) (WaterfallData, error) {
 			}
 			point.Type = typ
 		}
-		optColorPtr(p, "color", &point.Color)
+		optColorPtr(p, &point.Color)
 
 		if point.Type == "" {
 			point.Type = inferWaterfallPointType(point.Label, point.Value)
@@ -1014,7 +1014,7 @@ func parseWaterfallData(req *RequestEnvelope) (WaterfallData, error) {
 
 		// The type sets the direction: a decrease always lowers the running
 		// total and an increase raises it, whatever sign the value was
-		// written with. {type: decrease, value: 5} used to draw a +5 rise
+		// written with. {type: decrease, value: 5} draws a drop, not a +5 rise
 		// (go-slide-creator-csclk.11).
 		switch point.Type {
 		case WaterfallTypeDecrease:

@@ -10,9 +10,9 @@ import (
 
 // Pattern input diagnostics (go-slide-creator-20jm).
 //
-// Every pattern failure used to collapse into one INPUT.INVALID_SLIDE finding
-// whose message was whatever encoding/json or Pattern.Validate happened to
-// say — including Go type names ("cannot unmarshal string into Go struct field
+// A bare pattern failure collapses into one INPUT.INVALID_SLIDE finding whose
+// message is whatever encoding/json or Pattern.Validate happens to say —
+// including Go type names ("cannot unmarshal string into Go struct field
 // ProcessFlowValues.steps of type patterns.ProcessFlowStep"), no JSON path, and
 // no remediation. Worse, the keys a pattern's decoder does not read were
 // dropped in silence: {"columns": [...]} on comparison-2col reported "rows must

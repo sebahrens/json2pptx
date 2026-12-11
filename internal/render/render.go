@@ -54,10 +54,8 @@ const maxInlineBytes = 200 * 1024 // 200 KB
 // embeds the SHA-256 of the PNG, so a given path always holds the same bytes and
 // is never overwritten with different content.
 //
-// The string used to promise removal "by InvalidateCache or OS temp cleanup",
-// which was not a policy: InvalidateCache had no callers and nothing bounded the
-// directory (go-slide-creator-dpys). Renders now sweep the cache, so the string
-// states the bound a caller can actually rely on.
+// The string states only the bound a caller can rely on: renders sweep the
+// cache (go-slide-creator-dpys).
 var ArtifactCleanupPolicy = fmt.Sprintf(
 	"content-addressed; path is stable while the file exists and is never overwritten with different content; "+
 		"evicted after %dh unused, or oldest-first once the cache exceeds %d MiB, swept on render; "+
@@ -179,7 +177,7 @@ func getCachedPNGs(key string) []string {
 	if privateCacheDirectory(dir, false) != nil || !trustedCacheFile(filepath.Join(dir, cacheCompleteMarker)) {
 		return nil
 	}
-	marker, err := os.ReadFile(filepath.Join(dir, cacheCompleteMarker)) //nolint:gosec // path is internal (cache dir + key)
+	marker, err := os.ReadFile(filepath.Join(dir, cacheCompleteMarker))
 	if err != nil {
 		return nil
 	}
@@ -216,11 +214,11 @@ func storeCachePNGs(key string, pngs []string) {
 		if err != nil {
 			return
 		}
-		if err := os.WriteFile(filepath.Join(tmp, fmt.Sprintf("slide-%d.png", i)), data, 0600); err != nil { //nolint:gosec // path is internal
+		if err := os.WriteFile(filepath.Join(tmp, fmt.Sprintf("slide-%d.png", i)), data, 0600); err != nil {
 			return
 		}
 	}
-	if err := os.WriteFile(filepath.Join(tmp, cacheCompleteMarker), []byte(strconv.Itoa(len(pngs))), 0600); err != nil { //nolint:gosec // path is internal
+	if err := os.WriteFile(filepath.Join(tmp, cacheCompleteMarker), []byte(strconv.Itoa(len(pngs))), 0600); err != nil {
 		return
 	}
 	dir := filepath.Join(root, key)
@@ -1060,7 +1058,7 @@ func CachedSlideHashes(sourceHash string) map[int][]string {
 			if idx < 0 {
 				continue
 			}
-			data, rerr := os.ReadFile(png) //nolint:gosec // path comes from our own cache directory
+			data, rerr := os.ReadFile(png)
 			if rerr != nil {
 				continue
 			}

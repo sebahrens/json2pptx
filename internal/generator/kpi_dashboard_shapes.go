@@ -85,9 +85,8 @@ const (
 
 // deltaTone is how the metric's trend reads given its good direction: a fall
 // in a metric that should fall is good, a rise in it is bad. A flat or
-// unstated trend has no tone. A downward trend used to be red whatever it
-// measured, so "cost per task -12%" was printed as bad news
-// (go-slide-creator-atocl).
+// unstated trend has no tone. A downward trend is not red whatever it
+// measures: "cost per task -12%" is good news (go-slide-creator-atocl).
 func (m kpiMetric) deltaTone() string {
 	trend := strings.ToLower(strings.TrimSpace(m.trend))
 	if trend != "up" && trend != "down" {
@@ -105,8 +104,8 @@ func (m kpiMetric) deltaTone() string {
 
 // displayValue renders the hero value with its unit attached. The unit is the
 // difference between "184.2" and "EUR 184.2m" — half of what an executive KPI
-// card is for — and it used to be parsed nowhere at all, so the documented
-// field silently vanished (go-slide-creator-hu58).
+// card is for; an unparsed unit would make the documented field silently
+// vanish (go-slide-creator-hu58).
 func (m kpiMetric) displayValue() string {
 	if m.value == "" {
 		return ""

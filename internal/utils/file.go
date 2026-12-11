@@ -151,12 +151,12 @@ func copyZipFileRaw(w *zip.Writer, f *zip.File) error {
 	// extended-timestamp field from Modified, so they are set here to the
 	// values CreateHeader gives every other entry.
 	ts := DeterministicTimestamp.UTC()
-	dosDate := uint16((ts.Year()-1980)<<9 | int(ts.Month())<<5 | ts.Day()) //nolint:gosec // fixed 2000-01-01 value
-	dosTime := uint16(ts.Hour()<<11 | ts.Minute()<<5 | ts.Second()/2)      //nolint:gosec // fixed 2000-01-01 value
-	extra := binary.LittleEndian.AppendUint16(nil, 0x5455)                 // extended timestamp
+	dosDate := uint16((ts.Year()-1980)<<9 | int(ts.Month())<<5 | ts.Day())
+	dosTime := uint16(ts.Hour()<<11 | ts.Minute()<<5 | ts.Second()/2)
+	extra := binary.LittleEndian.AppendUint16(nil, 0x5455) // extended timestamp
 	extra = binary.LittleEndian.AppendUint16(extra, 5)
-	extra = append(extra, 1)                                           // modification time present
-	extra = binary.LittleEndian.AppendUint32(extra, uint32(ts.Unix())) //nolint:gosec // fixed 2000-01-01 value
+	extra = append(extra, 1) // modification time present
+	extra = binary.LittleEndian.AppendUint32(extra, uint32(ts.Unix()))
 	fw, err := w.CreateRaw(&zip.FileHeader{
 		Name:               f.Name,
 		Method:             f.Method,

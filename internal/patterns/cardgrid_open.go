@@ -11,10 +11,10 @@ import (
 
 // The open card grid (go-slide-creator-mot7a).
 //
-// The default card used to be a pale grey tile under an accent top rule with
-// its heading and body hugging the top-left corner — the web card, six times
-// a slide, six accent rules competing. The open card is the vocabulary the
-// redesigned patterns share: a bold heading standing on ONE neutral rule, the
+// The default card is open, not a pale grey tile under an accent top rule with
+// its heading and body hugging the top-left corner (the web card: six accent
+// rules competing on one slide). The open card is the vocabulary the
+// open patterns share: a bold heading standing on ONE neutral rule, the
 // body beneath it, and whitespace gutters instead of a box per item. A card
 // is three grid rows (heading, rule, body), so the headings of a row share a
 // baseline however many lines one of them wraps to.
@@ -59,7 +59,7 @@ var cardGridTileStyles = map[string]Motif{
 // cardGridStyle is the effective overrides.style. The default is the open
 // card; a deck that asks for a card surface (card_fill, a border) or attaches
 // a secondary chart to a card is asking for a tile, so those keep the filled
-// look the default used to be.
+// look of a filled card.
 func cardGridStyle(vals *CardGridValues, ovr *CardGridOverrides) string {
 	if ovr.Style != "" {
 		return ovr.Style

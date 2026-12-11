@@ -198,8 +198,8 @@ func (s *Schema) AsRoot() *Schema {
 // ---------------------------------------------------------------------------
 
 // CellOverridesSchema creates a cell_overrides object schema using
-// patternProperties with a $ref to a $defs entry, replacing the old approach
-// of enumerating every cell index as a named property. The returned schema
+// patternProperties with a $ref to a $defs entry, instead of enumerating
+// every cell index as a named property. The returned schema
 // uses {"patternProperties": {"^[0-9]+$": {"$ref": "#/$defs/cellOverride"}}}
 // which is semantically equivalent but dramatically smaller.
 //
@@ -228,7 +228,7 @@ func SchemaJSON(p Pattern) []byte {
 	if cached, ok := schemaJSONCache.Load(name); ok {
 		return cached.([]byte) //nolint:errcheck // type assertion on known []byte
 	}
-	data, _ := json.Marshal(discoverySchema(p)) //nolint:errcheck // schema marshaling is infallible
+	data, _ := json.Marshal(discoverySchema(p))
 	schemaJSONCache.Store(name, data)
 	return data
 }
@@ -243,7 +243,7 @@ func SchemaJSONIndent(p Pattern) []byte {
 	if cached, ok := schemaJSONIndentCache.Load(name); ok {
 		return cached.([]byte) //nolint:errcheck // type assertion on known []byte
 	}
-	data, _ := json.MarshalIndent(discoverySchema(p), "", "  ") //nolint:errcheck // schema marshaling is infallible
+	data, _ := json.MarshalIndent(discoverySchema(p), "", "  ")
 	schemaJSONIndentCache.Store(name, data)
 	return data
 }

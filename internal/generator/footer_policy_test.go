@@ -10,9 +10,9 @@ import (
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
-// footerSlide generates a one-slide deck with chrome from tpl on layoutID and
+// footerSlide generates a one-slide deck with chrome from tpl on slideLayout2 and
 // returns the slide XML and the warnings.
-func footerSlide(t *testing.T, tpl, layoutID string) (string, []string) {
+func footerSlide(t *testing.T, tpl string) (string, []string) {
 	t.Helper()
 	out := filepath.Join(t.TempDir(), "out.pptx")
 	res, err := Generate(context.Background(), GenerationRequest{
@@ -20,7 +20,7 @@ func footerSlide(t *testing.T, tpl, layoutID string) (string, []string) {
 		OutputPath:            out,
 		ExcludeTemplateSlides: true,
 		Footer:                &FooterConfig{Enabled: true, LeftText: "Acme"},
-		Slides: []SlideSpec{{LayoutID: layoutID, Content: []ContentItem{
+		Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
 			{PlaceholderID: "title", Type: ContentText, Value: "One"},
 		}}},
 	})
@@ -41,7 +41,7 @@ func TestFooterPolicy(t *testing.T) {
 	const layout = "ppt/slideLayouts/slideLayout2.xml"
 
 	t.Run("a layout that merely omits footer placeholders still gets the footer", func(t *testing.T) {
-		slide, _ := footerSlide(t, templateWithLayout(t, nil), "slideLayout2")
+		slide, _ := footerSlide(t, templateWithLayout(t, nil))
 		if !strings.Contains(slide, "Acme") || !strings.Contains(slide, `type="slidenum"`) {
 			t.Errorf("footer line and page number must be drawn:\n%s", slide)
 		}
@@ -49,7 +49,7 @@ func TestFooterPolicy(t *testing.T) {
 
 	t.Run("layout hf sldNum=0 hides the page number only", func(t *testing.T) {
 		tpl := templateWithLayout(t, map[string]func(string) string{layout: withHF(`sldNum="0"`)})
-		slide, warnings := footerSlide(t, tpl, "slideLayout2")
+		slide, warnings := footerSlide(t, tpl)
 		if strings.Contains(slide, `type="slidenum"`) {
 			t.Errorf("page number drawn on a layout that turns it off:\n%s", slide)
 		}
@@ -63,7 +63,7 @@ func TestFooterPolicy(t *testing.T) {
 
 	t.Run("layout hf dt=0 ftr=0 hides the footer line only", func(t *testing.T) {
 		tpl := templateWithLayout(t, map[string]func(string) string{layout: withHF(`dt="0" ftr="0"`)})
-		slide, _ := footerSlide(t, tpl, "slideLayout2")
+		slide, _ := footerSlide(t, tpl)
 		if strings.Contains(slide, "Acme") {
 			t.Errorf("footer line drawn on a layout that turns it off:\n%s", slide)
 		}
@@ -78,7 +78,7 @@ func TestFooterPolicy(t *testing.T) {
 				return strings.Replace(s, "</p:sldMaster>", `<p:hf sldNum="0" ftr="0" dt="0"/></p:sldMaster>`, 1)
 			},
 		})
-		slide, _ := footerSlide(t, tpl, "slideLayout2")
+		slide, _ := footerSlide(t, tpl)
 		if !strings.Contains(slide, "Acme") || !strings.Contains(slide, `type="slidenum"`) {
 			t.Errorf("a master's hf must not hide the footer:\n%s", slide)
 		}
@@ -90,7 +90,7 @@ func TestFooterPolicy(t *testing.T) {
 				return regexp.MustCompile(`sz="1200"`).ReplaceAllString(s, `sz="900"`)
 			},
 		})
-		slide, _ := footerSlide(t, tpl, "slideLayout2")
+		slide, _ := footerSlide(t, tpl)
 		for _, part := range strings.Split(slide, "<p:sp>") {
 			if strings.Contains(part, "Acme") || strings.Contains(part, `type="slidenum"`) {
 				if !strings.Contains(part, `sz="900"`) {

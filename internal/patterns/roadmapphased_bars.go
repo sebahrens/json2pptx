@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Bars layout of roadmap-phased (go-slide-creator-4a0sm) — the default.
@@ -298,7 +299,7 @@ func roadmapBarWarnings(ctx ExpandContext, vals *RoadmapPhasedValues, ovr *Roadm
 				continue
 			}
 			tb.ThemeFonts = fonts
-			box := pptx.RectEmu{CX: int64(lay.widthPt[i][k] * sizingEMUPerPt), CY: int64(lay.laneH * sizingEMUPerPt)}
+			box := pptx.RectEmu{CX: int64(lay.widthPt[i][k] * types.EMUPerPoint), CY: int64(lay.laneH * types.EMUPerPoint)}
 			if !pptx.AutofitFitsFor(tb, box) {
 				warnings = append(warnings, fmt.Sprintf("%s: roadmap-phased %s is %d characters; a bar over %d of %d periods in a roadmap of %d lanes does not hold it at a readable size — shorten the label, extend the bar, or use fewer overlapping bars or workstreams", ErrCodeBodyTooLong, b.path, runeLen(b.label), b.to-b.from+1, len(vals.Phases), lanes))
 			}
@@ -312,8 +313,6 @@ func roadmapBarWarnings(ctx ExpandContext, vals *RoadmapPhasedValues, ovr *Roadm
 const roadmapPhasesPct = 82.0
 
 // expandBars renders the roadmap as bars on a shared time axis.
-//
-//nolint:gocognit // header, then one pass over the workstreams' lanes
 func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues, ovr *RoadmapPhasedOverrides, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
 	lay := layoutRoadmapBars(ctx, vals, ovr)
 	accent := lay.accent

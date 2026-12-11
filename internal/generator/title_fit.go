@@ -17,11 +17,11 @@ import (
 //
 // Generated title placeholders inherit their font size, all-caps and line
 // spacing from the slide master's titleStyle. Measuring a title without those
-// (the old behaviour: a 20pt mixed-case default) concluded that a 104-char
-// title "fits" a 45pt all-caps, 80%-line-spaced title band, so no fontScale was
-// written and renderers squashed the lines together. Both the render-time
-// autofit and the preflight / quality checks now measure titles through the
-// helpers below, against the same resolved style and box.
+// (a 20pt mixed-case default) concludes that a 104-char title "fits" a 45pt
+// all-caps, 80%-line-spaced title band, so no fontScale is written and
+// renderers squash the lines together. Both the render-time autofit and the
+// preflight / quality checks measure titles through the helpers below,
+// against the same resolved style and box.
 
 // baseLineSpacing is textfit's single-spacing line-height multiplier.
 const baseLineSpacing = 1.2

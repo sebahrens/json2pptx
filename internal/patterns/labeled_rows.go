@@ -309,7 +309,7 @@ func measureLabeledRows(ctx ExpandContext, vals *LabeledRowsValues, cols []float
 	size := labelSize
 	for _, r := range vals.Rows {
 		for _, w := range strings.Fields(r.Label) {
-			if s := fitSingleLineSize(w, font, true, size, labeledRowsMinLabelPt, lay.labelTextW); s < size {
+			if s := fitSingleLineSize(w, font, size, labeledRowsMinLabelPt, lay.labelTextW); s < size {
 				size = s
 			}
 		}

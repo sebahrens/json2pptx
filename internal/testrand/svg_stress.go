@@ -241,7 +241,7 @@ func (r *SVGStressRunner) generateData(typ string, v Variant) map[string]any {
 }
 
 // dataForType generates data with n data points for a given type.
-func (r *SVGStressRunner) dataForType(typ string, n int) map[string]any { //nolint:gocyclo
+func (r *SVGStressRunner) dataForType(typ string, n int) map[string]any { //nolint:gocyclo // one case per chart type
 	switch typ {
 	case "butterfly_chart", "mekko_chart", "combo_chart":
 		return consultingStressData(typ, n, false)

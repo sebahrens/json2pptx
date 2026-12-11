@@ -26,11 +26,10 @@ func (c Color) Shade(keep float64) Color {
 
 // Tonal series ladder (go-slide-creator-7bsbd).
 //
-// A template that declares no data_palette used to hand its raw accent slots
-// to the chart. On a single-hue brand theme those are three oranges and three
-// pale greys, and the visibility pass darkened the pale ones to a tan, a
-// blue-grey and a brown: an arbitrary-looking default that mixes to mud. The
-// ladder is built from the one colour the template is sure about, accent1:
+// A template that declares no data_palette does not hand its raw accent slots
+// to the chart: on a single-hue brand theme those are three oranges and three
+// pale greys, which the visibility pass darkens to a tan, a blue-grey and a
+// brown, a default that mixes to mud. The ladder is built from the one colour the template is sure about, accent1:
 //
 //	1 accent1            the emphasised series, always the solid accent
 //	2 light neutral      the comparison series ("last year", "plan")

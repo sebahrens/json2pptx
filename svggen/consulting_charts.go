@@ -113,7 +113,7 @@ func consultingFinite(v any) (float64, bool) {
 	}
 	return n, ok && !math.IsNaN(n) && !math.IsInf(n, 0)
 }
-func consultingNamedSeries(v any, n int, nonnegative bool) (string, []float64, error) {
+func consultingNamedSeries(v any, n int) (string, []float64, error) {
 	m, ok := v.(map[string]any)
 	if !ok {
 		return "", nil, fmt.Errorf("series must be an object")
@@ -129,7 +129,7 @@ func consultingNamedSeries(v any, n int, nonnegative bool) (string, []float64, e
 	values := make([]float64, n)
 	for i, v := range raw {
 		number, valid := consultingFinite(v)
-		if !valid || (nonnegative && number < 0) {
+		if !valid || number < 0 {
 			return "", nil, fmt.Errorf("series %s values must be finite and nonnegative", name)
 		}
 		values[i] = number
@@ -142,7 +142,7 @@ func validateConsultingButterfly(data map[string]any) error {
 		return fmt.Errorf("butterfly_chart needs 2–12 categories")
 	}
 	for _, key := range []string{"left", "right"} {
-		if _, _, err := consultingNamedSeries(data[key], len(cats), true); err != nil {
+		if _, _, err := consultingNamedSeries(data[key], len(cats)); err != nil {
 			return err
 		}
 	}
@@ -153,8 +153,8 @@ func drawConsultingButterfly(b *SVGBuilder, req *RequestEnvelope) error {
 		return err
 	}
 	cats, _ := toStringSlice(req.Data["categories"])
-	ln, left, _ := consultingNamedSeries(req.Data["left"], len(cats), true)
-	rn, right, _ := consultingNamedSeries(req.Data["right"], len(cats), true)
+	ln, left, _ := consultingNamedSeries(req.Data["left"], len(cats))
+	rn, right, _ := consultingNamedSeries(req.Data["right"], len(cats))
 	top := 65.0
 	bottom := 25.0
 	rowH := (b.Height() - top - bottom) / float64(len(cats))
@@ -352,7 +352,7 @@ func consultingComboSeries(data map[string]any, key string, n int) ([]string, []
 	values := make([][]float64, len(raw))
 	for i, s := range raw {
 		var err error
-		names[i], values[i], err = consultingNamedSeries(s, n, true)
+		names[i], values[i], err = consultingNamedSeries(s, n)
 		if err != nil {
 			return nil, nil, err
 		}

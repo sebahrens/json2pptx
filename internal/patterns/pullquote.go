@@ -157,14 +157,12 @@ func (pq *pullQuote) Validate(values, overrides any, cellOverrides map[int]any) 
 
 // Pull-quote geometry (go-slide-creator-36ny).
 //
-// The quote and its attribution used to be consecutive paragraphs in ONE cell
-// with no spacing, which cost three things at once: the attribution's baseline
-// sat directly under the quote's descenders (on a long quote the two lines'
-// ink actually crossed), the cell's autofit shrank the attribution along with
-// the quote — down to ~7pt on a 500-character quote — and the accent rule ran
-// the full height of a box whose bottom third was empty.
-//
-// They are now two rows of one grid: separate text bodies, so the quote's
+// The quote and its attribution are two rows of one grid, not consecutive
+// paragraphs in one cell: in one cell the attribution's baseline sits directly
+// under the quote's descenders, the cell's autofit shrinks the attribution
+// along with the quote (to ~7pt on a 500-character quote) and the accent rule
+// runs the full height of a box whose bottom third is empty. They get
+// separate text bodies, so the quote's
 // autofit cannot touch the attribution, with an explicit gap between them and
 // both rows sized to their own content so the rule stops where the text does.
 const (

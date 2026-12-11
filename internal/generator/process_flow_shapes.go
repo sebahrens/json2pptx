@@ -146,7 +146,7 @@ func isProcessFlowDiagram(spec *types.DiagramSpec) bool {
 }
 
 // parseProcessFlowDiagramData extracts steps, connections, and direction from the diagram data map.
-func parseProcessFlowDiagramData(data map[string]any) ([]processFlowStep, []processFlowConnection, string) { //nolint:gocognit
+func parseProcessFlowDiagramData(data map[string]any) ([]processFlowStep, []processFlowConnection, string) { //nolint:gocognit // one pass per accepted authoring shape of steps and connections
 	var steps []processFlowStep
 
 	if stepsRaw, ok := data["steps"].([]any); ok {
@@ -334,10 +334,10 @@ func computeProcessFlowLayout(steps []processFlowStep, connections []processFlow
 		return pfLayoutVertical(layouts, steps, connections, bounds, font)
 	}
 	if totalW <= bounds.Width || n <= 4 {
-		return pfLayoutSingleRow(layouts, bounds, totalW, maxH)
+		return pfLayoutSingleRow(layouts, bounds, totalW)
 	}
 
-	return pfLayoutMultiRow(layouts, steps, bounds, maxH, n)
+	return pfLayoutMultiRow(layouts, bounds, maxH, n)
 }
 
 // pfReadableStepWidth is the narrowest step in which every label keeps its
@@ -730,7 +730,7 @@ func pfCenterLayoutAt(layout *pfStepLayout, bounds types.BoundingBox, centerPct 
 }
 
 // pfLayoutSingleRow positions all steps in one horizontal row.
-func pfLayoutSingleRow(layouts []pfStepLayout, bounds types.BoundingBox, totalW, maxH int64) pfLayoutResult {
+func pfLayoutSingleRow(layouts []pfStepLayout, bounds types.BoundingBox, totalW int64) pfLayoutResult {
 	// Scale down if too wide. A widened decision keeps its width while the
 	// other steps can absorb the squeeze (to at most half their width);
 	// otherwise everything scales together.
@@ -786,7 +786,7 @@ func pfLayoutSingleRow(layouts []pfStepLayout, bounds types.BoundingBox, totalW,
 }
 
 // pfLayoutMultiRow distributes steps across multiple rows with zigzag ordering.
-func pfLayoutMultiRow(layouts []pfStepLayout, steps []processFlowStep, bounds types.BoundingBox, maxH int64, n int) pfLayoutResult { //nolint:gocognit
+func pfLayoutMultiRow(layouts []pfStepLayout, bounds types.BoundingBox, maxH int64, n int) pfLayoutResult { //nolint:gocognit // row wrapping, per-row sizing and the returning-row mirror in one pass
 	// Find number of rows where steps fit.
 	numRows := 2
 	for numRows <= n {
@@ -976,7 +976,7 @@ func generateProcessFlowGroupXML(panels []nativePanelData, bounds types.Bounding
 		if layout.band != nil {
 			opts = pfBandStepShape(steps, i, sl, layout.band, bandTones, shapeID, meta.fontName)
 		} else {
-			opts = pfGenerateStepShape(step, sl, shapeID, len(steps), meta.fontName)
+			opts = pfGenerateStepShape(step, sl, shapeID, meta.fontName)
 			pfApplyFlowchartTone(&opts, step.stepType, surface)
 		}
 		stepShapes[step.id] = opts
@@ -1036,7 +1036,7 @@ func generateProcessFlowGroupXML(panels []nativePanelData, bounds types.Bounding
 }
 
 // pfGenerateStepShape builds a ShapeOptions for a process flow step.
-func pfGenerateStepShape(step processFlowStep, sl pfStepLayout, shapeID uint32, totalSteps int, fonts ...string) pptx.ShapeOptions {
+func pfGenerateStepShape(step processFlowStep, sl pfStepLayout, shapeID uint32, fonts ...string) pptx.ShapeOptions {
 	geom := pfGeometryForStepType(step.stepType)
 	fill, line := pfColorsForStepType(step.stepType)
 	font := defaultFontFamily
@@ -1391,9 +1391,8 @@ const (
 
 // pfGenerateConnLabel produces a small text shape for a connection label. On
 // a horizontal row it sits above the connector, clear of the line and its
-// arrowhead, on a background-coloured knock-out; it used to be centred on the
-// line, where the 11pt italic "Yes" read as a smudge on the arrowhead
-// (go-slide-creator-acydi).
+// arrowhead, on a background-coloured knock-out; centred on the line, the 11pt
+// italic "Yes" reads as a smudge on the arrowhead (go-slide-creator-acydi).
 func pfGenerateConnLabel(shapeID uint32, src, tgt pptx.ShapeOptions, label, direction string, fonts ...string) []byte {
 	font := defaultFontFamily
 	if len(fonts) > 0 && fonts[0] != "" {

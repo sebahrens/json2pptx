@@ -139,7 +139,7 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 		}
 
 	case isNineBoxDiagram(spec):
-		ins.panels, _ = nineBoxPanels(spec)
+		ins.panels = nineBoxPanels(spec)
 		ins.kind = nativeKindNineBox
 		ins.nineBoxTints = nineBoxLadderTints(surface)
 		// A grid that cannot hold its names at 12pt says what a cell holds.
@@ -289,16 +289,13 @@ func layoutNativeDiagram(spec *types.DiagramSpec, bounds types.BoundingBox, env 
 		ins.panels = panels
 		ins.kind = nativeKindPyramid
 		// A pyramid that cannot hold its tiers at 12pt says how many it holds.
-		if _, _, _, fits := pyramidLevelLayout(panels, bounds, pyramidLabelFontSize, pyramidDescFontSize, pyramidMeasureFont(env.fontName)); !fits {
-			budget := pyramidFitBudget(panels, bounds, env.fontName)
+		if _, _, _, fits := pyramidLevelLayout(panels, bounds, pyramidMeasureFont(env.fontName)); !fits {
+			budget := pyramidFitBudget(bounds, env.fontName)
 			ins.fitBudget = &budget
 		}
 
 	case isHouseDiagram(spec):
-		panels, meta, err := parseHouseDiagramNativeData(spec.Data)
-		if err != nil {
-			return out, fmt.Errorf("house_diagram: %w", err)
-		}
+		panels, meta := parseHouseDiagramNativeData(spec.Data)
 		if len(panels) == 0 {
 			return out, fmt.Errorf("house_diagram: no panels parsed")
 		}

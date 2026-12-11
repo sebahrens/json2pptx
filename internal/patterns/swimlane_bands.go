@@ -172,7 +172,7 @@ func (l swimlaneBandLayout) holdsAt(ctx ExpandContext, vals *SwimlaneValues, siz
 // swimlaneConnectorColor is the neutral dark of the hand-off arrows: the
 // template's dk2 where it carries the brand (navy, forest), its ink otherwise.
 func swimlaneConnectorColor(ctx ExpandContext) string {
-	if isNearBlack(ctx, "dk2") {
+	if isNearBlack(ctx) {
 		return "dk1"
 	}
 	return "dk2"

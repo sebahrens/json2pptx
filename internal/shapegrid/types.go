@@ -78,7 +78,7 @@ func (a VerticalAlign) ResolveAuto(usedEMU, availEMU int64) VerticalAlign {
 	if a != VAlignAuto {
 		return a
 	}
-	if availEMU > 0 && float64(usedEMU) > AutoCenterMinFill*float64(availEMU)+12700 {
+	if availEMU > 0 && float64(usedEMU) > AutoCenterMinFill*float64(availEMU)+types.EMUPerPoint {
 		return VAlignCenter
 	}
 	return VAlignTop

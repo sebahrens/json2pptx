@@ -8,12 +8,12 @@ import (
 	"github.com/sebahrens/json2pptx/internal/tokens"
 )
 
-func denseBodyShape(paragraphs int, sizeHPt string) *shapeXML {
+func denseBodyShape() *shapeXML {
 	var paras []paragraphXML
-	for i := 0; i < paragraphs; i++ {
+	for i := 0; i < 6; i++ {
 		paras = append(paras, paragraphXML{Runs: []runXML{{
 			Text:          "Procure-to-pay cycle time averages 23 days versus a top-quartile benchmark of 7 days, driven by manual approvals and three disconnected ERP instances",
-			RunProperties: &runPropertiesXML{Lang: "en-US", FontSize: sizeHPt},
+			RunProperties: &runPropertiesXML{Lang: "en-US", FontSize: "1800"},
 		}}})
 	}
 	return &shapeXML{
@@ -36,7 +36,7 @@ func readabilityFindings(fs []patterns.FitFinding) []patterns.FitFinding {
 // present-mode 12pt floor reports TEXT_BELOW_READABLE_MIN.
 func TestPlaceholderAutofit_ReportsBelowReadableMin(t *testing.T) {
 	var findings []patterns.FitFinding
-	shape := denseBodyShape(6, "1800")
+	shape := denseBodyShape()
 	applySmartAutofitWithOptions(shape,
 		withFindingsCollector(&findings, "/slides/1/content/body"),
 		withReadabilityPolicy(tokens.ViewingModePresentation, tokens.TextRoleBody))
@@ -64,7 +64,7 @@ func TestPlaceholderAutofit_ReportsBelowReadableMin(t *testing.T) {
 
 	// read mode floor is 10pt: the same shrink is acceptable.
 	findings = nil
-	applySmartAutofitWithOptions(denseBodyShape(6, "1800"),
+	applySmartAutofitWithOptions(denseBodyShape(),
 		withFindingsCollector(&findings, "/p"),
 		withReadabilityPolicy(tokens.ViewingModeReport, tokens.TextRoleBody))
 	if n := len(readabilityFindings(findings)); n != 0 {
@@ -73,7 +73,7 @@ func TestPlaceholderAutofit_ReportsBelowReadableMin(t *testing.T) {
 
 	// No role configured: policy not checked (legacy callers).
 	findings = nil
-	applySmartAutofitWithOptions(denseBodyShape(6, "1800"), withFindingsCollector(&findings, "/p"))
+	applySmartAutofitWithOptions(denseBodyShape(), withFindingsCollector(&findings, "/p"))
 	if n := len(readabilityFindings(findings)); n != 0 {
 		t.Errorf("no role -> no readability findings, got %d", n)
 	}

@@ -102,11 +102,11 @@ func (b *nativeFitBudget) apply(f *patterns.FitFinding, diagramType string) {
 
 // Sizing native diagram cells to their text (go-slide-creator-zbo58).
 //
-// The native diagram builders used to cut their cells by fixed ratios (a BMC
-// top row of 60%, SWOT headers of 18%, Porter's peripheral boxes of 25%) and
-// let the stored autofit shrink whatever did not fit. On a short content area
-// (abstract, modern) that shrink reached 20-60%: four BMC bullets written at
-// 10pt and stored at 2pt, which generation then correctly refused. The layouts
+// Cutting native diagram cells by fixed ratios (a BMC top row of 60%, SWOT
+// headers of 18%, Porter's peripheral boxes of 25%) and letting the stored
+// autofit shrink whatever does not fit fails on a short content area
+// (abstract, modern): the shrink reaches 20-60%, four BMC bullets written at
+// 10pt and stored at 2pt, which generation correctly refuses. The layouts
 // below measure each cell's text with the writer's own estimator and hand the
 // space to the cells that need it, before any shrink is stored.
 

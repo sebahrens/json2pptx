@@ -478,7 +478,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 		return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: accentFillJSON(accent), Line: noLine}}
 	}
 
-	band, _ := parseFillTone(surfaceFillJSON(ctx, "subtle", NeutralTint4))
+	band, _ := parseFillTone(surfaceFillJSON(ctx))
 	marker := structuralDarkTone(ctx)
 
 	// A band stands at a comfortable pitch: its written fit plus some air,

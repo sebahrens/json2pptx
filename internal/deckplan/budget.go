@@ -7,9 +7,9 @@ import (
 
 // Budget accounting (go-slide-creator-58qda).
 //
-// A plan asked for 8 slides used to meet the number with an agenda and two
-// section dividers, leaving five authored slides for seven topics, and said
-// nothing about it. The budget now counts content slides first: an agenda and
+// A plan asked for 8 slides must not meet the number with an agenda and two
+// section dividers, leaving five authored slides for seven topics, and say
+// nothing about it. The budget counts content slides first: an agenda and
 // dividers are drafted only at chapterBudget slides or more, or when the brief
 // asks for them, and only from room the content left over. Every plan states
 // how the budget was spent and what was cut.

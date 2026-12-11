@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -392,9 +393,9 @@ func processFlowWrittenNeedPt(fonts pptx.ThemeFonts, cells []*jsonschema.GridCel
 			need = math.Max(need, 2*writtenFitHeightPt(fonts, c.Shape.Text, cellW/2, 0))
 		case "rightArrow":
 			rectW, _ := pptx.PresetTextRect(c.Shape.Geometry, c.Shape.Adjustments, pptx.RectEmu{
-				CX: int64(cellW * sizingEMUPerPt), CY: int64(math.Max(rowPt, 1) * sizingEMUPerPt),
+				CX: int64(cellW * types.EMUPerPoint), CY: int64(math.Max(rowPt, 1) * types.EMUPerPoint),
 			})
-			shaft := writtenFitHeightPt(fonts, c.Shape.Text, float64(rectW)/sizingEMUPerPt, 0)
+			shaft := writtenFitHeightPt(fonts, c.Shape.Text, float64(rectW)/types.EMUPerPoint, 0)
 			need = math.Max(need, shaft*100000/processFlowArrowShaftAdj)
 		default:
 			need = math.Max(need, writtenFitHeightPt(fonts, c.Shape.Text, cellW, 0))
@@ -485,7 +486,7 @@ func processFlowDecisionNeedPt(label, font string, sizePt float64) (need float64
 		}
 		widest = max(widest, w)
 	}
-	return 2 * (float64(widest)/sizingEMUPerPt + 2*processFlowDiamondInsetPt), true
+	return 2 * (float64(widest)/types.EMUPerPoint + 2*processFlowDiamondInsetPt), true
 }
 
 // processFlowColumns returns the grid columns and every step's width in
@@ -620,10 +621,9 @@ func processFlowFullFontPtFor(steps []ProcessFlowStep, perRow int) float64 {
 // arrows, which draw their own direction and take no connector.
 const processFlowGapPt = 12.0
 
-// Connector geometry (go-slide-creator-66ojb). The connector between two
-// steps used to be as long as the 12pt grid gap, with a 4pt arrowhead: at
-// presentation size the arrows vanished and the flow read as a row of
-// buttons. The step gap is now the connector's own length — a fixed number
+// Connector geometry (go-slide-creator-66ojb). A connector as short as the
+// 12pt grid gap with a 4pt arrowhead vanishes at presentation size and the
+// flow reads as a row of buttons. The step gap is the connector's own length — a fixed number
 // of points per step count, never scaled with the template gutter — and the
 // arrowhead is the large preset on a 2pt line (about 10pt long and wide).
 const (

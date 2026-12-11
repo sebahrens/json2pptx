@@ -11,7 +11,7 @@ import (
 // validation suite (structural + OOXML). Returns a list of warning strings
 // for any findings.
 func validateOutputOOXML(outputPath string) []string {
-	data, err := os.ReadFile(outputPath) //nolint:gosec // Path from internal generation, not user input
+	data, err := os.ReadFile(outputPath)
 	if err != nil {
 		return []string{fmt.Sprintf("output-validate: failed to read output: %v", err)}
 	}

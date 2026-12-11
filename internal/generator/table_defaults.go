@@ -50,10 +50,10 @@ func TableBaseFontSize(_ types.TableStyle) int {
 // four columns at 18pt, so wider tables scale down linearly, never below the
 // 10pt readability floor. Legacy tables scale their size by 4/numCols; an
 // engine-default table (already 12pt) is only capped at the 18pt-equivalent
-// size, so it keeps 12pt up to six columns. Reports whether it shrank.
-func columnScaledFontSize(size, numCols int, compactTypography bool) (int, bool) {
+// size, so it keeps 12pt up to six columns.
+func columnScaledFontSize(size, numCols int, compactTypography bool) int {
 	if numCols <= 4 {
-		return size, false
+		return size
 	}
 	base := size
 	if compactTypography {
@@ -64,15 +64,15 @@ func columnScaledFontSize(size, numCols int, compactTypography bool) (int, bool)
 		scaled = minFontSizeForTable
 	}
 	if compactTypography && scaled >= size {
-		return size, false
+		return size
 	}
-	return scaled, true
+	return scaled
 }
 
 // TableColumnScaledFontSize is columnScaledFontSize for the fit-report
 // walker, keyed by the authored table style.
 func TableColumnScaledFontSize(_ types.TableStyle, size, numCols int) int {
-	scaled, _ := columnScaledFontSize(size, numCols, size <= engineDefaultRowFontSize)
+	scaled := columnScaledFontSize(size, numCols, size <= engineDefaultRowFontSize)
 	return scaled
 }
 

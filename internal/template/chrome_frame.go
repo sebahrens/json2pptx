@@ -172,8 +172,8 @@ func ResolveChromeFrame(layout, reference *types.LayoutMetadata, slideWidth, sli
 // ResolveChromeFrameForTakeaway is ResolveChromeFrame for a slide whose
 // takeaway text is known: the band is reserved at the height the text needs
 // at the layout's real band width — one line of 14pt bold, or two when it
-// wraps (go-slide-creator-me53q; the frame used to reserve the two-line band
-// under every takeaway, leaving 17pt of empty band under a one-line one). An
+// wraps (go-slide-creator-me53q; a one-line takeaway must not leave 17pt of
+// empty band). An
 // empty takeaway reserves no band. Preflight and generation both resolve the
 // frame here, so they reserve the same band.
 func ResolveChromeFrameForTakeaway(layout, reference *types.LayoutMetadata, slideWidth, slideHeight int64, takeaway string, hasSource bool) ChromeFrame {
@@ -200,6 +200,42 @@ func FrameBodyFont(layout, reference *types.LayoutMetadata) string {
 	return ""
 }
 
+// chromeHorizontalSpan returns the left and right edges of the content column
+// and the source they came from: the layout's own content area, a title-only
+// layout's title column, or the reference layout, else the given fallback.
+func chromeHorizontalSpan(layout, reference *types.LayoutMetadata, w, h, left, right int64, basis string) (int64, int64, string) {
+	if l, r, ok := contentSpan(layout, w); ok {
+		left, right, basis = l, r, ChromeBasisLayout
+	} else if l, r, ok := titleColumnSpan(layout, w, h); ok {
+		// A title-only layout's grid content spans the title column
+		// (titleOnlyContentZone); the takeaway / source bands share that
+		// left edge instead of the One Content layout's body edge, which
+		// sat 45px right of every pattern on abstract (go-slide-creator-svrpx).
+		left, right, basis = l, r, ChromeBasisLayoutTitle
+	} else if l, r, ok := contentSpan(reference, w); ok {
+		left, right, basis = l, r, ChromeBasisReferenceLayout
+	}
+	return left, right, basis
+}
+
+// reserveSideTitle narrows the column by a side-column title's box. A
+// side-column title reserves its column horizontally (the body column never
+// overlaps it); a bottom-band title is reserved below the content
+// (go-slide-creator-73zsf).
+func reserveSideTitle(titleBox types.BoundingBox, titleEdge TitleEdge, gap, left, right int64) (int64, int64) {
+	switch titleEdge {
+	case TitleEdgeLeft:
+		if l := titleBox.X + titleBox.Width + gap; l > left && l < right {
+			left = l
+		}
+	case TitleEdgeRight:
+		if r := titleBox.X - gap; r < right && r > left {
+			right = r
+		}
+	}
+	return left, right
+}
+
 // ResolveChromeFrameLines is ResolveChromeFrame with the takeaway band given
 // as a line count: 0 reserves none, 1 the one-line band, 2 or more the
 // two-line band.
@@ -221,37 +257,15 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	frame := ChromeFrame{Canvas: ChromeRect{CX: w, CY: h}, Basis: ChromeBasisSlideFallback}
 
 	left, right := marginX, w-marginX
-	if l, r, ok := contentSpan(layout, w); ok {
-		left, right, frame.Basis = l, r, ChromeBasisLayout
-	} else if l, r, ok := titleColumnSpan(layout, w, h); ok {
-		// A title-only layout's grid content spans the title column
-		// (titleOnlyContentZone); the takeaway / source bands share that
-		// left edge instead of the One Content layout's body edge, which
-		// sat 45px right of every pattern on abstract (go-slide-creator-svrpx).
-		left, right, frame.Basis = l, r, ChromeBasisLayoutTitle
-	} else if l, r, ok := contentSpan(reference, w); ok {
-		left, right, frame.Basis = l, r, ChromeBasisReferenceLayout
-	}
+	left, right, frame.Basis = chromeHorizontalSpan(layout, reference, w, h, left, right, frame.Basis)
 
 	top := edgeMargin
 	if tb, ok := titleBottom(layout, w, h); ok {
 		top = tb + gap
 	}
-	// A side-column title reserves its column horizontally (the body column
-	// never overlaps it); a bottom-band title is reserved below the content
-	// further down (go-slide-creator-73zsf).
 	titleBox, titleEdge, hasTitle := LayoutTitle(layout, w, h)
 	if hasTitle {
-		switch titleEdge {
-		case TitleEdgeLeft:
-			if l := titleBox.X + titleBox.Width + gap; l > left && l < right {
-				left = l
-			}
-		case TitleEdgeRight:
-			if r := titleBox.X - gap; r < right && r > left {
-				right = r
-			}
-		}
+		left, right = reserveSideTitle(titleBox, titleEdge, gap, left, right)
 	}
 
 	footerLayout := layout

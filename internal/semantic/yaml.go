@@ -289,8 +289,8 @@ var metaMigrations = map[string]string{
 	"category":  "archetype",
 	"theme":     "template",
 	"presenter": "author",
-	// Deck furniture used to be rejected outright; point the old top-level
-	// spellings at the meta block that now carries them (go-slide-creator-zmjs).
+	// Deck furniture lives in the meta block; point the top-level
+	// spellings there rather than rejecting them outright (go-slide-creator-zmjs).
 	"footer":          "chrome",
 	"confidentiality": "chrome",
 	"page_numbers":    "chrome",

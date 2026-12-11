@@ -273,7 +273,7 @@ func nineBoxTestSpec(names int, name string, extra map[string]any) *types.Diagra
 func TestNineBoxSetsNamesInColumns(t *testing.T) {
 	env := nativeDiagramEnv{fontName: "Calibri"}
 	tints := nineBoxLadderTints(nativeSurface{})
-	panels, _ := nineBoxPanels(exampleDiagramSpec(t, "nine_box_talent"))
+	panels := nineBoxPanels(exampleDiagramSpec(t, "nine_box_talent"))
 
 	short := layoutNineBox(panels, ptBounds(850, 273), tints, env)
 	if !short.fits {

@@ -403,9 +403,9 @@ var diagramCapabilityTable = sync.OnceValue(func() []DiagramCapability {
 			MaxDepth: intPtr(1),
 			// The renderer reads "activities" (alias "events") and has never
 			// read "values"; it lays out whatever it is given rather than
-			// refusing past the ceiling. Both halves of the old text were
-			// wrong, and an agent building a payload from this entry got a
-			// diagram with no data in it (go-slide-creator-umji).
+			// refusing past the ceiling. This entry must say
+			// so: an agent building a payload from wrong text gets a diagram with
+			// no data in it (go-slide-creator-umji).
 			OverflowBehavior: strPtr("all stops are laid out; past max_nodes the stops compress and labels shorten — split across slides to keep them legible"),
 			// "events" is the documented spelling (get_data_format_hints);
 			// "activities" is the renderer's own key and is accepted too.
@@ -613,24 +613,3 @@ var diagramCapabilityTable = sync.OnceValue(func() []DiagramCapability {
 	}
 	return caps
 })
-
-// naturalDiagramAspects maps non-chart diagram types to their natural width/height
-// ratio (W/H) as defined by the renderer's intrinsic canvas. Only diagrams that
-// declare fixed defaults via RenderWithHelperDimensions are listed; chart types
-// that fit their container (via RenderWithHelper) intentionally have no entry.
-//
-// These are the proportions a caller gets when it asks for a diagram WITHOUT
-// dimensions. When it supplies a box, the box wins.
-//
-// Values are sourced from the renderer constants:
-//   - timeline:  RenderWithHelperDimensions(req, 800, 400, ...) → 2.0
-//   - gantt:     RenderWithHelperDimensions(req, 900, 500, ...) → 1.8
-//   - org_chart: RenderWithHelperDimensions(req, 1100, 700, ...) → ~1.57 (data adjusts)
-//
-// Keep this in sync with the per-diagram defaults in svggen/timeline.go,
-// svggen/gantt.go, and svggen/org_chart.go.
-var naturalDiagramAspects = map[string]float64{
-	"timeline":  2.0,
-	"gantt":     1.8,
-	"org_chart": 1100.0 / 700.0,
-}

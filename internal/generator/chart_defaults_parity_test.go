@@ -33,7 +33,7 @@ func renderParitySVG(t *testing.T, spec *types.DiagramSpec) []byte {
 // and an explicit show_values:false still opts out.
 func TestRawChartMatchesPatternLabelledDefault(t *testing.T) {
 	newRaw := func(style *types.ChartStyle) *types.DiagramSpec {
-		cs := &types.ChartSpec{ //nolint:staticcheck // ChartSpec is the authored chart_value shape
+		cs := &types.ChartSpec{
 			Type:      types.ChartBar,
 			Title:     "Revenue by quarter ($M)",
 			Data:      map[string]any{"Q1 2025": 12.0, "Q2 2025": 14.5, "Q3 2025": 15.2, "Q4 2025": 18.0, "Q1 2026": 21.3},

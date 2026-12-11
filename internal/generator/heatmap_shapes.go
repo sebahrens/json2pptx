@@ -194,7 +194,7 @@ func generateHeatmapGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 			labelX := gridX + int64(col)*(cellW+heatmapGap)
 			lbl := generateHeatmapLabelXML(
 				label, labelX, bounds.Y, cellW, colLabelH,
-				shapeIDBase+shapeIdx, heatmapHeaderFontSize, "ctr", true,
+				shapeIDBase+shapeIdx, "ctr", true,
 			)
 			children = append(children, []byte(lbl))
 		}
@@ -214,7 +214,7 @@ func generateHeatmapGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 			labelY := gridY + int64(row)*(cellH+heatmapGap)
 			lbl := generateHeatmapLabelXML(
 				label, bounds.X, labelY, rowLabelW-heatmapGap, cellH,
-				shapeIDBase+shapeIdx, heatmapHeaderFontSize, "r", true,
+				shapeIDBase+shapeIdx, "r", true,
 			)
 			children = append(children, []byte(lbl))
 		}
@@ -275,9 +275,9 @@ func generateHeatmapGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 			}
 		}
 		shapeIdx++
-		children = append(children, []byte(generateHeatmapLabelXML(formatHeatmapLegendVal(minVal), barX-legendLabelW, legendY, legendLabelW-heatmapGap, heatmapLegendHeight, shapeIDBase+shapeIdx, heatmapHeaderFontSize, "r", false)))
+		children = append(children, []byte(generateHeatmapLabelXML(formatHeatmapLegendVal(minVal), barX-legendLabelW, legendY, legendLabelW-heatmapGap, heatmapLegendHeight, shapeIDBase+shapeIdx, "r", false)))
 		shapeIdx++
-		children = append(children, []byte(generateHeatmapLabelXML(formatHeatmapLegendVal(maxVal), barX+barW+heatmapGap, legendY, legendLabelW-heatmapGap, heatmapLegendHeight, shapeIDBase+shapeIdx, heatmapHeaderFontSize, "l", false)))
+		children = append(children, []byte(generateHeatmapLabelXML(formatHeatmapLegendVal(maxVal), barX+barW+heatmapGap, legendY, legendLabelW-heatmapGap, heatmapLegendHeight, shapeIDBase+shapeIdx, "l", false)))
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
@@ -440,7 +440,7 @@ func generateHeatmapCellXML(valueText string, x, y, cx, cy int64, shapeID uint32
 }
 
 // generateHeatmapLabelXML produces a text box shape for a row or column label.
-func generateHeatmapLabelXML(text string, x, y, cx, cy int64, shapeID uint32, fontSize int, align string, bold bool) string {
+func generateHeatmapLabelXML(text string, x, y, cx, cy int64, shapeID uint32, align string, bold bool) string {
 	return nativeShapeXML("generateHeatmapLabelXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "Heatmap Label",
@@ -459,7 +459,7 @@ func generateHeatmapLabelXML(text string, x, y, cx, cy int64, shapeID uint32, fo
 				Runs: []pptx.Run{{
 					Text:     text,
 					Lang:     "en-US",
-					FontSize: fontSize,
+					FontSize: heatmapHeaderFontSize,
 					Bold:     bold,
 					Dirty:    true,
 					Color:    pptx.SchemeFill("dk1"),

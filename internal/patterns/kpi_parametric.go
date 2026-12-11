@@ -131,9 +131,7 @@ func (k *kpiNup) Validate(values, overrides any, cellOverrides map[int]any) erro
 		}
 	}
 
-	// Find the nearest sibling for swap hints.
-	siblingHint := kpiSiblingHint(k.cfg.Count, len(*cells))
-	cellErr := validateKPICells(name, *cells, k.cfg.Count, siblingHint, cellOverrides)
+	cellErr := validateKPICells(name, *cells, k.cfg.Count, cellOverrides)
 
 	if accentModeErr != nil {
 		return errors.Join(accentModeErr, cellErr)
@@ -328,13 +326,4 @@ func numberWord(n int) string {
 	default:
 		return strconv.Itoa(n)
 	}
-}
-
-// kpiSiblingHint picks the best sibling pattern name for a swap suggestion
-// when the user provides the wrong number of cells.
-func kpiSiblingHint(expectedCount, actualCount int) string {
-	if actualCount >= 2 && actualCount <= 6 && actualCount != expectedCount {
-		return fmt.Sprintf("kpi-%dup", actualCount)
-	}
-	return ""
 }

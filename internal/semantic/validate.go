@@ -526,7 +526,7 @@ func validateMeta(spec *DeckSpec, s *semDiags) {
 	scanWeak("meta.subtitle", spec.Meta.Subtitle, s)
 	// Every other meta string a reader sees is scanned too: a plan_deck draft
 	// ships meta.date "__FILL__", the footer date of every content slide, and
-	// validation used to pass it (go-slide-creator-hf8tf).
+	// validation must not pass it (go-slide-creator-hf8tf).
 	scanWeak("meta.date", spec.Meta.Date, s)
 	scanWeak("meta.source", spec.Meta.Source, s)
 	scanWeak("meta.author", spec.Meta.Author, s)
@@ -661,8 +661,8 @@ func TakeawayRequired(slide SlideSpec) bool {
 // kindConclusionPresent reports whether the slide already carries its kind's
 // own conclusion callout: an executive summary's bottom_line (or its
 // recommendation alias) or a decision's recommendation. That callout IS the
-// slide's one-line takeaway, so asking for another one only nudged agents into
-// authoring a second conclusion the renderer used to run on into the same band
+// slide's one-line takeaway, so asking for another one would only nudge agents into
+// authoring a second conclusion that runs on into the same band
 // (go-slide-creator-8w4rb).
 func kindConclusionPresent(slide SlideSpec) bool {
 	switch slide.Kind {
@@ -2022,9 +2022,8 @@ func validateExecutiveSummary(path string, slide SlideSpec, s *semDiags) {
 	pointsPath := path + "." + execSummaryPointsPath(slide.Body)
 	// Everything that keeps the summary from its visual is reported at once: the
 	// point count and every lead or support over budget, each at its own field
-	// with the length measured and the length that fits. The count used to be
-	// reported alone, and the text budget only once the count was fixed, as one
-	// sentence naming three limits and no field (go-slide-creator-ipahe).
+	// with the length measured and the length that fits, rather than one sentence
+	// naming three limits and no field (go-slide-creator-ipahe).
 	countOff := n < 3 || n > 5
 	if countOff {
 		s.degradeCount(pointsPath,
@@ -2130,7 +2129,7 @@ func validateCompositionOverride(path string, slide SlideSpec, s *semDiags) {
 
 // validateDeclinedOverride reports a listed composition this payload cannot
 // take. The compiler keeps its own choice for it, so without this the override
-// would be the same silent no-op an unlisted one used to be
+// would be a silent no-op, like an unlisted one
 // (go-slide-creator-vj549).
 func validateDeclinedOverride(path string, slide SlideSpec, alternatives []CompositionCandidate, s *semDiags) {
 	planned := normalizeSlide(0, slide)

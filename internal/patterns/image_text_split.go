@@ -419,10 +419,10 @@ func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *
 		}
 		picture = &jsonschema.GridCellInput{Image: img}
 	} else {
-		// The slide never prints an authoring instruction: the old default
-		// label named the raw field ("values.image.path"), which is wrong for a
-		// DeckSpec author and nonsense to a client. The missing image is
-		// reported by validation instead (go-slide-creator-zj4yq).
+		// The slide never prints an authoring instruction (a raw field name
+		// like "values.image.path" is wrong for a DeckSpec author and nonsense
+		// to a client). The missing image is reported by validation instead
+		// (go-slide-creator-zj4yq).
 		paras := []textPara{
 			{Content: "Image placeholder", Size: scaleSubheadPt, Bold: true, Color: inkOnLight(ctx, "dk2", 4.5), Align: "ctr"},
 		}

@@ -120,10 +120,10 @@ func ParseBulletText(text string, opts BulletTextOptions) []Paragraph {
 // A list is two or more consecutive lines that each open with "N. " and count
 // 1, 2, 3 …. Auto-numbering counts from 1 at every list, so a line can only
 // hand its number to the renderer when the renderer will count to that number
-// again: a lone "2. Enabler bar: funded first" used to be stripped to an
-// auto-numbered paragraph and rendered "1. Enabler bar: funded first", and a
-// list typed 3, 4, 5 rendered 1, 2, 3 (go-slide-creator-zdzk2). Those lines
-// keep their literal number.
+// again: a lone "2. Enabler bar: funded first" stripped to an auto-numbered
+// paragraph renders "1. Enabler bar: funded first", and a list typed 3, 4, 5
+// renders 1, 2, 3 (go-slide-creator-zdzk2). Those lines keep their literal
+// number.
 //
 // A list that starts above 1 is deliberately not auto-numbered with startAt:
 // PowerPoint continues a list only when every paragraph repeats the same

@@ -233,8 +233,8 @@ func (a *Axis) drawAxis(positions []float64, labels []string, originX, originY f
 	//
 	// When LabelStep > 1, emit ticks/grid lines in one pass and labels in a
 	// second pass. This preserves the SVG element ordering produced by the
-	// per-chart "manual thinning" code paths that previously hid axis labels
-	// (HideLabels=true) and then drew them in a separate loop. Without the
+	// per-chart "manual thinning" code paths that hide axis labels
+	// (HideLabels=true) and draw them in a separate loop. Without the
 	// two-pass split, golden tests would see interleaved <line>/<text> output
 	// instead of all ticks followed by all labels.
 	step := a.config.LabelStep
@@ -638,11 +638,10 @@ func axisTitleOffset(style *StyleGuide, cfg AxisConfig) float64 {
 // title when there is one.
 //
 // It is the single measurement shared by Axis.drawTitle and every chart's
-// legend placement. They used to compute the offset independently: the legend
-// used Spacing.SM where the title used Spacing.LG, so the legend landed ABOVE
-// the title and the two overprinted on every Cartesian chart carrying an
-// x_label. Neither accounted for the axis-title height or for rotated/wrapped
-// tick labels (go-slide-creator-jp5d).
+// legend placement. Computing the offset independently (the legend with Spacing.SM,
+// the title with Spacing.LG) lands the legend ABOVE the title so the two
+// overprint on every Cartesian chart carrying an x_label, and ignores the
+// axis-title height and rotated/wrapped tick labels (go-slide-creator-jp5d).
 func XAxisFooterHeight(style *StyleGuide, cfg AxisConfig) float64 {
 	h := axisTitleOffset(style, cfg)
 	if cfg.Title != "" {

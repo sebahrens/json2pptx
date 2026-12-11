@@ -7,6 +7,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -23,7 +24,6 @@ const (
 	measureRunInsetPt = 7.2
 	sizingSafetyPt    = 4.0  // slack so rounding never pushes text into autofit
 	sizingBoldWidth   = 0.94 // bold glyphs run ~6% wider than the regular face
-	sizingEMUPerPt    = 12700.0
 )
 
 // sizedPara is one paragraph measured for height estimation.
@@ -62,7 +62,7 @@ func paragraphLines(ctx ExpandContext, p sizedPara, widthPt float64) int {
 		font = "Arial"
 	}
 	lines := 0
-	m, err := textfit.MeasureRun(text, font, p.sizePt, int64(w*sizingEMUPerPt), 0)
+	m, err := textfit.MeasureRun(text, font, p.sizePt, int64(w*types.EMUPerPoint), 0)
 	if err != nil || m.Lines <= 0 {
 		// Font cache unavailable: fall back to the average-advance estimate
 		// (the frame width excludes the default insets).
@@ -125,19 +125,19 @@ const (
 // no slide size).
 func sizingAreaPt(ctx ExpandContext) (w, h float64) {
 	if ctx.LayoutBounds.Width > 0 && ctx.LayoutBounds.Height > 0 {
-		return float64(ctx.LayoutBounds.Width) / sizingEMUPerPt, float64(ctx.LayoutBounds.Height) / sizingEMUPerPt
+		return float64(ctx.LayoutBounds.Width) / types.EMUPerPoint, float64(ctx.LayoutBounds.Height) / types.EMUPerPoint
 	}
 	sw, sh := ctx.SlideWidth, ctx.SlideHeight
 	if sw <= 0 || sh <= 0 {
 		sw, sh = 12192000, 6858000
 	}
 	db := shapegrid.DefaultBounds(sw, sh)
-	w, h = float64(db.CX)*sizingDefaultWidthFrac/sizingEMUPerPt, float64(db.CY)*sizingDefaultHeightFrac/sizingEMUPerPt
+	w, h = float64(db.CX)*sizingDefaultWidthFrac/types.EMUPerPoint, float64(db.CY)*sizingDefaultHeightFrac/types.EMUPerPoint
 	// A template grid narrows the estimate the way it narrows the real zone
 	// (margin_pct, title_gap_pt); without one the estimate is unchanged.
 	if ctx.TemplateGrid() != nil {
-		gw, gh := ctx.gridDefaultArea(int64(w*sizingEMUPerPt), int64(h*sizingEMUPerPt), sw)
-		w, h = min(w, float64(gw)/sizingEMUPerPt), min(h, float64(gh)/sizingEMUPerPt)
+		gw, gh := ctx.gridDefaultArea(int64(w*types.EMUPerPoint), int64(h*types.EMUPerPoint), sw)
+		w, h = min(w, float64(gw)/types.EMUPerPoint), min(h, float64(gh)/types.EMUPerPoint)
 	}
 	return w, h
 }

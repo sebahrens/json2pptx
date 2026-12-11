@@ -14,11 +14,9 @@ import (
 // Timeline: the milestone track (go-slide-creator-o8cqh)
 // =============================================================================
 //
-// A timeline used to draw each dated event as a short accent bar floating
-// above a ruled axis, with its label somewhere above or below and month
-// gridlines running through the text: nothing tied a label to its mark, and
-// the picture read as a chart that had lost its data. The track draws what a
-// timeline is:
+// A timeline must tie every label to its mark: a short accent bar floating
+// above a ruled axis, with month gridlines running through the text, reads as
+// a chart that has lost its data. The track draws:
 //
 //   - one weighted axis line across the canvas;
 //   - a disc ON the axis for every moment, placed to scale;
@@ -32,9 +30,9 @@ import (
 // moments only uses both sides: a block that would run into its neighbour
 // moves to the other side, then to a second lane further out. Only when no
 // lane has room is a label narrowed and cut, which is reported as
-// chart.label_truncated (shrink_or_split) exactly as before.
+// chart.label_truncated (shrink_or_split).
 //
-// The former row-and-grid layout remains for what it alone draws: progress
+// The row-and-grid layout serves what it alone draws: progress
 // shading, an authored label_position, explicit rows, phase bands and icons
 // (TimelineConfig.LegacyLayout, timelineNeedsLegacy).
 
@@ -820,8 +818,8 @@ func (tc *TimelineChart) trackLayout(data TimelineData, plot Rect, tt trackType)
 
 // trackFitHeight fits the track to a box too short for it
 // (go-slide-creator-aqc39). A timeline in a compose zone of 60% of the body
-// used to keep its roomy lanes: the lowest label block ran past the zone and
-// was clipped, or left the canvas altogether while its bar and leader stayed.
+// cannot keep roomy lanes: the lowest label block would run past the zone and
+// be clipped, or leave the canvas while its bar and leader stayed.
 // Descriptions already give way (drawTrack); when the names and dates alone
 // do not fit, the track gives up, in this order:
 //

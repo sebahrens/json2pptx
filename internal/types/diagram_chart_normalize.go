@@ -71,7 +71,7 @@ func (ds *DiagramSpec) NormalizeFlatChartData(keyOrder []string) bool {
 	if len(order) != len(rest) {
 		order = nil // incomplete order: let buildChartData sort deterministically
 	}
-	data, warnings, diags := buildChartData(&ChartSpec{Type: ct, Data: rest, DataOrder: order}) //nolint:staticcheck // ChartSpec conversion is the shared flat-map path
+	data, warnings, diags := buildChartData(&ChartSpec{Type: ct, Data: rest, DataOrder: order})
 	for k, v := range directives {
 		data[k] = v
 	}

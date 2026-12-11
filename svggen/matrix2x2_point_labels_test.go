@@ -76,7 +76,7 @@ func TestMatrixPointLabelAvoidsMarkersHeadingsAndThePlotEdge(t *testing.T) {
 	x, y := 360.0, 200.0
 	other := Rect{X: x + offset + 20 - size/2, Y: y - size/2, W: size, H: size}
 	chart.markerBoxes = []Rect{{X: x - size/2, Y: y - size/2, W: size, H: size}, other}
-	box := chart.drawPointLabelAvoiding(x, y, size, "Claims intake", plot, nil, fontSize, offset)
+	box := chart.drawPointLabelAvoiding(x, y, "Claims intake", plot, nil, fontSize, offset)
 	if box.Intersects(other) {
 		t.Errorf("label box %+v covers another point's marker %+v", box, other)
 	}
@@ -86,7 +86,7 @@ func TestMatrixPointLabelAvoidsMarkersHeadingsAndThePlotEdge(t *testing.T) {
 	chart.markerBoxes = nil
 	heading := Rect{X: plot.X, Y: plot.Y, W: 200, H: 24}
 	x, y = plot.X+230, plot.Y+10
-	box = chart.drawPointLabelAvoiding(x, y, size, "Contract review", plot, []Rect{heading}, fontSize, offset)
+	box = chart.drawPointLabelAvoiding(x, y, "Contract review", plot, []Rect{heading}, fontSize, offset)
 	if box.Y < plot.Y || box.Y+box.H > plot.Y+plot.H {
 		t.Errorf("label box %+v leaves the plot %+v", box, plot)
 	}

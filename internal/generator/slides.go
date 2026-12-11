@@ -28,9 +28,8 @@ type FooterConfig struct {
 	LeftText         string // Left footer text (e.g., "Acme Corp | Confidential")
 	PageNumberFormat string // Slide number format (e.g., "{current} / {total}"); empty = plain slide number field
 	// HidePageNumber suppresses the slide number while keeping the left
-	// footer text. chrome.page_numbers.enabled:false used to clear
-	// PageNumberFormat, but "" already meant "plain slide number", so the
-	// switch did nothing (go-slide-creator-1iy0x).
+	// footer text. It is separate from PageNumberFormat because "" already
+	// means "plain slide number" (go-slide-creator-1iy0x).
 	HidePageNumber bool
 	TotalSlides    int // Total slide count, used when PageNumberFormat contains {total}
 

@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -132,7 +131,7 @@ func TestTableStyleCannotHideActualOverflow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f := findingWithCode(res.Findings, patterns.ErrCodeTableRowsTruncated); f == nil || f.Action != "refuse" {
+	if f := findingWithCode(res.Findings); f == nil || f.Action != "refuse" {
 		t.Fatal("actual row loss was not refused")
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -38,7 +39,7 @@ func contentAreaPt(ctx ExpandContext) (w, h float64) {
 		db := shapegrid.DefaultBounds(shapegrid.DefaultSlideWidthEMU, shapegrid.DefaultSlideHeightEMU)
 		we, he = db.CX, db.CY
 	}
-	return float64(we) / 12700.0, float64(he) / 12700.0
+	return float64(we) / types.EMUPerPoint, float64(he) / types.EMUPerPoint
 }
 
 // equalColumnWidthPt returns the width of one of n equal columns separated by
@@ -69,7 +70,7 @@ func measuredLines(text, font string, bold bool, sizePt, widthPt float64) int {
 		Runs:     []textfit.StyledRun{{Text: text, Bold: bold}},
 		FontName: font,
 		FontPt:   sizePt,
-		WidthEMU: int64(widthPt * 12700),
+		WidthEMU: int64(widthPt * types.EMUPerPoint),
 	})
 	if err == nil && m.Lines > 0 {
 		return m.Lines
@@ -85,7 +86,7 @@ func measuredLines(text, font string, bold bool, sizePt, widthPt float64) int {
 // floored at minPt) at which text renders on ONE line within widthPt. Used for
 // big-number values that must never break mid-token ("$4 / .2 / M") or even
 // at a space ("12 / days"): the value shrinks instead of wrapping.
-func fitSingleLineSize(text, font string, bold bool, sizePt, minPt, widthPt float64) float64 {
+func fitSingleLineSize(text, font string, sizePt, minPt, widthPt float64) float64 {
 	if text == "" || sizePt <= minPt {
 		return sizePt
 	}
@@ -93,7 +94,7 @@ func fitSingleLineSize(text, font string, bold bool, sizePt, minPt, widthPt floa
 	// template font gets the atomic-token margin (go-slide-creator-b7qqg.14).
 	widthPt = textfit.AtomicTokenWidthPt(font, widthPt)
 	for s := sizePt; s > minPt; s-- {
-		if measuredLines(text, font, bold, s, widthPt) <= 1 {
+		if measuredLines(text, font, true, s, widthPt) <= 1 {
 			return s
 		}
 	}

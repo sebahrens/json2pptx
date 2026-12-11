@@ -359,8 +359,8 @@ var placeholderRules = []placeholderRule{
 	{slideType: "blank", keywords: []string{"blank", "empty", "free form", "custom layout"}, baseScore: 0.80, rationale: "Blank slide for fully custom content"},
 	// go-slide-creator-biw2e / -deb2h: financials, P&L, pricing tiers and
 	// segment splits are tables in a consulting deck — not bullets, not a
-	// chart_insight. No candidate used to exist, so "financial table of P&L"
-	// fell through to raw_shape_grid at 0.30.
+	// chart_insight. Without a table candidate "financial table of P&L" falls
+	// through to raw_shape_grid at 0.30.
 	{slideType: "table", keywords: []string{"table", "tabular", "p&l", "profit and loss", "income statement", "balance sheet", "financials", "financial statement", "price list", "rate card", "segment split", "line items", "risk register"}, baseScore: 0.90, rationale: "Native PowerPoint table (content type table / DeckSpec kind table): exact figures in rows and columns, with totals_row for a totals / subtotals row, column_alignments for right-aligned numbers and the units in the header or caption"},
 }
 
@@ -590,7 +590,7 @@ func preferNativeLabelledMatrix(candidates []VisualCandidate, intent string) {
 // scoreVisualCandidate resolves a single candidate name to its category and
 // score. It returns a VisualCandidate even when the name matches no rule —
 // the caller chose this name and is owed a ranked entry.
-func scoreVisualCandidate( //nolint:gocognit,gocyclo
+func scoreVisualCandidate( //nolint:gocognit // one scoring term per candidate trait
 	reg *Registry, intentLower string, hints *VisualHints, name string,
 	placeholderByType map[string]placeholderRule,
 	chartByType map[string]chartRule,

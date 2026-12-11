@@ -63,7 +63,7 @@ func TestConvertSuccess(t *testing.T) {
 	}
 
 	// Create a minimal test template
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 
 	// Create service with real pipeline
 	conversionPipeline := pipeline.NewPipeline() // No LLM for tests
@@ -141,7 +141,7 @@ func TestConvertBase64(t *testing.T) {
 		t.Fatalf("Failed to create output dir: %v", err)
 	}
 
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 
 	conversionPipeline := pipeline.NewPipeline()
 	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
@@ -377,7 +377,7 @@ func TestConvertEmptySlideTypeDefaults(t *testing.T) {
 		t.Fatalf("Failed to create output dir: %v", err)
 	}
 
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 	defer func() { _ = os.Remove(testTemplate) }()
 
 	conversionPipeline := pipeline.NewPipeline()
@@ -484,7 +484,7 @@ func TestConvertTrailingWhitespaceAccepted(t *testing.T) {
 	if err := os.MkdirAll(outputDir, 0755); err != nil {
 		t.Fatalf("Failed to create output dir: %v", err)
 	}
-	createTestTemplate(t, templatesDir, "test-template")
+	createTestTemplate(t, templatesDir)
 
 	conversionPipeline := pipeline.NewPipeline()
 	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
@@ -556,7 +556,7 @@ func TestConvertDefaultOptions(t *testing.T) {
 		t.Fatalf("Failed to create output dir: %v", err)
 	}
 
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 
 	conversionPipeline := pipeline.NewPipeline()
 	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
@@ -680,7 +680,7 @@ func TestConvertRequestWithinSizeLimit(t *testing.T) {
 		t.Fatalf("Failed to create output dir: %v", err)
 	}
 
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 
 	conversionPipeline := pipeline.NewPipeline()
 	service := newTestConvertService(t, templatesDir, outputDir, conversionPipeline)
@@ -731,7 +731,7 @@ func TestConvertServiceWithMockPipeline(t *testing.T) {
 	}
 
 	// Create a minimal test template
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 
 	// Track if pipeline was called
 	pipelineCalled := false
@@ -790,7 +790,7 @@ func TestConvertHandlerTimeoutBehavior(t *testing.T) {
 	}
 
 	// Create test template
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 	defer func() { _ = os.Remove(testTemplate) }()
 
 	mockPipe := &mockPipeline{
@@ -834,14 +834,14 @@ func TestConvertHandlerTimeoutBehavior(t *testing.T) {
 }
 
 // createTestTemplate creates a minimal valid PPTX template for testing.
-func createTestTemplate(t *testing.T, dir, name string) string {
+func createTestTemplate(t *testing.T, dir string) string {
 	t.Helper()
 
 	// Copy a shipped template. The old testdata/templates fixture was never
 	// tracked, so every caller silently skipped (go-slide-creator-gdi5r).
 	fixturesPath := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
 
-	templatePath := filepath.Join(dir, name+".pptx")
+	templatePath := filepath.Join(dir, "test-template.pptx")
 
 	// Copy the test template
 	input, err := os.ReadFile(fixturesPath)
@@ -922,7 +922,7 @@ func TestSVGScaleValidation(t *testing.T) {
 			}
 
 			// Create test template
-			testTemplate := createTestTemplate(t, templatesDir, "test-template")
+			testTemplate := createTestTemplate(t, templatesDir)
 			defer func() { _ = os.Remove(testTemplate) }()
 
 			// Create service with mock pipeline
@@ -981,7 +981,7 @@ func TestSVGScalePassedToPipeline(t *testing.T) {
 	}
 
 	// Create test template
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 	defer func() { _ = os.Remove(testTemplate) }()
 
 	// Track the svg_scale passed to pipeline
@@ -1040,7 +1040,7 @@ func TestSVGScaleDefaultsToZero(t *testing.T) {
 	}
 
 	// Create test template
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 	defer func() { _ = os.Remove(testTemplate) }()
 
 	// Track the svg_scale passed to pipeline
@@ -1098,7 +1098,7 @@ func TestFileResponseExpiresAtMatchesRetention(t *testing.T) {
 		t.Fatalf("Failed to create output dir: %v", err)
 	}
 
-	testTemplate := createTestTemplate(t, templatesDir, "test-template")
+	testTemplate := createTestTemplate(t, templatesDir)
 	defer func() { _ = os.Remove(testTemplate) }()
 
 	mockPipe := &mockPipeline{

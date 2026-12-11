@@ -427,10 +427,9 @@ func wrapLineWith(measure func(string) float64, text string, widthPt float64) in
 // newFace builds a canvas font face for measuring text at fontPt points.
 //
 // canvas.FontFamily.Face takes the font size in POINTS and reports text
-// bounds in millimetres. textfit previously passed fontPt*ptToMM as the size,
-// building faces ~2.83x too small, so every width was under-measured by that
-// factor: long titles "fit" boxes they overflowed and footers "fit" 1in that
-// need 3.5in (go-slide-creator-6cjs / vbic). Widths are compared against
+// bounds in millimetres. The size is therefore fontPt, not fontPt*ptToMM: faces
+// ~2.83x too small under-measure every width, so long titles "fit" boxes they
+// overflow and footers "fit" 1in that need 3.5in (go-slide-creator-6cjs / vbic). Widths are compared against
 // ptToMM-converted available widths, which stays correct.
 func newFace(ff *canvas.FontFamily, fontPt float64, style canvas.FontStyle) *canvas.FontFace {
 	return ff.Face(fontPt, color.Black, style, canvas.FontNormal)

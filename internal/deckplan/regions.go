@@ -15,9 +15,9 @@ import (
 //
 // A brief that says where things go on ONE slide — "left two-thirds a line
 // chart of quarterly revenue; upper right a 32% gross margin KPI; lower right
-// a three-step launch timeline" — used to be planned as narrative slots: the
-// region structure vanished, the KPI fact went unplaced and the revenue facts
-// landed on the closing slide. The planner now reads those clauses with a
+// a three-step launch timeline" — would, planned as narrative slots, lose the
+// region structure, leave the KPI fact unplaced and land the revenue facts on
+// the closing slide. The planner reads those clauses with a
 // small, documented cue grammar (not general language understanding) and
 // drafts one mixed-region slide: a DeckSpec `regions` slide, or the raw
 // shape_grid that kind compiles to.

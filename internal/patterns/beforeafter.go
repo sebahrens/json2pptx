@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -465,7 +466,7 @@ func beforeAfterShrinks(ctx ExpandContext, plan beforeAfterPlan) bool {
 			continue
 		}
 		tb.ThemeFonts = ctx.themeFonts()
-		if !pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(plan.textW * sizingEMUPerPt), CY: int64(cell.h * sizingEMUPerPt)}) {
+		if !pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(plan.textW * types.EMUPerPoint), CY: int64(cell.h * types.EMUPerPoint)}) {
 			return true
 		}
 	}

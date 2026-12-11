@@ -3,12 +3,8 @@ package svggen
 import (
 	"fmt"
 	"math"
-	"regexp"
 	"strings"
 )
-
-// rgbRegex matches rgb() and rgba() CSS color functions.
-var rgbRegex = regexp.MustCompile(`rgba?\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)`)
 
 // Default theme color hex values used when a PPTX theme cannot be parsed.
 // These constants are the single source of truth for the fallback palette

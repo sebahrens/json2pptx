@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -650,9 +651,9 @@ func comparisonLayout(ctx ExpandContext, vals *Comparison2colValues, ovr *Compar
 	// No step holds every row at its full margins. Rows that share the area
 	// are still written whole where the writer's one-line margin clamp lets
 	// them be, and the first step at which every cell is — the default sizes
-	// before the floor — keeps the comparison at one size. The default sizes
-	// used to be kept regardless: the writer then shrank the crowded rows
-	// alone (14pt rows beside a 13.4pt one) where the 12pt step set every row
+	// before the floor — keeps the comparison at one size. Keeping the default
+	// sizes regardless would let the writer shrink the crowded rows alone
+	// (14pt rows beside a 13.4pt one) where the 12pt step sets every row
 	// whole (go-slide-creator-bhoo3).
 	for _, plan := range plans {
 		if ctx.LayoutBounds.Width > 0 && ctx.LayoutBounds.Height > 0 && !comparisonShrinks(ctx, plan) {
@@ -746,7 +747,7 @@ func comparisonShrinks(ctx ExpandContext, plan comparisonPlan) bool {
 				continue
 			}
 			tb.ThemeFonts = ctx.themeFonts()
-			if !pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(plan.textW * sizingEMUPerPt), CY: int64(h * sizingEMUPerPt)}) {
+			if !pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(plan.textW * types.EMUPerPoint), CY: int64(h * types.EMUPerPoint)}) {
 				return true
 			}
 		}

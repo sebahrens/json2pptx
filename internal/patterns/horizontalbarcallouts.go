@@ -8,6 +8,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -362,7 +363,7 @@ func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any,
 	// bar COLUMN's share of the content width, not the whole of it.
 	barAreaWidthPt := 0.0
 	if cw, _ := expandContentSize(ctx); cw > 0 {
-		barAreaWidthPt = float64(cw) / 12700 * barColPct / 100.0 * (100.0 - labelColPct) / 100.0
+		barAreaWidthPt = float64(cw) / types.EMUPerPoint * barColPct / 100.0 * (100.0 - labelColPct) / 100.0
 	}
 
 	for i, bar := range vals.Bars {

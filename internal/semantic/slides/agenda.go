@@ -346,7 +346,7 @@ func AgendaPattern(body map[string]any) string {
 
 // AgendaOverBudget explains why the sections cannot take an agenda visual, or
 // "" when they can (or when there are none). It names the budget that was
-// exceeded: a 101-character title used to be reported as a section count
+// exceeded: a 101-character title is not reported as a section count
 // (go-slide-creator-iubjb).
 func AgendaOverBudget(body map[string]any) string {
 	sections := AgendaSections(body)

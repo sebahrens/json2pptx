@@ -357,7 +357,7 @@ func pfBandTonesFor(steps []processFlowStep, surface nativeSurface) pfBandTones 
 func pfBandStepShape(steps []processFlowStep, i int, sl pfStepLayout, band *pfBand, tones pfBandTones, shapeID uint32, font string) pptx.ShapeOptions {
 	step := steps[i]
 	if step.stepType == pfDecisionType {
-		opts := pfGenerateStepShape(step, sl, shapeID, len(steps), font)
+		opts := pfGenerateStepShape(step, sl, shapeID, font)
 		opts.Fill = tones.decision.fill()
 		opts.Line = tones.outline
 		for p := range opts.Text.Paragraphs {

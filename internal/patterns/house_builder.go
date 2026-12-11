@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -33,9 +34,7 @@ import (
 // levels are its tint, the shafts are the pale panel, and the base the house
 // stands on is the neutral dark with page-colour type.
 //
-// The pattern and the native diagram used to be two builders: the pattern
-// stacked five rectangles under a flat grey strip, the diagram drew a shallow
-// triangle over pastel pillars in four hues. BuildHouse is the single source
+// The pattern and the native diagram share one builder. BuildHouse is the single source
 // of the roof geometry, the level heights, the fills and the text styling;
 // each caller only maps its own input onto a HouseModel and places the
 // returned grid.
@@ -473,7 +472,7 @@ func (hm *houseMeasure) override(idx int, cell *jsonschema.GridCellInput, accent
 // noteWords records a word of text too wide for a line lineW wide.
 func (hm *houseMeasure) noteWords(text string, sizePt float64, bold bool, lineW float64) {
 	for _, word := range strings.Fields(inlineMarkupRe.ReplaceAllString(text, "")) {
-		if need, ok := pptx.WordLineNeedEMU(word, hm.bodyFont, sizePt, bold, 0); ok && float64(need) > lineW*sizingEMUPerPt {
+		if need, ok := pptx.WordLineNeedEMU(word, hm.bodyFont, sizePt, bold, 0); ok && float64(need) > lineW*types.EMUPerPoint {
 			hm.wordBroken = true
 		}
 	}

@@ -208,7 +208,7 @@ func applyConsultingShortlistRouting(all []VisualCandidate, intentLower string, 
 	return consultingIntentRouting(all, intentLower, hints, false)
 }
 
-func consultingIntentRouting(all []VisualCandidate, intentLower string, hints *VisualHints, addMissing bool) []VisualCandidate { //nolint:gocognit,gocyclo
+func consultingIntentRouting(all []VisualCandidate, intentLower string, hints *VisualHints, addMissing bool) []VisualCandidate { //nolint:gocognit,gocyclo // one routing rule per consulting intent
 	words := intentWords(intentLower)
 	ensure := func(cat VisualCategory, name string, score float64, rationale string) {
 		for i := range all {

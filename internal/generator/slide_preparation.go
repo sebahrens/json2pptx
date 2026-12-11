@@ -173,7 +173,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		imageExclusions := ctx.nativeImageContrastExclusions(slide, input.slideSpec, input.slideIndex)
 		// A slide that sets its own background — a dark statement fill, or a
 		// scrim over a photo — decides what its text sits on; the layout's fill
-		// is underneath it and no longer what the audience sees
+		// is underneath it and not what the audience sees
 		// (go-slide-creator-uy5s).
 		bgHex := EffectiveSlideBackgroundHex(input.slideSpec.Background, layoutTheme.colors)
 		masterData := ctx.masterXMLForLayout(input.slideSpec.LayoutID)

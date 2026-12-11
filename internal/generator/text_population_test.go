@@ -1938,7 +1938,7 @@ func TestTruncateTextToMaxLines(t *testing.T) {
 
 	t.Run("short title unchanged", func(t *testing.T) {
 		text := "Quarterly Revenue Overview"
-		got := truncateTextToMaxLines(text, widthEMU, fontHPt, 3, "Arial")
+		got := truncateTextToMaxLines(text, widthEMU, fontHPt, "Arial")
 		if got != text {
 			t.Errorf("short title should not be truncated, got %q", got)
 		}
@@ -1950,7 +1950,7 @@ func TestTruncateTextToMaxLines(t *testing.T) {
 		// so we need >420 chars to exceed 3 wrapped lines.
 		text := strings.Repeat("Comprehensive Analysis of Global Market Trends and Revenue Growth Patterns Across All Business Segments ", 5)
 		text = strings.TrimSpace(text)
-		got := truncateTextToMaxLines(text, widthEMU, fontHPt, 3, "Arial")
+		got := truncateTextToMaxLines(text, widthEMU, fontHPt, "Arial")
 		if got == text {
 			t.Error("long title should have been truncated")
 		}
@@ -1974,7 +1974,7 @@ func TestTruncateTextToMaxLines(t *testing.T) {
 
 	t.Run("zero width returns original", func(t *testing.T) {
 		text := "Some Title"
-		got := truncateTextToMaxLines(text, 0, fontHPt, 3, "Arial")
+		got := truncateTextToMaxLines(text, 0, fontHPt, "Arial")
 		if got != text {
 			t.Errorf("zero width should return original, got %q", got)
 		}
@@ -1982,7 +1982,7 @@ func TestTruncateTextToMaxLines(t *testing.T) {
 
 	t.Run("zero font size returns original", func(t *testing.T) {
 		text := "Some Title"
-		got := truncateTextToMaxLines(text, widthEMU, 0, 3, "Arial")
+		got := truncateTextToMaxLines(text, widthEMU, 0, "Arial")
 		if got != text {
 			t.Errorf("zero font size should return original, got %q", got)
 		}
@@ -1993,7 +1993,7 @@ func TestTruncateTextToMaxLines(t *testing.T) {
 		// falls through to the avgCharRatio heuristic. The function should
 		// still truncate long text rather than panicking.
 		text := "Comprehensive Analysis of Global Market Trends and Revenue Growth Patterns Across All Business Segments for the Current Fiscal Year Including Detailed Regional Breakdowns"
-		got := truncateTextToMaxLines(text, widthEMU, fontHPt, 3, "")
+		got := truncateTextToMaxLines(text, widthEMU, fontHPt, "")
 		// Should either truncate or return unchanged — must not panic.
 		if got == "" {
 			t.Error("fallback should not return empty string")

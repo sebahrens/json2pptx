@@ -175,7 +175,7 @@ func countPlaceholders(placeholders []types.PlaceholderInfo) placeholderCounts {
 }
 
 // ClassifyLayout assigns classification tags to a layout based on its placeholders.
-func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo
+func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat tag decision per placeholder pattern
 	if layout == nil {
 		return
 	}

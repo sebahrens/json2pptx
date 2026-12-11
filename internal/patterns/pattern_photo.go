@@ -36,6 +36,8 @@ func PhotoSchema(describe string, altMax int) *Schema {
 // an over-long alt, or the overlay/text keys that only a shape_grid image cell
 // accepts. A nil photo is valid — every pattern taking one falls back to a
 // placeholder.
+//
+//nolint:unparam // altMax is the budget each pattern also publishes in its PhotoSchema; the patterns share one value today
 func validatePatternPhoto(pattern, path string, img *jsonschema.GridImageInput, altMax int) []error {
 	if img == nil {
 		return nil

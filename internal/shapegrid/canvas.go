@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Canvas scale (go-slide-creator-ttpae).
@@ -329,8 +330,8 @@ func canvasCheck(design, scaled []ResolvedCell) canvasResult {
 		if largest == 0 {
 			continue
 		}
-		need := blockHeightPt(parasA, wA) / (float64(hA) / 12700)
-		if need > composeFitMargin && need > blockHeightPt(parasB, wB)/(float64(hB)/12700)+canvasFitSlack {
+		need := blockHeightPt(parasA, wA) / (float64(hA) / types.EMUPerPoint)
+		if need > composeFitMargin && need > blockHeightPt(parasB, wB)/(float64(hB)/types.EMUPerPoint)+canvasFitSlack {
 			res.unfit = math.Max(res.unfit, largest)
 		}
 		// The writer's own measure decides the stored autofit shrink, in the
@@ -372,8 +373,8 @@ func canvasAutofit(cell *ResolvedCell) float64 {
 // its token share of the scaled line, or the share of its line it took as
 // designed: text and line grow by the same canvas, so in any face a token
 // that takes no more of its line than before holds it as before. The
-// Liberation Sans stand-in used to refuse every token past its 80% margin,
-// which held back swimlane step text, kpi-5up / kpi-6up values and
+// Liberation Sans stand-in must not refuse every token past its 80% margin,
+// which would hold back swimlane step text, kpi-5up / kpi-6up values and
 // contact-directory initials on business-template (go-slide-creator-5x4w4).
 func canvasBreaksLine(p scaleParagraph, level, lineA, lineB float64) bool {
 	text := strings.TrimSpace(p.text)

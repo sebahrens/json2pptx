@@ -1301,7 +1301,7 @@ func TestConcurrentRenderPNG(t *testing.T) {
 
 	for i := 0; i < numGoroutines; i++ {
 		wg.Add(1)
-		go func(id int) {
+		go func() {
 			defer wg.Done()
 
 			// Create a unique builder for this goroutine
@@ -1326,7 +1326,7 @@ func TestConcurrentRenderPNG(t *testing.T) {
 				errChan <- err
 				return
 			}
-		}(i)
+		}()
 	}
 
 	wg.Wait()
@@ -1434,7 +1434,7 @@ func TestConcurrentRenderPDF(t *testing.T) {
 
 	for i := 0; i < numGoroutines; i++ {
 		wg.Add(1)
-		go func(id int) {
+		go func() {
 			defer wg.Done()
 
 			// Create a unique builder for this goroutine
@@ -1459,7 +1459,7 @@ func TestConcurrentRenderPDF(t *testing.T) {
 				errChan <- err
 				return
 			}
-		}(i)
+		}()
 	}
 
 	wg.Wait()

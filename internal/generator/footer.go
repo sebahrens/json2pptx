@@ -589,7 +589,7 @@ func resolveFooterPositionsOnSlide(masterPositions map[string]*transformXML, sli
 		}
 	} else if positions["type:dt"] == nil {
 		// Some templates (blue-corporate) declare ftr and sldNum but no dt.
-		// LeftText is anchored at dt, so a partial set used to suppress it.
+		// LeftText is anchored at dt, so a partial set must not suppress it.
 		// Reuse the authored footer box before falling back to generic geometry.
 		if ftr := positions["type:ftr"]; ftr != nil {
 			copy := *ftr

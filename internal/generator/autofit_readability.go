@@ -17,7 +17,7 @@ import (
 // Reporting a shrink that leaves text unreadable (go-slide-creator-wvr0).
 //
 // Native diagram shapes now store the shrink PowerPoint should apply, so the
-// file renders the same everywhere. That makes a previously invisible fact
+// file renders the same everywhere. That makes an otherwise invisible fact
 // visible: a quadrant holding twelve bullets is shrunk to 28% — about 3.4pt —
 // and nobody is going to read it. The shrink is honest; the deck is not fine.
 //
@@ -28,8 +28,6 @@ import (
 // autofitScaleRE captures the fontScale of a normAutofit that carries one.
 var autofitScaleRE = regexp.MustCompile(`<a:normAutofit\b[^>]*\bfontScale="(\d+)"`)
 
-// shapeRunSizeRE captures a run's declared size in hundredths of a point.
-var shapeRunSizeRE = regexp.MustCompile(`sz="(\d+)"`)
 var renderedShapeIDRE = regexp.MustCompile(`<p:cNvPr\b[^>]*\bid="(\d+)"`)
 var renderedShapeTextRE = regexp.MustCompile(`(?s)<a:t>(.*?)</a:t>`)
 

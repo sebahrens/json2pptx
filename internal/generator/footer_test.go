@@ -561,7 +561,7 @@ func TestRemoveFooterPlaceholders(t *testing.T) {
 		result.CommonSlideData.ShapeTree.Shapes[0].NonVisualProperties.ConnectionNonVisual.Name,
 		result.CommonSlideData.ShapeTree.Shapes[1].NonVisualProperties.ConnectionNonVisual.Name,
 	}
-	if names[0] != "Title 1" || names[1] != "Content Placeholder 2" { //nolint:gosec // test validates length above
+	if names[0] != "Title 1" || names[1] != "Content Placeholder 2" {
 		t.Errorf("expected [Title 1, Content Placeholder 2], got %v", names)
 	}
 }
@@ -634,7 +634,7 @@ func TestRemoveDuplicateFooterBrandMark(t *testing.T) {
 		result.CommonSlideData.ShapeTree.Shapes[0].NonVisualProperties.ConnectionNonVisual.Name,
 		result.CommonSlideData.ShapeTree.Shapes[1].NonVisualProperties.ConnectionNonVisual.Name,
 	}
-	if names[0] != "Title 1" || names[1] != "Content 2" { //nolint:gosec // test validates length above
+	if names[0] != "Title 1" || names[1] != "Content 2" {
 		t.Errorf("expected [Title 1, Content 2], got %v", names)
 	}
 }

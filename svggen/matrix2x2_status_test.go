@@ -10,10 +10,7 @@ func TestMatrixStakeholderStatusLegendAndSize(t *testing.T) {
 	if err := d.Validate(req); err != nil {
 		t.Fatal(err)
 	}
-	data, _, err := parseMatrix2x2Data(req)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data, _ := parseMatrix2x2Data(req)
 	if data.Points[0].Size != 20 || data.Points[0].Status != "supporter" || data.Points[0].Color != nil {
 		t.Fatalf("lost status or size %+v", data.Points[0])
 	}

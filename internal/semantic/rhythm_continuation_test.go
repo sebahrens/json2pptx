@@ -9,7 +9,7 @@ import (
 
 // titledKPI is a KPI slide with a given title.
 func titledKPI(title string) SlideSpec {
-	s := kpiSlide(3)
+	s := kpiSlide()
 	s.Body["title"] = title
 	return s
 }

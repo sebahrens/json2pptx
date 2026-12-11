@@ -725,7 +725,7 @@ func compactSchemaDefinitions(root map[string]any) {
 // closed: the object type, the fields every region carries (kind, size_pct,
 // heading, source) and the closure are stated once at the union boundary, and
 // each variant keeps only its own fields (go-slide-creator-53v5u). The accepted
-// regions are the same; eight variants no longer repeat four properties each.
+// regions are unchanged by the compaction.
 func compactRegionVariants(defs map[string]any) {
 	variant, _ := defs[kindDefName(KindRegions)].(map[string]any)
 	properties, _ := variant["properties"].(map[string]any)

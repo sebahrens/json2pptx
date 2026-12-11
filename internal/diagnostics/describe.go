@@ -167,10 +167,9 @@ var codeMetas = []patterns.FindingMeta{
 	briefMeta("title_collision", "Authored content overlaps the title area.", "Fit analysis finds a shape-grid element intruding into the title zone.", "Move or resize the content to clear the title area.", describeSeverityReview),
 	// ---- Codes emitted as bare string literals by cmd/json2pptx ----
 	//
-	// These used to be absent from the catalogue, so describe_finding — the
-	// documented "use after any tool returns a finding you do not recognize"
-	// recovery path — answered UNKNOWN_FINDING_CODE for them
-	// (go-slide-creator-7zrt). TestDescribeFindingCoversCodesEmittedInCmd keeps
+	// describe_finding — the documented "use after any tool returns a finding
+	// you do not recognize" recovery path — must not answer
+	// UNKNOWN_FINDING_CODE for them (go-slide-creator-7zrt). TestDescribeFindingCoversCodesEmittedInCmd keeps
 	// the set closed: a new Code string literal in cmd/json2pptx fails the build
 	// until it is described here.
 

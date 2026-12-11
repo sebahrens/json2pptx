@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -719,7 +720,7 @@ func rhFitCircleText(ctx ExpandContext, dia, ceiling float64, lines ...rhCircleL
 			continue
 		}
 		tb.ThemeFonts = ctx.themeFonts()
-		box := int64(square * sizingEMUPerPt)
+		box := int64(square * types.EMUPerPoint)
 		if pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: box, CY: box}) {
 			return size, true
 		}
@@ -735,7 +736,7 @@ func rhWordWidthPt(ctx ExpandContext, word string, bold bool, sizePt float64) fl
 	if err != nil {
 		return float64(runeLen(word)) * sizePt * 0.6
 	}
-	return float64(w) / sizingEMUPerPt * rhWordSlack
+	return float64(w) / types.EMUPerPoint * rhWordSlack
 }
 
 // PostExpandWarnings reports, by measurement, a label row that outgrows the

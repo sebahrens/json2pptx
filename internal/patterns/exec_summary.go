@@ -449,8 +449,8 @@ func execSummaryHasSupport(vals *ExecSummaryValues) bool {
 // execSummaryColumns is the column split in percent: the optional number
 // column, the bold lead column, and the support column when any point has one.
 // The lead column takes 45% of the width: the conclusions are the message, and
-// at the old 36% a two-clause lead wrapped while a one-line support sat in
-// white space (go-slide-creator-n7q73).
+// at 36% a two-clause lead wraps while a one-line support sits in white
+// space (go-slide-creator-n7q73).
 func execSummaryColumns(numbered, support bool) []float64 {
 	var cols []float64
 	rest := 100.0

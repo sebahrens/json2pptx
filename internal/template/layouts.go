@@ -540,20 +540,6 @@ type listStyleXML struct {
 	Lvl9pPr *levelParagraphPropsXML `xml:"lvl9pPr"`
 }
 
-// level returns the paragraph properties of a 0-based list level, nil when the
-// list style does not define it.
-func (l *listStyleXML) level(level int) *levelParagraphPropsXML {
-	if l == nil {
-		return nil
-	}
-	for i, props := range []*levelParagraphPropsXML{l.Lvl1pPr, l.Lvl2pPr, l.Lvl3pPr, l.Lvl4pPr, l.Lvl5pPr, l.Lvl6pPr, l.Lvl7pPr, l.Lvl8pPr, l.Lvl9pPr} {
-		if i == level {
-			return props
-		}
-	}
-	return nil
-}
-
 // levelParagraphPropsXML represents level paragraph properties with default run properties.
 // Shared by layout parsing, style extraction and master font resolution.
 type levelParagraphPropsXML struct {

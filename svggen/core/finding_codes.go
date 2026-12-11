@@ -115,11 +115,10 @@ const (
 	FindingPlotAreaCollapsed = "chart.plot_area_collapsed"
 
 	// FindingPointOutOfRange is emitted when a plotted point's coordinate falls
-	// outside the configured axis range. The point used to be drawn wherever the
-	// scale put it — outside the plot frame, over the axis titles or off the
-	// canvas — with nothing reported, so a matrix with x=-10 and x=120 rendered
-	// two labels floating in the margin and looked like a rendering bug rather
-	// than bad data. The coordinate is clamped to the axis range and the finding
+	// outside the configured axis range. Drawn wherever the scale puts it — outside the plot
+	// frame, over the axis titles or off the canvas — a matrix with x=-10 and
+	// x=120 would render two labels floating in the margin and look like a
+	// rendering bug rather than bad data. The coordinate is clamped to the axis range and the finding
 	// names the point and its original value (go-slide-creator-s27x).
 	FindingPointOutOfRange = "chart.point_out_of_range"
 

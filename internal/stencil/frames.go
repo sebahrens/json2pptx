@@ -110,14 +110,13 @@ func (s *Stencil) SlotFrames(values map[string]any) []SlotFrame {
 
 // placedShape is a shape with its absolute bounding box on the slide (EMU).
 type placedShape struct {
-	n          *node
-	x, y       float64
-	cx, cy     float64
-	name       string
-	fill       Paint
-	isGroup    bool
-	hasGeom    bool
-	insideSlot bool
+	n       *node
+	x, y    float64
+	cx, cy  float64
+	name    string
+	fill    Paint
+	isGroup bool
+	hasGeom bool
 }
 
 // affine maps child-space coordinates to slide coordinates.
@@ -289,27 +288,7 @@ func (s *Stencil) frameOf(sl Slot, text string, placed []placedShape) SlotFrame 
 	vert := false
 	if tb := n.child("txBody"); tb != nil {
 		if bp := tb.child("bodyPr"); bp != nil {
-			read := func(attr string, dst *float64) {
-				if v := bp.attr(attr); v != "" {
-					if x, err := strconv.ParseFloat(v, 64); err == nil {
-						*dst = x
-					}
-				}
-			}
-			read("lIns", &lIns)
-			read("tIns", &tIns)
-			read("rIns", &rIns)
-			read("bIns", &bIns)
-			f.NoWrap = bp.attr("wrap") == "none"
-			vert = strings.HasPrefix(bp.attr("vert"), "vert") || strings.HasPrefix(bp.attr("vert"), "eaVert")
-			for _, c := range bp.Children {
-				switch c.Local {
-				case "normAutofit":
-					f.Autofit = AutofitShrink
-				case "spAutoFit":
-					f.Autofit = AutofitGrow
-				}
-			}
+			vert = readBodyPr(&f, bp, &lIns, &tIns, &rIns, &bIns)
 		}
 		f.SizePt, f.Bold, f.TextColor, f.TextColorKnown = textStyle(n, tb)
 	}
@@ -327,19 +306,54 @@ func (s *Stencil) frameOf(sl Slot, text string, placed []placedShape) SlotFrame 
 
 	f.Backdrop = f.Fill
 	if f.Fill.Kind == PaintTransparent && selfIdx > 0 && self.hasGeom {
-		cx, cy := self.x+self.cx/2, self.y+self.cy/2
-		for i := selfIdx - 1; i >= 0; i-- {
-			p := placed[i]
-			if p.isGroup || !p.hasGeom || p.fill.Kind == PaintTransparent {
-				continue
-			}
-			if cx >= p.x && cx <= p.x+p.cx && cy >= p.y && cy <= p.y+p.cy {
-				f.Backdrop, f.BackdropName = p.fill, p.name
-				break
-			}
+		if p, ok := backdropBehind(self, selfIdx, placed); ok {
+			f.Backdrop, f.BackdropName = p.fill, p.name
 		}
 	}
 	return f
+}
+
+// readBodyPr reads the insets, wrap, autofit and text direction from bodyPr
+// into the frame and the inset variables; it reports whether text is vertical.
+func readBodyPr(f *SlotFrame, bp *node, lIns, tIns, rIns, bIns *float64) (vert bool) {
+	read := func(attr string, dst *float64) {
+		if v := bp.attr(attr); v != "" {
+			if x, err := strconv.ParseFloat(v, 64); err == nil {
+				*dst = x
+			}
+		}
+	}
+	read("lIns", lIns)
+	read("tIns", tIns)
+	read("rIns", rIns)
+	read("bIns", bIns)
+	f.NoWrap = bp.attr("wrap") == "none"
+	vert = strings.HasPrefix(bp.attr("vert"), "vert") || strings.HasPrefix(bp.attr("vert"), "eaVert")
+	for _, c := range bp.Children {
+		switch c.Local {
+		case "normAutofit":
+			f.Autofit = AutofitShrink
+		case "spAutoFit":
+			f.Autofit = AutofitGrow
+		}
+	}
+	return vert
+}
+
+// backdropBehind finds the nearest filled shape below self whose box holds
+// self's centre.
+func backdropBehind(self placedShape, selfIdx int, placed []placedShape) (placedShape, bool) {
+	cx, cy := self.x+self.cx/2, self.y+self.cy/2
+	for i := selfIdx - 1; i >= 0; i-- {
+		p := placed[i]
+		if p.isGroup || !p.hasGeom || p.fill.Kind == PaintTransparent {
+			continue
+		}
+		if cx >= p.x && cx <= p.x+p.cx && cy >= p.y && cy <= p.y+p.cy {
+			return p, true
+		}
+	}
+	return placedShape{}, false
 }
 
 // textStyle reads the size, weight and colour the renderer keeps for a slot:

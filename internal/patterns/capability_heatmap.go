@@ -355,7 +355,7 @@ func chmMeasure(ctx ExpandContext, v *CapabilityHeatmapValues, ovr *CapabilityHe
 	size := shapegrid.EffectiveTextSizePt(ResolveSize(ovr.HeaderSize, scaleSubheadPt))
 	for _, col := range v.Columns {
 		for _, word := range strings.Fields(col.Header) {
-			if s := fitSingleLineSize(word, font, true, size, shapegrid.MinTextSizePt, l.headerTextW); s < size {
+			if s := fitSingleLineSize(word, font, size, shapegrid.MinTextSizePt, l.headerTextW); s < size {
 				size = s
 			}
 		}
@@ -712,7 +712,7 @@ func (p *capabilityHeatmap) PostExpandWarnings(ctx ExpandContext, values, overri
 	if len(l.unfitHeaders) > 0 {
 		out = append(out, fmt.Sprintf(
 			"%s: capability-heatmap header %s has a word too wide for its column at %d columns even at %.0fpt — the renderer breaks it mid-word; shorten or hyphenate the header, or use fewer columns",
-			ErrCodeTextExceedsShape, listFirstN(l.unfitHeaders, 3), len(v.Columns), l.headerPt))
+			ErrCodeTextExceedsShape, listFirstN(l.unfitHeaders), len(v.Columns), l.headerPt))
 	}
 	if l.areaHPt > 0 && l.neededHPt > l.areaHPt {
 		ci, cj, longest := 0, 0, -1

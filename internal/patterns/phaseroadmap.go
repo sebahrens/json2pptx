@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -930,7 +931,7 @@ const peerTextTypeScale = "compact"
 
 // phaseRoadmapBulletIndentPt is the hanging indent a "- " description line
 // takes as a native bullet (pptx.BulletMarginLeft, 14pt).
-const phaseRoadmapBulletIndentPt = float64(pptx.BulletMarginLeft) / 12700
+const phaseRoadmapBulletIndentPt = float64(pptx.BulletMarginLeft) / types.EMUPerPoint
 
 // phaseRoadmapDescHeightPt measures a description line by line, a bullet line
 // in the width its hanging indent leaves.

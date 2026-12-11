@@ -15,8 +15,7 @@ import (
 // placeholder's lstStyle, then from the slide master's txStyles. Two passes
 // need the answer: the validate-time preflight (PlaceholderInfo) and the
 // generator's render pass, which rewrites a failing colour onto the slide. They
-// used to resolve it separately, one from XML structs and one by regex, and
-// preflight/render parity depended on the two agreeing.
+// share one resolution so preflight/render parity cannot drift.
 //
 // InheritedTextStyles is the one resolution, built with the semantics of the
 // render pass because that pass decides output bytes:

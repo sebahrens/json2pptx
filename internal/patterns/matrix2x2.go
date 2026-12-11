@@ -558,7 +558,7 @@ func matrix2x2XStripPt(ctx ExpandContext, v *Matrix2x2Values, labelSize float64)
 	stripW := areaW*(100-matrix2x2YStripPct)/100 - 2*SubGridInsetPt
 	low, high := axisEnds(v.XLow, v.XHigh)
 	endSize := math.Max(labelSize-3, 9)
-	need := rowTextNeedPt(ctx.themeFonts(), buildMatrix2x2LabelContent(v.XAxisLabel, labelSize, "dk1", "ctr", ""), stripW*0.64)
+	need := rowTextNeedPt(ctx.themeFonts(), buildMatrix2x2LabelContent(v.XAxisLabel, labelSize, ""), stripW*0.64)
 	for _, end := range []string{low, high} {
 		need = math.Max(need, rowTextNeedPt(ctx.themeFonts(), matrix2x2AxisEndText(end, endSize, "l", "ctr"), stripW*0.18))
 	}
@@ -636,7 +636,7 @@ func buildMatrix2x2XStrip(label, low, high string, size float64) *jsonschema.Sha
 	title := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     noFill,
-		Text:     buildMatrix2x2LabelContent(label, size, "dk1", "ctr", ""),
+		Text:     buildMatrix2x2LabelContent(label, size, ""),
 	}}
 	return &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(`[18, 64, 18]`),
@@ -659,7 +659,7 @@ func buildMatrix2x2YStrip(label, low, high string, size float64) *jsonschema.Sha
 	title := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     noFill,
-		Text:     buildMatrix2x2LabelContent(label, size, "dk1", "ctr", "vert270"),
+		Text:     buildMatrix2x2LabelContent(label, size, "vert270"),
 	}}
 	return &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(`1`),
@@ -739,12 +739,12 @@ func matrix2x2QuadrantNeedPt(fitPt, widthPt float64, icon bool) float64 {
 // When vert is non-empty (e.g. "vert270"), the text is rendered with that
 // OOXML text-direction so a label can read vertically inside an unrotated band
 // without rotating the band's fill geometry.
-func buildMatrix2x2LabelContent(content string, size float64, color, align, vert string) json.RawMessage {
+func buildMatrix2x2LabelContent(content string, size float64, vert string) json.RawMessage {
 	return textBox{
 		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: true, Color: color, Align: align},
+			{Content: content, Size: size, Bold: true, Color: "dk1", Align: "ctr"},
 		},
-		Align:         align,
+		Align:         "ctr",
 		VerticalAlign: "ctr",
 		Vert:          vert,
 	}.json()
@@ -838,7 +838,7 @@ func buildMatrix2x2XAxis(label, low, high string, size float64, accent string) *
 	title := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     noFill,
-		Text:     buildMatrix2x2LabelContent(label, size, "dk1", "ctr", ""),
+		Text:     buildMatrix2x2LabelContent(label, size, ""),
 	}}
 	center := &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(`[70, 30]`),
@@ -876,7 +876,7 @@ func buildMatrix2x2YAxis(label, low, high string, size float64, accent string) *
 	title := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
 		Fill:     noFill,
-		Text:     buildMatrix2x2LabelContent(label, size, "dk1", "ctr", "vert270"),
+		Text:     buildMatrix2x2LabelContent(label, size, "vert270"),
 	}}
 	middle := &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(fmt.Sprintf(`[%g, %g]`, 100-matrix2x2YArrowColPct, matrix2x2YArrowColPct)),

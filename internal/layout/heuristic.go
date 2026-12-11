@@ -618,7 +618,7 @@ func scoreSlideTypeMatch(layout types.LayoutMetadata, slide types.SlideDefinitio
 	case types.SlideTypeTitle:
 		return scoreTitleSlide(layout)
 	case types.SlideTypeChart, types.SlideTypeDiagram:
-		return scoreChartSlide(layout, slide)
+		return scoreChartSlide(layout)
 	case types.SlideTypeImage:
 		return scoreImageSlide(layout)
 	case types.SlideTypeComparison:
@@ -676,7 +676,7 @@ func scoreTitleSlide(layout types.LayoutMetadata) float64 {
 	return scoreNoMatch
 }
 
-func scoreChartSlide(layout types.LayoutMetadata, slide types.SlideDefinition) float64 {
+func scoreChartSlide(layout types.LayoutMetadata) float64 {
 	if layout.Capacity.HasChartSlot {
 		return scorePerfectMatch
 	}
@@ -883,9 +883,9 @@ func scoreSectionSlide(layout types.LayoutMetadata) float64 {
 	}
 	// Title-slide layouts work as fallback for section dividers, but with a
 	// substantial penalty so that section-header layouts are strongly preferred.
-	// The old scoreGoodMatch (0.9) created only a 0.035 weighted gap that was
-	// easily overcome by capacity/balance/variety scoring, causing section
-	// slides to incorrectly select title-slide layouts.
+	// A scoreGoodMatch (0.9) fallback would leave only a 0.035 weighted gap,
+	// easily overcome by capacity/balance/variety scoring, so section slides
+	// would select title-slide layouts.
 	if slices.Contains(layout.Tags, "title-slide") {
 		return scorePartialMatch
 	}
@@ -1971,43 +1971,13 @@ func penalizeNarrowDiagramSlot(layout types.LayoutMetadata, slide types.SlideDef
 	}
 
 	// Case 1: Slotted slides — check each slot for diagram content
-	if slide.HasSlots() {
-		contentPHs := contentPlaceholdersFromLayout(layout)
-		for _, slot := range slide.Slots {
-			if slot == nil || slot.DiagramSpec == nil {
-				continue
-			}
-			if !needsFullWidthDiagramTypes[slot.DiagramSpec.Type] {
-				continue
-			}
-			// Map slot number to content placeholder (1-indexed → 0-indexed)
-			phIdx := slot.SlotNumber - 1
-			if phIdx >= 0 && phIdx < len(contentPHs) {
-				if contentPHs[phIdx].Bounds.Width > 0 && contentPHs[phIdx].Bounds.Width < narrowDiagramThreshold {
-					return 0.5 // Heavy penalty — forces full-width layout to win
-				}
-			}
-		}
+	if slide.HasSlots() && slotDiagramInNarrowPlaceholder(layout, slide) {
+		return 0.5 // Heavy penalty — forces full-width layout to win
 	}
 
 	// Case 2: Non-slotted chart/diagram slides
 	if slide.Content.DiagramSpec != nil {
-		// Determine the content width that would host the diagram.
-		// Charts use the chart slot when available (scored as perfect match
-		// by scoreChartSlide), otherwise the body placeholder is the fallback.
-		contentWidth := int64(0)
-		if layout.Capacity.HasChartSlot {
-			chartPH := findPlaceholder(layout, types.PlaceholderChart)
-			if chartPH != nil && chartPH.Bounds.Width > 0 {
-				contentWidth = chartPH.Bounds.Width
-			}
-		}
-		if contentWidth == 0 {
-			bodyPH := findPlaceholder(layout, types.PlaceholderBody)
-			if bodyPH != nil && bodyPH.Bounds.Width > 0 {
-				contentWidth = bodyPH.Bounds.Width
-			}
-		}
+		contentWidth := diagramHostWidth(layout)
 
 		if contentWidth > 0 && contentWidth < narrowDiagramThreshold {
 			if needsFullWidthDiagramTypes[slide.Content.DiagramSpec.Type] {
@@ -2018,6 +1988,49 @@ func penalizeNarrowDiagramSlot(layout types.LayoutMetadata, slide types.SlideDef
 	}
 
 	return 0.0
+}
+
+// slotDiagramInNarrowPlaceholder reports whether a slot holding a
+// full-width-only diagram maps to a content placeholder narrower than
+// narrowDiagramThreshold.
+func slotDiagramInNarrowPlaceholder(layout types.LayoutMetadata, slide types.SlideDefinition) bool {
+	contentPHs := contentPlaceholdersFromLayout(layout)
+	for _, slot := range slide.Slots {
+		if slot == nil || slot.DiagramSpec == nil {
+			continue
+		}
+		if !needsFullWidthDiagramTypes[slot.DiagramSpec.Type] {
+			continue
+		}
+		// Map slot number to content placeholder (1-indexed → 0-indexed)
+		phIdx := slot.SlotNumber - 1
+		if phIdx >= 0 && phIdx < len(contentPHs) {
+			if contentPHs[phIdx].Bounds.Width > 0 && contentPHs[phIdx].Bounds.Width < narrowDiagramThreshold {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// diagramHostWidth is the content width that would host a diagram. Charts use
+// the chart slot when available (scored as perfect match by scoreChartSlide),
+// otherwise the body placeholder is the fallback.
+func diagramHostWidth(layout types.LayoutMetadata) int64 {
+	contentWidth := int64(0)
+	if layout.Capacity.HasChartSlot {
+		chartPH := findPlaceholder(layout, types.PlaceholderChart)
+		if chartPH != nil && chartPH.Bounds.Width > 0 {
+			contentWidth = chartPH.Bounds.Width
+		}
+	}
+	if contentWidth == 0 {
+		bodyPH := findPlaceholder(layout, types.PlaceholderBody)
+		if bodyPH != nil && bodyPH.Bounds.Width > 0 {
+			contentWidth = bodyPH.Bounds.Width
+		}
+	}
+	return contentWidth
 }
 
 // contentPlaceholdersFromLayout returns content placeholders sorted by index.

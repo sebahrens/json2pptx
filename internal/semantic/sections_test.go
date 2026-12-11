@@ -15,7 +15,7 @@ func TestStructuredDeckExpandsInDeterministicOrder(t *testing.T) {
 		Structure: &DeckStructure{
 			Cover: &cover, AutoAgenda: true,
 			Sections: []DeckSection{
-				{Title: "Landscape", Slides: []SlideSpec{kpiSlide(3)}},
+				{Title: "Landscape", Slides: []SlideSpec{kpiSlide()}},
 				{Title: "Outlook", Slides: []SlideSpec{{Kind: KindComparison, Body: map[string]any{"title": "Scenarios", "columns": []any{map[string]any{"title": "A"}, map[string]any{"title": "B"}}, "takeaway": "Two paths"}}}},
 			},
 			Closing: &closing,
@@ -182,9 +182,9 @@ func TestStructuredDeckAppendixSection(t *testing.T) {
 		Structure: &DeckStructure{
 			Cover: &cover, AutoAgenda: true,
 			Sections: []DeckSection{
-				{Title: "Landscape", Slides: []SlideSpec{kpiSlide(3)}},
-				{Title: "Outlook", Slides: []SlideSpec{kpiSlide(3)}},
-				{Title: "Detailed financials", Appendix: true, Slides: []SlideSpec{kpiSlide(3)}},
+				{Title: "Landscape", Slides: []SlideSpec{kpiSlide()}},
+				{Title: "Outlook", Slides: []SlideSpec{kpiSlide()}},
+				{Title: "Detailed financials", Appendix: true, Slides: []SlideSpec{kpiSlide()}},
 			},
 		},
 	}

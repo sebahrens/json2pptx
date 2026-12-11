@@ -135,8 +135,8 @@ type layoutNode struct {
 	isOverflow   bool    // true if this is a "+N more" placeholder node
 	// prunedReports counts the descendants removed from under this node by
 	// depth pruning. It is drawn as its own line under the node's real title,
-	// which pruning used to OVERWRITE — a director's job title was replaced by
-	// "+3 reports", so the chart lost data it was not asked to lose
+	// which pruning must not OVERWRITE — a director's job title replaced by
+	// "+3 reports" would lose data the chart was not asked to lose
 	// (go-slide-creator-s5ur).
 	prunedReports int
 }
@@ -188,7 +188,7 @@ func (oc *OrgChartRenderer) Draw(data OrgChartData) error {
 	oc.growToFit(root, plotArea)
 
 	// Position nodes top-down
-	oc.positionNodes(root, plotArea.X+plotArea.W/2, plotArea.Y+oc.config.NodeHeight/2, plotArea)
+	oc.positionNodes(root, plotArea.X+plotArea.W/2, plotArea.Y+oc.config.NodeHeight/2)
 
 	// Clamp: shift the entire tree so all nodes fit within the plot area.
 	// This handles residual overflow when the subtree is slightly wider
@@ -622,7 +622,7 @@ func (oc *OrgChartRenderer) countDescendants(node *layoutNode) int {
 }
 
 // positionNodes positions nodes in the layout tree (top-down).
-func (oc *OrgChartRenderer) positionNodes(node *layoutNode, centerX, topY float64, plotArea Rect) {
+func (oc *OrgChartRenderer) positionNodes(node *layoutNode, centerX, topY float64) {
 	node.x = centerX
 	node.y = topY
 
@@ -645,7 +645,7 @@ func (oc *OrgChartRenderer) positionNodes(node *layoutNode, centerX, topY float6
 	currentX := startX
 	for _, child := range node.children {
 		childCenterX := currentX + child.subtreeWidth/2
-		oc.positionNodes(child, childCenterX, childTopY, plotArea)
+		oc.positionNodes(child, childCenterX, childTopY)
 		currentX += child.subtreeWidth + oc.config.HorizontalGap
 	}
 }
@@ -1003,9 +1003,9 @@ func (oc *OrgChartRenderer) drawNodeLabel(node *layoutNode, l orgNodeLabel, ink,
 	// Both labels are drawn on a middle baseline, so the whole two- or
 	// three-line block is laid out from its own centre: every gap is a real
 	// baseline-to-baseline leading rather than a fraction of one font size.
-	// The old arithmetic (titleY = nameY + nameFontSize*0.9) left 10.3px between
-	// a 12.1px name and a 10.4px title, whose half-heights sum to 11.3 — so the
-	// glyphs touched in every node (go-slide-creator-s5ur).
+	// A fraction of one font size (titleY = nameY + nameFontSize*0.9) would leave
+	// 10.3px between a 12.1px name and a 10.4px title, whose half-heights sum to
+	// 11.3, so the glyphs would touch in every node (go-slide-creator-s5ur).
 	leading := orgLabelLeading(l.nameFontSize, l.titleFontSize)
 	hasTitle := l.titleText != ""
 	// Pruned reports get their own line rather than displacing the real title.
@@ -1466,8 +1466,8 @@ func breakOrgParentCycles(nodes []orgFlatNode, parent []int) (issues []string) {
 // A parent id that matches no node, a duplicate id, a node that is its own
 // parent and a parent cycle are all repaired (the node is drawn under the top
 // node, or the duplicate is ignored as a parent) and recorded under
-// orgNodeIssuesKey. They used to be absorbed silently: an orphan was drawn in
-// map-iteration order, and a self-parent recursed forever.
+// orgNodeIssuesKey. They are never absorbed silently: an orphan would be drawn in
+// map-iteration order, and a self-parent would recurse forever.
 func normalizeOrgChartNodes(data map[string]any) {
 	if _, hasRoot := data["root"]; hasRoot {
 		return

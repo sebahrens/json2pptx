@@ -13,9 +13,9 @@ const iconMinContrast = 3.0
 // fill is fillJSON (a shape-grid fill value: scheme name, hex, "none", or the
 // {color, alpha, lumMod, lumOff} object form).
 //
-// Patterns used to default the icon to the cell accent, which is also the
-// fill of solid accent cards, so the icon was drawn in the card's own colour
-// and vanished. The rule now mirrors the cell text colour:
+// Defaulting the icon to the cell accent would draw it in the card's own
+// colour on solid accent cards, where it vanishes. The rule mirrors the cell
+// text colour:
 //
 //   - accent, when it reads on the effective fill (>= 3:1) — i.e. light
 //     cards keep an on-brand accent icon;

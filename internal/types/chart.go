@@ -51,9 +51,8 @@ type ChartSpec struct {
 
 	// Alt is the description a screen reader announces for this chart. Write one
 	// sentence saying what it shows; the engine derives a fallback from the
-	// data (type, title, counts and range) when it is absent, which is better
-	// than the type name it used to announce but cannot say what the chart is FOR
-	// (go-slide-creator-6e8h).
+	// data (type, title, counts and range) when it is absent; that fallback
+	// cannot say what the chart is FOR (go-slide-creator-6e8h).
 	Alt string `json:"alt,omitempty"`
 
 	// Highlight names the bars a single-series bar chart paints in accent1;
@@ -300,12 +299,9 @@ const (
 
 // ChartStyle provides styling options for chart rendering.
 //
-// Every field here reaches the renderer. font_size used to sit alongside them
-// and went nowhere — it was never copied onto the DiagramStyle the renderer
-// reads, so an agent that set it got silence and no way to learn why
-// (go-slide-creator-z72f). Chart type sizes come from the template's type
-// scale; there is no per-chart override, so the field is gone rather than
-// left as a promise the engine does not keep.
+// Every field here reaches the renderer. Chart type sizes come from the
+// template's type scale; there is no per-chart font_size override
+// (go-slide-creator-z72f).
 type ChartStyle struct {
 	Colors      []string     `json:"colors,omitempty"`      // Scheme colors for data series; hex only in free design mode
 	ThemeColors []ThemeColor `json:"-"`                     // Theme colors from template (internal use)
@@ -877,123 +873,107 @@ func waterfallTotalLabel(label string) bool {
 
 // buildStructuredChartData handles chart data where values are arrays or objects
 // (e.g., stacked_bar with {"Q1": [10, 20, 30], "Q2": [15, 25, 35]}).
-func buildStructuredChartData(spec *ChartSpec, data map[string]any, keys []string) map[string]any { //nolint:gocognit,gocyclo
+func buildStructuredChartData(spec *ChartSpec, data map[string]any, keys []string) map[string]any {
 	switch spec.Type {
 	case ChartStackedBar, ChartGroupedBar, ChartStackedArea:
-		// Data format: {"Q1": [10, 20, 30], "Q2": [15, 25, 35]}
-		// with series_labels: ["A", "B", "C"]
-		// Convert to: { categories: ["Q1", "Q2"], series: [{name: "A", values: [10, 15]}, ...] }
+		return buildStackedChartData(spec, data, keys)
 
-		// Determine the number of series from the first array value
-		numSeries := 0
-		for _, k := range keys {
-			if arr, ok := data[k].([]any); ok {
-				numSeries = len(arr)
-				break
-			}
-		}
-
-		// Build series arrays
-		seriesValues := make([][]float64, numSeries)
-		for i := range seriesValues {
-			seriesValues[i] = make([]float64, len(keys))
-		}
-
-		for catIdx, k := range keys {
-			switch v := data[k].(type) {
-			case []any:
-				for serIdx := 0; serIdx < numSeries && serIdx < len(v); serIdx++ {
-					seriesValues[serIdx][catIdx] = toFloat64(v[serIdx])
-				}
-			case float64:
-				// Mixed: some categories have arrays, some have scalars
-				if numSeries > 0 {
-					seriesValues[0][catIdx] = v
-				}
-			}
-		}
-
-		// Build series with names from SeriesLabels
-		series := make([]map[string]any, numSeries)
-		for i := 0; i < numSeries; i++ {
-			name := ""
-			if i < len(spec.SeriesLabels) {
-				name = spec.SeriesLabels[i]
-			} else {
-				name = fmt.Sprintf("Series %d", i+1)
-			}
-			series[i] = map[string]any{
-				"name":   name,
-				"values": seriesValues[i],
-			}
-		}
-
-		result := map[string]any{
-			"categories": keys,
-			"series":     series,
-		}
-		copyAxisTitles(result, data)
-		return result
-
-	case ChartScatter:
+	case ChartScatter, ChartBubble:
 		// Data format: {"Series A": [{"x": 1, "y": 2}, ...], "Series B": [...]}
+		// (bubble points also carry "size")
 		// Convert to: { series: [{name: "Series A", points: [...]}, ...] }
-		seriesList := make([]map[string]any, 0, len(keys))
-		for _, k := range keys {
-			if isAxisTitleKey(k) {
-				continue
-			}
-			points := make([]map[string]any, 0)
-			if arr, ok := data[k].([]any); ok {
-				for _, item := range arr {
-					if pt, ok := item.(map[string]any); ok {
-						points = append(points, pt)
-					}
-				}
-			}
-			seriesList = append(seriesList, map[string]any{
-				"name":   k,
-				"points": points,
-			})
-		}
-		result := map[string]any{
-			"series": seriesList,
-		}
-		copyAxisTitles(result, data)
-		return result
-
-	case ChartBubble:
-		// Data format: {"Series A": [{"x": 1, "y": 2, "size": 10}, ...]}
-		// Convert to: { series: [{name: "Series A", points: [...]}, ...] }
-		seriesList := make([]map[string]any, 0, len(keys))
-		for _, k := range keys {
-			if isAxisTitleKey(k) {
-				continue
-			}
-			points := make([]map[string]any, 0)
-			if arr, ok := data[k].([]any); ok {
-				for _, item := range arr {
-					if pt, ok := item.(map[string]any); ok {
-						points = append(points, pt)
-					}
-				}
-			}
-			seriesList = append(seriesList, map[string]any{
-				"name":   k,
-				"points": points,
-			})
-		}
-		result := map[string]any{
-			"series": seriesList,
-		}
-		copyAxisTitles(result, data)
-		return result
+		return buildPointSeriesChartData(data, keys)
 
 	default:
 		// For other chart types receiving structured data, pass through the data
 		// directly. This provides a fallback so unknown structured data doesn't crash.
 		return data
 	}
+}
+
+// buildStackedChartData converts category-keyed arrays to the series shape.
+// Data format: {"Q1": [10, 20, 30], "Q2": [15, 25, 35]} with
+// series_labels: ["A", "B", "C"]
+// Convert to: { categories: ["Q1", "Q2"], series: [{name: "A", values: [10, 15]}, ...] }
+func buildStackedChartData(spec *ChartSpec, data map[string]any, keys []string) map[string]any {
+	// Determine the number of series from the first array value
+	numSeries := 0
+	for _, k := range keys {
+		if arr, ok := data[k].([]any); ok {
+			numSeries = len(arr)
+			break
+		}
+	}
+
+	// Build series arrays
+	seriesValues := make([][]float64, numSeries)
+	for i := range seriesValues {
+		seriesValues[i] = make([]float64, len(keys))
+	}
+
+	for catIdx, k := range keys {
+		switch v := data[k].(type) {
+		case []any:
+			for serIdx := 0; serIdx < numSeries && serIdx < len(v); serIdx++ {
+				seriesValues[serIdx][catIdx] = toFloat64(v[serIdx])
+			}
+		case float64:
+			// Mixed: some categories have arrays, some have scalars
+			if numSeries > 0 {
+				seriesValues[0][catIdx] = v
+			}
+		}
+	}
+
+	// Build series with names from SeriesLabels
+	series := make([]map[string]any, numSeries)
+	for i := 0; i < numSeries; i++ {
+		name := ""
+		if i < len(spec.SeriesLabels) {
+			name = spec.SeriesLabels[i]
+		} else {
+			name = fmt.Sprintf("Series %d", i+1)
+		}
+		series[i] = map[string]any{
+			"name":   name,
+			"values": seriesValues[i],
+		}
+	}
+
+	result := map[string]any{
+		"categories": keys,
+		"series":     series,
+	}
+	copyAxisTitles(result, data)
+	return result
+}
+
+// buildPointSeriesChartData converts series-keyed point arrays (scatter and
+// bubble) to the series shape.
+func buildPointSeriesChartData(data map[string]any, keys []string) map[string]any {
+	seriesList := make([]map[string]any, 0, len(keys))
+	for _, k := range keys {
+		if isAxisTitleKey(k) {
+			continue
+		}
+		points := make([]map[string]any, 0)
+		if arr, ok := data[k].([]any); ok {
+			for _, item := range arr {
+				if pt, ok := item.(map[string]any); ok {
+					points = append(points, pt)
+				}
+			}
+		}
+		seriesList = append(seriesList, map[string]any{
+			"name":   k,
+			"points": points,
+		})
+	}
+	result := map[string]any{
+		"series": seriesList,
+	}
+	copyAxisTitles(result, data)
+	return result
 }
 
 // axisTitleKeys are the data-map keys that svggen uses for axis labels.

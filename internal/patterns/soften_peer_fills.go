@@ -26,10 +26,9 @@ var peerCardPatterns = map[string]bool{
 // SharedRotationKey returns the rotation key every pattern of a sibling family
 // shares, and ok=false for patterns that rotate on their own content. KPI
 // patterns are one family: under accent_strategy "rotate" a kpi-3up and a
-// kpi-4up (or two composed on one slide) used to hash to different accents,
-// so sibling metric cards changed colour for no reason — midnight-blue's
-// KPI 4-up turned pink with a red rule beside a navy 3-up
-// (go-slide-creator-8xsj3). The family key keeps them on one accent.
+// kpi-4up (or two composed on one slide) would hash to different accents,
+// changing sibling metric cards' colour for no reason (go-slide-creator-8xsj3).
+// The family key keeps them on one accent.
 func SharedRotationKey(patternName string) (string, bool) {
 	if IsKPINupPattern(patternName) || patternName == "kpi-inline" {
 		return "kpi-family", true
@@ -128,9 +127,9 @@ func softenCell(ctx ExpandContext, cell *jsonschema.GridCellInput, accent string
 const kpiDisplayFigurePt = 24.0
 
 // accentDisplayFigures keeps the brand accent on a softened KPI card's big
-// number (go-slide-creator-tinsz). The pattern wrote it lt1 for the old solid
+// number (go-slide-creator-tinsz). The pattern writes it lt1 for the solid
 // fill; on the neutral surface the readable-ink pass would make it dk2 / dk1,
-// and the deck lost its accent exactly where consulting slides put it. A
+// losing the accent exactly where consulting slides put it. A
 // display figure only needs the WCAG large-text 3:1, so it takes the accent
 // when that clears it on the surface, else the minimal in-hue darken of the
 // accent that does. Labels and captions keep the dark ink.

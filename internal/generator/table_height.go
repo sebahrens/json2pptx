@@ -19,7 +19,7 @@ func MeasureTableHeight(table *types.TableSpec, width int64, fontSize int, fontN
 	resolveTableAppearance(&config)
 	applyDefaultTableStyling(table, &config)
 	config.compactTypography = fontSize <= engineDefaultRowFontSize
-	scaled, _ := columnScaledFontSize(fontSize, len(table.Headers), config.compactTypography)
+	scaled := columnScaledFontSize(fontSize, len(table.Headers), config.compactTypography)
 	config.DefaultSize = max(scaled, table.MinimumFontSize)
 	widths, _ := tableSpecColumnWidths(table, width, config.DefaultSize)
 	return planTableRowsAt(table, widths, config, config.compactTypography).TotalHeight

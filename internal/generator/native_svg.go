@@ -11,7 +11,7 @@ import (
 // allocateMediaRelIDs pre-allocates relationship IDs for media inserts (images, charts, infographics).
 // This must be called before writing slides so that the p:pic elements have correct rIds.
 // For new slides, relationship IDs start at rId2 (rId1 is reserved for layout).
-func (ctx *singlePassContext) allocateMediaRelIDs() error {
+func (ctx *singlePassContext) allocateMediaRelIDs() {
 	for slideNum, mediaRels := range ctx.slideRelUpdates {
 		if len(mediaRels) == 0 {
 			continue
@@ -30,8 +30,6 @@ func (ctx *singlePassContext) allocateMediaRelIDs() error {
 		// Update the map with allocated IDs
 		ctx.slideRelUpdates[slideNum] = mediaRels
 	}
-
-	return nil
 }
 
 // allocateBackgroundRelIDs pre-allocates relationship IDs for slide background images.
@@ -59,7 +57,7 @@ func (ctx *singlePassContext) allocateBackgroundRelIDs() {
 
 // allocateNativeSVGRelIDs pre-allocates relationship IDs for native SVG inserts.
 // This must be called before writing slides so that the p:pic elements have correct rIds.
-func (ctx *singlePassContext) allocateNativeSVGRelIDs() error {
+func (ctx *singlePassContext) allocateNativeSVGRelIDs() {
 	for slideNum, nativeSVGs := range ctx.nativeSVGInserts {
 		if len(nativeSVGs) == 0 {
 			continue
@@ -85,8 +83,6 @@ func (ctx *singlePassContext) allocateNativeSVGRelIDs() error {
 		// Update the map with allocated IDs
 		ctx.nativeSVGInserts[slideNum] = nativeSVGs
 	}
-
-	return nil
 }
 
 // insertNativeSVGPics inserts p:pic elements for native SVG inserts into slide XML.

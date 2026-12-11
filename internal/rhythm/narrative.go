@@ -179,7 +179,7 @@ func narrativeAware(inputs []Slide) bool {
 // executive summary up front, a next-steps close, chapters on long decks, a
 // so-what and a source on every evidence slide, and not too many
 // bullets-only slides (go-slide-creator-hl17m).
-func narrativeRecommendations(inputs []Slide, opts Options) []Recommendation { //nolint:gocognit,gocyclo
+func narrativeRecommendations(inputs []Slide, opts Options) []Recommendation { //nolint:gocognit,gocyclo // one check per narrative-arc rule over the slide sequence
 	if !narrativeAware(inputs) {
 		return nil
 	}
@@ -309,8 +309,7 @@ func isAccentHeavy(s Slide) bool {
 	return accentWeight(s.PatternName) == "strong" || s.SolidAccentCells >= solidAccentCellLimit
 }
 
-// accentHeavinessRecommendations replaces the old "add more accents" advice:
-// one emphasis per slide, and no run of accent-dominated slides
+// accentHeavinessRecommendations advises on accent use: one emphasis per slide, and no run of accent-dominated slides
 // (go-slide-creator-hl17m).
 func accentHeavinessRecommendations(inputs []Slide) []Recommendation {
 	var recs []Recommendation

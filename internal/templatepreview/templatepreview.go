@@ -49,7 +49,7 @@ func Resolve(templatePath, layoutID string) string {
 		return ""
 	}
 	name := strings.TrimSuffix(filepath.Base(templatePath), ".pptx")
-	source, err := os.ReadFile(templatePath) //nolint:gosec // requested template
+	source, err := os.ReadFile(templatePath)
 	if err != nil {
 		return ""
 	}
@@ -80,13 +80,13 @@ func extractEmbedded(name, layoutID, templateHash, templatePath string) string {
 		base = os.TempDir()
 	}
 	dst := filepath.Join(base, "json2pptx", "template-previews", name, layoutID+".png")
-	if existing, err := os.ReadFile(dst); err == nil && bytes.Equal(existing, data) { //nolint:gosec // cache path built from fixed parts
+	if existing, err := os.ReadFile(dst); err == nil && bytes.Equal(existing, data) {
 		return dst
 	}
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return ""
 	}
-	if err := os.WriteFile(dst, data, 0o644); err != nil { //nolint:gosec // cache file
+	if err := os.WriteFile(dst, data, 0o644); err != nil {
 		return ""
 	}
 	return dst
@@ -141,7 +141,7 @@ func GenerateAll(templatesDir, outDir string, opts Options) (map[string]int, err
 
 func generateTemplate(tplPath, outDir, cacheDir string, opts Options) (int, error) {
 	metadata := previewManifest{Schema: 1, Recipe: previewRecipe, Width: opts.Width, DPI: opts.DPI, Images: map[string]string{}, Content: map[string][]generator.ContentItem{}}
-	bytes, err := os.ReadFile(tplPath) //nolint:gosec // configured template
+	bytes, err := os.ReadFile(tplPath)
 	if err != nil {
 		return 0, err
 	}
@@ -211,7 +211,7 @@ func generateTemplate(tplPath, outDir, cacheDir string, opts Options) (int, erro
 		if err := downscalePNG(src, filepath.Join(outDir, l.ID+".png"), opts.Width); err != nil {
 			return n, fmt.Errorf("%s: %w", l.ID, err)
 		}
-		pngBytes, err := os.ReadFile(filepath.Join(outDir, l.ID+".png")) //nolint:gosec // generated PNG
+		pngBytes, err := os.ReadFile(filepath.Join(outDir, l.ID+".png"))
 		if err != nil {
 			return n, err
 		}
@@ -222,7 +222,7 @@ func generateTemplate(tplPath, outDir, cacheDir string, opts Options) (int, erro
 	if err != nil {
 		return n, err
 	}
-	if err := os.WriteFile(filepath.Join(outDir, manifestName), append(data, '\n'), 0644); err != nil { //nolint:gosec // generated metadata
+	if err := os.WriteFile(filepath.Join(outDir, manifestName), append(data, '\n'), 0644); err != nil {
 		return n, err
 	}
 	return n, nil
@@ -230,7 +230,7 @@ func generateTemplate(tplPath, outDir, cacheDir string, opts Options) (int, erro
 
 // downscalePNG writes src resized to width px (aspect preserved) as dst.
 func downscalePNG(src, dst string, width int) error {
-	f, err := os.Open(src) //nolint:gosec // path from layoutpreview output
+	f, err := os.Open(src)
 	if err != nil {
 		return err
 	}
@@ -251,5 +251,5 @@ func downscalePNG(src, dst string, width int) error {
 	if err := enc.Encode(&buf, out); err != nil {
 		return err
 	}
-	return os.WriteFile(dst, buf.Bytes(), 0o644) //nolint:gosec // committed preview asset
+	return os.WriteFile(dst, buf.Bytes(), 0o644)
 }

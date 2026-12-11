@@ -1,6 +1,9 @@
 package shapegrid
 
-import "github.com/sebahrens/json2pptx/internal/pptx"
+import (
+	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
 
 // Peers share one type size (go-slide-creator-riyh7).
 //
@@ -47,7 +50,7 @@ type peerGrowth struct {
 
 // peerBandTolEMU is how far two edges may differ and still be the same row or
 // column: one point, well under any gap a grid resolves.
-const peerBandTolEMU = 12700
+const peerBandTolEMU = types.EMUPerPoint
 
 // peerKey is what two shapes must have in common, besides a row or a column,
 // to be peers.

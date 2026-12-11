@@ -99,7 +99,7 @@ func TestExplicitBodyFontSizeBypassesNormalization(t *testing.T) {
 }
 
 func TestBodyTypographyReportsAutofitBelowDensityTarget(t *testing.T) {
-	shape := denseBodyShape(6, "1800")
+	shape := denseBodyShape()
 	var findings []patterns.FitFinding
 	applySmartAutofitWithOptions(shape,
 		withBodyTypography(),

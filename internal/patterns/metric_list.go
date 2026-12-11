@@ -416,7 +416,7 @@ func measureMetricList(ctx ExpandContext, vals *MetricListValues, ovr *MetricLis
 		// An authored size is not a ladder step: it shrinks continuously so
 		// its longest value stays on one line.
 		for _, it := range vals.Items {
-			if s := fitSingleLineSize(it.Value, font, true, size, metricListAuthoredMinValuePt, valueTextW); s < size {
+			if s := fitSingleLineSize(it.Value, font, size, metricListAuthoredMinValuePt, valueTextW); s < size {
 				size = s
 			}
 		}

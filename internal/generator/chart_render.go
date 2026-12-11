@@ -523,8 +523,8 @@ func isSVGChartType(name string) bool {
 // visibleChartPalette retains preferred chart order while replacing colors
 // with less than 2:1 contrast on the chart canvas by a darker shade of the
 // same accent, so a pale template accent stays in its hue family. Text inks
-// (dk1 / dk2) are never a data colour: a pale-accent template used to paint
-// its third series solid black (go-slide-creator-orqni).
+// (dk1 / dk2) are never a data colour: on a pale-accent template they would
+// paint the third series solid black (go-slide-creator-orqni).
 func visibleChartPalette(theme []svggen.ThemeColorInput, preferred []string, backgroundHex string) []string {
 	background, err := svggen.ParseColor(backgroundHex)
 	if err != nil {

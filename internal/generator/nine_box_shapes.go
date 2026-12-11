@@ -146,9 +146,8 @@ type nineBoxCellData struct {
 }
 
 // nineBoxPanels converts a nine_box_talent spec to panel data — the axis
-// metadata first, then the nine cells — and reports how many cells the data
-// populated.
-func nineBoxPanels(diagramSpec *types.DiagramSpec) ([]nativePanelData, int) {
+// metadata first, then the nine cells.
+func nineBoxPanels(diagramSpec *types.DiagramSpec) []nativePanelData {
 	// Parse cells and axis info from DiagramSpec.Data.
 	cells := parseNineBoxCells(diagramSpec.Data)
 	// x_label / y_label are the spellings the svggen renderer took and the
@@ -203,7 +202,7 @@ func nineBoxPanels(diagramSpec *types.DiagramSpec) ([]nativePanelData, int) {
 			})
 		}
 	}
-	return panels, len(cells)
+	return panels
 }
 
 // nineBoxAxisTitle returns the axis title stated under the first of keys that

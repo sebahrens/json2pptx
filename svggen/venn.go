@@ -117,9 +117,9 @@ type circleLayout struct {
 
 // Draw renders the Venn diagram.
 func (vc *VennChart) Draw(data VennData) error {
-	// A Venn beyond 3 circles has no readable planar form, so the extra
-	// circles used to be silently dropped: passing 5 rendered 3 with no notice
-	// at all (go-slide-creator-onop). Refuse instead, in the same style as the
+	// A Venn beyond 3 circles has no readable planar form, so extra
+	// circles must not be silently dropped (passing 5 would render 3 with no
+	// notice; go-slide-creator-onop). Refuse, in the same style as the
 	// other data constraints, so the author picks a different diagram.
 	if len(data.Circles) > vennMaxCircles {
 		return fmt.Errorf(
@@ -242,9 +242,9 @@ func (vc *VennChart) layout2Circles(area Rect, colors []Color) []circleLayout {
 	// Two circles side by side with overlap.
 	// Use most of the available area so labels have room.
 	centerY := area.Y + area.H/2
-	// The pair is 2·(2-o)·r wide for overlap o. The old W/2.8 bound ignored
-	// that, so a width-bound frame (a half-width column) drew the outer
-	// circles past the canvas edge.
+	// The pair is 2·(2-o)·r wide for overlap o. A fixed W/2.8 bound would ignore
+	// that and draw the outer circles of a width-bound frame (a half-width
+	// column) past the canvas edge.
 	radius := math.Min(area.W/(2*(2-vc.config.OverlapRatio)), area.H/2.1)
 	offset := radius * (1.0 - vc.config.OverlapRatio)
 	centerX := area.X + area.W/2
@@ -266,9 +266,9 @@ func (vc *VennChart) layout3Circles(area Rect, colors []Color) []circleLayout {
 	// captions — grows the circles into the space it frees instead of
 	// shrinking the diagram.
 	spread := 1.0 - vc.config.OverlapRatio
-	// The circles now run to the canvas edge, so the footprint is fitted
-	// exactly: the old ceilings let a low-overlap triangle overrun the plot
-	// by up to 0.2r, which the inner margin used to hide.
+	// The circles run to the canvas edge, so the footprint is fitted
+	// exactly: looser ceilings would let a low-overlap triangle overrun the
+	// plot by up to 0.2r.
 	radius := math.Min(area.W/(2+math.Sqrt(3)*spread), area.H/(2+1.5*spread))
 	offset := radius * spread
 
@@ -1275,9 +1275,9 @@ func (d *VennDiagram) Validate(req *RequestEnvelope) error {
 	if len(circleSlice) < 2 {
 		return fmt.Errorf("venn diagram requires at least 2 circles (got %d). Provide at least: [{\"label\": \"Set A\"}, {\"label\": \"Set B\"}]", len(circleSlice))
 	}
-	// A 4+ set Venn has no readable planar form. Extra circles used to be
-	// silently dropped here — 5 circles rendered 3 with no notice at all — so
-	// the limit is now part of the data contract (go-slide-creator-onop).
+	// A 4+ set Venn has no readable planar form. The limit is part of
+	// the data contract: extra circles are refused, not silently dropped
+	// (go-slide-creator-onop).
 	if len(circleSlice) > vennMaxCircles {
 		return fmt.Errorf(
 			"venn diagram accepts at most %d circles, got %d — a 4+ set Venn has no readable planar form; use a matrix_2x2, a card grid, or split the comparison across slides",
@@ -1302,8 +1302,8 @@ func (d *VennDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVG
 
 		assumeSlidePlacement(builder, req)
 		// Labels and item lists at the slide floor are a third taller than
-		// they used to be; a tighter pitch gives the lines back so a list
-		// that fitted its circle still does.
+		// the old default; a tighter pitch gives the lines back so a list
+		// that fits its circle keeps fitting.
 		if typ := builder.StyleGuide().Typography; typ != nil && typ.LineHeight > vennLinePitch {
 			typ.LineHeight = vennLinePitch
 		}

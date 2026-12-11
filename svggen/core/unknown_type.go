@@ -11,11 +11,9 @@ import (
 // UnknownTypeError reports a diagram type the registry does not know, carrying
 // the vocabulary an agent needs to self-correct.
 //
-// The bare error used to be `svggen: unknown diagram type "barchart"` with no
-// allowed list and no suggestion, wrapped in the compiler's internal grid
-// coordinates by the time it reached the caller — while every comparable error
-// on the surface (unknown pattern, unknown finding code, unknown template) offers
-// a did_you_mean plus the allowed set (go-slide-creator-rrjj).
+// Like every comparable error on the surface (unknown pattern, unknown
+// finding code, unknown template) it offers a did_you_mean plus the allowed
+// set, not a bare `svggen: unknown diagram type "barchart"` (go-slide-creator-rrjj).
 type UnknownTypeError struct {
 	// Type is the unrecognised type as supplied.
 	Type string

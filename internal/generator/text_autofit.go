@@ -164,11 +164,10 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	// Strip any existing normAutofit from the template. Our content-aware
 	// calculation (below) produces a more accurate fontScale for the authored
 	// content than the template's generic normAutofit which was calibrated for
-	// placeholder text. Without this strip, the old early-return path would
-	// skip our calculation and the template's normAutofit thresholds would be
-	// applied, ignoring the caller's minFontScalePct / readabilityMinScale
-	// options. This fixes dense bullet lists (≥10 items) on templates like
-	// templates where the existing normAutofit caused aggressive truncation.
+	// placeholder text. Without this strip, an early return would skip our
+	// calculation and the template's normAutofit thresholds would be applied,
+	// ignoring the caller's minFontScalePct / readabilityMinScale options,
+	// which truncates dense bullet lists (≥10 items) aggressively.
 	bp.Inner = normAutofitRegexp.ReplaceAllString(bp.Inner, "")
 
 	// Extract placeholder dimensions from shape transform

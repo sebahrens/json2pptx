@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func housePillars(n int) []StrategyHousePillar {
@@ -265,8 +266,7 @@ func TestStrategyHouseSmallRegionIsReported(t *testing.T) {
 	p := &strategyHouse{}
 	v := &StrategyHouseValues{Objective: "Turn AI from pilots into a repeatable operating capability", Pillars: housePillars(4),
 		FoundationLayers: []StrategyHouseLayer{{"Governance and cost tracking"}, {"People", "Data", "Controls"}}}
-	const emu = 12700
-	narrow := ExpandContext{LayoutBounds: LayoutBounds{Width: 400 * emu, Height: 170 * emu}}
+	narrow := ExpandContext{LayoutBounds: LayoutBounds{Width: 400 * types.EMUPerPoint, Height: 170 * types.EMUPerPoint}}
 	got := strings.Join(p.PostExpandWarnings(narrow, v, nil), "\n")
 	if !strings.Contains(got, ErrCodeBodyTooLong+": strategy-house needs about") {
 		t.Errorf("small region not reported: %q", got)
@@ -276,7 +276,7 @@ func TestStrategyHouseSmallRegionIsReported(t *testing.T) {
 		t.Fatalf("layout = %+v (%v)", layout, err)
 	}
 	// Half a slide wide but full height: the house fits and keeps its roof.
-	half := ExpandContext{LayoutBounds: LayoutBounds{Width: 400 * emu, Height: 340 * emu}}
+	half := ExpandContext{LayoutBounds: LayoutBounds{Width: 400 * types.EMUPerPoint, Height: 340 * types.EMUPerPoint}}
 	light := &StrategyHouseValues{Objective: "Make AI repeatable", Foundation: "Governance", Pillars: []StrategyHousePillar{
 		{Title: "Workflow", Body: []string{"Map end to end"}}, {Title: "Platform", Body: []string{"Shared tools"}}, {Title: "People", Body: []string{"Train owners"}},
 	}}

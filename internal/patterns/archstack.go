@@ -294,10 +294,9 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 
 		// Tiers are the content: the accent's content swatch (tonalContent)
 		// with dark text and a 3pt accent bar, separated by the 4pt white
-		// gutter — one tone for every tier, where the old 100%→40% alpha
-		// ramp encoded nothing (go-slide-creator-8xsj3) and the 16% neutral
-		// that replaced it was a stack of mid-grey boxes
-		// (go-slide-creator-x5m8f); ApplyReadableInk darkens the text.
+		// gutter — one tone for every tier, since an alpha ramp encodes nothing
+		// (go-slide-creator-8xsj3) and a 16% neutral is a stack of mid-grey
+		// boxes (go-slide-creator-x5m8f); ApplyReadableInk darkens the text.
 		cells[0] = &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",

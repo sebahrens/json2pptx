@@ -583,7 +583,7 @@ func (gc *GaugeChart) placeBandLabels(bands []gaugeBand, xOf func(float64) float
 	if spreadLabels(labels, lo, hi, gap) {
 		return labels
 	}
-	// Two rows, alternating, so neighbours no longer compete for width.
+	// Two rows, alternating, so neighbours do not compete for width.
 	var rows [2][]spreadLabel
 	for i, l := range labels {
 		l.row = i % 2
@@ -611,8 +611,8 @@ func (gc *GaugeChart) applyThemeColors() {
 	style := gc.builder.StyleGuide()
 
 	// Use TextPrimary for the needle so it contrasts with the Accent1 value arc.
-	// Previously used Accent1.Darken(0.25) which was nearly invisible against
-	// the Accent1 arc on templates like forest-green.
+	// Accent1.Darken(0.25) is nearly invisible against the Accent1 arc on
+	// templates like forest-green.
 	gc.config.NeedleStyle.Color = style.Palette.TextPrimary
 
 	// Unset zones progress from negative through neutral to positive.
@@ -1011,8 +1011,8 @@ func (gc *GaugeChart) drawCenterLabel(centerX, centerY, innerRadius float64, dat
 
 	// Position label inside the donut hole, below the pivot point.
 	// Use a fraction of the inner radius so the label stays inside the
-	// arc at any size (previously used a fixed Spacing.LG offset which
-	// caused overlap with the pivot circle at small dimensions).
+	// arc at any size (a fixed Spacing.LG offset overlaps the pivot circle at
+	// small dimensions).
 	pivotRadius := innerRadius * 0.08
 	if pivotRadius < 4 {
 		pivotRadius = 4

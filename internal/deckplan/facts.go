@@ -722,10 +722,10 @@ func classifyFact(text string, quantity bool) briefFact {
 
 // extractBriefFacts turns the brief into facts, in brief order, de-duplicated:
 // every clause after the topic is a fact (go-slide-creator-hf8tf). A clause
-// used to qualify only when it carried a quantity, a name, an option or a
-// recommendation, so "main risk is permitting delay" and "ask is introductions
-// to two strategic partners" reached neither a slot nor unplaced_facts. A
-// clause with none of those is now kept and marked plain. The brief's first
+// need not carry a quantity, a name, an option or a recommendation:
+// "main risk is permitting delay" and "ask is introductions to two strategic
+// partners" must reach a slot or unplaced_facts, so a clause with none of
+// those is kept and marked plain. The brief's first
 // clause is the deck topic (it already feeds the opening slide), so it only
 // counts as a fact when it carries a quantity.
 //

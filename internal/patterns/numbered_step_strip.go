@@ -13,6 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -323,7 +324,7 @@ func (n *numberedStepStrip) PostExpandWarnings(ctx ExpandContext, values, overri
 	// (go-slide-creator-rxkt).
 	return append(warnings, fmt.Sprintf(
 		"%s: numbered-step-strip chevron %s %s %s not fit on one line at %d steps even at %.0fpt — the renderer breaks %s mid-word; shorten %s or use fewer steps",
-		ErrCodeTextExceedsShape, noun, listFirstN(fit.unfit, 3), verb,
+		ErrCodeTextExceedsShape, noun, listFirstN(fit.unfit), verb,
 		len(vals.Steps), fit.labelPt, pronoun, pronoun))
 }
 
@@ -606,11 +607,10 @@ func chevronStripGeometry(ctx ExpandContext, count int) chevronGeometry {
 	if count < 1 {
 		count = 1
 	}
-	const emuPerPt = 12700.0
 	// Subtract the gaps the renderer puts between the chevrons: the step is
 	// what one chevron actually gets, not its share of the content area.
-	stepW := (float64(w)/emuPerPt - ctx.Gap(chevronColGapPt)*float64(count-1)) / float64(count)
-	contentH := float64(h) / emuPerPt
+	stepW := (float64(w)/types.EMUPerPoint - ctx.Gap(chevronColGapPt)*float64(count-1)) / float64(count)
+	contentH := float64(h) / types.EMUPerPoint
 	chevH := math.Min(stepW*chevronMaxAspectH, contentH*chevronMaxHeightFrac)
 	if chevH < chevronMinHeightPt {
 		chevH = math.Min(chevronMinHeightPt, stepW*chevronMaxAspectH)
@@ -653,7 +653,7 @@ func fitChevronLabels(ctx ExpandContext, vals *NumberedStepStripValues, geo chev
 	avail := chevronLabelWidthPt(geo, chevronMinAdj)
 	size := labelPt
 	for _, label := range labels {
-		if s := fitSingleLineSize(label, font, true, size, chevronMinLabelPt, avail); s < size {
+		if s := fitSingleLineSize(label, font, size, chevronMinLabelPt, avail); s < size {
 			size = s
 		}
 	}
@@ -666,8 +666,9 @@ func fitChevronLabels(ctx ExpandContext, vals *NumberedStepStripValues, geo chev
 	return fit
 }
 
-// listFirstN quotes at most n entries, noting how many were left out.
-func listFirstN(items []string, n int) string {
+// listFirstN quotes at most three entries, noting how many were left out.
+func listFirstN(items []string) string {
+	const n = 3
 	if len(items) <= n {
 		return strconv.Quote(strings.Join(items, ", "))
 	}
@@ -833,9 +834,9 @@ func numberedStepNumberWeight(ctx ExpandContext, vals *NumberedStepStripValues, 
 		if err != nil {
 			return maxW
 		}
-		need = math.Max(need, float64(w)/12700)
+		need = math.Max(need, float64(w)/types.EMUPerPoint)
 	}
-	need = need*numberedStepFigureSlack + 2*float64(pptx.ShapeTextInsetEMU)/12700 + 2*padPt
+	need = need*numberedStepFigureSlack + 2*float64(pptx.ShapeTextInsetEMU)/types.EMUPerPoint + 2*padPt
 	return clampPt(math.Ceil(need/areaW*total*100)/100, minW, maxW)
 }
 
@@ -987,7 +988,7 @@ func numberedStepDetailSpec(ctx ExpandContext, vals *NumberedStepStripValues, ov
 	if bodyColW <= 0 {
 		return spec
 	}
-	inset := 2 * float64(pptx.ShapeTextInsetEMU) / 12700
+	inset := 2 * float64(pptx.ShapeTextInsetEMU) / types.EMUPerPoint
 	bodyPt := ResolveSize(ovr.BodySize, scaleCaptionPt)
 	font := ctx.Theme.BodyFont
 	lineWidthPt := func(text string, sizePt float64, bold bool) float64 {
@@ -995,7 +996,7 @@ func numberedStepDetailSpec(ctx ExpandContext, vals *NumberedStepStripValues, ov
 		if err != nil {
 			return math.Inf(1)
 		}
-		return float64(w) / 12700
+		return float64(w) / types.EMUPerPoint
 	}
 	labelNeed := 0.0
 	for _, step := range vals.Steps {
@@ -1014,7 +1015,7 @@ func numberedStepDetailSpec(ctx ExpandContext, vals *NumberedStepStripValues, ov
 	for _, step := range vals.Steps {
 		if body := strings.TrimSpace(step.Body); body != "" {
 			if w, err := textfit.MeasureStyledLineWidth(body, font, math.Max(bodyPt, shapegrid.MinTextSizePt), false); err == nil {
-				bodyNeed = math.Max(bodyNeed, float64(w)/12700)
+				bodyNeed = math.Max(bodyNeed, float64(w)/types.EMUPerPoint)
 			}
 		}
 	}
@@ -1107,11 +1108,10 @@ func (l numberedStepRowLayout) grid(spec numberedStepRowSpec) *jsonschema.ShapeG
 
 // layoutNumberedStepRows sizes stacked-box / toc rows against the content
 // area the strip renders into — the zone left after the title, the footer and
-// any takeaway / source band (go-slide-creator-ni71s). Rows used to be
-// AutoHeight, estimated from newline counts, so when the block was taller than
-// a zone shortened by chrome bands the grid scaled every row down and the
-// writer stored 12–14pt labels at 50–96% autofit (6–11.5pt): generation
-// refused the deck. Every row is now pinned at the writer's own fit of its
+// any takeaway / source band (go-slide-creator-ni71s). AutoHeight rows
+// estimated from newline counts would scale down in a zone shortened by chrome
+// bands and store 12–14pt labels at 50–96% autofit (6–11.5pt), so generation
+// would refuse the deck. Every row is pinned at the writer's own fit of its
 // cells (writtenFitHeightPt at the real column widths), and when the rows do
 // not fit they give way in the written-fit order: air (the row gap 6 → 2pt),
 // geometry (single-line rows drop to the writer's clamped one-line margin),

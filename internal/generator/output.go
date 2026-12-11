@@ -41,15 +41,11 @@ var tableFrameIDRegex = regexp.MustCompile(`<p:cNvPr id="\d+" name="Table 1"( de
 func (ctx *singlePassContext) writeOutput() error {
 	// Pre-allocate relationship IDs for media inserts (images, charts, infographics)
 	// This must be done before writing slides so p:pic elements have correct rIds
-	if err := ctx.allocateMediaRelIDs(); err != nil {
-		return fmt.Errorf("failed to allocate media relationship IDs: %w", err)
-	}
+	ctx.allocateMediaRelIDs()
 
 	// Pre-allocate relationship IDs for native SVG inserts
 	// This must be done before writing slides so p:pic elements have correct rIds
-	if err := ctx.allocateNativeSVGRelIDs(); err != nil {
-		return fmt.Errorf("failed to allocate native SVG relationship IDs: %w", err)
-	}
+	ctx.allocateNativeSVGRelIDs()
 
 	// Generate the final panel group XML. Must run after allocateNativeSVGRelIDs()
 	// so native-SVG panel icon rel IDs are already assigned.
@@ -125,7 +121,7 @@ func (ctx *singlePassContext) writeOutput() error {
 // writeTemplateFiles copies unchanged files from the template to the output ZIP.
 // It skips files that will be written separately (presentation.xml, slides, relationships).
 // When excludeTemplateSlides is true, all template slide files are skipped.
-func (ctx *singlePassContext) writeTemplateFiles() error { //nolint:gocognit,gocyclo
+func (ctx *singlePassContext) writeTemplateFiles() error { //nolint:gocognit,gocyclo // one skip rule per kind of template part, in copy order
 	for _, f := range ctx.templateReader.File {
 		// Skip presentation.xml - we have a modified version
 		if f.Name == PathPresentationXML {
@@ -340,7 +336,7 @@ func (ctx *singlePassContext) updateAppProperties(slideCount int) {
 	content = replaceOrInsertXMLElement(content, "HiddenSlides", "0")
 	content = replaceOrInsertXMLElement(content, "TotalTime", "0")
 	if ctx.excludeTemplateSlides {
-		// The template's sample slide titles and notes count no longer apply.
+		// The template's sample slide titles and notes count do not apply.
 		content = stripTemplateTitles(content)
 	}
 

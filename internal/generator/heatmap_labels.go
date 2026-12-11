@@ -93,8 +93,8 @@ const heatmapLabelEllipsis = "…"
 //
 // The budget is a LINE COUNT, not boxH itself. A dense grid can leave a row
 // shorter than a single line, and measuring against boxH there finds nothing
-// that fits — which used to mean the label was left alone, still wrapping to
-// three lines and still overlapping its neighbours. One line always overflows
+// that fits, which would leave the label alone, still wrapping to three lines
+// and overlapping its neighbours. One line always overflows
 // less than three, so the floor is one line and the finding carries the rest.
 func fitLabelToBox(label string, boxW, boxH int64) (string, bool) {
 	if label == "" || boxW <= 0 || boxH <= 0 {

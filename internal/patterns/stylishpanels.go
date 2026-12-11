@@ -378,7 +378,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 	// Row 2: body cells (neutral tint, with bullet text). An lt1 body
 	// vanished on white-paper templates, leaving bullets hanging under the
 	// ribbons (go-slide-creator-95tp7).
-	bodyFill := surfaceFillJSON(ctx, "subtle", NeutralTint4)
+	bodyFill := surfaceFillJSON(ctx)
 	if open {
 		bodyFill = noFill
 	}
@@ -390,7 +390,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 				Geometry: "rect",
 				Fill:     bodyFill,
 				Line:     noLine,
-				Text:     buildStylishBodyText(item.Body, bodySize, accent),
+				Text:     buildStylishBodyText(item.Body, bodySize),
 			},
 		}
 
@@ -485,7 +485,7 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		r.headerPt = headerRowPt(ctx.Theme.BodyFont, titles, st.header, colW-2*defaultShapeInsetLRPt)
 		for _, item := range items {
 			r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW))
-			r.bodyPt = math.Max(r.bodyPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(item.Body, st.body, "accent2"), colW))
+			r.bodyPt = math.Max(r.bodyPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(item.Body, st.body), colW))
 		}
 		r.totalPt = r.headerPt + ctx.Gap(stylishPanelsGapPt) + r.bodyPt
 		r.fits = r.totalPt <= areaH
@@ -502,7 +502,7 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 }
 
 // buildStylishBodyText creates bullet-list text on a light background.
-func buildStylishBodyText(bullets []string, bodySize float64, accent string) json.RawMessage {
+func buildStylishBodyText(bullets []string, bodySize float64) json.RawMessage {
 	paras := make([]textPara, len(bullets))
 	for i, b := range bullets {
 		paras[i] = textPara{

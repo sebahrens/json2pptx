@@ -154,9 +154,9 @@ type DeckScore struct {
 	Basis    string       `json:"basis"`
 	PerSlide []SlideScore `json:"per_slide"`
 	// DeckFindings lists the findings no slide owns (see DeckFinding). They
-	// used to be dropped: a footer line cut on every slide appeared in
-	// validate and generate but not here, and cost nothing
-	// (go-slide-creator-qhgm8). Omitted when there are none.
+	// are reported here as well as in validate and generate, so a footer line
+	// cut on every slide is not free (go-slide-creator-qhgm8). Omitted when
+	// there are none.
 	DeckFindings []DeckFinding      `json:"deck_findings,omitempty"`
 	Composition  *CompositionResult `json:"composition,omitempty"`
 	Summary      DeckSummary        `json:"summary"`
@@ -558,10 +558,8 @@ type CodeCount struct {
 }
 
 // actionToSeverity maps a FitFinding action to its severity label, through the
-// one shared mapping. It used to keep its own copy, which read "review" as a
-// warning while every envelope read it as info: the same code came back at two
-// severities depending on which tool the agent asked (go-slide-creator-7xyy).
-// The score itself is unaffected — that reads SeverityWeight[action], not this
+// one shared mapping, so a code carries the same severity whichever tool the
+// agent asks (go-slide-creator-7xyy). The score itself is unaffected — that reads SeverityWeight[action], not this
 // label.
 func actionToSeverity(action string) string {
 	return string(diagnostics.SeverityForAction(action))

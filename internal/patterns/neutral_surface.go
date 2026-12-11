@@ -22,7 +22,7 @@ const (
 	NeutralTint4 = 4
 	// NeutralTint8 is the second step of an alternating pair.
 	NeutralTint8 = 8
-	// NeutralTint16 is the mid neutral. It is no longer a structural default
+	// NeutralTint16 is the mid neutral. It is not a structural default
 	// (go-slide-creator-x5m8f, tonal_system.go): a shape that is the content
 	// takes the accent's Lighter swatch. It remains the "low" step of a data
 	// ladder, the fallback rung on a template whose accent tint collides, and
@@ -54,9 +54,9 @@ var (
 // solid block of it is the heavy "structure" fill the review rejected.
 const nearBlackLuminance = 0.02
 
-// isNearBlack reports whether the named theme colour resolves to (near) black.
-func isNearBlack(ctx ExpandContext, name string) bool {
-	c, ok := resolveThemeColor(ctx, name)
+// isNearBlack reports whether the theme's dk2 resolves to (near) black.
+func isNearBlack(ctx ExpandContext) bool {
+	c, ok := resolveThemeColor(ctx, "dk2")
 	if !ok {
 		return false
 	}
@@ -73,7 +73,7 @@ const nearBlackChroma = 24
 // structuralDarkTone returns the dark structural fill: dk2 when it carries
 // the template's brand (navy, forest), or dk1 at 60% when dk2 is black.
 func structuralDarkTone(ctx ExpandContext) fillTone {
-	if isNearBlack(ctx, "dk2") {
+	if isNearBlack(ctx) {
 		return neutralTone(NeutralTint60)
 	}
 	return fillTone{Color: "dk2"}
@@ -98,12 +98,12 @@ func isPageColor(fill string) bool {
 // it is the page colour, since a white card on white paper is not allowed; an
 // undeclared role (whose generic lt2 is warm on some templates and cool on
 // others) becomes the dk1 neutral step (go-slide-creator-pgdkp).
-func surfaceFillJSON(ctx ExpandContext, role string, step int) json.RawMessage {
-	if v, ok := declaredSurface(ctx, role); ok && !isPageColor(v) {
+func surfaceFillJSON(ctx ExpandContext) json.RawMessage {
+	if v, ok := declaredSurface(ctx, "subtle"); ok && !isPageColor(v) {
 		data, _ := json.Marshal(v)
 		return data
 	}
-	return neutralFillJSON(step)
+	return neutralFillJSON(NeutralTint4)
 }
 
 // surfacePairJSON resolves the alternating subtle / paper pair used by

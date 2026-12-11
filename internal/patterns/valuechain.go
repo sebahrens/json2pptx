@@ -12,6 +12,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -355,7 +356,7 @@ func fitValueChainLabels(ctx ExpandContext, steps []ValueChainStep, labelPt floa
 
 	size := labelPt
 	for _, step := range steps {
-		if s := fitSingleLineSize(step.Label, font, true, size, valueChainMinLabelPt, textW); s < size {
+		if s := fitSingleLineSize(step.Label, font, size, valueChainMinLabelPt, textW); s < size {
 			size = s
 		}
 	}
@@ -523,7 +524,7 @@ func (f valueChainArrowFit) labelNeedPt(label, font string) float64 {
 			need = math.Max(need, hi)
 			continue
 		}
-		need = math.Max(need, float64(emu)/sizingEMUPerPt)
+		need = math.Max(need, float64(emu)/types.EMUPerPoint)
 	}
 	return need
 }
@@ -744,7 +745,7 @@ func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides an
 			}
 			out = append(out, fmt.Sprintf(
 				"%s: value-chain step %s %s %s a word wider than the step arrow at %d steps even at %.0fpt — the renderer breaks %s mid-word; shorten %s or use fewer steps",
-				ErrCodeTextExceedsShape, noun, listFirstN(fit.unfit, 3), verb, len(v.Steps), fit.labelPt, pronoun, pronoun))
+				ErrCodeTextExceedsShape, noun, listFirstN(fit.unfit), verb, len(v.Steps), fit.labelPt, pronoun, pronoun))
 		}
 	} else if size, unfit := fitValueChainLabels(ctx, v.Steps, ResolveSize(ovr.HeaderSize, scaleBodyPt)); len(unfit) > 0 {
 		noun, verb, pronoun := "label", "does", "it"
@@ -753,7 +754,7 @@ func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides an
 		}
 		out = append(out, fmt.Sprintf(
 			"%s: value-chain step %s %s %s not fit on one line at %d steps even at %.0fpt — the renderer breaks %s mid-word; shorten %s or use fewer steps",
-			ErrCodeTextExceedsShape, noun, listFirstN(unfit, 3), verb, len(v.Steps), size, pronoun, pronoun))
+			ErrCodeTextExceedsShape, noun, listFirstN(unfit), verb, len(v.Steps), size, pronoun, pronoun))
 	}
 	// Measured against the written size (no run stored below its role floor)
 	// on every shipped template (go-slide-creator-n1muf): worded descriptions

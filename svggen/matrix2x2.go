@@ -160,10 +160,9 @@ type Matrix2x2Data struct {
 
 	// QuadrantItems holds the coordinate-free form: per quadrant, the items
 	// that belong in it. data-format-hints promotes this as the alternative for
-	// an agent with no numbers, and it used to be turned into fabricated scatter
-	// coordinates — two items per quadrant were already enough for the dots'
-	// labels to overprint each other and the quadrant caption
-	// (go-slide-creator-s27x). Quadrants carrying items render as titled lists
+	// an agent with no numbers, and it is not turned into fabricated scatter
+	// coordinates — two items per quadrant would already overprint the dots'
+	// labels and the quadrant caption (go-slide-creator-s27x). Quadrants carrying items render as titled lists
 	// instead, and Points is left empty.
 	// Index order matches QuadrantLabels: top-left, top-right, bottom-left,
 	// bottom-right.
@@ -752,9 +751,8 @@ func (mc *Matrix2x2Chart) drawPoints(points []Matrix2x2Point, plotArea Rect, cap
 		labelOffset = labelOffset * (labelFontSize / style.Typography.SizeSmall)
 	}
 
-	// Quadrant captions occupy the first collision boxes. The old pass only
-	// compared point labels with earlier point labels, letting them print over
-	// headings such as "Strategic bets".
+	// Quadrant captions occupy the first collision boxes, so point labels
+	// cannot print over headings such as "Strategic bets".
 	placed := make([]Rect, 0, len(captionBands)+len(points))
 	for _, band := range captionBands {
 		if band.W > 0 && band.H > 0 {
@@ -779,10 +777,9 @@ func (mc *Matrix2x2Chart) drawPoints(points []Matrix2x2Point, plotArea Rect, cap
 	}
 	marks := make([]plotted, 0, len(points))
 	for _, point := range points {
-		// A coordinate outside the axis range used to be plotted wherever the
+		// A coordinate outside the axis range would be plotted wherever the
 		// scale put it: outside the plot frame, over the axis titles, or off the
-		// canvas — silently (go-slide-creator-s27x). Clamp it back into the
-		// frame and say so.
+		// canvas (go-slide-creator-s27x). Clamp it back into the frame and say so.
 		point = mc.clampPointToAxes(point)
 		x := xScale.Scale(point.X)
 		y := yScale.Scale(point.Y)
@@ -839,7 +836,7 @@ func (mc *Matrix2x2Chart) drawPoints(points []Matrix2x2Point, plotArea Rect, cap
 		if m.label == "" {
 			continue
 		}
-		lbl := mc.drawPointLabelAvoiding(m.x, m.y, m.size, m.label, plotArea, placed, labelFontSize, labelOffset)
+		lbl := mc.drawPointLabelAvoiding(m.x, m.y, m.label, plotArea, placed, labelFontSize, labelOffset)
 		placed = append(placed, lbl)
 	}
 }
@@ -1136,9 +1133,8 @@ func (p *matrixLabelPlacer) overlapArea(c Rect) float64 {
 }
 
 // leastOverlap keeps the label beside its point where it covers least; the
-// overlap is reported by the caller. It used to be shifted up or down until it
-// was clear, up to six lines away: a label that far from its marker names the
-// wrong point.
+// overlap is reported by the caller. It is not shifted up or down until clear: a label
+// that far from its marker names the wrong point.
 func (p *matrixLabelPlacer) leastOverlap() (matrixLabelChoice, bool) {
 	var best matrixLabelChoice
 	found := false
@@ -1199,12 +1195,12 @@ func (p *matrixLabelPlacer) choose() (matrixLabelChoice, bool) {
 //
 // fontSize and offset are pre-computed by drawPoints based on the total number of
 // data points so that dense charts get smaller, tighter labels.
-func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y, pointSize float64, label string, plotArea Rect, placed []Rect, fontSize, offset float64) Rect {
+func (mc *Matrix2x2Chart) drawPointLabelAvoiding(x, y float64, label string, plotArea Rect, placed []Rect, fontSize, offset float64) Rect {
 	b := mc.builder
 
 	// Measure label dimensions using real font metrics for accurate collision
-	// detection and bounds checking. The old heuristic (charCount * fontSize * 0.55)
-	// underestimated wide labels, causing edge clipping.
+	// detection and bounds checking. A charCount * fontSize * 0.55 heuristic
+	// underestimates wide labels and clips them at the edge.
 	origSize := b.fontSize
 	b.SetFontSize(fontSize)
 	labelW, _ := b.MeasureText(label)
@@ -1354,10 +1350,7 @@ func (d *Matrix2x2Diagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 		return nil, nil, err
 	}
 	return RenderWithHelper(req, func(builder *SVGBuilder, req *RequestEnvelope) error {
-		data, findings, err := parseMatrix2x2Data(req)
-		if err != nil {
-			return err
-		}
+		data, findings := parseMatrix2x2Data(req)
 		for _, finding := range findings {
 			builder.AddFinding(finding)
 		}
@@ -1593,9 +1586,7 @@ func (d *Matrix2x2Diagram) DataSchema() *DataSchema {
 }
 
 // parseMatrix2x2Data parses the request data into Matrix2x2Data.
-//
-//nolint:gocognit,gocyclo // complex chart rendering logic
-func parseMatrix2x2Data(req *RequestEnvelope) (Matrix2x2Data, []Finding, error) {
+func parseMatrix2x2Data(req *RequestEnvelope) (Matrix2x2Data, []Finding) {
 	data := Matrix2x2Data{
 		Title:    req.Title,
 		Subtitle: req.Subtitle,
@@ -1615,7 +1606,7 @@ func parseMatrix2x2Data(req *RequestEnvelope) (Matrix2x2Data, []Finding, error) 
 				optNum(p, "x", &point.X)
 				optNum(p, "y", &point.Y)
 				optNum(p, "size", &point.Size)
-				optColorPtr(p, "color", &point.Color)
+				optColorPtr(p, &point.Color)
 				opt(p, "description", &point.Description)
 				for _, key := range []string{"series", "group", "category"} {
 					if s, ok := p[key].(string); ok && strings.TrimSpace(s) != "" {
@@ -1639,7 +1630,7 @@ func parseMatrix2x2Data(req *RequestEnvelope) (Matrix2x2Data, []Finding, error) 
 	// Parse footnote
 	opt(req.Data, "footnote", &data.Footnote)
 
-	return data, findings, nil
+	return data, findings
 }
 
 // maybeScaleNormalizedPoints detects matrix points provided on a normalized

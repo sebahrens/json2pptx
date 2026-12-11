@@ -7,6 +7,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // processFlowChevronCtx is a full-slide expand context, so the geometry the
@@ -185,14 +186,14 @@ func TestProcessFlowArrowLabelsFitTheShaft(t *testing.T) {
 					t.Fatalf("cell %d text: %v", i, err)
 				}
 				uniform := pptx.ShapeTextInsets()
-				tight := int64(processFlowArrowInsetPt * sizingEMUPerPt)
+				tight := int64(processFlowArrowInsetPt * types.EMUPerPoint)
 				if want := [4]int64{uniform[0], tight, uniform[2], tight}; tb.Insets != want {
 					t.Errorf("%s: arrow cell %d insets = %v, want %v", name, i, tb.Insets, want)
 				}
-				bounds := pptx.RectEmu{CX: int64(cellW * sizingEMUPerPt), CY: int64(rowPt * sizingEMUPerPt)}
+				bounds := pptx.RectEmu{CX: int64(cellW * types.EMUPerPoint), CY: int64(rowPt * types.EMUPerPoint)}
 				w, h := pptx.PresetTextRect(cell.Shape.Geometry, cell.Shape.Adjustments, bounds)
 				if !pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: w, CY: h}) {
-					t.Errorf("%s: %q does not fit its %.0f×%.0fpt shaft unshrunk (row %.0fpt)", name, labels[i], float64(w)/sizingEMUPerPt, float64(h)/sizingEMUPerPt, rowPt)
+					t.Errorf("%s: %q does not fit its %.0f×%.0fpt shaft unshrunk (row %.0fpt)", name, labels[i], float64(w)/types.EMUPerPoint, float64(h)/types.EMUPerPoint, rowPt)
 				}
 			}
 		}

@@ -399,11 +399,11 @@ func (s *Server) handleRender(w http.ResponseWriter, r *http.Request) {
 	// Parse request based on content type
 	req, err := s.parseRequest(r)
 	if err != nil {
-		s.writeError(w, http.StatusBadRequest, parseErrorCode(err), err.Error())
+		s.writeError(w, parseErrorCode(err), err.Error())
 		return
 	}
 	if err := rejectUntrustedIconSources(req.Data, "data"); err != nil {
-		s.writeError(w, http.StatusBadRequest, CodeInvalidRequest, err.Error())
+		s.writeError(w, CodeInvalidRequest, err.Error())
 		return
 	}
 
@@ -415,7 +415,7 @@ func (s *Server) handleRender(w http.ResponseWriter, r *http.Request) {
 
 	// Validate requested format
 	if requestedFormat != "svg" && requestedFormat != "png" {
-		s.writeError(w, http.StatusBadRequest, CodeInvalidRequest,
+		s.writeError(w, CodeInvalidRequest,
 			fmt.Sprintf("unsupported output format: %s (supported: svg, png)", requestedFormat))
 		return
 	}
@@ -437,7 +437,7 @@ func (s *Server) handleRender(w http.ResponseWriter, r *http.Request) {
 		var renderErr error
 		result, renderErr = svggen.RegistryRenderMultiFormat(s.registry, req, requestedFormat)
 		if renderErr != nil {
-			s.writeError(w, http.StatusBadRequest, CodeRenderError, renderErr.Error())
+			s.writeError(w, CodeRenderError, renderErr.Error())
 			return
 		}
 
@@ -588,12 +588,12 @@ func (s *Server) handleRenderBatch(w http.ResponseWriter, r *http.Request) {
 	// Parse request based on content type
 	batch, err := s.parseBatchRequest(r)
 	if err != nil {
-		s.writeError(w, http.StatusBadRequest, parseErrorCode(err), err.Error())
+		s.writeError(w, parseErrorCode(err), err.Error())
 		return
 	}
 
 	if len(batch.Requests) == 0 {
-		s.writeError(w, http.StatusBadRequest, CodeInvalidRequest, "no requests provided")
+		s.writeError(w, CodeInvalidRequest, "no requests provided")
 		return
 	}
 
@@ -602,7 +602,7 @@ func (s *Server) handleRenderBatch(w http.ResponseWriter, r *http.Request) {
 		maxBatchSize = 100
 	}
 	if len(batch.Requests) > maxBatchSize {
-		s.writeError(w, http.StatusBadRequest, CodeInvalidRequest,
+		s.writeError(w, CodeInvalidRequest,
 			fmt.Sprintf("batch size %d exceeds maximum of %d", len(batch.Requests), maxBatchSize))
 		return
 	}
@@ -721,9 +721,9 @@ func (s *Server) parseBatchRequest(r *http.Request) (*BatchRequest, error) {
 	return &batch, nil
 }
 
-// writeError writes an error response using the standard error format.
-func (s *Server) writeError(w http.ResponseWriter, status int, code, message string) {
-	writeErrorResponse(w, status, code, message, nil)
+// writeError writes a 400 response using the standard error format.
+func (s *Server) writeError(w http.ResponseWriter, code, message string) {
+	writeErrorResponse(w, http.StatusBadRequest, code, message, nil)
 }
 
 // parseErrorCode determines the appropriate error code for a parse error.

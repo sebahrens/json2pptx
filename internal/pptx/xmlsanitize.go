@@ -14,8 +14,7 @@ package pptx
 // or open failure). Tab, newline, and carriage return remain legal.
 //
 // Centralizing this predicate keeps every raw-OOXML escaper (a:t text, table
-// cell text, attribute values, notes) consistent; previously only the notes
-// path stripped these characters.
+// cell text, attribute values, notes) consistent.
 func IsIllegalXMLChar(r rune) bool {
 	switch {
 	case r == '\t' || r == '\n' || r == '\r':

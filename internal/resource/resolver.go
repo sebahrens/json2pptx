@@ -8,7 +8,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"path"
 	"strings"
 	"time"
 )
@@ -127,7 +126,7 @@ func (r *Resolver) Dir() string {
 // the local cached path.
 func (r *Resolver) ResolveImage(rawURL string) (string, error) {
 	key := cacheKey(kindImage, rawURL)
-	data, _, err := r.download(key, rawURL)
+	data, err := r.download(key, rawURL)
 	if err != nil {
 		if p, ok := handleCached(err); ok {
 			return p, nil
@@ -158,7 +157,7 @@ func (r *Resolver) ResolveImage(rawURL string) (string, error) {
 // to recover the structured diagnostic code.
 func (r *Resolver) ResolveSVG(rawURL string) (string, error) {
 	key := cacheKey(kindSVG, rawURL)
-	data, _, err := r.download(key, rawURL)
+	data, err := r.download(key, rawURL)
 	if err != nil {
 		if p, ok := handleCached(err); ok {
 			return p, nil
@@ -189,55 +188,53 @@ func cacheKey(kind, rawURL string) string {
 }
 
 // download fetches a URL with caching, size limits, and domain restrictions.
-// key is the (kind, URL) cache key from cacheKey. Returns the body bytes and
-// the file extension from the URL path.
-func (r *Resolver) download(key, rawURL string) ([]byte, string, error) {
+// key is the (kind, URL) cache key from cacheKey. Returns the body bytes.
+func (r *Resolver) download(key, rawURL string) ([]byte, error) {
 	// Check cache first. Entries are per kind, so a hit was validated by the
 	// same Resolve* method on first download.
 	if p := r.cache.get(key); p != "" {
-		return nil, "", &cachedResult{path: p}
+		return nil, &cachedResult{path: p}
 	}
 
 	// Parse and validate URL
 	u, err := url.Parse(rawURL)
 	if err != nil {
-		return nil, "", fmt.Errorf("invalid URL %q: %w", rawURL, err)
+		return nil, fmt.Errorf("invalid URL %q: %w", rawURL, err)
 	}
 
 	if u.Scheme != "http" && u.Scheme != "https" {
-		return nil, "", fmt.Errorf("URL %q: only http and https schemes are allowed", rawURL)
+		return nil, fmt.Errorf("URL %q: only http and https schemes are allowed", rawURL)
 	}
 
 	// Domain allowlist check
 	if len(r.allowed) > 0 {
 		host := strings.ToLower(u.Hostname())
 		if !r.allowed[host] {
-			return nil, "", fmt.Errorf("URL %q: domain %q is not in the allowed list", rawURL, host)
+			return nil, fmt.Errorf("URL %q: domain %q is not in the allowed list", rawURL, host)
 		}
 	}
 
 	resp, err := r.client.Get(rawURL)
 	if err != nil {
-		return nil, "", fmt.Errorf("URL %q: download failed: %w", rawURL, err)
+		return nil, fmt.Errorf("URL %q: download failed: %w", rawURL, err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, "", fmt.Errorf("URL %q: server returned %d", rawURL, resp.StatusCode)
+		return nil, fmt.Errorf("URL %q: server returned %d", rawURL, resp.StatusCode)
 	}
 
 	// Read with size limit
 	limited := io.LimitReader(resp.Body, r.opts.MaxSize+1)
 	data, err := io.ReadAll(limited)
 	if err != nil {
-		return nil, "", fmt.Errorf("URL %q: read error: %w", rawURL, err)
+		return nil, fmt.Errorf("URL %q: read error: %w", rawURL, err)
 	}
 	if int64(len(data)) > r.opts.MaxSize {
-		return nil, "", fmt.Errorf("URL %q: exceeds maximum size of %d bytes", rawURL, r.opts.MaxSize)
+		return nil, fmt.Errorf("URL %q: exceeds maximum size of %d bytes", rawURL, r.opts.MaxSize)
 	}
 
-	ext := strings.ToLower(path.Ext(u.Path))
-	return data, ext, nil
+	return data, nil
 }
 
 // cachedResult is a sentinel error that carries the cached local path.

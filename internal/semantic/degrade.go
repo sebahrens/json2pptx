@@ -10,11 +10,10 @@ import (
 // Degrade advisories (go-slide-creator-kjc8l).
 //
 // Eight slide kinds report the same thing — "you asked for a visual, you are
-// getting bullets" — and they all used to report it as SEMANTIC_DENSITY,
-// sharing the code with plain count-range advice. That is a misnomer for the
-// budget cases (a KPI value twenty characters too long is not a density
-// problem) and it left an agent parsing prose to tell a fallback from a
-// suggestion. SEMANTIC_PATTERN_DEGRADED says it in the code; the fix params say
+// getting bullets" — so they share one code, not SEMANTIC_DENSITY
+// (a misnomer for the budget cases: a KPI value twenty characters too long is
+// not a density problem, and an agent should not parse prose to tell a
+// fallback from a suggestion). SEMANTIC_PATTERN_DEGRADED says it in the code; the fix params say
 // it in a form an agent can branch on without reading the message.
 //
 // SEMANTIC_DENSITY keeps the advisories that only recommend a count range
@@ -64,8 +63,8 @@ func (s *semDiags) degradeFix(path, msg string, fix *diagnostics.Fix, from, to, 
 
 // degradeItems reports every over-budget item of a slide at the item's own
 // field, with the length measured and the length that fits
-// (go-slide-creator-ipahe). One finding per list used to name the first
-// offender only, so an agent fixed one item per validate. The findings share a
+// (go-slide-creator-ipahe). Every offender is named, so an agent fixes
+// them in one validate. The findings share a
 // code, a slide and a cause, so a DeckSpec response folds them into one entry
 // that lists the affected paths.
 func (s *semDiags) degradeItems(slidePath string, items []slides.BudgetItem, tail, from, to string) {

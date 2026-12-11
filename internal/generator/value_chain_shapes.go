@@ -86,9 +86,9 @@ const (
 )
 
 // Value chain surfaces (go-slide-creator-amtkg). Support bars and primary
-// chevrons used to rotate through accent1–6 at 40% and 60% — up to six hues on
-// one diagram, none of them carrying information. They now take the patterns'
-// tonal system (go-slide-creator-x5m8f): support activities, which group
+// chevrons take the patterns' tonal system (go-slide-creator-x5m8f), not an
+// accent1–6 rotation (up to six hues on one diagram, none carrying
+// information): support activities, which group
 // under the chain, on the lightest neutral surface with accent titles; the
 // primary activities, which ARE the chain, in the accent's Lighter 80%
 // swatch as the value-chain pattern's steps are; and the margin, the chain's

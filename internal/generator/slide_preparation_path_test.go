@@ -35,7 +35,7 @@ func TestTextAutofitFindingsUseAuthoredContentIndex(t *testing.T) {
 		if finding.Path == "/slides/0/content/1" {
 			sawBodyFinding = true
 		}
-		if _, err := resolveTestJSONPointer(authored, finding.Path); err != nil {
+		if err := resolveTestJSONPointer(authored, finding.Path); err != nil {
 			t.Errorf("autofit finding path %q does not resolve: %v", finding.Path, err)
 		}
 	}

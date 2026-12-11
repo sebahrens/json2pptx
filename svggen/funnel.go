@@ -247,7 +247,7 @@ func funnelAdaptiveGap(numSegments int, baseGap float64) float64 {
 // Draw renders the funnel chart.
 // reportIncreasingStages emits FindingFunnelStageIncrease for every stage
 // larger than the one above it. A funnel reads as progressive narrowing, so a
-// widening stage is a data error or the wrong chart; it used to render
+// widening stage is a data error or the wrong chart, so it is never rendered
 // without comment (go-slide-creator-7w2ed).
 func (fc *FunnelChart) reportIncreasingStages(data FunnelData) {
 	var rising []string
@@ -1091,7 +1091,7 @@ func parseFunnelPointMap(p map[string]any) FunnelDataPoint {
 	point := FunnelDataPoint{}
 	opt(p, "label", &point.Label)
 	optNum(p, "value", &point.Value)
-	optColorPtr(p, "color", &point.Color)
+	optColorPtr(p, &point.Color)
 	return point
 }
 

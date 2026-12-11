@@ -35,7 +35,7 @@ type canonicalRule struct {
 //     content placeholders) — for slides whose entire content is a shape_grid or
 //     pattern with no slide title.
 //   - "blank-title" targets the Blank + Title layout (tag "blank-title", a title
-//     placeholder and nothing else) — a title canvas used to host a shape_grid or
+//     placeholder and nothing else) — a title canvas hosting a shape_grid or
 //     pattern below a slide title.
 //
 // "blank" is a legacy alias that resolves to a title-bearing canvas (Blank +

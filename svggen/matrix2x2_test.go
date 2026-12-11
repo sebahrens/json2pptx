@@ -1193,7 +1193,7 @@ func TestMatrix2x2PointLabelsFlipInsidePlot(t *testing.T) {
 			if width*1.2 >= plot.W-40 {
 				t.Fatalf("test label %.1fpx is too wide for plot", width)
 			}
-			box := chart.drawPointLabelAvoiding(tc.x, 250, 12, label, plot, nil, fontSize, 16)
+			box := chart.drawPointLabelAvoiding(tc.x, 250, label, plot, nil, fontSize, 16)
 			if box.X < plot.X || box.X+box.W > plot.X+plot.W {
 				t.Errorf("point label box %+v escapes plot %+v", box, plot)
 			}
@@ -1218,7 +1218,7 @@ func TestMatrix2x2WrappedLabelCollisionBoxStaysInPlot(t *testing.T) {
 	label := strings.Repeat("Long portfolio initiative ", 5)
 	builder := NewSVGBuilder(800, 600)
 	chart := NewMatrix2x2Chart(builder, DefaultMatrix2x2Config(800, 600))
-	box := chart.drawPointLabelAvoiding(plot.X+plot.W/2, 250, 12, label, plot, nil,
+	box := chart.drawPointLabelAvoiding(plot.X+plot.W/2, 250, label, plot, nil,
 		builder.StyleGuide().Typography.SizeSmall, 16)
 	if box.X < plot.X || box.X+box.W > plot.X+plot.W {
 		t.Errorf("wrapped label collision box %+v escapes plot %+v", box, plot)

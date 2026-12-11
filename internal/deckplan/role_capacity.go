@@ -10,16 +10,15 @@ import (
 
 // Role capacity (go-slide-creator-whp97).
 //
-// Role allocation used to scale every slot count with the slide budget alone.
-// A brief with one comparison — "compare build vs buy" — produced three
-// comparison slots at a 20-slide budget, and the comparison role may only use
-// the closed comparisonFamily set. Pattern selection was then asked to make
-// three different-looking slides out of one idea and two available patterns,
-// which no repeat cap can do: the residual surfaced as
-// rhythm_check.repeated_families, which reported the problem rather than
-// avoiding it.
+// Scaling every slot count with the slide budget alone would give a brief
+// with one comparison — "compare build vs buy" — three comparison slots at a
+// 20-slide budget, while the comparison role may only use the closed
+// comparisonFamily set. Pattern selection would be asked to make three
+// different-looking slides out of one idea and two available patterns, which
+// no repeat cap can do; rhythm_check.repeated_families would report the
+// problem rather than avoid it.
 //
-// A role's slots are now bounded twice over: by the distinct pattern families
+// A role's slots are therefore bounded twice over: by the distinct pattern families
 // it can draw on (three slots from two patterns must repeat) and by what the
 // brief actually carries for it (one comparison in the text is one comparison
 // slide). Surplus slots move to roles with headroom; if none has any, the plan

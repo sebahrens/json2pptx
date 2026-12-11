@@ -47,7 +47,7 @@ func installFakeRenderers(t *testing.T, office, magick string) (pidDir string) {
 	bin := t.TempDir()
 	pidDir = t.TempDir()
 	for name, body := range map[string]string{"libreoffice": office, "magick": magick} {
-		if err := os.WriteFile(filepath.Join(bin, name), []byte(body), 0o755); err != nil { //nolint:gosec // test fixture must be executable
+		if err := os.WriteFile(filepath.Join(bin, name), []byte(body), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -82,7 +82,7 @@ func shrinkPreviewTimeouts(t *testing.T, office, magick time.Duration) {
 // process group rather than orphaned.
 func assertGrandchildReaped(t *testing.T, pidFile string) {
 	t.Helper()
-	data, err := os.ReadFile(pidFile) //nolint:gosec // test temp dir
+	data, err := os.ReadFile(pidFile)
 	if err != nil {
 		t.Fatalf("fake renderer never started its worker: %v", err)
 	}

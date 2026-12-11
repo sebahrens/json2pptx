@@ -507,7 +507,7 @@ func Build(opts Options) (*Fixture, error) {
 		order[i] = i
 	}
 	if opts.ShuffleNumbers {
-		rand.New(rand.NewSource(20261211)).Shuffle(len(order), func(i, j int) { order[i], order[j] = order[j], order[i] })
+		rand.New(rand.NewSource(20261211)).Shuffle(len(order), func(i, j int) { order[i], order[j] = order[j], order[i] }) //nolint:gosec // deterministic fixture shuffle, not security
 	}
 	num := make([]int, len(defs)) // logical index -> layout file number
 	for pos, logical := range order {
@@ -536,17 +536,58 @@ func Build(opts Options) (*Fixture, error) {
 		num[at], num[holder] = num[holder], num[at]
 	}
 
-	files := map[string][]byte{}
-	put := func(name, data string) { files[name] = []byte(data) }
-
-	fx := &Fixture{Options: opts}
+	b := &fixtureBuild{opts: opts, base: base, defs: defs, num: num, files: map[string][]byte{}}
+	b.fx = &Fixture{Options: opts}
 
 	// Media.
 	photoBG := tinyPNG(color.RGBA{R: 20, G: 40, B: 90, A: 255})
-	files["ppt/media/layout-photo.png"] = photoBG
-	fx.KeptMediaHashes = append(fx.KeptMediaHashes, sha(photoBG))
+	b.files["ppt/media/layout-photo.png"] = photoBG
+	b.fx.KeptMediaHashes = append(b.fx.KeptMediaHashes, sha(photoBG))
 
-	// Layouts.
+	masterLayouts := b.putLayouts()
+	masters, masterIDs := b.putMasters(masterLayouts)
+	samples := b.putSamples()
+	b.putPresentation(masters, masterIDs, samples)
+
+	// Metadata.
+	meta, err := buildMetadata(base.metadata, opts, defs, b.fx.Layouts)
+	if err != nil {
+		return nil, err
+	}
+	b.files["ppt/go-slide-creator-metadata.json"] = meta
+
+	b.put("[Content_Types].xml", contentTypesXML(b.files))
+
+	zipped, err := zipPackage(b.files, opts)
+	if err != nil {
+		return nil, err
+	}
+	b.fx.Bytes = zipped
+	return b.fx, nil
+}
+
+// fixtureBuild carries the state Build's stages share.
+type fixtureBuild struct {
+	opts  Options
+	base  *baseParts
+	defs  []layoutDef
+	num   []int // logical index -> layout file number
+	files map[string][]byte
+	fx    *Fixture
+}
+
+func (b *fixtureBuild) put(name, data string) { b.files[name] = []byte(data) }
+
+// slideSample is one sample slide of the fixture.
+type slideSample struct {
+	layout int // logical index
+	text   string
+	media  string
+}
+
+// putLayouts writes every layout part and returns each master's layout indexes.
+func (b *fixtureBuild) putLayouts() map[int][]int {
+	defs, num, fx, put := b.defs, b.num, b.fx, b.put
 	masterLayouts := map[int][]int{}
 	for i, d := range defs {
 		n := num[i]
@@ -564,7 +605,12 @@ func Build(opts Options) (*Fixture, error) {
 		fx.Layouts = append(fx.Layouts, spec)
 	}
 
-	// Masters, themes, layout id lists.
+	return masterLayouts
+}
+
+// putMasters writes the masters and themes with their layout id lists.
+func (b *fixtureBuild) putMasters(masterLayouts map[int][]int) ([]int, map[int]int) {
+	opts, num, base, put := b.opts, b.num, b.base, b.put
 	nextID := 2147483648
 	masterIDs := map[int]int{}
 	masters := []int{1}
@@ -601,13 +647,13 @@ func Build(opts Options) (*Fixture, error) {
 		put(fmt.Sprintf("ppt/theme/theme%d.xml", m), theme)
 	}
 
-	// Sample slides.
-	type sample struct {
-		layout int // logical index
-		text   string
-		media  string
-	}
-	var samples []sample
+	return masters, masterIDs
+}
+
+// putSamples writes the sample slides and their media.
+func (b *fixtureBuild) putSamples() []slideSample {
+	opts, defs, num, files, fx, put := b.opts, b.defs, b.num, b.files, b.fx, b.put
+	var samples []slideSample
 	if opts.SampleSlides {
 		pick := func(key string) int {
 			for i, d := range defs {
@@ -617,7 +663,7 @@ func Build(opts Options) (*Fixture, error) {
 			}
 			panic(key)
 		}
-		samples = []sample{
+		samples = []slideSample{
 			{pick("title-slide"), "SAMPLE-TITLE-7731", "ppt/media/image1.png"},
 			{pick("one-content"), "SAMPLE-BODY-7732", "ppt/media/image2.png"},
 			{pick("two-content"), "SAMPLE-TWO-7733", "ppt/media/image3.png"},
@@ -651,7 +697,12 @@ func Build(opts Options) (*Fixture, error) {
 		put(fmt.Sprintf("ppt/slides/_rels/slide%d.xml.rels", n), relsXML(rels...))
 	}
 
-	// presentation.xml and its rels.
+	return samples
+}
+
+// putPresentation writes presentation.xml, its rels and the package parts.
+func (b *fixtureBuild) putPresentation(masters []int, masterIDs map[int]int, samples []slideSample) {
+	opts, base, put := b.opts, b.base, b.put
 	var presRels [][3]string
 	var pres strings.Builder
 	pres.WriteString(xmlHdr + `<p:presentation ` + nsDecl + ` xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" autoCompressPictures="0"><p:sldMasterIdLst>`)
@@ -697,15 +748,10 @@ func Build(opts Options) (*Fixture, error) {
 	put("_rels/.rels", base.rootRels)
 	put("docProps/core.xml", base.core)
 	put("docProps/app.xml", strings.ReplaceAll(base.app, "Midnight Blue", "Big Designer Fixture"))
+}
 
-	// Metadata.
-	meta, err := buildMetadata(base.metadata, opts, defs, fx.Layouts)
-	if err != nil {
-		return nil, err
-	}
-	files["ppt/go-slide-creator-metadata.json"] = meta
-
-	// [Content_Types].xml.
+// contentTypesXML derives [Content_Types].xml from the package's parts.
+func contentTypesXML(files map[string][]byte) string {
 	var ct strings.Builder
 	ct.WriteString(xmlHdr + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="json" ContentType="application/json"/><Default Extension="png" ContentType="image/png"/>`)
 	var names []string
@@ -747,10 +793,13 @@ func Build(opts Options) (*Fixture, error) {
 		}
 	}
 	ct.WriteString(`</Types>`)
-	put("[Content_Types].xml", ct.String())
+	return ct.String()
+}
 
-	// Zip: [Content_Types].xml first, the rest in a fixed shuffled order.
-	names = names[:0]
+// zipPackage writes the parts: [Content_Types].xml first, the rest sorted or
+// in a fixed shuffled order.
+func zipPackage(files map[string][]byte, opts Options) ([]byte, error) {
+	var names []string
 	for n := range files {
 		if n != "[Content_Types].xml" {
 			names = append(names, n)
@@ -758,7 +807,7 @@ func Build(opts Options) (*Fixture, error) {
 	}
 	sort.Strings(names)
 	if opts.ShuffleZip {
-		rand.New(rand.NewSource(42)).Shuffle(len(names), func(i, j int) { names[i], names[j] = names[j], names[i] })
+		rand.New(rand.NewSource(42)).Shuffle(len(names), func(i, j int) { names[i], names[j] = names[j], names[i] }) //nolint:gosec // deterministic fixture shuffle, not security
 	}
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
@@ -774,8 +823,7 @@ func Build(opts Options) (*Fixture, error) {
 	if err := zw.Close(); err != nil {
 		return nil, err
 	}
-	fx.Bytes = buf.Bytes()
-	return fx, nil
+	return buf.Bytes(), nil
 }
 
 type baseParts struct {

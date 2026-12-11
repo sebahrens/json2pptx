@@ -153,17 +153,16 @@ func generatePyramidGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 
 	centerX := bounds.X + bounds.Width/2
 
-	// One size at every level count. A pyramid of eight levels used to drop
-	// to 9pt labels over 7pt descriptions; a pyramid too dense for its region
-	// now gives up padding, then stores a shrink the readability check
-	// reports with the level count that fits.
+	// One size at every level count. A pyramid too dense for its region gives
+	// up padding, then stores a shrink the readability check reports with the
+	// level count that fits.
 	labelFontSize := pyramidLabelFontSize
 	descFontSize := pyramidDescFontSize
 	themeFonts := pptx.ThemeFonts{Major: fontName, Minor: fontName}
 	if fontName == "" {
 		fontName = "Arial"
 	}
-	levelHeights, levelGap, pad, _ := pyramidLevelLayout(panels, bounds, labelFontSize, descFontSize, fontName)
+	levelHeights, levelGap, pad, _ := pyramidLevelLayout(panels, bounds, fontName)
 	apex := pyramidApexRatio(panels, bounds, labelFontSize, descFontSize, fontName)
 
 	var children [][]byte
@@ -315,9 +314,9 @@ func pyramidApexRatio(panels []nativePanelData, bounds types.BoundingBox, labelS
 // size: a pyramid gives up the air in its tiers before its type. One that fits
 // at no step keeps the last, and its tiers share the shortfall
 // (go-slide-creator-6ne1m).
-func pyramidLevelLayout(panels []nativePanelData, bounds types.BoundingBox, labelSize, descSize int, fontName string) (heights []int64, gap, pad int64, fits bool) {
+func pyramidLevelLayout(panels []nativePanelData, bounds types.BoundingBox, fontName string) (heights []int64, gap, pad int64, fits bool) {
 	for _, pad = range nativeVerticalPadSteps {
-		heights, gap, fits = pyramidLevelHeightsAt(panels, bounds, labelSize, descSize, fontName, pad)
+		heights, gap, fits = pyramidLevelHeightsAt(panels, bounds, pyramidLabelFontSize, pyramidDescFontSize, fontName, pad)
 		if fits {
 			break
 		}
@@ -328,7 +327,7 @@ func pyramidLevelLayout(panels []nativePanelData, bounds types.BoundingBox, labe
 // pyramidFitBudget measures what the pyramid holds at the authored size in
 // bounds: how many levels of a one-line label and a one-line description, and
 // how many characters a line takes in the apex, the narrowest tier.
-func pyramidFitBudget(panels []nativePanelData, bounds types.BoundingBox, fontName string) nativeFitBudget {
+func pyramidFitBudget(bounds types.BoundingBox, fontName string) nativeFitBudget {
 	if fontName == "" {
 		fontName = "Arial"
 	}
@@ -338,7 +337,7 @@ func pyramidFitBudget(panels []nativePanelData, bounds types.BoundingBox, fontNa
 		for i := range probe {
 			probe[i] = nativePanelData{title: "Level", body: "Detail"}
 		}
-		if _, _, _, fits := pyramidLevelLayout(probe, bounds, pyramidLabelFontSize, pyramidDescFontSize, fontName); !fits {
+		if _, _, _, fits := pyramidLevelLayout(probe, bounds, fontName); !fits {
 			break
 		}
 		levels = n
@@ -516,10 +515,10 @@ func pyramidLevelTone(levelIndex, numLevels int) heatmapTone {
 // pyramidLevelTextColor returns the text fill for a pyramid level: the text
 // role (lt1 or dk1) with the higher measured contrast on the tier's own fill.
 //
-// The ink used to follow the level index: lt1 on the upper half of the tiers,
-// dk1 below. On a bright accent the second tier of five is already a light
-// tint (p-style FD5108 at lumMod 80 / lumOff 20) and white on it measured
-// about 2.6:1 (go-slide-creator-3fct0). Without theme colours there is
+// The ink does not follow the level index (lt1 on the upper half, dk1 below):
+// on a bright accent the second tier of five is already a light tint (p-style
+// FD5108 at lumMod 80 / lumOff 20) and white on it measures about 2.6:1
+// (go-slide-creator-3fct0). Without theme colours there is
 // nothing to measure and the index rule stands.
 func pyramidLevelTextColor(levelIndex, numLevels int, themeColors []types.ThemeColor) pptx.Fill {
 	if len(themeColors) > 0 {

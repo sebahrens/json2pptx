@@ -295,7 +295,7 @@ func TestStrategyHouse_PillarsAreVisible(t *testing.T) {
 	}
 	// The template's declared subtle surface when it has one, else the
 	// neutral 4% step — never lt1 (go-slide-creator-8xsj3).
-	want := string(surfaceFillJSON(ctx, "subtle", NeutralTint4))
+	want := string(surfaceFillJSON(ctx))
 	for i, c := range pillarRow.Cells {
 		fill := string(c.Shape.Fill)
 		if fill == `"lt1"` {

@@ -35,7 +35,7 @@ type ImagePlacement struct {
 
 // ImagePixelSize returns the intrinsic pixel size of a raster image file.
 func ImagePixelSize(path string) (int, int, error) {
-	f, err := os.Open(path) //nolint:gosec // path validated by the caller
+	f, err := os.Open(path)
 	if err != nil {
 		return 0, 0, err
 	}

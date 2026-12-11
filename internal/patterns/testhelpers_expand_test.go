@@ -40,7 +40,7 @@ func expandFor(t *testing.T, name string, ctx ExpandContext, values, overrides a
 // untypedNil turns a typed nil pointer into an untyped nil so a pattern sees
 // "no overrides" rather than a nil *Overrides inside a non-nil interface.
 func untypedNil(o any) any {
-	if rv := reflect.ValueOf(o); rv.Kind() == reflect.Ptr && rv.IsNil() {
+	if rv := reflect.ValueOf(o); rv.Kind() == reflect.Pointer && rv.IsNil() {
 		return nil
 	}
 	return o

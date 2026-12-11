@@ -154,6 +154,8 @@ func ringGapLayerCircle(t *testing.T, res *shapegrid.ResolveResult, name string,
 
 // ringGapCheck asserts that every gap equals want and that all of them agree,
 // within a point.
+//
+//nolint:unparam // want is the label gap each ring pattern publishes as its own constant; they share one value today
 func ringGapCheck(t *testing.T, name string, gaps map[int]float64, want float64) {
 	t.Helper()
 	lo, hi := math.Inf(1), math.Inf(-1)

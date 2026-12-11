@@ -22,6 +22,10 @@ linters:
     - gocyclo        # Cyclomatic complexity
     - gocognit       # Cognitive complexity
 
+    # Hygiene
+    - nolintlint     # Every //nolint names a linter, explains itself and suppresses something
+    - unparam        # Unused parameters, always-nil results, constant arguments
+
     # Security
     - gosec          # Security checks
 
@@ -55,6 +59,11 @@ linters:
         - G304  # File inclusion - necessary for file operations
         - G306  # File permissions - 0644 is standard for non-sensitive files
 
+    nolintlint:
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
+
     staticcheck:
       # SAxxxx checks in https://staticcheck.io/docs/checks/
       checks: ["all"]
@@ -87,39 +96,6 @@ linters:
           - gocyclo
           - gocognit
 
-      # Integration tests may have higher complexity
-      - path: internal/integration/
-        linters:
-          - gocyclo
-          - gocognit
-
-      # SVG rendering has complex data parsing that's hard to simplify
-      - path: internal/svggen/(matrix2x2|porters_five_forces|timeline|waterfall)\.go
-        linters:
-          - gocognit
-
-      # Generator has complex content building logic
-      - path: internal/generator/content\.go
-        linters:
-          - gocognit
-          - gocyclo
-
-      # Parser has complex chart data payload building
-      - path: internal/parser/content\.go
-        linters:
-          - gocognit
-
-      # Layout heuristic is inherently complex
-      - path: internal/layout/heuristic\.go
-        linters:
-          - gocognit
-
-      # Main entry points are allowed higher complexity
-      - path: cmd/(server|visualtest)/main\.go
-        linters:
-          - gocognit
-          - gocyclo
-
       # Exclude staticcheck style suggestions (QF = quick fix suggestions, not errors)
       - linters:
           - staticcheck
@@ -130,28 +106,14 @@ linters:
         linters:
           - gosec
         text: "G204"
-      # pptx2jpg/render invoke LibreOffice/ImageMagick with caller-controlled paths
+      # pptx2jpg invokes LibreOffice/ImageMagick with caller-controlled paths
       - path: cmd/pptx2jpg/main\.go
         linters:
           - gosec
         text: "G204"
-      - path: internal/render/render\.go
-        linters:
-          - gosec
-        text: "G204"
-
-      # Allow G110 (decompression bomb) in file utilities that handle user uploads
-      - path: internal/utils/file\.go
-        linters:
-          - gosec
-        text: "G110"
 
       # Allow G602 (slice bounds) where the index is provably bounded by range/len
       # but gosec's taint analysis can't track the relationship.
-      - path: internal/svggen/builder\.go
-        linters:
-          - gosec
-        text: "G602"
       # i ranges over slides; index is the loop variable itself
       - path: cmd/json2pptx/resolve_urls\.go
         linters:
@@ -159,11 +121,6 @@ linters:
         text: "G602"
       # i ranges over n := len(ratios)
       - path: internal/template/layout_generator\.go
-        linters:
-          - gosec
-        text: "G602"
-      # edgeLabels has 8 fixed entries; i+3 never exceeds 5
-      - path: internal/testrand/svg_stress\.go
         linters:
           - gosec
         text: "G602"
@@ -199,7 +156,7 @@ linters:
 
 issues:
   # Maximum issues per linter (0 = unlimited)
-  max-issues-per-linter: 50
+  max-issues-per-linter: 0
 
   # Maximum issues with the same text (0 = unlimited)
-  max-same-issues: 3
+  max-same-issues: 0

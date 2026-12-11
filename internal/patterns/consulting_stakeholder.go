@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func init() {
@@ -117,7 +118,7 @@ func placeStakeholderLabel(c *consultingCanvas, text string, circle stakeholderB
 	if err != nil {
 		return stakeholderBox{}, err
 	}
-	width = min(width, float64(measured)/12700+2*defaultShapeInsetLRPt+1)
+	width = min(width, float64(measured)/types.EMUPerPoint+2*defaultShapeInsetLRPt+1)
 	raw, _ := json.Marshal(map[string]any{"paragraphs": []textPara{visualP(text, 12, false)}})
 	height := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, width-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
 	x, y := circle.x+circle.w/2, circle.y+circle.h/2

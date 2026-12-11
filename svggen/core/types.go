@@ -273,10 +273,9 @@ type StyleSpec struct {
 	// axis ticks, the data labels and any in-mark label alike. Nil means the
 	// renderer picks a format from the data (see svggen.NewValueFormatter).
 	//
-	// It exists because the axis and the labels used to be formatted by
-	// different code with different rules, so one chart printed
-	// "1000 / 1200 / 1400" up the axis and "1,240 / 865 / 413" on the bars, and
-	// no single knob reached both (go-slide-creator-e2ck9).
+	// It exists so one knob reaches both axis and labels: formatted separately,
+	// one chart prints "1000 / 1200 / 1400" up the axis and "1,240 / 865 / 413"
+	// on the bars (go-slide-creator-e2ck9).
 	ValueFormat *ValueFormatSpec `json:"value_format,omitempty" yaml:"value_format,omitempty"`
 }
 

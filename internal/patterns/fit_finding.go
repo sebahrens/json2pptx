@@ -142,9 +142,9 @@ func ContentDropped(path, locator, reason string) FitFinding {
 // ContentDroppedNoPlaceholder builds a CONTENT_DROPPED fit finding for
 // author-provided content that could not be placed because the target
 // placeholder_id does not exist in the resolved layout. This is the silent
-// killer the raw generate path used to report only as a human-readable warning
-// while still answering success:true (go-slide-creator-lhq6): the slide renders
-// without the content and nothing machine-readable says so.
+// killer a human-readable warning alone would leave while the path still
+// answers success:true (go-slide-creator-lhq6): the slide renders without the
+// content and nothing machine-readable says so.
 //
 //   - path is the JSON Pointer to the dropped content block.
 //   - locator is a short human label ("content block 2 (image)").
@@ -225,8 +225,8 @@ func IsHardContentDrop(f FitFinding) bool {
 // slide-level single-row sequence pattern (process-flow or the single-row
 // "dots" style of timeline-horizontal) that carries sparse per-cell text and
 // is the slide's only content. Both patterns size the row to its text
-// (process-flow since go-slide-creator-xb06p/pfyeg; the finding used to say
-// the boxes stretch to fill the slide), so the fault is the other one: a
+// (process-flow since go-slide-creator-xb06p/pfyeg), so the fault is not
+// stretched boxes but the other one: a
 // short band of a few words and an otherwise empty slide
 // (go-slide-creator-tm46l).
 //
@@ -398,10 +398,9 @@ func RepairToolCall(slideIdx int, fix *FixSuggestion) *ToolCallSuggestion {
 	if fix == nil {
 		return nil
 	}
-	// Only an EXECUTABLE kind can be handed to repair_slide. This used to be a
-	// second hand-maintained list that had drifted: reduce_cell_text was absent,
-	// so every grid-cell overflow finding shipped next_tool_call: null and the
-	// agent had to derive the repair itself (go-slide-creator-9zof).
+	// Only an EXECUTABLE kind can be handed to repair_slide. FixKindIsExecutable
+	// is the single list: a second hand-maintained one would drift, leaving
+	// grid-cell overflow findings with next_tool_call: null (go-slide-creator-9zof).
 	if !FixKindIsExecutable(fix.Kind) {
 		return nil
 	}

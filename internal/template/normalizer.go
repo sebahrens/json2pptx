@@ -72,7 +72,7 @@ type shapeRef struct {
 //	dt/ftr/sldNum/hdr - utility placeholders (preserved as-is)
 //
 // Visual order: sort by X offset (left-to-right), then Y offset (top-to-bottom).
-func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint:gocognit,gocyclo
+func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint:gocognit,gocyclo // one flat pass per placeholder naming rule
 	var result NormalizationResult
 
 	// phPos[i] is the 1-based position of shape i among placeholder shapes.
@@ -307,11 +307,7 @@ type shapeEdit struct {
 // <p:sp> children selected by 1-based position. It walks the XML tokens, so only
 // the first cNvPr and the p:ph of the targeted shape are touched.
 func applyShapeEdits(raw []byte, edits map[int]shapeEdit) []byte {
-	type patch struct {
-		start, end int
-		repl       []byte
-	}
-	var patches []patch
+	var patches []shapePatch
 
 	dec := xml.NewDecoder(bytes.NewReader(raw))
 	var stack []string
@@ -341,16 +337,8 @@ func applyShapeEdits(raw []byte, edits map[int]shapeEdit) []byte {
 				if len(stack) > 0 {
 					parent = stack[len(stack)-1]
 				}
-				switch {
-				case local == "cNvPr" && parent == "nvSpPr" && !namePatched:
-					namePatched = true
-					if cur.rename {
-						patches = append(patches, patch{before, end, setTagAttr(raw[before:end], "name", cur.newName)})
-					}
-				case local == "ph" && parent == "nvPr" && cur.injectBody:
-					if tag, ok := injectTypeInTag(raw[before:end]); ok {
-						patches = append(patches, patch{before, end, tag})
-					}
+				if p, ok := editShapeChild(raw, before, end, local, parent, cur, &namePatched); ok {
+					patches = append(patches, p)
 				}
 			}
 			stack = append(stack, local)
@@ -364,6 +352,34 @@ func applyShapeEdits(raw []byte, edits map[int]shapeEdit) []byte {
 		}
 	}
 
+	return splicePatches(raw, patches)
+}
+
+// shapePatch replaces raw[start:end] with repl.
+type shapePatch struct {
+	start, end int
+	repl       []byte
+}
+
+// editShapeChild returns the patch the edit makes to one start tag inside the
+// targeted shape: the first cNvPr's name or a ph's injected body type.
+func editShapeChild(raw []byte, before, end int, local, parent string, cur shapeEdit, namePatched *bool) (shapePatch, bool) {
+	switch {
+	case local == "cNvPr" && parent == "nvSpPr" && !*namePatched:
+		*namePatched = true
+		if cur.rename {
+			return shapePatch{before, end, setTagAttr(raw[before:end], "name", cur.newName)}, true
+		}
+	case local == "ph" && parent == "nvPr" && cur.injectBody:
+		if tag, ok := injectTypeInTag(raw[before:end]); ok {
+			return shapePatch{before, end, tag}, true
+		}
+	}
+	return shapePatch{}, false
+}
+
+// splicePatches applies the patches, in order, to raw.
+func splicePatches(raw []byte, patches []shapePatch) []byte {
 	if len(patches) == 0 {
 		return raw
 	}

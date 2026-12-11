@@ -17,7 +17,7 @@ func coverageSpec() *DeckSpec {
 			{Kind: KindSection, Body: map[string]any{"title": "Evidence"}},
 			{Kind: KindTable, Body: map[string]any{"title": "Data", "headers": []any{"A", "B"}, "rows": []any{[]any{"x", "y"}}, "takeaway": "Data supports the case"}},
 			{Kind: KindComparison, Body: map[string]any{"title": "Options", "columns": []any{map[string]any{"title": "A"}, map[string]any{"title": "B"}}, "takeaway": "A leads"}},
-			kpiSlide(3),
+			kpiSlide(),
 			{Kind: KindProcess, Body: map[string]any{"title": "Execution", "steps": []any{"Plan", "Build", "Scale"}, "takeaway": "Three steps"}},
 			{Kind: KindClosing, Body: map[string]any{"title": "Questions"}},
 		},

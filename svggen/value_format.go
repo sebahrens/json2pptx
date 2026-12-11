@@ -36,7 +36,7 @@ const maxAutoDecimals = 2
 // maxPreservingDecimals is how far autoValueFormat may go when fewer decimals
 // would misreport the data: collapse distinct values into one label, or print
 // a nonzero value as zero. A failure-rate line [0.035, 0.030, 0.025, 0.022]
-// printed "0.04 0.03 0.03 0.02" under the old two-decimal cap: the week at a
+// would print "0.04 0.03 0.03 0.02" under a two-decimal cap: the week at a
 // 0.030% rollback threshold and the week below it read the same, and the
 // endpoints implied a 50% fall rather than 37% (go-slide-creator-6te2e). A
 // longer true label beats a shorter false one; an author who wants fewer

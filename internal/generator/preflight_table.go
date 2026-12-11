@@ -69,7 +69,7 @@ func DetectTablePreflight(input TablePreflightInput) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 
 	// Column-count scaling (columnScaledFontSize): wider than 4 columns shrinks toward 18pt*4/numCols, floor at MinTableFontSize.
-	scaled, _ := columnScaledFontSize(fontSize, numCols, compactTypography)
+	scaled := columnScaledFontSize(fontSize, numCols, compactTypography)
 	scaled = max(scaled, input.MinimumFontSize)
 	if scaled != fontSize {
 		fontSize = scaled

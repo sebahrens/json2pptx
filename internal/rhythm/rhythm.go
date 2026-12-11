@@ -267,7 +267,7 @@ func AnalyzeWith(slides []Slide, opts Options) *Result {
 		},
 	}
 
-	recs := generateRecommendations(slides, perSlide, runs, dd, underfilled, opts)
+	recs := generateRecommendations(slides, runs, dd, underfilled, opts)
 	motifRecs, penalty := motifRecommendations(slides, mSlides, runs, motifRuns, dominant, dominantSlides, contentSlides)
 	recs = append(recs, motifRecs...)
 	recs = append(recs, layoutRecommendations(slides, perSlide)...)
@@ -300,10 +300,9 @@ func fingerprint(idx int, s Slide) SlideInfo {
 	// Determine pattern name.
 	switch {
 	case s.HasCompose:
-		// Every composed slide used to be the one family "compose", so three
-		// structurally different envelopes read as a three-slide run and drew
-		// break_run advice (go-slide-creator-dzv7d). Name the envelope by its
-		// structure instead.
+		// Name the envelope by its structure, not one family "compose", so
+		// three structurally different envelopes do not read as a three-slide run
+		// and draw break_run advice (go-slide-creator-dzv7d).
 		info.Pattern = composeFingerprint(s.Compose)
 	case s.PatternName != "":
 		info.Pattern = s.PatternName
@@ -684,7 +683,7 @@ func computeDensityDistribution(slides []Slide) (DensityDistribution, map[int]in
 
 // generateRecommendations produces actionable suggestions for runs of 3+,
 // low accent variety, and density distribution imbalance.
-func generateRecommendations(inputs []Slide, slides []SlideInfo, runs []PatternRun, dd DensityDistribution, underfilled map[int]int, opts Options) []Recommendation {
+func generateRecommendations(inputs []Slide, runs []PatternRun, dd DensityDistribution, underfilled map[int]int, opts Options) []Recommendation {
 	var recs []Recommendation
 
 	for _, run := range runs {
@@ -704,11 +703,10 @@ func generateRecommendations(inputs []Slide, slides []SlideInfo, runs []PatternR
 		}
 	}
 
-	// The old "N cells but only 1 accent: add cell_accent_mode: progressive"
-	// rule is gone (go-slide-creator-hl17m): it fired on exactly the
-	// restrained slides (card-grid, kpi-5up, framework-grid) and pushed agents
-	// to rotate accents across cells, the opposite of one emphasis per slide.
-	// Accent heaviness is checked instead.
+	// No "N cells but only 1 accent" advice (go-slide-creator-hl17m): it would
+	// fire on exactly the restrained slides (card-grid, kpi-5up,
+	// framework-grid) and push agents to rotate accents across cells, the
+	// opposite of one emphasis per slide. Accent heaviness is checked instead.
 	recs = append(recs, accentHeavinessRecommendations(inputs)...)
 
 	// Rule: >30% underfilled cells across the deck → recommend adding detail or smaller grids.

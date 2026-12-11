@@ -83,13 +83,13 @@ func cycleIntakeSort(t *testing.T, grid *jsonschema.ShapeGridInput) cycleIntakeC
 	return out
 }
 
-func cycleIntakeTextOf(t *testing.T, raw json.RawMessage) (align string, paras []ringPara) {
+func cycleIntakeTextOf(t *testing.T, raw json.RawMessage) []ringPara {
 	t.Helper()
 	var obj ringTextObj
 	if err := json.Unmarshal(raw, &obj); err != nil {
 		t.Fatalf("text: %v", err)
 	}
-	return obj.Align, obj.Paragraphs
+	return obj.Paragraphs
 }
 
 // ---------------------------------------------------------------------------
@@ -244,7 +244,7 @@ func TestCycleIntake_ExpandLayout(t *testing.T) {
 				if c.Shape.Adjustments["adj"] <= 0 {
 					t.Errorf("lane cell %d has no point depth", i)
 				}
-				_, paras := cycleIntakeTextOf(t, c.Shape.Text)
+				paras := cycleIntakeTextOf(t, c.Shape.Text)
 				if len(paras) != 1 || paras[0].Content != v.Intake[i].Label || paras[0].Size < 12 || !paras[0].Bold {
 					t.Errorf("lane cell %d text = %+v", i, paras)
 				}
@@ -667,7 +667,7 @@ func TestCycleIntake_Center(t *testing.T) {
 		if len(centre) != 1 {
 			t.Fatalf("%s: %d centre layers", body.name, len(centre))
 		}
-		_, paras := cycleIntakeTextOf(t, centre[0].Shape.Text)
+		paras := cycleIntakeTextOf(t, centre[0].Shape.Text)
 		if len(paras) != 1 || paras[0].Size < 12 || !paras[0].Bold {
 			t.Errorf("%s: centre text = %+v", body.name, paras)
 		}
