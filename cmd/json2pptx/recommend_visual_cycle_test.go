@@ -19,7 +19,7 @@ import (
 // names the cycle kind and hands a render_deck_spec call whose slide carries
 // the matching style.
 func TestRecommendVisualCycleIntentsReturnTheKindRecipe(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	cases := []struct {
 		intent, pattern string
 		style           any // nil: the default ring
@@ -84,7 +84,7 @@ func TestRecommendVisualCycleIntentsReturnTheKindRecipe(t *testing.T) {
 // preview — asked for alone — is one recipe per style, each compiling to that
 // style's pattern.
 func TestListSlideKindsCycle(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	type row struct {
 		Kind            string              `json:"kind"`
 		Summary         string              `json:"summary"`
@@ -185,7 +185,7 @@ func cycleJourneySpec(cycle map[string]any) map[string]any {
 // does not fit, at the authored field, with where the content belongs; and
 // say nothing about one that does.
 func TestCycleFindingsAgreeBetweenValidateAndRender(t *testing.T) {
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	// both runs the spec through validate and render, holds them to the same
 	// findings (code, path, severity) and returns validate's semantic ones.
 	both := func(t *testing.T, cycle map[string]any) map[string]string {
