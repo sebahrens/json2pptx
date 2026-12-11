@@ -336,7 +336,7 @@ var frameFieldLabels = map[string][2]string{
 // tolerance away from target. ref is the slide dimension the percentages in
 // the message are relative to.
 func frameDeviation(frame contentFrame, path, field string, current, target, ref, tolerance int64) (patterns.FitFinding, bool) {
-	deviation := absInt64(current - target)
+	deviation := abs(current - target)
 	if target <= 0 || deviation <= tolerance {
 		return patterns.FitFinding{}, false
 	}

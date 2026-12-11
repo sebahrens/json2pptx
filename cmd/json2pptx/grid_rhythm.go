@@ -5,7 +5,6 @@ import (
 	"math"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
@@ -228,84 +227,6 @@ func medianInt64(vals []int64) int64 {
 	return sorted[mid]
 }
 
-// snapBoundsToGrid adjusts shape grid bounds to align with the resolved grid.
-// It returns the snapped bounds and a list of adjustments made.
-func snapBoundsToGrid(bounds pptx.RectEmu, rg *resolvedGrid) (pptx.RectEmu, []gridAdjustment) {
-	var adjustments []gridAdjustment
-	snapped := bounds
-
-	// Snap top edge to content top.
-	if snapped.Y != rg.ContentTopY {
-		adj := gridAdjustment{
-			Field:    "content_top",
-			Original: snapped.Y,
-			Snapped:  rg.ContentTopY,
-		}
-		delta := rg.ContentTopY - snapped.Y
-		snapped.Y = rg.ContentTopY
-		snapped.CY -= delta
-		if snapped.CY < 0 {
-			snapped.CY = 0
-		}
-		adjustments = append(adjustments, adj)
-	}
-
-	// Snap bottom edge to content bottom.
-	bottom := snapped.Y + snapped.CY
-	if bottom != rg.ContentBottomY {
-		adj := gridAdjustment{
-			Field:    "content_bottom",
-			Original: bottom,
-			Snapped:  rg.ContentBottomY,
-		}
-		snapped.CY = rg.ContentBottomY - snapped.Y
-		if snapped.CY < 0 {
-			snapped.CY = 0
-		}
-		adjustments = append(adjustments, adj)
-	}
-
-	// Snap left margin.
-	if snapped.X != rg.LeftMarginX {
-		adj := gridAdjustment{
-			Field:    "left_margin",
-			Original: snapped.X,
-			Snapped:  rg.LeftMarginX,
-		}
-		delta := rg.LeftMarginX - snapped.X
-		snapped.X = rg.LeftMarginX
-		snapped.CX -= delta
-		if snapped.CX < 0 {
-			snapped.CX = 0
-		}
-		adjustments = append(adjustments, adj)
-	}
-
-	// Snap right edge.
-	right := snapped.X + snapped.CX
-	if right != rg.RightEdgeX {
-		adj := gridAdjustment{
-			Field:    "right_edge",
-			Original: right,
-			Snapped:  rg.RightEdgeX,
-		}
-		snapped.CX = rg.RightEdgeX - snapped.X
-		if snapped.CX < 0 {
-			snapped.CX = 0
-		}
-		adjustments = append(adjustments, adj)
-	}
-
-	return snapped, adjustments
-}
-
-// gridAdjustment records a single snap adjustment for diagnostic purposes.
-type gridAdjustment struct {
-	Field    string // which edge was adjusted
-	Original int64  // original EMU value
-	Snapped  int64  // snapped EMU value
-}
-
 // gridToContentZone converts a resolvedGrid to a shapegrid.ContentZone, making
 // the grid compatible with the existing bounds computation pipeline.
 func gridToContentZone(rg *resolvedGrid) *shapegrid.ContentZone {
@@ -375,7 +296,7 @@ const gridViolationThresholdEMU int64 = 45720
 // configured grid: the title, body placeholders and takeaway bands the slides
 // actually fill (go-slide-creator-5ms8c). Unfilled template placeholders are
 // no longer measured. Shape grids and patterns are snapped to the deck grid at
-// generation (snapBoundsToGrid), so their blocks are not re-checked here.
+// generation (the grid snap), so their blocks are not re-checked here.
 func detectGridViolations(rg *resolvedGrid, layouts []types.LayoutMetadata, slides []SlideInput) []patterns.FitFinding {
 	return detectContentFrameViolations(deckGridFrame(rg), layouts, slides)
 }
@@ -400,8 +321,8 @@ func emuToPct(emu, ref int64) float64 {
 	return math.Round(float64(emu)/float64(ref)*10000) / 100
 }
 
-// absInt64 returns the absolute value of an int64.
-func absInt64(v int64) int64 {
+// abs returns the absolute value of v.
+func abs[T ~int | ~int64](v T) T {
 	if v < 0 {
 		return -v
 	}

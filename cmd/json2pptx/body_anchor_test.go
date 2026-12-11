@@ -208,7 +208,7 @@ func TestStretchPatternStartsAtBodyLine(t *testing.T) {
 				if top < 0 {
 					t.Fatal("no pattern shapes rendered")
 				}
-				want := min64(anchor, titlePH.Bounds.Y+titlePH.Bounds.Height+int64(gridChromeGapPt*12700))
+				want := min(anchor, titlePH.Bounds.Y+titlePH.Bounds.Height+int64(gridChromeGapPt*12700))
 				if d := float64(top-want) / 12700; d < -2 {
 					t.Errorf("pattern starts %.1fpt above its start line (body line %.1fpt, start line %.1fpt)", -d, float64(anchor)/12700, float64(want)/12700)
 				}

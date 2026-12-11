@@ -309,7 +309,7 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 func titleEdgeHorizontal(title types.BoundingBox, edge template.TitleEdge, sw int64) (left, right int64) {
 	if edge == template.TitleEdgeRight {
 		left = max(sw-(title.X+title.Width), 0)
-		return left, min64(max(title.X, left), sw)
+		return left, min(max(title.X, left), sw)
 	}
 	left = title.X
 	right = sw - title.X // symmetric margin
@@ -332,7 +332,7 @@ func reserveTitleEdgeGridZone(layout *types.LayoutMetadata, zone *shapegrid.Cont
 	gap := zone.SlideHeight * 70 / 10000
 	switch edge {
 	case template.TitleEdgeBottom:
-		zone.FooterTop = min64(zone.FooterTop, title.Y)
+		zone.FooterTop = min(zone.FooterTop, title.Y)
 	case template.TitleEdgeLeft:
 		if l := title.X + title.Width + gap; l > zone.LeftMargin && l < zone.RightEdge {
 			zone.LeftMargin = l
@@ -903,7 +903,7 @@ func alignRelativeBounds(b, content pptx.RectEmu, input *ShapeGridInput, anchorY
 	switch align.AnchoredAuto(anchorY).ResolveAuto(b.CY, content.CY) {
 	case shapegrid.VAlignTop:
 		if anchorY > b.Y {
-			b.Y += min64(anchorY-b.Y, content.Y+content.CY-b.CY-b.Y)
+			b.Y += min(anchorY-b.Y, content.Y+content.CY-b.CY-b.Y)
 		}
 	case shapegrid.VAlignCenter:
 		b.Y = content.Y + (content.CY-b.CY)/2
@@ -1868,7 +1868,7 @@ func isLayerOf(c, host shapegrid.ResolvedCell) bool {
 
 // unionRectEMU is the smallest rectangle that holds a and b.
 func unionRectEMU(a, b pptx.RectEmu) pptx.RectEmu {
-	x0, y0 := min64(a.X, b.X), min64(a.Y, b.Y)
+	x0, y0 := min(a.X, b.X), min(a.Y, b.Y)
 	x1, y1 := max(a.X+a.CX, b.X+b.CX), max(a.Y+a.CY, b.Y+b.CY)
 	return pptx.RectEmu{X: x0, Y: y0, CX: x1 - x0, CY: y1 - y0}
 }
@@ -3284,11 +3284,4 @@ func gridFooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool
 		}
 	}
 	return sh - shapegrid.MinBottomMarginEMU, false
-}
-
-func min64(a, b int64) int64 {
-	if a < b {
-		return a
-	}
-	return b
 }
