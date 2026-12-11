@@ -235,10 +235,7 @@ func onboardingBytes(t *testing.T, res *mcp.CallToolResult) int {
 	if res.IsError {
 		t.Fatalf("tool returned an error: %s", resultText(res))
 	}
-	raw, err := json.Marshal(res.StructuredContent)
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := structuredBytes(t, res)
 	return len(raw)
 }
 
