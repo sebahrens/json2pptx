@@ -266,10 +266,10 @@ func TestCycleIntake_ExpandLayout(t *testing.T) {
 			if cells.entry.Shape.Geometry != "rightArrow" {
 				t.Errorf("entry arrow = %s, want rightArrow", cells.entry.Shape.Geometry)
 			}
-			if got := len(cycleRingLayers(cells.ring, "segment-")); got != 8 {
+			if got := len(layersNamed(cells.ring, "segment-")); got != 8 {
 				t.Errorf("%d segments, want 8", got)
 			}
-			if got := len(cycleRingLayers(cells.ring, "badge-")); got != 8 {
+			if got := len(layersNamed(cells.ring, "badge-")); got != 8 {
 				t.Errorf("%d badges, want 8", got)
 			}
 			// 3 intake descriptions, then per phase a numeral and a label.
@@ -317,7 +317,7 @@ func TestCycleIntakeLoopStartsAtNineOClock(t *testing.T) {
 	ctx := cycleRingCtx(828, 349)
 	for n := ringMinItems; n <= ringMaxItems; n++ {
 		ring := cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, cycleIntakeValues(2, n), nil)).ring
-		segs := cycleRingLayers(ring, "segment-")
+		segs := layersNamed(ring, "segment-")
 		// The seam gap (6 degrees) is centred on 180: segment 1 runs clockwise
 		// from 183, and the last segment ends at 177.
 		if got := segs[0].Shape.Adjustments["adj1"]; got != 183*60000 {
@@ -331,7 +331,7 @@ func TestCycleIntakeLoopStartsAtNineOClock(t *testing.T) {
 			t.Errorf("n=%d: segment-1 ends at %d: it must run clockwise from 9 o'clock towards 12", n, end)
 		}
 
-		nodes := cycleRingLayers(cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, cycleIntakeValues(2, n), &CycleIntakeOverrides{LoopStyle: "nodes"})).ring, "node-")
+		nodes := layersNamed(cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, cycleIntakeValues(2, n), &CycleIntakeOverrides{LoopStyle: "nodes"})).ring, "node-")
 		if len(nodes) != n {
 			t.Fatalf("n=%d: %d nodes", n, len(nodes))
 		}
@@ -462,7 +462,7 @@ func TestCycleIntakeStacksInANarrowArea(t *testing.T) {
 						t.Errorf("%d text cells, want %d (no intake descriptions)", len(cells.texts), 2*nL)
 					}
 					if style == cycleIntakeStyleSegments {
-						if got := cycleRingLayers(cells.ring, "segment-")[0].Shape.Adjustments["adj1"]; got != 273*60000 {
+						if got := layersNamed(cells.ring, "segment-")[0].Shape.Adjustments["adj1"]; got != 273*60000 {
 							t.Errorf("segment-1 adj1 = %d, want %d (just past 12 o'clock)", got, 273*60000)
 						}
 					}
@@ -516,7 +516,7 @@ func TestCycleIntake_ExpandStyling(t *testing.T) {
 		}
 	}
 	// The lane and the loop's segments share one tone.
-	for i, s := range cycleRingLayers(cells.ring, "segment-") {
+	for i, s := range layersNamed(cells.ring, "segment-") {
 		if got := string(s.Shape.Fill); got != laneTone("accent1") {
 			t.Errorf("segment-%d fill = %s, want the lane's tone %s", i+1, got, laneTone("accent1"))
 		}
@@ -553,7 +553,7 @@ func TestCycleIntake_ExpandStyling(t *testing.T) {
 			if len(solid) != 1 || !strings.HasSuffix(solid[0], "="+tc.accent) {
 				t.Errorf("solid accent segments = %v, want only %s", solid, tc.accent)
 			}
-			if got := string(cycleRingLayers(cells.ring, "segment-")[3].Shape.Fill); got != want {
+			if got := string(layersNamed(cells.ring, "segment-")[3].Shape.Fill); got != want {
 				t.Errorf("segment-4 fill = %s, want %s", got, want)
 			}
 			// The lane follows the same accent, as its Lighter 80% swatch.
@@ -563,7 +563,7 @@ func TestCycleIntake_ExpandStyling(t *testing.T) {
 				}
 			}
 			// The badges are the neutral dark; the highlight's is the page colour.
-			for i, b := range cycleRingLayers(cells.ring, "badge-") {
+			for i, b := range layersNamed(cells.ring, "badge-") {
 				wantBadge := `"dk2"`
 				if i == 3 {
 					wantBadge = `"lt1"`
@@ -591,7 +591,7 @@ func TestCycleIntake_ExpandStyling(t *testing.T) {
 						t.Errorf("intake step %d fill = %s under %s, want the base accent's band tone %s", i, got, mode, laneTone(base))
 					}
 				}
-				badges := cycleRingLayers(cells.ring, "badge-")
+				badges := layersNamed(cells.ring, "badge-")
 				for i, b := range badges {
 					want := `"` + ctx.ResolveCellAccent(base, i, mode) + `"`
 					if mode == "uniform" {
@@ -605,7 +605,7 @@ func TestCycleIntake_ExpandStyling(t *testing.T) {
 				// not tell the modes apart: every segment is checked against its
 				// own accent, and segment 2 — whose accent a varied mode moves
 				// off the base — against the uniform tone.
-				segs := cycleRingLayers(cells.ring, "segment-")
+				segs := layersNamed(cells.ring, "segment-")
 				for i, s := range segs {
 					want := string(inactiveTintTone(ctx.ResolveCellAccent(base, i, mode)).fillJSON())
 					if mode == "uniform" {
@@ -635,11 +635,11 @@ func TestCycleIntake_NodesStyle(t *testing.T) {
 	v.Loop[2].Highlight = true
 	v.Center = &CycleIntakeCenter{Label: "Every month"}
 	cells := cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, v, &CycleIntakeOverrides{LoopStyle: "nodes"}))
-	nodes, links := cycleRingLayers(cells.ring, "node-"), cycleRingLayers(cells.ring, "link-")
+	nodes, links := layersNamed(cells.ring, "node-"), layersNamed(cells.ring, "link-")
 	if len(nodes) != 6 || len(links) != 6 {
 		t.Fatalf("%d nodes and %d links, want 6 and 6", len(nodes), len(links))
 	}
-	if len(cycleRingLayers(cells.ring, "segment-")) != 0 {
+	if len(layersNamed(cells.ring, "segment-")) != 0 {
 		t.Error("nodes style still draws segments")
 	}
 	solid := 0
@@ -668,7 +668,7 @@ func TestCycleIntake_NodesStyle(t *testing.T) {
 			t.Errorf("%s = %s flip %v, want a clockwise circularArrow", l.Name, l.Shape.Geometry, l.Shape.FlipH)
 		}
 	}
-	if got := cycleRingLayers(cells.ring, "centre"); len(got) != 1 || !strings.Contains(string(got[0].Shape.Text), "Every month") {
+	if got := layersNamed(cells.ring, "centre"); len(got) != 1 || !strings.Contains(string(got[0].Shape.Text), "Every month") {
 		t.Errorf("centre layer = %+v", got)
 	}
 }
@@ -680,7 +680,7 @@ func TestCycleIntake_Center(t *testing.T) {
 		v := cycleIntakeValues(3, 8)
 		v.Center = &CycleIntakeCenter{Label: "Every quarter"}
 		ring := cycleIntakeSort(t, mustExpandTyped(t, &cycleIntake{}, ctx, v, nil)).ring
-		centre := cycleRingLayers(ring, "centre")
+		centre := layersNamed(ring, "centre")
 		if len(centre) != 1 {
 			t.Fatalf("%s: %d centre layers", body.name, len(centre))
 		}
