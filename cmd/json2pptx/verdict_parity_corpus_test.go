@@ -20,7 +20,7 @@ func TestVerdictParityCorpus(t *testing.T) {
 	if err != nil || len(examples) == 0 {
 		t.Fatalf("find example corpus: %v (%d files)", err, len(examples))
 	}
-	mc := testMCPConfig(t)
+	mc := newTestMC(t)
 	for _, examplePath := range examples {
 		t.Run(strings.TrimSuffix(filepath.Base(examplePath), ".json"), func(t *testing.T) {
 			verdict := assertOneVerdict(t, verdictSurfaces(t, mc, examplePath, true))
