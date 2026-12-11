@@ -504,14 +504,7 @@ func GenerateLayoutXMLBytes(layout GeneratedLayout, layoutNum int, titleName str
 	buf = append(buf, `<p:spTree>`...)
 
 	// Group shape properties (required)
-	buf = append(buf, `<p:nvGrpSpPr>`...)
-	buf = append(buf, `<p:cNvPr id="1" name=""/>`...)
-	buf = append(buf, `<p:cNvGrpSpPr/>`...)
-	buf = append(buf, `<p:nvPr/>`...)
-	buf = append(buf, `</p:nvGrpSpPr>`...)
-	buf = append(buf, `<p:grpSpPr>`...)
-	buf = append(buf, `<a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm>`...)
-	buf = append(buf, `</p:grpSpPr>`...)
+	buf = append(buf, `<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>`...)
 
 	// Add title placeholder shape. When TitleBounds is set, emit explicit <a:xfrm>
 	// so the title is full-width instead of inheriting the master's narrow position.
@@ -526,11 +519,9 @@ func GenerateLayoutXMLBytes(layout GeneratedLayout, layoutNum int, titleName str
 		shapeID++
 	}
 
-	buf = append(buf, `</p:spTree>`...)
-	buf = append(buf, `</p:cSld>`...)
+	buf = append(buf, `</p:spTree></p:cSld>`...)
 
-	buf = append(buf, `<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>`...)
-	buf = append(buf, `</p:sldLayout>`...)
+	buf = append(buf, `<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`...)
 
 	return buf
 }
@@ -542,58 +533,40 @@ func GenerateLayoutXMLBytes(layout GeneratedLayout, layoutNum int, titleName str
 // titleName must match the base layout's title placeholder name (e.g., "Title 1"
 // or "Title Placeholder 1") so that the generator's placeholder map can find it.
 func appendTitlePlaceholder(buf []byte, shapeID int, titleName string, bounds *types.BoundingBox) []byte {
-	buf = append(buf, `<p:sp>`...)
-	buf = append(buf, `<p:nvSpPr>`...)
-	buf = append(buf, fmt.Sprintf(`<p:cNvPr id="%d" name="%s"/>`, shapeID, xmlEscapeAttr(titleName))...)
-	buf = append(buf, `<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`...)
-	buf = append(buf, `<p:nvPr>`...)
-	buf = append(buf, `<p:ph type="title"/>`...)
-	buf = append(buf, `</p:nvPr>`...)
-	buf = append(buf, `</p:nvSpPr>`...)
+	buf = append(buf, `<p:sp><p:nvSpPr>`...)
+	buf = fmt.Appendf(buf, `<p:cNvPr id="%d" name="%s"/>`, shapeID, xmlEscapeAttr(titleName))
+	buf = append(buf, `<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>`...)
 	if bounds != nil {
-		buf = append(buf, `<p:spPr>`...)
-		buf = append(buf, `<a:xfrm>`...)
-		buf = append(buf, fmt.Sprintf(`<a:off x="%d" y="%d"/>`, bounds.X, bounds.Y)...)
-		buf = append(buf, fmt.Sprintf(`<a:ext cx="%d" cy="%d"/>`, bounds.Width, bounds.Height)...)
-		buf = append(buf, `</a:xfrm>`...)
-		buf = append(buf, `</p:spPr>`...)
+		buf = append(buf, `<p:spPr><a:xfrm>`...)
+		buf = fmt.Appendf(buf, `<a:off x="%d" y="%d"/>`, bounds.X, bounds.Y)
+		buf = fmt.Appendf(buf, `<a:ext cx="%d" cy="%d"/>`, bounds.Width, bounds.Height)
+		buf = append(buf, `</a:xfrm></p:spPr>`...)
 	} else {
 		buf = append(buf, `<p:spPr/>`...)
 	}
-	buf = append(buf, `<p:txBody>`...)
-	buf = append(buf, `<a:bodyPr/>`...)
-	buf = append(buf, `<a:lstStyle/>`...)
-	buf = append(buf, `<a:p><a:endParaRPr lang="en-US"/></a:p>`...)
-	buf = append(buf, `</p:txBody>`...)
-	buf = append(buf, `</p:sp>`...)
+	buf = append(buf, `<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`...)
 	return buf
 }
 
 // appendSlotPlaceholder appends a placeholder shape XML to the buffer.
 func appendSlotPlaceholder(buf []byte, ph GeneratedPlaceholder, shapeID, phIdx int) []byte {
-	buf = append(buf, `<p:sp>`...)
-	buf = append(buf, `<p:nvSpPr>`...)
-	buf = append(buf, fmt.Sprintf(`<p:cNvPr id="%d" name="%s"/>`, shapeID, xmlEscapeAttr(ph.ID))...)
-	buf = append(buf, `<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`...)
-	buf = append(buf, `<p:nvPr>`...)
-	buf = append(buf, fmt.Sprintf(`<p:ph idx="%d"/>`, phIdx)...)
-	buf = append(buf, `</p:nvPr>`...)
-	buf = append(buf, `</p:nvSpPr>`...)
+	buf = append(buf, `<p:sp><p:nvSpPr>`...)
+	buf = fmt.Appendf(buf, `<p:cNvPr id="%d" name="%s"/>`, shapeID, xmlEscapeAttr(ph.ID))
+	buf = append(buf, `<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr>`...)
+	buf = fmt.Appendf(buf, `<p:ph idx="%d"/>`, phIdx)
+	buf = append(buf, `</p:nvPr></p:nvSpPr>`...)
 
-	buf = append(buf, `<p:spPr>`...)
-	buf = append(buf, `<a:xfrm>`...)
-	buf = append(buf, fmt.Sprintf(`<a:off x="%d" y="%d"/>`, ph.Bounds.X, ph.Bounds.Y)...)
-	buf = append(buf, fmt.Sprintf(`<a:ext cx="%d" cy="%d"/>`, ph.Bounds.Width, ph.Bounds.Height)...)
-	buf = append(buf, `</a:xfrm>`...)
-	buf = append(buf, `</p:spPr>`...)
+	buf = append(buf, `<p:spPr><a:xfrm>`...)
+	buf = fmt.Appendf(buf, `<a:off x="%d" y="%d"/>`, ph.Bounds.X, ph.Bounds.Y)
+	buf = fmt.Appendf(buf, `<a:ext cx="%d" cy="%d"/>`, ph.Bounds.Width, ph.Bounds.Height)
+	buf = append(buf, `</a:xfrm></p:spPr>`...)
 
 	buf = append(buf, `<p:txBody>`...)
 	buf = appendBodyPr(buf, &ph.Style)
 	buf = appendLstStyle(buf, &ph.Style)
 	buf = append(buf, `<a:p>`...)
-	buf = append(buf, fmt.Sprintf(`<a:r><a:rPr lang="en-US"/><a:t>::%s::</a:t></a:r>`, xmlEscapeText(ph.ID))...)
-	buf = append(buf, `</a:p>`...)
-	buf = append(buf, `</p:txBody>`...)
+	buf = fmt.Appendf(buf, `<a:r><a:rPr lang="en-US"/><a:t>::%s::</a:t></a:r>`, xmlEscapeText(ph.ID))
+	buf = append(buf, `</a:p></p:txBody>`...)
 
 	buf = append(buf, `</p:sp>`...)
 	return buf
@@ -608,16 +581,16 @@ func appendBodyPr(buf []byte, style *PlaceholderStyle) []byte {
 	}
 	buf = append(buf, `<a:bodyPr`...)
 	if style.MarginLeft != 0 {
-		buf = append(buf, fmt.Sprintf(` lIns="%d"`, style.MarginLeft)...)
+		buf = fmt.Appendf(buf, ` lIns="%d"`, style.MarginLeft)
 	}
 	if style.MarginTop != 0 {
-		buf = append(buf, fmt.Sprintf(` tIns="%d"`, style.MarginTop)...)
+		buf = fmt.Appendf(buf, ` tIns="%d"`, style.MarginTop)
 	}
 	if style.MarginRight != 0 {
-		buf = append(buf, fmt.Sprintf(` rIns="%d"`, style.MarginRight)...)
+		buf = fmt.Appendf(buf, ` rIns="%d"`, style.MarginRight)
 	}
 	if style.MarginBottom != 0 {
-		buf = append(buf, fmt.Sprintf(` bIns="%d"`, style.MarginBottom)...)
+		buf = fmt.Appendf(buf, ` bIns="%d"`, style.MarginBottom)
 	}
 	return append(buf, `/>`...)
 }
@@ -627,24 +600,23 @@ func appendBodyPr(buf []byte, style *PlaceholderStyle) []byte {
 // at least b="0" to prevent master bold inheritance.
 func appendLstStyle(buf []byte, style *PlaceholderStyle) []byte {
 
-	buf = append(buf, `<a:lstStyle>`...)
-	buf = append(buf, `<a:lvl1pPr`...)
+	buf = append(buf, `<a:lstStyle><a:lvl1pPr`...)
 	if style.BulletMarginL != 0 {
-		buf = append(buf, fmt.Sprintf(` marL="%d"`, style.BulletMarginL)...)
+		buf = fmt.Appendf(buf, ` marL="%d"`, style.BulletMarginL)
 	}
 	if style.BulletIndent != 0 {
-		buf = append(buf, fmt.Sprintf(` indent="%d"`, style.BulletIndent)...)
+		buf = fmt.Appendf(buf, ` indent="%d"`, style.BulletIndent)
 	}
 	buf = append(buf, `>`...)
 
 	if style.LineSpacing != 0 {
-		buf = append(buf, fmt.Sprintf(`<a:lnSpc><a:spcPct val="%d"/></a:lnSpc>`, style.LineSpacing*1000)...)
+		buf = fmt.Appendf(buf, `<a:lnSpc><a:spcPct val="%d"/></a:lnSpc>`, style.LineSpacing*1000)
 	}
 	if style.SpaceBefore != 0 {
-		buf = append(buf, fmt.Sprintf(`<a:spcBef><a:spcPts val="%d"/></a:spcBef>`, style.SpaceBefore/12700)...)
+		buf = fmt.Appendf(buf, `<a:spcBef><a:spcPts val="%d"/></a:spcBef>`, style.SpaceBefore/12700)
 	}
 	if style.SpaceAfter != 0 {
-		buf = append(buf, fmt.Sprintf(`<a:spcAft><a:spcPts val="%d"/></a:spcAft>`, style.SpaceAfter/12700)...)
+		buf = fmt.Appendf(buf, `<a:spcAft><a:spcPts val="%d"/></a:spcAft>`, style.SpaceAfter/12700)
 	}
 
 	if style.BulletChar != "" {
@@ -659,9 +631,9 @@ func appendLstStyle(buf []byte, style *PlaceholderStyle) []byte {
 			}
 		}
 		if style.BulletSize != 0 {
-			buf = append(buf, fmt.Sprintf(`<a:buSzPct val="%d"/>`, style.BulletSize*1000)...)
+			buf = fmt.Appendf(buf, `<a:buSzPct val="%d"/>`, style.BulletSize*1000)
 		}
-		buf = append(buf, fmt.Sprintf(`<a:buChar char="%s"/>`, xmlEscapeAttr(style.BulletChar))...)
+		buf = fmt.Appendf(buf, `<a:buChar char="%s"/>`, xmlEscapeAttr(style.BulletChar))
 	}
 	// When BulletChar is empty, omit the bullet element entirely so the slot
 	// inherits bullet styling from the master. Previously <a:buNone/> was
@@ -669,8 +641,7 @@ func appendLstStyle(buf []byte, style *PlaceholderStyle) []byte {
 	// bullet content in the slot.
 
 	buf = appendDefRPr(buf, style)
-	buf = append(buf, `</a:lvl1pPr>`...)
-	buf = append(buf, `</a:lstStyle>`...)
+	buf = append(buf, `</a:lvl1pPr></a:lstStyle>`...)
 	return buf
 }
 
@@ -679,16 +650,11 @@ func appendLstStyle(buf []byte, style *PlaceholderStyle) []byte {
 // bodyStyle, which defaults to b="1" on many templates.
 func appendDefRPr(buf []byte, style *PlaceholderStyle) []byte {
 	// Always emit defRPr with the b attribute to override master bold inheritance.
-	hasFontAttrs := true
 	hasFontChildren := style.FontFamily != "" || style.FontColor != ""
-
-	if !hasFontAttrs && !hasFontChildren {
-		return buf
-	}
 
 	buf = append(buf, `<a:defRPr`...)
 	if style.FontSize != 0 {
-		buf = append(buf, fmt.Sprintf(` sz="%d"`, style.FontSize)...)
+		buf = fmt.Appendf(buf, ` sz="%d"`, style.FontSize)
 	}
 	if style.FontBold {
 		buf = append(buf, ` b="1"`...)
@@ -713,7 +679,7 @@ func appendDefRPr(buf []byte, style *PlaceholderStyle) []byte {
 		}
 	}
 	if style.FontFamily != "" {
-		buf = append(buf, fmt.Sprintf(`<a:latin typeface="%s"/>`, xmlEscapeAttr(style.FontFamily))...)
+		buf = fmt.Appendf(buf, `<a:latin typeface="%s"/>`, xmlEscapeAttr(style.FontFamily))
 	}
 	return append(buf, `</a:defRPr>`...)
 }
@@ -739,14 +705,7 @@ func GenerateBlankTitleLayoutXMLBytes(titlePH *types.PlaceholderInfo, footerPHs 
 	buf = append(buf, `<p:spTree>`...)
 
 	// Group shape properties (required)
-	buf = append(buf, `<p:nvGrpSpPr>`...)
-	buf = append(buf, `<p:cNvPr id="1" name=""/>`...)
-	buf = append(buf, `<p:cNvGrpSpPr/>`...)
-	buf = append(buf, `<p:nvPr/>`...)
-	buf = append(buf, `</p:nvGrpSpPr>`...)
-	buf = append(buf, `<p:grpSpPr>`...)
-	buf = append(buf, `<a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm>`...)
-	buf = append(buf, `</p:grpSpPr>`...)
+	buf = append(buf, `<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>`...)
 
 	// Title placeholder with explicit bounds
 	shapeID := 2
@@ -760,11 +719,9 @@ func GenerateBlankTitleLayoutXMLBytes(titlePH *types.PlaceholderInfo, footerPHs 
 		shapeID++
 	}
 
-	buf = append(buf, `</p:spTree>`...)
-	buf = append(buf, `</p:cSld>`...)
+	buf = append(buf, `</p:spTree></p:cSld>`...)
 
-	buf = append(buf, `<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>`...)
-	buf = append(buf, `</p:sldLayout>`...)
+	buf = append(buf, `<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`...)
 
 	return buf
 }
@@ -775,21 +732,11 @@ func appendUtilityPlaceholder(buf []byte, shapeID int, ph types.PlaceholderInfo)
 	// Map PlaceholderOther ID names to OOXML type attributes.
 	phType := inferUtilityPhType(ph.ID)
 
-	buf = append(buf, `<p:sp>`...)
-	buf = append(buf, `<p:nvSpPr>`...)
-	buf = append(buf, fmt.Sprintf(`<p:cNvPr id="%d" name="%s"/>`, shapeID, xmlEscapeAttr(ph.ID))...)
-	buf = append(buf, `<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`...)
-	buf = append(buf, `<p:nvPr>`...)
-	buf = append(buf, fmt.Sprintf(`<p:ph type="%s" sz="quarter" idx="%d"/>`, phType, ph.Index)...)
-	buf = append(buf, `</p:nvPr>`...)
-	buf = append(buf, `</p:nvSpPr>`...)
-	buf = append(buf, `<p:spPr/>`...)
-	buf = append(buf, `<p:txBody>`...)
-	buf = append(buf, `<a:bodyPr/>`...)
-	buf = append(buf, `<a:lstStyle/>`...)
-	buf = append(buf, `<a:p><a:endParaRPr lang="en-US"/></a:p>`...)
-	buf = append(buf, `</p:txBody>`...)
-	buf = append(buf, `</p:sp>`...)
+	buf = append(buf, `<p:sp><p:nvSpPr>`...)
+	buf = fmt.Appendf(buf, `<p:cNvPr id="%d" name="%s"/>`, shapeID, xmlEscapeAttr(ph.ID))
+	buf = append(buf, `<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr>`...)
+	buf = fmt.Appendf(buf, `<p:ph type="%s" sz="quarter" idx="%d"/>`, phType, ph.Index)
+	buf = append(buf, `</p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`...)
 	return buf
 }
 
@@ -837,12 +784,10 @@ func GenerateLayoutRelsXMLBytes(masterTarget string) []byte {
 	buf = append(buf, '\n')
 	buf = append(buf, `<Relationships xmlns="`...)
 	buf = append(buf, nsRelationships...)
-	buf = append(buf, `">`...)
-	buf = append(buf, `<Relationship Id="rId1" Type="`...)
+	buf = append(buf, `"><Relationship Id="rId1" Type="`...)
 	buf = append(buf, relTypeSlideMaster...)
 	buf = append(buf, `" Target="`...)
 	buf = append(buf, masterTarget...)
-	buf = append(buf, `"/>`...)
-	buf = append(buf, `</Relationships>`...)
+	buf = append(buf, `"/></Relationships>`...)
 	return buf
 }
