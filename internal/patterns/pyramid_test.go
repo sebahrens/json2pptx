@@ -220,10 +220,7 @@ func TestPyramid_CellAccentModeColoursTiers(t *testing.T) {
 	if err := p.Validate(vals, ovr, nil); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}
-	grid, err := p.Expand(testThemeCtx(), vals, ovr, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, testThemeCtx(), vals, ovr)
 	seen := map[string]bool{}
 	for i, row := range grid.Rows {
 		shape := row.Cells[len(row.Cells)-1].Shape
