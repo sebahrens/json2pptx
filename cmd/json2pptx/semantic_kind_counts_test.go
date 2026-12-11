@@ -102,7 +102,7 @@ func TestEveryKindRendersAtItsDocumentedCounts(t *testing.T) {
 	if !testing.Short() {
 		templates = shippedTemplateNames(t)
 	}
-	mc := refusalTestConfig(t)
+	mc := newTestMC(t, withDeckHandles())
 	for _, tpl := range templates {
 		for _, c := range kindCountRanges {
 			for _, n := range []int{c.min, c.max} {
