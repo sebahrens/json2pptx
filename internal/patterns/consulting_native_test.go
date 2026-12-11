@@ -24,10 +24,7 @@ func TestConsultingNativeListContractsAndFit(t *testing.T) {
 			if err := p.Validate(values, nil, nil); err != nil {
 				t.Fatal(err)
 			}
-			grid, err := p.Expand(ExpandContext{}, values, nil, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
+			grid := mustExpand(t, p, ExpandContext{}, values, nil)
 			if len(grid.Rows) != 1 || len(grid.Rows[0].Cells[0].Layers) == 0 {
 				t.Fatal("no native layers")
 			}
@@ -85,10 +82,7 @@ func TestConsultingChecklistTenShortItemsRemainReadable(t *testing.T) {
 		items = append(items, map[string]any{"label": "Requirement", "state": "done"})
 	}
 	v := map[string]any{"items": items}
-	grid, err := p.Expand(ExpandContext{}, &v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &v, nil)
 	raw, _ := json.Marshal(grid)
 	if count := strings.Count(string(raw), "Requirement"); count != 10 {
 		t.Fatalf("wrote %d requirements", count)
@@ -156,10 +150,7 @@ func TestConsultingMatrixIncludesTemplateGutterInFit(t *testing.T) {
 
 func TestConsultingHeatmapAxisAndValueRoles(t *testing.T) {
 	p, _ := Default().Get("numeric-heatmap")
-	grid, err := p.Expand(ExpandContext{}, p.(Exemplar).ExemplarValues(), nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, p.(Exemplar).ExemplarValues(), nil)
 	axes, values := 0, 0
 	for _, layer := range grid.Rows[0].Cells[0].Layers {
 		if layer.Shape == nil || len(layer.Shape.Text) == 0 {
@@ -209,10 +200,7 @@ func TestConsultingSpectrumAdvertisesSupportingPlacement(t *testing.T) {
 func TestConsultingStakeholderPreservesGeometryAndReadableLabels(t *testing.T) {
 	p, _ := Default().Get("stakeholder-map")
 	values := p.(Exemplar).ExemplarValues()
-	grid, err := p.Expand(ExpandContext{}, values, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, values, nil)
 	texts, markers := 0, 0
 	for _, layer := range grid.Rows[0].Cells[0].Layers {
 		if layer.Shape.Geometry == "ellipse" {
@@ -252,10 +240,7 @@ func TestConsultingStakeholderPreservesGeometryAndReadableLabels(t *testing.T) {
 func TestConsultingHeatmapExtremeFiniteRange(t *testing.T) {
 	p, _ := Default().Get("numeric-heatmap")
 	v := map[string]any{"row_labels": []any{"North", "South"}, "col_labels": []any{"A", "B"}, "values": []any{[]any{-1e308, 0.0}, []any{1e308, 1.0}}}
-	grid, err := p.Expand(ExpandContext{}, &v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ExpandContext{}, &v, nil)
 	fills := []string{}
 	for _, layer := range grid.Rows[0].Cells[0].Layers {
 		if len(layer.Shape.Text) == 0 {
@@ -275,10 +260,7 @@ func TestConsultingStakeholderVerticalDomainKeepsMidpoint(t *testing.T) {
 	p, _ := Default().Get("stakeholder-map")
 	v := map[string]any{"x_axis_label": "Interest", "y_axis_label": "Influence", "points": []any{map[string]any{"label": "A", "x": 0.0, "y": 100.0, "size": 40.0, "status": "supporter"}, map[string]any{"label": "M", "x": 50.0, "y": 50.0, "size": 40.0, "status": "neutral"}, map[string]any{"label": "B", "x": 100.0, "y": 0.0, "size": 40.0, "status": "blocker"}}}
 	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 12700000, Height: 6350000}}
-	grid, err := p.Expand(ctx, &v, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	grid := mustExpand(t, p, ctx, &v, nil)
 	centers := []float64{}
 	for _, layer := range grid.Rows[0].Cells[0].Layers {
 		if layer.Shape.Geometry == "ellipse" && layer.Frame.H*500 > 20 {
