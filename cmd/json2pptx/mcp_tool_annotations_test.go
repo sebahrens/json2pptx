@@ -17,7 +17,7 @@ import (
 // starts with.
 func TestToolAnnotationsMatchClassification(t *testing.T) {
 	withToolProfile(t, activeToolProfile())
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll)
 	_, tools := listToolsOverWire(t, s)
 	if len(tools) < 40 {
 		t.Fatalf("expected the full catalog, got %d tools", len(tools))
@@ -55,7 +55,7 @@ func TestToolAnnotationsMatchClassification(t *testing.T) {
 // advertised as destructive.
 func TestDiscoveryToolsAreReadOnly(t *testing.T) {
 	withToolProfile(t, activeToolProfile())
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileAll)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll)
 	_, tools := listToolsOverWire(t, s)
 	byName := map[string]mcp.Tool{}
 	for _, tool := range tools {
@@ -98,7 +98,7 @@ func TestDiscoveryToolsAreReadOnly(t *testing.T) {
 // The annotations must survive serialization to the client.
 func TestToolAnnotationsSerialize(t *testing.T) {
 	withToolProfile(t, activeToolProfile())
-	s := newJSON2PPTXMCPServer(profileTestConfig(t), toolProfileCore)
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileCore)
 	raw, _ := listToolsOverWire(t, s)
 	var env struct {
 		Result struct {
