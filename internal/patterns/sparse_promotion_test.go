@@ -32,7 +32,7 @@ func TestTimelineDotsPromotesSparseStops(t *testing.T) {
 	p := &timelineHorizontal{}
 	sizes := func(vals TimelineHorizontalValues, ovr *TimelineHorizontalOverrides) (date, label, body float64) {
 		t.Helper()
-		grid := mustExpand(t, p, fullThemeCtx(), &vals, ovr)
+		grid := mustExpand(t, p, themeCtx(), &vals, ovr)
 		if len(grid.Rows) != 3 {
 			t.Fatalf("rows = %d, want date, axis, stops", len(grid.Rows))
 		}
@@ -78,7 +78,7 @@ func TestDriverTreePromotesSmallTree(t *testing.T) {
 		if ovr == nil {
 			ovr = &DriverTreeOverrides{}
 		}
-		grid := mustExpand(t, dt, fullThemeCtx(), vals, ovr)
+		grid := mustExpand(t, dt, themeCtx(), vals, ovr)
 		cells := grid.Rows[0].Cells
 		return paragraphSizesOf(t, cells[0].Shape.Text)[0], paragraphSizesOf(t, cells[2].Shape.Text)[0]
 	}
