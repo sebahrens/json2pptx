@@ -507,6 +507,24 @@ With no `fit`, an image in a **body / content** placeholder (every template with
 }
 ```
 
+### `PLACEHOLDER_UNFILLED`
+
+**Action:** `review`
+**Fix kind:** `review`
+**Emitted at:** render (generate / render_deck_spec / score_deck)
+
+The slide's layout has a picture, chart, table, media, clip-art or diagram placeholder that no content item fills (one image supplied for a two-picture layout). The slot is dropped from the slide: the layout's prompt text ("Click icon to add picture") never ships and nothing draws an empty frame, but that part of the slide is blank. `fix.params` names the `placeholder` and its `type`; supply content for the slot or pick a layout with fewer such slots (go-slide-creator-rlzgv).
+
+```json
+{
+  "path": "/slides/2",
+  "code": "PLACEHOLDER_UNFILLED",
+  "message": "slide 3: the layout's pic placeholder \"Picture Placeholder 12\" has no content and was dropped, leaving that part of the slide empty",
+  "fix": { "kind": "review", "params": { "placeholder": "Picture Placeholder 12", "type": "pic", "hint": "supply content for the slot, or pick a layout with fewer picture / chart / table slots" } },
+  "action": "review"
+}
+```
+
 ### `OVERLAY_TARGET_CROPPED`
 
 **Action:** `review`
