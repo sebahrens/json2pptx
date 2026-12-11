@@ -478,23 +478,18 @@ func generateValueChainGroupXML(panels []nativePanelData, bounds types.BoundingB
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generateValueChainGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Value Chain",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generateValueChainGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // generateVCSupportBarXML produces a horizontal rect bar for a support activity.
 func generateVCSupportBarXML(panel nativePanelData, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint, pad int64, fontName string) string {
 	text := vcSupportText(panel, tint, pad, fontName)
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateVCSupportBarXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "VC Support " + panel.title,
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -503,11 +498,6 @@ func generateVCSupportBarXML(panel nativePanelData, x, y, cx, cy int64, shapeID 
 		Line:     pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()},
 		Text:     &text,
 	})
-	if err != nil {
-		slog.Warn("generateVCSupportBarXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // generateVCPrimaryChevronXML produces a homePlate or rect shape for a primary activity.
@@ -529,7 +519,7 @@ func generateVCPrimaryChevronXML(panel nativePanelData, x, y, cx, cy int64, shap
 	textRect := pptx.RectEmu{CX: vcChevronTextWidth(cx, cy, isLast), CY: cy}
 	pptx.SetAutofitScale(&text, pptx.AutofitScaleFor(&text, textRect))
 
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateVCPrimaryChevronXML failed", pptx.ShapeOptions{
 		ID:          shapeID,
 		Name:        "VC Primary " + panel.title,
 		Bounds:      pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -539,16 +529,11 @@ func generateVCPrimaryChevronXML(panel nativePanelData, x, y, cx, cy int64, shap
 		Line:        pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()},
 		Text:        &text,
 	})
-	if err != nil {
-		slog.Warn("generateVCPrimaryChevronXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // generateVCMarginXML produces a vertical rect for the margin/profit section.
 func generateVCMarginXML(label string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint) string {
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateVCMarginXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "VC Margin",
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -575,9 +560,4 @@ func generateVCMarginXML(label string, x, y, cx, cy int64, shapeID uint32, tint 
 			}},
 		},
 	})
-	if err != nil {
-		slog.Warn("generateVCMarginXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }

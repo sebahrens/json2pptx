@@ -230,10 +230,5 @@ func compileOrgFallback(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if len(bullets) == 0 {
 		return CompileFallback(in)
 	}
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
-	links := titleLink(slide, in)
-	idx := appendContent(slide, bulletsContent("body", bullets))
-	links = append(links, SourceLink{RawPath: fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx), SemanticPath: in.semSlide() + ".nodes"})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return bulletFallback(in, "nodes", bullets)
 }

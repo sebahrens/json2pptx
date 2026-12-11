@@ -1149,42 +1149,6 @@ func TestTimelineRange_DateToX(t *testing.T) {
 	}
 }
 
-func TestDrawTimelineFromActivities(t *testing.T) {
-	builder := NewSVGBuilder(800, 400)
-	baseDate := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
-
-	activities := []TimelineActivity{
-		{
-			ID:        "task1",
-			Label:     "Task 1",
-			Type:      TimelineActivityTypeActivity,
-			StartDate: baseDate,
-			EndDate:   baseDate.AddDate(0, 0, 14),
-		},
-		{
-			ID:        "task2",
-			Label:     "Task 2",
-			Type:      TimelineActivityTypeActivity,
-			StartDate: baseDate.AddDate(0, 0, 15),
-			EndDate:   baseDate.AddDate(0, 0, 30),
-		},
-	}
-
-	err := DrawTimelineFromActivities(builder, "Test Timeline", activities)
-	if err != nil {
-		t.Errorf("DrawTimelineFromActivities() error = %v", err)
-	}
-
-	svg, err := builder.Render()
-	if err != nil {
-		t.Errorf("Render() error = %v", err)
-	}
-
-	if !strings.Contains(svg.String(), "Test Timeline") {
-		t.Error("Output should contain title")
-	}
-}
-
 func TestTimeline_BareQuarterDates(t *testing.T) {
 	// Test that bare "Q1", "Q2" etc. dates (no year) produce a valid timeline
 	// spanning the current year instead of collapsing to zero-width.

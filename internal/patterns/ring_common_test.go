@@ -1004,3 +1004,35 @@ func TestRingGeometry_Deterministic(t *testing.T) {
 		t.Error("ring geometry differs between two calls")
 	}
 }
+
+// ringSquareBox places the ring square in a contentW × contentH area: its
+// side (ringSquareSide after the top and bottom reserves) and its top-left
+// corner, centred in what the reserves leave. When the reserves had to give
+// way the square is centred in the whole area.
+func ringSquareBox(contentW, contentH float64, r ringReserve) (x, y, side float64) {
+	side = ringSquareSide(contentW, contentH-r.Top-r.Bottom, r.Left, r.Right)
+	side = math.Min(side, math.Min(contentW, contentH))
+	x = r.Left + (contentW-r.Left-r.Right-side)/2
+	if x < 0 || x+side > contentW || contentW-r.Left-r.Right < side {
+		x = (contentW - side) / 2
+	}
+	y = r.Top + (contentH-r.Top-r.Bottom-side)/2
+	if y < 0 || y+side > contentH || contentH-r.Top-r.Bottom < side {
+		y = (contentH - side) / 2
+	}
+	return x, y, side
+}
+
+// arrowhead is a `triangle` layer centred on the centreline at deg and
+// rotated to point along the ring's direction of travel. base is the width of
+// the side across the travel and length the distance from that side to the
+// tip (fractions of the square's side); the frame is the unrotated base ×
+// length box. Give it a length clearly above its base: a triangle as long as
+// it is wide is almost equilateral and reads as pointing three ways.
+func (s ringSpec) arrowhead(deg, base, length float64) (frame ringFrame, rotationDeg float64) {
+	rotationDeg = normDeg(deg) // counter-clockwise at 3 o'clock points up
+	if s.Clockwise {
+		rotationDeg = normDeg(deg + 180)
+	}
+	return s.frameAt(deg, s.Radius, base, length), rotationDeg
+}

@@ -45,7 +45,7 @@ func resolveComposeAssetPaths(c *ComposeInput, prefix, base string, index int, a
 	var out []diagnostics.Diagnostic
 	walkComposeSegments(c, prefix, func(seg *SegmentInput, path string) {
 		if seg.Image != nil && seg.Image.Path != "" {
-			out = append(out, applyLocalAssetPath(&seg.Image.Path, base, diagnostics.CodeImagePath, "image", index, path+"/image/path")...)
+			out = append(out, applyImageAsset(&seg.Image.Path, &seg.Image.FocalPoint, base, diagnostics.CodeImagePath, "image", index, path+"/image/path")...)
 		}
 		if seg.ShapeGrid != nil {
 			out = append(out, resolveGridImageAssets(seg.ShapeGrid, path+"/shape_grid", base, index)...)

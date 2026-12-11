@@ -262,88 +262,12 @@ func withoutTitleContent(content []deckinput.ContentInput) []deckinput.ContentIn
 }
 
 // compileSlide dispatches a planned slide to its per-kind compiler, falling back
-// to the generic content compiler for kinds the MVP does not yet model with a
-// bespoke layout.
-func compileSlide(kind SlideKind, in slides.Input) (*deckinput.SlideInput, []slides.SourceLink, error) { //nolint:gocyclo // one flat case per slide kind
-	switch kind {
-	case KindTitle:
-		return slides.CompileTitle(in)
-	case KindSection:
-		return slides.CompileSection(in)
-	case KindExecutiveSummary:
-		return slides.CompileExecutiveSummary(in)
-	case KindKPISnapshot:
-		return slides.CompileKPISnapshot(in)
-	case KindChartInsight:
-		return slides.CompileChartInsight(in)
-	case KindComparison:
-		return slides.CompileComparison(in)
-	case KindOptionMatrix:
-		return slides.CompileOptionMatrix(in)
-	case KindTable:
-		return slides.CompileTable(in)
-	case KindArchitecture:
-		return slides.CompileArchitecture(in)
-	case KindCycle:
-		return slides.CompileCycle(in)
-	case KindAgenda:
-		return slides.CompileAgenda(in)
-	case KindQuote:
-		return slides.CompileQuote(in)
-	case KindBridge, KindPillars, KindOrg:
-		return compileExtendedKind(kind, in)
-	case KindTeam:
-		return slides.CompileTeam(in)
-	case KindStat:
-		return slides.CompileStat(in)
-	case KindTimeline:
-		return slides.CompileTimeline(in)
-	case KindMatrix2x2:
-		return slides.CompileMatrix(in)
-	case KindRiskHeatmap:
-		return slides.CompileRiskHeatmap(in)
-	case KindFramework:
-		return slides.CompileFramework(in)
-	case KindImageCase:
-		return slides.CompileImageCase(in)
-	case KindProcess:
-		return slides.CompileProcess(in)
-	case KindRoadmap:
-		return slides.CompileRoadmap(in)
-	case KindDecision:
-		return slides.CompileDecision(in)
-	case KindNextSteps:
-		return slides.CompileNextSteps(in)
-	case KindClosing:
-		return slides.CompileClosing(in)
-	case KindRawJSON2pptx:
-		return slides.CompileRaw(in)
-	default:
-		return compileOtherKind(kind, in)
-	}
-}
-
-// compileOtherKind compiles the kinds compileSlide's switch leaves out: the
-// regions kind, and the generic content fallback for everything else.
-func compileOtherKind(kind SlideKind, in slides.Input) (*deckinput.SlideInput, []slides.SourceLink, error) {
-	if name, ok := consultingVisualKinds[kind]; ok {
-		return slides.CompileConsultingVisual(in, name, consultingVisualValues(kind, in.Body))
-	}
-	if kind == KindRegions {
-		return slides.CompileRegions(in)
+// to the generic content compiler for kinds without one.
+func compileSlide(kind SlideKind, in slides.Input) (*deckinput.SlideInput, []slides.SourceLink, error) {
+	if spec := kindSpecs[kind]; spec.compile != nil {
+		return spec.compile(in)
 	}
 	return slides.CompileFallback(in)
-}
-
-func compileExtendedKind(kind SlideKind, in slides.Input) (*deckinput.SlideInput, []slides.SourceLink, error) {
-	switch kind {
-	case KindBridge:
-		return slides.CompileBridge(in)
-	case KindPillars:
-		return slides.CompilePillars(in)
-	default:
-		return slides.CompileOrg(in)
-	}
 }
 
 // countErrors counts the error-severity diagnostics in ds.

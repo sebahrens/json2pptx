@@ -3,6 +3,7 @@ package patterns
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 
@@ -1116,10 +1117,10 @@ func scoreCompose(reg *Registry, intentLower string, patternCandidates []VisualC
 			if !ok {
 				continue
 			}
-			if !sliceContains(ciWith, patternCandidates[j].Name) {
+			if !slices.Contains(ciWith, patternCandidates[j].Name) {
 				// Either side may declare affinity, matching pairAffinity and
 				// caller-only shortlist scoring.
-				if !sliceContains(pj.Taxonomy().ComposesWith, patternCandidates[i].Name) {
+				if !slices.Contains(pj.Taxonomy().ComposesWith, patternCandidates[i].Name) {
 					continue
 				}
 			}
@@ -1176,16 +1177,6 @@ func scoreCompose(reg *Registry, intentLower string, patternCandidates []VisualC
 		},
 		Composition: pairComposition(reg, bestPair.left, bestPair.right, intentLower),
 	}}
-}
-
-// sliceContains reports whether needle appears anywhere in haystack.
-func sliceContains(haystack []string, needle string) bool {
-	for _, s := range haystack {
-		if s == needle {
-			return true
-		}
-	}
-	return false
 }
 
 // suggestVisualQuestions returns clarifying questions to refine the recommendation.

@@ -153,8 +153,19 @@ func mcpListTemplatesTool() mcp.Tool {
 			mcp.Enum("list", "compact", "full"),
 		),
 		mcp.WithString("fields",
-			mcp.Description("Projection: names, compact or full. "+listFieldsOmitted),
-			mcp.Enum(listFieldsNames, listFieldsCompact, listFieldsFull),
+			mcp.Description("Projection: names, compact, full or index (layout_index: id, name, tags, placeholders id:type:idx). "+listFieldsOmitted),
+			mcp.Enum(listFieldsNames, listFieldsCompact, listFieldsFull, listFieldsIndex),
+		),
+		mcp.WithArray("layouts",
+			mcp.Description("With template: only these layout ids or names, in full detail."),
+			mcp.WithStringItems(),
+		),
+		mcp.WithArray("tags",
+			mcp.Description("With template: only layouts with any of these tags."),
+			mcp.WithStringItems(),
+		),
+		mcp.WithString("name_contains",
+			mcp.Description("With template: only layouts whose name contains this."),
 		),
 		mcp.WithString("filter",
 			mcp.Description("Case-insensitive substring filter on template name. Applied before pagination."),
@@ -336,6 +347,8 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 	// fields:"names" is the listing an agent picks a template from: one small
 	// row per template (go-slide-creator-mvdt5). It analyses like compact.
 	namesOnly := templateNamesRequested(&request)
+	indexOnly := templateIndexRequested(&request)
+	layoutSel := parseLayoutSelector(request)
 	fieldsMode, fieldsExplicit, fErrField, fErrMsg := listFieldsParam(request)
 	if fErrMsg != "" {
 		return argInvalidValue("list_templates", "INVALID_PARAMETER", fErrField, strings.Replace(fErrMsg, "compact or full", "names, compact or full", 1), "string", "compact", nil), nil
@@ -352,9 +365,16 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 		switch fieldsMode {
 		case listFieldsCompact:
 			mode = "list"
+			if layoutSel.active() {
+				// A layout selector asks for layout detail (iefpx).
+				mode = "full"
+			}
 		case listFieldsFull:
 			mode = "full"
 		}
+	}
+	if indexOnly {
+		mode = "full"
 	}
 
 	templateName, _ := request.RequireString("template")
@@ -434,7 +454,7 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 		// Pass the LOGICAL name: an embedded template's resolved path is an
 		// os.CreateTemp file, so the path's base name is neither stable nor
 		// usable as a `template` argument (go-slide-creator-ccpv).
-		skillOpts := skillInfoOptions{NoPreview: readOnly, LogicalName: rt.name, Ctx: ctx}
+		skillOpts := skillInfoOptions{NoPreview: readOnly, LogicalName: rt.name, Ctx: ctx, Layouts: layoutSel, Index: indexOnly}
 		info, err := analyzeTemplateForSkillInfoOpts(rt.path, mc.cache, mode, skillOpts)
 		if err != nil {
 			slog.Error("failed to analyze template", "template", rt.name, "error", err)
@@ -462,7 +482,7 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 	// still carries it, and get_chart_capabilities /
 	// get_diagram_capabilities / get_shape_catalog serve it on demand.
 	var st *skillSupportedTypes
-	if fieldsMode == listFieldsFull {
+	if fieldsMode == listFieldsFull && !indexOnly {
 		full := buildSupportedTypes()
 		// Replace full data_format_hints with a digest to reduce payload size.
 		// Agents fetch the full hints on demand via get_data_format_hints.
@@ -500,6 +520,21 @@ func templateNamesRequested(request *mcp.CallToolRequest) bool {
 	args := request.GetArguments()
 	args["fields"] = listFieldsCompact
 	// A list of names needs no layout previews: write nothing.
+	args["read_only"] = true
+	request.Params.Arguments = args
+	return true
+}
+
+// templateIndexRequested reports whether the call asks for fields:"index",
+// and rewrites the arguments to a read-only full call: the index needs the
+// layout analysis, writes no previews and is projected afterwards.
+func templateIndexRequested(request *mcp.CallToolRequest) bool {
+	raw, ok := request.GetArguments()["fields"].(string)
+	if !ok || !strings.EqualFold(strings.TrimSpace(raw), listFieldsIndex) {
+		return false
+	}
+	args := request.GetArguments()
+	args["fields"] = listFieldsFull
 	args["read_only"] = true
 	request.Params.Arguments = args
 	return true
@@ -1326,6 +1361,7 @@ func mcpRecommendVisualTool() mcp.Tool {
 		mcp.WithString("template",
 			mcp.Description("Template name (list_templates lists them). Each candidate then carries template_support {status: supported|risky|unsupported, reasons[], required_layout}, and candidates the template cannot host are demoted. Recipes and previews render on it."),
 		),
+		mcp.WithString("template_path"),
 		mcp.WithBoolean("preview",
 			mcp.Description("true: also return an image of each leading candidate (max 4): its next_tool_call rendered. previews[] maps name to image."),
 		),
@@ -1365,20 +1401,17 @@ func parseRecommendVisualArgs(request mcp.CallToolRequest) (patterns.VisualHints
 // TemplateAnalysis. It returns (nil, nil) when no template was supplied, or
 // (nil, errResult) when the named template cannot be resolved or analysed. The
 // returned cleanup must be called by the caller when non-nil.
-func (mc *mcpConfig) resolveTemplateAnalysis(request mcp.CallToolRequest) (*types.TemplateAnalysis, func(), *mcp.CallToolResult) {
-	templateName := ""
-	if t, ok := request.GetArguments()["template"]; ok {
-		if s, ok := t.(string); ok {
-			templateName = s
-		}
-	}
-	if templateName == "" {
+func (mc *mcpConfig) resolveTemplateAnalysis(request mcp.CallToolRequest, tool string) (*types.TemplateAnalysis, func(), *mcp.CallToolResult) {
+	templateName, _ := request.GetArguments()["template"].(string)
+	rawPath, _ := request.GetArguments()["template_path"].(string)
+	if templateName == "" && rawPath == "" {
 		return nil, nil, nil
 	}
-	templatePath, cleanup, err := resolveTemplatePath(templateName, mc.templatesDir)
-	if err != nil {
-		return nil, nil, api.MCPSimpleError("TEMPLATE_NOT_FOUND", templateNotFoundError(templateName, mc.templatesDir))
+	templatePath, cleanup, d := mc.resolveTemplateSource(request, tool, "template", "template_path", templateName, rawPath)
+	if d != nil {
+		return nil, nil, api.MCPDiagnosticsError([]diagnostics.Diagnostic{*d})
 	}
+	templateName = firstNonEmpty(templateName, rawPath)
 	analysis, err := getOrAnalyzeTemplate(templatePath, mc.cache)
 	if err != nil {
 		cleanup()
@@ -1404,7 +1437,7 @@ func (mc *mcpConfig) handleRecommendVisual(ctx context.Context, request mcp.Call
 
 	// Optional template context — when supplied, recommendations become
 	// template-aware (per-candidate support + demotion of unsupported visuals).
-	analysis, cleanup, errResult := mc.resolveTemplateAnalysis(request)
+	analysis, cleanup, errResult := mc.resolveTemplateAnalysis(request, "recommend_visual")
 	if errResult != nil {
 		return errResult, nil
 	}
@@ -1735,13 +1768,14 @@ func handleShowPattern(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 
 // patternRenderingCapabilities returns rendering capability metadata for a pattern.
 func patternRenderingCapabilities(name string) *renderingCapabilities {
+	if patterns.IsKPINupPattern(name) || name == "kpi-inline" {
+		return &renderingCapabilities{IconSupport: "svg_only"}
+	}
 	switch name {
 	case "icon-row":
 		return &renderingCapabilities{
 			IconSupport: "svg_only",
 		}
-	case "kpi-2up", "kpi-3up", "kpi-4up", "kpi-5up", "kpi-6up", "kpi-inline":
-		return &renderingCapabilities{IconSupport: "svg_only"}
 	case "card-grid":
 		return &renderingCapabilities{IconSupport: "svg_and_text"}
 	case "matrix-2x2":

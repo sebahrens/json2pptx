@@ -163,11 +163,7 @@ func BuildProfile(reader *Reader) (*TemplateProfile, error) {
 		role := byName[name]
 		indices := roleCandidates[role]
 		sort.SliceStable(indices, func(i, j int) bool {
-			a, b := p.Layouts[indices[i]], p.Layouts[indices[j]]
-			if a.CanonicalConfidence == b.CanonicalConfidence {
-				return a.ID < b.ID
-			}
-			return a.CanonicalConfidence > b.CanonicalConfidence
+			return LayoutBindingLess(&p.Layouts[indices[i]], &p.Layouts[indices[j]])
 		})
 		p.RoleBindings[role] = p.Layouts[indices[0]].ID
 		if len(indices) > 1 && p.Layouts[indices[0]].CanonicalConfidence == p.Layouts[indices[1]].CanonicalConfidence {

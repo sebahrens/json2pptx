@@ -52,8 +52,8 @@ func TestTitlePlaceholderInheritsModernTemplateStyle(t *testing.T) {
 			if ph == nil {
 				t.Fatal("native title placeholder not resolved")
 			}
-			if ph.FontSize != 4500 || !ph.TextCaps || ph.LineSpacingPct != tc.leading || ph.FontFamily != "Lora" {
-				t.Errorf("title placeholder style = size %d caps %v lnSpc %d family %q, want 4500/true/%d/Lora", ph.FontSize, ph.TextCaps, ph.LineSpacingPct, ph.FontFamily, tc.leading)
+			if ph.FontSize != 4500 || ph.TextCaps || ph.LineSpacingPct != tc.leading || ph.FontFamily != "Lora" {
+				t.Errorf("title placeholder style = size %d caps %v lnSpc %d family %q, want 4500/false/%d/Lora", ph.FontSize, ph.TextCaps, ph.LineSpacingPct, ph.FontFamily, tc.leading)
 			}
 		})
 	}
@@ -405,7 +405,7 @@ func TestTitlePlaceholderMaxCharsIsMeasured(t *testing.T) {
 
 func TestTitleCapacityConsistentAcrossTemplateSurfaces(t *testing.T) {
 	a := loadTemplateAnalysis(t, "abstract")
-	validated := buildLayoutsOutput(a.Layouts, true)
+	validated := buildLayoutsOutput(a.Layouts, true, nil)
 	full := buildFullLayoutInfos(a.Layouts, nil)
 	var sawSectionDivider bool
 	for i := range a.Layouts {

@@ -1,0 +1,41 @@
+{
+  "description": "Gantt chart for project timelines with tasks and dependencies.",
+  "minimal": {
+    "tasks": [
+      {
+        "end": "2026-01-15",
+        "id": "t1",
+        "name": "Task",
+        "start": "2026-01-01"
+      }
+    ]
+  },
+  "realistic": {
+    "tasks": [
+      {
+        "end": "2026-01-15",
+        "id": "t1",
+        "name": "Design",
+        "start": "2026-01-01"
+      },
+      {
+        "depends_on": [
+          "t1"
+        ],
+        "end": "2026-02-15",
+        "id": "t2",
+        "name": "Develop",
+        "start": "2026-01-15"
+      },
+      {
+        "depends_on": [
+          "t2"
+        ],
+        "end": "2026-03-01",
+        "id": "t3",
+        "name": "Test",
+        "start": "2026-02-15"
+      }
+    ]
+  }
+}

@@ -1075,48 +1075,6 @@ func waterfallNumericValue(raw any) (float64, bool) {
 // Convenience Functions
 // =============================================================================
 
-// DrawWaterfallFromData creates and draws a waterfall chart from simple data.
-func DrawWaterfallFromData(builder *SVGBuilder, title string, points []WaterfallDataPoint) error {
-	config := DefaultWaterfallChartConfig(builder.Width(), builder.Height())
-	config.ShowValues = true
-	config.ShowGrid = true
-
-	chart := NewWaterfallChart(builder, config)
-	return chart.Draw(WaterfallData{
-		Title:  title,
-		Points: points,
-	})
-}
-
-// CreateWaterfallPoints creates a series of waterfall data points from values.
-// The first value is treated as the starting point, and the last can be a total.
-func CreateWaterfallPoints(labels []string, values []float64, markLastAsTotal bool) []WaterfallDataPoint {
-	n := len(values)
-	if len(labels) < n {
-		n = len(labels)
-	}
-
-	points := make([]WaterfallDataPoint, n)
-
-	for i := 0; i < n; i++ {
-		points[i] = WaterfallDataPoint{
-			Label: labels[i],
-			Value: values[i],
-		}
-
-		// Infer type
-		if i == n-1 && markLastAsTotal {
-			points[i].Type = WaterfallTypeTotal
-		} else if values[i] >= 0 {
-			points[i].Type = WaterfallTypeIncrease
-		} else {
-			points[i].Type = WaterfallTypeDecrease
-		}
-	}
-
-	return points
-}
-
 // Utility to calculate absolute values from deltas
 func calculateRunningTotals(points []WaterfallDataPoint) []float64 {
 	totals := make([]float64, len(points))

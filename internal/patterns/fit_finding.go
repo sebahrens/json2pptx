@@ -586,6 +586,25 @@ func ImageHeavyCrop(path, placeholderID string, discarded float64, defaulted boo
 	}
 }
 
+// PlaceholderUnfilled builds the PLACEHOLDER_UNFILLED review finding for a
+// non-text placeholder (kind: pic, chart, tbl, ...) of the slide's layout that
+// no content item fills; the empty slot is dropped (go-slide-creator-rlzgv).
+func PlaceholderUnfilled(path string, slideNum int, kind, name string) FitFinding {
+	return FitFinding{
+		ValidationError: ValidationError{
+			Path:    path,
+			Code:    ErrCodePlaceholderUnfilled,
+			Message: fmt.Sprintf("slide %d: the layout's %s placeholder %q has no content and was dropped, leaving that part of the slide empty", slideNum, kind, name),
+			Fix: &FixSuggestion{Kind: "review", Params: map[string]any{
+				"placeholder": name,
+				"type":        kind,
+				"hint":        "supply content for the slot, or pick a layout with fewer picture / chart / table slots",
+			}},
+		},
+		Action: "review",
+	}
+}
+
 // OverlayTargetCropped builds the OVERLAY_TARGET_CROPPED review finding for
 // an overlay endpoint whose anchor_image target (source fractions uv) lies
 // outside the visible source interval vis = [x0, x1, y0, y1] of image cell

@@ -203,17 +203,12 @@ func generateStylishPanelsGroupXML(panels []nativePanelData, bounds types.Boundi
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	grp, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("stylish panels: group failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "Stylish Panels",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("stylish panels: group failed", "error", err)
-		return ""
-	}
-	return string(grp)
 }
 
 // stylishPanelsEstimateShapeCount returns the number of shape IDs consumed by

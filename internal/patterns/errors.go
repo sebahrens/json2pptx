@@ -213,7 +213,6 @@ const (
 	// shape_grid cell or compose segment too small for its text to stay
 	// readable (go-slide-creator-3grgs).
 	ErrCodeDiagramRegionTooSmall = "DIAGRAM_REGION_TOO_SMALL"
-	ErrCodePaginationDefault     = "pagination_default_threshold"
 	ErrCodeColumnWidthDeficit    = "column_width_deficit"
 
 	// Preflight predictions for render-time behaviour. These mirror the
@@ -245,6 +244,13 @@ const (
 	// cover-cropped into a wide frame keeps a horizontal band of the subject
 	// (go-slide-creator-dk5sk). Advisory.
 	ErrCodeImageHeavyCrop = "IMAGE_HEAVY_CROP"
+
+	// ErrCodePlaceholderUnfilled marks a picture / chart / table / media /
+	// clip-art / diagram placeholder of the chosen layout that no content
+	// item fills. The empty slot is dropped from the slide (its layout
+	// prompt text must not ship), so the slide has a hole where the
+	// layout's design expected content (go-slide-creator-rlzgv). Advisory.
+	ErrCodePlaceholderUnfilled = "PLACEHOLDER_UNFILLED"
 
 	// ErrCodeOverlayTargetCropped marks an overlay endpoint on an image
 	// cell's source picture (anchor_image) that the picture's cover crop
@@ -350,7 +356,6 @@ var (
 	ErrDiagramClamped        = errors.New("diagram placeholder dimensions clamped to minimum")
 	ErrDiagramRenderFailed   = errors.New("diagram rendering failed, placeholder image inserted")
 	ErrDiagramRegionTooSmall = errors.New("native diagram region too small for readable text")
-	ErrPaginationDefault     = errors.New("pagination using default threshold, no template capacity")
 	ErrColumnWidthDeficit    = errors.New("column widths fell back to global floor")
 
 	ErrContrastPredicted  = errors.New("text color is predicted to be auto-replaced for WCAG AA contrast")
@@ -361,6 +366,8 @@ var (
 	ErrImageAssetUnavailable = errors.New("authored image could not be embedded; its frame renders empty")
 
 	ErrImageHeavyCrop = errors.New("cover fit discards a large share of the picture")
+
+	ErrPlaceholderUnfilled = errors.New("layout picture / chart / table slot left unfilled and dropped")
 
 	ErrOverlayTargetCropped = errors.New("overlay image target is cropped out of the visible picture")
 	ErrChromeOverImage      = errors.New("footer chrome omitted because a picture covers the footer band")
@@ -438,13 +445,13 @@ var codeSentinel = map[string]error{
 	ErrCodeDiagramClamped:          ErrDiagramClamped,
 	ErrCodeDiagramRenderFailed:     ErrDiagramRenderFailed,
 	ErrCodeDiagramRegionTooSmall:   ErrDiagramRegionTooSmall,
-	ErrCodePaginationDefault:       ErrPaginationDefault,
 	ErrCodeColumnWidthDeficit:      ErrColumnWidthDeficit,
 	ErrCodeContrastPredicted:       ErrContrastPredicted,
 	ErrCodeContrastUnresolved:      ErrContrastUnresolved,
 	ErrCodeTextOverImageUnverified: ErrTextOverImageUnverified,
 	ErrCodeImageAssetUnavailable:   ErrImageAssetUnavailable,
 	ErrCodeImageHeavyCrop:          ErrImageHeavyCrop,
+	ErrCodePlaceholderUnfilled:     ErrPlaceholderUnfilled,
 	ErrCodeOverlayTargetCropped:    ErrOverlayTargetCropped,
 	ErrCodeChromeOverImage:         ErrChromeOverImage,
 	ErrCodeChromeTruncated:         ErrChromeTruncated,
@@ -470,13 +477,6 @@ func AllFitFindingCodes() []string {
 type FixSuggestion struct {
 	Kind   string         `json:"kind"`             // e.g. "split_at_row", "shrink_text", "provide_value"
 	Params map[string]any `json:"params,omitempty"` // kind-specific parameters
-}
-
-// TextFix creates a FixSuggestion with kind "text" wrapping a free-form message.
-// Deprecated: use structured fix kinds (provide_value, reduce_items, etc.) instead.
-// Retained only for external callers; internal constructors use structured kinds.
-func TextFix(msg string) *FixSuggestion {
-	return &FixSuggestion{Kind: "text", Params: map[string]any{"message": msg}}
 }
 
 // ProvideValueFix creates a fix suggestion telling the agent to supply a value.
@@ -664,49 +664,29 @@ func errCellOverrideOutOfRange(pattern string, idx, maxIdx int, hint string) *Va
 	}
 }
 
-// errCountMismatch creates a "count_mismatch" validation error.
-func errCountMismatch(pattern, path string, expected, actual int, hint string) *ValidationError {
-	msg := fmt.Sprintf("%s: %s must contain exactly %d items, got %d", pattern, path, expected, actual)
+// errItemCount creates a list-size validation error: msg is the pattern /
+// path prefix plus the requirement ("must contain at least 3 items, got 2").
+func errItemCount(pattern, path, code, requirement string, actual int, hint string, fix *FixSuggestion) *ValidationError {
+	msg := fmt.Sprintf("%s: %s must contain %s items, got %d", pattern, path, requirement, actual)
 	if hint != "" {
 		msg += " " + hint
 	}
-	return &ValidationError{
-		Pattern: pattern,
-		Path:    path,
-		Code:    ErrCodeCountMismatch,
-		Message: msg,
-		Fix:     ResizeListFix(path, expected),
-	}
+	return &ValidationError{Pattern: pattern, Path: path, Code: code, Message: msg, Fix: fix}
+}
+
+// errCountMismatch creates a "count_mismatch" validation error.
+func errCountMismatch(pattern, path string, expected, actual int, hint string) *ValidationError {
+	return errItemCount(pattern, path, ErrCodeCountMismatch, fmt.Sprintf("exactly %d", expected), actual, hint, ResizeListFix(path, expected))
 }
 
 // errMinItems creates a "min_items" validation error.
 func errMinItems(pattern, path string, minCount, actual int, hint string) *ValidationError {
-	msg := fmt.Sprintf("%s: %s must contain at least %d items, got %d", pattern, path, minCount, actual)
-	if hint != "" {
-		msg += " " + hint
-	}
-	return &ValidationError{
-		Pattern: pattern,
-		Path:    path,
-		Code:    ErrCodeMinItems,
-		Message: msg,
-		Fix:     AddItemsFix(path, minCount),
-	}
+	return errItemCount(pattern, path, ErrCodeMinItems, fmt.Sprintf("at least %d", minCount), actual, hint, AddItemsFix(path, minCount))
 }
 
 // errMaxItems creates a "max_items" validation error.
 func errMaxItems(pattern, path string, maxCount, actual int, hint string) *ValidationError {
-	msg := fmt.Sprintf("%s: %s must contain at most %d items, got %d", pattern, path, maxCount, actual)
-	if hint != "" {
-		msg += " " + hint
-	}
-	return &ValidationError{
-		Pattern: pattern,
-		Path:    path,
-		Code:    ErrCodeMaxItems,
-		Message: msg,
-		Fix:     ReduceItemsFix(path, maxCount),
-	}
+	return errItemCount(pattern, path, ErrCodeMaxItems, fmt.Sprintf("at most %d", maxCount), actual, hint, ReduceItemsFix(path, maxCount))
 }
 
 // ErrCalloutUnsupportedFor creates a "callout_unsupported" validation error

@@ -324,7 +324,7 @@ func buildDeckSpec(raw rawDeck, top map[string]any) (*DeckSpec, Diagnostics) {
 	if raw.Meta.Archetype != "" && !raw.Meta.Archetype.Valid() {
 		ds.add("meta.archetype", CodeUnknownArchetype,
 			fmt.Sprintf("unknown archetype %q; expected one of %s",
-				raw.Meta.Archetype, joinArchetypes()))
+				raw.Meta.Archetype, joinStrings(AllArchetypes())))
 	}
 
 	spec.Slides = make([]SlideSpec, 0, len(raw.Slides))
@@ -425,7 +425,7 @@ func buildSlideSpec(path string, m map[string]any, ds *Diagnostics) SlideSpec {
 	switch {
 	case !ok:
 		ds.add(path, CodeMissingKind,
-			fmt.Sprintf("slide is missing the required \"kind\" field; expected one of %s", joinKinds()))
+			fmt.Sprintf("slide is missing the required \"kind\" field; expected one of %s", joinStrings(AllSlideKinds())))
 	default:
 		kindStr, isStr := kindRaw.(string)
 		switch {
@@ -606,22 +606,12 @@ func min3(a, b, c int) int {
 	return m
 }
 
-// joinKinds renders the registered slide kinds for diagnostic messages.
-func joinKinds() string {
-	kinds := AllSlideKinds()
-	parts := make([]string, len(kinds))
-	for i, k := range kinds {
-		parts[i] = string(k)
-	}
-	return strings.Join(parts, ", ")
-}
-
-// joinArchetypes renders the registered archetypes for diagnostic messages.
-func joinArchetypes() string {
-	arches := AllArchetypes()
-	parts := make([]string, len(arches))
-	for i, a := range arches {
-		parts[i] = string(a)
+// joinStrings renders string-typed names (kinds, archetypes) for diagnostic
+// messages.
+func joinStrings[T ~string](vals []T) string {
+	parts := make([]string, len(vals))
+	for i, v := range vals {
+		parts[i] = string(v)
 	}
 	return strings.Join(parts, ", ")
 }

@@ -107,7 +107,7 @@ func TestWaivableCodesAreStorylineRulesAndInTheSchema(t *testing.T) {
 		t.Errorf("waiver codes must match without regard to case: %q %v", code, ok)
 	}
 	for _, code := range []string{"BODY_TOO_LONG", "TEXT_BELOW_READABLE_MIN", "SLIDE_NEARLY_EMPTY", ""} {
-		if IsWaivableFindingCode(code) {
+		if _, ok := CanonicalWaivableCode(code); ok {
 			t.Errorf("%q must not be waivable", code)
 		}
 	}

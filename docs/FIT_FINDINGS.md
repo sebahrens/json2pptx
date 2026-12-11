@@ -463,6 +463,8 @@ The finding is advisory because only the author knows whether the photo is unifo
 }
 ```
 
+The same code (path `/slides/N/background`, fix `provide_value` of a solid `background.color`) is also emitted when the slide's **layout** paints a gradient, picture or other non-solid background (or a `<p:bgRef>` into a non-solid theme fill style) and the slide sets no background of its own. The layout then has no single canvas colour, so the contrast pass makes no swap against it and never falls back to the master's colour. Solid `<p:bgPr>` fills and `<p:bgRef idx="1001">` (the first, solid theme fill style) resolve normally, read through the slide master's `<p:clrMap>` and the layout's `<p:clrMapOvr>`.
+
 With an overlay present, the scrim decides the text's background: at `alpha` ≥ 0.35 the contrast pass judges the text against the scrim colour rather than falling back to the layout's fill.
 
 ### `IMAGE_ASSET_UNAVAILABLE`
@@ -501,6 +503,24 @@ With no `fit`, an image in a **body / content** placeholder (every template with
   "code": "IMAGE_HEAVY_CROP",
   "message": "image in placeholder \"image\": the picture placeholder's default cover fit crops away 63% of the picture to fill the frame",
   "fix": { "kind": "provide_value", "params": { "path": "/slides/4/content/1/image_value/fit", "value": "contain", "discarded_pct": 63, "hint": "use fit contain to keep the whole picture, or supply a crop whose aspect matches the frame" } },
+  "action": "review"
+}
+```
+
+### `PLACEHOLDER_UNFILLED`
+
+**Action:** `review`
+**Fix kind:** `review`
+**Emitted at:** render (generate / render_deck_spec / score_deck)
+
+The slide's layout has a picture, chart, table, media, clip-art or diagram placeholder that no content item fills (one image supplied for a two-picture layout). The slot is dropped from the slide: the layout's prompt text ("Click icon to add picture") never ships and nothing draws an empty frame, but that part of the slide is blank. `fix.params` names the `placeholder` and its `type`; supply content for the slot or pick a layout with fewer such slots (go-slide-creator-rlzgv).
+
+```json
+{
+  "path": "/slides/2",
+  "code": "PLACEHOLDER_UNFILLED",
+  "message": "slide 3: the layout's pic placeholder \"Picture Placeholder 12\" has no content and was dropped, leaving that part of the slide empty",
+  "fix": { "kind": "review", "params": { "placeholder": "Picture Placeholder 12", "type": "pic", "hint": "supply content for the slot, or pick a layout with fewer picture / chart / table slots" } },
   "action": "review"
 }
 ```
@@ -2637,7 +2657,6 @@ address the pattern object, e.g. `/slides/0/pattern/values/cells/3/header` or
 | `no_autofit_overflow` | `review` | render | Text overflows a `noAutofit` placeholder, so PowerPoint cannot shrink it. Shorten the text or use a layout whose placeholder autofits. |
 | `table_font_scaled` | `review` | render | A table's font was scaled down to the minimum readable floor to fit. Trim rows/columns, or accept the small font. |
 | `column_width_deficit` | `review` | render | Authored table column widths could not be distributed into the available width, so widths fell back to a uniform floor. Make widths sum to the table width, or omit them. |
-| `pagination_default_threshold` | `info` | render | Auto-pagination used a hard-coded default threshold because the template has no capacity hint. Register a capacity hint or split content manually. |
 
 ## Scope Rules
 
@@ -3883,11 +3902,11 @@ A template metadata grid value is out of range and is ignored.
 
 ### `TEMPLATE_LAYOUT_HINT_INVALID`
 
-A layout hint in the metadata is malformed (empty key or a negative budget).
+A layout hint in the metadata is malformed or contradicts the template's layouts.
 
 - **Severity:** review
-- **When emitted:** validate-template finds a layout_hints entry with an empty key, a negative max_bullets, or a negative max_chars. The malformed hint is ignored.
-- **Action:** Give every layout_hints entry a non-empty layout key. Set max_bullets and max_chars to non-negative integers (0 means "no hint").
+- **When emitted:** validate-template finds a layout_hints entry with an empty key, a negative max_bullets or max_chars, or one that contradicts the template: a key that matches no layout, a colliding alias, a slot idx the layout lacks, or an unknown variant_of or selection. The contradicting entries fail validation.
+- **Action:** Give every layout_hints entry a non-empty layout key. Set max_bullets and max_chars to non-negative integers (0 means "no hint"). Key each hint by a layout's slideLayoutN id or display name, keep aliases unique and distinct from canonical layout ids, and point slots and variant_of at things the template has.
 
 ### `TEMPLATE_METADATA_PARSE`
 

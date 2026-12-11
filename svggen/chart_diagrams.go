@@ -933,32 +933,6 @@ func applyStyleToBuilder(builder *SVGBuilder, style StyleSpec) {
 	}
 }
 
-// extractPalette extracts colors from the palette field.
-func extractPalette(palette any) []Color {
-	if palette == nil {
-		return nil
-	}
-
-	// Handle string array (custom hex colors)
-	if strSlice, ok := toStringSlice(palette); ok {
-		colors := make([]Color, 0, len(strSlice))
-		for _, s := range strSlice {
-			if c, err := ParseColor(s); err == nil {
-				colors = append(colors, c)
-			}
-		}
-		return colors
-	}
-
-	// Handle named palette (string)
-	if name, ok := palette.(string); ok {
-		p := GetPaletteByName(name)
-		return p.AccentColors()
-	}
-
-	return nil
-}
-
 // extractChartColors extracts optional hex or theme-slot overrides from
 // req.Data["colors"]. The renderer passes its resolved template palette so
 // "accent1" means the template's accent1, not the default palette's accent1.
@@ -972,14 +946,6 @@ func extractChartColorsForRequest(req *RequestEnvelope, builder *SVGBuilder) []C
 		palette = NewPaletteFromThemeColorsRaw(req.Style.ThemeColors)
 	}
 	return extractChartColorsWithTheme(req.Data, palette, req.Style.ThemeColors)
-}
-
-func extractChartColors(data map[string]any, palettes ...*Palette) []Color {
-	palette := DefaultPalette()
-	if len(palettes) > 0 && palettes[0] != nil {
-		palette = palettes[0]
-	}
-	return extractChartColorsWithTheme(data, palette, nil)
 }
 
 func extractChartColorsWithTheme(data map[string]any, palette *Palette, theme []ThemeColorInput) []Color {
@@ -1235,9 +1201,6 @@ func extractDataLabels(data map[string]any) *DataLabelConfig {
 	dlc := &DataLabelConfig{}
 	if format, ok := m["format"].(string); ok {
 		dlc.Format = format
-	}
-	if showOn, ok := m["show_on"].(string); ok {
-		dlc.ShowOn = showOn
 	}
 	return dlc
 }

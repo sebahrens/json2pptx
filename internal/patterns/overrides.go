@@ -54,16 +54,6 @@ var ValidAccentStrategies = []string{
 	string(AccentStrategySectionKeyed),
 }
 
-// IsValidAccentStrategy returns true if s is a recognised accent strategy.
-func IsValidAccentStrategy(s string) bool {
-	for _, v := range ValidAccentStrategies {
-		if s == v {
-			return true
-		}
-	}
-	return false
-}
-
 // AccentForStrategy returns the default accent name (e.g. "accent2") for the
 // given strategy, slide index, and section index. The caller should only use
 // this when no explicit accent or semantic_accent was provided.
@@ -76,35 +66,6 @@ func AccentForStrategy(strategy AccentStrategy, slideIndex, sectionIndex int) st
 	default: // primary or empty
 		return "accent1"
 	}
-}
-
-// ResolveAccent returns the accent color for a pattern invocation.
-// Priority: explicit accent > semantic_accent resolved via metadata > strategy-derived default > "accent1".
-func ResolveAccent(accent, semanticAccent string, metadata *types.TemplateMetadata) string {
-	if accent != "" {
-		return accent
-	}
-	if semanticAccent != "" && metadata != nil && len(metadata.SemanticAccents) > 0 {
-		if resolved, ok := metadata.SemanticAccents[semanticAccent]; ok {
-			return resolved
-		}
-	}
-	return "accent1"
-}
-
-// ResolveAccentWithStrategy is like ResolveAccent but uses the deck-level
-// accent strategy to choose the default when neither explicit accent nor
-// semantic_accent is specified.
-func ResolveAccentWithStrategy(accent, semanticAccent string, metadata *types.TemplateMetadata, strategy AccentStrategy, slideIndex, sectionIndex int) string {
-	if accent != "" {
-		return accent
-	}
-	if semanticAccent != "" && metadata != nil && len(metadata.SemanticAccents) > 0 {
-		if resolved, ok := metadata.SemanticAccents[semanticAccent]; ok {
-			return resolved
-		}
-	}
-	return AccentForStrategy(strategy, slideIndex, sectionIndex)
 }
 
 // rotatedAccent picks a content-stable slot from the template-safe rotation
@@ -376,10 +337,10 @@ func textOverridesSchema() *Schema {
 func textOverridesSchemaWithout(omit ...string) *Schema {
 	props := map[string]*Schema{
 		"accent":           StringSchema(0).WithDescription("Accent scheme color (default: the template's color_roles.primary_fill — accent1 unless white text fails on it)").WithDefault("accent1"),
-		"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+		"semantic_accent":  semanticAccentSchema(),
 		"header_size":      NumberSchema(6, 120).WithDescription("Font size for headers in points"),
 		"body_size":        NumberSchema(6, 120).WithDescription("Font size for body text in points"),
-		"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent variation: uniform (default, all cells same accent), alternate (base/base+1), progressive (walks accent1-6)").WithDefault("uniform"),
+		"cell_accent_mode": cellAccentModeSchema(),
 	}
 	for _, k := range omit {
 		delete(props, k)

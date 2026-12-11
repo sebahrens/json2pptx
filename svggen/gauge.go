@@ -29,26 +29,14 @@ type GaugeChartConfig struct {
 	// InnerRadius is the inner radius ratio (0-1, creates a donut shape).
 	InnerRadius float64
 
-	// ShowTicks enables tick marks on the scale.
-	ShowTicks bool
-
 	// TickCount is the number of major tick marks.
 	TickCount int
-
-	// ShowTickLabels enables labels on tick marks.
-	ShowTickLabels bool
 
 	// Thresholds define colored zones on the gauge.
 	Thresholds []GaugeThreshold
 
 	// NeedleStyle controls needle appearance.
 	NeedleStyle GaugeNeedleStyle
-
-	// ShowNeedle controls whether the needle is displayed.
-	ShowNeedle bool
-
-	// CenterLabel is the label shown at the center (e.g., current value).
-	ShowCenterLabel bool
 
 	// Style picks the drawing: "" / "bullet" (default) sets a large value over
 	// a horizontal bar — a neutral track from min to max, the value in the
@@ -60,8 +48,7 @@ type GaugeChartConfig struct {
 
 // Gauge styles.
 const (
-	GaugeStyleBullet = "bullet"
-	GaugeStyleDial   = "dial"
+	GaugeStyleDial = "dial"
 )
 
 // GaugeThreshold defines a colored zone on the gauge.
@@ -113,18 +100,14 @@ func DefaultGaugeNeedleStyle() GaugeNeedleStyle {
 // This creates a 270° arc sweeping counter-clockwise through the top.
 func DefaultGaugeChartConfig(width, height float64) GaugeChartConfig {
 	return GaugeChartConfig{
-		ChartConfig:     DefaultChartConfig(width, height),
-		MinValue:        0,
-		MaxValue:        100,
-		StartAngle:      135,
-		EndAngle:        405,
-		InnerRadius:     0.6,
-		ShowTicks:       true,
-		TickCount:       5,
-		ShowTickLabels:  true,
-		NeedleStyle:     DefaultGaugeNeedleStyle(),
-		ShowNeedle:      true,
-		ShowCenterLabel: true,
+		ChartConfig: DefaultChartConfig(width, height),
+		MinValue:    0,
+		MaxValue:    100,
+		StartAngle:  135,
+		EndAngle:    405,
+		InnerRadius: 0.6,
+		TickCount:   5,
+		NeedleStyle: DefaultGaugeNeedleStyle(),
 	}
 }
 
@@ -300,20 +283,14 @@ func (gc *GaugeChart) Draw(data GaugeData) error {
 	}
 
 	// Draw ticks
-	if gc.config.ShowTicks {
-		gc.drawTicks(centerX, centerY, radius, innerRadius, startAngleRad, endAngleRad)
-	}
+	gc.drawTicks(centerX, centerY, radius, innerRadius, startAngleRad, endAngleRad)
 
 	// Draw needle
-	if gc.config.ShowNeedle {
-		gc.drawNeedle(centerX, centerY, radius, startAngleRad, endAngleRad, data.Value)
-	}
+	gc.drawNeedle(centerX, centerY, radius, startAngleRad, endAngleRad, data.Value)
 
 	// Draw center label positioned inside the donut hole, below the pivot.
 	// Pass innerRadius so the label can be placed proportionally.
-	if gc.config.ShowCenterLabel {
-		gc.drawCenterLabel(centerX, centerY, innerRadius, data)
-	}
+	gc.drawCenterLabel(centerX, centerY, innerRadius, data)
 
 	gc.drawHeaderAndFootnote(data)
 	return nil
@@ -379,7 +356,7 @@ func (gc *GaugeChart) bulletBands(unset []bool) []gaugeBand {
 	var bands []gaugeBand
 	prev := lo
 	for i, t := range ths {
-		to := math.Max(lo, math.Min(hi, t.Value))
+		to := clampF(t.Value, lo, hi)
 		if to <= prev {
 			continue
 		}
@@ -428,7 +405,7 @@ func (gc *GaugeChart) drawBullet(data GaugeData, plotArea Rect, unset []bool) {
 	trackW := math.Min(plotArea.W, plotArea.H*gaugeBulletMaxAspect)
 	trackX := plotArea.X + (plotArea.W-trackW)/2
 	xOf := func(v float64) float64 {
-		v = math.Max(lo, math.Min(hi, v))
+		v = clampF(v, lo, hi)
 		return trackX + trackW*(v-lo)/(hi-lo)
 	}
 	// Band labels: each under its band, moved aside rather than cut short
@@ -890,27 +867,25 @@ func (gc *GaugeChart) drawTicks(centerX, centerY, outerRadius, innerRadius, star
 		b.DrawLine(innerX, innerY, outerX, outerY)
 
 		// Draw tick labels
-		if gc.config.ShowTickLabels {
-			value := gc.config.MinValue + ratio*totalRange
-			labelRadius := outerRadius + style.Spacing.MD
+		value := gc.config.MinValue + ratio*totalRange
+		labelRadius := outerRadius + style.Spacing.MD
 
-			labelX := centerX + labelRadius*math.Cos(angle)
-			labelY := centerY + labelRadius*math.Sin(angle)
+		labelX := centerX + labelRadius*math.Cos(angle)
+		labelY := centerY + labelRadius*math.Sin(angle)
 
-			// Adjust alignment based on position
-			var align TextAlign
-			if math.Cos(angle) < -0.1 {
-				align = TextAlignRight
-			} else if math.Cos(angle) > 0.1 {
-				align = TextAlignLeft
-			} else {
-				align = TextAlignCenter
-			}
-
-			b.SetFontSize(style.Typography.SizeSmall)
-			label := gc.config.ValueFmt.FormatOr(value, "%.0f")
-			b.DrawText(label, labelX, labelY, align, TextBaselineMiddle)
+		// Adjust alignment based on position
+		var align TextAlign
+		if math.Cos(angle) < -0.1 {
+			align = TextAlignRight
+		} else if math.Cos(angle) > 0.1 {
+			align = TextAlignLeft
+		} else {
+			align = TextAlignCenter
 		}
+
+		b.SetFontSize(style.Typography.SizeSmall)
+		label := gc.config.ValueFmt.FormatOr(value, "%.0f")
+		b.DrawText(label, labelX, labelY, align, TextBaselineMiddle)
 	}
 
 	// Draw minor ticks (between major ticks); a dial ticked at its zone

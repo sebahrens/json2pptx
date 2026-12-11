@@ -5,8 +5,8 @@ Use the live `tools/list` descriptions and input schemas for signatures;
 The default `deckspec` profile includes `list_deck_archetypes`,
 `explain_deck_spec` (storyline/rhythm before rendering), and `show_pattern`;
 `--tools core` (alias `raw`) adds the raw-JSON path and `--tools all` the
-rest. `validate_deck_spec {deck_id, read:"spec"}` returns the stored spec. Hidden tools stay callable by name, and a response that mentions one
-lists it in `hidden_tools`. Folded aliases are never listed:
+rest. `validate_deck_spec {deck_id, read:"spec"}` returns the stored spec. Hidden tools stay callable by name; one a response
+mentions is in `hidden_tools`. Folded aliases are never listed:
 `recommend_pattern` → `recommend_visual`, `render_slide_image` →
 `render_deck_thumbnails` `slide_indices`, `repair_slides_batch` →
 `repair_slide`, `get_chart_capabilities` / `get_diagram_capabilities` →
@@ -48,8 +48,12 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   with `output_schema:"<tool>"`, a result schema (also available via
   `tools/list` with `--tools all --output-schemas`).
 - `list_templates` defaults to compact data and may write layout-preview
-  cache files; `read_only:true` is side-effect-free. `list_templates`,
-  `list_patterns` and `list_icons` filter, paginate and project compact/full.
+  cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` is side-effect-free. Those and
+  `list_patterns`, `list_icons` filter, paginate and project compact/full.
+  Big template: `examine_template` / `list_templates` `template` with
+  `fields:"index"` (`layout_index`: id, name, tags, `"id:type:idx"`
+  placeholders); `layouts:[id]`, `tags`, `name_contains` fetch detail;
+  examine pages with `page_size`/`cursor`.
   `show_pattern`, full pattern lists and recommendation `segment_fit`
   expose minima, `narrow_fallback`, `segment_only` and `fit_notes`.
   Check actual content with `expand_pattern`; hints do not guarantee fit.
@@ -83,7 +87,7 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   `data {points}`) plus a `text` region. A `compose` candidate carries
   `composition {direction, regions[]}`, each region with a `data_contract`.
   `compose:<a>+<b>` (`chart:<type>` / `diagram:<type>`) works in
-  `candidates`; malformed names score 0 with a reason. A status board (risk appetite, RAG
+  `candidates`. A status board (risk appetite, RAG
   by domain: metric / limit / status rows) ranks `table-highlight`
   (`option_matrix`, `scale: rag`) first; one finding as what we found / why
   it matters / action / owner / due date ranks `labeled-rows`; parts
@@ -93,7 +97,6 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   `template_results[{template, ok, summary, findings}]` — the spec's errors
   and warnings on each — without changing the deck's template. Its `read`
   argument reads a stored deck instead of validating (DECKSPEC.md).
-  `compile_deck_spec` answers `ok: false` when a diagnostic blocks.
 - `get_input_schema` and `get_data_format_hints` support digest reuse.
   `list_slide_kinds` (DECKSPEC.md lists its `fields`), `show_pattern` and
   `describe_finding` are the live kind, pattern and finding catalogs.
@@ -107,16 +110,15 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   current-revision evidence for every slide.
 - `score_deck` takes a DeckSpec `deck_id` or a raw deck, never a spec
   object. `deck_findings[]` holds what no slide owns (`CHROME_TRUNCATED`),
-  each `points` off `overall_score`. A finding is listed once.
+  each `points` off `overall_score`.
   `composition.diagnostics[].code` includes `motif_run`,
   `motif_dominance` and `continuation_interrupted`. A passing
   `quality_gate` stops score-driven repair, not visual review. When a render
   fails, `evidence_complete:false` or `render_evidence` prevents a clean
-  verdict. `auto_repair` is a raw-deck convergence facade.
+  verdict.
 - `register_template_setting` / `delete_template_setting` require
   `JSON2PPTX_ALLOW_SETTINGS_WRITE=1`. `json2pptx skill cli-map` lists CLI
   equivalents (`cli_then`: second command; MCP-only tools explain why).
-  `json2pptx get-started --tool <name>` returns its description, schema and `cli`.
 - Read `structuredContent`; `content[0].text` may be a bounded synopsis.
   A tool's `next_tool_call`
   is a suggested recovery path (`{tool, args_template}`; `slide_index: -1`

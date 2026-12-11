@@ -409,7 +409,7 @@ func generatePESTELGroupXML(panels []nativePanelData, bounds types.BoundingBox, 
 		bodyID := shapeIDBase + uint32(i*2) + 2
 
 		// Header shape: the card fill under a bold left-aligned title
-		children = append(children, []byte(generatePESTELShapeXML(
+		children = append(children, []byte(nativeCardShapeXML(
 			"PESTEL "+panel.title, pptx.RectEmu{X: cellX, Y: cellY, CX: l.cellW, CY: l.headerCY}, headerID, &sc,
 			pestelHeaderText(panel.title, sc, l.pad, fontName))))
 
@@ -420,7 +420,7 @@ func generatePESTELGroupXML(panels []nativePanelData, bounds types.BoundingBox, 
 			first = cols[0]
 		}
 		body := pptx.RectEmu{X: cellX, Y: cellY + l.headerCY, CX: l.cellW, CY: bodyCY}
-		children = append(children, []byte(generatePESTELShapeXML(
+		children = append(children, []byte(nativeCardShapeXML(
 			"PESTEL Body", body, bodyID, &sc, pestelColumnText(first, 0, len(cols), l.cellW, l.pad, sc, fontName))))
 		for j := 1; j < len(cols); j++ {
 			extra = append(extra, extraColumn{
@@ -432,7 +432,7 @@ func generatePESTELGroupXML(panels []nativePanelData, bounds types.BoundingBox, 
 	// Further columns take the IDs after the header / body pairs, so a grid
 	// with none keeps the IDs it always had.
 	for i, col := range extra {
-		children = append(children, []byte(generatePESTELShapeXML(
+		children = append(children, []byte(nativeCardShapeXML(
 			"PESTEL Bullets", col.rect, shapeIDBase+uint32(2*n+1+i), nil, col.text)))
 	}
 	// An open segment's heading stands on one rule, as wide as its text.
@@ -455,41 +455,10 @@ func generatePESTELGroupXML(panels []nativePanelData, bounds types.BoundingBox, 
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generatePESTELGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "PESTEL Analysis",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generatePESTELGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
-}
-
-// generatePESTELShapeXML produces one text-bearing shape of a segment: a card
-// in the segment's tint, or — with no tint — an unfilled text box over one.
-func generatePESTELShapeXML(name string, rect pptx.RectEmu, shapeID uint32, tint *taxonomyTint, text pptx.TextBody) string {
-	opts := pptx.ShapeOptions{
-		ID:       shapeID,
-		Name:     name,
-		Bounds:   rect,
-		Geometry: pptx.GeomRect,
-		Fill:     pptx.NoFill(),
-		TxBox:    true,
-		Text:     &text,
-	}
-	if tint != nil {
-		opts.Geometry = nativeSurfaceGeometry
-		opts.Fill = tint.fill()
-		opts.Line = pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()}
-		opts.TxBox = false
-	}
-	b, err := pptx.GenerateShape(opts)
-	if err != nil {
-		slog.Warn("generatePESTELShapeXML failed", "name", name, "error", err)
-		return ""
-	}
-	return string(b)
 }

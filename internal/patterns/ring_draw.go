@@ -177,7 +177,7 @@ func ringSegmentLayers(ctx ExpandContext, spec ringSpec, items []ringItem, p rin
 	for i, it := range items {
 		shape := &jsonschema.ShapeSpecInput{Fill: ringSegmentTone(ctx, p, i).fillJSON(), Line: noLine}
 		if i < len(p.Statuses) && p.Statuses[i] == "planned" {
-			shape.Fill = json.RawMessage(`"none"`)
+			shape.Fill = noFill
 			shape.Line = json.RawMessage(fmt.Sprintf(`{"color":%q,"width":1.5,"dash":"dash"}`, p.accent(ctx, i)))
 		}
 		frame := spec.bandFrame()
@@ -327,7 +327,7 @@ func ringCentreLayer(spec ringSpec, label, sublabel string, labelPt float64, pre
 		Frame: ringCentreFrame(spec).layer(),
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Line:     noLine,
 			Text:     ringTextJSON("ctr", "ctr", &[4]float64{inset, inset, inset, inset}, paras...),
 		},
@@ -365,7 +365,7 @@ func ringLabelText(label, description string, labelPt, descPt float64, align str
 // ringLabelTextCell wraps a label text in its unfilled lattice cell.
 func ringLabelTextCell(text json.RawMessage) *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{
-		Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Line: noLine, Text: text},
+		Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine, Text: text},
 	}
 }
 
@@ -387,7 +387,7 @@ func ringNumberCell(ctx ExpandContext, number int, accent string, sizePt float64
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`"none"`),
+			Fill:     noFill,
 			Line:     noLine,
 			Text:     ringTextJSON(numAlign, "t", &insets, ringPara{Content: fmt.Sprintf("%d", number), Size: sizePt, Bold: true, Color: ink}),
 		},

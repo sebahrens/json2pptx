@@ -65,7 +65,7 @@ func shiftColor(c Color, cycle int) Color {
 
 	// Pull saturation toward 0.5 slightly to keep shifted colors within gamut.
 	s = s + (0.5-s)*0.10*float64(cycle)
-	s = math.Max(0.05, math.Min(1.0, s))
+	s = clampF(s, 0.05, 1.0)
 
 	r, g, b := hslToRGB(h, s, l)
 	return Color{R: r, G: g, B: b, A: c.A}
@@ -233,4 +233,10 @@ func normalizeCategoryAliases(data map[string]any) {
 			return
 		}
 	}
+}
+
+// clampF limits v to [lo, hi]. It is max(lo, min(hi, v)), so a NaN v stays
+// NaN and lo wins when lo > hi.
+func clampF(v, lo, hi float64) float64 {
+	return max(lo, min(hi, v))
 }

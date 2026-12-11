@@ -400,7 +400,11 @@ func (ctx *singlePassContext) scanTemplate() error { //nolint:gocognit,gocyclo
 	var mediaPaths []string
 	for _, f := range ctx.templateReader.File {
 		if slideFileRegexSP.MatchString(f.Name) {
-			ctx.existingSlides++
+			// New slides are numbered after the highest template slide file,
+			// so a template with gaps (1, 2, 40) never collides.
+			if n, ok := parseSlideNum(f.Name); ok && n > ctx.existingSlides {
+				ctx.existingSlides = n
+			}
 		}
 		if strings.HasPrefix(f.Name, PathMedia) {
 			mediaPaths = append(mediaPaths, f.Name)
@@ -676,23 +680,14 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 
 	allPositions := convertMasterTransformsToXML(masterTransforms)
 
-	// If the master has no footer positions, check the layout XML itself
-	hasFooterInMaster := false
-	for key := range allPositions {
-		if strings.HasPrefix(key, "type:dt") || strings.HasPrefix(key, "type:ftr") || strings.HasPrefix(key, "type:sldNum") {
-			hasFooterInMaster = true
-			break
-		}
-	}
-
-	if !hasFooterInMaster {
-		layoutPath := fmt.Sprintf(PatternSlideLayoutXML, layoutID)
-		layoutData, err := ctx.readFileWithSyntheticFallback(layoutPath)
-		if err == nil {
-			layoutPositions := parseLayoutFooterPositions(layoutData)
-			for key, pos := range layoutPositions {
-				allPositions[key] = pos
-			}
+	// A footer placeholder the layout positions itself wins over the master's
+	// (ECMA-376 inheritance, and what the content frame / conformance reason
+	// about); types the layout leaves to the master keep the master's slot
+	// (go-slide-creator-43ylo).
+	layoutPath := fmt.Sprintf(PatternSlideLayoutXML, layoutID)
+	if layoutData, err := ctx.readFileWithSyntheticFallback(layoutPath); err == nil {
+		for key, pos := range parseLayoutFooterPositions(layoutData) {
+			allPositions[key] = pos
 		}
 	}
 

@@ -247,3 +247,67 @@ func writtenFitHeightPt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt, mi
 	}
 	return hi
 }
+
+// rowTextBeyondAreaPt stands in for the need of text taller than any slide.
+const rowTextBeyondAreaPt = 1000.0
+
+// rowTextNeedPt is the written-fit height a row needs for text in a shape
+// widthPt wide. writtenFitHeightPt returns its minPt (0) for text that still
+// shrinks after its longest probe; such text needs more than any content area
+// holds, so it reports rowTextBeyondAreaPt instead of nothing.
+func rowTextNeedPt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt float64) float64 {
+	if len(text) == 0 {
+		return 0
+	}
+	if h := writtenFitHeightPt(fonts, text, widthPt, 0); h > 0 {
+		return h
+	}
+	return rowTextBeyondAreaPt
+}
+
+// writtenFitsAt reports whether the writer stores text in a widthPt × heightPt
+// shape without a shrink.
+func writtenFitsAt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt, heightPt float64) bool {
+	tb, err := shapegrid.ResolveTextInput(text)
+	if err != nil || tb == nil {
+		return true
+	}
+	tb.ThemeFonts = fonts
+	return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: int64(widthPt * sizingEMUPerPt), CY: int64(heightPt * sizingEMUPerPt)})
+}
+
+// withTextInsets sets all four text insets of a {paragraphs} payload.
+func withTextInsets(text json.RawMessage, pt float64) json.RawMessage {
+	return withTextInsetSides(text, pt, "inset_left", "inset_top", "inset_right", "inset_bottom")
+}
+
+// withTextInsetSides sets the named text insets of a {paragraphs} payload.
+func withTextInsetSides(text json.RawMessage, pt float64, sides ...string) json.RawMessage {
+	var obj map[string]any
+	if json.Unmarshal(text, &obj) != nil || obj == nil {
+		return text
+	}
+	for _, k := range sides {
+		obj[k] = pt
+	}
+	out, err := json.Marshal(obj)
+	if err != nil {
+		return text
+	}
+	return out
+}
+
+// expandContentSize returns the best available estimate of the grid's
+// content-area size in EMU: the explicit layout bounds when the caller set
+// them, otherwise the shape-grid default bounds for the slide size (the
+// generate path expands patterns before the final bounds are known).
+func expandContentSize(ctx ExpandContext) (w, h int64) {
+	if ctx.LayoutBounds.Width > 0 && ctx.LayoutBounds.Height > 0 {
+		return ctx.LayoutBounds.Width, ctx.LayoutBounds.Height
+	}
+	if ctx.SlideWidth > 0 && ctx.SlideHeight > 0 {
+		db := shapegrid.DefaultBounds(ctx.SlideWidth, ctx.SlideHeight)
+		return ctx.gridDefaultArea(db.CX, db.CY, ctx.SlideWidth)
+	}
+	return 0, 0
+}

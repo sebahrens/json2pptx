@@ -94,20 +94,20 @@ func (p *semanticAssetPrep) semanticDiagnostics(cr *semantic.CompileResult) []se
 	return semanticAssetDiagnostics(cr, p.errors)
 }
 
-// semanticRenderRoots resolves a render_deck_spec call's asset root and its
+// semanticRenderRoots resolves a DeckSpec call's asset root and its
 // bring-your-own template file: a template_path argument (when the spec pins
 // no meta.template) vetted against the asset root, else the deck_id's stored
 // file. The returned baseDir is set even when the template fails, so the
 // handle keeps it.
-func semanticRenderRoots(request mcp.CallToolRequest, src specSource, argTemplate, rawTemplatePath, metaTemplate string) (baseDir, templatePath string, d *diagnostics.Diagnostic) {
+func semanticRenderRoots(tool string, request mcp.CallToolRequest, src specSource, argTemplate, rawTemplatePath, metaTemplate string) (baseDir, templatePath string, d *diagnostics.Diagnostic) {
 	baseDir, d = semanticAssetBaseDir(request, src)
 	if d != nil {
 		return "", "", d
 	}
 	if rawTemplatePath != "" && metaTemplate == "" {
-		templatePath, d = resolveGuardedTemplatePath("render_deck_spec", "template_path", rawTemplatePath, baseDir)
+		templatePath, d = resolveGuardedTemplatePath(tool, "template_path", rawTemplatePath, baseDir)
 	} else {
-		templatePath, d = storedByoTemplatePath("render_deck_spec", src, argTemplate, rawTemplatePath, metaTemplate)
+		templatePath, d = storedByoTemplatePath(tool, src, argTemplate, rawTemplatePath, metaTemplate)
 	}
 	return baseDir, templatePath, d
 }

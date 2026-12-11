@@ -1,7 +1,13 @@
 // Package layout provides layout selection logic for slides.
 package layout
 
-import "strings"
+import (
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/types"
+)
 
 // LayoutAliases maps common names to generated layout IDs.
 // These aliases allow users and the system to reference layouts using
@@ -43,6 +49,79 @@ var LayoutAliases = map[string]string{
 	"contents": "agenda",
 	"outline":  "agenda",
 	"toc":      "agenda",
+}
+
+// columnAliasCount returns the pane count a multi-column alias asks for
+// (three-column / 3-col -> 3, four-column -> 4, five-column -> 5), 0 otherwise.
+func columnAliasCount(name string) int {
+	switch strings.ToLower(strings.TrimSpace(name)) {
+	case "three-column", "3-col", "3col":
+		return 3
+	case "four-column", "4-col", "4col":
+		return 4
+	case "five-column", "5-col", "5col":
+		return 5
+	}
+	return 0
+}
+
+// NativeColumnLayout resolves a three-/four-/five-column alias to a native
+// template layout. A layout tagged "columns-N" wins; otherwise the first
+// content layout whose only content slots are exactly N text placeholders laid
+// out side by side (no picture, chart or table slots, so picture-and-text grids
+// never match). It reports false when the template has no such layout.
+func NativeColumnLayout(name string, layouts []types.LayoutMetadata) (string, bool) {
+	n := columnAliasCount(name)
+	if n == 0 {
+		return "", false
+	}
+	tag := fmt.Sprintf("columns-%d", n)
+	for _, l := range layouts {
+		if slices.Contains(l.Tags, tag) {
+			return l.ID, true
+		}
+	}
+	for _, l := range layouts {
+		if isNativeColumnHost(l, n) {
+			return l.ID, true
+		}
+	}
+	return "", false
+}
+
+func isNativeColumnHost(l types.LayoutMetadata, n int) bool {
+	for _, tag := range l.Tags {
+		switch tag {
+		case "title-slide", "section-header", "closing", "agenda", "blank", "blank-title", "quote", "statement":
+			return false
+		}
+	}
+	var texts []types.PlaceholderInfo
+	hasTitle := false
+	for _, ph := range l.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderTitle:
+			hasTitle = true
+		case types.PlaceholderBody, types.PlaceholderContent:
+			if !types.IsDisclosurePlaceholder(ph) {
+				texts = append(texts, ph)
+			}
+		case types.PlaceholderImage, types.PlaceholderChart, types.PlaceholderTable:
+			return false
+		}
+	}
+	if !hasTitle || len(texts) != n {
+		return false
+	}
+	// Side by side: every pane's vertical span overlaps the first pane's.
+	first := texts[0].Bounds
+	for _, ph := range texts[1:] {
+		b := ph.Bounds
+		if first.Height > 0 && b.Height > 0 && (b.Y >= first.Y+first.Height || first.Y >= b.Y+b.Height) {
+			return false
+		}
+	}
+	return true
 }
 
 // ResolveLayoutAlias resolves an alias to a layout ID.

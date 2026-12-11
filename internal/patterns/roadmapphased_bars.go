@@ -337,7 +337,7 @@ func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues,
 		cell := &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"none"`),
+				Fill:     noFill,
 				Text:     buildRoadmapTextContent(phase, headerSize, true, "dk1", "ctr"),
 			},
 			AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: accent, Width: roadmapAxisRulePt},
@@ -402,7 +402,7 @@ func (r *roadmapPhased) expandBars(ctx ExpandContext, vals *RoadmapPhasedValues,
 					},
 				}
 				if b.milestone {
-					cell.Shape.Geometry, cell.Shape.Fill, cell.Shape.Line = "rect", json.RawMessage(`"none"`), nil
+					cell.Shape.Geometry, cell.Shape.Fill, cell.Shape.Line = "rect", noFill, nil
 				}
 				applyRoadmapOverride(cell, cellOverrides, b.cell, accent)
 				cells = append(cells, cell)

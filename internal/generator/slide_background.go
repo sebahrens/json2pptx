@@ -7,6 +7,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -130,24 +131,49 @@ func effectiveSlideBackgroundHex(bg *BackgroundImage, themeColors []types.ThemeC
 // actually sits on. A photograph without a sufficiently opaque scrim has no
 // single measurable color, so the contrast pass must leave it unguessed.
 func effectiveGridSlideBackgroundHex(bg *BackgroundImage, layoutXML, masterXML []byte, themeColors []types.ThemeColor) string {
-	inherited := inheritedTemplateBackgroundHex(layoutXML, masterXML, themeColors)
-	return EffectiveGridBackgroundHex(bg, inherited, themeColors)
+	inherited, unknown := inheritedTemplateBackground(layoutXML, masterXML, themeColors)
+	return EffectiveGridBackgroundHexKnown(bg, inherited, unknown, themeColors)
 }
 
 // inheritedTemplateBackgroundHex resolves a layout's solid background or, when
 // absent, its master's. Text and transparent grid cells must measure against
 // the same visible canvas.
 func inheritedTemplateBackgroundHex(layoutXML, masterXML []byte, themeColors []types.ThemeColor) string {
-	if hex := extractLayoutBackgroundColor(layoutXML, themeColors); hex != "" {
-		return hex
+	hex, _ := inheritedTemplateBackground(layoutXML, masterXML, themeColors)
+	return hex
+}
+
+// inheritedTemplateBackground is inheritedTemplateBackgroundHex plus whether the
+// canvas is unknown: the layout (or, when it declares none, its master) paints a
+// gradient, photo or other non-solid fill. An unknown canvas yields "" and must
+// not fall through to the master's colour. The master's background is read
+// through the colour map the slide renders with (the layout's clrMapOvr, else
+// the master's own clrMap).
+func inheritedTemplateBackground(layoutXML, masterXML []byte, themeColors []types.ThemeColor) (string, bool) {
+	clrMap := template.EffectiveColorMap(layoutXML, masterXML)
+	for _, xml := range [][]byte{layoutXML, masterXML} {
+		switch template.LayoutBackgroundDeclaration(xml) {
+		case template.BackgroundUnknown:
+			return "", true
+		case template.BackgroundSolid:
+			ref := template.ResolveBackgroundRefMapped(xml, clrMap)
+			return template.ResolveBackgroundRefHexWithMods(ref, template.ResolveLayoutBackgroundModifiers(xml), themeColors), false
+		}
 	}
-	return extractLayoutBackgroundColor(masterXML, themeColors)
+	return "", false
 }
 
 // EffectiveGridBackgroundHex is shared by generate and validate for
 // transparent shape-grid cells. inheritedHex is the selected layout/master
 // background when known; a weakly scrimmed photo remains indeterminate.
 func EffectiveGridBackgroundHex(bg *BackgroundImage, inheritedHex string, themeColors []types.ThemeColor) string {
+	return EffectiveGridBackgroundHexKnown(bg, inheritedHex, false, themeColors)
+}
+
+// EffectiveGridBackgroundHexKnown is EffectiveGridBackgroundHex with the
+// layout's unknown-canvas flag: a gradient or photo layout leaves the grid
+// background indeterminate ("") instead of assuming the theme's lt1.
+func EffectiveGridBackgroundHexKnown(bg *BackgroundImage, inheritedHex string, inheritedUnknown bool, themeColors []types.ThemeColor) string {
 	if bg != nil && bg.Path != "" {
 		if bg.Overlay == nil {
 			return ""
@@ -162,6 +188,9 @@ func EffectiveGridBackgroundHex(bg *BackgroundImage, inheritedHex string, themeC
 	}
 	if hex := effectiveSlideBackgroundHex(bg, themeColors); hex != "" {
 		return hex
+	}
+	if inheritedUnknown {
+		return ""
 	}
 	if inheritedHex != "" {
 		return inheritedHex
@@ -188,22 +217,10 @@ func resolveBackgroundHex(color string, themeColors []types.ThemeColor) string {
 	if pptx.SchemeColorNames[trimmed] {
 		return resolveSchemeColorToHex(trimmed, themeColors)
 	}
-	if len(trimmed) == 6 && isHexDigits(trimmed) {
+	if types.IsHex6(trimmed) {
 		return "#" + strings.ToUpper(trimmed)
 	}
 	return ""
-}
-
-// isHexDigits reports whether s is all hexadecimal digits.
-func isHexDigits(s string) bool {
-	for _, r := range s {
-		switch {
-		case r >= '0' && r <= '9', r >= 'a' && r <= 'f', r >= 'A' && r <= 'F':
-		default:
-			return false
-		}
-	}
-	return true
 }
 
 // EffectiveSlideBackgroundHex exposes the rule above to preflight callers. A

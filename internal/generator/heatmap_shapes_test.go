@@ -433,7 +433,7 @@ func TestAllocatePanelIconRelIDs_HeatmapMode(t *testing.T) {
 						placeholderIdx: 0,
 						bounds:         types.BoundingBox{X: 0, Y: 0, Width: 8000000, Height: 5000000},
 						panels:         panels,
-						heatmapMode:    true,
+						kind:           nativeKindHeatmap,
 						heatmapMeta:    heatmapMeta{numRows: 2, numCols: 2, colorScale: "sequential"},
 					},
 				},

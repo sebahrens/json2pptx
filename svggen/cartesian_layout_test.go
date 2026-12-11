@@ -201,32 +201,6 @@ func TestComputeCartesianLayout_CrossChartConsistency(t *testing.T) {
 // ComputeLabelStep Tests
 // =============================================================================
 
-func TestComputeLabelStep(t *testing.T) {
-	tests := []struct {
-		numCategories int
-		expected      int
-	}{
-		{5, 1},
-		{10, 1},
-		{14, 1},
-		{15, 2},
-		{19, 2},
-		{20, 2},   // (20+9)/10 = 2
-		{25, 4},   // (25+7)/8 = 4
-		{50, 7},   // (50+7)/8 = 7
-		{100, 13}, // (100+7)/8 = 13
-	}
-
-	for _, tt := range tests {
-		t.Run("", func(t *testing.T) {
-			got := ComputeLabelStep(tt.numCategories)
-			if got != tt.expected {
-				t.Errorf("ComputeLabelStep(%d) = %d, want %d", tt.numCategories, got, tt.expected)
-			}
-		})
-	}
-}
-
 // =============================================================================
 // AdaptXLabels Tests
 // =============================================================================

@@ -1216,7 +1216,7 @@ func resolveConditionalFill(cond *types.ConditionalFormat, content string, theme
 	// attempts such as `bad"/><a:evil/>`) is dropped so arbitrary text never
 	// reaches the srgbClr val attribute.
 	hex := strings.TrimPrefix(fill, "#")
-	if isValidHexColor(hex) {
+	if types.IsHex6(hex) {
 		return fmt.Sprintf(`<a:solidFill><a:srgbClr val="%s"/></a:solidFill>`, hex)
 	}
 	return ""
@@ -1335,22 +1335,6 @@ func parseCellNumber(content string) (float64, bool) {
 		n = -n
 	}
 	return n, true
-}
-
-// isValidHexColor reports whether s is exactly six hexadecimal digits
-// (case-insensitive, no leading '#'). It gates conditional-format fill
-// values before they are emitted into OOXML color attributes.
-func isValidHexColor(s string) bool {
-	if len(s) != 6 {
-		return false
-	}
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
-			return false
-		}
-	}
-	return true
 }
 
 // cellBorderOverrides controls which borders to suppress for merged cells.

@@ -2,10 +2,10 @@ package generator
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
@@ -40,45 +40,11 @@ func chromeSwapPath(slideIndex int) string {
 // override is parsed and applied wherever a scheme color is resolved, and the
 // chrome color is chosen against the background the slide will actually show.
 
-// overrideClrMappingRegexp matches a layout's <a:overrideClrMapping> element,
-// capturing its attribute list.
-var overrideClrMappingRegexp = regexp.MustCompile(`<a:overrideClrMapping\s+([^/>]+)/?>`)
-
-// clrMapAttrRegexp matches one name="value" pair inside a color map element.
-var clrMapAttrRegexp = regexp.MustCompile(`([A-Za-z0-9]+)="([^"]+)"`)
-
-// parseLayoutColorMapOverride returns a layout's <p:clrMapOvr> mapping — the
-// scheme-slot renaming the layout applies on top of the master's map (e.g.
-// tx1 -> lt1 on an inverted section divider). Returns nil when the layout
-// inherits the master mapping, which is the common case.
-func parseLayoutColorMapOverride(layoutXML []byte) map[string]string {
-	m := overrideClrMappingRegexp.FindSubmatch(layoutXML)
-	if m == nil {
-		return nil
-	}
-	out := map[string]string{}
-	for _, kv := range clrMapAttrRegexp.FindAllStringSubmatch(string(m[1]), -1) {
-		out[kv[1]] = kv[2]
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-// applyColorMapOverride maps a scheme color name through a layout's color map
-// override. Names the override does not mention pass through unchanged.
-func applyColorMapOverride(scheme string, override map[string]string) string {
-	if mapped, ok := override[scheme]; ok && mapped != "" {
-		return mapped
-	}
-	return scheme
-}
-
 // resolveSchemeColorMapped resolves a scheme color to hex the way the renderer
 // will: through the layout's color map override first, then the theme.
 func resolveSchemeColorMapped(scheme string, override map[string]string, themeColors []types.ThemeColor) string {
-	return resolveSchemeColorToHex(applyColorMapOverride(scheme, override), themeColors)
+	hex, _ := types.ThemeColorHex(scheme, themeColors, override)
+	return hex
 }
 
 // chromeVerdict is what the contrast check concluded for one layout's chrome.
@@ -105,7 +71,7 @@ type chromeVerdict struct {
 // so chrome keeps inheriting the template's palette.
 func chromeTextColor(layoutXML []byte, themeColors []types.ThemeColor, slideIndex int) chromeVerdict {
 	bgHex := extractLayoutBackgroundColor(layoutXML, themeColors)
-	defaultHex := resolveSchemeColorMapped(chromeDefaultScheme, parseLayoutColorMapOverride(layoutXML), themeColors)
+	defaultHex := resolveSchemeColorMapped(chromeDefaultScheme, template.ParseLayoutColorMapOverride(layoutXML), themeColors)
 	return chromeColorVerdict(bgHex, defaultHex, themeColors, slideIndex)
 }
 

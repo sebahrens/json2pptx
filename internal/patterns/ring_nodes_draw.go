@@ -197,7 +197,7 @@ func ringCentreLabelLayer(frame ringFrame, text json.RawMessage) jsonschema.Laye
 	return jsonschema.LayerInput{
 		Name:  "centre",
 		Frame: ringLayerFrame(frame),
-		Shape: &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: json.RawMessage(`"none"`), Line: noLine, Text: text},
+		Shape: &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: noFill, Line: noLine, Text: text},
 	}
 }
 

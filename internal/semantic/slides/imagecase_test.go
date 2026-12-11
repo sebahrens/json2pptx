@@ -326,12 +326,6 @@ func TestImageCaseAliases(t *testing.T) {
 
 // A slide with neither body nor bullets has no case to make.
 func TestImageCaseWithNoNarrative(t *testing.T) {
-	if n := UsableImageCaseNarrative(map[string]any{"title": "A photo"}); n != 0 {
-		t.Errorf("UsableImageCaseNarrative = %d, want 0", n)
-	}
-	if n := UsableImageCaseNarrative(map[string]any{"bullets": []any{"A point"}}); n != 1 {
-		t.Errorf("UsableImageCaseNarrative = %d, want 1", n)
-	}
 	// With nothing at all, the budget rule stays quiet: that is the
 	// required-field gate's business.
 	if over := ImageCaseOverBudget(map[string]any{"title": "A photo"}); over != "" {

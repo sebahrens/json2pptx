@@ -251,7 +251,7 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 	if s.Accent == "" {
 		accent = ctx.DefaultAccent()
 	}
-	textFill := json.RawMessage(`"none"`)
+	textFill := noFill
 	ink := inkOnLight(ctx, TakeawayInk, 4.5)
 	right := 0.0
 	switch s.Emphasis {
@@ -282,12 +282,12 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 			{Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     json.RawMessage(`"` + accent + `"`),
-				Line:     json.RawMessage(`"none"`),
+				Line:     noFill,
 			}},
 			{Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     textFill,
-				Line:     json.RawMessage(`"none"`),
+				Line:     noFill,
 				Text:     text,
 			}},
 		},
@@ -349,7 +349,7 @@ func takeawayBandGrid(ctx ExpandContext, s TakeawaySpec, spacerPt, bandPt float6
 	rows := []jsonschema.GridRowInput{{
 		MinHeight: bandPt, MaxHeight: bandPt,
 		Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{
-			Geometry: "rect", Fill: fill, Line: json.RawMessage(`"none"`), Text: text,
+			Geometry: "rect", Fill: fill, Line: noFill, Text: text,
 			// The band is sized to its measured lines; it is not a sparse
 			// cell for grow-to-fill.
 			TypeScale: peerTextTypeScale,

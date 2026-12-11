@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -165,7 +166,7 @@ func TestPayloadContractCoversKindRegistry(t *testing.T) {
 			check = append(check, aliases...)
 		}
 		for _, f := range check {
-			if !containsKey(fields, f) {
+			if !slices.Contains(fields, f) {
 				t.Errorf("kind %s documents %q but the payload contract omits it", k, f)
 			}
 		}

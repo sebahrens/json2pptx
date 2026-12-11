@@ -333,21 +333,6 @@ func FindingFromDiagnostic(d Diagnostic) Finding {
 	return f
 }
 
-// FindingsFromDiagnostics adapts a slice of Diagnostics into Findings, assigning
-// each an id unique within the slice. Returns nil for an empty input.
-func FindingsFromDiagnostics(ds []Diagnostic) []Finding {
-	if len(ds) == 0 {
-		return nil
-	}
-	out := make([]Finding, len(ds))
-	for i, d := range ds {
-		f := FindingFromDiagnostic(d)
-		f.ID = fmt.Sprintf("%s-%d", strings.ToLower(f.Category), i+1)
-		out[i] = f
-	}
-	return out
-}
-
 // ComputeInputSHA256 returns the hex-encoded SHA-256 of the input bytes, for
 // use as FindingEnvelope.InputSHA256.
 func ComputeInputSHA256(input []byte) string {

@@ -435,6 +435,3 @@ func DecisionOverBudget(body map[string]any) string {
 	}
 	return ""
 }
-
-// UsableDecisionOptionCount returns how many options survive extraction.
-func UsableDecisionOptionCount(body map[string]any) int { return len(DecisionOptions(body)) }

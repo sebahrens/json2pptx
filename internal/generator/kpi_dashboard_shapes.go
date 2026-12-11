@@ -2,7 +2,6 @@ package generator
 
 import (
 	"fmt"
-	"log/slog"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -184,17 +183,12 @@ func generateKPIDashboardGroupXML(panels []nativePanelData, bounds types.Boundin
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generateKPIDashboardGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "KPI Dashboard",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generateKPIDashboardGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // generateKPICardXML produces a single KPI metric card on the card tint with
@@ -269,7 +263,7 @@ func generateKPICardXML(panel nativePanelData, x, y, cx, cy int64, shapeID uint3
 		})
 	}
 
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateKPICardXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "KPI Card",
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -284,11 +278,6 @@ func generateKPICardXML(panel nativePanelData, x, y, cx, cy int64, shapeID uint3
 			Paragraphs: paras,
 		},
 	})
-	if err != nil {
-		slog.Warn("generateKPICardXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // kpiTrendFill keeps up/down text theme-linked while shading a pale accent

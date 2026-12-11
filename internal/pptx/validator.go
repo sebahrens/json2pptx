@@ -130,6 +130,7 @@ func (v *Validator) Validate() error {
 	// carries must resolve against its .rels (go-slide-creator-csclk.21).
 	v.ValidatePartXML()
 	v.ValidateSlideIDs()
+	v.ValidatePackageEntries()
 	v.ValidateSlideLayoutRels()
 
 	if v.HasErrors() {

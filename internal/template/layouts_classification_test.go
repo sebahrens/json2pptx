@@ -53,7 +53,8 @@ func TestLayoutClassification(t *testing.T) {
 			}
 		}
 
-		if hasTitle && !hasOtherContent && len(layout.Placeholders) > 0 {
+		// A native Title Only layout is a blank-title canvas, not a cover.
+		if hasTitle && !hasOtherContent && len(layout.Placeholders) > 0 && !isTitleOnlyLayout(&layout) {
 			if !slices.Contains(layout.Tags, "title-slide") {
 				t.Errorf("Layout %q with title only should have 'title-slide' tag, got: %v", layout.Name, layout.Tags)
 			}

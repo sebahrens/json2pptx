@@ -1,0 +1,63 @@
+{
+  "description": "Bars and lines over 2–12 shared categories: 1–3 bar series and 1–2 line series, explicit bar_unit/line_unit, and secondary_axis:true when units differ.",
+  "minimal": {
+    "bar_unit": "USD",
+    "bars": [
+      {
+        "name": "Sales",
+        "values": [
+          10,
+          20
+        ]
+      }
+    ],
+    "categories": [
+      "Q1",
+      "Q2"
+    ],
+    "line_unit": "%",
+    "lines": [
+      {
+        "name": "Margin",
+        "values": [
+          2,
+          3
+        ]
+      }
+    ],
+    "secondary_axis": true
+  },
+  "realistic": {
+    "bar_unit": "$M",
+    "bars": [
+      {
+        "name": "Revenue",
+        "values": [
+          20,
+          40,
+          30,
+          45
+        ]
+      }
+    ],
+    "categories": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "line_unit": "%",
+    "lines": [
+      {
+        "name": "Margin",
+        "values": [
+          10,
+          20,
+          15,
+          22
+        ]
+      }
+    ],
+    "secondary_axis": true
+  }
+}

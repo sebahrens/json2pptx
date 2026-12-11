@@ -350,7 +350,13 @@ var pointListNouns = []string{"key points", "main points", "talking points", "po
 var pointListLongForm = []string{"detailed", "dense", "long", "paragraph", "paragraphs", "notes", "speaker notes", "text heavy",
 	"wall of text", "verbatim", "full text", "agenda", "contents", "table of contents"}
 
-var intentNumberWords = map[string]int{"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "dozen": 12}
+// intentNumberWords are the count words an intent states points with ("one"
+// is an article more often than a count, so it is left out).
+var intentNumberWords = func() map[string]int {
+	m := numberWordsBetween(2, 12)
+	m["dozen"] = 12
+	return m
+}()
 
 // intentPointCount is the number of points the intent states — the item
 // count hint, else the first small number in the intent — or 0 for none.

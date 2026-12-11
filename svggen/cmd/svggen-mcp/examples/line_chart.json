@@ -1,0 +1,52 @@
+{
+  "description": "Line chart with categories and series. Supports multiple lines, area fill, and smooth curves.",
+  "minimal": {
+    "categories": [
+      "T1",
+      "T2"
+    ],
+    "series": [
+      {
+        "name": "S1",
+        "values": [
+          10,
+          20
+        ]
+      }
+    ]
+  },
+  "realistic": {
+    "categories": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+    ],
+    "series": [
+      {
+        "name": "Sales",
+        "values": [
+          40,
+          55,
+          70,
+          65,
+          80,
+          95
+        ]
+      },
+      {
+        "name": "Forecast",
+        "values": [
+          42,
+          58,
+          68,
+          72,
+          85,
+          100
+        ]
+      }
+    ]
+  }
+}

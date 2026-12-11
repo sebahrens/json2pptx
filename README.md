@@ -977,10 +977,8 @@ make build-cross     # Cross-compile for all platforms
 ### Testing
 
 ```sh
-make test            # Run all tests
-make test-race       # Tests with race detector
-make test-cover      # Tests with coverage report
-make check           # Build + test + vet
+make test            # Tests with CI's flags (-short -race); make test TESTFLAGS= for a full run
+make check           # Build + vet + test
 make ci              # Full CI pipeline (fmt + lint + test + vulncheck)
 
 # svggen is a separate Go module

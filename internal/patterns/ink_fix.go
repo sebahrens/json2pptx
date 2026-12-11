@@ -126,29 +126,35 @@ func isThemeInk(c string) bool {
 	return false
 }
 
-// hasFailingThemeInk reports whether any theme-ink "color" in the text object
-// misses minContrast on fill.
-func hasFailingThemeInk(ctx ExpandContext, node any, fill svggen.Color, minContrast float64) bool {
+// hasFailingInk reports whether any "color" in the text object that is
+// selected by isInk misses minContrast on fill.
+func hasFailingInk(ctx ExpandContext, node any, isInk func(string) bool, fill svggen.Color, minContrast float64) bool {
 	switch v := node.(type) {
 	case map[string]any:
-		if c, ok := v["color"].(string); ok && isThemeInk(c) {
+		if c, ok := v["color"].(string); ok && isInk(c) {
 			if ink, iok := resolveThemeColor(ctx, c); iok && ink.ContrastWith(fill) < minContrast {
 				return true
 			}
 		}
 		for k, child := range v {
-			if k != "color" && hasFailingThemeInk(ctx, child, fill, minContrast) {
+			if k != "color" && hasFailingInk(ctx, child, isInk, fill, minContrast) {
 				return true
 			}
 		}
 	case []any:
 		for _, child := range v {
-			if hasFailingThemeInk(ctx, child, fill, minContrast) {
+			if hasFailingInk(ctx, child, isInk, fill, minContrast) {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// hasFailingThemeInk reports whether any theme-ink "color" in the text object
+// misses minContrast on fill.
+func hasFailingThemeInk(ctx ExpandContext, node any, fill svggen.Color, minContrast float64) bool {
+	return hasFailingInk(ctx, node, isThemeInk, fill, minContrast)
 }
 
 // setThemeInk rewrites every theme-ink "color" in the text object to ink.
@@ -210,26 +216,7 @@ func recolorLightInk(ctx ExpandContext, node any, fill svggen.Color, tone fillTo
 // hasFailingLightInk reports whether any light-ink "color" in the text object
 // misses minContrast on fill.
 func hasFailingLightInk(ctx ExpandContext, node any, fill svggen.Color, minContrast float64) bool {
-	switch v := node.(type) {
-	case map[string]any:
-		if c, ok := v["color"].(string); ok && isLightInk(c) {
-			if ink, iok := resolveThemeColor(ctx, c); iok && ink.ContrastWith(fill) < minContrast {
-				return true
-			}
-		}
-		for k, child := range v {
-			if k != "color" && hasFailingLightInk(ctx, child, fill, minContrast) {
-				return true
-			}
-		}
-	case []any:
-		for _, child := range v {
-			if hasFailingLightInk(ctx, child, fill, minContrast) {
-				return true
-			}
-		}
-	}
-	return false
+	return hasFailingInk(ctx, node, isLightInk, fill, minContrast)
 }
 
 // hasDarkInk reports whether the text object sets any non-light colour; a

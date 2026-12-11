@@ -42,6 +42,7 @@ The plan's slides[] are advisory records, NOT SlideInput objects. For a raw deck
 		mcp.WithString("template",
 			mcp.Description("Template name. Every planned slide then carries template_support {status: supported|risky|unsupported, reasons[], required_layout}, and a pattern the template cannot host is replaced with a supported alternative."),
 		),
+		mcp.WithString("template_path"),
 	)
 }
 
@@ -99,7 +100,7 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 	// Optional template context — when supplied, the plan becomes template-aware:
 	// every slide (and alternative) is annotated with template_support and any
 	// recommended pattern the template cannot host is swapped for a supported one.
-	analysis, cleanup, errResult := mc.resolveTemplateAnalysis(request)
+	analysis, cleanup, errResult := mc.resolveTemplateAnalysis(request, "plan_deck")
 	if errResult != nil {
 		return errResult, nil
 	}

@@ -175,23 +175,18 @@ func generateSWOTGroupXML(panels []nativePanelData, bounds types.BoundingBox, sh
 	}
 
 	groupBounds := pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: bounds.Width, CY: bounds.Height}
-	b, err := pptx.GenerateGroup(pptx.GroupOptions{
+	return nativeGroupXML("generateSWOTGroupXML failed", pptx.GroupOptions{
 		ID:       shapeIDBase,
 		Name:     "SWOT Analysis",
 		Bounds:   groupBounds,
 		Children: children,
 	})
-	if err != nil {
-		slog.Warn("generateSWOTGroupXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // generateSWOTHeaderXML produces the header shape of a SWOT quadrant.
 func generateSWOTHeaderXML(title string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint) string {
 	text := swotHeaderText(title, tint)
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateSWOTHeaderXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "SWOT " + title,
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -200,34 +195,12 @@ func generateSWOTHeaderXML(title string, x, y, cx, cy int64, shapeID uint32, tin
 		Line:     pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()},
 		Text:     &text,
 	})
-	if err != nil {
-		slog.Warn("generateSWOTHeaderXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // swotHeaderText is a quadrant header's text body: the uniform margin on its
 // visible edges and the seam inset against its own body below.
 func swotHeaderText(title string, tint taxonomyTint) pptx.TextBody {
-	return pptx.TextBody{
-		Wrap:    "square",
-		Anchor:  "ctr",
-		Insets:  nativeCardHeaderInsets(),
-		AutoFit: "noAutofit",
-		Paragraphs: []pptx.Paragraph{{
-			Align:    nativeHeaderAlign,
-			NoBullet: true,
-			Runs: []pptx.Run{{
-				Text:     title,
-				Lang:     "en-US",
-				FontSize: swotHeaderFontSize,
-				Bold:     true,
-				Dirty:    true,
-				Color:    tint.titleFill(),
-			}},
-		}},
-	}
+	return nativeHeaderText(title, swotHeaderFontSize, nativeCardHeaderInsets(), tint)
 }
 
 // swotBodyText is a quadrant body's text body, shared by the writer and the
@@ -301,7 +274,7 @@ func swotGridHeight(panels []nativePanelData, bounds types.BoundingBox) nativeFr
 // generateSWOTBodyXML produces the body shape of a SWOT quadrant.
 func generateSWOTBodyXML(body string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint) string {
 	text := swotBodyText(body, tint.scheme)
-	b, err := pptx.GenerateShape(pptx.ShapeOptions{
+	return nativeShapeXML("generateSWOTBodyXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "SWOT Body",
 		Bounds:   pptx.RectEmu{X: x, Y: y, CX: cx, CY: cy},
@@ -310,11 +283,6 @@ func generateSWOTBodyXML(body string, x, y, cx, cy int64, shapeID uint32, tint t
 		Line:     pptx.Line{Width: panelBorderWidth, Fill: pptx.NoFill()},
 		Text:     &text,
 	})
-	if err != nil {
-		slog.Warn("generateSWOTBodyXML failed", "error", err)
-		return ""
-	}
-	return string(b)
 }
 
 // parseSWOTStringList parses a value as a list of strings.

@@ -62,7 +62,7 @@ func TestSemanticSchemaHandler(t *testing.T) {
 }
 
 func TestSemanticValidateHandler_Success(t *testing.T) {
-	w := postSemantic(t, SemanticValidateHandler(), "/api/v1/semantic/validate", "application/json", validDeckSpecJSON)
+	w := postSemantic(t, semanticValidateHandler(nil, nil), "/api/v1/semantic/validate", "application/json", validDeckSpecJSON)
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200; body=%s", w.Code, w.Body.String())
 	}
@@ -82,7 +82,7 @@ func TestSemanticValidateHandler_Success(t *testing.T) {
 }
 
 func TestSemanticValidateHandler_InvalidSpec(t *testing.T) {
-	w := postSemantic(t, SemanticValidateHandler(), "/api/v1/semantic/validate", "application/json", invalidDeckSpecJSON)
+	w := postSemantic(t, semanticValidateHandler(nil, nil), "/api/v1/semantic/validate", "application/json", invalidDeckSpecJSON)
 	// Validation completing is still a 200; the result lives in the envelope.
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200; body=%s", w.Code, w.Body.String())
@@ -113,7 +113,7 @@ func TestSemanticValidateHandler_InvalidSpec(t *testing.T) {
 
 func TestSemanticValidateHandler_YAMLBody(t *testing.T) {
 	yaml := "meta:\n  title: YAML Deck\nslides:\n  - kind: title\n    title: YAML Deck\n"
-	w := postSemantic(t, SemanticValidateHandler(), "/api/v1/semantic/validate", "application/x-yaml", yaml)
+	w := postSemantic(t, semanticValidateHandler(nil, nil), "/api/v1/semantic/validate", "application/x-yaml", yaml)
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200; body=%s", w.Code, w.Body.String())
 	}
@@ -249,21 +249,21 @@ func TestSemanticRenderHandler_NoRendererIs501(t *testing.T) {
 }
 
 func TestSemanticValidateHandler_EmptyBody(t *testing.T) {
-	w := postSemantic(t, SemanticValidateHandler(), "/api/v1/semantic/validate", "application/json", "")
+	w := postSemantic(t, semanticValidateHandler(nil, nil), "/api/v1/semantic/validate", "application/json", "")
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want 400 for empty body", w.Code)
 	}
 }
 
 func TestSemanticValidateHandler_UnsupportedContentType(t *testing.T) {
-	w := postSemantic(t, SemanticValidateHandler(), "/api/v1/semantic/validate", "text/csv", validDeckSpecJSON)
+	w := postSemantic(t, semanticValidateHandler(nil, nil), "/api/v1/semantic/validate", "text/csv", validDeckSpecJSON)
 	if w.Code != http.StatusUnsupportedMediaType {
 		t.Fatalf("status = %d, want 415 for unsupported content type", w.Code)
 	}
 }
 
 func TestSemanticValidateHandler_InvalidStrict(t *testing.T) {
-	w := postSemantic(t, SemanticValidateHandler(),
+	w := postSemantic(t, semanticValidateHandler(nil, nil),
 		"/api/v1/semantic/validate?strict=bogus", "application/json", validDeckSpecJSON)
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want 400 for invalid strict value", w.Code)
@@ -280,7 +280,7 @@ func TestSemanticValidateHandler_StrictPromotesAdvisories(t *testing.T) {
         {"kind": "executive_summary", "title": "Summary", "points": ["a", "b", "c"]}
       ]
     }`
-	warn := postSemantic(t, SemanticValidateHandler(),
+	warn := postSemantic(t, semanticValidateHandler(nil, nil),
 		"/api/v1/semantic/validate?strict=warn", "application/json", spec)
 	var warnResp semanticValidateResponse
 	if err := json.Unmarshal(warn.Body.Bytes(), &warnResp); err != nil {
@@ -290,7 +290,7 @@ func TestSemanticValidateHandler_StrictPromotesAdvisories(t *testing.T) {
 		t.Errorf("under warn the advisory should not block validity")
 	}
 
-	strict := postSemantic(t, SemanticValidateHandler(),
+	strict := postSemantic(t, semanticValidateHandler(nil, nil),
 		"/api/v1/semantic/validate?strict=strict", "application/json", spec)
 	var strictResp semanticValidateResponse
 	if err := json.Unmarshal(strict.Body.Bytes(), &strictResp); err != nil {

@@ -23,18 +23,16 @@ says how the budget was spent (no agenda or dividers under 12 slides unless
 asked). Facts are never truncated.
 Send `spec` (a JSON object or a YAML/JSON string) with `meta` and either flat `slides[]` or chapter-based
 `structure: {cover, auto_agenda, sections:[{title, slides:[]}], closing}`,
-never both. Chapters add numbered section dividers;
+never both. Chapters add numbered dividers;
 `meta.chrome.section_crumb: true` puts the section in the footer,
 `meta.chrome.tracker: true` above each content title (`false` declines
 chapters and `SEMANTIC_RHYTHM_SECTIONING`, given from 13 body
-slides). Divider numbers are
-generated. A section (or `section` slide) with
+slides). A section (or `section` slide) with
 `appendix: true` is back matter: an unnumbered divider (later chapters keep
 their numbers), outside `auto_agenda`, crumb "Appendix: <title>". Dividers
 titled Appendix, Backup, Annex, Q&A or Thank you need no flag. Appendix
 slides skip the rhythm run checks and number A1, A2, …; `{total}` counts the
-main deck only. Keep a narrative, not one slide per layout or
-interchangeable cards. `explain_deck_spec` previews story and rhythm
+main deck only. Keep a narrative. `explain_deck_spec` previews story and rhythm
 without rendering.
 
 When the request explicitly asks to exercise native layouts, put canonical
@@ -46,7 +44,7 @@ compatible *narrative* slide for each missing layout, never an empty or
 unrelated one. Template precedence is the same on every DeckSpec tool
 (validate, render, compile, explain; CLI `semantic … --template`): the
 call's `template` > `meta.template` > `template_path` > the `deck_id`'s
-bound template > the archetype default. A `template` that differs from
+bound > archetype default. `template_path` also works on explain, plan_deck, recommend_visual, list_slide_kinds (server CWD without `base_dir`). A `template` that differs from
 `meta.template` replaces it for that call only (`warnings[]` says so);
 patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans on that template without

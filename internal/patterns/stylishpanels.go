@@ -255,7 +255,7 @@ func (sp *stylishPanels) Schema() *Schema {
 			"overrides": ObjectSchema(
 				map[string]*Schema{
 					"accent":           StringSchema(0).WithDescription("Accent scheme color (default accent2)").WithDefault("accent2"),
-					"semantic_accent":  EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+					"semantic_accent":  semanticAccentSchema(),
 					"header_size":      NumberSchema(6, 120).WithDescription("Font size for panel headers in points"),
 					"body_size":        NumberSchema(6, 120).WithDescription("Font size for body bullet text in points"),
 					"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent variation for ribbon=accent: uniform (default), alternate, progressive").WithDefault("uniform"),
@@ -396,7 +396,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 			headerCells[i].Shape.Text = buildStylishHeadingText(item.Title, headerSize, ink, "ctr")
 			continue
 		}
-		headerCells[i].Shape.Fill = json.RawMessage(`"none"`)
+		headerCells[i].Shape.Fill = noFill
 		headerCells[i].Shape.Text = buildStylishHeadingText(item.Title, headerSize, "dk1", "b")
 	}
 
@@ -405,7 +405,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 	// ribbons (go-slide-creator-95tp7).
 	bodyFill := surfaceFillJSON(ctx, "subtle", NeutralTint4)
 	if open {
-		bodyFill = json.RawMessage(`"none"`)
+		bodyFill = noFill
 	}
 	bodyCells := make([]*jsonschema.GridCellInput, n)
 	for i, item := range *items {

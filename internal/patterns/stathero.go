@@ -131,8 +131,8 @@ func (sh *statHero) Schema() *Schema {
 			).WithAdditionalProperties(false),
 			"overrides": ObjectSchema(
 				map[string]*Schema{
-					"accent":          StringSchema(0).WithDescription("Accent scheme color (default accent1)").WithDefault("accent1"),
-					"semantic_accent": EnumSchema("positive", "negative", "neutral").WithDescription("Semantic accent role resolved via template metadata; ignored when accent is set"),
+					"accent":          accentSchema(),
+					"semantic_accent": semanticAccentSchema(),
 					"value_size":      NumberSchema(40, 200).WithDescription("Font size for the big number in points (default: 120 on a whole slide; in a compose segment, region or grid cell the largest size, down to 28, at which the stack fits unshrunk)"),
 					"label_size":      NumberSchema(6, 60).WithDescription("Font size for the label in points (default 18; 14 when the cell is too short for an 18pt label beside a 40pt figure)"),
 					"context_size":    NumberSchema(6, 40).WithDescription("Font size for the context line in points (default 14; 12 in a short cell)"),
@@ -141,9 +141,7 @@ func (sh *statHero) Schema() *Schema {
 			).WithAdditionalProperties(false),
 		},
 		[]string{"values"},
-	).AsRoot().WithDefs(map[string]*Schema{
-		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Single oversized statistic with label and optional context")
+	).AsRoot().WithDescription("Single oversized statistic with label and optional context")
 }
 
 func (sh *statHero) Validate(values, overrides any, cellOverrides map[int]any) error {

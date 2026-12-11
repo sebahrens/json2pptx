@@ -223,9 +223,7 @@ func CompileImageCase(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return nil, nil, fmt.Errorf("marshal image-text-split values: %w", err)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "image-text-split", Values: encoded}
+	slide, links := patternSlide(in, "image-text-split", encoded)
 	if ovr := imageCaseOverridesFor(in.Body); ovr != nil {
 		overrides, oErr := json.Marshal(ovr)
 		if oErr != nil {
@@ -539,14 +537,4 @@ func ImageCasePattern(body map[string]any) string {
 		return "image-text-split"
 	}
 	return ""
-}
-
-// UsableImageCaseNarrative reports whether the slide says anything about the
-// picture, so validation fails fast on a case study with no case.
-func UsableImageCaseNarrative(body map[string]any) int {
-	v := imageCaseFrom(body)
-	if v.Body == "" && len(v.Bullets) == 0 {
-		return 0
-	}
-	return 1
 }

@@ -29,6 +29,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
@@ -54,6 +55,27 @@ Supply EXACTLY ONE of template_name (a registered template) or template_path (a 
 		),
 		mcp.WithString("base_dir",
 			mcp.Description("Absolute directory template_path resolves against and must stay inside. Default: the server CWD."),
+		),
+		mcp.WithString("fields",
+			mcp.Description("full (default) or index: layout_index rows (id, name, tags, placeholders id:type:idx); layouts is then empty."),
+			mcp.Enum("full", listFieldsIndex),
+		),
+		mcp.WithArray("layouts",
+			mcp.Description("Only these layout ids or names."),
+			mcp.WithStringItems(),
+		),
+		mcp.WithArray("tags",
+			mcp.Description("Only layouts with any of these tags."),
+			mcp.WithStringItems(),
+		),
+		mcp.WithString("name_contains",
+			mcp.Description("Only layouts whose name contains this."),
+		),
+		mcp.WithString("cursor",
+			mcp.Description("layout_page.next_cursor of the previous page."),
+		),
+		mcp.WithNumber("page_size",
+			mcp.Description("Layouts per page (1-200); omit for all."),
 		),
 		mcp.WithBoolean("strict",
 			mcp.Description("true: metadata warnings fail validation too."),
@@ -89,7 +111,31 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 		return api.MCPSimpleError(diagnostics.CodeTemplateError, fmt.Sprintf("examine-template: %v", err)), nil
 	}
 
-	return mcpOK(ctx, report)
+	selector := parseLayoutSelector(request)
+	index := false
+	if f, ok := args["fields"].(string); ok && f != "" {
+		switch strings.ToLower(strings.TrimSpace(f)) {
+		case "full":
+		case listFieldsIndex:
+			index = true
+		default:
+			return argInvalidValue("examine_template", "INVALID_PARAMETER", "fields", fmt.Sprintf("invalid fields %q: must be full or index", f), "string", listFieldsIndex, nil), nil
+		}
+	}
+	offset, pageSize, pErrField, pErrMsg := paginationParams(request)
+	if pErrMsg != "" {
+		return argInvalidValue("examine_template", "INVALID_PARAMETER", pErrField, pErrMsg, "", nil, nil), nil
+	}
+	_, hasPageSize := args["page_size"]
+	_, hasCursor := args["cursor"]
+	paged := hasPageSize || hasCursor
+
+	var payload any = report
+	if index || selector.active() || paged {
+		payload = projectExamineLayouts(report, selector, index, paged, offset, pageSize)
+	}
+
+	return mcpOK(ctx, payload)
 }
 
 // resolveExamineTemplateSource resolves the template source from exactly one of
@@ -104,4 +150,43 @@ func (mc *mcpConfig) resolveExamineTemplateSource(request mcp.CallToolRequest, t
 		return "", func() {}, api.MCPDiagnosticsError([]diagnostics.Diagnostic{*d})
 	}
 	return path, cleanup, nil
+}
+
+// examineLayoutResponse is the examine report with its layouts narrowed:
+// layouts[] filtered (fields full) or emptied in favour of layout_index
+// (fields index), plus layout_page with the matched total and next cursor.
+type examineLayoutResponse struct {
+	examine.Report
+	LayoutIndex []layoutIndexEntry `json:"layout_index,omitempty"`
+	LayoutPage  *layoutPage        `json:"layout_page,omitempty"`
+}
+
+// projectExamineLayouts applies the layout selector, fields projection and
+// paging to a report (go-slide-creator-iefpx).
+func projectExamineLayouts(report *examine.Report, sel layoutSelector, index, paged bool, offset, pageSize int) examineLayoutResponse {
+	picked := make([]examine.LayoutReport, 0, len(report.Layouts))
+	for i := range report.Layouts {
+		l := &report.Layouts[i]
+		if sel.match(l.ID, l.Name, l.Tags) {
+			picked = append(picked, *l)
+		}
+	}
+	page := &layoutPage{Total: len(picked)}
+	if paged {
+		start, end, next := paginationSlice(len(picked), offset, pageSize)
+		picked = picked[start:end]
+		page.NextCursor = next
+	}
+	out := examineLayoutResponse{Report: *report, LayoutPage: page}
+	if index {
+		out.LayoutIndex = make([]layoutIndexEntry, 0, len(picked))
+		for i := range picked {
+			out.LayoutIndex = append(out.LayoutIndex, indexFromReport(&picked[i]))
+		}
+		out.Layouts = []examine.LayoutReport{}
+		out.Profile = nil
+	} else {
+		out.Layouts = picked
+	}
+	return out
 }

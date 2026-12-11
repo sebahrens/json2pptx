@@ -1,0 +1,43 @@
+{
+  "description": "Organizational chart. Either a nested 'root' {name, title, children:[...]} or a flat 'nodes' array of {id, name, title, parent}. Box text comes from 'name' (primary line, role or person) and 'title' (secondary line); 'label' is not read. A parent id that matches no node, a duplicate id, or a node with neither name nor title emits diagram.org_chart_nodes_invalid.",
+  "minimal": {
+    "nodes": [
+      {
+        "id": "root",
+        "name": "Lead"
+      },
+      {
+        "id": "child",
+        "name": "Report",
+        "parent": "root"
+      }
+    ]
+  },
+  "realistic": {
+    "nodes": [
+      {
+        "id": "ceo",
+        "name": "CEO",
+        "title": "John Smith"
+      },
+      {
+        "id": "vp1",
+        "name": "VP Engineering",
+        "parent": "ceo",
+        "title": "Jane Doe"
+      },
+      {
+        "id": "vp2",
+        "name": "VP Sales",
+        "parent": "ceo",
+        "title": "Sam Lee"
+      },
+      {
+        "id": "vp3",
+        "name": "VP Finance",
+        "parent": "ceo",
+        "title": "Pat Kim"
+      }
+    ]
+  }
+}

@@ -8,6 +8,7 @@ package patterns
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -478,11 +479,22 @@ func (r *Registry) Suggest(name string) (string, bool) {
 	return "", false
 }
 
-// numberWords spells the counts that appear in pattern names. Only the counts a
-// pattern family actually uses are listed; a name is not a place for prose.
-var numberWords = map[string]string{
-	"one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
-	"six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+// numberWordValues spells the small counts that pattern names and intent text
+// use; the single table the name normaliser and the intent parsers share.
+var numberWordValues = map[string]int{
+	"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+	"seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+}
+
+// numberWordsBetween returns the entries of numberWordValues in [lo, hi].
+func numberWordsBetween(lo, hi int) map[string]int {
+	out := map[string]int{}
+	for w, n := range numberWordValues {
+		if n >= lo && n <= hi {
+			out[w] = n
+		}
+	}
+	return out
 }
 
 // normalizePatternName lowercases a pattern name, spells its number words as
@@ -497,8 +509,8 @@ func normalizePatternName(name string) string {
 			return
 		}
 		w := string(word)
-		if digits, ok := numberWords[w]; ok {
-			b.WriteString(digits)
+		if n, ok := numberWordValues[w]; ok && n <= 10 {
+			b.WriteString(strconv.Itoa(n))
 		} else {
 			b.WriteString(w)
 		}

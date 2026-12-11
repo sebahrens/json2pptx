@@ -73,9 +73,7 @@ func CompileMatrix(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return nil, nil, fmt.Errorf("marshal matrix-2x2 values: %w", err)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "matrix-2x2", Values: encoded}
+	slide, links := patternSlide(in, "matrix-2x2", encoded)
 	links = append(links, SourceLink{
 		RawPath:      in.rawSlide() + ".pattern.values",
 		SemanticPath: in.semSlide() + "." + matrixQuadrantsField(in.Body),

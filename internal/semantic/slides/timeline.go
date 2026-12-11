@@ -56,9 +56,7 @@ func CompileTimeline(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return nil, nil, fmt.Errorf("marshal timeline-horizontal values: %w", err)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
-	links := titleLink(slide, in)
-	slide.Pattern = &deckinput.PatternInput{Name: "timeline-horizontal", Values: encoded}
+	slide, links := patternSlide(in, "timeline-horizontal", encoded)
 	if timelineHasRanges(stops) {
 		// A milestone with a start and an end is a bar, not a dot, and the
 		// pattern refuses an end_date in any other style.
@@ -94,15 +92,7 @@ func compileTimelineFallback(in Input, stops []timelineStop) (*deckinput.SlideIn
 		return CompileFallback(in)
 	}
 
-	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
-	links := titleLink(slide, in)
-	idx := appendContent(slide, bulletsContent("body", bullets))
-	links = append(links, SourceLink{
-		RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
-		SemanticPath: in.semSlide() + "." + timelineStopsField(in.Body),
-	})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
+	return bulletFallback(in, timelineStopsField(in.Body), bullets)
 }
 
 // timelineDateText renders a stop's date, as a range when it has an end.
