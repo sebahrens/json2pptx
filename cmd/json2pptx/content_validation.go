@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/textdist"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"regexp"
@@ -228,9 +229,10 @@ func validateLayoutPlaceholder(item ContentInput, slideInput SlideInput, i, j in
 			phInfo, phFound = placeholderByID(lm.Placeholders, mapped)
 		}
 	}
-	if !phFound && lookupID == "subtitle" && layoutHasTitleOrBodySlot(lm) {
+	if !phFound && lookupID == "subtitle" && layoutHasTitleOrBodySlot(lm) && !isSectionDivider(lm, slideInput) {
 		// A layout with a title or body but no subtitle slot takes the subtitle as
-		// a second title line; the generator reports the fold.
+		// a second title line; the generator reports the fold. A section divider
+		// does not draw a subtitle at all, so it is refused here instead.
 		return ds
 	}
 	if !phFound && item.Type == "image" && slideInput.OptionalPictureSlots {
@@ -627,4 +629,11 @@ func layoutHasTitleOrBodySlot(lm types.LayoutMetadata) bool {
 		}
 	}
 	return false
+}
+
+// isSectionDivider reports whether the slide is drawn on a section divider,
+// which has no subtitle slot and does not fold one into its title.
+func isSectionDivider(lm types.LayoutMetadata, slideInput SlideInput) bool {
+	return slideInput.SlideType == "section" || strings.EqualFold(lm.ID, "section") ||
+		template.EffectiveCanonicalType(&lm) == types.CanonicalLayoutSectionDivider
 }
