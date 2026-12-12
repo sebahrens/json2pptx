@@ -467,6 +467,19 @@ func (ctx *singlePassContext) processDiagramContent(slideNum, contentIdx int, it
 		diagramBounds.Height = placeholderBounds.Height - textHeight
 	}
 
+	if ctx.nativeChart.enabled {
+		removeIdx := shapeIdx
+		if textCollision {
+			removeIdx = -1
+		}
+		if ctx.tryNativeChart(slideNum, contentPath, item, diagramBounds, removeIdx) {
+			if textCollision {
+				ctx.shrinkShapeForTextAboveDiagram(shape, placeholderBounds)
+			}
+			return
+		}
+	}
+
 	renderResult, ok := ctx.resolveDiagramWithMetadata(slideNum, item, diagramBounds)
 	if !ok {
 		// Insert a styled placeholder instead of leaving a blank area.

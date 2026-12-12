@@ -182,6 +182,7 @@ func deckGenerationRequest(input *PresentationInput, specs []generator.SlideSpec
 	req.Slides = specs
 	req.ExcludeTemplateSlides = true
 	req.ViewingMode = input.ViewingMode
+	req.ChartOutput = input.ChartOutput
 	req.Footer = footerConfigForInput(input, len(specs))
 	if input.Chrome != nil {
 		applyChromeSkip(specs, input.Chrome, layouts)

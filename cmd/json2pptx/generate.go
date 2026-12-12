@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"slices"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -23,6 +24,7 @@ func runGenerate() error {
 	jsonOutputReport := fs.String("json-output-report", "", "Path for the full JSON result report (success, review findings, warnings, quality score); use - for stdout. Without it, a one-line JSON result (success, output_path, slide_count, content_hash, warnings) is printed on stdout")
 	jsonOutput := fs.String("json-output", "", "DEPRECATED: alias for --json-output-report")
 	chartPNG := fs.Bool("chart-png", false, "DEPRECATED: Use PNG instead of native SVG for charts. Native SVG is now the default and recommended strategy.")
+	chartOutput := fs.String("chart-output", "", "Override the deck's chart_output field: picture (default: SVG picture) or native (editable PowerPoint chart parts for bar, line and pie charts). Empty preserves the JSON setting.")
 	dryRun := fs.Bool("dry-run", false, "Validate input and show layout selections without generating output")
 	fs.BoolVar(dryRun, "n", false, "Shorthand for --dry-run")
 	strictFit := fs.String("strict-fit", "warn", "Text-fit checking mode: off, warn (default), or strict (refuse on overflow)")
@@ -99,6 +101,10 @@ func runGenerate() error {
 		return cliInvalidArg("invalid --strict-fit value %q: must be off, warn, or strict", *strictFit)
 	}
 
+	if *chartOutput != "" && !slices.Contains(canonicalChartOutputs, *chartOutput) {
+		return cliInvalidArg("invalid --chart-output value %q: must be picture or native", *chartOutput)
+	}
+
 	// Validate --output-validation value
 	switch *outputValidation {
 	case "off", "warn", "strict":
@@ -136,7 +142,7 @@ func runGenerate() error {
 	if *dryRun {
 		return runJSONDryRunWithOptions(*jsonInput, *templateName, effTemplatesDir, *configPath, *designMode, *strictUnknownKeys, generationOptions{FitReport: *fitReport, VerboseFit: *verboseFit, PlaceholderPolicy: *placeholderPolicy, BaseDir: *baseDir}, os.Stdout)
 	}
-	deck, runErr := runJSONModeDeck(jsonModeRun{JSONPath: *jsonInput, JSONOutputPath: resolvedJSONOutput, TemplatesDir: effTemplatesDir, OutputDir: effOutputDir, ConfigPath: *configPath, Verbose: *verbose, ChartPNG: *chartPNG, TemplateOverride: *templateName, StrictFit: *strictFit, Partial: *partial, OutputValidation: *outputValidation, DesignModeOverride: *designMode, StrictUnknownKeys: *strictUnknownKeys, Options: generationOptions{FitReport: *fitReport, VerboseFit: *verboseFit, PlaceholderPolicy: *placeholderPolicy, BaseDir: *baseDir}})
+	deck, runErr := runJSONModeDeck(jsonModeRun{JSONPath: *jsonInput, JSONOutputPath: resolvedJSONOutput, TemplatesDir: effTemplatesDir, OutputDir: effOutputDir, ConfigPath: *configPath, Verbose: *verbose, ChartPNG: *chartPNG, TemplateOverride: *templateName, StrictFit: *strictFit, Partial: *partial, OutputValidation: *outputValidation, DesignModeOverride: *designMode, StrictUnknownKeys: *strictUnknownKeys, Options: generationOptions{FitReport: *fitReport, VerboseFit: *verboseFit, PlaceholderPolicy: *placeholderPolicy, BaseDir: *baseDir, ChartOutput: *chartOutput}})
 	if runErr != nil && resolvedJSONOutput == "" {
 		// Without a report destination the failure result goes to stdout in the
 		// same shape as with one.

@@ -756,6 +756,7 @@ writes the full report instead. A chart or diagram that fails to render makes
 | `-partial` | `false` | Skip failing slides instead of aborting the whole deck |
 | `-strict-unknown-keys` | `false` | Treat unknown/misspelled JSON keys as blocking errors instead of warnings |
 | `-chart-png` | `false` | DEPRECATED: use PNG instead of native SVG for charts |
+| `-chart-output` | | Override the deck's `chart_output`: `picture` (default) or `native` (editable chart parts for bar, line and pie charts); empty keeps the JSON setting |
 | `-verbose` | `false` | Enable verbose output |
 | `-config` | | Path to config file |
 

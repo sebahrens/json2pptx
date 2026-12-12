@@ -88,6 +88,7 @@ var fieldScopeMap = map[string]map[string]string{
 		"accent_strategy": "deck",
 		"viewing_mode":    "deck",
 		"type_scale":      "deck",
+		"chart_output":    "deck",
 		"footer":          "deck",
 		"chrome":          "deck",
 		"theme_override":  "deck",
@@ -168,6 +169,7 @@ var enumMap = map[string]map[string][]string{
 		"accent_strategy": canonicalAccentStrategies,
 		"viewing_mode":    canonicalViewingModes,
 		"type_scale":      canonicalTypeScales,
+		"chart_output":    canonicalChartOutputs,
 	},
 	"SlideInput": {
 		"slide_type":         canonicalSlideTypes,

@@ -193,6 +193,10 @@ const (
 	ErrCodeChartShapeInferred    = "chart_shape_inferred"
 	ErrCodeChartDataEmpty        = "chart_data_empty"
 	ErrCodeChartPlaceholderEmpty = "CHART_PLACEHOLDER_EMPTY"
+	// ErrCodeChartNativeFallback: chart_output "native" kept a chart as a
+	// picture because it carries an option a native chart cannot express
+	// (go-slide-creator-x6csu).
+	ErrCodeChartNativeFallback = "chart_native_fallback"
 	// ErrCodeTimelineDateUnparseable reports a gantt-style timeline stop whose
 	// date or end_date could not be read, so no bar is drawn for it
 	// (go-slide-creator-o34er).
@@ -344,6 +348,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeChartShapeInferred, "chart data shape inferred from flat input"},
 	{ErrCodeChartDataEmpty, "chart data is empty; output will be blank"},
 	{ErrCodeChartPlaceholderEmpty, "chart placeholder rendered without chart spec"},
+	{ErrCodeChartNativeFallback, "chart stays a picture: native chart cannot express an option"},
 	{ErrCodeTimelineDateUnparseable, "gantt timeline date could not be placed on the time axis"},
 	{ErrCodePlaceholderRemapped, "placeholder remapped to fallback target"},
 	{ErrCodeTextTrimmed, "trailing paragraphs trimmed to fit placeholder"},

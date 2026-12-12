@@ -71,6 +71,7 @@ type PresentationInput struct {
 	AccentStrategy string          `json:"accent_strategy,omitempty"` // "primary" (default), "rotate", or "section-keyed"
 	ViewingMode    string          `json:"viewing_mode,omitempty"`    // "present" (default: projected, 12pt body / 10pt caption floor) or "read"
 	TypeScale      string          `json:"type_scale,omitempty"`      // "compact", "comfortable", or "presentation"; raw default is compact
+	ChartOutput    string          `json:"chart_output,omitempty"`    // "picture" (default: SVG picture with PNG fallback) or "native" (editable chart part for bar, line and pie charts)
 	Footer         *JSONFooter     `json:"footer,omitempty"`
 	Chrome         *ChromeInput    `json:"chrome,omitempty"`
 	ThemeOverride  *ThemeInput     `json:"theme_override,omitempty"`

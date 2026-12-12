@@ -967,6 +967,17 @@ var findingMetas = []FindingMeta{
 		RelatedCodes: []string{ErrCodeChartValueCoerced, ErrCodeChartDataEmpty},
 	},
 	{
+		Code:        ErrCodeChartNativeFallback,
+		Summary:     "chart_output native kept this chart as a picture: it carries an option a native chart cannot express.",
+		Severity:    "info",
+		WhenEmitted: "The deck sets chart_output \"native\" and a bar_chart, grouped_bar_chart, line_chart or pie_chart carries data keys, a series field, a highlight on several series or a label format the native chart writer cannot draw.",
+		RemediationSteps: []string{
+			"Accept the picture (it renders as before), or drop the named option to get an editable chart.",
+			"fix.params.reason names the option.",
+		},
+		RelatedCodes: []string{ErrCodeChartShapeInferred},
+	},
+	{
 		Code:        ErrCodeChartDataEmpty,
 		Summary:     "The chart's data map is empty — output would be a blank chart.",
 		Severity:    "refuse",
