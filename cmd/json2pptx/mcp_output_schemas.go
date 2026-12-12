@@ -32,6 +32,7 @@ var outputSchemaGenerate = json.RawMessage(`{
     "blocking_reasons":  {"type": "array", "items": {"type": "string"}, "description": "Every reason publishable is false, including the missing visual verdict."},
     "deterministic_blocking_reasons": {"type": "array", "items": {"type": "string"}, "description": "Each blocking diagnostic as \"CODE at path\" (JSON Pointer), led by \"exemplar_content\" when the deck still carries the product's own placeholder copy; excludes the visual verdict."},
     "next_tool_call":    {"type": "object", "properties": {"tool": {"type": "string"}, "args_template": {"type": "object"}}, "required": ["tool", "args_template"], "description": "The first blocking finding's fix when not deterministic_ready, else render_deck_thumbnails for this file."},
+    "review_contract":   {"type": "string", "description": "The submit_visual_review argument shape, present when the render is deterministically ready."},
     "output_validation_findings": {
       "type": "array",
       "items": ` + outputValidationFindingSchema + `

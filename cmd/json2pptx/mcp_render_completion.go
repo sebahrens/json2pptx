@@ -95,6 +95,16 @@ func nextCallSubmitVisualReview(pptxPath, revision string) *patterns.ToolCallSug
 	}}
 }
 
+// reviewSubmitContract is the whole submit_visual_review argument shape in one
+// line, so a first submit can be written from the response that asks for the
+// review instead of from a rejection (go-slide-creator-e0qsy).
+func reviewSubmitContract() string {
+	return "submit_visual_review {pptx_path, pptx_revision: content_hash of the render, slides: [one per slide {index: 0-based, verdict: " +
+		strings.Join(visualReviewVerdicts, "|") + ", image_path: slides[index].path from render_deck_thumbnails, findings?: [{severity: " +
+		strings.Join(vocabularyNames(visualqa.SeverityVocabulary()), "|") + ", category: " +
+		strings.Join(vocabularyNames(visualqa.CategoryVocabulary()), "|") + "}]}]}"
+}
+
 // renderNextToolCall picks the step after a successful render: the first
 // blocking finding's own fix when the deck is not deterministically ready,
 // else the thumbnails that feed the visual review.

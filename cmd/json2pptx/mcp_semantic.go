@@ -955,6 +955,10 @@ type renderDeckSpecResponse struct {
 	// NextToolCall chains the loop: the first blocking diagnostic's fix, else
 	// render_deck_thumbnails for the changed slides (go-slide-creator-z3pbp).
 	NextToolCall *patterns.ToolCallSuggestion `json:"next_tool_call,omitempty"`
+	// ReviewContract is the submit_visual_review argument shape, when the render is
+	// deterministically ready to be reviewed
+	// (go-slide-creator-e0qsy).
+	ReviewContract string `json:"review_contract,omitempty"`
 }
 
 // semanticRenderToMCP adapts the CLI-shaped semanticRenderResult into the MCP
@@ -1768,6 +1772,9 @@ func completeRenderDeckSpecResponse(res *renderDeckSpecResponse, templateWarning
 	}
 	ready := res.DeterministicReady != nil && *res.DeterministicReady
 	res.NextToolCall = renderNextToolCall(ready, firstBlockingSemanticCall(res.Diagnostics), res.PptxPath, res.ChangedSlides, earlierPptx...)
+	if ready {
+		res.ReviewContract = reviewSubmitContract()
+	}
 }
 
 // renderDeckSpecFinish is what finishRenderDeckSpec needs besides the result.
