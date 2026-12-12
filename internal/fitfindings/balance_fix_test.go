@@ -26,6 +26,22 @@ func TestSupportingBandAloneOnASlideCarriesTheSwapToItsFullSlideTwin(t *testing.
 	}
 }
 
+func TestKPIInlineTwinFollowsTheCellCountAndTranslatesTheStyle(t *testing.T) {
+	p := &deckinput.PatternInput{Name: "kpi-inline", Values: []byte(`[{"big":"1","small":"a"},{"big":"2","small":"b"},{"big":"3","small":"c"},{"big":"4","small":"d"}]`), Overrides: []byte(`{"style":"tinted","big_size":40}`)}
+	to, ovr, ok := kpiNupTwin(p)
+	if !ok || to != "kpi-4up" || ovr["style"] != "tiles" || ovr["big_size"] != float64(40) {
+		t.Errorf("twin = %q %v %v", to, ovr, ok)
+	}
+	p.Overrides = []byte(`{"style":"solid"}`)
+	if _, ovr, _ := kpiNupTwin(p); len(ovr) != 0 {
+		t.Errorf("solid has no kpi-Nup name and is dropped: %v", ovr)
+	}
+	p.Values = []byte(`[{"big":"1","small":"a"}]`)
+	if _, _, ok := kpiNupTwin(p); ok {
+		t.Error("one cell has no kpi-Nup twin")
+	}
+}
+
 func TestVerticalImbalanceCarriesAnExecutableFixForAPatternSlide(t *testing.T) {
 	safe := pptx.RectEmu{X: 0, Y: 1000000, CX: 9000000, CY: 5000000}
 	// A block in the top fifth: a 3in band empty beneath it.

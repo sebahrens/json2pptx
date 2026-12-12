@@ -690,6 +690,38 @@ func applySetPatternStyle(input *PresentationInput, slideIdx int, params map[str
 	return appliedFix{Kind: "set_pattern_style", Applied: true, Message: fmt.Sprintf("set style to %q", style)}
 }
 
+// applySetImageWidthPct widens the picture column of an image-text-split
+// slide: the executable half of EXHIBIT_TOO_SMALL (go-slide-creator-v3rqf).
+func applySetImageWidthPct(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
+	const kind = "set_image_width_pct"
+	pct, ok := numericValue(params["pct"])
+	if !ok || pct < 30 || pct > 60 {
+		return appliedFix{Kind: kind, Applied: false, Message: "pct must be a number from 30 to 60"}
+	}
+	slide := &input.Slides[slideIdx]
+	if slide.Pattern == nil || slide.Pattern.Name != "image-text-split" {
+		return appliedFix{Kind: kind, Applied: false, Message: "slide is not an image-text-split pattern; resize the picture cell of a raw grid through its columns instead"}
+	}
+	overrides := map[string]any{}
+	if len(slide.Pattern.Overrides) > 0 {
+		if err := json.Unmarshal(slide.Pattern.Overrides, &overrides); err != nil {
+			overrides = map[string]any{}
+		}
+	}
+	prev, _ := numericValue(overrides["image_width_pct"])
+	overrides["image_width_pct"] = pct
+	raw, err := json.Marshal(overrides)
+	if err != nil {
+		return appliedFix{Kind: kind, Applied: false, Message: fmt.Sprintf("failed to marshal overrides: %v", err)}
+	}
+	slide.Pattern.Overrides = raw
+	slide.ShapeGrid = nil
+	if prev > 0 {
+		return appliedFix{Kind: kind, Applied: true, Message: fmt.Sprintf("image_width_pct %g -> %g", prev, pct)}
+	}
+	return appliedFix{Kind: kind, Applied: true, Message: fmt.Sprintf("image_width_pct set to %g", pct)}
+}
+
 // applySetVerticalAlign places a pattern block in its content area: the
 // executable half of VERTICAL_IMBALANCE (go-slide-creator-rijnv).
 func applySetVerticalAlign(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
