@@ -25,6 +25,19 @@ type Budget struct {
 	Note string
 }
 
+// kpiLabelMax is the kpi-Nup caption's schema maxLength (kpi_common.go).
+const kpiLabelMax = 40
+
+// Pillar text budgets: the strategy house's, which hold on every visual (the
+// panels hold more: 80, 8 items, 200).
+const (
+	pillarPanelTitleMax  = 80
+	pillarPanelBodyMax   = 8
+	pillarPanelBulletMax = 200
+	pillarHouseTitleMax  = 60
+	pillarHouseBodyMax   = 5
+)
+
 // kindBudgets is the fixed budget table, keyed by slide kind. Every number is
 // the constant the compiler enforces, so the catalogue cannot drift from it;
 // TestKindBudgetsAgreeWithSchemaAndFindings holds the schema descriptions and
@@ -39,6 +52,7 @@ var kindBudgets = map[string][]Budget{
 	"kpi_snapshot": {
 		{Field: "kpis", MinItems: 2, MaxItems: 6},
 		{Field: "kpis[].value", MaxChars: 16, Note: fmt.Sprintf("2–3 KPIs with measured fit at ≥18pt; 4–6 KPIs cap values at 12 chars; on one line a value holds about %d digits with 5 KPIs and %d with 6 on the narrowest shipped template (measured per template)", patterns.KPIValueFiveMax, patterns.KPIValueSixMax)},
+		{Field: "kpis[].label", MaxChars: kpiLabelMax},
 		{Field: "kpis[].delta", MaxChars: patterns.KPIDeltaMax},
 		{Field: "kpis[].comparator", MaxChars: patterns.KPIComparatorMax},
 	},
@@ -59,6 +73,17 @@ var kindBudgets = map[string][]Budget{
 		{Field: "rails", MaxItems: archStackMaxRails},
 		{Field: "rails[]", MaxChars: archStackRailMax},
 	},
+	"org": {
+		{Field: "nodes", MaxItems: orgMaxNodes, Note: "up to 5 levels and 4 direct reports per node; a bigger tree degrades to an indented list"},
+		{Field: "nodes[].name", MaxChars: orgLabelMax, Note: "past it the chart degrades to a list; a narrow chart (a chain of five, four siblings) already cuts a name or title over about 30 with an ellipsis"},
+		{Field: "nodes[].title", MaxChars: orgLabelMax, Note: "same limit and same ellipsis as the name"},
+	},
+	"pillars": {
+		{Field: "pillars", MinItems: 3, MaxItems: 5, Note: "6–12 render as cards with tighter text"},
+		{Field: "pillars[].title", MaxChars: pillarHouseTitleMax, Note: "80 in panels"},
+		{Field: "pillars[].body", MaxItems: pillarHouseBodyMax, Note: "an array of strings, never one string; each item ≤120 chars; panels hold 8 items of 200 and need at least one"},
+		{Field: "objective", MaxChars: houseBandMaxChars, Note: "strategy house; the beam holds the same"},
+	},
 	"agenda": {
 		{Field: "sections", MinItems: agendaMinItems, MaxItems: agendaMaxItems},
 		{Field: "sections[].title", MaxChars: agendaItemMax},
@@ -66,7 +91,7 @@ var kindBudgets = map[string][]Budget{
 	},
 	"bridge": {
 		{Field: "columns", MinItems: bridgeMinColumns, MaxItems: bridgeMaxColumns},
-		{Field: "columns[].label", MaxChars: bridgeLabelMax},
+		{Field: "columns[].label", MaxChars: bridgeLabelMax, Note: "up to 5 columns; the column narrows with the count, so about 26 characters fit with 7 columns and 14 with 10 (BODY_TOO_LONG quotes the measured fit)"},
 		{Field: "unit", MaxChars: bridgeUnitMax},
 		{Field: "caption", MaxChars: bridgeCaptionMax},
 	},
