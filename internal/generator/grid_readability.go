@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 )
@@ -58,14 +59,14 @@ func (ctx *singlePassContext) reportGridReadability(shapes [][]byte, sources []R
 				}
 				effective := int(float64(size) * float64(scale) / autofitScaleDenominator)
 				if f := NewReadabilityFinding(ReadabilityFindingInput{
-					Path: path, Mode: ctx.viewingMode, Role: role, EffectiveHPt: effective,
+					Path: path, Mode: ctx.viewingMode, Role: role, EffectiveHPt: effective, FrameScale: ctx.gridFrameScale(),
 					Paragraphs: len(shape.TextBody.Paragraphs), MeasurementSource: "generated_grid_role",
 					Context: fmt.Sprintf("written %.1fpt run with stored autofit %d%%", float64(size)/100, scale/1000),
 				}); f != nil {
 					ctx.recordReadabilityEvidence(path, ReadabilityEvidence{
 						Role:              string(role),
 						ActualPt:          float64(effective) / 100,
-						MinPt:             float64(tokens.MinReadableHPt(ctx.viewingMode, role)) / 100,
+						MinPt:             float64(FramedMinReadableHPt(ctx.viewingMode, role, ctx.gridFrameScale())) / 100,
 						ViewingMode:       tokens.ViewingModeInputName(ctx.viewingMode),
 						MeasurementSource: "generated_grid_role",
 						Text:              paragraphText(paragraph),
@@ -89,6 +90,13 @@ func rawShapeSourcePath(sources []RawShapeSource, i int) string {
 		return sources[i].Path
 	}
 	return ""
+}
+
+// gridFrameScale is the frame scale engine-built grids on this deck's slides
+// are written at (shapegrid.FrameScaleFor without the template's body size,
+// which only raises it, so the floor it scales is never above the real one).
+func (ctx *singlePassContext) gridFrameScale() float64 {
+	return shapegrid.FrameScaleFor(ctx.slideWidth, ctx.slideHeight, 0)
 }
 
 func gridTextFrameHasNoArea(shape shapeXML) bool {
@@ -135,7 +143,7 @@ func (ctx *singlePassContext) attributeSharedGridReadability(f *patterns.FitFind
 		return
 	}
 	src := sources[shapeIdx]
-	if paragraphIdx >= len(src.SharedAutofitOriginalSizes) || src.SharedAutofitOriginalSizes[paragraphIdx] < tokens.MinReadableHPt(ctx.viewingMode, role) || len(src.SharedAutofitSources) == 0 {
+	if paragraphIdx >= len(src.SharedAutofitOriginalSizes) || src.SharedAutofitOriginalSizes[paragraphIdx] < FramedMinReadableHPt(ctx.viewingMode, role, ctx.gridFrameScale()) || len(src.SharedAutofitSources) == 0 {
 		return
 	}
 	f.Source = src.SharedAutofitSources[0]

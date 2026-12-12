@@ -303,7 +303,7 @@ func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, ove
 	grid.ComposeBandSquare = grid.ComposeBand && bandScalesToSquare(input)
 	grid.ComposeZoom = grid.Compose && zoomsSlideBlock(input)
 	grid.KeepTextSizes = input.KeepTextSizes
-	grid.CanvasScale = gridCanvasScale(input, slideWidth, slideHeight)
+	setGridScale(grid, input, slideWidth, slideHeight)
 	grid.Links = convertGridLinks(input.Links)
 	if len(peers) > 0 {
 		grid.Peers = peers[0]
@@ -462,6 +462,10 @@ func collectDiagramCellFindings(cell shapegrid.ResolvedCell, slideIdx int, slide
 // tint of the template's primary fill, as in a placeholder table
 // (go-slide-creator-290o9).
 func generateTableCell(cell shapegrid.ResolvedCell, slideIdx int, themeColors []types.ThemeColor, resolvers ...generator.TableStyleResolver) ([]byte, []patterns.FitFinding, error) {
+	// A framed cell's table is written in the reference frame and scaled by
+	// the frame (frame_cells.go).
+	k := cellFrameScale(cell)
+	cell = referenceCell(cell)
 	if len(themeColors) > 0 && (cell.TableSpec.Style.HighlightColumn > 0 || len(cell.TableSpec.Style.HighlightRows) > 0) {
 		themed := *cell.TableSpec
 		themed.Style.HighlightAccent = patterns.PrimaryFill(themeColors)
@@ -495,7 +499,7 @@ func generateTableCell(cell shapegrid.ResolvedCell, slideIdx int, themeColors []
 			findings = append(findings, f)
 		}
 	}
-	return []byte(tblResult.XML), findings, nil
+	return scaleXMLLengths([]byte(tblResult.XML), k), findings, nil
 }
 
 // gridTableSourceLoss refuses a slide whose grid table cell dropped rows. The
@@ -803,6 +807,10 @@ func generateImageCellXML(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAlloca
 // diagCtx provides template theme colors and data palette so grid-cell diagrams
 // inherit the same color scheme as placeholder-based diagrams.
 func generateDiagramCellInserts(cell shapegrid.ResolvedCell, diagCtx *GridDiagramContext) ([]generator.IconInsert, []string, []svggen.Finding, error) {
+	// A framed cell's diagram is drawn for the reference frame and placed at
+	// the slide's: it is one picture, so its text scales with it.
+	placed := cell.Bounds
+	cell = referenceCell(cell)
 	// Clone the caller's DiagramSpec before injecting theme/palette state or
 	// defaulting Width/Height. An agent reusing the same DiagramSpec across
 	// cells, slides, or retries must observe byte-identical input on every
@@ -880,15 +888,15 @@ func generateDiagramCellInserts(cell shapegrid.ResolvedCell, diagCtx *GridDiagra
 
 	return []generator.IconInsert{{
 		SVGData:        result.SVG,
-		FallbackSizePx: diagramFallbackSizePx(cell.Bounds.CX, cell.Bounds.CY),
+		FallbackSizePx: diagramFallbackSizePx(placed.CX, placed.CY),
 		Diagram:        true,
 		// An authored alt wins; the derived fallback describes the diagram's
 		// contents rather than naming its type (go-slide-creator-6e8h).
 		Alt:      generator.DiagramAltTextFor(diagramSpec),
-		OffsetX:  cell.Bounds.X,
-		OffsetY:  cell.Bounds.Y,
-		ExtentCX: cell.Bounds.CX,
-		ExtentCY: cell.Bounds.CY,
+		OffsetX:  placed.X,
+		OffsetY:  placed.Y,
+		ExtentCX: placed.CX,
+		ExtentCY: placed.CY,
 		// Honor the cell.Group flag for diagram cells: the singlepass
 		// emitter wraps the resulting p:pic in a p:grpSp so PowerPoint
 		// treats the diagram as a single selection target, matching the
@@ -930,6 +938,8 @@ func generateDiagramCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocat
 // the grid's other shapes. A cell too small for the diagram's text is refused
 // with the DIAGRAM_REGION_TOO_SMALL message naming the size that would work.
 func generateNativeDiagramCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocator, diagCtx *GridDiagramContext, slideIdx int) (*generator.GridNativeDiagram, error) {
+	k := cellFrameScale(cell)
+	cell = referenceCell(cell)
 	region := generator.NativeDiagramRegion{
 		Bounds:     types.BoundingBox{X: cell.Bounds.X, Y: cell.Bounds.Y, Width: cell.Bounds.CX, Height: cell.Bounds.CY},
 		SlideIndex: slideIdx,
@@ -947,6 +957,10 @@ func generateNativeDiagramCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDA
 		for i, w := range d.Warnings {
 			d.Warnings[i] = fmt.Sprintf("slide %d: %s", diagCtx.SlideNum, w)
 		}
+	}
+	if k != 1 {
+		d.XML = string(scaleXMLLengths([]byte(d.XML), k))
+		scaleIconInserts(d.Icons, k)
 	}
 	return d, nil
 }

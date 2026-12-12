@@ -25,6 +25,11 @@ type TextBody struct {
 	AutoFitLnSpcReduction int
 	Paragraphs            []Paragraph
 
+	// FrameScale is the frame scale (shapegrid Grid.FrameScale) the body was
+	// written at: the readable-word floor of the autofit measure is its 12pt
+	// times it. 0 and 1 are the standard frame.
+	FrameScale float64
+
 	// ThemeFonts names the typefaces the template's theme font references
 	// ("+mj-lt" / "+mn-lt") resolve to. It is never written: the autofit
 	// shrink is measured in the face the body actually renders in, the same

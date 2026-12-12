@@ -211,6 +211,15 @@ Every template's theme (`ppt/theme/theme1.xml`) must define:
 - Also supported: **4:3** (9,144,000 × 6,858,000 EMU)
 - The actual canvas comes from `p:sldSz` in `ppt/presentation.xml`, including non-standard ratios. Do not infer it from a layout name or the optional metadata file.
 
+### Frame scale (poster, oversize and very small canvases)
+
+Patterns and semantic kinds are designed in points on the 13.33 × 7.5in reference slide (type ladder 28/18/14/12/10pt). On a slide outside the tolerance of that size the engine derives one factor `k` (`shapegrid.FrameScaleFor`) from `p:sldSz` and the template's own body size (`ContentZone.BodyPt`), expands every engine-built grid in the **reference frame** (slide, content frame, gutter and body size divided by `k`), resolves it there unchanged, and multiplies the finished geometry and every point quantity by `k`: cell rectangles, text sizes, insets, spacing, line and connector widths, the 12pt readability floor, and TEXT_BELOW_READABLE_MIN / EXHIBIT_TEXT_SMALL thresholds. Tables and native diagrams are written in the reference frame and their XML scaled; svggen diagrams render at the reference size and are placed at the real one.
+
+- Base = slide height / 540pt for a landscape slide; for a portrait slide `hr^0.8 * wr^0.2` (height and width ratios), so an A4 page stays at 1.
+- If the template sets body text larger than its slide implies (body per 540pt above the 20pt of the shipped templates), `k` is raised by up to 1.25x of the square root of that ratio; a template with tiny body text is not followed down.
+- `k` is exactly 1 (output byte-identical) for bases in [0.7, 1.3) (this includes the 10in 16:9 and 4:3 sizes): all shipped templates. The older canvas scale (`shapegrid/canvas.go`, up to 1.3x) still handles a slide just above the reference, such as business-template.
+- Not scaled yet: the slide title / body placeholders (template sizes), the source line and takeaway band, footers, placeholder tables and diagrams.
+
 ## Metadata (Optional)
 
 Templates may include an embedded metadata file at `ppt/go-slide-creator-metadata.json`:

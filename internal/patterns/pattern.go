@@ -171,6 +171,9 @@ type ExpandContext struct {
 	// when unknown. Default exhibit colours that would vanish into it step to
 	// a theme colour that reads (canvas_accent.go).
 	CanvasHex string
+	// framed marks a context AtFrame has already mapped to the reference
+	// frame: its sizes are reference sizes and it is not mapped again.
+	framed bool
 }
 
 // themeFonts returns the theme typefaces the writer resolves a shape's text

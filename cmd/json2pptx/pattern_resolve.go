@@ -53,6 +53,14 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 	}
 	expandCtx.TypeScale = mode
 
+	// A slide outside the standard size's tolerance expands against the
+	// reference frame (the content frame mapped back to 13.33 x 7.5in); the
+	// grid resolves there and is scaled into the slide's frame
+	// (shapegrid.Grid.FrameScale, go-slide-creator-8gvch). The body size the
+	// grid is stamped with stays the template's own.
+	templateBodyPt := expandCtx.TemplateBodyPt()
+	expandCtx, _ = expandCtx.AtFrame()
+
 	// Expand
 	grid, err := pat.Expand(reserveCalloutBand(expandCtx, p.Callout), values, overrides, cellOverrides)
 	if err != nil {
@@ -92,7 +100,7 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 		grid = appendCalloutRow(grid, p.Callout, expandCtx)
 	}
 	stampPatternTypeScale(grid, mode)
-	grid.StampBodyPt(expandCtx.TemplateBodyPt())
+	grid.StampBodyPt(templateBodyPt)
 	stampPatternMeasureFonts(grid, jsonschema.MeasureFonts{Major: expandCtx.Theme.TitleFont, Minor: expandCtx.Theme.BodyFont})
 
 	// Optional PostExpandWarner interface: patterns can surface structured
@@ -487,12 +495,13 @@ func nestedPatternCellBounds(grid *jsonschema.ShapeGridInput, ctx patterns.Expan
 	if !ok {
 		return nil, cliCoded(diagnostics.CodeInvalidGrid, "shape_grid: invalid vertical_align %q", grid.VerticalAlign)
 	}
-	resolved, err := shapegrid.Resolve(&shapegrid.Grid{
+	scaled := &shapegrid.Grid{
 		ColRule: grid.ColRule, BodyPt: max(grid.BodyPt, ctx.TemplateBodyPt()),
 		Bounds: bounds, TypeScale: grid.TypeScale, Columns: cols, Rows: rows, ColGap: colGap, RowGap: rowGap, VAlign: align, GrowFill: grid.GrowFill,
 		Compose: slideBlock && composesSlideBlock(grid), ComposeGrow: slideBlock && growsLoneRow(grid), ComposeBand: slideBlock && scalesToBand(grid), ComposeBandSquare: slideBlock && scalesToBand(grid) && bandScalesToSquare(grid), ComposeZoom: slideBlock && zoomsSlideBlock(grid), KeepTextSizes: grid.KeepTextSizes,
-		CanvasScale: gridCanvasScale(grid, ctx.SlideWidth, ctx.SlideHeight),
-	}, pptx.NewShapeIDAllocator(nil))
+	}
+	setGridScale(scaled, grid, ctx.SlideWidth, ctx.SlideHeight)
+	resolved, err := shapegrid.Resolve(scaled, pptx.NewShapeIDAllocator(nil))
 	if err != nil {
 		return nil, err
 	}

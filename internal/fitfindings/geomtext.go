@@ -133,18 +133,19 @@ func NewGeomMeasurer(theme *types.ThemeInfo) *GeomMeasurer {
 // ParseGeomText parses a shape_grid text payload (string, object with
 // content, or object with paragraphs[]) into measurable paragraphs.
 func ParseGeomText(raw json.RawMessage) GeomText {
-	t := GeomText{Insets: pptx.ShapeTextInsets()}
+	t := GeomText{Insets: pptx.ShapeTextInsets(), Frame: 1}
 	if len(raw) == 0 {
 		return t
 	}
+	t.Frame = shapegrid.TextFrameScale(raw)
 	if tb, err := shapegrid.ResolveTextInput(raw); err == nil && tb != nil {
 		// The writer's own resolution: uniform margin unless authored.
 		t.Body, t.Insets = tb, tb.Insets
 	}
 	add := func(content string, size float64, bold bool) {
-		size = shapegrid.EffectiveTextSizePt(size)
+		size = shapegrid.EffectiveTextSizePtAt(size, t.Frame)
 		if size <= 0 {
-			size = shapeDefaultTextPt
+			size = shapeDefaultTextPt * t.Frame
 		}
 		for _, line := range strings.Split(content, "\n") {
 			line = strings.TrimSpace(inlineTagRe.ReplaceAllString(strings.NewReplacer("**", "", "__", "").Replace(line), ""))
@@ -232,6 +233,9 @@ type GeomParagraph struct {
 
 // GeomText is the parsed text of a shape cell.
 type GeomText struct {
+	// Frame is the frame scale the text was written at (the "frame" key of a
+	// framed grid's text); 1 for the standard frame.
+	Frame      float64
 	Paragraphs []GeomParagraph
 	Insets     [4]int64 // written L,T,R,B in EMU before the degenerate-shape clamp
 	// body is the resolved text body the writer emits; its insets and the

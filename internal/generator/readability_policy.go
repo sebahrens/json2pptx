@@ -2,6 +2,7 @@ package generator
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
@@ -45,12 +46,27 @@ type ReadabilityFindingInput struct {
 	// MeasurementSource distinguishes exact authored/generated sizes from
 	// predicted autofit, which can overstate shrinkage on pattern cells.
 	MeasurementSource string
+	// FrameScale is the frame scale the text was written at (shapegrid
+	// Grid.FrameScale): the floor is as large on the slide as on the
+	// reference slide, so it is the policy's floor times it. 0 and 1 are the
+	// standard frame (go-slide-creator-8gvch).
+	FrameScale float64
+}
+
+// FramedMinReadableHPt is tokens.MinReadableHPt for text written at a frame
+// scale (0 or 1: the standard frame).
+func FramedMinReadableHPt(mode tokens.ViewingMode, role tokens.TextRole, frame float64) int {
+	min := tokens.MinReadableHPt(mode, role)
+	if frame > 0 && frame != 1 {
+		return int(math.Round(float64(min) * frame))
+	}
+	return min
 }
 
 // NewReadabilityFinding returns a TEXT_BELOW_READABLE_MIN finding when the
 // effective size is below the policy floor for the role, else nil.
 func NewReadabilityFinding(in ReadabilityFindingInput) *patterns.FitFinding {
-	minHPt := tokens.MinReadableHPt(in.Mode, in.Role)
+	minHPt := FramedMinReadableHPt(in.Mode, in.Role, in.FrameScale)
 	if in.EffectiveHPt <= 0 || in.EffectiveHPt >= minHPt {
 		return nil
 	}

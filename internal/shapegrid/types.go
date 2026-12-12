@@ -199,6 +199,11 @@ type Grid struct {
 	// designed. Callers set it on grids a named pattern expanded: an authored
 	// grid's points are the author's.
 	CanvasScale float64
+	// FrameScale, when not 0 or 1, resolves the grid in the reference frame
+	// (frame.go): Bounds and the template anchors are the slide's, in slide
+	// EMU and points, while Rows, gaps and sizes are in reference points. It
+	// replaces CanvasScale for a slide outside the reference size's tolerance.
+	FrameScale float64
 	// canvasText is the text scale resolveGrid writes and canvasKeep the
 	// design sizes it leaves alone: set by resolveCanvas on the scaled copy
 	// it resolves.
@@ -442,6 +447,9 @@ type ImageText struct {
 	Align         string  // Horizontal alignment: "l", "ctr", "r". Default: "ctr"
 	VerticalAlign string  // Vertical alignment: "t", "ctr", "b". Default: "b" (bottom)
 	Font          string  // Font family. Default: theme minor font
+	// Frame is the frame scale the label is written at (Grid.FrameScale);
+	// Size is then already in slide points. 0 is the standard frame.
+	Frame float64
 }
 
 // ShapeSpec defines a preset geometry shape with fill, line, and text.
@@ -495,12 +503,16 @@ type ResolvedCell struct {
 	// inherited the group's scale.
 	autofitCauses       []AutofitCause
 	autofitOriginalText json.RawMessage
-	ID                  uint32
-	RowIdx              int              // Zero-based row index in the source grid
-	ColIdx              int              // Zero-based column index in the source grid
-	Group               bool             // Wrap cell content in a p:grpSp group shape
-	ShapeSpec           *ShapeSpec       // Set when Kind == CellKindShape
-	TableSpec           *types.TableSpec // Set when Kind == CellKindTable
+	// FrameScale is the frame scale the cell was resolved at (Grid.FrameScale):
+	// 0 for the reference frame. A table or diagram cell is written in the
+	// reference frame and scaled by it (writer), and BodyPt stays reference.
+	FrameScale float64
+	ID         uint32
+	RowIdx     int              // Zero-based row index in the source grid
+	ColIdx     int              // Zero-based column index in the source grid
+	Group      bool             // Wrap cell content in a p:grpSp group shape
+	ShapeSpec  *ShapeSpec       // Set when Kind == CellKindShape
+	TableSpec  *types.TableSpec // Set when Kind == CellKindTable
 	// TypeScale is the grid's type-scale mode, recorded on a table cell so
 	// the table grows by the same policy as shape text (Kind == CellKindTable).
 	TypeScale string

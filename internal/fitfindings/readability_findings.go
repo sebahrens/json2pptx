@@ -510,7 +510,7 @@ func ResolvedCellTextRoles(cell shapegrid.ResolvedCell, override tokens.TextRole
 		if text.Len() == 0 {
 			continue
 		}
-		roles[i] = CellTextRole(float64(size)/100, bold, text.String(), populated)
+		roles[i] = CellTextRole(float64(size)/100/max(body.FrameScale, 1), bold, text.String(), populated)
 		if override != "" {
 			roles[i] = override
 		}
@@ -534,6 +534,11 @@ type CellParagraph struct {
 	Text   string
 	SizePt float64
 	Bold   bool
+	// Frame is the frame scale the text was written at (the "frame" key of a
+	// framed grid's text): SizePt is in slide points, and the readability
+	// floor and role thresholds are judged at SizePt / Frame. 0 is the
+	// standard frame.
+	Frame float64
 }
 
 // RenderDefaultCellPt mirrors the shape_grid renderer's default text size
@@ -551,6 +556,7 @@ func ParseCellParagraphs(raw json.RawMessage) []CellParagraph {
 		Content    string  `json:"content"`
 		Size       float64 `json:"size"`
 		Bold       bool    `json:"bold"`
+		Frame      float64 `json:"frame"`
 		Paragraphs []struct {
 			Content string  `json:"content"`
 			Size    float64 `json:"size"`
@@ -560,24 +566,30 @@ func ParseCellParagraphs(raw json.RawMessage) []CellParagraph {
 	if json.Unmarshal(raw, &obj) != nil {
 		return nil
 	}
-	base := RenderDefaultCellPt
+	frame := max(obj.Frame, 1)
+	base := RenderDefaultCellPt * frame
 	if obj.Size > 0 {
-		base = shapegrid.EffectiveTextSizePt(obj.Size)
-	}
-	if len(obj.Paragraphs) == 0 {
-		return SplitCellParagraphs(obj.Content, base, obj.Bold)
+		base = shapegrid.EffectiveTextSizePtAt(obj.Size, frame)
 	}
 	var out []CellParagraph
+	if len(obj.Paragraphs) == 0 {
+		out = SplitCellParagraphs(obj.Content, base, obj.Bold)
+	}
 	for _, p := range obj.Paragraphs {
 		size := base
 		if p.Size > 0 {
-			size = shapegrid.EffectiveTextSizePt(p.Size)
+			size = shapegrid.EffectiveTextSizePtAt(p.Size, frame)
 		}
 		bold := obj.Bold
 		if p.Bold != nil {
 			bold = *p.Bold
 		}
 		out = append(out, SplitCellParagraphs(p.Content, size, bold)...)
+	}
+	if obj.Frame > 0 && obj.Frame != 1 {
+		for i := range out {
+			out[i].Frame = obj.Frame
+		}
 	}
 	return out
 }
@@ -627,7 +639,7 @@ func worstReadabilityWithOriginal(paras, original []CellParagraph, scale float64
 		role := override
 		if role == "" {
 			o := original[i]
-			role = CellTextRole(o.SizePt, o.Bold, o.Text, PopulatedCellParagraphs(original))
+			role = CellTextRole(o.SizePt/max(o.Frame, 1), o.Bold, o.Text, PopulatedCellParagraphs(original))
 		}
 		f := WorstReadability([]CellParagraph{p}, scale, mode, path, role)
 		if f != nil {
@@ -650,7 +662,7 @@ func WorstReadability(paras []CellParagraph, scale float64, mode tokens.ViewingM
 	worstRatio := 1.0
 	populated := PopulatedCellParagraphs(paras)
 	for _, p := range paras {
-		role := CellTextRole(p.SizePt, p.Bold, p.Text, populated)
+		role := CellTextRole(p.SizePt/max(p.Frame, 1), p.Bold, p.Text, populated)
 		if roleOverride != "" {
 			role = roleOverride
 		}
@@ -659,7 +671,7 @@ func WorstReadability(paras []CellParagraph, scale float64, mode tokens.ViewingM
 		// paragraph a hair under its floor is refused by both or neither.
 		effectiveHPt := int(math.Round(p.SizePt*100) * math.Round(scale*100000) / 100000)
 		effective := float64(effectiveHPt) / 100
-		minPt := float64(tokens.MinReadableHPt(mode, role)) / 100.0
+		minPt := float64(generator.FramedMinReadableHPt(mode, role, p.Frame)) / 100.0
 		ratio := effective / minPt
 		if ratio >= worstRatio {
 			continue
@@ -675,6 +687,7 @@ func WorstReadability(paras []CellParagraph, scale float64, mode tokens.ViewingM
 			Mode:              mode,
 			Role:              role,
 			EffectiveHPt:      effectiveHPt,
+			FrameScale:        p.Frame,
 			Paragraphs:        len(paras),
 			Context:           ctx,
 			MeasurementSource: measurementSource,
