@@ -53,6 +53,10 @@ type KindLayout struct {
 	// there, where it is an editable chart; a picture in a body frame reads
 	// worse than the drawn pattern, so no other deck uses it.
 	NativeChart bool
+	// Required lists slots a slide must fill for the layout to take it: a
+	// stat column's description body left empty leaves the designer's column
+	// half empty, which the drawn figures avoid.
+	Required []string
 }
 
 // NativeChartTypes are the chart types the generator writes as editable
@@ -638,6 +642,11 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 			// its placeholder, which would stagger columns of different length.
 			slide.Content[len(slide.Content)-1].VerticalAlign = "top"
 		}
+		if binder.indexed == "kpi" && l.Implicit && strings.HasSuffix(f.Slot, ".delta") && len(slide.Content) > before {
+			// Descriptions under figures start on one line: a short text in a
+			// tall frame would be centred and stagger across the columns.
+			slide.Content[len(slide.Content)-1].VerticalAlign = "top"
+		}
 		if box, ok := l.Boxes[f.Slot]; ok && len(slide.Content) > before {
 			if box.SingleLine {
 				if fits, pt := box.Fits(fieldParagraphs(f)); fits && pt > 0 {
@@ -876,13 +885,24 @@ func (f *slotFolder) foldKPI() {
 		return // an author's hinted layout keeps the near-miss warning
 	}
 	// A change line or comparator with no slot of its own rides under the label.
+	// On a layout with a change-line slot the comparator shares it with the
+	// delta (a stat column's description body).
 	for i := 1; i <= 12; i++ {
 		p := "kpi_" + strconv.Itoa(i)
 		for _, part := range []string{".delta", ".comparator"} {
-			if c := f.at(p + part); c >= 0 && !f.l.hasSlot(p+part) && f.at(p+".label") >= 0 {
-				f.appendTo(c, f.at(p+".label"))
-				f.folded = append(f.folded, p+part)
+			c := f.at(p + part)
+			if c < 0 || f.l.hasSlot(p+part) || f.at(p+".label") < 0 {
+				continue
 			}
+			switch d := f.at(p + ".delta"); {
+			case part == ".comparator" && f.l.hasSlot(p+".delta") && d >= 0:
+				f.appendTo(c, d)
+			case part == ".comparator" && f.l.hasSlot(p+".delta"):
+				f.fields[c].Slot = p + ".delta"
+			default:
+				f.appendTo(c, f.at(p+".label"))
+			}
+			f.folded = append(f.folded, p+part)
 		}
 	}
 }
@@ -932,6 +952,19 @@ func (f *slotFolder) foldImageCase() {
 		}
 		f.folded = append(f.folded, "caption")
 	}
+	// A picture layout with one text placeholder (a title, a picture and a
+	// body) takes the heading as the bold lead of that text.
+	if h := f.at("heading"); h >= 0 && !l.hasSlot("heading") && l.hasSlot("body") {
+		group := deckinput.BulletGroupInput{Header: f.fields[h].Text}
+		if d := f.at("body"); d >= 0 {
+			group.Body, group.Bullets = f.fields[d].Text, f.fields[d].Bullets
+			f.fields[d].Text, f.fields[d].Bullets, f.fields[d].Groups = "", nil, []deckinput.BulletGroupInput{group}
+			f.into(h, f.at("body"))
+		} else {
+			f.fields[h].Slot, f.fields[h].Text, f.fields[h].Groups = "body", "", []deckinput.BulletGroupInput{group}
+		}
+		f.folded = append(f.folded, "heading")
+	}
 }
 
 // slotLen is the number of characters a field puts in its slot.
@@ -968,6 +1001,14 @@ func layoutMisfit(l KindLayout, fields []slotField, binder kindBinder, count int
 	}
 	if other == "" {
 		other = entryCountMisfit(l, binder, count)
+	}
+	if other == "" && len(missing) == 0 {
+		for _, slot := range l.Required {
+			if !slices.ContainsFunc(fields, func(f slotField) bool { return f.Slot == slot }) {
+				other = fmt.Sprintf("slot %q would stay empty", slot)
+				break
+			}
+		}
 	}
 	return missing, other
 }
