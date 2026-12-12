@@ -29,6 +29,13 @@ type nextStepsValues struct {
 	Actions        []nextStepsAction `json:"actions"`
 	Decisions      []string          `json:"decisions,omitempty"`
 	DecisionsLabel string            `json:"decisions_label,omitempty"`
+	// DecisionDetails is the supporting line of each decision, by position.
+	DecisionDetails []string `json:"decision_details,omitempty"`
+}
+
+// nextStepsOverrides is the next-steps pattern's overrides object.
+type nextStepsOverrides struct {
+	Lead string `json:"lead,omitempty"`
 }
 
 // nextStepsActionFields / nextStepsDecisionFields are the payload fields the
@@ -50,14 +57,25 @@ func CompileNextSteps(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return nil, nil, fmt.Errorf("marshal next-steps values: %w", err)
 	}
 	slide, links := patternSlide(in, "next-steps", encoded)
-	links = append(links, SourceLink{
-		RawPath:      in.rawSlide() + ".pattern.values.actions",
-		SemanticPath: in.semSlide() + "." + NextStepsActionsField(in.Body),
-	})
+	if NextStepsDecisionLed(in.Body) {
+		// The requested decisions are the slide; the actions, if any, sit
+		// beneath them (go-slide-creator-v1yc5).
+		overrides, err := json.Marshal(nextStepsOverrides{Lead: "decisions"})
+		if err != nil {
+			return nil, nil, fmt.Errorf("marshal next-steps overrides: %w", err)
+		}
+		slide.Pattern.Overrides = overrides
+	}
+	if len(values.Actions) > 0 {
+		links = append(links, SourceLink{
+			RawPath:      in.rawSlide() + ".pattern.values.actions",
+			SemanticPath: in.semSlide() + "." + NextStepsActionsField(in.Body),
+		})
+	}
 	if len(values.Decisions) > 0 {
 		links = append(links, SourceLink{
 			RawPath:      in.rawSlide() + ".pattern.values.decisions",
-			SemanticPath: in.semSlide() + "." + nextStepsDecisionsField(in.Body),
+			SemanticPath: in.semSlide() + "." + NextStepsDecisionsField(in.Body),
 		})
 	}
 	links = append(links, applyTakeaway(slide, in)...)
@@ -77,7 +95,10 @@ func compileNextStepsFallback(in Input, v nextStepsValues) (*deckinput.SlideInpu
 		bullets = append(bullets, line)
 	}
 	label := firstNonEmpty(v.DecisionsLabel, "Decision requested")
-	for _, d := range v.Decisions {
+	for i, d := range v.Decisions {
+		if i < len(v.DecisionDetails) && v.DecisionDetails[i] != "" {
+			d += " — " + v.DecisionDetails[i]
+		}
 		bullets = append(bullets, label+": "+d)
 	}
 	if len(bullets) == 0 {
@@ -121,10 +142,17 @@ func nextStepsPayload(body map[string]any) nextStepsValues {
 			}
 		}
 	}
-	for _, key := range nextStepsDecisionFields {
-		if list, ok := stringList(body, key); ok {
-			v.Decisions = list
-			break
+	v.Decisions = decisionTexts(body)
+	if NextStepsDecisionLed(body) {
+		// A decision drawn as a row is a title over a supporting line: written
+		// "Title — supporting line" or as an object {title, description}.
+		for i, d := range v.Decisions {
+			if title, detail, found := strings.Cut(d, " — "); found && strings.TrimSpace(title) != "" {
+				v.Decisions[i] = strings.TrimSpace(title)
+				v.DecisionDetails = append(v.DecisionDetails, strings.TrimSpace(detail))
+			} else {
+				v.DecisionDetails = append(v.DecisionDetails, "")
+			}
 		}
 	}
 	v.DecisionsLabel = strField(body, "decisions_label")
@@ -145,22 +173,65 @@ func NextStepsPattern(body map[string]any) string {
 // next-steps pattern, or "" when it will.
 func NextStepsDegradeReason(body map[string]any) string {
 	v := nextStepsPayload(body)
-	if len(v.Actions) == 0 {
+	led := NextStepsDecisionLed(body)
+	if len(v.Actions) == 0 && !led {
 		return "no usable actions"
 	}
 	encoded, err := json.Marshal(v)
 	if err != nil {
 		return "the actions cannot be encoded as pattern values"
 	}
-	if err := deckinput.ValidatePattern(&deckinput.PatternInput{Name: "next-steps", Values: encoded}, patterns.Default()); err != nil {
+	pattern := &deckinput.PatternInput{Name: "next-steps", Values: encoded}
+	if led {
+		pattern.Overrides, _ = json.Marshal(nextStepsOverrides{Lead: "decisions"})
+	}
+	if err := deckinput.ValidatePattern(pattern, patterns.Default()); err != nil {
 		first := strings.TrimSpace(strings.SplitN(err.Error(), "\n", 2)[0])
 		return strings.TrimSpace(strings.TrimPrefix(first, "next-steps:"))
 	}
 	return ""
 }
 
-// UsableNextStepsActionCount returns how many actions survive extraction.
-func UsableNextStepsActionCount(body map[string]any) int { return len(nextStepsPayload(body).Actions) }
+// UsableNextStepsActionCount returns how many actions and decisions survive
+// extraction: either one is a usable closing.
+func UsableNextStepsActionCount(body map[string]any) int {
+	v := nextStepsPayload(body)
+	return len(v.Actions) + len(v.Decisions)
+}
+
+// NextStepsDecisionLed reports whether the requested decisions are the slide's
+// main element (go-slide-creator-v1yc5): the payload says lead: decisions, or
+// it carries decisions and no more than one action, or at least as many
+// decisions as actions, or more than the three the band holds. lead: actions
+// keeps the actions-led slide. The actions then become a band under the
+// decisions, and owner and date are optional.
+func NextStepsDecisionLed(body map[string]any) bool {
+	switch strField(body, "lead") {
+	case "actions":
+		return false
+	case "decisions":
+		return len(decisionTexts(body)) > 0
+	}
+	decisions := len(decisionTexts(body))
+	if decisions == 0 {
+		return false
+	}
+	actions := 0
+	if raw, ok := firstList(body, nextStepsActionFields...); ok {
+		actions = len(raw)
+	}
+	return actions < 2 || decisions >= actions || decisions > 3
+}
+
+// decisionTexts reads the decisions list as written.
+func decisionTexts(body map[string]any) []string {
+	for _, key := range nextStepsDecisionFields {
+		if list, ok := stringList(body, key); ok {
+			return list
+		}
+	}
+	return nil
+}
 
 // NextStepsActionsField names the payload field the actions came from.
 func NextStepsActionsField(body map[string]any) string {
@@ -172,7 +243,7 @@ func NextStepsActionsField(body map[string]any) string {
 	return "actions"
 }
 
-func nextStepsDecisionsField(body map[string]any) string {
+func NextStepsDecisionsField(body map[string]any) string {
 	for _, key := range nextStepsDecisionFields {
 		if _, ok := body[key]; ok {
 			return key

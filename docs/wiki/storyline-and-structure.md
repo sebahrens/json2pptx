@@ -87,7 +87,7 @@ transformation roadmap, pre-read) is in
 | n+1 | the decision | `option_matrix` or `decision`, recommended option marked. |
 | n+2 | the plan | `roadmap`, `timeline` or `process`; owners and dates where they exist. |
 | n+3 | credibility | `team` (proposals), `quote` (voice of customer), `image_case` (a comparable). Optional. |
-| last | `next_steps` | 2–6 actions `{action, owner, date}` and 0–3 `decisions`. This is the closer; a "Thank you" slide is not. |
+| last | `next_steps` | 2–6 actions `{action, owner?, date?}` and 0–5 `decisions` (the asks lead as rows when they are the point). This is the closer; a "Thank you" slide is not. |
 | after | appendix | `section` with `appendix: true`, then the backup tables; page numbers read A1, A2 and the main deck's `{total}` excludes them. |
 
 Twelve slides or more: use `structure.sections` with `auto_agenda` and let the

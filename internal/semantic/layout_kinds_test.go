@@ -165,12 +165,14 @@ func TestBigStatementAndPhotoGridRouteAndFallback(t *testing.T) {
 
 	statement := map[string]any{"statement": "Delivery is a habit.", "context": "Our principle"}
 	input, result := compileOne(t, KindBigStatement, statement)
-	if p := input.Slides[0].Pattern; p == nil || p.Name != "pull-quote" {
-		t.Fatalf("unbound big_statement with a context should be a pull-quote: %+v", input.Slides[0])
+	// The context is a plain line under the statement, never a quote
+	// attribution (go-slide-creator-2ux8b).
+	if input.Slides[0].Pattern != nil || input.Slides[0].ShapeGrid == nil {
+		t.Fatalf("unbound big_statement with a context should be a plain block, not a pull-quote: %+v", input.Slides[0])
 	}
 	// The statement layout has a statement slot but no context slot: the
-	// context would be dropped, so the pattern stays.
-	if BindKindLayouts(result, input, cat) != 0 || input.Slides[0].Pattern == nil {
+	// context would be dropped, so the block stays.
+	if BindKindLayouts(result, input, cat) != 0 || input.Slides[0].ShapeGrid == nil {
 		t.Fatalf("statement slide moved with a dropped context: %v", contentSlots(&input.Slides[0]))
 	}
 	delete(statement, "context")

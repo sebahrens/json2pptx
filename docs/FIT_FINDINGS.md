@@ -1996,7 +1996,7 @@ A deck of six or more slides has no executive summary (go-slide-creator-kuurd): 
 {
   "path": "/slides/1",
   "code": "NO_EXECUTIVE_SUMMARY",
-  "message": "deck of 9 slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide",
+  "message": "deck of 9 slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide, or waive the rule in meta.waivers with a reason when the brief calls for none",
   "fix": { "kind": "adopt_pattern", "params": { "pattern": "exec-summary", "kind": "executive_summary", "position": 1 } },
   "action": "review"
 }
@@ -3844,7 +3844,7 @@ Three or more consecutive slides share the same visual family.
 A long deck has no section dividers to break it into chapters.
 
 - **Severity:** review
-- **When emitted:** deck-rhythm analysis finds a deck of more than 12 body slides (cover, agenda, closing and other structural slides not counted) with no section/transition slide. Not emitted when meta.chrome sets tracker: false. Promoted to an error under strict validation.
+- **When emitted:** deck-rhythm analysis finds a deck of more than 12 body slides (cover, agenda, closing and other structural slides not counted) with no section/transition slide (a raw_json2pptx slide with slide_type section, or on a layout named for a section, counts). Not emitted when meta.chrome sets tracker: false. Promoted to an error under strict validation.
 - **Action:** Add one or more `section` slides to group the deck into chapters. Or set meta.chrome.tracker: false when the deck is meant to run without chapters.
 
 ### `SEMANTIC_RHYTHM_SYNTHESIS`
@@ -4164,7 +4164,7 @@ A vision inspection API call exceeded its deadline.
 A slide still carries exemplar copy instead of the deck's content.
 
 - **Severity:** refuse
-- **When emitted:** A slide's text matches known placeholder copy — lorem ipsum, "Click to add title", "Presentation Title", a masked number like "XX%" or "$X.XM", a whole value of "TBD" / "N/A", or a pattern's own exemplar label ("Card 1", "Description 2"). Structural strings (placeholder IDs, geometry names) are exempt. It is the raw-deck twin of the semantic compiler's SEMANTIC_WEAK_CONTENT, which only ever saw DeckSpec input.
+- **When emitted:** A slide's text matches known placeholder copy — lorem ipsum, "Click to add title", "Presentation Title", a masked number like "XX%" or "$X.XM", a whole value of "TBD" / "N/A" outside a table or matrix cell (where n/a, na, none, a dash and x are answers), or a pattern's own exemplar label ("Card 1", "Description 2"). Structural strings (placeholder IDs, geometry names) are exempt. It is the raw-deck twin of the semantic compiler's SEMANTIC_WEAK_CONTENT, which only ever saw DeckSpec input.
 - **Action:** Replace the named strings with the deck's real message — the finding lists up to three samples per slide. A make_deck skeleton is exemplar by design: fill it in with repair_slide before shipping (it reports content_status: exemplar_skeleton for the same reason).
 
 ### `ZERO_EXTENT`

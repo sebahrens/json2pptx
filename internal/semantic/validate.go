@@ -200,7 +200,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 	KindNextSteps: {
 		"title": shapeString, "actions": shapeArray, "next_steps": shapeArray, "steps": shapeArray,
 		"decisions": shapeArray, "decisions_requested": shapeArray, "asks": shapeArray,
-		"decisions_label": shapeString, "takeaway": shapeString,
+		"decisions_label": shapeString, "lead": shapeString, "takeaway": shapeString,
 	},
 	KindClosing: {"title": shapeString, "subtitle": shapeString, "image": shapeStringOrObject},
 	KindRegions: {"gap": shapeNumber, "divider": shapeBoolean, "title": shapeString, "arrangement": shapeString, "regions": shapeArray, "takeaway": shapeString},
@@ -706,6 +706,9 @@ func validateAgenda(path string, slide SlideSpec, s *semDiags) {
 // so the rule says what is lost rather than blocking.
 func validateNextSteps(path string, slide SlideSpec, s *semDiags) {
 	field := slides.NextStepsActionsField(slide.Body)
+	if !hasNonEmpty(slide.Body, field) && slides.NextStepsDecisionLed(slide.Body) {
+		field = slides.NextStepsDecisionsField(slide.Body)
+	}
 	n := slides.UsableNextStepsActionCount(slide.Body)
 	if !s.requireUsableContent(path, slide.Kind, field, slide.Body, n) {
 		return
@@ -715,11 +718,11 @@ func validateNextSteps(path string, slide SlideSpec, s *semDiags) {
 		return
 	}
 	why := degradeBudgetExceeded
-	if n < 2 || n > 6 || strings.Contains(reason, "decisions must contain") {
+	if n < 2 || n > 6 || strings.Contains(reason, "decisions must contain") || strings.Contains(reason, "decisions: ") {
 		why = degradeCountOutOfRange
 	}
 	s.degrade(path+"."+field,
-		fmt.Sprintf("next_steps renders 2–6 actions (action ≤90, owner ≤30, date ≤20 chars) and 0–3 decisions as the next-steps visual; %s, so it degrades to a bullet list", reason),
+		fmt.Sprintf("next_steps renders 2–6 actions (action ≤90, owner ≤30, date ≤20 chars) and 0–5 decisions (≤160 chars) as the next-steps visual, or 1–5 decisions with up to 6 actions beneath them when decisions lead; %s, so it degrades to a bullet list", reason),
 		"next-steps", degradeToBullets, why)
 }
 
@@ -1079,13 +1082,10 @@ func validateDecision(path string, slide SlideSpec, s *semDiags) {
 				validateDecisionOptionFlag(fmt.Sprintf("%s.%s[%d]", path, field, i), option, s)
 			}
 		}
-		// One recommended option is the rule; two or more are a combined
-		// recommendation, marked on each or listed in the slide's recommended
-		// field (go-slide-creator-3hcw6).
-		if len(slides.DecisionOptions(slide.Body)) > 0 && slides.DecisionRecommendedCount(slide.Body) == 0 {
-			s.hard(path+"."+field, diagnostics.CodeSemanticRequired,
-				"decision requires a recommended option: mark it recommended: true, or name it in the slide's recommended field (a list recommends several together); found 0")
-		}
+		// Recommending is optional: a decision can be a set of asks the room
+		// takes together, none preferred. One recommended option is a
+		// recommendation, two or more a combined one, marked on each or listed
+		// in the slide's recommended field (go-slide-creator-3hcw6, dlwn6).
 		break // Match DecisionOptions' first-list alias precedence.
 	}
 	for _, ref := range slides.DecisionUnresolvedRecommended(slide.Body) {

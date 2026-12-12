@@ -17,6 +17,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/rhythm"
+	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 )
 
 const (
@@ -223,6 +224,11 @@ func (ir *DeckIR) sectioningWarning() (RhythmWarning, bool) {
 	body := 0
 	for i := range ir.Slides {
 		if ir.Slides[i].Kind == KindSection || ir.Slides[i].Role == RoleTransition {
+			return RhythmWarning{}, false
+		}
+		// A raw slide on a section-divider layout is a divider too
+		// (go-slide-creator-b0a9r).
+		if ir.Slides[i].Kind == KindRawJSON2pptx && slides.RawSlideIsSection(ir.Slides[i].Body) {
 			return RhythmWarning{}, false
 		}
 		if ir.Slides[i].Visual.Family != FamilyStructural {
