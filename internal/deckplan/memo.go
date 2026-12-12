@@ -308,7 +308,7 @@ func memoSlotFor(sec memoSection) deckSpecSlotDef {
 		return deckSpecSlotDef{slot: "bridge", kind: "bridge", guidance: note + "the memo's additive walk to its total; the title names the total.",
 			capacity: 2, fields: map[string]any{"columns": cols}, facts: memoFacts(sec.prose)}
 	}
-	return deckSpecSlotDef{slot: "point", kind: "big_statement", guidance: note + "one claim the section proves, with its number; the context line carries the evidence.",
+	return deckSpecSlotDef{slot: "point", kind: "big_statement", guidance: note + "one claim the section proves, with its number only if the memo states one; the context line carries the evidence.",
 		capacity: 3, facts: memoFacts(append(sec.prose, sec.items...))}
 }
 
