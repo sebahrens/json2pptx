@@ -477,6 +477,21 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 				return cols, lay
 			}
 		}
+		// The air gives way before the type does, here as below: a summary
+		// that fits a grow step once the rows sit closer keeps the larger
+		// type (four two-line points at 14pt under a 20pt template body is a
+		// summary read from the back of the room, go-slide-creator-jbugk).
+		for _, padPt := range append([]float64{0}, rowPadStepsPt[:2]...) {
+			for _, st := range execSummaryGrowSteps(ctx) {
+				l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), ovr.TakeawayEmphasis, padPt)
+				if l.writtenNatural() <= areaH && execSummaryLeadsOneLine(ctx, vals, cols, numbered, st[0], areaW) {
+					for i, w := range l.writtenPt {
+						l.rowPt[i] = math.Ceil(w)
+					}
+					return cols, l
+				}
+			}
+		}
 	}
 	// The air between rows gives way before any text does: every step is
 	// tried at the default row gap, then again at the minimum gap.
@@ -736,4 +751,21 @@ func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float
 		lay.bottomPt = TakeawayRowHeightPt(ctx, execSummaryTakeaway(vals.BottomLine, "", emphasis), areaW, rowGapPt)
 	}
 	return lay
+}
+
+// execSummaryLeadsOneLine reports whether every lead sets on one line at size
+// in its column. The tightened grow steps only take a larger lead that does
+// not wrap: a wrapped bold lead can leave a one-word last line.
+func execSummaryLeadsOneLine(ctx ExpandContext, vals *ExecSummaryValues, cols []float64, numbered bool, size, areaW float64) bool {
+	leadCol := 0
+	if numbered {
+		leadCol = 1
+	}
+	w := (areaW - ctx.Gap(execSummaryColGapPt)*float64(len(cols)-1)) * cols[leadCol] / 100
+	for _, p := range vals.Points {
+		if sizedBlockHeightPt(ctx, []sizedPara{{text: p.Lead, sizePt: size, bold: true}}, w) > size*contentLineHeight*1.5+2*defaultShapeInsetTBPt {
+			return false
+		}
+	}
+	return true
 }

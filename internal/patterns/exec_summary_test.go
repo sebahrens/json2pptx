@@ -338,3 +338,20 @@ func TestExecSummary_OpenGapPinsRowsAtTheirCap(t *testing.T) {
 		t.Errorf("rows that can still grow must keep the slack: gap=%v %+v", g, roomy.Rows[0])
 	}
 }
+
+// Four two-line points on a wide frame keep the 18pt lead once the rows sit
+// closer: the air (row gap, then row padding) gives way before the type does
+// (go-slide-creator-jbugk). At the uniform margin they needed 397pt of 349.
+func TestExecSummaryWideFourPointsKeepTheLeadStepWhenRowsTighten(t *testing.T) {
+	raw := `{"points":[{"lead":"The cost base is 12% above peers","support":"Run costs per transaction exceed the peer median in five of six categories."},{"lead":"Two quick wins release EUR 3.2M","support":"Rightsizing and storage tiering need no new team and pay back inside a year."},{"lead":"FinOps holds the saving","support":"Commitments and tagging hold the run rate down after the clean-up fades."},{"lead":"Re-platforming is not yet justified","support":"The EUR 6M investment returns after 24 months and carries high delivery risk."}],"bottom_line":"Approve the clean-up now and decide on the programme in Q3."}`
+	p, _ := Default().Get("exec-summary")
+	v := p.NewValues()
+	if err := json.Unmarshal([]byte(raw), v); err != nil {
+		t.Fatal(err)
+	}
+	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 10119600, Height: 4437062}, SlideWidth: 12192000, SlideHeight: 6858000}
+	_, lay := layoutExecSummary(ctx, v.(*ExecSummaryValues), &ExecSummaryOverrides{})
+	if lay.leadSize < scaleLeadPt {
+		t.Errorf("lead set at %vpt, want at least %vpt", lay.leadSize, scaleLeadPt)
+	}
+}
