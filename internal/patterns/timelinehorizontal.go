@@ -14,7 +14,8 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// timeline-horizontal pattern — linear timeline with N stops (3–7)
+// timeline-horizontal pattern — linear timeline with N stops (3–10; 8–10 are
+// label-and-date dots with tight side margins)
 // ---------------------------------------------------------------------------
 
 func init() {
@@ -26,13 +27,13 @@ type timelineHorizontal struct{}
 func (th *timelineHorizontal) Name() string        { return "timeline-horizontal" }
 func (th *timelineHorizontal) Description() string { return "Linear horizontal timeline with stops" }
 func (th *timelineHorizontal) UseWhen() string {
-	return "Linear sequence of 3-7 date-based or ordered milestones; prefer roadmap-phased when multiple parallel workstreams exist, process-flow when steps are actions not events"
+	return "Linear sequence of 3-10 date-based or ordered milestones; prefer roadmap-phased when multiple parallel workstreams exist, process-flow when steps are actions not events"
 }
 func (th *timelineHorizontal) NotWhen() string {
 	return "Multiple parallel workstreams across time (use roadmap-phased), steps are actions/decisions not milestones (use process-flow), or events belong to different actors (use swimlane)"
 }
 func (th *timelineHorizontal) Version() int      { return 1 }
-func (th *timelineHorizontal) CellsHint() string { return "3-7" }
+func (th *timelineHorizontal) CellsHint() string { return "3-10" }
 func (th *timelineHorizontal) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
 		Category:           "structural",
@@ -65,7 +66,7 @@ type TimelineStop struct {
 	Body    string `json:"body,omitempty"`
 }
 
-// TimelineHorizontalValues is the values type: 3–7 timeline stops.
+// TimelineHorizontalValues is the values type: 3–10 timeline stops.
 type TimelineHorizontalValues = []TimelineStop
 
 // TimelineHorizontalOverrides contains pattern-level overrides for timeline-horizontal.
@@ -101,7 +102,42 @@ var timelineBodyBudgetBands = map[string]map[int][]timelineBudgetBand{
 		5: {{15, 101}, {30, 81}, {45, 60}, {60, 40}},
 		6: {{15, 75}, {20, 61}, {30, 45}, {60, 40}},
 		7: {{10, 52}, {20, 42}, {40, 40}, {50, 15}, {60, 0}},
+		// Eight to ten stops are label-and-date dots: a stop column is under
+		// 90pt wide, so none holds a readable body.
+		8:  {{60, 0}},
+		9:  {{60, 0}},
+		10: {{60, 0}},
 	},
+}
+
+// timelineMaxStopCount is the most stops the dots style draws; the chevron and
+// gantt styles stop at timelineWideStopCount.
+const (
+	timelineMaxStopCount  = 10
+	timelineWideStopCount = 7
+	// Past timelineWideStopCount stops a stop is a label and a date.
+	timelineWideLabelMax = 40
+	timelineWideDateMax  = 20
+	// timelineTightInsetLRPt is the side text margin of the stop and date cells
+	// past timelineWideStopCount stops: the 14pt default would leave a 10-stop
+	// column 52pt of text (go-slide-creator-ijhzk).
+	timelineTightInsetLRPt = 3.0
+)
+
+// timelineStopLimit is the most stops a style draws.
+func timelineStopLimit(style string) int {
+	if style == "" || style == "dots" {
+		return timelineMaxStopCount
+	}
+	return timelineWideStopCount
+}
+
+// timelineInsetLR is the side margin of a dots-style stop or date cell.
+func timelineInsetLR(stops int) float64 {
+	if stops > timelineWideStopCount {
+		return timelineTightInsetLRPt
+	}
+	return defaultShapeInsetLRPt
 }
 
 // Gantt bars hold a shorter label, and the start / end dates share one row.
@@ -266,14 +302,14 @@ func (th *timelineHorizontal) Schema() *Schema {
 			"label":    StringSchema(60).WithDescription("Stop label (e.g. \"Q1 2025\", \"Launch\"); about 36 readable characters in gantt style"),
 			"date":     StringSchema(30).WithDescription("Optional date or time annotation. Chevron dates have a one-line row at the effective font size (12pt minimum); BODY_TOO_LONG reports wrapping for the chosen template width. Dots and gantt retain the 30-character schema limit."),
 			"end_date": StringSchema(30).WithDescription("End date for gantt style: the bar runs from the start of date to the end of end_date on a shared time axis (a stop without end_date is a diamond marker at its date). Write both as 2026-03-15, 2026-03, Mar 2026, Q1 2026, H1 2026 or 2026 — every stop with a year, or every stop without; a value that is not a date gets no bar and reports TIMELINE_DATE_UNPARSEABLE. date and end_date together hold about 32 readable characters"),
-			"body":     StringSchema(200).WithDescription("Optional body for dots and chevron stops; gantt does not render body and emits CONTENT_DROPPED if set. Dots readable chars for short/long labels by stop count: 3: 200/161, 4: 150/77, 5: 101/40, 6: 75/40, 7: 52/0 (a 7-stop label over 50 characters leaves no body). Chevron body capacity is measured from its actual width, height, label wrapping, and font sizes; BODY_TOO_LONG reports the line limit for the chosen layout. Shorten descriptions or use fewer stops when warned."),
+			"body":     StringSchema(200).WithDescription("Optional body for dots and chevron stops; gantt does not render body and emits CONTENT_DROPPED if set. Dots readable chars for short/long labels by stop count: 3: 200/161, 4: 150/77, 5: 101/40, 6: 75/40, 7: 52/0 (a 7-stop label over 50 characters leaves no body); 8-10 stops hold no body. Chevron body capacity is measured from its actual width, height, label wrapping, and font sizes; BODY_TOO_LONG reports the line limit for the chosen layout. Shorten descriptions or use fewer stops when warned."),
 		},
 		[]string{"label"},
 	).WithAdditionalProperties(false)
 
 	return ObjectSchema(
 		map[string]*Schema{
-			"values": ArraySchema(stopSchema, 3, 7).WithDescription("3–7 timeline stops"),
+			"values": ArraySchema(stopSchema, 3, timelineMaxStopCount).WithDescription("3–10 timeline stops (8–10 only in dots style, label and date only)"),
 			"overrides": ObjectSchema(
 				map[string]*Schema{
 					"accent":          accentSchema(),
@@ -306,18 +342,12 @@ func (th *timelineHorizontal) validate(values, overrides any, cellOverrides map[
 	const name = "timeline-horizontal"
 	var errs []error
 
-	// Enforce 3–7 range with sibling-pattern hints
+	// Enforce 3–10 range with sibling-pattern hints
 	if len(*stops) < 3 {
 		errs = append(errs, newValidationError(name, "values", ErrCodeMinItems,
 			fmt.Sprintf("timeline-horizontal: values must contain at least 3 stops, got %d (hint: use pattern icon-row for fewer items with icons)", len(*stops)),
 			AddItemsFix("values", 3)))
 	}
-	if len(*stops) > 7 {
-		errs = append(errs, newValidationError(name, "values", ErrCodeMaxItems,
-			fmt.Sprintf("timeline-horizontal: values must contain at most 7 stops, got %d (hint: consider splitting across two slides)", len(*stops)),
-			ReduceItemsFix("values", 7)))
-	}
-
 	// Determine style for context-sensitive validation
 	style := "dots"
 	if overrides != nil {
@@ -325,19 +355,31 @@ func (th *timelineHorizontal) validate(values, overrides any, cellOverrides map[
 			style = ovr.Style
 		}
 	}
+	// Eight to ten stops are dots: chevron and gantt columns or rows hold seven.
+	if limit := timelineStopLimit(style); len(*stops) > limit {
+		errs = append(errs, newValidationError(name, "values", ErrCodeMaxItems,
+			fmt.Sprintf("timeline-horizontal: %s style must contain at most %d stops, got %d (hint: consider splitting across two slides)", style, limit, len(*stops)),
+			ReduceItemsFix("values", limit)))
+	}
 
 	// Per-stop validation
 	for i, stop := range *stops {
 		labelPath := fmt.Sprintf("values[%d].label", i)
-		checkText(&errs, name, labelPath, stop.Label, 60, textRequired)
-		checkText(&errs, name, fmt.Sprintf("values[%d].date", i), stop.Date, 30, textOptional)
+		labelMax, dateMax, bodyMax := 60, 30, 200
+		if len(*stops) > timelineWideStopCount {
+			// Past seven stops a column is under 90pt wide: a label and a
+			// date, no body (go-slide-creator-ijhzk).
+			labelMax, dateMax, bodyMax = timelineWideLabelMax, timelineWideDateMax, 0
+		}
+		checkText(&errs, name, labelPath, stop.Label, labelMax, textRequired)
+		checkText(&errs, name, fmt.Sprintf("values[%d].date", i), stop.Date, dateMax, textOptional)
 		checkText(&errs, name, fmt.Sprintf("values[%d].end_date", i), stop.EndDate, 30, textOptional)
 		if stop.EndDate != "" && style != "gantt" {
 			errs = append(errs, newValidationError(name, fmt.Sprintf("values[%d].end_date", i), ErrCodeUnknownEnum,
 				"end_date is only valid with style \"gantt\"",
 				RemoveFieldFix(fmt.Sprintf("values[%d].end_date", i))))
 		}
-		checkText(&errs, name, fmt.Sprintf("values[%d].body", i), stop.Body, 200, textOptional)
+		checkText(&errs, name, fmt.Sprintf("values[%d].body", i), stop.Body, bodyMax, textOptional)
 	}
 
 	// Validate cell_overrides keys (D15 whitelist)
@@ -542,7 +584,7 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 // (many stops, a regions cell) keep the pattern's own sizes.
 func timelineStopsHoldLeadStep(ctx ExpandContext, stops TimelineHorizontalValues) bool {
 	contentW, _ := contentAreaPt(ctx)
-	textW := equalColumnWidthPt(contentW, len(stops), timelineDotsColGap(ctx, stops)) - 2*defaultShapeInsetLRPt
+	textW := equalColumnWidthPt(contentW, len(stops), timelineDotsColGap(ctx, stops)) - 2*timelineInsetLR(len(stops))
 	font := ctx.Theme.BodyFont
 	for _, stop := range stops {
 		if stop.Date != "" && measuredLines(stop.Date, font, true, scaleLeadPt, textW*0.9) > 1 {
@@ -579,7 +621,7 @@ func timelineDotsColGap(ctx ExpandContext, stops TimelineHorizontalValues) float
 	}
 	dateSize, labelSize := scaleBodyPt, shapegrid.MinTextSizePt
 	contentW, _ := contentAreaPt(ctx)
-	textW := (equalColumnWidthPt(contentW, len(stops), gap) - 2*defaultShapeInsetLRPt) / pptx.StandInWordFitSlack
+	textW := (equalColumnWidthPt(contentW, len(stops), gap) - 2*timelineInsetLR(len(stops))) / pptx.StandInWordFitSlack
 	font := ctx.Theme.BodyFont
 	for _, stop := range stops {
 		for _, word := range strings.Fields(stop.Date) {
@@ -604,7 +646,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 	font := ctx.Theme.BodyFont
 	contentW, contentH := contentAreaPt(ctx)
 	colW := equalColumnWidthPt(contentW, n, timelineDotsColGap(ctx, stops))
-	textW := colW - 2*defaultShapeInsetLRPt
+	textW := colW - 2*timelineInsetLR(n)
 	pad := 2*defaultShapeInsetTBPt + 4
 
 	fit := timelineDotsFit{labelSize: labelSize, trim: trim, dateCells: make([]*jsonschema.GridCellInput, n)}
@@ -614,7 +656,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 		if stop.Date != "" {
 			hasDates = true
 		}
-		text := buildTimelineDotsText([]timelineDotsPara{{stop.Date, dateSize, true, accent}}, "b", trim >= timelineTrimOuter, trim == timelineTrimAll)
+		text := buildTimelineDotsText([]timelineDotsPara{{stop.Date, dateSize, true, accent}}, "b", trim >= timelineTrimOuter, trim == timelineTrimAll, n)
 		fit.dateCells[i] = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     noFill,
@@ -645,7 +687,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 		cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     noFill,
-			Text:     buildTimelineDotsText(paras, "t", trim == timelineTrimAll, trim >= timelineTrimOuter),
+			Text:     buildTimelineDotsText(paras, "t", trim == timelineTrimAll, trim >= timelineTrimOuter, n),
 		}}
 		applyCellOverride(cell, cellOverrides, i, accent, "top", 4)
 		fit.stopCells[i] = cell
@@ -700,7 +742,7 @@ type timelineDotsPara struct {
 
 // buildTimelineDotsText renders centred paragraphs anchored at vAlign,
 // without the top and / or bottom text inset when asked.
-func buildTimelineDotsText(paras []timelineDotsPara, vAlign string, noTopInset, noBottomInset bool) json.RawMessage {
+func buildTimelineDotsText(paras []timelineDotsPara, vAlign string, noTopInset, noBottomInset bool, stops int) json.RawMessage {
 	out := make([]textPara, 0, len(paras))
 	for _, p := range paras {
 		content := p.content
@@ -711,6 +753,9 @@ func buildTimelineDotsText(paras []timelineDotsPara, vAlign string, noTopInset, 
 	}
 	obj := textBox{Paragraphs: out, Align: "ctr", VerticalAlign: vAlign}
 	zero := 0.0
+	if side := timelineInsetLR(stops); side != defaultShapeInsetLRPt {
+		obj.InsetLeft, obj.InsetRight = &side, &side
+	}
 	if noTopInset {
 		obj.InsetTop = &zero
 	}

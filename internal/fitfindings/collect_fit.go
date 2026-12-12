@@ -1310,7 +1310,7 @@ var patternRecommendedMax = map[string]int{
 	// matrix-2x2 is deliberately absent: its shape is fixed at four quadrants by
 	// its own validator, and the grid it expands to carries the axis shapes as
 	// cells too, so a cell-count limit here can only fire on a conforming 2x2.
-	"timeline-horizontal": 21, // 7 stops (the pattern's own maximum) x 3 cells
+	"timeline-horizontal": 30, // 10 stops (the pattern's own maximum) x 3 cells
 
 	"process-flow":    8,
 	"comparison-2col": 8,

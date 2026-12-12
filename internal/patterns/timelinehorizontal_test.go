@@ -72,8 +72,27 @@ func TestTimelineHorizontal(t *testing.T) {
 			values: TimelineHorizontalValues{
 				{Label: "1"}, {Label: "2"}, {Label: "3"}, {Label: "4"},
 				{Label: "5"}, {Label: "6"}, {Label: "7"}, {Label: "8"},
+				{Label: "9"}, {Label: "10"}, {Label: "11"},
 			},
-			wantErr: "at most 7 stops",
+			wantErr: "at most 10 stops",
+		},
+		{
+			// Eight to ten stops are dots (go-slide-creator-ijhzk).
+			name: "ten_stops_dots",
+			values: TimelineHorizontalValues{
+				{Label: "1"}, {Label: "2"}, {Label: "3"}, {Label: "4"}, {Label: "5"},
+				{Label: "6"}, {Label: "7"}, {Label: "8"}, {Label: "9"}, {Label: "10"},
+			},
+			wantNoErr: true,
+		},
+		{
+			name: "eight_stops_chevron",
+			values: TimelineHorizontalValues{
+				{Label: "1"}, {Label: "2"}, {Label: "3"}, {Label: "4"},
+				{Label: "5"}, {Label: "6"}, {Label: "7"}, {Label: "8"},
+			},
+			overrides: &TimelineHorizontalOverrides{Style: "chevron"},
+			wantErr:   "chevron style must contain at most 7 stops",
 		},
 		{
 			name: "missing_label",

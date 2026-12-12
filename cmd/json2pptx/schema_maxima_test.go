@@ -514,6 +514,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"image-hero":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"ipo-flow":           0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"issue-tree":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
+	"maturity-ladder":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"numeric-heatmap":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"pestel-framework":   0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"progress-list":      0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
@@ -597,7 +598,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"table-highlight":     7.9, // over-full rows keep their tightest padding (go-slide-creator-u8orh); the steps a table gives up before it is refused left more for the text (go-slide-creator-dwha2), was 6.7
 	"team-bios":           5.0,
 	"text-sidebar":        5.0, // Written spacing exposes existing shrink; CLI must refuse it.
-	"timeline-horizontal": 5.5,
+	"timeline-horizontal": 0,   // 8-10 stops cap a label at 40 and a date at 20 (ijhzk); the schema maximum now reads at the floor
 	"value-chain":         8.2,
 	"waterfall-bridge":    0.0, // labels wrap to two lines (rc9ju)
 }
@@ -617,6 +618,7 @@ var pStyleSchemaMaximaShrinkPt = map[string]float64{
 	"image-hero":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"ipo-flow":           0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"issue-tree":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
+	"maturity-ladder":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"numeric-heatmap":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"pestel-framework":   0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"progress-list":      0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
@@ -686,7 +688,7 @@ var pStyleSchemaMaximaShrinkPt = map[string]float64{
 	"table-highlight":              8.2, // as above (go-slide-creator-u8orh)
 	"team-bios":                    5.5,
 	"text-sidebar":                 5.5,
-	"timeline-horizontal":          10.1, // stop rows grow to their written fit (n1muf); the column gap gives way to a word (k2tid)
+	"timeline-horizontal":          0, // 8-10 stops cap a label at 40 and a date at 20 (ijhzk); the schema maximum now reads at the floor
 	"value-chain":                  9.1,
 	"waterfall-bridge":             0.0, // labels wrap to two lines (rc9ju)
 }
@@ -803,10 +805,20 @@ func coherentMaximum(pattern string, v any) any {
 		}
 	case "timeline-horizontal":
 		// end_date is only legal in gantt style, which lives in overrides.
+		// Past seven stops a stop is a label (at most 40) and a date (at
+		// most 20), no body: the pattern refuses more (go-slide-creator-ijhzk).
 		if steps, ok := v.([]any); ok {
 			for _, st := range steps {
 				if m, isMap := st.(map[string]any); isMap {
 					delete(m, "end_date")
+					if len(steps) > 7 {
+						delete(m, "body")
+						for key, limit := range map[string]int{"label": 40, "date": 20} {
+							if text, isText := m[key].(string); isText && len([]rune(text)) > limit {
+								m[key] = string([]rune(text)[:limit])
+							}
+						}
+					}
 				}
 			}
 		}

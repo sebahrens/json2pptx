@@ -116,6 +116,7 @@ var pinnedPatternVersions = map[string]int{
 	"ipo-flow":                     1,
 	"issue-tree":                   1,
 	"journey-maturity-model":       1,
+	"maturity-ladder":              1,
 	"kpi-2up":                      2,
 	"kpi-3up":                      2,
 	"kpi-4up":                      2,

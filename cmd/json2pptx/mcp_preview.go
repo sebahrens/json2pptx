@@ -168,7 +168,7 @@ Use this to preview what generate_presentation will do: which layout each slide 
 			mcp.Description("When true, unknown JSON keys are errors that block preview. When false (default), unknown keys are reported as warnings and preview proceeds."),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute directory used as the root for resolving relative local-asset paths during pre-flight (image_value.path, background.image, shape_grid image/icon paths). Same contract as generate_presentation: must be absolute and exist. Omit only if every asset reference is absolute or a URL."),
+			mcp.Description("Absolute, existing directory that relative asset paths (image_value.path, background.image, shape_grid image/icon paths) resolve against, as on generate_presentation. Omit if every path is absolute or a URL."),
 		),
 	))
 }

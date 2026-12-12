@@ -221,7 +221,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindTimeline: {
 		Kind:            KindTimeline,
-		Summary:         "Dated milestones on a line: 3–7 stops, each a label with an optional date and a line of detail. A stop that spans a period (an end date) turns the line into range bars. Outside those counts, or past a stop's text budgets, it degrades to a dated bullet list. For parallel workstreams across phases use roadmap.",
+		Summary:         "Dated milestones on a line: 3–10 stops, each a label with an optional date and a line of detail (8–10 stops: label ≤40 and date ≤20 only). A stop that spans a period (an end date) turns the line into range bars (3–7). Outside those counts, or past a stop's text budgets, it degrades to a dated bullet list. For parallel workstreams across phases use roadmap.",
 		RequiredFields:  []string{"milestones"},
 		RequiredAliases: map[string][]string{"milestones": {"stops", "events", "timeline"}},
 		TypicalFields:   []string{"title", "takeaway"},
