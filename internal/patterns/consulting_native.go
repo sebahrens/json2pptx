@@ -250,6 +250,10 @@ func visualObject(props map[string]*Schema, required ...string) *Schema {
 func visualString(max int) *Schema                   { s := StringSchema(max); s.raw.MinLength = intPtr(1); return s }
 func visualArray(item *Schema, min, max int) *Schema { return ArraySchema(item, min, max) }
 
+// tableRowRoundingSlackPt is the headroom a table row keeps above its measured
+// height so EMU truncation never costs the last row.
+const tableRowRoundingSlackPt = 0.5
+
 func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	c.table.MinimumFontSize = 1200
 	widths := types.ResolveTableColumnWidths(c.table.ColumnWidths, len(c.table.Headers), int64(c.w*types.EMUPerPoint))
@@ -289,6 +293,13 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 			pt, need = c.tablePreferPt, bigger
 			c.table.MinimumFontSize = int(pt * 100)
 		}
+	}
+	// The grid turns a row height into EMU through a percentage and truncates,
+	// and the generator counts the rows that fit as whole compact pitches: a
+	// frame exactly as tall as the rows came back a few EMU short and lost the
+	// last row (go-slide-creator-qe595). Half a point of headroom keeps them.
+	if c.name == "status-board" {
+		need += tableRowRoundingSlackPt
 	}
 	legendH := 44.0
 	gap := c.ctx.Gap(8)
