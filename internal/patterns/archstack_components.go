@@ -70,11 +70,11 @@ const (
 	archStackLeadFillFrac = 0.85
 )
 
-// archStackLeadScale is the larger type step of the component layout, tier
-// name then component: every block of the stack is pinned at one size
-// (peerTextTypeScale), so the layout picks it — 18 / 14pt when no name wraps
-// further for it and the stack keeps its air, else the standard 14 / 12pt.
-var archStackLeadScale = [2]float64{scaleLeadPt, scaleSubheadPt}
+// The larger type steps of the component layout, tier name then component,
+// are ExpandContext.growSteps: every block of the stack is pinned at one size
+// (peerTextTypeScale), so the layout picks it — 18 / 14pt (comfortable; 18 / 18
+// under presentation) when no name wraps further for it and the stack keeps its
+// air, else the standard 14 / 12pt.
 
 // archStackHasComponents reports whether any tier lists components.
 func archStackHasComponents(v *ArchStackValues) bool {
@@ -129,8 +129,12 @@ func layoutArchStackComponents(ctx ExpandContext, vals *ArchStackValues, ovr *Ar
 		return std
 	}
 	_, contentH := contentAreaPt(ctx)
-	if lead := measureArchStackComponents(ctx, vals, archStackLeadScale[0], archStackLeadScale[1]); contentH > 0 && lead.wrapped <= std.wrapped && lead.needPt <= contentH*archStackLeadFillFrac {
-		return lead
+	// The steps above the standard sizes follow the deck's type scale
+	// (compact has none; presentation also sets the components at 18pt).
+	for _, st := range ctx.growSteps() {
+		if lead := measureArchStackComponents(ctx, vals, st.lead, st.body); contentH > 0 && lead.wrapped <= std.wrapped && lead.needPt <= contentH*archStackLeadFillFrac {
+			return lead
+		}
 	}
 	return std
 }

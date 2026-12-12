@@ -455,6 +455,12 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 	count := len(vals.Steps)
 
 	geo := chevronStripGeometry(ctx, count)
+	grown := false
+	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && withBody {
+		if g, lp, dp, ok := n.growChevronStrip(ctx, vals, count); ok {
+			geo, labelSize, descSize, grown = g, lp, dp, true
+		}
+	}
 	fit := fitChevronLabels(ctx, vals, geo, labelSize)
 	labelSize = fit.labelPt
 
@@ -502,7 +508,11 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 		descShape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}
 		if body != "" {
 			descShape.Text = simpleText(pptx.ConvertMarkdownEmphasis(body), descSize, false, "dk1", "ctr", "t")
-			if lines := estimateWrappedLines(body, descSize, geo.stepWPt-2*chevronDescInsetPt); lines > maxDescLines {
+			lines := estimateWrappedLines(body, descSize, geo.stepWPt-2*chevronDescInsetPt)
+			if grown {
+				lines = chevronDescLines(ctx, body, descSize, geo.stepWPt-2*chevronDescInsetPt)
+			}
+			if lines > maxDescLines {
 				maxDescLines = lines
 			}
 		}
@@ -586,6 +596,11 @@ const (
 	chevronMaxAspectH = 0.5
 	// chevronMaxHeightFrac caps the chevron row at this share of the content height.
 	chevronMaxHeightFrac = 0.3
+	// chevronGrowHeightFrac is the chevron row's cap in a grown strip, and
+	// chevronGrowFillFrac the share of the area the chevrons and their
+	// descriptions may need there.
+	chevronGrowHeightFrac = 0.42
+	chevronGrowFillFrac   = 0.80
 	// chevronMinHeightPt keeps a two-line (number + label) chevron legible:
 	// an 11pt number and a 13pt label at 1.2 line height plus the uniform
 	// top and bottom shape margin.
@@ -600,9 +615,53 @@ type chevronGeometry struct {
 	contentHPt float64 // content-area height the grid bounds are relative to
 }
 
+// growChevronStrip is the strip's step above its defaults when the steps carry
+// descriptions (go-slide-creator-yuw4b): a three-step process was a 58pt chevron
+// band with 12pt labels over an empty slide. Under the deck's type scale
+// (ExpandContext.growSteps: compact none) the chevrons take a taller row
+// (chevronGrowHeightFrac of the content area, still at most half as tall as wide),
+// the labels the lead step and the descriptions the step below it. It is taken
+// at the largest step at which every label stays on one line and the chevrons
+// with their descriptions need at most chevronGrowFillFrac of the area.
+func (n *numberedStepStrip) growChevronStrip(ctx ExpandContext, vals *NumberedStepStripValues, count int) (chevronGeometry, float64, float64, bool) {
+	geo := chevronStripGeometryAt(ctx, count, chevronGrowHeightFrac)
+	for _, st := range ctx.growSteps() {
+		if fit := fitChevronLabels(ctx, vals, geo, st.lead); fit.labelPt < st.lead || len(fit.unfit) > 0 {
+			continue
+		}
+		// The chevron holds the ordinal over the label.
+		if geo.chevHPt < (2*st.lead-2)*chevronLineHeight+2*defaultShapeInsetTBPt {
+			continue
+		}
+		lines := 0
+		for _, step := range vals.Steps {
+			if body := strings.TrimSpace(step.Body); body != "" {
+				lines = max(lines, chevronDescLines(ctx, body, st.body, geo.stepWPt-2*chevronDescInsetPt))
+			}
+		}
+		descH := float64(lines)*st.body*chevronLineHeight + 2*chevronDescInsetPt
+		if geo.chevHPt+ctx.Gap(chevronRowGapPt)+descH <= geo.contentHPt*chevronGrowFillFrac {
+			return geo, st.lead, st.body, true
+		}
+	}
+	return geo, 0, 0, false
+}
+
+// chevronDescLines is the lines a description wraps to at sizePt in widthPt:
+// the larger of the character estimate and the measure in the theme face.
+func chevronDescLines(ctx ExpandContext, text string, sizePt, widthPt float64) int {
+	return max(estimateWrappedLines(text, sizePt, widthPt), measuredLines(text, ctx.Theme.BodyFont, false, sizePt, widthPt))
+}
+
 // chevronStripGeometry estimates chevron sizes from the content area so the
 // row height, notch depth and text insets can be fixed at expand time.
 func chevronStripGeometry(ctx ExpandContext, count int) chevronGeometry {
+	return chevronStripGeometryAt(ctx, count, chevronMaxHeightFrac)
+}
+
+// chevronStripGeometryAt is chevronStripGeometry with the chevron row capped at
+// heightFrac of the content height.
+func chevronStripGeometryAt(ctx ExpandContext, count int, heightFrac float64) chevronGeometry {
 	w, h := expandContentSize(ctx)
 	if w <= 0 || h <= 0 {
 		db := shapegrid.DefaultBounds(12192000, 6858000)
@@ -615,7 +674,7 @@ func chevronStripGeometry(ctx ExpandContext, count int) chevronGeometry {
 	// what one chevron actually gets, not its share of the content area.
 	stepW := (float64(w)/types.EMUPerPoint - ctx.Gap(chevronColGapPt)*float64(count-1)) / float64(count)
 	contentH := float64(h) / types.EMUPerPoint
-	chevH := math.Min(stepW*chevronMaxAspectH, contentH*chevronMaxHeightFrac)
+	chevH := math.Min(stepW*chevronMaxAspectH, contentH*heightFrac)
 	if chevH < chevronMinHeightPt {
 		chevH = math.Min(chevronMinHeightPt, stepW*chevronMaxAspectH)
 	}

@@ -1,0 +1,53 @@
+package patterns
+
+// growStep is one size above a pattern's fit ladder: a lead (heading, label
+// or headline) over a body (support, description or detail) size in points.
+type growStep struct{ lead, body float64 }
+
+// The deck's type scale (meta.type_scale, or overrides.type_scale on a block)
+// reaches the patterns as ExpandContext.TypeScale. "compact" asks for no
+// growth: a pattern keeps the ladder it measured. "comfortable" lets short
+// content take the lead step (18pt over 14pt); "presentation" also lets the
+// support follow to 18pt. An empty value is a context built without a deck
+// (tests, previews) and reads as comfortable (go-slide-creator-byh7s).
+const (
+	typeScaleCompact      = "compact"
+	typeScaleComfortable  = "comfortable"
+	typeScalePresentation = "presentation"
+)
+
+// typeScaleMode is the context's scale with the empty value settled.
+func (c ExpandContext) typeScaleMode() string {
+	if c.TypeScale == "" {
+		return typeScaleComfortable
+	}
+	return c.TypeScale
+}
+
+// growsType reports whether the deck's type scale lets content grow.
+func (c ExpandContext) growsType() bool { return c.typeScaleMode() != typeScaleCompact }
+
+// growSteps are the steps above a fit ladder the type scale allows, largest
+// first. Compact has none.
+func (c ExpandContext) growSteps() []growStep {
+	switch c.typeScaleMode() {
+	case typeScalePresentation:
+		return []growStep{{scaleLeadPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}
+	case typeScaleCompact:
+		return nil
+	}
+	return []growStep{{scaleLeadPt, scaleSubheadPt}}
+}
+
+// bodyCeilingPt is the largest body size a growing pattern may set: the cap
+// the engine's own grow-to-fill applies to body text under the same scale
+// (shapegrid typeScalePolicy). Compact returns the 12pt body step.
+func (c ExpandContext) bodyCeilingPt() float64 {
+	switch c.typeScaleMode() {
+	case typeScalePresentation:
+		return scaleLeadPt
+	case typeScaleCompact:
+		return scaleBodyPt
+	}
+	return scaleSubheadPt
+}

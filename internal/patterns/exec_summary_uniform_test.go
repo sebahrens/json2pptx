@@ -42,7 +42,7 @@ func TestExecSummaryRowsShareOneSizePerColumn(t *testing.T) {
 				ApplyGridDefaults(grid)
 				grid.TypeScale = mode
 				res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
-				sizes := map[int]map[int]string{} // column -> run size -> first text
+				sizes := map[int]map[int]string{} // column*10+paragraph -> run size -> first text
 				for _, c := range res.Cells {
 					if c.Kind != shapegrid.CellKindShape || c.ShapeSpec == nil || len(c.ShapeSpec.Text) == 0 || c.RowIdx%2 != 0 || c.RowIdx >= 2*len(values.Points) {
 						continue // rules, the bottom line
@@ -51,15 +51,16 @@ func TestExecSummaryRowsShareOneSizePerColumn(t *testing.T) {
 					if err != nil || tb == nil {
 						continue
 					}
-					for _, p := range tb.Paragraphs {
+					for pi, p := range tb.Paragraphs {
+						key := c.ColIdx*10 + pi
 						for _, r := range p.Runs {
 							if strings.TrimSpace(r.Text) == "" {
 								continue
 							}
-							if sizes[c.ColIdx] == nil {
-								sizes[c.ColIdx] = map[int]string{}
+							if sizes[key] == nil {
+								sizes[key] = map[int]string{}
 							}
-							sizes[c.ColIdx][r.FontSize] = r.Text
+							sizes[key][r.FontSize] = r.Text
 						}
 					}
 				}

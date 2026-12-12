@@ -162,6 +162,11 @@ type ExpandContext struct {
 	// AutoAccent is true only when the pattern did not author an accent or
 	// semantic_accent override. Per-cell variation then stays in the safe pool.
 	AutoAccent bool
+	// TypeScale is the type-scale mode the block renders under:
+	// overrides.type_scale, else the deck's meta.type_scale ("compact",
+	// "comfortable", "presentation"). Patterns that grow short content take
+	// their ceiling from it (type_growth.go); empty reads as comfortable.
+	TypeScale string
 }
 
 // themeFonts returns the theme typefaces the writer resolves a shape's text

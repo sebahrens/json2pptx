@@ -47,6 +47,7 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 	if b, relative := resolvePatternBounds(p); b != nil {
 		expandCtx.LayoutBounds = patternExpansionBounds(ctx, b, relative)
 	}
+	expandCtx.TypeScale = mode
 
 	// Expand
 	grid, err := pat.Expand(reserveCalloutBand(expandCtx, p.Callout), values, overrides, cellOverrides)

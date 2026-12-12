@@ -343,7 +343,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			tallest = numSize
 			cells = append(cells, execSummaryNumberCell(i, numSize, inkOnLight(ctx, accent, 3.0), lay.padPt))
 		}
-		leadCell := execSummaryLeadCell(p.Lead, leadSize, tallest, leadInk, lay.padPt)
+		leadCell := execSummaryLeadCellFor(p, execSummaryStacked(vals), leadSize, supportSize, tallest, leadInk, lay.padPt)
 		applyCellOverride(leadCell, cellOverrides, i, accent, "left", 4)
 		cells = append(cells, leadCell)
 		if len(cells) < len(cols) {
@@ -404,20 +404,49 @@ func execSummaryOpenGap(ctx ExpandContext, rows []jsonschema.GridRowInput, gapPt
 // at the size it renders (go-slide-creator-vmdfm).
 var execSummarySteps = [][2]float64{{scaleSubheadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}, {scaleBodyPt, scaleBodyPt}}
 
-// execSummaryGrowStep is the step above the ladder: the lead at 18pt over a
-// 14pt support. A short summary takes it (go-slide-creator-byh7s) instead of
-// spreading three one-line points over rows of air; it is taken only when the
-// summary then needs no more than execSummaryGrowFrac of the area.
-var execSummaryGrowStep = [2]float64{scaleLeadPt, scaleSubheadPt}
+// execSummaryGrowSteps are the steps above the ladder, tried largest first:
+// the lead at 18pt over a 14pt support (an 18pt support under presentation).
+// A short summary takes one (go-slide-creator-byh7s) instead of spreading
+// three one-line points over rows of air; which ones the deck allows follows
+// its type scale (ExpandContext.growSteps). A step is taken when the summary
+// then fits the area.
+func execSummaryGrowSteps(ctx ExpandContext) [][2]float64 {
+	var out [][2]float64
+	for _, st := range ctx.growSteps() {
+		out = append(out, [2]float64{st.lead, st.body})
+	}
+	return out
+}
 
-const execSummaryGrowFrac = 0.88
+// execSummaryStackedMax is the largest summary that stacks each support under
+// its lead: with up to three points the pair reads as one statement, where
+// two columns set the support half a slide from the sentence it proves
+// (go-slide-creator-ola3n). Four and five points keep the two columns, which
+// scan faster down a long list.
+const execSummaryStackedMax = 3
+
+// execSummaryStacked reports whether the supports sit under their leads.
+func execSummaryStacked(vals *ExecSummaryValues) bool {
+	if len(vals.Points) > execSummaryStackedMax {
+		return false
+	}
+	for _, p := range vals.Points {
+		if strings.TrimSpace(p.Support) == "" {
+			return false
+		}
+	}
+	return true
+}
+
+// execSummaryStackGapPt is the air between a stacked lead and its support.
+const execSummaryStackGapPt = 4.0
 
 // layoutExecSummary returns the column split and the largest type step whose
 // natural height fits the content area (never below the 12pt readability
 // floor). Explicit header_size / body_size overrides pin the scale.
 func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides) ([]float64, execSummaryLayout) {
 	numbered := ovr.Numbered == nil || *ovr.Numbered
-	cols := execSummaryColumns(numbered, execSummaryHasSupport(vals))
+	cols := execSummaryColumns(numbered, execSummaryHasSupport(vals) && !execSummaryStacked(vals))
 	areaW, areaH := sizingAreaPt(ctx)
 	steps := execSummarySteps
 	if len(vals.Points) >= execSummaryMaxPoints {
@@ -428,10 +457,11 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 	}
 	var lay execSummaryLayout
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 {
-		st := execSummaryGrowStep
-		lay = measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryRowGapPt), ovr.TakeawayEmphasis, 0)
-		if lay.natural() <= areaH*execSummaryGrowFrac {
-			return cols, lay
+		for _, st := range execSummaryGrowSteps(ctx) {
+			lay = measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryRowGapPt), ovr.TakeawayEmphasis, 0)
+			if lay.natural() <= areaH && lay.writtenNatural() <= areaH {
+				return cols, lay
+			}
 		}
 	}
 	// The air between rows gives way before any text does: every step is
@@ -557,6 +587,18 @@ func execSummaryLeadCell(lead string, size, tallest float64, ink string, padPt f
 	}, "t", baselineInsetPt(tallest, size), padPt)
 }
 
+// execSummaryLeadCellFor is the lead cell: the lead alone, or with its support
+// stacked under it (execSummaryStacked).
+func execSummaryLeadCellFor(p ExecSummaryPoint, stacked bool, leadSize, supportSize, tallest float64, ink string, padPt float64) *jsonschema.GridCellInput {
+	if !stacked {
+		return execSummaryLeadCell(p.Lead, leadSize, tallest, ink, padPt)
+	}
+	return execSummaryTextCell([]textPara{
+		{Content: pptx.ConvertMarkdownEmphasis(p.Lead), Size: leadSize, Bold: true, Color: ink, Align: "l", SpaceAfter: execSummaryStackGapPt},
+		{Content: pptx.ConvertMarkdownEmphasis(p.Support), Size: supportSize, Color: "dk1", Align: "l"},
+	}, "t", baselineInsetPt(tallest, leadSize), padPt)
+}
+
 func execSummarySupportCell(support string, size, tallest, padPt float64) *jsonschema.GridCellInput {
 	return execSummaryTextCell([]textPara{
 		{Content: pptx.ConvertMarkdownEmphasis(support), Size: size, Color: "dk1", Align: "l"},
@@ -639,6 +681,7 @@ func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float
 	if supportCol >= len(cols) {
 		supportCol = -1
 	}
+	stacked := execSummaryStacked(vals)
 	lay := execSummaryLayout{
 		leadSize:    leadSize,
 		supportSize: supportSize,
@@ -654,11 +697,16 @@ func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float
 	}
 	for i, p := range vals.Points {
 		// A baseline nudge adds to the cell's top margin (execSummaryTextCell).
-		h := sizedBlockHeightPt(ctx, []sizedPara{{text: p.Lead, sizePt: leadSize, bold: true}}, colW(leadCol)) + baselineInsetPt(tallest, leadSize) - trim
+		leadParas := []sizedPara{{text: p.Lead, sizePt: leadSize, bold: true}}
+		if stacked {
+			leadParas[0].spaceAfterPt = execSummaryStackGapPt
+			leadParas = append(leadParas, sizedPara{text: p.Support, sizePt: supportSize})
+		}
+		h := sizedBlockHeightPt(ctx, leadParas, colW(leadCol)) + baselineInsetPt(tallest, leadSize) - trim
 		// The row is never below what the writer needs to store each cell
 		// unshrunk at its real column width, baseline nudge included
 		// (go-slide-creator-k3eb3).
-		written := writtenFitHeightPt(ctx.themeFonts(), execSummaryLeadCell(p.Lead, leadSize, tallest, "dk2", padPt).Shape.Text, colW(leadCol), 0)
+		written := writtenFitHeightPt(ctx.themeFonts(), execSummaryLeadCellFor(p, stacked, leadSize, supportSize, tallest, "dk2", padPt).Shape.Text, colW(leadCol), 0)
 		if supportCol >= 0 {
 			h = math.Max(h, sizedBlockHeightPt(ctx, []sizedPara{{text: p.Support, sizePt: supportSize}}, colW(supportCol))+baselineInsetPt(tallest, supportSize)-trim)
 			written = math.Max(written, writtenFitHeightPt(ctx.themeFonts(), execSummarySupportCell(p.Support, supportSize, tallest, padPt).Shape.Text, colW(supportCol), 0))
