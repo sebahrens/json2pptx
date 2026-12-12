@@ -1772,7 +1772,9 @@ func completeRenderDeckSpecResponse(res *renderDeckSpecResponse, templateWarning
 	}
 	ready := res.DeterministicReady != nil && *res.DeterministicReady
 	res.NextToolCall = renderNextToolCall(ready, firstBlockingSemanticCall(res.Diagnostics), res.PptxPath, res.ChangedSlides, earlierPptx...)
-	if ready {
+	// Shown on a deck's first render, before any submit; a revision render
+	// stays compact (get_started carries it too).
+	if ready && (len(earlierPptx) == 0 || earlierPptx[0] == "") {
 		res.ReviewContract = reviewSubmitContract()
 	}
 }

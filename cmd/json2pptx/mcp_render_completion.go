@@ -99,8 +99,8 @@ func nextCallSubmitVisualReview(pptxPath, revision string) *patterns.ToolCallSug
 // line, so a first submit can be written from the response that asks for the
 // review instead of from a rejection (go-slide-creator-e0qsy).
 func reviewSubmitContract() string {
-	return "submit_visual_review {pptx_path, pptx_revision: content_hash of the render, slides: [one per slide {index: 0-based, verdict: " +
-		strings.Join(visualReviewVerdicts, "|") + ", image_path: slides[index].path from render_deck_thumbnails, findings?: [{severity: " +
+	return "submit_visual_review {pptx_path, pptx_revision: content_hash, slides: [{index: 0-based, verdict: " +
+		strings.Join(visualReviewVerdicts, "|") + ", image_path: thumbnails slides[index].path, findings?: [{severity: " +
 		strings.Join(vocabularyNames(visualqa.SeverityVocabulary()), "|") + ", category: " +
 		strings.Join(vocabularyNames(visualqa.CategoryVocabulary()), "|") + "}]}]}"
 }
