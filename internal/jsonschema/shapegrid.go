@@ -36,6 +36,9 @@ type ShapeGridInput struct {
 	// patterns default to "auto": a dense block hangs from the body line and
 	// a sparse one is composed at the optical centre (shapegrid/compose.go).
 	VerticalAlign string `json:"vertical_align,omitempty"`
+	// GrowFill (0 = off) stops the rows' grow slack once the row block, row
+	// gaps included, fills this fraction (0-1) of the bounds.
+	GrowFill float64 `json:"grow_fill,omitempty"`
 	// Source records that this grid came out of the engine's own pattern
 	// expander, as "pattern:<name>". expand_pattern stamps it so its output can
 	// be fed straight back into generate: the expanders emit explicit font

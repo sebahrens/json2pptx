@@ -283,6 +283,7 @@ func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, ove
 		ColGap:    colGap,
 		RowGap:    rowGap,
 		VAlign:    vAlign,
+		GrowFill:  input.GrowFill,
 	}
 	if zone != nil {
 		grid.AnchorY = zone.BodyTop

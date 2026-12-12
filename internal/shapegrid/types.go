@@ -131,6 +131,9 @@ type Grid struct {
 	// bounds. VAlignStretch (default) re-scales rows to fill; the other
 	// values keep the content-sized block and place it top/center/bottom.
 	VAlign VerticalAlign
+	// GrowFill (0 = off) stops the rows' grow slack once the row block, row
+	// gaps included, fills this fraction of the bounds.
+	GrowFill float64
 	// AnchorY is the preferred absolute Y (EMU) of a top-anchored
 	// content-sized block — the template's body placeholder top
 	// (ContentZone.BodyTop). The block moves down to it only as far as its

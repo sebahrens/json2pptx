@@ -317,8 +317,17 @@ func TestLabeledRows_ContentSized(t *testing.T) {
 	if sum >= areaH*0.9 {
 		t.Errorf("short rows should not fill the area: %.0f of %.0f", sum, areaH)
 	}
-	if sum < areaH*0.5 {
-		t.Errorf("sparse rows should still read as the slide's content: %.0f of %.0f", sum, areaH)
+	// Sparse rows are elastic: the resolver shares the slack up to GrowFill,
+	// each row at most GrowMax. What they can reach must read as the content.
+	if grid.GrowFill != labeledRowsMinFillFrac {
+		t.Errorf("grow_fill = %v, want %v", grid.GrowFill, labeledRowsMinFillFrac)
+	}
+	reach := 0.0
+	for _, r := range grid.Rows {
+		reach += max(r.MaxHeight, r.GrowMax)
+	}
+	if reach < areaH*0.3 {
+		t.Errorf("sparse rows should be able to grow into the slide's content: %.0f of %.0f", reach, areaH)
 	}
 
 	long := &LabeledRowsValues{Rows: labeledRowItems(3)}

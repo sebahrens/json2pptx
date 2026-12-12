@@ -109,7 +109,7 @@ func resolveGrid(grid *Grid, alloc *pptx.ShapeIDAllocator, plan *composePlan) (*
 	// using CSS-flex-like semantics within the available height.
 
 	// Resolve row heights
-	rowHeights := resolveRowHeights(grid.Rows, availH)
+	rowHeights := gridRowHeights(grid, availH)
 
 	rowOverflows := detectRowOverflows(grid.Rows)
 
@@ -673,6 +673,23 @@ func ResolveColumns(columns interface{}, rowCellCounts []int) ([]float64, error)
 // MinHeight and MaxHeight (in points) are applied after initial allocation.
 // availHeightEMU is the available grid height in EMU (after gaps).
 func resolveRowHeights(rows []Row, availHeightEMU int64) []float64 {
+	return resolveRowHeightsFill(rows, availHeightEMU, 100)
+}
+
+// gridRowHeights resolves a grid's row heights, sharing the grow slack only up
+// to the grid's GrowFill (a fraction of the bounds, row gaps included).
+func gridRowHeights(grid *Grid, availHeightEMU int64) []float64 {
+	ceiling := 100.0
+	if f := grid.GrowFill; f > 0 && f < 1 && availHeightEMU > 0 {
+		gaps := float64(PtToEMU(effectiveRowGap(grid)) * int64(max(len(grid.Rows)-1, 0)))
+		ceiling = (f*(float64(availHeightEMU)+gaps) - gaps) / float64(availHeightEMU) * 100
+	}
+	return resolveRowHeightsFill(grid.Rows, availHeightEMU, ceiling)
+}
+
+// resolveRowHeightsFill is resolveRowHeights with the rows' grow slack shared
+// only until they total ceilingPct of the available height.
+func resolveRowHeightsFill(rows []Row, availHeightEMU int64, ceilingPct float64) []float64 {
 	n := len(rows)
 	heights := make([]float64, n)
 	if n == 0 || availHeightEMU <= 0 {
@@ -703,17 +720,18 @@ func resolveRowHeights(rows []Row, availHeightEMU int64) []float64 {
 	clampFlexRows(rows, classes, heights, availHeightEMU)
 
 	reserveMinHeightRows(rows, heights, availHeightEMU)
-	distributeGrow(rows, heights, availHeightEMU)
+	distributeGrow(rows, heights, availHeightEMU, ceilingPct)
 	return heights
 }
 
 // distributeGrow is the grid's one slack step: after every row has its
-// natural size, the height still unclaimed (100 minus the rows) is shared
+// natural size, the height still unclaimed (up to ceilingPct, 100 unless the
+// grid sets GrowFill, minus the rows) is shared
 // among the rows that declare Grow, in proportion to Grow, each growing no
 // further than GrowMax points (0 = uncapped). A row that reaches its cap
 // drops out and its unused share goes to the others. Slack no row can take
 // stays slack. Rows without Grow, and grids without any, are untouched.
-func distributeGrow(rows []Row, heights []float64, availHeightEMU int64) {
+func distributeGrow(rows []Row, heights []float64, availHeightEMU int64, ceilingPct float64) {
 	var total, weight float64
 	open := make([]bool, len(rows))
 	for i, h := range heights {
@@ -723,7 +741,7 @@ func distributeGrow(rows []Row, heights []float64, availHeightEMU int64) {
 			weight += rows[i].Grow
 		}
 	}
-	slack := 100 - total
+	slack := ceilingPct - total
 	for slack > 1e-9 && weight > 0 {
 		// A row whose proportional share would pass its cap is pinned at the
 		// cap first; the rest of the slack is then re-shared.
