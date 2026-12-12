@@ -314,7 +314,7 @@ func evaluateSpecCLI(specPath string, spec *semantic.DeckSpec, strictness semant
 	}
 	defer removeDir()
 	input.OutputFilename = "validate.pptx"
-	res, _, runErr := runCompiledSpecCLI(specPath, input, compileResult, templatesDir, byoPath, dir, "strict", time.Now())
+	res, _, runErr := runCompiledSpecCLI(specPath, input, compileResult, templatesDir, byoPath, dir, "strict", false, time.Now())
 	if runErr != nil {
 		return eval, runErr
 	}
@@ -603,6 +603,7 @@ func runSemanticRender() error {
 	templatePath := fs.String("template-path", "", "Local .pptx to render on when the spec pins no meta.template (relative to the spec's directory); not with --template")
 	templatesDir := fs.String("templates-dir", "", "Template search directory")
 	outputValidation := fs.String("output-validation", "strict", "Post-generation output validation: off, warn, or strict")
+	partial := fs.Bool("partial", false, "Skip a slide generation refuses (unreadable or lossy text) and render the rest; each skipped slide is a CONTENT_DROPPED finding. Without it one refused slide fails the deck")
 	noManifest := fs.Bool("no-manifest", false, "Do not write the <deck>.pptx.authoring.json sidecar next to the deck")
 
 	fs.Usage = func() {
@@ -737,7 +738,7 @@ func runSemanticRender() error {
 		return fmt.Errorf("semantic render: %w", err)
 	}
 
-	res, runRes, runErr := runCompiledSpecCLI(*specPath, input, compileResult, *templatesDir, byoPath, outputDir, *outputValidation, startTime)
+	res, runRes, runErr := runCompiledSpecCLI(*specPath, input, compileResult, *templatesDir, byoPath, outputDir, *outputValidation, *partial, startTime)
 	if runErr != nil {
 		return runErr
 	}
@@ -766,7 +767,7 @@ func runSemanticRender() error {
 // the two commands report one finding set (go-slide-creator-3rn3s). A returned
 // error is a failure of the command itself (config, resolver); a deck the
 // runner refuses comes back as a result with OK=false.
-func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult *semantic.CompileResult, templatesDir, templatePath, outputDir, outputValidation string, startTime time.Time) (semanticRenderResult, RenderResult, error) {
+func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult *semantic.CompileResult, templatesDir, templatePath, outputDir, outputValidation string, partial bool, startTime time.Time) (semanticRenderResult, RenderResult, error) {
 	// Apply the shared pre-render prep that a compiled deck still needs: deck
 	// defaults (table/cell styles) and named style references. Structure
 	// expansion does not apply to a compiled deck — but the raw_json2pptx escape
@@ -825,6 +826,7 @@ func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult
 		TemplatesDir:         cfg.Templates.Dir,
 		ResolvedTemplatePath: templatePath,
 		OutputValidation:     outputValidation,
+		Partial:              partial,
 		AccentStrategy:       patterns.AccentStrategy(input.AccentStrategy),
 		SVGStrategy:          string(cfg.SVG.Strategy),
 		SVGScale:             cfg.SVG.Scale,

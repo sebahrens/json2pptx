@@ -28,6 +28,7 @@ type Reader struct {
 
 	layoutMu  sync.Mutex
 	layoutXML map[string]*parsedLayout // slide layout parts parsed once, by path
+	bgArt     map[string]bgArtEntry    // picture-background art analysis, by media path
 }
 
 // BorrowOpenZIP provides template lookups against an already-open PPTX ZIP.
