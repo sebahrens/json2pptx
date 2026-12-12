@@ -436,7 +436,7 @@ func masterNumber(l types.LayoutMetadata) int {
 // Template analysis leaves MasterPath empty on the primary master's layouts;
 // when every layout names its master, the lowest-numbered one is primary.
 func preferPrimaryMaster(candidates, all []types.LayoutMetadata) []types.LayoutMetadata {
-	onMaster := primaryMasterTest(all)
+	onMaster := PrimaryMasterTest(all)
 	var onPrimary []types.LayoutMetadata
 	for _, c := range candidates {
 		if onMaster(c) {
@@ -449,9 +449,9 @@ func preferPrimaryMaster(candidates, all []types.LayoutMetadata) []types.LayoutM
 	return onPrimary
 }
 
-// primaryMasterTest returns a predicate for layouts on the template's primary
+// PrimaryMasterTest returns a predicate for layouts on the template's primary
 // master; it is always true when the layouts do not span several masters.
-func primaryMasterTest(all []types.LayoutMetadata) func(types.LayoutMetadata) bool {
+func PrimaryMasterTest(all []types.LayoutMetadata) func(types.LayoutMetadata) bool {
 	primary := -1 // master number, or -1 for "MasterPath is empty"
 	anyEmpty, anyNamed := false, false
 	for _, l := range all {

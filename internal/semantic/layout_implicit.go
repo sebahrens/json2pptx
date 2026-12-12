@@ -6,6 +6,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -97,8 +100,14 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 		}
 		cat[kind] = append(cat[kind], l)
 	}
+	// One master family per deck (go-slide-creator-ff73t): a layout on another
+	// master would alternate the deck between differently styled backgrounds.
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
+		if !onPrimary(*lm) {
+			continue
+		}
 		if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
 			continue
 		}
@@ -212,4 +221,71 @@ func MergeKindCatalogs(explicit, implicit slides.KindLayouts) slides.KindLayouts
 		explicit[kind] = slices.Clone(ls)
 	}
 	return explicit
+}
+
+// BindNamedLayouts moves the pattern-drawn slides whose `layout` names one of
+// the template's own title-only layouts onto it (go-slide-creator-l8gyj,
+// -fdjlj): a slide can name a designer layout by id or display name, and the
+// pattern is drawn on that layout, so its artwork shows. A layout that holds
+// content placeholders is refused with a warning, because the drawn pattern
+// would cover them. Slides a kind-bound layout took, or with no pattern, are
+// left alone. It returns the number of slides moved.
+func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) int {
+	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
+		return 0
+	}
+	moved := 0
+	for i := range result.IR.Slides {
+		si := &result.IR.Slides[i]
+		field := "layout"
+		name, _ := si.Body[field].(string)
+		name = strings.TrimSpace(name)
+		sl := &input.Slides[i]
+		if name == "" || (sl.Pattern == nil && sl.ShapeGrid == nil && sl.Compose == nil) || layout.IsCanonicalName(strings.ToLower(name)) {
+			continue
+		}
+		lm := templateLayoutNamed(analysis, name)
+		if lm == nil || lm.ID == sl.LayoutID {
+			continue
+		}
+		path := si.SourcePath
+		if path == "" {
+			path = "slides[" + strconv.Itoa(si.SourceIndex) + "]"
+		}
+		d := diagnostics.Diagnostic{Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + "." + field, Severity: diagnostics.SeverityInfo}
+		if s := shapeOf(lm); s.title != 1 || s.other > 0 || s.image+s.chart+s.table+len(s.bodies) > 0 {
+			d.Severity = diagnostics.SeverityWarning
+			d.Message = "template layout " + strconv.Quote(lm.Name) + " holds content placeholders the drawn " + string(si.Kind) +
+				" would cover, so the slide keeps its own layout; name a title-only layout, or a kind the template binds to it"
+			d.Details = map[string]any{"route": "pattern", "layout_id": lm.ID}
+			result.Diagnostics = append(result.Diagnostics, d)
+			continue
+		}
+		sl.LayoutID = lm.ID
+		moved++
+		d.Message = string(si.Kind) + " slide drawn on template layout " + strconv.Quote(lm.Name)
+		d.Details = map[string]any{"route": "layout", "layout_id": lm.ID}
+		result.Diagnostics = append(result.Diagnostics, d)
+	}
+	return moved
+}
+
+// templateLayoutNamed returns the one template layout whose id or display
+// name is name (case and spacing aside), or nil when none or several are.
+func templateLayoutNamed(analysis *types.TemplateAnalysis, name string) *types.LayoutMetadata {
+	want := strings.ToLower(strings.Join(strings.Fields(name), " "))
+	var found *types.LayoutMetadata
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if strings.ToLower(lm.ID) == want {
+			return lm
+		}
+		if strings.ToLower(strings.Join(strings.Fields(lm.Name), " ")) == want {
+			if found != nil {
+				return nil
+			}
+			found = lm
+		}
+	}
+	return found
 }

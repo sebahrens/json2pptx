@@ -13,7 +13,7 @@ import (
 // slide of a bindable kind, or a template that binds none, is left untouched
 // and the template is not even opened.
 func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResult, opts RenderOptions) {
-	if input == nil || cr == nil || cr.IR == nil || !hasBindableKind(cr.IR) {
+	if input == nil || cr == nil || cr.IR == nil || !(hasBindableKind(cr.IR) || hasNamedLayout(cr.IR)) {
 		return
 	}
 	path, cleanup, err := runnerTemplatePath(input.Template, opts)
@@ -29,11 +29,22 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 		return
 	}
 	semantic.BindKindLayouts(cr, input, semantic.KindLayoutCatalogFor(analysis))
+	semantic.BindNamedLayouts(cr, input, analysis)
 }
 
 func hasBindableKind(ir *semantic.DeckIR) bool {
 	for i := range ir.Slides {
 		if semantic.BindableKind(string(ir.Slides[i].Kind)) {
+			return true
+		}
+	}
+	return false
+}
+
+// hasNamedLayout reports a slide that names a layout in its `layout` field.
+func hasNamedLayout(ir *semantic.DeckIR) bool {
+	for i := range ir.Slides {
+		if name, _ := ir.Slides[i].Body["layout"].(string); name != "" {
 			return true
 		}
 	}

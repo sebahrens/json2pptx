@@ -410,7 +410,6 @@ func chartRange(cols []resolvedColumn) (yMin, yMax float64) {
 // increases in the accent and the decreases in its Lighter 50% tint, so the
 // two directions are one family; totals / subtotals stand back in the neutral
 // bar grey. Totals at dk1 60% were the heaviest marks on the slide.
-var waterfallTotalTone = barNeutralTone
 
 // waterfallDecreaseLighter is the "Lighter N%" swatch of a decrease bar.
 const waterfallDecreaseLighter = 50
@@ -430,12 +429,12 @@ func waterfallHasIncrease(cols []resolvedColumn) bool {
 func waterfallColumnTone(ctx ExpandContext, col resolvedColumn, i int, decreaseAccent, subtotalAccent, baseAccent, cellAccentMode string) (fillTone, bool) {
 	switch {
 	case col.typ == wbTypeTotal:
-		return waterfallTotalTone, false
+		return barNeutralToneFor(ctx), false
 	case col.typ == wbTypeSubtotal:
 		if subtotalAccent != "" {
 			return fillTone{Color: subtotalAccent}, false
 		}
-		return waterfallTotalTone, false
+		return barNeutralToneFor(ctx), false
 	case col.isNegDelta:
 		if decreaseAccent != "" {
 			// An explicit negative_accent is drawn as authored.
