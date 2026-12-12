@@ -1029,6 +1029,10 @@ Validation refuses, with the counts, more than 3 levels, more than 5 cells in a 
 
 **Native `house_diagram`** maps `roof` / `sections` / `floors` / `foundation` onto the same model (`docs/diagrams/house.md`); six or more sections in a row switch to the dense type sizes. The native path has no template metadata, so its pillar shafts are always the neutral 4% step where the pattern uses the template's declared `subtle` surface; a dense house does not take the type step.
 
+## One exhibit, one object (go-slide-creator-x6csu)
+
+The generator wraps the shapes a pattern or `shape_grid` draws in one `p:grpSp` named `Exhibit` (`internal/generator/exhibit_group.go`), so a person moves and resizes the exhibit as one object. The group's child space equals its slide space: no child moves and the render is identical. Patterns do nothing for it. A slide with three or fewer loose shapes, or one that also draws pictures, icons or overlay shapes beside the grid, keeps its shapes loose.
+
 ## Composition
 
 Pattern composition is implemented via the slide-level `compose` envelope (see `cmd/json2pptx/compose.go`). A `ComposeInput` is XOR with `pattern` / `shape_grid` and arranges 2..N segments either vertically or horizontally; each `SegmentInput` carries exactly one of:

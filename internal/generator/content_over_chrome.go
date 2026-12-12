@@ -33,6 +33,16 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 	if err != nil || len(drawn) == 0 {
 		return
 	}
+	// A slide built over a full-bleed picture (an image hero) places its text
+	// and scrims on the photo, chrome included.
+	if ctx.pictureCoversFooterBand(slideNum) {
+		return
+	}
+	for _, d := range drawn {
+		if d.kind == footerArtPictureKind && d.box.Extent.CX*d.box.Extent.CY*2 > ctx.slideWidth*ctx.slideHeight {
+			return
+		}
+	}
 	art := withoutFooterRules(ctx.footerObstaclesForLayout(spec.LayoutID))
 	frame := ctx.chromeFrameForSlide(slideNum)
 

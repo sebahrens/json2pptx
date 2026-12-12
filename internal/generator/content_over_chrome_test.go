@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -52,5 +53,28 @@ func TestClearFooterRules(t *testing.T) {
 	above := &transformXML{Offset: offsetXML{X: 457200, Y: 6000000}, Extent: extentXML{CX: 3200400, CY: 365125}}
 	if got := clearFooterRules(above, []footerObstacle{rule}); *got != *above {
 		t.Fatalf("box the rule does not cross moved: %+v", got)
+	}
+}
+
+// Drawn exhibit shapes are wrapped in one named group whose child space is the
+// slide space, so nothing moves (go-slide-creator-x6csu).
+func TestWrapExhibitGroup(t *testing.T) {
+	slide := []byte(`<p:sld><p:cSld><p:spTree><p:sp><p:nvSpPr><p:cNvPr id="2" name="Title"/></p:nvSpPr></p:sp></p:spTree></p:cSld></p:sld>`)
+	shapes := [][]byte{rawBox(900, 1000000, 500000), rawBox(901, 2000000, 500000), rawBox(902, 3000000, 500000)}
+	got := wrapExhibitGroup(slide, shapes, false)
+	if len(got) != 1 {
+		t.Fatalf("want one group, got %d fragments", len(got))
+	}
+	x := string(got[0])
+	for _, want := range []string{`<p:grpSp>`, `name="Exhibit"`, `<a:off x="1000000" y="1000000"/>`, `<a:ext cx="6000000" cy="2500000"/>`, `<a:chOff x="1000000" y="1000000"/>`} {
+		if !strings.Contains(x, want) {
+			t.Errorf("group lacks %s:\n%s", want, x)
+		}
+	}
+	if len(wrapExhibitGroup(slide, shapes[:2], false)) != 2 {
+		t.Error("two shapes are not an exhibit")
+	}
+	if len(wrapExhibitGroup(slide, shapes, true)) != 3 {
+		t.Error("a slide with pictures keeps its shapes loose")
 	}
 }
