@@ -152,6 +152,10 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// (go-slide-creator-7m8fu).
 	// 5.6.0 adds raw chart_output, slide no_source, table cell bold / emphasis,
 	// table style highlight_rows and the grid grow fields.
+	// 5.7.0 adds DeckSpec vocabulary (kind maturity, process lanes, meta.chart_output,
+	// optional card bodies, spectrum positions and checklist states), the
+	// CONTENT_OVER_CHROME finding and response fields: no PresentationInput field,
+	// tool name or Fix.Kind change, so the hash is unchanged.
 	const wantFingerprint = "9ad7b1b5362eb729"
 
 	got := schemaFingerprint()

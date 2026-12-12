@@ -1,6 +1,6 @@
 ---
 name: generate-deck
-schema_version: 5.6.0
+schema_version: 5.7.0
 description: >-
   Create or revise PowerPoint decks with json2pptx. Apply template-aware
   authoring, validation, rendering and visual review.
@@ -10,7 +10,7 @@ description: >-
 
 **Visual standard:** Apply [native slide composition](RULES.md#native-slide-composition).
 
-Call `get_started(skill_version:"5.6.0")` first. On `skill_warning`,
+Call `get_started(skill_version:"5.7.0")` first. On `skill_warning`,
 run `json2pptx skill install`.
 Without runtime render tooling, deliver as **UNREVIEWED**. Use live schemas:
 `get_started(tool:"<name>")` returns a full schema; `tools/list` is abridged.
@@ -81,8 +81,8 @@ Patterns spend at most one solid accent block, in `color_roles.primary_fill`.
 Both render tools return `deterministic_ready` (a precondition, not proof),
 `publishable` (false on a fresh render), `blocking_reasons`
 and `next_tool_call` (blocking fix, else `render_deck_thumbnails` →
-`submit_visual_review` with `pptx_revision` = `content_hash`; CLI: `review`). Submit a
-verdict only after inspecting each current-revision image; it never clears
+`submit_visual_review` as `review_contract` shows; CLI: `review`). Submit a
+verdict only after inspecting each current image; it never clears
 blockers. A changed slide invalidates its verdict; image identity
 (`content_hash`, `image_sha256`) is a pixel hash, so re-rendering an
 unchanged revision keeps earlier images valid. Layout review reports baseline, hierarchy, pane fill, exhibit size, gutter,
