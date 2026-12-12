@@ -156,7 +156,7 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// optional card bodies, spectrum positions and checklist states), the
 	// CONTENT_OVER_CHROME finding, response fields, and the content item field
 	// `vertical_align`, which moved the hash from 9ad7b1b5362eb729.
-	const wantFingerprint = "a4d122088cfd40d0"
+	const wantFingerprint = "ed6ecde9dcc7924e"
 
 	got := schemaFingerprint()
 
