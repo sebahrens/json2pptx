@@ -690,6 +690,27 @@ func applySetPatternStyle(input *PresentationInput, slideIdx int, params map[str
 	return appliedFix{Kind: "set_pattern_style", Applied: true, Message: fmt.Sprintf("set style to %q", style)}
 }
 
+// applySetVerticalAlign places a pattern block in its content area: the
+// executable half of VERTICAL_IMBALANCE (go-slide-creator-rijnv).
+func applySetVerticalAlign(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
+	const kind = "set_vertical_align"
+	align := stringParam(params, "align", "center")
+	switch align {
+	case "center", "top", "bottom", "stretch":
+	default:
+		return appliedFix{Kind: kind, Applied: false, Message: fmt.Sprintf("align must be center, top, bottom or stretch, got %q", align)}
+	}
+	slide := &input.Slides[slideIdx]
+	if slide.Pattern == nil {
+		return appliedFix{Kind: kind, Applied: false, Message: "slide has no pattern; set vertical_align on the raw shape_grid instead"}
+	}
+	prev := slide.Pattern.VerticalAlign
+	slide.Pattern.VerticalAlign = align
+	// Drop the pre-expanded grid so the pipeline re-expands with the new placement.
+	slide.ShapeGrid = nil
+	return appliedFix{Kind: kind, Applied: true, Message: fmt.Sprintf("vertical_align %q -> %q", prev, align)}
+}
+
 // applySetMaxHeightPct caps a pattern slide's height budget so its boxes shrink
 // to their content instead of stretching to fill the slide. It is the mechanical
 // half of the underfill / overtall-lane findings, whose own remediation steps

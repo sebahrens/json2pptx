@@ -323,7 +323,7 @@ func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item
 	}
 
 	result, err := PopulateTableInShape(tableSpec, placeholder, &types.ThemeInfo{Colors: layoutTheme.colors, SemanticAccents: ctx.semanticAccents, BodyFont: layoutTheme.bodyFont}, styleResolver,
-		ctx.hasPopulatedSiblingBody(slideNum, shapeIdx))
+		ctx.hasPopulatedSiblingBody(slideNum, shapeIdx), placeholderTableGrowCeiling(extractFontSizeFromShape(shape)))
 	if err != nil {
 		reason := fmt.Sprintf("failed to generate table XML: %v", err)
 		ctx.warnings = append(ctx.warnings, reason)

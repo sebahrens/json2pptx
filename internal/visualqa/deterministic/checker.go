@@ -64,9 +64,20 @@ var CompositionFaultWeight = map[string]int{
 	patterns.ErrCodeSiblingSizeMismatch: 25,
 }
 
+// unfixableImbalance reports a VERTICAL_IMBALANCE that names no edit
+// repair_slide can apply (an advisory fix kind): the agent has nothing to do
+// about it but add content, so it does not count against the gate
+// (go-slide-creator-a527w). It still shows in the report at review weight.
+func unfixableImbalance(f patterns.FitFinding) bool {
+	return f.Code == patterns.ErrCodeVerticalImbalance && (f.Fix == nil || !patterns.FixKindIsExecutable(f.Fix.Kind))
+}
+
 func findingWeight(f patterns.FitFinding) int {
 	if f.Action == "review" && substantiveReviewWeight[f.Code] > 0 {
 		return substantiveReviewWeight[f.Code]
+	}
+	if unfixableImbalance(f) {
+		return SeverityWeight[f.Action]
 	}
 	if f.Action == "review" && CompositionFaultWeight[f.Code] > 0 {
 		return CompositionFaultWeight[f.Code]
@@ -617,7 +628,7 @@ var breadthExemptCodes = map[string]bool{
 // isBreadthProblem reports whether a finding makes its slide count as a problem
 // slide.
 func isBreadthProblem(f patterns.FitFinding) bool {
-	if findingWeight(f) <= 0 {
+	if findingWeight(f) <= 0 || unfixableImbalance(f) {
 		return false
 	}
 	return !breadthExemptCodes[f.Code]

@@ -484,14 +484,17 @@ type ResolvedCell struct {
 	autofitCauses       []AutofitCause
 	autofitOriginalText json.RawMessage
 	ID                  uint32
-	RowIdx              int                // Zero-based row index in the source grid
-	ColIdx              int                // Zero-based column index in the source grid
-	Group               bool               // Wrap cell content in a p:grpSp group shape
-	ShapeSpec           *ShapeSpec         // Set when Kind == CellKindShape
-	TableSpec           *types.TableSpec   // Set when Kind == CellKindTable
-	IconSpec            *IconSpec          // Set when Kind == CellKindIcon
-	ImageSpec           *ImageSpec         // Set when Kind == CellKindImage
-	DiagramSpec         *types.DiagramSpec // Set when Kind == CellKindDiagram
+	RowIdx              int              // Zero-based row index in the source grid
+	ColIdx              int              // Zero-based column index in the source grid
+	Group               bool             // Wrap cell content in a p:grpSp group shape
+	ShapeSpec           *ShapeSpec       // Set when Kind == CellKindShape
+	TableSpec           *types.TableSpec // Set when Kind == CellKindTable
+	// TypeScale is the grid's type-scale mode, recorded on a table cell so
+	// the table grows by the same policy as shape text (Kind == CellKindTable).
+	TypeScale   string
+	IconSpec    *IconSpec          // Set when Kind == CellKindIcon
+	ImageSpec   *ImageSpec         // Set when Kind == CellKindImage
+	DiagramSpec *types.DiagramSpec // Set when Kind == CellKindDiagram
 	// Layer marks a shape of the cell's Layers: a CellKindShape entry that
 	// follows its cell's own entry (when the cell has one) and shares its
 	// RowIdx / ColIdx. LayerIdx is its index in Cell.Layers and LayerName the

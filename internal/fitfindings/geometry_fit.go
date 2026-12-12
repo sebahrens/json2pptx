@@ -434,11 +434,13 @@ func tableInk(cell shapegrid.ResolvedCell) pptx.RectEmu {
 		Bounds:           types.BoundingBox{X: cell.Bounds.X, Y: cell.Bounds.Y, Width: cell.Bounds.CX, Height: cell.Bounds.CY},
 		Style:            cell.TableSpec.Style,
 		ColumnAlignments: cell.TableSpec.ColumnAlignments,
+		GrowMaxFont:      generator.TableGrowCeiling(cell.TypeScale),
 	})
 	if err != nil || res == nil || res.Height <= 0 || res.Height >= cell.Bounds.CY {
 		return cell.Bounds
 	}
 	ink := cell.Bounds
+	ink.Y += res.OffsetY
 	ink.CY = res.Height
 	return ink
 }
@@ -928,7 +930,7 @@ func CheckSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInpu
 		"band_capped_by":   source,
 		"hint":             hint,
 	}
-	return &patterns.FitFinding{
+	return withFullSlideSwap(&patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
 			Pattern: patternName,
 			Path:    slidepath.Slide(si),
@@ -940,7 +942,29 @@ func CheckSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInpu
 			},
 		},
 		Action: "review",
+	}, patternName)
+}
+
+// fullSlideTwin names, for a supporting band that takes the same values as
+// its full-slide sibling, that sibling. The others in
+// gridgeom.SupportingBandPatterns (kpi-inline -> kpi-Nup, spectrum ->
+// matrix-2x2) change the shape of the values, so no mechanical swap exists.
+var fullSlideTwin = map[string]string{
+	"process-flow-compact": "process-flow",
+	"before-after-compact": "before-after",
+}
+
+// withFullSlideSwap turns the advisory fix of a supporting band alone on its
+// slide into the swap that gives the content the whole slide
+// (go-slide-creator-rijnv).
+func withFullSlideSwap(f *patterns.FitFinding, patternName string) *patterns.FitFinding {
+	to, ok := fullSlideTwin[patternName]
+	if !ok || f == nil || f.Fix == nil {
+		return f
 	}
+	f.Fix.Kind = "swap_pattern"
+	f.Fix.Params["to"] = to
+	return f
 }
 
 // SlideLowerBandMaxFrac is the share of the content area a slide's block may
@@ -997,7 +1021,7 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 	if strings.HasPrefix(patternName, "kpi-") {
 		subject = "the KPI row"
 	}
-	return &patterns.FitFinding{
+	return withFullSlideSwap(&patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
 			Pattern: patternName,
 			Path:    slidepath.Slide(si),
@@ -1016,7 +1040,7 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 			},
 		},
 		Action: "review",
-	}
+	}, patternName)
 }
 
 // InkCoverageFraction measures the union of *visible* rectangles inside the

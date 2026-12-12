@@ -204,6 +204,7 @@ func PopulateTableInShape(
 	theme *types.ThemeInfo,
 	resolver TableStyleResolver,
 	alignTop bool,
+	growMaxFont ...int,
 ) (*TableRenderResult, error) {
 	if table == nil {
 		return nil, fmt.Errorf("table spec is nil")
@@ -227,6 +228,8 @@ func PopulateTableInShape(
 		DefaultSize:      placeholder.FontSize,
 		ColumnAlignments: table.ColumnAlignments,
 		AlignTop:         alignTop,
+		GrowMaxFont:      firstOr(growMaxFont, 0),
+		growFromTop:      true,
 	}
 
 	if theme != nil && (config.DefaultFont == "" || strings.HasPrefix(config.DefaultFont, "+")) {

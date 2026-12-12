@@ -2,11 +2,11 @@
   "about": "Weak slides from the 2026-10-03 agent journeys (tests/quality/results/agent-journey-20261003: c-repair C15/C17, a-coldstart A13, b-discovery B15, d-cli A15). Each scored 100 before go-slide-creator-wwmod.",
   "template": "midnight-blue",
   "labels": {
-    "1": {"label": "weak", "codes": ["VERTICAL_IMBALANCE"], "evidence": "A13 / B15 / A15: a row of cards in the top third over an empty lower half"},
+    "1": {"label": "advisory", "codes": ["VERTICAL_IMBALANCE"], "evidence": "A13 / B15 / A15: a row of cards in the top third over an empty lower half; on a raw grid with authored bounds the finding names no edit, so it is reported but not held against the gate (go-slide-creator-a527w)"},
     "2": {"label": "label_title", "codes": ["TITLE_NOT_ACTION"], "evidence": "C15: 'Savings funnel' is a label over a takeaway. Its four short steps filled the left half only until numbered-step-strip gave one-line bodies a detail column (go-slide-creator-yhzxt); the left-half fault is kept as the hand-built slide 6"},
     "3": {"label": "weak", "codes": ["TEXT_WRAPS_NARROW"], "evidence": "C17: eight flow boxes, each wrapped to 5-6 lines of 2-3 words. A process slide of eight steps now bends onto two rows of four (go-slide-creator-pfyeg); the one-row fault is kept as a hand-built process-flow with overrides.rows 1"},
     "4": {"label": "label_title", "codes": ["TITLE_NOT_ACTION"], "evidence": "C15: 'Monthly spend trend' is a label over a takeaway"},
-    "5": {"label": "weak", "codes": ["TITLE_NOT_ACTION", "VERTICAL_IMBALANCE"], "evidence": "C15: 'Savings by lever (1/2)' — the part marker is not a number in the claim; and h-A15: its four rows leave more than a third of the content area empty between the table and the takeaway — counted as its whole cell the table read as a full slide (go-slide-creator-i7yju)"},
+    "5": {"label": "label_title", "codes": ["TITLE_NOT_ACTION"], "evidence": "C15: 'Savings by lever (1/2)' — the part marker is not a number in the claim. Its four rows used to hang from the top over an empty band (h-A15, go-slide-creator-i7yju); a table under a type scale now grows into its cell (go-slide-creator-ik7hh), so only the title is weak"},
     "6": {"label": "weak", "codes": ["HORIZONTAL_IMBALANCE"], "evidence": "C15: four short rows that end before mid-slide; the right half of the slide is empty"}
   },
   "spec": {

@@ -26,6 +26,15 @@ type TableRenderConfig struct {
 	ColumnAlignments []string           // Per-column alignment: "left", "center", "right"
 	StrictFit        bool               // When true, measure cells and refuse if any overflow (--strict-fit=strict)
 	AlignTop         bool               // Anchor content-sized table at the top of its bounds
+	// GrowMaxFont, when above the table's base size, lets a table that fills
+	// under 70% of its bounds grow type (up to this size, hundredths of a
+	// point), then row pitch, then sit at the optical centre
+	// (go-slide-creator-ik7hh). Zero keeps the table at its base size, hung
+	// from the top.
+	GrowMaxFont int
+	// growFromTop keeps a grown table at the top of its bounds: a placeholder
+	// table hangs from the body line its siblings share.
+	growFromTop bool
 
 	// engineDefault selects the engine's consulting default look (no header
 	// fill, hairline row rules, no zebra, 12pt rows; go-slide-creator-1iiej).
@@ -48,6 +57,7 @@ type TableRenderResult struct {
 	XML             string                // Complete graphicFrame XML
 	Width           int64                 // Actual width used (EMUs)
 	Height          int64                 // Actual height used (EMUs)
+	OffsetY         int64                 // Distance of the frame below Bounds.Y (a grown table sits at the optical centre)
 	Findings        []patterns.FitFinding // Render-time fit findings (truncation, scaling)
 	ResolvedStyleID string                // The post-resolution table style GUID written into <a:tableStyleId>, empty if no style was applied
 }
@@ -131,6 +141,13 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 		})
 	}
 
+	// A short table spends the spare height of its cell on type and row pitch.
+	var offsetY int64
+	if grown, ok := planTableGrowth(table, config, colWidths, rowPlan); ok {
+		config.DefaultSize, colWidths, rowPlan, offsetY = grown.fontSize, grown.colWidth, grown.plan, grown.offsetY
+		config.Bounds.Y += offsetY
+	}
+
 	// Row heights come from the same content measurements used for capacity.
 	totalHeight := rowPlan.TotalHeight
 
@@ -151,6 +168,7 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 		XML:             xml.String(),
 		Width:           config.Bounds.Width,
 		Height:          totalHeight,
+		OffsetY:         offsetY,
 		Findings:        findings,
 		ResolvedStyleID: emittedTableStyleID(config.Style.StyleID),
 	}, nil

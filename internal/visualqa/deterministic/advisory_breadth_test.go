@@ -47,8 +47,10 @@ func TestWhitespaceImbalanceCountsTowardProblemShare(t *testing.T) {
 		patterns.ErrCodeVerticalImbalance, patterns.ErrCodeHorizontalImbalance, patterns.ErrCodeVerticalImbalance,
 		patterns.ErrCodeTextWrapsNarrow, patterns.ErrCodeSiblingSizeMismatch,
 	} {
+		// A vertical imbalance that names an applicable edit counts; one that
+		// offers none does not (TestUnfixableImbalanceDoesNotCountAgainstTheGate).
 		findings = append(findings, patterns.FitFinding{
-			ValidationError: patterns.ValidationError{Path: fmt.Sprintf("/slides/%d", i), Code: code},
+			ValidationError: patterns.ValidationError{Path: fmt.Sprintf("/slides/%d", i), Code: code, Fix: &patterns.FixSuggestion{Kind: "set_vertical_align"}},
 			Action:          "review",
 		})
 	}
@@ -60,5 +62,28 @@ func TestWhitespaceImbalanceCountsTowardProblemShare(t *testing.T) {
 		if breadthExemptCodes[code] {
 			t.Errorf("%s is exempt from the problem-slide share", code)
 		}
+	}
+}
+
+// go-slide-creator-a527w: a VERTICAL_IMBALANCE whose only remedy is advisory
+// gives the agent nothing to apply, so it neither costs 25 points nor makes
+// its slide a problem slide; the same finding with an executable fix does.
+func TestUnfixableImbalanceDoesNotCountAgainstTheGate(t *testing.T) {
+	imbalance := func(fix *patterns.FixSuggestion) []patterns.FitFinding {
+		return []patterns.FitFinding{{
+			ValidationError: patterns.ValidationError{Path: "/slides/0", Code: patterns.ErrCodeVerticalImbalance, Fix: fix},
+			Action:          "review",
+		}}
+	}
+	advisory := ScoreFromFindings(imbalance(&patterns.FixSuggestion{Kind: "add_detail_or_resize"}), 1)
+	if advisory.Summary.ProblemSlidesCount != 0 {
+		t.Errorf("advisory-only imbalance counted as a problem slide")
+	}
+	fixable := ScoreFromFindings(imbalance(&patterns.FixSuggestion{Kind: "set_vertical_align"}), 1)
+	if fixable.Summary.ProblemSlidesCount != 1 {
+		t.Errorf("fixable imbalance must count toward the share")
+	}
+	if findingWeight(imbalance(&patterns.FixSuggestion{Kind: "add_detail_or_resize"})[0]) >= CompositionFaultWeight[patterns.ErrCodeVerticalImbalance] {
+		t.Errorf("advisory-only imbalance still weighs the composition-fault 25")
 	}
 }
