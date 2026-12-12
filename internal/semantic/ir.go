@@ -181,6 +181,7 @@ type DeckIR struct {
 	ViewingMode    string      `json:"viewing_mode,omitempty"`
 	TypeScale      string      `json:"type_scale,omitempty"`
 	DesignMode     string      `json:"design_mode,omitempty"`
+	ChartOutput    string      `json:"chart_output,omitempty"`
 	AccentStrategy string      `json:"accent_strategy,omitempty"`
 	// ArchetypeTemplate is the template the deck's archetype prefers (empty when
 	// no archetype is set or it has no preference). It is the lowest-priority
@@ -517,6 +518,7 @@ func Normalize(spec *DeckSpec) *DeckIR {
 	ir.ViewingMode = spec.Meta.ViewingMode
 	ir.TypeScale = spec.Meta.TypeScale
 	ir.DesignMode = spec.Meta.DesignMode
+	ir.ChartOutput = spec.Meta.ChartOutput
 	ir.AccentStrategy = spec.Meta.AccentStrategy
 	ir.Waivers = append([]FindingWaiver(nil), spec.Meta.Waivers...)
 

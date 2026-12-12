@@ -246,7 +246,7 @@ func (w *waterfallBridge) Schema() *Schema {
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
 			"columns": ArraySchema(columnSchema, wbMinColumns, wbMaxColumns).WithDescription("Bridge columns left-to-right (3-10)"),
-			"unit":    StringSchema(wbUnitMax).WithDescription("Optional unit for value labels (e.g. \"$m\", \"%\"); a leading currency symbol renders as a prefix (\"$m\" → $210m, −$41m); about 6 characters with 8 columns, 4 with 9, 3 with 10"),
+			"unit":    StringSchema(wbUnitMax).WithDescription("Optional unit, printed on the first value label only (e.g. \"$m\", \"%\"); a leading currency symbol renders as a prefix (\"$m\" → $210m); about 6 characters with 8 columns, 4 with 9, 3 with 10"),
 			"caption": StringSchema(wbCaptionMax).WithDescription("Optional scale note rendered once above the bars (e.g. \"EUR millions\", \"$m, constant FX\"); a bridge draws no value axis, so this is where the scale is stated"),
 		},
 		[]string{"columns"},
@@ -449,6 +449,17 @@ func waterfallColumnTone(ctx ExpandContext, col resolvedColumn, i int, decreaseA
 	}
 }
 
+// bridgeLabelUnit is the unit a bridge column's value label carries: the first
+// label states it, the rest are bare numbers. The unit on every label drove the
+// labels down to 7.2pt and made a column of repeats of one fact
+// (go-slide-creator-zsmnw).
+func bridgeLabelUnit(unit string, column int) string {
+	if column == 0 {
+		return unit
+	}
+	return ""
+}
+
 // waterfallBarPcts places a bar vertically as percentages of the bar-area row
 // (top spacer, bar, bottom spacer). Tiny bars get a 2pct minimum so the label
 // still fits, squeezed from the larger spacer, and the three renormalise to 100.
@@ -530,7 +541,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 		tone, accented := waterfallColumnTone(ctx, col, i, decreaseAccent, ovr.SubtotalAccent, baseAccent, ovr.CellAccentMode)
 		topPct, barPct, bottomPct := waterfallBarPcts(col.yStart, col.yEnd, yMin, yMax, scale)
 
-		valueText := FormatMagnitudeLabelDecimals(col.value, vals.Unit, col.typ == wbTypeDelta, labelDecimals)
+		valueText := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, i), col.typ == wbTypeDelta, labelDecimals)
 		barCells[i] = &jsonschema.GridCellInput{
 			Grid: buildWaterfallColumnGrid(ctx, wbColumnLayout{
 				tone:      tone,
@@ -714,8 +725,8 @@ func waterfallGrownSize(ctx ExpandContext, ovr *WaterfallBridgeOverrides, vals *
 	for pt := ctx.bodyCeilingPt(); pt > scaleBodyPt; pt = nextLowerScaleStep(pt) {
 		oneLine := sizedBlockHeightPt(ctx, []sizedPara{{text: "0", sizePt: pt}}, barW)
 		fits := true
-		for _, col := range resolved {
-			text := FormatMagnitudeLabelDecimals(col.value, vals.Unit, col.typ == wbTypeDelta, decimals)
+		for ci, col := range resolved {
+			text := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, ci), col.typ == wbTypeDelta, decimals)
 			if sizedBlockHeightPt(ctx, []sizedPara{{text: text, sizePt: pt, bold: true}}, barW) > oneLine+0.5 ||
 				sizedBlockHeightPt(ctx, []sizedPara{{text: pptx.ConvertMarkdownEmphasis(col.label), sizePt: pt}}, colW) > math.Min(bandPt, 2*oneLine) {
 				fits = false

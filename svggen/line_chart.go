@@ -184,7 +184,7 @@ func (lc *LineChart) Draw(data ChartData) error {
 
 	// Refine legend height so multi-row legends aren't clipped.
 	if lc.config.ShowLegend && !directLabels {
-		RefineLegendHeightForced(b, style, data.Series, &plotArea, &legendHeight, lc.config.ForceLegendSingleSeries)
+		refineLegendHeightFitted(b, style, data.Series, &plotArea, &legendHeight, lc.config.ForceLegendSingleSeries)
 	}
 
 	x := lc.buildXAxis(data, &plotArea)
@@ -340,11 +340,6 @@ func (lc *LineChart) drawLegendOrDirectLabels(k lineKey) {
 		return
 	}
 
-	legendConfig := PresentationLegendConfig(style)
-	legendConfig.MarkerShape = LegendMarkerLine
-
-	legend := NewLegend(b, legendConfig)
-
 	items := make([]LegendItem, len(data.Series))
 	for i, series := range data.Series {
 		items[i] = LegendItem{
@@ -355,6 +350,10 @@ func (lc *LineChart) drawLegendOrDirectLabels(k lineKey) {
 			items[i].Color = *series.Color
 		}
 	}
+	legendConfig := FitLegendConfig(b, style, items, plotArea.W)
+	legendConfig.MarkerShape = LegendMarkerLine
+
+	legend := NewLegend(b, legendConfig)
 	legend.SetItems(items)
 
 	legendBounds := Rect{

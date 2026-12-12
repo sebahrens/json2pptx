@@ -41,7 +41,7 @@ capability). Check
 compatible *narrative* slide per missing layout, never an empty or unrelated one. Template precedence is the same on every DeckSpec tool
 (validate, render, compile, explain; CLI `semantic … --template`): the
 call's `template` > `meta.template` > `template_path` > the `deck_id`'s
-bound > archetype default. `template_path` + `base_dir` work on every tool here (CLI: `semantic validate|render|explain --template-path`). A `template` that differs from
+bound > archetype default. `template_path` + `base_dir` work on every tool here (CLI: `semantic … --template-path`). A `template` that differs from
 `meta.template` replaces it for that call only (`warnings[]` says so);
 patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans on that template without
@@ -60,8 +60,8 @@ the tracker are on by default. A footer line wider than its slot drops
 `project_code`, then the date, before any ellipsis: `CHROME_TRUNCATED`
 (`dropped`, `max_chars`).
 `meta.viewing_mode` and `meta.accent_strategy` choose reading scale and
-accent rhythm (enums; others `SEMANTIC_REQUIRED`). Every kind can
-carry `notes` and `source` (rendered once in the 9pt source zone, even with
+accent rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.chart_output: native` = editable bar/line/pie. Every kind can
+carry `notes` and `source` (one 9pt source line, even with
 a pattern's own attribution; `meta.source` is the deck default,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
 `meta.type_scale`: `compact`, `comfortable` (default) or `presentation`, body

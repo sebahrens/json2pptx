@@ -125,18 +125,31 @@ func ComputeCartesianLayout(config ChartConfig, style *StyleGuide, title, subtit
 // Single-series charts are skipped unless force is true (callers that opted
 // into a single-series legend via ChartConfig.ForceLegendSingleSeries).
 func RefineLegendHeightForced(b *SVGBuilder, style *StyleGuide, series []ChartSeries, plotArea *Rect, legendHeight *float64, force bool) {
+	refineLegendHeight(b, style, series, plotArea, legendHeight, force, false)
+}
+
+// refineLegendHeightFitted is RefineLegendHeightForced for charts that draw
+// their key with FitLegendConfig: the band it reserves is the band it draws.
+func refineLegendHeightFitted(b *SVGBuilder, style *StyleGuide, series []ChartSeries, plotArea *Rect, legendHeight *float64, force bool) {
+	refineLegendHeight(b, style, series, plotArea, legendHeight, force, true)
+}
+
+func refineLegendHeight(b *SVGBuilder, style *StyleGuide, series []ChartSeries, plotArea *Rect, legendHeight *float64, force, fitted bool) {
 	if len(series) <= 1 && !force {
 		return
 	}
 	if len(series) == 0 {
 		return
 	}
-	legendConfig := PresentationLegendConfig(style)
-	legend := NewLegend(b, legendConfig)
 	items := make([]LegendItem, len(series))
 	for i, s := range series {
 		items[i] = LegendItem{Label: s.Name}
 	}
+	legendConfig := PresentationLegendConfig(style)
+	if fitted {
+		legendConfig = FitLegendConfig(b, style, items, plotArea.W)
+	}
+	legend := NewLegend(b, legendConfig)
 	legend.SetItems(items)
 	actual := legend.Height(plotArea.W)
 	if actual > *legendHeight {

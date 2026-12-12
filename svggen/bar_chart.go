@@ -226,7 +226,7 @@ func (bc *BarChart) planLayout(data ChartData) barPlan {
 
 	// Refine legend height so multi-row legends aren't clipped.
 	if bc.config.ShowLegend && !useDirectLabels(bc.config.ChartConfig, len(data.Series)) {
-		RefineLegendHeightForced(b, style, data.Series, &p.plotArea, &p.legendHeight, bc.config.ForceLegendSingleSeries)
+		refineLegendHeightFitted(b, style, data.Series, &p.plotArea, &p.legendHeight, bc.config.ForceLegendSingleSeries)
 	}
 	bc.fitPlotUnderLabels(style, &p.plotArea)
 
@@ -450,11 +450,6 @@ func (bc *BarChart) drawLegendOrDirectLabels(directLabels bool, style *StyleGuid
 		return
 	}
 
-	legendConfig := PresentationLegendConfig(style)
-	legendConfig.Position = bc.config.LegendPosition
-
-	legend := NewLegend(b, legendConfig)
-
 	items := make([]LegendItem, len(data.Series))
 	for i, series := range data.Series {
 		items[i] = LegendItem{
@@ -465,6 +460,10 @@ func (bc *BarChart) drawLegendOrDirectLabels(directLabels bool, style *StyleGuid
 			items[i].Color = *series.Color
 		}
 	}
+	legendConfig := FitLegendConfig(b, style, items, plotArea.W)
+	legendConfig.Position = bc.config.LegendPosition
+
+	legend := NewLegend(b, legendConfig)
 	legend.SetItems(items)
 
 	// Place the legend below everything the x axis draws — ticks, tick labels

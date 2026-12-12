@@ -108,6 +108,11 @@ func deckMetaSchema() map[string]any {
 					"design_mode_violation — the same verdict generate_presentation gives it.",
 				"enum": []any{"constrained", "free"},
 			},
+			"chart_output": map[string]any{
+				"type":        "string",
+				"description": "\"native\" makes bar, line and pie charts editable in PowerPoint; \"picture\" (default) draws SVG pictures.",
+				"enum":        []any{"picture", "native"},
+			},
 			"chrome": chromeSchema(),
 			"required_layouts": map[string]any{
 				"type": "array", "uniqueItems": true,

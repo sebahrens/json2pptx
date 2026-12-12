@@ -26,3 +26,19 @@ var statusPalette = struct {
 	Amber:   "#AD6700",
 	Neutral: "#6B7280",
 }
+
+// StatusColor returns the conventional status colour for a semantic role
+// ("good", "bad", "neutral"), for table cell emphasis and other consumers
+// outside this package that must read as green / red / grey on any template.
+// Unknown roles return "".
+func StatusColor(role string) string {
+	switch role {
+	case "good":
+		return statusPalette.Green
+	case "bad":
+		return statusPalette.Red
+	case "neutral":
+		return statusPalette.Neutral
+	}
+	return ""
+}

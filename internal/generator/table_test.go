@@ -183,11 +183,13 @@ func TestGenerateTableXML_DefaultHeaderUnfilledWhenOmitted(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	firstRow := result.XML[strings.Index(result.XML, "<a:tr "):strings.Index(result.XML, "</a:tr>")]
-	if !strings.Contains(firstRow, `<a:noFill/></a:tcPr>`) || strings.Contains(firstRow, `<a:schemeClr val="accent1"/></a:solidFill></a:tcPr>`) {
-		t.Errorf("default header should be unfilled: %s", firstRow)
+	// go-slide-creator-9hpii: the header is set apart by an accent1 fill; with
+	// no theme to measure against, the text is the light ink.
+	if !strings.Contains(firstRow, `<a:schemeClr val="accent1"/></a:solidFill></a:tcPr>`) {
+		t.Errorf("default header should carry the accent fill: %s", firstRow)
 	}
-	if !strings.Contains(firstRow, `sz="1100" b="1"><a:solidFill><a:schemeClr val="tx1"/>`) {
-		t.Errorf("default header should be 11pt bold text-color type: %s", firstRow)
+	if !strings.Contains(firstRow, `sz="1100" b="1"><a:solidFill><a:schemeClr val="lt1"/>`) {
+		t.Errorf("default header should be 11pt bold light type on the accent: %s", firstRow)
 	}
 	if !strings.Contains(firstRow, `<a:lnB w="12700" cap="flat" cmpd="sng"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:lnB>`) {
 		t.Errorf("default header should sit over a 1pt rule: %s", firstRow)
@@ -1240,7 +1242,7 @@ func TestGenerateTableXML_EngineDefault_ColumnScaling(t *testing.T) {
 		if !strings.Contains(result.XML, fmt.Sprintf(`sz="%d" b="0"`, tc.wantBody)) {
 			t.Errorf("%d cols: want body sz=%d", tc.numCols, tc.wantBody)
 		}
-		if !strings.Contains(result.XML, fmt.Sprintf(`sz="%d" b="1"><a:solidFill><a:schemeClr val="tx1"/>`, tc.wantHead)) {
+		if !strings.Contains(result.XML, fmt.Sprintf(`sz="%d" b="1"><a:solidFill><a:schemeClr val="lt1"/>`, tc.wantHead)) {
 			t.Errorf("%d cols: want header sz=%d", tc.numCols, tc.wantHead)
 		}
 		scaled := false

@@ -499,6 +499,9 @@ func validateMeta(spec *DeckSpec, s *semDiags) {
 	if v := spec.Meta.DesignMode; v != "" && v != "constrained" && v != "free" {
 		s.hard("meta.design_mode", diagnostics.CodeSemanticRequired, "design_mode must be constrained or free")
 	}
+	if v := spec.Meta.ChartOutput; v != "" && v != "picture" && v != "native" {
+		s.hard("meta.chart_output", diagnostics.CodeSemanticRequired, "chart_output must be picture or native")
+	}
 	if strings.TrimSpace(spec.Meta.Title) == "" {
 		s.hard("meta.title", diagnostics.CodeSemanticRequired, "deck title (meta.title) is required")
 	} else {
@@ -1266,7 +1269,7 @@ func validateChartData(chartPath string, chart map[string]any, s *semDiags) {
 		return
 	}
 	if chartDataHasValues(data, chartType) {
-		validateChartSeriesAlignment(dataPath, data, s)
+		validateChartSeriesAlignment(dataPath, data, chartType, s)
 		return
 	}
 
@@ -1345,7 +1348,10 @@ func describeJSONKind(v any) string {
 // quality score of 100 (go-slide-creator-pcrp). They are errors, not
 // advisories: svggen refuses both at render time, so a warning here would put
 // validate and generate back in disagreement.
-func validateChartSeriesAlignment(dataPath string, data map[string]any, s *semDiags) {
+func validateChartSeriesAlignment(dataPath string, data map[string]any, chartType string, s *semDiags) {
+	// A null in a bar-family chart is a gap (no bar, no segment); svggen reads
+	// it as 0 (go-slide-creator-zsmnw). Every other chart type refuses it.
+	nullGap := slices.Contains([]string{"bar", "stacked_bar", "grouped_bar"}, strings.TrimSuffix(chartType, "_chart"))
 	catCount, hasCats := chartCategoryCount(data)
 	series, ok := data["series"].([]any)
 	if !ok {
@@ -1361,7 +1367,7 @@ func validateChartSeriesAlignment(dataPath string, data map[string]any, s *semDi
 		if !ok {
 			continue // a missing or non-array values list is the shape check's job
 		}
-		if idx, desc, bad := firstNonNumericValue(values); bad {
+		if idx, desc, bad := firstNonNumericValue(values, nullGap); bad {
 			s.hard(fmt.Sprintf("%s[%d]", valuesPath, idx), diagnostics.CodeChartValueNotNumeric,
 				fmt.Sprintf("chart series %s value %d is %s; chart values must be unquoted numbers, or the chart renders as an empty plot",
 					chartSeriesLabel(entry, i), idx, desc))
@@ -1396,12 +1402,15 @@ func chartSeriesLabel(entry map[string]any, idx int) string {
 
 // firstNonNumericValue finds the first element that is not a number, with a
 // short description of what it is instead.
-func firstNonNumericValue(values []any) (int, string, bool) {
+func firstNonNumericValue(values []any, nullOK bool) (int, string, bool) {
 	for i, v := range values {
 		switch val := v.(type) {
 		case float64, int, int64, json.Number:
 			continue
 		case nil:
+			if nullOK {
+				continue
+			}
 			return i, "null", true
 		case string:
 			return i, fmt.Sprintf("the string %s", strconv.Quote(val)), true

@@ -316,12 +316,38 @@ func (in Input) chart() *types.DiagramSpec {
 // semantic field the bullets came from.
 func chartInsights(body map[string]any) ([]string, string) {
 	if list, ok := stringList(body, "insights"); ok && len(list) > 0 {
-		return list, "insights"
+		return boldInsightLeads(body, list), "insights"
 	}
 	if s := strField(body, "insight"); s != "" {
 		return []string{s}, "insight"
 	}
 	return nil, "insights"
+}
+
+// boldInsightLeads sets the title of each {title, description} insight in bold
+// ("**title** — description"): the lead is what a reader scans, and the plain
+// join flattened it into the sentence (go-slide-creator-zsmnw). Plain string
+// entries and objects without both parts keep their stringList text.
+func boldInsightLeads(body map[string]any, list []string) []string {
+	raw, _ := body["insights"].([]any)
+	out := make([]string, 0, len(list))
+	for _, e := range raw {
+		if m, ok := e.(map[string]any); ok {
+			lead := firstNonEmpty(strField(m, "title"), strField(m, "label"), strField(m, "name"), strField(m, "heading"))
+			detail := firstNonEmpty(strField(m, "description"), strField(m, "detail"), strField(m, "summary"), strField(m, "caption"), strField(m, "body"))
+			if lead != "" && detail != "" && !strings.Contains(lead, "**") {
+				out = append(out, "**"+strings.TrimSpace(lead)+"** — "+strings.TrimSpace(detail))
+				continue
+			}
+		}
+		if one, ok := stringList(map[string]any{"k": []any{e}}, "k"); ok {
+			out = append(out, one...)
+		}
+	}
+	if len(out) != len(list) {
+		return list
+	}
+	return out
 }
 
 // chartSpec builds a DiagramSpec from the payload's "chart" field, returning nil

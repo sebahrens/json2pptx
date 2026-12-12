@@ -95,12 +95,18 @@ func TestChartValueNotNumericIsAnError(t *testing.T) {
 }
 
 // TestChartNullValueIsReported: nulls used to be coerced to 0 without a word.
+// Bar-family charts now read a null as a gap (go-slide-creator-zsmnw), so the
+// refusal is checked on a line chart.
 func TestChartNullValueIsReported(t *testing.T) {
-	ds := chartFindings(t, `        categories: [A, B]
+	spec, parseDiags := ParseYAML([]byte(strings.Replace(chartSpecYAML(`        categories: [A, B]
         series:
           - name: Revenue
             values: [1, null]
-`)
+`), "type: bar", "type: line", 1)))
+	if len(parseDiags) > 0 {
+		t.Fatalf("parse spec: %v", parseDiags)
+	}
+	ds := Validate(spec, StrictnessWarn)
 	d := findCode(ds, diagnostics.CodeChartValueNotNumeric)
 	if d == nil {
 		t.Fatalf("expected CHART_VALUE_NOT_NUMERIC for a null, got %v", codesOf(ds))
