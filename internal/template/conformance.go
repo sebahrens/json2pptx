@@ -329,7 +329,7 @@ var generatorLayoutIDs = map[string]string{
 // required placeholders.
 func checkMandatoryLayouts(layouts []types.LayoutMetadata) []ConformanceCheck {
 	var checks []ConformanceCheck
-	resolved := layoutpkg.ResolveAllCanonicalLayouts(layouts)
+	resolved := layoutpkg.ResolveAllCanonicalLayoutsStrict(layouts)
 
 	for _, ml := range MandatoryLayouts {
 		found, layout := findMandatoryLayout(layouts, ml)

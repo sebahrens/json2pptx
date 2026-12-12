@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -197,6 +198,10 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	// A layout named "Blank ..." keeps the tag it always carried.
 	titleOnlyLayout := isTitleOnlyLayout(layout) && !isBlankTitleByName(layout.Name)
 	if counts.visibleTitle > 0 && counts.body == 0 && counts.image == 0 && counts.chart == 0 && counts.table == 0 && !titleOnlyLayout {
+		tags = append(tags, "title-slide")
+	} else if isCoverLayout(layout, counts) {
+		// A cover whose subtitle is a body placeholder (or a Title Slide the
+		// template left untyped) is still the cover (go-slide-creator-uwqwp).
 		tags = append(tags, "title-slide")
 	}
 
@@ -501,6 +506,33 @@ func containsWord(s, word string) bool {
 // isLetter checks if a rune is a letter (a-z or A-Z).
 func isLetter(r rune) bool {
 	return (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')
+}
+
+// maxCoverBodies is the most body placeholders a cover may carry (a subtitle
+// line and a date or presenter line).
+const maxCoverBodies = 3
+
+// isCoverLayout reports a layout that is a cover though it carries body
+// placeholders: sldLayout type="title" (ctrTitle + subTitle), or a name that
+// says cover or title slide, with a visible title, at most a few short text
+// slots, no picture, chart or table, and no section-divider name.
+func isCoverLayout(lm *types.LayoutMetadata, counts placeholderCounts) bool {
+	if counts.visibleTitle == 0 || counts.body > maxCoverBodies || counts.image > 0 || counts.chart > 0 || counts.table > 0 {
+		return false
+	}
+	if lm.SlideLayoutType == "secHead" || lm.SlideLayoutType == "titleOnly" {
+		return false
+	}
+	if lm.SlideLayoutType == "title" {
+		return true
+	}
+	lower := strings.ToLower(lm.Name)
+	for _, section := range []string{"section", "divider", "closing", "thank", "blank"} {
+		if strings.Contains(lower, section) {
+			return false
+		}
+	}
+	return layout.IsCoverName(lm.Name)
 }
 
 // isBlankTitleByName checks if a layout name suggests a blank+title variant.

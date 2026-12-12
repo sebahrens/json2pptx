@@ -144,7 +144,16 @@ func SelectLayoutWithContext(ctx context.Context, req SelectionRequest) (*Select
 		suitable = func(i int) bool { return isLayoutSuitable(*scored[i].layout, req.Slide) }
 	}
 	topIdx := -1
+	// Stay on the primary master while it has a suitable layout, so a deck does
+	// not alternate between differently styled masters (go-slide-creator-ff73t).
+	onPrimary := primaryMasterTest(req.Layouts)
 	for i := range scored {
+		if suitable(i) && onPrimary(*scored[i].layout) {
+			topIdx = i
+			break
+		}
+	}
+	for i := 0; topIdx == -1 && i < len(scored); i++ {
 		if suitable(i) {
 			topIdx = i
 			break
