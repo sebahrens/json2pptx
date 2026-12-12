@@ -2841,6 +2841,11 @@ conflicting formats/slides and a `formatter_hint`.
 **Action:** `info`. Measured title/heading wrapping ends with one word or
 separates a number from its unit. Rewrite the heading or use a non-breaking
 space for the number/unit pair; revalidate against the actual template.
+A one-word last line is judged on the title as generation writes it: at the
+layout title's own width, size and font, and not reported when generation's
+line balancing (a right margin on the title) already repairs it. When the
+template's title font is not installed on the host, the measure is a
+substituted face and the coarser check applies.
 
 ### `DETACHED_LABEL`
 

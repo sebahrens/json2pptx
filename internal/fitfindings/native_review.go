@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
@@ -105,6 +106,19 @@ func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.Placeholder
 		text = strings.ToUpper(text)
 	}
 	reason := HeadingOrphanReason(m, GeomParagraph{Text: text, SizePt: size, Bold: effective.TextBold}, float64(ph.Bounds.Width)/types.EMUPerPoint-14.4)
+	if measurement.OK {
+		// With the title's own metrics a one-word last line is judged on the
+		// title generation writes: its measure, and no finding when its line
+		// balancing repairs it.
+		if widow, balanced, ok := generator.PredictTitleWidow(measurement.input, measurement.result); ok {
+			if reason == "A heading ends with one word on its final line" {
+				reason = ""
+			}
+			if widow && !balanced && reason == "" {
+				reason = "A heading ends with one word on its final line"
+			}
+		}
+	}
 	if reason == "" {
 		return size, nil
 	}

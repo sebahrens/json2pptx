@@ -102,3 +102,43 @@ func (ctx *singlePassContext) layoutTitleAlign(layoutID string) string {
 	}
 	return ""
 }
+
+// PredictTitleWidow reports, for a title measured as in with fit result res,
+// whether it wraps with one word alone on its last line (widow) and whether
+// generation's balanceTitleLines would repair that with a right margin
+// (balanced). It runs the generator's own line counter at the generator's own
+// width and scaled size, so validate predicts the title that is written
+// rather than re-measuring it against a different measure. ok is false when
+// the title cannot be measured with its own metrics (a substituted font
+// measures a different face than the renderer shows), so a caller keeps its
+// coarser verdict then.
+func PredictTitleWidow(in TitleFitInput, res textfit.FitResult) (widow, balanced, ok bool) {
+	params := titleFitParams(in)
+	if res.Overflow || len(params.Paragraphs) != 1 {
+		return false, false, false
+	}
+	sizeHPt := params.FontSizeHPt
+	if res.FontScale > 0 {
+		sizeHPt = scaleHPt(sizeHPt, res.FontScale)
+	}
+	if sizeHPt <= 0 || params.WidthEMU <= 0 {
+		return false, false, false
+	}
+	lines := func(s string, width int64) int {
+		m, err := textfit.MeasureRun(s, params.FontName, float64(sizeHPt)/100, width, 0)
+		if err != nil || (m.FontSubstituted && !arialMetric(params.FontName)) {
+			return -1
+		}
+		return m.Lines
+	}
+	text := strings.Join(strings.Fields(params.Paragraphs[0]), " ")
+	n := lines(text, params.WidthEMU)
+	if n < 0 {
+		return false, false, false
+	}
+	cut := strings.LastIndex(text, " ")
+	if cut < 0 || n < 2 || lines(text[:cut], params.WidthEMU) != n-1 {
+		return false, false, true
+	}
+	return true, textfit.BalancedMarginEMU(lines, text, params.WidthEMU) > 0, true
+}
