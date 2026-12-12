@@ -231,7 +231,7 @@ func idempotencyConflictResult(tool, key, current, original string) *mcp.CallToo
 
 // idempotencyKeyParamDescription documents the idempotency_key MCP parameter
 // uniformly across the tools that accept it.
-const idempotencyKeyParamDescription = "Optional caller-supplied retry token. When set, the server caches the first successful response under this key and returns the cached result on subsequent calls within the cache TTL (default 1 hour). Use this to make transport-layer retries safe: without it, retries regenerate the PPTX and create duplicate files (output.pptx, output_1.pptx, …). The cache is per-process and per-tool, so the same key used against different tools never collides."
+const idempotencyKeyParamDescription = "Optional retry token. The first successful response is cached under this key and returned for repeat calls within the TTL (default 1 hour), so a transport retry does not write a duplicate file. The cache is per process and per tool."
 
 // idempotencyKeyToolParam returns the WithString builder used to declare the
 // idempotency_key parameter on every tool that supports it.

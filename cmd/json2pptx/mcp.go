@@ -114,7 +114,7 @@ Split slide (optional, replaces a slide entry): {"type":"split_slide","by":"tabl
 			mcp.DefaultString("warn"),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute directory used as the root for resolving relative local-asset paths (image_value.path, background.image, shape_grid image/icon paths). Required when any slide references a relative path and the agent cannot guarantee the server CWD matches the JSON's authoring directory. When omitted, the server falls back to its process CWD (not portable). Must be an absolute path to an existing directory."),
+			mcp.Description("Absolute directory relative local-asset paths resolve against (image_value.path, background.image, shape_grid image/icon paths). Without it the server uses its process CWD, which is not portable. Must exist."),
 		),
 		idempotencyKeyToolParam(),
 	))
