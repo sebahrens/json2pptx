@@ -9,6 +9,7 @@ import (
 	"unicode"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
@@ -268,19 +269,35 @@ func CollectSparsePlaceholderFindings(input *deckinput.PresentationInput, layout
 			continue
 		}
 		size := ph.FontSize
-		if item.FontSize != nil && *item.FontSize > 0 {
+		explicit := item.FontSize != nil && *item.FontSize > 0
+		if explicit {
 			size = int(*item.FontSize * 100)
 		}
 		if size <= 0 {
 			size = 1800
 		}
-		h, err := textfit.MeasureHeight(textfit.Params{
+		params := textfit.Params{
 			WidthEMU:    ph.Bounds.Width,
 			HeightEMU:   ph.Bounds.Height,
 			FontSizeHPt: size,
 			FontName:    ph.FontFamily,
 			Paragraphs:  paras,
-		})
+		}
+		// Judge the fill the engine will produce: with no explicit size it
+		// sets the body at the template size for the density and grows a short
+		// list while it fits, centring one that still fills under half of the
+		// placeholder (generator.SparseBodyPlan). A slide the engine centres
+		// is not top-heavy (go-slide-creator-a527w).
+		if !explicit && ph.FontSize > 0 && ph.FontSize <= 4000 {
+			base, policy := generator.BodySizeForScale(ph.FontSize, len(paras), input.TypeScale)
+			ceiling := generator.SparseBodyCeilingHPt(ph.FontSize, policy, input.TypeScale)
+			planned, _, centred := generator.SparseBodyPlan(base, ceiling, params)
+			if centred && (ph.Anchor == "" || ph.Anchor == "t") && item.VerticalAlign == "" {
+				continue
+			}
+			params.FontSizeHPt = planned
+		}
+		h, err := textfit.MeasureHeight(params)
 		if err != nil || h <= 0 {
 			continue
 		}
