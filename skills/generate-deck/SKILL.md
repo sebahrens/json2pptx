@@ -81,14 +81,14 @@ Patterns spend at most one solid accent block, in `color_roles.primary_fill`.
 Both render tools return `deterministic_ready` (a precondition, not proof),
 `publishable` (false on a fresh render), `blocking_reasons`
 and `next_tool_call` (blocking fix, else `render_deck_thumbnails` →
-`submit_visual_review` with `pptx_revision` = `content_hash`). Submit a
+`submit_visual_review` with `pptx_revision` = `content_hash`; CLI: `review`). Submit a
 verdict only after inspecting each current-revision image; it never clears
 blockers. A changed slide invalidates its verdict; image identity
 (`content_hash`, `image_sha256`) is a pixel hash, so re-rendering an
 unchanged revision keeps earlier images valid. Layout review reports baseline, hierarchy, pane fill, exhibit size, gutter,
-number formatting, orphan, caption proximity, continuation and status-colour
-issues. Rhythm also checks repeated visual sides, low visual share, excessive
-variety and takeaway repetition/overuse. Inspect measured evidence; these
+number formatting, orphan, caption proximity, continuation and status-colour.
+Rhythm also checks repeated visual sides, low visual share, excessive
+variety and takeaway overuse. Inspect measured evidence; these
 are advisory. `describe_finding` explains a code;
 `get_capabilities().vocabularies.repair_fix_kinds` separates executable
 repairs from advice.
