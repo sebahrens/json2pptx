@@ -302,7 +302,11 @@ type GeomAccumulator struct {
 	tables int
 	// textSizes is every text run's written size and length, scaled by the
 	// stored autofit, for the typical-size measure (exhibitTextPt).
-	textSizes     []textSize
+	textSizes []textSize
+	// frame is the largest frame scale the drawn text was written at: the
+	// exhibit-scale judgement reads sizes and ceilings at the reference frame
+	// (go-slide-creator-8gvch). 0 when none was framed.
+	frame         float64
 	ReviewText    []LayoutReviewText
 	reviewVisuals []layoutReviewVisual
 	ReviewPanes   []LayoutReviewPane
@@ -1323,7 +1327,8 @@ func (a *GeomAccumulator) noteTextSizes(cell shapegrid.ResolvedCell, txt geomTex
 	}
 	for _, p := range txt.Paragraphs {
 		if n := utf8.RuneCountInString(strings.TrimSpace(p.Text)); n > 0 && p.SizePt > 0 {
-			a.textSizes = append(a.textSizes, textSize{pt: p.SizePt * scale, chars: n})
+			a.textSizes = append(a.textSizes, textSize{pt: p.SizePt * scale / max(txt.Frame, 1), chars: n})
+			a.frame = max(a.frame, txt.Frame)
 		}
 	}
 }

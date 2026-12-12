@@ -3,10 +3,12 @@ package generator
 import (
 	"encoding/xml"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 )
@@ -19,7 +21,7 @@ import (
 // which is what the measurement is of; sources, index-aligned with shapes,
 // names the authored element that produced each one, and travels as the
 // finding's Source so a surface can report it where the author wrote it.
-func (ctx *singlePassContext) reportGridReadability(shapes [][]byte, sources []RawShapeSource, roles map[uint32][]tokens.TextRole, slideIndex int) {
+func (ctx *singlePassContext) reportGridReadability(shapes [][]byte, sources []RawShapeSource, roles map[uint32][]tokens.TextRole, slideIndex int, frame float64) {
 	if len(roles) == 0 || slideIndex < 0 {
 		return
 	}
@@ -58,14 +60,14 @@ func (ctx *singlePassContext) reportGridReadability(shapes [][]byte, sources []R
 				}
 				effective := int(float64(size) * float64(scale) / autofitScaleDenominator)
 				if f := NewReadabilityFinding(ReadabilityFindingInput{
-					Path: path, Mode: ctx.viewingMode, Role: role, EffectiveHPt: effective,
+					Path: path, Mode: ctx.viewingMode, Role: role, EffectiveHPt: effective, FrameScale: frame,
 					Paragraphs: len(shape.TextBody.Paragraphs), MeasurementSource: "generated_grid_role",
 					Context: fmt.Sprintf("written %.1fpt run with stored autofit %d%%", float64(size)/100, scale/1000),
 				}); f != nil {
 					ctx.recordReadabilityEvidence(path, ReadabilityEvidence{
 						Role:              string(role),
 						ActualPt:          float64(effective) / 100,
-						MinPt:             float64(tokens.MinReadableHPt(ctx.viewingMode, role)) / 100,
+						MinPt:             float64(FramedMinReadableHPt(ctx.viewingMode, role, frame)) / 100,
 						ViewingMode:       tokens.ViewingModeInputName(ctx.viewingMode),
 						MeasurementSource: "generated_grid_role",
 						Text:              paragraphText(paragraph),
@@ -74,7 +76,7 @@ func (ctx *singlePassContext) reportGridReadability(shapes [][]byte, sources []R
 					f.Fix = nil
 					f.Source = source
 					f.Message = strings.TrimSuffix(strings.TrimSuffix(f.Message, "; shorten the text"), "; split the text") + "; preserve all source at a readable size"
-					ctx.attributeSharedGridReadability(f, sources, fi, pi, role, source)
+					ctx.attributeSharedGridReadability(f, sources, fi, pi, role, source, frame)
 					ctx.emitFitFinding(*f)
 				}
 			}
@@ -130,14 +132,48 @@ func smallestPopulatedParagraphRunSizeHPt(paragraph paragraphXML) int {
 	return smallest
 }
 
-func (ctx *singlePassContext) attributeSharedGridReadability(f *patterns.FitFinding, sources []RawShapeSource, shapeIdx, paragraphIdx int, role tokens.TextRole, affected string) {
+func (ctx *singlePassContext) attributeSharedGridReadability(f *patterns.FitFinding, sources []RawShapeSource, shapeIdx, paragraphIdx int, role tokens.TextRole, affected string, frame float64) {
 	if shapeIdx >= len(sources) {
 		return
 	}
 	src := sources[shapeIdx]
-	if paragraphIdx >= len(src.SharedAutofitOriginalSizes) || src.SharedAutofitOriginalSizes[paragraphIdx] < tokens.MinReadableHPt(ctx.viewingMode, role) || len(src.SharedAutofitSources) == 0 {
+	if paragraphIdx >= len(src.SharedAutofitOriginalSizes) || src.SharedAutofitOriginalSizes[paragraphIdx] < FramedMinReadableHPt(ctx.viewingMode, role, frame) || len(src.SharedAutofitSources) == 0 {
 		return
 	}
 	f.Source = src.SharedAutofitSources[0]
 	f.Message += fmt.Sprintf("; shared autofit from %s affects %s", strings.Join(src.SharedAutofitSources, ", "), affected)
+}
+
+// slideFrameScale is the frame scale of the deck's slides (the template's body
+// size only raises it, so it is the lower bound): engine-drawn chrome — the
+// source line — is written at its size times this on a poster or an oversize
+// canvas, and at its own size on a slide within the reference size's tolerance
+// (go-slide-creator-8gvch).
+func (ctx *singlePassContext) slideFrameScale() float64 {
+	return shapegrid.FrameScaleFor(ctx.slideWidth, ctx.slideHeight, 0)
+}
+
+// framedHPt is hundredths of a point scaled by frame scale k, unchanged at 1.
+func framedHPt(hpt int, k float64) int {
+	if k <= 0 || k == 1 {
+		return hpt
+	}
+	return int(math.Round(float64(hpt) * k))
+}
+
+// frameDiv is v mapped back to the reference frame (v / k), and framedEMU is a
+// reference length mapped to the slide's frame (v * k); both leave v alone at
+// k = 1.
+func frameDiv(v int64, k float64) int64 {
+	if k <= 0 || k == 1 {
+		return v
+	}
+	return int64(math.Round(float64(v) / k))
+}
+
+func framedEMU(v int64, k float64) int64 {
+	if k <= 0 || k == 1 {
+		return v
+	}
+	return int64(math.Round(float64(v) * k))
 }

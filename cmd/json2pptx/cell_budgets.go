@@ -190,8 +190,8 @@ func resolveCapacityGrid(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandCon
 		ComposeBandSquare: scalesToBand(grid) && bandScalesToSquare(grid),
 		ComposeZoom:       zoomsSlideBlock(grid),
 		KeepTextSizes:     grid.KeepTextSizes,
-		CanvasScale:       gridCanvasScale(grid, ctx.SlideWidth, ctx.SlideHeight),
 	}
+	setGridScale(sgGrid, grid, ctx.SlideWidth, ctx.SlideHeight)
 
 	// Validate before resolving
 	if vErr := shapegrid.Validate(sgGrid); vErr != nil {

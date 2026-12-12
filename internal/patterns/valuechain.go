@@ -402,11 +402,16 @@ const (
 // valueChainArrowFit is the geometry the arrow row renders at: one point
 // depth and one label size for the whole chain.
 type valueChainArrowFit struct {
-	colWPt  float64  // step column width (the equal share)
-	rowHPt  float64  // arrow height before any label needs more
-	notchPt float64  // depth of every point and notch
-	labelPt float64  // label size
-	unfit   []string // labels with a word no arrow can hold on one line
+	colWPt  float64 // step column width (the equal share)
+	rowHPt  float64 // arrow height before any label needs more
+	notchPt float64 // depth of every point and notch
+	labelPt float64 // label size
+	// framed marks a fit made in a scaled frame (poster, oversize canvas): a
+	// word needs 25% more room than measured, since the renderer may set the
+	// template face wider and a step label must never break mid-word
+	// (go-slide-creator-8gvch).
+	framed bool
+	unfit  []string // labels with a word no arrow can hold on one line
 	// gapPt is the slanted gap between one arrow's point and the next arrow's
 	// notch; zero means valueChainArrowGapPt.
 	gapPt float64
@@ -530,6 +535,9 @@ func (f valueChainArrowFit) labelNeedPt(label, font string) float64 {
 		}
 		need = math.Max(need, float64(emu)/types.EMUPerPoint)
 	}
+	if f.framed {
+		need *= 1.25
+	}
 	return need
 }
 
@@ -571,7 +579,7 @@ func fitValueChainArrows(ctx ExpandContext, steps []ValueChainStep, labelPt floa
 	n := len(steps)
 	colW := equalColumnWidthPt(contentW, n, valueChainArrowGapPt)
 	rowH := clampPt(math.Round(colW*valueChainArrowAspect), valueChainArrowMinHPt, valueChainArrowMaxHPt)
-	fit := valueChainArrowFit{colWPt: colW, rowHPt: rowH, labelPt: labelPt}
+	fit := valueChainArrowFit{colWPt: colW, rowHPt: rowH, labelPt: labelPt, framed: ctx.framed}
 	font := ctx.Theme.BodyFont
 
 	deepest := math.Max(math.Round(rowH*valueChainNotchFrac), valueChainMinNotchPt)

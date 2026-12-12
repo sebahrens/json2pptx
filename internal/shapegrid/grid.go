@@ -20,6 +20,9 @@ func Resolve(grid *Grid, alloc *pptx.ShapeIDAllocator) (*ResolveResult, error) {
 	if _, err := columnRuleIndices(grid.ColRule, len(grid.Columns)); err != nil {
 		return nil, err
 	}
+	if grid.FrameScale > 0 && grid.FrameScale != 1 {
+		return resolveFramed(grid, alloc)
+	}
 	if grid.CanvasScale > 1 {
 		if res, ok := resolveCanvas(grid, alloc); ok {
 			writeSharedShrink(res.Cells)

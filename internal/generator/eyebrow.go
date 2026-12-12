@@ -36,19 +36,26 @@ const (
 // skipped: it is optional chrome, and folding it into the title would change
 // the title's own measured fit.
 func (ctx *singlePassContext) placeTitleTracker(slide *slideXML, section, layoutID string) error {
-	return ctx.placeTitleBand(slide, section, layoutID, trackerFontSizeHPt, trackerParagraph(section, "l"), "Section Tracker", false)
+	k := ctx.slideFrameScale()
+	return ctx.placeTitleBand(slide, section, layoutID, framedHPt(trackerFontSizeHPt, k), trackerParagraphAt(section, "l", k), "Section Tracker", false)
 }
 
 func trackerParagraph(section string, alignment string) paragraphXML {
+	return trackerParagraphAt(section, alignment, 1)
+}
+
+// trackerParagraphAt is the tracker label, its size and letter spacing scaled
+// by the slide's frame scale k (1 within the reference size's tolerance).
+func trackerParagraphAt(section string, alignment string, k float64) paragraphXML {
 	return paragraphXML{
 		Properties: &paragraphPropertiesXML{Algn: alignment, Inner: `<a:buNone/>`},
 		Runs: []runXML{{
 			Text: section,
 			RunProperties: &runPropertiesXML{
 				Lang:     "en-US",
-				FontSize: fmt.Sprintf("%d", trackerFontSizeHPt),
+				FontSize: fmt.Sprintf("%d", framedHPt(trackerFontSizeHPt, k)),
 				Caps:     "none",
-				Spacing:  fmt.Sprintf("%d", trackerSpacingHPt),
+				Spacing:  fmt.Sprintf("%d", framedHPt(trackerSpacingHPt, k)),
 				Inner:    `<a:solidFill><a:schemeClr val="accent1"/></a:solidFill><a:latin typeface="+mn-lt"/>`,
 			},
 		}},

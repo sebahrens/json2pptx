@@ -278,67 +278,108 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		ViewingMode:        tokens.ParseViewingMode(input.ViewingMode),
 		ThemeOverride:      input.ThemeOverride.ToThemeOverride(),
 	}
-	slideSpecs, gridDiagWarnings, gridVisualFindings, convErr := convertPresentationSlides(input.Slides, slideConversion{Layouts: templateLayouts, SlideWidth: slideWidth, SlideHeight: slideHeight, Metadata: templateMetadata, RhythmGrid: rhythmGrid, AccentStrategy: opts.AccentStrategy, DiagCtx: diagCtx, Partial: opts.Partial})
-	// The structural verdict validate reports: generation refuses what
-	// validation rejects, with the same findings (go-slide-creator-9k5fh).
-	// The conversion's own refusal, when it made one, stays in the chain for
-	// the callers that read its type. Partial mode renders what it can
-	// instead, and reports each slide it skips.
-	if !opts.Partial {
-		if refusal := deckStructuralRefusal(input, templateLayouts, templateTheme, templateMetadata, slideWidth, slideHeight, convErr); refusal != nil {
-			return res, cleanup, refusal
+	// A slide generation refuses at the full frame scale is converted again one
+	// ladder step lower (shapegrid.FrameStepScale), down to the pre-frame
+	// behaviour, so a canvas never loses a slide because of its framing
+	// (go-slide-creator-8gvch).
+	frameSteps := &frameStepLadder{}
+	strictBase := res.StrictFitFindings
+	strictFitNow := func() []patterns.FitFinding {
+		if strictFit == "off" {
+			return nil
 		}
+		found, _ := evaluateStrictFit(input, strictFit, templateLayouts, slideWidth, slideHeight, &templateTheme)
+		return found
 	}
-	if convErr != nil {
-		return res, cleanup, fmt.Errorf("invalid slide specification: %w", convErr)
-	}
-	res.SlideSpecs = slideSpecs
-	res.GridDiagWarnings = gridDiagWarnings
-	res.GridVisualFindings = gridVisualFindings
+	var (
+		genResult   *generator.GenerationResult
+		genErr      error
+		outputCheck outputValidationRun
+	)
+	for {
+		frameSteps.apply(input.Slides)
+		slideSpecs, gridDiagWarnings, gridVisualFindings, convErr := convertPresentationSlides(input.Slides, slideConversion{Layouts: templateLayouts, SlideWidth: slideWidth, SlideHeight: slideHeight, Metadata: templateMetadata, RhythmGrid: rhythmGrid, AccentStrategy: opts.AccentStrategy, DiagCtx: diagCtx, Partial: opts.Partial})
+		// The structural verdict validate reports: generation refuses what
+		// validation rejects, with the same findings (go-slide-creator-9k5fh).
+		// The conversion's own refusal, when it made one, stays in the chain for
+		// the callers that read its type. Partial mode renders what it can
+		// instead, and reports each slide it skips.
+		if !opts.Partial {
+			if refusal := deckStructuralRefusal(input, templateLayouts, templateTheme, templateMetadata, slideWidth, slideHeight, convErr); refusal != nil {
+				return res, cleanup, refusal
+			}
+		}
+		if convErr != nil {
+			return res, cleanup, fmt.Errorf("invalid slide specification: %w", convErr)
+		}
+		res.SlideSpecs = slideSpecs
+		res.GridDiagWarnings = gridDiagWarnings
+		res.GridVisualFindings = gridVisualFindings
 
-	// Determine output filename — sanitize to prevent path traversal.
-	outputFilename := sanitizeOutputFilename(input.OutputFilename)
-	if opts.OutputFilename != "" {
-		outputFilename = sanitizeOutputFilename(opts.OutputFilename)
-	}
-	outputPath := filepath.Join(opts.OutputDir, outputFilename)
-	res.OutputPath = outputPath
+		// Determine output filename — sanitize to prevent path traversal.
+		outputFilename := sanitizeOutputFilename(input.OutputFilename)
+		if opts.OutputFilename != "" {
+			outputFilename = sanitizeOutputFilename(opts.OutputFilename)
+		}
+		outputPath := filepath.Join(opts.OutputDir, outputFilename)
+		res.OutputPath = outputPath
 
-	// Build the generation request: the slides with the merged footer/chrome
-	// configuration and theme override every render path uses.
-	genReq := deckGenerationRequest(input, slideSpecs, templateLayouts, generator.GenerationRequest{
-		TemplatePath:      templatePath,
-		OutputPath:        outputPath,
-		SVGStrategy:       opts.SVGStrategy,
-		SVGScale:          opts.SVGScale,
-		SVGNativeCompat:   opts.SVGNativeCompat,
-		MaxPNGWidth:       opts.MaxPNGWidth,
-		SyntheticFiles:    syntheticFiles,
-		StrictFit:         strictFit,
-		DataPalette:       dataPalette,
-		AllowedImagePaths: opts.AllowedImagePaths,
-		// A block the slide would drop refuses the deck before a file is
-		// written, as validation reports it (go-slide-creator-ni65k). Partial
-		// mode renders what it can; output_validation off keeps its opt-out.
-		RefuseDroppedContent: outputValidation == "strict" && !opts.Partial,
-	})
+		// Build the generation request: the slides with the merged footer/chrome
+		// configuration and theme override every render path uses.
+		genReq := deckGenerationRequest(input, slideSpecs, templateLayouts, generator.GenerationRequest{
+			TemplatePath:      templatePath,
+			OutputPath:        outputPath,
+			SVGStrategy:       opts.SVGStrategy,
+			SVGScale:          opts.SVGScale,
+			SVGNativeCompat:   opts.SVGNativeCompat,
+			MaxPNGWidth:       opts.MaxPNGWidth,
+			SyntheticFiles:    syntheticFiles,
+			StrictFit:         strictFit,
+			DataPalette:       dataPalette,
+			AllowedImagePaths: opts.AllowedImagePaths,
+			// A block the slide would drop refuses the deck before a file is
+			// written, as validation reports it (go-slide-creator-ni65k). Partial
+			// mode renders what it can; output_validation off keeps its opt-out.
+			RefuseDroppedContent: outputValidation == "strict" && !opts.Partial,
+		})
 
-	// Hold the target path for the whole write, because the content hash is read
-	// back OFF THE FILE after generation. Without this, two renders aimed at one
-	// path interleave and a caller gets a content_hash that matches nothing on
-	// disk — which makes submit_visual_review and the thumbnail cache
-	// unsatisfiable (go-slide-creator-tngh).
-	res.Overwrote = fileExists(outputPath)
-	// Output validation reads the finished temporary archive, before it is
-	// renamed onto the output path: a deck strict mode rejects never replaces
-	// a good deck there and is never left behind (go-slide-creator-kw2tq).
-	var outputCheck outputValidationRun
-	if outputValidation != "off" {
-		genReq.BeforeCommit = outputCheck.beforeCommit(outputValidation)
+		// Hold the target path for the whole write, because the content hash is read
+		// back OFF THE FILE after generation. Without this, two renders aimed at one
+		// path interleave and a caller gets a content_hash that matches nothing on
+		// disk — which makes submit_visual_review and the thumbnail cache
+		// unsatisfiable (go-slide-creator-tngh).
+		res.Overwrote = fileExists(outputPath)
+		// Output validation reads the finished temporary archive, before it is
+		// renamed onto the output path: a deck strict mode rejects never replaces
+		// a good deck there and is never left behind (go-slide-creator-kw2tq).
+		outputCheck = outputValidationRun{}
+		if outputValidation != "off" {
+			genReq.BeforeCommit = outputCheck.beforeCommit(outputValidation)
+		}
+		unlock := lockOutputPath(outputPath)
+		genResult, genErr = generateSkippingRefusedSlides(ctx, input, &genReq, templateLayouts, gridVisualFindings, opts.Partial, &res, frameSteps)
+		unlock()
+		if errors.Is(genErr, errFrameRetry) {
+			continue
+		}
+		if genErr == nil && frameSteps.lowerBlocked(genReq.Slides, authoredSlideMap(len(input.Slides), gridVisualFindings), func() []patterns.FitFinding {
+			found := collectFitFindings(input, templateLayouts, slideWidth, slideHeight, &templateTheme)
+			found = append(found, strictFitNow()...)
+			found = append(found, gridVisualFindings...)
+			if genResult != nil {
+				found = append(found, genResult.FitFindings...)
+			}
+			return found
+		}) {
+			continue
+		}
+		break
 	}
-	unlock := lockOutputPath(outputPath)
-	genResult, genErr := generateSkippingRefusedSlides(ctx, input, &genReq, templateLayouts, gridVisualFindings, opts.Partial, &res)
-	unlock()
+	if len(frameSteps.steps) > 0 {
+		// The text-fit findings were measured before the ladder moved a slide;
+		// they describe the slides as they are now written.
+		res.StrictFitFindings = append(append([]patterns.FitFinding(nil), strictBase[:0]...), strictFitNow()...)
+	}
 	if genErr != nil {
 		return res, cleanup, outputCheck.failure(genErr, &res)
 	}

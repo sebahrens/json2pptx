@@ -184,7 +184,7 @@ func StructuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEm
 		sgGrid.ComposeZoom = ZoomsSlideBlock(grid)
 	}
 	sgGrid.KeepTextSizes = grid.KeepTextSizes
-	sgGrid.CanvasScale = GridCanvasScale(grid, slideWidth, slideHeight)
+	SetGridScale(sgGrid, grid, slideWidth, slideHeight)
 
 	if vErr := shapegrid.Validate(sgGrid); vErr != nil {
 		return nil
@@ -618,18 +618,56 @@ func convertShapeSpec(s *jsonschema.ShapeSpecInput) *shapegrid.ShapeSpec {
 	return spec
 }
 
-// GridCanvasScale is the canvas scale a grid resolves at
-// (shapegrid.Grid.CanvasScale): the slide's size relative to the standard
-// slide for a grid a named pattern expanded or the semantic compiler built
-// (a regions slide), whose points are designed on that slide; 1 for an
-// authored grid, whose points are the author's (go-slide-creator-ttpae,
-// -o9n8u). Generation, preflight and the budget estimators all resolve
-// through it, so they agree on the scaled sizes.
+// GridCanvasScale is the scale a grid resolves at: the slide's size relative
+// to the standard slide for a grid a named pattern expanded or the semantic
+// compiler built (a regions slide), whose points are designed on that slide;
+// 1 for an authored grid, whose points are the author's. It is the grid's
+// frame scale (shapegrid.FrameScaleFor) on a slide outside the standard size's
+// tolerance, else the canvas scale (go-slide-creator-ttpae, -o9n8u,
+// -8gvch). Generation, preflight and the budget estimators all resolve through
+// it (SetGridScale), so they agree on the scaled sizes.
 func GridCanvasScale(input *jsonschema.ShapeGridInput, slideWidth, slideHeight int64) float64 {
-	if input == nil || !(strings.HasPrefix(input.Source, PatternSourcePrefix) || strings.HasPrefix(input.Source, jsonschema.CompilerSourcePrefix)) {
+	if f := GridFrameScale(input, slideWidth, slideHeight); f != 1 {
+		return f
+	}
+	if !engineSourced(input) || input.Source == jsonschema.CompilerCellSource {
 		return 1
 	}
 	return shapegrid.CanvasScaleFor(slideWidth, slideHeight)
+}
+
+func engineSourced(input *jsonschema.ShapeGridInput) bool {
+	return input != nil && (strings.HasPrefix(input.Source, PatternSourcePrefix) || strings.HasPrefix(input.Source, jsonschema.CompilerSourcePrefix))
+}
+
+// GridFrameScale is the frame scale of an engine-built grid (1 for an authored
+// one or a slide within the standard size's tolerance): the factor its
+// reference-frame points are multiplied by.
+func GridFrameScale(input *jsonschema.ShapeGridInput, slideWidth, slideHeight int64) float64 {
+	if !engineSourced(input) {
+		return 1
+	}
+	return shapegrid.FrameStepScale(shapegrid.FrameScaleFor(slideWidth, slideHeight, input.BodyPt), input.FrameStep)
+}
+
+// gridFrameScaleFor is GridFrameScale for a grid whose body size is bodyPt
+// (a nested grid takes the slide's from its context).
+func gridFrameScaleFor(input *jsonschema.ShapeGridInput, slideWidth, slideHeight int64, bodyPt float64) float64 {
+	if !engineSourced(input) {
+		return 1
+	}
+	return shapegrid.FrameStepScale(shapegrid.FrameScaleFor(slideWidth, slideHeight, math.Max(input.BodyPt, bodyPt)), input.FrameStep)
+}
+
+// SetGridScale sets the grid's frame scale or canvas scale from the slide size
+// (GridCanvasScale): the frame scale replaces the canvas scale.
+func SetGridScale(g *shapegrid.Grid, input *jsonschema.ShapeGridInput, slideWidth, slideHeight int64) {
+	if f := gridFrameScaleFor(input, slideWidth, slideHeight, g.BodyPt); f != 1 {
+		g.FrameScale, g.CanvasScale = f, 0
+		return
+	}
+	g.FrameScale = 0
+	g.CanvasScale = GridCanvasScale(input, slideWidth, slideHeight)
 }
 
 // GrowsLoneRow reports whether a slide's own grid is one the composition

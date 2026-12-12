@@ -38,6 +38,17 @@ type takeawayStyle struct {
 	// the accent every pattern's takeaway bar takes, so one deck draws one
 	// bar colour (go-slide-creator-saxwr). Empty means accent1.
 	Accent string
+	// Frame is the slide's frame scale (shapegrid.FrameScaleFor): the band
+	// is set Frame times as large on a poster or an oversize canvas. 0 or 1
+	// is the reference size (go-slide-creator-8gvch).
+	Frame float64
+}
+
+func (s takeawayStyle) k() float64 {
+	if s.Frame <= 0 {
+		return 1
+	}
+	return s.Frame
 }
 
 func (s takeawayStyle) accentFill() pptx.Fill {
@@ -50,8 +61,8 @@ func (s takeawayStyle) accentFill() pptx.Fill {
 // takeawayBandHeight returns the band height (EMU) the text needs in a band
 // bounds.CX wide, capped at bounds.CY.
 func takeawayBandHeight(text string, bounds pptx.RectEmu, style takeawayStyle) int64 {
-	lines := template.TakeawayLines(text, style.FontName, bounds.CX, 1)
-	return min(template.TakeawayTextHeightEMU(lines), bounds.CY)
+	lines := template.TakeawayLinesAt(text, style.FontName, bounds.CX, 1, style.k())
+	return min(template.TakeawayTextHeightEMUAt(lines, style.k()), bounds.CY)
 }
 
 // generateTakeawayShapesInBounds returns the band's two shapes — the accent
@@ -60,7 +71,8 @@ func takeawayBandHeight(text string, bounds pptx.RectEmu, style takeawayStyle) i
 func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds pptx.RectEmu, style takeawayStyle) string {
 	band := bounds
 	band.CY = takeawayBandHeight(takeawayText, bounds, style)
-	barW := int64(patterns.TakeawayBarPt * types.EMUPerPoint)
+	k := style.k()
+	barW := int64(patterns.TakeawayBarPt * k * types.EMUPerPoint)
 
 	bar, err := pptx.GenerateShape(pptx.ShapeOptions{
 		ID:       firstID,
@@ -78,7 +90,7 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 	if style.InkHex != "" {
 		ink = pptx.SolidFill(strings.TrimPrefix(style.InkHex, "#"))
 	}
-	pad := int64(patterns.TakeawayPadPt * types.EMUPerPoint)
+	pad := int64(patterns.TakeawayPadPt * k * types.EMUPerPoint)
 	text, err := pptx.GenerateShape(pptx.ShapeOptions{
 		ID:   firstID + 1,
 		Name: "Takeaway",
@@ -93,13 +105,13 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 		Text: &pptx.TextBody{
 			Wrap:   "square",
 			Anchor: "t",
-			Insets: [4]int64{barW + int64(patterns.TakeawayTextInsetPt*types.EMUPerPoint), pad, 0, pad},
+			Insets: [4]int64{barW + int64(patterns.TakeawayTextInsetPt*k*types.EMUPerPoint), pad, 0, pad},
 			Paragraphs: []pptx.Paragraph{{
 				Align: "l",
 				Runs: []pptx.Run{{
 					Text:     takeawayText,
 					Lang:     "en-US",
-					FontSize: takeawayFontSize,
+					FontSize: framedHPt(takeawayFontSize, k),
 					Bold:     true,
 					Dirty:    true,
 					Color:    ink,
@@ -177,17 +189,19 @@ func besideTakeawayBounds(slideData []byte, text string, frame template.ChromeFr
 // text wrapped between the bar and the right padding, plus the padding above
 // and below.
 func besidePanelTextHeight(text string, panel pptx.RectEmu, style takeawayStyle) int64 {
-	pad := int64(besidePanelPadPt * types.EMUPerPoint)
-	lines := template.TakeawayLines(text, style.FontName, panel.CX-pad, 1)
-	textH := template.TakeawayTextHeightEMU(lines) - int64(2*patterns.TakeawayPadPt*types.EMUPerPoint)
+	k := style.k()
+	pad := int64(besidePanelPadPt * k * types.EMUPerPoint)
+	lines := template.TakeawayLinesAt(text, style.FontName, panel.CX-pad, 1, k)
+	textH := template.TakeawayTextHeightEMUAt(lines, k) - int64(2*patterns.TakeawayPadPt*k*types.EMUPerPoint)
 	return textH + 2*pad
 }
 
 // generateBesideTakeawayShapes returns the panel's two shapes: the tinted text
 // panel with its text centred, and the flush accent bar down its left edge.
 func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel pptx.RectEmu, style takeawayStyle) string {
-	barW := int64(patterns.TakeawayBarPt * types.EMUPerPoint)
-	pad := int64(besidePanelPadPt * types.EMUPerPoint)
+	k := style.k()
+	barW := int64(patterns.TakeawayBarPt * k * types.EMUPerPoint)
+	pad := int64(besidePanelPadPt * k * types.EMUPerPoint)
 	tint := int(patterns.TakeawaySubtleTint * 1000)
 	ink := pptx.SchemeFill(patterns.TakeawayInk)
 	fill := pptx.SchemeFill(patterns.TakeawayInk, pptx.Alpha(tint))
@@ -207,13 +221,13 @@ func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel ppt
 		Text: &pptx.TextBody{
 			Wrap:   "square",
 			Anchor: "ctr",
-			Insets: [4]int64{barW + int64(patterns.TakeawayTextInsetPt*types.EMUPerPoint), pad, pad, pad},
+			Insets: [4]int64{barW + int64(patterns.TakeawayTextInsetPt*k*types.EMUPerPoint), pad, pad, pad},
 			Paragraphs: []pptx.Paragraph{{
 				Align: "l",
 				Runs: []pptx.Run{{
 					Text:     takeawayText,
 					Lang:     "en-US",
-					FontSize: takeawayFontSize,
+					FontSize: framedHPt(takeawayFontSize, k),
 					Bold:     true,
 					Dirty:    true,
 					Color:    ink,

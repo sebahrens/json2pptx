@@ -625,6 +625,10 @@ type PatternInput struct {
 	// "top", "center", "bottom" or "stretch" (go-slide-creator-e17xy).
 	VerticalAlign    string `json:"vertical_align,omitempty"`
 	DefaultTypeScale string `json:"-"` // inherited deck policy; overrides.type_scale wins
+	// FrameStep is the least fallback ladder step the pattern expands at
+	// (shapegrid.FrameStepScale), raised when generation refused the slide at
+	// a larger frame scale. Never read from JSON.
+	FrameStep int `json:"-"`
 }
 
 // ComposeInput defines a composition envelope that arranges multiple patterns
@@ -648,6 +652,9 @@ type ComposeInput struct {
 	// TypeScale is the deck's type-scale policy, stamped on the native leaves
 	// (text, table, image) so they grow into their pane like a pattern's text.
 	TypeScale string `json:"-"`
+	// FrameStep is the least fallback ladder step the envelope expands at.
+	// Never read from JSON.
+	FrameStep int `json:"-"`
 }
 
 // SegmentInput defines one child within a compose envelope. A segment hosts

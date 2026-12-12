@@ -425,7 +425,11 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 				spec.RawShapeSources = nestedCells.ShapeSources(gridResult.ShapeSources)
 			}
 			spec.GridTextRoles = make(map[uint32][]tokens.TextRole)
+			spec.GridFrameStep = slide.ShapeGrid.FrameStep
 			for _, cell := range gridResult.Cells {
+				if cell.FrameScale > 0 && cell.FrameScale != 1 {
+					spec.GridFrameScale = cell.FrameScale
+				}
 				if roles := resolvedCellTextRoles(cell, patternCellReadabilityRole(slide, cell.RowIdx)); len(roles) > 0 {
 					spec.GridTextRoles[cell.ID] = roles
 				}

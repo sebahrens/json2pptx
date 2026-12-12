@@ -69,6 +69,28 @@ type ShapeGridInput struct {
 	// pane grows to the template's ceiling and not to a pane-width one
 	// (go-slide-creator-jbugk). Never read from JSON.
 	BodyPt float64 `json:"-"`
+
+	// FrameStep is the fallback ladder step this grid resolves at
+	// (shapegrid.FrameStepScale): 0 is the full frame scale its slide size
+	// gives, higher steps lower it toward 1. StampFrameStep hands it to nested
+	// grids. Never read from JSON.
+	FrameStep int `json:"-"`
+}
+
+// StampFrameStep sets the frame ladder step on g and on every grid nested in
+// its cells. step <= 0 changes nothing.
+func (g *ShapeGridInput) StampFrameStep(step int) {
+	if g == nil || step <= 0 {
+		return
+	}
+	g.FrameStep = step
+	for i := range g.Rows {
+		for _, cell := range g.Rows[i].Cells {
+			if cell != nil {
+				cell.Grid.StampFrameStep(step)
+			}
+		}
+	}
 }
 
 // StampBodyPt sets the template body size on g and on every grid nested in its
@@ -137,6 +159,14 @@ func (g *ShapeGridInput) WithBodyPt(pt float64) *ShapeGridInput {
 // (ShapeGridInput.Source), as opposed to one a named pattern expanded
 // ("pattern:<name>") or an author wrote (no source).
 const CompilerSourcePrefix = "compiler:"
+
+// CompilerCellSource stamps the one-cell grid the semantic compiler hosts a
+// native table or diagram in (blankTitleCellSlide). Like a pattern grid it is
+// engine-built, so its table and diagram take the slide's frame scale on a
+// poster or an oversize canvas; unlike one it never takes the legacy canvas
+// scale, so a slide near the reference size is written as before
+// (go-slide-creator-8gvch).
+const CompilerCellSource = CompilerSourcePrefix + "cell"
 
 // CompilerRegionsStackSource stamps the stack of a regions slide's main_left /
 // main_right arrangement: the two regions beside the main one. The engine

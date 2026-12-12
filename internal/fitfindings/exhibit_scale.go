@@ -157,7 +157,10 @@ func exhibitTextSmallFinding(acc *GeomAccumulator, safe pptx.RectEmu, slide *Sli
 		return nil
 	}
 	room := min(1/f.spanX, 1/f.spanY)
-	ceiling := tokens.GrowBodyCeilingPt(typeScale, safe.CX >= wideCeilingEMU, bodyPt)
+	// The sizes are reference-frame points (noteTextSizes); the ceiling is
+	// judged at the same frame.
+	k := max(acc.frame, 1)
+	ceiling := tokens.GrowBodyCeilingPt(typeScale, float64(safe.CX)/k >= wideCeilingEMU, bodyPt/k)
 	could := min(text*room, ceiling)
 	if could < text*exhibitTextGrowth {
 		return nil

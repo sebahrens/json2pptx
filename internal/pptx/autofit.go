@@ -357,10 +357,14 @@ func wordShrinkFloor(tb *TextBody) float64 {
 			minPt = math.Min(minPt, pt)
 		}
 	}
-	if minPt <= autofitWordMinPt || math.IsInf(minPt, 1) {
+	floor := autofitWordMinPt
+	if tb.FrameScale > 0 {
+		floor *= tb.FrameScale
+	}
+	if minPt <= floor || math.IsInf(minPt, 1) {
 		return 1
 	}
-	return math.Max(autofitWordFloorScale, autofitWordMinPt/minPt)
+	return math.Max(autofitWordFloorScale, floor/minPt)
 }
 
 // paragraphBold reports whether any of the paragraph's text is bold — the
