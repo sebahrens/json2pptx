@@ -114,7 +114,7 @@ numbers do not say:
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–7 milestones; one with an `end_date` makes bars to scale. A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); workstreams go in `parallel_tracks` (0–4, ≤90 each; `parallel_label` ≤24): bars under the phases. |
-| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤60 (a pull quote); 2–4 `items` `{image, heading, body?}`. A `layout_hints` layout bound to the kind (also `title`, `closing`: optional `image` fills the picture slot) takes the slide it fits: `SEMANTIC_LAYOUT_ROUTE` (info) names the route. |
+| `big_statement`, `photo_grid` | `statement` ≤220+`context` ≤60; 2–4 `items` `{image, heading, body?}`. A `layout_hints` layout bound to the kind (also `title`, `closing`: `image` fills the picture slot) takes the slide it fits: `SEMANTIC_LAYOUT_ROUTE` names the route; warnings name the field to drop. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` renders at 40% of its size on the baseline. |
 | `agenda` | 2–10 sections; `current` bolds one section and dims the rest. |

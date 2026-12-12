@@ -28,7 +28,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 		}
 		return
 	}
-	semantic.BindKindLayouts(cr, input, semantic.KindLayoutCatalog(analysis.Metadata))
+	semantic.BindKindLayouts(cr, input, semantic.KindLayoutCatalogFor(analysis))
 }
 
 func hasBindableKind(ir *semantic.DeckIR) bool {

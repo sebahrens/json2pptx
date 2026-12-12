@@ -209,6 +209,16 @@ func (ctx *singlePassContext) prepareImages() error {
 			}
 
 			shapeIdx, tier, found := ctx.resolveVisualShape(resolver, shapes, slideSpec, slideNum, contentIdx, textClaims, claimedVisualShapes)
+			if !found && item.Type == ContentImage && slideSpec.OptionalPictureSlots {
+				// An optional cover picture on a layout with no picture
+				// slot: the slide keeps its text and says the picture is
+				// not shown (advisory, never a refusal).
+				ctx.emitFitFinding(patterns.ContentDropped(
+					slidepath.ContentIndex(slideNum-1, contentIdx),
+					fmt.Sprintf("content block %d (image)", contentIdx+1),
+					fmt.Sprintf("layout %q has no picture placeholder, so the picture is not shown; choose a layout with one, or remove the picture", slideSpec.LayoutID)))
+				continue
+			}
 			if !found {
 				available := resolver.Keys()
 				layoutID := slideSpec.LayoutID

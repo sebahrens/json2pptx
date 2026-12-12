@@ -29,6 +29,17 @@ type KindLayout struct {
 	LayoutID string
 	// Slots maps each declared slot name to its max_chars (0 when unbounded).
 	Slots map[string]int
+	// Names lists the other ways an author can name the layout: its hint
+	// key, aliases and display name.
+	Names []string
+}
+
+// Matches reports whether name is the layout's id or one of its names, case
+// aside.
+func (l KindLayout) Matches(name string) bool {
+	name = strings.TrimSpace(name)
+	return name != "" && (strings.EqualFold(l.LayoutID, name) ||
+		slices.ContainsFunc(l.Names, func(n string) bool { return strings.EqualFold(n, name) }))
 }
 
 func (l KindLayout) hasSlot(name string) bool {
@@ -51,7 +62,15 @@ type slotField struct {
 	Text    string
 	Image   *imageCaseImage
 	Bullets []string
+	// ExtraSem lists further semantic paths whose text a fold merged into
+	// this field, so a fit finding on the slot still traces to each of them.
+	ExtraSem []string
 }
+
+// slideEyebrow is the pseudo slot of the slide's own eyebrow line: a title
+// layout with no eyebrow or subtitle placeholder still shows the text as the
+// small label above the title, as the pattern route does.
+const slideEyebrow = "\x00eyebrow"
 
 // kindBinder extracts a kind's slot values. indexed is the prefix of the
 // slots that count entries ("member" for member_N.*), "" when none do;
@@ -111,7 +130,7 @@ var kindSlotVocabulary = map[string]string{
 	"stat":          "title, value, label, context",
 	"quote":         "title, quote, attribution, role",
 	"kpi_snapshot":  "title, kpi_N.value|label|delta|comparator (or kpi_N.text)",
-	"image_case":    "title, image, eyebrow, heading, body, bullets, caption",
+	"image_case":    "title, image, eyebrow, heading, body, bullets, metrics, caption",
 	"big_statement": "title, statement, context, image",
 	"photo_grid":    "title, item_N.image|heading|body (or item_N.text)",
 	"title":         "title, subtitle, eyebrow, image",
@@ -126,46 +145,6 @@ func KindSlotVocabulary(kind string) string { return kindSlotVocabulary[kind] }
 func BindableKind(kind string) bool {
 	_, ok := kindBinders[kind]
 	return ok
-}
-
-// CompileOnLayout compiles a slide of the kind onto the first layout in the
-// catalog that fits it. It returns the layout id used, or, when the catalog
-// holds layouts for the kind but none fits, ok false with the reason the first
-// candidate was refused ("" when the kind has no layouts).
-func CompileOnLayout(kind string, in Input, cat KindLayouts) (slide *deckinput.SlideInput, links []SourceLink, layoutID, reason string, ok bool) {
-	binder, bindable := kindBinders[kind]
-	candidates := cat[kind]
-	if !bindable || len(candidates) == 0 {
-		return nil, nil, "", "", false
-	}
-	fields, count, extracted := binder.extract(in)
-	if !extracted {
-		return nil, nil, "", "the slide's content cannot be mapped onto slots", false
-	}
-	if in.Title != "" {
-		fields = append([]slotField{{Slot: "title", Sem: ".title", Text: in.Title}}, fields...)
-	}
-	authored := fields
-	for _, l := range candidates {
-		fields := mergeTextSlots(l, authored)
-		why := layoutRefusal(l, fields, binder.indexed, count)
-		if why == "" && binder.coverImage && l.hasSlot("image") && !hasImageField(fields) {
-			why = `the layout has a picture slot ("image") the slide has no picture for`
-		}
-		if why != "" {
-			if reason == "" {
-				reason = fmt.Sprintf("layout %q: %s", l.LayoutID, why)
-			}
-			continue
-		}
-		slide = &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage}
-		for _, f := range fields {
-			links = append(links, appendSlotField(slide, in, f))
-		}
-		links = append(links, applyTakeaway(slide, in)...)
-		return slide, links, l.LayoutID, "", true
-	}
-	return nil, nil, "", reason, false
 }
 
 // mergeTextSlots joins the text fields of an entry whose own slots the layout
@@ -190,49 +169,6 @@ func mergeTextSlots(l KindLayout, fields []slotField) []slotField {
 		out = append(out, slotField{Slot: prefix + ".text", Sem: f.Sem, Text: f.Text})
 	}
 	return out
-}
-
-// layoutRefusal says why a layout cannot take the fields, or "" when it can.
-func layoutRefusal(l KindLayout, fields []slotField, indexed string, count int) string {
-	for _, f := range fields {
-		maxChars, has := l.Slots[f.Slot]
-		if !has {
-			return fmt.Sprintf("no slot %q for the slide's %s", f.Slot, strings.TrimPrefix(f.Sem, "."))
-		}
-		if maxChars > 0 && runeLen(f.Text) > maxChars {
-			return fmt.Sprintf("slot %q holds %d characters; the slide has %d", f.Slot, maxChars, runeLen(f.Text))
-		}
-	}
-	if indexed != "" {
-		prefix := indexed + "_" + strconv.Itoa(count+1) + "."
-		for name := range l.Slots {
-			if strings.HasPrefix(name, prefix) {
-				return fmt.Sprintf("the layout holds more than the slide's %d %s entries", count, indexed)
-			}
-		}
-	}
-	return ""
-}
-
-func appendSlotField(slide *deckinput.SlideInput, in Input, f slotField) SourceLink {
-	var c deckinput.ContentInput
-	field := "text_value"
-	switch {
-	case f.Image != nil:
-		c = deckinput.ContentInput{PlaceholderID: f.Slot, Type: "image", ImageValue: &deckinput.ImageInput{
-			Path: f.Image.Path, URL: f.Image.URL, Alt: firstNonEmpty(f.Image.Alt, f.Text), Fit: f.Image.Fit, FocalPoint: f.Image.FocalPoint,
-		}}
-		field = "image_value"
-	case len(f.Bullets) > 0:
-		c, field = bulletsContent(f.Slot, f.Bullets), "bullets_value"
-	default:
-		c = textContent(f.Slot, f.Text)
-	}
-	idx := appendContent(slide, c)
-	return SourceLink{
-		RawPath:      fmt.Sprintf("%s.content[%d].%s", in.rawSlide(), idx, field),
-		SemanticPath: in.semSlide() + f.Sem,
-	}
 }
 
 func textSlot(slot, sem, text string) (slotField, bool) {
@@ -339,8 +275,9 @@ func kpiSlots(in Input) ([]slotField, int, bool) {
 
 func imageCaseSlots(in Input) ([]slotField, int, bool) {
 	v := imageCaseFrom(in.Body)
-	// Metrics and callouts have no slot vocabulary: the pattern draws them.
-	if len(v.Metrics) > 0 || len(ImageCaseCallouts(in.Body)) > 0 || v.Image == nil {
+	// Callouts on the picture have no slot vocabulary: the pattern draws
+	// them. Metrics fit a `metrics` slot, or fold into bullets / the body.
+	if len(ImageCaseCallouts(in.Body)) > 0 || v.Image == nil {
 		return nil, 0, false
 	}
 	fs := []slotField{{Slot: "image", Sem: ".image", Image: v.Image, Text: firstNonEmpty(v.Caption, v.ImageLabel, v.Heading)}}
@@ -350,6 +287,13 @@ func imageCaseSlots(in Input) ([]slotField, int, bool) {
 	fs = addText(fs, "caption", ".caption", v.Caption)
 	if len(v.Bullets) > 0 {
 		fs = append(fs, slotField{Slot: "bullets", Sem: ".bullets", Bullets: v.Bullets})
+	}
+	if len(v.Metrics) > 0 {
+		lines := make([]string, len(v.Metrics))
+		for i, m := range v.Metrics {
+			lines[i] = m.Value + " " + m.Label
+		}
+		fs = append(fs, slotField{Slot: "metrics", Sem: ".metrics", Bullets: lines})
 	}
 	return fs, 0, true
 }
@@ -391,4 +335,236 @@ func SortedKindLayouts(cat KindLayouts) {
 	for _, ls := range cat {
 		slices.SortFunc(ls, func(a, b KindLayout) int { return strings.Compare(a.LayoutID, b.LayoutID) })
 	}
+}
+
+// BindOutcome is the result of BindOnLayout for one slide.
+type BindOutcome struct {
+	Slide    *deckinput.SlideInput
+	Links    []SourceLink
+	LayoutID string
+	// Reason says why no layout took the slide ("" when one did).
+	Reason string
+	// Near names the layout that came closest and Drop the semantic fields
+	// (slide-relative, no leading dot) it has no slot for: the slide fits it
+	// without them. Both are empty when no layout misses by fields alone.
+	Near string
+	Drop []string
+	// Folded names the fields placed in a slot other than their own (a
+	// subtitle into the eyebrow line, bullets into the body slot).
+	Folded []string
+}
+
+// CompileOnLayout compiles a slide of the kind onto the first layout in the
+// catalog that fits it. It returns the layout id used, or, when the catalog
+// holds layouts for the kind but none fits, ok false with the reason the
+// nearest candidate was refused ("" when the kind has no layouts).
+func CompileOnLayout(kind string, in Input, cat KindLayouts) (slide *deckinput.SlideInput, links []SourceLink, layoutID, reason string, ok bool) {
+	o := BindOnLayout(kind, in, cat, "")
+	return o.Slide, o.Links, o.LayoutID, o.Reason, o.Slide != nil
+}
+
+// BindOnLayout is CompileOnLayout with the detail the render step reports. A
+// layout with no slot for a field the slide carries still takes the slide
+// when the field folds into another slot (a title slide's subtitle into its
+// eyebrow line; an image case's bullets and metrics into the body slot): the
+// slide fills the slots that exist and nothing is dropped. only, when not
+// empty, restricts the candidates to the layout with that id (the author
+// named it).
+func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutcome {
+	var out BindOutcome
+	binder, bindable := kindBinders[kind]
+	candidates := cat[kind]
+	if only != "" {
+		candidates = slices.DeleteFunc(slices.Clone(candidates), func(l KindLayout) bool { return l.LayoutID != only })
+	}
+	if !bindable || len(candidates) == 0 {
+		return out
+	}
+	fields, count, extracted := binder.extract(in)
+	if !extracted {
+		out.Reason = "the slide's content cannot be mapped onto slots"
+		return out
+	}
+	if in.Title != "" {
+		fields = append([]slotField{{Slot: "title", Sem: ".title", Text: in.Title}}, fields...)
+	}
+	authored := fields
+	bestMisses := -1
+	for _, l := range candidates {
+		fields, folded := foldMissingSlots(l, kind, mergeTextSlots(l, authored))
+		missing, other := layoutMisfit(l, fields, binder.indexed, count)
+		if other == "" && len(missing) == 0 && binder.coverImage && l.hasSlot("image") && !hasImageField(fields) {
+			other = `the layout has a picture slot ("image") the slide has no picture for`
+		}
+		if other != "" || len(missing) > 0 {
+			// The nearest candidate explains the refusal: the fewest fields
+			// it has no slot for, and no other obstacle.
+			misses := len(missing)
+			if other != "" {
+				misses += 1000
+			}
+			if bestMisses < 0 || misses < bestMisses {
+				bestMisses = misses
+				why := other
+				if why == "" {
+					why = missingSlotReason(missing)
+				}
+				out.Reason = fmt.Sprintf("layout %q: %s", l.LayoutID, why)
+				out.Near, out.Drop = "", nil
+				if other == "" {
+					out.Near = l.LayoutID
+					for _, f := range missing {
+						out.Drop = append(out.Drop, strings.TrimPrefix(f.Sem, "."))
+					}
+				}
+			}
+			continue
+		}
+		slide := &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage}
+		var links []SourceLink
+		for _, f := range fields {
+			links = append(links, appendSlotField(slide, in, f)...)
+		}
+		links = append(links, applyTakeaway(slide, in)...)
+		return BindOutcome{Slide: slide, Links: links, LayoutID: l.LayoutID, Folded: folded}
+	}
+	return out
+}
+
+func missingSlotReason(missing []slotField) string {
+	f := missing[0]
+	return fmt.Sprintf("no slot %q for the slide's %s", f.Slot, strings.TrimPrefix(f.Sem, "."))
+}
+
+// foldMissingSlots places a field the layout has no slot for into one it has,
+// where the content survives whole: a title slide's subtitle becomes its
+// eyebrow line, an image case's metrics and bullets go into the body slot and
+// its caption after the body text. A field with nowhere to go stays as it is
+// (layoutMisfit then refuses the layout). It names each folded field.
+func foldMissingSlots(l KindLayout, kind string, fields []slotField) ([]slotField, []string) {
+	fields = slices.Clone(fields)
+	var folded []string
+	at := func(slot string) int {
+		return slices.IndexFunc(fields, func(f slotField) bool { return f.Slot == slot })
+	}
+	// into merges field src into field dst (both present) and removes src.
+	into := func(src, dst int) {
+		fields[dst].ExtraSem = append(fields[dst].ExtraSem, fields[src].Sem)
+		fields = slices.Delete(fields, src, src+1)
+	}
+	switch kind {
+	case "title":
+		if i := at("eyebrow"); i >= 0 && !l.hasSlot("eyebrow") {
+			fields[i].Slot = slideEyebrow
+		}
+		if i := at("subtitle"); i >= 0 && !l.hasSlot("subtitle") {
+			switch {
+			case l.hasSlot("eyebrow") && at("eyebrow") < 0:
+				fields[i].Slot = "eyebrow"
+				folded = append(folded, "subtitle")
+			case at(slideEyebrow) < 0 && at("eyebrow") < 0:
+				fields[i].Slot = slideEyebrow
+				folded = append(folded, "subtitle")
+			}
+		}
+	case "image_case":
+		if m := at("metrics"); m >= 0 && !l.hasSlot("metrics") && (l.hasSlot("bullets") || l.hasSlot("body")) {
+			if b := at("bullets"); b >= 0 {
+				fields[b].Bullets = append(slices.Clone(fields[b].Bullets), fields[m].Bullets...)
+				into(m, b)
+			} else {
+				fields[m].Slot = "bullets"
+			}
+			folded = append(folded, "metrics")
+		}
+		if b := at("bullets"); b >= 0 && !l.hasSlot("bullets") && l.hasSlot("body") {
+			if d := at("body"); d >= 0 {
+				fields[d].Bullets = fields[b].Bullets
+				into(b, d)
+			} else {
+				fields[b].Slot = "body"
+			}
+			folded = append(folded, "bullets")
+		}
+		if c := at("caption"); c >= 0 && !l.hasSlot("caption") && l.hasSlot("body") {
+			if d := at("body"); d >= 0 {
+				fields[d].Text = strings.TrimSpace(fields[d].Text + "\n" + fields[c].Text)
+				into(c, d)
+			} else {
+				fields[c].Slot = "body"
+			}
+			folded = append(folded, "caption")
+		}
+	}
+	return fields, folded
+}
+
+// slotLen is the number of characters a field puts in its slot.
+func slotLen(f slotField) int {
+	n := runeLen(f.Text)
+	for _, b := range f.Bullets {
+		n += runeLen(b)
+	}
+	return n
+}
+
+// layoutMisfit says why a layout cannot take the fields: the fields it has no
+// slot for, and the first other obstacle (a text over a slot's max_chars, more
+// entries on the layout than on the slide). Both are empty when it fits.
+func layoutMisfit(l KindLayout, fields []slotField, indexed string, count int) (missing []slotField, other string) {
+	for _, f := range fields {
+		if f.Slot == slideEyebrow {
+			continue
+		}
+		maxChars, has := l.Slots[f.Slot]
+		if !has {
+			missing = append(missing, f)
+			continue
+		}
+		if n := slotLen(f); maxChars > 0 && n > maxChars && other == "" {
+			other = fmt.Sprintf("slot %q holds %d characters; the slide has %d", f.Slot, maxChars, n)
+		}
+	}
+	if indexed != "" && other == "" {
+		prefix := indexed + "_" + strconv.Itoa(count+1) + "."
+		for name := range l.Slots {
+			if strings.HasPrefix(name, prefix) {
+				other = fmt.Sprintf("the layout holds more than the slide's %d %s entries", count, indexed)
+				break
+			}
+		}
+	}
+	return missing, other
+}
+
+// appendSlotField places one field on the slide and returns the source links
+// of the raw element it became: one per semantic field folded into it.
+func appendSlotField(slide *deckinput.SlideInput, in Input, f slotField) []SourceLink {
+	var c deckinput.ContentInput
+	field := "text_value"
+	rawPath := ""
+	switch {
+	case f.Slot == slideEyebrow:
+		slide.Eyebrow = f.Text
+		rawPath = in.rawSlide() + ".eyebrow"
+	case f.Image != nil:
+		c = deckinput.ContentInput{PlaceholderID: f.Slot, Type: "image", ImageValue: &deckinput.ImageInput{
+			Path: f.Image.Path, URL: f.Image.URL, Alt: firstNonEmpty(f.Image.Alt, f.Text), Fit: f.Image.Fit, FocalPoint: f.Image.FocalPoint,
+		}}
+		field = "image_value"
+	case len(f.Bullets) > 0 && f.Text != "":
+		c, field = bodyAndBulletsContent(f.Slot, f.Text, f.Bullets), "body_and_bullets_value"
+	case len(f.Bullets) > 0:
+		c, field = bulletsContent(f.Slot, f.Bullets), "bullets_value"
+	default:
+		c = textContent(f.Slot, f.Text)
+	}
+	if rawPath == "" {
+		rawPath = fmt.Sprintf("%s.content[%d].%s", in.rawSlide(), appendContent(slide, c), field)
+	}
+	links := []SourceLink{{RawPath: rawPath, SemanticPath: in.semSlide() + f.Sem}}
+	for _, sem := range f.ExtraSem {
+		links = append(links, SourceLink{RawPath: rawPath, SemanticPath: in.semSlide() + sem})
+	}
+	return links
 }

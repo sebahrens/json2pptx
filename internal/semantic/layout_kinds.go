@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
@@ -32,7 +33,7 @@ func KindLayoutCatalog(md *types.TemplateMetadata) slides.KindLayouts {
 		if kind == "" || hint.Deprecated || hint.Selection == types.LayoutSelectionNever {
 			continue
 		}
-		l := slides.KindLayout{LayoutID: key, Slots: make(map[string]int, len(hint.Slots))}
+		l := slides.KindLayout{LayoutID: key, Slots: make(map[string]int, len(hint.Slots)), Names: append([]string{key}, hint.Aliases...)}
 		if len(hint.Aliases) > 0 {
 			l.LayoutID = hint.Aliases[0]
 		}
@@ -45,6 +46,26 @@ func KindLayoutCatalog(md *types.TemplateMetadata) slides.KindLayouts {
 		cat[kind] = append(cat[kind], l)
 	}
 	slides.SortedKindLayouts(cat)
+	return cat
+}
+
+// KindLayoutCatalogFor is KindLayoutCatalog for an analysed template: each
+// bound layout also answers to its display name ("Picture Left"), so a slide's
+// `layout` override can name it.
+func KindLayoutCatalogFor(analysis *types.TemplateAnalysis) slides.KindLayouts {
+	if analysis == nil {
+		return nil
+	}
+	cat := KindLayoutCatalog(analysis.Metadata)
+	for _, ls := range cat {
+		for i := range ls {
+			for _, lm := range analysis.Layouts {
+				if lm.Name != "" && (ls[i].Matches(lm.ID) || ls[i].Matches(lm.Name)) {
+					ls[i].Names = append(ls[i].Names, lm.Name, lm.ID)
+				}
+			}
+		}
+	}
 	return cat
 }
 
@@ -87,24 +108,57 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 			Layout:      si.Visual.Layout,
 			Body:        si.Body,
 		}
-		slide, links, layoutID, reason, ok := slides.CompileOnLayout(kind, in, cat)
+		// An author who names a bound layout in `layout` asks for that one.
+		named, only := "", ""
+		if s, isString := si.Body["layout"].(string); isString {
+			if l, found := findKindLayout(cat[kind], s); found {
+				named, only = s, l.LayoutID
+			}
+		}
+		out := slides.BindOnLayout(kind, in, cat, only)
 		path := si.SourcePath
 		if path == "" {
 			path = fmt.Sprintf("slides[%d]", si.SourceIndex)
 		}
 		d := diagnostics.Diagnostic{Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityInfo}
-		if !ok {
-			d.Message = fmt.Sprintf("%s slide rendered with its pattern: no layout bound to this kind fits (%s)", kind, reason)
-			d.Details = map[string]any{"route": "pattern", "reason": reason}
+		if out.Slide == nil {
+			d.Message = fmt.Sprintf("%s slide rendered with its pattern: no layout bound to this kind fits (%s)", kind, out.Reason)
+			d.Details = map[string]any{"route": "pattern", "reason": out.Reason}
+			if out.Near != "" {
+				// The layout is one field away: say which, as a warning an
+				// agent will read, not an info it will skim past.
+				drop := strings.Join(out.Drop, ", ")
+				d.Severity = diagnostics.SeverityWarning
+				d.Message = fmt.Sprintf("%s slide rendered with its pattern: template layout %q has no slot for %s; drop %s to render the slide on that layout", kind, out.Near, drop, drop)
+				d.Details["layout_id"] = out.Near
+				d.Details["drop_fields"] = out.Drop
+			} else if named != "" {
+				d.Severity = diagnostics.SeverityWarning
+				d.Message = fmt.Sprintf("%s slide rendered with its pattern: the requested layout %q does not fit (%s)", kind, named, out.Reason)
+			}
 			result.Diagnostics = append(result.Diagnostics, d)
 			continue
 		}
-		finishCompiledSlide(ir, si, slide, links, i)
-		input.Slides[i] = *slide
+		finishCompiledSlide(ir, si, out.Slide, out.Links, i)
+		input.Slides[i] = *out.Slide
 		moved++
-		d.Message = fmt.Sprintf("%s slide rendered on template layout %q", kind, layoutID)
-		d.Details = map[string]any{"route": "layout", "layout_id": layoutID}
+		d.Message = fmt.Sprintf("%s slide rendered on template layout %q", kind, out.LayoutID)
+		d.Details = map[string]any{"route": "layout", "layout_id": out.LayoutID}
+		if len(out.Folded) > 0 {
+			d.Message += fmt.Sprintf(" (%s folded into the slots it has)", strings.Join(out.Folded, ", "))
+			d.Details["folded_fields"] = out.Folded
+		}
 		result.Diagnostics = append(result.Diagnostics, d)
 	}
 	return moved
+}
+
+// findKindLayout returns the layout of the list the name picks.
+func findKindLayout(layouts []slides.KindLayout, name string) (slides.KindLayout, bool) {
+	for _, l := range layouts {
+		if l.Matches(name) {
+			return l, true
+		}
+	}
+	return slides.KindLayout{}, false
 }
