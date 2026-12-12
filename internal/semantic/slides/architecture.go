@@ -287,6 +287,32 @@ func ArchitectureOverBudget(body map[string]any) string {
 	return ""
 }
 
+// ArchitectureBudgetItems lists every tier label, tier detail and rail over the
+// arch-stack's hard text budgets, each at its own field, so one validate names
+// them all instead of pointing at the whole tiers array
+// (go-slide-creator-zlrli). Count problems are ArchitectureOverBudget's.
+func ArchitectureBudgetItems(body map[string]any) []BudgetItem {
+	var out []BudgetItem
+	add := func(field, what string, measured, allowed int) {
+		out = append(out, BudgetItem{Field: field, What: what, Measured: measured, Allowed: allowed, Holds: fmt.Sprintf("arch-stack allows %d", allowed)})
+	}
+	for i, t := range ArchitectureTiers(body) {
+		if n := runeLen(t.Label); n > archStackLabelMax {
+			add(fmt.Sprintf("tiers[%d].label", i), fmt.Sprintf("tier %d's label", i+1), n, archStackLabelMax)
+		}
+		if n := runeLen(t.Description); n > archStackDescMax {
+			add(fmt.Sprintf("tiers[%d].description", i), fmt.Sprintf("tier %d's detail", i+1), n, archStackDescMax)
+		}
+	}
+	railField := architectureRailsField(body)
+	for i, r := range architectureRails(body) {
+		if n := runeLen(r); n > archStackRailMax {
+			add(fmt.Sprintf("%s[%d]", railField, i), fmt.Sprintf("rail %d", i+1), n, archStackRailMax)
+		}
+	}
+	return out
+}
+
 // UsableTierCount is the count the validator reports on.
 func UsableTierCount(body map[string]any) int {
 	return len(ArchitectureTiers(body))

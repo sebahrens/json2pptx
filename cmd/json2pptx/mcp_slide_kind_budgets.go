@@ -11,8 +11,10 @@ import (
 	"time"
 
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/templates"
@@ -143,12 +145,8 @@ var budgetLayoutRoles = map[types.CanonicalLayoutType]string{
 // the takeaway band the takeaway fit finding measures.
 func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudgets {
 	out := templateTextBudgets{Title: map[string]measuredTextBudget{}, Subtitle: map[string]measuredTextBudget{}}
-	for i := range analysis.Layouts {
-		layout := &analysis.Layouts[i]
-		role, ok := budgetLayoutRoles[template.EffectiveCanonicalType(layout)]
-		if !ok {
-			continue
-		}
+	for _, rl := range budgetLayoutsByRole(analysis.Layouts) {
+		role, layout := rl.role, rl.layout
 		for j := range layout.Placeholders {
 			ph := &layout.Placeholders[j]
 			switch ph.Type {
@@ -179,6 +177,59 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 	out.KPIValue = map[int]int{}
 	for _, n := range kpiBudgetCounts {
 		out.KPIValue[n] = patterns.KPIValueLineBudget(ctx, n)
+	}
+	return out
+}
+
+// budgetRoleLayout is a layout a title role is measured on.
+type budgetRoleLayout struct {
+	role   string
+	layout *types.LayoutMetadata
+}
+
+// budgetCanonicalLayouts are the canonical layout ids each role's slides are
+// compiled onto: a DeckSpec slide carries layout_id "blank-title" (every
+// pattern-drawn kind) or "content" (native text kinds), and the validator
+// measures the title on exactly the layout that id resolves to. Measuring the
+// tightest of every layout tagged One Content or Blank + Title instead gave 9
+// characters on a template whose slides then validated at 52
+// (go-slide-creator-41zq1).
+var budgetCanonicalLayouts = []struct {
+	role  string
+	names []string
+}{
+	{budgetRoleCover, []string{"title"}},
+	{budgetRoleSection, []string{"section"}},
+	{budgetRoleClosing, []string{"closing"}},
+	{budgetRoleContent, []string{"blank-title", "content"}},
+}
+
+// budgetLayoutsByRole returns the layouts each role is measured on: the ones
+// the canonical ids resolve to, or, for a role none resolves for, every
+// layout of that role's canonical type.
+func budgetLayoutsByRole(layouts []types.LayoutMetadata) []budgetRoleLayout {
+	var out []budgetRoleLayout
+	for _, r := range budgetCanonicalLayouts {
+		seen := map[string]bool{}
+		before := len(out)
+		for _, name := range r.names {
+			id, ok := layout.ResolveCanonicalLayoutID(name, layouts)
+			if !ok || seen[id] {
+				continue
+			}
+			if l := slideinfer.FindLayoutByID(layouts, id); l != nil {
+				seen[id] = true
+				out = append(out, budgetRoleLayout{role: r.role, layout: l})
+			}
+		}
+		if len(out) > before {
+			continue
+		}
+		for i := range layouts {
+			if budgetLayoutRoles[template.EffectiveCanonicalType(&layouts[i])] == r.role {
+				out = append(out, budgetRoleLayout{role: r.role, layout: &layouts[i]})
+			}
+		}
 	}
 	return out
 }
