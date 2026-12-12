@@ -324,7 +324,8 @@ func canvasCheck(design, scaled []ResolvedCell) canvasResult {
 			}
 			res.moved = true
 			largest = math.Max(largest, level)
-			if canvasBreaksLine(p, level, float64(wA-p.marginL), float64(wB-parasB[j].marginL)) {
+			if canvasBreaksLine(p, level, float64(wA-p.marginL), float64(wB-parasB[j].marginL)) ||
+				(len(parasA) == 1 && canvasLosesSlackMargin(p, level, float64(wA-p.marginL), float64(wB-parasB[j].marginL), float64(hA)/types.EMUPerPoint)) {
 				res.broken[level] = true
 			}
 		}
@@ -401,6 +402,22 @@ func canvasBreaksLine(p scaleParagraph, level, lineA, lineB float64) bool {
 		}
 	}
 	return false
+}
+
+// canvasLosesSlackMargin reports whether a one-line label that sat clear of
+// its box by RenderFaceSlack as designed (level points, lineB wide) comes
+// within that margin once scaled (lineA wide), in a box too short for a second
+// line: a renderer whose face runs wider then wraps and shrinks it while its
+// unscaled peers stay put, and the row reads at two sizes (SIBLING_SIZE_MISMATCH,
+// go-slide-creator-0djyn). heightPt is the scaled text rectangle's height.
+func canvasLosesSlackMargin(p scaleParagraph, level, lineA, lineB, heightPt float64) bool {
+	if heightPt >= 2*p.fontPt*textLineHeightFactor || lineA <= 0 || lineB <= 0 {
+		return false
+	}
+	text := strings.TrimSpace(p.text)
+	w0, ok0 := p.tokenWidth(text, level)
+	w1, ok1 := p.tokenWidth(text, p.fontPt)
+	return ok0 && ok1 && w0 <= lineB/RenderFaceSlack && w0 > 0 && w1 > lineA/RenderFaceSlack && w1 <= lineA
 }
 
 // canvasTextBox is the text rectangle and measured paragraphs of a resolved
