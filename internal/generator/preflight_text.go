@@ -46,6 +46,9 @@ type TextAutofitPreflightInput struct {
 	// NormalizeBody predicts the same density-aware template correction as
 	// generated regular body placeholders. Explicit author sizes opt out.
 	NormalizeBody bool
+	// TypeScale is the deck type_scale the render-time body policy reads
+	// (BodySizeForScale); "" leaves the density policy as it is.
+	TypeScale string
 	// FontName is the font family name.
 	FontName string
 	// ViewingMode and TextRole select the readability policy the predicted
@@ -107,7 +110,7 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 	baseHPt := input.FontSizeHPt
 	var bodyPolicy BodySizePolicy
 	if input.NormalizeBody && input.FontSizeHPt <= 4000 {
-		baseHPt, bodyPolicy = BodySizeForDensity(input.FontSizeHPt, paraCount)
+		baseHPt, bodyPolicy = BodySizeForScale(input.FontSizeHPt, paraCount, input.TypeScale)
 	}
 
 	params := textfit.Params{
@@ -127,7 +130,13 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 
 	var findings []patterns.FitFinding
 	if input.NormalizeBody && bodyPolicy.MinHPt > 0 {
-		if f := NewBodySizeFinding(input.Path, input.FontSizeHPt, baseHPt, bodyPolicy, result.FontScale); f != nil {
+		if raised := RaiseBodyForScale(baseHPt, bodyPolicy, input.TypeScale, params); raised != baseHPt {
+			baseHPt, params.FontSizeHPt = raised, raised
+			if result, err = textfit.Calculate(params); err != nil {
+				return nil
+			}
+		}
+		if f := bodyFinding(input.Path, input.TypeScale, input.FontSizeHPt, baseHPt, bodyPolicy, result.FontScale); f != nil {
 			findings = append(findings, *f)
 		}
 	}

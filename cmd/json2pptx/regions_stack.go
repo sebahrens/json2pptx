@@ -41,6 +41,8 @@ var regionsStackVisualMinPct = map[string]float64{"stat-hero": 35, "timeline-hor
 const (
 	// regionsStackKPIMinPct is the minimum of a KPI row.
 	regionsStackKPIMinPct = 30.0
+	// regionsStackImageMinPct is the minimum of an image region.
+	regionsStackImageMinPct = 25.0
 	// regionsStackOtherMinPct is the minimum of any other pattern region.
 	regionsStackOtherMinPct = 45.0
 	regionsStackHeadingPct  = 10.0
@@ -58,30 +60,39 @@ const (
 // rebalance runs in.
 var regionsStackBoundsHook func(bounds pptx.RectEmu)
 
-// rebalanceRegionsStack re-splits a regions stack (two rows of one cell each)
-// between its text region and its pattern region. It changes nothing for any
-// other grid, for a stack without exactly one text region and one pattern
-// region, and when the text cannot be measured.
+// rebalanceRegionsStack re-splits a regions stack (rows of one cell each: the
+// side stack of a main_left / main_right slide, or the rows of a rows slide
+// whose shares were not authored) between its text regions and its visual
+// regions (a pattern, a chart, an image). Each text region takes the height
+// it is measured to need; the visual regions are elastic rows (flex, in
+// proportion to the share they were given) that absorb what the text does not
+// need. Rows of any other kind (a table) keep their share. It changes nothing
+// for any other grid, for a stack without a text region and a visual region,
+// and when a text cannot be measured.
 func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContext, bounds pptx.RectEmu) {
-	if grid == nil || grid.Source != jsonschema.CompilerRegionsStackSource || len(grid.Rows) != 2 || bounds.CX <= 0 || bounds.CY <= 0 {
+	if grid == nil || grid.Source != jsonschema.CompilerRegionsStackSource || len(grid.Rows) < 2 || bounds.CX <= 0 || bounds.CY <= 0 {
 		return
 	}
 	if regionsStackBoundsHook != nil {
 		regionsStackBoundsHook(bounds)
 	}
-	textRow, visualRow := -1, -1
+	var textRows, visualRows []int
+	pctBase, total := 0.0, 0.0
 	for i, row := range grid.Rows {
 		if len(row.Cells) != 1 || row.Cells[0] == nil || row.Height <= 0 {
 			return
 		}
+		pctBase += row.Height
 		switch {
-		case regionCellHasPattern(row.Cells[0]), regionCellIsChart(row.Cells[0]):
-			visualRow = i
+		case regionCellHasPattern(row.Cells[0]), regionCellIsChart(row.Cells[0]), regionCellIsImage(row.Cells[0]):
+			visualRows = append(visualRows, i)
+			total += row.Height
 		case regionTextCell(row.Cells[0]) != nil:
-			textRow = i
+			textRows = append(textRows, i)
+			total += row.Height
 		}
 	}
-	if textRow < 0 || visualRow < 0 {
+	if len(textRows) == 0 || len(visualRows) == 0 {
 		return
 	}
 
@@ -99,43 +110,81 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 		rowGap = regionsStackDefaultGapPt
 	}
 	widthPt := float64(bounds.CX) / types.EMUPerPoint / k
-	availPt := float64(bounds.CY)/types.EMUPerPoint/k - rowGap
-	if availPt <= 0 {
+	availPt := float64(bounds.CY)/types.EMUPerPoint/k - rowGap*float64(len(grid.Rows)-1)
+	if availPt <= 0 || pctBase <= 0 {
 		return
 	}
-	text, ok := measureRegionText(grid.Rows[textRow].Cells[0], widthPt)
-	if !ok {
-		return
+	texts := make([]regionTextMeasure, len(textRows))
+	desired, desiredSum := make([]float64, len(textRows)), 0.0
+	for n, i := range textRows {
+		m, ok := measureRegionText(grid.Rows[i].Cells[0], widthPt)
+		if !ok {
+			return
+		}
+		texts[n] = m
+		desired[n] = math.Ceil((m.needPt+regionsStackTextSlackPt)/availPt*pctBase*10) / 10
+		desiredSum += desired[n]
 	}
-	total := grid.Rows[textRow].Height + grid.Rows[visualRow].Height
-	visual := grid.Rows[visualRow].Cells[0]
-	minPct, err := regionVisualMinPct(visual)
-	if err != nil {
-		slog.Warn("cannot rebalance malformed region pattern", "error", err)
-		return
+	visualMin := 0.0
+	for _, j := range visualRows {
+		minPct, err := regionVisualMinPct(grid.Rows[j].Cells[0])
+		if err != nil {
+			slog.Warn("cannot rebalance malformed region pattern", "error", err)
+			return
+		}
+		visualMin += math.Min(grid.Rows[j].Height, minPct*pctBase/100)
 	}
-	visualMin := math.Min(grid.Rows[visualRow].Height, minPct*total/100)
 	// The slack is the first thing a tight stack gives up.
-	share := math.Min(math.Ceil((text.needPt+regionsStackTextSlackPt)/availPt*total*10)/10, total-visualMin)
-	if share <= 0 || math.Abs(share-grid.Rows[textRow].Height) < regionsStackMinChangePct {
+	if room := total - visualMin; desiredSum > room {
+		for n := range desired {
+			desired[n] = math.Floor(desired[n]*room/desiredSum*10) / 10
+		}
+	}
+	changed, grows := false, false
+	for n, i := range textRows {
+		if desired[n] <= 0 {
+			return
+		}
+		changed = changed || math.Abs(desired[n]-grid.Rows[i].Height) >= regionsStackMinChangePct
+		grows = grows || desired[n] > grid.Rows[i].Height
+	}
+	if !changed {
 		return
 	}
-	if share > grid.Rows[textRow].Height {
-		// The text takes height from the pattern region only when that fits
-		// both: the text readable in what it is given, and the pattern still
+	textSum := 0.0
+	for _, d := range desired {
+		textSum += d
+	}
+	if grows {
+		// A text takes height from the visual regions only when that fits
+		// both: the text readable in what it is given, and each visual still
 		// holding its own content in what is left. Otherwise the slide holds
 		// too much for the stack and keeps the split its author wrote, so the
 		// finding names the region that overflows.
-		if !text.readableIn(share / total * availPt) {
-			return
+		for n, i := range textRows {
+			if desired[n] > grid.Rows[i].Height && !texts[n].readableIn(desired[n]/pctBase*availPt) {
+				return
+			}
 		}
-		rest := pptx.RectEmu{CX: bounds.CX, CY: int64((total - share) / total * availPt * k * types.EMUPerPoint)}
-		if regionCellHasPattern(visual) && !regionPatternFits(visual, ctx, rest) {
-			return
+		visualOld := 0.0
+		for _, j := range visualRows {
+			visualOld += grid.Rows[j].Height
+		}
+		for _, j := range visualRows {
+			share := (total - textSum) * grid.Rows[j].Height / visualOld
+			rest := pptx.RectEmu{CX: bounds.CX, CY: int64(share / pctBase * availPt * k * types.EMUPerPoint)}
+			if regionCellHasPattern(grid.Rows[j].Cells[0]) && !regionPatternFits(grid.Rows[j].Cells[0], ctx, rest) {
+				return
+			}
 		}
 	}
-	grid.Rows[textRow].Height = share
-	grid.Rows[visualRow].Height = total - share
+	for n, i := range textRows {
+		grid.Rows[i].Height = desired[n]
+	}
+	// The visual rows are elastic: they share what the text rows leave.
+	for _, j := range visualRows {
+		grid.Rows[j].Flex, grid.Rows[j].Height = grid.Rows[j].Height, 0
+	}
 }
 
 // regionPatternFits reports whether a pattern region's pattern expands in a
@@ -186,6 +235,13 @@ func regionPatternFits(cell *jsonschema.GridCellInput, ctx patterns.ExpandContex
 
 // regionVisualMinPct is the least share of the stack a pattern region reads in.
 func regionVisualMinPct(cell *jsonschema.GridCellInput) (float64, error) {
+	if regionCellIsImage(cell) {
+		heading := 0.0
+		if cell.Image == nil {
+			heading = regionsStackHeadingPct
+		}
+		return regionsStackImageMinPct + heading, nil
+	}
 	if regionCellIsChart(cell) {
 		heading := 0.0
 		if cell.Diagram == nil {
@@ -266,6 +322,25 @@ func regionCellIsChart(cell *jsonschema.GridCellInput) bool {
 		}
 	}
 	return found
+}
+
+// regionCellIsImage reports whether a region's cell is an image, directly or
+// under its heading row. An image fills whatever height it is given.
+func regionCellIsImage(cell *jsonschema.GridCellInput) bool {
+	if cell.Image != nil {
+		return len(cell.Pattern) == 0 && cell.Grid == nil
+	}
+	if cell.Grid == nil || len(cell.Pattern) > 0 {
+		return false
+	}
+	for _, row := range cell.Grid.Rows {
+		for _, c := range row.Cells {
+			if c != nil && c.Image != nil {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // regionTextCell returns the text box of a text region's cell — the cell

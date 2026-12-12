@@ -1,63 +1,48 @@
 package patterns
 
 import (
-	"math"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
-func TestFillCappedRows(t *testing.T) {
-	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 100 * 12700, Height: 300 * 12700}}
-	rows := []jsonschema.GridRowInput{
-		{MaxHeight: 30},
-		{MaxHeight: 1},
-		{MaxHeight: 30},
+func TestElasticCappedRows(t *testing.T) {
+	grid := &jsonschema.ShapeGridInput{Rows: []jsonschema.GridRowInput{
+		{MaxHeight: 30}, {MaxHeight: 1}, {MaxHeight: 30},
+	}}
+	elasticCappedRows(grid, 0.60, func(i int) bool { return i != 1 })
+	if grid.GrowFill != 0.60 {
+		t.Errorf("grow_fill = %v, want 0.60", grid.GrowFill)
 	}
-	fillCappedRows(ctx, rows, 8, 0.60, func(i int) bool { return i != 1 })
-	if rows[1].MaxHeight != 1 || rows[1].MinHeight != 0 {
-		t.Errorf("divider should remain fixed: %+v", rows[1])
+	if r := grid.Rows[1]; r.Grow != 0 || r.GrowMax != 0 || r.MaxHeight != 1 {
+		t.Errorf("divider should remain fixed: %+v", r)
 	}
-	// The 180pt target would need 2.5x rows; each grows at most
-	// contentStretchMax x its natural height (go-slide-creator-wntyw).
-	used := rows[0].MaxHeight + rows[1].MaxHeight + rows[2].MaxHeight + 16
-	if want := 2*30*contentStretchMax + 1 + 16; math.Abs(used-want) > 0.2 {
-		t.Errorf("filled block is %.1fpt, want %.1fpt (rows capped at %.1fx)", used, want, contentStretchMax)
-	}
-	if rows[0].MinHeight != rows[0].MaxHeight || rows[2].MinHeight != rows[2].MaxHeight {
-		t.Error("grown rows must be pinned so the resolver cannot redistribute the surplus")
+	for _, i := range []int{0, 2} {
+		r := grid.Rows[i]
+		if r.Grow != 1 || r.GrowMax != 30*contentStretchMax {
+			t.Errorf("row %d: grow=%v grow_max=%v, want 1 and %v (rows capped at %.1fx)", i, r.Grow, r.GrowMax, 30*contentStretchMax, contentStretchMax)
+		}
+		if r.MaxHeight != 30 {
+			t.Errorf("row %d natural height changed to %v", i, r.MaxHeight)
+		}
 	}
 }
 
-func TestFillCappedRowsPreservesDenseAndFlexRows(t *testing.T) {
-	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 100 * 12700, Height: 300 * 12700}}
-	for _, tc := range []struct {
-		name string
-		rows []jsonschema.GridRowInput
-	}{
-		{"dense", []jsonschema.GridRowInput{{MaxHeight: 190}}},
-		{"flex", []jsonschema.GridRowInput{{MaxHeight: 30}, {}}},
-		{"auto", []jsonschema.GridRowInput{{MaxHeight: 30}, {AutoHeight: true}}},
+func TestElasticCappedRowsLeavesFlexAndAutoRowsAlone(t *testing.T) {
+	for name, rows := range map[string][]jsonschema.GridRowInput{
+		"flex": {{MaxHeight: 30}, {}},
+		"auto": {{MaxHeight: 30}, {AutoHeight: true}},
+		"none": nil,
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			before := make([]jsonschema.GridRowInput, len(tc.rows))
-			copy(before, tc.rows)
-			fillCappedRows(ctx, tc.rows, 8, 0.60, func(int) bool { return true })
-			for i := range before {
-				if tc.rows[i].MaxHeight != before[i].MaxHeight || tc.rows[i].MinHeight != before[i].MinHeight {
-					t.Fatalf("row %d changed from %+v to %+v", i, before[i], tc.rows[i])
-				}
+		grid := &jsonschema.ShapeGridInput{Rows: rows}
+		elasticCappedRows(grid, 0.60, func(int) bool { return true })
+		if grid.GrowFill != 0 {
+			t.Errorf("%s: grow_fill = %v, want the grid untouched", name, grid.GrowFill)
+		}
+		for i, r := range grid.Rows {
+			if r.Grow != 0 || r.GrowMax != 0 {
+				t.Errorf("%s: row %d made elastic: %+v", name, i, r)
 			}
-		})
-	}
-}
-
-func TestFillCappedRowsReachesTargetWithinCap(t *testing.T) {
-	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 100 * 12700, Height: 300 * 12700}}
-	rows := []jsonschema.GridRowInput{{MaxHeight: 70}, {MaxHeight: 1}, {MaxHeight: 70}}
-	fillCappedRows(ctx, rows, 8, 0.60, func(i int) bool { return i != 1 })
-	used := rows[0].MaxHeight + rows[1].MaxHeight + rows[2].MaxHeight + 16
-	if math.Abs(used-180) > 0.2 {
-		t.Errorf("filled block is %.1fpt, want 180pt", used)
+		}
 	}
 }

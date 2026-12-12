@@ -21,7 +21,7 @@ func composeUsesMeasuredLayout(c *ComposeInput) bool {
 	if c.GapSet && c.Gap == 0 {
 		return true
 	}
-	if c.Gaps != nil || c.Divider || c.Banner != nil || c.Callout != nil || c.SmartCompose {
+	if c.Gaps != nil || c.Divider || c.Banner != nil || c.Callout != nil || c.SmartCompose || composeElasticMix(c) {
 		return true
 	}
 	for _, s := range c.Segments {
@@ -30,6 +30,37 @@ func composeUsesMeasuredLayout(c *ComposeInput) bool {
 		}
 	}
 	return false
+}
+
+// composeElasticPane reports whether a segment is a chart or an image: a pane
+// that draws to whatever height it is given, so it absorbs the height the
+// other panes do not need (go-slide-creator-2kee4).
+func composeElasticPane(s SegmentInput) bool {
+	return s.HasDiagram() || s.Image != nil
+}
+
+// composeElasticMix reports a vertical stack of panes whose shares were not
+// authored and that holds both a chart / image and a pane with content to
+// measure: the content panes take their measured need and the chart / image
+// panes share the rest, where equal shares left a text pane mostly empty and
+// the chart short. Authored size_pct and size content stay as written, and a
+// stack of one kind keeps its shares.
+func composeElasticMix(c *ComposeInput) bool {
+	if c.Direction != "vertical" {
+		return false
+	}
+	elastic, measured := false, false
+	for _, s := range c.Segments {
+		if s.SizePct > 0 || s.Size == "content" {
+			continue
+		}
+		if composeElasticPane(s) {
+			elastic = true
+		} else {
+			measured = true
+		}
+	}
+	return elastic && measured
 }
 func composeSeams(c *ComposeInput, ctx patterns.ExpandContext) []float64 {
 	out := make([]float64, len(c.Segments)-1)
@@ -147,7 +178,7 @@ func measuredComposeSegments(c *ComposeInput, ctx patterns.ExpandContext, reg *p
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	if c.SmartCompose || composeHasContentSize(c) || composeAllFixed(c) {
+	if c.SmartCompose || composeHasContentSize(c) || composeAllFixed(c) || composeElasticMix(c) {
 		sizes, err = measuredComposeShares(c, ctx, grids, bounds)
 		if err != nil {
 			return nil, nil, warnings, err
@@ -273,6 +304,7 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 	remaining := 100.0
 	weight := 0.0
 	implicit := 0
+	needs := make([]float64, len(grids))
 	for i, s := range c.Segments {
 		need, err := composeNaturalHeight(grids[i], float64(bounds[i].Width)/types.EMUPerPoint, ctx)
 		if s.Heading != "" || s.Caption != "" {
@@ -287,6 +319,7 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 		if err != nil {
 			return nil, err
 		}
+		needs[i] = need
 		switch {
 		case s.SizePct > 0:
 			sizes[i] = s.SizePct
@@ -312,9 +345,13 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 		}
 		return sizes, nil
 	}
-	for i := range sizes {
-		if weights[i] > 0 {
-			sizes[i] = remaining * weights[i] / weight
+	if elastic, ok := composeElasticShares(c, sizes, needs, remaining, axis); ok {
+		sizes = elastic
+	} else {
+		for i := range sizes {
+			if weights[i] > 0 {
+				sizes[i] = remaining * weights[i] / weight
+			}
 		}
 	}
 	if err := validateContentPaneMinimums(c, ctx, grids, bounds, sizes, axis); err != nil {
@@ -322,6 +359,46 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 	}
 
 	return sizes, nil
+}
+
+// composeElasticMinPct is the least share the chart / image panes of an
+// elastic mix keep between them: a chart squeezed under it reads as a
+// decoration. When the content panes' need leaves less, the mix falls back to
+// the weights.
+const composeElasticMinPct = 35.0
+
+// composeElasticShares splits the implicit share of a vertical elastic mix
+// (composeElasticMix): each content pane takes its measured need (plus its
+// frame) and the chart / image panes share what is left equally. It reports
+// false when the stack is not such a mix or the needs leave the elastic panes
+// under composeElasticMinPct.
+func composeElasticShares(c *ComposeInput, sizes, needs []float64, remaining, axis float64) ([]float64, bool) {
+	if !composeElasticMix(c) {
+		return nil, false
+	}
+	frame := 2 * float64(subGridInsetEMU) / types.EMUPerPoint
+	out := append([]float64(nil), sizes...)
+	left, elastic := remaining, 0
+	for i, s := range c.Segments {
+		if s.SizePct > 0 || s.Size == "content" {
+			continue
+		}
+		if composeElasticPane(s) {
+			elastic++
+			continue
+		}
+		out[i] = math.Ceil((needs[i]+frame)/axis*1000) / 10
+		left -= out[i]
+	}
+	if left < composeElasticMinPct {
+		return nil, false
+	}
+	for i, s := range c.Segments {
+		if s.SizePct <= 0 && s.Size != "content" && composeElasticPane(s) {
+			out[i] = math.Round(left/float64(elastic)*100) / 100
+		}
+	}
+	return out, true
 }
 
 func composePaneText(text string, size float64, bold bool) *jsonschema.GridCellInput {

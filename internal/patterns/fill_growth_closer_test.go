@@ -38,3 +38,30 @@ func TestNextStepsThreeActionsGrowUnlessCompact(t *testing.T) {
 		t.Errorf("compact action = %vpt, want at most %vpt", got, scaleSubheadPt)
 	}
 }
+
+// go-slide-creator-n4lzp: the item rows of a list that fits are elastic, the
+// grid shares the slack up to nextStepsMinFillFrac; the rows are not
+// precomputed to a stretched height.
+func TestNextStepsItemRowsAreElastic(t *testing.T) {
+	p, _ := Default().Get("next-steps")
+	vals := &NextStepsValues{Actions: []NextStepsAction{
+		{Action: "Appoint owners", Owner: "CFO", Date: "Q1"},
+		{Action: "Start design", Owner: "PMO", Date: "Q2"},
+	}}
+	grid := mustExpand(t, p, fillCtx(4300000), vals, nil)
+	if grid.GrowFill != nextStepsMinFillFrac {
+		t.Fatalf("grow_fill = %v, want %v", grid.GrowFill, nextStepsMinFillFrac)
+	}
+	elastic := 0
+	for _, r := range grid.Rows {
+		if r.Grow > 0 {
+			elastic++
+			if r.GrowMax < r.MaxHeight || r.GrowMax > r.MaxHeight*contentStretchMax+0.1 {
+				t.Errorf("grow_max %v outside (need %v, %vx need]", r.GrowMax, r.MaxHeight, contentStretchMax)
+			}
+		}
+	}
+	if elastic != len(vals.Actions) {
+		t.Errorf("%d elastic rows, want one per action (%d)", elastic, len(vals.Actions))
+	}
+}

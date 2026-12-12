@@ -331,6 +331,7 @@ func generateSinglePass(goCtx context.Context, req GenerationRequest) (*Generati
 	ctx := newSinglePassContext(req.OutputPath, req.Slides, req.AllowedImagePaths, req.ExcludeTemplateSlides, req.SyntheticFiles)
 	ctx.viewingMode = tokens.ParseViewingMode(req.ViewingMode)
 	ctx.nativeChart.enabled = req.ChartOutput == ChartOutputNative
+	ctx.typeScale = req.TypeScale
 	ctx.ctx = goCtx
 	ctx.svgConverter = NewSVGConverterWithConfig(svgCfg)
 	ctx.themeOverride = req.ThemeOverride

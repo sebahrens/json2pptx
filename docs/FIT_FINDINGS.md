@@ -2652,6 +2652,15 @@ the range, the finding is `review` with a `reduce_text` suggestion; shorten or
 split the content. Explicit author font-size overrides and display placeholders
 above 40pt retain their requested size.
 
+The deck `type_scale` (`meta.type_scale`) moves the target inside that range
+for plain body placeholders (go-slide-creator-a527w): `compact` sets the range's
+low end (16 / 14 / 12pt), `presentation` its high end (20 / 18 / 16pt) as far as
+the placeholder holds the text without shrink, `comfortable` and an unset scale
+keep the density target. A slide that cannot reach the presentation size gets
+this code at `info` (message `type_scale presentation asks for Npt body text;
+this slide holds it at Mpt`), in preflight and generation alike, unless the
+`review` finding above already reports the size.
+
 ### `TEXT_BELOW_READABLE_MIN`
 
 **Action:** `review` for generic predictions; `refuse` for generated normalized ordinary native body text, written `shape_grid` runs and the fit report's prediction of them, and embedded diagram (SVG) text, below their floor

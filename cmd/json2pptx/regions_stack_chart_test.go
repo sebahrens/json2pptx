@@ -24,13 +24,16 @@ func TestRegionsStackGivesAChartTheSlackOfItsTextRegion(t *testing.T) {
 		t.Fatal("the stack is not recognised as chart over text")
 	}
 	rebalanceRegionsStack(grid, ctx, bounds)
-	if got := grid.Rows[1].Height; got >= 50 || got < 25 {
+	if v := grid.Rows[0]; v.Height != 0 || v.Flex <= 0 {
+		t.Errorf("the chart row must be elastic (flex, no height), got height=%v flex=%v", v.Height, v.Flex)
+	}
+	if got := stackShare(grid, 1); got >= 50 || got < 25 {
 		t.Errorf("two one-line bullets keep %.1f%% of the stack, want their measured need (about a third)", got)
 	}
-	if sum := grid.Rows[0].Height + grid.Rows[1].Height; sum < 99.9 || sum > 100.1 {
+	if sum := stackShare(grid, 0) + stackShare(grid, 1); sum < 99.9 || sum > 100.1 {
 		t.Errorf("the shares sum to %.1f, want 100", sum)
 	}
-	if grid.Rows[0].Height < regionsStackOtherMinPct {
-		t.Errorf("the chart keeps %.1f%%, under its minimum %.0f%%", grid.Rows[0].Height, regionsStackOtherMinPct)
+	if stackShare(grid, 0) < regionsStackOtherMinPct {
+		t.Errorf("the chart keeps %.1f%%, under its minimum %.0f%%", stackShare(grid, 0), regionsStackOtherMinPct)
 	}
 }

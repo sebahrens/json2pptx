@@ -2,8 +2,11 @@ package patterns
 
 import (
 	"encoding/json"
+	"math"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
 func TestExecSummaryFivePointSupportBudget(t *testing.T) {
@@ -278,4 +281,60 @@ func TestExecSummary_Recommend(t *testing.T) {
 		// SCQA must stay on scqa-summary.
 		{"SCQA executive summary", nil, "scqa-summary"},
 	})
+}
+
+// A short summary declares its point rows elastic (grow, capped at
+// contentStretchMax x their need) and the grid shares the slack up to the
+// minimum fill; the expander precomputes no stretched heights.
+func TestExecSummary_PointRowsAreElastic(t *testing.T) {
+	p := execSummaryPattern(t)
+	short := &ExecSummaryValues{Points: []ExecSummaryPoint{
+		{Lead: "Demand is recovering", Support: "Orders up 12%."},
+		{Lead: "Supply is the constraint", Support: "Plants above 95%."},
+		{Lead: "Add a third shift", Support: "Costs $3M."},
+	}}
+	grid := mustExpand(t, p, themeCtx(), short, nil)
+	if grid.GrowFill != 0 && grid.GrowFill != execSummaryMinFillPct/100 {
+		t.Fatalf("grow_fill = %v, want %v or 0 (rows pinned at their cap)", grid.GrowFill, execSummaryMinFillPct/100)
+	}
+	elastic := 0
+	for i, r := range grid.Rows {
+		if r.Grow > 0 {
+			elastic++
+			if r.GrowMax != math.Round(r.MaxHeight*contentStretchMax*10)/10 {
+				t.Errorf("row %d grow_max = %v, want %vx its %v need", i, r.GrowMax, contentStretchMax, r.MaxHeight)
+			}
+		}
+	}
+	if grid.GrowFill != 0 && elastic != len(short.Points) {
+		t.Errorf("%d elastic rows, want one per point (%d)", elastic, len(short.Points))
+	}
+}
+
+// When the rows at their cap still leave the summary short, the row gap
+// opens and the rows are pinned at that cap (the gap takes only what the rows
+// could not), so grow cannot double-count the same slack.
+func TestExecSummary_OpenGapPinsRowsAtTheirCap(t *testing.T) {
+	ctx := themeCtx()
+	_, areaH := sizingAreaPt(ctx)
+	rows := []jsonschema.GridRowInput{{MinHeight: 20, MaxHeight: 20, Grow: 1, GrowMax: 32}, {MinHeight: 1, MaxHeight: 1}, {MinHeight: 20, MaxHeight: 20, Grow: 1, GrowMax: 32}}
+	grid := &jsonschema.ShapeGridInput{Rows: rows, RowGap: 6, GrowFill: 0.72}
+	gap := execSummaryOpenGap(ctx, grid)
+	if gap <= 6 || gap > 6*execSummaryMaxGapScale {
+		t.Fatalf("gap = %v, want opened within (6, %v]", gap, 6*execSummaryMaxGapScale)
+	}
+	if grid.GrowFill != 0 || rows[0].Grow != 0 || rows[0].MinHeight != 32 || rows[0].MaxHeight != 32 || rows[1].MaxHeight != 1 {
+		t.Errorf("rows must be pinned at their cap once the gap opens: %+v fill=%v", rows, grid.GrowFill)
+	}
+	want := areaH * execSummaryMinFillPct / 100
+	if got := 32 + 1 + 32 + 2*gap; gap < 6*execSummaryMaxGapScale && math.Abs(got-want) > 0.3 {
+		t.Errorf("block = %.1fpt, want the minimum fill %.1fpt", got, want)
+	}
+
+	// Rows with room left to grow take the slack first: the gap stays.
+	roomy := &jsonschema.ShapeGridInput{RowGap: 6, GrowFill: 0.72, Rows: []jsonschema.GridRowInput{
+		{MinHeight: 20, MaxHeight: 20, Grow: 1, GrowMax: areaH}, {MinHeight: 20, MaxHeight: 20, Grow: 1, GrowMax: areaH}}}
+	if g := execSummaryOpenGap(ctx, roomy); g != 6 || roomy.GrowFill != 0.72 || roomy.Rows[0].Grow != 1 {
+		t.Errorf("rows that can still grow must keep the slack: gap=%v %+v", g, roomy.Rows[0])
+	}
 }

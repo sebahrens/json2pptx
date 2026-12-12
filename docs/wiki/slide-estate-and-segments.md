@@ -261,7 +261,10 @@ Exactly one of `pattern`, `compose`, `diagram`, `shape_grid`, `table`,
 `text: {body, bullets}` or `image` per segment. `heading` (≤60) and `caption`
 (≤120) reserve space before fit. Vertical `size: content` cannot combine with
 `size_pct`. Fixed shares are preserved; unset shares divide the remaining
-space (or measured demand with `smart_compose`). All-fixed shares must fill
+space (or measured demand with `smart_compose`). In a vertical stack with no
+authored share, a `diagram` or `image` pane is elastic: each other pane takes
+its measured need and the chart / image panes share the rest (they keep at
+least 35%, else the shares stay equal). All-fixed shares must fill
 the envelope. Bands reserve every seam before allocation. A segment is expanded inside its own rectangle (less a
 4pt inset) so width-sensitive patterns see their real width; a horizontal
 segment is exactly its share minus one gap per neighbour. Per-segment

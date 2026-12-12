@@ -61,6 +61,9 @@ type autofitConfig struct {
 	bodySourceHPt  int
 	bodyPolicy     BodySizePolicy
 	bodyBaseHPt    int
+	// typeScale is the deck's type_scale; it shifts the body target within
+	// the density policy's range (BodySizeForScale).
+	typeScale string
 	// authoredFontSizeHPt is applied to generated runs before measurement,
 	// so autofit uses the same size the output PPTX will actually render.
 	authoredFontSizeHPt int
@@ -71,6 +74,10 @@ type autofitConfig struct {
 
 func withLeadParagraphs(n int) autofitOption {
 	return func(c *autofitConfig) { c.leadParagraphs = n }
+}
+
+func withBodyTypeScale(scale string) autofitOption {
+	return func(c *autofitConfig) { c.typeScale = scale }
 }
 
 func withBodyTypography() autofitOption {
