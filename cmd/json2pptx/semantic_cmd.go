@@ -1001,6 +1001,7 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 	evidence := &pipeline.QualityEvidence{ArtifactSHA256: res.ContentHash, SchemaValid: true, Generated: true, FitChecked: true, StructuralValid: !hasBlockingOutputFinding(rr.OutputValidationFindings), TotalSlides: res.SlideCount}
 	evidence.Finalize()
 	res.Quality.Evidence = evidence
+	res.Quality.Native = measureNativeShare(rr.OutputPath)
 
 	status := semanticPublicationStatus(res.Diagnostics, res.Quality, res.ContentHash)
 	res.DeterministicReady = &status.DeterministicReady
