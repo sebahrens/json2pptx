@@ -24,10 +24,10 @@ geometry and readable-size constraints remain enforced by their builders.
 | `pestel-framework` | `political`, `economic`, `social`, `technological`, `environmental`, `legal` | All six PESTEL dimensions with 1–5 explicit implications each |
 | `progress-list` | `rows` | 3–8 KPI rows with actual bars, explicit target ticks and units; 12pt labels with measured refusal |
 | `prose-2col` | `columns` | Two balanced columns of 1–4 running prose paragraphs, with optional headings and a measured 12pt floor |
-| `raci-matrix` | `roles`, `activities` | 3–10 activities × 2–6 roles, R/A/C/I responsibilities, exactly one accountable role per activity, and a letter legend |
+| `raci-matrix` | `roles`, `activities` | 3–10 activities × 2–6 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell and blank cells allowed), and a letter legend |
 | `sources-list` | `entries` | 4–16 numbered appendix sources with optional URLs, measured at 10pt |
 | `spectrum` | `left_label`, `right_label`, `markers` | A continuous axis with explicit endpoints and 2–6 positioned markers; colliding labels occupy separate measured lanes |
-| `stakeholder-map` | `points`, `x_axis_label`, `y_axis_label` | Stakeholders positioned by influence and interest, sized by explicit diameter and colored by supporter/neutral/blocker stance |
+| `stakeholder-map` | `points`, `x_axis_label`, `y_axis_label` | Stakeholders positioned by influence and interest, sized by explicit diameter and colored by supporter/neutral/sceptical/blocker stance |
 | `status-board` | `columns`, `rows` | 3–10 workstreams × 2–5 RAG status columns, optional up/flat/down trend and comment, with measured status ink |
 | `talent-nine-box` | `employees` | Talent portfolio with explicit low/medium/high performance and potential |
 | `three-horizons` | `horizons` | Three ascending strategy bands, each with title, timeframe and 1–4 initiatives |

@@ -135,6 +135,24 @@ const (
 	swimlaneActorBudgetSix  = 12
 )
 
+// SwimlaneStepBudget is the readable step length for a grid of that many step
+// columns and lanes.
+func SwimlaneStepBudget(steps, lanes int) int { return swimlaneStepBudget(steps, lanes) }
+
+// SwimlaneActorBudget is the readable actor label length with that many lanes,
+// or 0 when the pattern's own 40-character cap is the only limit.
+func SwimlaneActorBudget(lanes int) int {
+	switch {
+	case lanes >= 6:
+		return swimlaneActorBudgetSix
+	case lanes == 5:
+		return swimlaneActorBudget
+	case lanes == 4:
+		return swimlaneActorBudgetFour
+	}
+	return 0
+}
+
 func swimlaneStepBudget(steps, lanes int) int {
 	if steps < 2 || steps > 8 || lanes < 2 || lanes > 6 {
 		return 80

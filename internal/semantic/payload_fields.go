@@ -104,7 +104,7 @@ var comparisonColumnKeys = keyGroups([]string{"header", "title", "label", "name"
 
 // processStepKeys are the keys processSteps reads from a step object.
 var processStepKeys = keyGroups(
-	[]string{"label", "title", "name", "step", "text"}, []string{"description", "detail", "summary"}, []string{"type"},
+	[]string{"label", "title", "name", "step", "text"}, []string{"description", "detail", "summary"}, []string{"type"}, []string{"lane", "actor"},
 )
 
 // timelineStopKeys are the keys a timeline milestone object may carry.
@@ -596,7 +596,8 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"steps": {
 			typ: "array",
 			desc: "Steps: strings or {label, description?, type?}. A step with a description renders as a numbered row (3–6 steps; label ≤60 chars, description ≤180); " +
-				"bare labels and branching steps (type: decision) render as the flow diagram (3–8 steps, ≤80 chars per box — a description there is appended to the label).",
+				"bare labels and branching steps (type: decision) render as the flow diagram (3–8 steps, ≤80 chars per box — a description there is appended to the label). " +
+				"lane (the actor) on EVERY step draws a swimlane instead: 2–6 lanes, 2–8 steps, one column each, no decisions.",
 			itemStrings: true,
 			itemKeys:    processStepKeys,
 		},

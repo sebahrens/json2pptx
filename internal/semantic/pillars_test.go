@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -330,10 +331,49 @@ func assertPillarsDegradedFrom(t *testing.T, diags []diagnostics.Diagnostic, wan
 // miss the panels' range name stylish-panels, not both visuals
 // (go-slide-creator-vag44).
 func TestPillarsDegradedPanelsNameThePanels(t *testing.T) {
-	items := append(pillarItems(), map[string]any{"title": "Fourth", "body": []any{"Detail"}}, map[string]any{"title": "Fifth", "body": []any{"Detail"}}, map[string]any{"title": "Sixth", "body": []any{"Detail"}})
-	_, result, err := Compile(pillarsSpec(map[string]any{"pillars": items, "takeaway": "Six themes guide delivery."}), CompileOptions{})
+	items := pillarItems()
+	for i := 0; i < 10; i++ {
+		items = append(items, map[string]any{"title": fmt.Sprintf("Theme %d", i), "body": []any{"Detail"}})
+	}
+	_, result, err := Compile(pillarsSpec(map[string]any{"pillars": items, "takeaway": "Thirteen themes guide delivery."}), CompileOptions{})
 	if err != nil {
 		t.Fatalf("compile: %v", err)
 	}
 	assertPillarsDegradedFrom(t, result.Diagnostics, "stylish-panels")
+}
+
+// Six to twelve named elements with a line each draw as cards instead of
+// degrading to bullets; a strategy-house frame still holds three to five
+// (go-slide-creator-5mnma).
+func TestPillarsSixToTwelveDrawAsCards(t *testing.T) {
+	for _, n := range []int{6, 8, 12} {
+		var items []any
+		for i := 0; i < n; i++ {
+			items = append(items, map[string]any{"title": fmt.Sprintf("Element %d", i+1), "body": []any{"One line about it", "and a second"}})
+		}
+		spec := pillarsSpec(map[string]any{"title": "Elements", "pillars": items})
+		input, result, err := Compile(spec, CompileOptions{})
+		if err != nil {
+			t.Fatalf("%d: compile: %v", n, err)
+		}
+		p := input.Slides[0].Pattern
+		if p == nil || p.Name != "card-grid" {
+			t.Fatalf("%d pillars: pattern = %+v, diagnostics %+v", n, p, result.Diagnostics)
+		}
+		if hasCode(result.Diagnostics, diagnostics.CodeSemanticPatternDegraded) {
+			t.Fatalf("%d pillars degraded: %+v", n, result.Diagnostics)
+		}
+		var values struct {
+			Cells []struct{ Header, Body string } `json:"cells"`
+		}
+		if err := json.Unmarshal(p.Values, &values); err != nil || len(values.Cells) != n || values.Cells[0].Body != "One line about it · and a second" {
+			t.Fatalf("%d pillars: cells = %+v (%v)", n, values.Cells, err)
+		}
+	}
+	house := pillarsSpec(map[string]any{"pillars": pillarItems(), "objective": "Win", "foundation": "People"})
+	house.Slides[0].Body["pillars"] = append(pillarItems(), pillarItems()...)
+	_, result, _ := Compile(house, CompileOptions{})
+	if !hasCode(result.Diagnostics, diagnostics.CodeSemanticPatternDegraded) {
+		t.Fatalf("six pillars with a house frame must still degrade: %+v", result.Diagnostics)
+	}
 }
