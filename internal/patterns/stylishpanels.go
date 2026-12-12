@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -33,7 +34,7 @@ func (sp *stylishPanels) NotWhen() string {
 	return "Items are icon+caption pairs (use icon-row), items need only header+body text (use card-grid), or content is a single metric (use stat-hero)"
 }
 func (sp *stylishPanels) Version() int      { return 1 }
-func (sp *stylishPanels) CellsHint() string { return "3-5" }
+func (sp *stylishPanels) CellsHint() string { return "2-5" }
 func (sp *stylishPanels) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
 		Category:      "structural",
@@ -88,7 +89,7 @@ func (item *StylishPanelsItem) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// StylishPanelsValues is the values type: 3–5 panel items.
+// StylishPanelsValues is the values type: 2–5 panel items.
 type StylishPanelsValues = []StylishPanelsItem
 
 // StylishPanelsOverrides contains pattern-level overrides.
@@ -145,6 +146,13 @@ type stylishPanelBudgetBand struct {
 }
 
 var stylishPanelBodyBudgets = map[int][]stylishPanelBudgetBand{
+	// Two panels (an unbalanced comparison) are wider than three: the
+	// three-panel budgets hold with room to spare.
+	2: {
+		{25, [8]int{200, 200, 161, 121, 81, 75, 75, 40}},
+		{45, [8]int{200, 200, 153, 115, 75, 75, 40, 38}},
+		{80, [8]int{200, 200, 121, 81, 75, 40, 38, 38}},
+	},
 	3: {
 		{25, [8]int{200, 200, 161, 121, 81, 75, 75, 40}},
 		{45, [8]int{200, 200, 153, 115, 75, 75, 40, 38}},
@@ -167,7 +175,7 @@ var stylishPanelBodyBudgets = map[int][]stylishPanelBudgetBand{
 // stylishPanelSingleBulletMax is the longest single bullet a panel holds
 // beside short neighbours (eight bullets, 80-character titles), by panel
 // count; a panel's own average budget, when larger, still applies.
-var stylishPanelSingleBulletMax = map[int]int{3: 121, 4: 83, 5: 38}
+var stylishPanelSingleBulletMax = map[int]int{2: 121, 3: 121, 4: 83, 5: 38}
 
 func stylishPanelBodyBudget(panels, longestTitle, bullets int) int {
 	if bullets < 1 || bullets > 8 {
@@ -245,7 +253,7 @@ func (sp *stylishPanels) Schema() *Schema {
 
 	return ObjectSchema(
 		map[string]*Schema{
-			"values": ArraySchema(itemSchema, 3, 5).WithDescription("3–5 panel items"),
+			"values": ArraySchema(itemSchema, 2, 5).WithDescription("2–5 panel items (two for an unbalanced comparison)"),
 			"overrides": ObjectSchema(
 				map[string]*Schema{
 					"accent":           StringSchema(0).WithDescription("Accent scheme color (default accent2)").WithDefault("accent2"),
@@ -294,7 +302,7 @@ func (sp *stylishPanels) validate(values, overrides any, cellOverrides map[int]a
 		}
 	}
 
-	checkItemRange(&errs, name, "values", len(*items), 3, 5, "(hint: use card-grid for fewer items)", "")
+	checkItemRange(&errs, name, "values", len(*items), 2, 5, "(hint: use card-grid for fewer items)", "")
 
 	errs = append(errs, singleHighlightErrors(name, "column", "columns", len(*items),
 		func(i int) bool { return (*items)[i].Highlight },
@@ -510,7 +518,9 @@ func buildStylishBodyText(bullets []string, bodySize float64) json.RawMessage {
 	paras := make([]textPara, len(bullets))
 	for i, b := range bullets {
 		paras[i] = textPara{
-			Bullet:  true,
+			// A line that opens with a tick or a cross is marked already
+			// (a pro or a con); a bullet glyph before it would double the mark.
+			Bullet:  !strings.HasPrefix(b, "✓") && !strings.HasPrefix(b, "✗"),
 			Content: pptx.ConvertMarkdownEmphasis(b),
 			Size:    bodySize,
 			Color:   "dk1",

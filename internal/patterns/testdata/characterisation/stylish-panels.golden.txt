@@ -1,6 +1,6 @@
 exemplar	validate=ok expand=grid e3cbb65037afd445 warnings=[]
 exemplar+empty-overrides	validate=ok expand=grid e3cbb65037afd445 warnings=[]
-zero-values	validate=VE {"pattern":"stylish-panels","path":"values","code":"min_items","message":"stylish-panels: values must contain at least 3 items, got 0 (hint: use card-grid for fewer items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"values"}}} src="" authored=false
+zero-values	validate=VE {"pattern":"stylish-panels","path":"values","code":"min_items","message":"stylish-panels: values must contain at least 2 items, got 0 (hint: use card-grid for fewer items)","fix":{"kind":"add_items","params":{"min_items":2,"path":"values"}}} src="" authored=false
 values-nil/validate	ERR stylish-panels: values must be []StylishPanelsItem, got <nil>
 values-nil/expand	expand-err ERR stylish-panels: values must be *StylishPanelsValues, got <nil>
 values-string/validate	ERR stylish-panels: values must be []StylishPanelsItem, got string

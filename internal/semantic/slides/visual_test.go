@@ -67,9 +67,10 @@ func TestCompileComparison_DegradesWhenUnbalanced(t *testing.T) {
 	}
 	// go-slide-creator-3bgf: an unbalanced pair loses the side-by-side row
 	// alignment comparison-2col gives, but it is still two titled columns of
-	// content — card-grid, not a bullet list.
-	if slide.Pattern == nil || slide.Pattern.Name != "card-grid" {
-		t.Fatalf("pattern = %+v, want card-grid", slide.Pattern)
+	// content, not a bullet list. go-slide-creator-9qd5b: they draw as two
+	// bullet lists (stylish-panels), not as items joined into one paragraph.
+	if slide.Pattern == nil || slide.Pattern.Name != "stylish-panels" {
+		t.Fatalf("pattern = %+v, want stylish-panels", slide.Pattern)
 	}
 	assertNoGoMapLeak(t, slide)
 }
@@ -104,14 +105,16 @@ func TestCompileComparison_ProsConsEmitsPattern(t *testing.T) {
 	}
 	var vals comparison2colValues
 	decodePattern(t, slide.Pattern.Values, &vals)
-	if len(vals.Rows) != 2 {
-		t.Fatalf("rows = %d, want 2 (pros line + cons line)", len(vals.Rows))
+	// go-slide-creator-9qd5b: every pro and con is a row of its own behind a
+	// tick or a cross (not one "Pros: a; b" line), pros first.
+	if len(vals.Rows) != 3 {
+		t.Fatalf("rows = %d, want 3 (two pros, one con)", len(vals.Rows))
 	}
-	if !strings.Contains(vals.Rows[0].Left, "Full control") || !strings.Contains(vals.Rows[0].Right, "Fast to deploy") {
-		t.Errorf("pros row lost content: %+v", vals.Rows[0])
+	if vals.Rows[0].Left != "✓ Full control" || vals.Rows[0].Right != "✓ Fast to deploy" {
+		t.Errorf("pros row = %+v", vals.Rows[0])
 	}
-	if !strings.Contains(vals.Rows[1].Left, "Slower") || !strings.Contains(vals.Rows[1].Right, "Vendor lock-in") {
-		t.Errorf("cons row lost content: %+v", vals.Rows[1])
+	if vals.Rows[2].Left != "✗ Slower" || vals.Rows[2].Right != "✗ Vendor lock-in" {
+		t.Errorf("cons row = %+v", vals.Rows[2])
 	}
 }
 

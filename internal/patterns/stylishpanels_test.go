@@ -18,13 +18,16 @@ func TestStylishPanels_Validate_Valid(t *testing.T) {
 
 func TestStylishPanels_Validate_TooFew(t *testing.T) {
 	p, _ := Default().Get("stylish-panels")
-	vals := &StylishPanelsValues{
-		{Title: "One", Body: []string{"a"}},
-		{Title: "Two", Body: []string{"b"}},
-	}
+	// Two panels are the shape of an unbalanced two-column comparison
+	// (go-slide-creator-9qd5b); one is not a set of columns.
+	vals := &StylishPanelsValues{{Title: "One", Body: []string{"a"}}}
 	err := p.Validate(vals, nil, nil)
 	if err == nil {
-		t.Fatal("expected validation error for fewer than 3 panels")
+		t.Fatal("expected validation error for fewer than 2 panels")
+	}
+	two := &StylishPanelsValues{{Title: "One", Body: []string{"a"}}, {Title: "Two", Body: []string{"b"}}}
+	if err := p.Validate(two, nil, nil); err != nil {
+		t.Errorf("two panels must validate: %v", err)
 	}
 }
 

@@ -265,7 +265,7 @@ func ComparisonPattern(body map[string]any) string {
 const (
 	// comparisonMaxPanels is stylish-panels' panel cap; comparisonMinPanels its
 	// floor (below it the pattern tells the caller to use card-grid).
-	comparisonMinPanels = 3
+	comparisonMinPanels = 2
 	comparisonMaxPanels = 5
 	// comparisonMaxRowCards is card-grid's column cap for a single row;
 	// comparisonMaxCards the most cards it arranges over several rows.
@@ -375,6 +375,13 @@ func ComparisonPatternFeasible(body map[string]any) bool {
 	}
 	left := columnItems(cols[0])
 	right := columnItems(cols[1])
+	if lp, lc, ok := columnProsCons(cols[0]); ok {
+		// A pro faces a pro and a con a con: rows are read across, so a pair
+		// whose pros and cons differ in number is two lists, not a table.
+		if rp, rc, ok := columnProsCons(cols[1]); !ok || lp != rp || lc != rc {
+			return false
+		}
+	}
 	return len(left) > 0 && len(left) == len(right) && len(left) <= ComparisonMaxRows
 }
 
@@ -405,24 +412,45 @@ func columnHeader(col map[string]any) string {
 	return firstNonEmpty(strField(col, "header"), strField(col, "title"), strField(col, "label"), strField(col, "name"))
 }
 
+// Marks a pros / cons column carries in front of its items, so the meaning
+// survives whichever column the item sits in.
+const (
+	comparisonProMark = "✓ "
+	comparisonConMark = "✗ "
+)
+
 // columnItems returns a comparison column's row items. It prefers an explicit
-// "items" list; when that is absent it synthesises items from "pros"/"cons"
-// arrays so pro/con-shaped columns are not silently dropped (field-test 2.2).
-// Each of pros and cons collapses to a single labelled line ("Pros: a; b"),
-// which keeps the two columns balanced for the comparison-2col visual and
-// preserves the distinction in the readable fallback.
+// "items" list; when that is absent it takes the "pros" then the "cons", each
+// item on its own row behind a tick or a cross, so a pro stays a pro in either
+// column (a joined "Cons: a; b; c" line read as one run-on paragraph, and the
+// pair could not balance).
 func columnItems(col map[string]any) []string {
 	if items, _ := stringList(col, "items"); len(items) > 0 {
 		return items
 	}
 	var out []string
 	if pros, _ := stringList(col, "pros"); len(pros) > 0 {
-		out = append(out, "Pros: "+strings.Join(pros, "; "))
+		for _, p := range pros {
+			out = append(out, comparisonProMark+p)
+		}
 	}
 	if cons, _ := stringList(col, "cons"); len(cons) > 0 {
-		out = append(out, "Cons: "+strings.Join(cons, "; "))
+		for _, c := range cons {
+			out = append(out, comparisonConMark+c)
+		}
 	}
 	return out
+}
+
+// columnProsCons counts a pros / cons column's pros and cons, or reports
+// ok=false for a column of plain items.
+func columnProsCons(col map[string]any) (pros, cons int, ok bool) {
+	if items, _ := stringList(col, "items"); len(items) > 0 {
+		return 0, 0, false
+	}
+	p, _ := stringList(col, "pros")
+	c, _ := stringList(col, "cons")
+	return len(p), len(c), len(p)+len(c) > 0
 }
 
 // compileComparisonFallback renders the comparison as a content slide, one
@@ -501,7 +529,7 @@ func ProcessCompositionProblem(body map[string]any, pattern string) string {
 		if !processLaned(steps) {
 			return "no step names a lane; give every step a lane (the actor who performs it) to draw a swimlane"
 		}
-		return processSwimlaneProblem(steps)
+		return processSwimlaneProblem(steps, processDeclaredLanes(body))
 	case "numbered-step-strip":
 		if processBranches(steps) {
 			return "a step has a type (a decision or other branch shape) the numbered strip cannot draw"
@@ -534,6 +562,11 @@ func ProcessCompositionProblem(body map[string]any, pattern string) string {
 	}
 	return ""
 }
+
+// processChevronMaxSteps is the most described steps that take chevrons: past it
+// a column under a chevron is under 100pt wide and wraps a description into
+// fragments (TEXT_WRAPS_NARROW), so the steps take rows that run the width.
+const processChevronMaxSteps = 4
 
 // processChevronBodyMax is the longest description, in characters, a three- or
 // four-step process sets under its chevron.
@@ -568,7 +601,7 @@ func compileProcessStrip(in Input, steps []processStepDetail) (*deckinput.SlideI
 	// chevron and stay in stacked rows, as five or more steps always took the
 	// chevron run.
 	style := "stacked-box"
-	if len(strip) >= 5 || processChevronBodiesShort(steps) {
+	if processChevronBodiesShort(steps) && len(steps) <= processChevronMaxSteps {
 		style = "chevron"
 	}
 	encoded, err := json.Marshal(numberedStepStripValues{Style: style, Steps: strip})
@@ -764,7 +797,7 @@ func processFlowFits(steps []processStepDetail) bool {
 // it (go-slide-creator-61up).
 func ProcessPattern(body map[string]any) string {
 	steps := ProcessStepDetails(body)
-	pattern := processPatternFor(steps)
+	pattern := processPatternFor(steps, processDeclaredLanes(body))
 	if pattern == "process-flow" && processFlowSparse(flowSteps(steps)) {
 		// A short run of short labels takes the compact flow
 		// (go-slide-creator-xb06p).
@@ -784,9 +817,9 @@ func flowSteps(steps []processStepDetail) []processFlowStep {
 
 // processPatternFor picks between the flow diagram, the numbered strip and
 // the bullet fallback ("").
-func processPatternFor(steps []processStepDetail) string {
+func processPatternFor(steps []processStepDetail, declared []string) string {
 	switch {
-	case processSwimlaneProblem(steps) == "" && processLaned(steps):
+	case processSwimlaneProblem(steps, declared) == "" && processLaned(steps):
 		return "swimlane"
 	case processBranches(steps) && processFlowFits(steps):
 		return "process-flow"
@@ -1254,9 +1287,31 @@ func processLaned(steps []processStepDetail) bool {
 	return false
 }
 
-// processLanes lists the distinct lanes in the order they first appear.
-func processLanes(steps []processStepDetail) []string {
+// processDeclaredLanes reads the payload's lanes: the actors a process names
+// up front, in the order they are to be drawn. A role that only supports steps
+// owns none of them, and would otherwise never be drawn.
+func processDeclaredLanes(body map[string]any) []string {
+	raw, _ := body["lanes"].([]any)
 	var lanes []string
+	for _, e := range raw {
+		name := ""
+		switch t := e.(type) {
+		case string:
+			name = t
+		case map[string]any:
+			name = firstNonEmpty(strField(t, "actor"), strField(t, "label"), strField(t, "name"), strField(t, "title"))
+		}
+		if name = strings.TrimSpace(name); name != "" && !slices.Contains(lanes, name) {
+			lanes = append(lanes, name)
+		}
+	}
+	return lanes
+}
+
+// processLanes lists the lanes: the declared ones first, in their order, then
+// the rest in the order the steps first name them.
+func processLanes(steps []processStepDetail, declared []string) []string {
+	lanes := slices.Clone(declared)
 	for _, st := range steps {
 		if st.Lane != "" && !slices.Contains(lanes, st.Lane) {
 			lanes = append(lanes, st.Lane)
@@ -1269,8 +1324,8 @@ func processLanes(steps []processStepDetail) []string {
 // when they can. Every step needs a lane; a decision step is a diamond the
 // swimlane has no shape for; the actor and each step must fit the pattern's
 // measured text budget for the lane and step counts.
-func processSwimlaneProblem(steps []processStepDetail) string {
-	lanes := processLanes(steps)
+func processSwimlaneProblem(steps []processStepDetail, declared []string) string {
+	lanes := processLanes(steps, declared)
 	switch {
 	case len(steps) < processSwimlaneMinSteps || len(steps) > processSwimlaneMaxSteps:
 		return fmt.Sprintf("it has %d usable steps; a swimlane holds %d–%d", len(steps), processSwimlaneMinSteps, processSwimlaneMaxSteps)
@@ -1305,7 +1360,7 @@ type swimlaneLane struct {
 // actor in the order they first act, each step in its own column so the arrows
 // follow the process left to right and drop between lanes.
 func compileProcessSwimlane(in Input, steps []processStepDetail) (*deckinput.SlideInput, []SourceLink, error) {
-	names := processLanes(steps)
+	names := processLanes(steps, processDeclaredLanes(in.Body))
 	lanes := make([]swimlaneLane, len(names))
 	for i, name := range names {
 		lanes[i] = swimlaneLane{Actor: name, Steps: make([]string, len(steps))}
@@ -1332,5 +1387,5 @@ func ProcessLaneProblem(body map[string]any) string {
 	if !processLaned(steps) {
 		return ""
 	}
-	return processSwimlaneProblem(steps)
+	return processSwimlaneProblem(steps, processDeclaredLanes(body))
 }

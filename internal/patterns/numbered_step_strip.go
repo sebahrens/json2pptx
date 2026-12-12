@@ -174,7 +174,7 @@ func (n *numberedStepStrip) Schema() *Schema {
 	stepSchema := ObjectSchema(
 		map[string]*Schema{
 			"label":       StringSchema(60).WithDescription("Short ordinal step label. Five-step chevrons hold about 41 readable characters per label at default size and six-step chevrons about 16; all other supported styles/counts hold 60"),
-			"body":        StringSchema(180).WithDescription("Optional 1-3 line explanation rendered in the detail zone; about 177 readable characters in a chevron detail zone; stacked-box rows hold about 117 at five steps, toc rows about 117 at four and 40 at five; six or seven stacked-box / toc rows hold no body"),
+			"body":        StringSchema(180).WithDescription("Optional 1-3 line explanation rendered in the detail zone; about 177 readable characters in a chevron detail zone; stacked-box rows hold about 117 at five steps and 100 at six, toc rows about 117 at four and 40 at five; seven rows (six toc) hold no body"),
 			"recommended": BooleanSchema().WithDescription("Highlight this row with an accent fill and Recommended badge (stacked-box style)"),
 			"number":      StringSchema(6).WithDescription("Optional ordinal override (e.g. \"01\", \"A\"); defaults to the 1-based index"),
 			"tip_color":   StringSchema(0).WithDescription("Optional scheme color for this step's number / tip lane (default: rotating accent)"),
@@ -337,14 +337,17 @@ func (n *numberedStepStrip) PostExpandWarnings(ctx ExpandContext, values, overri
 // at default sizes (go-slide-creator-n1muf), with every shape keeping the
 // uniform 0.5 cm text margin: five- and six-step chevron labels, any chevron
 // detail body, and stacked-box / toc bodies from four (toc) or five
-// (stacked-box) rows up. Six or seven stacked rows hold a label and no body.
+// (stacked-box) rows up. Seven stacked rows (six toc) hold a label and no body.
 const (
 	numberedStepFiveChevronLabelBudget = 41
 	numberedStepSixChevronLabelBudget  = 16
 	numberedStepChevronBodyBudget      = 177
 	numberedStepFiveStackedBodyBudget  = 117
-	numberedStepFourTOCBodyBudget      = 117
-	numberedStepFiveTOCBodyBudget      = 40
+	// Six stacked rows keep the detail on one line beside the label (about
+	// 100 characters at 12pt); a second line no longer fits the content area.
+	numberedStepSixStackedBodyBudget = 100
+	numberedStepFourTOCBodyBudget    = 117
+	numberedStepFiveTOCBodyBudget    = 40
 )
 
 // numberedStepChevronLabelBudget is the readable label length of a chevron at
@@ -364,8 +367,10 @@ func numberedStepChevronLabelBudget(steps int) int {
 // 0 when the rows hold no body at all.
 func numberedStepRowBodyBudget(style string, steps int) int {
 	switch {
-	case steps >= numberedStepStripMaxSteps-1:
+	case steps >= numberedStepStripMaxSteps || (steps == numberedStepStripMaxSteps-1 && style == numberedStepStripTOC):
 		return 0
+	case steps == numberedStepStripMaxSteps-1:
+		return numberedStepSixStackedBodyBudget
 	case style == numberedStepStripTOC && steps == 5:
 		return numberedStepFiveTOCBodyBudget
 	case style == numberedStepStripTOC && steps == 4:
