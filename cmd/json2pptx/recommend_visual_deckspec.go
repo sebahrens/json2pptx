@@ -372,7 +372,7 @@ const regionsContractDescription = "2–4 typed regions; each may set heading, s
 	"gap: nonnegative points; divider: boolean. Region kinds: chart {chart {type,data}, unit?}; stat {value,label,unit?,context?}; " +
 	"kpis {kpis:2–4}; table {headers:≤4, rows:≤5, column_widths?:positive relative weights, one per header}; " +
 	"timeline {milestones, orientation?:horizontal|vertical}; image {image,caption?}; text {body?,bullets?}; " +
-	"cycle {phases,style?}; process {steps:3–6 ordered {label,description?}}. Native fit is measured; shorten or split if refused."
+	"cycle {phases,style?}; process {steps:3–6 ordered {label,description?}}; option_matrix {criteria,options}; risk_heatmap {items}; bridge {columns}. Fit is measured; shorten or split if refused."
 
 // rawPatternSlide hosts a pattern's exemplar values on a Blank + Title slide.
 func rawPatternSlide(reg *patterns.Registry, name string) (map[string]any, *patterns.VisualDataContract, error) {

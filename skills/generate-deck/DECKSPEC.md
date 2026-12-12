@@ -140,8 +140,7 @@ Prefer `list_slide_kinds` canonical field names over the `aliases` it lists.
 ## Several visuals on one slide
 
 Use `kind: regions` for 2–4 related chart / stat / kpis / table / timeline /
-image / text / cycle / process regions, with bounded `size_pct` shares.
-Process: 3–6 `{label, description?}` steps. Budgets: `list_slide_kinds`;
+image / text / cycle / process / option_matrix / risk_heatmap / bridge regions, with bounded `size_pct` shares. Budgets: `list_slide_kinds`;
 example: `examples/semantic/regions.yaml`. Errors name `slides[N].regions[k]`. A stacked region holds one visual's worth; leave its
 share unset (raised to what its kind reads in; text stacked with a stat /
 kpis / timeline takes what it needs). On a readability refusal

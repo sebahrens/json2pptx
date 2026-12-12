@@ -68,7 +68,8 @@ const (
 	// KindClosing is the closing slide.
 	KindClosing SlideKind = "closing"
 	// KindRegions is one slide split into 2–3 typed regions (chart, stat,
-	// kpis, table, timeline, image, text) under one title, in a bounded
+	// kpis, table, timeline, image, text, cycle, process, option_matrix,
+	// risk_heatmap, bridge) under one title, in a bounded
 	// arrangement with explicit proportions (go-slide-creator-fn2ka).
 	KindRegions SlideKind = "regions"
 	// KindRawJSON2pptx is an escape hatch carrying a raw json2pptx slide
@@ -294,8 +295,9 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 			"columns or rows take 2–3; main_left / main_right / main_top / main_bottom take 3 (first main, two adjacent); " +
 			"quad takes 4; main_left_3 / main_top_3 take 4 (first main, three adjacent); tiles_over_panels takes 3 (first kpis, two below). " +
 			"Each region is {kind, size_pct?, heading?, source?, …}: chart (chart, unit), stat (value, label, unit, context), kpis (2–4 kpis), " +
-			"table (headers, rows, column_widths?; ≤4 columns × 5 rows), timeline (milestones, orientation?), image (image, caption), " +
-			"cycle (phases, style), process (3–6 ordered steps {label, description?}) or text (body, bullets). " +
+			"table (headers, rows, column_widths?; ≤4 columns × 5 rows; more when wide or tall), timeline (milestones, orientation?), image (image, caption), " +
+			"cycle (phases, style), process (3–6 ordered steps {label, description?}), text (body, bullets), " +
+			"or option_matrix / risk_heatmap / bridge (that kind's own fields). " +
 			"gap sets nonnegative point spacing; divider adds vertical column-seam rules. Region sources join the slide's source line.",
 		RequiredFields: []string{"regions"},
 		TypicalFields:  []string{"title", "arrangement", "gap", "divider", "takeaway", "source"},
