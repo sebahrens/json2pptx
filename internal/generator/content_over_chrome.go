@@ -1,0 +1,145 @@
+package generator
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
+
+// chromeCrossTolerance is the crossing, on both axes, under which drawn
+// content only touches chrome: 0.05in.
+const chromeCrossTolerance int64 = 45720
+
+// reportContentOverChrome measures the finished slide (go-slide-creator-jw11a):
+// a drawn shape, table or picture that crosses the artwork the layout and
+// master draw (a logo tab, an edge stripe, a footer or header band) or the top
+// of the footer chrome is reported once, as CONTENT_OVER_CHROME, at the slide
+// path with the height cap that clears it. slideData holds the slide's own
+// shapes only (placeholders aside); the takeaway, source and footer shapes
+// are inserted after this check.
+func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []byte) {
+	spec, ok := ctx.slideContentMap[slideNum]
+	if !ok || ctx.profile == nil || ctx.slideWidth <= 0 || ctx.slideHeight <= 0 {
+		return
+	}
+	layout := ctx.profile.Layout(spec.LayoutID)
+	if layout == nil {
+		return
+	}
+	drawn, err := parseFooterObstacles(slideData, ctx.slideWidth, ctx.slideHeight)
+	drawn = withoutFooterRules(drawn)
+	if err != nil || len(drawn) == 0 {
+		return
+	}
+	// A slide built over a full-bleed picture (an image hero) places its text
+	// and scrims on the photo, chrome included.
+	if ctx.pictureCoversFooterBand(slideNum) {
+		return
+	}
+	for _, d := range drawn {
+		if d.kind == footerArtPictureKind && d.box.Extent.CX*d.box.Extent.CY*2 > ctx.slideWidth*ctx.slideHeight {
+			return
+		}
+	}
+	art := withoutFooterRules(ctx.footerObstaclesForLayout(spec.LayoutID))
+	frame := ctx.chromeFrameForSlide(slideNum)
+
+	type crossing struct {
+		shape, chrome string
+		overlap       int64
+		limit         int64 // top of the artwork a vertical cap must clear; 0 when none
+	}
+	var worst *crossing
+	consider := func(c crossing) {
+		if worst == nil || c.overlap > worst.overlap {
+			worst = &c
+		}
+	}
+	for _, d := range drawn {
+		if strings.HasPrefix(d.name, "Sticker") || d.name == "Eyebrow" || d.name == "Tracker" {
+			continue
+		}
+		d.box = uprightBox(d.box)
+		label := drawnLabel(d)
+		for _, a := range art {
+			a.box = uprightBox(a.box)
+			if a.box.Offset.X >= ctx.slideWidth || a.box.Offset.Y >= ctx.slideHeight || a.box.Offset.X+a.box.Extent.CX <= 0 || a.box.Offset.Y+a.box.Extent.CY <= 0 {
+				continue // off the slide: not visible
+			}
+			// A panel or photo covering a third of the slide is the layout's
+			// background, which content is meant to sit on.
+			if a.box.Extent.CX*a.box.Extent.CY*3 > ctx.slideWidth*ctx.slideHeight {
+				continue
+			}
+			ox := min(d.box.Offset.X+d.box.Extent.CX, a.box.Offset.X+a.box.Extent.CX) - max(d.box.Offset.X, a.box.Offset.X)
+			oy := min(d.box.Offset.Y+d.box.Extent.CY, a.box.Offset.Y+a.box.Extent.CY) - max(d.box.Offset.Y, a.box.Offset.Y)
+			if ox <= chromeCrossTolerance || oy <= chromeCrossTolerance {
+				continue
+			}
+			// Content sitting wholly inside a panel the layout draws is
+			// placed on it on purpose.
+			if d.box.Offset.X >= a.box.Offset.X && d.box.Offset.Y >= a.box.Offset.Y &&
+				d.box.Offset.X+d.box.Extent.CX <= a.box.Offset.X+a.box.Extent.CX &&
+				d.box.Offset.Y+d.box.Extent.CY <= a.box.Offset.Y+a.box.Extent.CY {
+				continue
+			}
+			c := crossing{shape: label, chrome: fmt.Sprintf("artwork %q", a.name), overlap: max(ox, oy)}
+			// A vertical cap helps when the artwork lies below the content's top.
+			if a.box.Offset.Y > d.box.Offset.Y {
+				c.limit = a.box.Offset.Y
+			}
+			consider(c)
+		}
+		if frame.HasFooter && frame.FooterTop > 0 && d.kind != footerArtPictureKind {
+			bottom := d.box.Offset.Y + d.box.Extent.CY
+			if over := bottom - frame.FooterTop; over > chromeCrossTolerance && d.box.Offset.Y < frame.FooterTop {
+				consider(crossing{shape: label, chrome: "footer band", overlap: over, limit: frame.FooterTop})
+			}
+		}
+	}
+	if worst == nil {
+		return
+	}
+	pct := 0
+	if worst.limit > 0 && frame.Content.CY > 0 {
+		keep := worst.limit - types.EMUPerPoint*7 - frame.Content.Y // ~0.1in clear of the artwork
+		// A frame that already ends above the artwork cannot be tightened:
+		// the content was placed outside it (explicit bounds), and a cap
+		// would change nothing.
+		if p := int(keep * 100 / frame.Content.CY); p >= 20 && p < 100 && frame.Content.Bottom() > worst.limit {
+			pct = p
+		}
+	}
+	idx := slideNum - ctx.calculateStartingSlideNum()
+	ctx.emitFitFinding(patterns.ContentOverChrome(fmt.Sprintf("/slides/%d", idx), idx+1, worst.shape, worst.chrome,
+		float64(worst.overlap)/types.EMUPerInch, pct))
+}
+
+func drawnLabel(d footerObstacle) string {
+	kind := "shape"
+	switch d.kind {
+	case footerArtPictureKind:
+		kind = "picture"
+	case footerArtFrameKind:
+		kind = "table or chart"
+	}
+	if d.name != "" {
+		return fmt.Sprintf("%s %q", kind, d.name)
+	}
+	return kind
+}
+
+// uprightBox is the box a shape rotated a quarter turn covers on the slide:
+// its xfrm holds the unrotated frame, so a vertical strip (a rotated picture)
+// would otherwise be measured as a horizontal one.
+func uprightBox(b transformXML) transformXML {
+	if b.Rot/60000%180 != 90 {
+		return b
+	}
+	cx, cy := b.Offset.X+b.Extent.CX/2, b.Offset.Y+b.Extent.CY/2
+	b.Extent.CX, b.Extent.CY = b.Extent.CY, b.Extent.CX
+	b.Offset.X, b.Offset.Y = cx-b.Extent.CX/2, cy-b.Extent.CY/2
+	return b
+}

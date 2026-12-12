@@ -34,6 +34,15 @@ var implicitKinds = map[string]bool{
 	"chart_insight":     true,
 	"table":             true,
 	"image_case":        true,
+	// Layouts the template's own names and placeholders mark (a team layout
+	// with a photo and a text box per person, a quote, a statement, a
+	// big-number layout): implicitTaggedBindings.
+	"team":          true,
+	"photo_grid":    true,
+	"quote":         true,
+	"big_statement": true,
+	"stat":          true,
+	"kpi_snapshot":  true,
 }
 
 // implicitShape counts the content placeholders of one layout.
@@ -123,6 +132,9 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 		for _, kind := range kinds {
 			add(kind, l)
 		}
+		for _, tb := range implicitTaggedBindings(lm, s) {
+			add(tb.kind, tb.layout)
+		}
 	}
 	if cat != nil {
 		slides.SortedKindLayouts(cat)
@@ -181,6 +193,120 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		return []string{"comparison", "executive_summary"}, l
 	}
 	return nil, base
+}
+
+// statValueMaxChars is how many characters a stat layout's value box takes:
+// it is a big-figure frame, and its own estimate (one character at 55pt) is
+// the placeholder's, not the figure's.
+const statValueMaxChars = 8
+
+// kindBinding is one kind a layout serves and the layout entry that carries
+// its slot names.
+type kindBinding struct {
+	kind   string
+	layout slides.KindLayout
+}
+
+func hasTag(lm *types.LayoutMetadata, tag string) bool { return slices.Contains(lm.Tags, tag) }
+
+// implicitTaggedBindings derives the bindings that need more than the
+// placeholder shape (go-slide-creator-fdjlj). The classifier's name tags say
+// what a layout is for (team, quote, statement, big-number, image-grid); the
+// placeholders say where each field goes:
+//
+//   - n pictures and n bodies, 2 <= n <= 8: a team (member_i.photo, .text) and,
+//     unless the name says team, a picture grid (item_i.image, .text);
+//   - tag quote: the first body holds the quote, a second the attribution;
+//   - tag statement: the first body holds the statement, a second its context;
+//   - tag big-number: two or three bodies are one stat (value, label,
+//     context); an even count of four or more is value and label per KPI.
+//
+// A layout whose slots a slide cannot fill stays a silent miss.
+func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBinding {
+	base := slides.KindLayout{
+		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
+		Variant: variantName(lm.Name), Implicit: true,
+	}
+	// shrink halves each text slot's character estimate (see below); a stat
+	// layout's value box is sized for a short figure whatever its estimate says.
+	shrink := true
+	layoutOf := func(pairs ...[2]any) slides.KindLayout {
+		l := base
+		l.Slots = map[string]int{"title": 0}
+		l.Actual = map[string]string{}
+		for _, p := range pairs {
+			slot := p[0].(string)
+			ph := p[1].(types.PlaceholderInfo)
+			l.Slots[slot] = 0
+			if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
+				// Half the placeholder's character estimate: a designer's
+				// small text box that the estimate calls full renders under
+				// the readable minimum, and the render then refuses the
+				// deck, which the drawn pattern would not have.
+				if shrink {
+					l.Slots[slot] = ph.MaxChars / 2
+				} else {
+					l.Slots[slot] = ph.MaxChars
+					if strings.HasSuffix(slot, "value") || slot == "value" {
+						l.Slots[slot] = statValueMaxChars
+					}
+				}
+			}
+			if ph.ID != slot {
+				l.Actual[slot] = ph.ID
+			}
+		}
+		return l
+	}
+	var images []types.PlaceholderInfo
+	for _, ph := range lm.Placeholders {
+		if ph.Type == types.PlaceholderImage || ph.Role == types.PlaceholderRoleImage {
+			images = append(images, ph)
+		}
+	}
+	sort.SliceStable(images, func(a, b int) bool { return images[a].Index < images[b].Index })
+	var out []kindBinding
+	switch {
+	case s.chart+s.table == 0 && len(images) >= 2 && len(images) <= 8 && len(images) == len(s.bodies) && !hasTag(lm, "icon-grid"):
+		var team, grid [][2]any
+		for i := range images {
+			n := strconv.Itoa(i + 1)
+			team = append(team, [2]any{"member_" + n + ".photo", images[i]}, [2]any{"member_" + n + ".text", s.bodies[i]})
+			grid = append(grid, [2]any{"item_" + n + ".image", images[i]}, [2]any{"item_" + n + ".text", s.bodies[i]})
+		}
+		out = append(out, kindBinding{"team", layoutOf(team...)})
+		if !hasTag(lm, "team") {
+			out = append(out, kindBinding{"photo_grid", layoutOf(grid...)})
+		}
+	case s.image+s.chart+s.table == 0 && hasTag(lm, "quote") && len(s.bodies) >= 1 && len(s.bodies) <= 2:
+		pairs := [][2]any{{"quote", s.bodies[0]}}
+		if len(s.bodies) == 2 {
+			pairs = append(pairs, [2]any{"attribution", s.bodies[1]})
+		}
+		out = append(out, kindBinding{"quote", layoutOf(pairs...)})
+	case s.image+s.chart+s.table == 0 && hasTag(lm, "statement") && len(s.bodies) >= 1 && len(s.bodies) <= 2:
+		pairs := [][2]any{{"statement", s.bodies[0]}}
+		if len(s.bodies) == 2 {
+			pairs = append(pairs, [2]any{"context", s.bodies[1]})
+		}
+		out = append(out, kindBinding{"big_statement", layoutOf(pairs...)})
+	case s.chart+s.table == 0 && hasTag(lm, "big-number") && (len(s.bodies) == 2 || len(s.bodies) == 3):
+		shrink = false
+		pairs := [][2]any{{"value", s.bodies[0]}, {"label", s.bodies[1]}}
+		if len(s.bodies) == 3 {
+			pairs = append(pairs, [2]any{"context", s.bodies[2]})
+		}
+		out = append(out, kindBinding{"stat", layoutOf(pairs...)})
+	case s.chart+s.table == 0 && hasTag(lm, "big-number") && len(s.bodies) >= 4 && len(s.bodies)%2 == 0:
+		shrink = false
+		var pairs [][2]any
+		for i := 0; i < len(s.bodies)/2; i++ {
+			n := strconv.Itoa(i + 1)
+			pairs = append(pairs, [2]any{"kpi_" + n + ".value", s.bodies[2*i]}, [2]any{"kpi_" + n + ".label", s.bodies[2*i+1]})
+		}
+		out = append(out, kindBinding{"kpi_snapshot", layoutOf(pairs...)})
+	}
+	return out
 }
 
 func actualSlot(l slides.KindLayout, slot, id string) slides.KindLayout {

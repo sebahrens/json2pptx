@@ -419,7 +419,7 @@ A solid accent fill is the slide's emphasis, so a pattern spends it on at most o
 
 "At most one highlight" is validated through `singleHighlightErrors` (`highlight_one.go`) in every pattern whose items take `highlight`: a second highlighted item is refused at its own path (`<list>[i].highlight`) with `invalid_shape` and a `remove_field` fix. Do not hand-roll the count.
 
-The default accent itself is the template's primary fill (go-slide-creator-2mia4): `ExpandContext.ResolveAccent` with the primary (or unset) strategy, and every pattern default that used to hardcode `accent1`, resolves through `ExpandContext.DefaultAccent()`, which returns the first slot of `PrimaryFillCandidates` — the same list `list_templates` reports as `color_roles.primary_fill` (accents passing 4.5:1 against white, then 3:1, then `dk2` / `dk1`), and `accent1` when the theme is unknown. Templates whose accent1 carries white text are unchanged; `warm-coral` defaults to `accent2`, `business-template` to `accent3` and `blue-corporate` to `dk2`. Never hardcode `"accent1"` as a pattern default; call `ctx.DefaultAccent()` (schema `WithDefault("accent1")` stays as the documented common case).
+The default accent itself is the template's primary fill (go-slide-creator-2mia4): `ExpandContext.ResolveAccent` with the primary (or unset) strategy, and every pattern default that used to hardcode `accent1`, resolves through `ExpandContext.DefaultAccent()`, which returns the first slot of `PrimaryFillCandidates` — the same list `list_templates` reports as `color_roles.primary_fill` (accents passing 4.5:1 against white, then 3:1, then `dk2` / `dk1`), and `accent1` when the theme is unknown. When that first slot is a grey (channel spread <= 24) and an earlier accent slot is clearly chromatic (spread >= 40), the earlier brand accent leads instead (`iowa-32`: gold `accent1`, not grey `accent2`); the ink on it is chosen by the contrast pass (go-slide-creator-saxwr). Templates whose accent1 carries white text are unchanged; `warm-coral` defaults to `accent2`, `business-template` to `accent3` and `blue-corporate` to `dk2`. Never hardcode `"accent1"` as a pattern default; call `ctx.DefaultAccent()` (schema `WithDefault("accent1")` stays as the documented common case).
 
 ## Cell Accent Variety (authoring contract)
 
@@ -1029,6 +1029,10 @@ Validation refuses, with the counts, more than 3 levels, more than 5 cells in a 
 **Advisory `HOUSE_SHAPE_FORCED`** (go-slide-creator-qad87, see [FIT_FINDINGS.md](FIT_FINDINGS.md)) nudges when a foundation band joins three or more short items with separators, or a pillar has no body beside pillars with three or more bullets. The exemplar and the DeckSpec `pillars` example are deliberately not the 3 × 2 silhouette: four uneven pillars over a band and a three-cell level.
 
 **Native `house_diagram`** maps `roof` / `sections` / `floors` / `foundation` onto the same model (`docs/diagrams/house.md`); six or more sections in a row switch to the dense type sizes. The native path has no template metadata, so its pillar shafts are always the neutral 4% step where the pattern uses the template's declared `subtle` surface; a dense house does not take the type step.
+
+## One exhibit, one object (go-slide-creator-x6csu)
+
+The generator wraps the shapes a pattern or `shape_grid` draws in one `p:grpSp` named `Exhibit` (`internal/generator/exhibit_group.go`), so a person moves and resizes the exhibit as one object. The group's child space equals its slide space: no child moves and the render is identical. Patterns do nothing for it. A slide with fewer than three loose shapes, or one that also draws pictures, icons or overlay shapes beside the grid, keeps its shapes loose.
 
 ## Composition
 

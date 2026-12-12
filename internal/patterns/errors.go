@@ -370,6 +370,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeOverlayTargetCropped, "overlay image target is cropped out of the visible picture"},
 	{ErrCodeChromeOverImage, "footer chrome omitted because a picture covers the footer band"},
 	{ErrCodeChromeTruncated, "footer line does not fit the template's footer slot"},
+	{ErrCodeContentOverChrome, "drawn content crosses the template's footer band, logo or other artwork"},
 	{ErrCodeSubtitleWraps, "title-slide subtitle wraps onto a second line"},
 	{ErrCodeComparisonPreferPattern, "slide_type comparison renders plain columns; a comparison pattern is designed for it"},
 	{ErrCodeDiagramAspectMismatch, "diagram cell aspect differs from rendered SVG aspect"},

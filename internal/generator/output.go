@@ -995,6 +995,8 @@ func (ctx *singlePassContext) insertSlideLayers(slideNum int, slideData []byte, 
 		}
 	}
 
+	ctx.reportContentOverChrome(slideNum, slideData)
+
 	slideData, err = ctx.insertTakeawayAndSource(slideNum, slideData, linkIDs)
 	if err != nil {
 		return nil, err
@@ -1028,6 +1030,7 @@ func (ctx *singlePassContext) insertGridRawShapes(slideNum int, slideData []byte
 		ctx.contrastSwaps = append(ctx.contrastSwaps, gridSwaps...)
 	}
 	ctx.reportGridReadability(shapes, spec.RawShapeSources, spec.GridTextRoles, slideNum-ctx.calculateStartingSlideNum())
+	shapes = wrapExhibitGroup(slideData, shapes, len(spec.IconInserts) > 0 || len(spec.ImageInserts) > 0 || len(spec.OverlayShapeXML) > 0)
 	slideData, err := insertRawShapes(slideData, shapes)
 	if err != nil {
 		return nil, fmt.Errorf("failed to insert raw shapes for slide %d: %w", slideNum, err)

@@ -118,10 +118,13 @@ type kindBinder struct {
 	// columns marks a kind whose entries fill the layout's body, body_2,
 	// body_3 … placeholders in order (column text layouts).
 	columns bool
+	// optionalPictures drops a picture slot the slide has no picture for
+	// (a team member without a photo) without a PLACEHOLDER_UNFILLED note.
+	optionalPictures bool
 }
 
 var kindBinders = map[string]kindBinder{
-	"team":          {indexed: "member", extract: teamSlots},
+	"team":          {indexed: "member", extract: teamSlots, optionalPictures: true},
 	"stat":          {extract: statSlots},
 	"quote":         {extract: quoteSlots},
 	"kpi_snapshot":  {indexed: "kpi", extract: kpiSlots},
@@ -496,6 +499,17 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 		if other == "" && len(missing) == 0 && binder.coverImage && l.hasSlot("image") && !hasImageField(fields) {
 			other = `the layout has a picture slot ("image") the slide has no picture for`
 		}
+		if other == "" && len(missing) == 0 && l.Implicit && binder.optionalPictures {
+			// A layout derived from the placeholders is a photo layout: a
+			// frame the slide has no picture for would be dropped and leave
+			// the text stranded under a hole, which the drawn cards avoid.
+			for name := range l.Slots {
+				if strings.HasSuffix(name, ".photo") && !slices.ContainsFunc(fields, func(f slotField) bool { return l.placeholder(f.Slot) == l.placeholder(name) }) {
+					other = fmt.Sprintf("the layout has a picture slot (%q) the slide has no photo for", name)
+					break
+				}
+			}
+		}
 		if other != "" || len(missing) > 0 {
 			bestMisses = recordNearestRefusal(&out, bestMisses, l, missing, other)
 			continue
@@ -557,7 +571,7 @@ func unusedSlots(l KindLayout, fields []slotField) int {
 
 // bindSlide fills the layout's slots with the fields and the takeaway.
 func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*deckinput.SlideInput, []SourceLink) {
-	slide := &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage}
+	slide := &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage || binder.optionalPictures || l.Implicit}
 	var links []SourceLink
 	for _, f := range fields {
 		links = append(links, appendSlotField(slide, in, l, f)...)
@@ -587,7 +601,63 @@ func foldMissingSlots(l KindLayout, kind string, fields []slotField) ([]slotFiel
 		fields[dst].ExtraSem = append(fields[dst].ExtraSem, fields[src].Sem)
 		fields = slices.Delete(fields, src, src+1)
 	}
+	// appendTo adds field src's text as a new line of field dst (both present)
+	// and removes src: the content survives in the slot the layout has.
+	appendTo := func(src, dst int) {
+		fields[dst].Text = strings.TrimSpace(fields[dst].Text + "\n" + fields[src].Text)
+		into(src, dst)
+	}
 	switch kind {
+	case "quote":
+		if !l.Implicit {
+			break // an author's hinted layout keeps the near-miss warning
+		}
+		// A layout with no attribution line carries it under the quote.
+		if r := at("role"); r >= 0 && !l.hasSlot("role") && at("attribution") >= 0 {
+			a := at("attribution")
+			fields[a].Text += ", " + fields[r].Text
+			into(r, a)
+			folded = append(folded, "role")
+		}
+		if a := at("attribution"); a >= 0 && !l.hasSlot("attribution") && at("quote") >= 0 {
+			fields[a].Text = "\u2014 " + fields[a].Text
+			appendTo(a, at("quote"))
+			folded = append(folded, "attribution")
+		}
+		if r := at("role"); r >= 0 && !l.hasSlot("role") && at("quote") >= 0 {
+			appendTo(r, at("quote"))
+			folded = append(folded, "role")
+		}
+	case "stat":
+		if !l.Implicit {
+			break // an author's hinted layout keeps the near-miss warning
+		}
+		if c := at("context"); c >= 0 && !l.hasSlot("context") && at("label") >= 0 {
+			appendTo(c, at("label"))
+			folded = append(folded, "context")
+		}
+	case "big_statement":
+		if !l.Implicit {
+			break // an author's hinted layout keeps the near-miss warning
+		}
+		if c := at("context"); c >= 0 && !l.hasSlot("context") && at("statement") >= 0 {
+			appendTo(c, at("statement"))
+			folded = append(folded, "context")
+		}
+	case "kpi_snapshot":
+		if !l.Implicit {
+			break // an author's hinted layout keeps the near-miss warning
+		}
+		// A change line or comparator with no slot of its own rides under the label.
+		for i := 1; i <= 12; i++ {
+			p := "kpi_" + strconv.Itoa(i)
+			for _, part := range []string{".delta", ".comparator"} {
+				if c := at(p + part); c >= 0 && !l.hasSlot(p+part) && at(p+".label") >= 0 {
+					appendTo(c, at(p+".label"))
+					folded = append(folded, p+part)
+				}
+			}
+		}
 	case "title":
 		if i := at("eyebrow"); i >= 0 && !l.hasSlot("eyebrow") {
 			fields[i].Slot = slideEyebrow
