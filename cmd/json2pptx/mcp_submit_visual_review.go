@@ -619,7 +619,7 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	if !ok || rawSlides == nil {
 		return argRequired(request, tool, "slides", "array", []any{map[string]any{"index": 0, "verdict": "approved", "image_path": "/tmp/thumbs/slide-1.png"}}, nil), nil
 	}
-	encoded, err := json.Marshal(rawSlides)
+	encoded, err := json.Marshal(aliasReviewSlideIndex(rawSlides))
 	if err != nil {
 		return argInvalidJSON("slides", err.Error(), "array", nil, nil), nil
 	}
@@ -669,4 +669,37 @@ func visualReviewRejectionResult(r *visualReviewRejection) *mcp.CallToolResult {
 		Details:      r.Details,
 		NextToolCall: nextCallRetry("submit_visual_review", r.Path),
 	}})
+}
+
+// aliasReviewSlideIndex accepts slide_index as the name of a slides[] entry's
+// index: every other tool that points at a slide calls it slide_index, and an
+// agent that sent it was told only that index was missing
+// (go-slide-creator-e0qsy). An explicit index wins.
+func aliasReviewSlideIndex(raw any) any {
+	items, ok := raw.([]any)
+	if !ok {
+		return raw
+	}
+	out := make([]any, len(items))
+	for i, it := range items {
+		m, isMap := it.(map[string]any)
+		if !isMap {
+			out[i] = it
+			continue
+		}
+		if v, has := m["slide_index"]; has {
+			cp := make(map[string]any, len(m))
+			for k, val := range m {
+				if k != "slide_index" {
+					cp[k] = val
+				}
+			}
+			if _, explicit := cp["index"]; !explicit {
+				cp["index"] = v
+			}
+			m = cp
+		}
+		out[i] = m
+	}
+	return out
 }

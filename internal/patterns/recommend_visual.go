@@ -386,7 +386,7 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 		options = opts[0]
 	}
 
-	intentLower := strings.ToLower(intent)
+	intentLower, numberFree := stripNumberFree(strings.ToLower(intent))
 	if unsupported := unsupportedVisualIntent(intentLower); unsupported != "" {
 		return RecommendVisualResult{
 			Candidates:        []VisualCandidate{},
@@ -405,6 +405,14 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 	applyVariety := options != nil && options.PreferVariety && len(recencyCount) > 0
 
 	all := scoreVisualUniverse(reg, intentLower, hints, recencyCount, applyVariety)
+	if numberFree {
+		// No figures to show: a chart or a figure-led pattern has nothing to draw.
+		for i := range all {
+			if all[i].Category == VisualCategoryChart || (all[i].Category == VisualCategoryPattern && isNumberLedPattern(all[i].Name)) {
+				all[i].Score = roundScore(max(0, all[i].Score-numberFreePenalty))
+			}
+		}
+	}
 
 	// Explicit-candidates mode: rank only the supplied shortlist across all
 	// visual categories with no threshold cutoff and no truncation.

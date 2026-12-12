@@ -19,7 +19,7 @@ Own template: `get_started(task:"onboard-template")`; 20+ layouts: `json2pptx on
 **Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices`, then make one full-deck pass over the revision you ship.
 
 **Read before authoring:** [QUALITY.md](QUALITY.md) — ghost deck of
-titles first, full-sentence action titles (≤15 words, carrying the number),
+titles first, full-sentence action titles (in title budget, with number),
 one message per slide, a `source` on every evidence or
 figure-comparison slide (deck default: DeckSpec `meta.source` / raw top-level `source`), and the
 message → visual table. `score_deck`'s gate enforces the storyline

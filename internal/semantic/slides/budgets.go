@@ -55,7 +55,7 @@ var kindBudgets = map[string][]Budget{
 	"architecture": {
 		{Field: "tiers", MinItems: archStackMinTiers, MaxItems: archStackMaxTiers},
 		{Field: "tiers[].label", MaxChars: archStackLabelMax},
-		{Field: "tiers[].description", MaxChars: archStackDescMax},
+		{Field: "tiers[].description", MaxChars: archStackDescMax, Note: "120 with 3–4 tiers, about 40 with 5, none with 6 (label only); every tier holds the same budget"},
 		{Field: "rails", MaxItems: archStackMaxRails},
 		{Field: "rails[]", MaxChars: archStackRailMax},
 	},

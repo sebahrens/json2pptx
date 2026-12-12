@@ -296,6 +296,11 @@ func isPlaceholderCopy(value string) bool {
 	if trimmed == "" {
 		return false
 	}
+	// A lone "#" is the numbering column's header, not a masked number
+	// (go-slide-creator-x3w0c).
+	if trimmed == "#" {
+		return false
+	}
 	lower := strings.ToLower(trimmed)
 	for _, phrase := range placeholderPhrases {
 		if strings.Contains(lower, phrase) {

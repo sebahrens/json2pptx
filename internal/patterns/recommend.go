@@ -1147,7 +1147,7 @@ func Recommend(reg *Registry, intent string, hints *ContentHints, maxCandidates 
 		options = opts[0]
 	}
 
-	intentLower := strings.ToLower(intent)
+	intentLower, numberFree := stripNumberFree(strings.ToLower(intent))
 	if unsupported := unsupportedVisualIntent(intentLower); unsupported != "" {
 		return RecommendResult{
 			Candidates:        []Candidate{},
@@ -1174,6 +1174,13 @@ func Recommend(reg *Registry, intent string, hints *ContentHints, maxCandidates 
 
 	// Score and deduplicate rules.
 	flat := scoreAndDedup(intentLower, hints)
+	if numberFree {
+		for i := range flat {
+			if isNumberLedPattern(flat[i].rule.pattern) {
+				flat[i].score = max(0, flat[i].score-numberFreePenalty)
+			}
+		}
+	}
 
 	// Apply recency decay penalty when variety is requested.
 	if applyVariety {

@@ -11,8 +11,8 @@ Cut titles that add nothing; move backup detail to an appendix.
 
 ## 2. Every title is an action title
 
-An action title is a full-sentence conclusion, ≤15 words, carrying the
-number when one exists and specific to this deck.
+An action title is a full-sentence conclusion within the title budget, carrying the
+number when one exists, specific to this deck.
 
 | Topic title (don't) | Action title (do) |
 |---|---|

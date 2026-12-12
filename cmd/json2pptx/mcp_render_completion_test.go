@@ -265,6 +265,10 @@ func TestSlideNumberMessage(t *testing.T) {
 	if got := slideNumberMessage("slide 5: other slide", 2, 2); got != "slide 5: other slide" {
 		t.Errorf("mismatched slide rewritten: %q", got)
 	}
+	// The raw path quoted in the message moves with the lead-in (x3w0c).
+	if got := slideNumberMessage("slide 8: /slides/7/tiers/1/description is 55 characters", 7, 8); got != "slide 9: /slides/8/tiers/1/description is 55 characters" {
+		t.Errorf("quoted raw path not renumbered: %q", got)
+	}
 }
 
 // go-slide-creator-pi6ea: DeckSpec findings keep the raw fix budgets and emit

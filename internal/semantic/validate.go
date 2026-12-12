@@ -856,21 +856,24 @@ type budgetRule struct {
 	label      string // names the kind in the advisory
 	pattern    string // the visual the slide loses
 	tail       string // what it degrades to, for "otherwise it degrades to ..."
+	// items, when set, lists every over-budget item at its own field; they are
+	// reported in one pass in place of the first-offender sentence.
+	items func(map[string]any) []slides.BudgetItem
 }
 
 var (
 	// team: the team-bios budgets (go-slide-creator-13lj).
-	teamBudget = budgetRule{"members", slides.UsableTeamMemberCount, slides.TeamOverBudget, "team", "team-bios", "a bullet list"}
+	teamBudget = budgetRule{"members", slides.UsableTeamMemberCount, slides.TeamOverBudget, "team", "team-bios", "a bullet list", nil}
 	// architecture: the arch-stack budgets (go-slide-creator-162os).
-	architectureBudget = budgetRule{"tiers", slides.UsableTierCount, slides.ArchitectureOverBudget, "architecture", "arch-stack", "a bullet list"}
+	architectureBudget = budgetRule{"tiers", slides.UsableTierCount, slides.ArchitectureOverBudget, "architecture", "arch-stack", "a bullet list", slides.ArchitectureBudgetItems}
 	// timeline: the timeline-horizontal bounds (go-slide-creator-wrsb).
-	timelineBudget = budgetRule{"milestones", slides.UsableTimelineStopCount, slides.TimelineOverBudget, "timeline", "timeline-horizontal", "a dated bullet list"}
+	timelineBudget = budgetRule{"milestones", slides.UsableTimelineStopCount, slides.TimelineOverBudget, "timeline", "timeline-horizontal", "a dated bullet list", nil}
 	// matrix: the quadrant visual needs four headed quadrants and two named
 	// axes (go-slide-creator-ykjh).
-	matrixBudget = budgetRule{"quadrants", slides.UsableMatrixQuadrantCount, slides.MatrixOverBudget, "matrix", "matrix-2x2", "a bullet list"}
+	matrixBudget = budgetRule{"quadrants", slides.UsableMatrixQuadrantCount, slides.MatrixOverBudget, "matrix", "matrix-2x2", "a bullet list", nil}
 	// framework: a named thing with fixed parts, so a missing part is named
 	// rather than drawn as an empty quadrant (go-slide-creator-anzx).
-	frameworkBudget = budgetRule{"sections", slides.UsableFrameworkSectionCount, slides.FrameworkOverBudget, "framework", "", "grouped bullets"}
+	frameworkBudget = budgetRule{"sections", slides.UsableFrameworkSectionCount, slides.FrameworkOverBudget, "framework", "", "grouped bullets", nil}
 )
 
 // validateBudgetRule requires usable content in the rule's list, then reports
@@ -880,6 +883,12 @@ func validateBudgetRule(r budgetRule, path string, slide SlideSpec, s *semDiags)
 		return
 	}
 	if over := r.overBudget(slide.Body); over != "" {
+		if r.items != nil {
+			if items := r.items(slide.Body); len(items) > 0 {
+				s.degradeItems(path, items, "otherwise it degrades to "+r.tail, r.pattern, degradeToBullets)
+				return
+			}
+		}
 		s.degrade(path+"."+r.field,
 			fmt.Sprintf("%s %s (otherwise it degrades to %s)", r.label, over, r.tail),
 			r.pattern, degradeToBullets, degradeBudgetExceeded)

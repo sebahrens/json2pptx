@@ -120,7 +120,7 @@ Diagrams use one hue by default (accent1 and its tints, neutral surfaces;
 framework diagrams take accent-tinted cards only with `style.colors`). To make
 one quadrant carry the message, set `data.highlight_quadrant` (index 0-3,
 `"top-left"`-style position, or the quadrant's label); give points a `series`
-only when they really belong to different groups.
+only when they belong to different groups.
 
 ## Raw planning
 

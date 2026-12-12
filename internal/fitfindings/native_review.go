@@ -105,7 +105,17 @@ func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.Placeholder
 	if effective.TextCaps {
 		text = strings.ToUpper(text)
 	}
-	reason := HeadingOrphanReason(m, GeomParagraph{Text: text, SizePt: size, Bold: effective.TextBold}, float64(ph.Bounds.Width)/types.EMUPerPoint-14.4)
+	// The usable width is the box less the title's own insets (a layout with
+	// lIns/rIns 0 gives the text the whole box), and the weight is the one
+	// generation writes: it forces b="0" on a layout whose lstStyle has a
+	// defRPr, so an inherited master b="1" may not render. A one-word last
+	// line is reported only when it holds at either weight
+	// (go-slide-creator-io1nm: nine one-line iowa-32 titles were reported).
+	width := float64(ph.Bounds.Width-2*ph.TextInsetLeftEMU) / types.EMUPerPoint
+	reason := HeadingOrphanReason(m, GeomParagraph{Text: text, SizePt: size, Bold: effective.TextBold}, width)
+	if effective.TextBold && reason != HeadingOrphanReason(m, GeomParagraph{Text: text, SizePt: size}, width) {
+		reason = ""
+	}
 	if measurement.OK {
 		// With the title's own metrics a one-word last line is judged on the
 		// title generation writes: its measure, and no finding when its line

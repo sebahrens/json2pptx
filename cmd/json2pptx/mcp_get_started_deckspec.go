@@ -96,7 +96,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 			FallsBackTo: []string{},
 		}
 		seq = []getStartedStep{
-			{Tool: "plan_deck", WhenToCall: "Optional for 1-4 slides. Drafts deck_spec (a kind per narrative slot, __FILL__ titles), slots[] with guidance and the brief's facts, and unplaced_facts. Rewrite every title as a full-sentence action title of at most 15 words that carries its number.",
+			{Tool: "plan_deck", WhenToCall: "Optional for 1-4 slides. Drafts deck_spec (a kind per narrative slot, __FILL__ titles), slots[] with guidance and the brief's facts, and unplaced_facts. Rewrite every title as a full-sentence action title within the title budget, number if any.",
 				ArgsTemplate: map[string]any{"brief": "<the user's brief>", "format": "deckspec"}},
 			{Tool: "list_templates", WhenToCall: "Pick a template name.", ArgsTemplate: map[string]any{"fields": listFieldsNames}},
 			{Tool: "list_slide_kinds", WhenToCall: "Choose a kind per slide from the catalogue, then call it again with kinds:[<chosen>] for each kind's copy-ready example; fields:[\"brief\"] returns field signatures and text budgets, fields:[\"item_schema\"] descriptions and aliases. An unknown field is reported as SEMANTIC_UNKNOWN_FIELD. For a visual no kind draws (swimlane, pyramid, gantt, …) recommend_visual returns a runnable slide."},

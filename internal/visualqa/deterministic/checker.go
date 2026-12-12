@@ -72,7 +72,36 @@ func unfixableImbalance(f patterns.FitFinding) bool {
 	return f.Code == patterns.ErrCodeVerticalImbalance && (f.Fix == nil || !patterns.FixKindIsExecutable(f.Fix.Kind))
 }
 
+// airinessCodes report empty space, not a defect. Their remedy is more content
+// (add_detail_or_resize), which an author with a complete brief does not have.
+var airinessCodes = map[string]bool{
+	patterns.ErrCodeSlideUnderused:     true,
+	patterns.ErrCodeSparseFill:         true,
+	patterns.ErrCodeSparseLayout:       true,
+	patterns.ErrCodeCellUnderfilled:    true,
+	patterns.ErrCodePatternUnderfilled: true,
+	patterns.ErrCodeSparsePlaceholder:  true,
+}
+
+// engineChoiceCodes describe what the engine decided (a layout it synthesized
+// because the template lacks one); the author cannot change them in the deck.
+var engineChoiceCodes = map[string]bool{"layout_synthesized": true}
+
+// costsNothing reports a finding that must not lower the score: the author
+// cannot act on it without inventing content (an airiness advisory with no
+// executable fix) or at all (the engine's own choice). It still shows in the
+// report (go-slide-creator-rvdsy).
+func costsNothing(f patterns.FitFinding) bool {
+	if engineChoiceCodes[f.Code] {
+		return true
+	}
+	return airinessCodes[f.Code] && (f.Fix == nil || !patterns.FixKindIsExecutable(f.Fix.Kind))
+}
+
 func findingWeight(f patterns.FitFinding) int {
+	if costsNothing(f) {
+		return 0
+	}
 	if f.Action == "review" && substantiveReviewWeight[f.Code] > 0 {
 		return substantiveReviewWeight[f.Code]
 	}
