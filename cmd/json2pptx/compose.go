@@ -164,14 +164,9 @@ func composeSegmentGrids(c *ComposeInput, ctx patterns.ExpandContext, reg *patte
 		return nil, nil, nil, err
 	}
 
-	// Resolve size percentages — smart compose uses content density when
-	// segments have no explicit SizePct.
-	var sizes []float64
-	if c.SmartCompose && allSizesImplicit(c.Segments) {
-		sizes = computeDensitySizes(probeGrids)
-	} else {
-		sizes = resolveSegmentSizes(c.Segments)
-	}
+	// Resolve size percentages. smart_compose and the elastic mix are measured
+	// layouts (measuredComposeSegments), which never reach this path.
+	sizes := resolveSegmentSizes(c.Segments)
 	grids, warnings, err := expandComposeSegments(c, ctx, composeSegmentBounds(c, ctx, probeGrids, sizes), reg)
 	if err != nil {
 		return nil, nil, nil, err
@@ -802,58 +797,4 @@ func allocateSegmentColumns(g *jsonschema.ShapeGridInput, cols int, share float6
 		widths[i] = per
 	}
 	return widths
-}
-
-// allSizesImplicit returns true when every segment has SizePct == 0
-// (i.e. the caller has not specified explicit sizing).
-func allSizesImplicit(segments []SegmentInput) bool {
-	for _, seg := range segments {
-		if seg.SizePct > 0 {
-			return false
-		}
-	}
-	return true
-}
-
-// computeDensitySizes derives proportional sizes from the content weight of
-// each expanded grid. Weight is the total number of non-nil content cells
-// across all rows, giving denser patterns more space. A minimum weight of 1
-// prevents zero-division.
-func computeDensitySizes(grids []*jsonschema.ShapeGridInput) []float64 {
-	weights := make([]float64, len(grids))
-	var totalWeight float64
-
-	for i, g := range grids {
-		w := contentWeight(g)
-		if w < 1 {
-			w = 1
-		}
-		weights[i] = w
-		totalWeight += w
-	}
-
-	sizes := make([]float64, len(grids))
-	for i, w := range weights {
-		sizes[i] = math.Round(w/totalWeight*1000) / 10
-	}
-	return sizes
-}
-
-// contentWeight counts the number of non-nil cells with actual content in the
-// grid. Each filled cell counts as 1; rows with auto_height or explicit
-// heights are scaled proportionally.
-func contentWeight(g *jsonschema.ShapeGridInput) float64 {
-	if g == nil {
-		return 0
-	}
-	var w float64
-	for _, row := range g.Rows {
-		for _, cell := range row.Cells {
-			if cell != nil && (cell.Shape != nil || cell.Table != nil ||
-				cell.Icon != nil || cell.Image != nil || cell.Diagram != nil || len(cell.Layers) > 0) {
-				w++
-			}
-		}
-	}
-	return w
 }

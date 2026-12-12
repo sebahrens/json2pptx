@@ -461,6 +461,16 @@ func RegionGroupShares(body map[string]any) (axis, stack []float64, err error) {
 	return axis, stack, err
 }
 
+// anyRegionSizeAuthored reports whether any region carries an authored size_pct.
+func anyRegionSizeAuthored(regions []map[string]any) bool {
+	for _, r := range regions {
+		if RegionSizePct(r) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // regionBuild is one region compiled to a grid cell, with the source links its
 // content emitted relative to the cell (RawPath is a suffix such as
 // ".pattern.values.value", "" for the cell itself).
@@ -503,7 +513,12 @@ func CompileRegions(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		builds[i] = b
 	}
 
-	grid, cellPaths := regionGrid(arrangement, axis, stack, builds, !cycleLeadsStack(arrangement, regions))
+	rebalance := !cycleLeadsStack(arrangement, regions)
+	if arrangement == ArrangeRows {
+		// A rows slide keeps every authored size_pct as written.
+		rebalance = !anyRegionSizeAuthored(regions)
+	}
+	grid, cellPaths := regionGrid(arrangement, axis, stack, builds, rebalance)
 	if err := applyRegionSeams(grid, builds, in.Body); err != nil {
 		return nil, nil, err
 	}
@@ -600,6 +615,11 @@ func regionGrid(arrangement string, axis, stack []float64, builds []regionBuild,
 		for i, b := range builds {
 			g.Rows = append(g.Rows, deckinput.GridRowInput{Height: axis[i], Cells: []*deckinput.GridCellInput{b.cell}})
 			paths[i] = cellAt(i, 0)
+		}
+		// With no share authored, the engine measures the text rows and lets
+		// the chart / image / pattern rows absorb the rest (go-slide-creator-2kee4).
+		if rebalanceStack {
+			g.Source = jsonschema.CompilerRegionsStackSource
 		}
 		return g, paths
 	case ArrangeMainLeft, ArrangeMainRight, ArrangeMainLeft3:

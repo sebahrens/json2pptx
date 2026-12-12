@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // regionsStackGrid is a main_left stack as the compiler writes it: a stat
@@ -47,10 +48,10 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 
 	short := regionsStackGrid("Bossard leads with 9.1%", "Market grows 4% a year")
 	rebalanceRegionsStack(short, ctx, bounds)
-	if got := short.Rows[1].Height; got >= 50 || got < 25 {
+	if got := stackShare(short, 1); got >= 50 || got < 25 {
 		t.Errorf("two one-line bullets keep %.1f%% of the stack, want their measured need (about a third)", got)
 	}
-	if sum := short.Rows[0].Height + short.Rows[1].Height; sum < 99.9 || sum > 100.1 {
+	if sum := stackShare(short, 0) + stackShare(short, 1); sum < 99.9 || sum > 100.1 {
 		t.Errorf("the shares sum to %.1f, want 100", sum)
 	}
 	measured, ok := measureRegionText(short.Rows[1].Cells[0], 340)
@@ -58,7 +59,7 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 		t.Fatal("the text region was not measured")
 	}
 	need := measured.needPt
-	if rowPt := short.Rows[1].Height / 100 * (256 - regionsStackDefaultGapPt); rowPt < need || rowPt > need+regionsStackTextSlackPt+2 {
+	if rowPt := stackShare(short, 1) / 100 * (256 - regionsStackDefaultGapPt); rowPt < need || rowPt > need+regionsStackTextSlackPt+2 {
 		t.Errorf("the text row is %.0fpt for a measured need of %.0fpt", rowPt, need)
 	}
 
@@ -69,10 +70,10 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 		"Automotive 41%, construction 27%, machinery 22% of revenue",
 		"Market grows about 4% a year; did Nordbolt keep pace?")
 	rebalanceRegionsStack(long, ctx, bounds)
-	if got := long.Rows[1].Height; got <= 60 || got > 65.01 {
+	if got := stackShare(long, 1); got <= 60 || got > 65.01 {
 		t.Errorf("text that needs a little more than its 60%% holds %.1f%%, want more, up to what the stat leaves (65%%)", got)
 	}
-	if got := long.Rows[0].Height; got < regionsStackVisualMinPct["stat-hero"]-0.01 {
+	if got := stackShare(long, 0); got < regionsStackVisualMinPct["stat-hero"]-0.01 {
 		t.Errorf("the stat is left %.1f%%, under its %.0f%% minimum", got, regionsStackVisualMinPct["stat-hero"])
 	}
 
@@ -103,6 +104,23 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 	}
 }
 
+// stackShare is the share (percent of the stack) a row resolves to: its
+// height, or for an elastic (flex) row its part of what the fixed rows leave.
+func stackShare(grid *jsonschema.ShapeGridInput, i int) float64 {
+	fixed, flex := 0.0, 0.0
+	for _, r := range grid.Rows {
+		if r.Height > 0 {
+			fixed += r.Height
+		} else {
+			flex += r.Flex
+		}
+	}
+	if r := grid.Rows[i]; r.Height > 0 || flex <= 0 {
+		return r.Height
+	}
+	return (100 - fixed) * grid.Rows[i].Flex / flex
+}
+
 // regionsStackSpec is journey f-A12's slide: a chart beside a stat over three
 // two-line bullets, the stack split 40 / 60 by its author.
 const regionsStackSpec = `{"meta":{"template":"%s","title":"Stack"},"slides":[{"kind":"regions","arrangement":"main_left",
@@ -131,5 +149,45 @@ func TestRegionsStackTextIsNotRefusedForAShareItCanTake(t *testing.T) {
 	}
 	if !env.OK {
 		t.Errorf("validate does not approve the slide: %+v", env.Findings)
+	}
+}
+
+// go-slide-creator-2kee4: a stack of more than two rows. Each text region
+// takes its measured need; the chart and the image are elastic rows that share
+// what the text leaves in proportion to the shares they were given, and a
+// table row keeps its share.
+func TestRegionsStackOfSeveralRowsLetsChartAndImageAbsorbTheSlack(t *testing.T) {
+	ctx := patterns.ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
+	bounds := pptx.RectEmu{CX: 340 * 12700, CY: 300 * 12700}
+	textRow := func(h float64) jsonschema.GridRowInput {
+		r := regionsStackGrid("Bossard leads with 9.1%").Rows[1]
+		r.Height = h
+		return r
+	}
+	chart := jsonschema.GridRowInput{Height: 30, Cells: []*jsonschema.GridCellInput{{Diagram: &types.DiagramSpec{Type: "bar_chart"}}}}
+	image := jsonschema.GridRowInput{Height: 20, Cells: []*jsonschema.GridCellInput{{Image: &jsonschema.GridImageInput{Path: "x.png"}}}}
+	table := jsonschema.GridRowInput{Height: 20, Cells: []*jsonschema.GridCellInput{{Table: &jsonschema.TableInput{}}}}
+	grid := &jsonschema.ShapeGridInput{Source: jsonschema.CompilerRegionsStackSource, Columns: json.RawMessage("1"),
+		Rows: []jsonschema.GridRowInput{textRow(30), chart, image, table}}
+	if !regionCellIsImage(image.Cells[0]) || regionCellIsChart(image.Cells[0]) {
+		t.Fatal("the image row is not recognised")
+	}
+	rebalanceRegionsStack(grid, ctx, bounds)
+	if got := grid.Rows[0].Height; got <= 0 || got >= 30 {
+		t.Errorf("a one-line text keeps %.1f%% of 30%%, want its measured need (less)", got)
+	}
+	if grid.Rows[3].Height != 20 || grid.Rows[3].Flex != 0 {
+		t.Errorf("the table row must keep its share: %+v", grid.Rows[3])
+	}
+	for _, i := range []int{1, 2} {
+		if r := grid.Rows[i]; r.Height != 0 || r.Flex <= 0 {
+			t.Errorf("row %d must be elastic (flex, no height): height=%v flex=%v", i, r.Height, r.Flex)
+		}
+	}
+	if grid.Rows[1].Flex/grid.Rows[2].Flex != 30.0/20.0 {
+		t.Errorf("the visual rows share the slack in proportion to their shares, flex %v / %v", grid.Rows[1].Flex, grid.Rows[2].Flex)
+	}
+	if got := stackShare(grid, 1) + stackShare(grid, 2); got < 50 || got > 70 {
+		t.Errorf("chart and image hold %.1f%%, want the 50%% they had plus the text's slack", got)
 	}
 }

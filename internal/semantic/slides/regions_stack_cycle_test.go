@@ -3,6 +3,8 @@ package slides
 import (
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
 // In main_left / main_right led by a cycle the two stacked regions meet at
@@ -57,5 +59,23 @@ func TestStackBesideACycleMeetsAtItsSeam(t *testing.T) {
 	}
 	if lower := stack.Rows[1].Cells[0]; lower.Grid == nil {
 		t.Errorf("a headed text region stacked beside a chart is no longer a heading row over its text: %+v", lower)
+	}
+}
+
+// go-slide-creator-2kee4: a rows slide with no authored share is stamped so
+// the engine measures its text rows and lets the chart absorb the rest; one
+// authored size_pct keeps every share as written.
+func TestRowsRegionsAreStampedForMeasurementUnlessAuthored(t *testing.T) {
+	chart := map[string]any{"kind": "chart", "chart": map[string]any{"type": "bar", "data": map[string]any{
+		"categories": []any{"A", "B"}, "series": []any{map[string]any{"name": "S", "values": []any{1.0, 2.0}}}}}}
+	text := map[string]any{"kind": "text", "bullets": []any{"One line"}}
+	grid := compileBesideCycle(t, ArrangeRows, chart, text)
+	if grid.Source != jsonschema.CompilerRegionsStackSource {
+		t.Errorf("an unauthored rows slide carries source %q, want the regions-stack stamp", grid.Source)
+	}
+	authored := map[string]any{"kind": "text", "bullets": []any{"One line"}, "size_pct": 30.0}
+	grid = compileBesideCycle(t, ArrangeRows, chart, authored)
+	if grid.Source == jsonschema.CompilerRegionsStackSource {
+		t.Errorf("a rows slide with an authored size_pct is re-split by the engine (source %q)", grid.Source)
 	}
 }

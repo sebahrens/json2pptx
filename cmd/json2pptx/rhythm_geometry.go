@@ -157,7 +157,7 @@ func rhythmVisualSide(root, box pptx.RectEmu) string {
 }
 
 func composeGeometryKnown(c *ComposeInput) bool {
-	if c.SmartCompose || composeHasContentSize(c) || c.Banner != nil || c.Callout != nil {
+	if c.SmartCompose || composeElasticMix(c) || composeHasContentSize(c) || c.Banner != nil || c.Callout != nil {
 		return false
 	}
 	for _, seg := range c.Segments {

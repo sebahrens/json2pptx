@@ -66,19 +66,20 @@ source). Do not re-derive the envelope.
 |------|-----|
 | Several regions, each a whole pattern or chart, proving one title | slide `compose`: each `segments[]` entry holds one `pattern`, one `diagram` (svggen; give it `alt`) or a nested `compose` |
 | One small block inside a grid or pattern cell (`kpi-3up` in a `matrix-2x2` quadrant) | cell-level `pattern` / `grid` (RULES.md 6c) |
-| More table rows than one slide holds | raw `split_slide` (`split.by: "table.rows"`) paginates; it never combines views, and `compose` never paginates |
+| More table rows than one slide holds | raw `split_slide` (`split.by: "table.rows"`) paginates; it never combines views; `compose` never paginates |
 
 - `direction: "horizontal"` (side by side) or `"vertical"` (stacked); nest a
   `compose` for chart | KPIs above a footer (≤ 8 segments, depth 3, 12
-  leaves; `get_capabilities().features.compose`).
+  leaves).
 - `size_pct` is a segment's share of width / height; omitted shares split
-  equally, `smart_compose: true` balances by content. The dominant evidence
-  gets the largest share. `gap` is in points (default 8).
+  equally (stacked: a chart/image takes the text's slack),
+  `smart_compose: true` balances by content. The main evidence gets the
+  largest share. `gap` is in points (default 8).
 - One action title and one slide `source` cover every region; each chart
   region's title names measure and unit.
 
 Each segment is fit-checked in its own rectangle (`BODY_TOO_LONG` names
-`segment[i]`). Cut copy or add share rather than shrink type, and inspect
+`segment[i]`). Cut copy or add share rather than shrink type; inspect
 the thumbnail.
 
 Reject the plan before rendering when it produces an isolated numeric divider,
