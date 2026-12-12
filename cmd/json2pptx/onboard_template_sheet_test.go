@@ -100,8 +100,27 @@ func TestOnboardTemplateLargeFixturePagesReviewedAndCheck(t *testing.T) {
 	if err := json.Unmarshal(raw, &after); err != nil {
 		t.Fatal(err)
 	}
-	if got := after.LayoutHints[pick]; !got.Reviewed || got.IntendedUse != "written by a person" {
-		t.Errorf("reviewed entry %q overwritten: %+v", pick, got)
+	// The reviewed entry follows its layout, which renumbering may have put
+	// under another key: find it by the layout's name, not by the old key.
+	nameOf := func(d onboard.Draft, key string) string {
+		for _, e := range d.Entries {
+			if e.Key == key {
+				return e.Name
+			}
+		}
+		return ""
+	}
+	var kept []string
+	for k, h := range after.LayoutHints {
+		if h.Reviewed && h.IntendedUse == "written by a person" {
+			kept = append(kept, k)
+		}
+	}
+	if len(kept) != 1 {
+		t.Fatalf("reviewed entry %q: want it kept under exactly one key, found %v", pick, kept)
+	}
+	if was, now := nameOf(draft, pick), nameOf(after, kept[0]); was == "" || was != now {
+		t.Errorf("reviewed entry moved from layout %q (%s) to %q (%s)", was, pick, now, kept[0])
 	}
 
 	// --apply then --check passes.
