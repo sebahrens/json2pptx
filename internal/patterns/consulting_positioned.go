@@ -2,7 +2,11 @@ package patterns
 
 import (
 	"fmt"
+	"math"
 	"sort"
+
+	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func init() {
@@ -90,30 +94,58 @@ func timelineVerticalSize(c *consultingCanvas, stops []any, spine, row float64, 
 // grows its type and a crowded one steps down to the 12pt floor.
 var spectrumSizes = []float64{scaleLeadPt, scaleSubheadPt, scaleBodyPt}
 
+// spectrumLadder is spectrumSizes with the display step above it on a wide
+// frame that lets type grow: two markers on an axis are the whole slide, so
+// their labels are set as a statement, not as 12pt captions
+// (go-slide-creator-yuw4b).
+func (c *consultingCanvas) spectrumLadder() []float64 {
+	if c.ctx.growsType() && c.ctx.wide() {
+		return append([]float64{scaleDisplayPt}, spectrumSizes...)
+	}
+	return spectrumSizes
+}
+
+// spectrumTrackPt is the thickness of the axis bar and the diameter its
+// markers overhang it by: a bar the eye reads as a scale, not a hairline.
+func spectrumTrackPt(c *consultingCanvas, size float64) float64 {
+	return math.Max(4, math.Min(size, 0.07*c.h))
+}
+
 // spectrumLayout is the measured geometry of one spectrum at one type size.
 type spectrumLayout struct {
-	size, labelW, laneNeed, endNeed float64
-	lanes                           int
-	lefts                           []float64 // label left edge per sorted marker
-	laneOf                          []int
+	size, laneNeed, endNeed float64
+	lanes                   int
+	lefts                   []float64 // label left edge per sorted marker
+	widths                  []float64 // label box width per sorted marker
+	laneOf                  []int
 }
 
 func spectrumMeasure(c *consultingCanvas, v map[string]any, ms []map[string]any, size, margin, axisW float64) (spectrumLayout, int, bool) {
-	l := spectrumLayout{size: size, labelW: min(size*14.5, c.w/2)}
+	l := spectrumLayout{size: size}
 	font := c.ctx.Theme.BodyFont
+	capW := min(size*14.5, c.w/2)
 	need := func(text string, w float64, bold bool) float64 {
 		return shapeTextHeightPt(font, textOf("l", "ctr", visualP(text, size, bold)), w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
+	}
+	// A label's box is as wide as its text (up to capW, where it wraps), so
+	// short labels share a lane instead of stacking.
+	labelWidth := func(text string) float64 {
+		if w, err := textfit.MeasureStyledLineWidth(text, font, size, true); err == nil {
+			return min(capW, float64(w)/types.EMUPerPoint+2*defaultShapeInsetLRPt+6)
+		}
+		return capW
 	}
 	var ends []float64
 	for i, m := range ms {
 		label := visualStr(m, "label")
-		if n := need(label, l.labelW, true); n > l.laneNeed {
+		w := labelWidth(label)
+		if n := need(label, w, true); n > l.laneNeed {
 			l.laneNeed = n
 			if n > c.h/2 {
 				return l, i, false
 			}
 		}
-		left := max(0.0, min(c.w-l.labelW, margin+visualNum(m, "position")*axisW-l.labelW/2))
+		left := max(0.0, min(c.w-w, margin+visualNum(m, "position")*axisW-w/2))
 		lane := 0
 		for lane < len(ends) && left < ends[lane]+8 {
 			lane++
@@ -121,13 +153,15 @@ func spectrumMeasure(c *consultingCanvas, v map[string]any, ms []map[string]any,
 		if lane == len(ends) {
 			ends = append(ends, 0)
 		}
-		ends[lane] = left + l.labelW
+		ends[lane] = left + w
 		l.lefts = append(l.lefts, left)
+		l.widths = append(l.widths, w)
 		l.laneOf = append(l.laneOf, lane)
 	}
 	l.lanes = len(ends)
 	l.endNeed = max(need(visualStr(v, "left_label"), c.w/2, true), need(visualStr(v, "right_label"), c.w/2, true))
-	return l, -1, l.laneNeed*float64(l.lanes)+l.endNeed+8+5+4 <= c.h
+	track := spectrumTrackPt(c, size)
+	return l, -1, l.laneNeed*float64(l.lanes)+l.endNeed+track+9+5+4 <= c.h
 }
 
 func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
@@ -168,13 +202,14 @@ func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
 	}
 	var lay spectrumLayout
 	fit := false
-	for _, size := range spectrumSizes {
+	ladder := c.spectrumLadder()
+	for _, size := range ladder {
 		var bad int
 		lay, bad, fit = spectrumMeasure(c, v, ms, size, margin, axisW)
 		if fit {
 			break
 		}
-		if bad >= 0 && size == spectrumSizes[len(spectrumSizes)-1] {
+		if bad >= 0 && size == ladder[len(ladder)-1] {
 			return c.refusePath(fmt.Sprintf("/markers/%d/label", order[bad].i), fmt.Sprintf("spectrum marker %q needs %.0fpt at %.0fpt type but a lane holds %.0fpt; shorten the label", visualStr(ms[bad], "label"), lay.laneNeed, lay.size, c.h/2))
 		}
 	}
@@ -183,36 +218,40 @@ func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
 	}
 	// The block grows to the frame: every stem lengthens by the same growth
 	// (capped), the slack left over sits 45/55 above and below the axis.
+	track := spectrumTrackPt(c, lay.size)
+	dot := track + 8
 	lanes := float64(lay.lanes)
-	base := 14 + (lanes-1)*(lay.laneNeed+6) + lay.laneNeed
-	avail := c.h - lay.endNeed - 9 - 5 - 4
+	topGap := dot/2 + 8
+	base := topGap + (lanes-1)*(lay.laneNeed+6) + lay.laneNeed
+	avail := c.h - lay.endNeed - (track + 9) - 5 - 4
 	growth := max(0, min((avail-base)/lanes, 3*lay.laneNeed))
 	pitch := lay.laneNeed + 6 + growth
 	axisY := 4 + (avail-base-growth*lanes)*.45 + base + growth*lanes
-	if err := c.rule(margin, axisY, axisW, 4, "dk1"); err != nil {
+	mid := axisY + track/2
+	if err := c.shapeFill(margin, axisY, axisW, track, "rect", neutralToneFor(c.ctx, 25).fillJSON(), nil); err != nil {
 		return err
 	}
-	if err := c.textAligned(0, axisY+9, c.w/2, lay.endNeed, "l", []textPara{visualP(visualStr(v, "left_label"), lay.size, true)}); err != nil {
+	if err := c.textAligned(0, axisY+track+4, c.w/2, lay.endNeed, "l", []textPara{visualP(visualStr(v, "left_label"), lay.size, true)}); err != nil {
 		return err
 	}
-	if err := c.textAligned(c.w/2, axisY+9, c.w/2, lay.endNeed, "r", []textPara{visualP(visualStr(v, "right_label"), lay.size, true)}); err != nil {
+	if err := c.textAligned(c.w/2, axisY+track+4, c.w/2, lay.endNeed, "r", []textPara{visualP(visualStr(v, "right_label"), lay.size, true)}); err != nil {
 		return err
 	}
 	for i, m := range ms {
 		x := margin + visualNum(m, "position")*axisW
-		bottom := axisY - 14 - growth - float64(lay.laneOf[i])*pitch
+		bottom := axisY - topGap + dot/2 - growth - float64(lay.laneOf[i])*pitch
 		color := "dk1"
 		bold := visualStr(v, "highlight") == visualStr(m, "label")
 		if bold {
 			color = c.ctx.DefaultAccent()
 		}
-		if err := c.rule(x, bottom, 1, axisY-bottom, color); err != nil {
+		if err := c.rule(x-1, bottom, 2, mid-bottom, color); err != nil {
 			return err
 		}
-		if err := c.shape(x-6, axisY-4, 13, 13, "ellipse", color, nil); err != nil {
+		if err := c.shape(x-dot/2, mid-dot/2, dot, dot, "ellipse", color, nil); err != nil {
 			return err
 		}
-		if err := c.textAnchored(lay.lefts[i], bottom-lay.laneNeed, lay.labelW, lay.laneNeed, "b", "ctr", []textPara{visualP(visualStr(m, "label"), lay.size, true)}); err != nil {
+		if err := c.textAnchored(lay.lefts[i], bottom-lay.laneNeed, lay.widths[i], lay.laneNeed, "b", "ctr", []textPara{visualP(visualStr(m, "label"), lay.size, true)}); err != nil {
 			return err
 		}
 	}

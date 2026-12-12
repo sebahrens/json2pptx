@@ -584,6 +584,13 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 				if !timelineDatesHoldDisplay(ctx, stops) {
 					continue
 				}
+				// Stops of a word or two take the display step too: four
+				// one-word milestones are the whole slide, and a lead-step
+				// label under a display date reads as a caption
+				// (go-slide-creator-yuw4b).
+				if timelineLabelsHoldDisplay(ctx, stops) {
+					labelPt, promoted.BodySize = scaleDisplayPt, scaleLeadPt
+				}
 			}
 			fit := measureTimelineDotsAt(ctx, stops, &promoted, cellOverrides, accent, labelPt, timelineTrimNone)
 			_, contentH := contentAreaPt(ctx)
@@ -625,6 +632,21 @@ func timelineDatesHoldDisplay(ctx ExpandContext, stops TimelineHorizontalValues)
 		}
 	}
 	return dated && timelineStopsHoldLeadStep(ctx, stops)
+}
+
+// timelineLabelsHoldDisplay reports whether every stop is a short label (a
+// description, if any, of a few words) that sits on one line at the display
+// step in its column.
+func timelineLabelsHoldDisplay(ctx ExpandContext, stops TimelineHorizontalValues) bool {
+	contentW, _ := contentAreaPt(ctx)
+	textW := equalColumnWidthPt(contentW, len(stops), timelineDotsColGap(ctx, stops)) - 2*timelineInsetLR(len(stops))
+	font := ctx.Theme.BodyFont
+	for _, stop := range stops {
+		if stop.Body != "" || measuredLines(stop.Label, font, true, scaleDisplayPt, textW*0.9) > 1 {
+			return false
+		}
+	}
+	return true
 }
 
 // timelineStopsHoldLeadStep reports whether every date stays on one line and
@@ -1134,7 +1156,7 @@ const (
 	timelineSparseDotPt = 34.0
 	// timelineSparseFillFrac is the share of the content height a sparse
 	// timeline's block (dates, axis, stops, and the air between them) takes.
-	timelineSparseFillFrac = 0.55
+	timelineSparseFillFrac = 0.30
 	// timelineSparseMaxGapPt caps the air between two rows of it: further
 	// apart, a date stops reading as the label of its dot.
 	timelineSparseMaxGapPt = 64.0
@@ -1164,7 +1186,12 @@ func timelineSparseLift(ctx ExpandContext, fit timelineDotsFit, ovr *TimelineHor
 	block := fit.dateRowPt + timelineSparseDotPt + fit.stopRowPt
 	air := (timelineSparseFillFrac*contentH - block) / (rows - 1)
 	if air <= gapPt {
-		return orig, dotPt, gapPt
+		// No air to add, but the dot still takes its sparse size: the zoom
+		// the placement policy applies next scales the rows around it.
+		if orig.dateRowPt+timelineSparseDotPt+orig.stopRowPt+(rows-1)*gapPt > timelineSparseMaxFrac*contentH {
+			return orig, dotPt, gapPt
+		}
+		return orig, timelineSparseDotPt, gapPt
 	}
 	// Gaps follow the template's gutter like every pattern gap (Gap).
 	return fit, timelineSparseDotPt, math.Floor(math.Min(air, timelineSparseMaxGapPt) * ctx.GapScale())
