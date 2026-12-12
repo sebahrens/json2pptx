@@ -140,6 +140,25 @@ JOURNEY_RECORD=1 go test -short ./cmd/json2pptx -run TestAgentJourneyMetrics
 
 A run that breaks a limit is not recorded.
 
+## The noise floor
+
+Three Haiku runs per persona on one unchanged binary (commit `f9ae7cb9`, rows dated 2026-12-12 in `results.jsonl`) show how much a number moves with nothing changed:
+
+| Persona | `exhibits_drawn` | `empty_body_share` | `min_body_pt` | `kinds_used` |
+|---|---|---|---|---|
+| k-operating-model | 2, 2, 2 of 4 | 0.11, 0.00, 0.33 | 11, 12, 11 | 7, 7, 8 |
+| l-risk-framework | 2, 2, 2 of 7 | 0.27, 0.20, 0.10 | 11, 11, 11 | 8, 7, 8 |
+| q-process-handbook | 3, 3, 3 of 6 | 0.50, 0.25, 0.38 | 11, 11, 11 | 8, 8, 8 |
+
+How to read a change against it:
+
+- `exhibits_drawn` did not move in nine runs, and the same exhibits were missing each time. A rise of one on the median of three runs is a real change.
+- `empty_body_share` moves by up to 0.33 between runs of the same persona, because the agent picks different kinds for the same content. Judge it on the median of three runs, and treat a change smaller than 0.2 as noise.
+- `min_body_pt` is 11 or 12 everywhere: it only tells you when type drops below the template's body size.
+- The fidelity counts undercount. `owners_dates_not_in_memo` looks for the string in the memo, so an owner the agent assigned to an open action is missed when that role is named elsewhere in the memo (run 2 of k did this). Read the run's notes as well.
+
+The eight numeric personas each have one Haiku row from the same binary; they carry the friction metrics only, since their exhibits are prescribed by the brief.
+
 ## Delights that have no check
 
 `TestAgentJourneyDelights` logs these with the reason: anything that needs a LibreOffice render (thumbnail hashes, the review hand-off, the single-slide image loop, the thumbnail cache), wall-clock claims (speed), judgements about how a slide looks (the maturity marker, the value-chain highlight), and template-specific findings after a template switch (they follow font metrics). An agent run is the check for those.
