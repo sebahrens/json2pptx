@@ -365,6 +365,7 @@ func shapeEnvelopeFinding(f *diagnostics.Finding, source *semanticDiagnostic, do
 		}
 	}
 	pointerFacts(f.Evidence)
+	shapeCountedPaths(f.Evidence, doc)
 	f.Debug = doc.moveInternalPaths(f.Evidence, f.Debug)
 	if rawPath != "" {
 		f.Debug = withDebug(f.Debug, "raw_path", rawPath)
@@ -376,6 +377,23 @@ func shapeEnvelopeFinding(f *diagnostics.Finding, source *semanticDiagnostic, do
 		f.Evidence = nil
 	}
 	f.Message = pointerNotation(f.Message)
+}
+
+// shapeCountedPaths resolves the paths a QUALITY_GATE finding counts to the
+// ones the counted findings themselves carry: a counted finding about a field
+// the spec lacks (a slide's source) reports its nearest existing parent, so
+// the gate's evidence names that parent too, not the field to add.
+func shapeCountedPaths(facts map[string]any, doc *specDoc) {
+	counted, _ := facts["counted"].([]any)
+	for _, c := range counted {
+		entry, _ := c.(map[string]any)
+		p, _ := entry["path"].(string)
+		if p == "" {
+			continue
+		}
+		existing, _ := doc.resolve(specPointer(p))
+		entry["path"] = existing
+	}
 }
 
 // withDebug sets one debug entry, creating the map when needed.
@@ -442,6 +460,7 @@ func shapeRenderDiagnostics(diags []semanticDiagnostic, doc *specDoc) {
 		readabilityEvidence(d)
 		if len(d.Evidence) > 0 {
 			d.Evidence = copyFacts(d.Evidence)
+			shapeCountedPaths(d.Evidence, doc)
 			d.debug = doc.moveInternalPaths(d.Evidence, d.debug)
 			if len(d.Evidence) == 0 {
 				d.Evidence = nil

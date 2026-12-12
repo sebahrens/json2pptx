@@ -101,12 +101,14 @@ func TestChartLandsOnAHintlessChartLayout(t *testing.T) {
 	opts.Hints = false
 	fx := bigtemplate.MustBuild(t, opts)
 	chart := map[string]any{"type": "bar", "data": map[string]any{"categories": []any{"FY23", "FY24"}, "series": []any{map[string]any{"name": "Cost", "values": []any{0.9, 1.06}}}}}
-	_, _, cr := renderSpecOnBig(t, fx, semantic.SlideSpec{Kind: semantic.KindChartInsight, Body: map[string]any{"title": "Cost rose 26%", "chart": chart}})
-	routed := false
-	for _, d := range cr.Diagnostics {
-		routed = routed || strings.Contains(d.Message, "rendered on template layout")
+	pkg, _, _ := renderSpecOnBig(t, fx, semantic.SlideSpec{Kind: semantic.KindChartInsight, Body: map[string]any{"title": "Cost rose 26%", "chart": chart}})
+	// A clean bind raises no route finding (f9a477e4); the slide's layout and
+	// content prove it.
+	if rels := lastSlideRels(pkg); !strings.Contains(rels, layoutRel(fx, "chart")) {
+		t.Errorf("chart slide kept its drawn route on a hintless template with a chart layout: %s", rels)
 	}
-	if !routed {
-		t.Errorf("chart slide kept its drawn route on a hintless template with a chart layout: %+v", cr.Diagnostics)
+	xml := lastSlideXML(pkg)
+	if !strings.Contains(xml, "Cost rose 26%") || (!strings.Contains(xml, "<p:pic>") && !strings.Contains(xml, "<p:graphicFrame>")) {
+		t.Error("the chart slide lacks its title or the chart")
 	}
 }
