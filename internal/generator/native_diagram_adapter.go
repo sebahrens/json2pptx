@@ -545,7 +545,7 @@ func renderNativeInsert(ins *panelShapeInsert, base uint32, env nativeDiagramEnv
 		return nativeMediaPlaceholderXML(ins, base, env.fontName)
 	}
 	surface := nativeSurface{colors: env.themeColors, authored: ins.authoredTints}
-	return nativeBuilderFor(ins).render(ins, base, env, surface)
+	return neutraliseNativeSurfaces(nativeBuilderFor(ins).render(ins, base, env, surface), env.themeColors)
 }
 
 // nativeInsertShapeIDs is how many consecutive shape IDs renderNativeInsert

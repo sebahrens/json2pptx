@@ -257,12 +257,23 @@ func (ctx *singlePassContext) takeawayInkForLayout(layoutID string) string {
 	if layoutID == "" {
 		return ""
 	}
-	layoutData, err := ctx.readLayoutFile(layoutID)
-	if err != nil {
+	themeColors := ctx.themeForLayout(layoutID).colors
+	bgHex, ok := ctx.layoutCanvasHex(layoutID)
+	if !ok {
 		return ""
 	}
-	themeColors := ctx.themeForLayout(layoutID).colors
-	bgHex := inheritedTemplateBackgroundHex(layoutData, ctx.masterXMLForLayout(layoutID), themeColors, ctx.slideWidth, ctx.slideHeight)
 	inkHex := resolveSchemeColorToHex(patterns.TakeawayInk, themeColors)
 	return chromeColorVerdict(bgHex, inkHex, themeColors, 0).hex
+}
+
+// layoutCanvasHex is the solid background the layout (or, absent its own,
+// its master) paints, "" when it is not a solid colour. ok is false when the
+// layout cannot be read.
+func (ctx *singlePassContext) layoutCanvasHex(layoutID string) (string, bool) {
+	layoutData, err := ctx.readLayoutFile(layoutID)
+	if err != nil {
+		return "", false
+	}
+	themeColors := ctx.themeForLayout(layoutID).colors
+	return inheritedTemplateBackgroundHex(layoutData, ctx.masterXMLForLayout(layoutID), themeColors, ctx.slideWidth, ctx.slideHeight), true
 }
