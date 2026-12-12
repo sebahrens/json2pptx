@@ -995,6 +995,8 @@ func (ctx *singlePassContext) insertSlideLayers(slideNum int, slideData []byte, 
 		}
 	}
 
+	ctx.reportContentOverChrome(slideNum, slideData)
+
 	slideData, err = ctx.insertTakeawayAndSource(slideNum, slideData, linkIDs)
 	if err != nil {
 		return nil, err

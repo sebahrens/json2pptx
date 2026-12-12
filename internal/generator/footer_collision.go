@@ -128,6 +128,7 @@ func DetectFooterCollision(input FooterCollisionInput) *patterns.FitFinding {
 type footerObstacle struct {
 	name string
 	box  transformXML
+	kind footerArtKind
 }
 
 const footerArtGap int64 = 91440 // 0.1in of breathing room around artwork
@@ -289,7 +290,7 @@ func appendFooterObstacle(obstacles *[]footerObstacle, name string, box *transfo
 	if kind == footerArtPictureKind && mapped.Extent.CX >= slideWidth*4/5 && mapped.Extent.CY >= slideHeight*3/4 {
 		return
 	}
-	*obstacles = append(*obstacles, footerObstacle{name: name, box: mapped})
+	*obstacles = append(*obstacles, footerObstacle{name: name, box: mapped, kind: kind})
 }
 
 // mapFooterGroupBox maps a child shape through one OOXML group transform.

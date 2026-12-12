@@ -62,6 +62,7 @@ var CompositionFaultWeight = map[string]int{
 	patterns.ErrCodeHorizontalImbalance: 25,
 	patterns.ErrCodeTextWrapsNarrow:     25,
 	patterns.ErrCodeSiblingSizeMismatch: 25,
+	patterns.ErrCodeContentOverChrome:   25,
 }
 
 // unfixableImbalance reports a VERTICAL_IMBALANCE that names no edit

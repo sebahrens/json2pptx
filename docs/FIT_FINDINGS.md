@@ -574,6 +574,24 @@ images (native SVG and PNG fallback). A contained image above the footer
 keeps chrome; an image covering the footer band suppresses it. Full-slide
 image heroes carry authored source/takeaway text inside their scrim.
 
+### `CONTENT_OVER_CHROME`
+
+**Action:** `review`
+**Fix kind:** `set_max_height_pct` (executable, when a height cap clears the artwork) or `review`
+**Emitted at:** render (generate / render_deck_spec / score_deck)
+
+Drawn content on the finished slide — a pattern's or `shape_grid`'s shapes, a table, a picture — crosses artwork the layout or master draws (a logo tab, an edge stripe, a header or footer band) or the top of the footer chrome, by more than 0.05in on both axes (go-slide-creator-jw11a). The content frame already keeps drawn content out of the artwork, so this fires on what the frame could not prevent: a `shape_grid` with explicit `bounds`, a frame the template profile misread, a table taller than its row budget. One finding per slide, for the largest crossing; content wholly inside a panel the layout draws, a full-bleed picture over the footer (`CHROME_OVER_IMAGE`) and a `Sticker` are not reported. `fix.params`: `shape` (the element), `chrome` (the artwork), `overlap_in`, `hint`, and `max_height_pct` when capping the pattern's height clears the artwork (`repair_slide` applies it); with explicit bounds the fix is `review` — move the bounds inside the content area. Composition fault: 25 points, counted toward the problem-slide share.
+
+```json
+{
+  "path": "/slides/4",
+  "code": "CONTENT_OVER_CHROME",
+  "message": "slide 5: shape \"Exhibit row\" crosses the template's artwork \"Picture 15\" by 1.69in; move the content inside the content area (a raw shape_grid: its bounds), or use a layout whose artwork leaves the area free",
+  "fix": { "kind": "review", "params": { "shape": "shape \"Exhibit row\"", "chrome": "artwork \"Picture 15\"", "overlap_in": 1.69 } },
+  "action": "review"
+}
+```
+
 ### `CHROME_TRUNCATED`
 
 **Action:** `review`
@@ -4366,14 +4384,6 @@ A pattern field has an unsupported enum value.
 - **Severity:** refuse
 - **When emitted:** Pattern validation finds an unknown style, border, accent mode, or chart type.
 - **Action:** Use one of the allowed values named in the finding's message.
-
-### `layout_synthesized`
-
-A missing template layout was synthesized.
-
-- **Severity:** review
-- **When emitted:** Template analysis creates a fallback layout from a base layout.
-- **Action:** Review the generated slide for brand fidelity or add the missing native layout to the template.
 
 ### `legacy_authoring_form`
 
