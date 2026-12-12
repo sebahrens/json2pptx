@@ -73,6 +73,12 @@ const nearBlackChroma = 24
 // structuralDarkTone returns the dark structural fill: dk2 when it carries
 // the template's brand (navy, forest), or dk1 at 60% when dk2 is black.
 func structuralDarkTone(ctx ExpandContext) fillTone {
+	return ctx.onCanvas(structuralDarkToneOnPaper(ctx))
+}
+
+// structuralDarkToneOnPaper is structuralDarkTone before it is judged against
+// the slide's own background.
+func structuralDarkToneOnPaper(ctx ExpandContext) fillTone {
 	if isNearBlack(ctx) {
 		// A black dk2 on a template whose ink dk1 is itself a dark brand
 		// colour (glasgow's navy): the structural fill is that ink, not a

@@ -167,6 +167,10 @@ type ExpandContext struct {
 	// "comfortable", "presentation"). Patterns that grow short content take
 	// their ceiling from it (type_growth.go); empty reads as comfortable.
 	TypeScale string
+	// CanvasHex is the solid background of the slide's layout ("#RRGGBB"), ""
+	// when unknown. Default exhibit colours that would vanish into it step to
+	// a theme colour that reads (canvas_accent.go).
+	CanvasHex string
 }
 
 // themeFonts returns the theme typefaces the writer resolves a shape's text

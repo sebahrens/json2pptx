@@ -414,6 +414,34 @@ func chartRange(cols []resolvedColumn) (yMin, yMax float64) {
 // waterfallDecreaseLighter is the "Lighter N%" swatch of a decrease bar.
 const waterfallDecreaseLighter = 50
 
+// waterfallDecreaseTone is the decrease bar: the accent's Lighter 50% swatch.
+// HSL lightening keeps a deep brand colour's saturation, so a navy accent turns
+// a vivid blue the theme does not hold (go-slide-creator-saxwr); a dark accent
+// is mixed toward the paper in linear light instead, which keeps its hue and
+// its restraint.
+func waterfallDecreaseTone(ctx ExpandContext, accent string) fillTone {
+	if c, ok := resolveThemeColor(ctx, accent); ok && !isHexColor(accent) && c.Luminance() < waterfallDarkAccentLuminance {
+		if _, sat, _ := toHSL(c); sat < waterfallVividSaturation {
+			return tonalLighter(accent, waterfallDecreaseLighter)
+		}
+		return fillTone{Color: accent, Tint: waterfallDarkDecreaseKeep}
+	}
+	return tonalLighter(accent, waterfallDecreaseLighter)
+}
+
+const (
+	// waterfallDarkAccentLuminance is the relative luminance under which an
+	// accent counts as deep enough for its HSL tint to turn vivid.
+	waterfallDarkAccentLuminance = 0.1
+	// waterfallVividSaturation is the HSL saturation from which a deep accent
+	// lightens into a vivid colour (a navy at 98%); a duller one keeps its
+	// Lighter 50% swatch.
+	waterfallVividSaturation = 0.85
+	// waterfallDarkDecreaseKeep is the share (thousandths of a percent) of a
+	// deep accent kept in a decrease bar.
+	waterfallDarkDecreaseKeep = 50000
+)
+
 // waterfallHasIncrease reports whether any delta column of the bridge rises.
 func waterfallHasIncrease(cols []resolvedColumn) bool {
 	for _, c := range cols {
@@ -440,7 +468,7 @@ func waterfallColumnTone(ctx ExpandContext, col resolvedColumn, i int, decreaseA
 			// An explicit negative_accent is drawn as authored.
 			return fillTone{Color: decreaseAccent}, true
 		}
-		return tonalLighter(baseAccent, waterfallDecreaseLighter), true
+		return waterfallDecreaseTone(ctx, baseAccent), true
 	case cellAccentMode != "":
 		// An explicit per-cell rotation is the author's choice for increases.
 		return fillTone{Color: ctx.ResolveCellAccent(baseAccent, i, cellAccentMode)}, false

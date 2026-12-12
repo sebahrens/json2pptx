@@ -722,6 +722,7 @@ func PatternExpansionGeometry(slide deckinput.SlideInput, layouts []types.Layout
 		geom.Zone = ReserveTakeawayBand(GridGeometry{Zone: GridToContentZone(rhythmGrid), LayoutID: layoutID}, probe, layouts).Zone
 		geom.OverrideBounds = nil
 		geom = reserveGridSideDecor(geom, probe, layouts, slideWidth, slideHeight)
+		geom = reserveCanvas(geom, probe, layouts)
 	}
 	geom = reserveCanvasHeadline(geom, probe, layouts, slideWidth, slideHeight)
 	bounds := ResolveGridBounds(&jsonschema.ShapeGridInput{}, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight)
@@ -1083,6 +1084,7 @@ func ResolveGridGeometry(slide deckinput.SlideInput, layouts []types.LayoutMetad
 	g = ReserveMeasuredTitle(g, slide, layouts)
 	g = reserveBodyAnchor(g, slide, layouts)
 	g = reserveBodySize(g, slide, layouts)
+	g = reserveCanvas(g, slide, layouts)
 	g = ReserveTakeawayBand(g, slide, layouts)
 	g = reserveCanvasHeadline(g, slide, layouts, slideWidth, slideHeight)
 	g = reserveGridSideDecor(g, slide, layouts, slideWidth, slideHeight)
@@ -1468,6 +1470,27 @@ func reserveBodyAnchor(g GridGeometry, slide deckinput.SlideInput, layouts []typ
 			g.OverrideBounds = &b
 		}
 	}
+	g.Zone = &zone
+	return g
+}
+
+// reserveCanvas records the solid background of the slide's layout
+// (ContentZone.CanvasHex) for the exhibit colour choices that must read
+// against it (go-slide-creator-3ga7n).
+func reserveCanvas(g GridGeometry, slide deckinput.SlideInput, layouts []types.LayoutMetadata) GridGeometry {
+	if g.Zone == nil {
+		return g
+	}
+	id := g.LayoutID
+	if id == "" {
+		id = slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts)
+	}
+	layout := slideinfer.FindLayoutByID(layouts, id)
+	if layout == nil || layout.BackgroundUnknown || layout.BackgroundHex == "" {
+		return g
+	}
+	zone := *g.Zone
+	zone.CanvasHex = layout.BackgroundHex
 	g.Zone = &zone
 	return g
 }

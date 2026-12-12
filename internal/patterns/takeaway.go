@@ -94,7 +94,7 @@ const (
 type TakeawaySpec struct {
 	// Text is the band's content. Inline <b>/<i> markup is passed through.
 	Text string
-	// Accent is the bar colour (a scheme name); empty means accent1.
+	// Accent is the bar colour (a scheme name); empty means the template's primary fill.
 	Accent string
 	// Emphasis is "" / "bar" (the default), "band", "subtle" or "strong".
 	Emphasis string
@@ -111,11 +111,11 @@ func (s TakeawaySpec) size() float64 {
 	return TakeawaySizePt
 }
 
-func (s TakeawaySpec) accent() string {
+func (s TakeawaySpec) accent(ctx ExpandContext) string {
 	if s.Accent != "" {
 		return s.Accent
 	}
-	return "accent1"
+	return ctx.DefaultAccent()
 }
 
 // band reports the "band" variant: one filled band, no bar column.
@@ -269,7 +269,7 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 	barPct := TakeawayBarPt / bandWidthPt * 100
 	colsJSON, _ := json.Marshal([]float64{barPct, 100 - barPct})
 
-	accent := s.accent()
+	accent := s.accent(ctx)
 	if s.Accent == "" {
 		accent = ctx.DefaultAccent()
 	}

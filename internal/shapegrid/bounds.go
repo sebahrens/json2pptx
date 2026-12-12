@@ -55,6 +55,11 @@ type ContentZone struct {
 	// what the template itself sets body text at rather than a constant
 	// (go-slide-creator-jbugk).
 	BodyPt float64
+	// CanvasHex is the solid background colour of the slide's layout ("#RRGGBB"),
+	// "" when the layout has none or a gradient / photo. Exhibit colours are
+	// judged against it, so a dark layout does not take navy on navy
+	// (go-slide-creator-3ga7n).
+	CanvasHex string
 }
 
 // DefaultBoundsFromZone derives grid bounds from a ContentZone, applying a gap (in points)
