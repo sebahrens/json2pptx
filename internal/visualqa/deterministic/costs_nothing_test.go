@@ -25,6 +25,10 @@ func TestFindingWeight_AirinessAdvisoryAndEngineChoiceCostNothing(t *testing.T) 
 		{fitFinding(patterns.ErrCodeSparseFill, "add_detail_or_resize"), 0},
 		{fitFinding("layout_synthesized", "review_layout"), 0},
 		{fitFinding(patterns.ErrCodeSlideUnderused, "set_vertical_align"), SeverityWeight["review"]},
+		// Computed exhibit-scale faults count although their fix is advisory:
+		// the remedy is another exhibit, not invented content (5q717).
+		{fitFinding(patterns.ErrCodeExhibitFloating, "add_detail_or_resize"), CompositionFaultWeight[patterns.ErrCodeExhibitFloating]},
+		{fitFinding(patterns.ErrCodeExhibitTextSmall, "add_detail_or_resize"), CompositionFaultWeight[patterns.ErrCodeExhibitTextSmall]},
 		{fitFinding(patterns.ErrCodeBodyTooLong, "reduce_text"), substantiveReviewWeight[patterns.ErrCodeBodyTooLong]},
 	}
 	for _, c := range cases {

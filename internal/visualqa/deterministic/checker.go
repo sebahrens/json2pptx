@@ -67,6 +67,12 @@ var CompositionFaultWeight = map[string]int{
 	// spec (another layout, fewer items); it scored 100 on four Fable-test
 	// decks (go-slide-creator-rvdsy).
 	patterns.ErrCodeFooterCollision: 25,
+	// A panel floating between two empty bands and an exhibit whose text is a
+	// fraction of what its room carries scored 100 on slides graded C
+	// (go-slide-creator-5q717). Their remedy is another exhibit or a merge,
+	// never invented content, so they count.
+	patterns.ErrCodeExhibitFloating:  25,
+	patterns.ErrCodeExhibitTextSmall: 15,
 }
 
 // unfixableImbalance reports a VERTICAL_IMBALANCE that names no edit
