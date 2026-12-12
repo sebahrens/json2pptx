@@ -226,13 +226,18 @@ type Link struct {
 //
 // MinHeight and MaxHeight (in points) constrain the resolved height.
 type Row struct {
-	Height     float64        // Percentage of grid height (0 = flex item)
-	AutoHeight bool           // When true, estimate height from text content
-	Flex       float64        // Flex-grow factor for remaining space distribution (default 1 when Height==0 && !AutoHeight)
-	MinHeight  float64        // Minimum row height in points (0 = no minimum)
-	MaxHeight  float64        // Maximum row height in points (0 = no maximum)
-	Cells      []Cell         // Cells in this row
-	Connector  *ConnectorSpec // Optional connector between adjacent cells in this row
+	Height     float64 // Percentage of grid height (0 = flex item)
+	AutoHeight bool    // When true, estimate height from text content
+	Flex       float64 // Flex-grow factor for remaining space distribution (default 1 when Height==0 && !AutoHeight)
+	MinHeight  float64 // Minimum row height in points (0 = no minimum)
+	MaxHeight  float64 // Maximum row height in points (0 = no maximum)
+	// Grow is the row's share of the height left over once every row has its
+	// natural size (0 = the row takes no slack). GrowMax caps the row's height
+	// after growing, in points (0 = no cap). See distributeGrow.
+	Grow      float64
+	GrowMax   float64
+	Cells     []Cell         // Cells in this row
+	Connector *ConnectorSpec // Optional connector between adjacent cells in this row
 	// Rule draws a full-width hairline (RowRulePt, dk1 at 30%) in the middle
 	// of the gap "above" or "below" the row, or "both". It takes no height:
 	// rows keep their place and their index.

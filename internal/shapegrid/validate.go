@@ -283,6 +283,12 @@ func ValidateTrackWeights(grid *Grid) []error {
 		if bad(row.MaxHeight) {
 			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].max_height is %g; max_height must be finite and >= 0 points", r, row.MaxHeight))
 		}
+		if bad(row.Grow) {
+			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].grow is %g; grow must be finite and >= 0", r, row.Grow))
+		}
+		if bad(row.GrowMax) {
+			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].grow_max is %g; grow_max must be finite and >= 0 points", r, row.GrowMax))
+		}
 		if row.Rule != "" && row.Rule != "above" && row.Rule != "below" && row.Rule != "both" {
 			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].rule is %q; valid values are \"above\", \"below\" or \"both\" (omit for no rule)", r, row.Rule))
 		}

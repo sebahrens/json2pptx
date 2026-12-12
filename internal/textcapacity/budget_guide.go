@@ -244,6 +244,8 @@ func convertRows(inputRows []jsonschema.GridRowInput) []shapegrid.Row {
 			Flex:       r.Flex,
 			MinHeight:  r.MinHeight,
 			MaxHeight:  r.MaxHeight,
+			Grow:       r.Grow,
+			GrowMax:    r.GrowMax,
 		}
 	}
 	return rows

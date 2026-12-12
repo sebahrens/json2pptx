@@ -703,7 +703,55 @@ func resolveRowHeights(rows []Row, availHeightEMU int64) []float64 {
 	clampFlexRows(rows, classes, heights, availHeightEMU)
 
 	reserveMinHeightRows(rows, heights, availHeightEMU)
+	distributeGrow(rows, heights, availHeightEMU)
 	return heights
+}
+
+// distributeGrow is the grid's one slack step: after every row has its
+// natural size, the height still unclaimed (100 minus the rows) is shared
+// among the rows that declare Grow, in proportion to Grow, each growing no
+// further than GrowMax points (0 = uncapped). A row that reaches its cap
+// drops out and its unused share goes to the others. Slack no row can take
+// stays slack. Rows without Grow, and grids without any, are untouched.
+func distributeGrow(rows []Row, heights []float64, availHeightEMU int64) {
+	var total, weight float64
+	open := make([]bool, len(rows))
+	for i, h := range heights {
+		total += h
+		if rows[i].Grow > 0 {
+			open[i] = true
+			weight += rows[i].Grow
+		}
+	}
+	slack := 100 - total
+	for slack > 1e-9 && weight > 0 {
+		// A row whose proportional share would pass its cap is pinned at the
+		// cap first; the rest of the slack is then re-shared.
+		pinned := false
+		for i := range rows {
+			if !open[i] {
+				continue
+			}
+			limit := ptToPct(rows[i].GrowMax, availHeightEMU)
+			if limit > 0 && heights[i]+slack*rows[i].Grow/weight > limit {
+				slack -= math.Max(limit-heights[i], 0)
+				heights[i] = math.Max(limit, heights[i])
+				weight -= rows[i].Grow
+				open[i] = false
+				pinned = true
+				break
+			}
+		}
+		if pinned {
+			continue
+		}
+		for i := range rows {
+			if open[i] {
+				heights[i] += slack * rows[i].Grow / weight
+			}
+		}
+		return
+	}
 }
 
 // reserveMinHeightRows handles an over-committed grid (allocations above
@@ -1072,7 +1120,7 @@ func effectiveVAlign(grid *Grid) VerticalAlign {
 		return VAlignStretch
 	}
 	for _, r := range grid.Rows {
-		if r.MaxHeight > 0 {
+		if r.MaxHeight > 0 || r.Grow > 0 {
 			return grid.VAlign.AnchoredAuto(grid.AnchorY)
 		}
 	}
