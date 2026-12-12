@@ -171,11 +171,10 @@ func drawReferenceLine(b *SVGBuilder, ann Annotation, plotArea Rect,
 		b.DrawLine(plotArea.X, y, plotArea.X+plotArea.W, y)
 		seg = [2]Point{{X: plotArea.X, Y: y}, {X: plotArea.X + plotArea.W, Y: y}}
 
-		// Draw label at the right end of the line
+		// Draw the label where it stays off the bars and other text
 		if ann.Label != "" {
-			b.SetFillColor(lineColor)
 			b.SetFontSize(style.Typography.SizeSmall)
-			b.DrawText(ann.Label, plotArea.X+plotArea.W-4, y-4, TextAlignRight, TextBaselineAlphabetic)
+			drawReferenceLabel(b, ann.Label, plotArea, y, lineColor)
 		}
 	}
 
