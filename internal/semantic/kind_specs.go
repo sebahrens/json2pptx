@@ -299,7 +299,7 @@ func init() {
 			compile:  slides.CompileOrg,
 			validate: validateOrg,
 			candidates: func(_ string) []CompositionCandidate {
-				return []CompositionCandidate{{Layout: "blank-title", Reason: "up to seven named nodes across three reporting levels"}, {Layout: "content", Reason: "an indented list preserves a larger hierarchy"}}
+				return []CompositionCandidate{{Layout: "blank-title", Reason: "up to seven named nodes across up to five reporting levels"}, {Layout: "content", Reason: "an indented list preserves a larger hierarchy"}}
 			},
 		},
 		KindRegions: {

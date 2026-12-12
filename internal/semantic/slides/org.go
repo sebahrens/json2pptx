@@ -22,7 +22,7 @@ type orgResolution struct {
 // larger one even when it is under max_nodes, which would hide named people.
 const (
 	orgMaxNodes    = 7
-	orgMaxDepth    = 3
+	orgMaxDepth    = 5
 	orgMaxSiblings = 4
 	orgLabelMax    = 40
 )
@@ -90,7 +90,7 @@ func resolveOrg(body map[string]any) orgResolution {
 	}
 	if maxDepth > orgMaxDepth {
 		r.path = "nodes"
-		r.problem = "tree exceeds three reporting levels"
+		r.problem = "tree exceeds five reporting levels"
 		return r
 	}
 	for i, e := range r.entries {
