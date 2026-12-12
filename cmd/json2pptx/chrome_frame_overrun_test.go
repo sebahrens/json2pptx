@@ -43,14 +43,21 @@ func TestPatternBlockStaysAboveChrome(t *testing.T) {
 		{"label": "Review", "body": "Post-implementation review against the business case."},
 	}
 
-	// Six stacked-box / toc rows hold a label and no body (the documented
-	// budget), so those styles render the labels alone; six chevrons hold a
-	// detail body each. The bodied six-row payload is past the budget: it
-	// must report BODY_TOO_LONG, measured against the band-shortened zone,
-	// instead of rendering (go-slide-creator-ni71s).
+	// Six toc rows hold a label and no body (the documented budget), so that
+	// style renders the labels alone; six chevrons hold a detail body each,
+	// and six stacked-box rows hold one line of detail beside the label (about
+	// 100 characters, rendered below). A payload past the budget must report
+	// BODY_TOO_LONG, measured against the band-shortened zone, instead of
+	// rendering (go-slide-creator-ni71s): toc with these bodies, stacked-box
+	// with bodies of two lines each.
 	labelsOnly := make([]map[string]string, len(steps))
 	for i, s := range steps {
 		labelsOnly[i] = map[string]string{"label": s["label"]}
+	}
+
+	longBodies := make([]map[string]string, len(steps))
+	for i, s := range steps {
+		longBodies[i] = map[string]string{"label": s["label"], "body": s["body"] + " " + s["body"]}
 	}
 
 	for _, tpl := range testutil.CoreTemplateNames() {
@@ -79,9 +86,14 @@ func TestPatternBlockStaysAboveChrome(t *testing.T) {
 						return slide
 					}
 					slide := chromeSlide(steps)
-					if style != "chevron" {
+					switch style {
+					case "toc":
 						assertChromeBodyTooLong(t, filepath.Join(templatesDir, tpl+".pptx"), slide)
 						slide = chromeSlide(labelsOnly)
+					case "stacked-box":
+						// Within the one-line budget the bodied rows fit and render.
+						assertChromeNoBodyTooLong(t, filepath.Join(templatesDir, tpl+".pptx"), slide)
+						assertChromeBodyTooLong(t, filepath.Join(templatesDir, tpl+".pptx"), chromeSlide(longBodies))
 					}
 
 					pptxPath := generateDeckForChromeTest(t, templatesDir, tpl, slide)
@@ -138,6 +150,21 @@ func generateDeckForChromeTest(t *testing.T, templatesDir, tpl string, slide map
 // numbered-step-strip payload with BODY_TOO_LONG.
 func assertChromeBodyTooLong(t *testing.T, templatePath string, slide map[string]any) {
 	t.Helper()
+	if !chromeHasBodyTooLong(t, templatePath, slide) {
+		t.Errorf("a payload past the documented budget but the fit report has no BODY_TOO_LONG")
+	}
+}
+
+// assertChromeNoBodyTooLong checks that a within-budget payload is not flagged.
+func assertChromeNoBodyTooLong(t *testing.T, templatePath string, slide map[string]any) {
+	t.Helper()
+	if chromeHasBodyTooLong(t, templatePath, slide) {
+		t.Errorf("six bodied stacked-box rows fit one line each but the fit report flags BODY_TOO_LONG")
+	}
+}
+
+func chromeHasBodyTooLong(t *testing.T, templatePath string, slide map[string]any) bool {
+	t.Helper()
 	data, err := json.Marshal(slide)
 	if err != nil {
 		t.Fatalf("marshal slide: %v", err)
@@ -159,10 +186,10 @@ func assertChromeBodyTooLong(t *testing.T, templatePath string, slide map[string
 	deck := &PresentationInput{Slides: []SlideInput{in}}
 	for _, f := range collectFitFindings(deck, layouts, w, h, nil) {
 		if f.Code == "BODY_TOO_LONG" && strings.Contains(f.Message, "numbered-step-strip") {
-			return
+			return true
 		}
 	}
-	t.Errorf("six bodied rows are past the documented budget but the fit report has no BODY_TOO_LONG")
+	return false
 }
 
 // chromeShapeName matches the shapes that ARE the chrome, which are allowed to
