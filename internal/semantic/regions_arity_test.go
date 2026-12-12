@@ -27,6 +27,17 @@ func TestCompileRegions_MainArrangementsTakeTwoRegions(t *testing.T) {
 	}
 }
 
+// A milestone a timeline region cannot read is reported at its path, not
+// dropped at render (go-slide-creator-9gk34).
+func TestValidateRegions_TimelineDroppedContentIsReported(t *testing.T) {
+	body := chartStatTimeline()
+	region(body, 2)["milestones"].([]any)[1].(map[string]any)["date"] = []any{"Nov", "Dec"}
+	ds := Validate(regionsSpec(body), StrictnessWarn)
+	if !hasErrorAt(ds, "slides[0].regions[2].milestones[1].date") {
+		t.Fatalf("want an error at the milestone's date, got %v", ds)
+	}
+}
+
 // The arity and share messages point at the arrangement that expresses the
 // split and say which regions a sum counts.
 func TestValidateRegions_ArityAndShareMessagesGuide(t *testing.T) {

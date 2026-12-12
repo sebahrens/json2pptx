@@ -487,6 +487,9 @@ var regionContentRules = map[string]func(regionCheck){
 		}
 	},
 	slides.RegionTimeline: func(c regionCheck) {
+		for _, d := range slides.TimelineDroppedContent(c.r) {
+			c.s.hard(c.path+"."+d.Field, diagnostics.CodeSemanticFieldType, d.Message)
+		}
 		if slides.UsableTimelineStopCount(c.r) == 0 {
 			c.required("milestones", "timeline region requires 3–7 milestones")
 			return
