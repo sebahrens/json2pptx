@@ -805,6 +805,21 @@ func (f *slotFolder) foldColumnHeaders() {
 	f.folded = slices.Compact(f.folded)
 }
 
+// bodyWordBudget is the words a body placeholder may carry before the fit
+// report calls the slide a text wall (BODY_TOO_LONG, an error).
+const bodyWordBudget = 80
+
+func groupWords(gs []deckinput.BulletGroupInput) int {
+	n := 0
+	for _, g := range gs {
+		n += len(strings.Fields(g.Header)) + len(strings.Fields(g.Body))
+		for _, b := range g.Bullets {
+			n += len(strings.Fields(b))
+		}
+	}
+	return n
+}
+
 // foldPoints sets an executive summary's points as one list in a layout with a
 // single body placeholder (go-slide-creator-x6csu): each point's lead is a
 // paragraph, so the page is the template's own Title + Content slide and
@@ -836,6 +851,9 @@ func (f *slotFolder) foldPoints() {
 			}
 			list.ExtraSem = append(list.ExtraSem, p.ExtraSem...)
 			list.Groups = append(list.Groups, deckinput.BulletGroupInput{Header: p.Text, Bullets: p.Bullets})
+		}
+		if groupWords(list.Groups) > bodyWordBudget {
+			return // a text wall in the body placeholder trips BODY_TOO_LONG; the drawn summary does not
 		}
 		f.fields = append(rest, list)
 		f.folded = append(f.folded, "points")

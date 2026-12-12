@@ -35,7 +35,7 @@ func TestImplicitExecutiveSummaryWithSupportBindsAsGroups(t *testing.T) {
 	for i := 1; i <= 4; i++ {
 		points = append(points, map[string]any{
 			"lead":    fmt.Sprintf("Point %d moves the programme forward", i),
-			"support": "The pilot cut cycle time in the first wave and the second wave confirmed the effect across regions.",
+			"support": "The pilot cut cycle time in wave one and wave two confirmed it.",
 		})
 	}
 	input, result := compileOne(t, KindExecutiveSummary, map[string]any{"title": "The pilot works", "points": points})
