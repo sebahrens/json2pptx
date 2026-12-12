@@ -122,3 +122,34 @@ func TestComparison_UnbalancedPairIsTwoLists(t *testing.T) {
 		t.Errorf("items joined into one paragraph: %s", slide.Pattern.Values)
 	}
 }
+
+// Six bare labels alone on a slide draw as two rows of three chevrons, not as
+// one thin band; any other count of bare labels keeps the compact band
+// (go-slide-creator-nealj).
+func TestCompileProcess_SixBareLabelsAreTwoRowsOfChevrons(t *testing.T) {
+	steps := func(labels ...string) map[string]any {
+		var raw []any
+		for _, l := range labels {
+			raw = append(raw, map[string]any{"label": l})
+		}
+		return map[string]any{"steps": raw}
+	}
+	slide, _, err := CompileProcess(Input{Title: "Six stages", Body: steps("Request", "Approve", "Attract", "Select", "Offer", "Onboard")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slide.Pattern == nil || slide.Pattern.Name != "process-flow" || string(slide.Pattern.Overrides) != `{"rows":2}` {
+		t.Fatalf("six bare labels: want process-flow with two rows, got %+v", slide.Pattern)
+	}
+	var vals processFlowValues
+	decodePattern(t, slide.Pattern.Values, &vals)
+	for i, st := range vals.Steps {
+		if st.Type != "chevron" {
+			t.Errorf("step %d type = %q, want chevron", i, st.Type)
+		}
+	}
+	five, _, err := CompileProcess(Input{Title: "Five", Body: steps("A", "B", "C", "D", "E")})
+	if err != nil || five.Pattern.Name != "process-flow-compact" {
+		t.Fatalf("five bare labels keep the compact band, got %+v (%v)", five.Pattern, err)
+	}
+}

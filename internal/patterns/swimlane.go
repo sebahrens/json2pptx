@@ -400,8 +400,13 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 	sizing := swimlaneLaneSizing(ctx, len(vals.Lanes), stepCount)
 	headerSize := ResolveSize(ovr.HeaderSize, scaleBodyPt)
 	bodySize := ResolveSize(ovr.BodySize, scaleDenseBodyPt)
-	if ovr.BodySize == 0 && ovr.HeaderSize == 0 && sizing.holdsAt(ctx, vals, scaleSubheadPt) {
-		headerSize, bodySize = scaleSubheadPt, scaleSubheadPt
+	if ovr.BodySize == 0 && ovr.HeaderSize == 0 {
+		for _, st := range swimlaneSizeSteps(ctx) {
+			if sizing.holdsAtSizes(ctx, vals, st.header, st.body) {
+				headerSize, bodySize = st.header, st.body
+				break
+			}
+		}
 	}
 
 	// Column widths: actor label gets 15%, steps split the rest
@@ -580,17 +585,17 @@ func swimlaneLaneSizing(ctx ExpandContext, lanes, steps int) swimlaneSizing {
 	return s
 }
 
-// holdsAt reports whether every step fits the lane's tile and every actor its
-// lane at sizePt, as the writer measures them: no shrink stored, no word
-// broken.
-func (s swimlaneSizing) holdsAt(ctx ExpandContext, vals *SwimlaneValues, sizePt float64) bool {
+// holdsAtSizes reports whether every step fits its tile at bodyPt and every
+// actor its lane at headerPt, as the writer measures them: no shrink stored,
+// no word broken.
+func (s swimlaneSizing) holdsAtSizes(ctx ExpandContext, vals *SwimlaneValues, headerPt, bodyPt float64) bool {
 	if s.colW <= 0 || s.laneH <= 0 {
 		return false
 	}
 	fonts := ctx.themeFonts()
 	canvas := shapegrid.CanvasScaleFor(ctx.SlideWidth, ctx.SlideHeight)
 	for _, lane := range vals.Lanes {
-		actor := labelText(lane.Actor, sizePt, true, "dk1", "l")
+		actor := labelText(lane.Actor, headerPt, true, "dk1", "l")
 		if writtenFitHeightPt(fonts, actor, s.actorW, 0) > s.laneH/canvas {
 			return false
 		}
@@ -598,7 +603,7 @@ func (s swimlaneSizing) holdsAt(ctx ExpandContext, vals *SwimlaneValues, sizePt 
 			if step == "" {
 				continue
 			}
-			text := labelText(pptx.ConvertMarkdownEmphasis(step), sizePt, false, "dk1", "ctr")
+			text := labelText(pptx.ConvertMarkdownEmphasis(step), bodyPt, false, "dk1", "ctr")
 			if writtenFitHeightPt(fonts, text, s.colW, 0) > s.tileH {
 				return false
 			}
