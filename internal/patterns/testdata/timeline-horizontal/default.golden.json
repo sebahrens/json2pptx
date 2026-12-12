@@ -105,7 +105,7 @@
       }
     },
     {
-      "max_height": 76,
+      "max_height": 71,
       "cells": [
         {
           "shape": {
@@ -122,7 +122,7 @@
                 },
                 {
                   "content": "Planning",
-                  "size": 18,
+                  "size": 14,
                   "color": "dk1",
                   "align": "ctr"
                 }
@@ -147,7 +147,7 @@
                 },
                 {
                   "content": "Development",
-                  "size": 18,
+                  "size": 14,
                   "color": "dk1",
                   "align": "ctr"
                 }
@@ -172,7 +172,7 @@
                 },
                 {
                   "content": "Launch",
-                  "size": 18,
+                  "size": 14,
                   "color": "dk1",
                   "align": "ctr"
                 }

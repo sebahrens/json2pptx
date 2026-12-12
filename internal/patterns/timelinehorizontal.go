@@ -513,7 +513,13 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 		// thin axis over an empty slide (go-slide-creator-yuw4b).
 		for _, size := range []float64{scaleLeadPt, scaleSubheadPt} {
 			promoted := *ovr
+			// The body stays a step under the label and the date when they
+			// take the lead step: a bold 18pt label over an 18pt description
+			// is a flat hierarchy (INPUT.TYPE_HIERARCHY_FLAT).
 			promoted.BodySize, promoted.DateSize = size, size
+			if size >= scaleLeadPt {
+				promoted.BodySize = scaleSubheadPt
+			}
 			fit := measureTimelineDotsAt(ctx, stops, &promoted, cellOverrides, accent, size, timelineTrimNone)
 			_, contentH := contentAreaPt(ctx)
 			block := fit.dateRowPt + timelineDotSizePt + math.Max(fit.stopNeedPt, fit.modelStopPt) + 2*ctx.Gap(timelineDotsRowGapPt)

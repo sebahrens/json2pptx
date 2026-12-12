@@ -45,8 +45,8 @@ func TestTimelineDotsPromotesSparseStops(t *testing.T) {
 		{Label: "Pilot", Date: "Q2 2025", Body: "Run the new model in two regions"},
 		{Label: "Scale-up", Date: "Q3 2025", Body: "Roll out to all twelve markets"},
 	}
-	if d, l, b := sizes(sparse, &TimelineHorizontalOverrides{}); d != scaleLeadPt || l != scaleLeadPt || b != scaleLeadPt {
-		t.Errorf("sparse timeline date/label/body = %v/%v/%v, want all at %vpt (go-slide-creator-yuw4b)", d, l, b, scaleLeadPt)
+	if d, l, b := sizes(sparse, &TimelineHorizontalOverrides{}); d != scaleLeadPt || l != scaleLeadPt || b != scaleSubheadPt {
+		t.Errorf("sparse timeline date/label/body = %v/%v/%v, want %v/%v/%v: the description stays a step under its label (go-slide-creator-yuw4b)", d, l, b, scaleLeadPt, scaleLeadPt, scaleSubheadPt)
 	}
 	if d, l, b := sizes(sparse, &TimelineHorizontalOverrides{BodySize: 12}); d != scaleBodyPt || l != scaleSubheadPt || b != 12 {
 		t.Errorf("authored body size: date/label/body = %v/%v/%v, want the pattern's 12/14/12", d, l, b)

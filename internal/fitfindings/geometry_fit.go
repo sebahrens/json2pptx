@@ -1053,9 +1053,17 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 	if safe.CY <= 0 || hasBodyPlaceholderContent(slide) || heroStatementPatterns[patternName] {
 		return nil
 	}
-	_, band := lowerBand(ink, safe)
+	first, band := lowerBand(ink, safe)
 	bandFrac := float64(band) / float64(safe.CY)
 	if band < verticalImbalanceMinGapEMU || bandFrac < SlideLowerBandMaxFrac {
+		return nil
+	}
+	// A block the author (or the set_vertical_align fix) centred has balanced
+	// margins by decision: it is as large as its content allows, and the
+	// empty bands are the composition, not a lopsided slide.
+	topFrac := float64(first-safe.Y) / float64(safe.CY)
+	centred := slide != nil && slide.Pattern != nil && slide.Pattern.VerticalAlign == "center" && math.Abs(topFrac-bandFrac) < lowerBandCentredSkewFrac
+	if centred {
 		return nil
 	}
 	source := BandCapSource(slide)
@@ -1063,7 +1071,7 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 	if strings.HasPrefix(patternName, "kpi-") {
 		subject = "the KPI row"
 	}
-	return withFullSlideSwap(&patterns.FitFinding{
+	f := withFullSlideSwap(&patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
 			Pattern: patternName,
 			Path:    slidepath.Slide(si),
@@ -1083,7 +1091,19 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 		},
 		Action: "review",
 	}, slide, patternName)
+	// A block that cannot be swapped for a twin and has already grown to its
+	// type ceiling is centred by an executable edit (set_vertical_align), the
+	// accepted end state of an exhibit that is short by its content, instead
+	// of an advisory to add detail nobody can invent.
+	if f.Fix.Kind == "add_detail_or_resize" {
+		f = withVerticalAlignFix(f, slide)
+	}
+	return f
 }
+
+// lowerBandCentredSkewFrac is how far the bands above and below a block may
+// differ, as a share of the content area, for it to count as centred.
+const lowerBandCentredSkewFrac = 0.10
 
 // CeilingUnderfilledMaxFrac is the share of the content area's height a slide's
 // content may span once its type has grown to the ceiling: under it the slide
