@@ -63,14 +63,21 @@ func regionProcess(in Input, idx int, r map[string]any) (regionBuild, error) {
 		if !ok {
 			return regionBuild{}, fmt.Errorf("process step %d must be an object", i+1)
 		}
-		paras := []map[string]any{{"content": fmt.Sprintf("%02d  %s", i+1, strField(step, "label")), "bold": true, "size": 14, "color": "dk1"}}
+		// No sizes or colours: the type scale sizes the text and the template
+		// inks it, as in every other region (a constrained deck refuses hand-set
+		// values). The step is a filled box, which is what makes it a process.
+		paras := []regionParagraph{{Content: fmt.Sprintf("%02d  %s", i+1, strField(step, "label")), Bold: true}}
 		if description := strField(step, "description"); description != "" {
-			paras = append(paras, map[string]any{"content": description, "size": 12, "color": "dk1"})
+			paras = append(paras, regionParagraph{Content: description})
 		}
-		text, _ := json.Marshal(map[string]any{"paragraphs": paras, "align": "l", "vertical_align": "t"})
+		text, _ := json.Marshal(struct {
+			Paragraphs    []regionParagraph `json:"paragraphs"`
+			Align         string            `json:"align"`
+			VerticalAlign string            `json:"vertical_align"`
+		}{paras, "l", "t"})
 		cell.Layers = append(cell.Layers, jsonschema.LayerInput{
-			Shape: &deckinput.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: text},
-			Frame: jsonschema.LayerFrameInput{X: float64(i%cols) / float64(cols), Y: float64(i/cols) / float64(rows), W: 1/float64(cols) - 0.008, H: 1/float64(rows) - 0.012},
+			Shape: &deckinput.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"lt2"`), Text: text},
+			Frame: jsonschema.LayerFrameInput{X: float64(i%cols) / float64(cols), Y: float64(i/cols) / float64(rows), W: 1/float64(cols) - 0.012, H: 1/float64(rows) - 0.02},
 		})
 		links = append(links, SourceLink{RawPath: fmt.Sprintf(".layers[%d].shape.text", i), SemanticPath: fmt.Sprintf(".steps[%d]", i)})
 	}

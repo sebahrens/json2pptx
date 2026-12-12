@@ -988,8 +988,17 @@ func comparisonWithMarkers(values *Comparison2colValues, ovr *Comparison2colOver
 	copyValues := *values
 	copyValues.Rows = append([]Comparison2colRow(nil), values.Rows...)
 	for i := range copyValues.Rows {
-		copyValues.Rows[i].Left = "✓ " + copyValues.Rows[i].Left
-		copyValues.Rows[i].Right = "✗ " + copyValues.Rows[i].Right
+		copyValues.Rows[i].Left = markedCell("✓ ", copyValues.Rows[i].Left)
+		copyValues.Rows[i].Right = markedCell("✗ ", copyValues.Rows[i].Right)
 	}
 	return &copyValues
+}
+
+// markedCell puts the mark before a cell's text unless the cell already starts
+// with a tick or a cross (a pro or a con the author sorted by meaning).
+func markedCell(mark, text string) string {
+	if strings.HasPrefix(text, "✓") || strings.HasPrefix(text, "✗") {
+		return text
+	}
+	return mark + text
 }

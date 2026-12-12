@@ -121,3 +121,38 @@ func TestCompiledDeckIsConstrainedAndClean(t *testing.T) {
 		t.Errorf("the compiler's own output violates constrained mode: %+v", d)
 	}
 }
+
+// A regions slide with a process region compiled to a grid whose steps set 14pt
+// and 12pt, which the constrained-mode check refused on a spec that carries no
+// size (go-slide-creator-sia6v). Sizes the compiler wrote are the engine's, so
+// the grid it stamps is not judged; a hand-set size in a raw slide still is.
+func TestDeckSpecProcessRegionPassesConstrainedDesignMode(t *testing.T) {
+	const spec = `{
+  "meta": {"title": "Audit readout", "template": "midnight-blue"},
+  "slides": [{"kind": "regions", "title": "Four tests came back clean", "arrangement": "rows", "regions": [
+    {"kind": "text", "bullets": ["Five scope tiles", "Three exceptions"]},
+    {"kind": "process", "steps": [{"label": "Plan"}, {"label": "Test", "description": "Sample 25 items"}, {"label": "Report"}]}
+  ]}]
+}`
+	parsed, parseDiags := semantic.Parse("spec.json", []byte(spec))
+	if parsed == nil || parseDiags.HasErrors() {
+		t.Fatalf("parse: %+v", parseDiags)
+	}
+	input, _, err := semantic.Compile(parsed, semantic.CompileOptions{Strict: semantic.StrictnessWarn})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range compiledDesignModeDiagnostics(input) {
+		t.Errorf("compiled process region drew %s at %s: %s", d.Code, d.Path, d.Message)
+	}
+	// The waiver is the compiler's stamp only: the same sizes on a grid with no
+	// source are still refused.
+	grid := &ShapeGridInput{Rows: []GridRowInput{{Cells: []*GridCellInput{{Shape: &ShapeSpecInput{Geometry: "rect", Text: json.RawMessage(`{"content":"x","size":14}`)}}}}}}
+	if got := checkShapeGrid(grid, 1, nil); len(got) == 0 {
+		t.Error("a hand-set size on an unstamped grid must still be refused")
+	}
+	grid.Source = "compiler:regions"
+	if got := checkShapeGrid(grid, 1, nil); len(got) != 0 {
+		t.Errorf("a size on a compiler-stamped grid is the engine's, got %v", got)
+	}
+}

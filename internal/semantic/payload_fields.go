@@ -347,7 +347,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"title":            strField("Slide title."),
 		"takeaway":         strField("Optional so-what line."),
 		"columns":          {typ: "array", desc: "Exactly 2 balanced columns {header, items[]} (or {header, pros[], cons[]}) for the row-aligned comparison-2col; 3–5 columns are panels, 6–12 cards.", itemKeys: comparisonColumnKeys},
-		"markers":          {typ: "string", enum: []string{"tick-cross"}, desc: "Two-column comparison: ticks on the left and crosses on the right."},
+		"markers":          {typ: "string", enum: []string{"tick-cross"}, desc: "Two-column comparison: ticks on the left, crosses on the right. By meaning: use pros / cons."},
 		"connectors":       {typ: "boolean", desc: "Per-row accent connector badge between the columns (today → target). Two columns only."},
 		"highlight_column": strField("The column the comparison argues for: \"left\", \"right\" or a header; solid accent header, tinted rows. Two columns only; not with highlight_row."),
 		"highlight_row": {typ: "string", schema: rowRefSchema,
@@ -596,12 +596,14 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"takeaway": strField("Optional so-what line."),
 		"steps": {
 			typ: "array",
-			desc: "Steps: strings or {label, description?, type?}. A step with a description renders as a numbered row (3–6 steps; label ≤60 chars, description ≤180); " +
+			desc: "Steps: strings or {label, description?, type?}. A step with a description renders as a chevron with its detail under it (3–4 short ones) or a numbered row (5–6; label ≤60 chars, description ≤180, about 100 at six); " +
 				"bare labels and branching steps (type: decision) render as the flow diagram (3–8 steps, ≤80 chars per box — a description there is appended to the label). " +
 				"lane (the actor) on EVERY step draws a swimlane instead: 2–6 lanes, 2–8 steps, one column each, no decisions.",
 			itemStrings: true,
 			itemKeys:    processStepKeys,
 		},
+		"lanes": {typ: "array", itemStrings: true,
+			desc: "Optional actors in drawing order (swimlane, 2–6). A role that only supports steps owns none, so name it here and it is still drawn as an empty lane."},
 	}, compositionFields()), universalFields()),
 	KindRoadmap: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),

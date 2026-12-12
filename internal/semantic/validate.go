@@ -183,7 +183,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"placeholder": shapeString, "photo": shapeStringOrObject, "screenshot": shapeStringOrObject,
 		"image_width_pct": shapeNumber,
 	},
-	KindProcess: {"title": shapeString, "steps": shapeArray, "takeaway": shapeString},
+	KindProcess: {"title": shapeString, "steps": shapeArray, "lanes": shapeArray, "takeaway": shapeString},
 	KindCycle: {
 		"title": shapeString, "phases": shapeArray, "steps": shapeArray, "items": shapeArray,
 		"intake": shapeArray, "style": shapeString, "center": shapeStringOrObject, "highlight": shapeStringOrInteger,
@@ -1480,12 +1480,19 @@ func validateComparison(path string, slide SlideSpec, s *semDiags) {
 					"comparison-2col", degradeToBullets, degradeColumnsUnbalanced)
 				return
 			}
-			// A card-grid still draws the columns, so this is alignment advice,
+			// The pair still draws, as two lists, so this is alignment advice,
 			// not a fallback.
 			s.advisory(path+".columns", diagnostics.CodeSemanticDensity,
-				"comparison columns are unbalanced; give each column the same number of items to get the side-by-side comparison-2col visual")
+				"comparison columns are unbalanced, so they draw as two separate lists ("+slides.ComparisonPattern(slide.Body)+"), not row-aligned; give each column the same number of items to get the side-by-side comparison-2col visual")
 			return
 		}
+	}
+	if counts[0] <= slides.ComparisonMaxRows && slides.ComparisonPattern(slide.Body) != "comparison-2col" && slides.ComparisonPattern(slide.Body) != "" {
+		// Equal totals, but a pros / cons split that differs: rows read across,
+		// so a pro would face a con.
+		s.advisory(path+".columns", diagnostics.CodeSemanticDensity,
+			"the columns hold different numbers of pros and cons, so they draw as two separate lists ("+slides.ComparisonPattern(slide.Body)+"), not row-aligned; give both the same number of pros and of cons for comparison-2col")
+		return
 	}
 	// Balanced two-column comparisons still degrade to a bullet list when a column
 	// exceeds the comparison-2col row cap. Validation alone passes the raw shape,
@@ -1726,15 +1733,11 @@ func comparisonColumnItemCount(m map[string]any) (int, bool) {
 	count, found := 0, false
 	if n, ok := listLen(m, "pros"); ok {
 		found = true
-		if n > 0 {
-			count++
-		}
+		count += n
 	}
 	if n, ok := listLen(m, "cons"); ok {
 		found = true
-		if n > 0 {
-			count++
-		}
+		count += n
 	}
 	return count, found
 }

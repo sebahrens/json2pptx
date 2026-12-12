@@ -259,7 +259,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindProcess: {
 		Kind:           KindProcess,
-		Summary:        "Sequential process or flow with ordered steps. Steps that carry a description render as numbered rows (3–6), each a bold label over its own detail line; bare labels and branching steps (type: decision) render as the flow diagram (3–8). A lane (actor) on every step draws a swimlane.",
+		Summary:        "Sequential process or flow with ordered steps. Described steps render as chevrons with the detail under each (3–4 short ones) or numbered rows (5–6); bare labels and type: decision steps render as the flow diagram (3–8). A lane (actor) on every step draws a swimlane; lanes[] names actors up front.",
 		RequiredFields: []string{"steps"},
 		TypicalFields:  []string{"title", "takeaway"},
 	},

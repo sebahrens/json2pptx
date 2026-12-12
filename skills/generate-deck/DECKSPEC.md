@@ -25,8 +25,7 @@ Send `spec` (a JSON object or a YAML/JSON string) with `meta` and either flat `s
 never both. Chapters add numbered dividers;
 `meta.chrome.section_crumb: true` puts the section in the footer,
 `meta.chrome.tracker: true` above each content title (`false` declines
-chapters and `SEMANTIC_RHYTHM_SECTIONING`, given from 13 body
-slides). A section (or `section` slide) with
+chapters and `SEMANTIC_RHYTHM_SECTIONING`, from 13 body slides). A section (or `section` slide) with
 `appendix: true` is back matter: an unnumbered divider (later chapters keep
 their numbers), outside `auto_agenda`, crumb "Appendix: <title>". Dividers
 titled Appendix, Backup, Annex, Q&A or Thank you need no flag. Appendix
@@ -37,10 +36,9 @@ without rendering.
 When the request explicitly asks to exercise native layouts, put canonical
 layout IDs in `meta.required_layouts` (not a
 `recommend_visual.template_support.required_layout` value, which can name a
-capability). Inspect
+capability). Check
 `explain_deck_spec.layout_coverage.{requested,assigned,missing}` and add a
-compatible *narrative* slide for each missing layout, never an empty or
-unrelated one. Template precedence is the same on every DeckSpec tool
+compatible *narrative* slide per missing layout, never an empty or unrelated one. Template precedence is the same on every DeckSpec tool
 (validate, render, compile, explain; CLI `semantic … --template`): the
 call's `template` > `meta.template` > `template_path` > the `deck_id`'s
 bound > archetype default. `template_path` + `base_dir` work on every tool here (CLI: `semantic validate|render|explain --template-path`). A `template` that differs from
@@ -48,12 +46,11 @@ bound > archetype default. `template_path` + `base_dir` work on every tool here 
 patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans on that template without
 binding the deck; validate / render bind it. With
-no template and no `meta.archetype` it omits `template` and warns; a render
+no template and no `meta.archetype` it omits `template` and warns; render
 then fails `TEMPLATE_NOT_FOUND`.
-`meta.waivers: [{code, reason}]` waives
-`NO_EXECUTIVE_SUMMARY`, `CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION` or
-`takeaway_missing`. Discover archetypes with
-`list_deck_archetypes`.
+`meta.waivers: [{code, reason}]` waives `NO_EXECUTIVE_SUMMARY`,
+`CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION` or `takeaway_missing`.
+Archetypes: `list_deck_archetypes`.
 
 `meta.chrome.sticker` (≤20 chars), or slide `sticker`, adds a title-safe tag.
 A `section` with `show_chapters: true` highlights the current chapter.
@@ -72,21 +69,20 @@ bullets too (`TEXT_SIZE_OFF_TARGET` if unmet); `pattern` is a string.
 
 ## Validation and content budgets
 
-The kind schema is closed: unknown fields are dropped and surfaced as
+The kind schema is closed: unknown fields are dropped and reported as
 `SEMANTIC_UNKNOWN_FIELD`; a wrong JSON type is `SEMANTIC_FIELD_TYPE`. Numbers in text
 positions render as plain decimals; quote literals such as `"1.10"`.
-`SEMANTIC_REFERENCE_UNRESOLVED`: a `recommended` / `decisive_criterion` /
-`highlight_column` / agenda `current` matched nothing. Placeholder copy the
+`SEMANTIC_REFERENCE_UNRESOLVED`: a `recommended`, `decisive_criterion`,
+`highlight_column` or agenda `current` matched nothing. Placeholder copy the
 product wrote (`__FILL__`, "Replace with …", an `<instruction>` value) is a
 blocking `SEMANTIC_WEAK_CONTENT` anywhere, `meta` included. Run
 `validate_deck_spec` before rendering and fix findings at their `path`.
 
-Visuals have content limits: an out-of-range visual degrades to readable
-bullets or another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at
+Visuals have content limits: an out-of-range visual degrades to bullets or
+another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at
 each over-budget item with the budget in `remediation.primary.params`
-(`max_chars`, or `min_items` / `max_items` for a count). `SEMANTIC_DENSITY`
-only advises; the visual stays. Shorten, split or change the count; never
-truncate facts. After render, `explanation_summary.pattern` confirms the
+(`max_chars`, or `min_items` / `max_items`). `SEMANTIC_DENSITY`
+advises; the visual stays. Shorten, split or change the count; never truncate facts. After render, `explanation_summary.pattern` confirms the
 visual landed (a degraded slide reports its compiled `layout` /
 `visual_family`).
 
@@ -105,7 +101,7 @@ numbers do not say:
 | `executive_summary` | 3–5 points `{lead, support}`; a plain string spans the width. Conclusion band: `bottom_line`. Over budget: bullets. |
 | `kpi_snapshot` | 2–6 KPIs with a `comparator` (alias `vs`, e.g. "vs plan +4 pts"). 2–3 accept ≤16 characters if they fit at ≥18pt; 4–6 accept ≤12. Narrow templates: five hold ~11 digits, six ~9. |
 | `chart_insight` | One implication: `insights[]` (1–6), scalar `insight`, else `takeaway` as an 18pt so-what. Every series needs one unquoted number per category (`CHART_SERIES_LENGTH_MISMATCH`, `CHART_VALUE_NOT_NUMERIC`). `chart.value_format` {style, decimals 0–3, input_scale}. `chart.data` takes `highlight`, `sort`, `orientation`, `data_labels`, `annotations` (`reference_line` {value, label}); `regions` charts over one category list share order. |
-| `comparison` | 2 balanced columns of ≤10 rows compare; 3–5 columns are panels; 6–12 cards; beyond that, bullets. Two columns take `connectors: true` (a per-row today → target badge), `highlight_column` (`left` / `right` / a header) or `highlight_row` (0-based index or cell text) — one highlight, not both; 3+ columns ignore them. |
+| `comparison` | 2 balanced columns of ≤10 rows compare; 3–5 columns (or an unbalanced pair) are panels; 6–12 cards; beyond that, bullets. `pros`/`cons` draw ✓/✗. Two columns take `connectors: true` (a today → target badge per row), `highlight_column` (`left` / `right` / a header) or `highlight_row` (0-based index or cell text), not both; panels ignore them. |
 | `table` | ≤6 headers × 9 body rows; `column_widths: [1, 3]` gives relative widths; `highlight_rows` (index or cell text), `**bold**` cells. A row that cannot fit is `table_rows_truncated` (error): split at `split_at_row`. |
 | `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`). `recommended` takes one option (name or index) or a list; a higher-scoring rival is `SEMANTIC_RECOMMENDATION_OUTSCORED`. A long `text` score wraps; past 26–48 characters a native table marks the recommended row. 6 options need ~271pt. |
 | `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. The ask goes in `recommendation`. |
@@ -124,7 +120,7 @@ numbers do not say:
 | `org` | One root, ≤7 nodes, 5 levels, ≤4 direct reports per node; larger trees degrade to attributed bullets. |
 | `architecture` | 3–6 tiers; a tier's `items` (1–12, ≤40 characters each) are drawn one block each, a `description` as one line. |
 | `cycle` | `style`: `ring` (4–8) / `nodes` (3–8) one loop, `intake` (+1–3 `intake` steps), `figure_eight` two loops (full width), `radial` round a `center`, `concentric` nested (3–5). One `highlight`; ring/figure-eight phases take `status: done|planned` (planned: dashed outline). |
-| `process` | 3–6 steps with descriptions: numbered rows (label ≤60, description ≤180); 7–8 steps or bare labels: flow boxes (≤80 with description). `lane` (actor) on every step: swimlane. |
+| `process` | Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. |
 | `next_steps` | The closer: 2–6 `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for a Q&A page; its title budget depends on the template. |
 
 Additional native kinds: `raci`, `status_board`, `checklist`, `prose_2col`,
