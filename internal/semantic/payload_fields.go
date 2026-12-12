@@ -666,7 +666,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"title":     strField("Slide title."),
 		"takeaway":  strField("Optional so-what line."),
 		"statement": strField("The sentence, set large. ≤220 chars."),
-		"context":   strField("Short line under it (attribution, source). ≤60 chars; without it the sentence is set in a plain block."),
+		"context":   strField("Plain line under the sentence (not a quote attribution; use the quote kind for a person). ≤140 chars."),
 		"image":     {typ: "object", desc: "Optional picture beside the statement: a path/url string or {path|url, alt}."},
 	}, universalFields()),
 	KindPhotoGrid: withFields(map[string]payloadField{

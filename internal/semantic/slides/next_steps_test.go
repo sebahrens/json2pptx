@@ -127,3 +127,30 @@ func TestKPISnapshotCarriesComparator(t *testing.T) {
 		t.Fatalf("pattern values = %s", slide.Pattern.Values)
 	}
 }
+
+// A big statement's context is a plain line under it: a pull-quote would draw
+// quotation marks and an em dash, as if a person said it
+// (go-slide-creator-2ux8b).
+func TestCompileBigStatementContextIsNotAnAttribution(t *testing.T) {
+	body := map[string]any{
+		"statement": "Every function keeps its own register, its own scale and its own forum.",
+		"context":   "The board cannot see risk on one page, and nobody owns the gap between the registers.",
+	}
+	if BigStatementPattern(body) != "" {
+		t.Fatalf("pattern = %q, want none", BigStatementPattern(body))
+	}
+	if over := BigStatementOverBudget(body); over != "" {
+		t.Fatalf("a context past the old 60-character cap must fit: %s", over)
+	}
+	slide, _, err := CompileBigStatement(Input{Body: body})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slide.Pattern != nil || slide.ShapeGrid == nil {
+		t.Fatalf("slide = %+v, want a one-cell block, not a pull-quote", slide)
+	}
+	text := string(slide.ShapeGrid.Rows[0].Cells[0].Shape.Text)
+	if !strings.Contains(text, "nobody owns the gap") || !strings.Contains(text, "Every function keeps") {
+		t.Errorf("text = %s, want statement and context", text)
+	}
+}

@@ -1994,7 +1994,7 @@ A deck of six or more slides has no executive summary (go-slide-creator-kuurd): 
 {
   "path": "/slides/1",
   "code": "NO_EXECUTIVE_SUMMARY",
-  "message": "deck of 9 slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide",
+  "message": "deck of 9 slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide, or waive the rule in meta.waivers with a reason when the brief calls for none",
   "fix": { "kind": "adopt_pattern", "params": { "pattern": "exec-summary", "kind": "executive_summary", "position": 1 } },
   "action": "review"
 }

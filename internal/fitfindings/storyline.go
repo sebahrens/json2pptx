@@ -370,7 +370,7 @@ func CollectStorylineFindings(input *deckinput.PresentationInput) []patterns.Fit
 				ValidationError: patterns.ValidationError{
 					Path:    slidepath.Slide(1),
 					Code:    patterns.ErrCodeNoExecutiveSummary,
-					Message: fmt.Sprintf("deck of %d slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide", n),
+					Message: fmt.Sprintf("deck of %d slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide, or waive the rule in meta.waivers with a reason when the brief calls for none", n),
 					Fix: &patterns.FixSuggestion{
 						Kind: "adopt_pattern",
 						Params: map[string]any{
