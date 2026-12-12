@@ -133,7 +133,7 @@ Additional native kinds: `raci`, `status_board`, `checklist`, `prose_2col`,
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
 `pyramid`. Query their closed schemas/examples before authoring. They refuse
 text that cannot fit at the readable floor; `sources` permits 10pt appendix
-copy. A status board retains labels alongside colour.
+copy. `heatmap` takes `direction`, `highlight_rows`.
 
 Prefer `list_slide_kinds` canonical field names over the `aliases` it lists.
 

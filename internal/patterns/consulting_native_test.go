@@ -170,6 +170,8 @@ func TestConsultingHeatmapAxisAndValueRoles(t *testing.T) {
 				}
 			} else {
 				values++
+				// Without a loaded theme the ink is explicit white / black by tint
+				// strength; the themed contrast is covered in heatmap_theme_test.go.
 				if run.Content == "5" && run.Color != "#FFFFFF" {
 					t.Errorf("dark numeric cell must use explicit white ink, got %s", run.Color)
 				}
@@ -244,14 +246,10 @@ func TestConsultingHeatmapExtremeFiniteRange(t *testing.T) {
 	fills := []string{}
 	for _, layer := range grid.Rows[0].Cells[0].Layers {
 		if len(layer.Shape.Text) == 0 {
-			var fill string
-			if err := json.Unmarshal(layer.Shape.Fill, &fill); err != nil {
-				t.Fatal(err)
-			}
-			fills = append(fills, fill)
+			fills = append(fills, string(layer.Shape.Fill))
 		}
 	}
-	if len(fills) != 4 || fills[0] != "#E8EEF5" || fills[2] != "#346C9B" {
+	if len(fills) != 4 || fills[0] != `{"color":"accent1","lumMod":12000,"lumOff":88000}` || fills[2] != `"accent1"` {
 		t.Fatalf("extremefinite range lost scale: %v", fills)
 	}
 }

@@ -53,7 +53,7 @@ Seven framework host kinds expose the existing diagram families directly:
 `pyramid`. Their closed data fields and examples come from the corresponding
 pattern; use live discovery rather than placing arbitrary diagram data in a
 kind. A quantitative heatmap differs from `risk_heatmap`'s likelihood × impact.
-Its row and column labels have a 12pt minimum. Numeric values use the dense-caption
+The ramp is a tint of the template's `accent1`, never a fixed colour, and the strongest tint marks the worse end: `direction` (`higher_is_better` / `higher_is_worse` / `neutral`, default neutral = darker is higher) sets it for the grid and `column_directions` per column, so cost and on-time rate can share one grid; `scale` is `grid` (one range) or `column` (each column alone, the default once a direction is set); `highlight_rows` (0-based) frames the rows a title names; a directed heatmap prints a "Darker = worse" key in the corner. Its row and column labels have a 12pt minimum. Numeric values use the dense-caption
 role (10pt minimum); the default native pipeline writes them at 12pt.
 Crowded or long labels are refused instead of shortened silently. Stakeholder
 labels also have a 12pt minimum. The vertical plotting domain reserves marker-radius
