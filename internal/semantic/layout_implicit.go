@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -119,10 +120,15 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 	// One master family per deck (go-slide-creator-ff73t): a layout on another
 	// master would alternate the deck between differently styled backgrounds.
 	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	sameFamily := secondaryFamilyTest(analysis, onPrimary)
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
+		secondary := false
 		if !onPrimary(*lm) {
-			continue
+			if !sameFamily(*lm) {
+				continue
+			}
+			secondary = true
 		}
 		if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
 			continue
@@ -136,10 +142,12 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 			continue
 		}
 		kinds, l := implicitBinding(lm, s)
+		l.Variant = l.Variant || secondary
 		for _, kind := range kinds {
 			add(kind, l)
 		}
 		for _, tb := range implicitTaggedBindings(lm, s) {
+			tb.layout.Variant = tb.layout.Variant || secondary
 			add(tb.kind, tb.layout)
 		}
 	}
@@ -449,4 +457,79 @@ func templateLayoutNamed(analysis *types.TemplateAnalysis, name string) *types.L
 		}
 	}
 	return found
+}
+
+// secondaryFamilyTest admits the layouts of a secondary master that is the
+// primary's twin (go-slide-creator-ff73t, -fdjlj): one theme part per master is
+// common in designer files, and most chart, table and picture layouts sit on
+// such masters. A deck may use one when it would look like the primary's own
+// page: the same theme colours and fonts and colour map, and the same solid
+// background as the primary's body pages. Another background, an unresolvable
+// one or any difference in the theme makes it another family, which would
+// alternate the deck between styles. An admitted layout is a variant: it is
+// tried after the primary master's layouts.
+func secondaryFamilyTest(analysis *types.TemplateAnalysis, onPrimary func(types.LayoutMetadata) bool) func(types.LayoutMetadata) bool {
+	// The primary's body-page background: the commonest solid one among its
+	// layouts that carry a title and a body.
+	counts := map[string]int{}
+	var titles []types.BoundingBox
+	for _, lm := range analysis.Layouts {
+		if onPrimary(lm) && !lm.BackgroundUnknown && lm.BackgroundHex != "" {
+			if s := shapeOf(&lm); s.title == 1 && len(s.bodies) > 0 {
+				counts[strings.ToUpper(lm.BackgroundHex)]++
+				if b, ok := titleBounds(&lm); ok {
+					titles = append(titles, b)
+				}
+			}
+		}
+	}
+	primaryBG, best := "", 0
+	for hex, n := range counts {
+		if n > best || (n == best && hex < primaryBG) {
+			primaryBG, best = hex, n
+		}
+	}
+	return func(lm types.LayoutMetadata) bool {
+		if primaryBG == "" || lm.MasterPath == "" || lm.BackgroundUnknown ||
+			!strings.EqualFold(lm.BackgroundHex, primaryBG) || !sameTheme(lm.Theme, analysis.Theme) {
+			return false
+		}
+		// The title box is the proxy for the master's artwork, which the
+		// analysis does not carry: a twin master puts the title where the
+		// primary's body pages do (a different master draws a header band or
+		// a side panel the title is set on).
+		b, ok := titleBounds(&lm)
+		return ok && slices.ContainsFunc(titles, func(t types.BoundingBox) bool {
+			return absEMU(b.X-t.X) <= titleBoxToleranceEMU && absEMU(b.Y-t.Y) <= titleBoxToleranceEMU &&
+				absEMU(b.Width-t.Width) <= titleBoxToleranceEMU && absEMU(b.Height-t.Height) <= titleBoxToleranceEMU
+		})
+	}
+}
+
+// titleBoxToleranceEMU is how far a secondary master's title box may sit from
+// the primary's (4pt).
+const titleBoxToleranceEMU = 4 * 12700
+
+func absEMU(v int64) int64 {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
+// titleBounds is the frame of a layout's title placeholder.
+func titleBounds(lm *types.LayoutMetadata) (types.BoundingBox, bool) {
+	for _, ph := range lm.Placeholders {
+		if ph.Type == types.PlaceholderTitle || ph.Role == types.PlaceholderRoleTitle {
+			return ph.Bounds, ph.Bounds.Width > 0 && ph.Bounds.Height > 0
+		}
+	}
+	return types.BoundingBox{}, false
+}
+
+// sameTheme reports whether two themes carry the same colours, fonts and
+// colour map.
+func sameTheme(a, b types.ThemeInfo) bool {
+	return a.TitleFont == b.TitleFont && a.BodyFont == b.BodyFont && slices.Equal(a.Colors, b.Colors) &&
+		(len(a.ColorMap) == 0 && len(b.ColorMap) == 0 || maps.Equal(a.ColorMap, b.ColorMap))
 }
